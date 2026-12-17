@@ -10,12 +10,13 @@ import type { ScenarioState } from "../../core/state.ts";
 import { updateCard } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
 import type { Focus } from "../index.ts";
+import { compareIds } from "../../core/compare.ts";
 
 const DECK = "investigationDeck" as const;
 
 /** The set-aside cards with one of these codes, in id order, so one seed always rolls the same cards. */
 function setAsideWith(state: ScenarioState, codes: readonly string[]): string[] {
-  return state.setAside.filter((id) => codes.includes(state.cards[id]?.code ?? "")).sort((left, right) => left.localeCompare(right, undefined, { numeric: true }));
+  return state.setAside.filter((id) => codes.includes(state.cards[id]?.code ?? "")).sort(compareIds);
 }
 
 /**

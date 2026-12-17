@@ -41,7 +41,6 @@ export function StorageRow({
   why,
   reason,
   covers,
-  onOpenCollection,
   asking,
   also,
   onStart,
@@ -60,7 +59,7 @@ export function StorageRow({
   busy: boolean;
   // Download everything is on: the rows show its progress, and the Remove question says it stops.
   everything: boolean;
-  // The setting and the Collection let this row download (which.ts, `groupOffered`); false takes its Download away.
+  // The setting lets this row download (which.ts, `groupOffered`); false takes its Download away.
   offered?: boolean;
   // Why the row has no Download (words.ts, `noDownloadLine`), said in its size line.
   why?: string | null;
@@ -68,8 +67,6 @@ export function StorageRow({
   reason?: string | null;
   // The sets or campaigns the row covers, said under its name where the name is the publisher's.
   covers?: string;
-  // The row has no Download for want of a set that is on: its button opens the Collection on the Fan-made side.
-  onOpenCollection?: () => void;
   // What the open Remove question says it frees, or null while the row is not asking.
   asking: Freed | null;
   // A sentence the Remove question ends with, for a row whose Remove does more than free space.
@@ -115,11 +112,6 @@ export function StorageRow({
         </View>
       </View>
       {reason ? <Label testID={`pictures-reason-${row.id}`}>{reason}</Label> : null}
-      {onOpenCollection ? (
-        <View className="-ml-3 flex-row">
-          <TextButton label={w.actionOpenCollection} tone="accent" testID={`pictures-open-collection-${row.id}`} accessibilityLabel={w.a11yOpenCollectionFan} onPress={onOpenCollection} />
-        </View>
-      ) : null}
       {asking === null ? null : <RemoveAsk id={row.id} what={what} freed={asking} stops={everything} also={also} onConfirm={onConfirm} onKeep={onKeep} />}
     </View>
   );

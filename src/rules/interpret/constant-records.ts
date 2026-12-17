@@ -8,6 +8,7 @@ import { effectsOfCard, mayHaveTiming, timingCodes } from "../families/misc/text
 import type { ReduceContext } from "./interpret.ts";
 import type { CardInstance, ScenarioState } from "../core/state.ts";
 import { inPlay } from "../core/state.ts";
+import { compareIds } from "../core/compare.ts";
 
 export type ConstantInstruction = { source: CardInstance; effect: Effect; instruction: Instruction };
 
@@ -82,7 +83,7 @@ function sourcesOf(state: ScenarioState): readonly CardInstance[] {
   if (!sources) {
     sources = Object.values(state.cards)
       .filter((instance) => inPlay(instance.zone) || instance.zone === "victory")
-      .sort((left, right) => left.enteredPlay - right.enteredPlay || left.id.localeCompare(right.id, undefined, { numeric: true }));
+      .sort((left, right) => left.enteredPlay - right.enteredPlay || compareIds(left.id, right.id));
     SOURCES.set(state.cards, sources);
   }
   return sources;

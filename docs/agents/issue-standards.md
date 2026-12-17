@@ -4,11 +4,13 @@ Every agent that works on a GitHub issue follows these, in this order (user inst
 
 ## The short request
 
-"Deal with this issue: <link>" asks for the whole of this procedure, with no other instruction (user instruction, 2026-12-09). The agent does each step without asking the user: it picks the issue up, labels it, posts the triage comment, checks that the report is a real fault (it reproduces it, and reads the rulings and the sources), and then:
+"Deal with this issue: <link>" asks for the whole of this procedure, with no other instruction (user instruction, 2026-12-09). The agent does each step without asking the user: it picks the issue up, labels it, posts the triage comment and checks that the report is a real fault (it reproduces it, and reads the rulings and the sources). The result decides the rest:
 
-- When it is a fault: fixes it with a test, posts the cause comment with its Sources list, runs the reviewer on the diff, opens the pull request and posts its comment (Finish).
-- When it is not a fault (the game follows the card or the rule): posts a comment that says so, with its Sources list, and opens no pull request.
-- When the report does not say enough: posts the comment Triage comment asks for, and tells the user.
+| Result | Comment | Pull request |
+| --- | --- | --- |
+| A fault | The cause comment with its Sources list (Find the cause) | Yes: the fix with a test, `reviewer` run on the diff, then its comment and the watch (Finish) |
+| No fault: the game follows the card or the rule | One that says so, with its Sources list | No |
+| The report does not say enough | The one Triage comment asks for; the agent also tells the user | No |
 
 The report to the user follows Finish. Other wordings of the same request ("triage this issue, fix it if valid") ask for the same.
 
@@ -27,7 +29,7 @@ The report to the user follows Finish. Other wordings of the same request ("tria
 
 ## Triage comment
 
-- Right after the label, comment with what the report is (the screen or the rule, and the kind of fault), the cause when it is already clear, else what will be checked, the sources read so far and those still to read (Sources of the decision), and the work branch, named for the task (`.claude/rules/agent-standards.md`).
+- Right after the label, comment. The Discord bot shows only the first 600 characters (Progress comments), so put the result first: what the report is (the screen or the rule, and the kind of fault) and the cause when it is already clear, else what will be checked. Then the work branch, named for the task (`.claude/rules/agent-standards.md`). Last, the sources read so far and those still to read (Sources of the decision).
 - When the report does not say enough to find the fault and the code does not settle it, the comment says what is missing, and the agent tells the user. It does not guess a fix. A rules reading that `data/` does not settle is an open point (`.claude/rules/authority.md`, Open points), not a question for the reporter.
 
 ## Find the cause
@@ -64,4 +66,5 @@ Every decision on an issue names the sources it rests on: that it is a fault or 
 
 - The commit and the pull request name the issue as `Settles #<n>` when the branch finishes it and `Refs #<n>` when it does only part, each on its own line under What and why, never after a GitHub closing keyword (`Closes`, `Fixes`, `Resolves`); `pnpm commit:check` refuses those. The issue stays open at the merge: the release that ships it comments on it and closes a `Settles` issue (user instruction, 2026-11-20; `docs/releasing.md`, Issue comments). Do not close it by hand.
 - Before the pull request opens, look through the open issues for others the work settles or refers to, and treat each as above: its labels, a `Settles` or `Refs` line, and a comment with a link to the pull request and one line on what it changes. A task with no related issue says so in its report and adds no issue line (user instruction, 2026-11-19).
+- After the pull request opens, watch it until it merges or closes (`.claude/rules/agent-standards.md`).
 - The report to the user names the issue, the label, the comments posted, the sources of the decision, the pull request and the checks, and says what no check could show.

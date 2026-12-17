@@ -1,0 +1,586 @@
+Scenario piles that place cards with no record (setAside: 502019 City Walls; setAside: 502023 The Desolation of Smaug; quest: 502001 The Siege of Erebor; quest: 502002 The Eastern Defenses; quest: 502003 The Riverlands; quest: 502004 Dale; quest: 502005 Erebor; setAside: 502006 Hold the North; setAside: 502007 Eastern Assault; setAside: 502008 Iron Hills Reinforcements; setAside: 502009 Gate of Erebor)
+
+## 502001 The Siege of Erebor
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+502001:A:1 (front): Setup: Create 4 "stages" from right (east) to left (west), and create a staging area in each. Assign the main quest cards 2A, 3A, 4A, and 5A to the stages from east to west, in that order (so that The Eastern Defenses is assigned to the eastmost stage). Resolve the "when revealed" effects on quest cards 2A, 3A, 4A, and 5A, in that order, and then turn them over. Then, turn this card over.
+  502001:setup:1: Setup
+    - Setup: four stages are built in a line from west to east, the main quest cards 5A (Erebor), 4A, 3A and 2A in that order; the when revealed effects of 2A, 3A, 4A and 5A resolve in that order and each card turns to its side B; the players choose their stages at the start of each round
+
+502001:B:1 (back): When Revealed: Reveal 1 Per Player encounter cards. Then, remove this card from the game.
+  502001:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the first player reveals the number of players encounter cards, one after the other, each in a staging of its own
+    - this card is removed from the game
+
+## 502002 The Eastern Defenses
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+502002:A:1 (front): When Revealed: Put Hold the North and Eastern Assault (Normal side faceup) into play in their own area, outside of the 4 stages. If you are playing in easy mode, flip Eastern Assault to its Easy side.
+  502002:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the set-aside card Hold the North (502006) is put into play faceup in the area outside the stages, where it hears the whole table
+    - the set-aside card Eastern Assault (502007) is put into play faceup in the area outside the stages, where it hears the whole table; in a game on Easy it shows its side B
+
+502002:B:1 (back): Response: After the players quest successfully at this stage, each player at this stage may draw 1 card.
+  502002:response:1: Response after the players quest successfully
+    only if the players at the stage of this card quested successfully (heard once for each stage)
+    - for each player at this stage (the staging area holding this card, or the stage this card is attached to; every player before the areas are separate), first player first:
+      - the acting player chooses one of:
+        * option "draw":
+          - the acting player draws 1 card(s)
+        * option "skip":
+
+502002:B:2 (back): Forced: After The Eastern Defenses is added to the victory display, reveal 2 encounter cards.
+  502002:forced:1: Forced on the event mainQuestAbandoned (used from the victory display)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the first player reveals 2 encounter cards, one after the other, each in a staging of its own
+
+## 502003 The Riverlands
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+502003:A:1 (front): When Revealed: Make 1 copy of The Desolation of Smaug this stage's active location.
+  502003:whenRevealed:1: When revealed
+    - the set-aside card with code 502023 becomes the active location (not traveling: no Travel effect, nothing hears "traveled"); a location already active returns to the staging area, unless a second active location slot is free
+
+502003:B:1 (back): Response: After the players quest successfully at this stage, choose a main quest and heal 1 damage from it.
+  502003:response:1: Response after the players quest successfully
+    only if the players at the stage of this card quested successfully (heard once for each stage)
+    - 1 damage is healed from a main quest the acting player chooses
+
+502003:B:2 (back): Forced: After The Riverlands is added to the victory display, each player in the game discards the ally they control with the highest printed cost.
+  502003:forced:1: Forced on the event mainQuestAbandoned (used from the victory display)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for each player, first player first:
+      - choose ally (you control) with the highest printed cost among the allies its controller controls
+      - discard the picked card
+
+## 502004 Dale
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+502004:A:1 (front): When Revealed: If there is only 1 player in the game, add 1 Iron Hills Reinforcements to this stage's staging area. If there are 4 players in the game, add 1 City Walls to this stage's staging area.
+  502004:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if the number of player (any player controls) is at least 1 and at most 1: one set-aside card with code 502008 joins the staging area (it is not revealed)
+    - then, if the number of player (any player controls) is at least 4 and at most 4 (checked when this step runs, after the steps above; not tied to whether they did anything): one set-aside card with code 502019 joins the staging area (it is not revealed)
+
+502004:B:1: Battle.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+502004:B:2 (back): During the quest phase, characters at this stage get +1 Attack.
+  502004:constant:1: Constant
+    only if it is the Quest phase
+    - each character (any player controls) at the stage of this card, whichever stage the acting player is at (a location or enemy: its staging area, its active location, the enemies engaged with its players; a character or player: those at that stage): stat attack 1, while this card is in play
+
+502004:B:3 (back): Response: After the players quest successfully at this stage, either deal 4 damage to an enemy at this stage, or deal 2 damage to an enemy at any stage.
+  502004:response:1: Response after the players quest successfully
+    only if the players at the stage of this card quested successfully (heard once for each stage)
+    - the acting player chooses one of:
+      * option "here":
+        - choose enemy (any player controls) or in the staging area, at the stage of this card, whichever stage the acting player is at (a location or enemy: its staging area, its active location, the enemies engaged with its players; a character or player: those at that stage)
+        - deal 4 damage to the picked card
+      * option "anywhere":
+        - choose enemy (any player controls) or in the staging area, at any stage of the siege: in any staging area or engaged with any player
+        - deal 2 damage to the picked card
+
+502004:B:4 (back): Forced: After Dale is added to the victory display, each player in the game discards 1 hero they control. Until the end of the game, heroes cannot be healed or leave a player's discard pile.
+  502004:forced:1: Forced on the event mainQuestAbandoned (used from the victory display)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - choose hero (you control)
+      - discard the picked card
+    - every hero in play, now and entering play later while the effect lasts: stat cannotBeHealed 1, until the end of the game
+    - the table: stat heroesDiscardLocked 1, until the end of the game
+
+## 502005 Erebor
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+502005:A:1 (front): When Revealed: Set Gate of Erebor aside, out of play. If there are 1 or 2 players in the game, add 1 Iron Hills Reinforcements to this stage's staging area. Remove all remaining copies of Iron Hills Reinforcements in the encounter deck from the game and shuffle the encounter deck.
+  502005:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if the number of player (any player controls) is at least 1 and at most 2: one set-aside card with code 502008 joins the staging area (it is not revealed)
+    - shuffle the encounter deck
+
+502005:B:1: Siege.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+502005:B:2 (back): During the quest phase, characters at this stage get +1 Defense.
+  502005:constant:1: Constant
+    only if it is the Quest phase
+    - each character (any player controls) at the stage of this card, whichever stage the acting player is at (a location or enemy: its staging area, its active location, the enemies engaged with its players; a character or player: those at that stage): stat defense 1, while this card is in play
+
+502005:B:3 (back): Response: After the players quest successfully at this stage, add Gate of Erebor to this stage's staging area.
+  502005:response:1: Response after the players quest successfully
+    only if the players at the stage of this card quested successfully (heard once for each stage)
+    - one set-aside card with code 502009 joins the staging area (it is not revealed)
+
+502005:B:4 (back): Forced: When Erebor is abandoned, the players lose the game.
+  502005:forced:1: Forced on the event mainQuestAbandoned (used from the victory display)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players lose the game
+
+## 502006 Hold the North
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+502006:A:1 (front): Forced: After resolving the end of the round step at all of the stages, deal damage to each stage's main quest (from west to east) equal to the number of enemies in that stage's staging area. Then, deal 2 damage to the eastmost stage's main quest and place 1 progress token here.
+  502006:forced:1: Forced at the end of the round (resolves after the Forced effects on each of Dale Besieger, Erebor Besieger, Wainriders, City Walls, Easterling Supply Camp, Focused Onslaught in play)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - from the west, each main quest takes damage equal to the number of enemies in the staging area of its stage (a stage with no enemy deals 0 and still resolves; a main quest that should take damage and takes none, barred or canceled, leaves the step short for the "Then" steps after it)
+    - then, if every draw, every discard from a deck, every discard of resources and every ready this effect ran so far resolved in full: a draw or a discard that found fewer cards or tokens than it named, and a ready that did not happen (the card was ready already, or cannot ready), did not (what follows "then" is attempted only when they all did) (checked when this step runs, after the steps above; not tied to whether they did anything): 2 damage is dealt to the eastmost main quest (damage like any other: it can be canceled, and a main quest that cannot take damage takes none)
+    - then, if every draw, every discard from a deck, every discard of resources and every ready this effect ran so far resolved in full: a draw or a discard that found fewer cards or tokens than it named, and a ready that did not happen (the card was ready already, or cannot ready), did not (what follows "then" is attempted only when they all did) (checked when this step runs, after the steps above; not tied to whether they did anything): place 1 progress on this card
+
+502006:A:2 (front): If there are at least 8 progress tokens here and fewer enemies in play than remaining stages, the players win the game.
+  502006:triggered:1: Triggered (mandatory, not printed as Forced) on the event holdTheNorthHeld
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players win the game
+
+## 502007 Eastern Assault
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+502007:A:1 (front): Instead of each stage revealing cards during the staging step, the first player reveals 1+1 Per Player encounter cards.
+  502007:constant:1: Constant
+    (no instructions: the record only names the printed line, and the engine runs no step for it)
+
+502007:A:2 (front): If a main quest has at least 8+1 Per Player damage on it, abandon it.
+  502007:triggered:1: Triggered (mandatory, not printed as Forced) on the event mainQuestDamaged
+    only if the main quest the event is about holds at least 8 damage plus 1 for each player in the game
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the main quest the answered event is about is abandoned (alep.abandoning-a-main-quest): its enemies move west, its locations are discarded and the players' threat rises, its players move west, its objectives and attachments leave, and the quest goes to the victory display and the stage is gone
+
+502007:A:3 (front): Forced: After a player card effect cancels an encounter card effect at any stage, deal 1 damage to the eastmost stage's main quest.
+  502007:forced:1: Forced on the event whenRevealedCanceled
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - 1 damage is dealt to the eastmost main quest (damage like any other: it can be canceled, and a main quest that cannot take damage takes none)
+  502007:forced:2: Forced on the event shadowCanceled
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - 1 damage is dealt to the eastmost main quest (damage like any other: it can be canceled, and a main quest that cannot take damage takes none)
+
+502007:B:1 (back): Instead of each stage revealing cards during the staging step, the first player reveals 1+1 Per Player encounter cards.
+  502007:constant:2: Constant
+    (no instructions: the record only names the printed line, and the engine runs no step for it)
+
+502007:B:2 (back): If a main quest has at least 10+1 Per Player damage on it, abandon it.
+  502007:triggered:2: Triggered (mandatory, not printed as Forced) on the event mainQuestDamaged
+    only if the main quest the event is about holds at least 10 damage plus 1 for each player in the game
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the main quest the answered event is about is abandoned (alep.abandoning-a-main-quest): its enemies move west, its locations are discarded and the players' threat rises, its players move west, its objectives and attachments leave, and the quest goes to the victory display and the stage is gone
+
+## 502008 Iron Hills Reinforcements
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+502008:A:1 (front): Iron Hills Reinforcements readies at the beginning of the refresh phase.
+  502008:forced:1: Forced when a phase begins
+    only if it is the Refresh phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - ready this card
+
+502008:A:2 (front): Action: Exhaust Iron Hills Reinforcements to (choose 1): place 2 progress on a location at this stage, heal 1 damage from the main quest, or move Iron Hills Reinforcements east or west. Any player at any stage can trigger this effect.
+  502008:action:1: Action (cost: exhaust this card; any player may use it)
+    who acts: any player may trigger it; the acting player is the one who does
+    - the acting player chooses one of:
+      * option "progress" (only if there is a location (any player controls) at the stage of this card, whichever stage the acting player is at (a location or enemy: its staging area, its active location, the enemies engaged with its players; a character or player: those at that stage) to choose):
+        - choose location (any player controls) at the stage of this card, whichever stage the acting player is at (a location or enemy: its staging area, its active location, the enemies engaged with its players; a character or player: those at that stage)
+        - place 2 progress on the picked card
+      * option "heal" (only if the main quest at the stage of this card holds damage):
+        - 1 damage is healed from the main quest at the stage of this card
+      * option "east" (only if a stage is in play east of the stage of this card):
+        - this card moves east: it is added to the nearest staging area in play on that side of its stage (at the end of the line nothing happens)
+      * option "west" (only if a stage is in play west of the stage of this card (of the attacking enemy when the record names it)):
+        - this card moves west: it is added to the nearest staging area in play on that side of its stage (at the end of the line nothing happens)
+
+## 502009 Gate of Erebor
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+502009:A:1 (front): Response: After an enemy enters this stage's staging area, deal 1 damage to that enemy.
+  502009:response:1: Response after an encounter card is added to the staging area (heard about enemy (any player controls))
+    only if the card the event is about lies at the stage of this card
+    - deal 1 damage to the card the event is about
+
+502009:A:2 (front): Response: When X damage would be dealt to Erebor, deal X damage to 1 hero you control instead. Any player at this stage may trigger this effect.
+  502009:response:2: Response after a card takes damage (any player may use it)
+    only if all of: (the damage the event announces is to the main quest at the stage of this card) and (the player who triggers it is at the stage of this card (only such a player is offered it))
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the damage just dealt damage is healed from the main quest at the stage of this card
+    - choose hero (you control)
+    - deal the damage just dealt damage to the picked card
+
+## 502010 Dale Besieger
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+502010:A:1: Toughness 2.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+502010:A:2 (front): Forced: At the end of the round, deal 1 damage to the main quest.
+  502010:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - 1 damage is dealt to the main quest at the stage of this card (damage like any other: it can be canceled, and a main quest that cannot take damage takes none)
+
+502010:A:3 (front): Response: When Dale Besieger is destroyed, remove it from the game and heal 1 damage from the main quest of the stage it was at.
+  502010:response:1: Response after an enemy is destroyed (heard about this card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - 1 damage is healed from the main quest at the stage of this card
+    - this card is removed from the game
+
+## 502011 Erebor Besieger
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+502011:A:1: Toughness 2.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+502011:A:2 (front): Forced: At the end of the round, deal 1 damage to the main quest.
+  502011:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - 1 damage is dealt to the main quest at the stage of this card (damage like any other: it can be canceled, and a main quest that cannot take damage takes none)
+
+502011:A:3 (front): Response: When Erebor Besieger is destroyed, remove it from the game and heal 1 damage from the main quest of the stage it was at.
+  502011:response:1: Response after an enemy is destroyed (heard about this card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - 1 damage is healed from the main quest at the stage of this card
+    - this card is removed from the game
+
+## 502012 Rhûn Vanguard
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+502012:A:1 (front): While in a staging area, Rhûn Vanguard gains: "Forced: After an enemy with a name other than Rhûn Vanguard enters this stage's staging area, Rhûn Vanguard moves west."
+  502012:forced:1: Forced after an encounter card is added to the staging area (heard about enemy (any player controls) not named "Rhûn Vanguard")
+    only if all of: (this card is in the staging area) and (the card the event is about lies at the stage of this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card moves west: it is added to the nearest staging area in play on that side of its stage (at the end of the line nothing happens)
+
+502012:A:2 (shadow): Shadow: Either engage Rhûn Vanguard or add it to the eastmost staging area.
+  502012:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "engage":
+        - the shadow card this is, an enemy, leaves its attacker and engages the player the attack is against; it enters play there
+      * option "east":
+        - this card is added to the staging area of the stage of the eastmost main quest (not revealed)
+
+## 502013 Wainriders
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+502013:A:1 (front): Forced: After Wainriders enters a staging area, deal 1 damage to the main quest.
+  502013:forced:1: Forced after an encounter card is added to the staging area (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - 1 damage is dealt to the main quest at the stage of this card (damage like any other: it can be canceled, and a main quest that cannot take damage takes none)
+
+502013:A:2 (front): Forced: At the end of the round, if Wainriders is in a staging area, it moves west.
+  502013:forced:2: Forced at the end of the round
+    only if this card is in the staging area
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - this card moves west: it is added to the nearest staging area in play on that side of its stage (at the end of the line nothing happens)
+
+## 502014 Rhûn Rearguard
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+502014:A:1 (front): X is the stage number of the main quest.
+  502014:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat threat the number of the main quest at the stage of this card (2 The Eastern Defenses to 5 Erebor; for an enemy engaged with a player, the stage of that player), while this card is in play
+    - this card: stat attack the number of the main quest at the stage of this card (2 The Eastern Defenses to 5 Erebor; for an enemy engaged with a player, the stage of that player), while this card is in play
+    - this card: stat defense the number of the main quest at the stage of this card (2 The Eastern Defenses to 5 Erebor; for an enemy engaged with a player, the stage of that player), while this card is in play
+
+## 502015 Balchoth Avenger
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+502015:A:1 (front): Forced: After Balchoth Avenger attacks and damages a character you control, choose 1: Balchoth Avenger moves west, or deal 4 damage to 1 hero you control.
+  502015:forced:1: Forced on the event attackDamagedCharacter (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player chooses one of:
+      * option "west" (only if a stage is in play west of the stage of this card (of the attacking enemy when the record names it)):
+        - this card moves west: it is added to the nearest staging area in play on that side of its stage (at the end of the line nothing happens)
+      * option "damage" (only if there is a hero (you control) to choose):
+        - choose hero (you control)
+        - deal 4 damage to the picked card
+
+## 502016 Easterling Archer
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+502016:A:1 (front): Archery X. (Must be assigned to characters at this stage.)
+  502016:constant:1: Constant (record also names 502016:A:2)
+    - this card: stat archeryBonus (archery added to the total at its stage: from a card in the staging area, at its stage; from a player's stat, at that player's stage until the modifier ends) the number of the main quest at the stage of this card (2 The Eastern Defenses to 5 Erebor; for an enemy engaged with a player, the stage of that player), while this card is in play
+
+502016:A:2 (front): X is the stage number of the main quest.
+  502016:constant:1: Constant (record also names 502016:A:1)
+    - this card: stat archeryBonus (archery added to the total at its stage: from a card in the staging area, at its stage; from a player's stat, at that player's stage until the modifier ends) the number of the main quest at the stage of this card (2 The Eastern Defenses to 5 Erebor; for an enemy engaged with a player, the stage of that player), while this card is in play
+
+502016:A:3 (shadow): Shadow: Deal X damage among characters you control. X is the stage number of the main quest.
+  502016:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player assigns the number of the main quest at the stage of this card (2 The Eastern Defenses to 5 Erebor; for an enemy engaged with a player, the stage of that player) damage among the character (you control), one at a time
+
+## 502017 Esgaroth
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+502017:A:1 (front): Travel: Reveal 1 encounter card.
+  502017:travel:1: Travel
+    - the first player reveals an encounter card
+
+502017:A:2 (front): Response: After Esgaroth is explored as the active location, add it to the victory display. Then, The Riverlands cannot take damage until the beginning of the next round.
+  502017:response:1: Response on the event activeExplored (heard about this card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card is added to the victory display
+    - the main quest 502003 takes no damage until the players choose their stages in the next round
+
+## 502018 Ravenhill
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+502018:A:1 (front): Travel: Reveal 1 encounter card.
+  502018:travel:1: Travel
+    - the first player reveals an encounter card
+
+502018:A:2 (front): Response: When Ravenhill is explored as the active location, add it to the victory display. Then, heal 1 damage from each main quest.
+  502018:response:1: Response on the event activeExplored (heard about this card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card is added to the victory display
+    - 1 damage is healed from each main quest, from the west
+
+502018:A:3 (shadow): Shadow: Choose a main quest and heal 1 damage from it.
+  502018:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - 1 damage is healed from a main quest the acting player chooses
+
+## 502019 City Walls
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+502019:A:1 (front): Forced: At the end of the round, deal 1 damage to City Walls. Then, if City Walls has 3 damage on it, discard it and deal 2 damage to Dale.
+  502019:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - deal 1 damage to this card
+    - then, if this card holds at least 3 damage (checked when this step runs, after the steps above; not tied to whether they did anything): 2 damage is dealt to the main quest 502004 (damage like any other: it can be canceled, and a main quest that cannot take damage takes none)
+    - then, if this card holds at least 3 damage (checked when this step runs, after the steps above; not tied to whether they did anything): discard this card
+
+502019:A:2 (shadow): Shadow: Either deal 1 damage to the main quest or the attacking enemy gets +2 Attack.
+  502019:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "damage":
+        - 1 damage is dealt to the main quest at the stage of this card (damage like any other: it can be canceled, and a main quest that cannot take damage takes none)
+      * option "attack":
+        - the attacking enemy: stat attack 2, until the end of the attack
+
+## 502020 Easterling Supply Camp
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+502020:A:1 (front): Forced: At the end of the round, deal 1 damage to The Eastern Defenses.
+  502020:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - 1 damage is dealt to the main quest 502002 (damage like any other: it can be canceled, and a main quest that cannot take damage takes none)
+
+502020:A:2 (front): Response: After Easterling Supply Camp is explored, heal 2 damage from The Eastern Defenses.
+  502020:response:1: Response on the event locationExplored (heard about this card)
+    - 2 damage is healed from the main quest 502002
+
+## 502021 The River Running
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+502021:A:1 (front): When Revealed: Deal 1 damage to The Riverlands. Deal it 1 additional damage for each other copy of The River Running in The Riverlands' staging area.
+  502021:whenRevealed:1: When revealed
+    - the number of other copies of this card's title in the staging area of its stage + 1 damage is dealt to the main quest 502003 (damage like any other: it can be canceled, and a main quest that cannot take damage takes none)
+
+502021:A:2 (front): Travel: Discard 1 random card from the hand of each player at this stage.
+  502021:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when some player's hand holds fewer cards than they must discard
+    - for each player at this stage (the staging area holding this card, or the stage this card is attached to; every player before the areas are separate), first player first:
+      - the acting player discards 1 random card(s) from hand
+
+502021:A:3 (shadow): Shadow: Deal 1 damage to the eastmost main quest.
+  502021:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - 1 damage is dealt to the eastmost main quest (damage like any other: it can be canceled, and a main quest that cannot take damage takes none)
+
+## 502022 Eaves of Mirkwood
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+502022:A:1 (front): Travel: Choose a main quest and deal 1 damage to it.
+  502022:travel:1: Travel
+    - 1 damage is dealt to a main quest the acting player chooses (damage like any other: it can be canceled, and a main quest that cannot take damage takes none)
+
+502022:A:2 (front): Forced: After Eaves of Mirkwood leaves play from the staging area, deal 2 damage among main quests in play.
+  502022:forced:1: Forced on the event leftStagingArea (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - 2 damage is dealt among the main quests in play: the acting player chooses the main quest for each point, one main quest may take them all (no even share)
+
+## 502023 The Desolation of Smaug
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+502023:A:1 (front): Forced: After another location enters this stage's staging area, deal 1 damage to The Riverlands. A player at this stage may discard an ally they control to cancel this effect.
+  502023:forced:1: Forced after an encounter card is added to the staging area (heard about location (any player controls) other than this card)
+    only if the card the event is about lies at the stage of this card
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player at this stage (the staging area holding this card, or the stage this card is attached to; every player before the areas are separate), first player first:
+      - the acting player chooses one of:
+        * option "cancel" (only if there is a ally (you control) to choose):
+          - choose ally (you control)
+          - discard the picked card
+          - the effect being resolved is canceled: nothing after this resolves
+        * option "keep":
+    - 1 damage is dealt to the main quest 502003 (damage like any other: it can be canceled, and a main quest that cannot take damage takes none)
+
+502023:A:2 (shadow): Shadow: Deal 1 damage to either the defending character or the main quest.
+  502023:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "defender":
+        - deal 1 damage to the defender
+      * option "quest":
+        - 1 damage is dealt to the main quest at the stage of this card (damage like any other: it can be canceled, and a main quest that cannot take damage takes none)
+
+## 502024 City Gates
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+502024:A:1 (front): Response: After City Gates is explored, 1 player at this stage may spend 1 resource to place 1 resource token on Dale. The next time Dale would take damage, remove that resource token to decrease the damage dealt to Dale by 1.
+  502024:response:1: Response on the event locationExplored (heard about this card; cost: pay 1 resource(s); any player may use it)
+    only if the player who triggers it is at the stage of this card (only such a player is offered it)
+    - 1 resource token is placed on the main quest 502004; the next time it would take damage, the token is removed and the damage is 1 less
+
+## 502025 City Streets
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+502025:A:1 (front): When Revealed: Deal 1 damage to Dale.
+  502025:whenRevealed:1: When revealed
+    - 1 damage is dealt to the main quest 502004 (damage like any other: it can be canceled, and a main quest that cannot take damage takes none)
+
+502025:A:2 (shadow): Shadow: Defending character uses its Attack instead of its Defense for this attack.
+  502025:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the defender: stat defenseFromAttack (the defending character uses its Attack in place of its Defense for this attack) 1, until the end of the attack
+
+## 502026 Treasure Hoard
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+502026:A:1 (front): Response: When Treasure Hoard is explored as the active location, attach it to Erebor. Counts as an attachment with the text: "Response: After questing successfully at this stage, each player at this stage adds 2 resources to the pool of 1 hero they control."
+  502026:response:1: Response on the event activeExplored (heard about this card)
+    - this card attaches to the main quest 502005
+  502026:response:2: Response after the players quest successfully
+    only if all of: (this card is attached to a card) and (the players at the stage of this card quested successfully (heard once for each stage))
+    - for each player at this stage (the staging area holding this card, or the stage this card is attached to; every player before the areas are separate), first player first:
+      - choose hero (you control)
+      - add 2 resources to the picked card
+
+502026:A:2 (shadow): Shadow: Add 2 resources to the pool of a hero you control.
+  502026:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose hero (you control)
+    - add 2 resources to the picked card
+
+## 502027 Lonely Mountain Armoury
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+502027:A:1 (front): Response: When Lonely Mountain Armoury is explored as the active location, attach it to Erebor. Counts as an attachment with the text: "During the combat phase, characters at this stage get +1 Attack and +1 Defense."
+  502027:response:1: Response on the event activeExplored (heard about this card)
+    - this card attaches to the main quest 502005
+  502027:constant:1: Constant
+    only if all of: (this card is attached to a card) and (it is the Combat phase)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each character (any player controls) at the stage of this card, whichever stage the acting player is at (a location or enemy: its staging area, its active location, the enemies engaged with its players; a character or player: those at that stage): stat attack 1, while this card is in play
+    - each character (any player controls) at the stage of this card, whichever stage the acting player is at (a location or enemy: its staging area, its active location, the enemies engaged with its players; a character or player: those at that stage): stat defense 1, while this card is in play
+
+502027:A:2 (shadow): Shadow: Deal 2 damage to the attacking enemy.
+  502027:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - deal 2 damage to the attacking enemy
+
+## 502028 Flanked!
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+502028:A:1 (front): When Revealed: Discard cards from the encounter deck until an enemy is discarded. Add that enemy to either Erebor's staging area or Dale's staging area.
+  502028:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty; that card becomes the picked card
+    - the first player chooses one of:
+      * option "erebor":
+        - the picked card is added to the staging area of the stage of the main quest 502005 (not revealed)
+      * option "dale" (only if the main quest 502004 is in play):
+        - the picked card is added to the staging area of the stage of the main quest 502004 (not revealed)
+
+502028:A:2 (shadow): Shadow: After this attack, the attacking enemy either moves west or makes an additional attack against you.
+  502028:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - the acting player chooses one of:
+        * option "west" (only if a stage is in play west of the stage of the attacking enemy):
+          - the attacking enemy moves west: it is added to the nearest staging area in play on that side of its stage (at the end of the line nothing happens)
+        * option "attack":
+          - the attacking enemy attacks again, the player it is engaged with (the defending player; an additional attack), dealt a new shadow card after its old ones are discarded
+
+## 502029 The North Burns
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+502029:A:1 (front): When Revealed: Deal 3 damage among main quests in play (spread as evenly as possible). At least 1 damage must be assigned to the eastmost main quest. This effect cannot be canceled.
+  502029:whenRevealed:1: When revealed (cannot be canceled while the number of hero (any player controls) is at least 0)
+    - 3 damage is dealt among the main quests in play, as evenly as possible, at least 1 to the eastmost one; the acting player chooses where what is left goes
+
+502029:A:2 (shadow): Shadow: Deal 1 damage to the main quest. This effect cannot be canceled.
+  502029:shadow:1: Shadow (cannot be canceled while the number of hero (any player controls) is at least 0)
+    who acts: the acting player is the defending player (the player the attack is against)
+    - 1 damage is dealt to the main quest at the stage of this card (damage like any other: it can be canceled, and a main quest that cannot take damage takes none)
+
+## 502030 Driven by the Eye
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+502030:A:1 (front): When Revealed: Discard cards from the encounter deck until an enemy is discarded. Reveal that enemy. Then, starting with the westmost quest stage, the enemy in each staging area with the lowest engagement cost moves west.
+  502030:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty; that card becomes the picked card
+    - the picked card is revealed by the acting player as an encounter card, wherever it lies: Surge and Doomed, When Revealed effects and the Responses to a reveal resolve, and it ends where its type puts it (nothing with no card picked)
+    - then, if every draw, every discard from a deck, every discard of resources and every ready this effect ran so far resolved in full: a draw or a discard that found fewer cards or tokens than it named, and a ready that did not happen (the card was ready already, or cannot ready), did not (what follows "then" is attempted only when they all did) (checked when this step runs, after the steps above; not tied to whether they did anything): from the westmost stage, the enemy in each staging area with the lowest engagement cost moves west (the first player chooses among a tie)
+
+502030:A:2 (shadow): Shadow: If there are no enemies in the eastmost staging area, reveal an encounter card.
+  502030:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if no enemy is in the staging area of the eastmost stage: the first player reveals an encounter card
+
+## 502031 Fight or Flight
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+502031:A:1: Doomed 1.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+502031:A:2 (front): When Revealed: Each player in the game must choose: either deal 1 damage to each exhausted character you control, or deal 1 damage to your stage's main quest.
+  502031:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "exhausted":
+          - for each exhausted character (you control):
+            - deal 1 damage to the picked card
+        * option "quest":
+          - 1 damage is dealt to the main quest at the stage the acting player is at (damage like any other: it can be canceled, and a main quest that cannot take damage takes none)
+
+## 502032 Focused Onslaught
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+502032:A:1 (front): While attached to a quest, counts as a Condition attachment with the text: "Forced: At the end of the round, deal 1 damage to the attached quest."
+  502032:forced:1: Forced at the end of the round
+    only if this card is attached to a card
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - 1 damage is dealt to the main quest at the stage of this card (damage like any other: it can be canceled, and a main quest that cannot take damage takes none)
+
+502032:A:2 (front): When Revealed: Attach Focused Onslaught to the eastmost main quest without a copy of Focused Onslaught attached.
+  502032:whenRevealed:1: When revealed
+    - this card attaches to the eastmost main quest that holds no copy of this card (none: it stays where it is)
+
+502032:A:3 (shadow): Shadow: Resolve this card's "when revealed" effect.
+  502032:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the When Revealed effects of this card resolve as if it had just been revealed
+
+## 502033 News from the South
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+502033:A:1 (front): When Revealed: If Erebor is the only main quest in play, all enemies in play get –2 Attack and –2 Defense until the end of the round. Otherwise, News from the South gains doomed 2 and surge.
+  502033:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if Erebor is the only main quest in play: every enemy in play, staged or engaged, now and entering later while the effect lasts: stat attack minus 2, until the end of the round
+    - then, if Erebor is the only main quest in play (checked when this step runs, after the steps above; not tied to whether they did anything): every enemy in play, staged or engaged, now and entering later while the effect lasts: stat defense minus 2, until the end of the round
+    - then, if not (Erebor is the only main quest in play) (checked when this step runs, after the steps above; not tied to whether they did anything): each player raises their threat by 2 from the doomed keyword this card gains (doomedRaised is announced for each)
+    - then, if not (Erebor is the only main quest in play) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
+
+(rendered pieces: 334 by template, 0 as JSON)

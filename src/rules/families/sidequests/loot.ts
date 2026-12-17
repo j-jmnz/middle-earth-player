@@ -14,6 +14,7 @@ import type { ScenarioState } from "../../core/state.ts";
 import { updateCard } from "../../core/state.ts";
 import { moveCard, spawn } from "../../core/zones.ts";
 import type { Focus } from "../index.ts";
+import { compareText } from "../../core/compare.ts";
 
 // BuildLootDeck: the seat's loot deck is made from the cards it chose, shuffled together and set aside under the contract. With more
 // candidates than the deck's size ("Choose 14", 22024:A:2), the player leaves one out at a time, asked again with the answer
@@ -31,7 +32,7 @@ export function buildLootDeck(state: ScenarioState, instruction: Extract<Instruc
   // Nobody to ask (no effect frame): the first cards of the shuffled deck are kept.
   const data = topFrame(next)?.data;
   if (data?.kind !== "effect") return withLootDeck(next, focus.seat, deck.slice(0, instruction.size));
-  const options = [...deck].sort((a, b) => (next.cards[a]?.code ?? "").localeCompare(next.cards[b]?.code ?? "") || a.localeCompare(b));
+  const options = [...deck].sort((a, b) => compareText(next.cards[a]?.code ?? "", next.cards[b]?.code ?? "") || compareText(a, b));
   // The target wait askTarget opens (windows/choices.ts), built here: that module reads the family list this family is part of.
   const item = { instruction, seat: focus.seat, chosen: null, cause: currentCause(steps, UNATTRIBUTED) };
   const waiting = patchTop(next, { data: { ...data, wait: { kind: "target", item } } });

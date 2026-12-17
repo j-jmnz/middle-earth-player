@@ -1,6 +1,6 @@
 // Rules: rr.first-player (data/rules/entries.json). One effect instruction in words, as a branch of a Choose reads it ("Remove 2 progress from the quest", "Deal 1 damage to the attached card"): the core verbs here, every family's words
 // after them. The words describe the effect record's instructions; the reducer still decides what each one does. choice.ts words a whole branch and a Pick with it.
-import type { Amount, Instruction } from "../../catalog/boundary.ts";
+import type { Amount, Instruction, PickSpec } from "../../catalog/boundary.ts";
 import { questProgressMoved } from "../../rules/interpret/verbs.ts";
 import { lastPicked } from "../../rules/interpret/player-verbs.ts";
 import type { ScenarioState } from "../../rules/engine/reduce.ts";
@@ -11,7 +11,7 @@ import { attackWords } from "./attack.ts";
 import { southWords } from "./scenarios/south.ts";
 import { moriaWords } from "./scenarios/moria.ts";
 import { burdenWords } from "./scenarios/burden.ts";
-import { capital } from "./list.ts";
+import { article, capital, cardTypeNoun, filterNoun, untilTail } from "./list.ts";
 import { miscWords } from "./misc.ts";
 import { playWords } from "./play.ts";
 import { dungeonWords } from "./scenarios/dungeon.ts";
@@ -49,8 +49,52 @@ export const PICK_NOUNS: Readonly<Record<string, string>> = { hero: "hero", ally
 // The decks beside the encounter deck a record names (src/rules/core/piles.ts NAMED_PILES), as a sentence says them.
 const PILE_NAMES = { caves: "Caves", evilCreatures: "Evil Creatures", spiders: "Spiders of Mirkwood", orcs: "Orcs", sideQuests: "side quest", harad: "Harad", greatSpider: "Great Spider", angmarOrcs: "Orc", powerOfMordor: "Power of Mordor", smaug: "Smaug", raven: "Raven", investigation: "Investigation" } as const;
 
-export function article(noun: string): string {
-  return /^[aeiou]/i.test(noun) ? `an ${noun}` : `a ${noun}`;
+
+// Whose pile a pick takes from: "your" only when the pick is of the player's own cards ("a card in any player's hand", 901606:A:1).
+const PILE_WORDS = { hand: "hand", deck: "deck", discard: "discard pile" } as const;
+function pileWords(pick: PickSpec): string {
+  const pile = pick.from === "hand" || pick.from === "deck" || pick.from === "discard" ? PILE_WORDS[pick.from] : null;
+  if (!pile) return "";
+  const owner = pick.control === "you" ? "your" : pick.control === "other" ? "another player's" : "any player's";
+  return `from ${owner} ${pile}`;
+}
+
+// Where an enemy or card stands: the staging area, engaged with a player, or both ("in the staging area or engaged with you", the schema's `staging`).
+function placeWords(pick: PickSpec): string {
+  const engaged = pick.engaged === "other" ? "engaged with another player" : pick.engaged === "you" ? "engaged with you" : "";
+  if (pick.stagingOnly === true) return "in the staging area";
+  return engaged && pick.staging === true ? `in the staging area or ${engaged}` : engaged;
+}
+
+// The filter keys the words below say. A holders filter with any other key (the attached hero, a Lost Island) keeps "each matching card", as the phrase would name more cards than it holds.
+const SAID_KEYS: ReadonlySet<string> = new Set(["type", "control", "trait", "traits", "notTraits", "names", "unique", "nonUnique", "committed", "staging", "stagingOnly", "engaged", "maxCost", "who"]);
+
+/** A pick's filter as a noun phrase, so two branches that pick from different cards read apart (10140:A:1, 04059:A:1, 07006:A:1): "a Noldor hero",
+ * "Aragorn", "a non-unique Noldor character", "an Oathbreaker ally from your deck", "an enemy in the staging area". */
+function pickFilterWords(pick: PickSpec, kind: string): string {
+  if (pick.type === "player") return pick.control === "other" ? "another player" : article(kind);
+  const pile = pileWords(pick);
+  // A card in a pile is named by whose pile it is; one in play by who controls it (an enemy has no controller).
+  const controller = pile === "" && pick.control === "other" && pick.type !== "enemy" ? "another player controls" : "";
+  const where = [pile, placeWords(pick), controller].filter((part) => part !== "");
+  const suffix = where.length > 0 ? ` ${where.join(" ")}` : "";
+  if (pick.names) return `${pick.names.join(" or ")}${suffix}`;
+  return `${article(filterNoun(pick, kind))}${suffix}`;
+}
+
+/** The cards a stat change holds, from its filter: "each enemy", "each enemy engaged with you", "each Hobbit character you control" (Horn's Cry, 10088:A:1-2).
+ * Null when the filter holds a key these words do not say. */
+function holdersWords(pick: PickSpec): string | null {
+  if (Object.keys(pick).some((key) => !SAID_KEYS.has(key)) || pick.type === "player") return null;
+  // Shapes the words below do not say: a bare enemy filter holds only the engaged enemies (src/rules/interpret/pick.ts), "committed: false" the
+  // characters not on the quest, and a cost read from the table more cards than its words would name.
+  const bareEnemy = pick.type === "enemy" && pick.staging !== true && pick.stagingOnly !== true && pick.engaged == null;
+  if (bareEnemy || pick.committed === false || (pick.maxCost != null && typeof pick.maxCost !== "number")) return null;
+  const kind = PICK_NOUNS[pick.type] ?? "card";
+  const controller = pick.type === "enemy" ? "" : pick.control === "you" ? "you control" : pick.control === "other" ? "another player controls" : "";
+  const where = [placeWords(pick), controller].filter((part) => part !== "");
+  const suffix = where.length > 0 ? ` ${where.join(" ")}` : "";
+  return pick.names ? `${pick.names.join(" or ")}${suffix}` : `each ${filterNoun(pick, kind)}${suffix}`;
 }
 
 // A record's amount in words: its number, or X when the engine reads it.
@@ -80,9 +124,31 @@ function refWords(ref: string | undefined): string {
   }
 }
 
+/** A stat change's parts in words, shared by an instruction's words and a revealed card's line (store/reveal-words.ts): who gets it ("each enemy in the
+ * staging area", "this card"; null when its holders' filter holds a key these words do not say), the signed number (null for one the engine reads), the stat. */
+export type StatChange = { who: string | null; amount: string | null; stat: string };
+
+type ModifyStat = Extract<Instruction, { verb: "ModifyStat" }>;
+
+// The cards a group target names (effect-schema-stats.ts, target), in words; any other target is a card reference.
+const GROUP_WORDS: Readonly<Record<string, string>> = {
+  stagingCards: "each enemy and location in the staging area",
+  stagingLocations: "each location in the staging area",
+  questingCharacters: "each questing character",
+};
+
+/** The parts of a ModifyStat in words. */
+export function statChangeOf(instruction: ModifyStat): StatChange {
+  const stat = STAT_WORDS[instruction.stat] ?? instruction.stat;
+  const amount = typeof instruction.amount === "number" ? (instruction.amount >= 0 ? `+${instruction.amount}` : `${instruction.amount}`) : null;
+  const target = instruction.target === "picked" || instruction.target == null ? undefined : instruction.target;
+  const who = instruction.holders ? (instruction.holders.uncharted === true ? "each Lost Island in the staging area" : holdersWords(instruction.holders)) : (GROUP_WORDS[target ?? ""] ?? refWords(target));
+  return { who, amount, stat };
+}
+
 // The card a discount waits for, from its filter: "Lore ally" ("the next Lore card of that type", 05016:A:1), else "matching card".
 function nextCardWords(pick: Extract<Instruction, { verb: "ReduceNextCost" }>["pick"]): string {
-  const words = [pick.sphere ? capital(pick.sphere) : null, pick.trait ?? null, pick.cardType ? pick.cardType.replace("player-side-quest", "side quest") : null].filter((word) => word != null);
+  const words = [pick.sphere ? capital(pick.sphere) : null, pick.trait ?? null, pick.cardType ? cardTypeNoun(pick.cardType) : null].filter((word) => word != null);
   return pick.cardType ? words.join(" ") : "matching card";
 }
 
@@ -195,19 +261,16 @@ export function instructionWords(instruction: Instruction, game: ScenarioState, 
       // A resource icon held as a flag (Narvi's Belt): "the attached card gains a Leadership icon until the end of the phase".
       const icon = /^(leadership|lore|tactics|spirit)Icon$/.exec(instruction.stat)?.[1];
       if (icon) {
-        const until = instruction.until === "endOfPhase" ? " until the end of the phase" : instruction.until === "endOfRound" ? " until the end of the round" : "";
-        return `${refWords(instruction.target === "picked" || instruction.target == null ? undefined : instruction.target)} gains a ${capital(icon)} icon${until}`;
+        return `${refWords(instruction.target === "picked" || instruction.target == null ? undefined : instruction.target)} gains a ${capital(icon)} icon${untilTail(instruction.until)}`;
       }
       // A table flag with words of its own ("skip the planning phase"), shared with the quest advance screen (table-flags.ts).
       const flagged = FLAG_PHRASES[instruction.stat];
       if (flagged) return flagged;
       const flag = cavesFlagWords(instruction);
       if (flag) return flag;
-      const stat = STAT_WORDS[instruction.stat] ?? instruction.stat;
-      const amount = typeof instruction.amount === "number" ? (instruction.amount >= 0 ? `+${instruction.amount}` : `${instruction.amount}`) : "+X";
-      const until = instruction.until === "endOfPhase" ? " until the end of the phase" : instruction.until === "endOfRound" ? " until the end of the round" : "";
-      const who = instruction.holders ? (instruction.holders.uncharted === true ? "each Lost Island in the staging area" : "each matching card") : refWords(instruction.target === "picked" || instruction.target == null ? undefined : instruction.target);
-      return `${who === "it" ? "it gets" : `${who} gets`} ${amount} ${stat}${until}`;
+      const change = statChangeOf(instruction);
+      const who = change.who ?? "each matching card";
+      return `${who === "it" ? "it gets" : `${who} gets`} ${change.amount ?? "+X"} ${change.stat}${untilTail(instruction.until)}`;
     }
     case "Heal":
       return instruction.all ? `heal all damage on ${refWords(instruction.target)}` : `heal ${amountWords(instruction.amount)} damage on ${refWords(instruction.target)}`;
@@ -254,7 +317,7 @@ export function instructionWords(instruction: Instruction, game: ScenarioState, 
     case "HeroesGainResources":
       return `each hero ${instruction.who === "picked" ? "that player controls" : "you control"} gains ${amountWords(instruction.amount)} resource${amountWords(instruction.amount) === "1" ? "" : "s"}`;
     case "PlayFromHand":
-      return instruction.picked ? "play each of those cards from your hand" : "play a card from your hand";
+      return instruction.picked ? "play each of those cards from your hand" : `play ${article(instruction.pick?.cardType ? cardTypeNoun(instruction.pick.cardType) : "card")} from your hand`;
     case "Reattach":
       return "attach this card to another hero";
     case "LookAtEncounterTop":
@@ -298,10 +361,9 @@ export function instructionWords(instruction: Instruction, game: ScenarioState, 
     }
     case "Pick": {
       // A card out of play is named by its printed type when the pick asks for one ("choose an ally" from the deck).
-      const kind = instruction.pick.type === "card" && instruction.pick.cardType && instruction.pick.cardType !== "player-side-quest" ? instruction.pick.cardType : (PICK_NOUNS[instruction.pick.type] ?? "card");
-      // "A questing character" (41025:A:2): the pick is of the characters committed to the quest.
-      const noun = instruction.pick.committed === true ? `questing ${kind}` : kind;
-      return instruction.pick.mostDamaged ? `choose the ${noun} with the most damage on it` : `choose ${article(noun)}`;
+      const kind = instruction.pick.type === "card" && instruction.pick.cardType ? cardTypeNoun(instruction.pick.cardType) : (PICK_NOUNS[instruction.pick.type] ?? "card");
+      if (instruction.pick.mostDamaged) return `choose the ${instruction.pick.committed === true ? `questing ${kind}` : kind} with the most damage on it`;
+      return `choose ${pickFilterWords(instruction.pick, kind)}`;
     }
     case "RemoveFromQuest":
       return "remove it from the quest";

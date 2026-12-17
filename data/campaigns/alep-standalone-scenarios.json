@@ -1,0 +1,18 @@
+{
+  "id": "alep-standalone-scenarios",
+  "name": "ALeP standalone scenarios",
+  "origin": {
+    "publisher": "alep"
+  },
+  "scenarios": [
+    "the-scouring-of-the-shire",
+    "the-nine-are-abroad",
+    "the-siege-of-erebor"
+  ],
+  "kind": "cycle",
+  "later": [
+    "The Hobbit"
+  ],
+  "starterDecks": [],
+  "saga": false
+}

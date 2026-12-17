@@ -36,6 +36,7 @@ export function PaperChip({
   sphere,
   testID,
   stretch = false,
+  multiple = false,
 }: {
   label: string;
   selected: boolean;
@@ -43,13 +44,15 @@ export function PaperChip({
   sphere?: string;
   testID?: string;
   stretch?: boolean;
+  // One of several that can be on together (the sphere chips): a checkbox, not a radio.
+  multiple?: boolean;
 }) {
   const palette = usePalette();
   const mark = sphere ? markedSphere(sphere) : null;
   return (
     <Pressable
       testID={testID}
-      accessibilityRole="radio"
+      accessibilityRole={multiple ? "checkbox" : "radio"}
       accessibilityState={{ checked: selected }}
       aria-checked={selected}
       onPress={withSound(onPress, "ui.select")}

@@ -4,6 +4,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { syncConstants } from "../../../rules/interpret/constants.ts";
 import { legalIntents, legalTargets } from "../../../rules/engine/legal.ts";
+import { locationDamage } from "../../../rules/families/south/watcher.ts";
+import { senderOf } from "../../../rules/engine/sender.ts";
 import { modifiedStat } from "../../../rules/core/keywords.ts";
 import type { PlayerIntent, ReduceContext } from "../../../rules/engine/reduce.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
@@ -104,6 +106,16 @@ describe("shadow effects of The Ring Goes South", () => {
     expect(run.state.cards[sam]?.damage).toBe(0);
     expect(run.state.cards[first(run.state, "place")]?.damage).toBe(1);
     expect(run.state.cards[first(run.state, DOORS)]?.damage).toBe(0);
+  });
+
+  it("Regiments of Crows asks the defending seat, not the seat the action windows left active, to name the location online", () => {
+    const made = southTable(world, { stage: "142023", seats: 2, active: DOORS, second: "place", engaged: [{ code: "grunt", seat: 1 }] });
+    const state = syncConstants(made.state, made.ctx);
+    const attack = { enemyId: first(state, "grunt"), seat: 1, toLocation: true };
+    const asked = locationDamage({ ...state, activeSeat: 0, pendingAttack: attack }, attack, made.ctx, []);
+    expect(asked?.window?.kind).toBe("defense");
+    expect(asked?.activeSeat).toBe(1);
+    expect(senderOf(asked as ScenarioState)).toBe(1);
   });
 
   it("Regiments of Crows does nothing to a defended attack, and with no active location the damage goes on the hero", () => {

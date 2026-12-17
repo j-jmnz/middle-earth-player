@@ -19,8 +19,8 @@ import { decks, feats, runs, saves, settings, standaloneGames } from "../data/us
 
 type Db<TRun> = BaseSQLiteDatabase<"sync", TRun>;
 
-/** The settings rows that describe this computer, not the player's choices: the update check's answer, the web app's install notes and backup time, the picture cache and the run back-fill. */
-export const SKIPPED_SETTINGS: readonly string[] = ["update", "web", "pictures", "runs-backfill"];
+/** The settings rows that describe this computer, not the player's choices: the update check's answer and the place an update returns to, the web app's install notes and backup time, the picture cache and the run back-fill. */
+export const SKIPPED_SETTINGS: readonly string[] = ["update", "update-return", "web", "pictures", "runs-backfill"];
 
 export type DeviceChange = {
   /** The time of the last change the tables can show (ms since 1970), or null when there is none. */

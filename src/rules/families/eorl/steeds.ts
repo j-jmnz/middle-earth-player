@@ -5,6 +5,7 @@
 import type { PrintedCard } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { flagged, heldAmount, inPlay } from "../../core/state.ts";
+import { compareIds } from "../../core/compare.ts";
 
 export const WILD_STEEDS = "302052";
 export const CAPTURED_STEEDS = "302053";
@@ -54,7 +55,7 @@ export function received(state: ScenarioState, id: string): ScenarioState {
 export function enemiesInPlay(state: ScenarioState, cards: ReadonlyMap<string, PrintedCard>, stagingOnly = false): string[] {
   return Object.values(state.cards)
     .filter((card) => (card.zone === "staging" || (!stagingOnly && card.zone === "engaged")) && cards.get(card.code)?.type === "enemy")
-    .sort((left, right) => left.enteredPlay - right.enteredPlay || left.id.localeCompare(right.id, undefined, { numeric: true }))
+    .sort((left, right) => left.enteredPlay - right.enteredPlay || compareIds(left.id, right.id))
     .map((card) => card.id);
 }
 

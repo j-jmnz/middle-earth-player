@@ -1,5 +1,6 @@
 // Rules: rr.attachment-cards, rr.surge, rr.doomed-x, rr.immune, mec109.immune-to-player-card-effects, hob.immune-to-player-card-effects, rr.ranged, rr.sentinel, mec109.peril, mec109.indestructible, hob.indestructible, mec109.toughness (data/rules/entries.json). What a card's keywords and flags say about it: Toughness, blank text, Immune, Indestructible, Unique and the keywords a card prints or gains.
 import { textBlank } from "../families/attachments/hold.ts";
+import { regionImmune } from "../families/alep-standalone/regions/hooks.ts";
 import { effectSeat, mastersIgnores, shieldedFrom, type By } from "../families/player-objectives/immunity.ts";
 import { keywordsKept } from "../families/angmar/blank.ts";
 import { isPlayerCard, printedOf, type PrintedCard } from "./printed.ts";
@@ -28,7 +29,7 @@ export function printedKeywordsBlank(state: ScenarioState, id: string, cards: Re
 // Immune to player card effects: printed, or gained while a card says so (`immuneToPlayerCards`, families/nightmare.ts, 906201:A:2).
 // `source` is the printed player card whose effect it is, when known: "Immune to non-Fellowship player card effects" (`immuneToNonFellowship`, 144075:A:1) lets a Fellowship card's effect through. Every path a player card's effect takes (a pick, an attachment host, damage, the enemy list) asks this one predicate.
 export function playerCardEffectCanChoose(printed: PrintedCard, state?: ScenarioState, id?: string, source?: PrintedCard | null, by?: By): boolean {
-  if (state && id && shieldedFrom(state, id, by)) return false;
+  if (state && id && (shieldedFrom(state, id, by) || regionImmune(state, id, printed))) return false;
   const lifted = state != null && mastersIgnores(state, printed, effectSeat(state, by));
   if (state && id && ((!lifted && flagged(state, id, "immuneToPlayerCards")) || flagged(state, id, "immuneToCardEffects"))) return false;
   if (state && id && source && isPlayerCard(source) && source.sphere !== "fellowship" && flagged(state, id, "immuneToNonFellowship")) return false;

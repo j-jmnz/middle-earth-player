@@ -2,6 +2,7 @@
 import { limited, signedIn } from "./auth.ts";
 import type { Env } from "./env.ts";
 import { fail, json, readObject } from "./http.ts";
+import { retirePostsOf } from "./table-post.ts";
 import { accountRows, providersOf } from "./store-accounts.ts";
 import { foldFeats, foldPrinted } from "./store-feats.ts";
 import { allMessages, foldPosts, shadowedPosts } from "./store-posts.ts";
@@ -35,6 +36,7 @@ export const join = signedIn(async (call) => {
   const moves = theirs.results.filter((row) => !have.has(row.provider)).map((row) => env.DB.prepare("UPDATE identities SET account_id = ? WHERE provider = ? AND provider_id = ?").bind(session.accountId, row.provider, row.provider_id));
   // The posts of the other account that this account's post of the same item shadows lose their row below, so their messages are deleted (best effort: the bot may be down).
   const shadowed = await shadowedPosts(env.DB, from, session.accountId);
+  await retirePostsOf(env, from).catch(() => undefined);
   // The identities left on the other account (a provider this account has) are deleted with it.
   await env.DB.batch([foldFeats(env.DB, from, session.accountId), ...foldPrinted(env.DB, from, session.accountId, keep), foldPosts(env.DB, from, session.accountId), ...moves, ...accountRows(env.DB, from)]);
   call.after(removeMessages(env, shadowed));
@@ -72,6 +74,7 @@ async function removeMessages(env: Env, messages: { channelId: string; messageId
  */
 export const deleteAccount = signedIn(async ({ env, session, after }) => {
   const messages = await allMessages(env.DB, session.accountId);
+  await retirePostsOf(env, session.accountId).catch(() => undefined);
   await deleteFiles(env, session.accountId);
   await env.DB.batch(accountRows(env.DB, session.accountId));
   await deleteFiles(env, session.accountId);

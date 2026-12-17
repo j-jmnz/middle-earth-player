@@ -70,7 +70,7 @@ export type MainAction = { label: "Download" | "Pause" | "Resume"; does: "start"
 /**
  * The row's one main button, named for its state: Download, Pause, Resume. Download takes the whole group; Resume goes on with the group as it is kept, so a campaign kept for its first scenarios
  * resumes those (controller.ts: startGroup, resumeGroup). None on a row that is ready, and none while Download everything is on: that download is the mode's, and a row cannot be paused apart
- * from it. `offered` is false for a campaign the setting or the Collection does not let download (which.ts, `groupOffered`): it has no Download.
+ * from it. `offered` is false for a campaign the setting does not let download (which.ts, `groupOffered`): it has no Download.
  */
 export function mainAction(state: RowState, everything: boolean, offered = true): MainAction | null {
   if (state === "ready" || everything || !offered) return null;

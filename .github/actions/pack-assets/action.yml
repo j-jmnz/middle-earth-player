@@ -32,7 +32,7 @@ runs:
     # The newest cache under the prefix is restored when this key has none, a partial one from a failed run included.
     - id: key
       shell: bash
-      run: echo "scans=scans-${{ runner.os }}-${{ hashFiles('data/sources.json', 'scripts/build/pack-scans.ts', 'src/screens/art/crop.ts') }}" >> "$GITHUB_OUTPUT"
+      run: echo "scans=scans-${{ runner.os }}-${{ hashFiles('data/sources.json', 'scripts/build/pack-scans.ts', 'src/ui/art/crop.ts') }}" >> "$GITHUB_OUTPUT"
     - id: restore
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:

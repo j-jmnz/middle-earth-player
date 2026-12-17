@@ -264,9 +264,20 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 91, scenarios: "all", note: "Narya asks for its up to 2 allies in one choice: you choose the first ally, then the second, or Done to stop after one." },
   { version: 91, scenarios: "all", note: "Hold the Line asks for its up to 3 defenders in one choice: you choose them one after the other, or Done to stop." },
   { version: 92, scenarios: ["we-must-away-ere-break-of-day", "over-the-misty-mountains-grim", "foundations-of-stone"], note: "A player's attachment that Wind-whipped Rain or Washed Away! discards goes to its owner's discard pile, not to the encounter discard pile." },
+  { version: 93, scenarios: ["the-treachery-of-rhudaur"], note: "The Action of Decipher Ancient Texts can be used by any player while it lies in the staging area; it was not offered there before." },
+  { version: 94, scenarios: "all", note: "Déorwine plays his official erratum: while he defends, any player may spend 1 Leadership resource as a Response to cancel the shadow effect just turned face up, before it resolves." },
+  { version: 94, scenarios: "all", note: "Reforged plays its official erratum: it chooses only an Item attachment in a discard pile." },
+  { version: 95, scenarios: ["breaking-of-the-fellowship"], note: "Frodo's Choice brings back the Ring-bearer that The Company Divided removed from the game: it enters play ready under the control of the player who revealed Frodo's Choice, with its attachments and Frodo's Choice attached." },
+  { version: 96, scenarios: ["we-must-away-ere-break-of-day"], note: "Dawn Take You All removes only the Troll enemies and Sack cards in play: a Troll you defeated stays in the victory display and counts for your score." },
+  { version: 96, scenarios: ["the-scouring-of-the-shire"], note: "The Battle of Bywater removes only the Shirriff enemies in play and in the encounter deck: a Shirriff in the victory display stays there." },
+  { version: 97, scenarios: "all", note: "Bill the Pony costs 2 less when you control any Sam Gamgee, the Spirit ally too, also when Messenger of the King makes him a hero." },
+  { version: 98, scenarios: "all", note: "Caldara and the other cards that count heroes with a printed resource icon count an ally that has become a hero, like the Spirit ally Prince Imrahil once Caldara is in the discard pile." },
+  { version: 99, scenarios: ["helms-deep"], note: "When the players choose to advance to stage 2A at the Setup of Helm's Deep, stage 1B is bypassed: its When Revealed no longer puts an ally from each player's hand into play." },
+  { version: 100, scenarios: "all", note: "The Frodo Baggins hero who cancels an attack's damage can use his Response after he exhausts to defend: it exhausts whichever copy of The One Ring your game deals, in every saga scenario, not only the copy from his own box." },
+  { version: 101, scenarios: "all", note: "A card that goes on a threat dial, in a play area or in the staging area, like Favor of the Valar, can be put into play with Vilya, played from the hand by another card, or put into play after it is rescued from capture: it no longer goes to the bottom of the deck or stays where it is. A card with Guarded that Vilya puts into play, or that another card plays from your hand, is guarded first, as when you play it yourself." },
 ];
 
-export const ENGINE_VERSION = 92;
+export const ENGINE_VERSION = 101;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

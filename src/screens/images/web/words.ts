@@ -29,17 +29,9 @@ export function whichNote(which: Which, names: readonly string[], bytes: number,
   return w.whichNoteFanMade;
 }
 
-/** Why a campaign row has no Download, said in its size line; null while it has one (which.ts, `groupOffered`). A publisher with no set on in the Collection is the last case. */
-export function noDownloadLine(origin: string | null, which: Which, on: ReadonlySet<string>, w: Words = wordsNow()): string | null {
-  if (groupOffered(origin, which, on)) return null;
-  if (origin === null) return w.noDownloadDeck;
-  if (which === "official") return w.noDownloadOfficial;
-  return w.noDownloadNoSet;
-}
-
-/** Whether the row's only reason for no Download is that no set of its publisher is on in the Collection (its row then offers Open Collection). */
-export function needsSetOn(origin: string | null, which: Which, on: ReadonlySet<string>): boolean {
-  return origin !== null && which !== "official" && !on.has(origin);
+/** Why a campaign row has no Download, said in its size line; null while it has one (which.ts, `groupOffered`). Only an official campaign under Fan-made has none. */
+export function noDownloadLine(origin: string | null, which: Which, w: Words = wordsNow()): string | null {
+  return groupOffered(origin, which) ? null : w.noDownloadDeck;
 }
 
 // --- Storage (settings/web/storage-page.tsx) ---

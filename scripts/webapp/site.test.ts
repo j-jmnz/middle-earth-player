@@ -1,10 +1,12 @@
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import { CSP } from "../../desktop/serve.ts";
-import { ACCOUNT_SITE } from "../../desktop/policy.ts";
+import { ACCOUNT_SITE, STATS_SITE } from "../../desktop/policy.ts";
 import { ITALIAN_BUCKET } from "../../src/screens/images/language/files.ts";
 import { palette } from "../../src/screens/kit/palette.js";
-import { ASSET_FILE_LIMIT, assetsIgnore, dynamicPages, headersFile, HEADER_RULE_LIMIT, ICON_FILES, manifest, oversize, pagePatterns, SITE_HEADERS, WEBAPP_CSP, withHomeScreenTags, withViewportFit } from "./site.ts";
+import { ANDROID_PACKAGE, ASSET_FILE_LIMIT, assetLinks, assetsIgnore, dynamicPages, headersFile, HEADER_RULE_LIMIT, ICON_FILES, manifest, oversize, pagePatterns, ROOMS_SITE, SITE_HEADERS, WEBAPP_CSP, withHomeScreenTags, withInviteCard, withViewportFit, INVITE_PAGE_FILE } from "./site.ts";
 import { headersFor, parseHeadersFile } from "./headers-file.ts";
 
 describe("what the web app adds to the export for Cloudflare", () => {
@@ -21,7 +23,7 @@ describe("what the web app adds to the export for Cloudflare", () => {
     const directives = (policy: string) => new Map(policy.split("; ").map((each) => [each.split(" ")[0], each] as const));
     const web = directives(WEBAPP_CSP);
     const desktop = directives(CSP);
-    expect(web.get("connect-src")).toBe(`connect-src 'self' https://ringsdb.com ${ACCOUNT_SITE} ${ITALIAN_BUCKET}`);
+    expect(web.get("connect-src")).toBe(`connect-src 'self' https://ringsdb.com ${ACCOUNT_SITE} ${STATS_SITE} ${ROOMS_SITE} ${ITALIAN_BUCKET}`);
     expect(WEBAPP_CSP).not.toContain("github");
     expect(web.get("manifest-src")).toBe("manifest-src 'self'");
     expect(desktop.has("manifest-src")).toBe(false);
@@ -55,6 +57,17 @@ describe("what the web app adds to the export for Cloudflare", () => {
     expect(tagged).toContain('<link rel="apple-touch-icon" href="/apple-touch-icon.png"/></head>');
     expect(withHomeScreenTags(tagged)).toBe(tagged);
     expect(withHomeScreenTags("no head")).toBe("no head");
+  });
+
+  it("gives the invite page the tags of a link card, once, and names no table", () => {
+    expect(INVITE_PAGE_FILE).toBe("online/[code].html");
+    const tagged = withInviteCard("<html><head><title>x</title></head><body></body></html>");
+    expect(tagged).toContain('<meta property="og:title" content="You are invited to a table"/>');
+    expect(tagged).toContain('<meta property="og:description" content="Open the link to join a game of Middle-Earth Player."/>');
+    expect(tagged).toContain('<meta name="twitter:card" content="summary"/>');
+    expect(tagged).not.toMatch(/online\/|code/i);
+    expect(withInviteCard(tagged)).toBe(tagged);
+    expect(withInviteCard("no head")).toBe("no head");
   });
 
   it("links the manifest and sets the theme colour in each page", () => {
@@ -132,5 +145,34 @@ describe("a _headers file's blocks", () => {
     expect(headersFor(blocks, "/y").get("c")).toBe("4");
     expect(headersFor(blocks, "/y/z").get("c")).toBeNull();
     expect(headersFor(blocks, "/ay").get("c")).toBeNull();
+  });
+});
+
+describe("the Android app link's proof", () => {
+  const BARE = "ab".repeat(32);
+  const SHOWN = Array.from({ length: 32 }, () => "AB").join(":");
+  const entry = (text: string | null) => (JSON.parse(text ?? "[]") as { relation: string[]; target: { namespace: string; package_name: string; sha256_cert_fingerprints: string[] } }[])[0];
+
+  it("writes the certificate's fingerprint as colon-separated capitals, from either spelling the release prints", () => {
+    for (const given of [BARE, SHOWN, SHOWN.toLowerCase(), ` ${SHOWN}\n`]) {
+      const written = entry(assetLinks(given));
+      expect(written?.relation).toEqual(["delegate_permission/common.handle_all_urls"]);
+      expect(written?.target).toEqual({ namespace: "android_app", package_name: ANDROID_PACKAGE, sha256_cert_fingerprints: [SHOWN] });
+    }
+  });
+
+  it("writes nothing while no fingerprint is set, and refuses a value that is no fingerprint", () => {
+    expect(assetLinks(undefined)).toBeNull();
+    expect(assetLinks("")).toBeNull();
+    expect(() => assetLinks("abc")).toThrow(/SHA-256/);
+    expect(() => assetLinks("zz".repeat(32))).toThrow(/SHA-256/);
+  });
+
+  it("names the package and the host that app.json's intent filter opens", () => {
+    const android = (JSON.parse(readFileSync(new URL("../../app.json", import.meta.url), "utf8")) as { expo: { android: { package: string; intentFilters: { autoVerify: boolean; data: { scheme: string; host: string; pathPrefix: string }[] }[] } } }).expo.android;
+    expect(android.package).toBe(ANDROID_PACKAGE);
+    expect(android.intentFilters).toHaveLength(1);
+    expect(android.intentFilters[0]?.autoVerify).toBe(true);
+    expect(android.intentFilters[0]?.data).toEqual([{ scheme: "https", host: "ringsplayer.app", pathPrefix: "/online/" }]);
   });
 });

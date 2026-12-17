@@ -1,0 +1,594 @@
+{
+  "Title": "The Scouring of the Shire",
+  "Slug": "The-Scouring-of-the-Shire",
+  "Product": "The Scouring of the Shire",
+  "Number": 1,
+  "QuestCards": [
+    {
+      "Title": "Many Partings",
+      "Slug": "Many-Partings-TSotS",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Scouring-of-the-Shire/Many-Partings-1A.png",
+        "Stats": {
+          "StageNumber": "1A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Setup: Create the Sharkey deck (see insert). Set Saruman, Brandywine Gate, Three-Farthing Stone, and each encounter side quest aside, out of play. Shuffle the encounter deck.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "As they came out again into the open country at sundown they overtook an old man leaning on a staff, and he was clothed in rags of grey or dirty white, and at his heels went another beggar, slouching and whining.\n-Saruman, The Return of the King"
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Scouring-of-the-Shire/Many-Partings-1B.png",
+        "Stats": {
+          "StageNumber": "1B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Action: Exhaust a non-Fellowship hero and discard a resource token from its pool. Then, add 2 resources to the set-aside Saruman.\nAt the end of the planning phase, advance to the next quest stage.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "\u201CYou don\u0060t care what a beggar lacks, do you? For you have all you want, food and fine clothes, and the best weed for your pipes. Oh yes, I know! I know where it comes from. You would not give a pipeful to a beggar, would you?\u201D"
+      },
+      "CardSet": "The Scouring of the Shire",
+      "EncounterInfo": {
+        "EncounterSet": "The Scouring of the Shire",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "The Scouring of the Shire"
+        ],
+        "StageNumber": 1,
+        "StageLetter": "A"
+      },
+      "Number": 1,
+      "Quantity": 1,
+      "Artist": "Ted Nasmith",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "Escorted \u201CPrisoners\u201D",
+      "Slug": "Escorted-Prisoners-TSotS",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Scouring-of-the-Shire/Escorted-Prisoners-2A.png",
+        "Stats": {
+          "StageNumber": "2A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Make Brandywine Gate the active location and add Three-Farthing Stone to the staging area.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "After a brief encounter on the road with the disgraced Saruman, Frodo and his companions encounter resistance and hostility from the Shirriffs of the Shire. Side B: \u201CIt\u0060s the Chief\u0060s orders that you\u0060re to come along quiet. We\u0060re going to take you to Bywater and hand you over to the Chief\u0060s Men.\u201D\nThe Return of the King"
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Scouring-of-the-Shire/Escorted-Prisoners-2B.png",
+        "Stats": {
+          "StageNumber": "2B",
+          "QuestPoints": "12"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "This stage cannot have more than 12 progress tokens on it.\nForced: At the end of the quest phase, if no progress was placed here as a result of questing successfully, the first player raises their threat by 3. If more than 3 progress was placed, each player engaged with more than 1 Shirriff enemy may discard 1 of them.\nThe players cannot advance while Three-Farthing Stone is in play.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "CardSet": "The Scouring of the Shire",
+      "EncounterInfo": {
+        "EncounterSet": "The Scouring of the Shire",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "The Scouring of the Shire"
+        ],
+        "StageNumber": 2,
+        "StageLetter": "A"
+      },
+      "Number": 2,
+      "Quantity": 1,
+      "Artist": "Owen William Weber",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "Raise the Shire",
+      "Slug": "Raise-the-Shire-TSotS",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Scouring-of-the-Shire/Raise-the-Shire-3A.png",
+        "Stats": {
+          "StageNumber": "3A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Side A When Revealed: Randomly select 3 of the set aside non-Doom side quests and put them into play (4 side quests instead if there are 3 or 4 players).\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "Side A: The Shire has fallen under the sway of a gang of ruffians led by a man known as \u201CSharkey\u201D. Frodo and his friends must prepare Bywater and raise support to contest him. Side B: \u201CAs soon as they saw how things were, most of them took off their feathers and joined in the revolt.\u201D\nThe Return of the King"
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Scouring-of-the-Shire/Raise-the-Shire-3B.png",
+        "Stats": {
+          "StageNumber": "3B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Forced: After a side quest is defeated, search the encounter deck for a Shirriff enemy and add it to the staging area. Shuffle the encounter deck.\nForced: At the end of the round, place 1 resource token here and raise each player\u0060s threat by the total number of resource tokens here. Then, the players may choose to advance to the next quest stage.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "CardSet": "The Scouring of the Shire",
+      "EncounterInfo": {
+        "EncounterSet": "The Scouring of the Shire",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "The Scouring of the Shire"
+        ],
+        "StageNumber": 3,
+        "StageLetter": "A"
+      },
+      "Number": 3,
+      "Quantity": 1,
+      "Artist": "Jonas \u00C5kerlund",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "The Battle of Bywater",
+      "Slug": "The-Battle-of-Bywater-TSotS",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Scouring-of-the-Shire/The-Battle-of-Bywater-4A.png",
+        "Stats": {
+          "StageNumber": "4A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Side A When Revealed: Shuffle the encounter discard pile into the encounter deck. Remove each Shirriff enemy in play and in the encounter deck from the game. The first player searches the encounter deck and victory display for 1 copy of Gang of Ruffians and engages it. Then, each player not engaged with a Ruffian enemy searches the encounter deck for a Ruffian enemy and engages it. Shuffle the encounter deck. Discard cards from the encounter deck until X enemies are discarded, and add those enemies to the staging area. X is the number of encounter side quests in play. Then, remove those side quests from the game.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "Side A:  Side B: The ruffians could not now be cowed so easily. A few of them obeyed, but were immediately set on by their fellows. A score or more broke back and charged the wagons.\nThe Return of the King"
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Scouring-of-the-Shire/The-Battle-of-Bywater-4B.png",
+        "Stats": {
+          "StageNumber": "4B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "While any Ruffian enemy in play has any remaining hit points, all Ruffian enemies gain indestructible.\nIf there are no enemies in play, advance to the next quest stage.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "CardSet": "The Scouring of the Shire",
+      "EncounterInfo": {
+        "EncounterSet": "The Scouring of the Shire",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "The Scouring of the Shire"
+        ],
+        "StageNumber": 4,
+        "StageLetter": "A"
+      },
+      "Number": 4,
+      "Quantity": 1,
+      "Artist": "Jeff Porter",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "The Very Last Stroke",
+      "Slug": "The-Very-Last-Stroke-TSotS",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Scouring-of-the-Shire/The-Very-Last-Stroke-5A.png",
+        "Stats": {
+          "StageNumber": "5A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Side A When Revealed: If it is the combat phase, end the phase. Add Saruman and Gr\u00EDma\u0060s Choice to the staging area.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "Side A: With Sharkey\u0060s forces scattered, Frodo sets out to confront him. To Frodo\u0060s surprise, he is greeted by none other than Saruman, with Gr\u00EDma Wormtongue cowering nearby. Side B: \u201CYou are wise, and cruel. You have robbed my revenge of sweetness, and now I must go hence in bitterness.\u201D\nSaruman, The Return of the King"
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Scouring-of-the-Shire/The-Very-Last-Stroke-5B.png",
+        "Stats": {
+          "StageNumber": "5B",
+          "QuestPoints": "X"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "X is 6 Per Player. This stage cannot have more progress than the number of resource tokens on Saruman.\nAction: Exhaust a hero and discard 1 resource token from its pool to add 1 resource to Saruman.\nThis stage cannot be defeated while Saruman is in play. When this stage is defeated, the players win the game.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "CardSet": "The Scouring of the Shire",
+      "EncounterInfo": {
+        "EncounterSet": "The Scouring of the Shire",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "The Scouring of the Shire"
+        ],
+        "StageNumber": 5,
+        "StageLetter": "A"
+      },
+      "Number": 5,
+      "Quantity": 1,
+      "Artist": "Joan Wyatt",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    }
+  ],
+  "ScenarioCards": [
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Against the Rules",
+      "Slug": "Against-the-Rules-TSotS",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Ambush Sharkey\u0027s Men",
+      "Slug": "Ambush-Sharkey\u0027s-Men-TSotS",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Awake! Fire, Foes! Awake!",
+      "Slug": "Awake-Fire-Foes-Awake-TSotS",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Brandywine Gate",
+      "Slug": "Brandywine-Gate-TSotS",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Brick Building",
+      "Slug": "Brick-Building-TSotS",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Curse Upon the Shire",
+      "Slug": "Curse-Upon-the-Shire-TSotS",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "East Road",
+      "Slug": "East-Road-TSotS",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Feather-capped Shirriff",
+      "Slug": "Feather-capped-Shirriff-TSotS",
+      "NormalQuantity": 6,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 6
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Find the Gaffer",
+      "Slug": "Find-the-Gaffer-TSotS",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Gang of Ruffians",
+      "Slug": "Gang-of-Ruffians-TSotS",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Gr\u00EDma\u0027s Choice",
+      "Slug": "Grima\u0027s-Choice-TSotS",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Hidden Blade",
+      "Slug": "Hidden-Blade-TSotS",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Highway Robber",
+      "Slug": "Highway-Robber-TSotS",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Hobbiton Road",
+      "Slug": "Hobbiton-Road-TSotS",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Muster the Tooks",
+      "Slug": "Muster-the-Tooks-TSotS",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Once Beloved Place",
+      "Slug": "Once-Beloved-Place-TSotS",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "One Ill Turn",
+      "Slug": "One-Ill-Turn-TSotS",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Rouse the Cottons",
+      "Slug": "Rouse-the-Cottons-TSotS",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Roused Hobbits",
+      "Slug": "Roused-Hobbits-TSotS",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Roused Hobbits (2)",
+      "Slug": "Roused-Hobbits-2-TSotS",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Roused Hobbits (3)",
+      "Slug": "Roused-Hobbits-3-TSotS",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Roused Hobbits (4)",
+      "Slug": "Roused-Hobbits-4-TSotS",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Roused Hobbits (5)",
+      "Slug": "Roused-Hobbits-5-TSotS",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Roused Hobbits (6)",
+      "Slug": "Roused-Hobbits-6-TSotS",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Roused Hobbits (7)",
+      "Slug": "Roused-Hobbits-7-TSotS",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Saruman",
+      "Slug": "Saruman-TSotS",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Set up Barriers",
+      "Slug": "Set-up-Barriers-TSotS",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Sharkey\u0027s Men",
+      "Slug": "Sharkey\u0027s-Men-TSotS",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Shirriff House",
+      "Slug": "Shirriff-House-TSotS",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Take Him, Lads!",
+      "Slug": "Take-Him-Lads-TSotS",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "The Lockholes",
+      "Slug": "The-Lockholes-TSotS",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "The Scouring of the Shire (Campaign)",
+      "Slug": "The-Scouring-of-the-Shire-Campaign-TSotS",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Thieving Ruffian",
+      "Slug": "Thieving-Ruffian-TSotS",
+      "NormalQuantity": 4,
+      "EasyQuantity": 4,
+      "NightmareQuantity": 4
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Three-Farthing Stone",
+      "Slug": "Three-Farthing-Stone-TSotS",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "To the Road Again, Worm!",
+      "Slug": "To-the-Road-Again-Worm-TSotS",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Voice of Saruman",
+      "Slug": "Voice-of-Saruman-TSotS",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Watch the East Road",
+      "Slug": "Watch-the-East-Road-TSotS",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Scouring of the Shire",
+      "Title": "Wooden Shed",
+      "Slug": "Wooden-Shed-TSotS",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    }
+  ]
+}

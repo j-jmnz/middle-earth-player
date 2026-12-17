@@ -17,6 +17,7 @@ import { startReveal } from "../../windows/frames.ts";
 import { patchTop, pushFrame, topFrame } from "../../windows/windows.ts";
 import { ruleCause } from "../../core/cause.ts";
 import type { Focus } from "../index.ts";
+import { compareIds } from "../../core/compare.ts";
 
 type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
@@ -37,7 +38,7 @@ function leaveDeck(state: ScenarioState, id: string): ScenarioState {
 
 /** The set-aside cards with one of these codes, in id order, so one seed always rolls the same cards. */
 function setAsideWith(state: ScenarioState, codes: readonly string[]): string[] {
-  return state.setAside.filter((id) => codes.includes(state.cards[id]?.code ?? "") && state.cards[id]?.stackedAt == null).sort((left, right) => left.localeCompare(right, undefined, { numeric: true }));
+  return state.setAside.filter((id) => codes.includes(state.cards[id]?.code ?? "") && state.cards[id]?.stackedAt == null).sort(compareIds);
 }
 
 /** BuildUnderworldDeck: the set-aside cards with these codes are shuffled with the game's seed and lie facedown as the underworld deck, the first one on top. */
@@ -134,7 +135,7 @@ function firstOrphan(cards: ScenarioState["cards"]): string | null {
   let found: string | null = null;
   for (const card of Object.values(cards)) {
     if (card.zone !== "under" || card.face !== "down" || card.host == null || cards[card.host] == null || inPlay(cards[card.host]?.zone ?? "removed")) continue;
-    if (found == null || card.id.localeCompare(found, undefined, { numeric: true }) < 0) found = card.id;
+    if (found == null || compareIds(card.id, found) < 0) found = card.id;
   }
   ORPHANS.set(cards, found);
   return found;

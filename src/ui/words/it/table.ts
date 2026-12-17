@@ -14,6 +14,10 @@ export const table: WordsOf<typeof english> = {
   menuDebug: "Copia lo stato della partita",
   menuResign: "Arrenditi",
   menuLeave: "Lascia il tavolo",
+  menuHandsOff: "Disattiva Mani aperte",
+  menuHandsOn: "Attiva Mani aperte",
+  menuAskResign: "Chiedi di arrendersi",
+  menuStopWatching: "Smetti di guardare",
   menuKeys: "Scorciatoie da tastiera",
 
   panelAllSettings: "Tutte le impostazioni",

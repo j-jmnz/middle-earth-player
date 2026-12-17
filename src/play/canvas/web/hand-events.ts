@@ -42,13 +42,15 @@ export type HandEvents = {
   slideTo: (shift: number) => void;
   onTap: (cardId: string) => void;
   onPreview: (cardId: string) => void;
+  /** An online table: a right click on empty ground or a pile asks for the place menu at the point (the phone's long press does the same). */
+  onHoldAt?: (x: number, y: number) => void;
 };
 
 const isCanvas = (node: unknown): boolean => node instanceof HTMLCanvasElement;
 
 /** Binds the page's pointer, wheel and context-menu events; returns their removal. */
 export function bindHandEvents(d: HandEvents): () => void {
-  const { layout, base, aimed, here, draggable, rig, live, open, index, held, rest, pressed, grab, tapped, lastPress, touch, close, raise, lifting, slideTo, onTap, onPreview } = d;
+  const { layout, base, aimed, here, draggable, rig, live, open, index, held, rest, pressed, grab, tapped, lastPress, touch, close, raise, lifting, slideTo, onTap, onPreview, onHoldAt } = d;
   const { grace } = rig;
   // Whether a left click at a point of the table acts on something the pointer is over: a card of the open or resting hand, a card or a pile of the table.
   const overSomething = (x: number, y: number) => !live.get() && (hoverCard(aimed.current, layout.slots, x, y, open.get(), index.get()) >= 0 || hitSlot(layout.slots, x, y) >= 0);
@@ -179,7 +181,8 @@ export function bindHandEvents(d: HandEvents): () => void {
     if (live.get() || menuByTouch(event, lastPress.current)) return;
     const { target } = underPointer(aimed.current, layout.slots, at.x, at.y, open.get(), index.get());
     close();
-    if (target.kind === "pile") onTap(target.id);
+    if (onHoldAt && (target.kind === "none" || target.kind === "pile")) onHoldAt(at.x, at.y);
+    else if (target.kind === "pile") onTap(target.id);
     else if (target.kind === "preview") onPreview(target.id);
   };
   window.addEventListener("pointermove", move, true);

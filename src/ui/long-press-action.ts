@@ -46,3 +46,14 @@ export function mergeA11yActions(...parts: (Partial<A11yActions> | null | undefi
     accessibilityHint: hints.length > 0 ? hints.join(". ") : undefined,
   };
 }
+
+/** A right click on the web and the desktop does what the long press does and keeps the browser's menu shut (react-native-web hands `onContextMenu` to the element; the phone ignores it). Nothing without a long press. */
+export function holdContextMenu(onHold: (() => void) | undefined): { onContextMenu?: (event: { preventDefault: () => void }) => void } {
+  if (!onHold) return {};
+  return {
+    onContextMenu: (event) => {
+      event.preventDefault();
+      onHold();
+    },
+  };
+}

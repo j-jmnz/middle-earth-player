@@ -4,7 +4,7 @@
 // no IPC channel but the four of the fan-made pictures (fanMade), the four of the official pictures (pictures) and the four of the Italian pictures (languagePictures). The preload runs sandboxed, so it imports only Electron's renderer modules and ./identity.ts (bundled in).
 import { contextBridge, ipcRenderer } from "electron";
 
-import { CHANNEL_CHANGED, CHANNEL_FAN_MADE_FETCH, CHANNEL_FAN_MADE_FREE, CHANNEL_FAN_MADE_HELD, CHANNEL_FAN_MADE_REMOVE, CHANNEL_FULL_SCREEN_CHANGED, CHANNEL_FULL_SCREEN_GET, CHANNEL_FULL_SCREEN_SET, CHANNEL_GET, CHANNEL_LANGUAGE_FETCH, CHANNEL_LANGUAGE_FREE, CHANNEL_LANGUAGE_HELD, CHANNEL_LANGUAGE_REMOVE, CHANNEL_PICTURES_FETCH, CHANNEL_PICTURES_FREE, CHANNEL_PICTURES_HELD, CHANNEL_PICTURES_REMOVE, DESKTOP_API } from "./identity.ts";
+import { CHANNEL_UPDATE_APPLY, CHANNEL_UPDATE_CHANGED, CHANNEL_UPDATE_CHECK, CHANNEL_UPDATE_STATE, CHANNEL_CHANGED, CHANNEL_FAN_MADE_FETCH, CHANNEL_FAN_MADE_FREE, CHANNEL_FAN_MADE_HELD, CHANNEL_FAN_MADE_REMOVE, CHANNEL_FULL_SCREEN_CHANGED, CHANNEL_FULL_SCREEN_GET, CHANNEL_FULL_SCREEN_SET, CHANNEL_GET, CHANNEL_LANGUAGE_FETCH, CHANNEL_LANGUAGE_FREE, CHANNEL_LANGUAGE_HELD, CHANNEL_LANGUAGE_REMOVE, CHANNEL_PICTURES_FETCH, CHANNEL_PICTURES_FREE, CHANNEL_PICTURES_HELD, CHANNEL_PICTURES_REMOVE, DESKTOP_API } from "./identity.ts";
 
 let enabled = ipcRenderer.sendSync(CHANNEL_GET) === true;
 const listeners = new Set<(value: boolean) => void>();
@@ -18,6 +18,11 @@ const fullScreenListeners = new Set<(value: boolean) => void>();
 ipcRenderer.on(CHANNEL_FULL_SCREEN_CHANGED, (_event, value: unknown) => {
   fullScreen = value === true;
   for (const listener of [...fullScreenListeners]) listener(fullScreen);
+});
+
+const updateListeners = new Set<(value: unknown) => void>();
+ipcRenderer.on(CHANNEL_UPDATE_CHANGED, (_event, value: unknown) => {
+  for (const listener of [...updateListeners]) listener(value);
 });
 
 contextBridge.exposeInMainWorld(DESKTOP_API, {
@@ -63,6 +68,21 @@ contextBridge.exposeInMainWorld(DESKTOP_API, {
     fetch: (sha256: string, path: string): Promise<string | null> => ipcRenderer.invoke(CHANNEL_LANGUAGE_FETCH, sha256, path) as Promise<string | null>,
     remove: (sha256: string): Promise<void> => ipcRenderer.invoke(CHANNEL_LANGUAGE_REMOVE, sha256) as Promise<void>,
     free: (): Promise<number | null> => ipcRenderer.invoke(CHANNEL_LANGUAGE_FREE) as Promise<number | null>,
+  },
+  /**
+   * The app's own update (desktop/updates.ts): the shell asks the update server, checks the signature and the hashes, and keeps the download in the profile. The page reads the state, asks, and applies
+   * on the player's tap, which restarts the shell. The page never asks the server itself.
+   */
+  updates: {
+    state: (): Promise<unknown> => ipcRenderer.invoke(CHANNEL_UPDATE_STATE),
+    check: (): Promise<unknown> => ipcRenderer.invoke(CHANNEL_UPDATE_CHECK),
+    apply: (): Promise<unknown> => ipcRenderer.invoke(CHANNEL_UPDATE_APPLY),
+    onChanged: (listener: (value: unknown) => void): (() => void) => {
+      updateListeners.add(listener);
+      return () => {
+        updateListeners.delete(listener);
+      };
+    },
   },
   /** Calls `listener` when the window enters or leaves full screen, by Settings, F11 or the menu; returns the way to stop. */
   onFullScreenChanged: (listener: (value: boolean) => void): (() => void) => {

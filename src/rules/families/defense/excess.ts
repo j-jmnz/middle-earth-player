@@ -20,6 +20,7 @@ import { readsAmount, readsCondition } from "../../interpret/amounts.ts";
 import { gameReads } from "../../core/game-reads.ts";
 import { removeQuestProgress } from "../caves/progress.ts";
 import { cancelPhantomDamage } from "../grey-company/phantom.ts";
+import { spreadDamage } from "../alep-standalone/spread.ts";
 import { noteHurt } from "../angmar/damage.ts";
 import { noteWillpower } from "../angmar/last-known.ts";
 import { removeProgressFromEachQuest } from "../angmar/excess.ts";
@@ -90,6 +91,9 @@ export function combatDamage(
   // Phantom (mec113.phantom): the damage is canceled and the defending player raises their threat by as much instead, before the character is dealt any.
   const phantom = cancelPhantomDamage(state, enemyId, raw, ctx, steps);
   if (phantom) return phantom;
+  // Gang of Ruffians (500026:A:1): the defending player distributes the damage among their characters.
+  const spread = spreadDamage(state, enemyId, raw, steps);
+  if (spread) return spread;
   // An ally the attack would damage is captured instead (Cruel Torturer, Captives of Gornákh's shadow; families/captured/play.ts).
   const captured = captureInstead(state, enemyId, assigned, raw, ctx);
   if (captured) return captured;

@@ -9,12 +9,13 @@ import { moveCard } from "../../core/zones.ts";
 import { announceAllyLeft } from "../../core/ally-left.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import type { PrintedCard } from "../../core/printed.ts";
+import { compareIds } from "../../core/compare.ts";
 
 // The cards captured underneath the host, in id order.
 export function capturedUnder(state: ScenarioState, hostId: string): string[] {
   return Object.values(state.cards)
     .filter((card) => card.zone === "captured" && card.host === hostId)
-    .sort((left, right) => left.id.localeCompare(right.id, undefined, { numeric: true }))
+    .sort((left, right) => compareIds(left.id, right.id))
     .map((card) => card.id);
 }
 
@@ -70,13 +71,12 @@ export function capturedByHost(state: ScenarioState): ReadonlyMap<string, readon
   const kept = BY_HOST.get(state);
   if (kept) return kept;
   const held = new Map<string, string[]>();
-  if (state.capture != null) {
-    for (const card of Object.values(state.cards)) {
-      if (card.zone !== "captured" || card.host == null) continue;
-      held.set(card.host, [...(held.get(card.host) ?? []), card.id]);
-    }
-    for (const ids of held.values()) ids.sort((left, right) => left.localeCompare(right, undefined, { numeric: true }));
+  // Any game with a card under a host: Escape from Mount Gram's, and the ally The Lockholes holds (500027:A:2).
+  for (const card of Object.values(state.cards)) {
+    if (card.zone !== "captured" || card.host == null) continue;
+    held.set(card.host, [...(held.get(card.host) ?? []), card.id]);
   }
+  for (const ids of held.values()) ids.sort(compareIds);
   BY_HOST.set(state, held);
   return held;
 }

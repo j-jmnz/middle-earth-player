@@ -8,14 +8,17 @@ import type { EngineStep } from "../../core/intents.ts";
 import { isLocationId, type PrintedCard } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { flagged } from "../../core/state.ts";
+import { noteQuestingProgress } from "../alep-standalone/questing-note.ts";
 import { removeQuestProgress } from "../caves/progress.ts";
 
 /**
  * Notes progress placed on the current quest card, when the table asks for it. `trackQuestProgress` keeps the note to the end of the phase; `noteQuestProgress` notes only the quest phase's progress and keeps it to the end of the round, so a Forced effect at the end of the quest phase still reads it (the phase's modifiers end first).
  * Every other game's state is returned as it was.
  */
-export function noteQuestPhase(state: ScenarioState, amount: number): ScenarioState {
+export function noteQuestPhase(state: ScenarioState, amount: number, byQuesting = false): ScenarioState {
   if (amount <= 0) return state;
+  const questingNote = noteQuestingProgress(state, amount, byQuesting);
+  if (questingNote) return questingNote;
   if (flagged(state, "table", "trackQuestProgress")) return { ...state, modifiers: [...state.modifiers, { instanceId: "table", sourceId: "table", stat: "questProgressPhase", amount, until: "endOfPhase" }] };
   if (state.phase !== "Quest" || !flagged(state, "table", "noteQuestProgress")) return state;
   return { ...state, modifiers: [...state.modifiers, { instanceId: "table", sourceId: "table", stat: "questProgressPhase", amount, until: "endOfRound" }] };

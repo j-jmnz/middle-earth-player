@@ -1,7 +1,6 @@
 // The Storage page of Settings in the web app (docs/design-system.md, Pictures on this device): what the downloads weigh on this device by kind, how card pictures download, and a row for
 // every campaign, the deck cards, the music and the rules booklets, with Remove, and the Italian card pictures (language-storage.tsx). Settings only manages: no player has to come here to get pictures. Remove deletes the files no other kept
 // group uses and never a save or a deck (images/web/remove.ts); the backup is Saves' (backup-group.tsx).
-import { useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 
@@ -11,17 +10,16 @@ import { useWords, type Words } from "../../../ui/words";
 import { SettingChoice } from "../../../play/chrome/setting-row";
 import { campaignOf } from "../../data/campaign-data";
 import { campaignsToList, freedBy, freedByAll, removeEverything, removeFanMade, removeGroups, resumeGroup, setMode, setWhich, startGroup, stopGroup } from "../../images/web/controller";
-import { useBusyNow, useEverything, useFanMade, useFanMadeOn, useNoRoomNow, usePicturePrefs, useWhich } from "../../images/web/hooks";
+import { useBusyNow, useEverything, useFanMade, useNoRoomNow, usePicturePrefs, useWhich } from "../../images/web/hooks";
 import { BOOKLETS_GROUP, campaignGroup, MUSIC_GROUP, sizeWords } from "../../images/storage/plan";
 import { DECKS_ROW, groupCampaigns, groupsOf, keepOf, OFFICIAL_GROUP, shareTotal, type RowCount } from "../../images/storage/rows";
 import { languageQueue } from "../../images/language/session";
 import { WHICH, type Mode } from "../../images/web/state";
 import { useCounted } from "../../images/web/storage-hooks";
-import { groupOffered } from "../../images/web/which";
+import { groupOffered, settingTakes } from "../../images/web/which";
 import { groupName, publisherNames, removeLabels, type Freed, type Removed } from "../../images/storage/words";
-import { modeNote, modeShort, needsSetOn, noDownloadLine, removeAllLine, whichNote, whichShort } from "../../images/web/words";
+import { modeNote, modeShort, noDownloadLine, removeAllLine, whichNote, whichShort } from "../../images/web/words";
 import { Label, ProgressBar, Section, TextButton } from "../../kit/chrome";
-import { openFanMadeCollection } from "../../collection/open";
 import { LanguageStorage } from "../language-storage";
 import { StorageGroup } from "../storage-group";
 import { RemoveAsk, StorageRow } from "../storage-row";
@@ -38,7 +36,6 @@ const others = (w: Words): readonly { id: string; name: string; note?: string; w
 ];
 
 export function StoragePage() {
-  const router = useRouter();
   const s = useUiScale();
   const w = useWords();
   const prefs = usePicturePrefs();
@@ -48,9 +45,8 @@ export function StoragePage() {
   const campaigns = campaignsToList();
   const { rows, shares, groups } = useCounted(campaigns);
   const fanMade = useFanMade();
-  // The setting as the queue follows it (Official while the build lists no fan-made picture), and the publishers whose sets count as on (session.ts, `publishersOn`).
+  // The setting as the queue follows it (Official while the build lists no fan-made picture).
   const which = useWhich();
-  const fanMadeOn = useFanMadeOn();
   // The row whose Remove question is open, with what the question says it frees (worked out when it opens).
   const [asking, setAsking] = useState<{ id: string; freed: Freed } | null>(null);
   const on = prefs.mode === "everything";
@@ -64,9 +60,9 @@ export function StoragePage() {
   // A campaign's row is named by the campaign's id and its group by `campaign:<id>`; every other row's id is its group's, or the decks' groups.
   const row = (count: RowCount, name: string, what: Removed, note?: string) => {
     const group = campaigns.includes(count.id) ? campaignGroup(count.id) : count.id;
-    // A campaign downloads only where the setting and the Collection allow it; the decks, the music and the booklets always do (the setting is about card pictures of campaigns).
+    // A campaign downloads where the setting allows it (a fan-made one always: its Download turns Official to Both); the decks, the music and the booklets always do. The Collection plays no part.
     const origin = fanMade.origins[count.id] ?? null;
-    const offered = !campaigns.includes(count.id) || groupOffered(origin, which, fanMadeOn);
+    const offered = !campaigns.includes(count.id) || groupOffered(origin, which);
     const groups = () => groupsOf(group, prefs.entries);
     return (
       <StorageRow
@@ -77,10 +73,9 @@ export function StoragePage() {
         what={what}
         keep={keepOf(group, prefs.entries)}
         busy={busy}
-        everything={on && offered}
+        everything={on && (!campaigns.includes(count.id) || settingTakes(origin, which))}
         offered={offered}
-        why={noDownloadLine(origin, which, fanMadeOn, w)}
-        onOpenCollection={needsSetOn(origin, which, fanMadeOn) ? () => openFanMadeCollection((href) => router.push(href)) : undefined}
+        why={noDownloadLine(origin, which, w)}
         asking={asking?.id === count.id ? asking.freed : null}
         onStart={() => groups().forEach(startGroup)}
         onResume={() => groups().forEach(resumeGroup)}

@@ -1,0 +1,15 @@
+# The update server's Worker (docs/architecture.md, Updates for installed apps; docs/releasing.md, Updates for installed apps). It answers the Expo Updates protocol for the phone apps and
+# the signed desktop manifest from one R2 bucket that the release workflow fills. No workflow deploys it until the owner creates the bucket, the route and the variables named in docs/releasing.md.
+# No secret and no request logs: PRIVACY.md says the project keeps no record of who asked for what.
+name = "middle-earth-updates"
+main = "worker.ts"
+compatibility_date = "2025-09-01"
+workers_dev = true
+preview_urls = false
+
+[[r2_buckets]]
+binding = "UPDATES"
+bucket_name = "ringsplayer-updates"
+
+[observability]
+enabled = false

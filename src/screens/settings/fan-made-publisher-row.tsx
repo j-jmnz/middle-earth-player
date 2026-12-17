@@ -16,7 +16,8 @@ import type { Freed } from "../images/storage/words";
 import { Label } from "../kit/chrome";
 import { StorageRow } from "./storage-row";
 
-export function FanMadePublisherRow({ queue, publisher, name, covers }: { queue: FanMade; publisher: string; name?: string; covers?: string }) {
+// `reason`: a line of its own under the size (the Scenarios tab's says the pictures are not on the device yet).
+export function FanMadePublisherRow({ queue, publisher, name, covers, reason }: { queue: FanMade; publisher: string; name?: string; covers?: string; reason?: string | null }) {
   const s = useUiScale();
   const w = useWords();
   const held = useStore(queue.store, (state) => state.held);
@@ -31,6 +32,7 @@ export function FanMadePublisherRow({ queue, publisher, name, covers }: { queue:
         row={count}
         name={name ?? publisherWords}
         covers={covers}
+        reason={reason}
         what={{ kind: "campaign", name: publisherWords }}
         keep={run.paused ? "stopped" : run.running ? "kept" : "none"}
         busy={run.running && !run.paused}

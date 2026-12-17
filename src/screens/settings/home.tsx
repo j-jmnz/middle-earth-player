@@ -8,6 +8,7 @@ import { SettingRow } from "../../play/chrome/setting-row";
 import { categoriesFor, categoryOf, categorySummary, quickSetups, searchSettings, setupInUse, type CategoryId, type QuickSetup } from "../../play/chrome/settings-catalog";
 import { SETTINGS_PLATFORM } from "../../play/chrome/settings-platform";
 import { storageDetail, useFanMadeSummary } from "./fan-made-summary";
+import { statsDetail, useStatsLine } from "../stats/summary";
 import { SCREEN_PLATFORM } from "./platform";
 import type { AlwaysRow } from "../../play/chrome/settings-words";
 import { announce } from "../../ui/announce";
@@ -18,13 +19,14 @@ import { useWords } from "../../ui/words";
 type Change = Partial<TableSettings>;
 
 /**
- * The categories as list rows, each with its current values under its name; About's line is `aboutLine` (the version, or the release
+ * The categories as list rows, each with its current values under its name; Updates' line is `aboutLine` (the version, or the release
  * offered). In a list-detail pane `picked` marks the open category (null while the search's results fill the detail); undefined outside one.
  */
 export function CategoryList({ settings, aboutLine, picked, onOpen }: { settings: TableSettings; aboutLine: string; picked?: CategoryId | null; onOpen: (id: CategoryId) => void }) {
   // In a build that downloads fan-made pictures, the Storage row says the state of the downloads.
   const fanLine = useFanMadeSummary();
   const w = useWords();
+  const statsLine = useStatsLine();
   return (
     <View testID="app-settings-categories">
       {categoriesFor(SCREEN_PLATFORM, w).map((category) => (
@@ -32,7 +34,7 @@ export function CategoryList({ settings, aboutLine, picked, onOpen }: { settings
           key={category.id}
           testID={`app-settings-open-${category.id}`}
           label={category.title}
-          detail={category.id === "about" ? aboutLine : (storageDetail(category.id, fanLine) ?? categorySummary(category.id, settings, SCREEN_PLATFORM, w))}
+          detail={category.id === "updates" ? aboutLine : (storageDetail(category.id, fanLine) ?? statsDetail(category.id, statsLine) ?? categorySummary(category.id, settings, SCREEN_PLATFORM, w))}
           selected={picked === undefined ? undefined : picked === category.id}
           onPress={() => onOpen(category.id)}
         />

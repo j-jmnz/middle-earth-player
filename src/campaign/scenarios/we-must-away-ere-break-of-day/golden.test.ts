@@ -1,7 +1,7 @@
 // Rules: hob.setup-we-must-away-ere-break-of-day, hob.sack-deck, hob.sack-x, hob.bilbo-baggins-ohauh, rr.setup, rr.quest-advancement, rr.winning-the-game, rr.player-elimination, rr.threat-elimination-level, ltp.scoring (data/rules/entries.json).
 import { describe, expect } from "vitest";
 
-import type { ScenarioState } from "../../../rules/core/state.ts";
+import { inPlay, type ScenarioState } from "../../../rules/core/state.ts";
 
 import { DAY_GOLDENS, playGolden, dayWorld, type DayDecks, type DayGolden } from "../../../../test/scenarios/we-must-away-ere-break-of-day/game.ts";
 import { loadAnyScenario, loadCampaign } from "../../../../scripts/data/load-scenarios.ts";
@@ -38,8 +38,8 @@ describe("We Must Away, Ere Break of Day golden", () => {
     wins: "ends when stage 2B advances (no Troll enemy is left in play, or no card is left in the encounter deck) and Dawn Take You All is revealed, which wins at once; settles at once with a score and earns nothing",
     won(state, golden) {
       expect(state.cards[state.questStage ?? ""]?.code, golden.name).toBe("131025");
-      // Dawn Take You All removed every Troll and Sack card from the game.
-      expect([...TROLLS, ...SACKS].every((code) => cardsOf(state, code).every((card) => card.zone === "removed")), golden.name).toBe(true);
+      // Dawn Take You All removed every Troll and Sack card in play from the game; a defeated Troll stays in the victory display (rr.in-play-and-out-of-play).
+      expect([...TROLLS, ...SACKS].every((code) => cardsOf(state, code).every((card) => !inPlay(card.zone))), golden.name).toBe(true);
     },
     lost(state, golden) {
       const seats = state.seats.slice(0, golden.seatCount);

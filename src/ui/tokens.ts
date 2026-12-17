@@ -9,8 +9,11 @@ const LIGHT_ON_THREAT = "#FFF4EC";
 
 export const tableTokens = {
   night: DARK_NIGHT,
-  dusk: "#0C0E11",
-  raised: "#111417",
+  dusk: "#060708",
+  raised: "#0A0C0E",
+  // The base of the glass button and capsule (glassSurface): Ringwraiths keeps the old dusk, so the round buttons look as they did when the
+  // surfaces went darker (user decision, 2026-12-14).
+  glass: "#0C0E11",
   hairline: "#2A3036",
   bone: "#EEF2EC",
   muted: "#A6ADB5",
@@ -19,14 +22,17 @@ export const tableTokens = {
   accentHigh: "#D8E6D2",
   accentLine: "#5A6E5C",
   onAccent: "#0C1014",
-  pressed: "#2A3036",
-  paper: "#E6DCC6",
-  paperPressed: "#D2C4A6",
-  paperEdge: "#A8977A",
-  ink: "#221E17",
-  inkMuted: "#5C4F3D",
-  inkLabel: "#6B4E1C",
-  inkLine: "#4A3A24",
+  pressed: "#1B1F23",
+  paper: "#121518",
+  paperPressed: "#1B1F23",
+  paperEdge: "#0C0E11",
+  ink: "#EEF2EC",
+  inkMuted: "#A6ADB5",
+  inkLabel: "#8FA894",
+  inkLine: "#6B737A",
+  cardPaper: "#E6DCC6",
+  cardInk: "#221E17",
+  cardInkMuted: "#5C4F3D",
   accentDeep: "#6C7F69",
   felt: "#030405",
   feltLight: "#0C0F12",
@@ -39,8 +45,10 @@ export const tableTokens = {
   tactics: "#E03848",
   lore: "#62B02A",
   spirit: "#54A8C0",
+  // The blue as a text-bearing fill or as text (the other player's chips and name): 4.5:1 against night on every theme; Light darkens it, where the blue of a ring is too pale for label text.
+  spiritInk: "#54A8C0",
   fellowship: "#C9A961",
-  raisedTop: "#1E2328",
+  raisedTop: "#121518",
   moon: "#8FA894",
   ok: "#8FBF7A",
   // The lit top edge of a raised surface (surfaces.ts): bone on Dark, paper on Light, where bone is ink. Not a palette key.
@@ -58,9 +66,15 @@ export const tableTokens = {
   phaseMid: "#C9A961",
   phaseDeep: "#8A6F35",
   onPhase: "#17120A",
-  // Not a palette key: the victory pile's gold coin, under ink numbers (canvas/pieces.native.tsx). Light's is paler than its bronze
+  // Not a palette key: the victory pile's gold coin, under dark numbers (onCoin) (canvas/pieces.native.tsx). Light's is paler than its bronze
   // fellowship, so the ink number keeps 4.5:1 (5.9:1 here, 7.4:1 on Dark).
   coin: "#C9A961",
+  // Not a palette key: the ink of the Victory number on the coin, the same dark brown in every theme (ink is bone on a dark sheet).
+  onCoin: "#221E17",
+  // Not palette keys: a sphere resource token's flat disc and count pill, and the ink of its glyph and count (canvas/pieces.native.tsx, TokenArt):
+  // the same dark disc and pale ink in every theme, so the token reads alike on the dark and the light felt.
+  resourceDisc: "#14171A",
+  onResource: "#EEF2EC",
   // Not a palette key: the text on a red pill (the engagement cost, the Lose at 0 pill, an attack number, a danger stage pill): bone on the red fill is 3.6:1 on Dark, so Dark reads night on it (5.0:1) and Light the pale onThreat (5.0:1).
   onThreatPill: DARK_NIGHT,
   // Not palette keys: the spotlight's own colours (src/play/spotlight): a broken shield's ash, a heart lost before the attack (a dark
@@ -76,6 +90,15 @@ export const tableTokens = {
   haze: "red",
   // Not a palette key: "none", or the colour of a thin edge round a card drawn as a name on raised night (a missing picture), where raised night would sink into the theme's picture (Mordor).
   edge: "none",
+  // Not palette keys: the avatar frames' tints (docs/design-system.md, Avatar tints; src/play/canvas/avatars/avatar-tint.ts). Each master frame is white
+  // mist with its opacity from the picture, and the canvas draws it once in the colour of its kind: the hero the brightest, the enemy the warmest,
+  // the objective its own, and `avatarGlow` the gold of a frame that asks for the player's eye (clear of the hero's tint and of the theme's accent).
+  avatarHero: "#E6EEF0",
+  avatarAlly: "#9FB0B4",
+  avatarEnemy: "#E0604A",
+  avatarLocation: "#A9C4A0",
+  avatarObjective: "#B79CDB",
+  avatarGlow: "#EDBE45",
 } as const;
 
 export type TableToken = keyof typeof tableTokens;
@@ -85,6 +108,7 @@ const lightTableTokens: TableTokens = {
   night: "#E4DCCB",
   dusk: "#EBE3D0",
   raised: "#F2ECDE",
+  glass: "#FDFAF2",
   hairline: "#CFC3A8",
   bone: "#1A1D17",
   muted: "#46473B",
@@ -101,6 +125,9 @@ const lightTableTokens: TableTokens = {
   inkMuted: "#5C4F3D",
   inkLabel: "#6B4E1C",
   inkLine: "#4A3A24",
+  cardPaper: "#E6DCC6",
+  cardInk: "#221E17",
+  cardInkMuted: "#5C4F3D",
   accentDeep: "#18271F",
   felt: "#E4DCCB",
   feltLight: "#F2EBDC",
@@ -113,6 +140,7 @@ const lightTableTokens: TableTokens = {
   tactics: "#B82A38",
   lore: "#4A8A1C",
   spirit: "#2F7F96",
+  spiritInk: "#206880",
   fellowship: "#8F7434",
   raisedTop: "#FDFAF2",
   moon: "#725219",
@@ -128,6 +156,9 @@ const lightTableTokens: TableTokens = {
   phaseDeep: "#4A3A14",
   onPhase: "#FBF5E6",
   coin: "#B8964E",
+  onCoin: "#221E17",
+  onResource: "#EEF2EC",
+  resourceDisc: "#14171A",
   onThreatPill: LIGHT_ON_THREAT,
   ash: "#3A3634",
   ember: "#5A1E14",
@@ -136,6 +167,12 @@ const lightTableTokens: TableTokens = {
   veil: "clear",
   haze: "red",
   edge: "none",
+  avatarHero: "#3E3410",
+  avatarAlly: "#4E4A42",
+  avatarEnemy: "#7E1E14",
+  avatarLocation: "#33492F",
+  avatarObjective: "#3A2A5C",
+  avatarGlow: "#F0A30A",
 };
 
 // Mordor: black stone and red (docs/design-system.md, Color). Its depth is Dark: panels lift with black shadow, and the haze and the lit
@@ -145,6 +182,7 @@ const mordorTableTokens: TableTokens = {
   night: "#050202",
   dusk: "#0E0606",
   raised: "#170A09",
+  glass: "#0E0606",
   hairline: "#3A1712",
   bone: "#F4E9E1",
   muted: "#BFA79D",
@@ -154,13 +192,16 @@ const mordorTableTokens: TableTokens = {
   accentLine: "#A5522A",
   onAccent: "#1C0A04",
   pressed: "#36150F",
-  paper: "#DCCBAA",
-  paperPressed: "#C6B08A",
-  paperEdge: "#8A5A3A",
-  ink: "#1F140F",
-  inkMuted: "#57402F",
-  inkLabel: "#7A2E12",
-  inkLine: "#4A2A1A",
+  paper: "#26100D",
+  paperPressed: "#36150F",
+  paperEdge: "#0E0606",
+  ink: "#F4E9E1",
+  inkMuted: "#BFA79D",
+  inkLabel: "#B98474",
+  inkLine: "#8A6A5F",
+  cardPaper: "#DCCBAA",
+  cardInk: "#1F140F",
+  cardInkMuted: "#57402F",
   accentDeep: "#B8501C",
   felt: "#050202",
   feltLight: "#140807",
@@ -181,6 +222,9 @@ const mordorTableTokens: TableTokens = {
   phaseDeep: "#A88B5C",
   onPhase: "#1A120A",
   coin: "#EBD3A6",
+  onCoin: "#1F140F",
+  onResource: "#EEF2EC",
+  resourceDisc: "#14171A",
   onThreatPill: "#FFE1DA",
   ash: "#42302B",
   ember: "#6E1E10",
@@ -188,6 +232,12 @@ const mordorTableTokens: TableTokens = {
   parchmentRim: "#5A2A14",
   haze: "none",
   edge: "#8A3F28",
+  avatarHero: "#E2E6EC",
+  avatarAlly: "#B79A8C",
+  avatarEnemy: "#FF5A2E",
+  avatarLocation: "#B9A8C8",
+  avatarObjective: "#8FBDB6",
+  avatarGlow: "#FFD23F",
 };
 
 export const tableTokensByTheme: { readonly dark: TableTokens; readonly light: TableTokens; readonly mordor: TableTokens } = { dark: tableTokens, light: lightTableTokens, mordor: mordorTableTokens };

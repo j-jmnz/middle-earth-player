@@ -193,7 +193,7 @@ export function validateLoadout(seats: readonly LoadoutSeat[], cards: ReadonlyMa
 
   if (!saga) {
     for (const card of heroCards.flat()) {
-      if (card != null && isFellowship(card)) fail("fellowshipOutsideSaga", card, "a Fellowship-sphere hero can only be used when playing the scenarios in the saga expansions (mec109.the-fellowship-sphere)");
+      if (card != null && card.code !== rules.hero && isFellowship(card)) fail("fellowshipOutsideSaga", card, "a Fellowship-sphere hero can only be used when playing the scenarios in the saga expansions (mec109.the-fellowship-sphere)");
     }
     // A scenario that grants a hero outside a saga (The Hobbit's Bilbo Baggins): no other version of him, no fourth hero besides him, and the heroes are unique. A Fellowship hero is already refused above.
     if (rules.hero != null) return [...errors, ...grantedHeroErrors(heroCards, deckCards, cards, rules.hero, limits).filter((error) => error.rule !== "twoFellowshipHeroes")];

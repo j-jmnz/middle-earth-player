@@ -14,6 +14,7 @@ import { DatabaseBoundary, DatabaseError } from "../data/database-error";
 import { DatabaseProvider } from "../data/databases";
 import { bindTableSettings, readTableSettings } from "../settings/store";
 import { bindCollection } from "../collection/store";
+import { bindDeckLists } from "../deck/deck-lists-store";
 import { startFanMade } from "../images/fan-made/session";
 import { startLanguage } from "../images/language/session";
 import { startOfficial } from "../images/official/session";
@@ -29,7 +30,12 @@ import { useIsTablet } from "../../ui/use-size-class";
 import { PicturesReady } from "../../ui/showcase/pictures-ready";
 import { SplashGlow } from "../kit/splash-glow";
 import { startUpdateChecks } from "../update/check";
+import { startInstaller } from "../update/installer";
+import { UpdateReturn } from "../update/return-mount";
+import { SatDownFrame } from "../online/sat-down/frame";
+import { SatDownHost } from "../online/sat-down/host";
 import { startAutoUpload } from "../account/auto-mount";
+import { startStats } from "../stats/mount";
 import { notePlayer } from "../../ui/fog/use-player-idle";
 import { setTableMusic, startMusic } from "../../ui/sound/music";
 import { SCREEN_SOUNDS } from "../../ui/sound/slots";
@@ -187,16 +193,34 @@ export default function RootLayout() {
     return bindCollection(databases.user, (message) => console.warn(message), fanMadePackPublishers(databases.catalog));
   }, [databases]);
 
+  // The player's deck lists (the named groups of decks, and the one open): loaded once, every change written back.
+  useEffect(() => {
+    if (!databases) return;
+    return bindDeckLists(databases.user, (message) => console.warn(message));
+  }, [databases]);
+
   // The update check (src/screens/update/check.ts): the stored offer at once, then a request only when one is due, a few seconds after opening.
   useEffect(() => {
     if (!databases) return;
     return startUpdateChecks(databases.user, { current: APP_VERSION, warn: (message) => console.warn(message) });
   }, [databases]);
 
+  // The app's own update (src/screens/update/installer.ts): what this build can take, and a check at launch while Check for updates is on.
+  useEffect(() => {
+    if (!databases) return;
+    return startInstaller(databases.user);
+  }, [databases]);
+
   // The automatic upload of the online save (src/screens/account/auto-mount.ts): one listener, and nothing else happens until the app leaves the foreground.
   useEffect(() => {
     if (!databases) return;
     return startAutoUpload(databases.user);
+  }, [databases]);
+
+  // The count signal and the reports of finished games (src/screens/stats/mount.ts): nothing exists while the stats server is not live or in a development build.
+  useEffect(() => {
+    if (!databases) return;
+    return startStats(databases.user);
   }, [databases]);
 
   // The audio of other apps is stopped, on a phone and when the setting says so, once the stored settings are read (src/ui/sound/other-apps.ts).
@@ -268,6 +292,7 @@ export default function RootLayout() {
                     stack of screens does not keep rendering under the one on top. This is expo-router 58's freezeOnBlur, which it ignores. */}
                 {/* The update ribbon stands above the stack, on every screen but the table (src/screens/update/ribbon.tsx). */}
                 <UpdateFrame>
+                <SatDownFrame>
                 <Stack
                   activityEnabled
                   screenOptions={{
@@ -281,14 +306,18 @@ export default function RootLayout() {
                       must not leave the table. ‹ Path (‹ Scenarios for a standalone game) leaves it. */}
                   <Stack.Screen name="table/[saveId]" options={{ orientation: "landscape", gestureEnabled: false }} />
                   <Stack.Screen name="standalone/table/[gameId]" options={{ orientation: "landscape", gestureEnabled: false }} />
+                  <Stack.Screen name="online/table/[code]" options={{ orientation: "landscape", gestureEnabled: false }} />
                   <Stack.Screen name="card/[code]" options={{ orientation: "all" }} />
                   <Stack.Screen name="booklet/[id]" options={{ orientation: "all" }} />
                   {/* The table's Rules opens the glossary, so it and a rule are "all" too. */}
                   <Stack.Screen name="glossary" options={{ orientation: "all" }} />
                   <Stack.Screen name="rule/[id]" options={{ orientation: "all" }} />
                 </Stack>
+                </SatDownFrame>
                 </UpdateFrame>
+                <UpdateReturn />
                 <PicturesReady />
+                <SatDownHost />
               </DatabaseProvider>
             </DatabaseBoundary>
           ) : null}

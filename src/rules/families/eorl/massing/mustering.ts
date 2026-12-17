@@ -8,7 +8,7 @@ import type { Instruction } from "../../../../catalog/boundary.ts";
 import { currentCause, UNATTRIBUTED } from "../../../core/cause.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import { printedOf } from "../../../core/printed.ts";
-import { byId } from "../../../core/set-aside-draw.ts";
+import { compareIds } from "../../../core/compare.ts";
 import { updateCard, type ScenarioState } from "../../../core/state.ts";
 import { moveCard } from "../../../core/zones.ts";
 import { frameScope } from "../../../interpret/amounts.ts";
@@ -23,7 +23,7 @@ import type { Focus } from "../../index.ts";
 import { MUSTERING_CODES } from "../clues.ts";
 
 export function revealMustering(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  const options = state.setAside.filter((id) => printedOf(ctx.cards, state.cards[id]?.code ?? "").traits.includes("Mustering")).sort(byId);
+  const options = state.setAside.filter((id) => printedOf(ctx.cards, state.cards[id]?.code ?? "").traits.includes("Mustering")).sort(compareIds);
   if (options.length === 0) {
     const stage = state.questStage;
     const advance = instruction.verb === "RevealMustering" && instruction.advanceIfNone === true && stage != null;

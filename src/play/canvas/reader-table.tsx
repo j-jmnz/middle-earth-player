@@ -2,17 +2,20 @@
 // (table-canvas.native.tsx chooses it under useReaderMode). The zones are headings, in the order reader-table-rows.ts gives, and a card is a
 // button that says its whole state and what a tap does now (card-speech.ts). A double tap is the canvas tap (`onTap`), and the custom action
 // "Show card" is the long press (`onPreview`). It reads the same selectors as the canvas, for a sighted helper's glance too.
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
 import { Platform, Pressable, ScrollView, View } from "react-native";
 import { useStore } from "zustand";
 
 import type { ScenarioState } from "../../rules/core/state.ts";
 
+import { readerSpot, type Spot } from "../layout/spots.ts";
+
 import type { CardSpeechDeps } from "../words/card-speech.ts";
 import { cardSpeech } from "../words/card-speech.ts";
 import { lookIdsOf, lookWordOf } from "../words/look-strip.ts";
 import { beatIds } from "../store/beat-store.ts";
-import { NO_HIGHLIGHT } from "../store/peek.ts";
+import { handHidden, NO_HIGHLIGHT } from "../store/peek.ts";
+import { readerActionsOf, runReaderAction, subscribeReaderActions, type ReaderActions } from "../store/reader-actions.ts";
 import { useReaderGateEnd } from "../spotlight/reader-gate.ts";
 import { useReaderRevealEnd } from "../motion/reveal-hold.ts";
 import { tableVisibility } from "../choice/panel-visibility.ts";
@@ -25,9 +28,9 @@ import { useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { Text } from "../../ui/text.tsx";
 
-type ReaderProps = Pick<TableCanvasProps, "store" | "width" | "height" | "bottomInset" | "nameOf" | "inactive" | "facts" | "info" | "beats" | "onTap" | "onPreview" | "highlight"> & { readerSeed: ReaderSeed };
+type ReaderProps = Pick<TableCanvasProps, "store" | "width" | "height" | "bottomInset" | "nameOf" | "inactive" | "facts" | "info" | "beats" | "onTap" | "onPreview" | "onShow" | "highlight"> & { readerSeed: ReaderSeed };
 
-const SHOW_CARD = [{ name: "show", label: "Show card" }];
+const SHOW_CARD: readonly { name: string; label: string }[] = [{ name: "show", label: "Show card" }];
 // The hint of a card the open pick does not ask about.
 const NOT_PART = "Not part of this choice. Double tap to show the card.";
 const OPEN_LIST = [{ name: "open", label: "Open the list" }];
@@ -43,7 +46,7 @@ type ButtonProps = {
   dimmed: boolean;
   muted: boolean;
   faint: boolean;
-  actions: typeof SHOW_CARD | null;
+  actions: readonly { name: string; label: string }[] | null;
   onAction: (name: string) => void;
   onTap: (id: string) => void;
 };
@@ -63,7 +66,7 @@ function ReaderButton({ id, testID, label, hint, picked, glows, dimmed, muted, f
       accessibilityLabel={label}
       accessibilityHint={hint ?? undefined}
       accessibilityState={{ selected: picked > 0 }}
-      accessibilityActions={actions ?? undefined}
+      accessibilityActions={actions ? [...actions] : undefined}
       onAccessibilityAction={(event) => onAction(event.nativeEvent.actionName)}
       onPress={() => onTap(id)}
     >
@@ -83,10 +86,13 @@ function ReaderButton({ id, testID, label, hint, picked, glows, dimmed, muted, f
   );
 }
 
-function Item({ item, place, game, seat, deps, onTap, onPreview }: { item: ReaderItem; place: number; game: ScenarioState; seat: number; deps: CardSpeechDeps } & Pick<ReaderProps, "onTap" | "onPreview">) {
+function Item({ item, place, game, seat, deps, onTap, onPreview, onShow, extra }: { item: ReaderItem; place: number; game: ScenarioState; seat: number; deps: CardSpeechDeps; extra: ReaderActions } & Pick<ReaderProps, "onTap" | "onPreview" | "onShow">) {
   const highlight = deps.highlight;
   if (item.kind === "text") return <Text className="text-label text-bone">{item.text}</Text>;
   if (item.kind === "pile") {
+    // An online table adds Point at this pile (store/reader-actions.ts) beside Open the list.
+    const spot = readerSpot(item.pile, seat);
+    const pileActions = [...(item.opens ? OPEN_LIST : []), ...(spot === null ? [] : extra.ofSpot(spot))];
     return (
       <ReaderButton
         id={item.id}
@@ -98,8 +104,8 @@ function Item({ item, place, game, seat, deps, onTap, onPreview }: { item: Reade
         dimmed={highlight.dimOthers && !highlight.tappable.has(item.id)}
         muted={false}
         faint={false}
-        actions={item.opens ? OPEN_LIST : null}
-        onAction={() => onTap(item.id)}
+        actions={pileActions.length === 0 ? null : pileActions}
+        onAction={(name) => (name === "open" ? onTap(item.id) : spot !== null && extra.runSpot(spot, name))}
         onTap={onTap}
       />
     );
@@ -108,6 +114,8 @@ function Item({ item, place, game, seat, deps, onTap, onPreview }: { item: Reade
   // A Reanimated Dead is facedown, but its owner knows it: it opens a preview that says what it is (realm-preview.ts).
   const faceDown = hidesFace(card) && !isDead(card);
   const said = cardSpeech(game, seat, item.id, deps);
+  // An online table adds Point at this card and the prepared answers (store/reader-actions.ts), so no card menu is needed.
+  const more = extra.of(item.id);
   const dimmed = highlight.dimOthers && !highlight.tappable.has(item.id);
   return (
     <ReaderButton
@@ -120,16 +128,24 @@ function Item({ item, place, game, seat, deps, onTap, onPreview }: { item: Reade
       dimmed={dimmed}
       muted={highlight.muted.has(item.id)}
       faint={faceDown}
-      actions={faceDown ? null : SHOW_CARD}
-      onAction={(name) => {
-        if (name === "show") onPreview(item.id);
-      }}
+      actions={faceDown && more.length === 0 ? null : [...(faceDown ? [] : SHOW_CARD), ...more]}
+      onAction={(name) => runReaderAction(name, item.id, onShow ?? onPreview, extra)}
       onTap={onTap}
     />
   );
 }
 
-export function ReaderTable({ store, width, height, bottomInset, nameOf, inactive, facts, info, beats, onTap, onPreview, highlight: marked, readerSeed }: ReaderProps) {
+// A zone's heading. An online table adds Point at this area (store/reader-actions.ts) as a custom action on it, so a screen reader can point at a zone as a sighted player does with a long press.
+function ZoneHeading({ id, heading, spot, extra }: { id: string; heading: string; spot: Spot | null; extra: ReaderActions }) {
+  const actions = spot === null ? [] : extra.ofSpot(spot);
+  return (
+    <Text testID={`reader-zone-${id}`} accessibilityRole="header" accessibilityActions={actions.length === 0 ? undefined : [...actions]} onAccessibilityAction={(event) => spot !== null && extra.runSpot(spot, event.nativeEvent.actionName)} className="text-label text-muted">
+      {heading}
+    </Text>
+  );
+}
+
+export function ReaderTable({ store, width, height, bottomInset, nameOf, inactive, facts, info, beats, onTap, onPreview, onShow, highlight: marked, readerSeed }: ReaderProps) {
   const s = useUiScale();
   // No canvas plays the spotlight here, so the gate of an attack ends at once.
   useReaderGateEnd(store);
@@ -137,10 +153,11 @@ export function ReaderTable({ store, width, height, bottomInset, nameOf, inactiv
   useReaderRevealEnd(store);
   // A reading panel over the table is modal on iOS; Android hides the table from TalkBack while it is open (reader-panel.ts).
   const panelOpen = useReaderPanelOpen();
-  const seat = useStore(store, (state) => shownSeat(state.game, state.viewedSeat));
+  const seat = useStore(store, (state) => shownSeat(state.game, state.viewedSeat, state.mySeat));
   const game = useStore(store, (state) => state.game);
+  const extra = useSyncExternalStore((listener) => subscribeReaderActions(store, listener), () => readerActionsOf(store));
   // Peeking at the other seat: nothing is outlined, a tap only previews (use-table-choice.ts).
-  const peeking = useStore(store, (state) => state.viewedSeat != null);
+  const peeking = useStore(store, (state) => state.viewedSeat != null || state.watching);
   const highlight = peeking ? NO_HIGHLIGHT : marked;
   // The cards the last move's Discover lines lay in the look strip.
   const beatKey = useStore(beats, (state) => state.key);
@@ -149,21 +166,21 @@ export function ReaderTable({ store, width, height, bottomInset, nameOf, inactiv
   // No row of this table is folded away: every card is a button, so the pick reaches all of them (row-fold.ts).
   useLayoutEffect(() => {
     store.getState().setRowFolds({ staging: [], engaged: [] });
+    store.getState().setCrowded(false);
   }, [store]);
   const deckFaceUp = useStore(store, (state) => state.faceUpDecks.includes(seat));
-  const rows = readerRows(game, seat, { facts, cards: readerSeed.cards, nameOf, playable: highlight.tappable, discover, lookWord, deckFaceUp });
+  const hideHand = useStore(store, (state) => handHidden(state.mySeat, seat, state.openHands, state.spectating));
+  const rows = readerRows(game, seat, { facts, cards: readerSeed.cards, nameOf, playable: highlight.tappable, discover, lookWord, deckFaceUp, hideHand });
   const deps: CardSpeechDeps = { nameOf, inactive, facts, info, highlight, cards: readerSeed.cards, sheet: readerSeed.sheet, peeking };
   return (
     <ScrollView testID="reader-table" importantForAccessibility={tableVisibility(Platform.OS, panelOpen)} style={{ width, height }} contentContainerStyle={{ padding: 12 * s, paddingBottom: 12 * s + bottomInset }}>
       {rows.map((section) => (
         <View key={section.key} className="mb-3 gap-1">
           {section.heading ? (
-            <Text testID={`reader-zone-${section.key}`} accessibilityRole="header" className="text-label text-muted">
-              {section.heading}
-            </Text>
+            <ZoneHeading id={section.key} heading={section.heading} spot={readerSpot(section.key, seat)} extra={extra} />
           ) : null}
           {section.items.map((item, index) => (
-            <Item key={item.kind === "text" ? `text:${index}` : item.id} item={item} place={section.items.slice(0, index).filter((before) => before.kind === "card").length} game={game} seat={seat} deps={deps} onTap={onTap} onPreview={onPreview} />
+            <Item key={item.kind === "text" ? `text:${index}` : item.id} item={item} place={section.items.slice(0, index).filter((before) => before.kind === "card").length} game={game} seat={seat} deps={deps} onTap={onTap} onPreview={onPreview} onShow={onShow} extra={extra} />
           ))}
         </View>
       ))}

@@ -2,11 +2,12 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
+import { build } from "esbuild";
 import { describe, expect, it } from "vitest";
 
 import { APP_NAME } from "../../desktop/identity.ts";
 import { builderArgs } from "./pack.ts";
-import { appPackage, desktopVersion, pnpmCommand, withoutNodeOptions } from "./shell.ts";
+import { appPackage, desktopVersion, pnpmCommand, ROOT, shellDefines, withoutNodeOptions } from "./shell.ts";
 
 describe("desktopVersion", () => {
   it("is package.json's 0.0.0 without APP_VERSION and the tag's version with it", () => {
@@ -87,5 +88,26 @@ describe("pnpmCommand", () => {
 describe("withoutNodeOptions", () => {
   it("unsets NODE_OPTIONS and keeps the rest", () => {
     expect(withoutNodeOptions({ NODE_OPTIONS: "--disable-warning=X", PATH: "/bin" })).toEqual({ NODE_OPTIONS: undefined, PATH: "/bin" });
+  });
+});
+
+describe("shellDefines", () => {
+  // desktop/pictures.ts as the bundle sees it: esbuild puts the define in place of the name, and the shell reads FULL_PICTURES.
+  async function fullPictures(pictures: string | undefined): Promise<boolean> {
+    const out = await build({ entryPoints: [path.join(ROOT, "desktop", "pictures.ts")], bundle: true, write: false, format: "cjs", platform: "node", define: shellDefines(pictures), logLevel: "silent" });
+    const module = { exports: {} as { FULL_PICTURES?: boolean } };
+    new Function("module", "exports", out.outputFiles[0]?.text ?? "")(module, module.exports);
+    return module.exports.FULL_PICTURES === true;
+  }
+
+  it("makes a full shell only with PICTURES=full", async () => {
+    expect(await fullPictures("full")).toBe(true);
+    expect(await fullPictures(undefined)).toBe(false);
+    expect(await fullPictures("")).toBe(false);
+    expect(() => shellDefines("lean")).toThrow(/PICTURES/);
+  });
+
+  it("leaves a shell lean when nothing defines the name (a checkout, a test)", async () => {
+    expect((await import("../../desktop/pictures.ts")).FULL_PICTURES).toBe(false);
   });
 });

@@ -15,6 +15,7 @@ import { pickCandidates } from "../../../interpret/pick.ts";
 import { startReveal } from "../../../windows/frames.ts";
 import type { Focus } from "../../index.ts";
 import { underworldDeck } from "../underworld.ts";
+import { compareIds } from "../../../core/compare.ts";
 
 type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
@@ -50,7 +51,7 @@ export function revealRemoved(state: ScenarioState, instruction: Verb<"RevealRem
   const removed = Object.values(cleared.cards)
     .filter((card) => card.zone === "removed" && printedOf(ctx.cards, card.code).traits.includes(instruction.trait))
     .map((card) => card.id)
-    .sort((left, right) => left.localeCompare(right, undefined, { numeric: true }));
+    .sort(compareIds);
   if (removed.length === 0) return cleared;
   const rolled = shuffleIds(removed, cleared.seed, cleared.seedCursor);
   return startReveal({ ...cleared, seedCursor: rolled.cursor }, focus.seat, ctx, steps, rolled.ids[0]);
@@ -61,7 +62,7 @@ export function revealStackUnder(state: ScenarioState, focus: Focus, ctx: Reduce
   const stacked = Object.values(state.cards)
     .filter((card) => card.zone === "under" && card.face === "down" && card.host === focus.sourceId)
     .map((card) => card.id)
-    .sort((left, right) => left.localeCompare(right, undefined, { numeric: true }));
+    .sort(compareIds);
   let next = state;
   for (const id of stacked.reverse()) next = startReveal(updateCard(next, id, { host: null }), focus.seat, ctx, steps, id);
   return next;

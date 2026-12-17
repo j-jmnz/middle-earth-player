@@ -1,5 +1,6 @@
 // Rules: rr.constant-ability, rr.step-6-4-1, rr.travel, rr.first-player (data/rules/entries.json).
 import { artifactBound } from "../families/fellsummer/bound.ts";
+import { regionTravelRule } from "../families/alep-standalone/regions/hooks.ts";
 import type { Instruction, PickSpec } from "../../catalog/boundary.ts";
 
 import { holds } from "./conditions.ts";
@@ -87,6 +88,8 @@ export function sideQuestHeld(state: ScenarioState, ctx: ReduceContext, questId:
 }
 
 export function travelBlocked(state: ScenarioState, ctx: ReduceContext, locationId: string): boolean {
+  const mapped = regionTravelRule(state, ctx, locationId);
+  if (mapped != null) return mapped;
   const location = state.cards[locationId];
   // A location that cannot leave the staging area cannot become the active location ("Each non-unique location ... cannot leave the staging area", 146066:B:1).
   if (flagged(state, locationId, "cannotLeaveStaging")) return true;

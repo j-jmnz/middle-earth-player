@@ -44,6 +44,11 @@ export function loggedHarad(setup: ParsedSetup, printed: Card | undefined): bool
 // so a load list that stages it (DragnCards deals the finished table) is read as the search's result, not as a staged card (`pileAccepts`, the `searched` mark of normalize/scenarios.ts).
 const ENEMY_SEARCH_STEPS = ["eachPlayerAddsEnemy", "searchEnemyToStaging", "eachOtherPlayerAddsEnemy"] as const;
 
+/** Whether the quest's Setup has each player find a location of the encounter deck (a search that adds it to the staging area, or one that reveals it), so a load list that stages it shows the search's result. */
+export function searchesLocation(quest: ParsedSetup, facts: QuestFacts, printed: Card | undefined): boolean {
+  return printed?.type === "location" && (clausesOf(quest, "eachPlayerAddsLocation").length > 0 || facts.stepExists("eachPlayerRevealsLocation"));
+}
+
 /** Whether the quest's Setup finds this enemy by a search: one of the enemy-search steps, or the search for an enemy with the Trait the step `eachPlayerAddsTraitEnemy` names. */
 export function searchesEnemy(quest: ParsedSetup, facts: QuestFacts, printed: Card | undefined): boolean {
   if (printed?.type !== "enemy") return false;
@@ -62,7 +67,7 @@ export function pileAccepts(args: { code: string; pile: string; printed: Card | 
   const fleet = stepExists("prepareFleet") && (/Fleet/.test(printed?.encounterSet ?? "") || printed?.type === "ship-objective");
   switch (pile) {
     case "setAside":
-      return said(["aside", "putIntoPlay"]) || putEngaged || steps("takeControl", "attach", "prepareStormcallerArea", "attachToDifferentHeroes", "attachToThreatDial", "secrets", "shuffleIntoDecks", "buildUnderworldDeck", "hideOneAside", "shuffleIntoOutOfPlayDecks", "buildRavenDeck", "takeObjectiveHero", "createOrcsArea", "revealRandomAsideObjective", "placeCircuitObjectives", "attachRandomCaptives", "placeWardensUnderCamps", "putCopyEngagedEachPlayer", "setUpCavesMap", "buildMassingDeck") || setAsideBySet || loggedHarad(quest, printed) || (fleet && (printed?.type === "ship-objective" || printed?.type === "objective")) || (stepExists("asideEachOtherObjective") && printed?.type === "objective") || steps("hideLoot", "hideSuspectAndHideout", "buildInvestigationDeck");
+      return said(["aside", "putIntoPlay"]) || putEngaged || steps("takeControl", "attach", "prepareStormcallerArea", "attachToDifferentHeroes", "attachToThreatDial", "secrets", "shuffleIntoDecks", "buildUnderworldDeck", "hideOneAside", "shuffleIntoOutOfPlayDecks", "buildRavenDeck", "takeObjectiveHero", "createOrcsArea", "revealRandomAsideObjective", "placeCircuitObjectives", "attachRandomCaptives", "placeWardensUnderCamps", "putCopyEngagedEachPlayer", "setUpCavesMap", "buildMassingDeck", "assembleMap", "resolveMainQuests", "assignMainQuests") || setAsideBySet || loggedHarad(quest, printed) || (fleet && (printed?.type === "ship-objective" || printed?.type === "objective")) || (stepExists("asideEachOtherObjective") && printed?.type === "objective") || steps("hideLoot", "hideSuspectAndHideout", "buildInvestigationDeck");
     case "activeLocation":
       return said(["active"]);
     case "attachedChosen":
@@ -71,7 +76,7 @@ export function pileAccepts(args: { code: string; pile: string; printed: Card | 
       return said(["attachRingBearer"]) || /Setup: Attach to the Ring-bearer/.test(own);
     case "staging": {
       const eachPlayer = clausesOf(quest, "stage").some((clause) => clause.perPlayer != null && clause.codes.includes(code));
-      const explorers = clausesOf(quest, "eachPlayerAddsLocation").length > 0 && printed?.type === "location";
+      const explorers = searchesLocation(quest, facts, printed);
       const searched = clausesOf(quest, "searchObjectives").length > 0 && printed?.type === "objective";
       return said(["stage"]) || eachPlayer || explorers || searched || searchesEnemy(quest, facts, printed) || fleet || /Setup: Add .* to the staging area/.test(own);
     }
@@ -88,7 +93,7 @@ export function pileAccepts(args: { code: string; pile: string; printed: Card | 
     case "stormcallerQuests":
       return stepExists("prepareStormcallerArea");
     case "encounterDeck2":
-      return stepExists("secondDeck", "buildDeck", "setSetsAside", "setUpCavesMap") && setAsideBySet;
+      return stepExists("buildSharkeyDeck") || (stepExists("secondDeck", "buildDeck", "setSetsAside", "setUpCavesMap") && setAsideBySet);
     // The Temple of Doom and The Fortress of Nurn's Power of Mordor deck: built by their Setup step (vom.power-of-mordor-deck-the-temple-of-doom).
     case "powerOfMordorDeck":
       return stepExists("buildPowerOfMordorDeck") && setAsideBySet;

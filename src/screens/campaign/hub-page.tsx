@@ -106,10 +106,13 @@ export function HubPage({
   coming,
   scrollRef,
   onCatalogLayout,
+  overlay,
   ...headProps
 }: HeadProps & {
   catalog: ReactNode;
   coming?: ReactNode;
+  // A layer over the page, under the toast: the other runs' More menu (run-menu.tsx).
+  overlay?: ReactNode;
   scrollRef?: RefObject<ComponentRef<typeof ScrollView> | null>;
   onCatalogLayout?: (y: number) => void;
 }) {
@@ -129,6 +132,7 @@ export function HubPage({
           {coming}
         </View>
       </ScreenScroll>
+      {overlay}
       <ToastView />
     </Screen>
   );
@@ -148,8 +152,11 @@ export function HubListPage<T extends { id: string; type: string }>({
   listTestID,
   listRef,
   fill = false,
+  overlay,
   ...headProps
 }: HeadProps & {
+  // A layer over the list, under the toast: the other runs' More menu (run-menu.tsx).
+  overlay?: ReactNode;
   items: readonly T[];
   renderItem: (item: T, lead: boolean) => ReactNode;
   listTestID?: string;
@@ -195,6 +202,7 @@ export function HubListPage<T extends { id: string; type: string }>({
           ListFooterComponent={fill ? <View style={{ height: listHeight }} /> : null}
         />
       </View>
+      {overlay}
       <ToastView />
     </Screen>
   );

@@ -23,6 +23,7 @@ import { inPlay } from "../core/state.ts";
 import { patchTop, popFrame, pushFrame } from "./windows.ts";
 import { sideOf } from "../families/breaking/areas.ts";
 import { repeatEngagedForced } from "../families/eorl/isen/chaos.ts";
+import { compareIds } from "../core/compare.ts";
 
 export type Found = { effect: Effect; instance: CardInstance };
 
@@ -62,7 +63,7 @@ function collect(state: ScenarioState, event: GameEvent, ctx: ReduceContext, tim
     }
   }
   // The oldest card first.
-  return found.sort((left, right) => left.instance.enteredPlay - right.instance.enteredPlay || left.instance.id.localeCompare(right.instance.id, undefined, { numeric: true }));
+  return found.sort((left, right) => left.instance.enteredPlay - right.instance.enteredPlay || compareIds(left.instance.id, right.instance.id));
 }
 
 // The Forced effects of one event are initiated in the order the first player chooses (rr.forced: "the first player determines the order in which the abilities initiate, regardless of who controls the cards bearing those

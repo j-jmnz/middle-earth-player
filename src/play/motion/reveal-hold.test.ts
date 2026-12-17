@@ -6,15 +6,13 @@ import { createTableStore } from "../store/store.ts";
 import { revealHolds } from "./reveal.ts";
 
 describe("revealHolds", () => {
-  it("holds while cards wait to be shown, on a canvas that moves", () => {
-    expect(revealHolds(true, 1, false)).toBe(true);
-    expect(revealHolds(true, 0.6, false)).toBe(true);
+  it("holds while cards wait to be shown on a canvas, which shows them still under reduced motion", () => {
+    expect(revealHolds(true, false)).toBe(true);
   });
 
-  it("never holds with nothing revealed, under reduced motion, or on the reader table", () => {
-    expect(revealHolds(false, 1, false)).toBe(false);
-    expect(revealHolds(true, 0, false)).toBe(false);
-    expect(revealHolds(true, 1, true)).toBe(false);
+  it("never holds with nothing revealed or on the reader table", () => {
+    expect(revealHolds(false, false)).toBe(false);
+    expect(revealHolds(true, true)).toBe(false);
   });
 });
 

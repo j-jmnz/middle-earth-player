@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { LONG_PRESS_ACTION, longPressA11y, longPressHint, mergeA11yActions } from "./long-press-action.ts";
+import { LONG_PRESS_ACTION, longPressA11y, longPressHint, holdContextMenu, mergeA11yActions } from "./long-press-action.ts";
 
 const event = (actionName: string) => ({ nativeEvent: { actionName } }) as never;
 
@@ -40,5 +40,19 @@ describe("mergeA11yActions", () => {
     expect(merged.accessibilityActions).toHaveLength(1);
     expect(merged.accessibilityHint).toBe("Hold to show card large. Opens the deck");
     expect(mergeA11yActions().accessibilityHint).toBeUndefined();
+  });
+});
+
+describe("holdContextMenu", () => {
+  it("runs the long press for a right click and keeps the browser's menu shut", () => {
+    const run = vi.fn();
+    const stop = vi.fn();
+    holdContextMenu(run).onContextMenu?.({ preventDefault: stop });
+    expect(stop).toHaveBeenCalledTimes(1);
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it("is nothing for a control with no long press", () => {
+    expect(holdContextMenu(undefined)).toEqual({});
   });
 });

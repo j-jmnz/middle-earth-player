@@ -11,7 +11,7 @@ import { campaignListQueries, lockedCampaignTiles, scenarioWords, startableRows 
 import { campaignOf, hasFanMadeCampaign, publisherOfCampaign } from "../../data/campaign-data";
 import { fanMadeShown } from "../../data/fan-made";
 import { campaignsSource } from "../../data/source-view";
-import { listSaves, type ListedSave } from "../../data/campaign-store";
+import { archiveSave, listSaves, restoreSave, type ListedSave } from "../../data/campaign-store";
 import { keepSame } from "../../data/keep-same";
 import { useDatabases } from "../../data/databases";
 import { usePalette } from "../../kit/palette-hook";
@@ -19,6 +19,8 @@ import { describe, nextSummary, partyCodes, partySeats, saveLine, type SaveLine 
 import { NextStop } from "../../campaign/save-panels";
 import { CatalogGrid, CatalogTile, LockedTiles, OtherRuns, RunHero, RunRow } from "../../campaign/hub-parts";
 import { HubPage } from "../../campaign/hub-page";
+import { RunMenu, runMenuItems, useRunMenu } from "../../campaign/run-menu";
+import { actWithUndo } from "../../history/put-away";
 import { splitRuns } from "../../campaign/hub-runs";
 import { nextStepHref, pathHref } from "../../campaign/scenario-links";
 import { useSizeClass } from "../../../ui/use-size-class";
@@ -39,6 +41,8 @@ export default function CampaignList() {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const startAt = useRef(0);
   const scrollPending = useRef(false);
+  const menu = useRunMenu();
+  const closeMenu = menu.close;
   // The Official / Fan-made control, only while a fan-made campaign exists and the app offers it (fanMadeShown); a cycle (Oaths of the Rohirrim) waits on the Scenarios tab.
   const sourced = fanMadeShown() && hasFanMadeCampaign();
   const picked = campaignsSource.useValue();
@@ -63,22 +67,32 @@ export default function CampaignList() {
     router.setParams({ start: undefined });
   }, [router]);
 
+  const refresh = useCallback(() => {
+    const listed = listSaves(user);
+    setSaves((held) => keepSame(held, listed));
+  }, [user]);
+
   useFocusEffect(
     useCallback(() => {
-      const listed = listSaves(user);
-      setSaves((held) => keepSame(held, listed));
+      refresh();
       if (startParam === "1") {
         scrollPending.current = true;
         if (startAt.current > 0) scrollToNew();
       }
       return () => {
         scrollPending.current = false;
+        closeMenu();
       };
-    }, [user, startParam, scrollToNew]),
+    }, [refresh, startParam, scrollToNew, closeMenu]),
   );
 
   function openPath(save: { id: string }): void {
     router.push(pathHref(save.id));
+  }
+
+  // Archive acts at once and can be taken back from the toast, as in History; the playthrough waits there, under Archived.
+  function archive(save: ListedSave, name: string): void {
+    actWithUndo(`Archived ${name}`, () => archiveSave(user, save.id), () => restoreSave(user, save.id), refresh);
   }
 
   const heroLine = hero ? lineOf(hero) : null;
@@ -109,6 +123,16 @@ export default function CampaignList() {
               heroes={fellowshipOf(save)[0] ?? []}
               accessibilityLabel={describe(line, w)}
               accessibilityHint={w.hubOpensCampaign}
+              more={{
+                label: w.runMoreFor(describe(line, w)),
+                expanded: menu.open?.id === save.id,
+                onOpen: (anchor) =>
+                  menu.show({
+                    id: save.id,
+                    anchor,
+                    items: runMenuItems(`save-${save.id}`, describe(line, w), { label: w.runOpenCampaign, onPress: () => openPath(save) }, { label: w.runArchiveJourney, onPress: () => archive(save, line.name) }, w),
+                  }),
+              }}
               onPress={() => openPath(save)}
             />
           );
@@ -187,6 +211,7 @@ export default function CampaignList() {
       catalog={newBlock}
       coming={coming}
       scrollRef={scroll}
+      overlay={<RunMenu menu={menu} idPrefix="other-journeys" />}
       onCatalogLayout={(y) => {
         startAt.current = y;
         if (scrollPending.current) scrollToNew();

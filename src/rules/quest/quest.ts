@@ -1,13 +1,13 @@
 // Rules: hon.battle, hon.siege, rr.quest-advancement, rr.step-3-4, rr.engagement-check, rr.optional-engagement, rr.engaged,
-// rr.in-play-and-out-of-play, ltp.quest-resolution, ltp.successful-quest, ltp.unsuccessful-quest,
-// ltp.explored-active-location, ltp.quest-advancement, ltp.optional-engagement, ltp.engagement-checks-intro,
-// ltp.engagement-checks-repeat (data/rules/entries.json).
+// rr.in-play-and-out-of-play, ltp.quest-resolution, ltp.successful-quest, ltp.unsuccessful-quest, ltp.explored-active-location,
+// ltp.quest-advancement, ltp.optional-engagement, ltp.engagement-checks-intro, ltp.engagement-checks-repeat (data/rules/entries.json).
 import { currentCause, ruleCause, type Cause } from "../core/cause.ts";
 import { checkCost } from "../families/costs/stats.ts";
 import { engagementBarred, noteEngaged, optionalThreatBarred } from "../families/quest/engage.ts";
 import { currentQuestHas, willpowerIgnored } from "../families/quest/conditions.ts";
 import { noteHostDefeated, withStagingThreat } from "../families/attachments/hold.ts";
 import { progressFirstLocations } from "../families/attachments/quest.ts";
+import { askRegionSplit, regionActive } from "../families/alep-standalone/regions/progress.ts";
 import { absorbFirst } from "../families/quest/blizzard.ts";
 import { passSorcery } from "../families/angmar/reanimate/stage.ts";
 import type { EngineStep } from "../core/intents.ts";
@@ -18,6 +18,7 @@ import { checkEngages } from "./check.ts";
 import { askSplit } from "../families/smaug/split.ts";
 import { queueEvent } from "../windows/queue.ts";
 import { moveCard } from "../core/zones.ts";
+import { compareText } from "../core/compare.ts";
 import { cannotLeaveStaging } from "../core/staging-bar.ts";
 import { placeQuestingProgress, type QuestDamageCause } from "../families/defense/damage.ts";
 import { travelsOverActive } from "../families/grapple/travel.ts";
@@ -73,7 +74,7 @@ export function stagingThreatSources(state: ScenarioState, cards: Cards, seat?: 
   for (const id of view.staging) {
     const instance = view.cards[id];
     // "Does not contribute its Threat" (a flag on the card).
-    if (!instance || flagged(view, id, "noThreatContribution")) continue;
+    if (!instance || flagged(view, id, "noThreatContribution") || regionActive(view, id, cards)) continue;
     sources.push({ id, threat: modifiedStat(view, instance, "threat", cards), from: "staging" });
   }
   // An enemy engaged with a player that contributes its Threat to the staging area's ("each Ship enemy engaged with you contributes its Threat", 11060:A:1; "While engaged with a player, Faithless Desecrator
@@ -213,7 +214,7 @@ export function placeQuestProgress(
   if (currentQuestBarred(state)) return state; // "No progress can be placed on the current quest this round" (906007:A:1), the active location's share included
   const started = steps.length;
   // The active locations take it first (rr.active-location; two in The Ring Goes South stage 4); the players divide it between Fisherman's Dock and the other (families/smaug/split.ts).
-  const placedOn = askSplit(state, amount, cards, steps) ?? placeOnActive(state, amount, cards, steps);
+  const placedOn = askSplit(state, amount, cards, steps) ?? askRegionSplit(state, amount, cards, steps) ?? placeOnActive(state, amount, cards, steps);
   let { state: next, remaining } = placedOn;
   if (remaining > 0) ({ state: next, remaining } = progressFirstLocations(next, remaining, cards, steps, questing, state));
   const onSide = currentSideQuest(next) != null; // the progress goes on the side quest, so the stage's replacements below read none (mec108.side-quests-in-play)
@@ -231,7 +232,7 @@ export function placeQuestProgress(
       // The explored location's Forced effect may cancel this progress (Orthanc): the stage takes what it needs and advances once those effects have resolved (families/wizardry/progress.ts).
       const waits = overflowWaits(next, steps, started, cards);
       const points = questPointsOf(next, stage, cards);
-      next = putOnStage(next, stageId, waits && points != null ? Math.min(remaining, Math.max(0, points - stage.progress)) : remaining, points, cards, steps, waits ? () => false : canAdvance, ruleCause("rr.step-3-4"), { counted: true });
+      next = putOnStage(next, stageId, waits && points != null ? Math.min(remaining, Math.max(0, points - stage.progress)) : remaining, points, cards, steps, waits ? () => false : canAdvance, ruleCause("rr.step-3-4"), { counted: true, questing });
     }
   }
   return next;
@@ -248,13 +249,13 @@ export function placeOnMainQuest(state: ScenarioState, amount: number, cards: Ca
   return putOnStage(state, stageId, capped ? Math.min(amount, questRoom(state)) : amount, questPointsOf(state, stage, cards), cards, steps, canAdvance, ruleCause("mec108.side-quests-in-play"), { counted: capped, reduced: false });
 }
 
-export type PutOnStageOptions = { readonly counted: boolean; readonly reduced?: boolean };
+export type PutOnStageOptions = { readonly counted: boolean; readonly reduced?: boolean; readonly questing?: boolean };
 
 // Progress put on the current quest card: a quest that can advance takes what it needs, the rest does not carry over to the next stage (rr.quest-advancement); one that cannot advance
 // has no upper limit (faq.progress-without-advancing); a full one advances. `counted`: the progress counts toward what a card in play limits this round (families/caves/progress.ts).
-// `reduced`: Orc Grunts reduce it, as progress placed on the current quest (false for progress placed on the main quest card while a side quest is the current quest).
+// `reduced`: Orc Grunts reduce it, as progress placed on the current quest (false for progress placed on the main quest card while a side quest is the current quest). `questing`: from questing successfully (rr.step-3-4), noted by a table that notes only that (families/alep-standalone/questing-note.ts).
 export function putOnStage(from: ScenarioState, stageId: string, wanted: number, points: number | null, cards: Cards, steps: EngineStep[], canAdvance: Gate, cause: Cause, options: PutOnStageOptions): ScenarioState {
-  const { counted, reduced = true } = options;
+  const { counted, reduced = true, questing = false } = options;
   // "Progress cannot be placed here" (148003:B:1, while a Great Barrow is in play): the stage takes none, whatever places it.
   if (flagged(from, stageId, "noProgressPlaced")) return from;
   // "Progress cannot be placed on the main quest." (17079:A:2): no main quest card takes any, whatever places it; a side quest that is the current quest still does.
@@ -278,7 +279,7 @@ export function putOnStage(from: ScenarioState, stageId: string, wanted: number,
     next = updateCard(next, stageId, { progress: stage.progress + placed });
     if (counted) next = noteQuestPlaced(next, placed);
     next = noteStageCapPlaced(next, stageId, placed);
-    next = noteQuestPhase(next, placed);
+    next = noteQuestPhase(next, placed, questing);
     steps.push({ kind: "progress", targetId: stageId, amount: placed, cause });
   }
   const updated = next.cards[stageId];
@@ -424,11 +425,10 @@ export function qualifyingEnemies(state: ScenarioState, seat: number, cards: Car
   // Engagement checks use only the seat's own staging area once stages are separate (mec109.multiple-staging-areas).
   for (const id of stagingEnemies(state, cards, seat)) {
     const instance = state.cards[id];
-    if (!instance || !checkEngages(state, id, seat, cards)) continue;
-    found.push({ id, cost: checkCost(state, instance, seat, cards) ?? 0 });
+    if (instance && checkEngages(state, id, seat, cards)) found.push({ id, cost: checkCost(state, instance, seat, cards) ?? 0 });
   }
   // Highest cost first: the check engages the enemy with the highest cost at or below threat (Learn to Play p14).
-  found.sort((left, right) => right.cost - left.cost || left.id.localeCompare(right.id));
+  found.sort((left, right) => right.cost - left.cost || compareText(left.id, right.id));
   return found.map((entry) => entry.id);
 }
 

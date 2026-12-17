@@ -12,7 +12,7 @@ import type { RunKind, RunRecord } from "../../campaign/runs";
 import { isOpenStatus, standaloneStatus, unsettledOutcome, type ListedStandalone } from "../../campaign/standalone";
 import { scenarioName } from "../data/campaign-data";
 import { archiveSave, deleteSave, restoreSave } from "../data/campaign-store";
-import { BodyText, NavBar, PillButton, Screen, Section, Segmented } from "../kit/chrome";
+import { BodyText, ListRow, NavBar, PillButton, Screen, Section, Segmented } from "../kit/chrome";
 import { deckFaces } from "../deck/store";
 import { heroFace } from "../art/hero-tile";
 import { useDatabases } from "../data/databases";
@@ -23,6 +23,7 @@ import { deleteGameSentence, gameDestination, gameWords, saveWords, type CardSta
 import { libraryItems, type FoldedSection, type LibraryItem, type OpenSection } from "./list";
 import { EMPTY_LIBRARY, readLibrary, type Library, type LibrarySave } from "./read";
 import { CardActions, HistoryCard } from "./rows";
+import { actWithUndo } from "./put-away";
 import { emptyWords } from "./words";
 import { usePalette } from "../kit/palette-hook";
 import { useListGutter } from "../nav/list-gutter";
@@ -43,6 +44,7 @@ import type { GameFields } from "../../campaign/feats/share/card-fields";
 import { runGameCard } from "../feats/share/share-cards";
 import { ShareSheet } from "../feats/share/share-sheet";
 import { fanMadeShown } from "../data/fan-made";
+import { totalsLine } from "../profile/words";
 
 const KINDS = ["Campaign", "Standalone"] as const;
 type KindWord = (typeof KINDS)[number];
@@ -169,18 +171,10 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
 
   // Archive and Restore act at once and can be taken back from the toast; Delete cannot, so it is asked first.
   function putAway(entry: Managed, archived: boolean): void {
-    if (archived) entry.restore();
-    else entry.archive();
     // The Archived fold opens, so the card is seen landing there and Restore is in reach.
     if (!archived) folds.setFolded(foldId("archived"), false, true);
-    refresh();
-    showToast(archived ? w.histToastRestored(entry.name) : w.histToastArchived(entry.name), {
-      undo: () => {
-        if (archived) entry.archive();
-        else entry.restore();
-        refresh();
-      },
-    });
+    if (archived) actWithUndo(w.histToastRestored(entry.name), entry.restore, entry.archive, refresh);
+    else actWithUndo(w.histToastArchived(entry.name), entry.archive, entry.restore, refresh);
   }
   function remove(entry: Managed): void {
     entry.remove();
@@ -344,6 +338,17 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
           ListHeaderComponent={
             <View className="pb-1 pt-1">
               <Segmented options={KINDS} value={kindWord} onChange={chooseKind} testIDPrefix="history" words={kindWords(w)} accessibilityLabel={w.histShow} stretch />
+              {library.totals.games > 0 ? (
+                <View className="mt-3">
+                  <ListRow
+                    testID="history-profile"
+                    label={w.histProfile}
+                    detail={totalsLine({ ...library.totals, rate: library.totals.wins / library.totals.games }, w)}
+                    accessibilityHint={w.histProfileHint}
+                    onPress={go("/profile")}
+                  />
+                </View>
+              ) : null}
               {missing ? (
                 <BodyText tone="muted" className="mt-3" testID="history-reveal-missing">
                   {w.histRevealMissing}

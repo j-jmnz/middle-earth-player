@@ -6,6 +6,7 @@ import type { CardInstance, ScenarioState } from "../../core/state.ts";
 import { flagged, inPlay, updateCard } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
 import type { Focus } from "../index.ts";
+import { compareIds } from "../../core/compare.ts";
 
 function hostOf(state: ScenarioState, code: string): CardInstance | undefined {
   return Object.values(state.cards).find((card) => card.code === code && inPlay(card.zone));
@@ -20,14 +21,14 @@ export function halvedThreat(state: ScenarioState, instance: CardInstance, stat:
 export function stackedUnder(state: ScenarioState, hostId: string): string[] {
   return Object.values(state.cards)
     .filter((card) => card.zone === "under" && card.host === hostId)
-    .sort((left, right) => (left.stackedAt ?? Number.MAX_SAFE_INTEGER) - (right.stackedAt ?? Number.MAX_SAFE_INTEGER) || left.id.localeCompare(right.id, undefined, { numeric: true }))
+    .sort((left, right) => (left.stackedAt ?? Number.MAX_SAFE_INTEGER) - (right.stackedAt ?? Number.MAX_SAFE_INTEGER) || compareIds(left.id, right.id))
     .map((card) => card.id);
 }
 
 /** StackUnder: the set-aside cards with these codes are shuffled (the game's seed) and lie facedown, top first, under the card in play with the code `under`. With no such host nothing moves. */
 export function stackUnder(state: ScenarioState, instruction: Extract<Instruction, { verb: "StackUnder" }>): ScenarioState {
   const host = hostOf(state, instruction.under);
-  const set = state.setAside.filter((id) => instruction.codes.includes(state.cards[id]?.code ?? "")).sort((left, right) => left.localeCompare(right, undefined, { numeric: true }));
+  const set = state.setAside.filter((id) => instruction.codes.includes(state.cards[id]?.code ?? "")).sort(compareIds);
   if (!host || set.length === 0) return state;
   const rolled = shuffleIds(set, state.seed, state.seedCursor);
   let next: ScenarioState = { ...state, seedCursor: rolled.cursor };

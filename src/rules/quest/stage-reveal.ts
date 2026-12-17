@@ -17,7 +17,7 @@ import { offerResponses } from "../windows/responses.ts";
 import { restricted } from "../interpret/restrictions.ts";
 import type { RandomNext } from "../../catalog/random-next.ts";
 import { flagged, inPlay, updateCards, withMode, type ScenarioState } from "../core/state.ts";
-import { areaSeats, stageSeat } from "../families/breaking/areas.ts";
+import { questAreas, stageSeat } from "../families/breaking/areas.ts";
 import { payOwed } from "../families/breaking/progress.ts";
 import { fireForced } from "../windows/triggers.ts";
 import { heard } from "../families/quest/events.ts";
@@ -71,7 +71,7 @@ const failureAmountRead = (state: ScenarioState, ctx: ReduceContext): boolean =>
 // progress on its own stage or only its own threat raised (resolveQuest with `only`). The commitments end once every seat has resolved.
 function resolveSeparate(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[], canAdvance: (state: ScenarioState) => boolean): ScenarioState {
   let next = state;
-  for (const seat of areaSeats(state)) {
+  for (const seat of questAreas(state)) {
     // A seat whose own quest phase ended resolves nothing (EndQuestPhase `own`, 148004:A:1).
     if ((state.questEnded ?? []).includes(seat)) continue;
     next = resolveQuest(next, ctx.cards, steps, canAdvance, questFailureRaise(ctx, steps), seat, failureAmountRead(state, ctx), questDamageCause(state, ctx));

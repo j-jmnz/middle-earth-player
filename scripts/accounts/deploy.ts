@@ -1,22 +1,27 @@
 // `pnpm accounts deploy --target test|production [--dry-run]`: puts the account server on Cloudflare (docs/development.md, The account server on Cloudflare).
 //   1. It refuses a real deploy while `accounts/wrangler.toml` still holds a placeholder for the target (the database id, the OAuth app ids): the user fills them in first.
 //   2. It applies the migrations to the target's D1 database (Wrangler keeps the list of those applied).
-//   3. `wrangler deploy` uploads the Worker. The test target is the default environment, a `workers.dev` name with its own database and bucket; production is `--env production`,
+//   3. While the target's stats Worker holds placeholder ids (stats/wrangler.toml), the deploy reads a copy of the configuration without the `STATS` service binding, since a binding to a Worker that does not exist fails.
+//   4. `wrangler deploy` uploads the Worker. The test target is the default environment, a `workers.dev` name with its own database and bucket; production is `--env production`,
 //      `account.ringsplayer.app`.
 // `--dry-run` runs Wrangler's own dry run (it builds the Worker and checks `wrangler.toml`) and applies and deploys nothing. The secrets are not set here: `wrangler secret put` does that
 // (docs/development.md). Wrangler reads CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID from the environment (the release workflow gives it the account server's own token, docs/releasing.md, Account server).
-//   4. After a real production deploy it checks that the Worker holds its three secrets and that the host answers `GET /session` with 401, and fails otherwise. A production target never takes an id the test target uses. `--skip-unfilled` is the release workflow's flag: a placeholder then skips the deploy with a notice instead of failing, so a release still works before the owner has made the resources.
+//   5. After a real production deploy it checks that the Worker holds its three secrets and that the host answers `GET /session` with 401, and fails otherwise. A production target never takes an id the test target uses. `--skip-unfilled` is the release workflow's flag: a placeholder then skips the deploy with a notice instead of failing, so a release still works before the owner has made the resources.
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { flagValue } from "../args.ts";
 import { pnpmCommand } from "../desktop/shell.ts";
 import { runScript, type Log } from "../log.ts";
+import { waitForAnswer } from "../wait-for-answer.ts";
 import { deployArgs, wranglerCommand } from "../webapp/wrangler.ts";
-import { answersAsServer, copiedFromTest, migrateArgs, missingSecrets, productionHost, unfilled } from "./config.ts";
+import { answersAsServer, copiedFromTest, migrateArgs, missingSecrets, productionHost, unfilled, withoutStatsBinding } from "./config.ts";
 
-const ACCOUNTS = path.resolve(import.meta.dirname, "..", "..", "accounts");
+const ROOT = path.resolve(import.meta.dirname, "..", "..");
+const ACCOUNTS = path.join(ROOT, "accounts");
+/** The configuration a deploy reads while the target's stats Worker is not deployed: `wrangler.toml` without the `STATS` binding (gitignored). */
+const NO_STATS_CONFIG = "wrangler.deploy.toml";
 
 function wrangler(args: readonly string[], env: NodeJS.ProcessEnv): number | null {
   const pnpm = pnpmCommand(wranglerCommand(args));
@@ -38,13 +43,9 @@ async function checkProduction(toml: string, env: NodeJS.ProcessEnv, log: Log): 
   if (absent.length > 0) throw new Error(`the production Worker lacks the secrets ${absent.join(", ")} (wrangler secret put <name> --env production; docs/development.md, The account server on Cloudflare)`);
   const host = productionHost(toml);
   if (!host) throw new Error("accounts/wrangler.toml names no production host");
-  let status = 0;
-  for (let attempt = 0; attempt < 12; attempt += 1) {
-    status = await fetch(`https://${host}/session`, { signal: AbortSignal.timeout(20_000) }).then((answer) => answer.status, () => 0);
-    if (answersAsServer(status)) return log.notice(`https://${host}/session answers 401 with no token: the server is up`);
-    await new Promise((resolve) => setTimeout(resolve, 15_000));
-  }
-  throw new Error(`https://${host}/session answered ${status || "nothing"} after the deploy, not 401: the account server is not up`);
+  const { ok, status } = await waitForAnswer(`https://${host}/session`, answersAsServer);
+  if (!ok) throw new Error(`https://${host}/session answered ${status || "nothing"} after the deploy, not 401: the account server is not up`);
+  log.notice(`https://${host}/session answers 401 with no token: the server is up`);
 }
 
 async function main(log: Log): Promise<void> {
@@ -81,8 +82,19 @@ async function main(log: Log): Promise<void> {
     log.notice(`wrangler ${migrateArgs(target).join(" ")}`);
     if (wrangler(migrateArgs(target), env) !== 0) throw new Error("wrangler could not apply the migrations");
   }
-  log.notice(`wrangler ${deployArgs(target, dryRun).join(" ")}`);
-  if (wrangler(deployArgs(target, dryRun), env) !== 0) throw new Error("wrangler deploy failed");
+  // A binding to a Worker that does not exist fails the deploy: while the stats Worker's ids are placeholders (it is not deployed, docs/releasing.md, Account server) the Worker deploys without `STATS` and reads no games.
+  const statsPlaceholders = unfilled(readFileSync(path.join(ROOT, "stats", "wrangler.toml"), "utf8"), target);
+  const config = statsPlaceholders.length > 0 ? NO_STATS_CONFIG : undefined;
+  if (config) {
+    log.notice(`The ${target} stats Worker's ids are placeholders: deploying with no STATS binding`);
+    writeFileSync(path.join(ACCOUNTS, config), withoutStatsBinding(toml, target));
+  }
+  try {
+    log.notice(`wrangler ${deployArgs(target, dryRun, config).join(" ")}`);
+    if (wrangler(deployArgs(target, dryRun, config), env) !== 0) throw new Error("wrangler deploy failed");
+  } finally {
+    if (config) rmSync(path.join(ACCOUNTS, config), { force: true });
+  }
   log.notice(dryRun ? `dry run of the ${target} target passed` : `deployed the ${target} target`);
   if (!dryRun && target === "production") await checkProduction(toml, env, log);
 }

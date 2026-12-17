@@ -4,7 +4,7 @@
 // `--skip-assets` leaves the packs as they are, `--optional` lets a pack fail, `--skip-export` stages the export that is there. `--stand-in-audio` bundles a tone for each sound and music file the
 // checkout lacks, so `pnpm webapp smoke` plays the audio paths (stand-in-audio.ts); it is for a check, and `pnpm webapp deploy` refuses the export. The service worker (webapp/sw, worker-file.ts) is
 // written last, from the files the export has then.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import sharp from "sharp";
@@ -20,14 +20,14 @@ import { loadFanMade, loadSourcedFanMade } from "./fan-made-data.ts";
 import { offlineList } from "./offline-list.ts";
 import { removeStandIns, writeStandIns } from "./stand-in-audio.ts";
 import { writeServiceWorker } from "./worker-file.ts";
-import { ASSET_COUNT_LIMIT, assetsIgnore, dynamicPages, GROUND, headersFile, ICON_FILES, MANIFEST_FILE, manifestFile, oversize, TOUCH_ICON, withHomeScreenTags, withViewportFit } from "./site.ts";
+import { ASSET_COUNT_LIMIT, assetLinks, ASSET_LINKS_FILE, assetsIgnore, dynamicPages, GROUND, headersFile, ICON_FILES, INVITE_PAGE_FILE, MANIFEST_FILE, manifestFile, oversize, TOUCH_ICON, withHomeScreenTags, withInviteCard, withViewportFit } from "./site.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 export const WEB_DIR = path.join(ROOT, "webapp", "build", "web");
 // What this script writes into the export; webapp/worker.ts reads the list at ROUTES_PATH.
 const ROUTES_FILE = ROUTES_PATH.slice(1);
 const ICON_SOURCE = path.join(ROOT, "assets", "images", "icon.png");
-const WRITTEN = new Set(["_headers", ".assetsignore", ROUTES_FILE, BIG_FILES_FILE, WORKER_FILE, OFFLINE_LIST_FILE, TOUCH_ICON, MANIFEST_FILE, ...ICON_FILES.map((icon) => icon.file)]);
+const WRITTEN = new Set(["_headers", ASSET_LINKS_FILE, ".assetsignore", ROUTES_FILE, BIG_FILES_FILE, WORKER_FILE, OFFLINE_LIST_FILE, TOUCH_ICON, MANIFEST_FILE, ...ICON_FILES.map((icon) => icon.file)]);
 
 // The Home Screen icon (180 px) and the manifest's icons, from the app's icon. Its art sits well inside the middle 80% circle, so the same picture serves the
 // maskable icons, flattened on the ground colour in case a source ever has an alpha channel.
@@ -61,10 +61,20 @@ async function main(log: Log): Promise<void> {
     if (!file.path.endsWith(".html")) continue;
     const at = path.join(dir, file.path);
     const html = readFileSync(at, "utf8");
-    const tagged = withViewportFit(withHomeScreenTags(html));
+    const base = withViewportFit(withHomeScreenTags(html));
+    const tagged = file.path === INVITE_PAGE_FILE ? withInviteCard(base) : base;
     if (tagged !== html) writeFileSync(at, tagged);
   }
   writeFileSync(path.join(dir, MANIFEST_FILE), manifestFile());
+  // The Android app link's proof (docs/releasing.md, Web app): the release certificate's fingerprint from the repository variable ANDROID_CERT_SHA256. With none, the site has no file and Android does not verify the link.
+  const links = assetLinks(process.env.ANDROID_CERT_SHA256);
+  if (links) {
+    mkdirSync(path.join(dir, path.dirname(ASSET_LINKS_FILE)), { recursive: true });
+    writeFileSync(path.join(dir, ASSET_LINKS_FILE), links);
+  } else {
+    rmSync(path.join(dir, ASSET_LINKS_FILE), { force: true });
+    log.notice(`ANDROID_CERT_SHA256 is not set: ${ASSET_LINKS_FILE} is not written, so Android does not verify the invite link`);
+  }
   const pages = dynamicPages(files.map((file) => file.path));
   writeFileSync(path.join(dir, "_headers"), headersFile(files.map((file) => file.path)));
   writeFileSync(path.join(dir, ROUTES_FILE), `${JSON.stringify(pages)}\n`);

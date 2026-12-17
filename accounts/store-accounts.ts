@@ -90,6 +90,20 @@ export function accountRows(db: D1Db, accountId: string): D1Statement[] {
     // A sign-in of one of its identities that nobody collected yet names the identity, not the account.
     db.prepare("DELETE FROM grants WHERE EXISTS (SELECT 1 FROM identities WHERE identities.account_id = ? AND identities.provider = grants.provider AND identities.provider_id = grants.provider_id)").bind(accountId),
     db.prepare("DELETE FROM identities WHERE account_id = ?").bind(accountId),
+    // The public side: tickets, the account's seats (a room left with no seat is deleted too), then its display name and public id.
+    db.prepare("DELETE FROM room_tickets WHERE account_id = ?").bind(accountId),
+    // A block goes with either of its two accounts, so no row names a player who is gone.
+    db.prepare("DELETE FROM blocks WHERE blocker_id = ? OR blocked_id = ?").bind(accountId, accountId),
+    // The account's own reminder rows; a row of a table the delete leaves with no seat goes with the table (below).
+    db.prepare("DELETE FROM reminders WHERE sender_id = ?").bind(accountId),
+    db.prepare("DELETE FROM open_tells WHERE account_id = ?").bind(accountId),
+    db.prepare("DELETE FROM room_seats WHERE account_id = ?").bind(accountId),
+    db.prepare("DELETE FROM rooms WHERE NOT EXISTS (SELECT 1 FROM room_seats WHERE room_seats.room_code = rooms.code)"),
+    db.prepare("DELETE FROM reminders WHERE room_code NOT IN (SELECT code FROM rooms)"),
+    // Reports the account filed go with it; a report about it stays for its time with the account cut from it (docs/online-chat-duties.md, What the build keeps). Its bans stay: they hold a keyed hash, no account.
+    db.prepare("DELETE FROM chat_reports WHERE reporter_id = ?").bind(accountId),
+    db.prepare("UPDATE chat_reports SET reported_id = NULL WHERE reported_id = ?").bind(accountId),
+    db.prepare("DELETE FROM profiles WHERE account_id = ?").bind(accountId),
     db.prepare("DELETE FROM feats WHERE account_id = ?").bind(accountId),
     db.prepare("DELETE FROM feat_syncs WHERE account_id = ?").bind(accountId),
     db.prepare("DELETE FROM printed_ticks WHERE account_id = ?").bind(accountId),

@@ -1635,6 +1635,66 @@
     },
     {
       "match": {
+        "code": "500005"
+      },
+      "set": {
+        "keywords": {
+          "questPointsX": true
+        }
+      },
+      "reason": "The Very Last Stroke prints X for its quest points on side B (\"X is 6 Per Player.\"). The fan-made card has no quest points in its source, and the builder reads an X only for the Two Towers boxes and for locations of Hall of Beorn, so the card would have no quest points and never be defeated or explored; the record 500005:constant:1 sets the value.",
+      "source": "scan 500005.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "500009"
+      },
+      "set": {
+        "keywords": {
+          "questPointsX": true
+        }
+      },
+      "reason": "Three-farthing Stone prints X for its quest points on side A (\"X is 3 Per Player.\"). The fan-made card has no quest points in its source, and the builder reads an X only for the Two Towers boxes and for locations of Hall of Beorn, so the card would have no quest points and never be defeated or explored; the record 500009:constant:1 sets the value.",
+      "source": "scan 500009.A (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "500015"
+      },
+      "set": {
+        "keywords": {
+          "questPointsX": true
+        }
+      },
+      "reason": "Gríma’s Choice prints X for its quest points on side A (\"X is 3 Per Player.\"). The fan-made card has no quest points in its source, and the builder reads an X only for the Two Towers boxes and for locations of Hall of Beorn, so the card would have no quest points and never be defeated or explored; the record 500015:constant:1 sets the value.",
+      "source": "scan 500015.A (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "500019"
+      },
+      "set": {
+        "keywords": {
+          "questPointsX": true
+        }
+      },
+      "reason": "Muster the Tooks prints X for its quest points on side A (\"X is 4 Per Player.\"). The fan-made card has no quest points in its source, and the builder reads an X only for the Two Towers boxes and for locations of Hall of Beorn, so the card would have no quest points and never be defeated or explored; the record 500019:constant:1 sets the value.",
+      "source": "scan 500019.A (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "500022"
+      },
+      "set": {
+        "keywords": {
+          "questPointsX": true
+        }
+      },
+      "reason": "Watch the East Road prints X for its quest points on side A (\"X is 1 plus 1 Per Player.\"). The fan-made card has no quest points in its source, and the builder reads an X only for the Two Towers boxes and for locations of Hall of Beorn, so the card would have no quest points and never be defeated or explored; the record 500022:constant:1 sets the value.",
+      "source": "scan 500022.A (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
         "code": "145064"
       },
       "set": {
@@ -5523,6 +5583,46 @@
       "pile": "encounter",
       "reason": "DragnCards stages one Sneaky Thief (the load list of a four-player game). Stage 1A prints \"Each player searches the encounter deck for a different enemy and adds it to the staging area\", so every copy belongs in the encounter deck and the Setup stages them.",
       "source": "scan 300086.A; alep.setup-ambush-at-erelas; dragncards preBuiltDecks.json (QA1.1, EA1.1)"
+    },
+    {
+      "scenario": "the-nine-are-abroad",
+      "code": "501014",
+      "pile": "setAside",
+      "from": "staging",
+      "reason": "DragnCards loads Shadows of Terror in the staging area (Q99.17). The quest card (501011) prints \"Setup: ... Put Shadows of Terror into play, Abroad side faceup.\", so it is put into play at Setup, not staged.",
+      "source": "scan 501011.A; dragncards preBuiltDecks (Q99.17)"
+    },
+    {
+      "scenario": "the-nine-are-abroad",
+      "code": "501015",
+      "pile": "setAside",
+      "from": "staging",
+      "reason": "DragnCards loads Dúnedain Tracker in the staging area (Q99.17). The quest card (501011) prints \"Setup: ... Choose a player to take control of Dúnedain Tracker, Standard side faceup.\", so a player takes control of it at Setup.",
+      "source": "scan 501011.A; dragncards preBuiltDecks (Q99.17)"
+    },
+    {
+      "scenario": "the-siege-of-erebor",
+      "code": "502006",
+      "pile": "setAside",
+      "from": "staging",
+      "reason": "DragnCards loads Hold the North in the staging area (Q99.18). Quest card 2A (502002) prints \"When Revealed: Put Hold the North and Eastern Assault ... into play in their own area, outside of the 4 stages.\", and the Setup of 502001 resolves it, so it is not in a staging area.",
+      "source": "scan 502001.A and 502002.A; dragncards preBuiltDecks (Q99.18)"
+    },
+    {
+      "scenario": "the-siege-of-erebor",
+      "code": "502007",
+      "pile": "setAside",
+      "from": "staging",
+      "reason": "DragnCards loads Eastern Assault in the staging area (Q99.18). Quest card 2A (502002) puts it into play in its own area, outside of the 4 stages, and the Setup of 502001 resolves that effect.",
+      "source": "scan 502001.A and 502002.A; dragncards preBuiltDecks (Q99.18)"
+    },
+    {
+      "scenario": "the-siege-of-erebor",
+      "code": "502023",
+      "pile": "setAside",
+      "from": "quest",
+      "reason": "DragnCards loads one copy of The Desolation of Smaug with quest card 3A in its extra group (Q99.18). Quest card 3A (502003) prints \"When Revealed: Make 1 copy of The Desolation of Smaug this stage's active location.\", and the Setup of 502001 resolves that effect, so the copy is set aside until then.",
+      "source": "scan 502001.A and 502003.A; dragncards preBuiltDecks (Q99.18)"
     }
   ],
   "scenarioRemovals": [
@@ -5691,6 +5791,41 @@
       "easy": 2,
       "reason": "DragnCards' Easy deck E0A.3 holds 1 The Goblins' Caves. The Easy Mode sheet removes 1x The Goblins' Caves of the 3 in the Misty Mountain Goblins set (Easy 2), and Hall of Beorn gives Easy 2. The printed sheet wins.",
       "source": "data/rules/easy-mode.md (easy-mode.the-hobbit, the Easy Mode sheet, page 3); hallofbeorn.com/Export/Scenarios/Dungeons-Deep-and-Caverns-Dim; dragncards E0A.3"
+    },
+    {
+      "scenario": "the-scouring-of-the-shire",
+      "code": "500034",
+      "easy": 1,
+      "reason": "Hall of Beorn's scenario file and page list Against the Rules with 3 Normal and 1 Easy copies; the DragnCards Easy deck E99.16 keeps 2. No printed source settles it (the Easy mark is printed on single copies and one picture per card cannot show it). Hall of Beorn's count is taken, as for the Oaths of the Rohirrim (docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "source": "hallofbeorn.com/Export/Scenarios/The-Scouring-of-the-Shire and hallofbeorn.com/LotR/Scenarios/The-Scouring-of-the-Shire (Normal and Easy columns); data/raw/dragncards/alep (E99.16); agent recommendation"
+    },
+    {
+      "scenario": "the-scouring-of-the-shire",
+      "code": "500028",
+      "easy": 1,
+      "reason": "Hall of Beorn's scenario file and page list East Road with 3 Normal and 1 Easy copies; the DragnCards Easy deck E99.16 keeps 2. No printed source settles it (the Easy mark is printed on single copies and one picture per card cannot show it). Hall of Beorn's count is taken, as for the Oaths of the Rohirrim (docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "source": "hallofbeorn.com/Export/Scenarios/The-Scouring-of-the-Shire and hallofbeorn.com/LotR/Scenarios/The-Scouring-of-the-Shire (Normal and Easy columns); data/raw/dragncards/alep (E99.16); agent recommendation"
+    },
+    {
+      "scenario": "the-scouring-of-the-shire",
+      "code": "500023",
+      "easy": 1,
+      "reason": "Hall of Beorn's scenario file and page list Feather-capped Shirriff with 6 Normal and 1 Easy copies; the DragnCards Easy deck E99.16 keeps 5. No printed source settles it (the Easy mark is printed on single copies and one picture per card cannot show it). Hall of Beorn's count is taken, as for the Oaths of the Rohirrim (docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "source": "hallofbeorn.com/Export/Scenarios/The-Scouring-of-the-Shire and hallofbeorn.com/LotR/Scenarios/The-Scouring-of-the-Shire (Normal and Easy columns); data/raw/dragncards/alep (E99.16); agent recommendation"
+    },
+    {
+      "scenario": "the-scouring-of-the-shire",
+      "code": "500026",
+      "easy": 1,
+      "reason": "Hall of Beorn's scenario file and page list Gang of Ruffians with 3 Normal and 1 Easy copies; the DragnCards Easy deck E99.16 keeps 2. No printed source settles it (the Easy mark is printed on single copies and one picture per card cannot show it). Hall of Beorn's count is taken, as for the Oaths of the Rohirrim (docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "source": "hallofbeorn.com/Export/Scenarios/The-Scouring-of-the-Shire and hallofbeorn.com/LotR/Scenarios/The-Scouring-of-the-Shire (Normal and Easy columns); data/raw/dragncards/alep (E99.16); agent recommendation"
+    },
+    {
+      "scenario": "the-scouring-of-the-shire",
+      "code": "500025",
+      "easy": 1,
+      "reason": "Hall of Beorn's scenario file and page list Highway Robber with 3 Normal and 1 Easy copies; the DragnCards Easy deck E99.16 keeps 2. No printed source settles it (the Easy mark is printed on single copies and one picture per card cannot show it). Hall of Beorn's count is taken, as for the Oaths of the Rohirrim (docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "source": "hallofbeorn.com/Export/Scenarios/The-Scouring-of-the-Shire and hallofbeorn.com/LotR/Scenarios/The-Scouring-of-the-Shire (Normal and Easy columns); data/raw/dragncards/alep (E99.16); agent recommendation"
     }
   ],
   "scenarioCounts": [
@@ -6291,6 +6426,16 @@
       "code": "505018",
       "reason": "Belongs to the ALeP scenario The Mirror of Galadriel (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
       "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "500006",
+      "reason": "The Frodo Baggins hero of The Scouring of the Shire. The rules sheet says this version can only be used while playing that quest and in no other, so no deck holds it; the scenario deals it to the first player at Setup (ScenarioData.sagaStart).",
+      "source": "docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md; ALeP rules sheet The Scouring of the Shire (Special Saga Rules, Campaign Rewards); agent recommendation"
+    },
+    {
+      "code": "500042",
+      "reason": "The Into the West contract of The Scouring of the Shire. The rules sheet says players cannot use it until they have earned it in campaign mode, and the saga campaign is not built, so no deck holds it. Built with the campaign.",
+      "source": "docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md; ALeP rules sheet The Scouring of the Shire (Special Saga Rules, Campaign Rewards); agent recommendation"
     }
   ],
   "productCodes": [
@@ -6474,18 +6619,25 @@
       "source": "ringsdb.com packs (BitI, cycle 31, position 6) and cards; DragnCards alep tables (numberInPack); the Drive file names 'ALeP - Blood in the Isen.English/<number>-<name>----<uuid>.png'"
     },
     {
+      "set": "The Scouring of the Shire",
+      "prefix": "500",
+      "width": 3,
+      "reason": "A Long-extended Party's The Scouring of the Shire is a fan-made standalone scenario that Hall of Beorn's card exports do not list, so its encounter and quest cards have no source code. RingsDB numbers the pack's player cards 500006 and 500038 to 500042: 500 for the pack (cycle 50, a standalone scenario) and the three-digit collector number, which DragnCards' numberInPack and the file names of the publisher's pictures share (1 to 5 the quest cards, 7 to 36 the encounter cards, 37 the campaign card). The code is that prefix and the collector number, the code RingsDB gives the same cards.",
+      "source": "ringsdb.com packs (TSotS, cycle 50, position 91) and cards (500006, 500038 to 500042); DragnCards alep tables (numberInPack); the Drive file names 'ALeP - The Scouring of the Shire.English/<number>-<name>----<uuid>.png'"
+    },
+    {
       "set": "The Nine are Abroad",
       "prefix": "501",
       "width": 3,
-      "reason": "A Long-extended Party's The Nine are Abroad is a fan-made pack whose scenario is not built, so only its player cards are (ProductDef.playerCardsOnly); Hall of Beorn's card exports do not list it. RingsDB gives its player cards the code 501 and the collector number with three digits, the number RingsDB lists the card at (At the End of All Things (501053)), and the publisher's picture file names and DragnCards carry the same number. The code is that prefix and the number.",
-      "source": "ringsdb.com packs (TNaA) and cards; DragnCards alep tables (packName ALeP - The Nine are Abroad); the Drive file names 'ALeP - The Nine are Abroad.English/<number>-<name>----<uuid>.png'"
+      "reason": "A Long-extended Party's The Nine are Abroad is a fan-made standalone scenario that Hall of Beorn's card exports do not list, so its encounter and quest cards have no source code. RingsDB gives its contract the code 501 and the collector number with three digits, the number RingsDB lists the card at (At the End of All Things (501053)), and the publisher's picture file names and DragnCards' numberInPack carry the same number (11 and 12 the quest cards, 1 to 10 the Regions, 13 to 52 the encounter cards). The code is that prefix and the number.",
+      "source": "ringsdb.com packs (TNaA) and cards; DragnCards alep tables (packName ALeP - The Nine are Abroad, numberInPack); the Drive file names 'ALeP - The Nine are Abroad.English/<number>-<name>----<uuid>.png'"
     },
     {
       "set": "The Siege of Erebor",
       "prefix": "502",
       "width": 3,
-      "reason": "A Long-extended Party's The Siege of Erebor is a fan-made pack whose scenario is not built, so only its player cards are (ProductDef.playerCardsOnly); Hall of Beorn's card exports do not list it. RingsDB gives its player cards the code 502 and the collector number with three digits, the number RingsDB lists the card at (Brand son of Bain (502993), whose DragnCards number is 0.A), and the publisher's picture file names and DragnCards carry the same number. The code is that prefix and the number.",
-      "source": "ringsdb.com packs (TSoEr) and cards; DragnCards alep tables (packName ALeP - The Siege of Erebor); the Drive file names 'ALeP - The Siege of Erebor.English/<number>-<name>----<uuid>.png'"
+      "reason": "A Long-extended Party's The Siege of Erebor is a fan-made standalone scenario that Hall of Beorn's card exports do not list, so its encounter and quest cards have no source code. RingsDB gives its player card the code 502 and the collector number with three digits, the number RingsDB lists the card at (Brand son of Bain (502993), whose DragnCards number is 0.A), and the publisher's picture file names and DragnCards' numberInPack carry the same number (1 to 5 the quest cards, 6 to 9 the objectives, 10 to 33 the encounter cards). The code is that prefix and the number.",
+      "source": "ringsdb.com packs (TSoEr) and cards; DragnCards alep tables (packName ALeP - The Siege of Erebor, numberInPack); the Drive file names 'ALeP - The Siege of Erebor.English/<number>-<name>----<uuid>.png'"
     },
     {
       "set": "The Shire's Reckoning",

@@ -4,6 +4,9 @@ import type { WordsOf } from "../types.ts";
 
 export const history: WordsOf<typeof english> = {
   histKindCampaign: "Campagna",
+  histProfile: "Profilo",
+  histProfileHint: "Apre il tuo profilo",
+  histRevealMissing: "Quella partita non è nell'elenco. Potrebbe essere archiviata o eliminata.",
   histShow: "Mostra",
   histFinished: "Finite",
   histArchived: "Archiviate",
@@ -18,7 +21,6 @@ export const history: WordsOf<typeof english> = {
   histToastArchived: (name: string) => `Archiviata: ${name}`,
   histToastRestored: (name: string) => `Ripristinata: ${name}`,
   histToastDeleted: (name: string) => `Eliminata: ${name}`,
-  histRevealMissing: "Quella partita non è nell'elenco. Potrebbe essere archiviata o eliminata.",
   histEmptyCampaign: "Ancora nessuna partita. Iniziane una da Campagne.",
   histEmptyGame: "Ancora nessuna partita. Scegli uno scenario in Scenari per distribuirne una.",
   histDeleteSave: (described: string) => `Eliminare ${described}? Il suo diario, il pool e l'eventuale scenario aperto vanno persi per sempre. I tuoi mazzi restano.`,

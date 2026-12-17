@@ -74,11 +74,27 @@ export function closeWorkerOffer(): void {
 // The running session: the waiting worker to tell, and whether the player pressed Reload.
 let waitingWorker: WorkerLike | null = null;
 let requested = false;
+// The registration the page asks for a newer worker, for Check now and the update sheet.
+let registered: RegistrationLike | null = null;
 
-/** Reload: tells the waiting worker to take over. The page reloads when its controller changes. */
+/**
+ * Reload: tells the waiting worker to take over. The page reloads when its controller changes. The player's tap is the consent a game on screen needs: a Reload that was
+ * pressed reloads at once, after the saves are in storage (a reload that no one asked for still waits for the game to leave the screen).
+ */
 export function applyWorkerUpdate(): void {
   requested = true;
   waitingWorker?.postMessage({ type: SKIP_WAITING_MESSAGE });
+}
+
+/** Asks the browser for a newer worker now (Check now, the update sheet). Resolves when the ask is answered; a newer worker then installs and `waiting` turns true. False when no worker is registered. */
+export async function askWorkerNow(): Promise<boolean> {
+  if (!registered) return false;
+  try {
+    await registered.update();
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 // A request that fails (offline) is no event: the next one asks again.
@@ -116,7 +132,7 @@ export function startWorkerUpdates(host: WorkerHost, warn: (message: string) => 
   const onControllerChange = (): void => {
     // The first worker claiming a page that had none is not an update; a Reload the player pressed is, whatever the page had.
     if (!hadController && !requested) return;
-    if (workerUpdates.getState().gameOnScreen) reloadWhenFree = true;
+    if (workerUpdates.getState().gameOnScreen && !requested) reloadWhenFree = true;
     else reload();
   };
   workers.addEventListener("controllerchange", onControllerChange);
@@ -143,6 +159,7 @@ export function startWorkerUpdates(host: WorkerHost, warn: (message: string) => 
     workers.register(`/${WORKER_FILE}`, { scope: "/", updateViaCache: "none" }).then(
       (registration) => {
         if (stopped) return;
+        registered = registration;
         if (registration.waiting) track(registration.waiting);
         if (registration.installing) track(registration.installing);
         const found = (): void => {
@@ -162,6 +179,7 @@ export function startWorkerUpdates(host: WorkerHost, warn: (message: string) => 
 
   return () => {
     stopped = true;
+    registered = null;
     for (const cleanup of cleanups.splice(0)) cleanup();
   };
 }
@@ -180,5 +198,6 @@ export function browserHost(saved: () => Promise<void>): WorkerHost {
 export function resetWorkerUpdates(): void {
   waitingWorker = null;
   requested = false;
+  registered = null;
   workerUpdates.setState({ waiting: false, closed: false, gameOnScreen: false });
 }

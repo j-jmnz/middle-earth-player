@@ -7,7 +7,7 @@ import type { ReduceContext } from "../../interpret/interpret.ts";
 import { modifiedStat, releaseAttachments } from "../../core/keywords.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import { sideQuestHeld } from "../../interpret/restrictions.ts";
-import { printedOf } from "../../core/printed.ts";
+import { hasQuestPoints, printedOf } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { updateCard } from "../../core/state.ts";
 import { noteHostDefeated } from "../attachments/hold.ts";
@@ -15,6 +15,7 @@ import { questCardDefeatedHeard } from "../quest/branch.ts";
 import { releaseHeldOnDefeat } from "../angmar/hold.ts";
 import { absorbFirst } from "../quest/blizzard.ts";
 import { flipDefeated, flipsInto } from "../angmar/stage.ts";
+import { flipToBack, flipsToBackWhenDefeated } from "../alep-standalone/flip.ts";
 import { noteProgressPlaced } from "../angmar/progress.ts";
 import { resolveDefeating } from "./defeating.ts";
 import { addToVictory } from "./victory.ts";
@@ -27,7 +28,7 @@ export function placeOnSideQuest(from: ScenarioState, questId: string, wanted: n
   const { state, remaining: amount } = absorbFirst(from, questId, wanted, ctx.cards, steps);
   const quest = state.cards[questId];
   if (!quest || amount <= 0) return state;
-  const points = printedOf(ctx.cards, quest.code).questPoints == null ? null : modifiedStat(state, quest, "questPoints", ctx.cards);
+  const points = hasQuestPoints(printedOf(ctx.cards, quest.code)) ? modifiedStat(state, quest, "questPoints", ctx.cards) : null;
   const placed = points == null ? amount : Math.min(amount, Math.max(0, points - quest.progress));
   let next = state;
   if (placed > 0) {
@@ -54,8 +55,21 @@ export function defeatSideQuest(state: ScenarioState, questId: string, ctx: Redu
   next = resolveDefeating(next, questId, ctx, steps);
   // "When this quest is defeated, place it in the encounter discard pile" (904509:A:3): the card's own order wins over the victory display.
   const toDiscard = into == null && discardsWhenDefeated(ctx, quest.code);
-  next = into ? flipDefeated(next, questId, into) : toDiscard ? { ...updateCard(moveCard(next, questId, { zone: "encounterDiscard" }), questId, { progress: 0, committed: false }), modifiers: next.modifiers.filter((modifier) => !(modifier.instanceId === questId && modifier.stat === "currentQuest")) } : updateCard(addToVictory(next, questId, ctx), questId, { progress: 0, committed: false });
+  // "When this quest is defeated, flip this card over and reveal it" on a card that has a side B (500016:A:2): it stays in the staging area with side B up.
+  const back = flipsToBackWhenDefeated(ctx, quest.code);
+  next = back ? next : placeDefeated(next, questId, ctx, into, toDiscard);
   next = queueEvent(next, { trigger: "questDefeated", seat: quest.controller, cardId: questId, subject: questId });
   // Any quest card hears that a quest card was defeated ("After a quest card is defeated", 01135:A:3).
-  return questCardDefeatedHeard(next, ctx) ? queueEvent(next, { trigger: "questCardDefeated", seat: null, subject: questId }) : next;
+  const heardDefeated = questCardDefeatedHeard(next, ctx) ? queueEvent(next, { trigger: "questCardDefeated", seat: null, subject: questId }) : next;
+  return back ? flipToBack(heardDefeated, questId, ctx, steps) : heardDefeated;
+}
+
+// Where a defeated side quest goes once its Forced effects have resolved: it flips into its Clue objective, or goes to the encounter discard pile, or joins the victory display.
+function placeDefeated(state: ScenarioState, questId: string, ctx: ReduceContext, into: ReturnType<typeof flipsInto>, toDiscard: boolean): ScenarioState {
+  if (into) return flipDefeated(state, questId, into);
+  if (toDiscard) {
+    const discarded = updateCard(moveCard(state, questId, { zone: "encounterDiscard" }), questId, { progress: 0, committed: false });
+    return { ...discarded, modifiers: state.modifiers.filter((modifier) => !(modifier.instanceId === questId && modifier.stat === "currentQuest")) };
+  }
+  return updateCard(addToVictory(state, questId, ctx), questId, { progress: 0, committed: false });
 }

@@ -14,6 +14,8 @@ export function lookedPool(state: ScenarioState, spec: PickSpec, seats: readonly
   if (data?.kind !== "effect") return [];
   // The encounter deck's cards belong to no seat (11202:A:5).
   if (spec.from === "encounterDeck") return (data.looked ?? []).filter((id) => state.cards[id]?.zone === "encounterDeck");
+  // The cards DiscardEncounterTop discarded, still in the encounter discard pile ("If it is a non-unique enemy, engage it", 501026:A:3).
+  if (spec.from === "encounterDiscard") return (data.looked ?? []).filter((id) => state.cards[id]?.zone === "encounterDiscard");
   const zone = spec.from === "discard" ? "discard" : "deck";
   return (data.looked ?? []).filter((id) => {
     const card = state.cards[id];

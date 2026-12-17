@@ -1,11 +1,11 @@
-// What the session lets the queue fetch (session.ts: `permitted`, `everythingKeys`) for a build that lists a fan-made campaign: one publisher group, with the setting and the Collection's input.
+// What the session lets the queue fetch (session.ts: `permitted`, `everythingKeys`) for a build that lists a fan-made campaign: one publisher group, with the setting. The Collection plays no part.
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { OfflineList } from "../../../ui/web/offline-cache";
 import { campaignIds } from "../../data/campaign-data";
 import { campaignPictureCodes } from "./codes";
 import { buildFiles } from "./files";
-import { campaignKeys, everythingKeys, permitted, publishersOn, session, whichNow } from "./session";
+import { campaignKeys, everythingKeys, permitted, session, whichNow } from "./session";
 import { DEFAULT_PICTURE_PREFS, picturesStore, type Which } from "./state";
 
 // Official cards 1 and 2, a fan-made card f1 of publisher alep; fan-made campaign "fan" holds f1 and the official card 2; the music is one extra file.
@@ -31,52 +31,44 @@ const list: OfflineList = {
 };
 const resolve = (id: number | { uri: string }) => (typeof id === "number" ? null : id.uri);
 
-function setup(which: Which, on: string[], entries: { id: string; on: boolean; codes?: string[] }[] = []): void {
+function setup(which: Which, entries: { id: string; on: boolean; codes?: string[] }[] = []): void {
   session.files = buildFiles(packed, resolve, list, "https://app.test");
-  picturesStore.setState({ prefs: { ...DEFAULT_PICTURE_PREFS, which, entries }, fanMadeOn: new Set(on) });
+  picturesStore.setState({ prefs: { ...DEFAULT_PICTURE_PREFS, which, entries } });
 }
 
 beforeEach(() => {
   session.files = buildFiles({}, () => null, null, "");
-  picturesStore.setState({ prefs: DEFAULT_PICTURE_PREFS, fanMadeOn: new Set() });
+  picturesStore.setState({ prefs: DEFAULT_PICTURE_PREFS });
   session.started = false;
 });
 
 describe("what a build with a fan-made group lets the queue fetch", () => {
   it("fetches no fan-made picture under Official, and Download everything counts only what is allowed", () => {
-    setup("official", ["alep"]);
+    setup("official");
     expect(permitted(["1", "f1"])).toEqual(["1"]);
     expect(everythingKeys()).toEqual(["1", "2", "file:m/loop.mp3"]);
   });
 
-  it("fetches both kinds under Both, once the publisher is on in the Collection", () => {
-    setup("both", ["alep"]);
+  it("fetches both kinds under Both", () => {
+    setup("both");
     expect(permitted(["1", "f1"])).toEqual(["1", "f1"]);
     expect(everythingKeys()).toEqual(["1", "2", "f1", "file:m/loop.mp3"]);
-    setup("both", []);
-    expect(permitted(["1", "f1"])).toEqual(["1"]);
-    expect(everythingKeys()).toEqual(["1", "2", "file:m/loop.mp3"]);
   });
 
-  it("fetches under Fan-made the fan-made pictures, and of the official ones only a kept deck's and a fan-made campaign's that is on", () => {
+  it("fetches under Fan-made the fan-made pictures, and of the official ones only a kept deck's and a fan-made campaign's", () => {
     // A real campaign stands in as the fan-made one: its first card is the official picture its scenarios deal.
     const campaign = campaignIds()[0] ?? "";
     const dealt = campaignPictureCodes(campaign)[0] ?? "";
     const map = { ...packed, [dealt]: { moduleId: { uri: "/a/dealt.jpg" }, width: 1, height: 1 } };
     const fan: OfflineList = { ...list, campaigns: { [campaign]: "alep" } };
-    const open = (on: string[]) => {
-      session.files = buildFiles(map, resolve, fan, "https://app.test");
-      picturesStore.setState({ prefs: { ...DEFAULT_PICTURE_PREFS, which: "fan-made", entries: [{ id: "deck:d", on: true, codes: ["1"] }] }, fanMadeOn: new Set(on) });
-    };
-    open(["alep"]);
+    session.files = buildFiles(map, resolve, fan, "https://app.test");
+    picturesStore.setState({ prefs: { ...DEFAULT_PICTURE_PREFS, which: "fan-made", entries: [{ id: "deck:d", on: true, codes: ["1"] }] } });
     expect(permitted(["1", "2", dealt, "f1"])).toEqual(["1", dealt, "f1"]);
-    open([]);
-    expect(permitted(["1", "2", dealt, "f1"])).toEqual(["1"]);
   });
 
   it("fetches the music and the booklets in every mode, and Download everything counts what it fetches", () => {
     for (const which of ["official", "both", "fan-made"] as const) {
-      setup(which, ["alep"]);
+      setup(which);
       expect(permitted(["file:m/loop.mp3"])).toEqual(["file:m/loop.mp3"]);
       expect(everythingKeys()).toContain("file:m/loop.mp3");
       // Every key the total counts is a key the queue may fetch, so the bar can reach 100%.
@@ -84,23 +76,12 @@ describe("what a build with a fan-made group lets the queue fetch", () => {
     }
   });
 
-  it("counts no publisher as on until the Collection is read, and then the ones with a set on", () => {
-    setup("both", ["alep"]);
-    picturesStore.setState({ fanMadeOn: null });
-    expect([...publishersOn()]).toEqual([]);
-    expect(publishersOn()).toBe(publishersOn());
-    expect(permitted(["1", "f1"])).toEqual(["1"]);
-    picturesStore.setState({ fanMadeOn: new Set(["alep"]) });
-    expect([...publishersOn()]).toEqual(["alep"]);
-    expect(permitted(["1", "f1"])).toEqual(["1", "f1"]);
-  });
-
   it("takes a saved Fan-made as Official while the build lists no fan-made picture", () => {
     session.files = buildFiles(packed, resolve, { ...list, kinds: { ...list.kinds, pictures: [{ folder: "a/", files: { "1.jpg": 10, "2.jpg": 20 } }] }, campaigns: {} }, "https://app.test");
     picturesStore.setState({ prefs: { ...DEFAULT_PICTURE_PREFS, which: "fan-made" } });
     expect(whichNow()).toBe("official");
     picturesStore.setState({ prefs: { ...DEFAULT_PICTURE_PREFS, which: "both" } });
-    setup("fan-made", ["alep"]);
+    setup("fan-made");
     expect(whichNow()).toBe("fan-made");
   });
 
@@ -120,10 +101,12 @@ describe("what a build with a fan-made group lets the queue fetch", () => {
     }
   });
 
-  it("fetches no fan-made picture of a set that is off, in any mode", () => {
-    for (const which of ["official", "both", "fan-made"] as const) {
-      setup(which, []);
-      expect(permitted(["f1"])).toEqual([]);
+  it("fetches a fan-made picture under Both and Fan-made with no set on in the Collection, and none under Official", () => {
+    setup("official");
+    expect(permitted(["f1"])).toEqual([]);
+    for (const which of ["both", "fan-made"] as const) {
+      setup(which);
+      expect(permitted(["f1"])).toEqual(["f1"]);
     }
   });
 

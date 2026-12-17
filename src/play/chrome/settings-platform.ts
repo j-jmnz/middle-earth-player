@@ -21,3 +21,8 @@ export const tableListDetail = (w: Words): string => tableListLine(w);
  * The clauses a detail line keeps on this platform: the phone says that music pauses for another app's audio and what costs battery (the rows ask: setting-row.tsx).
  */
 export const PLATFORM_CLAUSES: { audio: boolean; battery: boolean } = { audio: true, battery: true };
+
+/** Whether single-key shortcuts are on: the phone has none (the web and the desktop read their own store, settings-platform.canvaskit.ts). */
+export function useShortcutsOn(): boolean {
+  return false;
+}

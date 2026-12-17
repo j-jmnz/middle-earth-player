@@ -1,0 +1,4 @@
+# The bot's Worker for a local run (worker.ts): it has the name and the entrypoint the account server's BOT binding names, and no secret. Never deployed.
+name = "middle-earth-issues"
+main = "worker.ts"
+compatibility_date = "2025-09-01"

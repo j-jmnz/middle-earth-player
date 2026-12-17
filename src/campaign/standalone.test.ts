@@ -12,6 +12,7 @@ import { loadAnyScenario, loadCampaign, loadScenario } from "../../scripts/data/
 import { temporaryCatalog } from "../../test/harness/temp-catalog.ts";
 
 import { scenarioFacts, startFor } from "./briefing.ts";
+import { handOverGame, ONLINE_DECK_ID } from "./online/index.ts";
 import { emptyLog } from "./log.ts";
 import { needsChoiceBeforeOpen } from "./replay.ts";
 import { contextOf, record } from "./session.ts";
@@ -221,6 +222,27 @@ describe("a standalone game", () => {
     expect(restarted.game).toMatchObject({ id: stale.id, loadout: stale.loadout, result: null });
     expect(restarted.game.active).toEqual({ engineVersion: ENGINE_VERSION, dataHash: CATALOG_VERSION, world: worldHash(world, dealtCodes(loadoutOf())), seed: 99, intents: [], startedAt: 123 });
     expect(restartStandalone({ ...stale, loadout: null }, world, 99)).toEqual({ ok: false, briefing: null });
+  });
+
+  // A game given up online (campaign/online/hand-over.ts) is two seats with the online deck marker: it replays from its intents and plays on to a result.
+  it("replays a handed-over two-seat game with the online deck marker and plays it on to its result", () => {
+    const world = worldOf(PAST);
+    const seats = [
+      { deckId: ONLINE_DECK_ID, heroes: [SAM, MERRY], deck },
+      { deckId: ONLINE_DECK_ID, heroes: [PIPPIN], deck },
+    ];
+    const dealtGame = dealStandalone("online-game", world, 2, loadoutOf({ seats }), SEED);
+    if (!dealtGame.ok) throw new Error(dealtGame.briefing.problems.map((problem) => problem.message).join(" "));
+    const played = record(dealtGame.game, { type: "Keep" });
+    const handed = handOverGame({ code: "C".repeat(22), campaignId: played.campaignId, loadout: loadoutOf({ seats }), active: played.active! });
+    expect(handed.loadout?.seats.map((seat) => seat.deckId)).toEqual([ONLINE_DECK_ID, ONLINE_DECK_ID]);
+    const resumed = resumeStandalone(handed, world);
+    if (!resumed.ok) throw new Error(resumed.reason);
+    expect(resumed.state.seats).toHaveLength(2);
+    const ended = expectOk(reduce(resumed.state, { type: "Resign" }, contextOf(world))).state;
+    const finished = finishStandalone(handed, world, ended);
+    expect(finished.active).toBeNull();
+    expect(finished.result?.outcome).toBe("lost");
   });
 
   it("records a loss with its reason and the rounds played", () => {

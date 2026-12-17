@@ -46,6 +46,9 @@ export function releasePageUrl(version: string): string {
   return `https://github.com/${RELEASE_REPOSITORY}/releases/tag/v${version}`;
 }
 
+/** The page of the newest release, for a table that needs a new install: the update sheet opens it when no version is known. */
+export const LATEST_RELEASE_PAGE = `https://github.com/${RELEASE_REPOSITORY}/releases/latest`;
+
 /** What user.db keeps (key "update"): when the last answer came, the release it named (null for none) and the version whose ribbon the player closed. */
 export type StoredUpdate = { checkedAt: number | null; latest: Release | null; dismissed: string | null };
 

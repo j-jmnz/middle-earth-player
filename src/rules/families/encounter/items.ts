@@ -8,7 +8,8 @@ import { announceLooked } from "./looked.ts";
 import type { Effect, Instruction } from "../../../catalog/boundary.ts";
 
 import { frameScope, resolveAmount } from "../../interpret/amounts.ts";
-import { attachmentHostIds, enforceRestricted, hostTakesControl } from "../../player/attach.ts";
+import { enforceRestricted, hostTakesControl } from "../../player/attach.ts";
+import { playElsewhere, playPlaces } from "../attachments/play.ts";
 import { effectCause, ruleCause } from "../../core/cause.ts";
 import { askTarget } from "../../windows/choices.ts";
 import { hasTrait, holds } from "../../interpret/conditions.ts";
@@ -158,14 +159,14 @@ function played(state: ScenarioState, cardId: string, seat: number, ctx: ReduceC
   return next;
 }
 
-// A card that can be played for no cost now by this seat: an ally unless a unique one is in play, an attachment with a host, an event with an Action that could resolve (rr.play-and-put-into-play). The Embassy from the Dark Tower offers that option only for such a card (146072:B:1).
+// A card that can be played for no cost now by this seat: an ally unless a unique one is in play, an attachment with a host or a place (playPlaces), an event with an Action that could resolve (rr.play-and-put-into-play). The Embassy from the Dark Tower offers that option only for such a card (146072:B:1).
 export function canPlayFree(state: ScenarioState, id: string, seat: number, ctx: ReduceContext): boolean {
   const card = state.cards[id];
   if (!card) return false;
   const printed = printedOf(ctx.cards, card.code);
   if ((printed.type === "ally" || printed.type === "attachment") && uniqueBlocked(state, printed, ctx.cards)) return false;
   if (printed.type === "ally") return true;
-  if (printed.type === "attachment") return attachmentHostIds(state, seat, card.code, ctx).length > 0;
+  if (printed.type === "attachment") return playPlaces(state, seat, card.code, ctx).length > 0;
   return printed.type === "event" && playableActions(state, id, seat, ctx).length > 0;
 }
 
@@ -186,10 +187,12 @@ function playRevealedFree(state: ScenarioState, item: QueueItem, ctx: ReduceCont
     return queueEvent(queueEvent(entered, { trigger: "played", seat, cardId: id }), { trigger: "enteredPlay", seat, cardId: id });
   }
   if (printed.type === "attachment") {
-    const hosts = attachmentHostIds(state, seat, card.code, ctx);
+    // A host card, or the place of a card played onto no card: a threat dial, a play area, the staging area (playPlaces).
+    const hosts = playPlaces(state, seat, card.code, ctx);
     if (!item.chosen && hosts.length > 1 && effectData(state)) return askTarget(state, { ...item, seat }, hosts);
     const host = item.chosen && hosts.includes(item.chosen) ? item.chosen : hosts[0];
     if (!host) return bottom;
+    if (!state.cards[host]) return playElsewhere(played(state, id, seat, ctx, steps), id, host, seat, ctx, steps) ?? bottom;
     const placed = updateCard(moveCard(played(state, id, seat, ctx, steps), id, { zone: "play", seat }), id, { exhausted: entersExhausted(state, ctx, card.code) });
     return enforceRestricted(queueEvent(hostTakesControl(attachTo(placed, id, host), id, ctx), { trigger: "played", seat, cardId: id }), host, ctx, steps);
   }

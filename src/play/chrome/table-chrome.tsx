@@ -60,6 +60,8 @@ export function ThreatRing({
   current,
   voiced,
   onPress,
+  onHold,
+  holdLabel,
 }: {
   threat: SeatThreat;
   label: string;
@@ -114,6 +116,10 @@ export function ThreatRing({
   voiced?: boolean;
   // A tap opens the threat panel (each enemy's cost against the threat), or peeks at the seat (a dial that is not shown).
   onPress?: () => void;
+  // A long press on a seat's dial at an online table: Point at it (threat-dial.tsx).
+  onHold?: () => void;
+  /** The words of the hold action for a screen reader, naming the dial ("Point at your threat dial"). */
+  holdLabel?: string;
 }) {
   const s = useUiScale();
   const id = testID ?? `threat-${threat.seat}`;
@@ -147,6 +153,8 @@ export function ThreatRing({
         short={short}
         captionDanger={captionDanger}
         onPress={onPress}
+        onHold={onHold}
+        holdLabel={holdLabel}
       />
     );
   }

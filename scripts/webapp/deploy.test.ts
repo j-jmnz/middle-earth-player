@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 
 import { standIn } from "./stand-in-audio.ts";
 import { deployConfig, fanMadeHashes, fanMadeMissing, FAN_MADE_BUCKETS } from "./deploy-config.ts";
-import { bucketOf, deployArgs, deployedUrl, existsArgs, putArgs, WRANGLER_VERSION, wranglerCommand } from "./wrangler.ts";
+import { bucketOf, deployArgs, deployedUrl, existsArgs, putArgs, wranglerCommand } from "./wrangler.ts";
 
 const TOML = readFileSync(path.join(import.meta.dirname, "..", "..", "webapp", "wrangler.toml"), "utf8");
 
@@ -53,9 +53,10 @@ describe("the buckets in wrangler.toml", () => {
 });
 
 describe("the Wrangler commands", () => {
-  it("runs one pinned release through pnpm dlx", () => {
-    expect(WRANGLER_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(wranglerCommand(["deploy"])).toEqual(["dlx", `wrangler@${WRANGLER_VERSION}`, "deploy"]);
+  it("runs the one release package.json pins, exact, through pnpm exec", () => {
+    const manifest = JSON.parse(readFileSync(path.join(import.meta.dirname, "..", "..", "package.json"), "utf8")) as { devDependencies: Record<string, string> };
+    expect(manifest.devDependencies["wrangler"]).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(wranglerCommand(["deploy"])).toEqual(["exec", "wrangler", "deploy"]);
   });
 
   it("stores and finds an object under bucket/key, in the remote bucket", () => {

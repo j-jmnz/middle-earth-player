@@ -22,6 +22,7 @@ const NON_PLAYER_TYPE_CODES = new Set([
   "ship-enemy",
   "ship-objective",
   "cave",
+  "region",
 ]);
 
 // `campaignKind` is the card's campaign kind where the caller knows it (Card.campaignKind): a campaign treasure is told from the plain "treasure"

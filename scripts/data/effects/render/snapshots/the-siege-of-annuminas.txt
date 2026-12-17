@@ -42,6 +42,7 @@ Scenario piles that place cards with no record (quest: 50803 Rebuild the Defense
 50803:B:2 (back): Response: At the end of the round, remove 10 progress from this stage to increase the city strength of Annúminas by 10.
   50803:response:1: Response at the end of the round
     only if the main quest stage (the main quest card, also while a side quest is the current quest) holds at least 10 progress
+    who acts: the acting player is the first player (a phase has no player of its own)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - remove 10 progress from the main quest (all of it when it holds less)
     - place 10 resource tokens on the card in play with code 50812 (when it is not in play, on the card that holds redirectResources, else nowhere)
@@ -71,6 +72,7 @@ Scenario piles that place cards with no record (quest: 50803 Rebuild the Defense
 50804:B:3 (back): Response: At the end of the round, choose a stage. Each player at that stage heals 1 damage from a character he controls.
   50804:response:1: Response at the end of the round
     only if there is a damaged character (any player controls) to choose
+    who acts: the acting player is the first player (a phase has no player of its own)
     - for each player, first player first:
       - choose damaged character (you control)
       - heal 1 damage from the picked card
@@ -95,6 +97,7 @@ Scenario piles that place cards with no record (quest: 50803 Rebuild the Defense
 50805:B:2 (back): Response: At the end of the round, raise each player's threat by 1 and reveal an encounter card to choose a non-unique enemy worth no victory points at another stage. Discard the chosen enemy.
   50805:response:1: Response at the end of the round
     only if there is a non-unique enemy (any player controls) at another stage than the chooser's (none while the game has one stage), that prints no victory points to choose
+    who acts: the acting player is the first player (a phase has no player of its own)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - raise threat by 1 (each player)
     - the acting player reveals an encounter card

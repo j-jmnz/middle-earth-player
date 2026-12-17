@@ -166,10 +166,16 @@ export function restartStandalone(game: StandaloneGame, world: World, seed: numb
   return game.loadout ? dealStandalone(game.id, world, game.seatCount, game.loadout, seed, startedAt) : { ok: false, briefing: null };
 }
 
+/** How a state ended, or null while the game is on: a loss with its reason and the rounds played, or a win with its score. */
+export function standaloneResultOf(world: World, state: ScenarioState): StandaloneResult | null {
+  if (state.lost) return { outcome: "lost", reason: state.lossReason, rounds: completedRounds(state) };
+  if (resolutionResult(state) == null) return null;
+  return { outcome: "won", score: scoreOf(state, world.cards) };
+}
+
 // Ends the open game. A loss records the reason and the rounds completed; a win records its score. With no campaign card
 // there is nothing to choose: the won state settles at once. A game still in play is returned unchanged.
 export function finishStandalone(game: StandaloneGame, world: World, state: ScenarioState): StandaloneGame {
-  if (state.lost) return { ...game, active: null, result: { outcome: "lost", reason: state.lossReason, rounds: completedRounds(state) } };
-  if (resolutionResult(state) == null) return game;
-  return { ...game, active: null, result: { outcome: "won", score: scoreOf(state, world.cards) } };
+  const result = standaloneResultOf(world, state);
+  return result == null ? game : { ...game, active: null, result };
 }

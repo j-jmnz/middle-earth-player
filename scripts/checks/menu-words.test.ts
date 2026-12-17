@@ -19,11 +19,12 @@ const PROPS = new Set(["label", "title", "hint", "placeholder", "accessibilityLa
 // What stays English on purpose. `file` matches the path; `text` is the literal, or "*" for every finding in the files. Each has its reason.
 type Allowed = { file: RegExp; text: string; reason: string };
 const ALLOWED: readonly Allowed[] = [
+  { file: /^src\/screens\/deck\/deck-sections\.ts$/, text: "*", reason: "RingsDB's own section headings: the text export writes them and the import reads them, and the data build reads the same file" },
+  { file: /^src\/screens\/routes\/e2e\/update\.tsx$/, text: "*", reason: "a screenshot fixture route, never shown to a player" },
   { file: /^src\/screens\/account\/test-server\.ts$/, text: "*", reason: "sample names of the test account server, never shown" },
   { file: /^src\/screens\/campaign\/wilderland-log\.tsx$/, text: "*", reason: "the campaign log sheet's own headings, as printed" },
   { file: /^src\/screens\/routes\/log\/\[saveId\]\.tsx$/, text: "*", reason: "the campaign log sheet's own headings and printed names" },
   { file: /^src\/screens\/routes\/path\/\[saveId\]\.tsx$/, text: "Pool", reason: "the campaign sheet's own heading, as printed" },
-  { file: /^src\/screens\/deck\/export-text\.ts$/, text: "*", reason: "the deck text export's headings, the format other deck tools read" },
   { file: /^src\/screens\/images\/storage\/rows\.ts$/, text: "*", reason: "action ids; words.ts maps each to its key" },
   { file: /^src\/screens\/routes\/_layout\.tsx$/, text: "Middle-Earth Player", reason: "the app's name" },
   { file: /^src\/screens\/table\/top-bar(\.canvaskit)?\.tsx$/, text: "*", reason: "the printed dial names Life, Pursuit and Burden" },

@@ -6,12 +6,15 @@ import { View, type LayoutChangeEvent } from "react-native";
 
 import { swappedHeroes } from "../../campaign/heroes/hero-swaps";
 import { notAppliedWords } from "../../play/cards/not-applied";
-import { OpenCardContext, type BriefingDecks } from "./parts";
+import type { BriefingDecks } from "./briefing-decks";
+import { OpenCardContext } from "./parts";
 import { BodyText, Label, Section, TextButton } from "../kit/chrome";
 import { editSavedDeck } from "../deck/draft";
 import { emptyDeckListFilter, useDeckListView } from "../deck/list";
 import { FoldHeader, FoldSection, useFolds } from "../kit/fold-section";
 import { DeckListBar } from "../deck/list-bar";
+import { DeckListChips } from "../deck/list-chips";
+import { deckListsStore } from "../deck/deck-lists-store";
 import { CasualHint } from "../deck/casual-hint";
 import { casualWouldHelp, deckMinimum, useCasualDecks } from "../deck/minimum";
 import { deckCountLine, deckNote, deckReadiness, deckShortLine, deckSizeLine, notAppliedCards } from "../deck/status";
@@ -24,6 +27,7 @@ import { COVER_GAP, coverColumns, coverWidth } from "./layout";
 import { useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
+import { RingLoader } from "../kit/ring-loader";
 import { useWords } from "../../ui/words";
 
 const COVER_HEIGHT = 112;
@@ -49,6 +53,8 @@ export function SeatPicker({
   onPick,
   onRingBearer,
   nameOf,
+  startChanging = false,
+  onClose,
 }: {
   index: number;
   seatCount: number;
@@ -66,17 +72,20 @@ export function SeatPicker({
   onPick: (deckId: string) => void;
   onRingBearer: (code: string | null) => void;
   nameOf: (code: string) => string;
+  // The online waiting room opens the list at once (`startChanging`) and takes it away again when a deck is picked or kept (`onClose`).
+  startChanging?: boolean;
+  onClose?: () => void;
 }) {
   const s = useUiScale();
   const w = useWords();
   const router = useRouter();
   const openCard = useContext(OpenCardContext);
   const view = useDeckListView();
-  const [changing, setChanging] = useState(false);
+  const [changing, setChanging] = useState(startChanging);
   // Expanded, the deck list is in the briefing's right pane: from 600 pt wide the covers go two to a row (briefing/layout.ts).
   const { size } = useSizeClass();
   const [listWidth, setListWidth] = useState(0);
-  const { savedDecks, seeded, seedReason, candidates, faces, readiness, filter, setFilter, spheres, threats, traits, shown, fanMade, inactive, typeOf } = briefingDecks;
+  const { savedDecks, seeded, seedReason, candidates, faces, readiness, inList, openList, savedIds, filter, setFilter, spheres, threats, traits, shown, fanMade, inactive, typeOf } = briefingDecks;
   const kept = savedDecks.find((deck) => deck.id === picked);
   const pickedDeck = kept ?? null;
   const listed = kept && !shown.includes(kept) ? [kept, ...shown] : shown;
@@ -118,9 +127,15 @@ export function SeatPicker({
   // A Ring-bearer the deck brings itself is one of the candidates (a Fellowship hero with the Ring-bearer trait).
   const carries = (code: string) => candidates.some((candidate) => candidate.code === code);
 
+  function keep(): void {
+    setChanging(false);
+    onClose?.();
+  }
+
   function choose(deckId: string): void {
     onPick(deckId);
     setChanging(false);
+    onClose?.();
   }
 
   return (
@@ -138,11 +153,11 @@ export function SeatPicker({
       <View testID={`seat-body-${index}`} style={folded ? { display: "none" } : undefined} accessibilityElementsHidden={folded} importantForAccessibility={folded ? "no-hide-descendants" : "auto"}>
         {pickedDeck && changing ? (
           <View className="items-end">
-            <TextButton label={w.doneButton} testID={`deck-choose-done-${index}`} tone="muted" accessibilityLabel={w.a11yKeepNamed(pickedDeck.name)} onPress={() => setChanging(false)} />
+            <TextButton label={w.doneButton} testID={`deck-choose-done-${index}`} tone="muted" accessibilityLabel={w.a11yKeepNamed(pickedDeck.name)} onPress={keep} />
           </View>
         ) : null}
         {seeded === "pending" ? (
-          <BodyText tone="muted">{w.briefingLoading}</BodyText>
+          <RingLoader size={40} label={w.briefingLoading} />
         ) : savedDecks.length === 0 ? (
           <View className="gap-2">
             <BodyText tone={seeded === "missing" ? "danger" : "muted"} testID="briefing-no-deck">
@@ -159,7 +174,8 @@ export function SeatPicker({
           <FoldSection id={decksFoldId} title={w.tabDecks} folded={decksFolded} onFold={(next) => folds.setFolded(decksFoldId, next)} count={listed.length} unit={w.unitDeck}>
             {pickedDeck ? <Label>{w.seatPickAnother}</Label> : null}
 
-            <DeckListBar filter={filter} onFilter={setFilter} spheres={spheres} threats={threats} traits={traits} shown={shown.length} total={savedDecks.length} fanMade={fanMade} testIDPrefix={`briefing-decks-${index}`} />
+            <DeckListChips saved={savedIds} testIDPrefix={`briefing-decks-${index}`} />
+            <DeckListBar filter={filter} onFilter={setFilter} spheres={spheres} threats={threats} traits={traits} shown={shown.length} total={inList.length} fanMade={fanMade} testIDPrefix={`briefing-decks-${index}`} />
             <View
               className={wide ? "mt-3 flex-row flex-wrap" : "mt-3"}
               style={wide ? { columnGap: COVER_GAP * s } : undefined}
@@ -213,7 +229,17 @@ export function SeatPicker({
                   </View>
                 );
               })}
-              {listed.length === 0 ? (
+              {listed.length === 0 && openList != null && inList.length === 0 ? (
+                // An open deck list with no deck: no filter hides anything, so the way out is every deck.
+                <View className="items-start">
+                  <BodyText tone="muted" testID={`briefing-list-empty-${index}`}>
+                    {w.dlsNoDecksHere}
+                  </BodyText>
+                  <View className="-mx-3">
+                    <TextButton testID={`briefing-all-decks-${index}`} label={w.dlsShowAllDecks} tone="accent" onPress={() => deckListsStore.getState().setOpen(null)} />
+                  </View>
+                </View>
+              ) : listed.length === 0 ? (
                 <View className="items-start">
                   <BodyText tone="muted" testID={`briefing-no-match-${index}`}>
                     {w.seatNoMatch}

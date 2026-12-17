@@ -1,6 +1,6 @@
 // Which pictures the web app's queue may fetch (docs/architecture.md, Web app, Pictures): the setting Which pictures (state.ts) against each picture's origin (files.ts). Pure, so which.test.ts runs it.
 // Official fetches no fan-made picture. Both fetches both kinds. Fan-made fetches the fan-made pictures and, of the official ones, only those a fan-made scenario deals or a kept deck uses (`shared`).
-// A publisher whose sets are off in the Collection (`on` lacks it) fetches nothing in any mode. What is already on the device is never touched here: only a Remove deletes.
+// The Collection plays no part: a fan-made set that is off there still downloads (user instruction, 2026-12-14). What is already on the device is never touched here: only a Remove deletes.
 import { isFileKey } from "./files";
 import type { Which } from "./state";
 
@@ -8,9 +8,7 @@ export type Allow = {
   which: Which;
   /** The publisher id of a picture key, null on an official picture. */
   originOf: (key: string) => string | null;
-  /** The publishers whose sets are on in the Collection. */
-  on: ReadonlySet<string>;
-  /** The official keys a fan-made scenario that is on deals, and the keys of the kept decks. */
+  /** The official keys a fan-made scenario deals, and the keys of the kept decks. */
   shared: ReadonlySet<string>;
 };
 
@@ -20,18 +18,23 @@ export const whichOf = (saved: Which, listsFanMade: boolean): Which => (listsFan
 /** Whether the queue may fetch this key. The setting is about card pictures only: music, a booklet and every other file pass in any mode. */
 export function allows(key: string, plan: Allow): boolean {
   if (isFileKey(key)) return true;
-  const origin = plan.originOf(key);
-  if (origin !== null) return plan.which !== "official" && plan.on.has(origin);
+  if (plan.originOf(key) !== null) return plan.which !== "official";
   return plan.which !== "fan-made" || plan.shared.has(key);
 }
 
 /** The keys the queue may fetch, in their order. */
 export const permittedKeys = (keys: readonly string[], plan: Allow): string[] => keys.filter((key) => allows(key, plan));
 
+/** Whether the setting takes a campaign's pictures of this origin by itself (Download everything, As I play): a fan-made one unless it is Official, an official one unless it is Fan-made. */
+export const settingTakes = (origin: string | null, which: Which): boolean => (origin === null ? which !== "fan-made" : which !== "official");
+
 /**
- * Whether a campaign's Download is offered: a fan-made campaign when the setting takes fan-made pictures and its publisher's sets are on; an official one unless the setting is Fan-made, which
- * fetches no official campaign (the official cards a fan-made scenario uses come with that scenario).
+ * Whether a campaign's Download is offered: a fan-made campaign always (under Official, its Download first turns Which pictures to Both: controller.ts, `startGroup`); an official one unless the
+ * setting is Fan-made, which fetches no official campaign (the official cards a fan-made scenario uses come with that scenario).
  */
-export function groupOffered(origin: string | null, which: Which, on: ReadonlySet<string>): boolean {
-  return origin === null ? which !== "fan-made" : which !== "official" && on.has(origin);
+export function groupOffered(origin: string | null, which: Which): boolean {
+  return origin !== null || which !== "fan-made";
 }
+
+/** The setting a Download of a group of this origin needs: a fan-made group under Official needs Both, so the tap is what lets its pictures through; else the setting stays. */
+export const whichForDownload = (origin: string | null, which: Which): Which => (origin !== null && which === "official" ? "both" : which);

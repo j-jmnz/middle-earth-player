@@ -22,6 +22,7 @@ import { effectData, moveEncounter } from "../encounter/moves.ts";
 import { announceEnteredHand } from "../island/hand.ts";
 import { markPicked } from "../play/refs.ts";
 import type { Focus } from "../index.ts";
+import { compareIds } from "../../core/compare.ts";
 
 /** FlipShip: the last picked Ship objective flips to its Upgraded side, side B, once (a Basic ship that has an Upgraded side; a ship dealt Upgraded by a campaign, or one with no Upgraded side, stays), keeping its damage and tokens, and hears `flipped` (readings 12 and 13). */
 export function flipShip(state: ScenarioState, ctx: ReduceContext): ScenarioState {
@@ -115,7 +116,7 @@ export function addEventsToHand(state: ScenarioState, instruction: Extract<Instr
     return ids.filter((id) => printedOf(ctx.cards, next.cards[id]?.code ?? "").name === title).length;
   };
   const events = (ids: readonly string[]): string[] => ids.filter((id) => printedOf(ctx.cards, next.cards[id]?.code ?? "").type === "event" && held(printedOf(ctx.cards, next.cards[id]?.code ?? "").name) <= MOST_COPIES);
-  const fromDiscard = events(next.seats[seat]?.discard ?? []).sort((left, right) => left.localeCompare(right, undefined, { numeric: true }));
+  const fromDiscard = events(next.seats[seat]?.discard ?? []).sort(compareIds);
   const fromCollection = [...ctx.cards.values()]
     .filter((printed) => printed.type === "event" && printed.sphere != null && held(printed.name) < Math.min(MOST_COPIES, printed.deckLimit ?? MOST_COPIES))
     .map((printed) => `${COLLECTION}${printed.code}`)

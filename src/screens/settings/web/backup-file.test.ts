@@ -29,7 +29,7 @@ describe("backup file parts", () => {
   });
 
   test("a restore replaces the games and keeps what describes this computer's files", () => {
-    const live = ["__drizzle_migrations", "booklets", "decks", "image_files", "meta", "runs", "saves", "settings", "standalone_games", "sqlite_sequence"];
+    const live = ["__drizzle_migrations", "booklets", "decks", "image_files", "meta", "runs", "saves", "settings", "standalone_games", "online_games", "sqlite_sequence"];
     expect(restoredTables(live)).toEqual(["decks", "runs", "saves", "settings", "standalone_games"]);
   });
 

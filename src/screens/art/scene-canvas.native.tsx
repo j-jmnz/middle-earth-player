@@ -1,6 +1,6 @@
 import { Canvas, ColorMatrix, Group, Image, LinearGradient, Rect, rect, useImage, vec } from "@shopify/react-native-skia";
 
-import type { Crop } from "./crop";
+import type { Crop } from "../../ui/art/crop";
 import { rampPoints, type MaskRamp } from "./scene-mask";
 
 /**

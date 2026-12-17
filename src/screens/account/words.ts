@@ -3,6 +3,7 @@
 import { wordsNow, type Words } from "../../ui/words";
 import { localTime } from "../browser/words";
 import type { Reason } from "./api";
+import { CONTACT_ADDRESS } from "./contact";
 import type { Provider, SaveFacts } from "./facts";
 import type { Latest } from "./latest";
 
@@ -193,6 +194,28 @@ export function refusalText(reason: Reason, retryAfter?: number, w: Words = word
       return w.acctRefuseBadRequest;
     case "bad_answer":
       return w.acctRefuseBadAnswer;
+    case "no_name":
+      return w.acctRefuseNoName;
+    case "table_full":
+      return w.acctRefuseTableFull;
+    case "no_spectators":
+      return w.acctRefuseNoSpectators;
+    case "name_taken":
+      return w.acctRefuseNameTaken;
+    case "name_too_soon":
+      return w.acctRefuseNameTooSoon;
+    case "room_limit":
+      return w.acctRefuseRoomLimit;
+    case "no_discord":
+      return w.acctRefuseNoDiscord;
+    case "cannot_remind":
+      return w.acctRefuseCannotRemind;
+    case "remind_too_soon":
+      return w.acctRefuseRemindTooSoon;
+    case "dms_closed":
+      return w.acctRefuseDmsClosed;
+    case "banned":
+      return w.acctRefuseBanned(CONTACT_ADDRESS);
     case "failed":
       return w.acctRefuseFailed;
   }

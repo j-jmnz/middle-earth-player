@@ -1,5 +1,6 @@
 // The stat templates: ModifyStat (who holds the stat, what a flag means, how long it lasts) and Restrict (a prohibition read from the record's own fields), with the glosses they share. Beside the other verb modules (verbs.ts).
 import { cardRef, renderAmount } from "./amounts.ts";
+import { ALEP_STANDALONE_STAT_NOTES } from "./alep-standalone.ts";
 import { ERECH_STAT_NOTES } from "./families/erech.ts";
 import { RIDDLES_STAT_NOTES } from "./families/riddles.ts";
 import { ESCAPE_STAT_NOTES } from "./families/escape.ts";
@@ -51,6 +52,7 @@ const TARGET_STAT: Readonly<Record<string, string>> = {
   table: "the table",
   currentQuest: "the main quest card (also while a side quest is the current quest)",
   eachSeat: "each player",
+  everyHero: "every hero in play, now and entering play later while the effect lasts",
   questingCharacters: "every character committed to the quest, now and committing later while the effect lasts",
 };
 // A constant record reads the player who controls the card (the first player when none does; constants.ts); any other record reads the acting player (attack-verbs.ts).
@@ -61,6 +63,7 @@ const STAT_NOTE: Readonly<Record<string, string>> = {
   ...BURGLE_STAT_NOTES,
   ...SMAUG_STAT_NOTES,
   ...ERECH_STAT_NOTES,
+  ...ALEP_STANDALONE_STAT_NOTES,
   ...RIDDLES_STAT_NOTES,
   ...FOG_STAT_NOTES,
   ...POISON_STAT_NOTES,

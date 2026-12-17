@@ -31,11 +31,20 @@ const HOB_TYPE: Readonly<Record<string, string>> = {
   // DragnCards' "Side Quest" is the encounter deck's (the player side quests of a later set are typed in their own table, Player Side Quest).
   "Side Quest": "Encounter_Side_Quest",
   "Player Objective": "Player_Objective",
+  // A saga scenario's campaign card (The Scouring of the Shire's): the Hall of Beorn type of the campaign cards.
+  Campaign: "Campaign",
 };
 
 // The twelve cards of The Glittering Caves' encounter set Exploring the Caves are caves, a card type of their own (docs/scenarios/oaths-of-the-rohirrim.md, Vocabulary): the rules sheet's "The Cave Card Type". DragnCards has no such
 // type and files them as encounter side quests, so the set names the type.
 const CAVE_SET = "Exploring the Caves";
+
+// The ten cards of The Nine are Abroad's set Regions are regions, a card type of their own (the rules sheet's "The Middle-earth Map", docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md, Readings): DragnCards files them as encounter
+// side quests, which would count as quest cards in play, so the set names the type.
+const REGION_SET = "Regions";
+
+// The DragnCards types a player card has (a row of one with no encounter set is a player card).
+const PLAYER_ROW_TYPES: ReadonlySet<string> = new Set(["Hero", "Ally", "Attachment", "Event", "Contract", "Player Objective"]);
 
 // The numeric cell of a row ("" and "-" are no value).
 const cell = (row: DragnRow, key: string): string | null => (/^\d+$/.test(row[key] ?? "") ? (row[key] as string) : null);
@@ -84,15 +93,19 @@ export function alepCards(raw: Raw): HobCard[] {
   const cards: HobCard[] = [];
   for (const product of PRODUCTS.filter((item) => item.publisher !== undefined && item.load === "dragncards")) {
     const slugs = slugsOf(raw, product);
-    const playerUuids = product.playerCardsOnly ? listedUuids(raw, product) : null;
+    // The cards RingsDB lists in the product's packs (official reprints are already out of it, load-raw.ts withoutOfficialReprints): a player-cards-only product builds only these; any other product
+    // builds them too, and skips a DragnCards row with no encounter set that RingsDB does not list, which is the pack's printing of an official card (the "0.n" promo heroes: Frodo Baggins, Dáin Ironfoot, Brand son of Bain).
+    const inRingsDb = listedUuids(raw, product);
+    const playerUuids = product.playerCardsOnly ? inRingsDb : null;
     const quests = raw.scenarios.filter((scenario) => scenario.Product === product.name).flatMap((scenario) => scenario.QuestCards);
     for (const [id, sides] of raw.dragnSides) {
       const front = sides.a;
       if (!front || straight(front.packName) !== `ALeP - ${product.name}` || front.type === "Rules") continue;
-      const listedNumber = playerUuids?.get(id.toLowerCase());
+      const listedNumber = inRingsDb.get(id.toLowerCase());
       if (playerUuids !== null && listedNumber === undefined) continue;
+      if (listedNumber === undefined && !front.encounterSet && raw.ringsdb !== undefined && PLAYER_ROW_TYPES.has(front.type ?? "")) continue;
       // DragnCards files a player side quest (Fulfil Your Oath) as a "Side Quest" too: in a player-cards-only product every card is RingsDB's player card, so it is the player kind.
-      const type = front.type === "Side Quest" && front.encounterSet === CAVE_SET ? "Cave" : front.type === "Side Quest" && playerUuids !== null ? "Player_Side_Quest" : HOB_TYPE[front.type ?? ""];
+      const type = front.type === "Side Quest" && front.encounterSet === CAVE_SET ? "Cave" : front.type === "Side Quest" && front.encounterSet === REGION_SET ? "Region" : front.type === "Side Quest" && playerUuids !== null ? "Player_Side_Quest" : HOB_TYPE[front.type ?? ""];
       if (!type) throw new Error(`${product.name} ${front.name}: the DragnCards type ${front.type} has no Hall of Beorn type (scripts/data/normalize/fan-made/alep-cards.ts)`);
       const number = listedNumber ?? Number(front.numberInPack);
       if (!Number.isInteger(number) || number < 1) throw new Error(`${product.name} ${front.name}: no collector number (${front.numberInPack})`);

@@ -18,6 +18,7 @@ import { nextInOrder } from "../../windows/in-order.ts";
 import { fireForced } from "../../windows/triggers.ts";
 import { patchTop } from "../../windows/windows.ts";
 import type { Focus } from "../index.ts";
+import { compareIds } from "../../core/compare.ts";
 
 type Verb = Extract<Instruction, { verb: "TriggerLost" }>;
 
@@ -25,7 +26,7 @@ type Verb = Extract<Instruction, { verb: "TriggerLost" }>;
 export function lostCards(state: ScenarioState, ctx: ReduceContext): string[] {
   return Object.values(state.cards)
     .filter((card) => inPlay(card.zone) && card.face !== "down" && !textBlank(state, card.id, ctx.cards) && effectsOfCard(state, ctx, card).some((effect) => effect.trigger === "lost"))
-    .sort((left, right) => left.enteredPlay - right.enteredPlay || left.id.localeCompare(right.id, undefined, { numeric: true }))
+    .sort((left, right) => left.enteredPlay - right.enteredPlay || compareIds(left.id, right.id))
     .map((card) => card.id);
 }
 

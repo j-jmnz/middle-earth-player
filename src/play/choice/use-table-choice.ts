@@ -34,18 +34,21 @@ import { dockExtras } from "./dock/extras.ts";
 import { useWords } from "../../ui/words/index.ts";
 import { withConfirmTime } from "./dock/one-press.ts";
 import { usePeeking } from "../store/use-peek.ts";
+import { useSeatWho } from "../store/use-seat-who.ts";
 import { useStable } from "../../ui/use-stable.ts";
 import { boardUnlit, fightOf, highlightKeys, highlightOf, playedCard } from "../canvas/highlight-of.ts";
 import { listedOnPaper, pickResult } from "./pick-route.ts";
 import { listsResponses, tapAction, tapRoute, trayOpen } from "./tray-logic.ts";
 import { sheetFor } from "./sheets.ts";
 import { tapTarget } from "../canvas/hand-copies.ts";
+import { attachedOnAvatar, fanTap } from "./avatar/avatar-fan-tap.ts";
 import { effectById } from "../../rules/windows/listen.ts";
 import type { LegalIntent, PlayerIntent, ReduceContext, ScenarioState, TableStore } from "../store/store.ts";
 import type { LayoutOptions } from "../layout/layout.ts";
-import type { ReaderSeed, TableHighlight } from "../canvas/table-canvas-types.ts";
+import type { FanOpen, ReaderSeed, TableHighlight } from "../canvas/table-canvas-types.ts";
 import type { DockExtra } from "./dock/buttons.tsx";
 import { cavesLead } from "../words/scenarios/glittering-caves/lead.ts";
+import { usePreviewUse, type PreviewUse } from "./preview/use-preview-use.ts";
 import { commitLimitWords, dropOnto, keptAside, openedChoice } from "./commit-limit.ts";
 import { choiceFor, dockFor, fightPreview, headerOf, onTheTable, onlyAnswer, pickedWords, tap, tappable, type Choice, type Dock, type DockButton, type TapContext } from "./table-choice.ts";
 
@@ -56,7 +59,8 @@ const NONE: readonly Unavailable[] = [];
 // it closes or what it sent is accepted.
 type Overlay = { sheet: Sheet; game: ScenarioState; panel: boolean; kept: Choice | null };
 
-export type TableChoice = {
+// The cards the card preview offers Use for, and the Use (preview-use.ts).
+export type TableChoice = PreviewUse & {
   sheet: Sheet;
   choice: Choice;
   dock: Dock;
@@ -90,6 +94,10 @@ export type TableChoice = {
   // neither. It is also the first of `extras`.
   undo: DockExtra | null;
   onTap: (cardId: string) => void;
+  // A tap on the canvas that hits nothing: closes an open row of attachments, and folds an open tray as `foldOutside` does.
+  onEmptyTap: () => void;
+  // The Avatars look: the host whose attachments are open as a row over it, because the moment asks about one of them; null for none (use-table-choice.ts, onTap).
+  fan: FanOpen | null;
   onTile: (id: string) => void;
   // A screen reader's increment or decrement action on a share row: one share more or less (tray-logic.ts, stepChoice).
   onStep: (id: string, delta: 1 | -1) => void;
@@ -101,7 +109,6 @@ export type TableChoice = {
   foldOutside: () => boolean;
   closeOverlay: () => void;
 };
-
 
 export function useTableChoice({
   store,
@@ -134,20 +141,19 @@ export function useTableChoice({
   const canUndo = useStore(store, (state) => state.history.length > 0);
   // The heroes the table saw destroyed: the Defeat note tells a seat's last hero was destroyed from them.
   const destroyed = useStore(store, (state) => state.destroyedHeroes);
-  // The phone's screen reader (not the web list): it hears a sheet's readerNote and gets the words of each card (reader-table.tsx).
+  // The phone's screen reader (not the web list) hears a sheet's readerNote and the words of each card (reader-table.tsx); the tray lists for any reader.
   const readerMode = useReaderMode();
-  // The tray lists the choices for any reader, and a development build that forces the reader table (screen-reader.ts) lists them too.
   const reader = useScreenReader() || readerMode;
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [held, setHeld] = useState<Choice | null>(null);
-  // The hand copy the player tapped for the offered copy it stands for, in the moment `key` (hand-copies.ts).
+  // The hand copy tapped for the offered copy it stands for, in the moment `key` (hand-copies.ts).
   const [tappedCopy, setTappedCopy] = useState<{ key: string; offered: string; copy: string } | null>(null);
   const [folded, setFolded] = useState<string | null>(null);
-  // The sheet the player asked to see listed on paper.
+  // The host whose attachments a tap opened as a row over it, in the moment `key` (the Avatars look): a new moment closes it.
+  const [fanned, setFanned] = useState<{ host: string; key: string } | null>(null);
   const [listed, setListed] = useState<string | null>(null);
-  // Everything here picks, pays or answers for the acting seat; a peek at the other seat (peek.ts) changes only what is drawn.
+  // Everything here answers for the acting seat; a peek at the other seat (peek.ts) changes only what is drawn. It reads each setting by itself.
   const acting = actingSeat(game);
-  // The settings this hook reads, one by one: a change to another (the theme, the scale, a haptics switch) does not render the table.
   const stopsOn = useStore(tableSettings, (state) => state.settings.stopsOn);
   const stops = useStore(tableSettings, (state) => state.settings.stops);
   const alwaysUse = useStore(tableSettings, (state) => state.settings.alwaysUse);
@@ -165,7 +171,10 @@ export function useTableChoice({
   // A card folded into a row's stack is not drawn whole: a pick that reaches one opens as the choice tray (row-fold.ts).
   const rowFolds = useStore(store, (state) => state.rowFolds);
   const rowFolded = useMemo(() => new Set([...rowFolds.staging, ...rowFolds.engaged]), [rowFolds]);
-  const onTable = useMemo(() => onTableFor(game, acting, rowFolded), [game, acting, rowFolded]);
+  // In the Avatars look an attachment is a diamond on its host, and a card of the moment is picked in the row a tap on the host opens (layout/avatar-fan.ts).
+  const avatars = useStore(tableSettings, (state) => state.settings.tableLook === "avatars");
+  const avatarAttached = useMemo(() => (avatars ? (id: string) => attachedOnAvatar(game, ctx, id) : undefined), [avatars, game, ctx]);
+  const onTable = useMemo(() => onTableFor(game, acting, rowFolded, avatarAttached), [game, acting, rowFolded, avatarAttached]);
   // A moment that is not this one (a new sheet key) ends a peek; while it lasts a tap on a card only previews it.
   const peeking = usePeeking(store, sheet.key);
   const { readerSeed, stayFocus, touch: touchReader, reset: resetReader, onStep } = useReaderChoice({ readerMode, sheet, held, setHeld, peeking, cards: ctx.cards });
@@ -214,7 +223,7 @@ export function useTableChoice({
   // The hand card being played rises whole above the bottom edge.
   const raised = live ? playedCard(live.sheet) : null;
   // A reader hears the sheet's own sentence for it where the visible note names a glow or a drag (sheet-types.ts, readerNote).
-  const headed = headerOf(sheet, game);
+  const headed = headerOf(sheet, game, useSeatWho(store));
   const noted = readerMode && sheet.kind !== "outcome" && sheet.readerNote ? { ...headed, note: sheet.readerNote } : headed;
   const baseHeader = limit ? { ...noted, note: [noted.note, limit.note].filter(Boolean).join(" ") } : noted;
   // While stops are on, the eyebrow says so first (a long eyebrow is cut at its end): the table passes some windows.
@@ -368,6 +377,16 @@ export function useTableChoice({
   // A tap on the table: a pile, a pick for the open moment, or (on a card the moment does not ask about) the card large.
   const onTap = useCallback(
     (cardId: string) => {
+      // A tap on an avatar that holds a card the moment asks about opens its attachments as a row over it; a second tap on the avatar closes the row, and a tap on a card of the row picks it as any card is picked.
+      if (avatarAttached && !peeking && !panelOpen) {
+        const move = fanTap(game, tappable(sheet), cardId, fanned?.key === sheet.key ? fanned.host : null, avatarAttached);
+        if (move === "open") {
+          playSound("ui.select");
+          return setFanned({ host: cardId, key: sheet.key });
+        }
+        if (move === "close") return setFanned(null);
+        if (move === "drop") setFanned(null);
+      }
       touchReader(cardId);
       // A hand copy the engine did not offer picks the offered copy of the same card, and wears the mark (hand-copies.ts).
       const target = tapTarget(game, sheet, cardId);
@@ -383,7 +402,7 @@ export function useTableChoice({
       else if (action === "pile") onPile(cardId.slice(5));
       else if (action === "preview") onPreview(host ?? cardId);
     },
-    [panelOpen, reader, touchReader, peeking, sheet, responses, pick, onPile, onPreview, game],
+    [panelOpen, reader, touchReader, peeking, sheet, responses, pick, onPile, onPreview, game, avatarAttached, fanned],
   );
   const onTile = useCallback(
     (id: string) => {
@@ -394,6 +413,15 @@ export function useTableChoice({
     [pick, touchReader],
   );
   const tapOnTable = useStable(onTap);
+  const previewUse = usePreviewUse({ sheet, peeking, game, names, open, pick });
+  const fanHost = avatarAttached && fanned?.key === sheet.key ? fanned.host : null;
+  // The row's first disc is the host itself when the moment asks about it too.
+  const fanSelf = fanHost != null && tappable(sheet).has(fanHost);
+  const fan = useMemo(() => (fanHost != null ? { host: fanHost, self: fanSelf } : null), [fanHost, fanSelf]);
+  const emptyTap = useCallback(() => {
+    setFanned(null);
+    foldOutside();
+  }, [foldOutside]);
   const onDrop = useCallback(
     (cardId: string, key: string) => {
       if (foldOutside()) return;
@@ -458,6 +486,9 @@ export function useTableChoice({
     stayFocus: stayFocus,
     undo: undoButton,
     onTap: tapOnTable,
+    ...previewUse,
+    onEmptyTap: emptyTap,
+    fan,
     onTile,
     onStep,
     onDrop: dropOnTable,

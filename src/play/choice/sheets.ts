@@ -20,10 +20,12 @@ import { askWords } from "../words/ask.ts";
 import { seatChoiceNote } from "../words/scenarios/against-the-shadow/blood-choice.ts";
 import { fellSummerBranchDetail } from "../words/alep/fell-summer-choices.ts";
 import { towerBranchDetail } from "../words/alep/player-objectives.ts";
+import { stageChoiceNote, stageChoiceRow } from "../words/alep/erebor-choice.ts";
 import { askAt, asksChoose, asksChooseX, asksOption, isXChoice, type AskedWords } from "../words/asks.ts";
 import { branchThreat, branchWords, outOfPlayLabel, type ChoiceNames } from "../words/choice.ts";
 import { islandBlocked, islandBlockedTitle, islandOptionLabel, islandTravelNote, islandTravelRow } from "../words/scenarios/island.ts";
 import { grantedTravelWords, grappleOptionLabel, grappleTravel, returnsNote, travelNote } from "../words/scenarios/grapple.ts";
+import { regionMoveNote, regionRowDetail } from "../readouts/standalone-scenarios/nine-words.ts";
 import { isBoonCode } from "../words/scenarios/angmar/angmar-table.ts";
 import { trialsChoice } from "../words/scenarios/ring-maker/trials-table.ts";
 import { burgleChooseNote, burgleWindowNote } from "../words/scenarios/the-hobbit/burgle.ts";
@@ -287,7 +289,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         // The claim of a freed guarded treasure is the settle sweep's, not the Setup that guarded it.
         step: isFreedTreasureClaim(game, ctx, source, data?.picked?.at(-1) ?? null) ? "Claim" : effect ? TIMING_WORDS[effect.timing] : step(game),
         // Stand Together's further defenders (families/defense/defenders.ts): the sheet names the attack it is about.
-        title: frameTitle(data?.effectId) ?? (source ? names.card(source) : defending && game.pendingAttack ? `${names.card(game.pendingAttack.enemyId)} attacks` : "Choose"),
+        title: frameTitle(data?.effectId, game) ?? (source ? names.card(source) : defending && game.pendingAttack ? `${names.card(game.pendingAttack.enemyId)} attacks` : "Choose"),
         ...(defending && game.pendingAttack ? { stats: statOf(game, ctx, game.pendingAttack.enemyId, "attack") } : {}),
         ...(source && game.cards[source] ? { about: [source] } : {}), // The card that asks (a When Revealed): Read and the title open it.
         primary: null,
@@ -312,7 +314,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         const asker = askerId ? effectById(ctx, askerId) : undefined;
         const chosen = asksChoose(written);
         const trials = trialsChoice(choose, game);
-        const ask = isenChooseNote(choose, game, ctx, source ? names.card(source) : "This card", data?.effectId) ?? chosen?.note ?? trials?.note ?? torch?.note ?? xAsk?.note ?? smaugChooseNote(choose, game, ctx, words, window.seat) ?? wilderlandChooseNote(choose, game, ctx, words, window.seat, source, data?.subject ?? null) ?? commandNote(game, ctx, choose, window.seat, source, data?.picked?.at(-1) ?? null, names.card) ?? (source ? unchartedNote(choose, names.card(source)) : null) ?? burgleChooseNote(choose, game, ctx, words, window.seat) ?? seatChoiceNote(choose, game, source ? names.card(source) : null) ?? keepChooseNote(choose, source ? names.card(source) : null) ?? sideChoiceNote(choose, source ? names.card(source) : null) ?? "Choose one.";
+        const ask = isenChooseNote(choose, game, ctx, source ? names.card(source) : "This card", data?.effectId) ?? chosen?.note ?? trials?.note ?? torch?.note ?? xAsk?.note ?? smaugChooseNote(choose, game, ctx, words, window.seat) ?? wilderlandChooseNote(choose, game, ctx, words, window.seat, source, data?.subject ?? null) ?? commandNote(game, ctx, choose, window.seat, source, data?.picked?.at(-1) ?? null, names.card) ?? (source ? unchartedNote(choose, names.card(source)) : null) ?? burgleChooseNote(choose, game, ctx, words, window.seat) ?? seatChoiceNote(choose, game, source ? names.card(source) : null) ?? keepChooseNote(choose, source ? names.card(source) : null) ?? sideChoiceNote(choose, source ? names.card(source) : null) ?? stageChoiceNote(choose, game) ?? "Choose one.";
         return {
           ...base,
           note: [`${ask}${/^Player \d+[:,] /.test(ask) ? "" : who}`, chosen?.bare ? null : lineOf(asker ?? effect, names)].filter((part) => part != null).join(" "),
@@ -329,9 +331,9 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
             const stats: SheetStat[] = threat == null ? [] : [{ icon: "threat", value: threat, word: "Threat" }];
             // A branch that deals damage to each of the player's allies warns when it destroys one.
             const said = asksOption(written, id);
-            const detail = said?.detail ?? fellSummerBranchDetail(choose, id) ?? towerBranchDetail(choose, id, source ? names.card(source) : null) ?? undefined;
+            const detail = said?.detail ?? stageChoiceRow(choose, id, game, ctx, words.code)?.detail ?? fellSummerBranchDetail(choose, id) ?? towerBranchDetail(choose, id, source ? names.card(source) : null) ?? undefined;
             const caution = said?.caution ?? branchCaution(game, ctx, choose, id, window.seat, source, names.card, data?.picked?.at(-1) ?? null);
-            return { id, label: withCount(said?.label, fordsTimeCount(game, choose, id)) ?? trials?.label(id) ?? (torch ? torch.label(id) : (xAsk?.row(id) ?? branchWords(choose, id, game, words, source, now, ctx))), code: trials?.code(id) ?? null, ...(detail ? { detail } : {}), ...(stats.length > 0 ? { stats } : {}), ...(caution ? { caution } : {}), intent: { type: "Choose", optionId: id } };
+            return { id, label: withCount(said?.label, fordsTimeCount(game, choose, id)) ?? trials?.label(id) ?? (torch ? torch.label(id) : (xAsk?.row(id) ?? stageChoiceRow(choose, id, game, ctx, words.code)?.label ?? branchWords(choose, id, game, words, source, now, ctx))), code: trials?.code(id) ?? null, ...(detail ? { detail } : {}), ...(stats.length > 0 ? { stats } : {}), ...(caution ? { caution } : {}), intent: { type: "Choose", optionId: id } };
           }),
         };
       }
@@ -418,18 +420,18 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         kind: "pick",
         key: `travel:${game.round}`,
         step: "Travel",
-        title: targets.length > 0 ? "Travel to a location" : blocked && active ? (islandBlockedTitle(game, (activePoints ?? 0) - active.progress, names.card(active.id)) ?? `Explore ${names.card(active.id)} first`) : "No location to travel to",
+        title: targets.length > 0 ? (game.regions ? "Move to a region" : "Travel to a location") : blocked && active ? (islandBlockedTitle(game, (activePoints ?? 0) - active.progress, names.card(active.id)) ?? `Explore ${names.card(active.id)} first`) : "No location to travel to",
         note:
           targets.length > 0
-            ? [islandTravelNote(game, names.card, targets.some((id) => game.cards[id]?.face === "B")) ?? travelNote(game, targets), returnsNote(game, ctx, names.card)].filter((part) => part != null).join(" ")
+            ? [islandTravelNote(game, names.card, targets.some((id) => game.cards[id]?.face === "B")) ?? regionMoveNote(game) ?? travelNote(game, targets), returnsNote(game, ctx, names.card)].filter((part) => part != null).join(" ")
             : blocked && active && activePoints != null
               ? (islandBlocked(game) ?? `${Math.max(0, activePoints - active.progress)} more progress explores it. Only one location can be active.`)
               : null,
-        verb: "Travel to",
+        verb: game.regions ? "Move to" : "Travel to",
         options: targets.map((id) => {
           const location = game.cards[id];
           const points = location ? questPointsOf(game, location, ctx.cards) : null;
-          const stats: SheetStat[] = [...statOf(game, ctx, id, "threat"), ...(points == null ? [] : [{ icon: "questPoints" as const, value: points, word: "Quest points" }])];
+          const stats: SheetStat[] = game.regions ? [] : [...statOf(game, ctx, id, "threat"), ...(points == null ? [] : [{ icon: "questPoints" as const, value: points, word: "Quest points" }])];
           // Its Travel line, when it prints one (a cost the travel pays: Great Forest Web's "exhaust 1 hero").
           const travel = location ? recordsOfFace(location, effectsOf(ctx, location.code)).find((effect) => effect.timing === "travel") : undefined;
           const line = lineOf(travel, names);
@@ -448,7 +450,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
           const label = [mapped?.lead, base.label, line, granted, caller?.words, grapple?.words, attacks?.words, mapped?.words, noVast ? "no vast active location" : null].filter((part) => part != null && part !== "").join(" · ");
           // A rule that charges for leaving where the players are (Streets of Umbar, 12160:A:1) is said before the confirm sends.
           const caution = caller?.caution ?? grapple?.caution ?? attacks?.caution ?? mapped?.caution ?? travelTaxCaution(game, ctx, id, names) ?? (noVast ? `Tap again: ${noVast}` : null);
-          return { ...base, label, stats, ...(caution ? { caution } : {}), ...(mapped ? { place: mapped.place } : {}), intent: { type: "Travel", locationId: id } };
+          return { ...base, label, stats, ...(game.regions ? { detail: regionRowDetail(game, id, names.card) } : {}), ...(caution ? { caution } : {}), ...(mapped ? { place: mapped.place } : {}), intent: { type: "Travel", locationId: id } };
         }),
         ...(unavailable.length > 0 ? { unavailable } : {}),
         primary: null,

@@ -1,10 +1,12 @@
 // The Alt look's page events on the web and the desktop (docs/design-system-table.md, Pointer and keys; hand-gestures.canvaskit.ts binds them after the hand's own, so the
 // hand has answered a move when the look reads it): while Alt (Option) is held and the pointer is over a card a right click would open, the card is set in `altLookStore` and
-// the small layer draws it large across the middle of the table from the pointer; releasing Alt puts it back. A plain function, as bindHandEvents is. It sends no intent, takes
+// the small layer draws it large across the middle of the table from the pointer; releasing Alt puts it back. With Show the full card set to On hover (`hover`) the same layer
+// shows the card the pointer has rested on for `HOVER_MS`, with no key, and puts it back when the pointer leaves it; moving to another card waits again. A plain function, as bindHandEvents is. It sends no intent, takes
 // no focus, never prevents a pointer event (a press acts as usual) and keeps no state of the table's: the held Alt, the last pointer point and whether a press ended the look
 // live in `AltLookState`, which the hook keeps across a rebind. It ends at once on Alt's keyup, another modifier going down with Alt, the window's blur, the page hiding, the
 // pointer leaving the canvas for the window or for what covers it, a press of any button, a right click, a spotlight (`live`) and the shortcuts being off; a touch never
 // opens it. A pointer on no card (the gap between two) keeps the last card for `GAP_MS` before it goes. After a press it waits for a pointer move or a new Alt.
+// On hover skips the hand's cards, which the hand lifts itself.
 import { liftedRect } from "../hand-hover.ts";
 import type { Spread } from "../hand-scrub.ts";
 import { slotBounds } from "../../layout/hits.ts";
@@ -21,10 +23,13 @@ type Ref<T> = { current: T };
 /** How long the look keeps its card when the pointer is on none, in ms: a gesture threshold, not motion, so it holds under reduced motion (as GRACE_MS). It bridges the gap between two cards. */
 export const GAP_MS = 150;
 
-/** What the look remembers between binds: Alt is held, the last point the pointer was seen at (client points), and a press ended the look (it waits for a move or a new Alt). */
-export type AltLookState = { held: boolean; last: { x: number; y: number } | null; pressed: boolean };
+/** How long the pointer rests on a card before On hover shows it, in ms: a gesture threshold, not motion, so it holds under reduced motion. */
+export const HOVER_MS = 250;
 
-export const newAltLookState = (): AltLookState => ({ held: false, last: null, pressed: false });
+/** What the look remembers between binds: Alt is held, the last point the pointer was seen at (client points), a press ended the look (it waits for a move or a new Alt), and the card it shows. */
+export type AltLookState = { held: boolean; last: { x: number; y: number } | null; pressed: boolean; shown: string | null };
+
+export const newAltLookState = (): AltLookState => ({ held: false, last: null, pressed: false, shown: null });
 
 export type AltLookEvents = {
   layout: TableLayout;
@@ -35,8 +40,9 @@ export type AltLookEvents = {
   index: () => number;
   live: () => boolean;
   touch: Ref<TouchMark>;
-  // The Keyboard shortcuts setting.
+  // The Keyboard shortcuts setting, and whether Show the full card is On hover.
   shortcuts: () => boolean;
+  hover: () => boolean;
   state: AltLookState;
   // Where the look is set and cleared.
   show: (request: AltLookRequest | null) => void;
@@ -60,37 +66,58 @@ export function bindAltLookEvents(d: AltLookEvents): () => void {
   const { layout, aimed, here, state } = d;
   // The look is set or put back at once; a pointer on no card puts it back after the gap. Any other call cancels a gap that waits.
   let gap: ReturnType<typeof setTimeout> | null = null;
+  // The card On hover waits to show: the pointer must rest on it for HOVER_MS. Any show or clear cancels it.
+  let wait: { id: string; request: AltLookRequest; timer: ReturnType<typeof setTimeout> } | null = null;
   const settle = () => {
     if (gap !== null) clearTimeout(gap);
     gap = null;
+    if (wait) clearTimeout(wait.timer);
+    wait = null;
   };
   const show = (request: AltLookRequest | null) => {
     settle();
+    state.shown = request?.id ?? null;
     d.show(request);
+  };
+  const dwell = (request: AltLookRequest) => {
+    if (wait?.id === request.id) {
+      wait.request = request;
+      return;
+    }
+    show(null);
+    const entry = { id: request.id, request, timer: setTimeout(() => show(entry.request), HOVER_MS) };
+    wait = entry;
   };
   const bridge = () => {
     gap ??= setTimeout(() => show(null), GAP_MS);
   };
-  // The look at a client point, or none: Alt is held, no spotlight plays, the shortcuts are on, and the canvas is what is there with a card a right click would open.
+  // The look at a client point: with Alt held (and the shortcuts on) the card a right click would open, at once; otherwise, with On hover, the same card once the pointer has rested on it.
+  // Nothing while a spotlight plays or when the canvas is not what is there. A pointer on no card keeps the Alt look's card for GAP_MS, and puts the hover's back at once.
   const evaluate = (x: number, y: number, target: unknown) => {
-    if (!state.held || d.live() || !d.shortcuts() || !(target instanceof HTMLCanvasElement)) return show(null);
+    const alt = state.held && d.shortcuts();
+    const hover = !alt && d.hover();
+    if ((!alt && !hover) || d.live() || !(target instanceof HTMLCanvasElement)) return show(null);
     const where = onTable(target, x, y, here);
     if (!where) return show(null);
     const box = target.getBoundingClientRect();
     const spread = aimed.current;
     const { risen, slot: under, target: card } = underPointer(spread, layout.slots, where.x, where.y, d.open(), d.index());
+    // On hover leaves the hand's cards alone: the hand already rises and lifts the card under the pointer, so a second, full card would show it twice. Alt still shows one.
+    if (hover && (risen >= 0 || under?.zone === "hand")) return show(null);
     const shown = altLookTarget(card, layout.slots);
     const cell = risen >= 0 ? spread.slots[risen] : under ? slotBounds(under) : undefined;
-    if (!shown || !cell) return bridge();
+    if (!shown || !cell) return alt ? bridge() : show(null);
     const place: Rect = risen >= 0 && risen === d.index() ? (liftedRect(spread, risen) ?? cell) : cell;
-    show({
+    const request: AltLookRequest = {
       id: shown.id,
       picture: shown.picture ?? shown.code,
       landscape: shown.landscape,
       anchor: { x: place.x + box.left, y: place.y + box.top, w: place.w, h: place.h },
       bounds: boundsOf(box, d.viewport(), d.commandLeft()),
       pointer: { x, y },
-    });
+    };
+    if (alt || state.shown === request.id) show(request);
+    else dwell(request);
   };
   const again = () => {
     const last = state.last;
@@ -153,7 +180,7 @@ export function bindAltLookEvents(d: AltLookEvents): () => void {
   window.addEventListener("blur", release);
   window.addEventListener("visibilitychange", hidden);
   // A rebind (the layout changed) shows what is now under a still pointer, unless a press ended the look.
-  if (state.held) again();
+  if (state.held || d.hover()) again();
   return () => {
     settle();
     window.removeEventListener("keydown", keydown, true);
@@ -173,5 +200,6 @@ export function endAltLook(state: AltLookState, show: (request: AltLookRequest |
   state.held = false;
   state.last = null;
   state.pressed = false;
+  state.shown = null;
   show(null);
 }

@@ -20,8 +20,8 @@ export function useGridPick(grid: DialGrid | null | undefined, optionIds: readon
     return {
       offered: new Set(pick.options.keys()),
       picked,
-      line: "Tap an outlined cave to choose it, or choose it in the list.",
-      hint: () => "Chooses this cave",
+      line: `Tap an outlined ${grid.noun ?? "cave"} to choose it, or choose it in the list.`,
+      hint: () => `Chooses this ${grid.noun ?? "cave"}`,
       onPick: (cave) => {
         const option = pick.options.get(cave);
         if (option == null) return;

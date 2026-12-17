@@ -99,6 +99,18 @@ The [install guide](guide/install.md#web-app) has the steps for each browser.
 > [!NOTE]
 > Browsers have their limits, so the phone, tablet and desktop apps give a better experience and better performance than the web app. If you can install one of them, use it.
 
+## Play with no network
+
+The usual installer does not hold the card pictures: at its first launch the app asks to download them, about 1.1 GB, one time. Until then each card shows as its text. For a phone, tablet or computer that never goes online, use a full build, which has every picture inside:
+
+1. On a computer, open the [Releases page](https://github.com/j-jmnz/middle-earth-player/releases) and find the newest pre-release named "with every picture". Not every release has one.
+2. Download the file for your device. Its name has `full` in it, for example `middle-earth-player-full.apk`, and it is much larger than the usual file.
+3. Copy the file to the device, for example with a USB cable, and install it. It installs over the usual app and keeps your campaigns. Don't install a full build older than the app you have.
+
+A full install does not update by itself. To update it, do the same steps with a newer full build.
+
+With no network, you can play every scenario and campaign, build decks and use the pre-built decks. To bring in a RingsDB deck, download its file from RingsDB on a computer (the text file, the OCTGN file or the JSON), copy it to the device, and open it with Import from file on the Decks tab's Import screen. The RingsDB import by link and online play need a network.
+
 ## What you can play
 
 <table>
@@ -114,14 +126,14 @@ The [install guide](guide/install.md#web-app) has the steps for each browser.
   </tr>
 </table>
 
-Every official saga, campaign and cycle is playable, on Easy and Normal, and on Nightmare for each scenario that has a Nightmare deck in the app. The Hobbit and the cycles have no campaign, so you play their scenarios one at a time from the Scenarios tab. The fan-made Oaths of the Rohirrim scenarios from A Long-extended Party are playable too, with their player cards. The [roadmap](guide/roadmap.md) lists the fan-made scenarios still to come. There is no online multiplayer, and there won't be: the app is built for one device.
+Every official saga, campaign and cycle is playable, on Easy and Normal, and on Nightmare for each scenario that has a Nightmare deck in the app. The Hobbit and the cycles have no campaign, so you play their scenarios one at a time from the Scenarios tab. The fan-made Oaths of the Rohirrim scenarios from A Long-extended Party are playable too, with their player cards, and so are ALeP's standalone scenarios The Scouring of the Shire, The Nine are Abroad and The Siege of Erebor. The [roadmap](guide/roadmap.md) lists the fan-made scenarios still to come. There is no online multiplayer, and there won't be: the app is built for one device.
 
 ## Private by design
 
 <table>
   <tr>
-    <td width="33%" valign="top"><strong>No tracking, no account needed</strong><br>No ads, no analytics, no crash reports. An account is optional, and only for the online save.</td>
-    <td width="33%" valign="top"><strong>Everything is inside</strong><br>Cards, rules, booklets and art. The app goes online only to import a RingsDB deck, to check once a day for a new version (Settings turns that off) and, if you sign in, for your online save. The web app asks its own site for its files and checks nothing else.</td>
+    <td width="33%" valign="top"><strong>No tracking, no account needed</strong><br>No ads, no crash reports, no identifier. The app says &ldquo;in use&rdquo; once a day, with no identifier (Settings turns it off), and shares finished games only if you say yes. An account is optional, and only for the online save.</td>
+    <td width="33%" valign="top"><strong>Everything is inside</strong><br>Cards, rules, booklets and art. The app goes online only to import a RingsDB deck, to check once a day for a new version (Settings turns that off), to tell the project it is in use (Settings, Community turns that off) and, if you sign in, for your online save. The web app asks its own site for its files and checks nothing else.</td>
     <td width="33%" valign="top"><strong>Your saves stay with you</strong><br>On your device. Settings backs them up to a file and restores them. If you want them on another device, you can sign in on Settings, Saves to keep one online copy, and delete it there. On Android the app asks for two permissions, <code>INTERNET</code> and <code>VIBRATE</code>; on iOS and desktop, none.</td>
   </tr>
 </table>

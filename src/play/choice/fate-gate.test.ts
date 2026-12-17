@@ -71,7 +71,7 @@ describe("another game's lookalike choices keep their ordinary words", () => {
     const { scene } = heathScene([]);
     const lookalike = { ...scene, ctx: { ...scene.ctx, effects: [...scene.ctx.effects, effect(base.ctx, HEATH.snowTroll)] } };
     const heathSheet = sheetOf(lookalike, opened(lookalike, lookalike.state, HEATH.snowTroll, "forced", "engaged"));
-    expect(heathSheet).toEqual({ note: "Choose one.", labels: ["Choose a character, then exhaust the chosen card", "Choose an objective, then place 1 progress on it"] });
+    expect(heathSheet).toEqual({ note: "Choose one.", labels: ["Choose a character, then exhaust the chosen card", "Choose The Goblins' Assault, then place 1 progress on it"] });
     const own = fateScene([effect(base.ctx, CODES.strayGoblin)]);
     const fateSheet = sheetOf(own, opened(own, own.state, CODES.strayGoblin, "forced", "engaged"));
     expect(fateSheet.note).toBe("Stray Goblin: it engaged you. The Goblins' Assault: 0 of 4 progress, +1 at the end of the round (1 for each enemy in the staging area). At 4 the goblins push the quest on.");

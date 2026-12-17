@@ -6,7 +6,7 @@ import { palettes } from "./palette.js";
 
 // docs/design-system.md: the canvas copies felt, feltLight and the marks it draws from the palette. They must not drift. The keys that
 // build depth (surfaces.ts) and the lit edge are the table's own.
-const OWN = new Set(["lit", "depth", "shade", "primaryTop", "primaryMid", "phase", "phaseTop", "phaseMid", "phaseDeep", "onPhase", "coin", "onThreatPill", "parchmentRim", "ash", "ember", "flash", "veil", "haze", "edge"]);
+const OWN = new Set(["spiritInk", "lit", "depth", "shade", "primaryTop", "primaryMid", "phase", "phaseTop", "phaseMid", "phaseDeep", "onPhase", "coin", "onCoin", "onResource", "resourceDisc", "onThreatPill", "parchmentRim", "ash", "ember", "flash", "veil", "haze", "edge", "avatarHero", "avatarAlly", "avatarEnemy", "avatarLocation", "avatarObjective", "avatarGlow"]);
 describe("table tokens", () => {
   for (const theme of ["dark", "light", "mordor"] as const) {
     it(`${theme} copy matches its palette, key for key`, () => {
@@ -35,6 +35,17 @@ describe("table tokens", () => {
       expect(contrast(t.phase, t.night)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(t.phase, t.dusk)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(t.onPhase, t.phaseMid)).toBeGreaterThanOrEqual(4.5);
+    });
+
+    // The other player's chips and the chat preview's name (docs/design-system-table.md, Live signals): night text on the spiritInk fill, and spiritInk as text on dusk.
+    it(`${theme} the other player's blue reads at 4.5:1`, () => {
+      const t = tableTokensByTheme[theme];
+      const contrast = (a: string, b: string) => {
+        const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+        return (hi! + 0.05) / (lo! + 0.05);
+      };
+      expect(contrast(t.night, t.spiritInk)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(t.spiritInk, t.dusk)).toBeGreaterThanOrEqual(4.5);
     });
 
     it(`${theme} text on the red pills reads at 4.5:1`, () => {

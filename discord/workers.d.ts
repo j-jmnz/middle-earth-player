@@ -3,6 +3,8 @@
 declare module "cloudflare:workers" {
   export class WorkerEntrypoint<Environment = unknown> {
     protected env: Environment;
+    /** The entrypoint's context: `waitUntil` keeps the Worker running for work that goes on after the call returns. */
+    protected ctx: { waitUntil(promise: Promise<unknown>): void };
     constructor(context: unknown, env: Environment);
   }
 }

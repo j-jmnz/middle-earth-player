@@ -12,7 +12,9 @@ import { addsNoThreatNote, consideredChipText, consideredEmptyWord, consideredPr
 /** The living seats a staging enemy is considered engaged with because they control an objective (The Black Serpent), their threat reaches its engagement cost (City Guard) or The Challengers stand at The Wainriders' stage (Wainrider Champion, which holds the all-seats flag only then); none for any other card. */
 export function consideredSeats(game: ScenarioState, cardId: string): number[] {
   const racing = flagged(game, cardId, "engagedWhileRacing");
-  if (!flagged(game, cardId, "engagedWithClaimers") && !flagged(game, cardId, "engagedByCost") && !racing) return [];
+  // On the Middle-earth Map, a Nazgûl on the current region is considered engaged with each player (Shadows of Terror, side B); no other game's `engagedWithAll` enemy says so here.
+  const everyone = game.regions != null && flagged(game, cardId, "engagedWithAll");
+  if (!flagged(game, cardId, "engagedWithClaimers") && !flagged(game, cardId, "engagedByCost") && !racing && !everyone) return [];
   return consideredEngagedSeats(game, cardId, livingSeats(game));
 }
 

@@ -1,0 +1,54 @@
+# The stats server's Worker (docs/architecture.md, Statistics; docs/development.md, The stats server on Cloudflare). Deploy with pnpm stats deploy --target test|production,
+# which applies the migrations and runs wrangler deploy from this folder. Only the release workflow deploys the public server (docs/releasing.md).
+#
+# It has one binding, D1. No secret and no account: the database holds no account, device or address. The account server binds this Worker's `Ingest` class (stats/ingest.ts) as a service to store
+# the games of an online save; deploy this Worker before the account server, since a binding to a Worker that does not exist fails the deploy.
+#
+# Rate limiting: PRIVACY.md says the project keeps no record of who asked for what, so the Worker counts no request by address. Put a Cloudflare rate-limiting rule on the zone instead (dashboard, Security,
+# WAF, Rate limiting rules): the expression `http.host eq "stats.ringsplayer.app" and http.request.uri.path in {"/report" "/signal"}`, counted per IP address, at most 30 requests in 10 seconds, action Block
+# for 10 seconds. Cloudflare keeps that count; the Worker sees and stores none of it. The test target has no zone and needs no rule.
+name = "middle-earth-stats"
+main = "worker.ts"
+compatibility_date = "2025-09-01"
+workers_dev = true
+preview_urls = false
+
+# The test target is the default environment: a workers.dev name and its own database, apart from the permanent server's. A binding or variable is not inherited by an environment, so each target names its own.
+[vars]
+# The one browser origin CORS allows (besides the desktop app's): the test web app's workers.dev origin.
+WEB_ORIGIN = "https://middle-earth-player.middle-earth-issues.workers.dev"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ringsplayer-stats-test"
+database_id = "34baefb5-4ec2-4d4f-b46c-f611eb9a444e"
+migrations_dir = "migrations"
+
+# Once a day: works out the totals document that GET /totals answers (stats/totals-job.ts).
+[triggers]
+crons = ["41 3 * * *"]
+
+# No request logs: Workers Logs would hold each request's address and headers. `wrangler tail` still shows a live request.
+[observability]
+enabled = false
+
+# The permanent server: pnpm stats deploy --target production. A deploy with no --env goes to the workers.dev name, for a test.
+[env.production]
+name = "ringsplayer-stats"
+workers_dev = false
+routes = [{ pattern = "stats.ringsplayer.app", custom_domain = true }]
+
+[env.production.triggers]
+crons = ["41 3 * * *"]
+
+[env.production.observability]
+enabled = false
+
+[env.production.vars]
+WEB_ORIGIN = "https://ringsplayer.app"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "ringsplayer-stats"
+database_id = "53fdee19-af99-4a6b-8391-0c16cef9ada1"
+migrations_dir = "migrations"

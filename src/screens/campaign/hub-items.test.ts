@@ -20,6 +20,12 @@ describe("hubItems", () => {
     expect(shape(hubItems(input()))).toEqual(["search", "fold-all", "box", "tiles:a", "tiles:b", "tiles:c", "box", "tiles:d", "tiles:e", "coming", "locked"]);
   });
 
+  it("heads the list with the Online tables section only where online play is live", () => {
+    expect(shape(hubItems(input({ online: true })))[0]).toBe("online");
+    expect(shape(hubItems(input({ online: true })))[1]).toBe("search");
+    expect(shape(hubItems(input())).includes("online")).toBe(false);
+  });
+
   it("adds the Source control under the search, and no panel or control by default", () => {
     expect(shape(hubItems(input({ source: true, waiting: 0 })))[1]).toBe("source");
     expect(shape(hubItems(input())).filter((word) => word === "source" || word === "publisher")).toEqual([]);

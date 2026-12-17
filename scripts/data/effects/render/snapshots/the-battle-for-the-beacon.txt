@@ -378,7 +378,7 @@ Scenario piles that place cards with no record (activeLocation: 300065 Surroundi
   300070:response:1: Response after a card takes damage (heard about objective (any player controls) named "Erelas Beacon")
     only if all of: (this card shows side B) and (0 is less than progress of this card)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - [json ChooseAmount {"verb":"ChooseAmount","upTo":[{"stat":"progress","of":"self"},{"dealt":true}]}]
+    - the acting player chooses a number from 1 to the smallest of progress of this card and the damage just dealt (read when it is chosen); it becomes the effect's X (a single possible number is taken without asking, none leaves X at 0)
     - remove X progress from this card
     - cancel up to X point(s) of the damage just dealt
     - then, if progress of this card is less than 1 (checked when this step runs, after the steps above; not tied to whether they did anything): this card is flipped over: side A becomes side B and side B side A (flipped is announced about it; a contract's records name their side in their line ids and carry a faceUp condition for it)
@@ -476,4 +476,4 @@ Scenario piles that place cards with no record (activeLocation: 300065 Surroundi
     - if the table holds the flag dunlendingsControlBeacon: the players lose the game (The Dunlendings control the beacon)
     - then, if the table holds the flag playersControlBeacon (checked when this step runs, after the steps above; not tied to whether they did anything): the players win the game
 
-(rendered pieces: 301 by template, 24 as JSON)
+(rendered pieces: 304 by template, 23 as JSON)

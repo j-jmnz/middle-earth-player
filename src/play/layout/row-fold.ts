@@ -63,11 +63,17 @@ export function leastStep(widths: readonly number[], width: number, gap: number,
   return Math.min(...widths.slice(0, -1).map((w, at) => w - (tails?.[at] ?? 0) + gap - squeeze));
 }
 
+// Infinity while the groups fit a gap apart, else -Infinity: nothing may overlap, so every overflow folds.
+function rigidStep(widths: readonly number[], width: number, gap: number): number {
+  const natural = widths.reduce((sum, w) => sum + w, 0) + gap * Math.max(0, widths.length - 1);
+  return natural <= width + 1e-9 ? Infinity : -Infinity;
+}
+
 /**
  * The row's groups across `[x, x + width]`: squeezed while every step stays at `target`, else folded. `stackW` is the fold stack's width; it and one gap
  * are taken from the row once anything has folded or been shed.
  */
-export function foldRow(groups: readonly FoldGroup[], row: { x: number; width: number; gap: number; target: number; stackW: number }): FoldPlan {
+export function foldRow(groups: readonly FoldGroup[], row: { x: number; width: number; gap: number; target: number; stackW: number; rigid?: true }): FoldPlan {
   const folded: number[] = [];
   const shedAt: number[] = [];
   const shown = () => groups.map((_, at) => at).filter((at) => !folded.includes(at));
@@ -76,7 +82,8 @@ export function foldRow(groups: readonly FoldGroup[], row: { x: number; width: n
   for (;;) {
     const kept = shown();
     const taken = folded.length + shedAt.length > 0 ? row.stackW + row.gap : 0;
-    const step = leastStep(kept.map(widthOf), row.width - taken, row.gap, kept.map(tailOf));
+    // A rigid row (the Avatars look) never squeezes: its groups stand a gap apart or fold (avatar-rows.ts).
+    const step = row.rigid ? rigidStep(kept.map(widthOf), row.width - taken, row.gap) : leastStep(kept.map(widthOf), row.width - taken, row.gap, kept.map(tailOf));
     // What may leave next: a whole group (not pinned), or the cards a group sheds (once), lowest rank first, then leftmost.
     const options = [
       ...kept.filter((at) => groups[at]?.pinned !== true).map((at) => ({ at, whole: true })),

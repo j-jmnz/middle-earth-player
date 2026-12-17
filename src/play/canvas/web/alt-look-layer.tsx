@@ -47,7 +47,7 @@ function AltLook({ request, pictures }: { request: AltLookRequest; pictures: Pic
       pointerEvents="none"
       accessible={false}
       importantForAccessibility="no-hide-descendants"
-      style={[{ position: FIXED, left: box.x, top: box.y, width: box.w, height: box.h, zIndex: PREVIEW_Z, overflow: "hidden", borderRadius: card.source ? 0 : cardCorner(box.w, box.h), backgroundColor: card.source ? "transparent" : t.paper }, fade]}
+      style={[{ position: FIXED, left: box.x, top: box.y, width: box.w, height: box.h, zIndex: PREVIEW_Z, overflow: "hidden", borderRadius: card.source ? 0 : cardCorner(box.w, box.h), backgroundColor: card.source ? "transparent" : t.cardPaper }, fade]}
     >
       <PreviewPicture card={card} width={box.w} height={box.h} imageKey={`alt-look:${request.picture}`} />
     </Animated.View>

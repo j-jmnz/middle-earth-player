@@ -9,6 +9,7 @@ import { strongOutlines, tableSettings } from "./table-settings.ts";
 export const subscribeSettings = (onChange: () => void) => tableSettings.subscribe(onChange);
 const strongOn = () => strongOutlines(tableSettings.getState().settings.highContrast, accessibility().increaseContrast);
 const plainTitlesOn = () => tableSettings.getState().settings.titleFace === "plain";
+const sphereTallyOn = () => tableSettings.getState().settings.sphereTally;
 const reduceTransparencyOn = () => accessibility().reduceTransparency;
 /** The server snapshot of a boolean hook. */
 export const off = () => false;
@@ -38,8 +39,9 @@ export function usePlainTitles(): boolean {
   return useSyncExternalStore(subscribeSettings, plainTitlesOn, off);
 }
 
-/** The table's look (Strong outlines in effect, the phone's Increase Contrast under Auto), one object until it changes. */
-export function useLook(): { contrast: boolean } {
+/** The table's look (Strong outlines in effect, the phone's Increase Contrast under Auto; Sphere totals), one object until it changes. */
+export function useLook(): { contrast: boolean; sphereTally: boolean } {
   const contrast = useStrongOutlines();
-  return useMemo(() => ({ contrast }), [contrast]);
+  const sphereTally = useSyncExternalStore(subscribeSettings, sphereTallyOn, off);
+  return useMemo(() => ({ contrast, sphereTally }), [contrast, sphereTally]);
 }

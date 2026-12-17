@@ -34,6 +34,8 @@ const SWORD_ELF = "12112";
 const SENTRY = "10057";
 const RIDER = "141039";
 const GREEN_HILL = "141036";
+// Marching Up the Road (Shadow: +1 Attack), the shadow card of issue 566.
+const MARCHING = "144037";
 // Heroes with no text: Spirit, Tactics, Lore, and a Tactics hero with sentinel. The Pal is a Leadership Hobbit hero (test/harness/scene.ts).
 const SPIRIT = "spirit-hero";
 const TACTICS = "tactics-hero";
@@ -60,7 +62,7 @@ const table = playerTableFor(() => base);
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const cards = new Map([...starter.cards, ...(await loadPrinted([ELFHELM, DESTRIER, DEORWINE, WRATH, OUTRIDER, PARTY, NETS, ARROWS, MINER, ELLADAN, SWORD_ELF, SENTRY, RIDER, GREEN_HILL]))]);
+  const cards = new Map([...starter.cards, ...(await loadPrinted([ELFHELM, DESTRIER, DEORWINE, WRATH, OUTRIDER, PARTY, NETS, ARROWS, MINER, ELLADAN, SWORD_ELF, SENTRY, RIDER, GREEN_HILL, MARCHING]))]);
   const hero = (code: string, sphere: "spirit" | "tactics" | "lore", keywords = {}) => definePrinted({ code, name: code, type: "hero", sphere, threat: 9, willpower: 2, attack: 2, defense: 2, health: 5, keywords });
   cards.set(SPIRIT, hero(SPIRIT, "spirit"));
   cards.set(TACTICS, hero(TACTICS, "tactics"));
@@ -130,61 +132,59 @@ describe("Armored Destrier (12059:A:1)", () => {
 });
 
 describe("Déorwine (12060:A:2)", () => {
-  // The Black Rider attacks with Green Hill Country as its shadow card; `defender` defends. The Pal pays.
-  function defended(effects: readonly Effect[], defender: string): { tab: Table; run: Run } {
-    const tab = table(effects, { heroes: [{ code: PAL, seat: 0 }, { code: SPIRIT, seat: 0 }], allies: [{ code: DEORWINE, seat: 0 }], engaged: [{ code: RIDER, seat: 0 }], deck: [GREEN_HILL] });
+  // The Black Rider attacks with `shadow` as its shadow card (Green Hill Country by default); `defender` defends. The Pal pays. The run
+  // stops where the shadow effect has triggered: its card is face up and its cancel Responses are offered.
+  function defended(effects: readonly Effect[], defender: string, shadow = GREEN_HILL): { tab: Table; run: Run } {
+    const tab = table(effects, { heroes: [{ code: PAL, seat: 0 }, { code: SPIRIT, seat: 0 }], allies: [{ code: DEORWINE, seat: 0 }], engaged: [{ code: RIDER, seat: 0 }], deck: [shadow] });
     let run = atDefense(tab);
-    run = send(run, { type: "DeclareDefender", defenderId: idsOf(tab, defender) }, tab.ctx);
+    run = passAll(send(run, { type: "DeclareDefender", defenderId: idsOf(tab, defender) }, tab.ctx), tab.ctx);
     return { tab, run };
   }
   const strikes = (run: Run, from: number) => run.steps.slice(from).flatMap((step) => (step.kind === "strike" && step.side === "enemy" ? [step.attack] : []));
+  const shadowOf = (run: Run, tab: Table) => run.state.cards[run.state.cards[idsOf(tab, RIDER)]?.shadowId ?? ""];
+  const cancel = (run: Run, tab: Table, payer: string) =>
+    passAll(send(run, { type: "Trigger", cardId: idsOf(tab, DEORWINE), effectId: "12060:response:1", payments: [{ heroId: idsOf(tab, payer), amount: 1 }] }, tab.ctx), tab.ctx, { responses: true });
 
-  // "Action: While Déorwine is defending, spend 1 Leadership resource to cancel a shadow effect dealt to the attacking enemy.": in the
-  // action window after the defender is declared, the Pal spends 1 and the Rider strikes with its printed Attack 5, not 6.
-  lineSpec("12060:A:2", "Déorwine: while defending, spend 1 Leadership resource to cancel a shadow effect", (effects) => {
+  // "While Déorwine is defending, he gains: "Response: Spend 1 Leadership resource to cancel a shadow effect just triggered."" (the
+  // erratum, AEP 3.210): the shadow card is turned face up and Déorwine is offered before its effect resolves; the Pal spends 1 and the Rider strikes
+  // with its printed Attack 5, not 6.
+  lineSpec("12060:A:2", "Déorwine: while defending, spend 1 Leadership resource to cancel a shadow effect just triggered", (effects) => {
     const { tab, run: pending } = defended(effects, DEORWINE);
-    expect(triggers(pending.state, tab)).toContain("12060:action:1");
+    expect(pending.state.window?.kind).toBe("response");
+    expect(shadowOf(pending, tab)?.face).toBe("up");
+    expect(triggers(pending.state, tab)).toContain("12060:response:1");
     const from = pending.steps.length;
-    const run = passAll(send(pending, { type: "Trigger", cardId: idsOf(tab, DEORWINE), effectId: "12060:action:1", payments: [{ heroId: idsOf(tab, PAL), amount: 1 }] }, tab.ctx), tab.ctx, { responses: true });
+    const run = cancel(pending, tab, PAL);
     expect(run.state.cards[idsOf(tab, PAL)]?.resources).toBe(6 - 1);
     expect(strikes(run, from)).toEqual([printed(tab, RIDER, "attack")]);
   });
 
-  // Not defending, Déorwine has no Action: the Spirit hero defends and the shadow effect is not cancelled.
-  it("12060:A:2 Déorwine: no Action while another character defends", () => {
+  // Issue 566: Marching Up the Road (144037) as the shadow card gives the attacker +1 Attack; Déorwine cancels it once it is face up.
+  it("12060:A:2 Déorwine: cancels the shadow effect of Marching Up the Road after it is turned face up", () => {
+    const { tab, run: pending } = defended(EFFECTS, DEORWINE, MARCHING);
+    expect(shadowOf(pending, tab)?.code).toBe(MARCHING);
+    expect(shadowOf(pending, tab)?.face).toBe("up");
+    expect(triggers(pending.state, tab)).toContain("12060:response:1");
+    const from = pending.steps.length;
+    expect(strikes(cancel(pending, tab, PAL), from)).toEqual([printed(tab, RIDER, "attack")]);
+  });
+
+  // Not defending, Déorwine has no Response: the Spirit hero defends and the shadow effect is not cancelled.
+  it("12060:A:2 Déorwine: no Response while another character defends", () => {
     const { tab, run } = defended(EFFECTS, SPIRIT);
-    expect(triggers(run.state, tab)).not.toContain("12060:action:1");
+    expect(triggers(run.state, tab)).not.toContain("12060:response:1");
   });
 
-  // A shadow card dealt face up (Silver Lamp, 07009) is pending as well, until its effect resolves.
-  it("12060:A:2 Déorwine: the Action is offered for a shadow card dealt face up", () => {
-    const { tab, run } = defended(EFFECTS, DEORWINE);
-    const shadowId = run.state.cards[idsOf(tab, RIDER)]?.shadowId ?? "";
-    expect(run.state.cards[shadowId]?.face).toBe("down");
-    const faceUp = { ...run.state, cards: { ...run.state.cards, [shadowId]: { ...run.state.cards[shadowId]!, face: "up" as const } } };
-    expect(triggers(faceUp, tab)).toContain("12060:action:1");
-  });
-
-  // The shadow effect is resolved before the damage window: there is nothing left to cancel, so the Action is not offered there.
-  it("12060:A:2 Déorwine: no Action once the shadow effect has resolved", () => {
-    const { tab, run: pending } = defended(EFFECTS, DEORWINE);
-    expect(triggers(pending.state, tab)).toContain("12060:action:1");
-    const run = send(pending, { type: "Pass" }, tab.ctx);
-    expect(run.steps.length).toBeGreaterThan(pending.steps.length);
-    expect(triggers(run.state, tab)).not.toContain("12060:action:1");
-  });
-
-  // "Any player may trigger this action.": the first player has no Leadership hero; the second player's Pal spends the resource.
-  it("12060:A:2 Déorwine: another player may trigger the Action and pay for it", () => {
+  // "Any player may trigger this response.": the first player has no Leadership hero; the second player's Pal spends the resource.
+  it("12060:A:2 Déorwine: another player may trigger the Response and pay for it", () => {
     const tab = table(EFFECTS, { seats: 2, heroes: [{ code: SPIRIT, seat: 0 }, { code: PAL, seat: 1 }], allies: [{ code: DEORWINE, seat: 0 }], engaged: [{ code: RIDER, seat: 0 }], deck: [GREEN_HILL] });
-    let run = atDefense(tab);
-    run = send(run, { type: "DeclareDefender", defenderId: idsOf(tab, DEORWINE) }, tab.ctx);
-    // The window opens for the defending player, who has no Leadership hero; passing hands it to the second player.
-    expect(triggers(run.state, tab)).not.toContain("12060:action:1");
-    run = send(run, { type: "Pass" }, tab.ctx);
-    expect(triggers(run.state, tab)).toContain("12060:action:1");
+    let run = passAll(send(atDefense(tab), { type: "DeclareDefender", defenderId: idsOf(tab, DEORWINE) }, tab.ctx), tab.ctx);
+    // The defending player has no Leadership hero and cannot pay, so the Response goes straight to the second player.
+    expect(run.state.window?.kind).toBe("response");
+    expect(run.state.activeSeat).toBe(1);
+    expect(triggers(run.state, tab)).toContain("12060:response:1");
     const from = run.steps.length;
-    run = passAll(send(run, { type: "Trigger", cardId: idsOf(tab, DEORWINE), effectId: "12060:action:1", payments: [{ heroId: idsOf(tab, PAL), amount: 1 }] }, tab.ctx), tab.ctx, { responses: true });
+    run = cancel(run, tab, PAL);
     expect(run.state.cards[idsOf(tab, PAL)]?.resources).toBe(6 - 1);
     expect(strikes(run, from)).toEqual([printed(tab, RIDER, "attack")]);
   });

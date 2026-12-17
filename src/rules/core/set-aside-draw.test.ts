@@ -2,11 +2,12 @@
 import { describe, expect, it } from "vitest";
 
 import { idOf, tableFromLayout } from "../../../test/harness/scene-kit.ts";
-import { byId, drawRandomSetAside, withTrait } from "./set-aside-draw.ts";
+import { compareIds } from "./compare.ts";
+import { drawRandomSetAside, withTrait } from "./set-aside-draw.ts";
 
 describe("the seeded draw of a set-aside card", () => {
   it("orders ids by number, so i9 comes before i10", () => {
-    expect(["i10", "i9", "i2"].sort(byId)).toEqual(["i2", "i9", "i10"]);
+    expect(["i10", "i9", "i2"].sort(compareIds)).toEqual(["i2", "i9", "i10"]);
   });
 
   it("draws among the set-aside cards that print the trait, and nothing when none does", () => {

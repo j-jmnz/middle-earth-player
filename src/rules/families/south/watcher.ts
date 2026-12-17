@@ -69,7 +69,7 @@ export function countsEachAttack(state: ScenarioState, id: string): boolean {
 }
 
 // Whether the enemy in the staging area is considered engaged with this seat: every seat for the Watcher, the first player for the Balrog, the seats with a relaying enemy engaged for the Thing.
-function engagedWithSeat(state: ScenarioState, id: string, seat: number): boolean {
+export function engagedWithSeat(state: ScenarioState, id: string, seat: number): boolean {
   if (state.cards[id]?.zone !== "staging") return false;
   return flagged(state, id, "engagedWithAll") || engagedWithBySeatRule(state, id, seat) || (viaRelay(state, id) && relayedTo(state, seat));
 }
@@ -209,7 +209,8 @@ export function locationDamage(state: ScenarioState, attack: PendingAttack, ctx:
   const named = attack.heroId != null && actives.includes(attack.heroId) ? attack.heroId : actives.length === 1 ? actives[0] : undefined;
   if (!named) {
     const { heroId: _hero, ...rest } = attack;
-    return { ...state, pendingAttack: rest, window: { kind: "defense", enemyId: attack.enemyId, seat: attack.seat } };
+    // The action windows between the attack's steps may have left another seat active: the defending player answers.
+    return { ...state, activeSeat: attack.seat, pendingAttack: rest, window: { kind: "defense", enemyId: attack.enemyId, seat: attack.seat } };
   }
   const strength = modifiedStat(state, enemy, "attack", ctx.cards);
   steps.push({ kind: "strike", side: "enemy", enemyId: attack.enemyId, targetId: named, attack: strength, defense: 0, undefended: true, cause: ruleCause("rr.step-6-4-3") });

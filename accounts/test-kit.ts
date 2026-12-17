@@ -6,8 +6,10 @@ import path from "node:path";
 
 import { vi } from "vitest";
 
+import type { OwnerStats } from "../stats/owner-types.ts";
+
 import { base64url, sha256url } from "./encode.ts";
-import type { BotMessage, BotPostOutcome, BotRemoveOutcome, BotService, BotShare, D1Db, D1Statement, Env, R2Bucket } from "./env.ts";
+import type { BotChatReport, BotEditOutcome, BotSpectateEdit, BotTableEdit, BotTellOpen, BotTellOpenOutcome, BotChatReportOutcome, BotMessage, BotPostOutcome, BotRemind, BotRemindOutcome, BotRemoveOutcome, BotReportOutcome, BotService, BotShare, BotSpectate, BotSpectateOutcome, BotTable, BotTableOutcome, D1Db, D1Statement, Env, R2Bucket, StatsOutcome, StatsService } from "./env.ts";
 import worker from "./worker.ts";
 
 const MIGRATIONS = readdirSync(path.join(import.meta.dirname, "migrations")).sort().map((name) => readFileSync(path.join(import.meta.dirname, "migrations", name), "utf8"));
@@ -134,10 +136,119 @@ export class FakeBot implements BotService {
     return { ok: true };
   }
 
+  /** Each table handed to the bot, and the next outcome: a post in `tables` by default. */
+  tables: BotTable[] = [];
+  tableAnswer: BotTableOutcome | null = null;
+
+  /** Runs while a table post is made, before the bot answers: a test writes the table's next row there. */
+  duringTable: (() => Promise<void>) | null = null;
+
+  async postTable(input: BotTable): Promise<BotTableOutcome> {
+    if (this.down) throw new Error("the bot is down");
+    this.tables.push(input);
+    await this.duringTable?.();
+    return this.tableAnswer ?? { ok: true, channelId: "tables", messageId: `table-${this.tables.length}` };
+  }
+
+  /** Each edit of a table post handed to the bot, and the next outcome: edited by default. */
+  tableEdits: BotTableEdit[] = [];
+  editAnswer: BotEditOutcome = { ok: true };
+
+  async editTable(input: BotTableEdit): Promise<BotEditOutcome> {
+    if (this.down) throw new Error("the bot is down");
+    this.tableEdits.push(input);
+    return this.editAnswer;
+  }
+
+  /** Each edit of a post for watchers handed to the bot. */
+  spectateEdits: BotSpectateEdit[] = [];
+
+  async editSpectate(input: BotSpectateEdit): Promise<BotEditOutcome> {
+    if (this.down) throw new Error("the bot is down");
+    this.spectateEdits.push(input);
+    return this.editAnswer;
+  }
+
+  /** Each game handed to the bot for the spectate channel, and the next outcome: a post in `spectate` by default. */
+  spectates: BotSpectate[] = [];
+  spectateAnswer: BotSpectateOutcome | null = null;
+
+  async postSpectate(input: BotSpectate): Promise<BotSpectateOutcome> {
+    if (this.down) throw new Error("the bot is down");
+    this.spectates.push(input);
+    return this.spectateAnswer ?? { ok: true, channelId: "spectate", messageId: `spectate-${this.spectates.length}` };
+  }
+
+  /** Each report handed to the bot; `reportAnswer` decides the outcome. */
+  reports: { summary: string; json: string }[] = [];
+  reportAnswer: BotReportOutcome = { ok: true };
+
+  async postReport(input: { summary: string; json: string }): Promise<BotReportOutcome> {
+    if (this.down) throw new Error("the bot is down");
+    this.reports.push(input);
+    return this.reportAnswer;
+  }
+
+  /** Each chat report handed to the bot; `chatReportAnswer` decides the outcome. */
+  chatReports: BotChatReport[] = [];
+  chatReportAnswer: BotChatReportOutcome = { ok: true };
+
+  async postChatReport(input: BotChatReport): Promise<BotChatReportOutcome> {
+    if (this.down) throw new Error("the bot is down");
+    this.chatReports.push(input);
+    return this.chatReportAnswer;
+  }
+
+  /** Each reminder handed to the bot, and the next outcome: sent by default. */
+  reminders: BotRemind[] = [];
+  remindAnswer: BotRemindOutcome = { ok: true };
+
+  async remind(input: BotRemind): Promise<BotRemindOutcome> {
+    if (this.down) throw new Error("the bot is down");
+    this.reminders.push(input);
+    return this.remindAnswer;
+  }
+
+  /** Each table message handed to the bot, and the outcome for a player's Discord id: sent by default. */
+  tells: BotTellOpen[] = [];
+  tellAnswer: (discordId: string) => BotTellOpenOutcome = () => ({ ok: true });
+
+  async tellOpen(input: BotTellOpen): Promise<BotTellOpenOutcome> {
+    if (this.down) throw new Error("the bot is down");
+    this.tells.push(input);
+    return this.tellAnswer(input.discordId);
+  }
+
   async removeMany(posts: BotMessage[]): Promise<{ failed: number }> {
     if (this.down) throw new Error("the bot is down");
     this.removed.push(...posts);
     return { failed: 0 };
+  }
+}
+
+/** The stats Worker's binding, answered in memory: it records each batch of rows it was handed and answers every row as stored. `down` makes every call throw. */
+export class FakeStats implements StatsService {
+  /** Each call's rows, in order. */
+  calls: Record<string, unknown>[][] = [];
+  down = false;
+
+  async ingest(rows: Record<string, unknown>[]): Promise<StatsOutcome> {
+    if (this.down) throw new Error("the stats Worker is down");
+    this.calls.push(rows);
+    return { stored: rows.length, replaced: 0, ignored: 0, rejected: 0 };
+  }
+
+  /** The owner's statistics: `owner` as set, a read with nothing in it otherwise. */
+  owner: OwnerStats = { readAt: 0, counters: [], days: [], totals: null };
+
+  async ownerStats(): Promise<OwnerStats> {
+    if (this.down) throw new Error("the stats Worker is down");
+    return this.owner;
+  }
+
+  /** Every row handed over, in order. */
+  get rows(): Record<string, unknown>[] {
+    return this.calls.flat();
   }
 }
 
@@ -146,16 +257,19 @@ export interface Kit {
   db: FakeD1;
   bucket: FakeR2;
   bot: FakeBot;
+  stats: FakeStats;
 }
 
 export function makeKit(overrides: Partial<Env> = {}): Kit {
   const db = new FakeD1();
   const bucket = new FakeR2();
   const bot = new FakeBot();
+  const stats = new FakeStats();
   const env: Env = {
     DB: db,
     SAVES: bucket,
     BOT: bot,
+    STATS: stats,
     WEB_ORIGIN,
     GOOGLE_CLIENT_ID: "google-app",
     DISCORD_CLIENT_ID: "discord-app",
@@ -164,7 +278,7 @@ export function makeKit(overrides: Partial<Env> = {}): Kit {
     GRANT_KEY: "a long test key for the grants",
     ...overrides,
   };
-  return { env, db, bucket, bot };
+  return { env, db, bucket, bot, stats };
 }
 
 /** What a stub provider says about a code: the id it gives the player and the text the label shows. */

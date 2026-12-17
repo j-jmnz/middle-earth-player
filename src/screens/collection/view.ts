@@ -3,8 +3,6 @@
 import { wordsNow, type Words } from "../../ui/words";
 import { collectionHeadings, printedIn, type CollectionSet, type PrintedRow, type SetOwnership } from "../../catalog/collection";
 
-/** The words on a card outside the collection, for the spoken labels (the strip says it through the table's coNotOwned). */
-export const NOT_OWNED = "Not owned";
 
 // The headings and the detail lines data/collection.json holds, by their text, as the table says them; any other text (a new heading) shows as the data gives it.
 function headingWord(heading: string, w: Words): string {
@@ -125,12 +123,13 @@ export function collectionTally(ownedCards: number, cards: number, w: Words = wo
  * The deck editor's note on the cards outside the collection, by title, in deck order: "3 cards are not in your collection: Bow of the
  * Galadhrim, Elven Light and A Light in the Dark." Past five titles the rest are counted. Null when every card is owned.
  */
-export function notOwnedNote(names: readonly string[], w: Words = wordsNow()): string | null {
+export function notOwnedNote(names: readonly string[], collection: string | null = null, w: Words = wordsNow()): string | null {
   const titles = [...new Set(names)];
   if (titles.length === 0) return null;
   const shown = titles.length > 5 ? [...titles.slice(0, 5), w.coMoreTitles(titles.length - 5)] : titles;
   const list = shown.length === 1 ? shown[0] : `${shown.slice(0, -1).join(", ")} ${w.listAnd} ${shown.at(-1)}`;
-  return w.coNotOwnedNote(titles.length, list);
+  // `collection`: the name of the collection the deck reads, while the player keeps several; "your collection" while there is one.
+  return w.coNotOwnedNote(titles.length, list, collection);
 }
 
 /** A fan-made pack with its publisher, and a deck-legal card printed in one (the rows the Collection counts a set's cards from). */

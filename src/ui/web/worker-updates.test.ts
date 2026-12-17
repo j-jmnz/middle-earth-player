@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SKIP_WAITING_MESSAGE } from "./offline-cache";
 import {
   applyWorkerUpdate,
+  askWorkerNow,
   closeWorkerOffer,
   REGISTER_DELAY_MS,
   SAVE_WAIT_MS,
@@ -247,6 +248,27 @@ describe("a changed controller", () => {
     setGameOnScreen(false);
     await settled();
     expect(reloads).toBe(1);
+  });
+
+  it("reloads at once when the player's tap asked for it, even with a game on screen", async () => {
+    workers.controller = {};
+    start();
+    await registered();
+    setGameOnScreen(true);
+    applyWorkerUpdate();
+    workers.emit("controllerchange");
+    await settled();
+    expect(reloads).toBe(1);
+  });
+
+  it("asks the browser for a newer worker on request, and says so when no worker is registered", async () => {
+    expect(await askWorkerNow()).toBe(false);
+    start();
+    await registered();
+    expect(await askWorkerNow()).toBe(true);
+    expect(workers.registration.updates).toBe(1);
+    stop?.();
+    expect(await askWorkerNow()).toBe(false);
   });
 
   it("waits for the saves' copy to reach storage before it reloads", async () => {

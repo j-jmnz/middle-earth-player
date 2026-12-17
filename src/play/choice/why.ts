@@ -32,13 +32,17 @@ function fellowshipHeroInPlay(game: ScenarioState, ctx: ReduceContext): boolean 
 }
 
 /** Why the hand card cannot be played now, or null when it can (or is not in the hand). */
-export function whyNotPlayable(game: ScenarioState, ctx: ReduceContext, cardId: string, cardName: (id: string) => string): string | null {
+export function whyNotPlayable(game: ScenarioState, ctx: ReduceContext, cardId: string, cardName: (id: string) => string, seatNames: readonly string[] = []): string | null {
   const card = game.cards[cardId];
   if (!card || (card.zone !== "hand" && card.zone !== "deck")) return null;
   const printed = printedOf(ctx.cards, card.code);
   const sphere = printed.sphere ? (SPHERE_WORD[printed.sphere] ?? printed.sphere) : "";
   if (game.lost || game.stageCleared) return null;
-  if (card.controller !== game.activeSeat && game.window != null) return "It is another player's turn to act.";
+  // At an online table the other player's card says whose it is (the seats' names); in local play the line says whose turn it is.
+  if (card.controller !== game.activeSeat && game.window != null) {
+    const owner = card.controller == null ? undefined : seatNames[card.controller];
+    return owner ? `${owner}'s card. Only ${owner} can play it.` : "It is another player's turn to act.";
+  }
   const refused = playWindowReason(game, cardId, ctx);
   if (refused) {
     // "You must use resources from 3 different heroes' pools" (01036:A:1): the engine counts the pools that can pay.

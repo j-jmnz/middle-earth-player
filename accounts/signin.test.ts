@@ -159,6 +159,17 @@ describe("POST /session", () => {
     expect((await send(kit.env, "POST", "/session", { json: collect(flow) })).status).toBe(404);
   });
 
+  it("hands the Discord name to the app as the label, with the provider, and stores no name for the profile", async () => {
+    const flow = await browse(kit.env, "discord", "d-1");
+    const session = await send(kit.env, "POST", "/session", { json: collect(flow) });
+    expect(session.at("label")).toBe("Frodo");
+    expect(session.at("provider")).toBe("discord");
+    const token = String(session.at("token"));
+    const profile = await send(kit.env, "GET", "/profile", { token });
+    expect(profile.at("displayName")).toBeNull();
+    expect(kit.db.dump()).not.toContain("Frodo");
+  });
+
   it("needs the verifier whose hash is the challenge: a second app that saw the callback gets nothing", async () => {
     const flow = await browse(kit.env, "google", "g-1");
     const other = await pkce();

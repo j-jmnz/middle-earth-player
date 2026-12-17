@@ -86,7 +86,9 @@ function holdersOf(state: ScenarioState, source: CardInstance, target: string | 
 // constant does not reach a card immune to player card effects (mec109.immune-to-player-card-effects).
 function matching(state: ScenarioState, source: CardInstance, filter: PickSpec, ctx: ReduceContext): string[] {
   // "At this stage" for a card in a staging area: the area it lies in, not its controller's (Western Emyn Muil, 906605:A:1).
-  const head = filter.atStage && state.separate ? areaHeadOf(state, source.id) : null;
+  const head = (filter.atStage || filter.atSourceStage) && state.separate ? areaHeadOf(state, source.id) : null;
+  // A stage with no player (its area is addressed past the seats) has no character to hold the modifier.
+  if (head != null && head >= state.seatCount) return [];
   return pickCandidates(state, filter, head != null ? firstOfArea(state, head) : (sideOf(state, source) ?? state.firstPlayer), [], source.id, ctx);
 }
 

@@ -192,14 +192,14 @@ export function QuestAdvanceView({
           </Animated.View>
         ) : (
           <Animated.View style={[{ width: size.width, height: size.height, alignItems: "center", justifyContent: "center" }, cardStyle]}>
-            <View style={{ width: inner.width, height: inner.height, borderRadius: shown.source ? 0 : corner, overflow: "hidden", backgroundColor: shown.source || sides ? "transparent" : t.paper }}>
+            <View style={{ width: inner.width, height: inner.height, borderRadius: shown.source ? 0 : corner, overflow: "hidden", backgroundColor: shown.source || sides ? "transparent" : t.cardPaper }}>
               {sides ? (
                 <>
                   {/* Each side is its own card, its paper with it when it has no picture, so the whole card narrows as it turns. */}
-                  <Animated.View testID="quest-advance-side-a-card" importantForAccessibility={side === "A" ? "auto" : "no-hide-descendants"} accessibilityElementsHidden={side !== "A"} aria-hidden={side !== "A"} style={[StyleSheet.absoluteFill, { borderRadius: corner, overflow: "hidden", backgroundColor: sides.source ? "transparent" : t.paper }, sideAStyle]}>
+                  <Animated.View testID="quest-advance-side-a-card" importantForAccessibility={side === "A" ? "auto" : "no-hide-descendants"} accessibilityElementsHidden={side !== "A"} aria-hidden={side !== "A"} style={[StyleSheet.absoluteFill, { borderRadius: corner, overflow: "hidden", backgroundColor: sides.source ? "transparent" : t.cardPaper }, sideAStyle]}>
                     <PreviewPicture card={sides} width={inner.width} height={inner.height} imageKey={`${sides.code}:A`} />
                   </Animated.View>
-                  <Animated.View testID="quest-advance-side-b-card" importantForAccessibility={side === "B" ? "auto" : "no-hide-descendants"} accessibilityElementsHidden={side !== "B"} aria-hidden={side !== "B"} style={[StyleSheet.absoluteFill, { borderRadius: corner, overflow: "hidden", backgroundColor: card.source ? "transparent" : t.paper }, sideBStyle]}>
+                  <Animated.View testID="quest-advance-side-b-card" importantForAccessibility={side === "B" ? "auto" : "no-hide-descendants"} accessibilityElementsHidden={side !== "B"} aria-hidden={side !== "B"} style={[StyleSheet.absoluteFill, { borderRadius: corner, overflow: "hidden", backgroundColor: card.source ? "transparent" : t.cardPaper }, sideBStyle]}>
                     <PreviewPicture card={card} width={inner.width} height={inner.height} imageKey={`${card.code}:B`} />
                   </Animated.View>
                 </>

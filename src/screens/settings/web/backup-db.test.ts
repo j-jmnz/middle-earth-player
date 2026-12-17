@@ -132,6 +132,24 @@ describe("restoreBackup", () => {
     expect(target.client.raw.prepare("SELECT id, result, seat_count, heroes, setup, play FROM runs").all()).toEqual([{ id: "old", result: "lost", seat_count: 2, heroes: '[["1"]]', setup: null, play: null }]);
   });
 
+  it("keeps this device's copies of its online games, and takes none from the file", async () => {
+    const target = await live();
+    const row = (code: string) => `INSERT INTO online_games (room_code, scenario_id, my_seat, copy, state, updated_at) VALUES ('${code}', 'a-shadow-of-the-past', 0, '{}', 'playing', 1)`;
+    target.client.raw.exec(row("device-room"));
+    const result = await restoreBackup(target.db as never, await backupWith((client) => client.raw.exec(row("file-room"))));
+    expect(result).toEqual({ ok: true });
+    expect((target.client.raw.prepare("SELECT room_code FROM online_games").all() as { room_code: string }[]).map((item) => item.room_code)).toEqual(["device-room"]);
+    expect(ids(target.client, "saves")).not.toContain(target.saveId);
+  });
+
+  it("restores a file made before the table of online games, which the copy gains empty", async () => {
+    const target = await live();
+    const older = await backupWith(() => undefined, migrations.journal.entries.length - 1);
+    expect(await restoreBackup(target.db as never, older)).toEqual({ ok: true });
+    expect(ids(target.client, "saves")).toEqual(["old-save"]);
+    expect(target.client.raw.prepare("SELECT count(*) AS n FROM online_games").get()).toEqual({ n: 0 });
+  });
+
   it("refuses a file whose schema holds a trigger, a view or a virtual table", async () => {
     const target = await live();
     const before = snapshot(target.client);

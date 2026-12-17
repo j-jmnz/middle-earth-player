@@ -46,7 +46,9 @@ function walk(file: string, out: string[], root: string): void {
 /** The stamp of the export's inputs as they are now. */
 export function inputsStamp(root: string = ROOT): string {
   // EXPO_PUBLIC_WEBAPP=1 in the caller's environment makes the web app's build (its Storage page and picture queue), so it is part of what the export is made from.
-  const lines: string[] = [JSON.stringify({ ...ENV, EXPO_PUBLIC_WEBAPP: process.env.EXPO_PUBLIC_WEBAPP ?? "" })];
+  // EXPO_PUBLIC_ONLINE_DEV* point the build at local account and room servers (docs/development.md, Playing a table live), so they are part of it too.
+  const online = { dev: process.env.EXPO_PUBLIC_ONLINE_DEV ?? "", account: process.env.EXPO_PUBLIC_ONLINE_DEV_ACCOUNT ?? "", rooms: process.env.EXPO_PUBLIC_ONLINE_DEV_ROOMS ?? "" };
+  const lines: string[] = [JSON.stringify({ ...ENV, EXPO_PUBLIC_WEBAPP: process.env.EXPO_PUBLIC_WEBAPP ?? "", online })];
   for (const input of INPUTS) walk(path.join(root, input), lines, root);
   return createHash("sha256").update(lines.join("\n")).digest("hex");
 }

@@ -38,6 +38,7 @@ import { playerSource } from "../families/quest/threat.ts";
 import { queueHeard } from "../families/quest/events.ts";
 import { announceSetupActive } from "../families/quest/places.ts";
 import { exhaustAnnounced } from "../windows/exhaust.ts";
+import { siegeFocusSeat } from "../families/alep-standalone/siege/areas.ts";
 
 export type ReduceContext = {
   effects: readonly Effect[];
@@ -103,7 +104,7 @@ export function runInstruction(
   const twin = withTwin(state, instruction, ctx.cards);
   // Once stages are separate "the staging area", "this stage" and "the quest" of an instruction are the acting seat's (mec109.multiple-staging-areas): the
   // instruction runs on the state as that seat sees it, with its own staging area and stage in the shared fields (families/breaking/areas.ts). A verb a family declares in `wholeState` is about the areas themselves and runs on the whole state.
-  if (state.separate && !familyWholeStateVerb(twin.verb)) return withView(state, focus.seat, (view) => runTwinned(view, twin, focus, ctx, steps));
+  if (state.separate && !familyWholeStateVerb(twin.verb)) return withView(state, siegeFocusSeat(state, focus), (view) => runTwinned(view, twin, focus, ctx, steps));
   return runTwinned(state, twin, focus, ctx, steps);
 }
 

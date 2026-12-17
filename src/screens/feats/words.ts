@@ -211,3 +211,18 @@ export function sheetTitleLabel(feat: Feat, earned: boolean, w: Words = wordsNow
 
 /** The eyebrow of a sheet: "Silver · Earned", "Gold · Not earned". */
 export const sheetEyebrow = (feat: Feat, earned: boolean, w: Words = wordsNow()): string => `${tierWord(feat.tier, w)} · ${earned ? w.ftEarned : w.ftNotEarned}`;
+
+/** A feat earned in a smaller share of the shared games than this is called rare. The overline names it; a feat at or over the share has no overline, only its figure. */
+export const RARE_BELOW = 0.05;
+
+export type Rarity = { line: string; rare: boolean };
+
+/**
+ * How rare a feat is among the shared games: "Earned in 2% of shared games", "Earned in fewer than 1% of shared games" under one in a hundred. It is a share of games, not of players: the server holds no player to count.
+ * Null when no game earned the feat or the totals hold no game (a feat of a campaign log, or one nobody has earned, gets no line).
+ */
+export function rarityOf(games: number, total: number, w: Words = wordsNow()): Rarity | null {
+  if (games <= 0 || total <= 0) return null;
+  const share = Math.min(1, games / total);
+  return { line: share < 0.01 ? w.ftEarnedInFew : w.ftEarnedInShare(Math.round(share * 100)), rare: share < RARE_BELOW };
+}

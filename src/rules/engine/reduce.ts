@@ -8,12 +8,16 @@ import { applyIntent, settle } from "./machine.ts";
 import { dealScenario, type StartScenario } from "../setup/setup.ts";
 import type { ScenarioState } from "../core/state.ts";
 import { bindReduce, noteHistory, snapshotOf } from "./undo.ts";
+import { senderRefusal, type OnlineContext } from "./sender.ts";
 
 export type ReduceResult =
   | { ok: true; state: ScenarioState; steps: readonly EngineStep[] }
   | { ok: false; reason: string; state: ScenarioState };
 
-export function reduce(state: ScenarioState, intent: PlayerIntent, ctx: ReduceContext): ReduceResult {
+// `online`: the seat the server put on the intent (docs/architecture.md, Engine); a local game passes none.
+export function reduce(state: ScenarioState, intent: PlayerIntent, ctx: ReduceContext, online?: OnlineContext): ReduceResult {
+  const refused = online ? senderRefusal(state, intent, online) : null;
+  if (refused) return { ok: false, reason: refused, state };
   registerHostListeners(ctx);
   const reason = rejectionReason(state, intent, ctx);
   if (reason) return { ok: false, reason, state };
@@ -23,6 +27,15 @@ export function reduce(state: ScenarioState, intent: PlayerIntent, ctx: ReduceCo
   if (settled.failure) return { ok: false, reason: settled.failure, state };
   const { openingSteps: _carried, ...rest } = settled;
   return { ok: true, state: noteHistory(state, rest, intent, steps), steps };
+}
+
+/** `reduce` for an intent that came over the network: a throw becomes a refusal that carries the error's text, and the state stays the one passed in. */
+export function reduceChecked(state: ScenarioState, intent: PlayerIntent, ctx: ReduceContext, online?: OnlineContext): ReduceResult {
+  try {
+    return reduce(state, intent, ctx, online);
+  } catch (error) {
+    return { ok: false, reason: error instanceof Error ? error.message : String(error), state };
+  }
 }
 
 // Every intent and the start end the same way: the automatic steps run, the constants are read again, and a card whose leaving play loses the game does so.
@@ -49,6 +62,8 @@ bindReduce(reduce);
 
 export { replay } from "./undo.ts";
 export { legalIntents, legalTargets } from "./legal.ts";
+export { isWindowOf, senderOf, type OnlineContext } from "./sender.ts";
+export { MAX_INTENT_BYTES, parseIntent, playerIntentSchema, type ParsedIntent } from "../core/intent-schema.ts";
 export type { StartScenario } from "../setup/setup.ts";
 export { addToStaging } from "../interpret/interpret.ts";
 export type { ReduceContext } from "../interpret/interpret.ts";

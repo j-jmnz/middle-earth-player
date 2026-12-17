@@ -19,6 +19,9 @@ export function barTopOf(insetTop: number, s: number): number {
   return Math.max(insetTop, BAR_TOP * s);
 }
 export const MENU_BUTTON = 44;
+/** The Chat pill of an online table beside the menu button (screens/online/chat): its width and the gap to the menu button, in points at Medium. `trail` of `barZones` is `chatTrail(scale)` while the pill shows. */
+export const CHAT_PILL = 60;
+export const chatTrail = (scale: number): number => (CHAT_PILL + 8) * scale;
 // The bar's side padding (px-2 in table/top-bar.tsx).
 export const BAR_PAD = 8;
 const GAP = 8;
@@ -86,9 +89,9 @@ export type BarZones = {
  * left zone scrolls. At a UI `scale` the widths come in and go out in screen points, and the arithmetic is the Medium one in
  * logical points.
  */
-export function barZones(bar: number, dials: number, scale = 1, center = bar / 2): BarZones {
+export function barZones(bar: number, dials: number, scale = 1, center = bar / 2, trail = 0): BarZones {
   // The bar is worked out in logical points (the sizes above, at Medium) and drawn at `scale`; the menu button keeps its 44 pt floor.
-  const menu = touch(scale, MENU_BUTTON) / scale;
+  const menu = touch(scale, MENU_BUTTON) / scale + trail / scale;
   const room = bar / scale;
   const natural = dials / scale;
   const need = Math.ceil(natural) + GAP;
@@ -115,9 +118,9 @@ export function barZones(bar: number, dials: number, scale = 1, center = bar / 2
  * The dials caption their names when the row with them beside the rings would scroll the left zone. A caption takes no room in the row, so the row then holds the rings alone. The zones are those of the row with its names beside the rings, so the rail never
  * changes size, and the row scrolls only if it is still too wide with the rings alone. The answer reads `labelled`, never the current width, so it cannot flip back and forth.
  */
-export function dialZones(bar: number, dials: number, labelled: number, scale = 1, center = bar / 2): BarZones & { captioned: boolean } {
-  const held = barZones(bar, labelled, scale, center);
-  if (labelled <= 0 || !held.scroll) return { ...barZones(bar, dials, scale, center), captioned: false };
+export function dialZones(bar: number, dials: number, labelled: number, scale = 1, center = bar / 2, trail = 0): BarZones & { captioned: boolean } {
+  const held = barZones(bar, labelled, scale, center, trail);
+  if (labelled <= 0 || !held.scroll) return { ...barZones(bar, dials, scale, center, trail), captioned: false };
   return { ...held, scroll: Math.ceil(dials / scale) + GAP > held.left / scale, captioned: true };
 }
 

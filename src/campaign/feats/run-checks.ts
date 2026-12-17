@@ -3,6 +3,7 @@
 // nothing it cannot show. It reads no date or time. Pure.
 import { ENDED_BY_DEFEAT } from "../../rules/core/eliminate.ts";
 
+import { ownSeats } from "../run-facts/run-setup.ts";
 import type { RunRecord } from "../runs.ts";
 import type { Check, CountFact } from "./conditions.ts";
 import { SET_GROUPS } from "./set.ts";
@@ -17,15 +18,15 @@ export function isWin(run: RunRecord): boolean {
   return run.result === "won" && run.lossCause !== ENDED_BY_DEFEAT;
 }
 
-/** The distinct hero codes of every seat of a run. */
-export function heroCodes(run: RunRecord): string[] {
-  return [...new Set(run.heroes.flat())];
+/** The distinct hero codes of the player's own seats: the one seat an online run's device played, or every seat. */
+export function ownHeroCodes(run: RunRecord): string[] {
+  return [...new Set(ownSeats(run.heroes, run.setup).flat())];
 }
 
-/** The heroes of a run as printed cards; null when one is unknown, so a condition that reads heroes cannot be met by a card the data does not have. */
+/** The heroes of a run as printed cards, the player's own seat on an online run; null when one is unknown, so a condition that reads heroes cannot be met by a card the data does not have. */
 export function heroesOf(run: RunRecord, hero: HeroReader): HeroInfo[] | null {
   const heroes: HeroInfo[] = [];
-  for (const code of heroCodes(run)) {
+  for (const code of ownHeroCodes(run)) {
     const info = hero(code);
     if (!info) return null;
     heroes.push(info);
@@ -60,7 +61,7 @@ export function passes(run: RunRecord, check: Check, hero: HeroReader): boolean 
     case "difficulty":
       return setup != null && setup.difficulty === check.is;
     case "notPrebuilt":
-      return setup != null && setup.seats.some((seat) => seat.prebuilt === false);
+      return setup != null && ownSeats(setup.seats, setup).some((seat) => seat.prebuilt === false);
     case "firstOfCampaign":
       return FIRSTS.has(run.scenarioId);
     case "rounds":

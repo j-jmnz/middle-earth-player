@@ -114,11 +114,11 @@ export type PieceContext = {
 
 const NO_FAN: readonly (SkImage | null)[] = [];
 
-const isTappable = (slot: CardSlot, ctx: PieceContext) => ctx.highlight.tappable.has(slot.id) || ctx.targetIds.has(slot.id);
-const pickedCount = (slot: CardSlot, ctx: PieceContext) => ctx.highlight.picked.get(slot.id) ?? 0;
+export const isTappable = (slot: CardSlot, ctx: PieceContext) => ctx.highlight.tappable.has(slot.id) || ctx.targetIds.has(slot.id);
+export const pickedCount = (slot: CardSlot, ctx: PieceContext) => ctx.highlight.picked.get(slot.id) ?? 0;
 // A look (a Sailing test's, or Discover's) veils staging, the engagement area and the play area under the strip (docs/design-system-table.md, The Sailing test); the cards the banner's beat rings stand above the veil.
 const veiledByLook = (slot: CardSlot, ctx: PieceContext) => ctx.looking && slot.success == null && slot.kind !== "pile" && !ctx.beating.has(slot.id) && (slot.zone === "staging" || slot.zone === "engaged" || slot.zone === "play");
-const isDimmed = (slot: CardSlot, ctx: PieceContext) =>
+export const isDimmed = (slot: CardSlot, ctx: PieceContext) =>
   (ctx.highlight.dimOthers && !isTappable(slot, ctx) && pickedCount(slot, ctx) === 0) || ctx.highlight.muted.has(slot.id) || veiledByLook(slot, ctx);
 
 // The card wears something at its foot (a stage's or active location's progress, a committed character's Willpower, a defender's or attacker's combat number, or a resource token): a pill with no count stands one row up, clear of it.
@@ -228,6 +228,8 @@ const SLOT_FIELDS = Object.keys({
   damage: true,
   progress: true,
   tilt: true,
+  frame: true,
+  stripSize: true,
   bandPeek: true,
   bandFloor: true,
   strip: true,
@@ -248,6 +250,9 @@ const SLOT_FIELDS = Object.keys({
   coveredStep: true,
   fan: true,
   points: true,
+  faded: true,
+  covered: true,
+  underRow: true,
 } satisfies Record<keyof CardSlot, true>) as (keyof CardSlot)[];
 
 /** True when two slots are the same card in the same place and state: layout makes a new object for every slot whenever it runs. */

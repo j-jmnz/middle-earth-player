@@ -6,6 +6,7 @@ import { ledgerLine } from "../../play/cards/ledger";
 import { notAppliedCodes } from "../../play/cards/not-applied";
 import { shownName } from "../../play/cards/shown-name";
 import type { SheetNames } from "../../play/choice/sheet-types";
+import { revealFacts as factsOfReveal } from "../../play/store/reveal-words";
 import type { TableStore } from "../../play/store/store";
 import { officialKey } from "../images/official/available";
 import { pictureFor, type Held } from "../images/lookup";
@@ -62,5 +63,7 @@ export function useCardLookups(session: OpenedTable, store: TableStore) {
   const inactiveSet = useMemo(() => notAppliedCodes([...session.facts].map(([code, facts]) => [code, facts.text] as const)), [session]);
   // By picture key: a Lost Island lying on its Lost Island side has no line the app leaves out, whatever its other side lacks.
   const inactive = useCallback((key: string) => !lostIsland(key) && inactiveSet.has(pictureCode(key)), [inactiveSet, lostIsland]);
-  return { nameOf, sphereOf, lostIsland, ownSide, pictureOf, names, inactive };
+  // What a revealed card's When Revealed says and does, for its line and the panel beside a card that waits (play/store/reveal-words.ts).
+  const revealFacts = useCallback((code: string) => factsOfReveal(session.ctx, code, session.facts.get(code)?.text ?? null), [session]);
+  return { nameOf, sphereOf, lostIsland, ownSide, pictureOf, names, inactive, revealFacts };
 }

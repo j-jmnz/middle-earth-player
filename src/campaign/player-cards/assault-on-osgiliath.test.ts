@@ -40,6 +40,8 @@ const DENETHOR = "01010";
 const BERAVOR = "01012";
 const SPEARMAN = "01029";
 const GREETING = "01046";
+// The Spirit ally Prince Imrahil: a hero while there is a hero in his controller's discard pile.
+const IMRAHIL = "145005";
 // Outlands allies: Warrior of Lossarnach ("Each Outlands character you control gets +1 Defense."), Knights of the Swan, Ethir Swordsman.
 const LOSSARNACH = "06002";
 const SWAN = "06004";
@@ -61,7 +63,7 @@ const table = playerTableFor(() => base);
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const codes = [FARAMIR, SWORD, MEN, KNIGHT, FIRE, SHIPWRIGHT, MAP, BOW, PATROL, PALANTIR, ARAGORN, GIMLI, LEGOLAS, EOWYN, DENETHOR, BERAVOR, SPEARMAN, GREETING, LOSSARNACH, SWAN, ETHIR];
+  const codes = [FARAMIR, SWORD, MEN, KNIGHT, FIRE, SHIPWRIGHT, MAP, BOW, PATROL, PALANTIR, ARAGORN, GIMLI, LEGOLAS, EOWYN, DENETHOR, BERAVOR, SPEARMAN, GREETING, LOSSARNACH, SWAN, ETHIR, IMRAHIL];
   const cards = new Map([...starter.cards, ...(await loadPrinted(codes))]);
   cards.set(SPIRIT, definePrinted({ code: SPIRIT, name: "Spirit", type: "hero", sphere: "spirit", threat: 8, willpower: 1, attack: 1, defense: 1, health: 3 }));
   cards.set(SAGE, definePrinted({ code: SAGE, name: "Sage", type: "hero", sphere: "lore", threat: 8, willpower: 1, attack: 1, defense: 1, health: 3 }));
@@ -226,6 +228,17 @@ describe("Pelargir Shipwright (06086:A:1)", () => {
     const card = idsOf(tab, SHIPWRIGHT);
     const run = play(begin(tab.state), tab, card);
     expect(run.state.cards[card]?.zone).toBe("play");
+    expect(stat(run.state, tab, card, "willpower")).toBe((tab.ctx.cards.get(SHIPWRIGHT)?.willpower ?? 0) + 2);
+  });
+
+  // The Spirit ally Prince Imrahil, a hero while a hero is in his controller's discard pile (145005:A:1), counts with his printed Spirit
+  // icon beside Éowyn (ruling 3.208, on Caldara's same words): +2.
+  it("06086:A:1 Pelargir Shipwright: an ally that gained the hero card type counts", () => {
+    const start = table(EFFECTS, { heroes: [{ code: EOWYN, seat: 0 }, { code: ARAGORN, seat: 0 }], allies: [{ code: IMRAHIL, seat: 0 }], hand: [{ code: SHIPWRIGHT, seat: 0 }] });
+    const { tab } = discarded(start, [[DENETHOR, 0]]);
+    const card = idsOf(tab, SHIPWRIGHT);
+    const run = play(begin(tab.state), tab, card);
+    expect(run.state.cards[idsOf(tab, IMRAHIL)]?.zone).toBe("heroes");
     expect(stat(run.state, tab, card, "willpower")).toBe((tab.ctx.cards.get(SHIPWRIGHT)?.willpower ?? 0) + 2);
   });
 });

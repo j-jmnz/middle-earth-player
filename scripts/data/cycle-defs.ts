@@ -19,6 +19,8 @@ const againstTheShadow = (n: number, id: string, product: string, extra: Partial
 const ringMaker = (n: number, id: string, product: string, extra: Partial<ScenarioDef> = {}): ScenarioDef => cycleScenario("04", n, id, product, extra);
 const haradrim = (n: number, id: string, product: string, extra: Partial<ScenarioDef> = {}): ScenarioDef => cycleScenario("07", n, id, product, extra);
 const vengeanceOfMordor = (n: number, id: string, product: string, extra: Partial<ScenarioDef> = {}): ScenarioDef => cycleScenario("09", n, id, product, extra);
+// An ALeP standalone scenario (cycle alep-standalone-scenarios): the DragnCards `alep` deck Q99.<n>, labelled "ALeP <title>", and its Easy twin E99.<n> where DragnCards has one (the others load the Normal deck for Easy).
+const alepStandalone = (n: number, id: string, title: string, extra: Partial<ScenarioDef> = {}, easyTwin = false): ScenarioDef => ({ id, product: title, deck: { normal: `Q99.${n}`, easy: `${easyTwin ? "E" : "Q"}99.${n}`, label: `ALeP ${title}` }, ...extra });
 // An ALeP scenario of Oaths of the Rohirrim: the DragnCards `alep` decks QA1.<n> and EA1.<n>, labelled "ALeP <title>" (the Easy deck "ALeP <title> (Easy)").
 const alep = (n: number, id: string, product: string, title: string, extra: Partial<ScenarioDef> = {}): ScenarioDef => ({ id, product, deck: { normal: `QA1.${n}`, easy: `EA1.${n}`, label: `ALeP ${title}` }, ...extra });
 const hobbit = (n: number, id: string, product: string, extra: Partial<ScenarioDef> = {}): ScenarioDef => cycleScenario("0A", n, id, product, extra);
@@ -212,6 +214,27 @@ export const CYCLE_DEFS: readonly CampaignDef[] = [
     later: [],
     saga: false,
     ledger: "oaths-of-the-rohirrim",
+  },
+  // A Long-extended Party's standalone scenarios (RingsDB's cycle 50 packs "ALeP - ..."), built in release order: one box each, no Campaign Mode here (The Scouring of the Shire's saga campaign deck Q0C.19
+  // is not built, docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md). DragnCards' `alep` branch numbers the decks Q99.16 to Q99.18. released is RingsDB's date for the ALeP - The Scouring of
+  // the Shire pack. `later` names Hall of Beorn's titles of the ALeP standalone scenarios not built: The Hobbit (the scenario id `alep-the-hobbit` keeps the official saga's `the-hobbit` free);
+  // Hall of Beorn lists neither The Mirror of Galadriel nor its second set.
+  {
+    id: "alep-standalone-scenarios",
+    name: "ALeP standalone scenarios",
+    publisher: "alep",
+    kind: "cycle",
+    released: "2021-08-06",
+    group: "standalone",
+    products: ["The Scouring of the Shire", "The Nine are Abroad", "The Siege of Erebor"],
+    scenarios: [
+      alepStandalone(16, "the-scouring-of-the-shire", "The Scouring of the Shire", { encounterSets: ["The Scouring of the Shire"], groups: { sharedEncounterDeck2: "encounterDeck2" } }, true),
+      alepStandalone(17, "the-nine-are-abroad", "The Nine are Abroad", { encounterSets: ["The Nine are Abroad", "Regions"], groups: { sharedExtra1: "setAside", sharedExtra2: "setAside", sharedExtra3: "setAside", sharedExtra4: "setAside" } }),
+      alepStandalone(18, "the-siege-of-erebor", "The Siege of Erebor", { groups: { sharedMainQuest: "quest", sharedExtra1: "quest", sharedExtra2: "quest", sharedExtra3: "quest", sharedExtra4: "quest" } }),
+    ],
+    later: ["The Hobbit"],
+    saga: false,
+    ledger: "alep-standalone-scenarios",
   },
   {
     // The scenarios printed on their own (RingsDB's cycle 50 packs that are not A Long-extended Party's): one product line each as it is built. The index counts the built ones.

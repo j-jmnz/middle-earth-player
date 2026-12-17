@@ -22,13 +22,15 @@ import { recordUnclosedRun } from "../../../session/table-session";
 import { dealSeed } from "../../../nav/e2e";
 import { needWords } from "../../../briefing/words";
 import { NeedChoices } from "../../../briefing/need-choices";
-import { BriefingScreen, DealBar, DifficultyPicker, EncounterDetails, expand, ModePicker, ScenarioBanner, useBriefingDecks } from "../../../briefing/parts";
+import { BriefingScreen, DealBar, DifficultyPicker, EncounterDetails, expand, ModePicker, ScenarioBanner } from "../../../briefing/parts";
+import { useBriefingDecks } from "../../../briefing/briefing-decks";
 import { SeatPicker } from "../../../briefing/seat-picker";
 import { PoolBoons } from "../../../briefing/pool-boons";
 import { seatMinimum, useCasualDecks } from "../../../deck/minimum";
 import { heroFace } from "../../../art/hero-tile";
 import { routeCode } from "../../../nav/route-code";
 import { useSave } from "../../../data/use-save";
+import { RingLoader } from "../../../kit/ring-loader";
 
 // Runs a deal and returns what went wrong, or null. The try/catch lives here because the React Compiler cannot compile one in a component.
 function attempt(run: () => string | null): string | null {
@@ -130,9 +132,9 @@ export default function Briefing() {
   if (!loaded) {
     return (
       <BriefingScreen {...frame} banner={null}>
-        <BodyText tone="muted" className="mt-4">
-          {w.briefingLoading}
-        </BodyText>
+        <View className="mt-10">
+          <RingLoader label={w.briefingLoading} />
+        </View>
       </BriefingScreen>
     );
   }

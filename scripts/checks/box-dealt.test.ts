@@ -7,6 +7,11 @@ import { boxPacks, undealtBoxCards } from "./box-dealt.ts";
 // Every card with text in the packs a campaign's encounter cards come from, of a non-player type or a boon or burden,
 // is dealt by some scenario (dealtCodes over all of them), or is named here with the reason the app does not deal it.
 const EXCEPTIONS: Readonly<Record<string, string>> = {
+  "500037": "The Scouring of the Shire's campaign card: Campaign Mode of the Black Riders saga only; the standalone cycle has no campaign log, so the standalone game deals no campaign card (docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md, Readings).",
+  "500038": "Star-like Gem, a boon (treasure) the saga's Campaign Mode hands out; never dealt by the standalone game (docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md, Readings).",
+  "500039": "Bright Mail, a boon (treasure) the saga's Campaign Mode hands out; never dealt by the standalone game (docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md, Readings).",
+  "500040": "Scatha's Horn, a boon (treasure) the saga's Campaign Mode hands out; never dealt by the standalone game (docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md, Readings).",
+  "500041": "Heightened Stature, a boon (treasure) the saga's Campaign Mode hands out; never dealt by the standalone game (docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md, Readings).",
   "140077": "Stricken Dumb as printed in The Road Darkens (TRD 77), Flight to the Ford: the same card as 141064 (TBR 64), which Flight to the Ford deals; the app deals the Black Riders print.",
   "140151": "The Argonath as printed in The Road Darkens (TRD 151), Breaking of the Fellowship: the same card as 142075 (TRD 75), which Breaking of the Fellowship deals.",
   "146064": "In Darkness Bind Them (epic multiplayer mode only): the Epic Multiplayer Mode campaign card's Setup shuffles one copy into each encounter deck (mec113.epic-multiplayer-mode); epic multiplayer mode is not built.",

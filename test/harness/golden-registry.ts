@@ -129,6 +129,9 @@ import * as rohan from "../scenarios/the-gap-of-rohan/game.ts";
 import * as glittering from "../scenarios/the-glittering-caves/game.ts";
 import * as rohirrim from "../scenarios/mustering-of-the-rohirrim/game.ts";
 import * as bloodisen from "../scenarios/blood-in-the-isen/game.ts";
+import * as shire from "../scenarios/the-scouring-of-the-shire/game.ts";
+import * as abroad from "../scenarios/the-nine-are-abroad/game.ts";
+import * as erebor from "../scenarios/the-siege-of-erebor/game.ts";
 
 import type { PlayedGame } from "./game-kit.ts";
 
@@ -270,6 +273,9 @@ export const GOLDEN_REGISTRY: readonly GoldenEntry[] = [
   entry("the-glittering-caves", "The Glittering Caves", glittering.GLITTERING_GOLDENS, glittering.glitteringWorld, glittering.playGolden),
   entry("mustering-of-the-rohirrim", "Mustering of the Rohirrim", rohirrim.ROHIRRIM_GOLDENS, rohirrim.rohirrimWorld, rohirrim.playGolden),
   entry("blood-in-the-isen", "Blood in the Isen", bloodisen.BLOODISEN_GOLDENS, bloodisen.bloodisenWorld, bloodisen.playGolden),
+  entry("the-scouring-of-the-shire", "The Scouring of the Shire", shire.SHIRE_GOLDENS, shire.shireWorld, shire.playGolden),
+  entry("the-nine-are-abroad", "The Nine are Abroad", abroad.ABROAD_GOLDENS, abroad.abroadWorld, abroad.playGolden),
+  entry("the-siege-of-erebor", "The Siege of Erebor", erebor.EREBOR_GOLDENS, erebor.ereborWorld, erebor.playGolden),
   entry("the-massing-at-osgiliath", "The Massing at Osgiliath", osgiliath.OSGILIATH_GOLDENS, osgiliath.osgiliathWorld, osgiliath.playGolden),
   entry("the-battle-of-lake-town", "The Battle of Lake-town", town.TOWN_GOLDENS, town.townWorld, town.playGolden),
   entry("the-stone-of-erech", "The Stone of Erech", erech.ERECH_GOLDENS, erech.erechWorld, erech.playGolden),

@@ -14,8 +14,8 @@ import type { TableStore } from "./store.ts";
  * first: its spread reads the shown seat's hand slots, so it must not be left spread over another seat's hand.
  */
 export function peekTo(store: TableStore, seat: number | null): void {
-  const { game, viewedSeat } = store.getState();
-  if (shownSeat(game, peekSeat(game, seat)) !== shownSeat(game, viewedSeat) && scrubOpen()) cancelScrub();
+  const { game, viewedSeat, mySeat } = store.getState();
+  if (shownSeat(game, peekSeat(game, seat, mySeat), mySeat) !== shownSeat(game, viewedSeat, mySeat) && scrubOpen()) cancelScrub();
   store.getState().peek(seat);
 }
 
@@ -34,15 +34,16 @@ export type PeekView = {
 
 export function usePeek(store: TableStore): PeekView {
   // Each value is read on its own and is a number, a string or null, so a state that changes none of them does not render the caller.
-  const viewed = useStore(store, (state) => peekSeat(state.game, state.viewedSeat));
-  const acting = useStore(store, (state) => actingSeat(state.game));
-  const text = useStore(store, (state) => peekWords(state.game, state.viewedSeat)?.text ?? null);
-  const backText = useStore(store, (state) => peekWords(state.game, state.viewedSeat)?.back ?? null);
+  // At an online table the seat that stands where the acting seat does is the player's own (`mySeat`).
+  const viewed = useStore(store, (state) => peekSeat(state.game, state.viewedSeat, state.mySeat));
+  const acting = useStore(store, (state) => state.mySeat ?? actingSeat(state.game));
+  const text = useStore(store, (state) => peekWords(state.game, state.viewedSeat, state.mySeat, state.seatNames, state.openHands, state.spectating)?.text ?? null);
+  const backText = useStore(store, (state) => peekWords(state.game, state.viewedSeat, state.mySeat, state.seatNames, state.openHands, state.spectating)?.back ?? null);
   const words = useMemo((): PeekWords | null => (text != null && backText != null ? { text, back: backText } : null), [text, backText]);
   const tap = useCallback(
     (seat: number): boolean => {
       const now = store.getState();
-      const action = dialTap(now.game, now.viewedSeat, seat);
+      const action = dialTap(now.game, now.viewedSeat, seat, now.mySeat);
       if (action.kind === "panel") return false;
       peekTo(store, action.seat);
       return true;
@@ -54,10 +55,15 @@ export function usePeek(store: TableStore): PeekView {
 }
 
 /**
- * Whether the table is peeking, for the tap that routes a card to its preview. A new sheet key (a sheet the player opened from the
- * table, or the moment's own) ends the peek; so does every new state, which the store does itself (store.ts, `viewedSeat`).
+ * Whether the table is peeking, for the tap that routes a card to its preview. In local play a new sheet key (a sheet the player opened from the
+ * table, or the moment's own) ends the peek; so does every new state, which the store does itself (store.ts, `viewedSeat`). An online table keeps the look until the player
+ * goes back (peek.ts, keptPeek).
  */
 export function usePeeking(store: TableStore, sheetKey: string): boolean {
-  useEffect(() => peekTo(store, null), [store, sheetKey]);
-  return useStore(store, (state) => state.viewedSeat != null);
+  useEffect(() => {
+    const now = store.getState();
+    if (!now.spectating && now.mySeat == null) peekTo(store, null);
+  }, [store, sheetKey]);
+  // A table that waits for the other player answers nothing either: a tap on a card only previews it.
+  return useStore(store, (state) => state.viewedSeat != null || state.watching);
 }

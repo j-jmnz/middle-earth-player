@@ -11,9 +11,9 @@ import { MUST_COMMIT_WORD } from "../cards/flags/card-flags.ts";
 import { SPHERE_TINT, type IconName } from "../../ui/icon-map.ts";
 import { ICONS } from "../../ui/icons/generated.ts";
 import { PEEK, type CardSlot, type Rect } from "../layout/layout.ts";
-import { progressInStrip as progressInStripOf, stripCenterX, stripText } from "./table-canvas-views.ts";
+import { progressInStrip as progressInStripOf, type ResourceMark, stripCenterX, stripText } from "./table-canvas-views.ts";
 import { badgeLayout, badgeShown, type CoveredBand, type FootBox, footChipPlan, footPillSpan, lonePick, loneRow, NAME_LINE, pillFits } from "./badge-room.ts";
-import { TOKEN, tokenSpot } from "./token-spots.ts";
+import { sphereTokenParts, TOKEN, tokenSpot } from "./token-spots.ts";
 import { stripCountBox } from "./under-mark.ts";
 import { placeholderName } from "./placeholder-name.ts";
 import { withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
@@ -53,7 +53,7 @@ export function BadgeIcon({ name, x, y, size, color, images }: { name: IconName;
 // SVG string is parsed again each time; a parsed path is just drawn. A glyph the parser refuses stays a string (Path takes either).
 const GLYPHS = new Map<IconName, SkPath>();
 
-function glyphOf(name: IconName, d: string): SkPath | string {
+export function glyphOf(name: IconName, d: string): SkPath | string {
   const held = GLYPHS.get(name);
   if (held) return held;
   const made = Skia.Path.MakeFromSVGString(d);
@@ -241,26 +241,47 @@ export function BandName({ slot, name, clear, fonts, t, s }: { slot: CardSlot; n
  * The token art on a card, each with its count: resources bottom left, damage top right, progress bottom right. `rect` is
  * the card's rectangle on screen, so the tokens of an exhausted card stay upright in its sideways footprint.
  */
-export function Tokens({ slot, rect, images, fonts, t, s, ring = null, contrast = false, progressInStrip = false, resourcesHidden = false }: { slot: CardSlot; rect: Rect; images: TokenImages; fonts: Fonts; t: TableTokens; s: number; ring?: string | null; contrast?: boolean; progressInStrip?: boolean; resourcesHidden?: boolean }) {
-  const size = TOKEN * s;
-  const items: { image: SkImage | null; value: number; cx: number; cy: number; fallback: string; ring: string | null }[] = [];
-  if (slot.resources > 0 && !resourcesHidden) items.push({ image: images.resource, value: slot.resources, ...tokenSpot(rect, "resources", s), fallback: t.accent, ring });
-  if (slot.damage > 0) items.push({ image: images.damage, value: slot.damage, ...tokenSpot(rect, "damage", s), fallback: t.threat, ring: null });
-  if (slot.progress > 0 && !progressInStrip) items.push({ image: images.progress, value: slot.progress, ...tokenSpot(rect, "progress", s), fallback: t.bone, ring: null });
+export function Tokens({ slot, rect, images, fonts, t, s, sphere = null, contrast = false, progressInStrip = false, resourcesHidden = false }: { slot: CardSlot; rect: Rect; images: TokenImages; fonts: Fonts; t: TableTokens; s: number; sphere?: ResourceMark | null; contrast?: boolean; progressInStrip?: boolean; resourcesHidden?: boolean }) {
+  const items: { image: SkImage | null; value: number; cx: number; cy: number; fallback: string; sphere: ResourceMark | null }[] = [];
+  if (slot.resources > 0 && !resourcesHidden) items.push({ image: images.resource, value: slot.resources, ...tokenSpot(rect, "resources", s), fallback: t.accent, sphere });
+  if (slot.damage > 0) items.push({ image: images.damage, value: slot.damage, ...tokenSpot(rect, "damage", s), fallback: t.threat, sphere: null });
+  if (slot.progress > 0 && !progressInStrip) items.push({ image: images.progress, value: slot.progress, ...tokenSpot(rect, "progress", s), fallback: t.bone, sphere: null });
   return (
     <Group>
       {items.map((item, index) => (
-        <Group key={index}>
-          {item.image ? (
-            <Image image={item.image} x={item.cx - size / 2} y={item.cy - size / 2} width={size} height={size} fit="contain" />
-          ) : (
-            <Circle cx={item.cx} cy={item.cy} r={size / 2} color={item.fallback} />
-          )}
-          {/* A hero's resources pay for its own sphere: the token is ringed in that sphere's colour. */}
-          {item.ring ? <Circle cx={item.cx} cy={item.cy} r={size / 2 + 0.5 * s} color={item.ring} style="stroke" strokeWidth={1.75 * s} /> : null}
-          <Outlined x={item.cx} y={item.cy + 4 * s} text={String(item.value)} font={contrast ? fonts.badge : fonts.numbers} t={t} s={s} heavy={contrast} />
-        </Group>
+        <TokenArt key={index} image={item.image} fallback={item.fallback} cx={item.cx} cy={item.cy} value={item.value} sphere={item.sphere} fonts={fonts} t={t} s={s} contrast={contrast} />
       ))}
+    </Group>
+  );
+}
+
+/**
+ * One token at its centre (cx, cy): the art (or a disc in `fallback` while it decodes) and its count. A resource token on a card with a
+ * sphere (a hero, an ally) says its sphere by shape, not colour alone (`sphere`; rr.resource-match; user request, 2026-12-15): in place
+ * of the art, a flat dark disc ringed in the sphere's colour with the sphere's glyph in pale ink, and the count in a small pill on the
+ * disc's upper-right rim, all inside the token's own room (`sphereTokenParts`; docs/design-system-table.md, Tokens and effects). Shared
+ * by the table's tokens and their pop (motion/token-fx.native.tsx).
+ */
+export function TokenArt({ image, fallback, cx, cy, value, sphere, fonts, t, s, contrast }: { image: SkImage | null; fallback: string; cx: number; cy: number; value: number; sphere: ResourceMark | null; fonts: Fonts; t: TableTokens; s: number; contrast: boolean }) {
+  const size = TOKEN * s;
+  const text = String(value);
+  if (sphere) {
+    const { disc, glyph, pill } = sphereTokenParts(cx, cy, fonts.small.getTextWidth(text), s);
+    return (
+      <Group>
+        <Circle cx={disc.cx} cy={disc.cy} r={disc.r} color={t.resourceDisc} />
+        {sphere.ring ? <Circle cx={disc.cx} cy={disc.cy} r={disc.r + 0.25 * s} color={sphere.ring} style="stroke" strokeWidth={1.5 * s} /> : null}
+        <CanvasIcon name={sphere.glyph} x={glyph.x} y={glyph.y} size={glyph.size} color={t.onResource} />
+        <RoundedRect x={pill.x} y={pill.y} width={pill.w} height={pill.h} r={pill.h / 2} color={t.resourceDisc} />
+        <RoundedRect x={pill.x} y={pill.y} width={pill.w} height={pill.h} r={pill.h / 2} color={contrast ? t.onResource : withAlphaHex(t.onResource, 0.55)} style="stroke" strokeWidth={(contrast ? 1.25 : 0.75) * s} />
+        <Text x={pill.x + (pill.w - fonts.small.getTextWidth(text)) / 2} y={pill.y + pill.h / 2 + 3.8 * s} text={text} font={fonts.small} color={t.onResource} />
+      </Group>
+    );
+  }
+  return (
+    <Group>
+      {image ? <Image image={image} x={cx - size / 2} y={cy - size / 2} width={size} height={size} fit="contain" /> : <Circle cx={cx} cy={cy} r={size / 2} color={fallback} />}
+      <Outlined x={cx} y={cy + 4 * s} text={text} font={contrast ? fonts.badge : fonts.numbers} t={t} s={s} heavy={contrast} />
     </Group>
   );
 }

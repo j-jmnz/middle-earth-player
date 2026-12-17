@@ -20,6 +20,7 @@ import { effectData } from "../encounter/moves.ts";
 import { queueFront } from "../play/refs.ts";
 import type { Focus } from "../index.ts";
 import { askTradeOrKeep } from "../encounter/trade.ts";
+import { compareIds } from "../../core/compare.ts";
 
 /** The ship-objectives the players control, in the order their seats choose: each living seat in player order, a seat's ships in the order they were taken. */
 export function controlledShips(state: ScenarioState, ctx: ReduceContext): string[] {
@@ -27,7 +28,7 @@ export function controlledShips(state: ScenarioState, ctx: ReduceContext): strin
   const seats = livingSeats(state);
   return ships
     .filter((card) => seats.includes(card.controller ?? -1))
-    .sort((left, right) => seats.indexOf(left.controller ?? 0) - seats.indexOf(right.controller ?? 0) || left.enteredPlay - right.enteredPlay || left.id.localeCompare(right.id, undefined, { numeric: true }))
+    .sort((left, right) => seats.indexOf(left.controller ?? 0) - seats.indexOf(right.controller ?? 0) || left.enteredPlay - right.enteredPlay || compareIds(left.id, right.id))
     .map((card) => card.id);
 }
 

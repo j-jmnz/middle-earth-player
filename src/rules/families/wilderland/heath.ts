@@ -12,6 +12,7 @@ import { printedOf } from "../../core/printed.ts";
 import { frameScope, refCard } from "../../interpret/amounts.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { hasTrait } from "../../interpret/conditions.ts";
+import { engagedWithSeat } from "../south/watcher.ts";
 import { moveIntoDeck } from "../../core/decks.ts";
 import { NAMED_PILES, pileDealt, pileOf, shufflePile } from "../../core/piles.ts";
 import type { GameEvent, ScenarioState } from "../../core/state.ts";
@@ -152,12 +153,14 @@ function finish(state: ScenarioState, owner: number, looked: readonly string[], 
   return withSeat(state, owner, { ...seat, deck: [kept, ...rest, ...bottom] });
 }
 
-/** ImmediateAttackBy: the card the answered event is about (or `target`), an enemy engaged with the actor, makes an immediate attack against them. */
+/** ImmediateAttackBy: the card the answered event is about (or `target`), an enemy engaged with the actor (or one in the staging area considered engaged with the actor), makes an immediate attack against them. */
 export function immediateAttackBy(state: ScenarioState, instruction: Verb<"ImmediateAttackBy">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const id = refCard(state, instruction.target ?? "subject", frameScope(state, focus.seat, focus.sourceId));
   const enemy = id ? state.cards[id] : undefined;
-  if (!id || !enemy || enemy.zone !== "engaged" || enemy.controller !== focus.seat) return state;
-  return attackWith(state, id, ctx, steps, undefined, instruction.extraShadow);
+  // An enemy in the staging area that is considered engaged with the actor (a Nazgûl on the current region, 501014:B:1; the Balrog with the first player) attacks the actor from there.
+  const staged = enemy?.zone === "staging" && engagedWithSeat(state, id ?? "", focus.seat);
+  if (!id || !enemy || !(staged || (enemy.zone === "engaged" && enemy.controller === focus.seat))) return state;
+  return attackWith(state, id, ctx, steps, staged ? focus.seat : undefined, instruction.extraShadow);
 }
 
 /**

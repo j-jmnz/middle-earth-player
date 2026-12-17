@@ -42,7 +42,10 @@
     "desktop/out/**",
     "webapp/build/**",
     "webapp/.wrangler/**",
-    "accounts/.wrangler/**"
+    "accounts/.wrangler/**",
+    "stats/.wrangler/**",
+    "rooms/.wrangler/**",
+    "scripts/rooms/local-bot/.wrangler/**"
   ],
   "rules": {
     "import/namespace": "error",
@@ -254,12 +257,38 @@
             "message": "accounts/ (the account server's Cloudflare Worker) imports nothing from src/: it runs outside the app's bundle."
           },
           {
+            "target": "./updates",
+            "from": "./src",
+            "message": "updates/ (the update server's Cloudflare Worker) imports nothing from src/: it runs outside the app's bundle."
+          },
+          {
+            "target": "./stats",
+            "from": "./src",
+            "message": "stats/ (the stats server's Cloudflare Worker) imports nothing from src/: it runs outside the app's bundle."
+          },
+          {
             "target": "./discord",
             "from": "./src",
             "except": [
               "./campaign/feats/share"
             ],
             "message": "discord/ (the Discord issue bot, a Cloudflare Worker) imports only src/campaign/feats/share, the leaf folder that holds the share card's layout, and nothing else under src/."
+          },
+          {
+            "target": "./rooms",
+            "from": "./src",
+            "except": [
+              "./campaign/online/protocol"
+            ],
+            "message": "rooms/ (the room server, a Cloudflare Worker) imports only src/campaign/online/protocol, the leaf folder that holds the protocol, and nothing else under src/."
+          },
+          {
+            "target": "./src/campaign/online/protocol",
+            "from": "./src",
+            "except": [
+              "./campaign/online/protocol"
+            ],
+            "message": "The protocol folder is a leaf: it imports nothing else under src/ (no engine, no UI), for the room server imports it."
           },
           {
             "target": "./webapp",

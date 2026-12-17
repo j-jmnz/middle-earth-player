@@ -1,5 +1,5 @@
 // What the desktop app may reach and open (docs/architecture.md, Desktop, Policy: the only requests that leave the computer are the RingsDB deck import, the
-// once-a-day update check, the pictures the player downloads (the site's and the Italian bucket's) and, once a player signed in, the account server). Pure, so
+// once-a-day update check, the pictures the player downloads (the site's and the Italian bucket's) and, once a player signed in, the account server and the room server's WebSocket, and the stats server's count signal, game report and totals). Pure, so
 // desktop/policy.test.ts runs it; desktop/main.ts applies it to the session, to navigation, to new windows and to permission requests.
 import { APP_HOST, APP_SCHEME } from "./identity.ts";
 
@@ -8,6 +8,24 @@ export const RINGSDB_PATHS: readonly string[] = ["https://ringsdb.com/api/public
 
 /** The update check's one request (src/ui/update/offer.ts, LATEST_RELEASE_URL; desktop/ imports nothing from src/, so the test holds the two equal): this exact URL, no other GitHub API path. */
 export const LATEST_RELEASE_URL = "https://api.github.com/repos/j-jmnz/middle-earth-player/releases/latest";
+
+/**
+ * The update server (docs/architecture.md, Updates for installed apps): the shell, never the page, asks it for the newest desktop export. Exactly three kinds of address: the manifest, its signature and one
+ * file by its SHA-256, over https on its host with no port, credentials, query or fragment. The phone's address (app.config.js, UPDATES_URL) is the same host, at another path.
+ */
+export const UPDATES_SITE = "https://updates.ringsplayer.app";
+export const UPDATE_MANIFEST_URL = `${UPDATES_SITE}/desktop/latest.json`;
+export const UPDATE_SIGNATURE_URL = `${UPDATES_SITE}/desktop/latest.sig`;
+const UPDATE_FILES = "/desktop/files/";
+
+/** The address of one file of the update, by its SHA-256. */
+export const updateFileUrl = (sha256: string): string => `${UPDATES_SITE}${UPDATE_FILES}${sha256}`;
+
+/** Whether `url` is one of the update server's three addresses. */
+export function isUpdateUrl(url: URL): boolean {
+  if (url.protocol !== "https:" || url.hostname !== new URL(UPDATES_SITE).hostname || url.port !== "" || url.username !== "" || url.password !== "" || url.search !== "" || url.hash !== "") return false;
+  return url.pathname === new URL(UPDATE_MANIFEST_URL).pathname || url.pathname === new URL(UPDATE_SIGNATURE_URL).pathname || (url.pathname.startsWith(UPDATE_FILES) && isSha256(url.pathname.slice(UPDATE_FILES.length)));
+}
 
 /**
  * The fan-made pictures' one address (src/screens/images/fan-made/files.ts, `FAN_MADE_SITE` and `FAN_MADE_PATH`, which policy.test.ts holds equal): the site's permanent origin, `/fan-made/` and a SHA-256 in lowercase hex. The main
@@ -33,8 +51,9 @@ export function isFanMadeUrl(url: URL): boolean {
  * host is allowed only on one of these exact paths, over https with no port and no credentials. The sign-in itself is not a request of the window: it opens in the system browser (`allowExternal`).
  */
 export const ACCOUNT_SITE = "https://account.ringsplayer.app";
-export const ACCOUNT_API_PATHS: readonly string[] = ["/session", "/session/link", "/account/join", "/account", "/save", "/save/file", "/save/previous", "/feats", "/feats/post", "/feats/posts"];
+export const ACCOUNT_API_PATHS: readonly string[] = ["/session", "/session/link", "/account/join", "/account", "/save", "/save/file", "/save/previous", "/feats", "/feats/post", "/feats/posts", "/profile", "/profile/name", "/profile/remind", "/profile/tell", "/rooms/remind", "/rooms/ticket", "/rooms/resolve", "/rooms", "/rooms/public", "/rooms/preview", "/blocks"];
 const SIGN_IN_PATH = /^\/sign-in\/(google|discord)$/;
+// The desktop signs in with `return=poll`, whose page shows a code to type: the app sends no `place`, so the query allows none.
 const SIGN_IN_QUERY_KEYS: readonly string[] = ["challenge", "return", "link"];
 
 function isAccountHost(url: URL): boolean {
@@ -51,6 +70,34 @@ export function isAccountSignInUrl(url: URL): boolean {
   if (!isAccountHost(url) || !SIGN_IN_PATH.test(url.pathname)) return false;
   const keys = [...url.searchParams.keys()];
   return keys.length > 0 && keys.every((key) => SIGN_IN_QUERY_KEYS.includes(key)) && new Set(keys).size === keys.length && url.searchParams.has("challenge") && url.searchParams.has("return");
+}
+
+/**
+ * The room server (src/screens/account/host.ts, `ROOM_HOST`, and src/screens/online/socket.ts, which policy.test.ts holds equal): the WebSocket of an online table. A socket opens on `/open` (a host's first) or on `/room/<code>` (any other) with one
+ * `ticket` in the query, over wss with no port and no credentials; no other path of the host, no other query key and no fragment is permitted.
+ */
+export const ROOMS_SITE = "wss://rooms.ringsplayer.app";
+const ROOM_SOCKET_PATH = /^\/(?:open|room\/[A-Za-z0-9_-]{22})$/;
+const TICKET = /^[A-Za-z0-9_-]{1,200}$/;
+
+/** Whether `url` is the address of one socket of the room server: its host over wss, an exact path, and a query of one `ticket`. */
+export function isRoomSocketUrl(url: URL): boolean {
+  if (url.protocol !== "wss:" || url.hostname !== new URL(ROOMS_SITE).hostname || url.port !== "" || url.username !== "" || url.password !== "" || url.hash !== "") return false;
+  if (!ROOM_SOCKET_PATH.test(url.pathname)) return false;
+  const keys = [...url.searchParams.keys()];
+  return keys.length === 1 && keys[0] === "ticket" && TICKET.test(url.searchParams.get("ticket") ?? "");
+}
+
+/**
+ * The stats server (src/screens/stats/host.ts and api.ts, which policy.test.ts holds equal): the three calls the app makes, each by method-free path: the count signal, a report of finished games and the totals. A request
+ * to the host is allowed only on one of these exact paths, over https with no port and no credentials.
+ */
+export const STATS_SITE = "https://stats.ringsplayer.app";
+export const STATS_API_PATHS: readonly string[] = ["/signal", "/report", "/totals"];
+
+/** Whether `url` is one call of the stats server: its host, an exact path of `STATS_API_PATHS`, no port, credentials, query or fragment. */
+export function isStatsApiUrl(url: URL): boolean {
+  return url.protocol === "https:" && url.hostname === new URL(STATS_SITE).hostname && url.port === "" && url.username === "" && url.password === "" && url.search === "" && url.hash === "" && STATS_API_PATHS.includes(url.pathname);
 }
 
 /**
@@ -126,15 +173,16 @@ function isApp(url: URL): boolean {
   return url.protocol === `${APP_SCHEME}:` && url.host === APP_HOST && url.username === "" && url.password === "";
 }
 
-/** Whether a request may go out: the bundle, a data or blob URL (no network), a RingsDB deck endpoint, the update check, one fan-made, official or Italian picture's address, a call of the account server's API, and in development the Metro server. */
+/** Whether a request may go out: the bundle, a data or blob URL (no network), a RingsDB deck endpoint, the update check, one fan-made, official or Italian picture's address, a call of the account server's API, one socket of the room server, one of the stats server's three, and in development the Metro server. */
 export function allowRequest(url: string, dev: boolean): boolean {
   const parsed = parse(url);
   if (parsed === null) return false;
   if (parsed.protocol === "data:" || parsed.protocol === "blob:") return true;
   if (isApp(parsed)) return true;
   if (dev && (parsed.origin === DEV_ORIGIN || parsed.origin === DEV_ORIGIN.replace("http:", "ws:"))) return true;
+  if (isRoomSocketUrl(parsed)) return true;
   if (parsed.protocol !== "https:" || parsed.username !== "" || parsed.password !== "") return false;
-  return parsed.href === LATEST_RELEASE_URL || RINGSDB_PATHS.some((prefix) => parsed.href.startsWith(prefix)) || isFanMadeUrl(parsed) || isOfficialUrl(parsed) || isLanguageUrl(parsed) || isAccountApiUrl(parsed);
+  return parsed.href === LATEST_RELEASE_URL || RINGSDB_PATHS.some((prefix) => parsed.href.startsWith(prefix)) || isFanMadeUrl(parsed) || isOfficialUrl(parsed) || isLanguageUrl(parsed) || isUpdateUrl(parsed) || isAccountApiUrl(parsed) || isStatsApiUrl(parsed);
 }
 
 /** Whether the window may navigate to a URL: only within the app's origin (and the dev server in development). */
@@ -155,10 +203,11 @@ export function allowExternal(url: string): boolean {
 }
 
 /**
- * Every permission request (camera, microphone, notifications, geolocation, clipboard read, ...) is denied but one: the sanitized clipboard write (text or a PNG),
+ * Every permission request (camera, microphone, geolocation, clipboard read, ...) is denied but two: notifications (the online table's Notify switch, src/play/chrome/settings-platform.canvaskit.ts, asked when the player turns it on)
+ * and the sanitized clipboard write (text or a PNG),
  * which the table's Copy game state and a feat's Copy text use for text (src/screens/table/clipboard.ts) and a share card's Share picture uses for the image
  * (src/screens/feats/share/send-picture.ts), each when the player taps it. The app never reads the clipboard.
  */
 export function allowPermission(permission?: string): boolean {
-  return permission === "clipboard-sanitized-write";
+  return permission === "clipboard-sanitized-write" || permission === "notifications";
 }

@@ -39,10 +39,12 @@ export const GROUPS: Record<string, Record<string, Command>> = {
     pdfjs: { steps: [pdfjs], about: "copies pdf.js's worker and data to public/pdfjs for the web booklet reader" },
     booklets: { steps: [booklets], about: "packs the booklet PDFs into assets/booklets" },
     scans: { steps: [scans], about: "packs every card picture into assets/scans" },
+    portraits: { steps: [{ script: "build/pack-portraits.ts" }], about: "writes contact sheets of the cropped avatar portraits of a scenario, pack or card codes to .agent/portraits (--out <folder>); read them for a text box, a border or a cut face" },
     thin: { steps: [{ script: "build/thin-map.ts" }], about: "applies the download list and the smaller scan map a pack wrote with PACK_DOWNLOADS=1: the build bundles only the pictures the site lacks and the app downloads the rest" },
     sounds: { steps: [sounds], about: "packs the cut sound effects into assets/sounds (--from <folder> cuts them first from unpacked Darkest Dungeon II banks; --check reads when each packed file is heard)" },
     music: { steps: [music], about: "packs the music loops into assets/music (--from <folder> cuts them first from the tracks of the score; --longer <factor> finds longer loops first)" },
     "share-assets": { steps: [{ script: "build/share-assets.ts" }], about: "writes the glyph advances of the share card's four typefaces (src/campaign/feats/share/advances.generated.ts) and the bot's badge imports (discord/card-badges.generated.ts)" },
+    avatars: { steps: [{ script: "build/pack-avatars.ts" }], about: "cuts the four avatar frames from a 2 x 2 sheet (--from <sheet.png>), packs them into assets/images/avatars and writes their openings to src/ui/art/avatar-frames.ts; without --from it measures the packed masters again" },
     "feats-baked": { steps: [{ script: "build/pack-feats.ts" }], about: "writes the bone-edged and grey pictures of the feats into assets/images/feats/edge and grey, and the map src/screens/feats/files.generated.ts" },
     capture: { steps: [{ script: "showcase/capture.ts" }], about: "takes the README showcase's captures on the iOS simulators (--app <App.app>, macOS)" },
     showcase: { steps: [{ script: "showcase/build.ts" }], about: "turns the captures into the README's images, GIFs and contact sheet" },
@@ -86,6 +88,7 @@ export const GROUPS: Record<string, Record<string, Command>> = {
     pins: { steps: [{ script: "tools/test-pins.ts", env: { TEST_ALL_GAMES: "1" } }], about: "lists the pins in test/harness/golden-pins.ts that no test or seed finder reads" },
     smoke: { steps: [{ script: "card-smoke/run.ts" }], about: "plays seeded games with player cards' records" },
     encounter: { steps: [{ script: "card-smoke/encounter.ts" }], about: "plays a scenario's encounter cards and seeded games" },
+    engines: { steps: [{ script: "checks/engine-digests.ts" }], about: "replays seeded random games on Node, Chromium, WebKit, Firefox and Hermes and compares the online digest after each intent (--engines=a,b --scenarios=<id>,... --games=<n> --steps=<n>)" },
     "phone-bundle": { steps: [{ script: "checks/phone-bundle.ts" }], about: "exports the Android and iOS bundles here and at the merge base with origin/main and fails unless each is byte-identical (--base <ref>, --keep, --if-desktop-work)" },
     a11y: { steps: [catalog, canvaskit, { script: "checks/a11y-web.ts" }], about: "audits the web screens with axe-core in Chromium" },
   },
@@ -98,6 +101,17 @@ export const GROUPS: Record<string, Record<string, Command>> = {
   },
   accounts: {
     deploy: { steps: [{ script: "accounts/deploy.ts" }], about: "applies the D1 migrations and deploys the account server's Worker (--target test|production, --dry-run); refuses a target whose wrangler.toml still holds a placeholder; the release workflow runs it for the test target on a dry run and for production on a real release (docs/releasing.md, Account server)" },
+  },
+  rooms: {
+    test: { steps: [{ script: VITEST, args: ["run", "--config", "rooms/workerd/vitest.config.mts"] }], about: "the room server's shell tests in workerd: hibernation between two intents, the alarm, two joins at once (docs/development.md, The room server on Cloudflare)" },
+    deploy: { steps: [{ script: "rooms/deploy.ts" }], about: "deploys the room server's Worker (--target test|production, --dry-run); the account server is deployed first (docs/development.md, The room server on Cloudflare)" },
+  },
+  stats: {
+    deploy: { steps: [{ script: "stats/deploy.ts" }], about: "applies the D1 migrations and deploys the stats server's Worker (--target test|production, --dry-run, --skip-unfilled); refuses a target whose wrangler.toml still holds a placeholder (docs/development.md, The stats server on Cloudflare)" },
+    counts: { steps: [{ script: "stats/counts.ts" }], about: "prints the devices that sent the count signal by day, week, month and kind of app, read from the stats database with the owner's Wrangler login (--target test|production)" },
+  },
+  updates: {
+    build: { steps: [{ script: "updates/build.ts" }], about: "writes the update server's files, signed, into --out as the bucket's layout: the desktop export and the phone bundles of expo export (--version, --desktop, --phone, --runtime-ios, --runtime-android, --out); keys come from the environment (docs/releasing.md, Updates for installed apps)" },
   },
   webapp: {
     build: { steps: [{ script: "webapp/build.ts" }], about: "assets and the web export with Cloudflare's headers, manifest, page list, ignore file and service worker, in webapp/build/web (--skip-assets, --optional, --skip-export, --stand-in-audio for a check without the real sounds and music)" },

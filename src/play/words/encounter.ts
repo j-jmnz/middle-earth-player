@@ -1,6 +1,7 @@
 // The words of the encounter family's verbs (src/catalog/families/encounter.ts) inside a choice: what a branch of a Choose does
 // ("Discard the next encounter card revealed if it is an enemy", "Pay 1 Lore resource, then return this card to your hand").
 import type { Instruction, InstructionOf } from "../../catalog/boundary.ts";
+import { article } from "./list.ts";
 
 type EncounterVerb = InstructionOf<| "LookAtTop"
       | "PickEncounter"
@@ -21,10 +22,6 @@ type EncounterVerb = InstructionOf<| "LookAtTop"
       | "PayResources"
       | "ReturnEventToHand"
       | "PlayRevealedFree">;
-
-function article(noun: string): string {
-  return /^[aeiou]/.test(noun) ? `an ${noun}` : `a ${noun}`;
-}
 
 function cards(count: number): string {
   return count === 1 ? "the top card" : `the top ${count} cards`;

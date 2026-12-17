@@ -23,6 +23,7 @@ import { effectData } from "../encounter/moves.ts";
 import type { Focus } from "../index.ts";
 import { FLEET_SET } from "./routes.ts";
 import { type SeaState } from "./types.ts";
+import { compareIds } from "../../core/compare.ts";
 
 /** The Dream-chaser, by title: the one ship the rules name as the ship one player must take (dcce.prepare-your-fleet). */
 export const DREAM_CHASER = "Dream-chaser";
@@ -38,7 +39,7 @@ function ships(state: ScenarioState, ctx: ReduceContext, own = false): Ships {
     if (card.zone === "setAside") found.free.push(card.id);
     else if (card.controller != null && inPlay(card.zone)) found.taken.push(card.id);
   }
-  found.free.sort((left, right) => left.localeCompare(right, undefined, { numeric: true }));
+  found.free.sort(compareIds);
   return found;
 }
 

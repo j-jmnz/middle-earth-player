@@ -77,6 +77,12 @@ export function useRevealScale(): number {
   return motionScale(speed, reduced);
 }
 
+/** The scale of a revealed card's hold under reduced motion (motion/reveal.ts, clockScale): the Encounter reveal speed's, as if motion were on. */
+export function useStillRevealScale(): number {
+  const speed = useStore(tableSettings, (state) => state.settings.revealSpeed);
+  return motionScale(speed, false);
+}
+
 /**
  * The 0..1 progress of something that opens and closes (the tray, the menu): up over `enter`, down over `leave`,
  * decelerating in and accelerating out. `leaving` holds it mounted while it runs down. With the scale at 0 it snaps and is never

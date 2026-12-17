@@ -1,10 +1,9 @@
 // The Carved Stone surfaces (docs/design-system.md, Surfaces): floating panels lifted by shadow and a lit top edge rather than an outline,
 // the quiet fills of a control (the wraith-light primary, the tonal secondary, the glass capsule, the tonal track of a field or a
-// segmented switch and its lighter thumb, a chip's tint), the silver ring and wash of what is selected, parchment, and the fades that lay
+// segmented switch and its lighter thumb, a chip's tint), the silver ring and wash of what is selected, the sheet (parchment on Light), and the fades that lay
 // text over a picture. Each is a style object from the
 // tokens: a fill for a platform that draws no gradient, the gradient over it (`backgroundImage`, which React Native draws natively and
-// react-native-web hands to the browser), and its depth as a `boxShadow`. Colours come from the tokens (white for Light's lit edge
-// and the parchment's burnt rim are the only literals); screens and the table both read these, so src/play keeps them. Each takes the tokens of the theme in force as its last parameter (useTableTokens, or the palette's
+// react-native-web hands to the browser), and its depth as a `boxShadow`. Colours come from the tokens (white for Light's lit edge is the only literal); screens and the table both read these, so src/play keeps them. Each takes the tokens of the theme in force as its last parameter (useTableTokens, or the palette's
 // twin) and draws Dark without it. Depth differs in kind between the themes: Dark lifts a panel with black shadow and a faint green
 // haze, Light with a warm brown shade (`t.depth`).
 import { fillAlpha, tableTokens, withAlphaHex, type TableTokens } from "./tokens.ts";
@@ -157,9 +156,9 @@ export function slateSurface(pressed = false, t: TableTokens = dark): Surface {
   return tonalSurface(pressed, t);
 }
 
-/** The glass button (Back, the gear, the menu) and its capsule (History, Manage): a dark or a pale fill over whatever lies under it, with no shadow. */
+/** The glass button (Back, the gear, the menu) and its capsule (History, Manage): a dark or a pale fill (`glass`) over whatever lies under it, with no shadow. */
 export function glassSurface(pressed = false, t: TableTokens = dark): Surface {
-  return darkened({ backgroundColor: withAlphaHex(isLight(t) ? t.raisedTop : t.dusk, fillAlpha(t, isLight(t) ? 0.7 : 0.62)) }, pressed);
+  return darkened({ backgroundColor: withAlphaHex(t.glass, fillAlpha(t, isLight(t) ? 0.7 : 0.62)) }, pressed);
 }
 
 /** A text button: no fill; while it is held, a capsule of shade (a darker patch of the ground, on Dark and Light alike). */
@@ -179,18 +178,23 @@ export function selectedWash(t: TableTokens = dark): Surface {
   return { backgroundColor: withAlphaHex(tint, 0.1), backgroundImage: linear(`${withAlphaHex(tint, 0.16)} 0%, ${withAlphaHex(tint, 0.05)} 100%`, 90) };
 }
 
-/** Weathered parchment (the campaign log, the table's paper sheets): lit in the middle and dark at the rim; each theme burns its own parchment (palette `paper` keys, `parchmentRim`). */
+/**
+ * The sheet (the campaign log, the table's sheets and reading panels, every ask and filter sheet), in the theme in force (user instruction,
+ * 2026-12-14). Light: weathered parchment, lit in the middle and dark at the rim (palette `paper` keys, `parchmentRim`). Dark and Mordor: the
+ * floating panel's lit stone (`floatingSurface`), whose words are the theme's bone, muted and moon (the `ink` keys).
+ */
 export function parchmentSurface(t: TableTokens = dark): Lifted {
+  if (!isLight(t)) return floatingSurface(t);
   return {
     backgroundColor: t.paper,
     backgroundImage: `radial-gradient(120% 90% at 50% 40%, ${t.paper} 0%, ${t.paperPressed} 70%, ${t.paperEdge} 100%)`,
-    boxShadow: isLight(t) ? `inset 0 0 44px ${withAlphaHex(t.parchmentRim, 0.38)}, 0 2px 0 ${shade(t, 0.3)}, 0 30px 60px ${shade(t, 0.45)}` : `inset 0 0 44px ${withAlphaHex(t.parchmentRim, 0.45)}, 0 2px 0 ${t.shade}, 0 32px 64px ${t.shade}`,
+    boxShadow: `inset 0 0 44px ${withAlphaHex(t.parchmentRim, 0.38)}, 0 2px 0 ${shade(t, 0.3)}, 0 30px 60px ${shade(t, 0.45)}`,
   };
 }
 
 /** The flat seat a feat's picture sits on: the pale parchment tone under the dark tiers' pictures (`pale`: stone, silver, gold, Nightmare, Slayer), a dark theme's dusk under the pale ones (Light uses Ringwraith's) (a palest-tone picture: Kindred, Mithril, the printed lists' seals). Light only, and under a seal on parchment (a dark theme draws no seat; docs/design-system-feats.md, The picture and its seat). */
 export function featSeatSurface(pale: boolean, t: TableTokens = dark): Surface {
-  return { backgroundColor: pale ? t.paperPressed : (isLight(t) ? dark.dusk : t.dusk) };
+  return { backgroundColor: pale ? t.paperPressed : (isLight(t) ? dark.paperEdge : t.dusk) };
 }
 
 /** The glow of an earned feat's seat at this strength at the ring. */

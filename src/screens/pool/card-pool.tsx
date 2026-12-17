@@ -23,6 +23,7 @@ import { useSourcedPool, usePoolSources } from "./source";
 import { unownedCodes } from "../../catalog/collection";
 import { collectionPacks } from "../collection/sets";
 import { useNotOwned } from "../collection/store";
+import { useDeckCollection } from "../deck/deck-lists-store";
 import { openFanMadeCollection } from "../collection/open";
 import { PoolFilterSheet } from "./filter-sheet";
 import { SphereToggles, TypeChips } from "./filter-rows";
@@ -123,11 +124,15 @@ export function CardPoolBody({
   const { rows: officialRows, packs: packRows, notApplied: inactiveCodes, everyByCode: byCode, motk: motkRows, motkNotes } = pool;
   // Fan-made cards (docs/brief.md, Fan-made content; pool/source.ts): the Source filter offers them where the build holds some and the app offers them (fanMadeShown). Browsing lists a set
   // that is off as "Set off"; the deck builder lists only the cards of a set that is on in the Collection.
-  const sources = usePoolSources(pool, adding);
+  // The collection the pool reads: the open deck's (its list's, docs/brief.md, Deckbuilding) while adding, the active one while browsing.
+  const draftId = useDeckDraft((current) => current.id);
+  const deckCollection = useDeckCollection(draftId);
+  const collection = adding ? deckCollection : null;
+  const sources = usePoolSources(pool, adding, collection);
   const { sourced, fanOn, start } = sources;
   // The cards outside the player's collection (src/catalog/collection.ts): the My collection chip hides them, and with it off they
   // say "Not owned". Empty, and the chip gone, while everything is owned.
-  const notOwnedList = useNotOwned();
+  const notOwnedList = useNotOwned(collection);
   const notOwned = useMemo(() => new Set(notOwnedList), [notOwnedList]);
   const unowned = useMemo(() => unownedCodes(officialRows, collectionPacks(), notOwned), [officialRows, notOwned]);
   // Keyed on the cards, not the saved packs: a pack switched off that holds no deck-legal card leaves everything owned.
@@ -256,7 +261,7 @@ export function CardPoolBody({
   // The sphere toggles, the type chips and the count with Grid / List: in the page's flow, or over the top of the list while they fold.
   const filterRows = (
     <>
-      <SphereToggles value={applied.sphere} onChange={(sphere) => setApplied({ ...applied, sphere })} />
+      <SphereToggles value={applied.spheres} onChange={(spheres) => setApplied({ ...applied, spheres })} />
       <TypeChips
         types={types}
         value={applied.typeCode}

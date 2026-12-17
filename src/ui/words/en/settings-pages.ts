@@ -21,6 +21,9 @@ export const settingsPages = {
   catTitlePerformance: "Performance",
   catTitleSaves: "Saves",
   catTitleStorage: "Storage",
+  catTitleOnline: "Online play",
+  catTitleCommunity: "Community",
+  catTitleUpdates: "Updates",
   catTitleAbout: "About",
   catWordsLook: "look display",
   catWordsMotion: "motion feel",
@@ -30,7 +33,10 @@ export const settingsPages = {
   catWordsPerformance: "battery speed slow lag stutter hot",
   catWordsSaves: "backup back up restore export import file",
   catWordsStorage: "pictures download offline storage music booklets space",
-  catWordsAbout: "version update privacy support credits licence license restore defaults reset",
+  catWordsOnline: "online play table name display block blocked players unblock account chat marks",
+  catWordsCommunity: "community statistics privacy analytics count share players games signal community",
+  catWordsUpdates: "version update updates new release check now restart download",
+  catWordsAbout: "version privacy support credits licence license restore defaults reset",
   // What a search for Saves also matches in the web app, besides the backup words.
   catWordsSavesWeb: "install home screen",
   accessibilityNote: "Settings for seeing, tapping and motion. Some also appear in other categories.",
@@ -41,10 +47,12 @@ export const settingsPages = {
   panelSound: "Sound",
   panelFeedback: "Feedback",
   panelHelp: "Help",
-  panelDisplay: "Display and performance",
+  panelDisplay: "Display",
+  panelPerformance: "Performance",
+  panelOnline: "Online table",
 
   // The line under each category in the list: what it is set to now.
-  summaryLook: (language: string, theme: string, scale: string, carved: boolean) => `${language === "" ? "" : `${language} · `}${theme} · ${scale} text · ${carved ? "Carved" : "Plain"} titles`,
+  summaryLook: (language: string, theme: string, scale: string, carved: boolean, tableLook: string) => `${language === "" ? "" : `${language} · `}${theme} · ${scale} text · ${carved ? "Carved" : "Plain"} titles · ${tableLook}`,
   summarySpeed: (speed: string) => `${speed} speed`,
   summaryReveals: (speed: string) => `${speed} reveals`,
   summaryRevealsWait: "Reveals wait",
@@ -61,7 +69,10 @@ export const settingsPages = {
   summaryPerformance: (quality: string, background: boolean) => `${quality} quality · Background ${background ? "on" : "off"}`,
   summarySaves: "Back up and restore",
   summaryStorage: "Card pictures, music and booklets",
-  summaryAbout: "Version, updates, credits",
+  summaryOnline: (chat: boolean, marks: string | null) => `Chat ${chat ? "on" : "off"} · Marks ${marks ?? "off"} · Name, reminders, blocked players`,
+  summaryCommunity: "Player count and shared games",
+  summaryUpdates: "Version, Check now",
+  summaryAbout: "Credits, privacy, support",
 
   // The quick presets.
   presetsTitle: "Quick presets",
@@ -80,8 +91,6 @@ export const settingsPages = {
   // About, and its credits.
   aboutAppVersion: (version: string) => `App version ${version}`,
   aboutCatalogVersion: (version: string) => `Card data version ${version}`,
-  aboutInstallLine: "Install it over this version. Your saves are kept.",
-  aboutDownload: "Download",
   aboutPrivacy: "Privacy policy",
   aboutResetTitle: "Reset",
   aboutResetAsk: "Reset every setting? Your games, decks and collection are kept.",

@@ -33,7 +33,7 @@ export type Motion = {
 };
 
 // The decks of the second slot a card is revealed from, and the decks that are refilled from a discard pile of their own.
-const SECOND_DECK_PILES: Readonly<Record<string, true>> = { corsairDeck: true, evilCreaturesDeck: true, balrogDeck: true, ravenDeck: true, cavesDeck: true, haradDeck: true, angmarOrcDeck: true, powerOfMordorDeck: true, investigationDeck: true, smaugDeck: true, sackDeck: true };
+const SECOND_DECK_PILES: Readonly<Record<string, true>> = { corsairDeck: true, evilCreaturesDeck: true, balrogDeck: true, ravenDeck: true, cavesDeck: true, haradDeck: true, angmarOrcDeck: true, powerOfMordorDeck: true, investigationDeck: true, smaugDeck: true, sackDeck: true, sharkeyDeck: true };
 const REFILLED = [["corsairDeck", "corsairDiscard"], ["evilCreaturesDeck", "evilCreaturesDiscard"], ["balrogDeck", "balrogDiscard"], ["ravenDeck", "ravenDiscard"], ["smaugDeck", "smaugDiscard"]] as const;
 
 // How a card that left the table goes: "shake" (destroyed or discarded from play: it shakes, then shrinks and fades to its
@@ -70,6 +70,13 @@ export function slotRotation(slot: CardSlot): number {
   return slot.exhausted ? Math.PI / 2 : slot.tilt;
 }
 
+/** The turn a slot's motion carries: its turn, and for an avatar (which never turns) the quarter turn of an exhausted card or the half turn of an unconscious one, which the avatar's layer draws as a fade. */
+export function turnOf(slot: CardSlot): number {
+  "worklet";
+  if (slot.faded != null) return slot.faded === "unconscious" ? Math.PI : Math.PI / 2;
+  return slotRotation(slot);
+}
+
 // Where each card a row folded into its stack stands: the stack's rectangle (row-fold.ts).
 function foldedAt(layout: TableLayout): ReadonlyMap<string, Rect> {
   const at = new Map<string, Rect>();
@@ -84,7 +91,7 @@ function center(rect: { x: number; y: number; w: number; h: number }): { x: numb
 /** A slot with no motion, for one the map has no entry for. */
 export const AT_REST: Motion = { dx: 0, dy: 0, scale: 1, fromRot: 0, toRot: 0, fromOpacity: 1, flip: false, delay: 0, arc: 0, land: null };
 
-const STILL = (slot: CardSlot): Motion => ({ dx: 0, dy: 0, scale: 1, fromRot: slotRotation(slot), toRot: slotRotation(slot), fromOpacity: 1, flip: false, delay: 0, arc: 0, land: null });
+const STILL = (slot: CardSlot): Motion => ({ dx: 0, dy: 0, scale: 1, fromRot: turnOf(slot), toRot: turnOf(slot), fromOpacity: 1, flip: false, delay: 0, arc: 0, land: null });
 
 function from(slot: CardSlot, origin: { x: number; y: number; w: number; h: number }, rot: number, opacity: number): Motion {
   const a = center(origin);
@@ -139,7 +146,7 @@ export function motionsBetween(
       const turned = was.kind === "attachment" && was.faceDown && !slot.faceDown && slot.kind === "card";
       // The card shows the other face of its double-sided card: it turns over where it lies, from the face it showed (never a facedown card turning up, which is a reveal, nor another card in the slot). A card that also changes zone (Gollum, who turns into Sméagol as he is engaged) glides to it showing its new face, with no turn.
       const overturned = slot.kind === "card" && was.kind === "card" && !was.faceDown && !slot.faceDown && was.code !== slot.code && was.zone === slot.zone && options.turnedFrom?.(slot.id) === was.code;
-      motions.set(slot.id, { ...from(slot, was, slotRotation(was), 1), flip: turned || overturned, land: played ? "squash" : turned ? "pop" : null, ...(overturned ? { fromPicture: was.picture ?? was.code } : {}) });
+      motions.set(slot.id, { ...from(slot, was, turnOf(was), 1), flip: turned || overturned, land: played ? "squash" : turned ? "pop" : null, ...(overturned ? { fromPicture: was.picture ?? was.code } : {}) });
       continue;
     }
     // A detached enemy comes out from under the location it was grappled with and turns over.

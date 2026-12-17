@@ -20,6 +20,8 @@ import type { CardInstance, ScenarioState } from "../../core/state.ts";
 import { livingSeats, updateCard, withSeat } from "../../core/state.ts";
 import type { Destination } from "../../core/zones.ts";
 import { moveCard } from "../../core/zones.ts";
+import { siegeArcheryCards, siegeArcheryRecipient } from "../alep-standalone/siege/archery.ts";
+import { siegeActiveOf, siegeAreaHeadOf, siegeAreaOf, siegeActives, siegeAreaSeats, siegeHeadOf, siegeIsolated, siegeMergeView, siegeSharedStaging, siegeStageOf, siegeStageSeat, siegeStagingDest, siegeStagingOf, siegeViewOf, stageHeads } from "../alep-standalone/siege/areas.ts";
 
 export function isSeparate(state: ScenarioState): boolean {
   return state.separate === true;
@@ -28,11 +30,13 @@ export function isSeparate(state: ScenarioState): boolean {
 // Whether each area resolves as if only its players were in the game ("each player", "the first player", "in play" and a player card's Doomed read the area, mec108.create-staging-area): Escape from Mount Gram's areas always are (it has captured decks, `capture`),
 // and Fog on the Barrow-downs' once a player is trapped (`isolated`). Breaking of the Fellowship's areas are not.
 export function isolatedAreas(state: ScenarioState): boolean {
+  if (state.siege) return siegeIsolated(state);
   return state.separate === true && (state.capture != null || state.isolated === true);
 }
 
 // The seat whose area and stage the seat has: itself, or the player it joined (mec108.joining-another-player, families/captured/join.ts). A game that never joins returns the seat.
 export function headOf(state: ScenarioState, seat: number): number {
+  if (state.siege) return siegeHeadOf(state, seat);
   return state.separate ? (state.seats[seat]?.joined ?? seat) : seat;
 }
 
@@ -58,6 +62,7 @@ export function firstPlayerFor(state: ScenarioState, actor: number): number {
 // The seat that heads the area the card is in: its staging area, its active location or the engagement of a player of the area; null for a card in no area (or while stages are not separate).
 export function areaHeadOf(state: ScenarioState, id: string): number | null {
   if (!state.separate) return null;
+  if (state.siege) return siegeAreaHeadOf(state, id);
   const card = state.cards[id];
   if (!card) return null;
   const staged = areaOf(state, id);
@@ -79,7 +84,13 @@ export function sideOf(state: ScenarioState, card: CardInstance): number | null 
 }
 
 // The living seats that own an area (not a seat that joined another): the seats a phase resolves for once stages are separate. A game with no joined seat returns every living seat.
+// The areas the quest resolves for, in order: the seats' areas, or every stage in play from west to east, those with no player included (alep.west-and-east).
+export function questAreas(state: ScenarioState): number[] {
+  return state.siege ? stageHeads(state) : areaSeats(state);
+}
+
 export function areaSeats(state: ScenarioState): number[] {
+  if (state.siege) return siegeAreaSeats(state);
   return state.separate ? livingSeats(state).filter((index) => headOf(state, index) === index) : livingSeats(state);
 }
 
@@ -92,6 +103,7 @@ function everyArea(state: ScenarioState): readonly string[] {
 // The encounter cards in the seat's staging area; the shared staging area when stages are not separate.
 export function stagingOf(state: ScenarioState, seat: number): readonly string[] {
   if (!state.separate) return state.staging;
+  if (state.siege) return siegeStagingOf(state, seat);
   const head = headOf(state, seat);
   if (state.viewSeat === head) return state.staging;
   const own = state.seats[head]?.staging ?? [];
@@ -111,6 +123,7 @@ export function inAreaOf(state: ScenarioState, card: CardInstance, seat: number)
 // The seat whose staging area holds the card, or null when it is in no area (the shared staging area, or not in staging).
 export function areaOf(state: ScenarioState, id: string): number | null {
   if (!state.separate) return null;
+  if (state.siege) return siegeAreaOf(state, id);
   const at = state.seats.findIndex((seat, index) => index < state.seatCount && seat.staging.includes(id));
   return at < 0 ? null : at;
 }
@@ -118,6 +131,7 @@ export function areaOf(state: ScenarioState, id: string): number | null {
 // The staging cards in no seat's area: the shared staging area before stage 2B deals it out.
 export function sharedStaging(state: ScenarioState): readonly string[] {
   if (!state.separate) return state.staging;
+  if (state.siege) return siegeSharedStaging(state);
   const owned = new Set(state.seats.flatMap((seat) => seat.staging));
   return state.staging.filter((id) => !owned.has(id));
 }
@@ -130,6 +144,7 @@ export function parkedStage(state: ScenarioState): string | null {
 // The seat's quest stage, or the shared one when stages are not separate.
 export function stageOf(state: ScenarioState, seat: number): string | null {
   if (!state.separate) return state.questStage;
+  if (state.siege) return siegeStageOf(state, seat);
   const head = headOf(state, seat);
   return state.viewSeat === head ? state.questStage : (state.seats[head]?.stage ?? null);
 }
@@ -137,6 +152,7 @@ export function stageOf(state: ScenarioState, seat: number): string | null {
 // The seat whose stage the card is, or null.
 export function stageSeat(state: ScenarioState, id: string): number | null {
   if (!state.separate) return null;
+  if (state.siege) return siegeStageSeat(state, id);
   // On a seat's view its stage is the view's `questStage`, and the seat's own record is written back by mergeView.
   if (state.viewSeat != null && state.questStage === id) return state.viewSeat;
   const at = state.seats.findIndex((seat, index) => index < state.seatCount && seat.stage === id);
@@ -154,12 +170,14 @@ export function seatsAtStage(state: ScenarioState, id: string | null, actor: num
 
 // Where a card the seat puts into "the staging area" goes: that seat's own area once stages are separate.
 export function stagingDest(state: ScenarioState, seat: number): Destination {
+  if (state.siege) return siegeStagingDest(state, seat);
   return state.separate ? { zone: "staging", area: headOf(state, seat) } : { zone: "staging" };
 }
 
 // The state as the seat sees it: its own staging area and its own stage in the shared fields. Not separate: the state itself.
 export function viewOf(state: ScenarioState, seat: number | undefined): ScenarioState {
   if (!state.separate || seat == null) return state;
+  if (state.siege) return siegeViewOf(state, seat);
   const head = headOf(state, seat);
   const owner = state.seats[head];
   if (!owner) return state;
@@ -173,12 +191,14 @@ export function viewOf(state: ScenarioState, seat: number | undefined): Scenario
 // The seat's active location, or the shared one when stages are not separate.
 export function activeOf(state: ScenarioState, seat: number): string | null {
   if (!state.separate) return state.activeLocation;
+  if (state.siege) return siegeActiveOf(state, seat);
   const head = headOf(state, seat);
   return state.viewSeat === head ? state.activeLocation : (state.seats[head]?.active ?? null);
 }
 
 // The active locations a seat's effect sees: its own once stages are separate, unless it reads every area (`all`); the shared slots otherwise.
 export function activeFor(state: ScenarioState, seat: number, all = false): string[] {
+  if (state.siege && all) return siegeActives(state);
   if (!state.separate || all) return [state.activeLocation, state.secondActiveLocation].filter((id): id is string => id != null);
   const own = activeOf(state, seat);
   return own ? [own] : [];
@@ -195,6 +215,7 @@ export function mirrorActive(state: ScenarioState): ScenarioState {
 // seats, and the shared fields (the stage, the union of the staging cards) are rebuilt from the original. A card the view moved out of staging
 // leaves every list.
 export function mergeView(state: ScenarioState, asked: number | undefined, view: ScenarioState): ScenarioState {
+  if (state.siege && asked != null) return siegeMergeView(state, asked, view);
   const seat = asked == null ? undefined : headOf(state, asked);
   if (!state.separate || seat == null || !state.seats[seat]) return view;
   const everywhere = new Set(everyArea(state));
@@ -228,7 +249,7 @@ export function withView(state: ScenarioState, seat: number | undefined, act: (v
 // (agent recommendation, docs/scenarios/angmar-awakened/escape-from-mount-gram.md, Escape from Mount Gram).
 export function discardArea(state: ScenarioState, seat: number): ScenarioState {
   const owner = state.seats[seat];
-  if (!state.separate || !owner) return state;
+  if (!state.separate || !owner || state.siege) return state;
   const heir = areaHeir(state, seat);
   if (heir != null) return passArea(state, seat, heir);
   let next = state;
@@ -258,4 +279,18 @@ function passArea(state: ScenarioState, seat: number, heir: number): ScenarioSta
   }
   const { stage: _stage, active: _active, ...left } = next.seats[seat] ?? owner;
   return mirrorActive(withSeat(next, seat, { ...left, staging: [] }));
+}
+
+/** The cards whose archery counts at the stage of `seat` (its staging area, its engaged enemies and its stage); null for every card in play when the stages are not separate. */
+export function archeryCardsOf(state: ScenarioState, seat: number | undefined): ReadonlySet<string> | null {
+  if (seat == null) return null;
+  if (state.siege) return siegeArcheryCards(state, seat);
+  const owner = state.seats[seat];
+  return state.separate ? new Set([...(owner?.staging ?? []), ...(owner?.engaged ?? []), ...(owner?.stage ? [owner.stage] : [])]) : null;
+}
+
+/** Whether the characters of seat `index` take the archery damage of the stage of `seat`. */
+export function archeryRecipient(state: ScenarioState, seat: number | undefined, index: number): boolean {
+  if (seat == null || !state.separate) return true;
+  return state.siege ? siegeArcheryRecipient(state, seat, index) : index === seat;
 }

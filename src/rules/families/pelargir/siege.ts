@@ -50,7 +50,8 @@ export function aimAgain(state: ScenarioState, cards: ReadonlyMap<string, Printe
   const heroes = left.length === 0 ? heroesLeft(state) : [];
   if (left.length === 0 && heroes.length <= 1) return { ...state, pendingAttack: { ...attack, undefended: true, heroId: heroes[0] ?? "" } };
   const { heroId: _removed, ...rest } = attack;
-  return { ...state, pendingAttack: { ...rest, undefended: true }, window: { kind: "defense", enemyId: attack.enemyId, seat: attack.seat } };
+  // The action windows between the attack's steps may have left another seat active: the defending player answers.
+  return { ...state, activeSeat: attack.seat, pendingAttack: { ...rest, undefended: true }, window: { kind: "defense", enemyId: attack.enemyId, seat: attack.seat } };
 }
 
 /** A location that holds `removedAtDamage` and has that much damage (or more) is removed from the game: it is not explored and goes to no pile, its attachments are discarded, its damage and progress are gone. */

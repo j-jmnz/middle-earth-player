@@ -20,6 +20,7 @@ import { ALEP_PACKS } from "./sources/ringsdb.ts";
 import { CAMPAIGNS } from "./campaign-defs.ts";
 import { buildScenarios } from "./normalize/scenarios.ts";
 import { loadPrebuiltDecks } from "./prebuilt-decks.ts";
+import { playerOctgnIds } from "./octgn-ids.ts";
 import { loadTestDecks } from "./test-decks.ts";
 import { loadStarterDecks } from "./starter-decks.ts";
 import { loadLedger, verifyScans } from "./printed/ledger.ts";
@@ -29,6 +30,7 @@ import { buildSteps } from "./rules/steps.ts";
 import { buildAchievements } from "./rules/achievements.ts";
 import { buildEntries, indexSchema } from "./rules/spans.ts";
 import { renderIds, renderNames, shareLists } from "./share-lists.ts";
+import { renderStatsIds } from "./stats-lists.ts";
 
 // Offline and deterministic: data/raw -> data/cards. The same input writes the same bytes.
 // DATA_OUT overrides the output directory so data check can build into a temporary one.
@@ -137,6 +139,10 @@ export function build(outDir = process.env.DATA_OUT ?? DATA_DIR, log: Log = buil
   writeFileSync(path.join(outDir, "decks", "prebuilt.json"), `${JSON.stringify(prebuilt, null, 2)}\n`);
   log.info(`pre-built decks: ${prebuilt.length}`);
   log.debug(`  ${prebuilt.map((deck) => deck.id).join(", ")}`);
+  // RingsDB's OCTGN ids of the player cards, for the deck file import (scripts/data/octgn-ids.ts).
+  const octgn = playerOctgnIds(raw, cards);
+  writeFileSync(path.join(outDir, "decks", "octgn.json"), `${JSON.stringify(octgn)}\n`);
+  log.info(`OCTGN ids: ${Object.keys(octgn).length}`);
   // The RingsDB decklists the fixture games play (data/decks/test-decks.json), kept apart from the pre-built decks.
   const testDecks = log.step("test decks", () => loadTestDecks(cards));
   writeFileSync(path.join(outDir, "decks", "test-decks.json"), `${JSON.stringify(testDecks, null, 2)}\n`);
@@ -172,6 +178,8 @@ export function build(outDir = process.env.DATA_OUT ?? DATA_DIR, log: Log = buil
   mkdirSync(path.join(shareOut, "discord"), { recursive: true });
   writeFileSync(path.join(shareOut, "accounts", "share-ids.generated.ts"), renderIds(lists));
   writeFileSync(path.join(shareOut, "discord", "share-names.generated.ts"), renderNames(lists));
+  mkdirSync(path.join(shareOut, "stats"), { recursive: true });
+  writeFileSync(path.join(shareOut, "stats", "ids.generated.ts"), renderStatsIds(lists, cards));
   log.info(`share lists: ${lists.feats.length} feats, ${lists.printed.length} printed achievements, ${lists.scenarios.length} scenarios, ${lists.heroes.length} heroes`);
   const icons = log.step("icons", () => buildIcons(process.env.ICONS_OUT ?? path.join(ROOT, "assets", "icons"), process.env.ICON_MODULES_OUT ?? path.join(ROOT, "src", "ui", "icons")));
   log.info(`icons: ${icons.length} (${icons.filter((icon) => icon.kind === "vector").length} vector, ${icons.filter((icon) => icon.kind === "raster").length} raster)`);

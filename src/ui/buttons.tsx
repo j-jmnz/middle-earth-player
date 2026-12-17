@@ -24,8 +24,8 @@ import type { SoundSlot } from "./sound/slots.ts";
 
 /**
  * The one filled action on a screen: wraith-light silver on Dark, elven green on Light, a capsule 52 pt tall (`compact` 44, `dock` 46:
- * the table's command column), its word in Marcellus SC 17 tracked 1.2. A press darkens it about 8% and sinks it 1 pt. On paper it is an
- * ink capsule. Disabled is the same shape at 35%; the sentence near it says why. `tone` "phase" is the dock's gold answer that reaches past
+ * the table's command column), its word in Marcellus SC 17 tracked 1.2. A press darkens it about 8% and sinks it 1 pt. On parchment (Rivendell) it is an
+ * ink capsule; on a dark sheet it is the theme's own primary. Disabled is the same shape at 35%; the sentence near it says why. `tone` "phase" is the dock's gold answer that reaches past
  * one window (End planning; docs/design-system-table.md, Two taps).
  */
 export function PrimaryButton({
@@ -113,10 +113,12 @@ export function PrimaryFace({
   // The dock's primary keeps two lines at the phone's default text size; larger text grows the button (capLines, ui/ui-scale.ts).
   const twoLines = capLines(2, useWindowDimensions().fontScale);
   const dockCap = dock ? twoLines : undefined;
-  const gold = tone === "phase" && !paper;
+  // Parchment (Rivendell) takes an ink capsule; a dark sheet takes the theme's own primary.
+  const inked = paper && t.depth === "light";
+  const gold = tone === "phase" && !inked;
   const down = pressed && !disabled;
   const plate = gold ? phaseSurface(down, t) : accentPlate(down, t);
-  const fill = paper ? { backgroundColor: t.ink, opacity: down ? 0.85 : 1 } : plate;
+  const fill = inked ? { backgroundColor: t.ink, opacity: down ? 0.85 : 1 } : plate;
   const word = gold ? t.onPhase : t.onAccent;
   return (
     // The ring is on a view of its own so a disabled capsule's opacity does not fade it (the capsule's corner radius is the ring's).
@@ -133,7 +135,7 @@ export function PrimaryFace({
         <Text
           numberOfLines={dockCap}
           className="font-display text-center"
-          style={{ fontSize: 17 * s, lineHeight: 21 * s, letterSpacing: 1.2 * s, color: paper ? t.paper : word }}
+          style={{ fontSize: 17 * s, lineHeight: 21 * s, letterSpacing: 1.2 * s, color: inked ? t.paper : word }}
         >
           {label}
         </Text>

@@ -67,6 +67,7 @@ type Hooked = {
   readonly idle: readonly RulesFamily[];
   readonly idleCards: readonly RulesFamily[];
   readonly triggerBar: readonly RulesFamily[];
+  readonly round: readonly RulesFamily[];
 };
 const hookedBy = new WeakMap<readonly RulesFamily[], Hooked>();
 
@@ -96,6 +97,7 @@ function hooked(families: readonly RulesFamily[]): Hooked {
       idle: families.filter((family) => family.idle != null),
       idleCards: families.filter((family) => family.idleCards != null),
       triggerBar: families.filter((family) => family.triggerBar != null),
+      round: families.filter((family) => family.round != null),
     };
     hookedBy.set(families, found);
   }
@@ -209,6 +211,24 @@ export function familyPlayRefusal(state: ScenarioState, cardId: string, ctx: Red
   for (const family of hooked(families).playReason) {
     const reason = family.playReason?.(state, cardId, ctx);
     if (reason != null) return reason;
+  }
+  return null;
+}
+
+/** The question a family asks at the beginning of the round (the stage each player is at, The Siege of Erebor): the state with its frame, or null when no family asks. */
+export function familyRoundStart(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[], families: readonly RulesFamily[] = active()): ScenarioState | null {
+  for (const family of hooked(families).round) {
+    const asked = family.round?.start?.(state, ctx, steps);
+    if (asked) return asked;
+  }
+  return null;
+}
+
+/** The seats that make the reveals of the staging step, one for each card in order, as a family says (Eastern Assault: the first player alone); null leaves the core's. */
+export function familyRevealSeats(state: ScenarioState, families: readonly RulesFamily[] = active()): readonly number[] | null {
+  for (const family of hooked(families).round) {
+    const seats = family.round?.reveals?.(state);
+    if (seats) return seats;
   }
   return null;
 }

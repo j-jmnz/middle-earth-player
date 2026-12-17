@@ -15,8 +15,8 @@ const GROUP = /^src\/screens\/settings\/online-save([-/][A-Za-z0-9./-]*)?$/;
 /** The two Saves pages: they mount the group. */
 const SAVES_PAGES: readonly RegExp[] = [/^src\/screens\/settings\/phone-saves\.native\.tsx$/, /^src\/screens\/settings\/web\/backup-group\.tsx$/];
 
-/** The files that may import the module: the module itself, the group's files, the two Saves pages and this test. */
-const MAY_IMPORT: readonly RegExp[] = [/^src\/screens\/account\//, GROUP, ...SAVES_PAGES, /^scripts\/checks\/account-contained\.test\.ts$/];
+/** The files that may import the module: the module itself, the online play folder (`src/screens/online/`: a table needs a ticket and a sign-in's return), the group's files, the two Saves pages and this test. */
+const MAY_IMPORT: readonly RegExp[] = [/^src\/screens\/account\//, /^src\/screens\/online\//, GROUP, ...SAVES_PAGES, /^scripts\/checks\/account-contained\.test\.ts$/];
 
 /**
  * The files outside those that may import one module file each: the app's root starts the automatic upload there (auto-mount.ts), and the Settings search reads whether the server is live
@@ -26,6 +26,8 @@ const ENTRY: Readonly<Record<string, readonly string[]>> = {
   "src/screens/routes/_layout.tsx": ["src/screens/account/auto-mount"],
   "src/screens/settings/platform.ts": ["src/screens/account/host"],
   "src/screens/feats/share/discord-post.tsx": ["src/screens/account/feat-post-use"],
+  // The statistics module asks whether a session is stored (a signed-in player's games come from the online save), through the token and its end alone.
+  "src/screens/stats/signed-in.ts": ["src/screens/account/token-store"],
 };
 
 /** The files that may write the account server's address: the host constant, the desktop shell's request policy and server headers, the web app's site headers, the deploy script, and this test. */
@@ -38,6 +40,10 @@ const MAY_NAME_HOST: readonly RegExp[] = [
 ];
 
 const HOST = /account\.ringsplayer\.app/;
+
+/** The room server's address: the host constant, the desktop shell's policy and server headers, the web app's site headers, the deploy script, and this test. */
+const MAY_NAME_ROOM_HOST: readonly RegExp[] = [/^src\/screens\/account\/host\.ts$/, /^desktop\/(policy|serve)(\.test)?\.ts$/, /^scripts\/webapp\/site(\.test)?\.ts$/, /^scripts\/rooms\//, /^scripts\/checks\/account-contained\.test\.ts$/];
+const ROOM_HOST = /rooms\.ringsplayer\.app/;
 
 /** The module specifiers of a source: `from "x"`, `import("x")`, `require("x")` and a bare `import "x"`. */
 function specifiersOf(source: string): string[] {
@@ -100,6 +106,15 @@ describe("accounts stay contained", () => {
     const offenders = files.filter((file) => !MAY_NAME_HOST.some((allowed) => allowed.test(file))).filter((file) => HOST.test(readFileSync(path.join(ROOT, file), "utf8")));
     expect(offenders, `the account server's address is src/screens/account/host.ts's alone: ${offenders.join(", ")}`).toEqual([]);
     expect(readFileSync(path.join(ROOT, "src/screens/account/host.ts"), "utf8")).toMatch(HOST);
+  });
+});
+
+describe("the room server's address", () => {
+  it("is named by one file of the app, besides the few places that must write it", () => {
+    const files = tracked(SCANNED).filter(isCode);
+    const offenders = files.filter((file) => !MAY_NAME_ROOM_HOST.some((allowed) => allowed.test(file))).filter((file) => ROOM_HOST.test(readFileSync(path.join(ROOT, file), "utf8")));
+    expect(offenders, `the room server's address is src/screens/account/host.ts's alone: ${offenders.join(", ")}`).toEqual([]);
+    expect(readFileSync(path.join(ROOT, "src/screens/account/host.ts"), "utf8")).toMatch(ROOM_HOST);
   });
 });
 

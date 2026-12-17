@@ -131,4 +131,5 @@ export const briefing = {
   setupCardsRange: (last: number) => `Scenarios 2 to ${last}`,
   setupCardsLaterCount: (count: number) => `${count} ${count === 1 ? "scenario" : "scenarios"}`,
   dealNeedsDeck: (seat: number) => `Choose a saved deck for seat ${seat}.`,
+  briefingHowYouPlay: "How you play",
 } satisfies Record<string, Word>;

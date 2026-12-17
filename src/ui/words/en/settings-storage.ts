@@ -64,6 +64,7 @@ export const settingsStorage = {
   storageOther: "Other downloads",
   storageOnDevice: "on this device",
   storageKindPictures: "Card pictures",
+  storagePicturesMissing: (none: boolean) => `${none ? "These pictures are not on this device, so the cards show as text." : "Some of these pictures are not on this device, so those cards show as text."} Tap Download to get them. No set needs to be on in the Collection.`,
   storageKindMusic: "Music",
   storageKindBooklets: "Booklets",
   storageNotHere: "Nothing on this page touches your games or decks. To back them up, go to Saves.",
@@ -90,13 +91,11 @@ export const settingsStorage = {
   whichShortOfficial: "Official",
   whichShortBoth: "Both",
   whichShortFanMade: "Fan-made",
-  whichNoteOfficial: "Official campaigns, cycles and player cards. No fan-made pictures.",
+  whichNoteOfficial: "Official campaigns, cycles and player cards. Fan-made pictures download only when you tap their Download.",
   // `more` is empty while the sizes are not loaded.
   whichNoteBoth: (names: string, more: string) => `Official pictures and those of ${names}${more === "" ? "" : `: ${more} more`}.`,
   whichNoteFanMade: "Fan-made pictures, plus the official cards a fan-made scenario or your deck uses.",
   noDownloadDeck: "Only the cards a fan-made scenario or your deck uses.",
-  noDownloadOfficial: "Not in Official. Change Which pictures to get these.",
-  noDownloadNoSet: "No fan-made set is on. Turn one on in the Collection to download these.",
 
   // The phone's and the desktop's Storage page.
   storageReading: "Checking what's on this device.",

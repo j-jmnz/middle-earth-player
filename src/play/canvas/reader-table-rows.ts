@@ -41,6 +41,8 @@ export type ReaderRowsDeps = {
   lookWord?: string;
   // Whether the seat shown plays with the top card of its deck faceup (Gandalf, 142002:A:1): the deck then names that card.
   deckFaceUp?: boolean;
+  // The seat shown is the other player's at an online table: its hand is not listed.
+  hideHand?: boolean;
 };
 
 // The sea family's lines the reader table prints above the zones: the Heading, the seat's ships with their damage, and the Sailing test's look.
@@ -81,6 +83,7 @@ export function readerRows(game: ScenarioState, seat: number, deps: ReaderRowsDe
   if (notes.length > 0) sections.push({ key: "notes", heading: null, items: notes });
   const threat = stagingThreatOf(game, seat, deps.cards);
   for (const zone of READER_ZONES) {
+    if (zone === "hand" && deps.hideHand) continue;
     const { entries } = zoneSelector(zone, seat, deps.facts)(game);
     if (entries.length === 0 && !SHOWN_EMPTY.has(zone)) continue;
     const cards = entries.flatMap(({ card, attached, paired }) => [card, ...attached, ...paired]);

@@ -2,7 +2,15 @@
 
 import { wordsNow, type Words } from "../../ui/words/index.ts";
 
-type Said = { name: string; title?: string; detail?: string; role?: string };
+type Said = { name: string; title?: string; detail?: string; role?: string; state?: ReadyState };
+
+/** Whether a card shown with another stands ready or exhausted (table-preview.ts, readyState). */
+export type ReadyState = "ready" | "exhausted";
+
+/** The tag a row or chip of the preview shows for that state: "Ready" or "Exhausted", or null for a card that never exhausts. */
+export function stateWord(card: Said, w: Words = wordsNow()): string | null {
+  return card.state === "exhausted" ? w.cpExhausted : card.state === "ready" ? w.cpReady : null;
+}
 
 /** The role of a quest stage defeated before the one shown (table-preview.ts). */
 export const EARLIER_STAGE = "Earlier stage";
@@ -29,8 +37,15 @@ export function listHeading(cards: readonly Said[], at: number, w: Words = words
   return at === 0 ? w.cpWithIt : w.cpCardAndWith;
 }
 
-/** A chip of the strip under an upright card: the name and role, an earlier stage with its place ("Stage 1B, Three is Company, Earlier stage"). */
-export function chipLabel(card: Said): string {
+/** A chip of the strip under an upright card: the name, role and state ("Steward of Gondor, Attachment, Ready"), an earlier stage with its place ("Stage 1B, Three is Company, Earlier stage"). */
+export function chipLabel(card: Said, w: Words = wordsNow()): string {
   if (isStage(card.role) && card.title) return `${card.title}, ${card.name}, ${card.role}`;
-  return card.role ? `${card.name}, ${card.role}` : card.name;
+  return [card.name, card.role, stateWord(card, w)].filter((part) => part != null && part !== "").join(", ");
+}
+
+/** What a row of the wide list says to a screen reader when its card has a state: its name, role and state ("Unexpected Courage, Attachment, Exhausted"); null without one, so the row's own words are its label. */
+export function rowLabel(card: Said, w: Words = wordsNow()): string | null {
+  const said = stateWord(card, w);
+  if (said == null) return null;
+  return [rowName(card), isStage(card.role) ? null : card.role, said].filter((part) => part != null && part !== "").join(", ");
 }

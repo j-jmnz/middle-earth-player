@@ -4,6 +4,7 @@ import type { D1Db } from "./env.ts";
 import { normalizeClaim, randomId, seal, sha256hex, unseal } from "./encode.ts";
 import { GRANT_MS, JOIN_MS, MAX_CLAIM_TRIES, STATE_MS } from "./limits.ts";
 import { isProvider, type Provider } from "./providers.ts";
+import { readPlace, type Place } from "./return-place.ts";
 
 export type ReturnKind = "web" | "app" | "poll";
 export const isReturnKind = (value: string | null): value is ReturnKind => value === "web" || value === "app" || value === "poll";
@@ -14,6 +15,8 @@ export interface PendingSignIn {
   returnKind: ReturnKind;
   /** The account the sign-in adds an identity to, for a link; null for a plain sign-in. */
   linkAccountId: string | null;
+  /** Where the browser goes back to in the app, from the fixed list of return-place.ts; null for the Saves page. */
+  place: Place | null;
 }
 
 /**
@@ -38,16 +41,17 @@ export async function openSealed(secret: string, value: string, tag: string): Pr
  * table and holds no row for ever; a row appears only when the provider's callback arrives with the state (`spendState`).
  */
 export async function sealState(secret: string, pending: PendingSignIn, now: number): Promise<string> {
-  return seal(secret, JSON.stringify({ t: "state", p: pending.provider, c: pending.challenge, k: pending.returnKind, l: pending.linkAccountId, e: now + STATE_MS }));
+  return seal(secret, JSON.stringify({ t: "state", p: pending.provider, c: pending.challenge, k: pending.returnKind, l: pending.linkAccountId, r: pending.place, e: now + STATE_MS }));
 }
 
 /** The sign-in a state belongs to. Null for a state that was not sealed here, was changed or expired; `spendState` says whether it was used already. */
 export async function openState(secret: string, state: string, now: number): Promise<PendingSignIn | null> {
   const row = await openSealed(secret, state, "state");
   if (!row) return null;
-  const { p, c, k, l, e } = row;
+  const { p, c, k, l, r, e } = row;
   if (typeof p !== "string" || !isProvider(p) || typeof c !== "string" || typeof k !== "string" || !isReturnKind(k) || (l !== null && typeof l !== "string") || typeof e !== "number" || e <= now) return null;
-  return { provider: p, challenge: c, returnKind: k, linkAccountId: l };
+  // A state sealed before places existed has no `r`; one that has it is read again through the list, so a changed value cannot be a place.
+  return { provider: p, challenge: c, returnKind: k, linkAccountId: l, place: readPlace(r) };
 }
 
 /**
@@ -59,17 +63,17 @@ export async function spendState(db: D1Db, state: string, now: number): Promise<
   return written.meta.changes === 1;
 }
 
-/** What the confirm page's Continue button posts: which app asks, the claim, and an expiry, sealed so only a page this server made holds it. */
-export async function sealGo(secret: string, kind: "app" | "poll", claim: string, now: number): Promise<string> {
-  return seal(secret, JSON.stringify({ t: "go", k: kind, c: claim, e: now + GRANT_MS }));
+/** What the confirm page's Continue button posts: which app asks, the claim, the place to return to and an expiry, sealed so only a page this server made holds it. */
+export async function sealGo(secret: string, kind: "app" | "poll", claim: string, place: Place | null, now: number): Promise<string> {
+  return seal(secret, JSON.stringify({ t: "go", k: kind, c: claim, r: place, e: now + GRANT_MS }));
 }
 
-/** The app kind and the claim of a confirm page's value, or null when it is not one, was changed or expired. */
-export async function openGo(secret: string, value: string, now: number): Promise<{ kind: "app" | "poll"; claim: string } | null> {
+/** The app kind, the claim and the place of a confirm page's value, or null when it is not one, was changed or expired. */
+export async function openGo(secret: string, value: string, now: number): Promise<{ kind: "app" | "poll"; claim: string; place: Place | null } | null> {
   const row = await openSealed(secret, value, "go");
   if (!row) return null;
-  const { k, c, e } = row;
-  return (k === "app" || k === "poll") && typeof c === "string" && typeof e === "number" && e > now ? { kind: k, claim: c } : null;
+  const { k, c, r, e } = row;
+  return (k === "app" || k === "poll") && typeof c === "string" && typeof e === "number" && e > now ? { kind: k, claim: c, place: readPlace(r) } : null;
 }
 
 /** `link` is a callback of a sign-in that asked to add an identity: nothing is added or joined until the grant is collected. */
@@ -146,5 +150,5 @@ export async function takeJoin(db: D1Db, ticket: string, intoAccountId: string, 
 
 /** Removes what expired, for the Worker's scheduled run. */
 export async function purgePending(db: D1Db, now: number): Promise<void> {
-  for (const table of ["spent_states", "grants", "links", "joins", "sessions"]) await db.prepare(`DELETE FROM ${table} WHERE expires_at <= ?`).bind(now).run();
+  for (const table of ["spent_states", "grants", "links", "joins", "sessions", "room_tickets"]) await db.prepare(`DELETE FROM ${table} WHERE expires_at <= ?`).bind(now).run();
 }

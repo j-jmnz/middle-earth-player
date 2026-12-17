@@ -33,7 +33,7 @@ import { topmostMatching } from "./topmost.ts";
 import { hasKeyword, isPlayerCardEffect, modifiedStat, playerCardEffectCanChoose, shieldedSeat, sourcePrinted, uniqueBlocked } from "../core/keywords.ts";
 import { flaggedByClass } from "../core/holder-classes.ts";
 import { cardTypeOf, isCharacterType, isQuestCardType, isSideQuestType, isPlayerType, printedOf } from "../core/printed.ts";
-import { activeFor, firstPlayerFor, headOf, sharedStaging, sharing } from "../families/breaking/areas.ts";
+import { activeFor, firstPlayerFor, headOf, sharedStaging, sharing, stagingOf } from "../families/breaking/areas.ts";
 import { breakingPickMatches } from "../families/breaking/attack.ts";
 import type { ScenarioState } from "../core/state.ts";
 import { flagged, heldAmount, inPlay, isExhausted, livingSeats } from "../core/state.ts";
@@ -89,7 +89,7 @@ export type PickContext = {
 export function seatsOf(state: ScenarioState, spec: PickSpec, asking: number): number[] {
   if (spec.control === "you") return [asking];
   // "At this stage": the chooser's own once stages are separate (mec109.multiple-staging-areas).
-  if (spec.atStage && state.separate) return sharing(state, asking);
+  if ((spec.atStage || spec.atSourceStage) && state.separate) return sharing(state, asking);
   if (spec.otherArea === true && state.separate) return livingSeats(state).filter((seat) => headOf(state, seat) !== headOf(state, asking));
   if (spec.control === "other") return livingSeats(state).filter((seat) => seat !== asking);
   return livingSeats(state);
@@ -99,7 +99,7 @@ export function seatsOf(state: ScenarioState, spec: PickSpec, asking: number): n
 // seat's (`stagingArea`, families/breaking/areas.ts).
 function stagingFor(state: ScenarioState, spec: PickSpec, asking: number): readonly string[] {
   if (!state.separate || spec.stagingArea === "any") return state.staging;
-  return spec.stagingArea === "shared" ? sharedStaging(state) : (state.seats[asking]?.staging ?? []);
+  return spec.stagingArea === "shared" ? sharedStaging(state) : state.siege ? stagingOf(state, asking) : (state.seats[asking]?.staging ?? []);
 }
 
 // The cards a filter starts from: its zone group and whose cards they are.
@@ -124,7 +124,7 @@ function pool(state: ScenarioState, spec: PickSpec, asking: number, ctx: ReduceC
   // The quest cards in play (families/quest/quest-card.ts).
   if (spec.questCard) return questCardPool(state, asking, ctx);
   // The captured cards (families/captured/values.ts), the cards of the riddle area (families/riddles/area.ts), every card in play of any kind (families/angmar/reanimate/pick.ts) and the cards of a loot pile (families/eorl/loot-pick.ts) a pick starts from.
-  const familial = spec.captured || spec.riddleArea || spec.allInPlay || spec.lootPile ? familyPool(state, spec, asking, sourceId, ctx) : null;
+  const familial = spec.captured || spec.riddleArea || spec.allInPlay || spec.lootPile || spec.atAnyStage || spec.atSourceStage ? familyPool(state, spec, asking, sourceId, ctx) : null;
   if (familial) return familial;
   // The Uruk-hai's Captives, alone or among the heroes (families/captives).
   if (spec.captive === "only" || spec.captive === "free") return captiveIds(state, spec.captive, ctx.cards);
@@ -243,7 +243,9 @@ export function matchesPick(state: ScenarioState, id: string, plain: PickSpec, a
   const spheres = spec.sphere || spec.spheres || spec.nonNeutral || spec.exceptSphere ? spheresOf(state, id, printed.sphere, ctx) : [];
   if (spec.sphere && !spheres.includes(spec.sphere)) return false;
   if (spec.spheres && !spheres.some((sphere) => spec.spheres?.includes(sphere))) return false;
-  if (spec.printedIcon && !(printed.type === "hero" && printed.sphere != null && shownSphere(state, id, printed.sphere, ctx) === spec.printedIcon)) return false;
+  // The icon is the one printed on the card, whatever its printed card type: an ally that has gained the hero card type (Prince Imrahil, 145005:A:1) counts with its printed
+  // sphere once it is a hero, which `type` checks (ruling 3.208 on Caldara, 06107:A:1).
+  if (spec.printedIcon && !(printed.sphere != null && shownSphere(state, id, printed.sphere, ctx) === spec.printedIcon)) return false;
   if (spec.nonNeutral && !spheres.some((sphere) => sphere !== "neutral")) return false;
   if (spec.exceptSphere && spheres.some((sphere) => [spec.exceptSphere].flat().includes(sphere))) return false;
   if (spec.cardType && printed.type !== spec.cardType) return false;

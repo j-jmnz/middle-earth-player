@@ -1,0 +1,512 @@
+{
+  "Title": "The Siege of Erebor",
+  "Slug": "The-Siege-of-Erebor",
+  "Product": "The Siege of Erebor",
+  "Number": 3,
+  "QuestCards": [
+    {
+      "Title": "The Siege of Erebor",
+      "Slug": "The-Siege-of-Erebor-TSoE",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Siege-of-Erebor/The-Siege-of-Erebor-1A.png",
+        "Stats": {
+          "StageNumber": "1A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Setup: Create 4 \u201Cstages\u201D from right (east) to left (west), and create a staging area in each. Assign the main quest cards 2A, 3A, 4A, and 5A to the stages from east to west, in that order (so that The Eastern Defenses is assigned to the eastmost stage). Resolve the \u201Cwhen revealed\u201D effects on quest cards 2A, 3A, 4A, and 5A, in that order, and then turn them over. Then, turn this card over.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Siege-of-Erebor/The-Siege-of-Erebor-1B.png",
+        "Stats": {
+          "StageNumber": "1B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Reveal 1 PerPlayer encounter cards. Then, remove this card from the game.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "\u201CWhen you think of the great Battle of the Pelennor, do not forget the battles in Dale and the valour of Durin\u2019s Folk. Think of what might have been. Dragon-fire and savage swords in Eriador! There might be no Queen in Gondor.\u201D \u2014Gandalf, The Return of the King"
+      },
+      "CardSet": "The Siege of Erebor",
+      "EncounterInfo": {
+        "EncounterSet": "The Siege of Erebor",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [],
+        "StageNumber": 1,
+        "StageLetter": "A"
+      },
+      "Number": 1,
+      "Quantity": 1,
+      "Artist": "Midjourney",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "The Eastern Defenses",
+      "Slug": "The-Eastern-Defenses-TSoE",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Siege-of-Erebor/The-Eastern-Defenses-2A.png",
+        "Stats": {
+          "StageNumber": "2A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Put Hold the North and Eastern Assault (Normal side faceup) into play in their own area, outside of the 4 stages. If you are playing in easy mode, flip Eastern Assault to its Easy side.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "At the same time as the great armies besieged Minas Tirith\u2026"
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Siege-of-Erebor/The-Eastern-Defenses-2B.png",
+        "Stats": {
+          "StageNumber": "2B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Response: After the players quest successfully at this stage, each player at this stage may draw 1 card.\nForced: After The Eastern Defenses is added to the victory display, reveal 2 encounter cards.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "A great pallisade protects the verdant farmlands to the east."
+      },
+      "CardSet": "The Siege of Erebor",
+      "EncounterInfo": {
+        "EncounterSet": "The Siege of Erebor",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [],
+        "StageNumber": 2,
+        "StageLetter": "A"
+      },
+      "Number": 2,
+      "Quantity": 1,
+      "Artist": "Midjourney",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "The Riverlands",
+      "Slug": "The-Riverlands-TSoE",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Siege-of-Erebor/The-Riverlands-3A.png",
+        "Stats": {
+          "StageNumber": "3A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Make 1 copy of The Desolation of Smaug this stage\u2019s active location.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "\u2026a host of the allies of Sauron that had long threatened the borders of King Brand crossed the River Carnen\u2026"
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Siege-of-Erebor/The-Riverlands-3B.png",
+        "Stats": {
+          "StageNumber": "3B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Response: After the players quest successfully at this stage, choose a main quest and heal 1 damage from it.\nForced: After The Riverlands is added to the victory display, each player in the game discards the ally they control with the highest printed cost.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "Many settlements dot the shores of the Celduin River and its tributaries."
+      },
+      "CardSet": "The Siege of Erebor",
+      "EncounterInfo": {
+        "EncounterSet": "The Siege of Erebor",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [],
+        "StageNumber": 3,
+        "StageLetter": "A"
+      },
+      "Number": 3,
+      "Quantity": 1,
+      "Artist": "Midjourney",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "Dale",
+      "Slug": "Dale-TSoE",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Siege-of-Erebor/Dale-4A.png",
+        "Stats": {
+          "StageNumber": "4A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: If there is only 1 player in the game, add 1 Iron Hills Reinforcements to this stage\u2019s staging area. If there are 4 players in the game, add 1 City Walls to this stage\u2019s staging area.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "\u2026and Brand was driven back to Dale. There he had the aid of the Dwarves of Erebor; and there was a great battle at the Mountain\u2019s feet\u2026"
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Siege-of-Erebor/Dale-4B.png",
+        "Stats": {
+          "StageNumber": "4B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "During the quest phase, characters at this stage get \u002B1 Attack.\nResponse: After the players quest successfully at this stage, either deal 4 damage to an enemy at this stage, or deal 2 damage to an enemy at any stage.\nForced: After Dale is added to the victory display, each player in the game discards 1 hero they control. Until the end of the game, heroes cannot be healed or leave a player\u2019s discard pile.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "The great city of Dale rests at the foot of the Lonely Mountain."
+      },
+      "CardSet": "The Siege of Erebor",
+      "EncounterInfo": {
+        "EncounterSet": "The Siege of Erebor",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [],
+        "StageNumber": 4,
+        "StageLetter": "A"
+      },
+      "Number": 4,
+      "Quantity": 1,
+      "Artist": "Midjourney",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "Erebor",
+      "Slug": "Erebor-TSoE",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Siege-of-Erebor/Erebor-5A.png",
+        "Stats": {
+          "StageNumber": "5A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Set Gate of Erebor aside, out of play. If there are 1 or 2 players in the game, add 1 Iron Hills Reinforcements to this stage\u2019s staging area. Remove all remaining copies of Iron Hills Reinforcements in the encounter deck from the game and shuffle the encounter deck.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "\u2026and many, both Dwarves and Men, took refuge in Erebor, and there withstood a siege. \u2014The Return of the King"
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Siege-of-Erebor/Erebor-5B.png",
+        "Stats": {
+          "StageNumber": "5B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "During the quest phase, characters at this stage get \u002B1 Defense.\nResponse: After the players quest successfully at this stage, add Gate of Erebor to this stage\u2019s staging area.\nForced: When Erebor is abandoned, the players lose the game.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "The Dwarvish stronghold of Erebor lies deep within the mountain."
+      },
+      "CardSet": "The Siege of Erebor",
+      "EncounterInfo": {
+        "EncounterSet": "The Siege of Erebor",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [],
+        "StageNumber": 5,
+        "StageLetter": "A"
+      },
+      "Number": 5,
+      "Quantity": 1,
+      "Artist": "Midjourney",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    }
+  ],
+  "ScenarioCards": [
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "Balchoth Avenger",
+      "Slug": "Balchoth-Avenger-TSoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "City Gates",
+      "Slug": "City-Gates-TSoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "City Streets",
+      "Slug": "City-Streets-TSoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "City Walls",
+      "Slug": "City-Walls-TSoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "Dale Besieger",
+      "Slug": "Dale-Besieger-TSoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "Driven by the Eye",
+      "Slug": "Driven-by-the-Eye-TSoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "Easterling Archer",
+      "Slug": "Easterling-Archer-TSoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "Easterling Supply Camp",
+      "Slug": "Easterling-Supply-Camp-TSoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "Eastern Assault (Easy)",
+      "Slug": "Eastern-Assault-Easy-TSoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "Eastern Assault (Normal)",
+      "Slug": "Eastern-Assault-Normal-TSoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "Eaves of Mirkwood",
+      "Slug": "Eaves-of-Mirkwood-TSoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "Erebor Besieger",
+      "Slug": "Erebor-Besieger-TSoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "Esgaroth",
+      "Slug": "Esgaroth-TSoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "Fight or Flight",
+      "Slug": "Fight-or-Flight-TSoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "Flanked!",
+      "Slug": "Flanked-TSoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "Focused Onslaught",
+      "Slug": "Focused-Onslaught-TSoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "Gate of Erebor",
+      "Slug": "Gate-of-Erebor-TSoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "Hold the North",
+      "Slug": "Hold-the-North-TSoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "Iron Hills Reinforcements",
+      "Slug": "Iron-Hills-Reinforcements-TSoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "Lonely Mountain Armoury",
+      "Slug": "Lonely-Mountain-Armoury-TSoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "News from the South",
+      "Slug": "News-from-the-South-TSoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "Ravenhill",
+      "Slug": "Ravenhill-TSoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "Rh\u00FBn Rearguard",
+      "Slug": "Rhun-Rearguard-TSoE",
+      "NormalQuantity": 4,
+      "EasyQuantity": 4,
+      "NightmareQuantity": 4
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "Rh\u00FBn Vanguard",
+      "Slug": "Rhun-Vanguard-TSoE",
+      "NormalQuantity": 4,
+      "EasyQuantity": 4,
+      "NightmareQuantity": 4
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "The Desolation of Smaug",
+      "Slug": "The-Desolation-of-Smaug-TSoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "The North Burns",
+      "Slug": "The-North-Burns-TSoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "The River Running",
+      "Slug": "The-River-Running-TSoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "Treasure Hoard",
+      "Slug": "Treasure-Hoard-TSoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Siege of Erebor",
+      "Title": "Wainriders",
+      "Slug": "Wainriders-TSoE",
+      "NormalQuantity": 4,
+      "EasyQuantity": 4,
+      "NightmareQuantity": 4
+    }
+  ]
+}

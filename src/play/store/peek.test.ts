@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fixtureDefinition } from "../../rules/core/test-fixture.ts";
 import { blankScenario, withSeat } from "../../rules/core/state.ts";
 
-import { dialSpeech, dialTap, NO_DRAG, NO_HIGHLIGHT, NO_TARGETS, peekSeat, peekWords, seatDial } from "./peek.ts";
+import { dialSpeech, dialTap, handHidden, keptPeek, NO_DRAG, NO_HIGHLIGHT, NO_TARGETS, peekSeat, peekWords, seatDial } from "./peek.ts";
 import { onScrubCancel, scrubMoved, scrubOpen } from "../canvas/scrub-open.ts";
 import { twoHanded } from "./seat-fixture.ts";
 import { createTableStore } from "./store.ts";
@@ -84,6 +84,47 @@ describe("the banner words", () => {
     expect(peekWords(state, null)).toBeNull();
     expect(peekWords(state, 0)).toBeNull();
     expect(peekWords(solo, 1)).toBeNull();
+  });
+});
+
+describe("Open hands at an online table", () => {
+  it("leaves the other player's hand undrawn unless the table's option is on, and hides nothing in local play", () => {
+    expect(handHidden(0, 1, false)).toBe(true);
+    expect(handHidden(0, 1, true)).toBe(false);
+    expect(handHidden(0, 0, false)).toBe(false);
+    expect(handHidden(null, 1, false)).toBe(false);
+    expect(handHidden(null, 0, true)).toBe(false);
+  });
+
+  it("says in the peek banner that the hand is open, only while the option is on", () => {
+    const names = ["Aragorn", "Gimli"];
+    // Open hands off: the hand is not drawn, so the banner says how many cards it holds.
+    expect(peekWords(state, 1, 0, names)).toEqual({ text: "Viewing Gimli's area \u00B7 Gimli's hand \u00B7 3 cards", back: "Back to your area" });
+    expect(peekWords(state, 1, 0, names, false)?.text).toBe("Viewing Gimli's area \u00B7 Gimli's hand \u00B7 3 cards");
+    expect(peekWords(state, 1, 0, names, true)).toEqual({ text: "Viewing Gimli's area \u00B7 Open hands", back: "Back to your area" });
+    // Local play names no home seat, and its banner is the same with the flag on.
+    expect(peekWords(state, 1, undefined, undefined, true)?.text).toBe("Viewing Player 2 \u00B7 Player 1 is acting");
+  });
+
+  it("hides both hands from a spectator unless the option is on, and names the home seat in the way back", () => {
+    expect(handHidden(0, 0, false, true)).toBe(true);
+    expect(handHidden(0, 1, false, true)).toBe(true);
+    expect(handHidden(0, 0, true, true)).toBe(false);
+    expect(handHidden(0, 1, true, true)).toBe(false);
+    const names = ["Aragorn", "Gimli"];
+    expect(peekWords(state, 1, 0, names, false, true)).toEqual({ text: "Viewing Gimli's area \u00B7 Gimli's hand \u00B7 3 cards", back: "Back to Aragorn's area" });
+  });
+
+  it("keeps the option as UI-only state: it moves nothing in the game and a repeat changes nothing", () => {
+    const store = createTableStore({ ctx, game: state });
+    expect(store.getState().openHands).toBe(false);
+    const before = store.getState();
+    store.getState().setOpenHands(true);
+    expect(store.getState().openHands).toBe(true);
+    expect(store.getState().game).toBe(before.game);
+    const now = store.getState();
+    store.getState().setOpenHands(true);
+    expect(store.getState()).toBe(now);
   });
 });
 
@@ -173,5 +214,29 @@ describe("a peek while a hand scrub is open", () => {
     peekTo(store, null);
     expect(cancel).toHaveBeenCalledTimes(1);
     expect(store.getState().viewedSeat).toBeNull();
+  });
+});
+
+// What a move that comes in does to the peek (docs/design-system-table.md, Peeking at the other seat): local play ends it, an online table keeps it.
+describe("keptPeek", () => {
+  const at = { online: true, spectating: false, viewed: 1, waited: true, waits: false, back: false };
+
+  it("ends the peek in local play", () => {
+    expect(keptPeek({ ...at, online: false })).toBeNull();
+  });
+
+  it("keeps the look through every move at an online table", () => {
+    expect(keptPeek(at)).toBe(1);
+    expect(keptPeek({ ...at, viewed: null })).toBeNull();
+  });
+
+  it("brings the player back only when the setting is on and the decision comes to them", () => {
+    expect(keptPeek({ ...at, back: true })).toBeNull();
+    expect(keptPeek({ ...at, back: true, waited: false })).toBe(1);
+    expect(keptPeek({ ...at, back: true, waits: true })).toBe(1);
+  });
+
+  it("keeps a spectator's look whatever the setting", () => {
+    expect(keptPeek({ ...at, spectating: true, back: true })).toBe(1);
   });
 });

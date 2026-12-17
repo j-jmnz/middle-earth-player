@@ -6,9 +6,11 @@ import { offerLinkHint, offerLinkLabel, offerTitle } from "../../ui/update/offer
 import { wordsNow, type Words } from "../../ui/words/index.ts";
 
 /** What the menu needs of the table's navigation: the word the table's back control names the screen it leads to. */
-export type MenuNav = { backLabel: string; backAccessibilityLabel: string };
+// `online`: an online table, whose Leave row only goes back (the game stays open for both players) and whose Resign is a request the other player must agree to. `hands` (online only): the table's Open hands option as it is now; it adds the row that asks to change it.
+// `spectators` (online only, a seat): the label of the row that opens the list of spectators and the switch that asks to change the option. `watching` (online only): this device watches the table, so the menu has no Open hands, Spectators, Pauses, Copy game state or Resign row, and its Leave row says Stop watching.
+export type MenuNav = { backLabel: string; backAccessibilityLabel: string; online?: true; hands?: boolean; spectators?: string; watching?: true };
 
-export type MenuItemId = "update" | "leave" | "log" | "setAside" | "rules" | "booklet" | "setup" | "stops" | "settings" | "debug" | "resign";
+export type MenuItemId = "update" | "leave" | "log" | "setAside" | "rules" | "booklet" | "setup" | "stops" | "settings" | "debug" | "hands" | "spectators" | "resign";
 
 export type MenuItem = {
   id: MenuItemId;
@@ -47,6 +49,17 @@ export function menuItems(nav: MenuNav, without?: readonly MenuItemId[], update?
   const rows: MenuItem[] = [
     ...offer,
     { id: "log", testID: "log-open", label: w.menuLog, accessibilityLabel: w.a11yRoundLog, icon: null },
+    // The online rows come straight after Log, so a short screen's menu shows them before it scrolls (Open hands, Spectators).
+    // An online table's Open hands option: turning it off applies at once, turning it on asks the other player (the room's proposal; docs/architecture.md, Room server).
+    ...(nav.hands === undefined
+      ? []
+      : [
+          nav.hands
+            ? { id: "hands" as const, testID: "hands-open", label: w.menuHandsOff, accessibilityLabel: w.menuHandsOff, accessibilityHint: w.a11yHandsOffHint, icon: null }
+            : { id: "hands" as const, testID: "hands-open", label: w.menuHandsOn, accessibilityLabel: w.menuHandsOn, accessibilityHint: w.a11yHandsOnHint, icon: null },
+        ]),
+    // The spectators of an online table, for a seat: who watches, with Remove, and the option's switch (docs/design-system.md, Online play).
+    ...(nav.spectators === undefined ? [] : [{ id: "spectators" as const, testID: "spectators-open", label: nav.spectators, accessibilityLabel: nav.spectators.replace(" \u00B7 ", ": "), accessibilityHint: w.a11ySpectatorsHint, icon: null }]),
     // The set-aside cards the players may read, and how many lie facedown (reading-panels.tsx, SetAsideList). The count is the list's, so a hidden card adds one and no name.
     { id: "setAside", testID: "set-aside-open", label: w.menuSetAside(setAside), accessibilityLabel: w.a11ySetAside(setAside), accessibilityHint: w.a11ySetAsideHint, icon: null },
     { id: "rules", testID: "rules-open", label: w.menuRules, accessibilityLabel: w.a11yLookUpRule, icon: null },
@@ -59,18 +72,22 @@ export function menuItems(nav: MenuNav, without?: readonly MenuItemId[], update?
     // Bug report tools (docs/design-system.md, Settings): the whole game as JSON on the clipboard, for a bug report. The table leaves the row out while the setting is off.
     { id: "debug", testID: "debug-copy", label: w.menuDebug, accessibilityLabel: w.a11yCopyState, accessibilityHint: w.a11yCopyStateHint, icon: null },
     // Gives the scenario up: the game is lost and its outcome opens (the table asks first). Danger, like Leave the table.
-    { id: "resign", testID: "resign-open", label: w.menuResign, accessibilityLabel: w.a11yResign, accessibilityHint: w.a11yResignHint, icon: null, tone: "danger" },
+    nav.online
+      ? { id: "resign", testID: "resign-open", label: w.menuAskResign, accessibilityLabel: w.a11yAskResign, accessibilityHint: w.a11yAskResignHint, icon: null, tone: "danger" }
+      : { id: "resign", testID: "resign-open", label: w.menuResign, accessibilityLabel: w.a11yResign, accessibilityHint: w.a11yResignHint, icon: null, tone: "danger" },
     {
       id: "leave",
       testID: "table-back",
-      label: w.menuLeave,
-      accessibilityLabel: `${w.menuLeave}. ${nav.backAccessibilityLabel}`,
-      accessibilityHint: w.a11yGameSaved,
+      label: nav.watching ? w.menuStopWatching : w.menuLeave,
+      accessibilityLabel: nav.watching ? w.a11yStopWatching : `${w.menuLeave}. ${nav.backAccessibilityLabel}`,
+      accessibilityHint: nav.watching ? w.a11yLeavesTable : nav.online ? w.a11yTableStaysOpen : w.a11yGameSaved,
       icon: null,
       glyph: "leave",
       tone: "danger",
     },
   ];
   const left = setAside > 0 ? rows : rows.filter((row) => row.id !== "setAside");
-  return without ? left.filter((row) => !without.includes(row.id)) : left;
+  // A spectator holds no seat: nothing that asks the other player, ends the game or copies hidden cards is theirs.
+  const watcher = nav.watching ? left.filter((row) => row.id !== "resign" && row.id !== "debug" && row.id !== "stops") : left;
+  return without ? watcher.filter((row) => !without.includes(row.id)) : watcher;
 }

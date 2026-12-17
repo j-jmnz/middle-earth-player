@@ -231,8 +231,8 @@ function entriesOf(game: ScenarioState, ids: readonly string[], pairs: ReturnTyp
   const entries: ZoneEntry[] = [];
   // The Captives in play, read once for the zone (none in every game but The Uruk-hai's): the zone's cards then ask this list, not every card of the game.
   const held = ids.length > 0 ? captivesOf(game) : EMPTY;
-  // The cards captured underneath each host in Escape from Mount Gram, drawn facedown under it (mec108.captured-cards); none in any other game.
-  const captured = ids.length > 0 && game.capture != null ? capturedByHost(game) : null;
+  // The cards captured underneath each host (Escape from Mount Gram, the ally under The Lockholes), drawn facedown under it (mec108.captured-cards); none in any other game.
+  const captured = ids.length > 0 ? capturedByHost(game) : null;
   for (const id of ids) {
     const card = game.cards[id];
     if (!card) continue;
@@ -381,10 +381,10 @@ export function questSeat(game: ScenarioState): number | undefined {
 /**
  * The seat the table draws: the seat the player is peeking at (`viewed`, a UI-only choice of the table store; peek.ts), else the
  * acting seat, so a two-handed game follows the decision. A peek changes what is drawn and nothing else: whatever picks, pays or
- * sends reads `actingSeat`.
+ * sends reads `actingSeat`. At an online table `home` is the player's own seat and stands where the acting seat does.
  */
-export function shownSeat(game: ScenarioState, viewed: number | null): number {
-  return viewed != null && viewed >= 0 && viewed < game.seatCount ? viewed : actingSeat(game);
+export function shownSeat(game: ScenarioState, viewed: number | null, home?: number | null): number {
+  return viewed != null && viewed >= 0 && viewed < game.seatCount ? viewed : (home ?? actingSeat(game));
 }
 
 /**
@@ -405,13 +405,15 @@ export function inspectTargets(game: ScenarioState, cardId: string): readonly st
  * Whether a card is drawn whole on the table the seat sees, a full target for a tap: in staging, the active location or the
  * quest (the seat's own once stages are separate); in the seat's hand, heroes, play area or engagement area; fighting one of its enemies; or the top of its deck when
  * the rules let it be played from there. A card `folded` into a row's stack (row-fold.ts) is not. An attachment or a shadow card only peeks out under its host, so a choice among
- * them is made on a panel's tiles instead.
+ * them is made on a panel's tiles instead, unless the Avatars look draws the attachment as a diamond (`avatarAttached`) that opens a row of them over its host.
  */
-export function onTableFor(game: ScenarioState, seat: number, folded?: ReadonlySet<string>): (cardId: string) => boolean {
+export function onTableFor(game: ScenarioState, seat: number, folded?: ReadonlySet<string>, avatarAttached?: (cardId: string) => boolean): (cardId: string) => boolean {
   const fighting = fightingIds(game, seat);
-  return (cardId) => {
+  const onTable = (cardId: string): boolean => {
     const card = game.cards[cardId];
     if (!card) return false;
+    // In the Avatars look an attachment is a diamond on its host and opens in a row over it (layout/avatar-fan.ts): it is on the table when its host is.
+    if (card.host != null && avatarAttached?.(cardId) === true) return onTable(card.host);
     // A card folded into a row's stack is not drawn whole (row-fold.ts): a pick that reaches it opens as the choice tray.
     if (folded?.has(cardId)) return false;
     if (fighting.has(cardId)) return true;
@@ -441,6 +443,7 @@ export function onTableFor(game: ScenarioState, seat: number, folded?: ReadonlyS
         return false;
     }
   };
+  return onTable;
 }
 
 const LOOKED = new WeakMap<object, readonly CardInstance[]>();

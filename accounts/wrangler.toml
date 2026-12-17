@@ -2,8 +2,10 @@
 # which applies the migrations and runs wrangler deploy from this folder. Only the release workflow deploys the public server (docs/releasing.md, Web app).
 #
 # Bindings besides D1 and R2: BOT, the service binding to the bot's Worker, on the production server only (see [[env.production.services]]). The test target has none: it never posts to the project's Discord server,
-# and a post there answers `unavailable`. Secrets (wrangler secret put <NAME> [--env production]; the values are never in this file): GOOGLE_CLIENT_SECRET, DISCORD_CLIENT_SECRET, GRANT_KEY (a long random string that seals
-# the sign-in's label while the app collects it) and FEATS_READ_KEY (a long random string; on production the same value as the bot's ACCOUNTS_READ_KEY, which the bot's /feats command reads an account's feats with; the test target has its own value, no bot reads it).
+# and a post there answers `unavailable`. STATS, the service binding to the stats Worker's `Ingest` class (stats/ingest.ts), on both targets, each to the stats Worker of its own target (the test target's games go to the
+# stats test database, never to the permanent one). Unbound, an upload's games are not read (accounts/save-games.ts). Secrets (wrangler secret put <NAME> [--env production]; the values are never in this file): GOOGLE_CLIENT_SECRET, DISCORD_CLIENT_SECRET, GRANT_KEY (a long random string that seals
+# the sign-in's label while the app collects it) and FEATS_READ_KEY (a long random string; on production the same value as the bot's ACCOUNTS_READ_KEY, which the bot's /feats command reads an account's feats with; the test target has its own value, no bot reads it), MODERATION_KEY (on production the same value as the bot's ACCOUNTS_MODERATION_KEY; /bot/moderate places and lifts chat and play bans with it), BAN_KEY (a long random string that hashes a banned sign-in; keep it, or every ban is lost; docs/discord-issues.md, Set the moderation channel and key) and OWNER_DISCORD_ID (the owner's Discord user id: the one Discord account /owner/stats shows the statistics to; unset, that page answers 503).
+# The Worker also exports `RoomDesk` (accounts/room-desk.ts), an RPC class for the room server's service binding. Nothing binds it yet: the room server's Worker does not exist, and a binding to a Worker that does not exist fails the deploy.
 # The user creates the databases and buckets named below before the first deploy and puts each database id here (docs/development.md, The account server on Cloudflare).
 name = "middle-earth-accounts"
 main = "worker.ts"
@@ -35,6 +37,13 @@ migrations_dir = "migrations"
 [[r2_buckets]]
 binding = "SAVES"
 bucket_name = "ringsplayer-saves-test"
+
+# The stats Worker (stats/wrangler.toml, `name`; its RPC class Ingest, stats/ingest.ts) stores the games of an online save as anonymous rows (docs/architecture.md, Accounts and Statistics). Deploy it before this server:
+# a binding to a Worker that does not exist fails the deploy.
+[[services]]
+binding = "STATS"
+service = "middle-earth-stats"
+entrypoint = "Ingest"
 
 # Once a day: deletes the sign-ins, codes and sessions that expired, the counts of ended windows and the safety copies past their time.
 [triggers]
@@ -77,3 +86,9 @@ bucket_name = "ringsplayer-saves"
 binding = "BOT"
 service = "middle-earth-issues"
 entrypoint = "FeatPoster"
+
+# The permanent stats Worker (stats/wrangler.toml, `[env.production]` name).
+[[env.production.services]]
+binding = "STATS"
+service = "ringsplayer-stats"
+entrypoint = "Ingest"

@@ -59,3 +59,25 @@ export const answersAsServer = (status: number): boolean => status === 401;
 
 /** The arguments after `wrangler` that apply the migrations of `accounts/migrations` to the target's D1 database, which Wrangler tracks, so a migration is applied once. */
 export const migrateArgs = (target: Target): string[] => ["d1", "migrations", "apply", DB_BINDING, "--remote", ...(target === "production" ? ["--env", "production"] : [])];
+
+/**
+ * The configuration text with the target's `STATS` service binding removed (the `[[services]]` or `[[env.production.services]]` table whose `binding` is `STATS`), or the text unchanged when the target has none.
+ * A deploy of a binding to a Worker that does not exist fails, and the account server reads no games without the binding (accounts/save-games.ts), so a target whose stats Worker is not deployed takes this text.
+ */
+export function withoutStatsBinding(toml: string, target: Target): string {
+  const header = target === "production" ? "[[env.production.services]]" : "[[services]]";
+  const lines = toml.split("\n");
+  const out: string[] = [];
+  let at = 0;
+  while (at < lines.length) {
+    const line = lines[at] ?? "";
+    let end = at + 1;
+    while (line.trim() === header && end < lines.length && lines[end]?.trim() !== "" && !/^\s*\[/.test(lines[end] ?? "")) end += 1;
+    if (line.trim() === header && lines.slice(at, end).some((row) => /^\s*binding\s*=\s*"STATS"/.test(row))) at = end;
+    else {
+      out.push(line);
+      at += 1;
+    }
+  }
+  return out.join("\n");
+}

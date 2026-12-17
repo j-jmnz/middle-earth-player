@@ -6,8 +6,11 @@ import { app, BrowserWindow, ipcMain, net, screen, session, shell, type IpcMainE
 
 import { registerAppScheme, serveApp } from "./app-protocol.ts";
 import { createFanMadeStore, languageAddress, LANGUAGE_ABSENT, officialAddress, type FetchLike } from "./fan-made.ts";
-import { APP_NAME, APP_URL, CHANNEL_CHANGED, CHANNEL_FAN_MADE_FETCH, CHANNEL_FAN_MADE_FREE, CHANNEL_FAN_MADE_HELD, CHANNEL_FAN_MADE_REMOVE, CHANNEL_FULL_SCREEN_CHANGED, CHANNEL_FULL_SCREEN_GET, CHANNEL_FULL_SCREEN_SET, CHANNEL_GET, CHANNEL_LANGUAGE_FETCH, CHANNEL_LANGUAGE_FREE, CHANNEL_LANGUAGE_HELD, CHANNEL_LANGUAGE_REMOVE, CHANNEL_PICTURES_FETCH, CHANNEL_PICTURES_FREE, CHANNEL_PICTURES_HELD, CHANNEL_PICTURES_REMOVE, MIN_HEIGHT, MIN_WIDTH, USER_DATA_DIR } from "./identity.ts";
+import { APP_NAME, APP_URL, CHANNEL_UPDATE_APPLY, CHANNEL_UPDATE_CHANGED, CHANNEL_UPDATE_CHECK, CHANNEL_UPDATE_STATE, CHANNEL_CHANGED, CHANNEL_FAN_MADE_FETCH, CHANNEL_FAN_MADE_FREE, CHANNEL_FAN_MADE_HELD, CHANNEL_FAN_MADE_REMOVE, CHANNEL_FULL_SCREEN_CHANGED, CHANNEL_FULL_SCREEN_GET, CHANNEL_FULL_SCREEN_SET, CHANNEL_GET, CHANNEL_LANGUAGE_FETCH, CHANNEL_LANGUAGE_FREE, CHANNEL_LANGUAGE_HELD, CHANNEL_LANGUAGE_REMOVE, CHANNEL_PICTURES_FETCH, CHANNEL_PICTURES_FREE, CHANNEL_PICTURES_HELD, CHANNEL_PICTURES_REMOVE, MIN_HEIGHT, MIN_WIDTH, USER_DATA_DIR } from "./identity.ts";
 import { installMenu } from "./menu.ts";
+import { FULL_PICTURES } from "./pictures.ts";
+import { activeRoot, createUpdater } from "./updates.ts";
+import { UPDATE_PUBLIC_KEY } from "./update-key.ts";
 import { allowExternal, allowNavigation, allowPermission, allowRequest, DEV_ORIGIN, isSha256 } from "./policy.ts";
 import { loadWindowState, saveWindowState } from "./window-state.ts";
 
@@ -21,9 +24,30 @@ registerAppScheme();
 
 // The export sits beside the bundle in a checkout (desktop/build/web; the smoke test points MIDDLE_EARTH_PLAYER_WEB_ROOT at its seeded one), and in resources/web in an
 // installed app (electron-builder's extraResources), which nothing overrides.
-const webRoot = app.isPackaged ? path.join(process.resourcesPath, "web") : (process.env["MIDDLE_EARTH_PLAYER_WEB_ROOT"] ?? path.join(__dirname, "..", "web"));
+const installedRoot = app.isPackaged ? path.join(process.resourcesPath, "web") : (process.env["MIDDLE_EARTH_PLAYER_WEB_ROOT"] ?? path.join(__dirname, "..", "web"));
+// A downloaded update the player applied (desktop/updates.ts) is served in the installer's place, and only a whole one later than this app; the installer's export is the fallback.
+const updateDir = path.join(app.getPath("userData"), "update");
+// A full installer (desktop/pictures.ts) takes no update and always serves its own export, so an update a lean install applied before is never served in its place.
+const updateKey = dev || FULL_PICTURES ? "" : UPDATE_PUBLIC_KEY;
+const webRoot = updateKey !== "" ? (activeRoot(updateDir, app.getVersion(), updateKey) ?? installedRoot) : installedRoot;
 
 let window: BrowserWindow | null = null;
+
+// The update: the shell asks, checks and downloads; the page reads the state and applies on the player's tap.
+const updater = createUpdater({
+  dir: updateDir,
+  running: app.getVersion(),
+  publicKey: updateKey,
+  fetch: async (url, signal) => {
+    const response = await net.fetch(url, { signal });
+    return { status: response.status, bytes: async () => new Uint8Array(await response.arrayBuffer()) };
+  },
+  onChange: (state) => window?.webContents.send(CHANNEL_UPDATE_CHANGED, state),
+  relaunch: () => {
+    app.relaunch();
+    app.exit(0);
+  },
+});
 
 // The fan-made pictures live in a folder of the profile; the page reads them over app:// and asks for a download through the preload. The request is made here, by Chromium's network stack (so the session's
 // policy sees it too) and only for the address policy.ts permits.
@@ -153,6 +177,13 @@ function wireLanguage(): void {
   ipcMain.handle(CHANNEL_LANGUAGE_FREE, (event) => (fromAppPage(event) ? language.free() : null));
 }
 
+// The update's three calls answer the app's own page only.
+function wireUpdates(): void {
+  ipcMain.handle(CHANNEL_UPDATE_STATE, (event) => (fromAppPage(event) ? updater.state() : null));
+  ipcMain.handle(CHANNEL_UPDATE_CHECK, (event) => (fromAppPage(event) ? updater.check() : null));
+  ipcMain.handle(CHANNEL_UPDATE_APPLY, (event) => (fromAppPage(event) ? updater.apply() : false));
+}
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
@@ -163,13 +194,14 @@ if (!app.requestSingleInstanceLock()) {
   });
   app.on("window-all-closed", () => app.quit());
   void app.whenReady().then(() => {
-    if (!dev) serveApp(webRoot, fanMade, official, language);
+    if (!dev) serveApp(() => webRoot, fanMade, official, language);
     applySessionPolicy();
     wireAccessibility();
     wireFullScreen();
     wireFanMade();
     wireOfficial();
     wireLanguage();
+    wireUpdates();
     installMenu(process.platform, app.getVersion(), () => window);
     window = createWindow();
   });

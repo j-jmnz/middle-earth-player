@@ -45,7 +45,8 @@ export const POOL_SOURCES: readonly PoolSource[] = ["Official", "Fan-made", "Bot
 export type PoolFilter = {
   // Where the cards come from. The pool opens on Official, so the cards a build lists are the ones it always listed.
   source: PoolSource;
-  sphere: string | null;
+  // The spheres the pool keeps: a card in any one of them stays. Empty is every sphere.
+  spheres: readonly string[];
   typeCode: string | null;
   pack: { kind: "set"; id: string } | { kind: "pack"; code: string } | null;
   trait: string | null;
@@ -67,7 +68,7 @@ export function motkFilter(filter: PoolFilter): PoolFilter {
 
 export const emptyPoolFilter: PoolFilter = {
   source: "Official",
-  sphere: null,
+  spheres: [],
   typeCode: null,
   pack: null,
   trait: null,
@@ -136,7 +137,7 @@ export function filterPool<T extends PoolCard & SearchRow>(
       if (found == null) continue;
       score = found;
     }
-    if (filter.sphere && card.sphereCode !== filter.sphere) continue;
+    if (filter.spheres.length > 0 && !(card.sphereCode != null && filter.spheres.includes(card.sphereCode))) continue;
     if (filter.typeCode && card.typeCode !== filter.typeCode) continue;
     if (!matchesPack(card, filter, groups)) continue;
     if (filter.trait && !traitTokens(card.traits).includes(filter.trait)) continue;
@@ -246,6 +247,11 @@ export function filterSheetAnimation(reduceMotion: boolean): "none" | "fade" {
   return reduceMotion ? "none" : "fade";
 }
 
+/** The spheres with one sphere turned on or off (the sphere toggles and the sheet's sphere chips): the others stay as they are. */
+export function toggleSphere(spheres: readonly string[], sphere: string): string[] {
+  return spheres.includes(sphere) ? spheres.filter((code) => code !== sphere) : [...spheres, sphere];
+}
+
 /** The filter with one stat's range replaced (the sheet's stat chooser). */
 export function withStatRange(filter: PoolFilter, stat: PoolStat, range: StatRange): PoolFilter {
   return { ...filter, stats: { ...filter.stats, [stat]: range } };
@@ -279,11 +285,11 @@ export function filterBadge(filter: PoolFilter, start: PoolSource, heroes: boole
   return heroes ? activeFilterCount({ ...motkFilter(filter), source: start }, start) : activeFilterCount(filter, start);
 }
 
-/** How many fields the filter sheet sets, for the Filter button ("Filter · 2"), each stat range one. The type is the chip row's, in plain sight. `start` is the source the pool opens on, which counts for none. */
+/** How many fields the filter sheet sets, for the Filter button ("Filter · 2"), each stat range one and the spheres one however many are on. The type is the chip row's, in plain sight. `start` is the source the pool opens on, which counts for none. */
 export function activeFilterCount(filter: PoolFilter, start: PoolSource = "Official"): number {
   let count = 0;
   if (filter.source !== start) count += 1;
-  if (filter.sphere) count += 1;
+  if (filter.spheres.length > 0) count += 1;
   if (filter.pack) count += 1;
   if (filter.trait) count += 1;
   count += rangeCount(filter.stats);

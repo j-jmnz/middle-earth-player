@@ -17,7 +17,7 @@ Sections 1 to 6 are run by `orchestrator` in order. Section 7 is one cycle run e
   - **Scope.** The Mirror of Galadriel Set 2 joins the roadmap. The First Age sets in Hall of Beorn's export are another publisher's, with no permission on record, and are dropped.
   - **The switch.** Official and Fan-made, on Scenarios, Campaigns and Collection. Campaigns shows it only when a fan-made campaign exists.
   - **Fan-made player cards** are off in the Collection until the player turns them on.
-  - **Pictures.** No build bundles a fan-made picture; they download. "Fan-made only" still downloads the official cards a fan-made scenario or a kept deck uses. A fan-made set that is off in the Collection downloads nothing in the web app; on the phone and the desktop app Download needs no set on (user instruction, 2026-12-08).
+  - **Pictures.** No build bundles a fan-made picture; they download. "Fan-made only" still downloads the official cards a fan-made scenario or a kept deck uses. The Collection plays no part in the downloads: a fan-made set that is off there still downloads, on every platform (user instructions, 2026-12-08, 2026-12-14).
   - **Campaign Mode.** Oaths of the Rohirrim has none: its rules sheet prints no campaign rules, so the cycle is `kind: "cycle"`, played from the Scenarios tab.
   - **Donations.** The project's own links stay. The README and the About page say that fan-made content is free and that no donation pays for it. The credit links ALeP's support page for players who want to support the fan-made content (user instruction, 2026-12-06).
 
@@ -69,7 +69,7 @@ Each is added where the first set that prints it is built, by the recipe the rac
 
 - Built (Children of Eorl): Devoted, Looter X and Vast (`src/rules/families/eorl/`; `docs/scenarios/oaths-of-the-rohirrim.md`, Vocabulary). The Archery X, Guarded and Time 3 forms are official tokens the records value.
 - Built (the Adventure Packs): the keywords Steeds (Fire on the Eastemnet) and Frostbite (The Gap of Rohan) and the card type Cave (The Glittering Caves), each in the engine half of its scenario (`docs/scenarios/oaths-of-the-rohirrim.md`, Vocabulary).
-- Card types the engine does not know: Region (The Nine are Abroad). Player Objective is built (`player-objective`, the `player-objectives` family; `docs/scenarios/alep-player-cards.md`, Card types).
+- Built (the standalone scenarios): the card type Region (The Nine are Abroad) in the `alep-standalone` family (`docs/scenarios/alep-standalone-scenarios.md`, Where the vocabulary is built). Player Objective is built (`player-objective`, the `player-objectives` family; `docs/scenarios/alep-player-cards.md`, Card types).
 
 A keyword or type that only a fan-made set prints never changes how an official card plays (`docs/brief.md`, Fan-made content).
 
@@ -95,7 +95,7 @@ The Storage page of Settings and the first-launch question (`docs/design-system.
 
 - A setting, Which pictures: Official, Both, Fan-made, in the `pictures` settings row. Official is the default. The first-launch sheet asks it above how pictures come.
 - The Storage page splits its campaign rows into an Official group and a Fan-made group by publisher, each with its size and its own Remove all.
-- The download plan (`src/screens/images/web/`) reads each picture's origin and the Collection: a fan-made set that is off downloads nothing, Fan-made still keeps the official cards a fan-made scenario or a kept deck uses, and Download everything follows the setting. A publisher counts as on while one of its sets is on in the Collection.
+- The download plan (`src/screens/images/web/`) reads each picture's origin, not the Collection: Fan-made still keeps the official cards a fan-made scenario or a kept deck uses, Download everything follows the setting, and a Download of a fan-made campaign under Official turns the setting to Both.
 - While the build lists no fan-made picture, the page and the sheet show no new control. The tests use a fixture with an origin.
 
 Exit: `pnpm browser shot` of the Storage page and the sheet with a fixture fan-made group, both themes; `ux` reports no block.
@@ -122,7 +122,7 @@ Built (`docs/architecture.md`, Fan-made pictures on the phone and the desktop; `
 
 Each is one run of `docs/agents/cycle-procedure.md`, scenario by scenario through `docs/agents/agent-brief.md` (Scenario procedure), in the roadmap's order: the standalone scenarios, then Fell Summer as ALeP releases it. Oaths of the Rohirrim (Children of Eorl, then its six Adventure Packs) is the first run and is done. A set's player cards are automated with the set, since every deck-legal card has effect records.
 
-Built: Oaths of the Rohirrim, all nine scenarios and the player cards of the box and of each Adventure Pack (`src/campaign/playable.ts`; readings in `docs/scenarios/oaths-of-the-rohirrim/`), with the cycle's close (soak, coverage checks, audit sample). The player cards of the later packs (The Nine are Abroad, The Siege of Erebor, The Shire's Reckoning, The Hobbit, Strange News in Bree, Fangs in the Dark, The Mirror of Galadriel, The Brandywine Pursuit) and The Last Alliance are built: data, printed-text ledger and effect records (`docs/scenarios/alep-player-cards.md`). Not built: the standalone scenarios and those packs' scenarios.
+Built: Oaths of the Rohirrim, all nine scenarios and the player cards of the box and of each Adventure Pack (`src/campaign/playable.ts`; readings in `docs/scenarios/oaths-of-the-rohirrim/`), with the cycle's close (soak, coverage checks, audit sample). The player cards of the later packs (The Shire's Reckoning, The Hobbit, Strange News in Bree, Fangs in the Dark, The Mirror of Galadriel, The Brandywine Pursuit) and The Last Alliance are built: data, printed-text ledger and effect records (`docs/scenarios/alep-player-cards.md`). The Scouring of the Shire, The Nine are Abroad and The Siege of Erebor are built and playable, with the cycle's close (`docs/scenarios/alep-standalone-scenarios.md`). Not built: the scenarios of the other packs (The Hobbit, The Mirror of Galadriel and the rest `guide/roadmap.md` lists).
 
 ## Open for the user
 

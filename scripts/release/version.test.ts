@@ -85,9 +85,11 @@ describe("a change in a player's words (docs/agents/release-standards.md, Releas
     const withNotes = parseCommit("fix: Answer the pages with their bytes for Safari (#395)", "Why.\n\nNotes: The web app opens again in Safari.\nHighlight: Safari works.\nHighlight: So does Firefox.");
     expect(withNotes).toMatchObject({ notes: "The web app opens again in Safari.", highlights: ["Safari works.", "So does Firefox."] });
     expect(wordsOf(withNotes)).toEqual({ text: "The web app opens again in Safari.", pullRequest: 395 });
+    expect(parseCommit("repo: Add a page (#629)", "Unlisted: For the owner\nonly.\nSettles #1").unlisted).toBe("For the owner only.");
     const plain = parseCommit("feat: add Nightmare scenarios (#372)", "Release notes: none here");
     expect(plain.notes).toBeUndefined();
     expect(plain.highlights).toBeUndefined();
+    expect(plain.unlisted).toBeUndefined();
     expect(wordsOf(plain)).toEqual({ text: "Add Nightmare scenarios", pullRequest: 372 });
     expect(wordsOf(parseCommit("Add open-source community files", ""))).toEqual({ text: "Add open-source community files", pullRequest: undefined });
   });

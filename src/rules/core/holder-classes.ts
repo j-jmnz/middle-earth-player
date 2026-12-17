@@ -12,6 +12,8 @@ import { traitWords } from "../families/alliance/widen.ts";
 export const ALLIES_CLASS = "allies";
 // The same for every character, hero or ally ("Until the end of the round, characters cannot be readied by player card effects", 19020:A:2).
 export const CHARACTERS_CLASS = "characters";
+// The same for every hero, now and entering play later ("Until the end of the game, heroes cannot be healed", 502004:B:4): an encounter card's lasting effect binds the heroes that arrive after it (rr.lasting-effects).
+export const HEROES_CLASS = "everyHero";
 // The same for every enemy and location in the staging area, whether it was there when the effect began or arrives later ("Each enemy and each location in the staging area gets +1 Threat until the end of the phase", 19167:A:1).
 export const STAGING_CLASS = "stagingCards";
 // The same for the locations in the staging area only ("each location in the staging area gains Archery 1 until the end of the round", 906807:A:1).
@@ -19,7 +21,7 @@ export const STAGING_LOCATIONS_CLASS = "stagingLocations";
 // The staging area's enemies and locations with one printed Trait, now and arriving later ("each Ship location in the staging area gets +1 Threat until the end of the phase", 145040:A:2): the holder is `stagingCards:` and the Trait.
 const TRAITED_STAGING = `${STAGING_CLASS}:`;
 export const traitedStaging = (trait: string): ClassHolder => `${TRAITED_STAGING}${trait}`;
-// The locations in play (the staging area and the active location) with one printed Trait, now and arriving later ("Each Emyn Muil location gets +2 Threat until the end of the round", 900707:A:2; rr.lasting-effects, faq.lasting-effects): the holder is `locationsInPlay:` and the Trait.
+// The locations in play (the staging area and the active location) with one printed Trait, now and arriving later ("Each Emyn Muil location gets +2 Threat until the end of the round", 900707:A:2; rr.lasting-effects, faq.lasting-effects): the holder is `locationsInPlay:` and the Trait (no Trait: every location in play, "Each location gets +1 Threat until the end of the round", 500033:A:2).
 const TRAITED_LOCATIONS = "locationsInPlay:";
 export const traitedLocations = (trait: string): ClassHolder => `${TRAITED_LOCATIONS}${trait}`;
 // The same for every enemy in play, staged or engaged, whether it was there when the effect began or arrives later ("each enemy gets -20 engagement cost and +2 Attack until the end of the round", 143041:A:2).
@@ -41,7 +43,7 @@ const ENGAGED_ENEMIES = "engagedEnemies:";
 export const engagedEnemies = (seat: number): ClassHolder => `${ENGAGED_ENEMIES}${seat}`;
 // The attachments a player controls, wherever attached, now and entering play later ("attachments cannot ready until the end of the round", 303093:A:1; an encounter attachment is not held).
 export const PLAYER_ATTACHMENTS_CLASS = "playerAttachments";
-export type ClassHolder = typeof PLAYER_ATTACHMENTS_CLASS | typeof ALLIES_CLASS | typeof CHARACTERS_CLASS | typeof STAGING_CLASS | typeof STAGING_LOCATIONS_CLASS | typeof DAMAGED_STAGING_LOCATIONS_CLASS | typeof ENEMIES_CLASS | typeof DAMAGED_CHARACTERS_CLASS | typeof QUESTING_CHARACTERS_CLASS | `enemies:${string}` | `locationsInPlay:${string}` | `stagingCards:${string}` | `ownCharacters:${number}` | `engagedEnemies:${number}`;
+export type ClassHolder = typeof HEROES_CLASS | typeof PLAYER_ATTACHMENTS_CLASS | typeof ALLIES_CLASS | typeof CHARACTERS_CLASS | typeof STAGING_CLASS | typeof STAGING_LOCATIONS_CLASS | typeof DAMAGED_STAGING_LOCATIONS_CLASS | typeof ENEMIES_CLASS | typeof DAMAGED_CHARACTERS_CLASS | typeof QUESTING_CHARACTERS_CLASS | `enemies:${string}` | `locationsInPlay:${string}` | `stagingCards:${string}` | `ownCharacters:${number}` | `engagedEnemies:${number}`;
 
 export const isTraitedStaging = (id: string): boolean => id.startsWith(TRAITED_STAGING);
 export const isTraitedLocations = (id: string): boolean => id.startsWith(TRAITED_LOCATIONS);
@@ -51,7 +53,7 @@ export const isTraitedEnemies = (id: string): boolean => id.startsWith(TRAITED_E
 
 // Whether a modifier's holder id names a class of cards rather than one card.
 export function isClassHolder(id: string): id is ClassHolder {
-  return id === ALLIES_CLASS || id === CHARACTERS_CLASS || id === STAGING_CLASS || id === STAGING_LOCATIONS_CLASS || id === DAMAGED_STAGING_LOCATIONS_CLASS || id === ENEMIES_CLASS || id === DAMAGED_CHARACTERS_CLASS || id === QUESTING_CHARACTERS_CLASS || id === PLAYER_ATTACHMENTS_CLASS || isTraitedEnemies(id) || isTraitedStaging(id) || isTraitedLocations(id) || id.startsWith(OWN_CHARACTERS) || id.startsWith(ENGAGED_ENEMIES);
+  return id === ALLIES_CLASS || id === HEROES_CLASS || id === CHARACTERS_CLASS || id === STAGING_CLASS || id === STAGING_LOCATIONS_CLASS || id === DAMAGED_STAGING_LOCATIONS_CLASS || id === ENEMIES_CLASS || id === DAMAGED_CHARACTERS_CLASS || id === QUESTING_CHARACTERS_CLASS || id === PLAYER_ATTACHMENTS_CLASS || isTraitedEnemies(id) || isTraitedStaging(id) || isTraitedLocations(id) || id.startsWith(OWN_CHARACTERS) || id.startsWith(ENGAGED_ENEMIES);
 }
 
 /** Whether the card has a Trait now, the ones it gained included (hasTrait, interpret/conditions.ts): the caller that has the printed cards builds it. Without one a class named by a Trait reads the printed Traits. */
@@ -64,11 +66,12 @@ export function heldBy(modifier: { instanceId: string }, instance: CardInstance,
   if (isMordorHolder(modifier.instanceId)) return mordorHeldBy(modifier.instanceId, instance, printed);
   const traited = (trait: string): boolean => (has ?? ((name: string) => traitWords(name).some((word) => printed.traits.includes(word))))(trait);
   if (modifier.instanceId === ALLIES_CLASS) return cardTypeOf(instance, printed) === "ally";
+  if (modifier.instanceId === HEROES_CLASS) return instance.zone === "heroes";
   if (modifier.instanceId === STAGING_CLASS) return instance.zone === "staging" && (cardTypeOf(instance, printed) === "enemy" || cardTypeOf(instance, printed) === "location");
   if (modifier.instanceId === STAGING_LOCATIONS_CLASS) return instance.zone === "staging" && cardTypeOf(instance, printed) === "location";
   if (modifier.instanceId === DAMAGED_STAGING_LOCATIONS_CLASS) return instance.zone === "staging" && instance.damage > 0 && cardTypeOf(instance, printed) === "location";
   if (isTraitedStaging(modifier.instanceId)) return instance.zone === "staging" && (cardTypeOf(instance, printed) === "enemy" || cardTypeOf(instance, printed) === "location") && traited(modifier.instanceId.slice(TRAITED_STAGING.length));
-  if (isTraitedLocations(modifier.instanceId)) return (instance.zone === "staging" || instance.zone === "activeLocation") && cardTypeOf(instance, printed) === "location" && traited(modifier.instanceId.slice(TRAITED_LOCATIONS.length));
+  if (isTraitedLocations(modifier.instanceId)) return (instance.zone === "staging" || instance.zone === "activeLocation") && cardTypeOf(instance, printed) === "location" && (modifier.instanceId === TRAITED_LOCATIONS || traited(modifier.instanceId.slice(TRAITED_LOCATIONS.length)));
   if (modifier.instanceId === ENEMIES_CLASS) return cardTypeOf(instance, printed) === "enemy";
   if (isTraitedEnemies(modifier.instanceId)) return cardTypeOf(instance, printed) === "enemy" && traited(modifier.instanceId.slice(TRAITED_ENEMIES.length));
   if (modifier.instanceId.startsWith(OWN_CHARACTERS)) return instance.controller === Number(modifier.instanceId.slice(OWN_CHARACTERS.length)) && (instance.zone === "heroes" || isCharacterType(printed));

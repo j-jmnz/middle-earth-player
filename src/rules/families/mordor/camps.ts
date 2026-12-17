@@ -13,13 +13,14 @@ import type { ReduceContext } from "../../interpret/interpret.ts";
 import { moveEncounter, pushPicked } from "../encounter/moves.ts";
 import { guardWith } from "../objectives/guard.ts";
 import type { Focus } from "../index.ts";
+import { compareIds, compareText } from "../../core/compare.ts";
 
 type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** The Camp locations in the staging area, in code order: the order the Setup deals its random cards in. */
 function campsInOrder(state: ScenarioState, ctx: ReduceContext): string[] {
   const camps = state.staging.filter((id) => printedOf(ctx.cards, state.cards[id]?.code ?? "").traits.includes("Camp"));
-  return camps.sort((left, right) => (state.cards[left]?.code ?? "").localeCompare(state.cards[right]?.code ?? "") || left.localeCompare(right, undefined, { numeric: true }));
+  return camps.sort((left, right) => compareText(state.cards[left]?.code ?? "", state.cards[right]?.code ?? "") || compareIds(left, right));
 }
 
 /** One random set-aside card with one of the codes for each Camp, in Camp order, by the game seed (one step each); `place` puts it where the Camp keeps it. A Camp with no card left to draw gets none. */

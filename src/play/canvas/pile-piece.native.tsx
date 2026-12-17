@@ -14,7 +14,7 @@ import { wrapName } from "./wrap.ts";
 
 const NO_IMAGES: readonly (SkImage | null)[] = [];
 
-const PILE_WORD: Readonly<Record<string, string>> = { deck: "Deck", discard: "Discard", encounterDeck: "Encounter", encounterDiscard: "Discard", corsairDeck: "Corsair", corsairDiscard: "Discard", unchartedDeck: "Uncharted", grottoDeck: "Grotto", evilCreaturesDeck: "Creatures", evilCreaturesDiscard: "Discard", balrogDeck: "Balrog", balrogDiscard: "Discard", ravenDeck: "Raven", ravenDiscard: "Discard", cavesDeck: "Caves", haradDeck: "Harad", angmarOrcDeck: "Orcs", powerOfMordorDeck: "Mordor", investigationDeck: "Investigation", smaugDeck: "Smaug", smaugDiscard: "Discard", sackDeck: "Sack", victory: "Victory" };
+const PILE_WORD: Readonly<Record<string, string>> = { deck: "Deck", discard: "Discard", encounterDeck: "Encounter", encounterDiscard: "Discard", corsairDeck: "Corsair", corsairDiscard: "Discard", unchartedDeck: "Uncharted", grottoDeck: "Grotto", evilCreaturesDeck: "Creatures", evilCreaturesDiscard: "Discard", balrogDeck: "Balrog", balrogDiscard: "Discard", ravenDeck: "Raven", ravenDiscard: "Discard", cavesDeck: "Caves", haradDeck: "Harad", angmarOrcDeck: "Orcs", powerOfMordorDeck: "Mordor", investigationDeck: "Investigation", smaugDeck: "Smaug", smaugDiscard: "Discard", sackDeck: "Sack", sharkeyDeck: "Sharkey", victory: "Victory" };
 
 // The turn of each card fanned behind the victory pile's top, the nearest first (radians, about the pile's foot; layout.ts keeps VICTORY_FAN of room for it).
 const FAN_TURNS = [-0.12, -0.24];
@@ -68,8 +68,8 @@ function DiscShadow({ cx, cy, r, t, s }: { cx: number; cy: number; r: number; t:
 }
 
 /**
- * The victory pile's gold coin at its top right corner: the Victory points its cards score, in ink on the theme's coin gold. On Light the
- * ink ring is drawn whole, so the coin keeps an edge on the light felt.
+ * The victory pile's gold coin at its top right corner: the Victory points its cards score, in dark ink (onCoin) on the theme's coin gold. On Light the
+ * ring is drawn whole, so the coin keeps an edge on the light felt.
  */
 function PointsCoin({ slot, fonts, t, s }: { slot: CardSlot; fonts: Fonts; t: TableTokens; s: number }) {
   const { cx, cy, r } = cornerDisc(slot, s);
@@ -78,8 +78,8 @@ function PointsCoin({ slot, fonts, t, s }: { slot: CardSlot; fonts: Fonts; t: Ta
     <Group>
       <DiscShadow cx={cx} cy={cy} r={r} t={t} s={s} />
       <Circle cx={cx} cy={cy} r={r} color={t.coin} />
-      <Circle cx={cx} cy={cy} r={r - 0.5 * s} color={t.ink} style="stroke" strokeWidth={(t.depth === "light" ? 1 : 0.75) * s} opacity={t.depth === "light" ? 1 : 0.35} />
-      <Text x={cx - fonts.small.getTextWidth(text) / 2} y={cy + 3.5 * s} text={text} font={fonts.small} color={t.ink} />
+      <Circle cx={cx} cy={cy} r={r - 0.5 * s} color={t.onCoin} style="stroke" strokeWidth={(t.depth === "light" ? 1 : 0.75) * s} opacity={t.depth === "light" ? 1 : 0.35} />
+      <Text x={cx - fonts.small.getTextWidth(text) / 2} y={cy + 3.5 * s} text={text} font={fonts.small} color={t.onCoin} />
     </Group>
   );
 }
@@ -98,7 +98,7 @@ function PlayableMark({ slot, t, s }: { slot: CardSlot; t: TableTokens; s: numbe
 }
 
 // The piles that show the printed encounter back (the Eye): the encounter pair, the Corsair pair, the Evil Creatures pair, the Caves deck, the Harad deck and the Angmar Orc deck (The Weather Hills' Orc deck).
-const ENCOUNTER_PILES: ReadonlySet<string> = new Set(["encounterDeck", "encounterDiscard", "corsairDeck", "corsairDiscard", "evilCreaturesDeck", "evilCreaturesDiscard", "balrogDeck", "balrogDiscard", "ravenDeck", "ravenDiscard", "cavesDeck", "haradDeck", "angmarOrcDeck", "powerOfMordorDeck", "investigationDeck", "smaugDeck", "smaugDiscard", "sackDeck"]);
+const ENCOUNTER_PILES: ReadonlySet<string> = new Set(["encounterDeck", "encounterDiscard", "corsairDeck", "corsairDiscard", "evilCreaturesDeck", "evilCreaturesDiscard", "balrogDeck", "balrogDiscard", "ravenDeck", "ravenDiscard", "cavesDeck", "haradDeck", "angmarOrcDeck", "powerOfMordorDeck", "investigationDeck", "smaugDeck", "smaugDiscard", "sackDeck", "sharkeyDeck"]);
 
 /**
  * A pile: a stack of backs (or the top card of a discard pile) with its count, or a dashed outline while it is empty. The victory display

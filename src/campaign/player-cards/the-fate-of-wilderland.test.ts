@@ -56,7 +56,7 @@ beforeAll(async () => {
 });
 
 describe("Radagast (19145)", () => {
-  // "While playing a Creature ally, Radagast gains the printed Leadership, Spirit, and Tactics icons.": Radagast (Lore) alone pays for
+  // "While playing a Creature ally, Radagast gains the printed Leadership, Spirit, and Tactics icons." (the erratum, AEP 3.384): Radagast (Lore) alone pays for
   // the Messenger Raven (Leadership Creature ally) and the Hawk (Tactics Creature ally), but not for a Leadership ally that is not a
   // Creature.
   lineSpec("19145:A:1", "Radagast: pays for a Creature ally of any of the four spheres", (effects) => {

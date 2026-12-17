@@ -18,6 +18,7 @@ import { threatRows, threatVerdict } from "../store/foresight.ts";
 import { logLines, type LogNames } from "../store/log.ts";
 import { useDialsEdge } from "./bar-edge.ts";
 import { PEEK_TOP, PeekBanner } from "../readouts/peek-banner.tsx";
+import { PortraitsNotice } from "./portraits-notice.tsx";
 import { PhaseSweep } from "../phases/phase-sweep.tsx";
 import type { Reading } from "./reading.ts";
 import { copiesLabel, copiesSaid, keptWords, kindWords, setAsideWords, threatSourceSaid, threatSourceWords, victorySaid, victoryWords } from "../words/list.ts";
@@ -268,6 +269,8 @@ export function TableLayers({
   const heldDial = held?.kind === "dial" ? held.id : null;
   const gridDial = useStore(store, (state) => heldDial != null && gridDialIds(state.game, ctx, nameOf).has(heldDial));
   const settingsOpen = held?.kind === "settings";
+  // An online table's settings panel leads with the Online table group (chat, the other player's marks, the view of their area).
+  const online = useStore(store, (state) => state.mySeat != null || state.spectating);
   const pausesOpen = held?.kind === "pauses";
 
   // A pile's list (a discard pile, the victory display) and the set-aside cards' list stand on the banner's plain fill (user request, 2026-11-08); the settings panel and the
@@ -332,6 +335,7 @@ export function TableLayers({
             onChange={(change) => tableSettings.getState().update(change)}
             onAllSettings={onAllSettings}
             onClose={close}
+            online={online}
           />
         ) : null}
         {held?.kind === "pauses" ? <PausesPanel store={store} ctx={ctx} flow={pausesFlow} height={pausesFlow ? null : room - 18 * s} onClose={close} /> : null}
@@ -342,6 +346,8 @@ export function TableLayers({
           </Text>
         ) : null}
       </TrayFrame>
+      {/* The notice that suggests Portraits on a crowded table, over the canvas side under the top bar (portraits-notice.tsx): only at a plain window with no tray open, never over a spotlight, a reading layer or the peek banner. */}
+      <PortraitsNotice store={store} quiet={!spotlit && reading == null && !trayShown && peek.words == null && choice.sheet.kind === "window"} top={barBottom + PEEK_TOP * s} left={insets.left + EDGE * s} width={canvas - 2 * EDGE * s} />
       {/* The combat spotlight dims the bar and the dock while it plays; a tap on it skips and reaches nothing under it. */}
       <SpotlightScrim store={store} insets={insets} barBottom={barBottom} commandWidth={commandWidth} />
     </>

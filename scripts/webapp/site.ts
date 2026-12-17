@@ -1,17 +1,22 @@
 // What `pnpm webapp build` adds to the web export so Cloudflare serves it (docs/architecture.md, Web app): the `_headers` file, the list of dynamic
 // pages the Worker reads (webapp/worker.ts) and the `.assetsignore` of what is not uploaded. Pure, so site.test.ts runs it.
 import { contentSecurityPolicy } from "../../desktop/serve.ts";
-import { ACCOUNT_SITE } from "../../desktop/policy.ts";
+import { ACCOUNT_SITE, ROOMS_SITE, STATS_SITE } from "../../desktop/policy.ts";
 import { ITALIAN_BUCKET } from "../../src/screens/images/language/files.ts";
 import { palette } from "../../src/screens/kit/palette.js";
 import { OFFLINE_LIST_FILE, WORKER_FILE } from "../../src/ui/web/offline-cache.ts";
 import { PAGE_CACHE } from "../../webapp/routes.ts";
+import { ASSET_LINKS_FILE } from "../../webapp/sw/kinds.ts";
+import { inviteCard } from "../../src/screens/online/invite/words.ts";
+
+/** The room server (rooms/, docs/architecture.md, Room server): the web app's WebSocket to an online table. The address is the desktop policy's (one definition), re-exported here for the web build's policy and its test. */
+export { ROOMS_SITE };
 
 /**
- * The web app's CSP: the desktop's directives (one definition, desktop/serve.ts) with the web app's `connect-src`, which names the app's own origin, the RingsDB deck
- * import, the account server (the Saves page's online save) and the Italian pictures' bucket (the page fetches one there in CORS mode when the player taps Download, src/screens/images/language/web-backend.ts), and no release address (the update check does not run here: src/ui/update/offer.ts, releaseChecksOffered), and `manifest-src` for the manifest.
+ * The web app's CSP: the desktop's directives (one definition, desktop/serve.ts) with the web app's `connect-src`, which names the app's own origin and the RingsDB deck
+ * import the account server (the Saves page's online save), the stats server (the count signal, game reports and totals) and the room server (an online table's WebSocket) and the Italian pictures' bucket (the page fetches one there in CORS mode when the player taps Download, src/screens/images/language/web-backend.ts), and no release address (the update check does not run here: src/ui/update/offer.ts, releaseChecksOffered), and `manifest-src` for the manifest.
  */
-export const WEBAPP_CSP = contentSecurityPolicy({ connectSrc: `'self' https://ringsdb.com ${ACCOUNT_SITE} ${ITALIAN_BUCKET}`, extra: ["manifest-src 'self'"] });
+export const WEBAPP_CSP = contentSecurityPolicy({ connectSrc: `'self' https://ringsdb.com ${ACCOUNT_SITE} ${STATS_SITE} ${ROOMS_SITE} ${ITALIAN_BUCKET}`, extra: ["manifest-src 'self'"] });
 
 /** Cloudflare's limit for one static asset. A larger file is not uploaded; the plan serves it from R2. */
 export const ASSET_FILE_LIMIT = 25 * 1024 * 1024;
@@ -154,6 +159,32 @@ export function withHomeScreenTags(html: string): string {
   return html.replace("</head>", `${HOME_SCREEN_TAGS}</head>`);
 }
 
+/** The export's file of the invite link's route (`/online/<code>`). */
+export const INVITE_PAGE_FILE = "online/[code].html";
+
+const escapeAttribute = (text: string): string => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+/**
+ * The invite page with the tags of the card a pasted link shows (Open Graph and Twitter): a title and a description. The export is static, so one page serves every room and the tags name no table: the account server's
+ * public read of a room is not asked on a page load (docs/architecture.md, Online session, The invite). A page that has them, or no head, is returned as it is.
+ */
+export function withInviteCard(html: string): string {
+  if (html.includes('property="og:title"') || !html.includes("</head>")) return html;
+  const title = escapeAttribute(inviteCard().title);
+  const text = escapeAttribute(inviteCard().text);
+  const tags = [
+    '<meta property="og:type" content="website"/>',
+    `<meta property="og:site_name" content="Middle-Earth Player"/>`,
+    `<meta property="og:title" content="${title}"/>`,
+    `<meta property="og:description" content="${text}"/>`,
+    '<meta name="twitter:card" content="summary"/>',
+    `<meta name="twitter:title" content="${title}"/>`,
+    `<meta name="twitter:description" content="${text}"/>`,
+    `<meta name="description" content="${text}"/>`,
+  ].join("");
+  return html.replace("</head>", `${tags}</head>`);
+}
+
 /**
  * A page whose viewport tag has `viewport-fit=cover`, so the page runs under the notch and the Home indicator and the screens' safe-area insets (env(safe-area-inset-*))
  * hold the distances. A page that has it, or no head, is returned as it is; a page with no viewport tag gets one.
@@ -164,4 +195,23 @@ export function withViewportFit(html: string): string {
   if (!tag) return html.replace("</head>", '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/></head>');
   if (tag[1]?.includes("viewport-fit")) return html;
   return html.replace(tag[0], tag[0].replace(`content="${tag[1]}"`, `content="${tag[1]}, viewport-fit=cover"`));
+}
+
+export { ASSET_LINKS_FILE };
+
+/** The app's Android package (`app.json`, `android.package`). */
+export const ANDROID_PACKAGE = "com.middleearth.player";
+
+/**
+ * The text of `/.well-known/assetlinks.json`, which makes Android open `https://ringsplayer.app/online/*` in the app (the intent filter in `app.json`, `autoVerify`). `fingerprint` is the release certificate's SHA-256
+ * (`ANDROID_CERT_SHA256`, docs/releasing.md, Android key), as the release prints it: 64 hex digits, with or without colons, in any case. Null while none is set, so the site has no file and Android verifies nothing;
+ * a value that is no fingerprint throws, so a typo in the variable fails the build instead of a link that never verifies.
+ */
+export function assetLinks(fingerprint: string | undefined): string | null {
+  const bare = (fingerprint ?? "").replace(/[\s:]/g, "");
+  if (bare === "") return null;
+  if (!/^[0-9a-fA-F]{64}$/.test(bare)) throw new Error("ANDROID_CERT_SHA256 is not a SHA-256 fingerprint: expected 64 hex digits, with or without colons");
+  const pairs = bare.toUpperCase().match(/../g) ?? [];
+  const links = [{ relation: ["delegate_permission/common.handle_all_urls"], target: { namespace: "android_app", package_name: ANDROID_PACKAGE, sha256_cert_fingerprints: [pairs.join(":")] } }];
+  return `${JSON.stringify(links, null, 2)}\n`;
 }

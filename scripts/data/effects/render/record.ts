@@ -1,4 +1,5 @@
 // A record's header: its timing, trigger, limit, cost, subject and condition, then its instructions. `src/catalog/effect-schema.ts` owns the fields.
+import { regionNote } from "./alep-regions.ts";
 import { travelNote } from "./travel-note.ts";
 import { renderCondition } from "./conditions.ts";
 import { done, isObj, objOrNone, jsonOf, str, type Ctx, type Obj } from "./kit.ts";
@@ -35,6 +36,7 @@ const ABOUT_ONE_CARD: ReadonlySet<string> = new Set(["questDefeated", "questDefe
 // Each trigger as the moment it fires, with its lead word (src/catalog/effect-schema.ts, triggerSchema, says when the engine announces it).
 const TRIGGER: Readonly<Record<string, string>> = {
   questFailed: "after the players quest unsuccessfully",
+  investigationBegins: "when the group would investigate rumors, instead of it: nothing is exhausted or discarded and no Rumor effect resolves, and it fires even when no character is ready",
   questDefeating: "when a side quest is defeated, while it is still in play (what it holds in force still holds)",
   questDefeated: "after a side quest is defeated (its progress reached its quest points)",
   lastTimeCounterRemoved: "after the last time counter is removed from a card, at the end of the refresh phase or by a card effect",
@@ -50,6 +52,7 @@ const TRIGGER: Readonly<Record<string, string>> = {
   progressReplaced: "after progress that would be placed on the current quest is replaced by the stage's flag (X is that progress: the amount that would have gone on the quest)",
   progressPlaced: "after progress is placed on a card in play (X is the amount placed by that one placement)",
   attacks: "when this enemy attacks, before the defender is declared",
+  wouldDealDamage: "when this enemy's attack would deal combat damage, after the shadow effects and the defender",
   revealed: "after a card is revealed",
   engaged: "after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it)",
   encounterRevealed: "after an encounter card is revealed from the encounter deck, before any of its effects (its keywords included) resolve; a Response here can cancel all of them",
@@ -188,6 +191,8 @@ export function renderRecord(effect: Obj, ctx: Ctx): string[] {
   if (barred) lines.push(`  note: ${barred}`);
   const travel = travelNote(effect, ctx);
   if (travel) lines.push(`  note: ${travel}`);
+  const onMap = regionNote(effect, ctx);
+  if (onMap) lines.push(`  note: ${onMap}`);
   // The last stage's win is the engine's own rule, not a record's: a constant on its side B that runs nothing only names the printed line.
   const winsOnDefeat = ctx.finalStage === true && effect.timing === "constant" && Array.isArray(effect.lines) && effect.lines.every((id) => typeof id === "string" && id.includes(":B:"));
   // On the last stage, a constant that runs nothing and names only printed keyword lines with their reminder text ("Siege. (Characters quest using Defense instead of Willpower.)") is the keyword's reminder, not the stage's defeat.

@@ -63,7 +63,7 @@ export const pickSchema = z.strictObject({
   heroSphere: z.literal(true).optional(),
   // A card of any of these spheres ("a Leadership or Lore character"), its printed sphere.
   spheres: z.array(sphereSchema).min(1).optional(),
-  // A hero with this printed resource icon ("each hero you control with a printed Spirit resource icon").
+  // A card with this printed resource icon ("each hero you control with a printed Spirit resource icon"): its printed sphere, also on an ally that gained the hero card type (ruling 3.208).
   printedIcon: sphereSchema.optional(),
   // `loot`: the loot cards of the chooser's that guard a location, under it (The Burglar's Turn, 22024).
   // `encounterDiscard`: the encounter discard pile, the card discarded last first ("the opposing team chooses a card in the encounter discard pile", 51116:A:1, docs/scenarios/standalone-scenarios/the-woodland-realm.md, The Woodland Realm, reading 3).
@@ -459,6 +459,14 @@ export const pickSchema = z.strictObject({
   // `printedWillpower`: a character whose printed Willpower is at least this, whatever modifies it now ("a hero with at least 2 printed Willpower", 303082:A:1).
   lacksFlag: z.enum(["goatleafCover"]).optional(),
   printedWillpower: z.number().int().min(0).optional(),
+  // A character whose printed Attack is at least this, whatever modifies it now ("each character with 2 or more printed Attack", 500029:A:1). Read by the alep-standalone family.
+  printedAttack: z.number().int().min(0).optional(),
+  // An enemy with damage below its hit points now ("any Ruffian enemy in play has any remaining hit points", 500004:B:1). Read by the alep-standalone family.
+  hitPointsLeft: z.literal(true).optional(),
+  // A card that lies on the group's current region (`onCurrentRegion`) or not (`offCurrentRegion`); a character that `shares` a Trait with the current region or `lacks` all of them (Late for Tea, 501043:A:1). Read by the alep-standalone family.
+  onCurrentRegion: z.literal(true).optional(),
+  offCurrentRegion: z.literal(true).optional(),
+  regionTrait: z.enum(["shares", "lacks"]).optional(),
   // Among the allies the card's controller controls (the card itself counting), the one with the `lowest` or `highest` printed cost (an X cost or none counts 0); cards that tie all match, and the player who picks chooses among them (301018:A:2, 301029:A:1).
   printedCost: z.enum(["lowest", "highest"]).optional(),
   // Among the ready characters the card's controller controls, the one with the highest current `defense` or `willpower`; cards that tie all match (301024:A:2, 301032:A:1, 301034:A:1).

@@ -126,16 +126,18 @@ export function renderNotes(input: NotesInput): string {
   const warnings = input.changes.flatMap((change) => change.breaking.map(plainMarkdown));
   if (input.previousTag && input.reach?.all) warnings.push("Open games of any scenario may ask you to continue or restart; the campaign log is kept.");
   else if (input.previousTag && input.reach && input.reach.names.length > 0) warnings.push(`Open games of ${joinNames(input.reach.names)} may ask you to continue or restart; the campaign log is kept.`);
-  out.push(input.previousTag ? summaryOf(input.changes) : "The first release.", "");
+  // A change with an `Unlisted:` line is in no section, count or highlight; its `Breaking:` lines still warn the player above.
+  const listed = input.changes.filter((change) => change.unlisted === undefined);
+  out.push(input.previousTag ? summaryOf(listed) : "The first release.", "");
   if (warnings.length > 0) out.push("## Before you update", "", ...warnings.map((line) => `- ${line}`), "");
-  const highlights = input.changes.flatMap((change) => (change.highlights ?? []).map(plainMarkdown));
+  const highlights = listed.flatMap((change) => (change.highlights ?? []).map(plainMarkdown));
   if (highlights.length > 0) out.push("## Highlights", "", ...highlights.map((line) => `- ${line}`), "");
   for (const { type, title } of PLAYER_SECTIONS) {
-    const lines = linesOf(input.changes, [type]);
+    const lines = linesOf(listed, [type]);
     if (lines.length > 0) out.push(`## ${title}`, "", ...lines, "");
   }
   const contributor = CONTRIBUTOR_SECTIONS.flatMap(({ types, title }) => {
-    const lines = linesOf(input.changes, types);
+    const lines = linesOf(listed, types);
     return lines.length === 0 ? [] : [{ title, lines }];
   });
   const count = contributor.reduce((sum, section) => sum + section.lines.length, 0);

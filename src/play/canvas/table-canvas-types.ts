@@ -2,15 +2,20 @@ import type { PrintedCard } from "../../rules/core/printed.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
 import type { BeatStore } from "../store/beat-store.ts";
 import type { SlotNumbers } from "../cards/card-effects.ts";
+import type { AvatarStats } from "../cards/avatar/avatar-stats.ts";
 import type { OptionMark, Sheet } from "../choice/sheet-types.ts";
 import type { LayoutOptions } from "../layout/layout.ts";
 import type { Reach, RowFeet } from "../layout/column-reach.ts";
 import type { SpotlightHandoff } from "../spotlight/handoff.ts";
+import type { RevealFacts } from "../store/reveal-words.ts";
 import type { ZoneFacts } from "../store/selectors.ts";
 import type { StageArea } from "../spotlight/stage.ts";
 import type { TableStore } from "../store/store.ts";
 
 export type PictureSource = { uri: string } | number;
+
+/** The row of attachments open over a host (the Avatars look, layout/avatar-fan.ts): the host, and whether the moment asks about the host too (it is then the row's first disc). */
+export type FanOpen = { host: string; self: boolean };
 
 // What the open moment marks on the table: the cards a tap does something with, the ones picked (with the share a payment
 // or archery gives each), and what a share is (resources paid, or damage assigned).
@@ -57,13 +62,19 @@ export type TableCanvasProps = {
   sphereOf: (code: string) => string | null;
   // True for a card with a printed line the app does not apply (src/catalog/active-text.ts): the canvas marks it.
   inactive: (key: string) => boolean;
+  // What a revealed card's When Revealed says and does (store/reveal-words.ts): its line under it and the panel beside a card that waits for a tap.
+  revealFacts?: (code: string) => RevealFacts;
   // What the zone selectors read of a card's printing: its type (the fold order of staging) and its place among the ships (a seat's ships stand first).
   facts: ZoneFacts;
   // The success symbols a card's ledger side prints, for the Sailing test's look (look-strip.ts); 0 for a card with none.
   success: (code: string) => number;
   // The engine's numbers on a card, read from the state the canvas is handed (so a render never reads the store) and the seat drawn.
   info: (game: ScenarioState, seat: number, cardId: string) => SlotInfo;
+  // A card's numbers as an avatar (cards/avatar/avatar-stats.ts), read from the state the canvas is handed; null for a card that is no avatar. The Avatars look reads it.
+  avatars: (game: ScenarioState, cardId: string) => AvatarStats | null;
   highlight: TableHighlight;
+  // The host whose attachments are open as a row above it (the Avatars look, layout/avatar-fan.ts); null for none.
+  fan?: FanOpen | null;
   readerSeed?: ReaderSeed | null;
   // The cards the banner's current line names (the shadow card, the card damaged), ringed while the banner is at that line. The canvas
   // reads them itself, so a beat draws it and not the screen above it (beat-store.ts).
@@ -78,14 +89,16 @@ export type TableCanvasProps = {
   stageArea: StageArea;
   // Where the canvas publishes the spotlight's plan and clock for the full-screen layer (spotlight/handoff.ts); the screen creates it once.
   handoff: SpotlightHandoff;
-  // Readability (table-settings.ts): larger cards, and effect marks and token counts with strong outlines.
-  look?: { contrast: boolean };
+  // Readability (table-settings.ts): effect marks and token counts with strong outlines, and Sphere totals over the deck.
+  look?: { contrast: boolean; sphereTally?: boolean };
   // A tap on a card, or on a pile ("pile:discard"). The screen decides what it does; a tap never sends an intent.
   onTap: (cardId: string) => void;
   // A tap that hits no card or pile: the screen folds an open tray for it, as for the top of the command column.
   onEmptyTap?: () => void;
   // A long press on a face-up card: the screen shows it large over the table.
   onPreview: (cardId: string) => void;
+  // The screen reader's "Show card" (an online table's long press opens the card menu, so it passes the plain preview here; unset, it is onPreview).
+  onShow?: (cardId: string) => void;
   // A drag ended on one of the selected card's drop targets (a key from targetKey). The screen picks; it does not send.
   onDrop: (cardId: string, target: string) => void;
 };

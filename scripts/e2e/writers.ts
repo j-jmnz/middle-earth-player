@@ -125,6 +125,9 @@ import { rohanFixtures } from "./oaths-of-the-rohirrim/the-gap-of-rohan.ts";
 import { glitteringFixtures } from "./oaths-of-the-rohirrim/the-glittering-caves.ts";
 import { rohirrimFixtures } from "./oaths-of-the-rohirrim/mustering-of-the-rohirrim.ts";
 import { bloodisenFixtures } from "./oaths-of-the-rohirrim/blood-in-the-isen.ts";
+import { shireFixtures } from "./alep-standalone-scenarios/the-scouring-of-the-shire.ts";
+import { abroadFixtures } from "./alep-standalone-scenarios/the-nine-are-abroad.ts";
+import { ereborFixtures } from "./alep-standalone-scenarios/the-siege-of-erebor.ts";
 
 // The scenarios scenario 1's block writes by hand (`won` is the one fixture not committed that the registry names, `knife-lost` starts from its log).
 export const SCENARIO_ONE = ["a-shadow-of-the-past", "a-knife-in-the-dark"] as const;
@@ -261,4 +264,7 @@ export const WRITERS: Record<Chained, (written: Written) => Promise<object> | ob
   "the-glittering-caves": () => glitteringFixtures(),
   "mustering-of-the-rohirrim": () => rohirrimFixtures(),
   "blood-in-the-isen": () => bloodisenFixtures(),
+  "the-scouring-of-the-shire": () => shireFixtures(),
+  "the-nine-are-abroad": () => abroadFixtures(),
+  "the-siege-of-erebor": () => ereborFixtures(),
 };

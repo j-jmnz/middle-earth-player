@@ -197,7 +197,7 @@ describe("a side tile", () => {
 });
 
 describe("a refusal", () => {
-  const reasons: Reason[] = ["offline", "timeout", "unauthorized", "not_ready", "rate_limited", "too_large", "not_a_backup", "conflict", "not_found", "unavailable", "bad_request", "forbidden", "failed", "bad_answer"];
+  const reasons: Reason[] = ["offline", "timeout", "unauthorized", "not_ready", "rate_limited", "too_large", "not_a_backup", "conflict", "not_found", "unavailable", "bad_request", "forbidden", "no_name", "name_taken", "name_too_soon", "room_limit", "failed", "bad_answer"];
 
   it("has a sentence of its own, each a sentence that ends with a full stop", () => {
     const sentences = reasons.map((reason) => refusalText(reason));

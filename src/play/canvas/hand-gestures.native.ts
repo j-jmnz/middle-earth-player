@@ -22,7 +22,7 @@ import { tickArmed } from "../../ui/haptics.ts";
 import { refusedFeedback } from "../../ui/sound/feedback.ts";
 import { playSound } from "../../ui/sound/sound.ts";
 import { type CardSlot, type TableLayout } from "../layout/layout.ts";
-import { hitDrop, hitSlot, type DropRect } from "../layout/hits.ts";
+import { hitDrop, hitSlot, holdsPlace, type DropRect } from "../layout/hits.ts";
 import { timing } from "../../ui/motion-run.ts";
 import { MOTION } from "../../ui/motion-tokens.ts";
 import { onScrubCancel, scrubMoved, setScrubOpen } from "./scrub-open.ts";
@@ -52,19 +52,27 @@ type Args = {
   // A tap that hits no slot (the table's empty ground, the covered band under the command column): the screen folds an open tray for it.
   onEmptyTap?: () => void;
   onPreview: (cardId: string) => void;
+  /** An online table: a long press on empty ground or a pile, at a point of the canvas, asks for the place menu (the menu offers a pile's list). */
+  onHoldAt?: (x: number, y: number) => void;
   onDrop: (cardId: string, target: string) => void;
   // A card let go on a drop target, where it was let go: its offset from its slot's centre and its scale. Its copy glides home after it
   // (`onHomed` once there), and a state that plays it at once starts its motion from that point (card-motion.native.tsx, LetGo).
   onLetGo?: (cardId: string, dx: number, dy: number, scale: number) => void;
   onHomed?: (cardId: string) => void;
+  // An online table only (docs/design-system-table.md, Live signals): the card under a finger that rests (null when it lifts), and the point a dragged card is at, as a share of the canvas, about ten times a second ("" for the card when the drag ended). Absent in local play: nothing crosses to JavaScript for them.
+  onRest?: (cardId: string | null) => void;
+  onDragAt?: (cardId: string, x: number, y: number) => void;
 };
+
+// The gap between two reports of a drag's point, in ms: the sender throttles to about the same, so the worklet need not cross to JavaScript for every frame.
+const DRAG_REPORT_MS = 90;
 
 // A card lifted to drag makes the pick-up sound (docs/design-system-table.md, Sound).
 function pickedFeedback(): void {
   playSound("card.pick");
 }
 
-export function useTableGestures({ layout, canvas, draggable, targets, k, hurry, revealed, live, swallow, select, onTap, onEmptyTap, onPreview, onDrop, onLetGo, onHomed }: Args) {
+export function useTableGestures({ layout, canvas, draggable, targets, k, hurry, revealed, live, swallow, select, onTap, onEmptyTap, onPreview, onHoldAt, onDrop, onLetGo, onHomed, onRest, onDragAt }: Args) {
   const { progress: hurryProgress, stepping: hurryStepping, clear: hurryClear } = hurry;
   const liftTiming = useMemo(() => timing(MOTION.dragLift, k), [k]);
   const returnTiming = useMemo(() => timing(MOTION.dragReturn, k), [k]);
@@ -84,6 +92,7 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
   // Where the finger's current forward run started during the scrub.
   const push = useSharedValue<Push>({ x: 0, y: 0 });
   const dragging = useSharedValue(-1);
+  const reportedAt = useSharedValue(0);
   const dx = useSharedValue(0);
   const dy = useSharedValue(0);
   const lift = useSharedValue(1);
@@ -229,6 +238,27 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
     [slots, lifts, dragging, drops, lift, dx, dy, k, returnTiming, refuseTiming, swing, onDrop, onLetGo, onHomed, select],
   );
 
+  // The dragged card's point goes to the online table's sender a few times a second; the end of the drag clears it.
+  const { width: canvasW, height: canvasH } = canvas;
+  const reportDrag = useCallback(
+    (x: number, y: number) => {
+      "worklet";
+      if (!onDragAt) return;
+      const at = Date.now();
+      const slot = slots.get()[dragging.get()];
+      if (!slot || at - reportedAt.get() < DRAG_REPORT_MS) return;
+      reportedAt.set(at);
+      scheduleOnRN(onDragAt, slot.id, Math.min(1, Math.max(0, x / canvasW)), Math.min(1, Math.max(0, y / canvasH)));
+    },
+    [onDragAt, slots, dragging, reportedAt, canvasW, canvasH],
+  );
+  const endReport = useCallback(() => {
+    "worklet";
+    if (onRest) scheduleOnRN(onRest, null);
+    if (onDragAt && reportedAt.get() !== 0) scheduleOnRN(onDragAt, "", 0, 0);
+    reportedAt.set(0);
+  }, [onRest, onDragAt, reportedAt]);
+
   const liftTransform = useDerivedValue(() => [{ translateX: dx.get() }, { translateY: dy.get() }, { scale: lift.get() }]);
 
   // Built once per set of callbacks, not on every render. The worklets read the shared values, never React state.
@@ -236,7 +266,7 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
     const pan = Gesture.Pan()
       .minDistance(6)
       // A new touch cancels a return still in progress: the card snaps home.
-      .onBegin(() => {
+      .onBegin((event) => {
         cancelAnimation(dx);
         cancelAnimation(dy);
         cancelAnimation(lift);
@@ -247,6 +277,10 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
         lift.set(1);
         if (dragging.get() >= 0) scheduleOnRN(select, null);
         dragging.set(-1);
+        if (onRest) {
+          const rested = slots.get()[hitSlot(slots.get(), event.x, event.y)];
+          scheduleOnRN(onRest, rested ? rested.id : null);
+        }
       })
       // The drag starts once the finger has moved; a tap never lifts a card. The card is the one under the first touch.
       .onStart((event) => {
@@ -267,8 +301,10 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
         if (dragging.get() < 0) return;
         dx.set(event.translationX);
         dy.set(event.translationY);
+        reportDrag(event.x, event.y);
       })
-      .onEnd((event) => release(event.x, event.y));
+      .onEnd((event) => release(event.x, event.y))
+      .onFinalize(endReport);
 
     // While revealed cards wait for taps, a tap opens the card that waits and nothing else.
     const onShown = (x: number, y: number): boolean => {
@@ -292,7 +328,9 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
       .minDuration(350)
       .onStart((event) => {
         const slot = slots.get()[hitSlot(slots.get(), event.x, event.y)];
-        if (swallow.get() || onShown(event.x, event.y) || !slot) return;
+        if (swallow.get() || onShown(event.x, event.y)) return;
+        if (onHoldAt && holdsPlace(slot)) return void scheduleOnRN(onHoldAt, event.x, event.y);
+        if (!slot) return;
         if (slot.kind === "pile") scheduleOnRN(onTap, slot.id);
         // A facedown card of The Steward's Fear's underworld stack opens the location it lies under, as its tap does.
         else if (slot.opens !== undefined) scheduleOnRN(onPreview, slot.opens);
@@ -328,6 +366,7 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
         if (carrying.get()) {
           dx.set(event.x - grabX.get());
           dy.set(event.y - grabY.get());
+          reportDrag(event.x, event.y);
           return;
         }
         if (!scrubbing.get()) return;
@@ -378,13 +417,14 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
       })
       // However the scrub ended (released, cancelled, or cut short by Back), JavaScript is told it closed, after any move still in flight.
       .onFinalize(() => {
+        endReport();
         if (!begun.get()) return;
         begun.set(false);
         scheduleOnRN(onScrub, -1, false);
       });
 
     return Gesture.Race(pan, scrub, hold, tap);
-  }, [slots, lifts, spreadNow, push, carrying, grabX, grabY, dragging, dx, dy, lift, rise, apart, index, scrubbing, begun, k, liftTiming, riseTiming, apartTiming, hurryProgress, hurryStepping, hurryClear, revealed, swallow, live, settle, lifting, release, select, onTap, onEmptyTap, onPreview, onScrub]);
+  }, [slots, lifts, spreadNow, push, carrying, grabX, grabY, dragging, dx, dy, lift, rise, apart, index, scrubbing, begun, k, liftTiming, riseTiming, apartTiming, hurryProgress, hurryStepping, hurryClear, revealed, swallow, live, settle, lifting, release, reportDrag, endReport, select, onTap, onEmptyTap, onPreview, onHoldAt, onScrub, onRest]);
 
   const scrub: Scrub = useMemo(() => ({ rise, apart, lift: scrubLift, index, left, drop, spread }), [rise, apart, scrubLift, index, left, drop, spread]);
   return { gesture, liftTransform, scrub };

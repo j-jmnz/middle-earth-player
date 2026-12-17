@@ -15,6 +15,10 @@ export const table = {
   menuDebug: "Copy game state",
   menuResign: "Resign",
   menuLeave: "Leave the table",
+  menuHandsOff: "Turn off Open hands",
+  menuHandsOn: "Turn on Open hands",
+  menuAskResign: "Ask to resign",
+  menuStopWatching: "Stop watching",
   menuKeys: "Keyboard shortcuts",
 
   panelAllSettings: "All settings",

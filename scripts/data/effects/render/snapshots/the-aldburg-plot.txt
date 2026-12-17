@@ -12,7 +12,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 
 301012:A:2 (front): Forced: After this stage is defeated, shuffle the encounter discard pile into the encounter deck. Each player discards cards from the encounter deck until an enemy is discarded and adds that enemy to the staging area. Add The Armoury to the staging area.
   301012:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card only: with no subject, an event about one card is heard by that card alone)
-    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    who acts: the acting player is the player who revealed the side quest
     (steps run in order; a step depends on an earlier one only through its own condition)
     - shuffle the encounter discard pile into the encounter deck
     - for each player, first player first:
@@ -31,7 +31,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 
 301013:A:2 (front): Forced: After this stage is defeated, add Ossian to the staging area.
   301013:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card only: with no subject, an event about one card is heard by that card alone)
-    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    who acts: the acting player is the player who revealed the side quest
     - one set-aside card with code 301021 joins the staging area (it is not revealed)
 
 ## 301014 The Man with the Twisted Lip
@@ -44,7 +44,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 
 301014:A:2 (front): Forced: After this stage is defeated, add The Spy Master to the staging area.
   301014:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card only: with no subject, an event about one card is heard by that card alone)
-    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    who acts: the acting player is the player who revealed the side quest
     - one set-aside card with code 301020 joins the staging area (it is not revealed)
 
 ## 301015 A Fire Rises
@@ -56,7 +56,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 
 301015:A:2 (front): Forced: After this stage is defeated, reveal Spreading Inferno.
   301015:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card only: with no subject, an event about one card is heard by that card alone)
-    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    who acts: the acting player is the player who revealed the side quest
     - the set-aside card with the Trait Inferno is revealed by the actor as an encounter card (its Doomed, When Revealed effects, Surge and the effects that hear a reveal resolve) and so added to the staging area; with none set aside nothing happens
 
 ## 301016 A Case of Identity
@@ -71,7 +71,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 
 301016:A:2 (front): Forced: After this stage is defeated, add Great Mead Hall to the staging area.
   301016:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card only: with no subject, an event about one card is heard by that card alone)
-    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    who acts: the acting player is the player who revealed the side quest
     - one set-aside card with code 301025 joins the staging area (it is not revealed)
 
 ## 301017 Whisperer in the Darkness
@@ -84,7 +84,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 
 301017:A:2 (front): Forced: After this stage is defeated, add The Whisperer to the staging area.
   301017:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card only: with no subject, an event about one card is heard by that card alone)
-    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    who acts: the acting player is the player who revealed the side quest
     - one set-aside card with code 301019 joins the staging area (it is not revealed)
 
 ## 301018 Spreading Inferno
@@ -507,6 +507,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
     - the table: stat claimsClues (the table sweeps the Clue objectives once nothing is resolving: it resolves the When Revealed of a card that just flipped and attaches each loose Clue; the Clues the players control are the claimed ones) 1, while this card is in play
   301036:response:1: Response at the end of the round
     only if the number of objective (any player controls) that is a Clue objective, that is claimed (attached to a character a player controls) is at least 4
+    who acts: the acting player is the first player (a phase has no player of its own)
     - advance to the next quest stage
 
 ## 301037 The Uncertain Dawn
@@ -515,7 +516,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 301037:A:1 (front): When Revealed: Remove all Suspicious cards and encounter side quests from the game. Add any set aside Dunland or Garrison enemies to the staging area, if able.
   301037:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - every card with the trait Suspicious leaves the game wherever it lies, its attachments with it (a Clue objective lying side B up holds none of these traits and stays)
+    - every card with the trait Suspicious leaves the game wherever it lies, out of play too, its attachments with it (a Clue objective lying side B up holds none of these traits and stays)
     - each card in the staging area, the encounter deck, the encounter discard pile or set aside titled "Red Harvest" or "The Prisoner in White" or "The Man with the Twisted Lip" or "A Fire Rises" or "A Case of Identity" or "Whisperer in the Darkness" (an encounter side quest, quest side up) is removed from the game, not added to the victory display; its attachments are discarded
     - every set-aside card with the trait Dunland joins the staging area (it is not revealed)
     - every set-aside card with the trait Garrison joins the staging area (it is not revealed)

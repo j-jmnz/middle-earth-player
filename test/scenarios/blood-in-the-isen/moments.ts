@@ -34,17 +34,3 @@ export const engagedSeats = (state: ScenarioState, steps: readonly EngineStep[],
 
 /** The answer of a choice: the option when it is offered, else the first. */
 export const choosing = (wanted: string) => (options: readonly string[]): string => (options.includes(wanted) ? wanted : (options[0] ?? ""));
-
-/** The answers to the choices of a moment, in order: an option, or the code of a card a Pick offers. The first option answers what is left; `asked` lists the options each choice offered. */
-export function answering(...wanted: readonly string[]) {
-  const queue = [...wanted];
-  const asked: (readonly string[])[] = [];
-  const pick = (state: ScenarioState): string => {
-    if (state.window?.kind !== "choose") return "";
-    const options = state.window.options;
-    asked.push(options);
-    const want = queue.shift();
-    return options.find((option) => option === want || state.cards[option]?.code === want) ?? options[0] ?? "";
-  };
-  return { pick, asked };
-}

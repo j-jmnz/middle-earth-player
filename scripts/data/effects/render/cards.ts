@@ -30,7 +30,7 @@ export type CardExtras = { rawLines?: readonly { lineId: string; line: string }[
 export function renderCard(card: Card, segments: readonly Segment[], effects: readonly Effect[], inert: ReadonlySet<string>, extras: CardExtras = {}): CardRender {
   const own = effects.filter((effect) => effect.cardCode === card.code);
   const rows = extras.rawLines ?? segments.map((segment) => ({ lineId: segment.lineId, line: segment.line }));
-  const ctx = newCtx({ effects: effects as unknown as readonly Obj[], cardName: card.name, cardType: card.type, lineTexts: new Map(rows.map((row) => [row.lineId, row.line])), ...(extras.nameOf ? { nameOf: extras.nameOf } : {}), ...(extras.finalStage ? { finalStage: true } : {}) });
+  const ctx = newCtx({ effects: effects as unknown as readonly Obj[], cardCode: card.code, cardName: card.name, cardType: card.type, lineTexts: new Map(rows.map((row) => [row.lineId, row.line])), ...(extras.nameOf ? { nameOf: extras.nameOf } : {}), ...(extras.finalStage ? { finalStage: true } : {}) });
   const known = new Set([...segments.map((segment) => segment.lineId), ...rows.map((row) => row.lineId)]);
   const bySegment = new Map(segments.map((segment) => [segment.lineId, segment]));
   const out: string[] = [`## ${card.code} ${card.name}`];

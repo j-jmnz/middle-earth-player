@@ -6,7 +6,8 @@ import type { CampaignLog } from "../log.ts";
 import type { RunRecord } from "../runs.ts";
 import type { Feat } from "./catalogue.ts";
 import type { Condition } from "./conditions.ts";
-import { isWin, heroCodes, passesAll, sameSeats, type HeroReader } from "./run-checks.ts";
+import { ownSeats } from "../run-facts/run-setup.ts";
+import { isWin, ownHeroCodes, passesAll, sameSeats, type HeroReader } from "./run-checks.ts";
 import { SET_GROUPS, SET_NIGHTMARE, type SetGroup } from "./set.ts";
 
 /** What the judge reads of a saved campaign: the save, the campaign it plays and the part of its log a test reads. */
@@ -49,7 +50,7 @@ const done = (reading: Reading): boolean => reading.need > 0 && reading.have >= 
 const single = (passed: boolean, at: number): Reading => ({ have: passed ? 1 : 0, need: 1, at });
 
 function heroSet(run: RunRecord): Set<string> {
-  return new Set(heroCodes(run));
+  return new Set(ownHeroCodes(run));
 }
 
 const sameSet = (a: ReadonlySet<string>, b: ReadonlySet<string>): boolean => a.size === b.size && [...a].every((code) => b.has(code));
@@ -78,9 +79,9 @@ function keysOf(of: "runs" | "decks" | "heroes" | "scenarios", run: RunRecord, h
     case "scenarios":
       return [run.scenarioId];
     case "decks":
-      return (run.setup?.seats ?? []).flatMap((seat) => (seat.deckId == null ? [] : [seat.deckId]));
+      return ownSeats(run.setup?.seats ?? [], run.setup).flatMap((seat) => (seat.deckId == null ? [] : [seat.deckId]));
     case "heroes":
-      return heroCodes(run).map((code) => hero(code)?.name ?? code);
+      return ownHeroCodes(run).map((code) => hero(code)?.name ?? code);
   }
 }
 

@@ -14,19 +14,28 @@ import { MODE_CARDS, type ModeCard } from "../xp.ts";
 //   Null when the catalog gave no pack for the cards.
 export type SeatSetup = { deckId: string | null; prebuilt: boolean | null; packs: string[][] | null };
 
-export type RunSetup = { difficulty: Difficulty; modeCard: ModeCard | null; seats: SeatSetup[] };
+// - `own`: the seat this device played, set on an online table's run (two players, one seat each); absent when the player played every seat. A feat that reads a deck or the heroes a player chose reads that seat only (docs/architecture.md, Run facts).
+export type RunSetup = { difficulty: Difficulty; modeCard: ModeCard | null; seats: SeatSetup[]; own?: 0 | 1 };
 
 /** What a run's `setup` column must read as (`readRunSetup`). */
 export const runSetupSchema = z.strictObject({
   difficulty: z.enum(DIFFICULTIES),
   modeCard: z.enum(MODE_CARDS).nullable(),
   seats: z.array(z.strictObject({ deckId: z.string().nullable(), prebuilt: z.boolean().nullable(), packs: z.array(z.array(z.string())).nullable() })),
+  own: z.union([z.literal(0), z.literal(1)]).optional(),
 });
 
 /** The setup a run's `setup` column holds, or null for none or for one that does not read. */
 export function readRunSetup(value: unknown): RunSetup | null {
   const read = runSetupSchema.safeParse(value);
   return read.success ? read.data : null;
+}
+
+/** The seats' index a player's own choices are read from: the seat of an online run, or every seat when the run has no `own`. */
+export function ownSeats<T>(seats: readonly T[], setup: Pick<RunSetup, "own"> | null | undefined): readonly T[] {
+  const own = setup?.own;
+  const seat = own === undefined ? undefined : seats[own];
+  return seat === undefined ? seats : [seat];
 }
 
 /** A deck a product prints ready to play: its heroes and each card with its copies. */
@@ -67,6 +76,8 @@ export type SetupInput = {
   // Null when the known decks could not be read: no seat is then said to be changed or unchanged.
   known: readonly KnownDeck[] | null;
   packs?: ReadonlyMap<string, readonly string[]> | undefined;
+  /** The seat this device played, on an online table. */
+  own?: 0 | 1 | undefined;
 };
 
 /** The setup facts of a deal. */
@@ -74,6 +85,7 @@ export function setupOf(input: SetupInput): RunSetup {
   return {
     difficulty: input.difficulty,
     modeCard: input.modeCard ?? null,
+    ...(input.own === undefined ? {} : { own: input.own }),
     seats: input.seats.map((seat) => ({ deckId: seat.deckId, prebuilt: input.known == null ? null : unchangedPrebuilt(seat, input.known), packs: packSetsOf([...seat.heroes, ...seat.deck], input.packs) })),
   };
 }

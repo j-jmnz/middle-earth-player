@@ -8,7 +8,7 @@ import { inPlay } from "../../../../rules/core/state.ts";
 import { burgleEffectOf, nearestBurgle } from "../../../../rules/families/burgle/match.ts";
 import { spendablePools } from "../../../../rules/families/costs/verbs.ts";
 
-import { article } from "../../instruction.ts";
+import { article } from "../../list.ts";
 import type { ChoiceNames } from "../../choice.ts";
 import { seatSays } from "../../seat.ts";
 

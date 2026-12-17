@@ -62,10 +62,46 @@ describe("release.yml account server jobs", () => {
     expect(accounts).toMatch(/\[ "\$LIVE" = true \] && \[ "\$DRY_RUN" != true \][\s\S]*exit 1/);
   });
 
+  it("deploys the stats Worker before the account server, with the same token and gate, and fails on a placeholder only while the stats switch is on", () => {
+    expect(accounts.indexOf("pnpm stats deploy")).toBeGreaterThan(0);
+    expect(accounts.indexOf('pnpm stats deploy --target')).toBeLessThan(accounts.indexOf('pnpm accounts deploy --target'));
+    expect(all.get("plan") ?? "").toContain("grep -qx 'export const STATS_SERVER_LIVE = true;' src/screens/stats/host.ts");
+    expect(accounts).toContain('if [ "$STATS_LIVE" = true ] && [ "$target" = production ]; then flags=; fi');
+    expect(accounts).toContain('pnpm stats deploy --target "$target" $flags');
+    expect(accounts.match(/if: \$\{\{ steps\.settings\.outputs\.ready == 'true' && \(inputs\.dry_run \|\| steps\.gate\.outputs\.deploy == 'true'\) \}\}/g)).toHaveLength(3);
+  });
+
+  it("deploys the room server after the account server, with the same token and gate, and holds the release back on its failure only while online play is on", () => {
+    expect(accounts.indexOf('pnpm accounts deploy --target')).toBeLessThan(accounts.indexOf('pnpm rooms deploy --target'));
+    expect(accounts).toContain('pnpm rooms deploy --target "$target"');
+    expect(accounts).not.toContain("rooms deploy --target \"$target\" $flags");
+    const plan = all.get("plan") ?? "";
+    expect(plan).toContain("rooms_live: ${{ steps.live.outputs.rooms }}");
+    expect(plan).toContain("grep -qx 'export const ONLINE_PLAY_LIVE = true;' src/screens/account/host.ts");
+    // The step is the only place that may fail without failing the job, and only while the switch is off.
+    const step = /- name: Deploy the room server\n([\s\S]*?)\n\n/.exec(accounts)?.[1] ?? "";
+    expect(step).toContain("continue-on-error: ${{ needs.plan.outputs.rooms_live != 'true' }}");
+    expect(step).toContain("CLOUDFLARE_API_TOKEN: ${{ secrets.ACCOUNTS_CLOUDFLARE_API_TOKEN }}");
+    expect(step).toContain("DEPLOY_TARGET: ${{ inputs.dry_run && 'test' || 'live' }}");
+    expect(accounts.match(/continue-on-error/g)).toHaveLength(1);
+    // publish needs the job to have succeeded while accounts are live, and the app's two switches are read together: online play is never on with the account server off.
+    expect(/^\s*if: (.*)$/m.exec(all.get("publish") ?? "")?.[1]).toContain("needs.accounts.result == 'success'");
+  });
+
   it("comes before the release: publish waits for it, never runs after a failed deploy, and runs without one only while the app's switch is off", () => {
     const publish = all.get("publish") ?? "";
     const cond = /^\s*if: (.*)$/m.exec(publish)?.[1] ?? "";
     expect(/^\s*needs: (.*)$/m.exec(publish)?.[1]).toContain("accounts");
+    expect(cond).toContain("needs.accounts.result != 'failure'");
+    expect(cond).toContain("(needs.plan.outputs.accounts_live != 'true' || needs.accounts.result == 'success')");
+  });
+
+  it("holds the public site back the same way: webapp-deploy waits for the account jobs with publish's condition, so a build with online play on never reaches ringsplayer.app without the servers", () => {
+    const deploy = all.get("webapp-deploy") ?? "";
+    expect(/^\s*needs: (.*)$/m.exec(deploy)?.[1]).toContain("accounts");
+    const cond = /^\s*if: (.*)$/m.exec(deploy)?.[1] ?? "";
+    expect(cond).toContain("!inputs.dry_run");
+    expect(cond).toContain("needs.plan.outputs.webapp_cloudflare == 'true'");
     expect(cond).toContain("needs.accounts.result != 'failure'");
     expect(cond).toContain("(needs.plan.outputs.accounts_live != 'true' || needs.accounts.result == 'success')");
   });

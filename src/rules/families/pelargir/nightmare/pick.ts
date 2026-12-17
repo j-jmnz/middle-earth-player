@@ -5,6 +5,7 @@ import type { PickSpec } from "../../../../catalog/boundary.ts";
 import type { ScenarioState } from "../../../core/state.ts";
 import type { PickContext } from "../../../interpret/pick.ts";
 import { noResourcesMatches } from "../no-resources.ts";
+import { compareIds } from "../../../core/compare.ts";
 
 /** The hero Assassination (902203) is attached to, or null when none is. */
 export function assassinatedHero(state: ScenarioState): string | null {
@@ -22,7 +23,7 @@ export function pelargirPickMatches(state: ScenarioState, id: string, spec: Pick
   }
   if (spec.earlierCopy) {
     const source = at.sourceId ? state.cards[at.sourceId] : undefined;
-    if (!source || at.sourceId === id || state.cards[id]?.code !== source.code || id.localeCompare(source.id, undefined, { numeric: true }) >= 0) return false;
+    if (!source || at.sourceId === id || state.cards[id]?.code !== source.code || compareIds(id, source.id) >= 0) return false;
   }
   return true;
 }

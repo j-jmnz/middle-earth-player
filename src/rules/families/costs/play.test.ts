@@ -8,12 +8,12 @@ import { expectOk } from "../../core/test-fixture.ts";
 import { modifiedStat } from "../../core/keywords.ts";
 import { legalIntents, reduce } from "../../engine/reduce.ts";
 import { flagged, updateCard, withThreat, type ScenarioState } from "../../core/state.ts";
-import { attachTo } from "../../core/zones.ts";
+import { attachTo, spawn } from "../../core/zones.ts";
 import { card, put, table } from "./fixture.ts";
 import { noteEvent } from "./pay.ts";
 
 // Rules: rr.play-and-put-into-play, rr.initiating-abilities-playing-cards, rr.cost, rr.resource-match, rr.resources,
-// rr.attachment-cards, rr.limits, rr.doomed-x, rr.then, rr.may, rr.step-3-4 (data/rules/entries.json).
+// rr.attachment-cards, rr.limits, rr.doomed-x, rr.then, rr.may, rr.step-3-4, wor.guarded-x (data/rules/entries.json).
 // Cards an effect plays from the hand, additional costs, moving an attachment, and resources gained, spent or discarded.
 
 const thranduil = card("19056", "hero", "leadership", null, { threat: 12 });
@@ -111,6 +111,36 @@ describe("an event an effect plays at no cost", () => {
       expect(after.seats[0].threat).toBe(25);
     });
   }
+});
+
+// A card played onto a threat dial, not onto a card (Favor of the Valar, 10124:A:1).
+const dialCard = card("dial-card", "attachment", "neutral", 2);
+const DIAL: Effect = { id: "dial-card:constant:1", cardCode: "dial-card", lines: ["dial-card:A:1"], timing: "constant", instructions: [{ verb: "PlayInto", into: "threatDial", limitPerPlayer: true }] };
+
+// A card with Guarded (enemy) (wor.guarded-x), and the enemy that guards it.
+const gem = card("gem", "attachment", "neutral", 1);
+const foe = card("foe", "enemy", "neutral", null);
+const GUARDED: Effect = { id: "gem:constant:1", cardCode: "gem", lines: ["gem:A:1"], timing: "constant", instructions: [{ verb: "Guarded", types: ["enemy"] }] };
+
+describe("an attachment an effect plays from the hand onto a threat dial or a guard", () => {
+  it("goes on the player's threat dial, attached to no card", () => {
+    const { state, ctx } = table([...FREE, DIAL], [...CARDS, freeFromHand, dialCard], [["lead"]]);
+    const dial = put(state, "dial-card", "hand");
+    const source = put(dial.state, "free-hand", "hand");
+    const after = expectOk(reduce(source.state, { type: "PlayCard", cardId: source.id, payments: [] }, ctx)).state;
+    expect(after.cards[dial.id]).toMatchObject({ zone: "play", controller: 0, host: null });
+    expect(after.seats[0].play).toContain(dial.id);
+  });
+
+  it("guards a card with Guarded (enemy) first: the enemy found in the encounter deck guards it in the staging area", () => {
+    const { state, ctx } = table([...FREE, GUARDED], [...CARDS, freeFromHand, gem, foe], [["lead"]]);
+    const encounter = spawn(state, "foe", { zone: "encounterDeck" }, "down");
+    const card = put(encounter.state, "gem", "hand");
+    const source = put(card.state, "free-hand", "hand");
+    const after = expectOk(reduce(source.state, { type: "PlayCard", cardId: source.id, payments: [] }, ctx)).state;
+    expect(after.cards[card.id]).toMatchObject({ zone: "setAside", host: encounter.id });
+    expect(after.cards[encounter.id]?.zone).toBe("staging");
+  });
 });
 
 describe("additional costs", () => {

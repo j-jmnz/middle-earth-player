@@ -37,6 +37,23 @@ describe("signing in", () => {
     }
   });
 
+  it("sends the return place of a briefing or a room, and none for the Saves page or for the desktop's typed code", async () => {
+    const code = "C".repeat(22);
+    const app = serverIo(server, { returnKind: "app" });
+    await signIn(app, "google");
+    await signIn(app, "google", "saves");
+    await signIn(app, "google", "briefing:the-hunt-for-gollum");
+    await signIn(app, "discord", `room:${code}`);
+    expect(app.opened.map((url) => new URL(url).searchParams.get("place"))).toEqual([null, null, "briefing:the-hunt-for-gollum", `room:${code}`]);
+    const desktop = serverIo(server, { returnKind: "poll" });
+    await signIn(desktop, "google", "briefing:the-hunt-for-gollum");
+    expect(new URL(desktop.opened[0] ?? "").searchParams.has("place")).toBe(false);
+    const web = serverIo(server, { returnKind: "web" });
+    await signIn(web, "google", "briefing:the-hunt-for-gollum");
+    const claim = await browser(server, web.opened[0] ?? "", "g-1");
+    expect((await finishSignIn(web, claim))?.failed).toBe(false);
+  });
+
   it("never puts the token or the verifier in an address the client opens or reads", async () => {
     const io = serverIo(server, { returnKind: "app" });
     await signIn(io, "discord");

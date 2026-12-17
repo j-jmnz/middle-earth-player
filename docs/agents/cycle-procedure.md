@@ -57,7 +57,7 @@ Before a scenario's pull request, on its final tree:
 - `pnpm commit:check --range origin/main..HEAD`.
 - The readings are in the scenario's file, each with its mark and source.
 
-The orchestrator opens the pull request, subscribes to it and fixes a failed check. It does not merge. When `main` moved and the pull request is not mergeable, it merges `main` in, waits for CI and tells the user. After such a merge a fixture can refuse an intent, because the engine offers no ability that changes nothing: find the intent with `pnpm game show <fixture> --legal`, prove from the printed line that it did nothing, and write the file again with the cause in the commit body.
+The orchestrator opens the pull request and watches it (`.claude/rules/agent-standards.md`). After a merge of `main` a fixture can refuse an intent, because the engine offers no ability that changes nothing: find the intent with `pnpm game show <fixture> --legal`, prove from the printed line that it did nothing, and write the file again with the cause in the commit body.
 
 ## Working ahead on a stacked branch
 

@@ -18,3 +18,12 @@ export const doneLine = (w: Words = wordsNow()): string => w.spokenDoneFanMade;
 
 /** The pointer on the Collection's Fan-made side while a set is on and none of its pictures is on the device. */
 export const downloadPointerLabel = (size: string, w: Words = wordsNow()): string => w.coDownloadPictures(size);
+
+/**
+ * The line under a publisher's pictures row while some of its pictures are not on the device and no download runs: what the player sees until they tap Download, and that the Collection needs no change (a
+ * download never waits on a set that is on). Null once every picture is here, and while a download runs. A render passes the table it reads (`w`).
+ */
+export function picturesMissingLine(held: number, total: number, running: boolean, w: Words = wordsNow()): string | null {
+  if (total === 0 || held >= total || running) return null;
+  return w.storagePicturesMissing(held === 0);
+}

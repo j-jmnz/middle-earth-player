@@ -111,6 +111,12 @@ export type DeckResetHook = { readonly hold?: (state: ScenarioState, ctx: Reduce
 /** Why a family bars this seat from using an Action or Response (a player objective only the players that opted in use), or null: asked where a use is offered and where it is refused. */
 export type TriggerBarHook = (state: ScenarioState, effect: Effect, sourceId: string, seat: number, ctx: ReduceContext) => string | null;
 
+/** Where a family changes the round: `start` asks at the beginning of the round, before resources are collected (a family returns the state with its frame, or null when it asks nothing); `reveals` lists the seats that make the reveals of the staging step, in order, one seat for each card (null: the core's, one for each living seat). */
+export type RoundHooks = {
+  readonly start?: (state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]) => ScenarioState | null;
+  readonly reveals?: (state: ScenarioState) => readonly number[] | null;
+};
+
 export type RulesFamily = {
   /** The folder name, which is also the catalog file name in src/catalog/families. */
   readonly name: string;
@@ -139,4 +145,5 @@ export type RulesFamily = {
   readonly idle?: IdleHook;
   readonly idleCards?: IdleCardsHook;
   readonly triggerBar?: TriggerBarHook;
+  readonly round?: RoundHooks;
 };

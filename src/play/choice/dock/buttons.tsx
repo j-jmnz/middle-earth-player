@@ -12,6 +12,7 @@ import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withTiming
 import { armedRoom, armedSaid, armMs, BAR_DENSE_PX, BAR_PX, dockArmedLines, LINE_PX } from "./armed-room.ts";
 import { MORE_ID } from "./extras.ts";
 import { pausedFor } from "./phase-pause.ts";
+import { useArmReport } from "./use-arm-report.ts";
 import { RING_OFFSET, RING_WIDTH } from "../../../ui/focus-ring-style.ts";
 import { tickArmed } from "../../../ui/haptics.ts";
 import { playSound } from "../../../ui/sound/sound.ts";
@@ -21,6 +22,7 @@ import { tableSettings } from "../../../ui/table-settings.ts";
 import { PrimaryButton, SecondaryButton, TextButton } from "../../../ui/buttons.tsx";
 import { SkipMark } from "../../../ui/pauses/marks.tsx";
 import { STEPPED_BACK_OPACITY } from "../../../ui/surfaces.ts";
+import { revealWaitStore } from "../../motion/reveal-wait-store.ts";
 import { primaryReady, type Dock, type DockButton } from "../table-choice.ts";
 import { useUiScale } from "../../../ui/ui-scale.ts";
 import { useTableTokens } from "../../../ui/use-table-tokens.ts";
@@ -50,6 +52,7 @@ export function DockButtons({
   dense = false,
   chars,
   onButton,
+  onArm,
 }: {
   dock: Dock;
   extras?: readonly DockExtra[];
@@ -67,6 +70,8 @@ export function DockButtons({
   // The characters a label line holds at the dock's measured width (dock/budget.ts, labelChars); the estimate when not measured.
   chars?: number;
   onButton: (button: DockButton) => void;
+  // An online table hears which button is armed, or null (dock/use-arm-report.ts).
+  onArm?: (button: DockButton | null) => void;
 }) {
   const t = useTableTokens();
   const s = useUiScale();
@@ -95,8 +100,10 @@ export function DockButtons({
     },
     [left],
   );
+  // A revealed card waits for its Continue: a tap on an answer sends nothing, so it never ends the run under the card (motion/reveal-wait-store.ts).
+  const cardWaits = useStore(revealWaitStore, (state) => state.next != null);
   const press = (button: DockButton) => {
-    if (pausedFor(button, shownAt.current, Date.now())) return;
+    if (cardWaits || dock.held === true || pausedFor(button, shownAt.current, Date.now())) return;
     if (timer.current) clearTimeout(timer.current);
     if (button.arm && armed !== button.testID) {
       setArmed(button.testID);
@@ -129,9 +136,12 @@ export function DockButtons({
   const bar = useAnimatedStyle(() => ({ width: `${Math.round(left.get() * 100)}%` }));
   const primary = dock.primary;
   const hints = [picked ? w.dockPickedHint(picked) : null, primary?.arm ? w.dockTapTwice : dock.single ? w.dockSendsAtOnce : null].filter(Boolean).join(". ");
-  const primaryHint = hints === "" ? undefined : hints;
+  const primaryHint = cardWaits ? w.dockAfterReveal : hints === "" ? undefined : hints;
+  const ready = primaryReady(dock) && !cardWaits;
   const armedButton = [primary, ...dock.secondary].find((button) => button?.testID === armed) ?? null;
-  const line = armedButton ? armedSaid(armedButton, dense, chars, w) : (dock.why ?? (dock.single ? w.dockOnlyChoice : null));
+  useArmReport(armedButton, onArm);
+  const said = armedButton ? armedSaid(armedButton, dense, chars, w) : (dock.why ?? (dock.single ? w.dockOnlyChoice : null));
+  const line = cardWaits ? w.dockAfterReveal : said;
   // An armed answer that ends the phase says so in gold, its line and its bar alike. The run to the next pause is lit while it is armed, and the
   // primary beside it dims, so the line above reads as that button's (docs/design-system-table.md, Two taps).
   const armedGold = armedButton?.reach === "phase";
@@ -162,7 +172,7 @@ export function DockButtons({
         {/* A fixed slot: the armed line keeps the lines this moment's longest caution takes (numberOfLines {lines}), each as tall as the phone's text size makes it. */}
         <View style={{ height: lines * LINE_PX * s * text, justifyContent: "flex-end" }}>
           {line ? (
-            <Text testID={armedButton ? `${armedButton.testID}-armed` : dock.why ? "sheet-why" : "dock-only"} numberOfLines={lines} accessibilityLabel={armedButton ? (armedButton.armed ?? w.a11yTapAgain(armedButton.label)) : undefined} className={`text-center text-label ${armedButton ? "text-accent" : "text-muted"}`} style={armedGold ? { color: armedColor } : undefined}>
+            <Text testID={cardWaits ? "dock-after-reveal" : armedButton ? `${armedButton.testID}-armed` : dock.why ? "sheet-why" : "dock-only"} numberOfLines={lines} accessibilityLabel={armedButton ? (armedButton.armed ?? w.a11yTapAgain(armedButton.label)) : undefined} className={`text-center text-label ${armedButton ? "text-accent" : "text-muted"}`} style={armedGold ? { color: armedColor } : undefined}>
               {line}
             </Text>
           ) : null}
@@ -181,7 +191,7 @@ export function DockButtons({
             dock
             tone={primary.reach ? "phase" : "accent"}
             compact={dense}
-            disabled={!primaryReady(dock)}
+            disabled={!ready}
             accessibilityHint={primaryHint}
             onFocusChange={setPrimaryFocus}
             onPress={() => press(primary)}
@@ -193,7 +203,7 @@ export function DockButtons({
       {dock.secondary.length > 0 || inline ? (
         <View className="flex-row flex-wrap items-center justify-center gap-2" style={{ marginTop: (dense ? 4 : 6) * s }}>
           {dock.secondary.map((button) => (
-            <SecondaryButton key={button.testID} label={button.label} testID={button.testID} edged={button.reach === "run"} lit={button.reach === "run" && armed === button.testID} leading={button.reach === "run" && !dense ? skipMark : undefined} tight={dense} accessibilityHint={button.arm ? w.dockTapTwice : undefined} onPress={() => press(button)} />
+            <SecondaryButton key={button.testID} label={button.label} testID={button.testID} edged={button.reach === "run"} lit={button.reach === "run" && armed === button.testID} leading={button.reach === "run" && !dense ? skipMark : undefined} tight={dense} disabled={cardWaits || dock.held === true} accessibilityHint={button.arm ? w.dockTapTwice : undefined} onPress={() => press(button)} />
           ))}
           {inline ? moreButton : null}
         </View>

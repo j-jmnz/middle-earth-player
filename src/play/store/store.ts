@@ -8,6 +8,7 @@ import { createStore, type StoreApi } from "zustand/vanilla";
 import { legalIntents, reduce, type EngineStep, type LegalIntent, type PlayerIntent, type ReduceContext, type ScenarioState } from "../../rules/engine/reduce.ts";
 
 import { deckTopFaceUp } from "../../rules/player/deck-play.ts";
+import { isWindowOf } from "../../rules/engine/sender.ts";
 import { clashesOf } from "./clash.ts";
 import { stampVillagers } from "./villager-steps.ts";
 import { stampControl } from "../readouts/against-the-shadow/osgiliath-steps.ts";
@@ -16,7 +17,7 @@ import { carryHidden, stampHidden, typeIn } from "../readouts/against-the-shadow
 import { stampCounted } from "./counted.ts";
 import { stampBack } from "../readouts/quest-reset.ts";
 import { finishedRoundSteps } from "./outcome.ts";
-import { peekSeat } from "./peek.ts";
+import { keptPeek, peekSeat } from "./peek.ts";
 import { draggableIds, dropTargets, type DropTarget } from "./selection.ts";
 import { endGate, leaveGate, nextGate, NO_SPOTLIGHT, type SpotlightGate } from "../spotlight/gate.ts";
 import { nextUndoable, type Undoable } from "./undo-history.ts";
@@ -64,22 +65,41 @@ export type TableState = {
   viewedSeat: number | null;
   // The cards the staging row and the engagement row folded away, written by the canvas when it lays the table out (UI-only, never in the save).
   rowFolds: RowFolds;
+  // Whether the canvas laid the table out crowded in the Full cards look (layout.ts, `crowded`), and where the notice that suggests Portraits stands in this game: idle (not shown yet), open (shown, not answered) or done (answered, or never again in this game). UI-only, never in the save.
+  crowded: boolean;
+  portraitsHint: "idle" | "open" | "done";
   // Whether the table opened on a save that had intents already (a resumed game, not a new deal): the quest screen the table opens on
   // then says Continue, not Begin (quest-advance.ts, advanceButton). Set once when the store is built.
   resumed: boolean;
   // Whether the table opened on an Undo a result screen made (TableInput.landed). Set once when the store is built.
   landed: boolean;
+  // The seat this device plays at an online table (`TableInput.online`), or null in local play. The table draws this seat and its hand, and a peek is a look at the other seat's area, never its hand.
+  mySeat: number | null;
+  // Online only: the engine asks the other seat (or no one), so the dock says whose decision it is and nothing on the table answers it. Always false in local play.
+  watching: boolean;
+  // Online only: this device watches the table and holds no seat. UI-only; always false in local play.
+  spectating: boolean;
+  // The seats' display names at an online table, by seat; empty in local play.
+  seatNames: readonly string[];
+  // Online only: the table's Open hands option (the room's, `OnlineSnapshot.openHands`). While it is on, a peek at the other seat shows that seat's hand face up, to read only. UI-only; always false in local play.
+  openHands: boolean;
 };
 
 export type TableActions = {
   // The canvas says which cards its rows folded; the same lists leave the state as it was.
   setRowFolds: (folds: RowFolds) => void;
+  setCrowded: (on: boolean) => void;
+  setPortraitsHint: (phase: TableState["portraitsHint"]) => void;
   // `accepted` is called the moment the reducer accepts the intent, before the table's next state is built and the save is written, so a
   // haptic tick for an accepted intent does not wait for them. It is not called for a refused one.
   dispatch: (intent: PlayerIntent, accepted?: () => void) => boolean;
   // Goes back to the state before the last intent that can be taken back. False when there is none.
   undo: () => boolean;
   select: (cardId: string | null) => void;
+  // Online: the room's table moved. The table shows `game` as it is now: the engine steps of the move that brought it (`steps`, the player's own or the other player's, for the banner) and the flags the online store reads (`adoptOnline`).
+  adopt: (game: ScenarioState, now: OnlineNow) => void;
+  // Online: the room's Open hands option changed (or was first read).
+  setOpenHands: (on: boolean) => void;
   // Peek at a seat's whole area, or null to go back to the acting seat. A seat that is not a peek (the acting seat, one outside the
   // game, any seat in a solo game) is null. The acting seat does not change.
   peek: (seat: number | null) => void;
@@ -96,6 +116,23 @@ export type TableActions = {
 };
 
 export type TableStore = StoreApi<TableState & TableActions>;
+
+/** What the online store tells the table with a new state: the moves the room sent (the last one's steps are the banner's), the seats' names and whether the player's last move can be taken back. */
+export type OnlineNow = { moves: readonly { intent: PlayerIntent; steps: readonly EngineStep[] }[]; names: readonly string[]; undoable: PlayerIntent | null };
+
+/** The online table's send side: the table's intents go to the room through these, never to the reducer alone. Each returns why a move did not go, or null when it did. */
+export type OnlineSend = {
+  seat: number;
+  /** A spectator: `seat` is only the seat the table shows first, no move is the viewer's, and a hand shows only while Open hands is on. */
+  spectator?: boolean;
+  names: readonly string[];
+  send: (intent: PlayerIntent) => string | null;
+  /** Resign is a proposal: the room needs the other player's OK. */
+  resign: () => string | null;
+  undo: () => string | null;
+  /** Settings, Back to your area on your turn: read at each move, so a change applies at once. Off (or absent), a look at the other player's area stays through every move. */
+  peekReturn?: () => boolean;
+};
 
 // `after`: the state the moment made (the game right after the intent, or right after the undo), so the banner reads it even
 // once later passes have moved the game on.
@@ -151,6 +188,8 @@ export type TableInput = {
   onCommit?: (intent: PlayerIntent, game: ScenarioState) => void;
   // Called after an undo with the state it went back to and the state it left: the screen drops the last intent from the save and takes back what the left state wrote.
   onUndo?: (game: ScenarioState, left: ScenarioState) => void;
+  // An online table (src/campaign/online): the intents go to the room, and the table follows the states it gives back (`adopt`). Nothing is written to a save from here.
+  online?: OnlineSend;
 };
 
 function windowState(game: ScenarioState, ctx: ReduceContext): Pick<TableState, "legal" | "draggable" | "faceUpDecks"> {
@@ -160,7 +199,11 @@ function windowState(game: ScenarioState, ctx: ReduceContext): Pick<TableState, 
 }
 
 export function createTableStore(input: TableInput): TableStore {
-  const { ctx } = input;
+  const { ctx, online } = input;
+  // The player's own move the room has not shown yet: its state before and its steps, for the banner when the room's table brings the state it made.
+  let own: { before: ScenarioState; intent: PlayerIntent; steps: readonly EngineStep[] } | null = null;
+  let undoing = false;
+  const watches = (game: ScenarioState): boolean => online != null && (online.spectator === true || !isWindowOf(game, online.seat));
   // The table on a new game: its window, nothing picked or dragged, no refusal, no peek.
   const showing = (game: ScenarioState) => ({ game, ...windowState(game, ctx), selected: null, targets: [], refusal: null, viewedSeat: null });
   return createStore<TableState & TableActions>()((set, get) => ({
@@ -173,12 +216,19 @@ export function createTableStore(input: TableInput): TableStore {
     moment: null,
     shown: null,
     landed: input.landed === true,
+    mySeat: online?.seat ?? null,
+    watching: watches(input.game),
+    spectating: online?.spectator === true,
+    seatNames: online?.names ?? [],
+    openHands: false,
     history: input.history ?? [],
     destroyedHeroes: input.destroyedHeroes ?? new Set(),
     spotlight: NO_SPOTLIGHT,
     revealing: false,
     viewedSeat: null,
     rowFolds: NO_ROW_FOLDS,
+    crowded: false,
+    portraitsHint: "idle",
     resumed: (input.roundSteps?.length ?? 0) > 0 || (input.history?.length ?? 0) > 0,
     setRevealing: (on) => {
       if (get().revealing !== on) set({ revealing: on });
@@ -189,8 +239,78 @@ export function createTableStore(input: TableInput): TableStore {
       if (same(now.staging, folds.staging) && same(now.engaged, folds.engaged)) return;
       set({ rowFolds: folds });
     },
+    setCrowded: (on) => {
+      if (get().crowded !== on) set({ crowded: on });
+    },
+    setPortraitsHint: (phase) => {
+      if (get().portraitsHint !== phase) set({ portraitsHint: phase });
+    },
+    setOpenHands: (on) => {
+      if (get().openHands !== on) set({ openHands: on });
+    },
+    adopt: (game, now) => {
+      const held = get();
+      const watching = watches(game);
+      if (game === held.game) {
+        // The same table: only the flags and the names can have moved.
+        if (watching !== held.watching || now.names !== held.seatNames) set({ watching, seatNames: now.names });
+        return;
+      }
+      const before = held.game;
+      const steps = undoing ? [] : (own?.steps ?? now.moves.at(-1)?.steps ?? []);
+      const intent = own?.intent ?? now.moves.at(-1)?.intent ?? null;
+      const wasUndo = undoing;
+      const state = own?.before;
+      own = null;
+      undoing = false;
+      const seq = (held.moment?.seq ?? 0) + 1;
+      const crossed = game.round !== before.round && before.round > 0;
+      const moment: TableMoment | null = wasUndo && state ? null : intent == null && steps.length === 0 ? null : { seq, kind: "sent", before, after: game, steps, ...(crossed ? { ended: { round: before.round, steps: finishedRoundSteps([...held.roundSteps, ...steps]) } } : {}) };
+      const undone: TableMoment | null = wasUndo ? { seq, kind: "undone", intent: held.history.at(-1)?.intent ?? { type: "Pass" }, left: before, after: game, steps: held.history.at(-1)?.steps ?? [] } : null;
+      const shown = undone ?? moment;
+      const shows = undone != null || steps.length > 0 || crossed;
+      set({
+        ...showing(game),
+        // An online table keeps the area the player looks at through the moves (peek.ts, keptPeek); a local table goes back to the acting seat.
+        viewedSeat: keptPeek({ online: online != null, spectating: held.spectating, viewed: held.viewedSeat, waited: held.watching, waits: watching, back: online?.peekReturn?.() === true }),
+        watching,
+        seatNames: now.names,
+        roundSteps: wasUndo ? held.roundSteps : nextRoundSteps(held.roundSteps, before, game, steps, ctx),
+        history: now.undoable ? [{ before, roundSteps: held.roundSteps, intent: now.undoable, steps }] : [],
+        moment: shown ?? held.moment,
+        shown: shows && shown ? shown : held.shown,
+        spotlight: undone ? endGate(held.spotlight, "skipped") : shows && moment ? nextGate(held.spotlight, moment.seq, clashesOf(before, game, steps, ctx.cards), before, game) : held.spotlight,
+        revealing: undone ? false : held.revealing || steps.some((step) => step.kind === "reveal"),
+      });
+    },
     dispatch: (intent, accepted) => {
       const before = get().game;
+      if (online) {
+        if (get().watching) {
+          set({ refusal: get().spectating ? "You are watching, so you cannot make a move." : "It is not your turn to answer." });
+          return false;
+        }
+        if (intent.type === "Resign") {
+          const refused = online.resign();
+          set({ refusal: refused });
+          if (refused === null) accepted?.();
+          return refused === null;
+        }
+        const tried = reduce(before, intent, ctx);
+        if (!tried.ok) {
+          set({ refusal: tried.reason });
+          return false;
+        }
+        own = { before, intent, steps: carryHidden(tried.steps, before, tried.state) };
+        const refused = online.send(intent);
+        if (refused !== null) {
+          own = null;
+          set({ refusal: refused });
+          return false;
+        }
+        accepted?.();
+        return true;
+      }
       const result = reduce(before, intent, ctx);
       if (!result.ok) {
         set({ refusal: result.reason });
@@ -224,6 +344,16 @@ export function createTableStore(input: TableInput): TableStore {
       const { history, game, moment } = get();
       const last = history[history.length - 1];
       if (!last) return false;
+      if (online) {
+        undoing = true;
+        const refused = online.undo();
+        if (refused !== null) {
+          undoing = false;
+          set({ refusal: refused });
+          return false;
+        }
+        return true;
+      }
       const undone: TableMoment = { seq: (moment?.seq ?? 0) + 1, kind: "undone", intent: last.intent, left: game, after: last.before, steps: last.steps };
       set({
         ...showing(last.before),
@@ -245,7 +375,7 @@ export function createTableStore(input: TableInput): TableStore {
       set({ selected: cardId, targets: cardId ? dropTargets(game, ctx, legal, cardId) : [] });
     },
     peek: (seat) => {
-      const viewedSeat = peekSeat(get().game, seat);
+      const viewedSeat = peekSeat(get().game, seat, online?.seat);
       if (viewedSeat !== get().viewedSeat) set({ viewedSeat });
     },
     clearRefusal: () => set({ refusal: null }),

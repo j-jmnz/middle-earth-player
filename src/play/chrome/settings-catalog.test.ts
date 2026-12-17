@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { CATEGORIES, categoriesFor, categorySummary, homeOf, PANEL_BARE_ROWS, PANEL_GROUPS, PANEL_ROWS, panelGroupsFor, quickSetups, rowsFor, searchSettings, settingTitles, setupInUse, type SettingId, type SettingsPlatform } from "./settings-catalog.ts";
+import { CATEGORIES, categoriesFor, categorySummary, drawnFor, homeOf, PANEL_BARE_ROWS, PANEL_GROUPS, PANEL_ROWS, panelGroupsFor, quickSetups, rowsFor, searchSettings, settingTitles, setupInUse, type SettingId, type SettingsPlatform } from "./settings-catalog.ts";
 import { DEFAULT_SETTINGS, restoreDefaults, tableSettings } from "../../ui/table-settings.ts";
 import { TABLES } from "../../ui/words/index.ts";
 // The lines that name the phone's own setting follow the platform; the tests read the iOS one.
@@ -19,6 +19,29 @@ describe("the Language setting", () => {
   it("is named in the summary of Appearance only when it is not English", () => {
     expect(categorySummary("look", DEFAULT_SETTINGS, PHONE)).not.toContain("Italiano");
     expect(categorySummary("look", { ...DEFAULT_SETTINGS, language: "it" }, PHONE)).toContain("Italiano");
+  });
+});
+
+describe("the decision cue's rows (Settings, Online play)", () => {
+  const rows = CATEGORIES.find((each) => each.id === "online")?.rows ?? [];
+  const cue: SettingId[] = ["decisionSound", "decisionHaptic", "decisionNotify"];
+
+  it("are the last rows of Online play, and the cue is on at first except the notification", () => {
+    expect(rows.slice(-3)).toEqual(cue);
+    expect(DEFAULT_SETTINGS).toMatchObject({ decisionSound: true, decisionHaptic: true, decisionNotify: false });
+  });
+
+  it("draws the haptic row where a phone vibrates and the notification row only where the platform has notifications", () => {
+    expect(rowsFor(cue, PHONE)).toEqual(["decisionSound", "decisionHaptic"]);
+    expect(rowsFor(cue, COMPUTER)).toEqual([]);
+    expect(rowsFor(cue, { ...COMPUTER, notices: true })).toEqual(["decisionNotify"]);
+    expect(rowsFor(cue, { ...PHONE, notices: true })).toEqual(cue);
+  });
+
+  it("are found by the words a player would type", () => {
+    const online: SettingsPlatform = { ...PHONE, onlinePlay: true, notices: true };
+    expect(ids("notification", online)).toContain("setting:decisionNotify");
+    expect(ids("my decision", online)).toEqual(expect.arrayContaining(["setting:decisionSound", "setting:decisionHaptic"]));
   });
 });
 
@@ -52,7 +75,7 @@ describe("the categories", () => {
     expect(categoriesFor(PHONE).map((each) => each.id)).not.toContain("storage");
     expect(categoriesFor(COMPUTER).map((each) => each.id)).not.toContain("storage");
     const ids = categoriesFor({ ...COMPUTER, storage: true }).map((each) => each.id);
-    expect(ids.slice(ids.indexOf("saves"), ids.indexOf("saves") + 3)).toEqual(["saves", "storage", "about"]);
+    expect(ids.slice(ids.indexOf("saves"), ids.indexOf("saves") + 3)).toEqual(["saves", "storage", "updates"]);
     expect(searchSettings("pictures download", { ...COMPUTER, storage: true })).toContainEqual({ kind: "category", id: "storage" });
     expect(searchSettings("booklets", PHONE)).toEqual([]);
   });
@@ -82,7 +105,7 @@ describe("the categories", () => {
   it("say what each is set to now", () => {
     expect(categorySummary("sound", DEFAULT_SETTINGS, PHONE)).toBe("Effects 80% · Music 50%");
     expect(categorySummary("sound", { ...DEFAULT_SETTINGS, music: false }, { ...PHONE, sounds: false })).toBe("Music off");
-    expect(categorySummary("look", DEFAULT_SETTINGS, PHONE)).toBe("Ringwraith · Medium text · Carved titles");
+    expect(categorySummary("look", DEFAULT_SETTINGS, PHONE)).toBe("Ringwraith · Medium text · Carved titles · Full cards");
     expect(categorySummary("motion", DEFAULT_SETTINGS, PHONE)).toBe("Normal speed · Replays on · Vibration on");
     expect(categorySummary("motion", DEFAULT_SETTINGS, COMPUTER)).toBe("Normal speed · Replays on");
     expect(categorySummary("motion", { ...DEFAULT_SETTINGS, animationSpeed: "quick", revealSpeed: "slow", revealWait: "tap" }, COMPUTER)).toBe("Quick speed · Slow reveals · Reveals wait · Replays on");
@@ -92,12 +115,13 @@ describe("the categories", () => {
 });
 
 describe("the table's panel", () => {
-  it("keeps the settings a player changes during a game, in four groups", () => {
+  it("keeps the settings a player changes during a game, in five groups, Display first", () => {
     expect(panelGroupsFor(PHONE, true).map((group) => [group.title, ...group.rows])).toEqual([
+      ["Display", "tableLook", "portraitSize", "scale", "sphereTally"],
       ["Pace", "speed", "revealSpeed", "revealWait", "spotlight", "confirmTime"],
-      ["Sound and feedback", "sounds", "soundVolume", "music", "musicVolume", "haptics"],
       ["Help", "guide", "timingTips", "always"],
-      ["Display and performance", "scale", "quality", "fog"],
+      ["Sound and feedback", "sounds", "soundVolume", "music", "musicVolume", "haptics"],
+      ["Performance", "quality", "fog"],
     ]);
     expect(PANEL_ROWS).toEqual(PANEL_GROUPS.flatMap((group) => group.rows));
     expect(PANEL_ROWS).not.toContain("stops");
@@ -111,9 +135,11 @@ describe("the table's panel", () => {
 
   it("shows no heading for a group none of whose rows the platform draws", () => {
     // A computer with neither the sounds nor the music packed, which never vibrates: Sound and feedback has no row.
-    expect(panelGroupsFor(COMPUTER, false).map((group) => group.id)).toEqual(["pace", "help", "display"]);
-    expect(panelGroupsFor(PHONE, false).map((group) => group.id)).toEqual(["pace", "sound", "help", "display"]);
-    expect(panelGroupsFor(PHONE, true, undefined, () => [])).toEqual([]);
+    expect(panelGroupsFor(COMPUTER, false).map((group) => group.id)).toEqual(["display", "pace", "help", "performance"]);
+    expect(panelGroupsFor(PHONE, false).map((group) => group.id)).toEqual(["display", "pace", "help", "sound", "performance"]);
+    // At an online table the Online table group comes first.
+    expect(panelGroupsFor(PHONE, false, true).map((group) => group.id)).toEqual(["online", "display", "pace", "help", "sound", "performance"]);
+    expect(panelGroupsFor(PHONE, true, false, undefined, () => [])).toEqual([]);
   });
 
   it("heads the sound group by what the platform draws under it", () => {
@@ -126,8 +152,32 @@ describe("the table's panel", () => {
     expect(title({ ...PHONE, sounds: false, music: false })).toBe("Feedback");
   });
 
+  it("draws Show the full card where there is a mouse, and Cards in play everywhere", () => {
+    const display = (platform: SettingsPlatform) => panelGroupsFor(platform, false).find((group) => group.id === "display")?.rows;
+    expect(display(PHONE)).toEqual(["tableLook", "portraitSize", "scale", "sphereTally"]);
+    expect(display({ ...COMPUTER, mouse: true })).toEqual(["tableLook", "portraitSize", "scale", "sphereTally", "fullCard"]);
+    expect(homeOf("tableLook")).toBe("look");
+    expect(homeOf("fullCard")).toBe("look");
+    expect(rowsFor(["tableLook", "fullCard"], PHONE)).toEqual(["tableLook"]);
+    expect(rowsFor(["tableLook", "fullCard"], { ...COMPUTER, mouse: true })).toEqual(["tableLook", "fullCard"]);
+    expect(ids("avatars")).toContain("setting:tableLook");
+    expect(ids("hover")).not.toContain("setting:fullCard");
+  });
+
+  it("draws Portrait size after Cards in play, only while Cards in play is Portraits", () => {
+    const look = CATEGORIES.find((category) => category.id === "look");
+    expect(look?.rows.slice(look.rows.indexOf("tableLook"), look.rows.indexOf("tableLook") + 2)).toEqual(["tableLook", "portraitSize"]);
+    expect(homeOf("portraitSize")).toBe("look");
+    expect(settingTitles().portraitSize).toBe("Portrait size");
+    expect(PANEL_ROWS).toContain("portraitSize");
+    expect(drawnFor("portraitSize", DEFAULT_SETTINGS)).toBe(false);
+    expect(drawnFor("portraitSize", { ...DEFAULT_SETTINGS, tableLook: "avatars" })).toBe(true);
+    expect(drawnFor("tableLook", DEFAULT_SETTINGS)).toBe(true);
+    expect(ids("portrait")).toContain("setting:portraitSize");
+  });
+
   it("draws no line under the rows whose name says what they do, and keeps it where the name does not", () => {
-    expect(PANEL_BARE_ROWS).toEqual(["speed", "revealSpeed", "spotlight", "sounds", "music", "haptics", "guide", "scale", "quality"]);
+    expect(PANEL_BARE_ROWS).toEqual(["speed", "revealSpeed", "spotlight", "sounds", "music", "haptics", "guide", "scale", "quality", "tableLook", "portraitSize"]);
     expect(PANEL_BARE_ROWS.every((id) => PANEL_ROWS.includes(id))).toBe(true);
     for (const id of ["confirmTime", "timingTips", "fog", "always"] as const) expect(PANEL_BARE_ROWS).not.toContain(id);
   });
@@ -224,11 +274,11 @@ describe("the search in Italian", () => {
   });
 
   it("names the categories, the presets and the summaries in Italian", () => {
-    expect(categoriesFor(PHONE, italian).map((each) => each.title)).toEqual(["Aspetto", "Animazioni e feedback", "Audio", "Gioco", "Accessibilità", "Prestazioni", "Salvataggi", "Informazioni"]);
+    expect(categoriesFor(PHONE, italian).map((each) => each.title)).toEqual(["Aspetto", "Animazioni e feedback", "Audio", "Gioco", "Accessibilità", "Prestazioni", "Salvataggi", "Aggiornamenti", "Informazioni"]);
     expect(quickSetups(PHONE, italian).map((each) => each.title)).toEqual(["Più facile da leggere", "Tavolo tranquillo", "Risparmia batteria"]);
-    expect(categorySummary("look", { ...DEFAULT_SETTINGS, language: "it" }, PHONE, italian)).toBe("Italiano · Ringwraith · Testo medio · Titoli intagliati");
+    expect(categorySummary("look", { ...DEFAULT_SETTINGS, language: "it" }, PHONE, italian)).toBe("Italiano · Ringwraith · Testo medio · Titoli intagliati · Carte intere");
     expect(categorySummary("playing", DEFAULT_SETTINGS, PHONE, italian)).toBe("Suggerimenti: sì · Pause: no · Aiuto parole chiave: no");
-    expect(panelGroupsFor(PHONE, false, italian).map((group) => group.title)).toEqual(["Ritmo", "Audio e feedback", "Aiuto", "Schermo e prestazioni"]);
+    expect(panelGroupsFor(PHONE, false, false, italian).map((group) => group.title)).toEqual(["Schermo", "Ritmo", "Aiuto", "Audio e feedback", "Prestazioni"]);
   });
 
   it("follows the Language setting when no table is passed", () => {

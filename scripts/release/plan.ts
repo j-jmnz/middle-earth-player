@@ -8,6 +8,7 @@ import { ENGINE_CHANGES, ENGINE_VERSION } from "../../src/rules/engine/version.t
 import { WEBAPP_ORIGIN } from "../../webapp/identity.ts";
 import { flagValue as flag, flagValues } from "../args.ts";
 import { runScript, type Log } from "../log.ts";
+import { contactProblem } from "./contact.ts";
 import { renderNotes } from "./notes.ts";
 import { fileSha256 } from "./sha256.ts";
 import { reachedScenarios, type GoldenChecks } from "./reach.ts";
@@ -118,6 +119,9 @@ function plannedTag(args: string[], request: BumpRequest, branch: string, log: L
   const problem = branchProblem(branch, next);
   if (problem && args.includes("--dry-run")) log.warn(`${problem}; a dry run goes on`);
   else if (problem) throw new Error(problem);
+  // Online play carries the owner's contact address: a release with the placeholder still in place warns and goes on (contact.ts; user decision, 2026-12-16).
+  const contact = contactProblem(readFileSync(path.join(ROOT, "src/screens/account/host.ts"), "utf8"), readFileSync(path.join(ROOT, "src/screens/account/contact.ts"), "utf8"));
+  if (contact) log.warn(`${contact}; the release goes on`);
   if (tryGit(["rev-parse", "--verify", "--quiet", `refs/tags/${tag}`])) throw new Error(`${tag} already exists`);
   const headTags = git(["tag", "--points-at", "HEAD", "--list", RELEASE_TAGS]);
   if (headTags !== "") throw new Error(`HEAD is already released as ${headTags.split("\n").join(", ")}`);

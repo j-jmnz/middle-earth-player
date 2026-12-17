@@ -5,12 +5,15 @@ import { EFFECTS } from "../../src/effects/index.ts";
 import { isCharacterType, printedFromCard, type PrintedCard } from "../../src/rules/core/printed.ts";
 import { blankScenario, updateCard, withThreat, type Modifier } from "../../src/rules/core/state.ts";
 import { addModifier } from "../../src/rules/core/modified-stat.ts";
+import { settle } from "../../src/rules/engine/machine.ts";
 import { attachTo, moveCard, spawn, type Destination } from "../../src/rules/core/zones.ts";
 import type { ReduceContext, ScenarioState } from "../../src/rules/engine/reduce.ts";
 import { attachmentTargets } from "../../src/rules/player/planning.ts";
 import { holdCaptive } from "../../src/rules/families/captives/index.ts";
 import { guardWith } from "../../src/rules/families/objectives/guard.ts";
 import { withCaves, type CavesLayout } from "./caves/layout-caves.ts";
+import { withRegions, type RegionsLayout } from "./regions/layout-regions.ts";
+import { withSiege, type SiegeLayout } from "./siege/layout-siege.ts";
 import { setActive, syncIsland } from "../../src/rules/families/island/map.ts";
 import { syncConstants } from "../../src/rules/interpret/constants.ts";
 import { markSideQuests } from "../../src/rules/families/wilderland/night-quest.ts";
@@ -91,7 +94,7 @@ export type Layout = {
   modeCard?: true | "easy";
   // Cards attached to the first card of `to`, wherever it lies (an attachment is spawned in play and attached). An objective on a character is a plain attachment in play here, controlled and marked claimed; `claimed` builds the one ClaimObjective leaves (zone attached, `claimedBy`).
   // `encounter`: an encounter card attached the way its own effect attaches it (zone attached, controlled by no one, not claimed): the Sack cards, the Troll Key and the Troll Purse; an enemy lies as an attachment (Mugash, 07024:A:2).
-  attached?: readonly { code: string; to: string; encounter?: true; guard?: true }[];
+  attached?: readonly { code: string; to: string; encounter?: true; guard?: true; side?: "B" }[];
   // Objectives a hero holds, as ClaimObjective leaves them: `code` lies attached to the first card of `by` (zone attached, faceup, claimed, controlled by that hero's player).
   // `clue`: a double-sided card of The Aldburg Plot that lies on the hero showing its Clue side, face B (301018 to 301025).
   claimed?: readonly { code: string; by: string; clue?: true }[];
@@ -132,6 +135,10 @@ export type Layout = {
   // The Island Map of Dream-chaser: the cells row by row (fifteen in five columns, eighteen in six, the Nightmare map of the Temple of the Deceived), the indexes of those that lie Uncharted side up, the index of the active one, the explored ones and the progress on a cell [index, progress].
   // The Caves Map of The Glittering Caves as its Setup leaves it (test/harness/caves/layout-caves.ts).
   caves?: CavesLayout;
+  // The Middle-earth Map of The Nine are Abroad as its Setup leaves it (test/harness/regions/layout-regions.ts).
+  regions?: RegionsLayout;
+  // The four stages of The Siege of Erebor as its Setup leaves them (test/harness/siege/layout-siege.ts).
+  siege?: SiegeLayout;
   island?: { cells: readonly string[]; covered?: readonly number[]; at: number; explored?: readonly number[]; progress?: readonly (readonly [number, number])[] };
 };
 
@@ -299,7 +306,9 @@ export function tableFromLayout(scenarioId: string, layout: Layout = {}, options
     if (attachment.encounter) {
       const spawned = spawn(state, attachment.code, { zone: "play", seat: 0 });
       state = attachTo(moveCard(spawned.state, spawned.id, { zone: "attached" }), spawned.id, host);
-      state = updateCard(state, spawned.id, { controller: null, ...(cards.get(attachment.code)?.type === "enemy" ? { asAttachment: true } : {}) });
+      // `side: B`: the card lies on its back, controlled by the seat the host is engaged with; the settle turns the host as the card's turncoat record says (Roused Hobbits, 500016:B:1).
+      state = updateCard(state, spawned.id, { controller: null, ...(attachment.side === "B" ? { face: "B" as const, controller: state.cards[host]?.controller ?? 0 } : {}), ...(cards.get(attachment.code)?.type === "enemy" ? { asAttachment: true } : {}) });
+      if (attachment.side === "B") state = settle(state, ctx, []);
       continue;
     }
     const spawned = spawn(state, attachment.code, { zone: "play", seat: 0 });
@@ -370,6 +379,8 @@ export function tableFromLayout(scenarioId: string, layout: Layout = {}, options
   // The cells next to the marker stand in the staging area, as the Setup and every move leave them (syncIsland).
   if (layout.island) state = syncIsland(syncConstants(withIsland(state, layout.island, cards), ctx), ctx);
   if (layout.caves) state = withCaves(state, layout.caves);
+  if (layout.regions) state = withRegions(state, layout.regions, ctx);
+  if (layout.siege) state = withSiege(state, layout.siege);
   if (options.round != null) state = { ...state, round: options.round };
   return { state: syncConstants(state, ctx), ctx, hero: first.id, hero2: secondHero.id, seat1Hero, definition, cards };
 }

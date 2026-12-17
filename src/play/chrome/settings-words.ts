@@ -4,7 +4,7 @@
 import { Platform } from "react-native";
 
 import { FAN_MADE_PUBLISHERS } from "../../catalog/publishers.ts";
-import type { CardQualityOption, FeatsOption, ConfirmTimeOption, ReduceMotionOption, RevealWaitOption, StrongOutlinesOption, TableListOption, ThemeOption, TitleFaceOption, UiScaleOption } from "../../ui/table-settings.ts";
+import type { CardQualityOption, FeatsOption, FullCardOption, PortraitSizeOption, TableLookOption, ConfirmTimeOption, MarkColorOption, ReduceMotionOption, RevealWaitOption, StrongOutlinesOption, TableListOption, ThemeOption, TitleFaceOption, UiScaleOption } from "../../ui/table-settings.ts";
 import type { Speed } from "../../ui/motion-tokens.ts";
 import type { ThemeName } from "../../ui/theme.ts";
 import type { Words } from "../../ui/words/index.ts";
@@ -22,6 +22,11 @@ export const strongOutlinesWords = (w: Words): Readonly<Record<StrongOutlinesOpt
 export const titleFaceWords = (w: Words): Readonly<Record<TitleFaceOption, string>> => ({ carved: w.titleFaceCarved, plain: w.titleFacePlain });
 export const featsWords = (w: Words): Readonly<Record<FeatsOption, string>> => ({ on: w.optionOn, quiet: w.featsQuiet, off: w.optionOff });
 export const qualityWords = (w: Words): Readonly<Record<CardQualityOption, string>> => ({ high: w.qualityHigh, low: w.qualityLow });
+export const tableLookWords = (w: Words): Readonly<Record<TableLookOption, string>> => ({ cards: w.tableLookCards, avatars: w.tableLookAvatars });
+export const portraitSizeWords = (w: Words): Readonly<Record<PortraitSizeOption, string>> => ({ small: w.scaleSmall, medium: w.scaleMedium, large: w.scaleLarge });
+// The colours of the other player's marks at an online table (screens/online/signals/mark-colors.ts).
+export const markColorWords = (w: Words): Readonly<Record<MarkColorOption, string>> => ({ blue: w.markBlue, green: w.markGreen, gold: w.markGold, red: w.markRed, purple: w.markPurple });
+export const fullCardWords = (w: Words): Readonly<Record<FullCardOption, string>> => ({ press: w.fullCardPress, hover: w.fullCardHover });
 // A two-word choice for a setting that is a flag (Progress at the end of a game).
 export const onOffWords = (w: Words): Readonly<Record<"on" | "off", string>> => ({ on: w.optionOn, off: w.optionOff });
 

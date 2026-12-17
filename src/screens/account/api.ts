@@ -2,10 +2,13 @@
 // that body, each returning a value or a refusal that words.ts turns into a sentence. A call that needs the session sends the token as `Authorization: Bearer`; a 401 to one ends the session here (the token is cleared and the page says so), so no caller forgets to.
 // Every answer is read through answers.ts and facts.ts.
 import type { PostOutcome, PostRequest } from "../../campaign/feats/share/post.ts";
-import { parseFileHeaders, parseGrant, parseJoined, parseLink, parsePostAnswer, parsePosts, parseWho, type Grant } from "./answers";
+import { BanNoticeSchema, type BanNotice } from "../../campaign/online/protocol";
+import { parseBlocks, parsePreview, parsePublicList, type BlockedPlayer, type PublicList, type TablePreview } from "./answers-lobby";
+import { parseFileHeaders, parseGrant, parseJoined, parseLink, parsePostAnswer, parsePosts, parseProfile, parseResolved, parseTables, parseTicket, parseWho, type Grant, type Profile, type TableRow, type Ticket } from "./answers";
 import type { FeatRow, PrintedTick } from "../data/feat-merge";
 import { asRecord, parseFeatRows, parseSaveField, type SaveFacts } from "./facts";
-import { ACCOUNT_HOST } from "./host";
+import type { RemindAt } from "../online/remind/at";
+import { accountOrigin } from "./host";
 import type { AccountIo, AccountResponse } from "./io";
 import { forgetLivePosts } from "./live-posts";
 import type { Stored } from "./stored";
@@ -24,11 +27,26 @@ export type Reason =
   | "unavailable"
   | "bad_request"
   | "forbidden"
+  | "no_name"
+  | "name_taken"
+  | "name_too_soon"
+  | "room_limit"
+  | "table_full"
+  | "no_spectators"
+  | "no_discord"
+  | "cannot_remind"
+  | "remind_too_soon"
+  | "dms_closed"
+  | "banned"
   | "failed"
   | "bad_answer";
 
-/** A refusal. `online` is the server's current facts for a conflict (null when it holds no save); `retryAfter` the seconds a rate limit asks to wait. */
-export type Refusal = { reason: Reason; online?: SaveFacts | null; retryAfter?: number };
+/** Why the server refused a display name (accounts/name-rules.ts). */
+export type NameFault = "too_short" | "too_long" | "characters" | "spaces";
+const NAME_FAULTS: ReadonlySet<string> = new Set<NameFault>(["too_short", "too_long", "characters", "spaces"]);
+
+/** A refusal. `online` is the server's current facts for a conflict (null when it holds no save); `retryAfter` the seconds a rate limit asks to wait; `fault` the rule a refused name broke (`bad_request` of `PUT /profile/name`); `nextChangeAt` the time a name may change again (`name_too_soon`); `nextAt` the time the next reminder to the same player is allowed (`remind_too_soon`). */
+export type Refusal = { reason: Reason; online?: SaveFacts | null; retryAfter?: number; fault?: NameFault; nextChangeAt?: number; nextAt?: number; ban?: BanNotice };
 export type ApiResult<T> = { ok: true; value: T } | { ok: false; refusal: Refusal };
 
 /** A call that carries JSON, and the longest a call that carries a whole file may take. A request that has not answered, body included, by then is dropped. */
@@ -39,7 +57,7 @@ export const FILE_TIMEOUT_MS = 120_000;
 export const JSON_MAX_BYTES = 64 * 1024;
 export const FILE_MAX_BYTES = 33 * 1024 * 1024;
 
-const KNOWN: ReadonlySet<string> = new Set<Reason>(["unauthorized", "not_ready", "rate_limited", "too_large", "not_a_backup", "conflict", "not_found", "unavailable", "bad_request", "forbidden"]);
+const KNOWN: ReadonlySet<string> = new Set<Reason>(["unauthorized", "not_ready", "rate_limited", "too_large", "not_a_backup", "conflict", "not_found", "unavailable", "bad_request", "forbidden", "no_name", "name_taken", "name_too_soon", "room_limit", "table_full", "no_spectators", "no_discord", "cannot_remind", "remind_too_soon", "dms_closed", "banned"]);
 
 const refused = (reason: Reason, more: Omit<Refusal, "reason"> = {}): { ok: false; refusal: Refusal } => ({ ok: false, refusal: { reason, ...more } });
 const done = <T>(value: T): { ok: true; value: T } => ({ ok: true, value });
@@ -53,7 +71,7 @@ async function send(io: AccountIo, call: Call, signal: AbortSignal): Promise<Acc
     if (call.token) headers["authorization"] = `Bearer ${call.token}`;
     if (call.json !== undefined) headers["content-type"] = "application/json";
     const body = call.json !== undefined ? JSON.stringify(call.json) : call.bytes;
-    return await io.fetch(`${ACCOUNT_HOST}${call.route}`, { method: call.method, headers, ...(body !== undefined ? { body } : {}), signal });
+    return await io.fetch(`${accountOrigin()}${call.route}`, { method: call.method, headers, ...(body !== undefined ? { body } : {}), signal });
   } catch {
     return "offline";
   }
@@ -125,6 +143,14 @@ async function refusalOf(response: AccountResponse): Promise<Refusal> {
   const refusal: Refusal = { reason };
   if (reason === "conflict") refusal.online = parseSaveField(body) ?? null;
   if (reason === "rate_limited" && Number.isFinite(retry) && retry > 0) refusal.retryAfter = retry;
+  const fault = row?.["reason"];
+  if (reason === "bad_request" && typeof fault === "string" && NAME_FAULTS.has(fault)) refusal.fault = fault as NameFault;
+  const next = row?.["nextChangeAt"];
+  if (reason === "name_too_soon" && typeof next === "number" && Number.isFinite(next)) refusal.nextChangeAt = next;
+  const ban = BanNoticeSchema.safeParse(row?.["ban"]);
+  if (reason === "banned" && ban.success) refusal.ban = ban.data;
+  const nextAt = row?.["nextAt"];
+  if (reason === "remind_too_soon" && typeof nextAt === "number" && Number.isFinite(nextAt)) refusal.nextAt = nextAt;
   return refusal;
 }
 
@@ -241,3 +267,75 @@ export const downloadOnline = (io: AccountIo, which: "file" | "previous" = "file
     const head = parseFileHeaders(response.headers);
     return head ? { bytes: new Uint8Array(await response.arrayBuffer()), ...head } : null;
   });
+
+/** `GET /profile`: the public id and the display name of the signed-in account. */
+export const readProfile = (io: AccountIo): Promise<ApiResult<Profile>> => run(io, { method: "GET", route: "/profile", signedIn: true }, readJson(parseProfile));
+
+/**
+ * `PUT /profile/name`: picks or changes the display name. Refused with `bad_request` and a `fault` for a name the rules refuse (`too_short`, `too_long`, `characters`, `spaces`), `name_taken` for a name another player has or one
+ * that looks like it, and `name_too_soon` with `nextChangeAt` inside the days a change waits.
+ */
+export const putName = (io: AccountIo, name: string): Promise<ApiResult<Profile>> => run(io, { method: "PUT", route: "/profile/name", signedIn: true, json: { name } }, readJson(parseProfile));
+
+/** What a ticket is for: a socket that opens a room, one that joins the room with this code, or one that only watches it. */
+export type TicketFor = { purpose: "open" } | { purpose: "join"; room: string } | { purpose: "watch"; room: string };
+
+/**
+ * `POST /rooms/ticket`: the ticket for one socket of the room server (60 seconds, one use). Refused with `no_name` before a display name is set, `room_limit` at five open tables, `rate_limited` (with `retryAfter`) at the
+ * daily or wrong-code limit. The ticket goes in the socket's query and the session token stays in the header of this call.
+ */
+export const askTicket = (io: AccountIo, request: TicketFor): Promise<ApiResult<Ticket>> => run(io, { method: "POST", route: "/rooms/ticket", signedIn: true, json: request }, readJson(parseTicket));
+
+/**
+ * `POST /rooms/resolve`: the long code of the open table a short code names (any letter case, with or without the separator). `not_found` is a code no open table holds and counts as a wrong code; `rate_limited` (with
+ * `retryAfter`) is the wrong-code limit. The answer is only the code: the app then asks a join ticket for it.
+ */
+export const resolveShortCode = (io: AccountIo, code: string): Promise<ApiResult<string>> => run(io, { method: "POST", route: "/rooms/resolve", signedIn: true, json: { code } }, readJson(parseResolved));
+
+/** `GET /rooms`: the tables the player sits at that are not closed, newest first. */
+export const listRooms = (io: AccountIo): Promise<ApiResult<TableRow[]>> => run(io, { method: "GET", route: "/rooms", signedIn: true }, readJson(parseTables));
+
+/** `GET /rooms/public`: the public tables the player may see, the server's clock with them. The filters run in the app. */
+export const listPublicTables = (io: AccountIo): Promise<ApiResult<PublicList>> => run(io, { method: "GET", route: "/rooms/public", signedIn: true }, readJson(parsePublicList));
+
+/** `GET /blocks`: the players the account blocked, the newest block first. */
+export const listBlocks = (io: AccountIo): Promise<ApiResult<BlockedPlayer[]>> => run(io, { method: "GET", route: "/blocks", signedIn: true }, readJson(parseBlocks));
+
+/** `POST /blocks`: blocks a player by public id. The player is never told. */
+export const blockPlayer = (io: AccountIo, publicId: string): Promise<ApiResult<true>> => run(io, { method: "POST", route: "/blocks", signedIn: true, json: { publicId }, ok: [204] }, nothing);
+
+/** `DELETE /blocks?id=`: unblocks a player. */
+export const unblockPlayer = (io: AccountIo, publicId: string): Promise<ApiResult<true>> => run(io, { method: "DELETE", route: `/blocks?id=${encodeURIComponent(publicId)}`, signedIn: true, ok: [204] }, nothing);
+
+/** `GET /rooms/preview?code=`: the invite page's read with no sign-in, the scenario, difficulty, host name and heroes of a table that is not closed. `not_found` is a code that names none. */
+export const previewTable = (io: AccountIo, code: string): Promise<ApiResult<TablePreview>> => run(io, { method: "GET", route: `/rooms/preview?code=${encodeURIComponent(code)}`, signedIn: false }, readJson(parsePreview));
+
+/** The switch "Let players remind me on Discord" and whether the account has a Discord sign-in (only such an account gets a reminder). */
+export type RemindSetting = { on: boolean; discord: boolean };
+
+const readRemindSetting = readJson((body: unknown): RemindSetting | null => {
+  const row = asRecord(body);
+  return typeof row?.["on"] === "boolean" && typeof row["discord"] === "boolean" ? { on: row["on"], discord: row["discord"] } : null;
+});
+
+/** `GET /profile/remind`: the player's switch and whether the account has a Discord sign-in. */
+export const readRemind = (io: AccountIo): Promise<ApiResult<RemindSetting>> => run(io, { method: "GET", route: "/profile/remind", signedIn: true }, readRemindSetting);
+
+/** `PUT /profile/remind`: turns the switch on or off. */
+export const putRemind = (io: AccountIo, on: boolean): Promise<ApiResult<RemindSetting>> => run(io, { method: "PUT", route: "/profile/remind", signedIn: true, json: { on } }, readRemindSetting);
+
+/** `GET /profile/tell`: the switch "Tell me on Discord when a public table opens" and whether the account has a Discord sign-in (the same answer as the reminder's setting). */
+export const readTellOpen = (io: AccountIo): Promise<ApiResult<RemindSetting>> => run(io, { method: "GET", route: "/profile/tell", signedIn: true }, readRemindSetting);
+
+/** `PUT /profile/tell`: turns the switch on or off. */
+export const putTellOpen = (io: AccountIo, on: boolean): Promise<ApiResult<RemindSetting>> => run(io, { method: "PUT", route: "/profile/tell", signedIn: true, json: { on } }, readRemindSetting);
+
+/**
+ * `POST /rooms/remind`: has the bot send the other seat of the table one direct message. Only a player's tap calls it. The value is the time the next reminder to this player is allowed. Refused with `forbidden` (no seat, or no other player),
+ * `cannot_remind` (the other player turned reminders off or a block stands: one answer for both), `no_discord`, `remind_too_soon` (with `nextAt`), `dms_closed` (the limit is not used), `unavailable` and `rate_limited`.
+ */
+export const remindPlayer = (io: AccountIo, room: string, at: RemindAt | null = null): Promise<ApiResult<number>> =>
+  run(io, { method: "POST", route: "/rooms/remind", signedIn: true, json: at === null ? { room } : { room, at } }, readJson((body: unknown) => {
+    const next = asRecord(body)?.["nextAt"];
+    return typeof next === "number" && Number.isFinite(next) ? next : null;
+  }));

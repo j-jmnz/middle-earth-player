@@ -10,6 +10,8 @@ import { holdsWords, looselyAnswers, searchWords } from "../kit/fold";
 export type HubEntry = { id: string; number: number };
 
 export type HubItem =
+  // The Play online card (online/front/card.tsx), at the head where online play is live.
+  | { type: "online"; id: "scenarios-online" }
   | { type: "search"; id: "scenarios-search" }
   | { type: "source"; id: "scenarios-source" }
   // A fan-made source's fold header; everything of the source is the items after it, left out while it is folded.
@@ -33,6 +35,8 @@ export type PicturesPlace = "top" | "bottom";
 export const picturesPlace = (wanted: number, running: boolean): PicturesPlace => (wanted > 0 || running ? "top" : "bottom");
 
 export type HubItemsInput = {
+  // Online play is live: the Online tables section heads the list.
+  online?: boolean;
   boxes: readonly { box: { id: string; name: string; group?: string; publisher?: string }; playable: readonly HubEntry[] }[];
   // The Official / Fan-made control, as the item right under the search; left out where the build offers no fan-made content.
   source?: boolean;
@@ -77,9 +81,9 @@ export const boxFoldId = (boxId: string) => `box-${boxId}`;
 export const sourceFoldId = (publisher: string) => `publisher-${publisher}`;
 export const sourceComingId = (publisher: string) => `scenarios-coming-${publisher}`;
 
-export function hubItems({ boxes, waiting, posters, folded, groups = [], searching = false, source = false, publishers }: HubItemsInput): HubItem[] {
+export function hubItems({ boxes, waiting, posters, folded, groups = [], searching = false, source = false, publishers, online = false }: HubItemsInput): HubItem[] {
   const across = Math.max(1, posters);
-  const items: HubItem[] = [{ type: "search", id: "scenarios-search" }];
+  const items: HubItem[] = online ? [{ type: "online", id: "scenarios-online" }, { type: "search", id: "scenarios-search" }] : [{ type: "search", id: "scenarios-search" }];
   if (source) items.push({ type: "source", id: "scenarios-source" });
   // A box's header, then the rows of its tiles unless it is folded.
   const addBox = ({ box, playable }: HubItemsInput["boxes"][number], plain: boolean) => {

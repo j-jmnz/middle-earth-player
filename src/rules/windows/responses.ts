@@ -25,6 +25,7 @@ import { isPlayerCardEffect } from "../core/keywords.ts";
 import { guardianSeat } from "../families/guardian/seats.ts";
 import { hostEngagedSeat } from "../families/haradrim/capture.ts";
 import type { Effect } from "../../catalog/boundary.ts";
+import { compareIds } from "../core/compare.ts";
 
 type TriggerIntent = Extract<PlayerIntent, { type: "Trigger" }>;
 export type ResponseOrder = "when" | "rest";
@@ -101,7 +102,7 @@ function collect(state: ScenarioState, event: GameEvent, ctx: ReduceContext, onl
   const responders = timingCodes(ctx, "response");
   const cards = Object.values(state.cards)
     .filter((instance) => mayHaveTiming(responders, instance) && effectsOfCard(state, ctx, instance).some((effect) => effect.timing === "response" && triggerHears(effect.trigger, event.trigger)))
-    .sort((left, right) => left.enteredPlay - right.enteredPlay || left.id.localeCompare(right.id, undefined, { numeric: true }));
+    .sort((left, right) => left.enteredPlay - right.enteredPlay || compareIds(left.id, right.id));
   for (const instance of cards) {
     // An event about one card is heard by that card even after it has left play.
     // An event card in the hand hears every event; a card in play hears the events about itself or about the table. The

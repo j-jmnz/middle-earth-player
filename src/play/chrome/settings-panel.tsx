@@ -27,6 +27,7 @@ export function SettingsPanel({
   onChange,
   onAllSettings,
   onClose,
+  online = false,
 }: {
   settings: TableSettings;
   // The free Responses set to Always, by name: tap to have the table ask again.
@@ -34,6 +35,8 @@ export function SettingsPanel({
   onChange: (change: Partial<TableSettings>) => void;
   onAllSettings: () => void;
   onClose: () => void;
+  // An online table: the Online table group comes first (settings-catalog.ts, ONLINE_ROWS).
+  online?: boolean;
 }) {
   const s = useUiScale();
   const w = useWords();
@@ -66,7 +69,7 @@ export function SettingsPanel({
         onContentSizeChange={onContentSize}
       >
         <View style={{ gap: 4 * s }} testID="settings-rows">
-          {panelGroupsFor(SETTINGS_PLATFORM, always.length > 0, w).map((group) => (
+          {panelGroupsFor(SETTINGS_PLATFORM, always.length > 0, online, w).map((group) => (
             <View key={group.id} testID={`settings-group-${group.id}`} onLayout={group.rows.includes("scale") ? onGroupLayout : undefined}>
               <SectionHeading title={group.title} />
               {group.rows.map((id) => {

@@ -9,7 +9,7 @@ import { createSave, writeActive } from "../../data/campaign-store";
 import { browser, serverIo, startServer, stopServer, type Server } from "../../account/test-server";
 import { testIo } from "../../account/test-io";
 import type { Answered } from "../../account/sync-run";
-import { claimParam } from "./claim";
+import { claimParam } from "../../account/address-claim";
 import { EMPTY_VIEW } from "./plan";
 import { FRESH_MS, answerJoin, cancel, checkAgain, enterPage, erase, getSaves, leave, setAuto, startAdd, startSignIn, takeClaim, typedCode, uploadSaves, viewOf } from "./run";
 

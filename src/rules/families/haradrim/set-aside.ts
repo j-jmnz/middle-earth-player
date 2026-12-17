@@ -7,7 +7,8 @@ import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { printedOf } from "../../core/printed.ts";
-import { byId, drawRandomSetAside } from "../../core/set-aside-draw.ts";
+import { compareIds } from "../../core/compare.ts";
+import { drawRandomSetAside } from "../../core/set-aside-draw.ts";
 import { updateCard, type ScenarioState } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
@@ -24,7 +25,7 @@ export function asideOf(state: ScenarioState, set: string, ctx: ReduceContext): 
   return state.setAside.filter((id) => {
     const printed = printedOf(ctx.cards, state.cards[id]?.code ?? "");
     return printed.encounterSet === set && printed.campaignKind == null;
-  }).sort(byId);
+  }).sort(compareIds);
 }
 
 /**

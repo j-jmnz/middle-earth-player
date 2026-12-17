@@ -1,0 +1,1001 @@
+Scenario piles that place cards with no record (quest: 501011 Search for the Nine; quest: 501012 To Mordor We Will Send Them; staging: 501040 The Anduin River; staging: 501041 Shores of Belegaer; staging: 501042 Old North-South Road; setAside: 501013 Chief of the Nine; setAside: 501014 Shadows of Terror; setAside: 501015 Dúnedain Tracker; setAside: 501001 The Blue Mountains; setAside: 501002 Arnor; setAside: 501003 Rhovanion; setAside: 501004 Harlindon; setAside: 501005 Eriador; setAside: 501006 Mirkwood; setAside: 501007 Enedwaith; setAside: 501008 Rohan; setAside: 501009 The Outlands; setAside: 501010 Gondor)
+
+## 501011 Search for the Nine
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+501011:A:1 (front): Setup: Assemble the Middle-earth Map. Place 1 progress token on the region that shares a Trait with the greatest number of heroes. This is your current region. Set Chief of the Nine aside, out of play. Put Shadows of Terror into play, Abroad side faceup. Choose a player to take control of Dúnedain Tracker, Standard side faceup. If there are 2 or more groups, flip it to the Epic side, and familiarize yourself with the treachery called The Nine Are Abroad. Each player searches the encounter deck for a non-unique location and reveals it. Shuffle the encounter deck.
+  501011:setup:1: Setup
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - Setup: the ten set-aside Region cards form the Middle-earth Map, a grid of 3 columns by 4 rows (Blue Mountains, Arnor, Rhovanion; Harlindon, Eriador, Mirkwood; one gap, Enedwaith, Rohan; one gap, The Outlands, Gondor)
+    - Setup: 1 progress token marks the group's current region, the region that shares a Trait with the most heroes (each hero counts once for a region, and a hero sharing no Trait counts for none); the first player chooses among a tie, among all the regions when no hero shares a Trait
+    - the set-aside card titled "Shadows of Terror" is put into play under the first player
+    - the set-aside card titled "Dúnedain Tracker" is put into play under a player the first player chooses
+    - for each player, first player first:
+      - the acting player searches the encounter deck (not its discard pile) for a location, reveals it and adds it to the staging area [also {"nonUnique":true}]
+    - shuffle the encounter deck
+
+501011:B:1 (back): Forced: After placing a third resource token on a region, remove 3 resource tokens from it. Then, shuffle the encounter discard pile into the encounter deck and discard cards until a Nazgûl enemy is discarded and place it on that region. Tell each other group to search their encounter deck and discard pile for the same enemy, place it on their copy of that region, and shuffle their encounter deck. Do not trigger the "when revealed" effects on these enemies.
+  501011:forced:1: Forced on the event regionHoldsThree
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - remove 3 resource tokens from the region the answered event names
+    - shuffle the encounter discard pile into the encounter deck
+    - cards are discarded from the top of the encounter deck until an enemy with the trait Nazgûl is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
+    - the picked card goes to the staging area (it is not revealed)
+    - the card last picked is placed on the region the answered event names; it is also noted as the Nazgûl enemy that entered play last (the one Chief of the Nine attaches to)
+
+501011:B:2 (back): When the number of Nazgûl enemies in play matches the number of groups, advance to stage 2A at the end of the current phase.
+  501011:triggered:1: Triggered (mandatory, not printed as Forced) at the end of the phase
+    only if the number of Nazgûl enemy (any player controls) or in the staging area is at least 1
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - advance to the next quest stage
+
+## 501012 To Mordor We Will Send Them
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+501012:A:1 (front): When Revealed: Remove all resource tokens from each region. Flip Shadows of Terror over, Found side faceup. Attach the set aside Chief of the Nine objective to the Nazgûl enemy that entered play last. That enemy is "the Witch-king". If there are other groups, take a moment to strategize with them about who will handle each Nazgûl enemy.
+  501012:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - remove all the resource tokens from every region
+    - Shadows of Terror (501014) flips over: it shows side B in the staging area (no progress, no longer the current quest) and the When Revealed effects of side B resolve in the first player's name
+    - the set-aside Chief of the Nine attaches to the Nazgûl enemy that entered play last (a Nazgûl in play, by any route; with none in play it attaches to nothing)
+
+501012:B:1 (back): When calculating the remaining hit points of a Nazgûl enemy, add up all damage on each copy of that enemy among all groups.
+  (inert: the engine applies it by rule, no record)
+
+501012:B:2 (back): Forced: When you would investigate rumors, each player draws 1 card instead.
+  501012:forced:1: Forced when the group would investigate rumors, instead of it: nothing is exhausted or discarded and no Rumor effect resolves, and it fires even when no character is ready
+    who acts: the acting player is the first player (the investigation runs for the first player: the effect names no other player)
+    - for each player, first player first:
+      - the acting player draws 1 card(s)
+
+501012:B:3 (back): If there are no Nazgûl enemies in play, the players win the game.
+  501012:constant:3: Constant
+    only if there is no Nazgûl enemy in play (in the staging area or engaged)
+    - the players win the game
+
+## 501013 Chief of the Nine
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+501013:A:1 (front): The Witch-king gets +5 Threat, +2 Attack, and its attacks are immune to sentinel. Your group cannot deal it more than 5 Per Player damage per round, and it cannot be defeated while there are other Nazgûl enemies in play.
+  501013:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - its host: stat threat 5, while this card is in play
+    - its host: stat attack 2, while this card is in play
+    - its host: stat immuneToSentinel 1, while this card is in play
+  501013:constant:2: Constant
+    only if the number of Nazgûl enemy (any player controls) or in the staging area, other than the card this card is attached to is at least 1
+    - its host: stat indestructible 1, while this card is in play
+  501013:constant:7: Constant
+    only if the number of player (any player controls) is at least 1 and at most 1
+    - its host: stat damageCap (it takes no more than this much damage each round; damage past it is not placed) 5, while this card is in play
+  501013:constant:8: Constant
+    only if the number of player (any player controls) is at least 2 and at most 2
+    - its host: stat damageCap (it takes no more than this much damage each round; damage past it is not placed) 10, while this card is in play
+  501013:constant:9: Constant
+    only if the number of player (any player controls) is at least 3 and at most 3
+    - its host: stat damageCap (it takes no more than this much damage each round; damage past it is not placed) 15, while this card is in play
+  501013:constant:10: Constant
+    only if the number of player (any player controls) is at least 4 and at most 4
+    - its host: stat damageCap (it takes no more than this much damage each round; damage past it is not placed) 20, while this card is in play
+
+501013:A:2 (front): Instead of its printed hit points, the Witch-king has 10 hit points for each group, plus 5 hit points for each player among all groups.
+  501013:constant:21: Constant
+    only if the number of player (any player controls) is at least 1 and at most 1
+    - its host: stat hitPoints minus 5, while this card is in play
+  501013:constant:23: Constant
+    only if the number of player (any player controls) is at least 3 and at most 3
+    - its host: stat hitPoints 5, while this card is in play
+  501013:constant:24: Constant
+    only if the number of player (any player controls) is at least 4 and at most 4
+    - its host: stat hitPoints 10, while this card is in play
+
+## 501014 Shadows of Terror
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+501014:A:1 (front): Nazgûl enemies are immune to player card effects and cannot be optionally engaged.
+  501014:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the table: stat nazgulImmuneAnywhere (Nazgûl enemies are immune to player card effects in every zone: the encounter deck and its discard pile too) 1, while this card is in play
+    - each Nazgûl enemy (any player controls) or in the staging area, in the staging area only: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
+
+501014:A:2 (front): Forced: The first time a Nazgûl enemy is revealed each round, the first player must trigger its shadow effect.
+  501014:forced:1: Forced after a card is revealed (heard about Nazgûl enemy (any player controls) or in the staging area; limit once per round)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the shadow effect of the card the answered event is about resolves outside an attack (an instruction that names the attacking enemy does nothing), with the first player as the defending player; a card with no shadow effect resolves nothing
+
+501014:B:1 (back): Nazgûl enemies are immune to player card effects and cannot be optionally engaged. Nazgûl enemies on your current region are considered to be engaged with each player.
+  501014:constant:2: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the table: stat nazgulImmuneAnywhere (Nazgûl enemies are immune to player card effects in every zone: the encounter deck and its discard pile too) 1, while this card is in play
+    - each Nazgûl enemy (any player controls) or in the staging area, in the staging area only: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
+  501014:constant:3: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each Nazgûl enemy (any player controls) or in the staging area, in the staging area only, that lies on the group's current region: stat engagedWithAll (it stays in the staging area but is considered engaged with each player: it attacks each of them in turn in the combat phase, dealt a shadow card for each attack, and none engages it) 1, while this card is in play
+    - each Nazgûl enemy (any player controls) or in the staging area, in the staging area only, that lies on the group's current region: stat cannotBeEngaged (no player engages it: not optionally, not by an engagement check, not by an effect) 1, while this card is in play
+    - each Nazgûl enemy (any player controls) or in the staging area, in the staging area only, that lies on the group's current region: stat attackableByAny (any character may be declared as an attacker against it) 1, while this card is in play
+
+501014:B:2 (back): Forced: After a Nazgûl enemy attacks, it triggers its own shadow effect.
+  501014:forced:2: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about Nazgûl enemy (any player controls) or in the staging area)
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the shadow effect of the card the answered event is about resolves outside an attack (an instruction that names the attacking enemy does nothing), with the acting player as the defending player; a card with no shadow effect resolves nothing
+
+501014:B:3 (back): Forced: At the end of the round, each player triggers the Witch-king's shadow effect.
+  501014:forced:3: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - the shadow effect of the Witch-king resolves outside an attack (an instruction that names the attacking enemy does nothing), with the acting player as the defending player; a card with no shadow effect resolves nothing
+
+## 501015 Dúnedain Tracker
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+501015:A:1 (front): Cannot quest. If Dúnedain Tracker leaves play, remove it from the game.
+  501015:constant:1: Constant (record also names 501015:B:1)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat cannotQuest 1, while this card is in play
+    - this card: stat removedWhenLeavesPlay 1, while this card is in play
+
+501015:A:2 (front): Planning Action: Exhaust Dúnedain Tracker to reveal the bottommost location in the encounter discard pile.
+  501015:action:1: Action (cost: exhaust this card) (record also names 501015:B:2)
+    only if all of: (it is the Planning phase) and (there is a location in the encounter discard pile to choose)
+    who acts: any player may trigger it; the acting player is the one who does
+    - the acting player reveals the bottommost location in the encounter discard pile (the first put there) as an encounter card, with its When Revealed effects
+
+501015:A:3 (front): Action: Discard Dúnedain Tracker to move 1 resource token from your current region to a neighboring region.
+  501015:action:2: Action (cost: discard this card)
+    only if the group's current region holds at least 1 resource token
+    who acts: any player may trigger it; the acting player is the one who does
+    - move 1 resource token from the group's current region to a region north, east, south or west of it that the acting player chooses (nothing when the current region holds no token)
+
+501015:B:1 (back): Cannot quest. If Dúnedain Tracker leaves play, remove it from the game.
+  501015:constant:1: Constant (record also names 501015:A:1)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat cannotQuest 1, while this card is in play
+    - this card: stat removedWhenLeavesPlay 1, while this card is in play
+
+501015:B:2 (back): Planning Action: Exhaust Dúnedain Tracker to reveal the bottommost location in the encounter discard pile.
+  501015:action:1: Action (cost: exhaust this card) (record also names 501015:A:2)
+    only if all of: (it is the Planning phase) and (there is a location in the encounter discard pile to choose)
+    who acts: any player may trigger it; the acting player is the one who does
+    - the acting player reveals the bottommost location in the encounter discard pile (the first put there) as an encounter card, with its When Revealed effects
+
+501015:B:3 (back): Action: Discard Dúnedain Tracker to move 1 resource token from a region in your map to a copy of that region in another group's map.
+  (inert: the engine applies it by rule, no record)
+
+## 501016 Nameless Fear
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501016:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+501016:A:2 (front): When Revealed: Place Nameless Fear between Eriador and Mirkwood. Cannot be canceled.
+  501016:whenRevealed:1: When revealed (cannot be canceled while the number of hero (any player controls) is at least 0)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card is placed on the border between Eriador and Mirkwood (on neither of them)
+    - this card goes to the staging area (it is not revealed)
+
+501016:A:3 (front): Forced: After your group moves between Eriador and Mirkwood, add Nameless Fear to the victory display. Then, deal 5 damage to 1 hero the players control.
+  501016:forced:1: Forced on the event groupMoved
+    only if the move the event announces was between Eriador and Mirkwood, in either direction
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card is added to the victory display (the players' own, the group's)
+    - choose hero (any player controls) chosen by the first player
+    - deal 5 damage to the picked card
+
+## 501017 Birds of Ill Omen
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501017:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+501017:A:2 (front): When Revealed: Place Birds of Ill Omen between Enedwaith and Rohan. Cannot be canceled.
+  501017:whenRevealed:1: When revealed (cannot be canceled while the number of hero (any player controls) is at least 0)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card is placed on the border between Enedwaith and Rohan (on neither of them)
+    - this card goes to the staging area (it is not revealed)
+
+501017:A:3 (front): Forced: After your group moves between Enedwaith and Rohan, trigger doomed 2.
+  501017:forced:1: Forced on the event groupMoved
+    only if the move the event announces was between Enedwaith and Rohan, in either direction
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - each player raises their threat by 2 from the doomed keyword this card gains (doomedRaised is announced for each)
+
+## 501018 The First Rider
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501018:A:1 (front): When Revealed: This card gains surge. Discard this card.
+  501018:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card gains surge (one more encounter card is revealed when it has been resolved)
+    - discard this card
+
+501018:A:2 (front): Rumor: Each player must trigger this card's shadow effect. Choose either the region east or west of your current region and place 1 resource token on it.
+  501018:triggered:1: Triggered (mandatory, not printed as Forced) on the event rumorChosen
+    who acts: the acting player is the first player (the investigation runs for the first player: the effect names no other player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the shadow effect of this card resolves outside an attack (an instruction that names the attacking enemy does nothing), with the acting player as the defending player; a card with no shadow effect resolves nothing
+    - place 1 resource token on a region the acting player chooses next to the current region, east or west of it (nothing at an edge of the map) (a third token on a region is announced: regionHoldsThree)
+
+501018:A:3 (shadow): Shadow: Raise your threat by 1.
+  501018:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - raise threat by 1 (the acting player)
+
+## 501019 The Second Rider
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501019:A:1 (front): When Revealed: This card gains surge. Discard this card.
+  501019:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card gains surge (one more encounter card is revealed when it has been resolved)
+    - discard this card
+
+501019:A:2 (front): Rumor: Each player must trigger this card's shadow effect. Choose either the region north or south of your current region and place 1 resource token on it.
+  501019:triggered:1: Triggered (mandatory, not printed as Forced) on the event rumorChosen
+    who acts: the acting player is the first player (the investigation runs for the first player: the effect names no other player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the shadow effect of this card resolves outside an attack (an instruction that names the attacking enemy does nothing), with the acting player as the defending player; a card with no shadow effect resolves nothing
+    - place 1 resource token on a region the acting player chooses next to the current region, north or south of it (nothing at an edge of the map) (a third token on a region is announced: regionHoldsThree)
+
+501019:A:3 (shadow): Shadow: Discard 1 resource from the pool of each hero you control.
+  501019:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - for each hero (you control):
+      - 1 resource(s) come off the resource pool of the picked card (discarded, not spent)
+
+## 501020 The Third Rider
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501020:A:1 (front): When Revealed: This card gains surge. Discard this card.
+  501020:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card gains surge (one more encounter card is revealed when it has been resolved)
+    - discard this card
+
+501020:A:2 (front): Rumor: Each player must trigger this card's shadow effect. Choose either the region northeast or southwest of your current region and place 1 resource token on it.
+  501020:triggered:1: Triggered (mandatory, not printed as Forced) on the event rumorChosen
+    who acts: the acting player is the first player (the investigation runs for the first player: the effect names no other player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the shadow effect of this card resolves outside an attack (an instruction that names the attacking enemy does nothing), with the acting player as the defending player; a card with no shadow effect resolves nothing
+    - place 1 resource token on a region the acting player chooses next to the current region, north-east or south-west of it (nothing at an edge of the map) (a third token on a region is announced: regionHoldsThree)
+
+501020:A:3 (shadow): Shadow: Exhaust 1 hero you control.
+  501020:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose ready hero (you control)
+    - exhaust the picked card
+
+## 501021 The Fourth Rider
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501021:A:1 (front): When Revealed: This card gains surge. Discard this card.
+  501021:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card gains surge (one more encounter card is revealed when it has been resolved)
+    - discard this card
+
+501021:A:2 (front): Rumor: Each player must trigger this card's shadow effect. Choose either the region southeast or northwest of your current region and place 1 resource token on it.
+  501021:triggered:1: Triggered (mandatory, not printed as Forced) on the event rumorChosen
+    who acts: the acting player is the first player (the investigation runs for the first player: the effect names no other player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the shadow effect of this card resolves outside an attack (an instruction that names the attacking enemy does nothing), with the acting player as the defending player; a card with no shadow effect resolves nothing
+    - place 1 resource token on a region the acting player chooses next to the current region, south-east or north-west of it (nothing at an edge of the map) (a third token on a region is announced: regionHoldsThree)
+
+501021:A:3 (shadow): Shadow: Discard 1 random card from your hand.
+  501021:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player discards 1 random card(s) from hand
+
+## 501022 The Fifth Rider
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501022:A:1 (front): When Revealed: This card gains surge. Discard this card.
+  501022:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card gains surge (one more encounter card is revealed when it has been resolved)
+    - discard this card
+
+501022:A:2 (front): Rumor: Each player must trigger this card's shadow effect. Choose either the region north or south of your current region and place 1 resource token on it.
+  501022:triggered:1: Triggered (mandatory, not printed as Forced) on the event rumorChosen
+    who acts: the acting player is the first player (the investigation runs for the first player: the effect names no other player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the shadow effect of this card resolves outside an attack (an instruction that names the attacking enemy does nothing), with the acting player as the defending player; a card with no shadow effect resolves nothing
+    - place 1 resource token on a region the acting player chooses next to the current region, north or south of it (nothing at an edge of the map) (a third token on a region is announced: regionHoldsThree)
+
+501022:A:3 (shadow): Shadow: Deal 2 damage to a character you control.
+  501022:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose character (you control)
+    - deal 2 damage to the picked card
+
+## 501023 The Sixth Rider
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501023:A:1 (front): When Revealed: This card gains surge. Discard this card.
+  501023:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card gains surge (one more encounter card is revealed when it has been resolved)
+    - discard this card
+
+501023:A:2 (front): Rumor: Each player must trigger this card's shadow effect. Choose either the region east or west of your current region and place 1 resource token on it.
+  501023:triggered:1: Triggered (mandatory, not printed as Forced) on the event rumorChosen
+    who acts: the acting player is the first player (the investigation runs for the first player: the effect names no other player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the shadow effect of this card resolves outside an attack (an instruction that names the attacking enemy does nothing), with the acting player as the defending player; a card with no shadow effect resolves nothing
+    - place 1 resource token on a region the acting player chooses next to the current region, east or west of it (nothing at an edge of the map) (a third token on a region is announced: regionHoldsThree)
+
+501023:A:3 (shadow): Shadow: Discard an attachment you control.
+  501023:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose attachment (you control)
+    - discard the picked card
+
+## 501024 The Seventh Rider
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501024:A:1 (front): When Revealed: This card gains surge. Discard this card.
+  501024:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card gains surge (one more encounter card is revealed when it has been resolved)
+    - discard this card
+
+501024:A:2 (front): Rumor: Each player must trigger this card's shadow effect. Choose either the region northeast or southwest of your current region and place 1 resource token on it.
+  501024:triggered:1: Triggered (mandatory, not printed as Forced) on the event rumorChosen
+    who acts: the acting player is the first player (the investigation runs for the first player: the effect names no other player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the shadow effect of this card resolves outside an attack (an instruction that names the attacking enemy does nothing), with the acting player as the defending player; a card with no shadow effect resolves nothing
+    - place 1 resource token on a region the acting player chooses next to the current region, north-east or south-west of it (nothing at an edge of the map) (a third token on a region is announced: regionHoldsThree)
+
+501024:A:3 (shadow): Shadow: Choose 1 ready ally you control. Exhaust it and deal 1 damage to it.
+  501024:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose ready ally (you control)
+    - exhaust the picked card
+    - deal 1 damage to the picked card
+
+## 501025 The Eighth Rider
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501025:A:1 (front): When Revealed: This card gains surge. Discard this card.
+  501025:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card gains surge (one more encounter card is revealed when it has been resolved)
+    - discard this card
+
+501025:A:2 (front): Rumor: Each player must trigger this card's shadow effect. Choose either the region southeast or northwest of your current region and place 1 resource token on it.
+  501025:triggered:1: Triggered (mandatory, not printed as Forced) on the event rumorChosen
+    who acts: the acting player is the first player (the investigation runs for the first player: the effect names no other player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the shadow effect of this card resolves outside an attack (an instruction that names the attacking enemy does nothing), with the acting player as the defending player; a card with no shadow effect resolves nothing
+    - place 1 resource token on a region the acting player chooses next to the current region, south-east or north-west of it (nothing at an edge of the map) (a third token on a region is announced: regionHoldsThree)
+
+501025:A:3 (shadow): Shadow: Discard the top card of your deck, then discard 1 copy of that card from play.
+  501025:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the top 1 card(s) of the acting player's deck go to their discard pile
+    - discard each card in play, whoever controls it, with the title of the card this effect last discarded from a deck [also {"one":true}]
+
+## 501026 The Ninth Rider
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501026:A:1 (front): When Revealed: This card gains surge. Discard this card.
+  501026:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card gains surge (one more encounter card is revealed when it has been resolved)
+    - discard this card
+
+501026:A:2 (front): Rumor: Each player must trigger this card's shadow effect. Place 1 resource token on your current region.
+  501026:triggered:1: Triggered (mandatory, not printed as Forced) on the event rumorChosen
+    who acts: the acting player is the first player (the investigation runs for the first player: the effect names no other player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the shadow effect of this card resolves outside an attack (an instruction that names the attacking enemy does nothing), with the acting player as the defending player; a card with no shadow effect resolves nothing
+    - place 1 resource token on the group's current region (a third token on a region is announced: regionHoldsThree)
+
+501026:A:3 (shadow): Shadow: Discard the top card of the encounter deck. If it is a non-unique enemy, engage it.
+  501026:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - discard 1 card(s) from the top of the encounter deck
+    - choose non-unique enemy in the encounter discard pile, among the cards this effect looked at or discarded
+    - the picked card is put into play engaged with the acting player (it is not revealed; it has engaged that player)
+
+## 501027 Johnny Goblin-fingers
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501027:A:1 (front): While not engaged, place this card on Eriador.
+  501027:constant:1: Constant
+    - this card is placed on the region Eriador; only while it is not engaged: it takes its place when its reveal starts and again each time it is back in the staging area, and an engaged enemy lies on no region
+
+501027:A:2 (front): Forced: When Johnny Goblin-fingers is defeated, your group investigates rumors.
+  501027:forced:1: Forced after an enemy is destroyed (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the group investigates rumors: with a ready character the players must begin, and each pass exhausts 1 ready character and discards the top X cards of the encounter deck, X being that character's highest of Willpower, Attack and Defense, setting aside the discarded cards that print a Rumor effect; the players may stop after any pass; the first player chooses 1 set-aside card, all of them are discarded and the chosen card's Rumor effect resolves for the first player (a card in play with a Forced effect on investigationBegins replaces all of this)
+
+501027:A:3 (shadow): Shadow: Reveal Johnny Goblin-fingers.
+  501027:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - this card is revealed by the acting player as an encounter card, wherever it lies: Surge and Doomed, When Revealed effects and the Responses to a reveal resolve, and it ends where its type puts it (nothing with no card picked)
+
+## 501028 Pursuing Wargs
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501028:A:1 (front): While not engaged, place this card on your current region.
+  501028:constant:1: Constant
+    - this card is placed on the group's current region (read when it is placed: the card does not follow the group when the group moves); only while it is not engaged: it takes its place when its reveal starts and again each time it is back in the staging area, and an engaged enemy lies on no region
+
+501028:A:2 (front): Pursuing Wargs cannot take combat damage unless it has been dealt a shadow card with a shadow effect this round.
+  501028:constant:2: Constant
+    only if this card does not hold the flag shadowEffectDealt
+    - this card: stat combatDamageCanceled 1, while this card is in play
+  501028:forced:1: Forced when this enemy attacks, before the defender is declared (heard about this card)
+    only if this enemy was dealt a shadow card with a shadow effect this round (a card with no shadow effect is blank)
+    who acts: the acting player is the defending player (the player the attack is against)
+    - this card: stat shadowEffectDealt 1, until the end of the round
+
+501028:A:3 (shadow): Shadow: Engage Pursuing Wargs.
+  501028:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    note: the shadow card is put into play engaged with the defending player (the player the attack is against), not in the staging area; engaged, it lies on no region
+    - the shadow card this is, an enemy, leaves its attacker and engages the player the attack is against; it enters play there
+
+## 501029 Roaming Easterling
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501029:A:1 (front): While not engaged, place this card on Rhovanion.
+  501029:constant:1: Constant
+    - this card is placed on the region Rhovanion; only while it is not engaged: it takes its place when its reveal starts and again each time it is back in the staging area, and an engaged enemy lies on no region
+
+501029:A:2 (front): If Roaming Easterling did not enter play this round, it gets +2 Attack.
+  501029:constant:2: Constant
+    only if this card does not hold the flag enteredThisRound
+    - this card: stat attack 2, while this card is in play
+
+501029:A:3 (front): Rumor: The first player engages this enemy. Choose either the region north or south of your current region and place 1 resource token on it.
+  501029:triggered:1: Triggered (mandatory, not printed as Forced) on the event rumorChosen
+    who acts: the acting player is the first player (the investigation runs for the first player: the effect names no other player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card is put into play engaged with the acting player (it is not revealed; it has engaged that player)
+    - place 1 resource token on a region the acting player chooses next to the current region, north or south of it (nothing at an edge of the map) (a third token on a region is announced: regionHoldsThree)
+
+## 501030 South Downs Troll
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501030:A:1 (front): While not engaged, place this card on Eriador.
+  501030:constant:1: Constant
+    - this card is placed on the region Eriador; only while it is not engaged: it takes its place when its reveal starts and again each time it is back in the staging area, and an engaged enemy lies on no region
+
+501030:A:2 (front): Excess combat damage dealt by South Downs Troll must be assigned as an increase to your threat.
+  501030:constant:2: Constant
+    - this card: stat excessToThreat (the damage its attack deals beyond the hit points the character had left raises its controller's threat by that much) 1, while this card is in play
+
+501030:A:3 (shadow): Shadow: Attacking enemy gets +1 Attack. If this attack destroys a character, attacking enemy makes an additional attack against you.
+  501030:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    note: an enemy that lies in the staging area but is considered engaged with the actor (a Nazgûl) counts as engaged with the actor: it makes the additional attack from there
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the attacking enemy: stat attack 1, until the end of the attack
+    - when the attack in progress ends:
+      - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): this card (an enemy engaged with the actor) makes an immediate attack against the actor, dealt a shadow card of its own
+
+## 501031 Barrow-wight
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501031:A:1 (front): While not engaged, place this card on Arnor.
+  501031:constant:1: Constant
+    - this card is placed on the region Arnor; only while it is not engaged: it takes its place when its reveal starts and again each time it is back in the staging area, and an engaged enemy lies on no region
+
+501031:A:2 (front): Characters attacking or defending Barrow-wight use their Willpower in place of their Attack and Defense.
+  501031:constant:2: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat attackedByWillpower 1, while this card is in play
+    - then, if the card holding this stat (its host, or this card itself) is the declared defender of the attack against a Wight enemy (checked when this step runs, after the steps above; not tied to whether they did anything): each character (any player controls): stat defenseFromWillpower 1, while this card is in play
+
+501031:A:3 (front): Rumor: The first player engages this enemy. Choose either the region east or west of your current region and place 1 resource token on it.
+  501031:triggered:1: Triggered (mandatory, not printed as Forced) on the event rumorChosen
+    who acts: the acting player is the first player (the investigation runs for the first player: the effect names no other player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card is put into play engaged with the acting player (it is not revealed; it has engaged that player)
+    - place 1 resource token on a region the acting player chooses next to the current region, east or west of it (nothing at an edge of the map) (a third token on a region is announced: regionHoldsThree)
+
+## 501032 Dunlending Warband
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501032:A:1 (front): While not engaged, place this card on Enedwaith.
+  501032:constant:1: Constant
+    - this card is placed on the region Enedwaith; only while it is not engaged: it takes its place when its reveal starts and again each time it is back in the staging area, and an engaged enemy lies on no region
+
+501032:A:2 (front): X is the number of cards in the hand of the player with the greatest number of cards in their hand.
+  501032:constant:2: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat attack [json amount {"handMost":true}], while this card is in play
+    - this card: stat hitPoints [json amount {"handMost":true}], while this card is in play
+
+501032:A:3 (shadow): Shadow: Deal 1 damage to the defending character.
+  501032:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - deal 1 damage to the defender
+
+## 501033 Morgul Scout
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501033:A:1 (front): While not engaged, place this card on Gondor.
+  501033:constant:1: Constant
+    - this card is placed on the region Gondor; only while it is not engaged: it takes its place when its reveal starts and again each time it is back in the staging area, and an engaged enemy lies on no region
+
+501033:A:2 (front): Forced: After Morgul Scout is destroyed, reveal an encounter card.
+  501033:forced:1: Forced after an enemy is destroyed (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player reveals an encounter card
+
+501033:A:3 (front): Rumor: The first player engages this enemy. Choose either the region northeast or southwest of your current region and place 1 resource token on it.
+  501033:triggered:1: Triggered (mandatory, not printed as Forced) on the event rumorChosen
+    who acts: the acting player is the first player (the investigation runs for the first player: the effect names no other player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card is put into play engaged with the acting player (it is not revealed; it has engaged that player)
+    - place 1 resource token on a region the acting player chooses next to the current region, north-east or south-west of it (nothing at an edge of the map) (a third token on a region is announced: regionHoldsThree)
+
+## 501034 Anfalas Pillager
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501034:A:1 (front): While not engaged, place this card on The Outlands. Anfalas Pillager gets +1 Defense for each resource token on it.
+  501034:constant:1: Constant
+    - this card is placed on the region The Outlands; only while it is not engaged: it takes its place when its reveal starts and again each time it is back in the staging area, and an engaged enemy lies on no region
+  501034:constant:2: Constant
+    - this card: stat defense resources of this card, while this card is in play
+
+501034:A:2 (front): Forced: After Anfalas Pillager attacks, move 1 resource from a hero you control to Anfalas Pillager.
+  501034:forced:1: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose hero (you control) with resources on it
+    - choose enemy (any player controls) or in the staging area, that is this card itself
+    - move 1 resource tokens from the card picked before the last to the last card picked
+
+501034:A:3 (front): Rumor: The first player engages this enemy. Choose either the region southeast or northwest of your current region and place 1 resource token on it.
+  501034:triggered:1: Triggered (mandatory, not printed as Forced) on the event rumorChosen
+    who acts: the acting player is the first player (the investigation runs for the first player: the effect names no other player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card is put into play engaged with the acting player (it is not revealed; it has engaged that player)
+    - place 1 resource token on a region the acting player chooses next to the current region, south-east or north-west of it (nothing at an edge of the map) (a third token on a region is announced: regionHoldsThree)
+
+## 501035 Gladden Fields
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501035:A:1 (front): Forced: After this card enters play, place it on Mirkwood. Then, raise each player's threat by 2.
+  501035:forced:1: Forced after an encounter card is added to the staging area (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card is placed on the region Mirkwood
+    - raise threat by 2 (each player)
+
+501035:A:2 (front): Forced: After Gladden Fields is explored, choose a group. If you are in stage 1, place 1 resource token on that group's Mirkwood region. Then, your group investigates rumors.
+  501035:forced:2: Forced after a card leaves play (heard about this card)
+    only if the card the event is about had enough progress to be explored
+    who acts: the acting player is the first player (a location leaving play names no player, so its Forced effect answers to the first player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "ready" (only if all of: (the map is on Easy mode) and (there is a exhausted character (you control) to choose)):
+          - choose exhausted character (you control)
+          - ready the picked card
+        * option "skip":
+    - then, if the quest stage 501011 is the current quest stage (checked when this step runs, after the steps above; not tied to whether they did anything): place 1 resource token on the region Mirkwood (a third token on a region is announced: regionHoldsThree)
+    - the group investigates rumors: with a ready character the players must begin, and each pass exhausts 1 ready character and discards the top X cards of the encounter deck, X being that character's highest of Willpower, Attack and Defense, setting aside the discarded cards that print a Rumor effect; the players may stop after any pass; the first player chooses 1 set-aside card, all of them are discarded and the chosen card's Rumor effect resolves for the first player (a card in play with a Forced effect on investigationBegins replaces all of this)
+
+501035:A:3 (shadow): Shadow: Attacking enemy gets +1 Attack.
+  501035:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack 1, until the end of the attack
+
+## 501036 Icebay of Forochel
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501036:A:1 (front): Forced: After this card enters play, place it on The Blue Mountains. Then, the first player must discard the highest cost attachment they control.
+  501036:forced:1: Forced after an encounter card is added to the staging area (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card is placed on the region The Blue Mountains
+    - choose attachment (you control) with the highest printed cost of those (no printed cost counts as 0; ties: the chooser decides), chosen by the first player
+    - discard the picked card
+
+501036:A:2 (front): Forced: After Icebay of Forochel is explored, choose a group. Reduce each player's threat in that group by 5. Then, your group investigates rumors.
+  501036:forced:2: Forced after a card leaves play (heard about this card)
+    only if the card the event is about had enough progress to be explored
+    who acts: the acting player is the first player (a location leaving play names no player, so its Forced effect answers to the first player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "ready" (only if all of: (the map is on Easy mode) and (there is a exhausted character (you control) to choose)):
+          - choose exhausted character (you control)
+          - ready the picked card
+        * option "skip":
+    - lower threat by 5 (each player)
+    - the group investigates rumors: with a ready character the players must begin, and each pass exhausts 1 ready character and discards the top X cards of the encounter deck, X being that character's highest of Willpower, Attack and Defense, setting aside the discarded cards that print a Rumor effect; the players may stop after any pass; the first player chooses 1 set-aside card, all of them are discarded and the chosen card's Rumor effect resolves for the first player (a card in play with a Forced effect on investigationBegins replaces all of this)
+
+## 501037 The Carrock
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501037:A:1 (front): Forced: After this card enters play, place it on Rhovanion. Then, each player must exhaust 1 non-Creature character they control.
+  501037:forced:1: Forced after an encounter card is added to the staging area (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card is placed on the region Rhovanion
+    - for each player, first player first:
+      - choose ready character (you control) without Creature
+      - exhaust the picked card
+
+501037:A:2 (front): Forced: When The Carrock is explored, choose a group. That group may move from their current region to any other region in their map. Then, your group investigates rumors.
+  501037:forced:2: Forced after a card leaves play (heard about this card)
+    only if the card the event is about had enough progress to be explored
+    who acts: the acting player is the first player (a location leaving play names no player, so its Forced effect answers to the first player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "ready" (only if all of: (the map is on Easy mode) and (there is a exhausted character (you control) to choose)):
+          - choose exhausted character (you control)
+          - ready the picked card
+        * option "skip":
+    - the first player may move the group, free, to any other region (the current region is left out; the first player may stay; the move is announced: groupMoved)
+    - the group investigates rumors: with a ready character the players must begin, and each pass exhausts 1 ready character and discards the top X cards of the encounter deck, X being that character's highest of Willpower, Attack and Defense, setting aside the discarded cards that print a Rumor effect; the players may stop after any pass; the first player chooses 1 set-aside card, all of them are discarded and the chosen card's Rumor effect resolves for the first player (a card in play with a Forced effect on investigationBegins replaces all of this)
+
+## 501038 Old Púkel Land
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501038:A:1 (front): Forced: After this card enters play, place it on The Outlands. Then, discard 1 resource from each hero in play.
+  501038:forced:1: Forced after an encounter card is added to the staging area (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card is placed on the region The Outlands
+    - for each hero (any player controls):
+      - 1 resource(s) come off the resource pool of the picked card (discarded, not spent)
+
+501038:A:2 (front): Forced: When Old Púkel Land is explored, choose a group. Add 6 progress to that group's main quest for each player in that group (bypassing any active locations). Then, your group investigates rumors.
+  501038:forced:2: Forced after a card leaves play (heard about this card)
+    only if the card the event is about had enough progress to be explored
+    who acts: the acting player is the first player (a location leaving play names no player, so its Forced effect answers to the first player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "ready" (only if all of: (the map is on Easy mode) and (there is a exhausted character (you control) to choose)):
+          - choose exhausted character (you control)
+          - ready the picked card
+        * option "skip":
+    - place the number of players x 6 progress on the main quest card itself, bypassing the active locations (the locations on the current region take none of it)
+    - the group investigates rumors: with a ready character the players must begin, and each pass exhausts 1 ready character and discards the top X cards of the encounter deck, X being that character's highest of Willpower, Attack and Defense, setting aside the discarded cards that print a Rumor effect; the players may stop after any pass; the first player chooses 1 set-aside card, all of them are discarded and the chosen card's Rumor effect resolves for the first player (a card in play with a Forced effect on investigationBegins replaces all of this)
+
+## 501039 Paths of the Dead
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501039:A:1 (front): Forced: After this card enters play, place it on Rohan. Then, for each non-Noble hero in play, its controller must either exhaust it or deal 1 damage to it.
+  501039:forced:1: Forced after an encounter card is added to the staging area (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card is placed on the region Rohan
+    - for each player, first player first:
+      - for each hero (you control) without Noble:
+        - the acting player chooses one of:
+          * option "exhaust":
+            - exhaust the picked card
+          * option "damage":
+            - deal 1 damage to the picked card
+
+501039:A:2 (front): Forced: After Paths of the Dead is explored, choose a group. Deal 2 damage to all enemies engaged with that group's players. Then, your group investigates rumors.
+  501039:forced:2: Forced after a card leaves play (heard about this card)
+    only if the card the event is about had enough progress to be explored
+    who acts: the acting player is the first player (a location leaving play names no player, so its Forced effect answers to the first player)
+    note: a Nazgûl in the staging area is considered engaged with each player, but takes the damage once: the first step reaches it as engaged with the chosen player, the second leaves Nazgûl out
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "ready" (only if all of: (the map is on Easy mode) and (there is a exhausted character (you control) to choose)):
+          - choose exhausted character (you control)
+          - ready the picked card
+        * option "skip":
+    - choose player (any player controls) chosen by the first player
+    - the effect goes on with the picked player as the acting player
+    - deal 2 damage to each enemy (any player controls) engaged with you
+    - deal 2 damage to each enemy (any player controls) engaged with another player, without Nazgûl
+    - the group investigates rumors: with a ready character the players must begin, and each pass exhausts 1 ready character and discards the top X cards of the encounter deck, X being that character's highest of Willpower, Attack and Defense, setting aside the discarded cards that print a Rumor effect; the players may stop after any pass; the first player chooses 1 set-aside card, all of them are discarded and the chosen card's Rumor effect resolves for the first player (a card in play with a Forced effect on investigationBegins replaces all of this)
+
+## 501040 The Anduin River
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+501040:A:1 (front): Forced: After this card enters play, place it on a River region without a copy of The Anduin River on it.
+  501040:forced:1: Forced after an encounter card is added to the staging area (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card is placed on a River region with no copy of this card on it (a card with the same code); the first player chooses among them, and with none left the card lies on no region
+
+501040:A:2 (front): Forced: After The Anduin River is explored, the first player shuffles up to 2 cards from their discard pile into their deck. Then, your group must investigate rumors.
+  501040:forced:2: Forced after a card leaves play (heard about this card)
+    only if the card the event is about had enough progress to be explored
+    who acts: the acting player is the first player (a location leaving play names no player, so its Forced effect answers to the first player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "ready" (only if all of: (the map is on Easy mode) and (there is a exhausted character (you control) to choose)):
+          - choose exhausted character (you control)
+          - ready the picked card
+        * option "skip":
+    - for each card (you control) in the discard pile, chosen by the first player (up to 2 chosen):
+      - the picked card goes into its owner's deck, which is shuffled (a card leaving play this way leaves play)
+    - the group investigates rumors: with a ready character the players must begin, and each pass exhausts 1 ready character and discards the top X cards of the encounter deck, X being that character's highest of Willpower, Attack and Defense, setting aside the discarded cards that print a Rumor effect; the players may stop after any pass; the first player chooses 1 set-aside card, all of them are discarded and the chosen card's Rumor effect resolves for the first player (a card in play with a Forced effect on investigationBegins replaces all of this)
+
+## 501041 Shores of Belegaer
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+501041:A:1 (front): Forced: After this card enters play, place it on a Coastland region without a copy of Shores of Belegaer on it.
+  501041:forced:1: Forced after an encounter card is added to the staging area (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card is placed on a Coastland region with no copy of this card on it (a card with the same code); the first player chooses among them, and with none left the card lies on no region
+
+501041:A:2 (front): Forced: After Shores of Belegaer is explored, the first player reduces their threat by 2. Then, your group investigates rumors.
+  501041:forced:2: Forced after a card leaves play (heard about this card)
+    only if the card the event is about had enough progress to be explored
+    who acts: the acting player is the first player (a location leaving play names no player, so its Forced effect answers to the first player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "ready" (only if all of: (the map is on Easy mode) and (there is a exhausted character (you control) to choose)):
+          - choose exhausted character (you control)
+          - ready the picked card
+        * option "skip":
+    - choose player (any player controls) chosen by the first player
+    - the effect goes on with the picked player as the acting player
+    - lower threat by 2 (the acting player)
+    - the group investigates rumors: with a ready character the players must begin, and each pass exhausts 1 ready character and discards the top X cards of the encounter deck, X being that character's highest of Willpower, Attack and Defense, setting aside the discarded cards that print a Rumor effect; the players may stop after any pass; the first player chooses 1 set-aside card, all of them are discarded and the chosen card's Rumor effect resolves for the first player (a card in play with a Forced effect on investigationBegins replaces all of this)
+
+## 501042 Old North-South Road
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+501042:A:1 (front): Forced: After this card enters play, place it on a Road region without a copy of Old North-South Road on it.
+  501042:forced:1: Forced after an encounter card is added to the staging area (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card is placed on a Road region with no copy of this card on it (a card with the same code); the first player chooses among them, and with none left the card lies on no region
+
+501042:A:2 (front): Forced: After Old North-South Road is explored, the first player discards the top 2 cards of their deck and may add 1 of those cards to their hand. Then, your group investigates rumors.
+  501042:forced:2: Forced after a card leaves play (heard about this card)
+    only if the card the event is about had enough progress to be explored
+    who acts: the acting player is the first player (a location leaving play names no player, so its Forced effect answers to the first player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "ready" (only if all of: (the map is on Easy mode) and (there is a exhausted character (you control) to choose)):
+          - choose exhausted character (you control)
+          - ready the picked card
+        * option "skip":
+    - choose player (any player controls) chosen by the first player
+    - the effect goes on with the picked player as the acting player
+    - the top 2 card(s) of the acting player's deck go to their discard pile
+    - for each card (you control) in the discard pile, among the cards this effect looked at or discarded (up to 1 chosen):
+      - [json TakeIntoHand {"verb":"TakeIntoHand","card":"picked"}]
+    - then, if every draw, every discard from a deck, every discard of resources and every ready this effect ran so far resolved in full: a draw or a discard that found fewer cards or tokens than it named, and a ready that did not happen (the card was ready already, or cannot ready), did not (what follows "then" is attempted only when they all did) (checked when this step runs, after the steps above; not tied to whether they did anything): the group investigates rumors: with a ready character the players must begin, and each pass exhausts 1 ready character and discards the top X cards of the encounter deck, X being that character's highest of Willpower, Attack and Defense, setting aside the discarded cards that print a Rumor effect; the players may stop after any pass; the first player chooses 1 set-aside card, all of them are discarded and the chosen card's Rumor effect resolves for the first player (a card in play with a Forced effect on investigationBegins replaces all of this)
+
+## 501043 Late for Tea
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501043:A:1 (front): When Revealed: Heal 1 damage from each character that shares a Trait with your current region. Deal 1 damage to each exhausted character that does not.
+  501043:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each character (any player controls) that has a Trait the group's current region prints:
+      - heal 1 damage from the picked card
+    - for each exhausted character (any player controls) that has none of the Traits the group's current region prints:
+      - deal 1 damage to the picked card
+
+501043:A:2 (front): Rumor: Each player deals 3 damage among characters they control. Place 1 resource token on your current region.
+  501043:triggered:1: Triggered (mandatory, not printed as Forced) on the event rumorChosen
+    who acts: the acting player is the first player (the investigation runs for the first player: the effect names no other player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player assigns 3 damage among the character (you control), one at a time
+    - place 1 resource token on the group's current region (a third token on a region is announced: regionHoldsThree)
+
+## 501044 The Nine are Abroad
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501044:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+501044:A:2 (front): When Revealed: Announce to all groups, "The Nine are Abroad." Each player in each group must choose to either deal 1 damage to 1 character they control, or raise their threat by 1. Then, add The Nine are Abroad to the victory display.
+  501044:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "damage" (only if there is a character (you control) to choose):
+          - choose character (you control)
+          - deal 1 damage to the picked card
+        * option "threat":
+          - raise threat by 1 (the acting player)
+    - this card is added to the victory display (the players' own, the group's)
+
+501044:A:3 (shadow): Shadow: Resolve this card's "when revealed" effect.
+  501044:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the When Revealed effects of this card resolve as if it had just been revealed
+
+## 501045 Ash Nazg Durbatulûk
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501045:A:1: Doomed 1.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+501045:A:2 (front): When Revealed: Each player must resolve this card's shadow effect.
+  501045:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the shadow effect of this card resolves outside an attack (an instruction that names the attacking enemy does nothing), with the acting player as the defending player; a card with no shadow effect resolves nothing
+
+501045:A:3 (shadow): Shadow: For each attachment you control, either exhaust it, discard it, or deal 1 damage to its attached character.
+  501045:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - for each attachment (you control):
+      - the acting player chooses one of:
+        * option "exhaust":
+          - exhaust the picked card
+        * option "discard":
+          - discard the picked card
+        * option "damage":
+          - deal 1 damage to the character the last picked attachment is attached to (nothing when it is attached to no card)
+
+## 501046 Ash Nazg Gimbatul
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501046:A:1: Doomed 1.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+501046:A:2 (front): When Revealed: Each player must resolve this card's shadow effect.
+  501046:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the shadow effect of this card resolves outside an attack (an instruction that names the attacking enemy does nothing), with the acting player as the defending player; a card with no shadow effect resolves nothing
+
+501046:A:3 (shadow): Shadow: Raise your threat by 2.
+  501046:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - raise threat by 2 (the acting player)
+
+## 501047 Ash Nazg Thrakatulûk
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501047:A:1: Doomed 1.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+501047:A:2 (front): When Revealed: Each player must resolve this card's shadow effect.
+  501047:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the shadow effect of this card resolves outside an attack (an instruction that names the attacking enemy does nothing), with the acting player as the defending player; a card with no shadow effect resolves nothing
+
+501047:A:3 (shadow): Shadow: Either engage a non-unique enemy on a region other than your current region, or discard the top 3 cards of the encounter deck and engage the topmost non-unique enemy in the encounter discard pile.
+  501047:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "engage" (only if there is a non-unique enemy (any player controls) or in the staging area, in the staging area only, that does not lie on the group's current region (an engaged enemy, or a card on no region, counts) to choose):
+        - choose non-unique enemy (any player controls) or in the staging area, in the staging area only, that does not lie on the group's current region (an engaged enemy, or a card on no region, counts)
+        - engage the picked card
+      * option "discard":
+        - discard 3 card(s) from the top of the encounter deck
+        - choose non-unique enemy in the encounter discard pile, that is the topmost of its type in the pile (the last put there)
+        - the picked card is put into play engaged with the acting player (it is not revealed; it has engaged that player)
+
+## 501048 Agh Burzum-ishi Krimpatul
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501048:A:1: Doomed 1.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+501048:A:2 (front): When Revealed: Each player must resolve this card's shadow effect.
+  501048:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the shadow effect of this card resolves outside an attack (an instruction that names the attacking enemy does nothing), with the acting player as the defending player; a card with no shadow effect resolves nothing
+
+501048:A:3 (shadow): Shadow: Exhaust 1 character you control. Until the end of the round, your characters cannot be readied by player card effects.
+  501048:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose ready character (you control)
+    - exhaust the picked card
+    - ownCharacters: stat cannotReadyByPlayerCard 1, until the end of the round
+
+## 501049 Lost in Goblin Town
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501049:A:1 (front): When Revealed: Attach to a hero. Counts as a Condition attachment with the text: "Attached hero cannot quest, attack, defend, or ready. Treat attached hero's text box as if it were blank, except for Traits. Response: After the players move between Arnor and Rhovanion, add Lost in Goblin Town to the victory display."
+  501049:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - attach this card to a hero
+    - this card is placed on the border between Arnor and Rhovanion (on neither of them)
+  501049:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card counts as a Condition attachment while it is attached
+    - its host: stat cannotQuest 1, while this card is in play
+    - its host: stat cannotAttack 1, while this card is in play
+    - its host: stat cannotDefend 1, while this card is in play
+    - its host: stat cannotReady 1, while this card is in play
+    - its host: stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, while this card is in play
+  501049:response:1: Response on the event groupMoved (any player may use it)
+    only if the move the event announces was between Arnor and Rhovanion, in either direction
+    - this card is added to the victory display (the players' own, the group's)
+
+## 501050 Charter the Dream-chaser
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501050:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+501050:A:2 (front): Charter the Dream-chaser cannot be chosen as the current quest during the quest phase unless your current region is Harlindon.
+  501050:constant:1: Constant
+    only if not (the group's current region is Harlindon)
+    - this card: stat cannotBeCurrentQuest (in the quest phase it cannot be the current quest: only a side quest the first player chooses is, else there is none) 1, while this card is in play
+
+501050:A:3 (front): When Revealed: Place Charter the Dream-chaser to the west of Harlindon.
+  501050:whenRevealed:1: When revealed
+    - this card is placed off the grid, on the west side of Harlindon
+
+501050:A:4 (front): Response: After Charter the Dream-chaser is defeated, move your group to any other Coastland region. If you are in stage 1, place 1 resource token on that region. Otherwise, place 4 progress tokens on a location on that region.
+  501050:response:1: Response after a side quest is defeated (its progress reached its quest points) (heard about this card; any player may use it)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the first player moves the group, free, to any other Coastland region (the current region is left out; the move is announced: groupMoved)
+    - then, if the quest stage 501011 is the current quest stage (checked when this step runs, after the steps above; not tied to whether they did anything): place 1 resource token on the group's current region (a third token on a region is announced: regionHoldsThree)
+    - then, if not (the quest stage 501011 is the current quest stage) (checked when this step runs, after the steps above; not tied to whether they did anything): choose location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included), that lies on the group's current region
+    - then, if not (the quest stage 501011 is the current quest stage) (checked when this step runs, after the steps above; not tied to whether they did anything): place 4 progress on the picked card
+
+## 501051 Mordor
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501051:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+501051:A:2 (front): Mordor is not a map region, and cannot be chosen as the current quest during the quest phase unless your current region is Gondor.
+  501051:constant:1: Constant
+    only if not (the group's current region is Gondor)
+    - this card: stat cannotBeCurrentQuest (in the quest phase it cannot be the current quest: only a side quest the first player chooses is, else there is none) 1, while this card is in play
+
+501051:A:3 (front): Black Speech card effects cannot be canceled.
+  501051:constant:2: Constant
+    - the table: stat blackSpeechUncancelable (no Response cancels the effects of a Black Speech card) 1, while this card is in play
+
+501051:A:4 (front): When Revealed: Place Mordor to the east of Gondor.
+  501051:whenRevealed:1: When revealed
+    - this card is placed off the grid, on the east side of Gondor
+
+501051:A:5 (front): Forced: At the end of the round, raise each player's threat by 1.
+  501051:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - raise threat by 1 (each player)
+
+## 501052 Rhûn
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+501052:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+501052:A:2 (front): Rhûn is not a map region, and cannot be chosen as the current quest during the quest phase unless your current region is Rohan.
+  501052:constant:1: Constant
+    only if not (the group's current region is Rohan)
+    - this card: stat cannotBeCurrentQuest (in the quest phase it cannot be the current quest: only a side quest the first player chooses is, else there is none) 1, while this card is in play
+
+501052:A:3 (front): When Revealed: Place Rhûn to the east of Rohan.
+  501052:whenRevealed:1: When revealed
+    - this card is placed off the grid, on the east side of Rohan
+
+501052:A:4 (front): Forced: At the end of the round, discard the top card of the encounter deck. If that card is a non-unique enemy, reveal it.
+  501052:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - discard 1 card(s) from the top of the encounter deck
+    - choose non-unique enemy in the encounter discard pile, among the cards this effect looked at or discarded
+    - the picked card is revealed by the acting player as an encounter card, wherever it lies: Surge and Doomed, When Revealed effects and the Responses to a reveal resolve, and it ends where its type puts it (nothing with no card picked)
+
+(rendered pieces: 591 by template, 5 as JSON)

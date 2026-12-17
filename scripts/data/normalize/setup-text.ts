@@ -182,6 +182,16 @@ export type SetupStep =
   | "setUpCavesMap" // The Glittering Caves, "Set up the Caves Map and Clues (see insert)": `codes` the cave cards (the Caves Map), `asideSets` the set that forms the Clue deck
   | "buildMassingDeck" // Mustering of the Rohirrim, "Shuffle the 5 cards with the Massing trait together into a Massing deck": `codes` the five cards, `trait` Massing
   | "eachOtherPlayerAddsEnemy" // Blood in the Isen, "Each other player searches the encounter deck for a different enemy and adds it to the staging area"
+  | "buildSharkeyDeck" // ALeP standalone scenarios (fan-made/setup-alep-standalone-scenarios.ts), The Scouring of the Shire, "Create the Sharkey deck (see insert)": `codes` the five Sharkey treacheries, the second encounter deck (alep.sharkey-deck)
+  | "assembleMap" // The Nine are Abroad, "Assemble the Middle-earth Map": `codes` the ten Region cards, `asideSets` the set Regions (alep.middle-earth-map)
+  | "placeStartProgress" // The Nine are Abroad, "Place 1 progress token on the region that shares a Trait with the greatest number of heroes": `count` the tokens
+  | "setCurrentRegion" // The Nine are Abroad, "This is your current region"
+  | "flipTrackerEpic" // The Nine are Abroad, "If there are 2 or more groups, flip it to the Epic side, and familiarize yourself with the treachery called The Nine Are Abroad"
+  | "eachPlayerRevealsLocation" // The Nine are Abroad, "Each player searches the encounter deck for a non-unique location and reveals it"
+  | "createStages" // The Siege of Erebor, "Create 4 \"stages\" from right (east) to left (west), and create a staging area in each": `count` the stages
+  | "assignMainQuests" // The Siege of Erebor, "Assign the main quest cards 2A, 3A, 4A, and 5A to the stages from east to west": `codes` the four main quest cards
+  | "resolveMainQuests" // The Siege of Erebor, "Resolve the \"when revealed\" effects on quest cards 2A, 3A, 4A, and 5A": `codes` the cards those effects place
+  | "turnQuestOver" // The Siege of Erebor, "Then, turn this card over"
   // The Haradrim cycle (scripts/data/normalize/setup-haradrim.ts).
   | "putCopyEngagedEachPlayer" // Escape from Umbar, "Each player adds 1 different location ... and puts 1 copy of Umbar Sentry into play engaged with him": `codes` the enemy, `count` the copies
   | "setTemperature" // Desert Crossing, "Place the heat tracker next to the quest deck and set the temperature to 10": `count` the temperature (hrd.heat-tracker)

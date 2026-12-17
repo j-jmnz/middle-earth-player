@@ -11,6 +11,7 @@ import { Text } from "../../ui/text";
 import { withAlphaHex } from "../../ui/tokens";
 import { useUiScale } from "../../ui/ui-scale";
 import { useTableTokens } from "../../ui/use-table-tokens";
+import { useTheme } from "../../ui/theme";
 import { useWords } from "../../ui/words";
 import { BodyText, Chevron } from "../kit/chrome";
 import { usePalette } from "../kit/palette-hook";
@@ -113,10 +114,11 @@ function Lines({ rows, canShare, onTick, onShare }: { rows: readonly PrintedRow[
 function SheetHead({ sheet }: { sheet: PrintedSheet }) {
   const w = useWords();
   const s = useUiScale();
+  const light = useTheme() === "light";
   const { list } = sheet;
   return (
     <>
-      <FeatPicture id={list.seal} tier="kindred" size={76} seated />
+      <FeatPicture id={list.seal} tier="kindred" size={76} seated={light} />
       <View className="min-w-0 flex-1">
         <Text className="text-label text-inkLabel" style={{ textTransform: "uppercase", letterSpacing: 1 * s }}>
           {w.ftListEyebrow}

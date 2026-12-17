@@ -34,7 +34,8 @@ import { useTopInset } from "../../nav/use-top-inset";
 import { unownedCodes, unownedFanMade } from "../../../catalog/collection";
 import { fanMadeShown } from "../../data/fan-made";
 import { collectionPacks } from "../../collection/sets";
-import { useFanMadePacksOn, useNotOwned } from "../../collection/store";
+import { collectionStore, useCollections, useFanMadePacksOn, useNotOwned } from "../../collection/store";
+import { placeNewDeck, useDeckCollection } from "../../deck/deck-lists-store";
 import { notOwnedNote } from "../../collection/view";
 import { poolOf } from "../../pool/cache";
 
@@ -109,8 +110,13 @@ export default function DeckEditor() {
   const faces = useMemo(() => deckFaces(catalog, codeKey.length === 0 ? [] : codeKey.split("\0")), [catalog, codeKey]);
   const lookup = useCallback<TitleLookup>((code) => faces.get(code), [faces]);
   // The deck's cards outside the player's collection: named in the head, "Not owned" on each. A note only: the deck stays ready.
-  const notOwnedList = useNotOwned();
-  const fanOnList = useFanMadePacksOn();
+  // Read against the deck's collection: its list's, or the active one (docs/brief.md, Deckbuilding).
+  const collection = useDeckCollection(draft.id);
+  // Its name, for the Not owned note, while the player keeps more than one collection.
+  const collections = useCollections();
+  const collectionName = collections.length > 1 ? (collections.find((item) => item.id === collection)?.name ?? null) : null;
+  const notOwnedList = useNotOwned(collection);
+  const fanOnList = useFanMadePacksOn(collection);
   const unowned = useMemo(() => {
     const pool = poolOf(catalog);
     const codes = codeKey.length === 0 ? [] : codeKey.split("\0");
@@ -120,8 +126,8 @@ export default function DeckEditor() {
     return fanMade.length === 0 ? official : new Set([...official, ...unownedFanMade(fanMade, new Set(fanOnList))]);
   }, [catalog, codeKey, notOwnedList, fanOnList]);
   const notOwnedWords = useMemo(
-    () => notOwnedNote(codeKey.length === 0 ? [] : codeKey.split("\0").flatMap((code) => (unowned.has(code) ? [faces.get(code)?.name ?? code] : [])), w),
-    [codeKey, unowned, faces, w],
+    () => notOwnedNote(codeKey.length === 0 ? [] : codeKey.split("\0").flatMap((code) => (unowned.has(code) ? [faces.get(code)?.name ?? code] : [])), collectionName, w),
+    [codeKey, unowned, faces, collectionName, w],
   );
 
   // The deck's and the side deck's cards with what the catalog says of each, rebuilt only when the cards or the faces change (not for
@@ -180,6 +186,8 @@ export default function DeckEditor() {
     const others = listDecks(user).filter((deck) => deck.id !== current.id).map((deck) => deck.name);
     const name = savedDeckName(current.name, others, w);
     const savedId = writeDeck(user, { id: current.id === NEW_DECK_ID ? null : current.id, name, heroes: current.heroes, cards: current.cards, side: current.side });
+    // A new deck goes into the list the deck list has open, whose collection the editor already read.
+    if (current.id === NEW_DECK_ID) placeNewDeck(savedId);
     markDraftSaved(savedId, name);
     showToast(w.dkSaved(name), { carry: true });
   }
@@ -270,7 +278,14 @@ export default function DeckEditor() {
       droppedNote={draft.droppedNote ?? null}
       starterNote={isStarterDeck(draft.id) ? w.dkStarterNote : null}
       notOwnedNote={notOwnedWords}
-      onEditCollection={() => router.push("/collection")}
+      // The Collection shows the collection this deck reads, made active, so a switch there changes what the editor marks.
+      onEditCollection={() => {
+        if (collectionStore.getState().active !== collection) {
+          collectionStore.getState().choose(collection);
+          showToast(`${collectionName ?? "This deck's collection"} is now the active collection`);
+        }
+        router.push("/collection");
+      }}
       casualHint={casualHelps}
       onShare={() => void sendDeck("share")}
       onCopy={() => void sendDeck("copy")}

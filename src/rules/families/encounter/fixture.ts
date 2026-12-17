@@ -44,6 +44,8 @@ export const ENCOUNTER_CARDS = cardMap([
   event("04132", "A Elbereth! Gilthoniel!", "spirit"),
   event("04136", "Risk Some Light", "lore"),
   attachment("04137", "Vilya", "neutral"),
+  attachment("10124", "Favor of the Valar", "neutral"),
+  attachment("guarded-gem", "Guarded Gem", "neutral"),
   event("05012", "A Watchful Peace", "spirit"),
   ally("05015", "Ithilien Tracker", "lore", ["Gondor", "Ranger"]),
   ally("06061", "Minas Tirith Lampwright", "spirit", ["Gondor"]),

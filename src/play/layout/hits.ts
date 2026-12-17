@@ -23,11 +23,11 @@ export function shownBounds(slot: CardSlot): Rect {
   return slot.coveredFrom != null ? { ...wide, h: Math.max(0, Math.min(wide.h, slot.coveredFrom - wide.y)) } : wide;
 }
 
-/** The rectangle a tap or a drag finds a slot in: its bounds, grown to 44 pt for a pile drawn smaller than that. */
+/** The rectangle a tap or a drag finds a slot in: its bounds, grown to 44 pt for a pile, an avatar or an avatar's attachment drawn smaller than that. */
 export function hitBounds(slot: CardSlot): Rect {
   "worklet";
   const bounds = slotBounds(slot);
-  if (slot.kind !== "pile" || (bounds.w >= MIN_TARGET && bounds.h >= MIN_TARGET)) return bounds;
+  if ((slot.kind !== "pile" && slot.frame == null && slot.underRow !== true) || (bounds.w >= MIN_TARGET && bounds.h >= MIN_TARGET)) return bounds;
   const w = Math.max(bounds.w, MIN_TARGET);
   const h = Math.max(bounds.h, MIN_TARGET);
   return { x: bounds.x - (w - bounds.w) / 2, y: bounds.y - (h - bounds.h) / 2, w, h };
@@ -55,7 +55,7 @@ function hitBand(slots: readonly CardSlot[], x: number, y: number): number {
   "worklet";
   for (let index = slots.length - 1; index >= 0; index -= 1) {
     const slot = slots[index];
-    if (slot && slot.kind === "attachment" && !slot.faceDown && contains(bandBounds(slot), x, y)) return index;
+    if (slot && slot.kind === "attachment" && slot.underRow !== true && !slot.faceDown && contains(bandBounds(slot), x, y)) return index;
   }
   return -1;
 }
@@ -71,6 +71,14 @@ export function hitSlot(slots: readonly CardSlot[], x: number, y: number): numbe
     if (contains(hitBounds(slot), point.x, point.y)) return index;
   }
   return hitBand(slots, x, y);
+}
+
+/** Whether a hold or a right click at `slot` (undefined: none there) names the place under it, not the card: empty ground, a pile, or a face-down card that opens nothing. The web and the phone ask the same. */
+export function holdsPlace(slot: CardSlot | undefined): boolean {
+  "worklet";
+  if (!slot) return true;
+  if (slot.kind === "pile") return true;
+  return slot.faceDown === true && slot.opens === undefined && !slot.held && !slot.dead;
 }
 
 // A drop target with the rectangle it occupies, so the worklet can test it without the layout.

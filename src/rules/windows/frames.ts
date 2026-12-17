@@ -26,7 +26,7 @@ import { sharing, stagingDest } from "../families/breaking/areas.ts";
 import { grapplesOnReveal, pushGrapple } from "../families/grapple/attach.ts";
 import { searchRevealed } from "../families/eorl/caves/search.ts";
 import { skipLoot } from "../families/wilderland/loot.ts";
-import { familyRevealed } from "../interpret/family-hooks.ts";
+import { familyRevealSeats, familyRevealed } from "../interpret/family-hooks.ts";
 import { syncConstants } from "../interpret/constants.ts";
 import { gainedDoomed } from "../families/deck/gains-doomed.ts";
 import { gameReads } from "../core/game-reads.ts";
@@ -112,7 +112,7 @@ export function stagingStep(state: ScenarioState, ctx: ReduceContext, steps: Eng
   // The staging step begins: Forced effects "at the beginning of the staging step" (141051:A:2) resolve before the first
   // card is revealed (rr.step-3-3). The cursor is set first, so the step begins once.
   if (state.revealCursor == null) {
-    const begun: ScenarioState = { ...state, revealCursor: { seats: livingSeats(state), index: 0 } };
+    const begun: ScenarioState = { ...state, revealCursor: { seats: familyRevealSeats(state) ?? livingSeats(state), index: 0 } };
     // Responses "after the players have committed characters to the quest" (17057:A:2) are offered too, after the Forced ones.
     const event = { trigger: "stagingStepBegins", seat: null } as const;
     return fireForced(offerResponses(begun, event, ctx, steps), event, ctx, steps);

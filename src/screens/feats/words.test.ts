@@ -14,6 +14,7 @@ import {
   cellLine,
   cellSpoken,
   foundWords,
+  rarityOf,
   countWords,
   emptyPageLine,
   meterText,
@@ -193,6 +194,17 @@ describe("the list view", () => {
 
   it("heads the search results with the number found", () => {
     expect([foundWords(12), foundWords(1)]).toEqual(["12 feats found", "1 feat found"]);
+  });
+
+  it("words how rare a feat is as a share of the shared games, and says nothing when no game earned it", () => {
+    expect(rarityOf(24, 1200)).toEqual({ line: "Earned in 2% of shared games", rare: true });
+    expect(rarityOf(11, 1200)).toEqual({ line: "Earned in fewer than 1% of shared games", rare: true });
+    expect(rarityOf(12, 1200)).toEqual({ line: "Earned in 1% of shared games", rare: true });
+    expect(rarityOf(60, 1200)).toEqual({ line: "Earned in 5% of shared games", rare: false });
+    expect(rarityOf(59, 1200)?.rare).toBe(true);
+    expect(rarityOf(900, 1200)).toEqual({ line: "Earned in 75% of shared games", rare: false });
+    expect(rarityOf(0, 1200)).toBeNull();
+    expect(rarityOf(5, 0)).toBeNull();
   });
 });
 

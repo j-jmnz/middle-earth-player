@@ -4,6 +4,9 @@ import type { Word } from "../types.ts";
 
 export const history = {
   histKindCampaign: "Campaign",
+  histProfile: "Profile",
+  histProfileHint: "Opens your profile",
+  histRevealMissing: "That game is not in the list. It may be archived or deleted.",
   histShow: "Show",
   histFinished: "Finished",
   histArchived: "Archived",
@@ -18,7 +21,6 @@ export const history = {
   histToastArchived: (name: string) => `Archived ${name}`,
   histToastRestored: (name: string) => `Restored ${name}`,
   histToastDeleted: (name: string) => `Deleted ${name}`,
-  histRevealMissing: "That game is not in the list. It may be archived or deleted.",
   histEmptyCampaign: "No playthrough yet. Start one from Campaigns.",
   histEmptyGame: "No game yet. Pick a scenario on Scenarios to deal one.",
   histDeleteSave: (described: string) => `Delete ${described}? Its log, pool and any open scenario are gone for good. Your decks stay.`,

@@ -11,7 +11,7 @@ import { accountLive } from "../../account/host";
 import { useSession } from "../../account/session";
 import { useDatabases } from "../../data/databases";
 import { webAppBuild } from "../../nav/webapp";
-import { claimParam, removeClaim, takeOnce } from "./claim";
+import { claimParam, removeClaim, takeOnce } from "../../account/address-claim";
 import { JoinRow } from "./join";
 import * as run from "./run";
 import { enqueue, onlineStore, pressed, useShown } from "./store";

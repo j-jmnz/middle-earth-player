@@ -11,6 +11,39 @@ describe("table menu rows", () => {
     expect(rows.map((row) => row.tone)).toEqual([undefined, undefined, undefined, undefined, undefined, undefined, undefined, "danger", "danger"]);
   });
 
+  it("words an online table's Leave row as a way back and its Resign row as a request", () => {
+    const rows = menuItems({ backLabel: "Scenarios", backAccessibilityLabel: "Back to the scenarios", online: true });
+    const byId = (id: string) => rows.find((row) => row.id === id);
+    expect(byId("leave")?.label).toBe("Leave the table");
+    expect(byId("leave")?.accessibilityHint).toBe("The table stays open and you can come back");
+    expect(byId("resign")?.label).toBe("Ask to resign");
+    expect(byId("resign")?.accessibilityHint).toMatch(/other player agrees/);
+  });
+
+  it("adds the Open hands row only on an online table, worded for the option as it is now", () => {
+    const rows = (hands?: boolean) => menuItems({ backLabel: "Scenarios", backAccessibilityLabel: "Back", online: true, ...(hands === undefined ? {} : { hands }) });
+    expect(menuItems({ backLabel: "Path", backAccessibilityLabel: "" }).some((row) => row.id === "hands")).toBe(false);
+    expect(rows().some((row) => row.id === "hands")).toBe(false);
+    const off = rows(false).find((row) => row.id === "hands");
+    expect([off?.label, off?.testID]).toEqual(["Turn on Open hands", "hands-open"]);
+    expect(off?.accessibilityHint).toMatch(/Asks the other player/);
+    expect(rows(true).find((row) => row.id === "hands")?.label).toBe("Turn off Open hands");
+    const ids = rows(false).map((row) => row.id);
+    // The online rows stand right after Log, so a short screen shows them before the menu scrolls.
+    expect(ids.indexOf("hands")).toBe(ids.indexOf("log") + 1);
+  });
+
+  it("adds a Spectators row after the hands row for a seat, and gives a spectator's menu no row that asks the other player", () => {
+    const seat = menuItems({ backLabel: "Scenarios", backAccessibilityLabel: "Back", online: true, hands: false, spectators: "Spectators \u00B7 2" });
+    const ids = seat.map((row) => row.id);
+    expect(ids.indexOf("spectators")).toBe(ids.indexOf("hands") + 1);
+    expect(seat.find((row) => row.id === "spectators")).toMatchObject({ testID: "spectators-open", label: "Spectators \u00B7 2", accessibilityLabel: "Spectators: 2" });
+    const watcher = menuItems({ backLabel: "Scenarios", backAccessibilityLabel: "Back", online: true, watching: true });
+    const watched = watcher.map((row) => row.id);
+    for (const gone of ["hands", "spectators", "resign", "debug", "stops"]) expect(watched).not.toContain(gone);
+    expect(watcher.find((row) => row.id === "leave")?.label).toBe("Stop watching");
+  });
+
   it("leaves out the rows a game has nothing behind: no Booklet and no Setup card for a cycle's scenario on Normal", () => {
     const rows = menuItems({ backLabel: "Scenarios", backAccessibilityLabel: "Back to the scenarios" }, ["booklet", "setup"]);
     expect(rows.map((row) => row.id)).toEqual(["log", "rules", "stops", "settings", "debug", "resign", "leave"]);

@@ -33,11 +33,11 @@ export function useTableWiring({ store, ctx, game, setReading, setPreview }: { s
     (id: string) => {
       if (id === "staging" || id === "engaged") return setReading({ kind: "row", row: id });
       if (opensList(id as PileId)) return setReading({ kind: "pile", pile: id as PileId });
-      const { game: now, viewedSeat } = store.getState();
+      const { game: now, viewedSeat, mySeat } = store.getState();
       // The Grotto deck's top card is free to read: a tap or a long press opens its preview, which shows the Grotto side it lies on and never the Underwater side behind it (dcce.grotto-deck).
       const grotto = id === "grottoDeck" ? grottoTop(now) : undefined;
       if (grotto) return setPreview({ id: grotto, extra: [] });
-      const seat = shownSeat(now, viewedSeat);
+      const seat = shownSeat(now, viewedSeat, mySeat);
       const shackles = id === "deck" ? now.seats[seat]?.deckAttached?.[0] : undefined;
       if (shackles) return setPreview({ id: shackles, extra: [] });
       const faceUp = id === "deck" && store.getState().faceUpDecks.includes(seat) ? now.seats[seat]?.deck[0] : undefined;

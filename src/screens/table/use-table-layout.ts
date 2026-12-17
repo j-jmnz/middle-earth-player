@@ -32,6 +32,8 @@ export type TableLayoutInput = {
   questNumbers: boolean;
   /** The quest meter is live in this phase. */
   scaleLive: boolean;
+  /** The band above the top bar for an online table's banner, in points (0 for none): the bar and everything under it move down by it. */
+  bannerRoom?: number;
 };
 
 export type TableLayout = {
@@ -59,7 +61,7 @@ export function useTableLayout(input: TableLayoutInput): TableLayout {
   const { footPad, reach, room, bare, meterShown, headMode } = columnPlan({ ...input, peekRoom });
   // The screen the combat spotlight fills: its size, where the canvas's corner is on it (under the top bar, after the left inset) and the safe insets (spotlight/stage.ts).
   // The bar's top: under the top inset, and never at the screen's very edge (BAR_TOP).
-  const barTop = barTopOf(insets.top, s);
+  const barTop = barTopOf(insets.top + (input.bannerRoom ?? 0), s);
   const barBottom = barTop + TOP_BAR * s;
   const stageArea = useMemo<StageArea>(
     () => ({ width: screen.width, height: screen.height, origin: { x: insets.left + canvasX, y: barBottom }, safe: { top: insets.top, right: insets.right, bottom: insets.bottom, left: insets.left } }),

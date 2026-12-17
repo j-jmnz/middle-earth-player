@@ -7,6 +7,7 @@ import { setOwnership, unownedCodes } from "../../catalog/collection";
 import { publisherName, setName } from "../data/fan-made";
 import { collectionSource } from "../data/source-view";
 import { BodyText, NavBar, Screen, ScreenTitle, Section, SourceControl, TextButton } from "../kit/chrome";
+import { CollectionChooser } from "../collection/chooser";
 import { FanMadePointer } from "../collection/fan-made-pointer";
 import { OwnedRow } from "../collection/owned-row";
 import { collectionPacks, collectionSets } from "../collection/sets";
@@ -22,6 +23,10 @@ import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
 import { useWords } from "../../ui/words";
 import { useTableTokens } from "../../ui/use-table-tokens";
+
+function setCodes(rows: readonly CollectionRow[]): string[] {
+  return rows.flatMap((row) => (row.kind === "set" ? row.entry.codes : []));
+}
 
 function toggled(open: ReadonlySet<string>, id: string): ReadonlySet<string> {
   const next = new Set(open);
@@ -52,7 +57,10 @@ export default function Collection() {
   const officialRows = useMemo(() => collectionRows(collectionSets(), pool, new Map(packs.map((pack) => [pack.code, pack.name])), w), [pool, packs, w]);
   const fanRows = useMemo(() => fanMadeRows(fanMade.packs, fanMade.rows, { publisherName, setName, notOfficial: w.notOfficialLine }, w), [fanMade, w]);
   const rows = fan ? fanRows : officialRows;
-  const every = useMemo(() => rows.flatMap((row) => (row.kind === "set" ? row.entry.codes : [])), [rows]);
+  // Every pack code of a side's rows: All and None switch them, and a new collection with nothing owned starts with the official ones off.
+  const officialEvery = useMemo(() => setCodes(officialRows), [officialRows]);
+  const fanEvery = useMemo(() => setCodes(fanRows), [fanRows]);
+  const every = fan ? fanEvery : officialEvery;
   // Fan-made packs count as "not owned" while off, so one row draws and switches as an official one does.
   const fanOn = useMemo(() => new Set(fanOnList), [fanOnList]);
   const fanOff = useMemo(() => new Set(fanMade.packs.filter((pack) => !fanOn.has(pack.code)).map((pack) => pack.code)), [fanMade, fanOn]);
@@ -114,6 +122,7 @@ export default function Collection() {
       <BodyText tone="muted" className="mt-1">
         {fan ? w.coIntroFan : w.coIntro}
       </BodyText>
+      <CollectionChooser every={officialEvery} />
       {sourced ? (
         <View className="mt-3">
           <SourceControl value={fan ? "Fan-made" : "Official"} onChange={(next) => collectionSource.set(next)} testIDPrefix="collection-source" />

@@ -18,6 +18,7 @@ import { routeCode } from "../../nav/route-code";
 import { useSave } from "../../data/use-save";
 import { useUiScale } from "../../../ui/ui-scale";
 import { Text } from "../../../ui/text";
+import { RingLoader } from "../../kit/ring-loader";
 
 // The boxes beside a card: marked ones filled in the accent, picked ones a thick ring with a dot inside, the rest a thin faint ring. The shapes differ,
 // not only the colours. Drawn for the eye; the row's label says the counts.
@@ -135,7 +136,9 @@ export default function SpendXp() {
     return (
       <Screen testID="xp" scene="path">
         {bar}
-        <BodyText tone="muted">{w.briefingLoading}</BodyText>
+        <View className="mt-10">
+          <RingLoader label={w.briefingLoading} />
+        </View>
       </Screen>
     );
   }

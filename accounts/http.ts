@@ -5,7 +5,7 @@ export function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { ...BASE, "content-type": "application/json" } });
 }
 
-export type ErrorCode = "bad_request" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "conflict" | "too_large" | "not_a_backup" | "rate_limited" | "unavailable" | "not_ready" | "internal";
+export type ErrorCode = "bad_request" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "conflict" | "too_large" | "not_a_backup" | "rate_limited" | "unavailable" | "not_ready" | "no_name" | "name_taken" | "name_too_soon" | "room_limit" | "table_full" | "no_spectators" | "no_discord" | "cannot_remind" | "remind_too_soon" | "dms_closed" | "banned" | "internal";
 
 /** `{ error: <code>, message }`: the code is what a client reads, the message is for a person reading a log. */
 export function fail(status: number, error: ErrorCode, message: string, extra?: Record<string, unknown>): Response {

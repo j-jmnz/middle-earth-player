@@ -1,4 +1,4 @@
-// Rules: emce.caves-deck, emce.dragon-signs, rr.guarded, rr.victory, rr.cancel, rr.in-play-and-out-of-play, rr.damage (data/rules/entries.json); ledger lines 12175:B:7, 19012:A:3, 19015:A:1, 19018:A:1, 19022:A:1, 19022:B:1, 19024:A:1, 19024:B:2, 19021:A:1, 19023:B:3.
+// Rules: emce.caves-deck, emce.dragon-signs, rr.guarded, rr.victory, rr.cancel, rr.in-play-and-out-of-play, rr.damage, rr.engaged (data/rules/entries.json); ledger lines 12175:B:7, 19012:A:3, 19015:A:1, 19018:A:1, 19022:A:1, 19022:B:1, 19024:A:1, 19024:B:2, 19021:A:1, 19023:B:3.
 // The verbs The Withered Heath adds to the wilderland family, one by one, on the family's fixture table.
 import { describe, expect, it, vi } from "vitest";
 
@@ -293,6 +293,37 @@ describe("ImmediateAttackBy (12179:A:4)", () => {
   it("does nothing for an enemy that is not engaged with the actor", () => {
     const made = spawn(table(), "orc", { zone: "staging" });
     expect(immediateAttackBy(made.state, { verb: "ImmediateAttackBy", target: "self" }, focus(made.id), ctxOf([]), [])).toBe(made.state);
+  });
+
+  // 501030:A:3: a Nazgûl in the staging area that is engaged with every player attacks the actor from there.
+  it("attacks the actor from the staging area when the enemy is engaged with every player", () => {
+    const made = spawn(table(), "orc", { zone: "staging" });
+    const held = { ...made.state, modifiers: [...made.state.modifiers, { instanceId: made.id, sourceId: made.id, stat: "engagedWithAll" as const, amount: 1, until: "whileSourceInPlay" as const }] };
+    const after = immediateAttackBy(held, { verb: "ImmediateAttackBy", target: "self" }, focus(made.id), ctxOf([]), []);
+    expect(after.pendingAttack?.enemyId).toBe(made.id);
+    expect(after.pendingAttack?.seat).toBe(0);
+  });
+
+  // rr.engaged: the staging enemy is considered engaged with the seats its own rule names, not with every player.
+  const flag = (state: ScenarioState, id: string, stat: "engagedWithFirst" | "attacksViaRelay" | "relaysAttack"): ScenarioState => ({ ...state, modifiers: [...state.modifiers, { instanceId: id, sourceId: id, stat, amount: 1, until: "whileSourceInPlay" as const }] });
+
+  it("an enemy engaged with the first player only (the Balrog) attacks the first player, and is refused for another seat", () => {
+    const made = spawn(table(2), "orc", { zone: "staging" });
+    const held = flag(made.state, made.id, "engagedWithFirst");
+    const other = immediateAttackBy(held, { verb: "ImmediateAttackBy", target: "self" }, { seat: 1, sourceId: made.id }, ctxOf([]), []);
+    expect(other).toBe(held);
+    const first = immediateAttackBy(held, { verb: "ImmediateAttackBy", target: "self" }, focus(made.id), ctxOf([]), []);
+    expect(first.pendingAttack).toMatchObject({ enemyId: made.id, seat: 0 });
+  });
+
+  it("an enemy that attacks via a relay (the Thing in the Depths) attacks a seat that has a relaying enemy engaged (Eye of the Beast)", () => {
+    const thing = spawn(table(2), "orc", { zone: "staging" });
+    const eye = spawn(thing.state, "orc", { zone: "engaged", seat: 0 });
+    const held = flag(flag(eye.state, thing.id, "attacksViaRelay"), eye.id, "relaysAttack");
+    const done = immediateAttackBy(held, { verb: "ImmediateAttackBy", target: "self" }, focus(thing.id), ctxOf([]), []);
+    expect(done.pendingAttack).toMatchObject({ enemyId: thing.id, seat: 0 });
+    const elsewhere = immediateAttackBy(held, { verb: "ImmediateAttackBy", target: "self" }, { seat: 1, sourceId: thing.id }, ctxOf([]), []);
+    expect(elsewhere).toBe(held);
   });
 });
 

@@ -19,8 +19,4 @@ describe("the web app's origin", () => {
     expect(toml).toContain(`routes = [{ pattern = "${new URL(WEBAPP_ORIGIN).hostname}", custom_domain = true }]`);
     expect(toml.split("[env.production]")[0]).not.toContain("custom_domain");
   });
-
-  it("is where the release job checks the site it deployed", () => {
-    expect(read(".github/workflows/release.yml")).toContain(`pnpm webapp smoke --url ${WEBAPP_ORIGIN}`);
-  });
 });

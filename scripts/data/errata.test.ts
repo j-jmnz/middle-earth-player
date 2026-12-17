@@ -18,6 +18,8 @@ const DIFFERENCES: Readonly<Record<string, string>> = {
   "03003": "punctuation: the card has no comma before the last icon (\"[tactics] or [spirit]\"); the erratum has one",
   "131013": "wording: the card says \"Discard Thrór's Map\", the erratum (FAQ 1.9, 2017) \"Exhaust Thrór's Map\"; the game plays the later official printing (Dwarves of Durin, later Over Hill and Under Hill), which the FAQ never recorded (docs/brief.md, Player card readings)",
   "06157": "punctuation: the card has no comma before \"or reveals\"; the erratum has one",
+  "500022": "wording: the card prints \"reveal an equal number\" (the ledger was read from the picture); the erratum of 16 November 2023 has the first player place the progress and reveal the cards (alep.errata.500022)",
+  "501040": "wording: the card prints \"must investigate rumors\"; the erratum of 25 May 2023 has \"investigates rumors\" (alep.errata.501040)",
   "144067": "wording: the card (the campaign card, LoS 67) reads \"change hero cards without\"; the erratum \"change hero cards he controls without\"; the ledger was read from the scan, and each player changes only their own heroes in either wording. No later printing was found online",
 };
 

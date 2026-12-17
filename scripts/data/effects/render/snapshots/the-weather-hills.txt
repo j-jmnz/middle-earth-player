@@ -352,7 +352,7 @@ Scenario piles that place cards with no record (staging: 09027 Weathered Hilltop
 
 10160:A:3 (front): Forced: When Mysterious Omens is defeated, remove it from the Campaign Pool. Then, each player may choose 1 of the following boons and attach it to a hero they control: Cunning, Hardy, Resolute, Ruthless, or Stalwart.
   10160:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card)
-    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    who acts: the acting player is the player who revealed the side quest
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card is removed from the Campaign Pool
     - starting with the first player, each player may choose 1 of the boons still set aside (code 10161, code 10162, code 10163, code 10164 and code 10165) and attach it to a hero they control; a boon taken is not offered again

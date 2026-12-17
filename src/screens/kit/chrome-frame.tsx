@@ -93,8 +93,11 @@ export function Screen({
   );
 }
 
+// How far the scroll area reaches past the screen's padding on each side, so the long soft shadow of a floating panel is not cut at the padding (a hard-edged band beside and under a panel). The content keeps its place: the padding gives back what the margin takes.
+const SHADOW_ROOM = 20;
+
 /**
- * The scrolling body of a screen. It reaches 8 pt past the page inset on each side, with the same padding inside, so a floating
+ * The scrolling body of a screen. It reaches 20 pt past the page inset on each side, with the same padding inside, so a floating
  * panel's shadow and a selected ring are not cut by the scroll edge. `max` caps and centres the content outside compact: a reading
  * column (640) or a wide one (1040), at the scale (docs/design-system.md, Tablets); a phone is never capped.
  */
@@ -126,8 +129,8 @@ export function ScreenScroll({
       ref={scrollRef}
       testID={testID}
       className="min-h-0 flex-1"
-      style={{ marginHorizontal: -8 * s }}
-      contentContainerStyle={{ paddingHorizontal: 8 * s, paddingTop: top * s, paddingBottom: bottom * s, ...(cap == null ? {} : { width: "100%", maxWidth: cap + 16 * s, alignSelf: align === "start" ? "flex-start" : "center" }) }}
+      style={{ marginHorizontal: -SHADOW_ROOM * s }}
+      contentContainerStyle={{ paddingHorizontal: SHADOW_ROOM * s, paddingTop: top * s, paddingBottom: bottom * s, ...(cap == null ? {} : { width: "100%", maxWidth: cap + 2 * SHADOW_ROOM * s, alignSelf: align === "start" ? "flex-start" : "center" }) }}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       {...(keepPosition ? { maintainVisibleContentPosition: { minIndexForVisible: 0 } } : {})}
@@ -180,11 +183,10 @@ export function NavBar({
 }) {
   const s = useUiScale();
   const w = useWords();
-  const back = backLabel ?? w.plBack;
   return (
     // box-none: floating over a scrolling page, the bar takes only its buttons' touches, so the rows under its empty middle stay live.
     <View pointerEvents="box-none" className="min-h-14 flex-row items-center justify-between gap-3 py-1">
-      <IconButton chevron testID={backTestID} label={back === w.plBack ? w.plBack : w.a11yBackTo(back)} onPress={onBack} />
+      <IconButton chevron testID={backTestID} label={backLabel == null || backLabel === w.plBack ? w.plBack : w.a11yBackTo(backLabel)} onPress={onBack} />
       {title ? (
         <View className="flex-1 items-center">
           <Text accessibilityRole="header" numberOfLines={wrap ? 2 : 1} className={wrap ? "text-center font-display text-title text-bone" : "font-display text-title text-bone"}>
@@ -251,9 +253,8 @@ export function ListRow({
   const t = useTableTokens();
   const s = useUiScale();
   const w = useWords();
-  const said = longPressLabel ?? w.a11yShowCard;
   // A trailing control of its own (a stepper) is a sibling of the row's press, never inside it.
-  if (trailing != null) return <SplitListRow label={label} detail={detail} onPress={onPress} onLongPress={onLongPress} longPressLabel={said} testID={testID} leading={leading} trailing={trailing} detailIcons={detailIcons} selected={selected} />;
+  if (trailing != null) return <SplitListRow label={label} detail={detail} onPress={onPress} onLongPress={onLongPress} longPressLabel={longPressLabel ?? w.a11yShowCard} testID={testID} leading={leading} trailing={trailing} detailIcons={detailIcons} selected={selected} />;
   return (
     <Pressable
       testID={testID}
@@ -262,7 +263,7 @@ export function ListRow({
       accessibilityHint={accessibilityHint}
       accessibilityState={selected == null ? { disabled } : { selected, disabled }}
       disabled={disabled}
-      {...(onLongPress ? longPressA11y(said, onLongPress, w) : null)}
+      {...(onLongPress ? longPressA11y(longPressLabel ?? w.a11yShowCard, onLongPress, w) : null)}
       onPress={withSound(onPress, "ui.confirm")}
       onLongPress={onLongPress}
       delayLongPress={350}
@@ -380,11 +381,11 @@ export function ActionBar({ children, safe = true, testID, align = "auto" }: { c
   const { size, s } = useSizeClass();
   const group = align === "fill" || size === "compact" ? null : size === "medium" ? { width: "100%" as const, maxWidth: MEDIUM_ACTION_GROUP * s, alignSelf: "center" as const } : { width: "100%" as const, maxWidth: ACTION_GROUP * s, alignSelf: "flex-end" as const };
   // The bottom inset is measured by the native view itself and, as well, never less than the portrait one seen before
-  // (bottom-inset.ts): back from the landscape table, the provider's insets can still be the landscape ones (no bottom inset) and
-  // the bar would sit under the phone's own buttons.
+  // (bottom-inset.ts): back from the landscape table, the provider's insets can still be the landscape ones, and the bar would sit
+  // under the phone's own buttons.
   const bottom = useBottomInset();
-  // And it never runs past the app's root view: where a screen is laid out taller than the window (the campaign path on a phone,
-  // user report, 2026-10-29), the overrun is added to the padding, so the buttons stay in view (use-overrun.ts).
+  // And it never runs past the app's root view: where a screen is taller than the window (the campaign path on a phone, user report,
+  // 2026-10-29), the overrun is added to the padding, so the buttons stay in view (use-overrun.ts).
   const { ref: barRef, onLayout: onBarLayout, overrun: past } = useOverrun();
   return (
     <SafeAreaView
@@ -450,8 +451,7 @@ export function OutcomeTitle({ won, scenario, testID, ended }: { won: boolean; s
   const big = short ? 36 : size === "compact" ? 50 : 72;
   const ring = (short ? 96 : size === "compact" ? 240 : 330) * s;
   const light = t.depth === "light";
-  // The win or loss sting plays once, as the title first shows; an end plays none, and a screen shown again by Activity does not
-  // play it again (docs/design-system-table.md, Sound).
+  // The win or loss sting plays once, as the title first shows; an end plays none, nor a screen shown again (docs/design-system-table.md, Sound).
   const stung = useRef(false);
   useEffect(() => {
     if (stung.current || ended === true) return;

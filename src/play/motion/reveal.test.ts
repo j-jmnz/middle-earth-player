@@ -9,7 +9,8 @@ import type { CardSlot, Rect, SlotZone, TableLayout } from "../layout/layout.ts"
 import { MOTION, SHAPE } from "../../ui/motion-tokens.ts";
 import { motionsBetween, still } from "./motion.ts";
 import { ghostEnd, ghostPoseAt, motionEnd, motionSpan, poseAt } from "./pose.ts";
-import { arriveAt, AUTO_PACE, jumpLeg, legOf, nextLeg, onRevealed, REVEAL_TURN, revealPace, revealPlan, revealsOf, showPlace, startRun, veilAt, visitPoseAt, visitsEnd, visitStops } from "./reveal.ts";
+import { AUTO_PACE, clockScale, holdingAt, onRevealed, REVEAL_TURN, revealCut, revealPace, revealPlan, revealsOf, showPlace, veilAt, visitPoseAt, visitsEnd, visitStops } from "./reveal.ts";
+import { arriveAt, captionOf, holdStops, legOf, nextLeg, releaseHolds, startRun } from "./reveal-run.ts";
 
 const CARD = { w: 50, h: 70 };
 const piles = {
@@ -257,7 +258,7 @@ describe("a reveal's own pace", () => {
   it("runs at the Encounter reveal speed on a clock that runs at the Animation speed", () => {
     // Quick table motion, Slow reveals: each turn is 2.5 times as long on the clock, so 3.15 s once the clock's 0.6 scales it.
     const pace = revealPace(0.6, 1.5, false);
-    expect(pace).toEqual({ stretch: 2.5, tap: false });
+    expect(pace).toEqual({ stretch: 2.5, tap: false, still: false });
     const plan = revealPlan(between, prev, next, reveals, pace);
     const [reach, spider] = plan.visits;
     if (!reach || !spider) throw new Error("two visits");
@@ -269,9 +270,9 @@ describe("a reveal's own pace", () => {
     expect(plan.waitOf("stage")).toBeCloseTo((REVEAL_TURN + PLACE_END) * 2.5);
   });
 
-  it("is the Animation speed's when the two are the same, and shows nothing under reduced motion", () => {
+  it("is the Animation speed's when the two are the same, and still under reduced motion", () => {
     expect(revealPace(1.5, 1.5, false)).toEqual(AUTO_PACE);
-    expect(revealPace(0, 0, true)).toEqual({ stretch: 1, tap: true });
+    expect(revealPace(0, 0, true)).toEqual({ stretch: 1, tap: true, still: true });
   });
 
   it("has no timed hold when each card waits for a tap, and stops as each card stands at full size", () => {
@@ -287,6 +288,42 @@ describe("a reveal's own pace", () => {
     // What the first card's effect moved starts as the clock leaves its stop.
     expect(plan.waitOf("aragorn")).toBe(MOTION.revealShow.ms);
     expect(visitStops(revealPlan(between, prev, next, reveals).visits)).toEqual([]);
+  });
+});
+
+describe("a still reveal (reduced motion)", () => {
+  const prev = layout([]);
+  const next = layout([slot("spider", "staging", at(130, 10))]);
+  const reveals = revealsOf(before, after, steps);
+  const between = motionsBetween(null, next, () => null);
+  const still = revealPlan(between, prev, next, reveals, revealPace(0, 0, false));
+
+  it("shows each card in its turn, at the place it is shown, face up, and fades it in and out there", () => {
+    const [reach, spider] = still.visits;
+    if (!reach || !spider) throw new Error("two visits");
+    expect(spider.start).toBe(REVEAL_TURN);
+    const shown = { dx: reach.show.dx, dy: reach.show.dy, scale: reach.show.scale, flipX: 1, back: false };
+    // Fading in: already at the show place and size, never at its deck.
+    expect(visitPoseAt(reach, MOTION.revealShow.ms / 2, 1)).toMatchObject({ ...shown, opacity: 0.5, veil: 0.5 });
+    expect(visitPoseAt(reach, HOLD_END - 1, 1)).toMatchObject({ ...shown, opacity: 1, veil: 1 });
+    // Fading out where it stands: no glide to its slot.
+    expect(visitPoseAt(reach, HOLD_END + MOTION.revealPlace.ms / 2, 1)).toMatchObject({ ...shown, opacity: 0.5 });
+    expect(visitPoseAt(reach, PLACE_END, 1).opacity).toBe(0);
+  });
+
+  it("moves no other card, and plays its run on the clock at the reveal speed with motion on", () => {
+    for (const [id, motion] of still.motions) if (id !== "spider") expect(motion.dx === 0 && motion.dy === 0 && motion.flip === false).toBe(true);
+    expect(clockScale(0, 1.5, still.visits)).toBe(1.5);
+    expect(clockScale(0, 1.5, [])).toBe(0);
+    expect(clockScale(0.6, 1.5, still.visits)).toBe(0.6);
+  });
+
+  it("waits for a tap at full opacity when each card waits", () => {
+    const waiting = revealPlan(between, prev, next, reveals, revealPace(0, 0, true)).visits;
+    const [reach] = waiting;
+    if (!reach) throw new Error("a visit");
+    expect(visitStops(waiting)[0]).toBe(MOTION.revealShow.ms);
+    expect(visitPoseAt(reach, MOTION.revealShow.ms, 1)).toMatchObject({ opacity: 1, flipX: 1, back: false });
   });
 });
 
@@ -318,58 +355,62 @@ describe("onRevealed", () => {
   });
 });
 
-describe("legOf", () => {
-  it("runs the card clock and the token clock in step to a stop", () => {
-    // A 4000 ms card clock and a 5000 ms token clock, from the start to a stop at 380 ms.
-    expect(legOf(0, 380, 4000, 5000)).toEqual({ card: 380 / 4000, cardMs: 380, fx: 380 / 5000, fxMs: 380 });
-    // From that stop to the next, at 1280 ms: 900 ms on both.
-    expect(legOf(380, 1280, 4000, 5000)).toEqual({ card: 1280 / 4000, cardMs: 900, fx: 1280 / 5000, fxMs: 900 });
+describe("holding a run that moves on by itself (Hold each card)", () => {
+  const prev = layout([]);
+  const next = layout([slot("spider", "staging", at(130, 10))]);
+  const plan = revealPlan(motionsBetween(prev, next, () => null), prev, next, revealsOf(before, after, steps));
+
+  it("stops each card at the end of its hold", () => {
+    expect(holdStops(plan.visits)).toEqual([HOLD_END, REVEAL_TURN + HOLD_END]);
   });
 
-  it("runs each clock to its own end after the last stop", () => {
-    expect(legOf(1280, null, 4000, 5000)).toEqual({ card: 1, cardMs: 2720, fx: 1, fxMs: 3720 });
-    // A token clock shorter than the stop is already at its end, and one of length 0 has none to run.
-    expect(legOf(0, 380, 4000, 200)).toEqual({ card: 380 / 4000, cardMs: 380, fx: 1, fxMs: 200 });
-    expect(legOf(380, 1280, 4000, 200)).toMatchObject({ fx: 1, fxMs: 0 });
-    expect(legOf(0, null, 4000, 0)).toMatchObject({ fx: 1, fxMs: 0 });
-  });
-});
-
-describe("a run that waits for taps", () => {
-  // Two cards: full size at 380 and 1280 ms on a 2000 ms card clock and a 2400 ms token clock.
-  const begun = startRun(7, [380, 1280], 2000, 2400);
-
-  it("waits at each stop, then runs both clocks to their ends and ends once", () => {
-    const first = nextLeg(begun);
-    expect(first.leg).toEqual(legOf(0, 380, 2000, 2400));
-    const one = arriveAt(first.run, first.run.leg);
-    expect(one.wait).toEqual({ at: 7, index: 0, count: 2 });
-    if (!one.run) throw new Error("waits");
-    const second = nextLeg(one.run);
-    expect(second.leg).toEqual(legOf(380, 1280, 2000, 2400));
-    const two = arriveAt(second.run, second.run.leg);
-    expect(two.wait).toEqual({ at: 7, index: 1, count: 2 });
-    if (!two.run) throw new Error("waits");
-    const last = nextLeg(two.run);
-    expect(last.leg).toEqual(legOf(1280, null, 2000, 2400));
-    expect(arriveAt(last.run, last.run.leg)).toEqual({ run: null, wait: null, stale: false });
+  it("starts from where the clocks are, at the card shown now or, once it is on its way, at the next one", () => {
+    const stops = holdStops(plan.visits);
+    const held = nextLeg(startRun(3, stops, 5000, 5000, 900));
+    expect(held.leg).toEqual(legOf(900, HOLD_END, 5000, 5000));
+    expect(arriveAt(held.run, held.run.leg).wait).toEqual({ at: 3, index: 0, count: 2 });
+    const later = nextLeg(startRun(3, stops, 5000, 5000, HOLD_END + 50));
+    expect(arriveAt(later.run, later.run.leg).wait).toEqual({ at: 3, index: 1, count: 2 });
+    // Past the last stop the run only runs on to its end.
+    expect(arriveAt(nextLeg(startRun(3, stops, 5000, 5000, 4900)).run, 1)).toEqual({ run: null, wait: null, stale: false });
   });
 
-  it("takes no end of a leg twice: a touch that brought the card to its stop leaves the leg's own end stale", () => {
-    const moving = nextLeg(begun).run;
-    const touched = jumpLeg(moving);
-    expect(touched.leg).toEqual(legOf(0, 380, 2000, 2400));
-    expect(touched.wait).toEqual({ at: 7, index: 0, count: 2 });
-    if (!touched.run) throw new Error("waits");
-    // The animation's end, queued before the touch, comes after it.
-    expect(arriveAt(touched.run, moving.leg)).toMatchObject({ stale: true, wait: null });
-    expect(arriveAt(touched.run, moving.leg).run).toBe(touched.run);
+  it("offers Hold each card only while a card is shown or holds large, not on its way from its deck or to its place, nor between cards", () => {
+    expect(holdingAt(plan.visits, MOTION.revealShow.ms / 2, 1)).toBe(false);
+    expect(holdingAt(plan.visits, MOTION.revealShow.ms, 1)).toBe(true);
+    expect(holdingAt(plan.visits, HOLD_END - 1, 1)).toBe(true);
+    expect(holdingAt(plan.visits, HOLD_END + 1, 1)).toBe(false);
+    expect(holdingAt(plan.visits, PLACE_END + 1, 1)).toBe(false);
+    expect(holdingAt(plan.visits, REVEAL_TURN + HOLD_END - 1, 1)).toBe(true);
+    // At half the motion scale every beat is half as long.
+    expect(holdingAt(plan.visits, HOLD_END / 2 - 1, 0.5)).toBe(true);
+    expect(holdingAt([], 0, 1)).toBe(false);
   });
 
-  it("ends the run when a touch comes after the last stop", () => {
-    const one = arriveAt(nextLeg(begun).run, 1).run;
-    const two = one && arriveAt(nextLeg(one).run, 2).run;
-    if (!two) throw new Error("waits");
-    expect(jumpLeg(nextLeg(two).run)).toMatchObject({ run: null, wait: null, leg: legOf(1280, null, 2000, 2400) });
+  it("lets a released run's cards hold as a run that moves on by itself does: a held card goes on at once, a card that waited holds for revealHold", () => {
+    expect(releaseHolds(plan.visits, 1)).toEqual([0, 0]);
+    const tapped = revealPlan(motionsBetween(prev, next, () => null), prev, next, revealsOf(before, after, steps), revealPace(1, 1, true));
+    expect(releaseHolds(tapped.visits, 1)).toEqual([MOTION.revealHold.ms, MOTION.revealHold.ms]);
+    // At the Encounter reveal speed's stretch and the clock's scale.
+    const slow = revealPlan(motionsBetween(prev, next, () => null), prev, next, revealsOf(before, after, steps), revealPace(1, 2, true));
+    expect(releaseHolds(slow.visits, 0.5)).toEqual([MOTION.revealHold.ms * 2 * 0.5, MOTION.revealHold.ms * 2 * 0.5]);
+  });
+
+  it("shows the line under a card of a run planned to wait only once Stop holding released the run, and never while the card waits", () => {
+    const tapped = revealPlan(motionsBetween(prev, next, () => null), prev, next, revealsOf(before, after, steps), revealPace(1, 1, true));
+    const [held] = plan.visits;
+    const [waits] = tapped.visits;
+    if (!held || !waits) throw new Error("visits");
+    expect(captionOf("Discarded", held, 0, null, false)).toBe("Discarded");
+    expect(captionOf("Discarded", held, 0, { at: 3, index: 0, count: 2 }, false)).toBe("");
+    expect(captionOf("Discarded", held, 1, { at: 3, index: 0, count: 2 }, false)).toBe("Discarded");
+    expect(captionOf("Discarded", waits, 0, null, false)).toBe("");
+    expect(captionOf("Discarded", waits, 0, null, true)).toBe("Discarded");
+  });
+
+  it("ends the run when reduced motion comes on while cards planned to move have their turns", () => {
+    expect(revealCut(0, plan.visits)).toBe(true);
+    expect(revealCut(1, plan.visits)).toBe(false);
+    expect(revealCut(0, [])).toBe(false);
   });
 });

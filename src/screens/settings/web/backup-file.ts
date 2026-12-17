@@ -59,8 +59,11 @@ export function schemaVerdict(applied: readonly number[], known: readonly number
   return known.every((when) => appliedSet.has(when)) ? "current" : "older";
 }
 
-/** The tables a restore leaves as they are on this computer: they describe files and the catalog stored here, not the player's games. */
-export const KEPT_TABLES: readonly string[] = ["meta", "booklets", "image_files"];
+/**
+ * The tables a restore leaves as they are on this computer: they describe files and the catalog stored here, not the player's games, and `online_games` holds copies of the rooms this device sits at: the room is the truth, so
+ * a file's copies are never put in their place and a restore never deletes this device's own.
+ */
+export const KEPT_TABLES: readonly string[] = ["meta", "booklets", "image_files", "online_games"];
 
 /** The tables a restore merges and never empties: the file's rows are added to the device's, and no row goes (`feats`, backup-db.ts). */
 export const MERGED_TABLES: readonly string[] = ["feats"];

@@ -3,14 +3,13 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useStore } from "zustand";
 
-import { NO_PUBLISHERS } from "../../data/fan-made";
 import { useWords } from "../../../ui/words";
 import { scenarioPictureCodes } from "./codes";
 import { campaignKeys, countHeld, entryKeys, everythingKeys, fanMadeOf, hasPicture, sizeOfKeys, type FanMade } from "./controller";
 import { heldKeys, isOnline, subscribeVersion } from "./here";
 import { campaignGroup, offlineBriefingLine, setupWords, statusWords, type Progress } from "../storage/plan";
 import { keepOf } from "../storage/rows";
-import { publishersOn, whichNow } from "./session";
+import { whichNow } from "./session";
 import { picturesStore, type Entry, type PicturePrefs, type Which } from "./state";
 
 export function useOnline(): boolean {
@@ -104,11 +103,6 @@ export function useOfflineLine(scenarioId: string | null): string {
 /** The fan-made publishers the build lists pictures of and what their pictures weigh; `none` while it lists none (the screens then show no new control). The same object until the file list changes. */
 export function useFanMade(): FanMade {
   return useSyncExternalStore(picturesStore.subscribe, fanMadeOf, () => NO_FAN_MADE);
-}
-
-/** The fan-made publishers whose sets count as on (session.ts, `publishersOn`). */
-export function useFanMadeOn(): ReadonlySet<string> {
-  return useSyncExternalStore(picturesStore.subscribe, publishersOn, () => NO_PUBLISHERS);
 }
 
 /** Which pictures the page, the sheet and the sizes follow: Official while the build lists no fan-made picture (session.ts, `whichNow`). */

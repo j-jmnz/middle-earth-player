@@ -8,6 +8,8 @@ import { parseLog, parseSeatCount } from "../../campaign/save";
 import { parseStandaloneLoadout, parseStandaloneResult } from "../../campaign/standalone";
 import { forgetFeatNews } from "./feat-news";
 import { flushRuns } from "./pending-runs";
+import { newReportKey } from "./report-key";
+import { releaseRunReport, takeReportKey } from "./run-reports";
 import { feats, runs, saves, settings, standaloneGames } from "./user-schema";
 
 // user.db `runs`: written when a scenario ends, read by History. The rules stay in src/campaign/runs.ts.
@@ -15,16 +17,27 @@ type UserDb<TRun> = BaseSQLiteDatabase<"sync", TRun>;
 
 const BACKFILL_KEY = "runs-backfill";
 
-/** Writes the run once. A run is never rewritten: a second write with the same id changes nothing. */
-export function writeRun<TRun>(user: UserDb<TRun>, run: RunRecord): void {
-  user.insert(runs).values(run).onConflictDoNothing().run();
+/** The key of a new run's report, or null when the device has no secure random source (the run then gives no report, never a guessable one). */
+function reportKeyOrNull(): string | null {
+  try {
+    return newReportKey();
+  } catch {
+    return null;
+  }
 }
 
-/** Takes a run back: an Undo that leaves the lost game the run was written for. A run that is not there is left alone. The feats whose row names the run go with it (a feat of no run stays). */
+/** Writes the run once, with a random report key made now, or the key an Undo kept for the same run id (the game that finishes again is the same report). A run is never rewritten: a second write with the same id changes nothing. */
+export function writeRun<TRun>(user: UserDb<TRun>, run: RunRecord): void {
+  user.insert(runs).values({ ...run, reportKey: takeReportKey(user, run.id) ?? reportKeyOrNull() }).onConflictDoNothing().run();
+}
+
+/** Takes a run back: an Undo that leaves the lost game the run was written for. A run that is not there is left alone. The feats whose row names the run go with it (a feat of no run stays). Its report row is released (run-reports.ts): the game that finishes again is queued again, under the same key. */
 export function deleteRun<TRun>(user: UserDb<TRun>, id: string): void {
   user.transaction((tx) => {
+    const key = tx.select({ key: runs.reportKey }).from(runs).where(eq(runs.id, id)).get()?.key ?? null;
     tx.delete(feats).where(eq(feats.runId, id)).run();
     tx.delete(runs).where(eq(runs.id, id)).run();
+    releaseRunReport(tx, id, key);
   });
   forgetFeatNews(id);
 }
@@ -43,7 +56,7 @@ export function listRunRows<TRun>(user: UserDb<TRun>): RunRecord[] {
     .from(runs)
     .orderBy(asc(sql`rowid`))
     .all()
-    .map((row) => ({ ...row, seatCount: parseSeatCount(row.seatCount), setup: readRunSetup(row.setup), play: readPlayFacts(row.play) }));
+    .map(({ reportKey: _key, ...row }) => ({ ...row, seatCount: parseSeatCount(row.seatCount), setup: readRunSetup(row.setup), play: readPlayFacts(row.play) }));
 }
 
 export function knownSaves<TRun>(user: UserDb<TRun>): KnownSave[] {

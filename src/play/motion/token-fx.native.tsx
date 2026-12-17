@@ -4,10 +4,11 @@
 // pops its strip's count the same way. The numbers are the reducer's (token-deltas.ts); this only draws them, from the clock of
 // card-motion.native.tsx, on a layer over the cards. The pop is a copy of the token drawn over the real one, shown only while it
 // pops, so the table has nothing extra to redraw when it is over.
-import { Circle, Group, Image, vec, type SkFont, type SkImage } from "@shopify/react-native-skia";
+import { Group, vec, type SkFont } from "@shopify/react-native-skia";
 import { useDerivedValue } from "react-native-reanimated";
 
-import { Outlined, type Fonts, type TokenImages } from "../canvas/pieces.native.tsx";
+import { Outlined, TokenArt, type Fonts, type TokenImages } from "../canvas/pieces.native.tsx";
+import type { ResourceMark } from "../canvas/table-canvas-views.ts";
 import type { Clock } from "./card-motion.native.tsx";
 import { clockMs } from "./pose.ts";
 import { type CardSlot, type Rect, type TableLayout } from "../layout/layout.ts";
@@ -37,13 +38,12 @@ function useSince(clock: Clock, start: number): { get: () => number } {
   return useDerivedValue(() => (epoch.get() < at ? -1 : clockMs(epoch.get(), at, progress.get(), span) - start * k), [at, k, span, start]);
 }
 
-function Pop({ fx, slot, rect, clock, images, fonts, t, s, ring, contrast, strip }: { fx: Fx; slot: CardSlot; rect: Rect; clock: Clock; images: TokenImages; fonts: Fonts; t: TableTokens; s: number; ring: string | null; contrast: boolean; strip: string | null }) {
+function Pop({ fx, slot, rect, clock, images, fonts, t, s, sphere, contrast, strip }: { fx: Fx; slot: CardSlot; rect: Rect; clock: Clock; images: TokenImages; fonts: Fonts; t: TableTokens; s: number; sphere: ResourceMark | null; contrast: boolean; strip: string | null }) {
   const since = useSince(clock, fx.start);
   const { k } = clock;
   const { token } = fx.delta;
   // A quest card or a location pops its strip's count; any other card pops the token itself.
   const spot = strip ? { cx: rect.x + rect.w / 2, cy: rect.y + rect.h - 9 * s } : tokenSpot(rect, token, s);
-  const size = TOKEN * s;
   const transform = useDerivedValue(() => [{ scale: tokenPopScale(since.get(), k) }]);
   const opacity = useDerivedValue(() => (since.get() >= 0 && since.get() < POP_MS * k ? 1 : 0));
   const image = images[IMAGE_OF[token]];
@@ -52,11 +52,7 @@ function Pop({ fx, slot, rect, clock, images, fonts, t, s, ring, contrast, strip
       {strip ? (
         <Outlined x={spot.cx} y={rect.y + rect.h - 3 * s} text={strip} font={fonts.numbers} t={t} s={s} />
       ) : (
-        <Group>
-          {image ? <Image image={image as SkImage} x={spot.cx - size / 2} y={spot.cy - size / 2} width={size} height={size} fit="contain" /> : <Circle cx={spot.cx} cy={spot.cy} r={size / 2} color={fallbackOf(t)[token]} />}
-          {ring ? <Circle cx={spot.cx} cy={spot.cy} r={size / 2 + 0.5 * s} color={ring} style="stroke" strokeWidth={1.75 * s} /> : null}
-          <Outlined x={spot.cx} y={spot.cy + 4 * s} text={String(countOf(slot, token))} font={contrast ? fonts.badge : fonts.numbers} t={t} s={s} heavy={contrast} />
-        </Group>
+        <TokenArt image={image} fallback={fallbackOf(t)[token]} cx={spot.cx} cy={spot.cy} value={countOf(slot, token)} sphere={sphere} fonts={fonts} t={t} s={s} contrast={contrast} />
       )}
     </Group>
   );
@@ -87,7 +83,7 @@ export function TokenFx({
   fonts,
   t,
   s,
-  ringOf,
+  sphereMarkOf,
   stripOf,
   contrast,
 }: {
@@ -99,8 +95,8 @@ export function TokenFx({
   t: TableTokens;
   // The UI scale (ui-scale.ts), from the canvas root.
   s: number;
-  // The sphere colour a card's resource token is ringed with.
-  ringOf: (code: string) => string | null;
+  // What a card's resource token says of its sphere (its ring and glyph), or null.
+  sphereMarkOf: (code: string) => ResourceMark | null;
   // The quest card or location's "progress / quest points" strip text, or null for a card without one.
   stripOf: (slot: CardSlot) => string | null;
   contrast: boolean;
@@ -117,7 +113,7 @@ export function TokenFx({
         const strip = item.delta.token === "progress" ? stripOf(slot) : null;
         return (
           <Group key={key}>
-            {popShows(countOf(slot, item.delta.token), strip != null) ? <Pop fx={item} slot={slot} rect={rect} clock={clock} images={images} fonts={fonts} t={t} s={s} ring={item.delta.token === "resources" ? ringOf(slot.code) : null} contrast={contrast} strip={strip} /> : null}
+            {popShows(countOf(slot, item.delta.token), strip != null) ? <Pop fx={item} slot={slot} rect={rect} clock={clock} images={images} fonts={fonts} t={t} s={s} sphere={item.delta.token === "resources" ? sphereMarkOf(slot.code) : null} contrast={contrast} strip={strip} /> : null}
             {font ? <Float fx={item} rect={rect} clock={clock} font={font} t={t} s={s} /> : null}
           </Group>
         );

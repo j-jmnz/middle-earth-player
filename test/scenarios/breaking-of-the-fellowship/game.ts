@@ -122,19 +122,21 @@ export { STAGES_3A };
 export type BreakingGolden = { name: string; seatCount: 1 | 2; seed: number; difficulty: Difficulty; decks: BreakingDecks; stages: readonly (readonly string[])[]; outcome: "won" | "lost"; lossReason?: string; separate: boolean };
 
 const THREAT = "No seats remain";
+// The Ring-bearer that Frodo's Choice brought back is destroyed with The One Ring (142068:A:2).
+const RING = "The One Ring left play";
 
 export const BREAKING_GOLDENS: readonly BreakingGolden[] = [
   { name: "true solo, strong, won on The Seat of Amon Hen", seatCount: 1, seed: 1, difficulty: "Normal", decks: "strong", stages: [["142065"]], outcome: "won", separate: true },
   { name: "two-handed, strong, won on Searching the Woods and Orc Hunting", seatCount: 2, seed: 5, difficulty: "Normal", decks: "strong", stages: [["142063"], ["142066"]], outcome: "won", separate: true },
   { name: "two-handed, strong, won with a hero fallen into evil", seatCount: 2, seed: 6, difficulty: "Normal", decks: "strong", stages: [["142064"], ["142065"]], outcome: "won", separate: true },
-  { name: "two-handed, strong, won in a long game", seatCount: 2, seed: 7, difficulty: "Normal", decks: "strong", stages: [["142066"], ["142065"]], outcome: "won", separate: true },
+  { name: "two-handed, strong, won in a long game", seatCount: 2, seed: 11, difficulty: "Normal", decks: "strong", stages: [["142066"], ["142065"]], outcome: "won", separate: true },
   { name: "two-handed, strong, Easy, won", seatCount: 2, seed: 2, difficulty: "Easy", decks: "strong", stages: [["142064"], ["142066"]], outcome: "won", separate: true },
   { name: "true solo, strong, Easy, won", seatCount: 1, seed: 4, difficulty: "Easy", decks: "strong", stages: [["142066"]], outcome: "won", separate: true },
   { name: "true solo, weak, lost on threat before the Fellowship breaks", seatCount: 1, seed: 1, difficulty: "Normal", decks: "weak", stages: [["142063"]], outcome: "lost", lossReason: THREAT, separate: false },
   { name: "two-handed, weak, lost on threat before the Fellowship breaks", seatCount: 2, seed: 2, difficulty: "Normal", decks: "weak", stages: [["142063"], ["142064"]], outcome: "lost", lossReason: THREAT, separate: false },
   { name: "true solo, slow, lost on threat at the separate stages", seatCount: 1, seed: 2, difficulty: "Normal", decks: "slow", stages: [["142064"]], outcome: "lost", lossReason: THREAT, separate: true },
-  { name: "two-handed, slow, lost on threat at the separate stages", seatCount: 2, seed: 2, difficulty: "Normal", decks: "slow", stages: [["142063"], ["142065"]], outcome: "lost", lossReason: THREAT, separate: true },
-  { name: "two-handed, brittle, lost when the heroes are destroyed", seatCount: 2, seed: 1, difficulty: "Normal", decks: "brittle", stages: [["142063"], ["142066"]], outcome: "lost", lossReason: THREAT, separate: true },
+  { name: "two-handed, slow, lost on threat at the separate stages", seatCount: 2, seed: 15, difficulty: "Normal", decks: "slow", stages: [["142063"], ["142065"]], outcome: "lost", lossReason: THREAT, separate: true },
+  { name: "two-handed, brittle, lost when the heroes are destroyed", seatCount: 2, seed: 1, difficulty: "Normal", decks: "brittle", stages: [["142063"], ["142066"]], outcome: "lost", lossReason: RING, separate: true },
 ];
 
 export function playGolden(golden: BreakingGolden, ctx: ReduceContext): BreakingGame {

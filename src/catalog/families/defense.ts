@@ -123,6 +123,8 @@ const FLAGS = [
   "shadowsFaceUp",
   // The holder uses its Willpower instead of its Defense.
   "defenseFromWillpower",
+  // On a character: it uses its Attack instead of its Defense, while a modifier of it holds ("Defending character uses its Attack instead of its Defense for this attack", 502025:A:2).
+  "defenseFromAttack",
   // Progress the players would place on the quest from questing successfully is assigned as damage to the holder (after the
   // active location takes what it needs).
   "takesQuestProgress",

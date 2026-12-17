@@ -2,12 +2,6 @@
 // and the address of the deployed Worker from Wrangler's output file. Pure, so deploy.test.ts runs it.
 import { BIG_FILES_BINDING } from "../../webapp/big-files.ts";
 
-/**
- * The Wrangler release the deploy runs through `pnpm dlx`: exact, so a deploy never takes a new release unseen. It is not a dependency of the app: no other job installs it (its tree includes the
- * Workers runtime). A new release is tried with `pnpm webapp deploy --dry-run` first (docs/releasing.md, Web app).
- */
-export const WRANGLER_VERSION = "4.170.0";
-
 /** The two places a build goes: the test site (`workers.dev`, no `--env`) and the permanent origin. */
 export type Target = "test" | "production";
 
@@ -42,9 +36,9 @@ export function bucketOf(toml: string, target: Target, binding: string = BIG_FIL
   return found;
 }
 
-/** The arguments of `pnpm` that run Wrangler (`dlx`), then Wrangler's own. */
+/** The arguments of `pnpm` that run Wrangler, then Wrangler's own. Every deploy script runs the one release `package.json` pins (an exact dev dependency, also the room server's test pool and `pnpm rooms dev`); a new release is tried with `pnpm webapp deploy --dry-run` first (docs/releasing.md, Web app). */
 export function wranglerCommand(args: readonly string[]): string[] {
-  return ["dlx", `wrangler@${WRANGLER_VERSION}`, ...args];
+  return ["exec", "wrangler", ...args];
 }
 
 /** The object path Wrangler's r2 commands take: `<bucket>/<key>`. */

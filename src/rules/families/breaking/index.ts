@@ -79,6 +79,9 @@ export function advanceToStage(state: ScenarioState, code: string, ctx: ReduceCo
   if (currentId && state.cards[currentId]) {
     next = releaseAttachments(bypassed ? next : noteHostDefeated(next, currentId), currentId, ctx.cards, steps);
     next = moveCard(next, currentId, { zone: "setAside" });
+    // A bypassed stage's side B is never played: its When Revealed effects that wait unstarted on the stack are dropped ("advance to stage 2A (bypassing stage 1B)", 143072:A:1,
+    // whose side B's When Revealed the Setup pushed under the Setup's choice, families/quest/setup.ts).
+    if (bypassed) next = { ...next, stack: next.stack.filter((frame) => !(frame.frame === "whenRevealed" && frame.cardId === currentId && frame.step === 0)) };
   }
   // The seat controls its own stage once stages are separate: the Forced effects and Responses of a stage are about its own seat (mec109.multiple-staging-areas).
   next = updateCard(moveCard(next, nextId, { zone: "questStage" }), nextId, { face: "B", ...(fromAside ? { progress: 0, resources: 0, damage: 0 } : {}), ...(state.viewSeat != null ? { controller: state.viewSeat } : {}) });
@@ -107,12 +110,17 @@ function splitToOwnStage(state: ScenarioState, code: string, seat: number, ctx: 
 
 // RemoveRingBearer (142062:A:1): the Ring-bearer, and each card attached to it, leave the game. The cards go to the removed zone directly: The One Ring
 // is neither destroyed nor discarded, so "If The One Ring leaves play, the players lose the game" (leavesPlayLoses) has no text to fire (its text is
-// blank while this resolves). The attachments go first, so the hero's leaving finds none left to discard (rr.attachment-cards).
+// blank while this resolves). The attachments go first, so the hero's leaving finds none left to discard (rr.attachment-cards). The state keeps which cards they
+// were (`ringBearerOut`), for Frodo's Choice to put back into play (142068:A:2).
 function removeRingBearer(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const heroId = ringBearerId(state, ctx);
   const hero = heroId ? state.cards[heroId] : undefined;
   if (!heroId || !hero) return state;
-  let next = state;
+  const attachments = hero.attachments.flatMap((id) => {
+    const card = state.cards[id];
+    return card?.zone === "play" || card?.zone === "attached" ? [{ id, zone: card.zone, owner: card.owner ?? card.controller }] : [];
+  });
+  let next: ScenarioState = { ...state, ringBearerOut: { hero: heroId, owner: hero.owner ?? hero.controller, attachments } };
   for (const id of hero.attachments) next = updateCard(moveCard(next, id, { zone: "removed" }), id, { controller: null, committed: false });
   next = updateCard(moveCard(next, heroId, { zone: "removed" }), heroId, { controller: null, committed: false });
   // A seat with no hero left is eliminated (rr.player-elimination).

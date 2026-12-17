@@ -8,15 +8,16 @@ import type { ReactNode } from "react";
 import { TextButton } from "../../ui/buttons.tsx";
 import { Segmented } from "../../ui/segmented.tsx";
 import { SettingSwitch } from "../../ui/setting-switch.tsx";
-import { confirmTimeWords, featsWords, fogLine, onOffWords, qualityWords, reduceMotionWords, revealWaitWords, scaleWords, speedWords, strongOutlinesWords, tableListWords, themeLabels, themeWords, titleFaceWords, contrastLine, type AlwaysRow } from "./settings-words.ts";
-import { settingTitles, type SettingId } from "./settings-catalog.ts";
-import { PLATFORM_CLAUSES, tableListDetail } from "./settings-platform.ts";
+import { confirmTimeWords, featsWords, fogLine, fullCardWords, markColorWords, onOffWords, portraitSizeWords, qualityWords, reduceMotionWords, revealWaitWords, scaleWords, speedWords, strongOutlinesWords, tableListWords, tableLookWords, themeLabels, themeWords, titleFaceWords, contrastLine, type AlwaysRow } from "./settings-words.ts";
+import { drawnFor, settingTitles, type SettingId } from "./settings-catalog.ts";
+import { PLATFORM_CLAUSES, tableListDetail, useShortcutsOn } from "./settings-platform.ts";
+import { DecisionNotifyRow } from "./notify-row.tsx";
 import { playSound } from "../../ui/sound/sound.ts";
 import { VolumeSlider } from "../../ui/sound/volume-slider.tsx";
 import { SPEEDS } from "../../ui/motion-tokens.ts";
 import { useReduceMotion } from "../../ui/motion-run.ts";
 import { LANGUAGE_NAMES, LANGUAGE_OPTIONS, useWords } from "../../ui/words/index.ts";
-import { CARD_QUALITY_OPTIONS, CONFIRM_TIME_OPTIONS, FEATS_OPTIONS, REDUCE_MOTION_OPTIONS, REVEAL_WAIT_OPTIONS, STRONG_OUTLINES_OPTIONS, TABLE_LIST_OPTIONS, THEME_OPTIONS, TITLE_FACE_OPTIONS, UI_SCALE_OPTIONS, type TableSettings } from "../../ui/table-settings.ts";
+import { CARD_QUALITY_OPTIONS, FULL_CARD_OPTIONS, PORTRAIT_SIZE_OPTIONS, TABLE_LOOK_OPTIONS, CONFIRM_TIME_OPTIONS, FEATS_OPTIONS, MARK_COLOR_OPTIONS, REDUCE_MOTION_OPTIONS, REVEAL_WAIT_OPTIONS, STRONG_OUTLINES_OPTIONS, TABLE_LIST_OPTIONS, THEME_OPTIONS, TITLE_FACE_OPTIONS, UI_SCALE_OPTIONS, type TableSettings } from "../../ui/table-settings.ts";
 import { useTheme } from "../../ui/theme.ts";
 import { useUiScale } from "../../ui/ui-scale.ts";
 import { Text } from "../../ui/text.tsx";
@@ -91,6 +92,7 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
   const theme = useTheme();
   const reduced = useReduceMotion();
   const w = useWords();
+  const shortcuts = useShortcutsOn();
   const title = settingTitles(w)[id];
   switch (id) {
     case "language":
@@ -102,10 +104,19 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
       return <ChoiceRow title={title} detail={line(w.setLineScale)} id={tid("scale")} options={UI_SCALE_OPTIONS} words={scaleWords(w)} value={settings.uiScale} onChange={(uiScale) => onChange({ uiScale })} />;
     case "contrast":
       return <ChoiceRow title={title} detail={line(contrastLine(w))} id={tid("contrast")} options={STRONG_OUTLINES_OPTIONS} words={strongOutlinesWords(w)} value={settings.highContrast} onChange={(highContrast) => onChange({ highContrast })} />;
+    case "sphereTally":
+      return <SettingSwitch roomy label={title} detail={line(w.setLineSphereTally)} hint={w.setLineSphereTally} value={settings.sphereTally} onChange={(sphereTally) => onChange({ sphereTally })} testID={tid("sphere-tally")} />;
     case "titleFace":
       return <ChoiceRow title={title} detail={line(w.setLineTitleFace)} id={tid("title-face")} options={TITLE_FACE_OPTIONS} words={titleFaceWords(w)} value={settings.titleFace} onChange={(titleFace) => onChange({ titleFace })} />;
     case "quality":
       return <ChoiceRow title={title} detail={line(w.setLineQuality)} id={tid("quality")} options={CARD_QUALITY_OPTIONS} words={qualityWords(w)} value={settings.cardQuality} onChange={(cardQuality) => onChange({ cardQuality })} />;
+    case "tableLook":
+      return <ChoiceRow title={title} detail={line(w.setLineTableLook)} id={tid("table-look")} options={TABLE_LOOK_OPTIONS} words={tableLookWords(w)} value={settings.tableLook} onChange={(tableLook) => onChange({ tableLook })} />;
+    case "portraitSize":
+      if (!drawnFor(id, settings)) return null;
+      return <ChoiceRow title={title} detail={line(w.setLinePortraitSize)} id={tid("portrait-size")} options={PORTRAIT_SIZE_OPTIONS} words={portraitSizeWords(w)} value={settings.portraitSize} onChange={(portraitSize) => onChange({ portraitSize })} />;
+    case "fullCard":
+      return <ChoiceRow title={title} detail={line(shortcuts ? w.setLineFullCard + w.setLineFullCardAlt : w.setLineFullCard)} id={tid("full-card")} options={FULL_CARD_OPTIONS} words={fullCardWords(w)} value={settings.fullCardWith} onChange={(fullCardWith) => onChange({ fullCardWith })} />;
     case "fog": {
       const fog = fogLine(w, theme, reduced, PLATFORM_CLAUSES.battery);
       return <SettingSwitch roomy label={title} detail={line(fog)} hint={fog} dim={reduced} value={settings.fogDrift} onChange={(fogDrift) => onChange({ fogDrift })} testID={tid("fog")} />;
@@ -113,10 +124,10 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
     case "speed":
       return <ChoiceRow title={title} detail={line(w.setLineSpeed)} id={tid("speed")} options={SPEEDS} words={speedWords(w)} value={settings.animationSpeed} onChange={(animationSpeed) => onChange({ animationSpeed })} />;
     case "revealSpeed":
-      // Under reduced motion no reveal is shown large: the two reveal rows say so, dimmed, and still save.
-      return <ChoiceRow title={title} detail={reduced ? w.setLineRevealReduced : line(w.setLineRevealSpeed)} id={tid("reveal-speed")} options={SPEEDS} words={speedWords(w)} value={settings.revealSpeed} onChange={(revealSpeed) => onChange({ revealSpeed })} dim={reduced} />;
+      // Under reduced motion each revealed card is shown still: the speed then sets only how long it stays, and the row says so.
+      return <ChoiceRow title={title} detail={line(reduced ? w.setLineRevealReduced : w.setLineRevealSpeed)} id={tid("reveal-speed")} options={SPEEDS} words={speedWords(w)} value={settings.revealSpeed} onChange={(revealSpeed) => onChange({ revealSpeed })} />;
     case "revealWait":
-      return <ChoiceRow title={title} detail={reduced ? w.setLineRevealReduced : line(w.setLineRevealWait)} id={tid("reveal-wait")} options={REVEAL_WAIT_OPTIONS} words={revealWaitWords(w)} value={settings.revealWait} onChange={(revealWait) => onChange({ revealWait })} dim={reduced} />;
+      return <ChoiceRow title={title} detail={line(w.setLineRevealWait)} id={tid("reveal-wait")} options={REVEAL_WAIT_OPTIONS} words={revealWaitWords(w)} value={settings.revealWait} onChange={(revealWait) => onChange({ revealWait })} />;
     case "reduceMotion":
       return <ChoiceRow title={title} detail={line(w.setLineReduceMotion)} id={tid("reduce-motion")} options={REDUCE_MOTION_OPTIONS} words={reduceMotionWords(w)} value={settings.reduceMotion} onChange={(reduceMotion) => onChange({ reduceMotion })} />;
     case "spotlight":
@@ -134,7 +145,7 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
     case "musicVolume":
       return <VolumeSlider label={title} value={settings.musicVolume} dim={!settings.music} onChange={(musicVolume) => onChange({ musicVolume })} testID={tid("music-volume")} />;
     case "menuShuffle": {
-      // With Music off the row is dimmed and says why, as the reveal rows do under Reduce motion.
+      // With Music off the row is dimmed and says why, as the fog's does under Reduce motion.
       const shuffleLine = settings.music ? w.setLineMenuShuffle : w.setLineMusicOff;
       return <SettingSwitch roomy label={title} detail={line(shuffleLine)} hint={shuffleLine} dim={!settings.music} value={settings.menuShuffle} onChange={(menuShuffle) => onChange({ menuShuffle })} testID={tid("menu-shuffle")} />;
     }
@@ -164,6 +175,22 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
       return <ChoiceRow title={title} detail={line(w.setLineFeats)} id={tid("feats")} options={FEATS_OPTIONS} words={featsWords(w)} value={settings.feats} onChange={(feats) => onChange({ feats })} />;
     case "featsProgress":
       return <ChoiceRow title={title} detail={settings.feats === "on" ? line(w.setLineFeatsProgress) : w.setLineFeatsProgressOff} id={tid("feats-progress")} options={ON_OFF} words={onOffWords(w)} value={settings.featsProgress ? "on" : "off"} onChange={(next) => onChange({ featsProgress: next === "on" })} dim={settings.feats !== "on"} />;
+    case "chat":
+      return <SettingSwitch roomy label={title} detail={line(w.setLineChat)} hint={w.setLineChat} value={!settings.chatOff} onChange={(on) => onChange({ chatOff: !on })} testID={tid("online-chat")} />;
+    case "chatPreview":
+      return <SettingSwitch roomy label={title} detail={line(w.setLineChatPreview)} hint={w.setLineChatPreview} dim={settings.chatOff} value={settings.chatPreview} onChange={(chatPreview) => onChange({ chatPreview })} testID={tid("chat-preview")} />;
+    case "marks":
+      return <SettingSwitch roomy label={title} detail={line(w.setLineMarks)} hint={w.setLineMarks} value={settings.marksShown} onChange={(marksShown) => onChange({ marksShown })} testID={tid("marks")} />;
+    case "markColor":
+      return <ChoiceRow title={title} detail={line(w.setLineMarkColor)} id={tid("mark-color")} options={MARK_COLOR_OPTIONS} words={markColorWords(w)} value={settings.markColor} onChange={(markColor) => onChange({ markColor })} dim={!settings.marksShown} />;
+    case "peekReturn":
+      return <SettingSwitch roomy label={title} detail={line(w.setLinePeekReturn)} hint={w.setLinePeekReturn} value={settings.peekReturn} onChange={(peekReturn) => onChange({ peekReturn })} testID={tid("peek-return")} />;
+    case "decisionSound":
+      return <SettingSwitch roomy label={title} detail={line(w.setLineDecisionSound)} hint={w.setLineDecisionSound} value={settings.decisionSound} onChange={(decisionSound) => onChange({ decisionSound })} testID={tid("decision-sound")} />;
+    case "decisionHaptic":
+      return <SettingSwitch roomy label={title} detail={line(w.setLineDecisionHaptic)} hint={w.setLineDecisionHaptic} value={settings.decisionHaptic} onChange={(decisionHaptic) => onChange({ decisionHaptic })} testID={tid("decision-haptic")} />;
+    case "decisionNotify":
+      return <DecisionNotifyRow title={title} on={settings.decisionNotify} onChange={(decisionNotify) => onChange({ decisionNotify })} testID={tid("decision-notify")} bare={bare === true} />;
     case "always":
       return (
         <SettingChoice title={title} detail={line(always.length > 0 ? w.setLineAlways : w.setLineAlwaysEmpty)} testID={tid("always")}>

@@ -12,6 +12,7 @@ import { askTarget } from "../../windows/choices.ts";
 import { effectData } from "../encounter/moves.ts";
 import { effectsOfCard } from "../misc/text.ts";
 import type { Focus } from "../index.ts";
+import { compareIds } from "../../core/compare.ts";
 
 type Scour = Extract<Instruction, { verb: "TriggerScour" }>;
 
@@ -29,7 +30,7 @@ export function scourCards(state: ScenarioState, scope: Scour["scope"], ctx: Red
   }
   return Object.values(state.cards)
     .filter((card) => inPlay(card.zone) && scourEffects(state, card.id, ctx).length > 0)
-    .sort((left, right) => left.enteredPlay - right.enteredPlay || left.id.localeCompare(right.id, undefined, { numeric: true }))
+    .sort((left, right) => left.enteredPlay - right.enteredPlay || compareIds(left.id, right.id))
     .map((card) => card.id);
 }
 

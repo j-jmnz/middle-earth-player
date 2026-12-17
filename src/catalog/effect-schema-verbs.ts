@@ -100,8 +100,8 @@ export const simpleVerbs = [
   z.strictObject({ verb: z.literal("SetThreat"), value: z.number().int().min(0), ...when }),
   // Puts the source ally under another player's control.
   z.strictObject({ verb: z.literal("GiveControl"), ...when }),
-  // Cancels what the Response it is played in answers: the "when revealed" effects about to resolve, or the shadow effect. `shadow`: an Action that cancels the shadow effect of the attack in progress before its card is turned over (12060:A:2).
-  z.strictObject({ verb: z.literal("CancelEffect"), shadow: z.literal(true).optional(), ...when }),
+  // Cancels what the Response it is played in answers: the "when revealed" effects about to resolve, or the shadow effect.
+  z.strictObject({ verb: z.literal("CancelEffect"), ...when }),
   // Shows the actor the top card of the encounter deck. The window closes with a pass.
   verb("LookAtEncounterTop"),
   // Shuffles the actor's deck.
@@ -211,7 +211,7 @@ export const simpleVerbs = [
     engagedSeat: z.literal("picked").optional(),
     // The card found must have a title no card an earlier search of this effect found has: "each player searches for a different location" (41004:B:1,
     // 41005:A:1). The titles are the cards' printed names; cards that share one are the same choice.
-    different: z.boolean().optional(), cost: z.literal(true).optional(), // `cost`, in a Travel line: the search is a cost (rr.travel); with no such card to find the players cannot travel (906707:A:2, angmar/travel.ts).
+    different: z.boolean().optional(), full: z.literal(true).optional(), /* `full`: a search that finds no card is not resolved in full, so the text after "then" is not attempted (rr.then, 500004:A:1) */ cost: z.literal(true).optional(), // `cost`, in a Travel line: the search is a cost (rr.travel); with no such card to find the players cannot travel (906707:A:2, angmar/travel.ts).
     ...when,
   }), { runsInFrame: true, setupRuns: "inForEachPlayer" }),
   verbFlags(z.strictObject({ verb: z.literal("ReturnToStaging"), target: targetSchema, ...when }), { runsInFrame: true }), // A Shadow effect with it at the top level runs in a frame (907103:A:3).

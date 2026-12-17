@@ -38,6 +38,9 @@ export function attachmentWords(value: unknown): string | null {
 const COST_PEERS = (pick: Obj): string => (pick.type === "attachment" ? "the attachments on the same card (a cost of X counts 0, and a tie is the chooser's choice)" : "the allies its controller controls");
 
 export function familyPickNotes(pick: Obj, note: Note): void {
+  note(["onCurrentRegion"], pick.onCurrentRegion === true ? "that lies on the group's current region" : null);
+  note(["offCurrentRegion"], pick.offCurrentRegion === true ? "that does not lie on the group's current region (an engaged enemy, or a card on no region, counts)" : null);
+  note(["regionTrait"], pick.regionTrait === "shares" ? "that has a Trait the group's current region prints" : pick.regionTrait === "lacks" ? "that has none of the Traits the group's current region prints" : null);
   note(["fearAttached"], pick.fearAttached === true ? "that has a Fear attachment (an Oathbreaker ally attached to it as one)" : null);
   note(["riddleRole"], pick.riddleRole === "thief" ? "that The Riddle-game chose as the Thief" : pick.riddleRole === "present" ? "that The Riddle-game attached as the Birthday-present" : null);
   note(["costOfOther"], pick.costOfOther === true ? "whose printed cost (none counts 0) is the Threat (none counts 0) of the card the answered event dealt" : null);
@@ -91,6 +94,10 @@ export function familyPickNotes(pick: Obj, note: Note): void {
   note(["minResources"], typeof pick.minResources === "number" ? `with at least ${pick.minResources} resources on it` : null);
   note(["noVictory"], pick.noVictory === true ? "that prints no victory points" : pick.noVictory === false ? "that prints some victory points" : null);
   note(["maxDefense"], typeof pick.maxDefense === "number" ? `with a current Defense of ${pick.maxDefense} or less` : null);
+  note(["printedAttack"], typeof pick.printedAttack === "number" ? `whose printed Attack is ${pick.printedAttack} or more (the printed number, whatever modifies it now)` : null);
+  note(["atAnyStage"], pick.atAnyStage === true ? "at any stage of the siege: in any staging area or engaged with any player" : null);
+  note(["atSourceStage"], pick.atSourceStage === true ? "at the stage of this card, whichever stage the acting player is at (a location or enemy: its staging area, its active location, the enemies engaged with its players; a character or player: those at that stage)" : null);
+  note(["hitPointsLeft"], pick.hitPointsLeft === true ? "that has hit points left (its damage is below its hit points)" : null);
   note(["minAttack"], typeof pick.minAttack === "number" ? `with a current Attack of at least ${pick.minAttack}` : null);
   note(["oddCost"], pick.oddCost === true ? "with an odd printed cost (a card with no printed cost, or with X, is not)" : null);
   note(["intoPlay"], pick.intoPlay === true ? "that can be put into play (a unique card with a copy in play, or one a play restriction bars, cannot be chosen)" : null);

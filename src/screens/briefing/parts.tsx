@@ -1,15 +1,13 @@
 // What the campaign briefing and the standalone briefing share: the screen's frame (the scenario's scene under a floating Back and
-// Booklet), the saved decks and the Ring-bearer candidates, the scenario's details (stages, difficulty, sets, special rules) and the
+// Booklet), the saved decks and the Ring-bearer candidates (briefing-decks.ts), the scenario's details (stages, difficulty, sets, special rules) and the
 // pinned Deal bar. One seat's fellowship is seat-picker.tsx.
-import { and, eq, like } from "drizzle-orm";
-import { useFocusEffect, useRouter } from "expo-router";
-import { createContext, useCallback, useDeferredValue, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
-import { ScrollView, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { useRouter } from "expo-router";
+import { createContext, useDeferredValue, useMemo, useRef, useState, type ComponentProps, type ReactNode, type Ref } from "react";
+import { ScrollView, View, useWindowDimensions, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { Problem, ScenarioFacts } from "../../campaign/briefing";
 import { difficultyWords } from "../data/difficulty-words";
-import { cards, packs } from "../../catalog/schema";
 import { DIFFICULTIES, type Difficulty } from "../../catalog/scenario-data";
 import { GroundedScene } from "../art/art";
 import { dealSentence, problemWords } from "./words";
@@ -22,13 +20,8 @@ import { fanMadeShown } from "../data/fan-made";
 import { FanMadeNote } from "./fan-made-note";
 import { ActionBar, Chevron, Chip, Column, FloatingBarShade, IconButton, Label, ListRow, NavBar, PrimaryButton, Screen, Section, Segmented, TwoPane, useTitleShadow } from "../kit/chrome";
 import { BRIEFING_SCENE_RANGE } from "./layout";
-import { deckListHasFanMade, deckListSpheres, deckListThreats, deckListTraits, emptyDeckListFilter, filterDecks, type DeckListFilter } from "../deck/list";
-import { deckMinimum, useCasualDecks } from "../deck/minimum";
-import { deckReadiness, type DeckFace, type DeckReadiness } from "../deck/status";
-import { deckFaces, listDecks, notAppliedIn, type SavedDeck } from "../deck/store";
 import { useDatabases } from "../data/databases";
 import { usePalette } from "../kit/palette-hook";
-import { starterSeedReason, starterSeedStatus, subscribeStarterSeed, type StarterSeed } from "../deck/starter-decks";
 import { capWidth } from "../../ui/size-class";
 import { useTheme } from "../../ui/theme";
 import { useSizeClass } from "../../ui/use-size-class";
@@ -36,7 +29,7 @@ import { Text } from "../../ui/text";
 import { useWords, type Words } from "../../ui/words";
 import { useTopInset } from "../nav/use-top-inset";
 
-export type { SavedDeck };
+export type { SavedDeck } from "../deck/store";
 export { ModePicker } from "./mode-picker";
 
 // What each difficulty changes (ltp.easy-mode, easy-mode.easy-mode, and the Nightmare setup card), in the briefing under the switch.
@@ -54,87 +47,17 @@ export function expand(cards: readonly { code: string; count: number }[] | undef
   return (cards ?? []).flatMap((card) => Array.from({ length: card.count }, () => card.code));
 }
 
-export type BriefingDecks = {
-  savedDecks: SavedDeck[];
-  seeded: StarterSeed;
-  seedReason: string | null;
-  // Fellowship-sphere heroes with the Ring-bearer trait, for the slot. Every saga box prints its own Frodo Baggins, so
-  // each is named with the pack it came in.
-  candidates: { code: string; name: string; packName: string | null }[];
-  faces: ReadonlyMap<string, DeckFace>;
-  // Whether each deck is ready to play (rr.deckbuilding): a deck saves before it is, and is not offered until it is.
-  readiness: ReadonlyMap<string, DeckReadiness>;
-  // The one filter over every seat's list, and the decks it keeps.
-  filter: DeckListFilter;
-  setFilter: (next: DeckListFilter) => void;
-  spheres: { code: string; name: string }[];
-  threats: number[];
-  traits: string[];
-  shown: SavedDeck[];
-  // A saved deck holds a fan-made card: the list's bar then offers Official only and With fan-made.
-  fanMade: boolean;
-  // The codes whose printed text the app does not apply (src/play/cards/not-applied.ts), and each card's type for its loss words.
-  inactive: ReadonlySet<string>;
-  typeOf: (code: string) => string | null;
-};
-
-/**
- * The saved decks in the Decks tab's order (read again on focus, so a deck finished through Open in Decks comes back
- * ready, and once the starter decks are inserted), the Ring-bearer candidates, the hero faces, readiness and the filter.
- */
-// `extraHeroes`: heroes outside every saved deck whose faces the seats show (a campaign's hero swaps, src/campaign/heroes/hero-swaps.ts).
-export function useBriefingDecks(saga: boolean, extraHeroes?: readonly string[]): BriefingDecks {
-  const w = useWords();
-  const { catalog, user } = useDatabases();
-  // The starter decks are inserted just after launch; read the list again when that finishes.
-  const seeded = useSyncExternalStore(subscribeStarterSeed, starterSeedStatus, () => "pending" as const);
-  const seedReason = useSyncExternalStore(subscribeStarterSeed, starterSeedReason, () => null);
-  const [savedDecks, setSavedDecks] = useState<SavedDeck[]>([]);
-  useFocusEffect(
-    useCallback(() => {
-      setSavedDecks(seeded === "pending" ? [] : listDecks(user));
-    }, [seeded, user]),
-  );
-  // The Ring-bearer candidates belong to a saga campaign; outside one the briefing has no such slot.
-  const candidates = useMemo(
-    () =>
-      !saga
-        ? []
-        : catalog
-        .select({ code: cards.code, name: cards.name, packName: packs.name })
-        .from(cards)
-        .leftJoin(packs, eq(packs.code, cards.packCode))
-        .where(and(eq(cards.typeCode, "hero"), eq(cards.sphereCode, "fellowship"), like(cards.traits, "%Ring-bearer%")))
-        .orderBy(cards.code)
-        .all(),
-    [catalog, saga],
-  );
-  // One string, so a new array of the same heroes keeps the faces.
-  const extraKey = (extraHeroes ?? []).join(",");
-  const faces = useMemo(
-    () =>
-      deckFaces(catalog, [
-        ...candidates.map((card) => card.code),
-        ...(extraKey === "" ? [] : extraKey.split(",")),
-        ...savedDecks.flatMap((deck) => [...deck.heroes, ...deck.cards.map((card) => card.code), ...deck.side.map((card) => card.code)]),
-      ]),
-    [catalog, candidates, savedDecks, extraKey],
-  );
-  const casual = useCasualDecks();
-  const readiness = useMemo(() => new Map(savedDecks.map((deck) => [deck.id, deckReadiness(deck, faces, saga, deckMinimum(deck, casual), w)])), [savedDecks, faces, saga, casual, w]);
-  const [filter, setFilter] = useState<DeckListFilter>(emptyDeckListFilter);
-  const spheres = useMemo(() => deckListSpheres(savedDecks, faces), [savedDecks, faces]);
-  const inactive = useMemo(() => notAppliedIn(faces), [faces]);
-  const threats = useMemo(() => deckListThreats(savedDecks, faces), [savedDecks, faces]);
-  const traits = useMemo(() => deckListTraits(savedDecks, faces), [savedDecks, faces]);
-  const fanMade = useMemo(() => deckListHasFanMade(savedDecks, faces), [savedDecks, faces]);
-  const shown = useMemo(() => filterDecks(savedDecks, filter, faces, (deck) => readiness.get(deck.id)?.ready ?? false, inactive), [savedDecks, filter, faces, readiness, inactive]);
-  const typeOf = useCallback((code: string) => faces.get(code)?.typeCode ?? null, [faces]);
-  return { savedDecks, seeded, seedReason, candidates, faces, readiness, filter, setFilter, spheres, threats, traits, shown, fanMade, inactive, typeOf };
-}
 
 /** Opens a card large over the briefing (a hero, a Ring-bearer candidate): the briefing screen owns the preview, a seat picker inside it asks by code. */
 export const OpenCardContext = createContext<(code: string) => void>(() => {});
+
+type InstanceOf<R> = NonNullable<R> extends Ref<infer T> ? NonNullable<T> : never;
+type ScrollHandle = InstanceOf<ComponentProps<typeof ScrollView>["ref"]>;
+/** What a ref to a `View` holds. */
+export type ViewHandle = InstanceOf<ComponentProps<typeof View>["ref"]>;
+
+/** Scrolls the briefing's content so that a view of it shows whole at its foot (a panel that opens under a button): a screen's section asks, the frame holds the scroll. Nothing happens for a view that already shows. */
+export const RevealContext = createContext<(node: ViewHandle | null) => void>(() => {});
 
 /**
  * The briefing's frame. The scenario's scene runs to the screen's top edge (useTopInset clears a notch), with Back and Booklet floating over it so
@@ -211,6 +134,28 @@ export function BriefingScreen({
     const next = event.nativeEvent.contentOffset.y > threshold;
     if (next !== past) setShade({ expanded, past: next });
   };
+  // The content's scroll (the right pane when expanded): where it stands and how much of it shows, so a section can ask to be brought into view (`RevealContext`).
+  const scroller = useRef<ScrollHandle>(null);
+  const seen = useRef({ y: 0, height: 0 });
+  const noted = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    seen.current.y = event.nativeEvent.contentOffset.y;
+  };
+  const measured = (event: LayoutChangeEvent) => {
+    seen.current.height = event.nativeEvent.layout.height;
+  };
+  const reveal = (node: ViewHandle | null) => {
+    const scroll = scroller.current;
+    const inner = scroll?.getInnerViewRef();
+    if (!node || !scroll || !inner) return;
+    node.measureLayout(
+      inner,
+      (_x: number, y: number, _width: number, height: number) => {
+        const bottom = y + height + 16 * s;
+        if (bottom > seen.current.y + seen.current.height) scroll.scrollTo({ y: Math.max(0, bottom - seen.current.height), animated: true });
+      },
+      () => undefined,
+    );
+  };
   // Medium keeps the phone's order in a reading column under the full-width scene.
   const cap = capWidth(size, "readable", s);
   const column = cap == null || expanded ? undefined : ({ width: "100%", maxWidth: cap, alignSelf: "center" } as const);
@@ -233,7 +178,8 @@ export function BriefingScreen({
   if (expanded) {
     const trailing = 24 * s + insets.right;
     return (
-      <OpenCardContext.Provider value={preview.openCode}>
+      <RevealContext.Provider value={reveal}>
+    <OpenCardContext.Provider value={preview.openCode}>
       <Screen testID={testID} scene="moon" bleed>
         <TwoPane
           kind="supporting"
@@ -250,7 +196,7 @@ export function BriefingScreen({
           }
           end={
             <>
-              <ScrollView className="min-h-0 flex-1" contentContainerStyle={{ paddingTop: top + 8 * s, paddingBottom: 24 * s, paddingRight: trailing }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+              <ScrollView ref={scroller} onLayout={measured} onScroll={noted} scrollEventThrottle={64} className="min-h-0 flex-1" contentContainerStyle={{ paddingTop: top + 8 * s, paddingBottom: 24 * s, paddingRight: trailing }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
                 <Column>
                   {children}
                   {setupCards}
@@ -269,13 +215,27 @@ export function BriefingScreen({
         {preview.overlay}
       </Screen>
       </OpenCardContext.Provider>
+    </RevealContext.Provider>
     );
   }
 
   return (
+    <RevealContext.Provider value={reveal}>
     <OpenCardContext.Provider value={preview.openCode}>
     <Screen testID={testID} scene="moon" bleed>
-      <ScrollView className="min-h-0 flex-1" contentContainerStyle={{ paddingBottom: 24 * s }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} scrollEventThrottle={64} onScroll={onScroll}>
+      <ScrollView
+        ref={scroller}
+        onLayout={measured}
+        className="min-h-0 flex-1"
+        contentContainerStyle={{ paddingBottom: 24 * s }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        scrollEventThrottle={64}
+        onScroll={(event) => {
+          onScroll(event);
+          noted(event);
+        }}
+      >
         {scene}
         <View style={side}>
           {column ? (
@@ -301,6 +261,7 @@ export function BriefingScreen({
       {preview.overlay}
     </Screen>
     </OpenCardContext.Provider>
+    </RevealContext.Provider>
   );
 }
 

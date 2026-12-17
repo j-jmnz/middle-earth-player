@@ -138,6 +138,16 @@ describe("Capture X and what is captured", () => {
     expect(answered.state.cards[rescuedAlly]?.zone === "play" || answered.state.cards[rescuedAlly]?.zone === "hand").toBe(true);
   });
 
+  it("10044:A:2 puts a rescued card that attaches to a threat dial (Favor of the Valar) onto its owner's dial", () => {
+    const t = tableFromLayout("escape-from-mount-gram", { staging: ["10044"] }, { extra: ["10124"] });
+    const guard = idOf(t.state, "10044");
+    const gone = moveCard(held(t.state, guard, ["10124"]), guard, { zone: "encounterDiscard" });
+    const favor = gone.rescued?.[0] ?? "";
+    const answered = resolveRecords(gone, t.ctx, "10044", "response", guard);
+    expect(answered.state.cards[favor]).toMatchObject({ zone: "play", controller: 0, host: null, face: "up" });
+    expect(answered.state.seats[0]?.play).toContain(favor);
+  });
+
   it("10045:A:2 Attack X is the number of cards in play with captured cards underneath them, counted when asked", () => {
     const t = table({ staging: ["10045", "f3", "10046"], engaged: [{ code: "f0", seat: 0 }] });
     const tormentor = idOf(t.state, "10045");

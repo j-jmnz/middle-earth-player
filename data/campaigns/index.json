@@ -179,6 +179,20 @@
     "position": 11
   },
   {
+    "id": "alep-standalone-scenarios",
+    "name": "ALeP standalone scenarios",
+    "origin": {
+      "publisher": "alep"
+    },
+    "scenarioCount": 3,
+    "playable": true,
+    "kind": "cycle",
+    "box": null,
+    "group": "standalone",
+    "released": "2021-08-06",
+    "position": 18
+  },
+  {
     "id": "standalone-scenarios",
     "name": "Standalone scenarios",
     "scenarioCount": 14,

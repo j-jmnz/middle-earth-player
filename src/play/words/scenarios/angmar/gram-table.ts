@@ -29,9 +29,10 @@ export const heldCapturedWords = (owners: readonly { owner: string; count: numbe
   return `${plural(total, "card", "cards")} captured underneath, out of play and facedown (${whose}). They are rescued to their owners when this leaves play.`;
 };
 
-/** The pill on a card that holds captured cards: "3 captured", spoken with the owners. */
-export const capturedPill = (owners: readonly { owner: string; count: number }[]): { text: string; loses: boolean; speech: string; count: number } => {
+/** The pill on a card that holds captured cards: "3 captured", spoken with the owners; `allies` (each "Faramir, your ally") names the allies a card holds instead of counting by owner (The Lockholes, 500027:A:2). */
+export const capturedPill = (owners: readonly { owner: string; count: number }[], allies?: readonly string[]): { text: string; loses: boolean; speech: string; count: number } => {
   const total = owners.reduce((sum, one) => sum + one.count, 0);
+  if (allies && allies.length > 0) return { text: `${total} captured`, count: total, loses: false, speech: `${plural(allies.length, "ally", "allies")} captured underneath: ${allies.join("; ")}` };
   return { text: `${total} captured`, count: total, loses: false, speech: `${plural(total, "card", "cards")} captured underneath: ${owners.map((one) => `${one.count} of ${one.owner}`).join(", ")}` };
 };
 

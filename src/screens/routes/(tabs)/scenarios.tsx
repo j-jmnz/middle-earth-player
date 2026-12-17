@@ -11,6 +11,8 @@ import { fanMadeShown, publisherName, publisherShortName, sourceLine } from "../
 import { scenariosSource } from "../../data/source-view";
 import { campaignListQueries } from "../../campaign/list";
 import { BodyText, Eyebrow, PillButton, PrimaryButton, SearchField, SourceControl, TextButton } from "../../kit/chrome";
+import { onlinePlayLive } from "../../online/gate";
+import { PlayOnlineCard } from "../../online/front/card";
 import { FeatsCapsule } from "../../feats/capsule";
 import { deckFaces } from "../../deck/store";
 import { useDatabases } from "../../data/databases";
@@ -22,11 +24,13 @@ import { FanMadePictures } from "../../campaign/fan-made-pictures";
 import { CatalogTile, LockedTiles, OtherRuns, PrimaryPlate, RunHero, RunRow } from "../../campaign/hub-parts";
 import { boxFoldId, hubItems, searchHub, type HubEntry, type HubItem } from "../../campaign/hub-items";
 import { HubListPage } from "../../campaign/hub-page";
+import { RunMenu, runMenuItems, useRunMenu } from "../../campaign/run-menu";
+import { actWithUndo } from "../../history/put-away";
 import { comingLater, splitRuns } from "../../campaign/hub-runs";
 import { usePalette } from "../../kit/palette-hook";
 import { seatLabel } from "../../data/seats";
 import { gameCaption, statusWord } from "../../history/standalone-words";
-import { listStandalone } from "../../data/standalone-store";
+import { archiveStandalone, listStandalone, restoreStandalone } from "../../data/standalone-store";
 import { announce } from "../../../ui/announce";
 import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
@@ -46,6 +50,8 @@ export default function Scenarios() {
   const { catalog, user } = useDatabases();
   const [games, setGames] = useState<ListedStandalone[]>([]);
   const folds = useFolds();
+  const menu = useRunMenu();
+  const closeMenu = menu.close;
   const fold = (id: string, defaultFolded = false) => ({ folded: folds.folded(id, defaultFolded), onFold: (next: boolean) => folds.setFolded(id, next, defaultFolded) });
   // The field shows each keystroke at once; the list catches up when React has time.
   const [search, setSearch] = useState("");
@@ -55,12 +61,22 @@ export default function Scenarios() {
   const picked = scenariosSource.useValue();
   const source = sourced ? picked : "Official";
 
+  const refresh = useCallback(() => {
+    const listed = listStandalone(user);
+    setGames((held) => keepSame(held, listed));
+  }, [user]);
+
   useFocusEffect(
     useCallback(() => {
-      const listed = listStandalone(user);
-      setGames((held) => keepSame(held, listed));
-    }, [user]),
+      refresh();
+      return closeMenu;
+    }, [refresh, closeMenu]),
   );
+
+  // Archive acts at once and can be taken back from the toast, as in History; the game waits there, under Archived.
+  function archive(game: ListedStandalone): void {
+    actWithUndo(`Archived ${scenarioName(game.scenarioId)}`, () => archiveStandalone(user, game.id), () => restoreStandalone(user, game.id), refresh);
+  }
 
   function brief(scenarioId: string): void {
     router.push({ pathname: "/standalone/briefing/[scenarioId]", params: { scenarioId } });
@@ -101,6 +117,16 @@ export default function Scenarios() {
             line={[seatLabel(game.seatCount, w), game.loadout?.difficulty, standaloneStatus(game) === "needsChoice" ? w.needsChoice : w.nextWordOnTable].filter((part) => part != null).join(" · ")}
             heroes={(seatsOf(game)[0] ?? []).map((code) => heroFace(faces, code))}
             accessibilityLabel={w.scnResumeLabel(spoken(game))}
+            more={{
+              label: w.runMoreFor(spoken(game)),
+              expanded: menu.open?.id === game.id,
+              onOpen: (anchor) =>
+                menu.show({
+                  id: game.id,
+                  anchor,
+                  items: runMenuItems(`other-game-${game.id}`, spoken(game), { label: w.runResume, onPress: () => resume(game) }, { label: w.runArchiveGame, onPress: () => archive(game) }, w),
+                }),
+            }}
             onPress={() => resume(game)}
           />
         ))}
@@ -152,7 +178,8 @@ export default function Scenarios() {
   useEffect(() => sayFound(), [query]);
   // On focus the field goes to the top of the list, over what it finds: under a game in progress it sits low on the first screen.
   const list = useRef<FlashListRef<HubItem>>(null);
-  const toSearch = () => void list.current?.scrollToIndex({ index: 0, animated: true, viewOffset: -8 * s });
+  const live = onlinePlayLive();
+  const toSearch = () => void list.current?.scrollToIndex({ index: live ? 1 : 0, animated: true, viewOffset: -8 * s });
   // The catalog is the list's items (hub-items.ts): a folded box mounts its header alone.
   const items = hubItems({
     boxes: found.boxes,
@@ -162,6 +189,7 @@ export default function Scenarios() {
     folded: (id, defaultFolded = false) => folds.folded(id, defaultFolded),
     searching: found.searching,
     source: sourced,
+    online: live,
     publishers: publishers?.map((id) => ({ id, waiting: found.waiting.filter((tile) => tile.publisher === id).length })),
   });
   // The scenarios list's folds, each box and Coming later: Collapse all folds every one while any is open, else Expand all opens them.
@@ -182,6 +210,8 @@ export default function Scenarios() {
   const section = { paddingTop: 18 * s };
   const renderItem = (item: HubItem, lead: boolean) => {
     switch (item.type) {
+      case "online":
+        return <PlayOnlineCard boxes={boxes} />;
       case "search":
         return (
           // On a tablet the field keeps the hero's measure.
@@ -272,6 +302,7 @@ export default function Scenarios() {
       listTestID="standalone-scenarios"
       listRef={list}
       fill={found.searching}
+      overlay={<RunMenu menu={menu} idPrefix="other-games" />}
       title={w.tabScenarios}
       actions={
         <>

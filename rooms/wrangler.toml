@@ -1,0 +1,69 @@
+# The room server's Worker (docs/architecture.md, Room server; docs/development.md, The room server on Cloudflare). Deploy with pnpm rooms deploy --target test|production, which runs wrangler deploy from this
+# folder. Only the release workflow deploys the public server: the account server's job deploys this Worker after the account server (docs/releasing.md, Room server).
+#
+# Bindings: ROOM, the Durable Object class of one room (SQLite storage, so the migration names it in new_sqlite_classes); DESK, the service binding to the account server's `RoomDesk` entrypoint (accounts/room-desk.ts),
+# which redeems a ticket and keeps the table of rooms; ANALYTICS, Workers Analytics Engine, where the room counts rooms opened, differences, void numbers, refused intents and repairs as numbers with no id
+# (rooms/counts.ts). A binding is not inherited by an environment, so each target names its own. No secret: the account server is reached by a service binding, and nothing here is a key.
+# Deploy the account server before this one: a binding to a Worker that does not exist fails the deploy. The account server does not bind this Worker, so two Workers never bind each other: a ban placed during a game
+# reaches the room because the room asks the account server (rooms/chat.ts, `CHAT_CHECK_MS`), and `RoomHost.closeAccount` (rooms/rpc.ts) stays unused until a lookup of a player's rooms by public id exists.
+name = "middle-earth-rooms"
+main = "worker.ts"
+compatibility_date = "2025-09-01"
+workers_dev = true
+preview_urls = false
+
+# The test target is the default environment: a workers.dev name, the test account server and its own Analytics Engine dataset.
+[vars]
+# The browser origins of the app, comma separated: the test web app's workers.dev origin (the account server's WEB_ORIGIN) and the desktop app's. A phone sends no Origin and is allowed.
+ALLOWED_ORIGINS = "https://middle-earth-player.middle-earth-issues.workers.dev,app://middle-earth-player"
+
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "RoomObject"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RoomObject"]
+
+[[services]]
+binding = "DESK"
+service = "middle-earth-accounts"
+entrypoint = "RoomDesk"
+
+[[analytics_engine_datasets]]
+binding = "ANALYTICS"
+dataset = "middle_earth_rooms_test"
+
+# No request logs: PRIVACY.md says the project keeps no record of who asked for what. `wrangler tail` still shows a live request.
+[observability]
+enabled = false
+
+# The permanent server: pnpm rooms deploy --target production. A deploy with no --env goes to the workers.dev name, for a test.
+[env.production]
+name = "ringsplayer-rooms"
+workers_dev = false
+routes = [{ pattern = "rooms.ringsplayer.app", custom_domain = true }]
+
+[env.production.observability]
+enabled = false
+
+[env.production.vars]
+ALLOWED_ORIGINS = "https://ringsplayer.app,app://middle-earth-player"
+
+[[env.production.durable_objects.bindings]]
+name = "ROOM"
+class_name = "RoomObject"
+
+[[env.production.migrations]]
+tag = "v1"
+new_sqlite_classes = ["RoomObject"]
+
+# The permanent account server (accounts/wrangler.toml, `[env.production]` name).
+[[env.production.services]]
+binding = "DESK"
+service = "ringsplayer-accounts"
+entrypoint = "RoomDesk"
+
+[[env.production.analytics_engine_datasets]]
+binding = "ANALYTICS"
+dataset = "middle_earth_rooms"

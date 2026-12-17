@@ -30,11 +30,12 @@ import { askingToCommit, sailingBlocks, sailingCommitReason, sailingCommitters, 
 import { flaggedByClass } from "../core/holder-classes.ts";
 import { hasTrait } from "../interpret/conditions.ts";
 import { printedOf } from "../core/printed.ts";
+import { asksNoOne } from "./sender.ts";
 
 const NUMBER = "The engine computes that number";
 
 export function legalIntents(state: ScenarioState, ctx: ReduceContext): LegalIntent[] {
-  if (state.lost || (state.stageCleared && state.window?.kind !== "resolution")) return [];
+  if (asksNoOne(state)) return [];
   if (state.seats[state.activeSeat]?.eliminated) return [];
   const window = state.window;
   if (!window) return [];

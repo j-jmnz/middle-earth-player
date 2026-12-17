@@ -11,6 +11,7 @@ import type { RawData } from "./normalize/load-raw.ts";
 import type { HobCard } from "./sources/hallofbeorn.ts";
 import { DATA_DIR } from "./paths.ts";
 import type { RuleEntry } from "./rules/spans.ts";
+import { octgnIds } from "./octgn-ids.ts";
 
 // data/prebuilt-decks.json names each pre-built player deck and where its list comes from.
 // - `collectors`: a deck the Learn to Play prints as "all copies of cards numbered 13–27 and two copies of card 73": every
@@ -111,17 +112,6 @@ function productRows(raw: RawData, product: string): ProductRow[] {
   return (raw.ringsdb.get(product) ?? []).flatMap((card) =>
     (card.packs ?? []).filter((pack) => pack.pack_code === product).map((pack) => ({ code: card.code, collector: pack.position, quantity: pack.quantity })),
   );
-}
-
-function octgnCodes(raw: RawData): Map<string, string> {
-  const out = new Map<string, string>();
-  for (const cards of raw.ringsdb.values()) {
-    for (const card of cards) {
-      if (card.octgnid) out.set(card.octgnid, card.code);
-      for (const printing of card.packs ?? []) if (printing.octgnid) out.set(printing.octgnid, card.code);
-    }
-  }
-  return out;
 }
 
 // The catalog card a Hall of Beorn printing is: its RingsDB id when that is a card of the same name (a reprint in a
@@ -258,7 +248,7 @@ export function loadPrebuiltDecks(raw: RawData, cards: readonly Card[], ruleEntr
   const byCode = new Map(cards.map((card) => [card.code, card]));
   const productNames = new Map(raw.packs.map((pack) => [pack.code, pack.name]));
   const dragnDecks = (parseJsonc(raw.dragnRaw.preBuiltDecks) as { preBuiltDecks: Record<string, unknown> }).preBuiltDecks;
-  const octgn = octgnCodes(raw);
+  const octgn = octgnIds(raw);
   const dragn = (id: string) => {
     const lists = { play: new Map<string, number>(), deck: new Map<string, number>(), side: new Map<string, number>() };
     const groups: Readonly<Record<string, Counts>> = { playerNPlay1: lists.play, playerNDeck: lists.deck, playerNSideboard: lists.side };
@@ -266,7 +256,7 @@ export function loadPrebuiltDecks(raw: RawData, cards: readonly Card[], ruleEntr
     if (!deck) throw new Error(`DragnCards has no deck ${id}`);
     for (const line of dragnDeckSchema.parse(deck).cards) {
       const group = groups[line.loadGroupId];
-      const code = octgn.get(line.databaseId);
+      const code = octgn.get(line.databaseId.toLowerCase());
       if (!group || !code) throw new Error(`DragnCards ${id}: ${line.databaseId} in ${line.loadGroupId} has no RingsDB code or group`);
       add(group, code, line.quantity);
     }

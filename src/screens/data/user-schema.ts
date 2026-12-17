@@ -76,6 +76,31 @@ export const standaloneGames = sqliteTable("standalone_games", {
   rebase: text("rebase", { mode: "json" }).$type<StoredJson | null>(),
 });
 
+// One row per online game this device plays (docs/architecture.md, Online session, The stored copy): the copy of the room's log that opens the table fast, and a little of what the Scenarios tab shows before the room answers. The room is the truth;
+// the row is a cache, written when the room accepted an entry and deleted when the game's run is written or the room is gone. `state` is `lobby`, `playing`, `over` or `stopped`. A backup carries the rows, and a restore leaves this device's own (KEPT_TABLES).
+export const onlineGames = sqliteTable("online_games", {
+  roomCode: text("room_code").primaryKey(),
+  scenarioId: text("scenario_id").notNull(),
+  mySeat: integer("my_seat").notNull(),
+  // The other player's public id and display name when the copy was last written; null while no one else sits.
+  otherPublicId: text("other_public_id"),
+  otherName: text("other_name"),
+  // The StoredCopy as JSON (src/campaign/online/session/copy-json.ts).
+  copy: text("copy", { mode: "json" }).$type<StoredJson>().notNull(),
+  state: text("state").notNull(),
+  // Whose decision the table waited for when the row was last written: 1 the player's own, 0 the other's, null when not known (a lobby).
+  myTurn: integer("my_turn"),
+  // The player's prepared answer for the next question (play/store/prepared.ts, `preparedJson`), kept so an app restart does not lose it; null for none. Cleared when the game ends or stops.
+  prepared: text("prepared"),
+  // The last log number this device showed the player with the table in view (screens/online/since/): what "Since your last move" counts from. Null for a copy written before it existed, which counts as nothing missed.
+  shownN: integer("shown_n"),
+  // The table's recap for the Online tables list (screens/online/recap.ts, `recapJson`): the other player's last move and what the table asks, as words, written with each copy. Null for a copy with none.
+  recap: text("recap"),
+  // The thanks the other player gave after the game, as its id (protocol/after.ts): kept so the finished table's row can say it. Null for none, and for a row from before it existed.
+  thanked: text("thanked"),
+  updatedAt: integer("updated_at").notNull(),
+});
+
 // One row per stored booklet PDF. `path` is relative to the document directory (booklets/<id>.pdf), so the row survives
 // the system moving the app container. `lastPage` is 1-based.
 export const booklets = sqliteTable("booklets", {
@@ -137,6 +162,9 @@ export const runs = sqliteTable("runs", {
   setup: text("setup", { mode: "json" }).$type<StoredJson | null>(),
   // What happened in the game (src/campaign/run-facts/play-facts.ts) as one JSON value: null on a run written before 0013, and until the fold over the finished game's replay has run (run-facts.ts).
   play: text("play", { mode: "json" }).$type<StoredJson | null>(),
+  // The random key of the run's statistics report (src/screens/data/report-key.ts): 32 hex characters made on this device when the run is written, from nothing of the game. The stats row's key is its SHA-256 (stats/run-hash.ts),
+  // so no row names a run id, which holds the deal's seed and times. Null only on a row a test wrote: every migrated row has one (0016).
+  reportKey: text("report_key"),
 });
 
 // One row per feat earned (src/campaign/feats, docs/architecture.md, Persistence, Feats): the feat's id, the time the row was written and the run that earned it (null for a feat
@@ -146,6 +174,17 @@ export const feats = sqliteTable("feats", {
   id: text("id").primaryKey(),
   earnedAt: integer("earned_at").notNull(),
   runId: text("run_id"),
+});
+
+// The games a signed-out player's device reports to the stats server (src/screens/stats/queue.ts, docs/architecture.md, Statistics): one row for each run whose report is waiting (`acceptedAt` and `droppedAt` null), was accepted
+// (the time) or will never be sent (`droppedAt`: the run gives no row, or the server refused it; the row stays so the run is not queued again at the next launch). It holds a run id and times, and for a run an Undo took back
+// that report key (`reportKey`), kept so the game that finishes again under the same run id is the same row on the server (run-reports.ts). Turning reports off deletes the waiting rows. No foreign key: a restore can drop
+// a run and leave its row, which the next flush removes.
+export const runReports = sqliteTable("run_reports", {
+  runId: text("run_id").primaryKey(),
+  acceptedAt: integer("accepted_at"),
+  droppedAt: integer("dropped_at"),
+  reportKey: text("report_key"),
 });
 
 export const meta = sqliteTable(

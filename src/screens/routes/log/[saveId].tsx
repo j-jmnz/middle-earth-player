@@ -35,6 +35,7 @@ import { seatLabel } from "../../data/seats";
 import { carryTable } from "../../campaign/carry-words";
 import { useWords } from "../../../ui/words";
 import { Text, TextInput } from "../../../ui/text";
+import { RingLoader } from "../../kit/ring-loader";
 
 // A rule between the log's rows: a faint line of the ink, as on the printed sheet.
 const RULE = 0.28;
@@ -119,7 +120,7 @@ export default function Log() {
     setEdited(null);
   }
   const back = <NavBar onBack={() => { saveNotes(); goBack(router, save ? { pathname: "/path/[saveId]", params: { saveId: save.id } } : "/"); }} backTestID="log-back" backLabel={w.navPath} right={save ? <IconButton icon="lore" label={w.a11yOpenBooklet} testID="booklet-open" onPress={() => router.push({ pathname: "/booklet/[id]", params: bookletParams(save.campaignId) })} /> : undefined} />;
-  if (!loaded) return <Screen testID="log" scene="ember">{back}<BodyText tone="muted">{w.briefingLoading}</BodyText></Screen>;
+  if (!loaded) return <Screen testID="log" scene="ember">{back}<View className="mt-10"><RingLoader label={w.briefingLoading} /></View></Screen>;
   const campaign = save ? campaignOf(save.campaignId) : null;
   if (!save || !campaign) {
     return (

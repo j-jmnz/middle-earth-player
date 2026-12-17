@@ -1,0 +1,102 @@
+// The configuration of a table made before its game is known (docs/architecture.md, Online session, The configuration).
+import Database from "better-sqlite3";
+import { drizzle } from "drizzle-orm/better-sqlite3";
+import { describe, expect, it } from "vitest";
+
+import { EFFECTS } from "../../effects/index.ts";
+import { loadCampaign, loadScenario } from "../../../scripts/data/load-scenarios.ts";
+import { temporaryCatalog } from "../../../test/harness/temp-catalog.ts";
+import { dealtCodes, loadWorld } from "../world.ts";
+import { resumeStandalone } from "../standalone.ts";
+import { handOverGame } from "./hand-over.ts";
+import { freshActive } from "./session/base.ts";
+
+import { codesOfFace, countedCards, faceOf } from "./deck.ts";
+import { ENGINE_VERSION } from "../../rules/engine/version.ts";
+import { ONLINE_DECK_ID, onlineConfig, onlineLoadout, openSpecOf } from "./config.ts";
+import type { RoomView } from "./protocol/index.ts";
+
+const deck = { heroes: ["01001"], deck: ["01020"], side: [], ringBearer: null };
+
+describe("the configuration of an online table", () => {
+  it("holds an empty context, no scenario and this build's engine until a deal", () => {
+    const config = onlineConfig({ worldFor: () => null, nonce: "n" });
+    expect(config.expected).toEqual({ scenarioId: "", seatCount: 2 });
+    expect(config.stamp).toEqual({ engine: ENGINE_VERSION, world: 0 });
+  });
+
+  it("carries the host's open spec and nothing for a guest", () => {
+    const spec = openSpecOf("a-shadow-of-the-past", "Normal", { openHands: false, spectators: false });
+    expect(onlineConfig({ worldFor: () => null, nonce: "n", openSpec: spec }).openSpec).toEqual(spec);
+    expect(onlineConfig({ worldFor: () => null, nonce: "n" }).openSpec).toBeUndefined();
+  });
+
+  it("learns the scenario from the room's picture with the deal, and cannot deal a deck that is not one or a scenario this device lacks", () => {
+    const asked: string[] = [];
+    const config = onlineConfig({ worldFor: (id) => (asked.push(id), null), nonce: "n" });
+    expect(() => config.open({ decks: [{ no: 1 }, deck], seed: 1 }, null)).toThrow("not one this app can deal");
+    expect(() => config.open({ decks: [deck, deck], seed: 1 }, { scenarioId: "the-hunt-for-gollum", difficulty: "Nightmare" } as RoomView)).toThrow("not on this device");
+    expect(asked).toEqual(["the-hunt-for-gollum"]);
+    expect(config.expected.scenarioId).toBe("the-hunt-for-gollum");
+  });
+
+  it("takes the scenario and difficulty of a table opened from a stored copy from the copy's name of the game, and the room's picture wins when there is one", () => {
+    const asked: string[] = [];
+    const config = onlineConfig({ worldFor: (id) => (asked.push(id), null), nonce: "n" });
+    expect(() => config.open({ decks: [deck, deck], seed: 1 }, null, { scenarioId: "the-hunt-for-gollum", difficulty: "Nightmare" })).toThrow("not on this device");
+    expect(config.expected.scenarioId).toBe("the-hunt-for-gollum");
+    expect(() => config.open({ decks: [deck, deck], seed: 1 }, { scenarioId: "a-shadow-of-the-past", difficulty: "Easy" } as RoomView, { scenarioId: "the-hunt-for-gollum", difficulty: "Nightmare" })).toThrow("not on this device");
+    expect(asked).toEqual(["the-hunt-for-gollum", "a-shadow-of-the-past"]);
+  });
+
+  it("makes the loadout of two decks with the first seat's Ring-bearer", () => {
+    const loadout = onlineLoadout("a-shadow-of-the-past", "Easy", [{ ...deck, ringBearer: "09001" }, deck]);
+    expect(loadout.ringBearer).toBe("09001");
+    expect(loadout.seats.map((seat) => seat.heroes)).toEqual([["01001"], ["01001"]]);
+  });
+
+  it("deals two decks that no saved deck holds on a real world, and holds the game it dealt", () => {
+    const campaign = loadCampaign();
+    const catalog = drizzle(new Database(temporaryCatalog(), { readonly: true }));
+    const stealth = campaign.starterDecks.find((entry) => entry.id === "stealth-and-steadfastness");
+    const wisdom = campaign.starterDecks.find((entry) => entry.id === "wisdom-and-wizardry");
+    const asDeck = (starter: typeof stealth, ringBearer: string | null) => ({
+      heroes: starter?.rows.filter((row) => row.type === "hero").map((row) => row.code) ?? [],
+      deck: starter?.rows.filter((row) => row.type !== "hero").flatMap((row) => Array.from({ length: row.count }, () => row.code)) ?? [],
+      side: [],
+      ringBearer,
+    });
+    const decks: [ReturnType<typeof asDeck>, ReturnType<typeof asDeck>] = [asDeck(stealth, "141001"), asDeck(wisdom, null)];
+    const codes = decks.flatMap((one) => [...one.heroes, ...one.deck, ...(one.ringBearer ? [one.ringBearer] : [])]);
+    const config = onlineConfig({ worldFor: (id) => loadWorld(catalog, campaign, loadScenario(id), EFFECTS, codes), nonce: "n" });
+    const state = config.open({ decks, seed: 7 }, { scenarioId: "a-shadow-of-the-past", difficulty: "Normal" } as RoomView);
+    expect(state.seatCount).toBe(2);
+    expect(config.dealt()?.loadout.seats.map((seat) => seat.deckId)).toEqual([ONLINE_DECK_ID, ONLINE_DECK_ID]);
+
+    // The game one device keeps when the room closes opens as a two-handed standalone game (hand-over.ts).
+    const dealt = config.dealt();
+    expect(dealt).not.toBeNull();
+    if (!dealt) return;
+    const game = handOverGame({ code: "r", campaignId: campaign.id, loadout: dealt.loadout, active: freshActive(config, 7) });
+    const world = loadWorld(catalog, campaign, loadScenario("a-shadow-of-the-past"), EFFECTS, dealtCodes(game.loadout));
+    expect(resumeStandalone(game, world).ok).toBe(true);
+  });
+  it("lists the deck's cards with their copies in a face only at a table with Open hands on", () => {
+    const campaign = loadCampaign();
+    const catalog = drizzle(new Database(temporaryCatalog(), { readonly: true }));
+    const stealth = campaign.starterDecks.find((entry) => entry.id === "stealth-and-steadfastness");
+    const heroes = stealth?.rows.filter((row) => row.type === "hero").map((row) => row.code) ?? [];
+    const cards = stealth?.rows.filter((row) => row.type !== "hero").flatMap((row) => Array.from({ length: row.count }, () => row.code)) ?? [];
+    const own = { heroes, deck: cards, side: [], ringBearer: "141001" };
+    const world = loadWorld(catalog, campaign, loadScenario("a-shadow-of-the-past"), EFFECTS, [...heroes, ...cards, "141001"]);
+    const closed = faceOf(world, 0, own);
+    expect(closed.cards).toBeUndefined();
+    const open = faceOf(world, 0, own, true);
+    expect(open.cards).toEqual(countedCards(cards));
+    expect(open.cards?.reduce((sum, [, copies]) => sum + copies, 0)).toBe(cards.length);
+    expect({ ...open, cards: undefined }).toEqual({ ...closed, cards: undefined });
+    expect(faceOf(world, 0, { ...own, deck: [...cards].reverse() }, true)).toEqual(open);
+    expect(codesOfFace(open)).toEqual(expect.arrayContaining(cards));
+    expect(codesOfFace(closed)).not.toEqual(expect.arrayContaining(cards));
+  });
+});

@@ -13,7 +13,7 @@ import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { frameScope, refCard } from "../../interpret/amounts.ts";
 import { lastPicked, pickedList, seatOf } from "../../interpret/player-verbs.ts";
-import { attachmentHostIds } from "../../player/attach.ts";
+import { playPlaces, putUnattached } from "../attachments/play.ts";
 import { askTarget } from "../../windows/choices.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import { effectData } from "../encounter/moves.ts";
@@ -64,7 +64,7 @@ export function engageEnemyWithSeat(state: ScenarioState, enemyId: string, seat:
   return queueEvent(updateCard(moveCard(state, enemy.id, { zone: "engaged", seat }), enemy.id, { controller: seat }), { trigger: "engaged", seat, subject: enemy.id });
 }
 
-// Whether a captured card can be put into play: an ally or a hero, or an attachment its owner has a host for.
+// Whether a captured card can be put into play: an ally or a hero, or an attachment its owner has a host or a place for (playPlaces).
 export function playable(state: ScenarioState, id: string, ctx: ReduceContext): boolean {
   const card = state.cards[id];
   // A card rescued into a hand has no captured owner any more: its player controls it (mec108.captured-cards).
@@ -72,7 +72,7 @@ export function playable(state: ScenarioState, id: string, ctx: ReduceContext): 
   if (!card || owner == null || state.seats[owner]?.eliminated) return false;
   const type = printedOf(ctx.cards, card.code).type;
   if (type === "ally" || type === "hero") return true;
-  return type === "attachment" && attachmentHostIds(state, owner, card.code, ctx).length > 0;
+  return type === "attachment" && playPlaces(state, owner, card.code, ctx, { guarded: false }).length > 0;
 }
 
 // PutCapturedIntoPlay: the last card picked goes into play at no cost under its owner. An attachment goes on a hero (or character) of its owner: the owner chooses when there are several.
@@ -90,12 +90,14 @@ export function putCapturedIntoPlay(state: ScenarioState, focus: Focus, ctx: Red
     const entered = updateCard(moveCard(state, id, { zone: "play", seat: owner }), id, { face: "up" });
     return queueEvent(entered, { trigger: "enteredPlay", seat: owner, cardId: id });
   }
-  const hosts = attachmentHostIds(state, owner, card.code, ctx);
+  // A host card, or the place of a card put onto no card: a threat dial, a play area, the staging area (playPlaces).
+  const hosts = playPlaces(state, owner, card.code, ctx, { guarded: false });
   const host = hosts.length === 1 ? hosts[0] : focus.chosen != null && hosts.includes(focus.chosen) ? focus.chosen : undefined;
   if (!host) {
     if (!effectData(state)) return { ...state, failure: "Choosing the host of a captured card needs a choice, and no effect is asking" };
     return askTarget(state, { instruction, seat: owner, chosen: null, cause: currentCause(steps, UNATTRIBUTED) }, hosts);
   }
+  if (!state.cards[host]) return putUnattached(updateCard(state, id, { face: "up" }), id, host, owner);
   const hostCard = state.cards[host];
   const placed = attachTo(updateCard(moveCard(state, id, { zone: "attached" }), id, { face: "up", controller: hostCard?.controller ?? owner }), id, host);
   return queueEvent(placed, { trigger: "enteredPlay", seat: owner, cardId: id });

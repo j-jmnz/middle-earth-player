@@ -1,0 +1,534 @@
+{
+  "Title": "The Nine are Abroad",
+  "Slug": "The-Nine-are-Abroad",
+  "Product": "The Nine are Abroad",
+  "Number": 2,
+  "QuestCards": [
+    {
+      "Title": "Search for the Nine",
+      "Slug": "Search-for-the-Nine-TNaA",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Nine-are-Abroad/Search-for-the-Nine-1A.png",
+        "Stats": {
+          "StageNumber": "1A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Setup: Assemble the Middle-earth Map. Place 1 progress token on the region that shares a Trait with the greatest number of heroes. This is your current region. Set Chief of the Nine aside, out of play. Put Shadows of Terror into play, Abroad side faceup. Choose a player to take control of D\u00FAnedain Tracker, Standard side faceup. If there are 2 or more groups, flip it to the Epic side, and familiarize yourself with the treachery called The Nine Are Abroad. Each player searches the encounter deck for a non-unique location and reveals it. Shuffle the encounter deck.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Nine-are-Abroad/Search-for-the-Nine-1B.png",
+        "Stats": {
+          "StageNumber": "1B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Forced: After placing a third resource token on a region, remove 3 resource tokens from it. Then, shuffle the encounter discard pile into the encounter deck and discard cards until a Nazg\u00FBl enemy is discarded and place it on that region. Tell each other group to search their encounter deck and discard pile for the same enemy, place it on their copy of that region, and shuffle their encounter deck. Do not trigger the \u201Cwhen revealed\u201D effects on these enemies.\nWhen the number of Nazg\u00FBl enemies in play matches the number of groups, advance to stage 2A at the end of the current phase.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "CardSet": "The Nine are Abroad",
+      "EncounterInfo": {
+        "EncounterSet": "The Nine are Abroad",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [],
+        "StageNumber": 1,
+        "StageLetter": "A"
+      },
+      "Number": 11,
+      "Quantity": 1,
+      "Artist": "Unknown",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "To Mordor We Will Send Them",
+      "Slug": "To-Mordor-We-Will-Send-Them-TNaA",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Nine-are-Abroad/To-Mordor-We-Will-Send-Them-2A.png",
+        "Stats": {
+          "StageNumber": "2A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Remove all resource tokens from each region. Flip Shadows of Terror over, Found side faceup. Attach the set aside Chief of the Nine objective to the Nazg\u00FBl enemy that entered play last. That enemy is \u201Cthe Witch-king\u201D. If there are other groups, take a moment to strategize with them about who will handle each Nazg\u00FBl enemy.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "The rumors were true! The dreaded Witch-king of Angmar once again walks Middle-earth, driven by some fell purpose."
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Nine-are-Abroad/To-Mordor-We-Will-Send-Them-2B.png",
+        "Stats": {
+          "StageNumber": "2B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When calculating the remaining hit points of a Nazg\u00FBl enemy, add up all damage on each copy of that enemy among all groups.\nForced: When you would investigate rumors, each player draws 1 card instead.\nIf there are no Nazg\u00FBl enemies in play, the players win the game.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "The Nazg\u00FBl cannot be allowed to pursue their aims unhindered. You must disrupt their plans and send them back to their master."
+      },
+      "CardSet": "The Nine are Abroad",
+      "EncounterInfo": {
+        "EncounterSet": "The Nine are Abroad",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [],
+        "StageNumber": 2,
+        "StageLetter": "A"
+      },
+      "Number": 12,
+      "Quantity": 1,
+      "Artist": "Turbine",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    }
+  ],
+  "ScenarioCards": [
+    {
+      "EncounterSet": "Region",
+      "Title": "Arnor",
+      "Slug": "Arnor-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Region",
+      "Title": "Enedwaith",
+      "Slug": "Enedwaith-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Region",
+      "Title": "Eriador",
+      "Slug": "Eriador-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Region",
+      "Title": "Gondor",
+      "Slug": "Gondor-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Region",
+      "Title": "Harlindon",
+      "Slug": "Harlindon-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Region",
+      "Title": "Mirkwood",
+      "Slug": "Mirkwood-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Region",
+      "Title": "Rhovanion",
+      "Slug": "Rhovanion-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Region",
+      "Title": "Rohan",
+      "Slug": "Rohan-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Region",
+      "Title": "The Blue Mountains",
+      "Slug": "The-Blue-Mountains-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Region",
+      "Title": "The Outlands",
+      "Slug": "The-Outlands-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Agh Burzum-ishi Krimpatul",
+      "Slug": "Agh-Burzum-ishi-Krimpatul-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Anfalas Pillager",
+      "Slug": "Anfalas-Pillager-TNaA",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Ash Nazg Durbatul\u00FBk",
+      "Slug": "Ash-Nazg-Durbatuluk-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Ash Nazg Gimbatul",
+      "Slug": "Ash-Nazg-Gimbatul-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Ash Nazg Thrakatul\u00FBk",
+      "Slug": "Ash-Nazg-Thrakatuluk-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Barrow-wight",
+      "Slug": "Barrow-wight-TNaA",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Birds of Ill Omen",
+      "Slug": "Birds-of-Ill-Omen-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Charter the Dream-chaser",
+      "Slug": "Charter-the-Dream-chaser-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Chief of the Nine",
+      "Slug": "Chief-of-the-Nine-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "D\u00FAnedain Tracker (Epic)",
+      "Slug": "Dunedain-Tracker-Epic-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "D\u00FAnedain Tracker (Standard)",
+      "Slug": "Dunedain-Tracker-Standard-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Dunlending Warband",
+      "Slug": "Dunlending-Warband-TNaA",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Gladden Fields",
+      "Slug": "Gladden-Fields-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Icebay of Forochel",
+      "Slug": "Icebay-of-Forochel-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Johnny Goblin-fingers",
+      "Slug": "Johnny-Goblin-fingers-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Late for Tea",
+      "Slug": "Late-for-Tea-TNaA",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Lost in Goblin Town",
+      "Slug": "Lost-in-Goblin-Town-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Mordor",
+      "Slug": "Mordor-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Morgul Scout",
+      "Slug": "Morgul-Scout-TNaA",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Nameless Fear",
+      "Slug": "Nameless-Fear-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Old North-South Road",
+      "Slug": "Old-North-South-Road-TNaA",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Old P\u00FAkel Land",
+      "Slug": "Old-Pukel-Land-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Paths of the Dead",
+      "Slug": "Paths-of-the-Dead-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Pursuing Wargs",
+      "Slug": "Pursuing-Wargs-TNaA",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Rh\u00FBn",
+      "Slug": "Rhun-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Roaming Easterling",
+      "Slug": "Roaming-Easterling-TNaA",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Shadows of Terror (Abroad)",
+      "Slug": "Shadows-of-Terror-Abroad-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Shadows of Terror (Found)",
+      "Slug": "Shadows-of-Terror-Found-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "Shores of Belegaer",
+      "Slug": "Shores-of-Belegaer-TNaA",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "South Downs Troll",
+      "Slug": "South-Downs-Troll-TNaA",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "The Anduin River",
+      "Slug": "The-Anduin-River-TNaA",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "The Carrock",
+      "Slug": "The-Carrock-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "The Eighth Rider",
+      "Slug": "The-Eighth-Rider-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "The Fifth Rider",
+      "Slug": "The-Fifth-Rider-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "The First Rider",
+      "Slug": "The-First-Rider-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "The Fourth Rider",
+      "Slug": "The-Fourth-Rider-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "The Nine are Abroad (Treachery)",
+      "Slug": "The-Nine-are-Abroad-Treachery-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "The Ninth Rider",
+      "Slug": "The-Ninth-Rider-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "The Second Rider",
+      "Slug": "The-Second-Rider-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "The Seventh Rider",
+      "Slug": "The-Seventh-Rider-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "The Sixth Rider",
+      "Slug": "The-Sixth-Rider-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Nine are Abroad",
+      "Title": "The Third Rider",
+      "Slug": "The-Third-Rider-TNaA",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    }
+  ]
+}

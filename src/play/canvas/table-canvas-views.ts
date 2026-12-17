@@ -4,8 +4,9 @@
 import { useMemo } from "react";
 import { useStore } from "zustand";
 
-import { SPHERE_TINT } from "../../ui/icon-map.ts";
+import { SPHERE_TINT, sphereIcon, type IconName } from "../../ui/icon-map.ts";
 import type { CardSlot, LayoutViews, PileViews } from "../layout/layout.ts";
+import { handHidden } from "../store/peek.ts";
 import { PILES, TABLE_ZONES, pileSelector, secondPilesOf, victoryPileSelector, zoneSelector, type BasePileId, type PileView, type ZoneFacts, type ZoneId } from "../store/selectors.ts";
 import type { TableCanvasProps } from "./table-canvas-types.ts";
 import { tableTokens, type TableTokens } from "../../ui/tokens.ts";
@@ -20,7 +21,7 @@ export function useViews(store: TableCanvasProps["store"], seat: number, facts: 
   const uncharted = useMemo(() => pileSelector("unchartedDeck", seat), [seat]);
   const grotto = useMemo(() => pileSelector("grottoDeck", seat), [seat]);
   // The Evil Creatures pair and the Caves deck (Ered Mithrin), only while the game has dealt them; shared, so a peek leaves them too.
-  const wilderland = useMemo(() => ({ evilDeck: pileSelector("evilCreaturesDeck", seat), evilDiscard: pileSelector("evilCreaturesDiscard", seat), caves: pileSelector("cavesDeck", seat), harad: pileSelector("haradDeck", seat), orcs: pileSelector("angmarOrcDeck", seat), powerOfMordor: pileSelector("powerOfMordorDeck", seat), investigation: pileSelector("investigationDeck", seat), sack: pileSelector("sackDeck", seat), balrogDeck: pileSelector("balrogDeck", seat), balrogDiscard: pileSelector("balrogDiscard", seat), ravenDeck: pileSelector("ravenDeck", seat), ravenDiscard: pileSelector("ravenDiscard", seat), smaugDeck: pileSelector("smaugDeck", seat), smaugDiscard: pileSelector("smaugDiscard", seat) }), [seat]);
+  const wilderland = useMemo(() => ({ evilDeck: pileSelector("evilCreaturesDeck", seat), evilDiscard: pileSelector("evilCreaturesDiscard", seat), caves: pileSelector("cavesDeck", seat), harad: pileSelector("haradDeck", seat), orcs: pileSelector("angmarOrcDeck", seat), powerOfMordor: pileSelector("powerOfMordorDeck", seat), investigation: pileSelector("investigationDeck", seat), sack: pileSelector("sackDeck", seat), sharkey: pileSelector("sharkeyDeck", seat), balrogDeck: pileSelector("balrogDeck", seat), balrogDiscard: pileSelector("balrogDiscard", seat), ravenDeck: pileSelector("ravenDeck", seat), ravenDiscard: pileSelector("ravenDiscard", seat), smaugDeck: pileSelector("smaugDeck", seat), smaugDiscard: pileSelector("smaugDiscard", seat) }), [seat]);
   // The victory display, shared by the seats, drawn only while a card is in it.
   const victoryOf = useMemo(() => victoryPileSelector(facts.pointsOf ?? noPoints), [facts]);
   const questStage = useStore(store, (state) => zones.questStage(state.game));
@@ -29,7 +30,10 @@ export function useViews(store: TableCanvasProps["store"], seat: number, facts: 
   const secondActiveLocation = useStore(store, (state) => zones.secondActiveLocation(state.game));
   const engaged = useStore(store, (state) => zones.engaged(state.game));
   const play = useStore(store, (state) => zones.play(state.game));
-  const hand = useStore(store, (state) => zones.hand(state.game));
+  const dealtHand = useStore(store, (state) => zones.hand(state.game));
+  // At an online table the other player's hand is drawn only while the table's Open hands option is on (`handHidden`); a peek at their dial otherwise shows their area and not their cards.
+  const hideHand = useStore(store, (state) => handHidden(state.mySeat, seat, state.openHands, state.spectating));
+  const hand = useMemo(() => (hideHand ? { ...dealtHand, entries: [] } : dealtHand), [hideHand, dealtHand]);
   const deck = useStore(store, (state) => pileOf.deck(state.game));
   const discard = useStore(store, (state) => pileOf.discard(state.game));
   const encounterDeck = useStore(store, (state) => pileOf.encounterDeck(state.game));
@@ -52,13 +56,14 @@ export function useViews(store: TableCanvasProps["store"], seat: number, facts: 
   const smaugDeck = useStore(store, (state): PileView | null => (secondPilesOf(state.game).includes("smaugDeck") ? wilderland.smaugDeck(state.game) : null));
   const smaugDiscard = useStore(store, (state): PileView | null => (secondPilesOf(state.game).includes("smaugDiscard") ? wilderland.smaugDiscard(state.game) : null));
   const sackDeck = useStore(store, (state): PileView | null => (secondPilesOf(state.game).includes("sackDeck") ? wilderland.sack(state.game) : null));
+  const sharkeyDeck = useStore(store, (state): PileView | null => (secondPilesOf(state.game).includes("sharkeyDeck") ? wilderland.sharkey(state.game) : null));
   const victory = useStore(store, (state) => victoryOf(state.game));
   return useMemo(
     () => ({
       views: { questStage, staging, activeLocation, secondActiveLocation, engaged, play, hand },
-      piles: { deck, discard, encounterDeck, encounterDiscard, ...(corsairDeck ? { corsairDeck } : {}), ...(corsairDiscard ? { corsairDiscard } : {}), ...(unchartedDeck ? { unchartedDeck } : {}), ...(grottoDeck ? { grottoDeck } : {}), ...(evilCreaturesDeck ? { evilCreaturesDeck } : {}), ...(evilCreaturesDiscard ? { evilCreaturesDiscard } : {}), ...(balrogDeck ? { balrogDeck } : {}), ...(balrogDiscard ? { balrogDiscard } : {}), ...(ravenDeck ? { ravenDeck } : {}), ...(ravenDiscard ? { ravenDiscard } : {}), ...(cavesDeck ? { cavesDeck } : {}), ...(angmarOrcDeck ? { angmarOrcDeck } : {}), ...(powerOfMordorDeck ? { powerOfMordorDeck } : {}), ...(investigationDeck ? { investigationDeck } : {}), ...(haradDeck ? { haradDeck } : {}), ...(smaugDeck ? { smaugDeck } : {}), ...(smaugDiscard ? { smaugDiscard } : {}), ...(sackDeck ? { sackDeck } : {}), ...(victory ? { victory } : {}) },
+      piles: { deck, discard, encounterDeck, encounterDiscard, ...(corsairDeck ? { corsairDeck } : {}), ...(corsairDiscard ? { corsairDiscard } : {}), ...(unchartedDeck ? { unchartedDeck } : {}), ...(grottoDeck ? { grottoDeck } : {}), ...(evilCreaturesDeck ? { evilCreaturesDeck } : {}), ...(evilCreaturesDiscard ? { evilCreaturesDiscard } : {}), ...(balrogDeck ? { balrogDeck } : {}), ...(balrogDiscard ? { balrogDiscard } : {}), ...(ravenDeck ? { ravenDeck } : {}), ...(ravenDiscard ? { ravenDiscard } : {}), ...(cavesDeck ? { cavesDeck } : {}), ...(angmarOrcDeck ? { angmarOrcDeck } : {}), ...(powerOfMordorDeck ? { powerOfMordorDeck } : {}), ...(investigationDeck ? { investigationDeck } : {}), ...(haradDeck ? { haradDeck } : {}), ...(smaugDeck ? { smaugDeck } : {}), ...(smaugDiscard ? { smaugDiscard } : {}), ...(sackDeck ? { sackDeck } : {}), ...(sharkeyDeck ? { sharkeyDeck } : {}), ...(victory ? { victory } : {}) },
     }),
-    [questStage, staging, activeLocation, secondActiveLocation, engaged, play, hand, deck, discard, encounterDeck, encounterDiscard, corsairDeck, corsairDiscard, unchartedDeck, grottoDeck, evilCreaturesDeck, evilCreaturesDiscard, balrogDeck, balrogDiscard, ravenDeck, ravenDiscard, cavesDeck, haradDeck, angmarOrcDeck, powerOfMordorDeck, investigationDeck, smaugDeck, smaugDiscard, sackDeck, victory],
+    [questStage, staging, activeLocation, secondActiveLocation, engaged, play, hand, deck, discard, encounterDeck, encounterDiscard, corsairDeck, corsairDiscard, unchartedDeck, grottoDeck, evilCreaturesDeck, evilCreaturesDiscard, balrogDeck, balrogDiscard, ravenDeck, ravenDiscard, cavesDeck, haradDeck, angmarOrcDeck, powerOfMordorDeck, investigationDeck, smaugDeck, smaugDiscard, sackDeck, sharkeyDeck, victory],
   );
 }
 
@@ -67,6 +72,14 @@ export function useViews(store: TableCanvasProps["store"], seat: number, facts: 
 export function sphereRing(sphere: string | null, t: TableTokens = tableTokens): string | null {
   const tint = sphere ? SPHERE_TINT[sphere] : undefined;
   return tint && tint !== "faint" ? t[tint] : null;
+}
+
+/** What the resource token of a card with a sphere (a hero, an ally) says of it: the ring's colour (null for neutral) and the sphere's glyph, drawn on the coin so the sphere does not rest on colour alone. Null for a card with no sphere icon (a location's time counters). */
+export type ResourceMark = { ring: string | null; glyph: IconName };
+
+export function resourceMark(sphere: string | null, t: TableTokens = tableTokens): ResourceMark | null {
+  const glyph = sphereIcon(sphere);
+  return glyph ? { ring: sphereRing(sphere, t), glyph } : null;
 }
 
 /** A card whose progress is past its quest points says the count in its strip and wears no progress token (stripText). */

@@ -12,21 +12,175 @@
       }
     ],
     "default_member_permissions": "8192",
-    "contexts": [0],
-    "integration_types": [0]
+    "contexts": [
+      0
+    ],
+    "integration_types": [
+      0
+    ]
   },
   {
     "name": "feats",
     "type": 1,
     "description": "See your earned feats and achievements, and show them in #feats",
-    "contexts": [0],
-    "integration_types": [0]
+    "contexts": [
+      0
+    ],
+    "integration_types": [
+      0
+    ]
   },
   {
     "name": "Create GitHub issue",
     "type": 3,
     "default_member_permissions": "8192",
-    "contexts": [0],
-    "integration_types": [0]
+    "contexts": [
+      0
+    ],
+    "integration_types": [
+      0
+    ]
+  },
+  {
+    "name": "ban",
+    "description": "Ban a player from chat or from online play",
+    "options": [
+      {
+        "name": "public_id",
+        "description": "The player's public id, from the report",
+        "type": 3,
+        "required": true
+      },
+      {
+        "name": "scope",
+        "description": "What the ban closes",
+        "type": 3,
+        "required": true,
+        "choices": [
+          {
+            "name": "chat",
+            "value": "chat"
+          },
+          {
+            "name": "online play",
+            "value": "play"
+          }
+        ]
+      },
+      {
+        "name": "reason",
+        "description": "The reason the player reads",
+        "type": 3,
+        "required": true,
+        "choices": [
+          {
+            "name": "abuse",
+            "value": "abuse"
+          },
+          {
+            "name": "hate",
+            "value": "hate"
+          },
+          {
+            "name": "threat",
+            "value": "threat"
+          },
+          {
+            "name": "privacy",
+            "value": "privacy"
+          },
+          {
+            "name": "spam",
+            "value": "spam"
+          },
+          {
+            "name": "minor",
+            "value": "minor"
+          },
+          {
+            "name": "other",
+            "value": "other"
+          }
+        ]
+      },
+      {
+        "name": "days",
+        "description": "How many days. Leave out for a ban with no end",
+        "type": 10,
+        "required": false,
+        "min_value": 0.04
+      },
+      {
+        "name": "text",
+        "description": "A short sentence the player reads with the reason",
+        "type": 3,
+        "required": false,
+        "max_length": 200
+      }
+    ],
+    "type": 1,
+    "default_member_permissions": "8192",
+    "contexts": [
+      0
+    ],
+    "integration_types": [
+      0
+    ]
+  },
+  {
+    "name": "unban",
+    "description": "Lift the bans of a player that run now",
+    "options": [
+      {
+        "name": "public_id",
+        "description": "The player's public id, from the report",
+        "type": 3,
+        "required": true
+      },
+      {
+        "name": "scope",
+        "description": "Lift one scope only",
+        "type": 3,
+        "required": false,
+        "choices": [
+          {
+            "name": "chat",
+            "value": "chat"
+          },
+          {
+            "name": "online play",
+            "value": "play"
+          }
+        ]
+      }
+    ],
+    "type": 1,
+    "default_member_permissions": "8192",
+    "contexts": [
+      0
+    ],
+    "integration_types": [
+      0
+    ]
+  },
+  {
+    "name": "reset-name",
+    "description": "Clear a player's display name so they pick another",
+    "options": [
+      {
+        "name": "public_id",
+        "description": "The player's public id, from the report",
+        "type": 3,
+        "required": true
+      }
+    ],
+    "type": 1,
+    "default_member_permissions": "8192",
+    "contexts": [
+      0
+    ],
+    "integration_types": [
+      0
+    ]
   }
 ]

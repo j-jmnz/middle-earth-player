@@ -1,0 +1,2893 @@
+{
+  "campaign": "alep-standalone-scenarios",
+  "conventions": [
+    "One entry per code and side. Side A is the front, side B the back of a double-sided card; a shadow effect is a line of side A.",
+    "lines are the ability text of the text box in print order, one ability per line: no title, traits, stats, flavor text, or Victory line. Keyword lines (Surge., Hide 2.) stay.",
+    "Icons are written as the words Hall of Beorn uses (Willpower, Attack, Defense, Threat, Lore, Fellowship). Apostrophes are straight.",
+    "A printed typo is written corrected in lines, and the printed wording is kept under misprints.",
+    "inert lists line numbers that need no effect record, with the reason. A line that is only keywords the engine reads is owned by the keyword."
+  ],
+  "entries": [
+    {
+      "code": "500001",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1oDYVq4SNHPvXA5lVRZXkrSu1pi9_Ebon&export=download&confirm=t",
+        "sha256": "d77cff8fdd7a2ad0e2dc6bdf24f9d74fb8ebf0dc1b486042d9bd40afb2c57da5"
+      },
+      "lines": [
+        "Setup: Create the Sharkey deck (see insert). Set Saruman, Brandywine Gate, Three-farthing Stone, and each encounter side quest aside, out of play. Shuffle the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500001",
+      "side": "B",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=111ZZJsEd_vtWTSOJFd0CvSVjqn7aZuis&export=download&confirm=t",
+        "sha256": "497c777b446e97ec236450c17557cb74b25f11e71fc1fb14b2e38b7afa0f919c"
+      },
+      "lines": [
+        "Action: Exhaust a non-Fellowship hero and discard a resource token from its pool. Then, add 2 resource tokens to the set-aside Saruman.",
+        "At the end of the planning phase, advance to the next quest stage."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500002",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1qfr6UYzLohANwlqV9z9kzJcTVIMazPSo&export=download&confirm=t",
+        "sha256": "60fa8bd2ca5ca19027ccb0eec718148bbea8fb0062692b5c3b1988f8c975c1bc"
+      },
+      "lines": [
+        "When Revealed: Make Brandywine Gate the active location and add Three-farthing Stone to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500002",
+      "side": "B",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1KIrl1s7OSfOI-swTl6BA_Vy4H77hX2Vm&export=download&confirm=t",
+        "sha256": "1a19747a34e5c05cad53a307f3ccd0277d4f71e07b6e79017304c694bcea6913"
+      },
+      "lines": [
+        "This stage cannot have more than 12 progress tokens on it.",
+        "Forced: At the end of the quest phase, if no progress was placed here as a result of questing successfully, the first player raises their threat by 3. If more than 3 progress was placed, each player engaged with 2 or more Shirriff enemies may discard 1 of them.",
+        "The players cannot advance while Three-farthing Stone is in play."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500003",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Kznxi2UmmZXwD0Rxk8pkH3pQ_y0v-HOX&export=download&confirm=t",
+        "sha256": "edb3e76fcbf78bd1264a672a57b5eb9431362755700b6c9ca508e91cbf45521d"
+      },
+      "lines": [
+        "When Revealed: Randomly select 3 of the set-aside non-Doom side quests and put them into play (4 side quests instead if there are 3 or 4 players)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500003",
+      "side": "B",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=18Aq4SM-r51Sai4P_MPCntbAli0hga5En&export=download&confirm=t",
+        "sha256": "d659e2737696d03868df259c3434984150cbdf53b984ff32b803915fb79e2c29"
+      },
+      "lines": [
+        "Forced: After a side quest is defeated, search the encounter deck and discard pile for a Shirriff enemy and add it to the staging area. Shuffle the encounter deck.",
+        "Forced: At the end of the round, place 1 resource token here and raise each player's threat by the total number of resource tokens here. Then, the players may choose to advance to the next quest stage."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500004",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1pwqgPH1I3bKPRlVx_AMYIJtP1V3xaVsD&export=download&confirm=t",
+        "sha256": "a9d26f4d87334fc220e0e2711e3acf3ed53f6db304914c4071bd6ebe745b1599"
+      },
+      "lines": [
+        "When Revealed: Shuffle the encounter discard pile into the encounter deck. Remove each Shirriff enemy in play and in the encounter deck from the game. The first player searches the encounter deck and victory display for 1 copy of Gang of Ruffians and engages it. Then, each player not engaged with a Ruffian enemy searches the encounter deck for a Ruffian enemy and engages it. Shuffle the encounter deck. Discard cards from the encounter deck until X enemies are discarded, and add those enemies to the staging area. X is the number of encounter side quests in play. Then, remove those side quests from the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500004",
+      "side": "B",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1s7EQlmo7AgGwqlBrYvQydTlDjAMb8d7b&export=download&confirm=t",
+        "sha256": "1825b1702a49f5e0f8c74fc8e2556b22a6ea293e0232d83490623e0f745ef387"
+      },
+      "lines": [
+        "While any Ruffian enemy in play has any remaining hit points, all Ruffian enemies gain indestructible.",
+        "If there are no enemies in play, advance to the next quest stage."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500005",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1lw00oCWjwQ_ua_maPxpyl4IENgsLDaeK&export=download&confirm=t",
+        "sha256": "480eaf0e3326676918cf5a8a6a6dacf94832e778f8d4d7dff080771d71cee7ad"
+      },
+      "lines": [
+        "When Revealed: If it is the combat phase, end the phase. Add Saruman and Gríma's Choice to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500005",
+      "side": "B",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1cEOkXrsGlKQCUtAvvXcHXJaT0aI_A-by&export=download&confirm=t",
+        "sha256": "6ed28d12608a1a90d7d757b8a914257f87bd23d96fe2b543a3597d160927d4ce"
+      },
+      "lines": [
+        "X is 6 Per Player. This stage cannot have more progress than the number of resource tokens on Saruman.",
+        "Action: Exhaust a hero and discard 1 resource token from its pool to add 1 resource token to Saruman.",
+        "This stage cannot be defeated while Saruman is in play. When this stage is defeated, the players win the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500006",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=101cDypwpSfqrKu3SEBfd_8TPhbKJNpkk&export=download&confirm=t",
+        "sha256": "c37b38d5ccf575dcd4d79c9525dc0fd653e93ba8f12367b56773adbc9da52424"
+      },
+      "lines": [
+        "The first player gains control of Frodo Baggins.",
+        "Response: After Frodo Baggins is declared as a defender, spend 1 Fellowship resource to reduce your threat by the attacking enemy's Threat. Until the end of the round, that enemy cannot take damage.",
+        "If Frodo Baggins leaves play, the players lose the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500007",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1KtuOxN-__nsMLEZy_UdRAQhWIqFyEIMi&export=download&confirm=t",
+        "sha256": "85dcff8e9238b0ada73291cbcd16528c8cfcd8a76a417262189d6846961c5d2f"
+      },
+      "lines": [
+        "Immune to player card effects. Cannot be engaged. Sharkey card effects cannot be canceled.",
+        "Forced: At the end of the staging step, add 1 Per Player resource tokens to Saruman and reveal the top card of the Sharkey deck. Then, put the revealed card on the bottom of the Sharkey deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500008",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Fhc24uw8204JR37Nop_ZxahgRz-sUA8V&export=download&confirm=t",
+        "sha256": "6585f42054339e95f4592d3b2265b341ac64b247e949357f913508b2df498882"
+      },
+      "lines": [
+        "Immune to player card effects.",
+        "Forced: After Brandywine Gate is explored, each player searches the encounter deck for a Feather-capped Shirriff and engages it. Shuffle the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500009",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1AqjoXsnBM73JHmxKN37WsKDMOCYJqB1h&export=download&confirm=t",
+        "sha256": "74e688eff0bf1923a21985aa0631caa281b1ddc144a95a6fb68c2102c114ce46"
+      },
+      "lines": [
+        "X is 3 Per Player. Immune to player card effects. The players cannot travel here unless there are 12 progress tokens on Escorted \"Prisoners\".",
+        "Response: After Three-farthing Stone leaves play as an explored location, each player reduces their threat by 3."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500010",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1nY4HlCUDpunvpzU7qr0AmmwCHJASGmcA&export=download&confirm=t",
+        "sha256": "efd617d163946231124b71b6074a5d9c009428d2d55c9153ea148b2de6c805c8"
+      },
+      "lines": [
+        "When Revealed: Saruman makes an immediate attack against each player in turn order. Allies cannot defend against Saruman."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500011",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1JQXHsV3MFleXpfs30umtOiL4tIYR4XCh&export=download&confirm=t",
+        "sha256": "932c50c3be2fc9c4814e82290353915b02a247f647311ec6c8428b6745f1ae3f"
+      },
+      "lines": [
+        "When Revealed: Deal 1 damage to each exhausted character. Until the end of the round, characters cannot be healed."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500012",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1WBs-3JKWLM4BigJz0AvRXR1N-ufsjWK1&export=download&confirm=t",
+        "sha256": "e5e07de8d8296ad8181f81f22c66385b79b9a69cf251a40d01dfbc49bee1791e"
+      },
+      "lines": [
+        "When Revealed: Randomly select 1 ally controlled by each player, if able. Each player deals X damage to one of their heroes, where X is their chosen ally's Attack, then discards that ally. If a player controls no allies, that player instead discards all attachments from the hero they control with the most attachments."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500013",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZIqkcpowF78WbjSxcbP0Tr-bVo0YT4I9&export=download&confirm=t",
+        "sha256": "b301b6608721d70b694ffa17afd1ed2cba7b7b6bdc3e9c8ecfd8557c135051a2"
+      },
+      "lines": [
+        "When Revealed: Each player must choose: either raise your threat by 1 for each ally you control, or discard 2 allies you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500014",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1qApyJ9nS2tAL7zSI5_lCxl2HWdzF-Qpp&export=download&confirm=t",
+        "sha256": "0baa384d678e8496a10e15a3459fc48ef4c5ae88e366944e062852c55822a10c"
+      },
+      "lines": [
+        "When Revealed: Discard cards from the encounter deck until a location is discarded and add that location to the staging area. Deal X damage among characters in play. X is twice the number of locations in play (3 times the number of locations in play if there are 3 or more players)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500015",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1pZIkEK62z5jGJX-zYyimDZPHdmMnYy3I&export=download&confirm=t",
+        "sha256": "d27b843fb6376470bfd53830389df73f05be2c71e9534b9a927708ab64da065c"
+      },
+      "lines": [
+        "X is 3 Per Player. This stage cannot be chosen as the current quest while The Very Last Stroke has remaining quest points.",
+        "Forced: When this stage is defeated, discard Saruman from play."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500016",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1zU6CcmedU9wR9PYKCAZvO9K8B62MDCnR&export=download&confirm=t",
+        "sha256": "45fc783b9e301e897ed3f6ed4de91b9143201322f0c77f822059f42747ca3872"
+      },
+      "lines": [
+        "While Rouse the Cottons is the current quest, allies cannot commit to the quest.",
+        "Forced: When this quest is defeated, flip this card over and reveal it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500016",
+      "side": "B",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1G8_VYkj-WzDcBdDVBiyP2A2uYS4CHiJx&export=download&confirm=t",
+        "sha256": "3f7908b2574b8260d7d0c557c371260333c0144b6fb039ea3c265becdc8b5ad3"
+      },
+      "lines": [
+        "While attached, counts as a Condition attachment with the text: \"Attached card loses indestructible and the enemy card type and gains the ally card type with Willpower equal to its Threat. If either attached card or Roused Hobbits would leave play, remove both cards from the game.\"",
+        "When Revealed: Choose 1 player to take control of a Shirriff enemy engaged with them and attach Roused Hobbits to it (if there are no engaged Shirriff enemies, remove Roused Hobbits from the game)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500017",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=14nfDt4Fn5VzgR0UlDC8uIsN0ov-DveEE&export=download&confirm=t",
+        "sha256": "9eae13f7571cc15c0044a0f9efef283660b4c30d4e6dc600a4478093316a0567"
+      },
+      "lines": [
+        "Encounter Action: Engage a Ruffian enemy in the encounter discard pile. Any player may trigger this effect.",
+        "Response: After the first player destroys an enemy, place 2 progress here.",
+        "Forced: When this quest is defeated, flip this card over and reveal it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500017",
+      "side": "B",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1M34oJo5CCohm3RDsi37nk7MoEkTIsUmw&export=download&confirm=t",
+        "sha256": "39cecb9b813c47bc5cc0268c8ffdf0003c5d8e405ff7d524ea32401680728e28"
+      },
+      "lines": [
+        "While attached, counts as a Condition attachment with the text: \"Attached card loses indestructible and the enemy card type and gains the ally card type with Willpower equal to its Threat. If either attached card or Roused Hobbits would leave play, remove both cards from the game.\"",
+        "When Revealed: Choose 1 player to take control of a Shirriff enemy engaged with them and attach Roused Hobbits to it (if there are no engaged Shirriff enemies, remove Roused Hobbits from the game)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500018",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1nPcX_iy72I2kmxKAkMJKFPXLDQr8-8Su&export=download&confirm=t",
+        "sha256": "5a716f18e5b39b9c93aa9f22837d31d76830fa27879eaede01a4f1f24abc2fd1"
+      },
+      "lines": [
+        "Players cannot draw cards.",
+        "Action: Spend 1 Per Player resources as a group to place 3 progress on Set up Barriers.",
+        "Forced: When this quest is defeated, the first player discards all resources from each hero they control. Then, flip this card over and reveal it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500018",
+      "side": "B",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ORHlYjXOOkwBdwFLMac9H3B3IGOR_NE-&export=download&confirm=t",
+        "sha256": "553af63d099176cb4d71a25eb6b3d66418563ea41454de0f4d6dc548cfda9b5a"
+      },
+      "lines": [
+        "While attached, counts as a Condition attachment with the text: \"Attached card loses indestructible and the enemy card type and gains the ally card type with Willpower equal to its Threat. If either attached card or Roused Hobbits would leave play, remove both cards from the game.\"",
+        "When Revealed: Choose 1 player to take control of a Shirriff enemy engaged with them and attach Roused Hobbits to it (if there are no engaged Shirriff enemies, remove Roused Hobbits from the game)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500019",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1KOOFdNHewrka0qH51YqVTRGWwoP7jC0W&export=download&confirm=t",
+        "sha256": "d2df753a43e971f155beab4d1641e39a7e7453f7cbb1247884cbc9029b291398"
+      },
+      "lines": [
+        "X is 4 Per Player. While Muster the Tooks is the current quest, heroes cannot commit to the quest.",
+        "Forced: When this quest is defeated, flip this card over and reveal it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500019",
+      "side": "B",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1G75Kr0nUWDBK_RBn-D0TflwEHviwP-Xe&export=download&confirm=t",
+        "sha256": "88df7a21f2dc6d9608208ab5f373aa9996e4ac77fdae41278b4f233151407b1d"
+      },
+      "lines": [
+        "While attached, counts as a Condition attachment with the text: \"Attached card loses indestructible and the enemy card type and gains the ally card type with Willpower equal to its Threat. If either attached card or Roused Hobbits would leave play, remove both cards from the game.\"",
+        "When Revealed: Choose 1 player to take control of a Shirriff enemy engaged with them and attach Roused Hobbits to it (if there are no engaged Shirriff enemies, remove Roused Hobbits from the game)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500020",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=11eV_wjs7PiqAybqeDqpXEzoXdzwxLy3i&export=download&confirm=t",
+        "sha256": "6f476a611b2dd80ddce20c854b0e0a995c3b54ba7d2d1a297a23c630398ade3c"
+      },
+      "lines": [
+        "Forced: After a Gang of Ruffians is defeated, flip this card over and reveal it.",
+        "Forced: At the end of the quest phase, if no progress was placed on Ambush Sharkey's Men this round, search the encounter deck and discard pile for a Ruffian enemy and add it to the staging area. Shuffle the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500020",
+      "side": "B",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1nvTEZD-QI9lyP8TJuSISTDJbQ6lYWuEB&export=download&confirm=t",
+        "sha256": "7f2313c97b308f4e82e42b1937d924114ebf3c7362c63d6e33723a240dd70e3e"
+      },
+      "lines": [
+        "While attached, counts as a Condition attachment with the text: \"Attached card loses indestructible and the enemy card type and gains the ally card type with Willpower equal to its Threat. If either attached card or Roused Hobbits would leave play, remove both cards from the game.\"",
+        "When Revealed: Choose 1 player to take control of a Shirriff enemy engaged with them and attach Roused Hobbits to it (if there are no engaged Shirriff enemies, remove Roused Hobbits from the game)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500021",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1_RNXJ35rX_deanAUzUg3zsCuBhpWG6KV&export=download&confirm=t",
+        "sha256": "43a93b9911acd2796785923e2c86dea962aba880cfd736d693000cb502d985fd"
+      },
+      "lines": [
+        "Travel Action: Exhaust a hero you control to place 2 progress on Find the Gaffer. You cannot declare defenders or attackers this round. Any player may trigger this effect.",
+        "Forced: When this quest is defeated, flip this card over and reveal it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500021",
+      "side": "B",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1sq14Qbt1HzvPtsUatdDls38zlPSsjYbn&export=download&confirm=t",
+        "sha256": "a2cb27fca2227009fc63a6659774b0ed8314f5e4301ac5f5e982d58a09b02346"
+      },
+      "lines": [
+        "While attached, counts as a Condition attachment with the text: \"Attached card loses indestructible and the enemy card type and gains the ally card type with Willpower equal to its Threat. If either attached card or Roused Hobbits would leave play, remove both cards from the game.\"",
+        "When Revealed: Choose 1 player to take control of a Shirriff enemy engaged with them and attach Roused Hobbits to it (if there are no engaged Shirriff enemies, remove Roused Hobbits from the game)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500022",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1jWcMKgnzfZdn4zkvkprmG0v2GQjbq1PV&export=download&confirm=t",
+        "sha256": "8f7c90401a0c85822fb8b26b1ef05179d3153c783ed02180dd1ccb390e909b04"
+      },
+      "lines": [
+        "Cannot be chosen as the current quest. X is 1 plus 1 Per Player.",
+        "Response: At the beginning of the staging step, the first player places any number of progress here and reveal an equal number of encounter cards.",
+        "Forced: When this quest is defeated, flip this card over and reveal it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500022",
+      "side": "B",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1MIRlsSZyE8i-DPwAZOOjUtaoQux85Jel&export=download&confirm=t",
+        "sha256": "0783df56aa263a2911e227037807037d0472865fc136406e1b36b404e40f23d1"
+      },
+      "lines": [
+        "While attached, counts as a Condition attachment with the text: \"Attached card loses indestructible and the enemy card type and gains the ally card type with Willpower equal to its Threat. If either attached card or Roused Hobbits would leave play, remove both cards from the game.\"",
+        "When Revealed: Choose 1 player to take control of a Shirriff enemy engaged with them and attach Roused Hobbits to it (if there are no engaged Shirriff enemies, remove Roused Hobbits from the game)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500023",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1BwpET11gJEbbjeJXIWtbqrJgrXnf6b7m&export=download&confirm=t",
+        "sha256": "709ba67a8822fbfa2aed1624fa632508329112c03058785cf062ed665d5c8e19"
+      },
+      "lines": [
+        "Indestructible. Damage dealt by Feather-capped Shirriff to your characters is instead assigned as an increase to your threat.",
+        "While the engaged player's threat is higher than Feather-capped Shirriff's engagement cost, Feather-capped Shirriff gets +1 Attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500024",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=16ZCtnks8UBmqDKzz2yugSjjmafMFuOaK&export=download&confirm=t",
+        "sha256": "7e8197d3c6da69281681a225daaef0ac95d29ddcafdf0fbf8576676783fe075a"
+      },
+      "lines": [
+        "Forced: When Thieving Ruffian attacks you, raise your threat by 1 for each attachment on the defending character."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500025",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1g6iQnJK_-T95yToiFO3JZu8Uic5QkCdv&export=download&confirm=t",
+        "sha256": "9d9bae30bacf5241daaba04436ac55949aa8d5f3a73c643b590be8e21432edc3"
+      },
+      "lines": [
+        "Forced: When Highway Robber attacks you, either discard 1 resource from a hero you control or Highway Robber gets +2 Attack for this attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500026",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1YXRbIRg_DvPj8-ab_9qcg9lEGpw76Nzt&export=download&confirm=t",
+        "sha256": "e05bdc175839c95e34613305dce400667b1fbb6bbf2b1f91356c096c20a69734"
+      },
+      "lines": [
+        "Response: When Gang of Ruffians would deal damage during an attack, instead distribute that damage among characters controlled by the defending player.",
+        "Forced: After Gang of Ruffians attacks, if the attack destroyed at least 1 of your characters, discard 1 card at random from your hand and raise your threat by 1."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500027",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1SgZA3Jq7L4BFY1w04IL08qOaczlEZP67&export=download&confirm=t",
+        "sha256": "57465ca59aef2a99173d87eba8a64c1cd6fee606239c47a2cf040ca44c9daffa"
+      },
+      "lines": [
+        "Peril.",
+        "When Revealed: Remove all attachments and discard all tokens from the highest cost ally you control and attach it facedown under The Lockholes.",
+        "Forced: After The Lockholes is explored, return the attached ally to its owner's control, faceup and ready."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500028",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=11K2scK52CQ1ajjO4805FX8iEvyXqlz__&export=download&confirm=t",
+        "sha256": "5961bb2bb8d8216215d4e11a4cabca08220a4c25ee76217475d3100da4abd9e3"
+      },
+      "lines": [
+        "Peril.",
+        "When Revealed: Either raise your threat by 2 or East Road gains surge."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500029",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12WDS_ijjDx5KhHP0sKUIJXpgfsOdC7Ma&export=download&confirm=t",
+        "sha256": "3369a04f121fca250edc2b7386209e99282c3defd7aceb8152c13d7204279ebf"
+      },
+      "lines": [
+        "Forced: After Shirriff House becomes the active location, exhaust each character with 2 or more printed Attack.",
+        "Forced: After Shirriff House leaves play, the first player must search the encounter deck and discard pile for a Shirriff enemy and engage it, if able. Shuffle the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500030",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1qTQzfQruw5bU3RZTsmj06bg4ckVbq6sL&export=download&confirm=t",
+        "sha256": "e5dbf7c2dd36705341f886151a9fa0b8df3ff7e002634146a9e82d2f6143e9d7"
+      },
+      "lines": [
+        "Forced: After Hobbiton Road leaves play, put a Ruffian enemy in the discard pile into play engaged with a player.",
+        "Shadow: Deal 1 damage to the defending character or raise your threat by 1."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500031",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1RfHN48HOid-nHu9O9qy3GuxLFTeNqsy7&export=download&confirm=t",
+        "sha256": "51efe5c66a4a9e7d6799a7eb5dfc5bbbb3620565ad34f7e1e89bd8cdb48266dd"
+      },
+      "lines": [
+        "While Brick Building is in the staging area, characters cannot be healed.",
+        "Shadow: Deal 2 damage to the defending character or raise your threat by 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500032",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=101_SmIhRWbaqZoXHurCcWdtc7JqFPntN&export=download&confirm=t",
+        "sha256": "560900d581e552518ba49e796099b60506b06f37541af1f002609df2b99e8e79"
+      },
+      "lines": [
+        "While Wooden Shed is in the staging area, players cannot reduce their threat by more than 1 each round.",
+        "Shadow: Either raise your threat by 1 or exhaust a character you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500033",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1A8B5rzvT8EQhoFzGGuXoUy_vgp6wB14I&export=download&confirm=t",
+        "sha256": "a91b508f7aab854ced8eb1dd3141f169428ca15c8fac59aad39900b767c05403"
+      },
+      "lines": [
+        "Surge.",
+        "When Revealed: Each location gets +1 Threat until the end of the round. If there are fewer than 1 Per Player locations in the staging area, discard cards from the encounter deck until a location is discarded and add it to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500034",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1_emHQbzNU9W9wbRsSASZYhdG0tsMOQdp&export=download&confirm=t",
+        "sha256": "5f22a87c717d480648b0451706bf439757ef95a0dbd4aaed83392348c1774ac5"
+      },
+      "lines": [
+        "When Revealed: Exhaust each character with 3 or more printed Attack. Each player that exhausted no characters by this effect must choose and exhaust 1 character they control.",
+        "Shadow: If your threat is higher than the attacking enemy's engagement cost, the attacking enemy gets +2 Attack. Otherwise, raise your threat by 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500035",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1qvv4tKj5btkw3xOkECd9nbuF8K9G26Ev&export=download&confirm=t",
+        "sha256": "cd1fea745f217886c57721942e35e944b2540c777b0adb5050172500081d869f"
+      },
+      "lines": [
+        "When Revealed: Raise each player's threat by 4. Then, each player discards an ally they control and reduces their threat by X, where X is the printed cost of their discarded ally.",
+        "Shadow: If your threat is higher than the attacking enemy's engagement cost, the attacking enemy gets +2 Attack. Otherwise, raise your threat by 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500036",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1btIdt6-3V6GDDfTIOQoUh7k4GalYht-u&export=download&confirm=t",
+        "sha256": "e049e8ca3005bbb070b057a561aa14081dfb2efcac92c52b343902916c4670e7"
+      },
+      "lines": [
+        "When Revealed: Each enemy in play gets +1 Attack until the end of the round. If there are fewer than 1 Per Player Ruffian enemies in play, discard cards from the encounter deck until a Ruffian enemy is discarded and add it to the staging area.",
+        "Shadow: If the attacking enemy is a Ruffian, it makes an additional attack. The defending player may discard an ally they control to cancel this effect."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500037",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1i3jLZGj_fH2JVkD9Q1WimGcfrvVf4SZP&export=download&confirm=t",
+        "sha256": "bc480ca93aeb3a68642414f50f8f62f6c54337f8b6ec6764d4fd20208031894c"
+      },
+      "lines": [
+        "You are playing Campaign Mode.",
+        "Setup: Each player may change heroes they control without incurring the +1 threat penalty. The players have earned the boon cards Star-like Gem, Bright Mail, Scatha's Horn, and Heightened Stature. Each player chooses one and adds it to their hand. If any of these boon cards remain unchosen, one player may choose one of them and shuffle it into their deck. Remove any unchosen cards from the game. Remove Gwaihir and all burdens from the campaign pool. Attach Grievous Wound from The Road Darkens/The Fellowship of the Ring to Frodo Baggins."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500037",
+      "side": "B",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12h8Pd3h8ssIBtb_KMYeIE6qOoe-fX7K7&export=download&confirm=t",
+        "sha256": "aad063bb2c5eb9bb1575f636352faabe913b81c9a0fe286e68040d651f74ee01"
+      },
+      "lines": [
+        "Resolution: Each player has earned the Into the West contract card and may now use it in their decks."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500038",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1o_nTBShQrsTt6DInB4IaO2PwWnJFrOhd&export=download&confirm=t",
+        "sha256": "74ac2b393f8c405a4d26542ef03a480b02377f84a76d933b416b3239b2601ed1"
+      },
+      "lines": [
+        "Attach to a hero.",
+        "Attached hero gets +1 Willpower.",
+        "If attached hero is a Hobbit, it does not exhaust to quest."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500039",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=18DtmIgpbiBcj1nmW4WjHB078Vxjrm-nj&export=download&confirm=t",
+        "sha256": "6480a12e0794e19dddb3900e06b76a2bc3f14d5efa304458547cef93383e88ca"
+      },
+      "lines": [
+        "Attach to a hero.",
+        "Attached hero gets +1 Defense (+2 Defense instead if attached hero is a Hobbit)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500040",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZC2CNPSR-ViM0dWnCE8vfCBfEIk8K5sD&export=download&confirm=t",
+        "sha256": "583b608f8277c161eb9f9c6153cb7a7fd90fd7760be5e81098670d314caea7b5"
+      },
+      "lines": [
+        "Attach to a hero.",
+        "Action: Exhaust Scatha's Horn to choose an attacking enemy. Until the end of the phase, that enemy gets –1 Attack (–2 Attack instead if the defending character is a Hobbit hero)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500041",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1OJg_pqVYaKZk4wLCVeYVD6Nqj22-NYUO&export=download&confirm=t",
+        "sha256": "5de26a50d5f1db9d296bf6778500556e99926265c7b92390f8534c516f6415f5"
+      },
+      "lines": [
+        "Attach to a hero.",
+        "Attached hero gets +2 hit points (+3 hit points instead if attached hero is a Hobbit).",
+        "Action: Exhaust Heightened Stature to heal 1 damage from attached hero."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500042",
+      "side": "A",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ep_QH2-XbIelyRT1DGNrgA61fBCMNWyQ&export=download&confirm=t",
+        "sha256": "f03f601e15d48f264855658c614c32099e43f5995bcea2bfbb212af9b58b3ead"
+      },
+      "lines": [
+        "You cannot use this contract unless you have destroyed The One Ring and won The Scouring of the Shire in campaign mode.",
+        "Your deck must contain an equal number of cards with a printed cost of 1, 2, 3, 4, and 5.",
+        "Setup: Search the top 10 cards of your deck for an ally with a printed cost of 3 or less and put it into play. Shuffle your deck and flip this card over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "500042",
+      "side": "B",
+      "printing": "The Scouring of the Shire",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=11XSPjpkmCcBFiVtMCZR34amsgl_z8ZUG&export=download&confirm=t",
+        "sha256": "658fe64d94bbbf71280c99dd396f9b782a56d58442e443ef75ea2f73acd1d570"
+      },
+      "lines": [
+        "Into the West is immune to the effects of other cards and cannot leave your control or leave play. Allies you play from your hand cannot have their cost reduced by more than 2.",
+        "Forced: At the beginning of the quest phase, attach Into the West to an ally you control, if able.",
+        "Forced: At the end of the refresh phase, distribute X resources among heroes you control, where X is the attached card's printed cost. Remove the attached card from the game and draw 1 card."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501001",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1YwbPy0IMBfQNmSNKM29dP4Sbkg95RLkf&export=download&confirm=t",
+        "sha256": "1ca98c658b2a19badba20873fb115f75d483ce2fd357edfe079e5c86234b48e7"
+      },
+      "lines": [],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501002",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1YuxCUtC3yNbmBRFbzyN6FzosMyYJgdqe&export=download&confirm=t",
+        "sha256": "83e63b0d591fab5b36c86586e5d6993edd45d5acbf445d79b95e7c2917a6ac8e"
+      },
+      "lines": [],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501003",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1YsWk36h6LxNAVTl4iVh8SVxRf9M-Tbs4&export=download&confirm=t",
+        "sha256": "bff0155dafe3679e85524f67f2b5da87244ece2313e4800dabbfaa9cffb6e2c4"
+      },
+      "lines": [],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501004",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1YrhJDTjrL5N2LFVox4dMGBm-VdaT_FK8&export=download&confirm=t",
+        "sha256": "6baedc868925da61706cc569933bb9c17de9efc698002b3242e2065351b27e93"
+      },
+      "lines": [],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501005",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1YpCLddTsoABuirxHqH4zcf5H2KFrZNAV&export=download&confirm=t",
+        "sha256": "ca0cb54fb7c14fcaed8e2caecfa8e4e73646580a58f2544b8a0d89bc9c10209d"
+      },
+      "lines": [],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501006",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZQmkK2R3ycbFZcm4QpbmAxVbCenPk0Ig&export=download&confirm=t",
+        "sha256": "a24dce3987a5cf28abf774d6a16b317930993ba27bbc0a5e71d3cb450f6975f6"
+      },
+      "lines": [],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501007",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZQaeW-19mO2pzeOSLfxxCgOY_zQ2VpaU&export=download&confirm=t",
+        "sha256": "26d074106e135c6e83f8ea4836becae25a7b15a9aafe82b214aad2b08c25003b"
+      },
+      "lines": [],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501008",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZQ8dr9LDljqk9C4xq69EcnDEETw6ZUpZ&export=download&confirm=t",
+        "sha256": "a9a862f03fdfca68950c327efdc08f2ec8a102aefa2aa000b48edde33fd65ca1"
+      },
+      "lines": [],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501009",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZOx5_vn-HRKLV5Fu-gsmZvJpIpUmDX_r&export=download&confirm=t",
+        "sha256": "23947f265c1cc97a1ba8b14d6d677f2321ae79b27561cce298e723b3ce416207"
+      },
+      "lines": [],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501010",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZNrfjv6zC8_WWXVCGZVqpuJAi0hfDiAD&export=download&confirm=t",
+        "sha256": "44982f72c629e9355420a62b9cb46ec04147de838f3a45f2b150fb7a55806cd6"
+      },
+      "lines": [],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501011",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZNWpNGZ4IJ2V2eJjwp158SzDEqVX6DM2&export=download&confirm=t",
+        "sha256": "4dda30d928f2d634d82d400754113cb68e0b3e7d5fa6a93a09ffc129ccc25eba"
+      },
+      "lines": [
+        "Setup: Assemble the Middle-earth Map. Place 1 progress token on the region that shares a Trait with the greatest number of heroes. This is your current region. Set Chief of the Nine aside, out of play. Put Shadows of Terror into play, Abroad side faceup. Choose a player to take control of Dúnedain Tracker, Standard side faceup. If there are 2 or more groups, flip it to the Epic side, and familiarize yourself with the treachery called The Nine Are Abroad. Each player searches the encounter deck for a non-unique location and reveals it. Shuffle the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501011",
+      "side": "B",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZLgoN9A9m11cvSdevYgOOsoIUYn2joju&export=download&confirm=t",
+        "sha256": "0fd1cdbd507f3c878283d484db0cb3a943478cbcfd561f6073ff4ac4dcb40223"
+      },
+      "lines": [
+        "Forced: After placing a third resource token on a region, remove 3 resource tokens from it. Then, shuffle the encounter discard pile into the encounter deck and discard cards until a Nazgûl enemy is discarded and place it on that region. Tell each other group to search their encounter deck and discard pile for the same enemy, place it on their copy of that region, and shuffle their encounter deck. Do not trigger the \"when revealed\" effects on these enemies.",
+        "When the number of Nazgûl enemies in play matches the number of groups, advance to stage 2A at the end of the current phase."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501012",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZJ-W895eI5HmRhJQ1dd26Iyf5trEBG0s&export=download&confirm=t",
+        "sha256": "a0b9b47677be109b1aa0d12b62de2670ce99a07eb9210b481c0b441de6f34d96"
+      },
+      "lines": [
+        "When Revealed: Remove all resource tokens from each region. Flip Shadows of Terror over, Found side faceup. Attach the set aside Chief of the Nine objective to the Nazgûl enemy that entered play last. That enemy is \"the Witch-king\". If there are other groups, take a moment to strategize with them about who will handle each Nazgûl enemy."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501012",
+      "side": "B",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZINSKXfwiyAw8W55bDWBOKiIH_QdQ65r&export=download&confirm=t",
+        "sha256": "b9f9292aa871cac5d22c65cada52d1d7c2f2c5942ed7f166085471a78416651f"
+      },
+      "lines": [
+        "When calculating the remaining hit points of a Nazgûl enemy, add up all damage on each copy of that enemy among all groups.",
+        "Forced: When you would investigate rumors, each player draws 1 card instead.",
+        "If there are no Nazgûl enemies in play, the players win the game."
+      ],
+      "inert": [
+        {
+          "line": 1,
+          "reason": "The sum of the damage on each copy of a Nazgûl enemy among all groups: the app plays one group (Epic Multiplayer Mode is not built, docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md, Readings), so the sum is the damage on the one copy, which the engine counts anyway."
+        }
+      ],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501013",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZGYnXIM70rvL_eZ8hSSs0ebz_I9kDhw2&export=download&confirm=t",
+        "sha256": "4073d80c70d90dd87192a1fda8568790755c57acfe7588046af4a8fa33f461a2"
+      },
+      "lines": [
+        "The Witch-king gets +5 Threat, +2 Attack, and its attacks are immune to sentinel. Your group cannot deal it more than 5 Per Player damage per round, and it cannot be defeated while there are other Nazgûl enemies in play.",
+        "Instead of its printed hit points, the Witch-king has 10 hit points for each group, plus 5 hit points for each player among all groups."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501014",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZCaLbgd3jBQW5JEz7HujrcxTW-a5UZb1&export=download&confirm=t",
+        "sha256": "4c2da610aca2699746e1b93f9f519f241555022143d06122f41ea5c7ee9dc457"
+      },
+      "lines": [
+        "Nazgûl enemies are immune to player card effects and cannot be optionally engaged.",
+        "Forced: The first time a Nazgûl enemy is revealed each round, the first player must trigger its shadow effect."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501014",
+      "side": "B",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZCVc4AlrczKAs1qBIlsXdcRdp3hQAQf8&export=download&confirm=t",
+        "sha256": "f1c9288f908213c31bc2d9e16bbfaf2fc49b3c5759977f93783bf55de5957a16"
+      },
+      "lines": [
+        "Nazgûl enemies are immune to player card effects and cannot be optionally engaged. Nazgûl enemies on your current region are considered to be engaged with each player.",
+        "Forced: After a Nazgûl enemy attacks, it triggers its own shadow effect.",
+        "Forced: At the end of the round, each player triggers the Witch-king's shadow effect."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501015",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Z9dRinSO__m5ra0KIFT9IoXxC4E1-qNL&export=download&confirm=t",
+        "sha256": "f55a0db1868fa8bc5206d3c37f8c32170cc2835b3a6c036e0d6ccd556ea34417"
+      },
+      "lines": [
+        "Cannot quest. If Dúnedain Tracker leaves play, remove it from the game.",
+        "Planning Action: Exhaust Dúnedain Tracker to reveal the bottommost location in the encounter discard pile.",
+        "Action: Discard Dúnedain Tracker to move 1 resource token from your current region to a neighboring region."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501015",
+      "side": "B",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Z9aaX6UfHVllzTT274cMxLTEOIPhT9sp&export=download&confirm=t",
+        "sha256": "4202d1382d27a76bda0ac3b3e94933e9d3fbb5d1460a2102f76630bf76a4331c"
+      },
+      "lines": [
+        "Cannot quest. If Dúnedain Tracker leaves play, remove it from the game.",
+        "Planning Action: Exhaust Dúnedain Tracker to reveal the bottommost location in the encounter discard pile.",
+        "Action: Discard Dúnedain Tracker to move 1 resource token from a region in your map to a copy of that region in another group's map."
+      ],
+      "inert": [
+        {
+          "line": 3,
+          "reason": "The Epic side moves a token to another group's map: the app plays one group (Epic Multiplayer Mode is not built, alep.modes-the-nine-are-abroad), so no copy of a region exists in another map."
+        }
+      ],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501016",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Z8ibXP9cPJtU4fSCK2LCf7ng9EssHJ_W&export=download&confirm=t",
+        "sha256": "a9469847b0508864e627af99e9512fb47faad0c222d81589579fa0d0745f284f"
+      },
+      "lines": [
+        "Surge.",
+        "When Revealed: Place Nameless Fear between Eriador and Mirkwood. Cannot be canceled.",
+        "Forced: After your group moves between Eriador and Mirkwood, add Nameless Fear to the victory display. Then, deal 5 damage to 1 hero the players control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501017",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Z8-vc4nISXh9NcOqwnbKWTjBnK7bdZZV&export=download&confirm=t",
+        "sha256": "f6134c31f23d94d06d41ac74d55796a74ad5417c5f98ce33c6b6f5e2b8b962be"
+      },
+      "lines": [
+        "Surge.",
+        "When Revealed: Place Birds of Ill Omen between Enedwaith and Rohan. Cannot be canceled.",
+        "Forced: After your group moves between Enedwaith and Rohan, trigger doomed 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501018",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Z7lX5xJ5CsWPCQo2RdC-eNrTVi0PgGjF&export=download&confirm=t",
+        "sha256": "40a36285ee98c518ee27920ec9c59bb1ae7c558d31a51ede4a1187ef6da97737"
+      },
+      "lines": [
+        "When Revealed: This card gains surge. Discard this card.",
+        "Rumor: Each player must trigger this card's shadow effect. Choose either the region east or west of your current region and place 1 resource token on it.",
+        "Shadow: Raise your threat by 1."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501019",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZfZSlGGTIsp6vYRw1_-bD7tvLQ3lG4n8&export=download&confirm=t",
+        "sha256": "882e0481f384824525d23029c4a34e3ba5e3cc745fb832627d7f6302e44d9652"
+      },
+      "lines": [
+        "When Revealed: This card gains surge. Discard this card.",
+        "Rumor: Each player must trigger this card's shadow effect. Choose either the region north or south of your current region and place 1 resource token on it.",
+        "Shadow: Discard 1 resource from the pool of each hero you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501020",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZdeDRdHFvupIr-kgiu51rU4N3EgnmGMd&export=download&confirm=t",
+        "sha256": "224cbb3f5ddc872fcdd800000a0f8bc1ee959026e0c40d21d62819acbb6013ff"
+      },
+      "lines": [
+        "When Revealed: This card gains surge. Discard this card.",
+        "Rumor: Each player must trigger this card's shadow effect. Choose either the region northeast or southwest of your current region and place 1 resource token on it.",
+        "Shadow: Exhaust 1 hero you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501021",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Zcqr26_5HoXayPd9oCAWKKBklTfFYSv2&export=download&confirm=t",
+        "sha256": "442279fffc5e2b309d434f5e15f6e604b9deb2f2512a8de42e005d06fd127aad"
+      },
+      "lines": [
+        "When Revealed: This card gains surge. Discard this card.",
+        "Rumor: Each player must trigger this card's shadow effect. Choose either the region southeast or northwest of your current region and place 1 resource token on it.",
+        "Shadow: Discard 1 random card from your hand."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501022",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZZGtNQ80jOrwGBuqHsY8iXpR0JW6Rifh&export=download&confirm=t",
+        "sha256": "bce404e03cced8ab68ac38ebd342f4c2c46897bc6f40a8e284f80b9e09ad20ad"
+      },
+      "lines": [
+        "When Revealed: This card gains surge. Discard this card.",
+        "Rumor: Each player must trigger this card's shadow effect. Choose either the region north or south of your current region and place 1 resource token on it.",
+        "Shadow: Deal 2 damage to a character you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501023",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZWvHlwm9lAsDAs_nGM8V5Da_CE6oQUfw&export=download&confirm=t",
+        "sha256": "28cbeb5d8e327d97be1869c2cdf1d4ab48e9697bee0bcc72f932d1db1105822a"
+      },
+      "lines": [
+        "When Revealed: This card gains surge. Discard this card.",
+        "Rumor: Each player must trigger this card's shadow effect. Choose either the region east or west of your current region and place 1 resource token on it.",
+        "Shadow: Discard an attachment you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501024",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZWbYbUVZhfnyfeQy6p-pYLJ59FpNmZ0S&export=download&confirm=t",
+        "sha256": "694242e67bbd5ebc3090183a31148643d07395b9da9f2ddc244a5a47698e3981"
+      },
+      "lines": [
+        "When Revealed: This card gains surge. Discard this card.",
+        "Rumor: Each player must trigger this card's shadow effect. Choose either the region northeast or southwest of your current region and place 1 resource token on it.",
+        "Shadow: Choose 1 ready ally you control. Exhaust it and deal 1 damage to it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501025",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZST4MrzY0YTlbZDLS2cq91NrZ7h2h9rR&export=download&confirm=t",
+        "sha256": "c8f1d0422bdcb5d71370c1b78fde81d59d2beefa3c7c412aa22534cd491c6d4e"
+      },
+      "lines": [
+        "When Revealed: This card gains surge. Discard this card.",
+        "Rumor: Each player must trigger this card's shadow effect. Choose either the region southeast or northwest of your current region and place 1 resource token on it.",
+        "Shadow: Discard the top card of your deck, then discard 1 copy of that card from play."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501026",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZSDjuv5Xoc0Q0ZUPzG9J2CpN02odIAe1&export=download&confirm=t",
+        "sha256": "3c142376242d1b9536aead31887fb3a445a7a9c1f31295d5336d49f7d20b4e3d"
+      },
+      "lines": [
+        "When Revealed: This card gains surge. Discard this card.",
+        "Rumor: Each player must trigger this card's shadow effect. Place 1 resource token on your current region.",
+        "Shadow: Discard the top card of the encounter deck. If it is a non-unique enemy, engage it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501027",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZRPDom686jIo69GZ4ulQTDD-OiyprJxg&export=download&confirm=t",
+        "sha256": "913d07e2834ff72cf9a641d0bdf08d13bca2ea107a1145c8300b1e6cf9ef20a2"
+      },
+      "lines": [
+        "While not engaged, place this card on Eriador.",
+        "Forced: When Johnny Goblin-fingers is defeated, your group investigates rumors.",
+        "Shadow: Reveal Johnny Goblin-fingers."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501028",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZrwykhcxOvLVM50TGofg3b1lLqmiDrJj&export=download&confirm=t",
+        "sha256": "9fa5d9a09684bed0f8d45e049969e689ca1395c76e488be706fee0a69e34d418"
+      },
+      "lines": [
+        "While not engaged, place this card on your current region.",
+        "Pursuing Wargs cannot take combat damage unless it has been dealt a shadow card with a shadow effect this round.",
+        "Shadow: Engage Pursuing Wargs."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501029",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZqF5rKO2-7h65yh7cwqWiZ52VL2XSwAm&export=download&confirm=t",
+        "sha256": "7ec35df95ee3fa31602e95320b4ae2c2adaf4de8ca77873fc99e038ee969d02f"
+      },
+      "lines": [
+        "While not engaged, place this card on Rhovanion.",
+        "If Roaming Easterling did not enter play this round, it gets +2 Attack.",
+        "Rumor: The first player engages this enemy. Choose either the region north or south of your current region and place 1 resource token on it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501030",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZmmXO7M9iKsWJgGB-2baqsZ20TFghyun&export=download&confirm=t",
+        "sha256": "c8da17b4bcdeb8673bbac660645af6bc548fe93a6d7551d8d8dbb982cd5a10f4"
+      },
+      "lines": [
+        "While not engaged, place this card on Eriador.",
+        "Excess combat damage dealt by South Downs Troll must be assigned as an increase to your threat.",
+        "Shadow: Attacking enemy gets +1 Attack. If this attack destroys a character, attacking enemy makes an additional attack against you."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501031",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZlLl_F0uopQGCh5QrnHbQdXvdZHVtxDB&export=download&confirm=t",
+        "sha256": "4f37aec95b355f4ae06ac713ccffa09b184f5b3822feeacb4a9aa885b900d368"
+      },
+      "lines": [
+        "While not engaged, place this card on Arnor.",
+        "Characters attacking or defending Barrow-wight use their Willpower in place of their Attack and Defense.",
+        "Rumor: The first player engages this enemy. Choose either the region east or west of your current region and place 1 resource token on it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501032",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZkAABuo4QkkIuVF7Xy-71KAshQJDA5td&export=download&confirm=t",
+        "sha256": "54a00d4998e31d50d2c793c06f13bd5c86c27ddbed32be31608e8a6380a4d13d"
+      },
+      "lines": [
+        "While not engaged, place this card on Enedwaith.",
+        "X is the number of cards in the hand of the player with the greatest number of cards in their hand.",
+        "Shadow: Deal 1 damage to the defending character."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501033",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZjFZplAdGo8I1PvN71nvvxlAmzG6sSRV&export=download&confirm=t",
+        "sha256": "7b27ac1bd9b8a92364fb0b48f1ff70aea3debcc4677970556ad95f6c8e13a6e4"
+      },
+      "lines": [
+        "While not engaged, place this card on Gondor.",
+        "Forced: After Morgul Scout is destroyed, reveal an encounter card.",
+        "Rumor: The first player engages this enemy. Choose either the region northeast or southwest of your current region and place 1 resource token on it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501034",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Ziu6K3oiZ5BZoE6btES9vuM0CoA6oS-H&export=download&confirm=t",
+        "sha256": "4441f82b02408808663131252a6430c2b1e61d7ca2d597caf0a64337941bfd96"
+      },
+      "lines": [
+        "While not engaged, place this card on The Outlands. Anfalas Pillager gets +1 Defense for each resource token on it.",
+        "Forced: After Anfalas Pillager attacks, move 1 resource from a hero you control to Anfalas Pillager.",
+        "Rumor: The first player engages this enemy. Choose either the region southeast or northwest of your current region and place 1 resource token on it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501035",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZiTHFPMY1gn3cvyjSPHRJ8ivtpHJS4ko&export=download&confirm=t",
+        "sha256": "216696f1961be0ca0141a3fe8cb8b08df3b06c3794fcc52bb03ea22037fbc8e5"
+      },
+      "lines": [
+        "Forced: After this card enters play, place it on Mirkwood. Then, raise each player's threat by 2.",
+        "Forced: After Gladden Fields is explored, choose a group. If you are in stage 1, place 1 resource token on that group's Mirkwood region. Then, your group investigates rumors.",
+        "Shadow: Attacking enemy gets +1 Attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501036",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZgA768q14lNSPTmS9W3MbgOMSS_g5t_f&export=download&confirm=t",
+        "sha256": "7a1edf3f6f24581bac89e16f50440826a7342dbccbc5a818a6083080fae3ac33"
+      },
+      "lines": [
+        "Forced: After this card enters play, place it on The Blue Mountains. Then, the first player must discard the highest cost attachment they control.",
+        "Forced: After Icebay of Forochel is explored, choose a group. Reduce each player's threat in that group by 5. Then, your group investigates rumors."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501037",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZyTQh9g6IfTexqa5UvXP47RwdEgzS1WQ&export=download&confirm=t",
+        "sha256": "1ed96a956a47c12cfe1dcf4c3ab0aaab4bb8532a571693817282f2f6cbdf769a"
+      },
+      "lines": [
+        "Forced: After this card enters play, place it on Rhovanion. Then, each player must exhaust 1 non-Creature character they control.",
+        "Forced: When The Carrock is explored, choose a group. That group may move from their current region to any other region in their map. Then, your group investigates rumors."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501038",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZyQRjF-l6BMAdqiTD3FtKgyp8w4s-Vkv&export=download&confirm=t",
+        "sha256": "054ef7c5ad96101a378b9c6c9227968f3c1cbedd7d7a5cd9ee53594b4710229e"
+      },
+      "lines": [
+        "Forced: After this card enters play, place it on The Outlands. Then, discard 1 resource from each hero in play.",
+        "Forced: When Old Púkel Land is explored, choose a group. Add 6 progress to that group's main quest for each player in that group (bypassing any active locations). Then, your group investigates rumors."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501039",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZyG2_vqHfevzAP5nh1ieWcSFDjtrN2A_&export=download&confirm=t",
+        "sha256": "dbbc5d7a2b37d0d696c21ad075bbd935c33002606a7d817e4e31cf20f38426d0"
+      },
+      "lines": [
+        "Forced: After this card enters play, place it on Rohan. Then, for each non-Noble hero in play, its controller must either exhaust it or deal 1 damage to it.",
+        "Forced: After Paths of the Dead is explored, choose a group. Deal 2 damage to all enemies engaged with that group's players. Then, your group investigates rumors."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501040",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZyC08RGpKD5hayLiJmRyh-90Teb6RnLV&export=download&confirm=t",
+        "sha256": "7cdcddda853ac0342107b5f7a52dde0f124de256dffc47b8d23f8841e8d4684a"
+      },
+      "lines": [
+        "Forced: After this card enters play, place it on a River region without a copy of The Anduin River on it.",
+        "Forced: After The Anduin River is explored, the first player shuffles up to 2 cards from their discard pile into their deck. Then, your group must investigate rumors."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501041",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Zy0LlplQCKAzK8dZZp6xUEyZClfUvWdU&export=download&confirm=t",
+        "sha256": "cf17199dfda60005047b413a41cacb3e15ea79c23b031a57a3bfa1d1e25601f5"
+      },
+      "lines": [
+        "Forced: After this card enters play, place it on a Coastland region without a copy of Shores of Belegaer on it.",
+        "Forced: After Shores of Belegaer is explored, the first player reduces their threat by 2. Then, your group investigates rumors."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501042",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZxfEa70Sd0Z97ydawd6P8wiK7Wx8pZbV&export=download&confirm=t",
+        "sha256": "f46f3bad805272723bdbc115d226ee4d27a368c661693795c8d9e1e35e9f2718"
+      },
+      "lines": [
+        "Forced: After this card enters play, place it on a Road region without a copy of Old North-South Road on it.",
+        "Forced: After Old North-South Road is explored, the first player discards the top 2 cards of their deck and may add 1 of those cards to their hand. Then, your group investigates rumors."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501043",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZwUYQrVdJmCvMYJdkUjv_9axfjtLeRxO&export=download&confirm=t",
+        "sha256": "0ef2c74945182a9c0f86cd559143dd8ebfe2c8bec3b7761830398cd0e5908e57"
+      },
+      "lines": [
+        "When Revealed: Heal 1 damage from each character that shares a Trait with your current region. Deal 1 damage to each exhausted character that does not.",
+        "Rumor: Each player deals 3 damage among characters they control. Place 1 resource token on your current region."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501044",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZthST6NQeIvB5tnMzfPF8B1IQLcoB9pV&export=download&confirm=t",
+        "sha256": "0194b0845cff9c9a739ad2d400a1201b51da31b06d5ab2201c44e432dfd3fb16"
+      },
+      "lines": [
+        "Surge.",
+        "When Revealed: Announce to all groups, \"The Nine are Abroad.\" Each player in each group must choose to either deal 1 damage to 1 character they control, or raise their threat by 1. Then, add The Nine are Abroad to the victory display.",
+        "Shadow: Resolve this card's \"when revealed\" effect."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501045",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZsnA2alhB2naY1CqhzgCh6A-lS3q0hAU&export=download&confirm=t",
+        "sha256": "de63b52fc3d467ffb81fea5b3f8f61c70c2aa6800612be62a70226b914c9faaa"
+      },
+      "lines": [
+        "Doomed 1.",
+        "When Revealed: Each player must resolve this card's shadow effect.",
+        "Shadow: For each attachment you control, either exhaust it, discard it, or deal 1 damage to its attached character."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501046",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1_HXdX31RAe4Cv1yV9YI8i9w80pKZWB9Z&export=download&confirm=t",
+        "sha256": "76ac028e902872bc4a0625b6a41c8c6756ea8a6acdfc4bed15f6f5da6642355a"
+      },
+      "lines": [
+        "Doomed 1.",
+        "When Revealed: Each player must resolve this card's shadow effect.",
+        "Shadow: Raise your threat by 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501047",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1_GYW7YclOrMlEh-dIpVtexAWjTrbGV9-&export=download&confirm=t",
+        "sha256": "cc92134e648a61a2bf3b428053cd6d8c6e2355ae9b2a0d3954e474591b316f9e"
+      },
+      "lines": [
+        "Doomed 1.",
+        "When Revealed: Each player must resolve this card's shadow effect.",
+        "Shadow: Either engage a non-unique enemy on a region other than your current region, or discard the top 3 cards of the encounter deck and engage the topmost non-unique enemy in the encounter discard pile."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501048",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1_EFkxdWUDYr9NPd820iBYyNSBJycqRar&export=download&confirm=t",
+        "sha256": "3c3720f3c4c2560e3abf8bca0fb4970c791551ccd1ccf69548ed6c92621b4aa2"
+      },
+      "lines": [
+        "Doomed 1.",
+        "When Revealed: Each player must resolve this card's shadow effect.",
+        "Shadow: Exhaust 1 character you control. Until the end of the round, your characters cannot be readied by player card effects."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501049",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1_EAZJuNn2-91nOIy6yKd3JAbVTjR00_X&export=download&confirm=t",
+        "sha256": "8d0292ae0666bef3db77fa6643e93542e63602e1b79a0c596bb6935ce4238325"
+      },
+      "lines": [
+        "When Revealed: Attach to a hero. Counts as a Condition attachment with the text: \"Attached hero cannot quest, attack, defend, or ready. Treat attached hero's text box as if it were blank, except for Traits. Response: After the players move between Arnor and Rhovanion, add Lost in Goblin Town to the victory display.\""
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501050",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1_9jwligD21JJbotQ6l86P-KpJDa6lsCg&export=download&confirm=t",
+        "sha256": "0efb84e2374a6261eeb863a9b6a697bb2ef071de153f84ace1151f7fadb7041f"
+      },
+      "lines": [
+        "Surge.",
+        "Charter the Dream-chaser cannot be chosen as the current quest during the quest phase unless your current region is Harlindon.",
+        "When Revealed: Place Charter the Dream-chaser to the west of Harlindon.",
+        "Response: After Charter the Dream-chaser is defeated, move your group to any other Coastland region. If you are in stage 1, place 1 resource token on that region. Otherwise, place 4 progress tokens on a location on that region."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501051",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1_8C2bYvbubTZ-3PzRfDr2y5vW7PRvXx5&export=download&confirm=t",
+        "sha256": "c7c158ec81c8aaac5000f76f439bb62c4b5b1bb05ef79e6a03315eb7eb1a867c"
+      },
+      "lines": [
+        "Surge.",
+        "Mordor is not a map region, and cannot be chosen as the current quest during the quest phase unless your current region is Gondor.",
+        "Black Speech card effects cannot be canceled.",
+        "When Revealed: Place Mordor to the east of Gondor.",
+        "Forced: At the end of the round, raise each player's threat by 1."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "501052",
+      "side": "A",
+      "printing": "The Nine are Abroad",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1_4HtG_I54_Ywi6lk8f2F_Vqp-PH38J1D&export=download&confirm=t",
+        "sha256": "f97f3e0979fcf6a66ce813b886222d6aaac9ad28a5d50cec3e002c347d7dac34"
+      },
+      "lines": [
+        "Surge.",
+        "Rhûn is not a map region, and cannot be chosen as the current quest during the quest phase unless your current region is Rohan.",
+        "When Revealed: Place Rhûn to the east of Rohan.",
+        "Forced: At the end of the round, discard the top card of the encounter deck. If that card is a non-unique enemy, reveal it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502001",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12RK6yCZ_5xyKT1-Rhkg39-6Y7N13Ogan&export=download&confirm=t",
+        "sha256": "1317d483b4709ba7f7221df71c0b9e2dda6a4449988cc348e9cc35bfcf6f0aca"
+      },
+      "lines": [
+        "Setup: Create 4 \"stages\" from right (east) to left (west), and create a staging area in each. Assign the main quest cards 2A, 3A, 4A, and 5A to the stages from east to west, in that order (so that The Eastern Defenses is assigned to the eastmost stage). Resolve the \"when revealed\" effects on quest cards 2A, 3A, 4A, and 5A, in that order, and then turn them over. Then, turn this card over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502001",
+      "side": "B",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12BBtSdjdJbtmrWimNIAsTB4H6UCHbiUU&export=download&confirm=t",
+        "sha256": "d9a9ace97e5cdbd013aca30c72dbfc9682070ee9a4f4e6bbde81abcb6b1e0473"
+      },
+      "lines": [
+        "When Revealed: Reveal 1 Per Player encounter cards. Then, remove this card from the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502002",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=126oQBPwm3mrCdHbT9Ocsxkh6OGRUKers&export=download&confirm=t",
+        "sha256": "45e7a1252e3be8708957506b1659e1f76c2feab3acffc09f2b52e3ccd6dde596"
+      },
+      "lines": [
+        "When Revealed: Put Hold the North and Eastern Assault (Normal side faceup) into play in their own area, outside of the 4 stages. If you are playing in easy mode, flip Eastern Assault to its Easy side."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502002",
+      "side": "B",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=11xA6tGoFLaKR6wxod1wTQO5ssSSzuYjI&export=download&confirm=t",
+        "sha256": "4dce984ba1ffa066c650012c2ff0f3066043d0c479773509ab6a5e59ee73985c"
+      },
+      "lines": [
+        "Response: After the players quest successfully at this stage, each player at this stage may draw 1 card.",
+        "Forced: After The Eastern Defenses is added to the victory display, reveal 2 encounter cards."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502003",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=11lcmC1phhWDJZHzju1Fmwht_uenKSr1Y&export=download&confirm=t",
+        "sha256": "ddcd2c17500932b4a92b8898000139a083f3ad5bc3aefcd5b1bbd5d5084eb66a"
+      },
+      "lines": [
+        "When Revealed: Make 1 copy of The Desolation of Smaug this stage's active location."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502003",
+      "side": "B",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=11jCzjlrX10LsgD4tR3wB8-w6lAYryVXf&export=download&confirm=t",
+        "sha256": "d69f885cc297cbf1527e87d60f7392239fb00a15e40eeb2b94162f82550b511f"
+      },
+      "lines": [
+        "Response: After the players quest successfully at this stage, choose a main quest and heal 1 damage from it.",
+        "Forced: After The Riverlands is added to the victory display, each player in the game discards the ally they control with the highest printed cost."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502004",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=11gUVxL6OA4eI0xs6g5OT1OFbuB7UgDqz&export=download&confirm=t",
+        "sha256": "2d186bd65a1bd4b85ef2e1b5455b8a33f71f4e4be7c045baf34a7307c0b8d572"
+      },
+      "lines": [
+        "When Revealed: If there is only 1 player in the game, add 1 Iron Hills Reinforcements to this stage's staging area. If there are 4 players in the game, add 1 City Walls to this stage's staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502004",
+      "side": "B",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=132nbb1aERXLwZmGftHPM2F7Jy4Oyai10&export=download&confirm=t",
+        "sha256": "1cd12502d41806c07bf720c1a095e8dc399f5672643cdf95c3b1134ceb1d83f7"
+      },
+      "lines": [
+        "Battle.",
+        "During the quest phase, characters at this stage get +1 Attack.",
+        "Response: After the players quest successfully at this stage, either deal 4 damage to an enemy at this stage, or deal 2 damage to an enemy at any stage.",
+        "Forced: After Dale is added to the victory display, each player in the game discards 1 hero they control. Until the end of the game, heroes cannot be healed or leave a player's discard pile."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502005",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12xI7Qy1EJl2P9C5gNhstLnz8Rjw8O17X&export=download&confirm=t",
+        "sha256": "213658ce349025c536f0139076077fdf5f0a8a3421ca883e15f104057450944d"
+      },
+      "lines": [
+        "When Revealed: Set Gate of Erebor aside, out of play. If there are 1 or 2 players in the game, add 1 Iron Hills Reinforcements to this stage's staging area. Remove all remaining copies of Iron Hills Reinforcements in the encounter deck from the game and shuffle the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502005",
+      "side": "B",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12x14cXYZryEtnqZN_zCaZGqDdT9s8lcD&export=download&confirm=t",
+        "sha256": "0328a7f59af2baa3f59175a348c90485c65640d748a5c8578a26dfd8adc53ee9"
+      },
+      "lines": [
+        "Siege.",
+        "During the quest phase, characters at this stage get +1 Defense.",
+        "Response: After the players quest successfully at this stage, add Gate of Erebor to this stage's staging area.",
+        "Forced: When Erebor is abandoned, the players lose the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502006",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12vP67uOMl33RAnuq7INdvu6Xe5Dk6bsW&export=download&confirm=t",
+        "sha256": "ba761a2e4429185b2d7485d2587edbc8454acf8a56a66a5d3609a6570346662e"
+      },
+      "lines": [
+        "Forced: After resolving the end of the round step at all of the stages, deal damage to each stage's main quest (from west to east) equal to the number of enemies in that stage's staging area. Then, deal 2 damage to the eastmost stage's main quest and place 1 progress token here.",
+        "If there are at least 8 progress tokens here and fewer enemies in play than remaining stages, the players win the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502007",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12sgEmQW8IIIJOeX4UYM7joTo19BJLNz8&export=download&confirm=t",
+        "sha256": "c0c3d6f41ec00c7c41c668aae9e0fbcb5e1056d3d264e0caa02c6a854abb72a1"
+      },
+      "lines": [
+        "Instead of each stage revealing cards during the staging step, the first player reveals 1+1 Per Player encounter cards.",
+        "If a main quest has at least 8+1 Per Player damage on it, abandon it.",
+        "Forced: After a player card effect cancels an encounter card effect at any stage, deal 1 damage to the eastmost stage's main quest."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502007",
+      "side": "B",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12niV85-H2q6raBrXhtjl45BtdhRjt3j4&export=download&confirm=t",
+        "sha256": "ad02f8b38bef69b577772df317553f14371f9f2201f4e56fb7eb29f8cc95ac9f"
+      },
+      "lines": [
+        "Instead of each stage revealing cards during the staging step, the first player reveals 1+1 Per Player encounter cards.",
+        "If a main quest has at least 10+1 Per Player damage on it, abandon it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502008",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12m3Na8I-9zuBhEqw0rGW6MF9I51dd7-2&export=download&confirm=t",
+        "sha256": "dcd30fc49d472fafba848b98fd4dc41ef62d7e3993cacb2d41bfdfecfb2cb6f3"
+      },
+      "lines": [
+        "Iron Hills Reinforcements readies at the beginning of the refresh phase.",
+        "Action: Exhaust Iron Hills Reinforcements to (choose 1): place 2 progress on a location at this stage, heal 1 damage from the main quest, or move Iron Hills Reinforcements east or west. Any player at any stage can trigger this effect."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502009",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12keIS9GG-GeNTmnQqHhfVb-azqe5-MQO&export=download&confirm=t",
+        "sha256": "604190151237a7e09fb849f97560bff3d5b38b9f1ea35878e630786d08272d8d"
+      },
+      "lines": [
+        "Response: After an enemy enters this stage's staging area, deal 1 damage to that enemy.",
+        "Response: When X damage would be dealt to Erebor, deal X damage to 1 hero you control instead. Any player at this stage may trigger this effect."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502010",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12bp1T8GwWe2fLi9zf353M-VUcbxpCU16&export=download&confirm=t",
+        "sha256": "fd2cc257b0d3f65dd3487fc5261a75e8f74e122637646edfd2f1c2d99929ef43"
+      },
+      "lines": [
+        "Toughness 2.",
+        "Forced: At the end of the round, deal 1 damage to the main quest.",
+        "Response: When Dale Besieger is destroyed, remove it from the game and heal 1 damage from the main quest of the stage it was at."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502011",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13WmVkipKhJOZ7RwDwogCzp1kGZpfDBTL&export=download&confirm=t",
+        "sha256": "77194a3800c5710fe1a85ff59aea2600c46b91403dba9bd32a48a44a8e1ae191"
+      },
+      "lines": [
+        "Toughness 2.",
+        "Forced: At the end of the round, deal 1 damage to the main quest.",
+        "Response: When Erebor Besieger is destroyed, remove it from the game and heal 1 damage from the main quest of the stage it was at."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502012",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13NyPfz-lrdUUEOhXL2Mw-agWOqZ5YdL2&export=download&confirm=t",
+        "sha256": "c83a2b11cad9528265d21117bb8863856414dd76090800e47bf5253f406ed2d5"
+      },
+      "lines": [
+        "While in a staging area, Rhûn Vanguard gains: \"Forced: After an enemy with a name other than Rhûn Vanguard enters this stage's staging area, Rhûn Vanguard moves west.\"",
+        "Shadow: Either engage Rhûn Vanguard or add it to the eastmost staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502013",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13MhusJNCXcqTIOXqI5_suIq64fqq6mvd&export=download&confirm=t",
+        "sha256": "5a248ed8a884ca30fc79269fb82f9862051847fbcd7f887c491885fa5d2928f8"
+      },
+      "lines": [
+        "Forced: After Wainriders enters a staging area, deal 1 damage to the main quest.",
+        "Forced: At the end of the round, if Wainriders is in a staging area, it moves west."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502014",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13GEBZM33UuhmvUWmr0mE6ENiRYS9ILwW&export=download&confirm=t",
+        "sha256": "96e417274981f05311d0370814e66a06737f1807eb5293932b3f6165b83e819c"
+      },
+      "lines": [
+        "X is the stage number of the main quest."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502015",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13C_EC9KZle_YjgGxf4rDsq7YiLj9JzyX&export=download&confirm=t",
+        "sha256": "0f5c8858f12a30e656688f31c713637d3f8af77d52aa93c9475681fde0e5f4fa"
+      },
+      "lines": [
+        "Forced: After Balchoth Avenger attacks and damages a character you control, choose 1: Balchoth Avenger moves west, or deal 4 damage to 1 hero you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502016",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13B716By4rQmdRko-Zo-W5dGcKEV02l0W&export=download&confirm=t",
+        "sha256": "b1eb49a2dda0d8633370eead2e992817182ad5fcaad57b425a9b19566ce2d78c"
+      },
+      "lines": [
+        "Archery X. (Must be assigned to characters at this stage.)",
+        "X is the stage number of the main quest.",
+        "Shadow: Deal X damage among characters you control. X is the stage number of the main quest."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502017",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=139fFfqdRHxggk4knsyhI7J-dD9O5-W9N&export=download&confirm=t",
+        "sha256": "91538b135a176ebfad437f2767096626be3f858f1003001fb813657ec2b1461b"
+      },
+      "lines": [
+        "Travel: Reveal 1 encounter card.",
+        "Response: After Esgaroth is explored as the active location, add it to the victory display. Then, The Riverlands cannot take damage until the beginning of the next round."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502018",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=139TMq7VRKvJxTjuRSOpUtkI0Ko430xbO&export=download&confirm=t",
+        "sha256": "21d3f5fc2e21105e98f650698e6a311650b704960f3dc9dae5687317fd4774d6"
+      },
+      "lines": [
+        "Travel: Reveal 1 encounter card.",
+        "Response: When Ravenhill is explored as the active location, add it to the victory display. Then, heal 1 damage from each main quest.",
+        "Shadow: Choose a main quest and heal 1 damage from it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502019",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=135llViJ8VUEAWh3NMptSC7FaEEHivg5q&export=download&confirm=t",
+        "sha256": "b10c9537c440e389234f016f41acfe809390d04bc1ba04307d286a69a14cbda6"
+      },
+      "lines": [
+        "Forced: At the end of the round, deal 1 damage to City Walls. Then, if City Walls has 3 damage on it, discard it and deal 2 damage to Dale.",
+        "Shadow: Either deal 1 damage to the main quest or the attacking enemy gets +2 Attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502020",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13356cDnPNggU3uP8XGTx-kjjiblpsRBH&export=download&confirm=t",
+        "sha256": "965e4eb5317e0c80de53abe3111624eff0e5408a930c7a973f3e6214a30e81a0"
+      },
+      "lines": [
+        "Forced: At the end of the round, deal 1 damage to The Eastern Defenses.",
+        "Response: After Easterling Supply Camp is explored, heal 2 damage from The Eastern Defenses."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502021",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=14IjXDbv1jNeBjEjLsWrIcu7Vt_8xHZtd&export=download&confirm=t",
+        "sha256": "5d94df7ec1646595a425d18fc0fd379351c2fd9f5b66a3748e7bc8c43f666de1"
+      },
+      "lines": [
+        "When Revealed: Deal 1 damage to The Riverlands. Deal it 1 additional damage for each other copy of The River Running in The Riverlands' staging area.",
+        "Travel: Discard 1 random card from the hand of each player at this stage.",
+        "Shadow: Deal 1 damage to the eastmost main quest."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502022",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=14BcQ72b9AIuNqLjtcchOyWyuqLfw-ksX&export=download&confirm=t",
+        "sha256": "59678114c470711e5e39e55a063bb7bb5e2a72dbcb6ba070f86c331d9fdbc278"
+      },
+      "lines": [
+        "Travel: Choose a main quest and deal 1 damage to it.",
+        "Forced: After Eaves of Mirkwood leaves play from the staging area, deal 2 damage among main quests in play."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502023",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=149Try3YCsGTlg_2V6RRTwkWwk_NtrRzx&export=download&confirm=t",
+        "sha256": "eb2a8efedcfc27787ffafcf48d385f8b8c3fbddaf7d0bab75cd9940d4eb90dfd"
+      },
+      "lines": [
+        "Forced: After another location enters this stage's staging area, deal 1 damage to The Riverlands. A player at this stage may discard an ally they control to cancel this effect.",
+        "Shadow: Deal 1 damage to either the defending character or the main quest."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502024",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=148AYUuwVcQno51Zdzn4LB081BJLAcsUl&export=download&confirm=t",
+        "sha256": "3f4439233113cb475c0706fee9efe3357f13f5d91a6c66547df2c3029035d942"
+      },
+      "lines": [
+        "Response: After City Gates is explored, 1 player at this stage may spend 1 resource to place 1 resource token on Dale. The next time Dale would take damage, remove that resource token to decrease the damage dealt to Dale by 1."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502025",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13zLkprOGZ4VAy5lLM8tMj6ISdUgiZU1H&export=download&confirm=t",
+        "sha256": "380157e1acf60bad2e1fb61134e285b709bdcf89390f95a32c16cc55c2cbae51"
+      },
+      "lines": [
+        "When Revealed: Deal 1 damage to Dale.",
+        "Shadow: Defending character uses its Attack instead of its Defense for this attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502026",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13iyrzibjbehpasoEwgyBX9raB4ec7N6l&export=download&confirm=t",
+        "sha256": "efa63fefe7c4ccce233d4a69b79778b67986b0fd584d642b1150ea4fb78afb3e"
+      },
+      "lines": [
+        "Response: When Treasure Hoard is explored as the active location, attach it to Erebor. Counts as an attachment with the text: \"Response: After questing successfully at this stage, each player at this stage adds 2 resources to the pool of 1 hero they control.\"",
+        "Shadow: Add 2 resources to the pool of a hero you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502027",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13hQa9KPni3baQyFxaE-sUBiaK6jnShZH&export=download&confirm=t",
+        "sha256": "029f4ec45a9224dfc49561fd300d3cdbb2b12ee29256317e9a3f867b081eac3c"
+      },
+      "lines": [
+        "Response: When Lonely Mountain Armoury is explored as the active location, attach it to Erebor. Counts as an attachment with the text: \"During the combat phase, characters at this stage get +1 Attack and +1 Defense.\"",
+        "Shadow: Deal 2 damage to the attacking enemy."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502028",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13gPdgf-Yp1ByvFodRaV75U8HyH910_fH&export=download&confirm=t",
+        "sha256": "0cd60bb7153780e85ad392c486daaf3950b0899626cf257ebf76f8dd51671a27"
+      },
+      "lines": [
+        "When Revealed: Discard cards from the encounter deck until an enemy is discarded. Add that enemy to either Erebor's staging area or Dale's staging area.",
+        "Shadow: After this attack, the attacking enemy either moves west or makes an additional attack against you."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502029",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13eyr4oi0UeW47N_feAJ8mPR71Q-x3-Ad&export=download&confirm=t",
+        "sha256": "9509dfeb594c2fafd71f427cffe41687cb2cc98f978f5c6bdad39abe21be1896"
+      },
+      "lines": [
+        "When Revealed: Deal 3 damage among main quests in play (spread as evenly as possible). At least 1 damage must be assigned to the eastmost main quest. This effect cannot be canceled.",
+        "Shadow: Deal 1 damage to the main quest. This effect cannot be canceled."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502030",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13Wy5qk9dHVaKtf65SNIldU0bEXBaPTja&export=download&confirm=t",
+        "sha256": "ba688d287c053ff9631e1a77f48bd13118e01a8de4d9d93dc25946837fdab313"
+      },
+      "lines": [
+        "When Revealed: Discard cards from the encounter deck until an enemy is discarded. Reveal that enemy. Then, starting with the westmost quest stage, the enemy in each staging area with the lowest engagement cost moves west.",
+        "Shadow: If there are no enemies in the eastmost staging area, reveal an encounter card."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502031",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1547Jh1M-Ek4r3z4A1XNlqSLltyQryC5M&export=download&confirm=t",
+        "sha256": "83799b6fab4025d3111ed5a58e7654a716c2e7200ac178eb6039614c1c59840a"
+      },
+      "lines": [
+        "Doomed 1.",
+        "When Revealed: Each player in the game must choose: either deal 1 damage to each exhausted character you control, or deal 1 damage to your stage's main quest."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502032",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1526Qvsvfd2IPzN3gdJbihxFVFvazZG4q&export=download&confirm=t",
+        "sha256": "f39aadcb4f07594c8e7922319a64ad9755d502b5ebf2ecd4a32f7040dd8dd3af"
+      },
+      "lines": [
+        "While attached to a quest, counts as a Condition attachment with the text: \"Forced: At the end of the round, deal 1 damage to the attached quest.\"",
+        "When Revealed: Attach Focused Onslaught to the eastmost main quest without a copy of Focused Onslaught attached.",
+        "Shadow: Resolve this card's \"when revealed\" effect."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "502033",
+      "side": "A",
+      "printing": "The Siege of Erebor",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=14oksumHfJlj1BhQZLv0qIy6WFgWMKeiJ&export=download&confirm=t",
+        "sha256": "45be931f69b0ff039c3a30fd365c6724b229bcc3002db3b1f26c3b275f4a6100"
+      },
+      "lines": [
+        "When Revealed: If Erebor is the only main quest in play, all enemies in play get –2 Attack and –2 Defense until the end of the round. Otherwise, News from the South gains doomed 2 and surge."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    }
+  ]
+}

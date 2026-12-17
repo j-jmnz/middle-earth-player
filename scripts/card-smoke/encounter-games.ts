@@ -9,6 +9,7 @@ import { dice, playIntent, seedOf, triggerIntent, type Dice } from "./policy.ts"
 import { encounterStart, kept, type EncounterWorld, type Profile } from "./encounter-world.ts";
 import { POLICY } from "./world.ts";
 import { tableFaults } from "./invariants.ts";
+import { onlineFault } from "./encounter-online.ts";
 import { flagged } from "../../src/rules/core/state.ts";
 import { escapeCommitLimit } from "../../src/rules/families/escape/commit.ts";
 import { describeError } from "../log.ts";
@@ -187,6 +188,8 @@ function runGame(world: EncounterWorld, number: number, record: GameRecord): Gam
   const roll = dice(seedOf(world.scenario.id, seed * 7919 + number));
   // The probe's own dice, so the game is the same game with or without it.
   const probe = dice(seedOf(world.scenario.id, seed * 104729 + number));
+  // The online checks' own dice, for the same reason.
+  const wire = dice(seedOf(world.scenario.id, seed * 1299709 + number));
   const memory = new Set<string>();
   const watcher = idleWatcher(ctx);
   summary.idle = watcher.hits;
@@ -211,6 +214,8 @@ function runGame(world: EncounterWorld, number: number, record: GameRecord): Gam
       const refused = step % PROBE === 0 ? refusedOffer(state, ctx, legal, probe) : null;
       if (refused) return problem(refused);
       intent = randomIntent(state, ctx, legal, roll, memory, number % 2 === 0 ? GUIDED[profile] : MIXED);
+      const online = step % PROBE === 6 ? onlineFault(state, ctx, intent, legal, wire) : null;
+      if (online) return problem(`The online rules failed: ${online}`);
       const result = reduce(state, intent, ctx);
       if (!result.ok) return problem(`The reducer refused an offered intent: ${result.reason}`);
       if (result.state.failure) return problem(`state.failure: ${result.state.failure}`);

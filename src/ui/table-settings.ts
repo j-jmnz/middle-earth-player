@@ -65,6 +65,14 @@ export type TableSettings = {
   theme: ThemeOption;
   // How sharp the table's and the hand's card pictures are kept: High at the phone's pixel ratio, Low at half of it (table-pictures.ts, pictureRatio).
   cardQuality: CardQualityOption;
+  // How the table draws the cards in play: as cards, or as avatars (docs/design-system-table.md, Avatars). The layout and the canvas read it (layout.ts, table-canvas.native.tsx); Cards is the default.
+  tableLook: TableLookOption;
+  // How large the portraits are on the table, with the Portraits look: Small, Medium or Large. It scales the frames' starting size; a crowded table still takes them down to what fits (play/layout/avatar-rows.ts, portraitFactor).
+  portraitSize: PortraitSizeOption;
+  // The table's notice that suggests Portraits on a crowded table in the Full cards look (play/chrome/portraits-hint.ts): how many games the player answered Not now, and whether they tried Portraits from it. Never asked again after either ends it.
+  portraitsHint: { notNow: number; tried: boolean; answeredIn: string };
+  // How a mouse opens the full card of a card on the table, web and desktop only: On click (the click and the right click, as always) or also On hover, after a quarter of a second at rest (play/canvas/web/alt-look-events.ts).
+  fullCardWith: FullCardOption;
   // Whether the fog behind every screen drifts. Off holds it still (src/screens/art/backdrop-drift.ts).
   fogDrift: boolean;
   // Show the table as a list: the reader table (the tray as the default path, the reader notes) follows the phone's screen reader, or is always on, for a
@@ -76,6 +84,8 @@ export type TableSettings = {
   titleFace: TitleFaceOption;
   // Keyword help: the table's card preview also draws a chip for each timing word the card's text opens a line with (When Revealed, Shadow, Forced, ...).
   timingTips: boolean;
+  // Sphere totals: a row above the player deck with each sphere's glyph and the resources on that seat's cards of that sphere (user request, 2026-12-15).
+  sphereTally: boolean;
   // Check for updates: once a day the app asks GitHub for its latest release and offers a later one (src/ui/update/offer.ts). On by default (user decision, 2026-11-17).
   checkUpdates: boolean;
   // Bug report tools: the table menu gains Copy game state, which copies the whole game, hidden cards included, as text for a bug report
@@ -87,6 +97,23 @@ export type TableSettings = {
   featsProgress: boolean;
   // Casual deck size: a deck is ready to play with 30 cards, not the Rules Reference's 50 (docs/brief.md, Deckbuilding). Off by default.
   casualDecks: boolean;
+  // Table chat is off on this device (Settings, Online play): no line of the other player is read, shown or kept, and the Chat pill is gone. Off by default means chat is on (docs/architecture.md, Online session, Chat in the app).
+  chatOff: boolean;
+  // The one-line preview of a new chat message over the command column (screens/online/chat/pill.tsx). Off keeps the Chat pill's badge only. On by default.
+  chatPreview: boolean;
+  // The other player's live marks at an online table (docs/design-system-table.md, Live signals): the rings and name chips of what they look at, pick, move and point at, and the sign of an armed button. Off draws none of them. On by default.
+  marksShown: boolean;
+  // The colour of those marks: Blue (the default, the spirit blue), Green, Gold, Red or Purple (screens/online/signals/mark-colors.ts holds each theme's ring and chip).
+  markColor: MarkColorOption;
+  // While the player looks at the other player's area at an online table, the view stays there through every move (user request, 2026-12-16); on, it goes back to the player's own area when their decision comes.
+  peekReturn: boolean;
+  // The cue when a decision comes to the player at an online table (docs/architecture.md, Online session, The decision cue): one sound, one haptic tick, and a system notification while the window is hidden (web and desktop only; off at first, and turning it on asks the browser's permission).
+  decisionSound: boolean;
+  decisionHaptic: boolean;
+  decisionNotify: boolean;
+  // Tell the host when a player sits down at a table whose waiting room they left (docs/architecture.md, Online session, The sat-down notice). The switch is in the waiting room, not in Settings. null until the player
+  // chooses: the notice is then on for a public table and off for a private one (`satNoticeOn`, src/screens/online/sat-down/decide.ts); a choice holds for both.
+  satDownNotice: boolean | null;
 };
 
 export const UI_SCALE_OPTIONS = ["small", "medium", "large", "xlarge"] as const;
@@ -107,8 +134,16 @@ export const REVEAL_WAIT_OPTIONS = ["auto", "tap"] as const;
 export type RevealWaitOption = (typeof REVEAL_WAIT_OPTIONS)[number];
 export const FEATS_OPTIONS = ["on", "quiet", "off"] as const;
 export type FeatsOption = (typeof FEATS_OPTIONS)[number];
+export const MARK_COLOR_OPTIONS = ["blue", "green", "gold", "red", "purple"] as const;
+export type MarkColorOption = (typeof MARK_COLOR_OPTIONS)[number];
 export const CARD_QUALITY_OPTIONS = ["high", "low"] as const;
 export type CardQualityOption = (typeof CARD_QUALITY_OPTIONS)[number];
+export const TABLE_LOOK_OPTIONS = ["cards", "avatars"] as const;
+export type TableLookOption = (typeof TABLE_LOOK_OPTIONS)[number];
+export const PORTRAIT_SIZE_OPTIONS = ["small", "medium", "large"] as const;
+export type PortraitSizeOption = (typeof PORTRAIT_SIZE_OPTIONS)[number];
+export const FULL_CARD_OPTIONS = ["press", "hover"] as const;
+export type FullCardOption = (typeof FULL_CARD_OPTIONS)[number];
 
 /** Whether Strong outlines is in effect: On and Off decide it; Auto is on while the phone's Increase Contrast or High contrast text is. */
 export function strongOutlines(option: StrongOutlinesOption, increaseContrast: boolean): boolean {
@@ -119,7 +154,14 @@ export function strongOutlines(option: StrongOutlinesOption, increaseContrast: b
 // The stops the video uses: after staging ("the golden action window") and before the shadow card turns.
 export const DEFAULT_STOPS: readonly string[] = ["3.3", "shadow"];
 
-export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", language: "en", cardQuality: "high", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, checkUpdates: true, debugTools: false, casualDecks: false, feats: "on", featsProgress: false };
+export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", portraitSize: "medium", portraitsHint: { notNow: 0, tried: false, answeredIn: "" }, fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, sphereTally: false, checkUpdates: true, debugTools: false, casualDecks: false, feats: "on", featsProgress: false, chatOff: false, chatPreview: true, marksShown: true, markColor: "blue", peekReturn: false, decisionSound: true, decisionHaptic: true, decisionNotify: false, language: "en", satDownNotice: null };
+
+// The notice's record read back: a count that is a whole number from 0 up, a flag, and the key of the game last answered Not now in (empty for none).
+function portraitsHintOf(input: unknown): TableSettings["portraitsHint"] {
+  const value = input != null && typeof input === "object" ? (input as Record<string, unknown>) : {};
+  const count = value.notNow;
+  return { notNow: typeof count === "number" && Number.isInteger(count) && count >= 0 ? count : 0, tried: value.tried === true, answeredIn: typeof value.answeredIn === "string" ? value.answeredIn : "" };
+}
 
 /** Settings read back from storage: unknown keys dropped, missing ones defaulted, wrong types replaced. */
 export function parseSettings(raw: unknown): TableSettings {
@@ -156,22 +198,36 @@ export function parseSettings(raw: unknown): TableSettings {
     theme: THEME_OPTIONS.find((option) => option === value.theme) ?? DEFAULT_SETTINGS.theme,
     language: LANGUAGE_OPTIONS.find((option) => option === value.language) ?? DEFAULT_SETTINGS.language,
     cardQuality: CARD_QUALITY_OPTIONS.find((option) => option === value.cardQuality) ?? DEFAULT_SETTINGS.cardQuality,
+    tableLook: TABLE_LOOK_OPTIONS.find((option) => option === value.tableLook) ?? DEFAULT_SETTINGS.tableLook,
+    portraitSize: PORTRAIT_SIZE_OPTIONS.find((option) => option === value.portraitSize) ?? DEFAULT_SETTINGS.portraitSize,
+    portraitsHint: portraitsHintOf(value.portraitsHint),
+    fullCardWith: FULL_CARD_OPTIONS.find((option) => option === value.fullCardWith) ?? DEFAULT_SETTINGS.fullCardWith,
     fogDrift: flag(value.fogDrift, DEFAULT_SETTINGS.fogDrift),
     tableAsList: TABLE_LIST_OPTIONS.find((option) => option === value.tableAsList) ?? DEFAULT_SETTINGS.tableAsList,
     confirmTime: CONFIRM_TIME_OPTIONS.find((option) => option === value.confirmTime) ?? DEFAULT_SETTINGS.confirmTime,
     titleFace: TITLE_FACE_OPTIONS.find((option) => option === value.titleFace) ?? DEFAULT_SETTINGS.titleFace,
     timingTips: flag(value.timingTips, DEFAULT_SETTINGS.timingTips),
+    sphereTally: flag(value.sphereTally, DEFAULT_SETTINGS.sphereTally),
     checkUpdates: flag(value.checkUpdates, DEFAULT_SETTINGS.checkUpdates),
     debugTools: flag(value.debugTools, DEFAULT_SETTINGS.debugTools),
     feats: FEATS_OPTIONS.find((option) => option === value.feats) ?? DEFAULT_SETTINGS.feats,
     featsProgress: flag(value.featsProgress, DEFAULT_SETTINGS.featsProgress),
     casualDecks: flag(value.casualDecks, DEFAULT_SETTINGS.casualDecks),
+    chatOff: flag(value.chatOff, DEFAULT_SETTINGS.chatOff),
+    chatPreview: flag(value.chatPreview, DEFAULT_SETTINGS.chatPreview),
+    marksShown: flag(value.marksShown, DEFAULT_SETTINGS.marksShown),
+    markColor: MARK_COLOR_OPTIONS.find((option) => option === value.markColor) ?? DEFAULT_SETTINGS.markColor,
+    peekReturn: flag(value.peekReturn, DEFAULT_SETTINGS.peekReturn),
+    decisionSound: flag(value.decisionSound, DEFAULT_SETTINGS.decisionSound),
+    decisionHaptic: flag(value.decisionHaptic, DEFAULT_SETTINGS.decisionHaptic),
+    decisionNotify: flag(value.decisionNotify, DEFAULT_SETTINGS.decisionNotify),
+    satDownNotice: typeof value.satDownNotice === "boolean" ? value.satDownNotice : null,
   };
 }
 
-/** Every setting back to its default, except the guide's count: the guide switches back on, but steps already seen twice do not replay. */
+/** Every setting back to its default, except the guide's count and the Portraits notice's record: the guide switches back on, but steps already seen twice do not replay, nor does a notice already answered. */
 export function restoreDefaults(settings: TableSettings): TableSettings {
-  return { ...DEFAULT_SETTINGS, guideSeen: settings.guideSeen };
+  return { ...DEFAULT_SETTINGS, guideSeen: settings.guideSeen, portraitsHint: settings.portraitsHint };
 }
 
 export type SettingsState = { settings: TableSettings; update: (change: Partial<TableSettings>) => void; hydrate: (settings: TableSettings) => void };

@@ -4,7 +4,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { anchorSpread, restingStrip } from "./hand-anchor.ts";
-import { bindAltLookEvents, boundsOf, endAltLook, GAP_MS, newAltLookState, type AltLookEvents } from "./alt-look-events.ts";
+import { underPointer } from "./hand-pointer.ts";
+import { bindAltLookEvents, boundsOf, endAltLook, GAP_MS, HOVER_MS, newAltLookState, type AltLookEvents } from "./alt-look-events.ts";
 import { sameAltLook, type AltLookRequest } from "./alt-look-store.ts";
 import { spreadLayout, type Spread } from "../hand-scrub.ts";
 import { restingHand, restingPoints } from "../../../../test/harness/web/hand-layout.ts";
@@ -48,7 +49,7 @@ function rig(over: Partial<AltLookEvents> = {}) {
   const canvas = new FakeCanvas({ width: layout.width, height: layout.height });
   const aimed = { current: restingStrip(spread, layout) };
   const shown: (AltLookRequest | null)[] = [];
-  const flags = { open: false, index: -1, live: false, shortcuts: true };
+  const flags = { open: false, index: -1, live: false, shortcuts: true, hover: false };
   const state = newAltLookState();
   const events: AltLookEvents = {
     layout,
@@ -59,6 +60,7 @@ function rig(over: Partial<AltLookEvents> = {}) {
     live: () => flags.live,
     touch: { current: null },
     shortcuts: () => flags.shortcuts,
+    hover: () => flags.hover,
     state,
     show: (request) => void shown.push(request),
     elementAt: () => canvas,
@@ -350,7 +352,7 @@ describe("the removal", () => {
     expect(count()).toBe(0);
     endAltLook(h.state, h.events.show);
     expect(h.now()).toBeNull();
-    expect(h.state).toEqual({ held: false, last: null, pressed: false });
+    expect(h.state).toEqual({ held: false, last: null, pressed: false, shown: null });
   });
 });
 
@@ -372,5 +374,105 @@ describe("sameAltLook", () => {
     expect(sameAltLook(a, { ...a, pointer: { x: 2, y: 5 } })).toBe(true);
     expect(sameAltLook(a, { ...a, pointer: { x: 6, y: 1 } })).toBe(false);
     expect(sameAltLook(a, { ...a, bounds: { ...a.bounds, w: 8 } })).toBe(false);
+  });
+});
+
+describe("Show the full card set to On hover", () => {
+  it("shows a card after the pointer has rested on it for a quarter of a second, with no key, and puts it back when the pointer leaves", () => {
+    const h = rig();
+    h.flags.hover = true;
+    expect(HOVER_MS).toBe(250);
+    fire("pointermove", h.at(onHero1.x, onHero1.y));
+    vi.advanceTimersByTime(HOVER_MS - 1);
+    expect(h.now()).toBeNull();
+    vi.advanceTimersByTime(1);
+    expect(h.now()?.id).toBe("hero1");
+    // A move on the same card keeps it, with no new wait.
+    fire("pointermove", h.at(onHero1.x + 5, onHero1.y + 5));
+    expect(h.now()?.id).toBe("hero1");
+    fire("pointerout", { target: h.canvas, relatedTarget: null });
+    expect(h.now()).toBeNull();
+    h.unbind();
+  });
+
+  it("waits again at another card, and shows nothing for a pointer that passes over cards without resting", () => {
+    const h = rig();
+    h.flags.hover = true;
+    fire("pointermove", h.at(onHero1.x, onHero1.y));
+    vi.advanceTimersByTime(HOVER_MS);
+    fire("pointermove", h.at(onHero2.x, onHero2.y));
+    expect(h.now()).toBeNull();
+    vi.advanceTimersByTime(HOVER_MS - 10);
+    fire("pointermove", h.at(onHero1.x, onHero1.y));
+    vi.advanceTimersByTime(HOVER_MS - 10);
+    expect(h.now()).toBeNull();
+    vi.advanceTimersByTime(10);
+    expect(h.now()?.id).toBe("hero1");
+    // Off every card the look goes at once.
+    fire("pointermove", h.at(620, 40));
+    expect(h.now()).toBeNull();
+    h.unbind();
+  });
+
+  it("is off on a press, ends at a press and while a spotlight plays, and Alt still shows a card at once", () => {
+    const h = rig();
+    fire("pointermove", h.at(onHero1.x, onHero1.y));
+    vi.advanceTimersByTime(HOVER_MS * 2);
+    expect(h.now()).toBeNull();
+    h.flags.hover = true;
+    fire("pointermove", h.at(onHero1.x, onHero1.y));
+    vi.advanceTimersByTime(HOVER_MS);
+    expect(h.now()?.id).toBe("hero1");
+    fire("pointerdown", { target: h.canvas });
+    expect(h.now()).toBeNull();
+    fire("pointermove", h.at(onHero2.x, onHero2.y));
+    h.flags.live = true;
+    fire("pointermove", h.at(onHero2.x, onHero2.y));
+    vi.advanceTimersByTime(HOVER_MS * 2);
+    expect(h.now()).toBeNull();
+    h.flags.live = false;
+    fire("pointermove", h.at(onHero2.x, onHero2.y, { altKey: true }));
+    expect(h.now()?.id).toBe("hero2");
+    h.unbind();
+  });
+
+  it("shows nothing over a card of the hand, resting or risen, which the hand lifts itself, while Alt still shows it", () => {
+    const h = rig();
+    h.flags.hover = true;
+    const resting = restingPoints(layout, hand[2] as CardSlot)[0] as { x: number; y: number };
+    fire("pointermove", h.at(resting.x, resting.y));
+    vi.advanceTimersByTime(HOVER_MS * 2);
+    expect(h.now()).toBeNull();
+    h.flags.open = true;
+    h.flags.index = 1;
+    // A point where the risen card is under the pointer and no resting hand slot is, so the risen card alone is what On hover skips.
+    const cells = Array.from({ length: 60 * 60 }, (_, at) => ({ x: (at % 60) * (layout.width / 60), y: Math.floor(at / 60) * (layout.height / 60) }));
+    const point = cells.find((cell) => {
+      const under = underPointer(h.aimed.current, layout.slots, cell.x, cell.y, true, 1);
+      return under.risen === 1 && under.slot?.zone !== "hand";
+    });
+    expect(point).toBeDefined();
+    const { x, y } = point ?? { x: 0, y: 0 };
+    fire("pointermove", h.at(x, y));
+    vi.advanceTimersByTime(HOVER_MS * 2);
+    expect(h.now()).toBeNull();
+    fire("pointermove", h.at(x, y, { altKey: true }));
+    expect(h.now()?.id).toBe(h.aimed.current.ids[1]);
+    // Back on a table card, On hover shows it again.
+    fire("pointermove", h.at(onHero1.x, onHero1.y));
+    vi.advanceTimersByTime(HOVER_MS);
+    expect(h.now()?.id).toBe("hero1");
+    h.unbind();
+  });
+
+  it("works with the keyboard shortcuts off, which turn the Alt look off", () => {
+    const h = rig();
+    h.flags.hover = true;
+    h.flags.shortcuts = false;
+    fire("pointermove", h.at(onHero1.x, onHero1.y, { altKey: true }));
+    expect(h.now()).toBeNull();
+    vi.advanceTimersByTime(HOVER_MS);
+    expect(h.now()?.id).toBe("hero1");
+    h.unbind();
   });
 });

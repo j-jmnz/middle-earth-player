@@ -14,6 +14,7 @@ import { CrossMark, GlassIconButton, TextButton } from "../../ui/buttons";
 import { GameIcon } from "../../ui/game-icon";
 import { RibbonRoom } from "../../ui/update/ribbon-room";
 import { OfficialAsk } from "../images/official/ask-sheet";
+import { StatsAsk } from "../stats/sheet-host";
 import { floatingSurface } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
@@ -123,6 +124,8 @@ export function UpdateFrame({ children }: { children: ReactNode }) {
       {shown ? <UpdateRibbon version={shown} top={topInsetOf(insets.top, s)} left={insets.left} right={insets.right} onLayout={(event) => setRibbonHeight(event.nativeEvent.layout.height)} /> : null}
       {/* The one question of a build that downloads its official pictures (images/official/ask-sheet.tsx); nothing in a build that bundles them, and never in the web app, which has no such queue. */}
       <OfficialAsk />
+      {/* The statistics sheet, for a signed-out player at the first open (stats/sheet-host.tsx): after the question above, never over it or the table; nothing while the stats server is not live. */}
+      <StatsAsk />
       <SafeAreaInsetsContext.Provider value={below}>
         <RibbonRoom.Provider value={room}>
           <View style={{ flex: 1 }}>{children}</View>

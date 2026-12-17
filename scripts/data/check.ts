@@ -48,6 +48,7 @@ void runScript("data:check", (log) => {
     ...compare("src/screens/images/language", path.join(ROOT, "src", "screens", "images", "language"), path.join(scratch, "italian"), (name) => name === "it.ts"),
     ...compare("accounts", path.join(ROOT, "accounts"), path.join(scratch, "share", "accounts"), (name) => name === "share-ids.generated.ts"),
     ...compare("discord", path.join(ROOT, "discord"), path.join(scratch, "share", "discord"), (name) => name === "share-names.generated.ts"),
+    ...compare("stats", path.join(ROOT, "stats"), path.join(scratch, "share", "stats"), (name) => name === "ids.generated.ts"),
     ...compare("assets/icons", path.join(ROOT, "assets", "icons"), path.join(scratch, "icons")),
     ...compare("src/ui/icons", path.join(ROOT, "src", "ui", "icons"), path.join(scratch, "icon-modules")),
   ]);

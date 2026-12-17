@@ -1,4 +1,5 @@
 import { columnsFor, gutter, type SizeClass } from "../../ui/size-class";
+import { SPHERE_ORDER } from "../../ui/icon-map";
 import { traitTokens } from "../../catalog/deck-save";
 import { sessionSetting } from "../data/session-setting.ts";
 import type { StatRange } from "../pool/stats";
@@ -104,8 +105,6 @@ export function deckListThreats(decks: readonly ListedDeck[], heroes: HeroFacts)
 export function deckFilterCount(filter: DeckListFilter): number {
   return (filter.threat.min != null || filter.threat.max != null ? 1 : 0) + (filter.trait ? 1 : 0) + (filter.applied ? 1 : 0);
 }
-
-const SPHERE_ORDER = ["leadership", "tactics", "spirit", "lore", "fellowship", "baggins", "neutral"];
 
 /** The spheres of the heroes in these decks, in the game's order, with their printed names: the list's sphere chips. */
 export function deckListSpheres(decks: readonly ListedDeck[], heroes: HeroFacts): { code: string; name: string }[] {

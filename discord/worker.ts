@@ -8,6 +8,7 @@ import { drawDark } from "./assets-lazy.ts";
 import { discord, DiscordError, editOriginal, type Context, type Env } from "./env.ts";
 import { answerFeats, isFeatsComponent, type Draw } from "./feats-command.ts";
 import { handleGitHub } from "./github.ts";
+import { answerButton, answerCommand, buttonCall, commandCall, isModButton } from "./moderate.ts";
 import { createIssue, failureReason, IDEA, issueBody, issueForm, readForm } from "./issue.ts";
 import { loadReport, nameOf, postAt, sourceFromId, sourceToId, type SourceRef } from "./source.ts";
 import { verifyDiscordRequest } from "./verify.ts";
@@ -20,6 +21,7 @@ const MODAL_SUBMIT = 5;
 const PONG = 1;
 const CHANNEL_MESSAGE = 4;
 const DEFERRED_CHANNEL_MESSAGE = 5;
+const DEFERRED_UPDATE_MESSAGE = 6;
 const MODAL = 9;
 const EPHEMERAL = 64;
 // A slash command's type, and the message command's.
@@ -37,6 +39,8 @@ interface Interaction {
   token: string;
   guild_id?: string;
   channel?: { id: string; type: number };
+  /** The message a button sits on. */
+  message?: { content?: string };
   /** `permissions` is the member's permission bits in the interaction's channel, as a decimal string. */
   member?: { nick?: string | null; user: { id: string; username: string; global_name?: string | null }; permissions?: string };
   data?: {
@@ -67,13 +71,26 @@ function serverRefusal(env: Env, interaction: Interaction): string | null {
   return !env.GUILD_ID || interaction.guild_id !== env.GUILD_ID ? "I only work on the Middle-Earth Player server." : null;
 }
 
-function moderatorRefusal(env: Env, interaction: Interaction): string | null {
+function moderatorRefusal(env: Env, interaction: Interaction, what = "create an issue"): string | null {
   const refused = serverRefusal(env, interaction);
   if (refused) return refused;
   const permissions = interaction.member?.permissions;
   const bits = permissions && /^\d+$/.test(permissions) ? BigInt(permissions) : 0n;
-  if ((bits & (ADMINISTRATOR | MANAGE_MESSAGES)) === 0n) return "Only members with the Manage Messages permission can create an issue.";
+  if ((bits & (ADMINISTRATOR | MANAGE_MESSAGES)) === 0n) return `Only members with the Manage Messages permission can ${what}.`;
   return null;
+}
+
+// Who may moderate chat: an Administrator anywhere in the server, or a member with Manage Messages in the moderation channel (`MODERATION_CHANNEL_ID`) where the reports are posted. Manage Messages elsewhere in
+// the server is not enough, so the commands are not open to every channel moderator (PRIVACY.md).
+function chatModeratorRefusal(env: Env, interaction: Interaction): string | null {
+  const refused = serverRefusal(env, interaction);
+  if (refused) return refused;
+  const permissions = interaction.member?.permissions;
+  const bits = permissions && /^\d+$/.test(permissions) ? BigInt(permissions) : 0n;
+  if ((bits & ADMINISTRATOR) !== 0n) return null;
+  const channel = env.MODERATION_CHANNEL_ID;
+  if ((bits & MANAGE_MESSAGES) !== 0n && channel && interaction.channel?.id === channel) return null;
+  return "Only an administrator, or a member with the Manage Messages permission in the moderation channel, can moderate chat.";
 }
 
 // Whether the channel or thread a submitted form names is in the interaction's server. The id travels in the form's
@@ -166,6 +183,26 @@ function feats(env: Env, interaction: Interaction, context: Context, draw: Draw)
   return json({ type: DEFERRED_CHANNEL_MESSAGE, data: { flags: EPHEMERAL } });
 }
 
+const MOD_COMMANDS = new Set(["ban", "unban", "reset-name"]);
+const isModRequest = (interaction: Interaction): boolean =>
+  (interaction.type === APPLICATION_COMMAND && interaction.data?.type === CHAT_INPUT && MOD_COMMANDS.has(interaction.data.name ?? "")) || (interaction.type === MESSAGE_COMPONENT && isModButton(interaction.data?.custom_id));
+
+// A moderator's command or button on a chat report (moderate.ts): the answer is deferred and private, the work follows it, so the three seconds hold.
+function moderation(env: Env, interaction: Interaction, context: Context): Response {
+  const refused = chatModeratorRefusal(env, interaction);
+  if (refused) return note(refused);
+  if (interaction.type === MESSAGE_COMPONENT) {
+    const call = buttonCall(interaction.data?.custom_id ?? "");
+    if (!call) return note("That button is not one I know.");
+    context.waitUntil(answerButton(env, interaction.token, interaction.message?.content ?? "", call, interaction.member ? nameOf(interaction.member.user) : "a moderator"));
+    return json({ type: DEFERRED_UPDATE_MESSAGE });
+  }
+  const call = commandCall(interaction.data?.name, interaction.data?.options);
+  if (typeof call === "string") return note(call);
+  context.waitUntil(answerCommand(env, interaction.token, call));
+  return json({ type: DEFERRED_CHANNEL_MESSAGE, data: { flags: EPHEMERAL } });
+}
+
 /** The Worker with the function that draws a card: the real one below, a stub in a test that must not load the renderer. */
 export const makeWorker = (draw: Draw) => ({
   async fetch(request: Request, env: Env, context: Context): Promise<Response> {
@@ -178,6 +215,7 @@ export const makeWorker = (draw: Draw) => ({
     if (interaction.type === PING) return json({ type: PONG });
     // `/feats` and its buttons are for every member of the server: the guild check stays, the Manage Messages check does not.
     if (isFeatsRequest(interaction)) return feats(env, interaction, context, draw);
+    if (isModRequest(interaction)) return moderation(env, interaction, context);
     const refused = interaction.type === APPLICATION_COMMAND || interaction.type === MODAL_SUBMIT ? moderatorRefusal(env, interaction) : null;
     if (refused) return note(refused);
     if (interaction.type === APPLICATION_COMMAND) return openForm(env, interaction);

@@ -11,17 +11,21 @@ import { isNightmarePlayable } from "../../../../campaign/playable";
 import { loadWorld } from "../../../../campaign/world";
 import type { Difficulty } from "../../../../catalog/scenario-data";
 import { EFFECTS } from "../../../../effects";
-import { BriefingScreen, DealBar, DifficultyPicker, EncounterDetails, expand, ScenarioBanner, useBriefingDecks } from "../../../briefing/parts";
+import { BriefingScreen, DealBar, DifficultyPicker, EncounterDetails, expand, ScenarioBanner } from "../../../briefing/parts";
+import { useBriefingDecks } from "../../../briefing/briefing-decks";
 import { SeatPicker } from "../../../briefing/seat-picker";
 import { seatMinimum, useCasualDecks } from "../../../deck/minimum";
 import { bookletOf, campaignOfScenario, scenarioOf } from "../../../data/campaign-data";
 import { wordsNow, useWords, type Words } from "../../../../ui/words";
-import { BodyText, Section, Segmented } from "../../../kit/chrome";
+import { BodyText, Chip, Section, Segmented } from "../../../kit/chrome";
 import { useDatabases } from "../../../data/databases";
 import { dealSeed } from "../../../nav/e2e";
 import { goBack } from "../../../nav/go-back";
 import { routeCode } from "../../../nav/route-code";
 import { SEAT_WORDS, seatCountOf, seatLabel, seatWord } from "../../../data/seats";
+import { onlinePlayLive } from "../../../online/gate";
+import { OnlineBar, OnlineReturn, TableOptionsSection, type TableOptions } from "../../../online/open-table";
+import type { BriefingChoices } from "../../../online/choices";
 import { newStandaloneId, readStandalone, writeStandaloneDealt } from "../../../data/standalone-store";
 
 // What the seat switch says for each stored seat word.
@@ -32,7 +36,7 @@ function seatWords(w: Words): Record<string, string> {
 export default function StandaloneBriefing() {
   const router = useRouter();
   const w = useWords();
-  const params = useLocalSearchParams<{ scenarioId: string; from?: string }>();
+  const params = useLocalSearchParams<{ scenarioId: string; from?: string; table?: string }>();
   const scenarioId = routeCode(params.scenarioId);
   const fromId = routeCode(params.from);
   const { catalog, user } = useDatabases();
@@ -40,7 +44,14 @@ export default function StandaloneBriefing() {
   // Play again: the finished game's choices, read once. A deck deleted since is simply not picked.
   const previous = useMemo(() => (fromId ? (readStandalone(user, fromId)?.game ?? null) : null), [user, fromId]);
   const from = previous?.loadout ?? null;
-  const [seatCount, setSeatCount] = useState<1 | 2>(previous?.seatCount ?? 1);
+  const [chosenSeats, setSeatCount] = useState<1 | 2>(previous?.seatCount ?? 1);
+  // Online (docs/brief.md, Screens): one local seat, the other is at another device. Offered only where online play is live.
+  const live = onlinePlayLive();
+  // The public tables' Open a table links here with `table=public`: the Online choice with a public table. The Play online card's Open a table links with `table=private`: the Online choice with a private one.
+  const wantsPublic = params.table === "public";
+  const [online, setOnline] = useState(live && (wantsPublic || params.table === "private"));
+  const [tableOptions, setTableOptions] = useState<TableOptions>({ openHands: false, spectators: false, isPublic: wantsPublic, announce: false });
+  const seatCount = online ? 1 : chosenSeats;
   const [difficulty, setDifficulty] = useState<Difficulty>(from?.difficulty ?? "Normal");
   const [picked, setPicked] = useState<readonly (string | null)[]>(() => [from?.seats[0]?.deckId ?? null, from?.seats[1]?.deckId ?? null]);
   const [ringBearer, setRingBearer] = useState<string | null>(from?.ringBearer ?? null);
@@ -77,6 +88,15 @@ export default function StandaloneBriefing() {
   const result = useMemo(() => (input ? standaloneBriefing(input) : null), [input]);
   const facts = useMemo(() => (world ? scenarioFacts(world, difficulty, "standalone") : null), [world, difficulty]);
   const codes = useMemo(() => (world ? dealtCodes(world.scenario) : new Set<string>()), [world]);
+
+  // The choices a sign-in's return gives back: the deck is picked again by its id, as Play again picks one.
+  function restoreOnline(choices: BriefingChoices): void {
+    setOnline(true);
+    setDifficulty(choices.difficulty);
+    setPicked([choices.deckId, null]);
+    setRingBearer(choices.ringBearer);
+    setTableOptions({ openHands: choices.openHands, spectators: choices.spectators, isPublic: choices.isPublic, announce: choices.announce });
+  }
 
   const frame = {
     testID: "standalone-briefing",
@@ -129,11 +149,35 @@ export default function StandaloneBriefing() {
       campaignCard={world.scenario.campaignCard}
       stages={world.scenario.stages}
       banner={<ScenarioBanner facts={facts} eyebrow={w.briefingEyebrowStandalone(facts.number)} scenarioId={world.scenario.id} />}
-      bar={<DealBar problems={result.problems} dealError={dealError} dealable={result.dealable} onDeal={onDeal} />}
+      bar={
+        online && seats[0] ? (
+          <OnlineBar scenarioId={world.scenario.id} world={ready} difficulty={difficulty} seat={seats[0]} ringBearer={ringBearer} options={tableOptions} problems={result.problems} dealable={result.dealable} />
+        ) : (
+          <DealBar problems={result.problems} dealError={dealError} dealable={result.dealable} onDeal={onDeal} />
+        )
+      }
       aside={<EncounterDetails facts={facts} codes={codes} />}
     >
-      <Section title={w.briefingPlayers} className="mt-4" />
-      <Segmented options={SEAT_WORDS} value={seatWord(seatCount)} onChange={(next) => setSeatCount(seatCountOf(next))} testIDPrefix="seats" stretch words={seatWords(w)} accessibilityLabel={w.briefingPlayersLabel} />
+      <Section title={w.briefingPlayers} className="mt-4" right={live ? <Chip testID="online-beta" label={w.onBetaOnline} tone="accent" /> : undefined} />
+      {live ? (
+        <>
+          <Segmented
+            options={[...SEAT_WORDS, w.onOnlineWord]}
+            value={online ? w.onOnlineWord : seatWord(chosenSeats)}
+            onChange={(next) => {
+              setOnline(next === w.onOnlineWord);
+              if (next !== w.onOnlineWord) setSeatCount(seatCountOf(next as (typeof SEAT_WORDS)[number]));
+            }}
+            testIDPrefix="seats"
+            stretch
+            words={seatWords(w)}
+            accessibilityLabel={w.briefingHowYouPlay}
+          />
+          <OnlineReturn scenarioId={world.scenario.id} restore={restoreOnline} />
+        </>
+      ) : (
+        <Segmented options={SEAT_WORDS} value={seatWord(seatCount)} onChange={(next) => setSeatCount(seatCountOf(next))} testIDPrefix="seats" stretch words={seatWords(w)} accessibilityLabel={w.briefingPlayersLabel} />
+      )}
       <DifficultyPicker facts={facts} difficulty={difficulty} onDifficulty={setDifficulty} nightmare={isNightmarePlayable(world.scenario.id)} />
       {seats.map((seat, index) => (
         <SeatPicker
@@ -152,6 +196,7 @@ export default function StandaloneBriefing() {
           nameOf={nameOf}
         />
       ))}
+      {online ? <TableOptionsSection options={tableOptions} onChange={setTableOptions} /> : null}
     </BriefingScreen>
   );
 }

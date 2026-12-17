@@ -27,7 +27,7 @@ import { springConfig, timing, useMotionScale } from "../../ui/motion-run.ts";
 import { MOTION } from "../../ui/motion-tokens.ts";
 import { PREVIEW_Z, previewSideSize, previewSize, previewStrip, tokenLines } from "./preview-size.ts";
 import { clampStep, swipeStep } from "./preview-swipe.ts";
-import { listHeading, previewValue } from "./preview-words.ts";
+import { listHeading, previewValue, type ReadyState } from "./preview-words.ts";
 import { useWords } from "../../ui/words/index.ts";
 import { SecondaryButton } from "../../ui/buttons.tsx";
 import { RelatedChip, RelatedRow } from "./related-rows.tsx";
@@ -43,12 +43,16 @@ const SCRIM = 0.82;
 
 export type PreviewCard = {
   code: string;
+  // The card's instance on the table, when it is one: the preview offers its Action by it (`usable`).
+  id?: string;
+  // Whether it stands ready or exhausted, for its row or chip (table-preview.ts, readyState); none for a card that never exhausts.
+  state?: ReadyState;
   name: string;
   // The line over the card's name when it has more to say than its name (the quest stage: its name and its progress), and a
   // muted line under it (how a stage with no quest points is won).
   title?: string;
   detail?: string;
-  // The scan, or null while it is not on the phone: the name and text are shown on paper instead.
+  // The scan, or null while it is not on the phone: the name and text are shown on a card face instead.
   source: PictureSource | null;
   // Quest cards are printed sideways.
   landscape?: boolean;
@@ -79,7 +83,7 @@ export type PreviewCard = {
   keywords?: readonly PreviewKeyword[];
 };
 
-// The card's picture, or (while it is not on the phone) its name and text on paper. The quest advance screen draws its stage with it.
+// The card's picture, or (while it is not on the phone) its name and text on a card face (cardPaper, the printed card's own colour, in every theme). The quest advance screen draws its stage with it.
 // `imageKey`: the picture's own key when two cards of one code are shown in turn (a quest card's sides A and B); its code otherwise.
 export function PreviewPicture({ card, width, height, imageKey }: { card: PreviewCard; width: number; height: number; imageKey?: string }) {
   const key = imageKey ?? card.code;
@@ -101,7 +105,7 @@ export function PreviewPicture({ card, width, height, imageKey }: { card: Previe
     <CardImage source={card.source} recyclingKey={key} accessibilityLabel={card.name} width={width} height={height} />
   ) : (
     <ScrollView className="flex-1 px-5 py-6">
-      <Text accessibilityRole="header" className="mb-4 text-center font-display text-title text-ink">
+      <Text accessibilityRole="header" className="mb-4 text-center font-display text-title text-cardInk">
         {card.name}
       </Text>
       <CardTextView text={card.text} tone="paper" />
@@ -118,6 +122,8 @@ export function CardPreview({
   closeRef,
   rule,
   onOpenRule,
+  usable,
+  onUse,
 }: {
   card: PreviewCard;
   // The cards attached to it and its face-up shadow cards (and, for the quest stage, the stages before it), each shown in its place on a
@@ -132,6 +138,10 @@ export function CardPreview({
   // What the keyword chips quote: the span's words for a rule id. With none, no chips are drawn (the pool and deck lists' previews).
   rule?: (id: string) => RuleTip | null;
   onOpenRule?: (id: string) => void;
+  // The table's cards with an Action to use now (choice/preview/preview-use.ts), and the Use: the preview closes, then the table picks the card
+  // as a tap on it does, so the cost and the confirm stay in the dock (user request, 2026-12-16).
+  usable?: ReadonlySet<string>;
+  onUse?: (id: string) => unknown;
 }) {
   const screen = useWindowDimensions();
   const w = useWords();
@@ -252,13 +262,13 @@ export function CardPreview({
         accessibilityHint={count > 1 ? w.cpAdjust : undefined}
         accessibilityActions={count > 1 ? [{ name: "increment" }, { name: "decrement" }] : undefined}
         onAccessibilityAction={(event) => step(event.nativeEvent.actionName === "increment" ? 1 : -1)}
-        style={[{ width: size.width, height: size.height, borderRadius: shown.source ? 0 : cardCorner(size.width, size.height), overflow: "hidden", backgroundColor: shown.source ? "transparent" : t.paper }, cardStyle]}
+        style={[{ width: size.width, height: size.height, borderRadius: shown.source ? 0 : cardCorner(size.width, size.height), overflow: "hidden", backgroundColor: shown.source ? "transparent" : t.cardPaper }, cardStyle]}
       >
         <PreviewPicture card={shown} width={size.width} height={size.height} imageKey={`${shown.code}:${at}`} />
       </Animated.View>
     </GestureDetector>
   );
-  const buttons = onDetails && shown.lostIsland !== true && shown.faceless !== true && shown.sealed !== true ? (
+  const details = onDetails && shown.lostIsland !== true && shown.faceless !== true && shown.sealed !== true ? (
     <SecondaryButton
       label={w.cpDetails}
       testID="card-preview-details"
@@ -268,6 +278,24 @@ export function CardPreview({
         onDetails(shown.code);
       }}
     />
+  ) : null;
+  // Use for a card with an Action now. The wide list puts it on each card's row; with no list (the card alone) or under an upright
+  // card it stands beside Details for the card shown.
+  const actionOf = (item: PreviewCard): (() => void) | undefined => {
+    const id = item.id;
+    if (id == null || onUse == null || usable?.has(id) !== true) return undefined;
+    return () => {
+      onClose();
+      onUse(id);
+    };
+  };
+  const useShown = !wide || all.length < 2 ? actionOf(shown) : undefined;
+  const useButton = useShown ? <SecondaryButton label={w.dockUse} testID="card-preview-use" accessibilityLabel={w.tblUseNamed(shown.name)} accessibilityHint={w.tblUseHint} lit onPress={useShown} /> : null;
+  const buttons = details || useButton ? (
+    <>
+      {details}
+      {useButton}
+    </>
   ) : null;
 
   const scrolls = screen.fontScale > 1;
@@ -323,7 +351,7 @@ export function CardPreview({
           <View testID="card-preview-attached">
             <Text className="font-display text-eyebrow uppercase text-accent">{listHeading(all, at, w)}</Text>
             {all.map((item, index) => (
-              <RelatedRow key={`${item.code}:${index}`} item={item} index={index} selected={index === at} onPress={() => show(index)} />
+              <RelatedRow key={`${item.code}:${index}`} item={item} index={index} selected={index === at} onPress={() => show(index)} onUse={actionOf(item)} />
             ))}
           </View>
         ) : null}

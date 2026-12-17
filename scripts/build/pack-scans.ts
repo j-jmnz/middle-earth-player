@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 import sharp from "sharp";
 
-import { SCENE_PICTURE } from "../../src/screens/art/crop.ts";
+import { SCENE_PICTURE } from "../../src/ui/art/crop.ts";
 import { sniffImage } from "../../src/screens/images/policy.ts";
 import { DATA_DIR, PDF_CACHE_DIR, PICTURE_CACHE_DIR, SCAN_CACHE_DIR } from "../data/paths.ts";
 import { fetchAtPin, fetchBytesRetrying, sha256, type SourceFile, type SourceRecord } from "../data/sources/fetch.ts";
@@ -287,7 +287,7 @@ async function loadPin(pin: Pin, context: LoadContext, log: Log): Promise<{ body
 // one way and a side quest the other: the clockwise turn that lays each back down, checked against cardgame.tools'
 // landscape scans (31 quests, 10 player side quests). A quest's side B is filed the other way up from its side A (the text of
 // "141022 - 1B" runs bottom to top), so it takes the opposite turn.
-const UPRIGHT_TURN: Readonly<Record<string, number>> = { quest: 90, "player-side-quest": 270, "encounter-side-quest": 270 };
+const UPRIGHT_TURN: Readonly<Record<string, number>> = { quest: 90, "player-side-quest": 270, "encounter-side-quest": 270, region: 270 };
 
 // The cards JvZijp files upright the other way from the rest of their kind (the text box on the left, its text running bottom to
 // top): The Hunt for the Dreadnaught's two quest stages (user report, 2026-11-20: shown upside down, and the scenario's scene cut

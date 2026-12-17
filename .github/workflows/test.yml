@@ -33,6 +33,8 @@ jobs:
       - run: pnpm data check
       - run: pnpm lint
       - run: pnpm typecheck
+      # The room server's shell tests run in workerd, which the Node suite cannot start (docs/development.md, The room server on Cloudflare).
+      - run: pnpm rooms test
 
   # The full suite split by file across runners (vitest --shard), so its wall time stays flat as scenarios are added. Every shard runs
   # the same tests a local `pnpm test` does; together they are the whole suite.

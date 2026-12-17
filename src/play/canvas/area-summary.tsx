@@ -12,8 +12,8 @@ import type { TableStore } from "../store/store.ts";
 import { announce } from "../../ui/announce.ts";
 
 export function AreaSummary({ store, nameOf }: { store: TableStore; nameOf: (code: string) => string }) {
-  const words = useStore(store, (state) => areaWords(state.game, shownSeat(state.game, state.viewedSeat), nameOf));
-  const peeking = useStore(store, (state) => state.viewedSeat != null);
+  const words = useStore(store, (state) => areaWords(state.game, shownSeat(state.game, state.viewedSeat, state.mySeat), nameOf));
+  const peeking = useStore(store, (state) => state.viewedSeat != null || state.watching);
   // The words last heard while no peek was open: a peek changes them to the other seat's, and its end must not read them again.
   const heard = useRef<string | null>(null);
   useEffect(() => {

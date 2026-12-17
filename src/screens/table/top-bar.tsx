@@ -2,7 +2,7 @@
 // Life and the Burden deck), the phase rail centered on the screen, and the menu button at the right. Back, Log, Rules, Booklet
 // and Table settings are in the menu (src/play/chrome/table-menu.tsx). The bar holds no state of its own beyond measurements; the
 // table view passes the numbers and the handlers.
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { Pressable, ScrollView, useWindowDimensions, View, type LayoutChangeEvent } from "react-native";
 
 import { setDialsEdge } from "../../play/chrome/bar-edge";
@@ -23,7 +23,9 @@ import { dialProps, dialTap, type TableDial } from "../../play/readouts/dials";
 import { defenseLimitWords } from "../../play/words/scenarios/fortress";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { withAlphaHex } from "../../ui/tokens";
-import { BAR_PAD, chipCompact, dialZones, DIAL_GAP, keepWidest, dialBoxOf, dialScale, EDGE_FADE, HEADING_BADGE_OVER, headingCompact, headingOffset, railWide, scrollCue, seatDialId, TOP_BAR, warnedDialId } from "../../play/chrome/top-bar-layout";
+import { pointAtPlaceRow, placeName } from "../../play/words/online/signals";
+import { useDialBoxes, type DialBox } from "./dial-boxes";
+import { BAR_PAD, chatTrail, chipCompact, dialZones, DIAL_GAP, keepWidest, dialBoxOf, dialScale, EDGE_FADE, HEADING_BADGE_OVER, headingCompact, headingOffset, railWide, scrollCue, seatDialId, TOP_BAR, warnedDialId } from "../../play/chrome/top-bar-layout";
 import { UiScaleContext, useUiScale } from "../../ui/ui-scale";
 import { useWords } from "../../ui/words";
 
@@ -35,9 +37,16 @@ const NO_TICKS: readonly number[] = [];
 const NO_HELD: readonly HeldDial[] = [];
 const NO_DIALS: readonly TableDial[] = [];
 const NO_HANDS: readonly HandMark[] = [];
+const NO_NAMES: readonly string[] = [];
+
+/** The most characters of another player's name on a dial's label; the rest is cut and the spoken name stays whole. */
+const DIAL_NAME = 7;
 
 export type TopBarProps = {
   threats: readonly SeatThreat[];
+  // At an online table the display name of each seat and this device's seat: the dials read "You" and the other player's name where a local table reads P1 and P2. Absent or empty: P1 and P2.
+  seatNames?: readonly string[];
+  mySeat?: number | null;
   // The seat the engine is asking, whose label is accent in two-handed play, and the seat peeked at (never the acting one) or null: that
   // dial gets a bone ring and an eye mark. A dial that is not shown peeks when tapped (src/play/store/peek.ts).
   acting: number;
@@ -88,9 +97,16 @@ export type TopBarProps = {
   onThreat: (seat: number) => void;
   onRail: () => void;
   onMenu: () => void;
+  // At an online table the Chat pill, drawn beside the menu button; the bar leaves room for it.
+  trail?: ReactNode;
+  // The width of `trail` in points at Medium, the Chat pill's when none is given.
+  trailWidth?: number;
+  // At an online table the seat dials can be pointed at (docs/design-system-table.md, Live signals): `onDialBoxes` hears each seat dial's box (`dial-boxes.ts`) and `onDialHold` a long press on one. Absent in local play.
+  onDialBoxes?: (boxes: readonly DialBox[]) => void;
+  onDialHold?: (seat: number) => void;
 };
 
-export function TableTopBar({ threats, acting, viewed, life, burdenDeck, tokens = null, heading = null, island = null, onIsland, onNightmare = null, onDial = null, onDialPile = null, onDialReading = null, rail, stopAhead, pausesOpen, narrow, areas, ticks, limits, pursuit = null, defense = null, scenarioDials, hands, held, menuOpen, onThreat, onRail, onMenu }: TopBarProps) {
+export function TableTopBar({ threats, seatNames, mySeat = null, acting, viewed, life, burdenDeck, tokens = null, heading = null, island = null, onIsland, onNightmare = null, onDial = null, onDialPile = null, onDialReading = null, rail, stopAhead, pausesOpen, narrow, areas, ticks, limits, pursuit = null, defense = null, scenarioDials, hands, held, menuOpen, onThreat, onRail, onMenu, trail, trailWidth, onDialBoxes, onDialHold }: TopBarProps) {
   const t = useTableTokens();
   const s = useUiScale();
   const screen = useWindowDimensions();
@@ -101,10 +117,10 @@ export function TableTopBar({ threats, acting, viewed, life, burdenDeck, tokens 
   // The Heading dial's place in the dials row, measured, so the row can scroll to it and the other dials' width can be told from it.
   const [headingBox, setHeadingBox] = useState({ x: 0, w: 0 });
   // The places of the scenario dials the row may keep whole (the current stage of several, a dial that warns), by dial id.
-  const [boxes, setBoxes] = useState<ReadonlyMap<string, { x: number; w: number }>>(new Map());
+  const [boxes, setBoxes] = useState<ReadonlyMap<string, { x: number; w: number; h: number }>>(new Map());
   const onBox = (id: string, event: LayoutChangeEvent) => {
-    const box = { x: Math.round(event.nativeEvent.layout.x), w: Math.round(event.nativeEvent.layout.width) };
-    setBoxes((was) => (was.get(id)?.x === box.x && was.get(id)?.w === box.w ? was : new Map(was).set(id, box)));
+    const box = { x: Math.round(event.nativeEvent.layout.x), w: Math.round(event.nativeEvent.layout.width), h: Math.round(event.nativeEvent.layout.height) };
+    setBoxes((was) => (was.get(id)?.x === box.x && was.get(id)?.w === box.w && was.get(id)?.h === box.h ? was : new Map(was).set(id, box)));
   };
   const onHeading = (event: LayoutChangeEvent) => setHeadingBox({ x: Math.round(event.nativeEvent.layout.x), w: Math.round(event.nativeEvent.layout.width) });
   // The Map chip's width in the row, measured: the chip drops its word "Map" when the dials would scroll with it (chipCompact).
@@ -131,7 +147,7 @@ export function TableTopBar({ threats, acting, viewed, life, burdenDeck, tokens 
   const rowKey = [s, threats.length, life, burdenDeck, tokens?.name, pursuit != null, defense != null, island != null, heading != null, onNightmare != null, held?.length, hands?.map((mark) => mark.label).join(","), scenario.map((dial) => `${dial.id}:${dial.label}`).join(",")].join("|");
   const [labelled, setLabelled] = useState({ key: "", width: 0 });
   const withWords = scenario.length > 0 && labelled.key === rowKey ? labelled.width : 0;
-  const zones = bar.width > 0 && (dials > 0 || waited) ? dialZones(bar.width - 2 * BAR_PAD, dials, withWords, s, center) : null;
+  const zones = bar.width > 0 && (dials > 0 || waited) ? dialZones(bar.width - 2 * BAR_PAD, dials, withWords, s, center, trail ? (trailWidth === undefined ? chatTrail(s) : trailWidth * s) : 0) : null;
   const captioned = zones?.captioned === true;
   // The row's width with the names beside the rings is kept from the layout event, while they stand there; within one makeup the widest width is kept, never a narrower one (keepWidest).
   // A layout event can reach the handler of the render before the one that moved the names or changed the row (the web build does), so the handler reads the row's key and its captions' state through a ref that a layout effect keeps current: the key travels with the value, so a width measured on one row is never kept for another.
@@ -165,6 +181,7 @@ export function TableTopBar({ threats, acting, viewed, life, burdenDeck, tokens 
   // The tray's outside-tap layer over the bar stops where the dials end, so a dial tap reaches the dial (src/play/chrome/bar-edge.ts).
   const edge = zones ? BAR_PAD + Math.min(dials, zones.left) : 0;
   useEffect(() => setDialsEdge(edge), [edge]);
+  useDialBoxes(onDialBoxes, threats.length, boxes, bar.x + BAR_PAD - offsetX);
   return (
     <View testID="table-top-bar" className="flex-row items-center px-2" style={{ height: TOP_BAR * s }} onLayout={onBar}>
       <View testID="top-bar-left" style={{ width: zones?.left ?? "30%" }}>
@@ -190,14 +207,17 @@ export function TableTopBar({ threats, acting, viewed, life, burdenDeck, tokens 
               const dial = seatDial(threats.length, acting, viewed, threat.seat, areas);
               const holding = (held ?? NO_HELD).find((entry) => entry.seat === threat.seat);
               const hand = (hands ?? NO_HANDS).find((entry) => entry.seat === threat.seat);
-              const seatLabel = threats.length > 1 ? `P${threat.seat + 1}` : "Threat";
+              const names = seatNames ?? NO_NAMES;
+              const named = threats.length > 1 && names.length > 0 ? (threat.seat === mySeat ? "You" : names[threat.seat]) : undefined;
+              const seatLabel = threats.length > 1 ? (named === undefined ? `P${threat.seat + 1}` : named.length > DIAL_NAME ? `${named.slice(0, DIAL_NAME - 1)}…` : named) : "Threat";
+              const seatSpoken = threats.length > 1 ? (named === undefined ? `Player ${threat.seat + 1} threat` : threat.seat === mySeat ? "Your threat" : `${named}'s threat`) : "Threat";
               return (
-                <View key={threat.seat} onLayout={hand?.warn ? (event) => onBox(seatDialId(threat.seat), event) : undefined}>
+                <View key={threat.seat} onLayout={hand?.warn || onDialBoxes ? (event) => onBox(seatDialId(threat.seat), event) : undefined}>
                 <UiScaleContext.Provider value={dialScale(s)}>
                   <ThreatRing
                     threat={threat}
                     label={hand ? hand.label : seatLabel}
-                    accessibilityName={threats.length > 1 ? `Player ${threat.seat + 1} threat` : "Threat"}
+                    accessibilityName={seatSpoken}
                     spokenWord="Threat"
                     voiced
                     limit={limits?.[threat.seat]}
@@ -216,6 +236,8 @@ export function TableTopBar({ threats, acting, viewed, life, burdenDeck, tokens 
                     captionDanger={hand?.captionDanger === true}
                     notch={hand?.notch}
                     onPress={() => onThreat(threat.seat)}
+                    onHold={onDialHold ? () => onDialHold(threat.seat) : undefined}
+                    holdLabel={onDialHold ? pointAtPlaceRow(placeName("threat", { name: names[threat.seat] ?? `Player ${threat.seat + 1}`, mine: threat.seat === mySeat })) : undefined}
                   />
                 </UiScaleContext.Provider>
                 </View>
@@ -289,7 +311,10 @@ export function TableTopBar({ threats, acting, viewed, life, burdenDeck, tokens 
         <PhaseRail rail={rail} wide={zones != null && railWide(zones.rail, narrow, s)} stopAhead={stopAhead} open={pausesOpen} onPress={onRail} />
       </View>
       <View testID="top-bar-right" style={{ width: zones?.right ?? "30%", alignItems: "flex-end" }}>
-        <MenuButton open={menuOpen} onPress={onMenu} />
+        <View className="flex-row items-center" style={{ gap: 8 * s }}>
+          {trail}
+          <MenuButton open={menuOpen} onPress={onMenu} />
+        </View>
       </View>
     </View>
   );

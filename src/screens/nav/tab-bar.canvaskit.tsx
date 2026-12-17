@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter, type Tabs } from "expo-router";
 
 import { AppTabBar as PhoneTabBar, pressSettings, tabItem } from "./tab-bar";
+import { TabBadge } from "./tab-badge";
 import { compactItemHeight, COMPACT_PAD } from "./rail-fit";
 import { GearMark } from "../kit/chrome-marks";
 import { usePalette } from "../kit/palette-hook";
@@ -29,7 +30,7 @@ export function AppTabBar(props: TabBarProps) {
 }
 
 // One item: its icon over its word, the current one with the rail's accent bar and wash. It is as tall as the window allows.
-function RailItem({ height, focused, icon, word, button }: { height: number; focused: boolean; icon: ReactElement | undefined; word: string; button: object }) {
+function RailItem({ height, focused, icon, word, button, badge = 0 }: { height: number; focused: boolean; icon: ReactElement | undefined; word: string; button: object; badge?: number }) {
   const palette = usePalette();
   return (
     <Pressable {...button} className="items-center justify-center" style={{ height, gap: 2 }}>
@@ -44,6 +45,7 @@ function RailItem({ height, focused, icon, word, button }: { height: number; foc
           {pressed ? <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: withAlphaHex(palette.pressed, 0.5) }} /> : null}
           <View className="items-center justify-center" style={{ height: 22 }} importantForAccessibility="no-hide-descendants">
             {icon}
+            {badge > 0 ? <TabBadge count={badge} /> : null}
           </View>
           <Text className="font-display" style={{ fontSize: 12, lineHeight: 14, letterSpacing: 0.4, color: focused ? palette.bone : palette.faint }} numberOfLines={1}>
             {word}
@@ -79,8 +81,8 @@ function CompactRail(props: TabBarProps) {
     >
       {state.routes.map((route, index) => {
         // The phone's tab press, with its sound (tab-bar.tsx, tabItem).
-        const { focused, options, word, button } = tabItem(props, route, index);
-        return <RailItem key={route.key} height={each} focused={focused} icon={options.tabBarIcon?.({ focused, color: focused ? palette.bone : palette.faint, size: 22 }) as ReactElement | undefined} word={word} button={button} />;
+        const { focused, options, word, button, badge } = tabItem(props, route, index);
+        return <RailItem key={route.key} badge={badge} height={each} focused={focused} icon={options.tabBarIcon?.({ focused, color: focused ? palette.bone : palette.faint, size: 22 }) as ReactElement | undefined} word={word} button={button} />;
       })}
       <View style={{ marginTop: "auto" }}>
         <RailItem

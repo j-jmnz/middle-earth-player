@@ -22,14 +22,16 @@ export const HAND_PICTURE_SCALE = SHAPE.scrubScale * SHAPE.scrubLiftScale;
  * The box (in points) each face-up picture on the table is drawn in at its largest, by picture key (picture-key.ts). A hand card grows
  * in the scrub from the table's card (`card`, hand-scrub.ts), not from its narrowed place in a long hand.
  */
-export function pictureBoxes(slots: readonly CardSlot[], card?: Box): Map<string, Box> {
+export function pictureBoxes(slots: readonly CardSlot[], card?: Box, avatarBox?: (slot: CardSlot) => Box | null): Map<string, Box> {
   const boxes = new Map<string, Box>();
   for (const slot of slots) {
     if (slot.faceDown || slot.code === "") continue;
     const hand = slot.zone === "hand";
     const grow = hand ? HAND_PICTURE_SCALE : 1;
-    const w = hand && card ? Math.max(slot.w, card.w) : slot.w;
-    const h = hand && card ? Math.max(slot.h, card.h) : slot.h;
+    // An avatar decodes its picture at the crop's scale: the whole picture, of which the portrait is a region (avatars/avatar-geometry.ts, avatarPictureBox).
+    const portrait = (slot.frame != null || slot.underRow === true) && avatarBox ? avatarBox(slot) : null;
+    const w = portrait ? portrait.w : hand && card ? Math.max(slot.w, card.w) : slot.w;
+    const h = portrait ? portrait.h : hand && card ? Math.max(slot.h, card.h) : slot.h;
     // The victory pile's fanned cards are drawn at the pile's size.
     for (const key of [slot.picture ?? slot.code, ...(slot.fan ?? [])]) {
       const held = boxes.get(key);

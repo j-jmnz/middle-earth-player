@@ -80,7 +80,7 @@ const VERBS = [
   verbFlags(z.strictObject({ verb: z.literal("StageRandomGuardedPair"), ...when }), { setupRuns: "top" }),
   // The card (the last picked card by default, `target` by ref) is revealed by the actor as an encounter card, wherever it lies: its Surge and Doomed, its When Revealed effects and the Responses to a reveal resolve, and it ends where its type puts it (a side quest in the staging area)
   // ("discard cards ... until a side quest is discarded, reveal it, and add it to the staging area", 10064:B:1, 10065:A:1, 10066:A:1). Nothing happens when no card is picked (a discard that ran the deck out).
-  z.strictObject({ verb: z.literal("RevealCard"), card: cardRefSchema.optional(), ...when }),
+  verbFlags(z.strictObject({ verb: z.literal("RevealCard"), card: cardRefSchema.optional(), ...when }), { runsInFrame: true }),
   // The encounter cards attached to the card (the last picked card by default) as its guards stay in the staging area, no longer guarding it: the objective may then leave play without them ("Shuffle 1 location with the safe keyword (but not its attached encounter) back
   // into the encounter deck", 10075:A:2; rr.guarded). Nothing happens when nothing guards the card.
   z.strictObject({ verb: z.literal("ReleaseGuards"), target: cardRefSchema.optional(), ...when }),

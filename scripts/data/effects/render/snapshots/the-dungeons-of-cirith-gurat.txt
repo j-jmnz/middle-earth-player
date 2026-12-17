@@ -220,7 +220,7 @@ Scenario piles that place cards with no record (staging: 17125 Dungeon Cell; que
 
 17131:A:2 (front): Forced: When this stage is defeated, each player reduces his threat by X, where X is the cost of the ally he controls that was attached to this stage.
   17131:forced:1: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card)
-    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    who acts: the acting player is the player who revealed the side quest
     (steps run in order; a step depends on an earlier one only through its own condition)
     - for each player, first player first:
       - lower threat by the printed cost of the captive this card holds that the acting player owns (0 when it holds none) (the acting player)

@@ -237,7 +237,8 @@ export function useAutoAnswer({
   // The windows passed are counted for the top bar (pause-trail.ts): the count starts again at each answer of the player's own.
   // The settings are read as they are stored now: the dock's reason line may have turned a pause off since this render (dock/turn-pause.ts).
   const followOn = useCallback(() => {
-    if (!hold) pauseTrail.getState().add(followAnswers(store, ctx, sheetOf, tableSettings.getState().settings, running.current, seen.current));
+    // An online table answers nothing for the player (the room takes one message at a time: online play has no Pauses and no Always use).
+    if (!hold && store.getState().mySeat == null) pauseTrail.getState().add(followAnswers(store, ctx, sheetOf, tableSettings.getState().settings, running.current, seen.current));
   }, [store, ctx, sheetOf, hold]);
   const follow = useCallback(() => {
     pauseTrail.getState().reset();
@@ -245,7 +246,7 @@ export function useAutoAnswer({
   }, [followOn]);
   // What the table answers with, read when the key changes: it runs once per moment; the key holds what decides that.
   const answer = useEffectEvent(() => {
-    if (opened || hold) return;
+    if (opened || hold || store.getState().mySeat != null) return;
     // The moment Undo went back to asks, even where the table would answer it; the next choice the player sends lifts that.
     // A table that opened on an Undo from a result screen has no moment yet: it asks until the player's first send.
     const held = moment?.kind === "undone" || (moment == null && store.getState().landed);

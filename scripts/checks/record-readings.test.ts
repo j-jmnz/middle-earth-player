@@ -38,6 +38,7 @@ const ENEMY_ZONE: Readonly<Record<string, string>> = {
 
 // (b) A "Then" after a part that can come up short, with a last instruction that holds no condition on it.
 const THEN_SHORT: Readonly<Record<string, string>> = {
+  "500001:action:1": "The cost (exhaust the hero, discard a resource from its pool) is paid by the chosen hero, which has a resource by the record's own condition, so the part before \"Then\" cannot come up short; the tokens go on the set-aside Saruman (docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md, Readings).",
   "303076:action:1": "\"Heal up to 2\" resolves in full with any amount, even none, so the part before \"Then\" cannot come up short; discarding Half-pint is the cost and the Item attachment put on the deck may be Half-pint itself (docs/brief.md, The Gap of Rohan player card readings, Half-pint, recommended).",
   "300091:setup:1": "The \"Then\" only orders two sentences of the Setup: Flinthoof and Brightmane are in the staging area at the Setup, so the reveal before it cannot come up short, and each other player's discard needs nothing from it (docs/scenarios/oaths-of-the-rohirrim/the-horse-lords-ire.md, Readings, 300091:A:1).",
   "19101:forced:1": "The Loot step is one verb that does nothing with no Undead enemy found or no Loot objective in the discard pile (the step's own words).",
@@ -67,6 +68,8 @@ const THEN_SHORT: Readonly<Record<string, string>> = {
   "06112:action:1": "The record's own condition holds that the deck has 3 cards, so the discard before \"Then\" (a cost in the printed words) always resolves in full; the `when` is the card's own \"if any of the discarded cards have the sphere\".",
   "04083:action:1": "The action is not offered with no damaged character (the Warden of Healing test of src/campaign/player-cards/idle-abilities.test.ts), so the heal before the \"Then\" resolves.",
   "131012:action:1": "The record's own condition holds that an exhausted character other than the host exists, so the ready always resolves.",
+  "501011:forced:1": "The removal of 3 tokens comes before \"Then\" and cannot come up short: the Forced effect answers a region that holds 3 tokens; the later steps read the card the discard stopped at (`picked`), and with no Nazgûl enemy there is none to place (docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md, Readings, The Nazgûl).",
+  "501025:shadow:1": "The copy discarded from play is a copy of the card the first step discarded: with an empty deck no card was discarded and `DiscardCopiesOfDiscarded` matches none.",
 };
 
 // (c) A "Limit" or "until the end of" line whose line id no test title names with a word for the second use or the end. The records of the day the check was added are the generated list

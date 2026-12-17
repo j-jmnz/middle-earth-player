@@ -16,14 +16,15 @@ import { boxOf } from "./campaign-data";
 import { heroOfWorld, queueFeatAward, type PendingRun } from "./feat-store";
 import { knownDecks } from "./known-decks";
 import { factsOfRun } from "./run-facts";
+import { queueRunReport } from "./run-reports";
 import { writeRun } from "./run-store";
 import { standaloneGames } from "./user-schema";
 
 type UserDb<TRun> = BaseSQLiteDatabase<"sync", TRun>;
 
 // How the game was dealt, from the loadout it kept (null when the game has none: a loadout that no longer reads).
-function setupOfLoadout(loadout: Pick<NonNullable<Save["loadout"]>, "difficulty" | "seats" | "modeCard"> | null, world: World): RunSetup | null {
-  return loadout ? setupOf({ difficulty: loadout.difficulty, modeCard: loadout.modeCard, seats: loadout.seats, known: knownDecks(), packs: world.packs }) : null;
+export function setupOfLoadout(loadout: Pick<NonNullable<Save["loadout"]>, "difficulty" | "seats" | "modeCard"> | null, world: World, own?: 0 | 1): RunSetup | null {
+  return loadout ? setupOf({ difficulty: loadout.difficulty, modeCard: loadout.modeCard, seats: loadout.seats, known: knownDecks(), packs: world.packs, own }) : null;
 }
 
 /** The id of the run of a save's open scenario (`state.scenarioId` is its scenario), or null with none open: the one place it is built, so a write and a take-back name the same run. */
@@ -85,8 +86,10 @@ export function pendingCampaignRun(before: Save, world: World, state: ScenarioSt
 }
 
 // The run is written, and the judge runs on the runs in the run's own queue (feat-store.ts): the feats this run earns are rows when its deferred work is flushed.
-function recorded<TRun>(user: UserDb<TRun>, run: RunRecord, world: World): void {
+export function recorded<TRun>(user: UserDb<TRun>, run: RunRecord, world: World): void {
   writeRun(user, run);
+  // A signed-out player who shares their games has the run's report queued; it is built and sent later, when the app leaves the foreground (src/screens/stats/queue.ts).
+  queueRunReport(user, run.id, run.backfilled);
   queueFeatAward(user, heroOfWorld(world), run.id);
 }
 

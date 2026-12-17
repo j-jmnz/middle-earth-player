@@ -36,6 +36,7 @@ import { droppedSave, staleStep } from "../../session/stale-words";
 import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { Text } from "../../../ui/text";
+import { RingLoader } from "../../kit/ring-loader";
 
 // The right column's width on a tablet in landscape: the completed scenarios and the next one's panel.
 const PATH_SIDE = 360;
@@ -103,7 +104,7 @@ export default function CampaignPath() {
     return cardNames(catalog, [...save.log.campaignPool.map((card) => card.code), ...save.log.campaignPool.flatMap((card) => (card.attachedTo ? [card.attachedTo] : [])), ...Object.values(save.log.earned).flat(), ...save.log.carryOver.map((card) => card.code), ...save.log.treasures, ...Object.keys(save.log.encounterPool)]);
   }, [catalog, save]);
 
-  if (!loaded) return <Screen scene="path" testID="campaign-path"><NavBar onBack={() => goBack(router, "/")} backTestID="path-back" /><BodyText tone="muted">{w.briefingLoading}</BodyText></Screen>;
+  if (!loaded) return <Screen scene="path" testID="campaign-path"><NavBar onBack={() => goBack(router, "/")} backTestID="path-back" /><View className="mt-10"><RingLoader label={w.briefingLoading} /></View></Screen>;
   if (!save || !campaign) {
     return (
       <Screen scene="path" testID="campaign-path">

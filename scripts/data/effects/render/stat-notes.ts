@@ -1,5 +1,6 @@
 // What a stat flag means where its bare name would not say it, each read from where the engine handles it (the family's flag comment in src/catalog/families/ names the file). The amount follows the note in the text.
 export const FLAG_NOTES: Readonly<Record<string, string>> = {
+  defenseFromAttack: " (the defending character uses its Attack in place of its Defense for this attack)",
   limitsDoubled: " (each \"Limit once per phase\" or \"Limit once per round\" printed in the host's own text box reads twice per phase or round: the host's own Actions and Responses only, never another card's, so a Title attached to the host keeps its limit; a limit worded any other way (once per game, once per attack, once per round for each player, a limit shared by every copy) is not changed; uses made before this card came into play count toward the 2)",
   massingCheck: " (the constant check of Massing at the Isen: whenever nothing is resolving and this card has 5 or more damage tokens, 5 come off and a card of the Massing deck is revealed, repeated while 5 or more remain; with no Massing card left the players lose)",
   noPlayerProgress: " (a player card's effect cannot place progress on this card; an encounter card's effect and the card's own effect still can)",

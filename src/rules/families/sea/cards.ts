@@ -15,6 +15,7 @@ import { topFrame, patchTop } from "../../windows/windows.ts";
 import { discardFromHand, moveCard } from "../../core/zones.ts";
 import { effectData } from "../encounter/moves.ts";
 import type { Focus } from "../index.ts";
+import { compareText, compareTitles } from "../../core/compare.ts";
 
 /** PlunderHand: a random card of the actor's hand is discarded, and the source gets resources equal to its printed cost. */
 export function plunderHand(state: ScenarioState, focus: Focus, ctx: ReduceContext): ScenarioState {
@@ -68,7 +69,7 @@ export function nameCard(state: ScenarioState, instruction: InstructionOf<"NameC
     const printed = printedOf(ctx.cards, card.code);
     if (!deckOf.has(printed.name)) deckOf.set(printed.name, titleDeck(printed));
   }
-  const titles = [...deckOf.keys()].sort((left, right) => (deckOf.get(left) ?? "").localeCompare(deckOf.get(right) ?? "") || left.localeCompare(right));
+  const titles = [...deckOf.keys()].sort((left, right) => compareText(deckOf.get(left) ?? "", deckOf.get(right) ?? "") || compareTitles(left, right));
   if (titles.length === 0) return state;
   const data = effectData(state);
   if (!data) return state;

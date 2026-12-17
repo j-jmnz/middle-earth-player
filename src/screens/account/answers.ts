@@ -1,6 +1,7 @@
 // The account server's answers read into types (accounts/routes-session.ts, routes-account.ts). Every answer is checked here and nowhere else: one that is not what the server
 // documents is `null`, and the caller turns it into a refusal.
 import { postLink, type PostOutcome, type PostWhy } from "../../campaign/feats/share/post.ts";
+import { isShortCode } from "../../campaign/online/protocol/short-code.ts";
 import { asRecord, isProvider, parseProviders, parseSaveField, type Provider, type SaveFacts } from "./facts";
 
 export type Grant =
@@ -101,4 +102,94 @@ export function parsePosts(body: unknown): string[] | null {
     ids.push(id);
   }
   return ids;
+}
+
+/** The public side of an account (accounts/routes-profile.ts): the id other players see, the display name (null before one is picked) and when the name may change again (null when it may now). */
+export type Profile = { publicId: string; displayName: string | null; nextChangeAt: number | null };
+
+const PUBLIC_ID = /^[A-Za-z0-9_-]{22}$/;
+const ROOM_CODE = /^[A-Za-z0-9_-]{22}$/;
+
+/** The answer of `GET /profile` and `PUT /profile/name`. */
+export function parseProfile(body: unknown): Profile | null {
+  const row = asRecord(body);
+  const publicId = row?.["publicId"];
+  const name = row?.["displayName"];
+  const next = row?.["nextChangeAt"];
+  if (typeof publicId !== "string" || !PUBLIC_ID.test(publicId)) return null;
+  if (name !== null && (typeof name !== "string" || name.length === 0 || name.length > 100)) return null;
+  if (next !== null && (typeof next !== "number" || !Number.isFinite(next))) return null;
+  return { publicId, displayName: name, nextChangeAt: next };
+}
+
+/** A ticket for one socket of the room server: random, used once, valid until `expiresAt`. */
+export type Ticket = { ticket: string; expiresAt: number };
+
+/** The answer of `POST /rooms/ticket`. */
+export function parseTicket(body: unknown): Ticket | null {
+  const row = asRecord(body);
+  const ticket = text(row?.["ticket"]);
+  const expiresAt = when(row?.["expiresAt"]);
+  return ticket !== null && ticket.length <= 200 && expiresAt !== null ? { ticket, expiresAt } : null;
+}
+
+/** `POST /rooms/resolve`: the long code of the open table a short code names. */
+export function parseResolved(body: unknown): string | null {
+  const room = asRecord(body)?.["room"];
+  return typeof room === "string" && ROOM_CODE.test(room) ? room : null;
+}
+
+export type TableState = "open" | "full" | "playing" | "closed";
+
+/** One table of `GET /rooms`: where the player sits, the state the room server wrote, and the other seat's public id and name. */
+export type TableRow = {
+  code: string;
+  state: TableState;
+  isPublic: boolean;
+  scenarioId: string;
+  difficulty: string | null;
+  hostConnected: boolean;
+  updatedAt: number;
+  mySeat: 0 | 1;
+  other: { seat: 0 | 1; publicId: string; displayName: string | null } | null;
+  /** The table's short code while the player hosts it and it is open (a seat free), else null. */
+  shortCode: string | null;
+};
+
+const seatOf = (value: unknown): 0 | 1 | null => (value === 0 || value === 1 ? value : null);
+
+function parseTable(value: unknown): TableRow | null {
+  const row = asRecord(value);
+  if (!row) return null;
+  const { code, state, isPublic, scenarioId, difficulty, hostConnected, updatedAt } = row;
+  const mySeat = seatOf(row["mySeat"]);
+  if (typeof code !== "string" || !ROOM_CODE.test(code) || mySeat === null) return null;
+  if (state !== "open" && state !== "full" && state !== "playing" && state !== "closed") return null;
+  if (typeof isPublic !== "boolean" || typeof hostConnected !== "boolean" || typeof updatedAt !== "number") return null;
+  if (typeof scenarioId !== "string" || scenarioId.length === 0 || scenarioId.length > 64) return null;
+  if (difficulty !== null && (typeof difficulty !== "string" || difficulty.length > 24)) return null;
+  const otherRow = row["other"] === null ? null : asRecord(row["other"]);
+  let other: TableRow["other"] = null;
+  if (row["other"] !== null) {
+    const seat = seatOf(otherRow?.["seat"]);
+    const publicId = otherRow?.["publicId"];
+    const displayName = otherRow?.["displayName"];
+    if (seat === null || typeof publicId !== "string" || !PUBLIC_ID.test(publicId) || (displayName !== null && typeof displayName !== "string")) return null;
+    other = { seat, publicId, displayName };
+  }
+  const shortCode = isShortCode(row["shortCode"]) ? row["shortCode"] : null;
+  return { code, state, isPublic, scenarioId, difficulty, hostConnected, updatedAt, mySeat, other, shortCode };
+}
+
+/** The answer of `GET /rooms`: the tables the player sits at that are not closed, newest first. */
+export function parseTables(body: unknown): TableRow[] | null {
+  const list = asRecord(body)?.["rooms"];
+  if (!Array.isArray(list) || list.length > 100) return null;
+  const rows: TableRow[] = [];
+  for (const item of list as unknown[]) {
+    const row = parseTable(item);
+    if (!row) return null;
+    rows.push(row);
+  }
+  return rows;
 }

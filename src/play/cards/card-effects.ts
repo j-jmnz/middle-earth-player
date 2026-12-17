@@ -21,6 +21,7 @@ import { ILL_TIDINGS_MARK } from "../words/scenarios/ring-maker/fords-table.ts";
 import { ringMakerHeldMark } from "./ring-maker/held-mark.ts";
 import { heldInHand } from "../../rules/families/ring-maker/hand.ts";
 import { lootDeckWords, lootGuardWords } from "../words/loot.ts";
+import { UNTIL } from "../words/list.ts";
 import { steedsMark } from "../readouts/eorl/steeds.ts";
 import { gapMark } from "../readouts/eorl/gap.ts";
 import { lootChip, lootMark as erelasLootMark } from "../readouts/eorl/erelas.ts";
@@ -38,6 +39,7 @@ import { campMark, captiveMark } from "../readouts/mordor/camp.ts";
 import { tavernMark } from "../readouts/mordor/tavern.ts";
 import { capturedPill } from "../words/scenarios/angmar/gram-table.ts";
 import { capturedOwners } from "../readouts/gram.ts";
+import { capturedAllies } from "../readouts/standalone-scenarios/scouring.ts";
 import { hiddenMark, isHeldFaceup, keptMark } from "../readouts/standalone-scenarios/wizards-quest.ts";
 import { placedLimit } from "../../rules/families/uncharted/limit.ts";
 import { modifiedStat, printedStat } from "../../rules/core/keywords.ts";
@@ -185,17 +187,6 @@ function effectsOnCard(game: ScenarioState, ctx: ReduceContext, cardId: string):
 // The effects that end on their own with a phase, a round or an attack.
 const TEMPORARY: ReadonlySet<ModifierUntil> = new Set(["endOfPhase", "endOfRound", "endOfCombat", "endOfQuestPhase", "endOfAttack"]);
 
-const UNTIL: Readonly<Record<ModifierUntil, string>> = {
-  endOfPhase: "until the end of the phase",
-  endOfRound: "until the end of the round",
-  endOfCombat: "until the end of the combat phase",
-  endOfQuestPhase: "until the end of the quest phase",
-  endOfAttack: "until the end of the attack",
-  whileSourceInPlay: "while it is in play",
-  whileSourceActive: "while it is the active location",
-  whileSourceInVictory: "while it is in the victory display",
-  endOfGame: "for the rest of the game",
-};
 
 const NUMBER_WORD: Partial<Record<ModifierStat, string>> = { ...STAT_WORD };
 
@@ -404,8 +395,9 @@ function heldMark(game: ScenarioState, ctx: ReduceContext, cardId: string): Unde
   const alleyway = alleywayMark(game, ctx, cardId);
   if (alleyway) return alleyway;
   // The cards captured underneath a card in Escape from Mount Gram: "3 captured", with their owners spoken (readouts/gram.ts).
-  const owners = game.capture != null ? capturedOwners(game, cardId) : [];
-  if (owners.length > 0) return capturedPill(owners);
+  // The ally The Lockholes holds in The Scouring of the Shire is told by name (readouts/standalone-scenarios/scouring.ts).
+  const owners = capturedOwners(game, cardId);
+  if (owners.length > 0) return capturedPill(owners, capturedAllies(game, ctx, cardId));
   // The player cards Carried Away, Necromancer's Pass and Nameless Thing hold faceup under them, and the cards Hidden Threat lays facedown under the main quest (readouts/standalone-scenarios/wizards-quest.ts): a card with both shows both.
   const facedown = aldburgHeldMark(game, ctx, cardId);
   if (facedown) return facedown;

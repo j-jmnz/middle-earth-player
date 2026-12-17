@@ -121,11 +121,18 @@ async function isolation(session: Session): Promise<string> {
   assert(await page.evaluate(() => crossOriginIsolated), "crossOriginIsolated is false: expo-sqlite's synchronous calls would not work");
   assert(await page.evaluate(() => isSecureContext), "the page is not a secure context (crypto.subtle and OPFS need one)");
   const api = await page.evaluate((name) => Object.keys((window as unknown as Record<string, object>)[name] ?? {}).sort(), DESKTOP_API);
-  assert(api.join() === "accessibilitySupportEnabled,fanMade,fullScreen,onAccessibilitySupportChanged,onFullScreenChanged,pictures,setFullScreen", `the preload exposes ${api.join() || "nothing"}`);
+  assert(api.join() === "accessibilitySupportEnabled,fanMade,fullScreen,onAccessibilitySupportChanged,onFullScreenChanged,pictures,setFullScreen,updates", `the preload exposes ${api.join() || "nothing"}`);
   // The bundle defines a `process` of its own (process.env), so the sign of Node is its version and `require`.
   const node = await page.evaluate(() => [typeof require, typeof module, String((globalThis as { process?: { versions?: { node?: string } } }).process?.versions?.node)].join());
   assert(node === "undefined,undefined,undefined", `Node is visible to the page (${node})`);
-  return `${APP_ORIGIN}, preload: ${api.length} members`;
+  // The update is off while no public key is built into the shell (desktop/update-key.ts): the state says so and a check makes no request (desktop/updates.ts).
+  const update = await page.evaluate(async (name) => {
+    const updates = (window as unknown as Record<string, { updates: { state: () => Promise<unknown>; check: () => Promise<unknown> } }>)[name]?.updates;
+    return { state: await updates?.state(), check: await updates?.check() };
+  }, DESKTOP_API);
+  const off = (value: unknown): boolean => (value as { enabled?: boolean; phase?: string } | null)?.enabled === false && (value as { phase?: string }).phase === "idle";
+  assert(off(update.state) && off(update.check), `the update is not off with no key: ${JSON.stringify(update)}`);
+  return `${APP_ORIGIN}, preload: ${api.length} members, update off with no key`;
 }
 
 /** What the page shows, for a failure message: its path, its canvases, whether the machine gives a WebGL 2 context (the canvas table needs one), whether CanvasKit loaded, the desktop screen-reader flag alone (the Show the table as a list setting also gives the list), what CanvasKit logged and the start of its text. */

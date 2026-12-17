@@ -64,6 +64,12 @@ export function rowXs(widths: readonly number[], x: number, width: number, gap: 
   return xs;
 }
 
+/** The room an engaged enemy's face-up shadow cards take beside it, each `shadow` wide with half a gap after it (the Cards look's group and the avatar's both). */
+export function faceUpShadowRoom(entry: ZoneEntry, shadow: number, m: Metrics): number {
+  const faceUp = entry.attached.filter((card) => card.zone === "shadow" && card.face !== "down").length;
+  return faceUp * (shadow + m.gap / 2);
+}
+
 // A card at the left edge `x` of its footprint: an exhausted card is drawn centered in its sideways footprint.
 export function cardRect(card: CardInstance, x: number, y: number, size: { w: number; h: number }): Rect {
   const offset = isExhausted(card) ? (size.h - size.w) / 2 : 0;
@@ -80,9 +86,25 @@ export function slotUnder(entry: ZoneEntry, card: CardInstance, zone: SlotZone, 
 export const HELD_STRIP = 2.6;
 const peeksOf = (card: CardInstance): number => (heldStrip(card) ? HELD_STRIP : 1);
 
-// What a host shows under it: attachments and face-down shadow cards one peek each; a loot pile of more than one card (Ambush at Erelas) one peek, its last card, with the count, so a long pile never pushes the heroes off the screen.
-function shownUnder(entry: ZoneEntry): { card: CardInstance; stack?: number }[] {
+/**
+ * Whether the Avatars look draws a card under its host as a mark on the avatar, not a peek: an attachment is a diamond on the host's frame and a face-down
+ * shadow card a disc at its lower left (docs/design-system-table.md, Avatars). A held character, a loot card and every
+ * other card a host holds stay peeks.
+ */
+export function drawnOnAvatar(host: CardInstance, card: CardInstance): boolean {
+  if (card.zone === "shadow") return card.face === "down";
+  return host.attachments.includes(card.id) && !heldStrip(card) && card.loot !== true;
+}
+
+// The cards that peek under a host: all of them in the Cards look, and in the Avatars look (`avatar`) those its frame does not wear.
+function peeking(entry: ZoneEntry, avatar: boolean): CardInstance[] {
   const under = entry.attached.filter((attached) => !(attached.zone === "shadow" && attached.face !== "down"));
+  return avatar ? under.filter((attached) => !drawnOnAvatar(entry.card, attached)) : under;
+}
+
+// What a host shows under it: attachments and face-down shadow cards one peek each; a loot pile of more than one card (Ambush at Erelas) one peek, its last card, with the count, so a long pile never pushes the heroes off the screen.
+function shownUnder(entry: ZoneEntry, avatar = false): { card: CardInstance; stack?: number }[] {
+  const under = peeking(entry, avatar);
   const loot = under.filter((attached) => attached.loot === true);
   if (loot.length < 2) return under.map((card) => ({ card }));
   const last = loot[loot.length - 1];
@@ -90,8 +112,8 @@ function shownUnder(entry: ZoneEntry): { card: CardInstance; stack?: number }[] 
 }
 
 // Attachments and face-down shadow cards peek out from under the host, the most recent lowest; each shows its own strip, so a held character's is taller.
-export function placeUnder(entry: ZoneEntry, zone: ZoneId, rect: Rect, out: CardSlot[], faceUpShadows: CardInstance[], peek: number): void {
-  const under = shownUnder(entry);
+export function placeUnder(entry: ZoneEntry, zone: ZoneId, rect: Rect, out: CardSlot[], faceUpShadows: CardInstance[], peek: number, avatar = false): void {
+  const under = shownUnder(entry, avatar);
   under.forEach(({ card: attached, stack }, at) => {
     const kind: SlotKind = attached.zone === "shadow" ? "shadow" : "attachment";
     const depth = under.slice(at).reduce((sum, shown) => sum + peeksOf(shown.card), 0);
@@ -103,8 +125,9 @@ export function placeUnder(entry: ZoneEntry, zone: ZoneId, rect: Rect, out: Card
 }
 
 // The deepest stack of peeks under one card of these entries, in peeks: attachments and face-down shadow cards one each, a held character 2.6, a loot pile one.
-export function deepestUnder(entries: readonly ZoneEntry[]): number {
-  return Math.max(0, ...entries.map((entry) => shownUnder(entry).reduce((sum, shown) => sum + peeksOf(shown.card), 0)));
+// `look`: the Avatars look's footing of a card; a host that is an avatar wears its attachments and face-down shadow cards, so they take no room.
+export function deepestUnder(entries: readonly ZoneEntry[], look?: (card: CardInstance) => unknown): number {
+  return Math.max(0, ...entries.map((entry) => shownUnder(entry, look != null && look(entry.card) != null).reduce((sum, shown) => sum + peeksOf(shown.card), 0)));
 }
 
 // The deepest stack of these entries when a held character is among them, else 0: the staging row keeps this much room under it (layout.ts) only for such a row, so no other table moves.
@@ -113,9 +136,9 @@ export function heldDepth(entries: readonly ZoneEntry[]): number {
 }
 
 // The depth in peeks the staging row hangs below its cards where the table stacks what lies under a card (placeStaging): a card with more than one card under it shows one peek and a count, one with a single card (a held character's strip too) shows it whole.
-export function stackedDepth(entries: readonly ZoneEntry[]): number {
+export function stackedDepth(entries: readonly ZoneEntry[], look?: (card: CardInstance) => unknown): number {
   return Math.max(0, ...entries.map((entry) => {
-    const under = entry.attached.filter((attached) => !(attached.zone === "shadow" && attached.face !== "down"));
+    const under = peeking(entry, look != null && look(entry.card) != null);
     return under.length > 1 ? 1 : under.reduce((sum, attached) => sum + peeksOf(attached), 0);
   }));
 }
@@ -124,8 +147,8 @@ export function stackedDepth(entries: readonly ZoneEntry[]): number {
 export const holdsStrip = (entries: readonly ZoneEntry[]): boolean => entries.some((entry) => entry.attached.some(heldStrip));
 
 // One peek under a card of the left column (the quest stage, an active location) that holds cards, with the count when there are several: the last put is the one that shows. `landscape` is a sideways card's (the quest stage).
-export function placeCounted(entry: ZoneEntry, zone: ZoneId, rect: Rect, out: CardSlot[], peek: number, landscape = false): void {
-  const under = entry.attached.filter((card) => !(card.zone === "shadow" && card.face !== "down"));
+export function placeCounted(entry: ZoneEntry, zone: ZoneId, rect: Rect, out: CardSlot[], peek: number, landscape = false, avatar = false): void {
+  const under = peeking(entry, avatar);
   const last = under[under.length - 1];
   if (!last) return;
   const slot = slotUnder(entry, last, zone, last.zone === "shadow" ? "shadow" : "attachment", { x: rect.x, y: rect.y + peeksOf(last) * peek, w: rect.w, h: rect.h }, landscape);
@@ -134,10 +157,10 @@ export function placeCounted(entry: ZoneEntry, zone: ZoneId, rect: Rect, out: Ca
 }
 
 // One peek under a staging card that holds more than one card, with the count: a grappled arm, Black Key on the Raider Flagship (the last put is the one that shows).
-export function placeStaging(entry: ZoneEntry, rect: Rect, out: CardSlot[], m: Metrics): void {
-  const under = entry.attached.filter((card) => !(card.zone === "shadow" && card.face !== "down"));
+export function placeStaging(entry: ZoneEntry, rect: Rect, out: CardSlot[], m: Metrics, avatar = false): void {
+  const under = peeking(entry, avatar);
   if (under.length <= 1) {
-    placeUnder(entry, "staging", rect, out, [], m.peek);
+    placeUnder(entry, "staging", rect, out, [], m.peek, avatar);
     return;
   }
   const last = under[under.length - 1] as CardInstance;

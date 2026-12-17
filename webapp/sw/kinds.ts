@@ -32,8 +32,11 @@ export const FILES_FOLDERS: readonly string[] = [
   LANGUAGE_FOLDER,
 ];
 
+/** The file Android reads to verify the app's link to this origin (scripts/webapp/site.ts, assetLinks). The browser and the verifier ask the site for it; the worker never holds it. */
+export const ASSET_LINKS_FILE = ".well-known/assetlinks.json";
+
 /** What `pnpm webapp build` writes for Cloudflare and never serves: the worker does not know them. */
-export const NOT_SERVED: readonly string[] = ["_headers", ".assetsignore", ".inputs-stamp"];
+export const NOT_SERVED: readonly string[] = ["_headers", ".assetsignore", ".inputs-stamp", ASSET_LINKS_FILE];
 
 export function kindOf(path: string): Kind {
   return FILES_FOLDERS.some((folder) => path.startsWith(folder)) ? "files" : "shell";

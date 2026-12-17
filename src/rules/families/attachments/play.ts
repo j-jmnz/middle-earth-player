@@ -151,9 +151,14 @@ export function guardWith(state: ScenarioState, instruction: Extract<Instruction
   return guardBy(moveEncounter(searched, found, "staging", focus.seat, ctx, steps), card.id, found);
 }
 
+// Puts a card into play on a pseudo host (a threat dial, a play area, the staging area), attached to no card, and announces it.
+export function putUnattached(state: ScenarioState, id: string, hostId: string, seat: number): ScenarioState {
+  return queueEvent(placeUnattached(state, id, hostId, seat), { trigger: "enteredPlay", seat, cardId: id });
+}
+
 // Attaches a card in its owner's play area to a card, or places it on a pseudo host, and announces it.
 function putOn(state: ScenarioState, id: string, hostId: string, seat: number, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  if (!state.cards[hostId]) return queueEvent(placeUnattached(state, id, hostId, seat), { trigger: "enteredPlay", seat, cardId: id });
+  if (!state.cards[hostId]) return putUnattached(state, id, hostId, seat);
   const placed = updateCard(moveCard(state, id, { zone: "play", seat }), id, { exhausted: false, host: null });
   const attached = hostTakesControl(attachTo(placed, id, hostId), id, ctx);
   const announced = queueEvent(queueEvent(attached, { trigger: "enteredPlay", seat, cardId: id }), { trigger: "attached", seat, subject: id, other: hostId });

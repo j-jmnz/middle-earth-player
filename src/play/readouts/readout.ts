@@ -1,4 +1,4 @@
-// Rules: rr.step-3-4, rr.step-6-4-3, rr.step-6-8-2, rr.threat-elimination-level, rr.engagement-check, rr.multiple-defenders,
+// Rules: rr.step-3-4, rr.step-6-4-3, rr.step-6-8-2, mec109.toughness, rr.threat-elimination-level, rr.engagement-check, rr.multiple-defenders,
 // mec109.hide-tests
 // (data/rules/entries.json).
 //
@@ -11,7 +11,7 @@ import { countsDefenseIfDeclared } from "../../rules/families/attack/preview.ts"
 import { DEFENDERS_FRAME, declaredDefenders, pooledDefense, standingDefenders } from "../../rules/families/defense/defenders.ts";
 import { hidePassed, hideWillpower } from "../../rules/quest/hide.ts";
 import { placedLimit } from "../../rules/families/uncharted/limit.ts";
-import { defenseAsDefender, modifiedStat } from "../../rules/core/keywords.ts";
+import { defenseAsDefender, modifiedStat, toughnessOf } from "../../rules/core/keywords.ts";
 import { questSeat } from "../store/selectors.ts";
 import { viewOf } from "../../rules/families/breaking/areas.ts";
 import { committedWillpower, failQuest, questPointsOf, questStatOf, stagingThreat } from "../../rules/quest/quest.ts";
@@ -28,6 +28,7 @@ import { companyProgressWords } from "./company.ts";
 import { erechQuestWords } from "./standalone-scenarios/erech.ts";
 import { downsHoldWords, downsQuestWords, downsRaise } from "./standalone-scenarios/barrow-downs.ts";
 import { forestHoldWords } from "./standalone-scenarios/old-forest.ts";
+import { regionMoveCost } from "./standalone-scenarios/nine-words.ts";
 import { stagingThreatNow } from "./the-hobbit/riddles.ts";
 import { lairProgressWords } from "./lair.ts";
 import { blackGateQuestEnd } from "./black-gate.ts";
@@ -83,10 +84,14 @@ export function questResult(willpower: number, threat: number): string {
 }
 
 // `placed`: the most a card that limits the damage placed on it takes at a time (Revenant, 11181:A:3).
-function damageWords(attack: number, defense: number, placed?: number): string {
-  const damage = Math.max(0, attack - defense);
-  if (damage === 0) return "No damage";
-  return placed != null && placed < damage ? `${placed} damage, the most it takes at a time` : `${damage} damage`;
+// An enemy's Toughness takes its number off the damage before it is placed (mec109.toughness), so the words name it.
+function damageWords(attack: number, defense: number, placed?: number, toughness = 0): string {
+  const dealt = Math.max(0, attack - defense);
+  if (dealt === 0) return "No damage";
+  const damage = Math.max(0, dealt - toughness);
+  const cut = toughness > 0 ? ` after Toughness ${toughness}` : "";
+  if (damage === 0) return `No damage${cut}`;
+  return placed != null && placed < damage ? `${placed} damage${cut}, the most it takes at a time` : `${damage} damage${cut}`;
 }
 
 // The card the open sheet has picked, and what the pick means in the enemy's attack: a defender, or the hero an undefended
@@ -185,6 +190,8 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
     const outcome = attackers.length > 0 && !strike ? damageOutcome(game, ctx, enemyId, Math.max(0, total - defense)) : null;
     const after = outcome ? (outcome.destroyed ? `; ${cardName(enemyId)} is destroyed` : outcome.spare != null ? `; ${outcome.spare} more damage destroys it` : "") : "";
     const placed = placedLimit(game, enemyId, Number.POSITIVE_INFINITY);
+    const printed = ctx.cards.get(enemy.code);
+    const toughness = printed ? toughnessOf(game, enemyId, printed) : 0;
     // Against a Spectral enemy the attackers' Willpower is the strength (50312:A:1).
     const spectral = hasSpectral(game, enemyId, ctx.cards);
     const spectralNote = spectral ? "Willpower against a Spectral enemy. " : "";
@@ -200,10 +207,12 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
     // The Escort of The Gap of Rohan: the damage goes to the Snowbanks as progress, or is not dealt yet (readouts/eorl/gap.ts).
     const escort = escortAttackResult(game, ctx, enemyId, Math.max(0, total - defense));
     if (escort) return { kind: "attack", stats: [ATTACK(total), DEFENSE(defense)], result: escort };
-    return { kind: "attack", stats: [spectral ? WILL(total) : ATTACK(total), DEFENSE(defense)], result: `${spectralNote}${damageWords(total, defense, placed)}${after}` };
+    return { kind: "attack", stats: [spectral ? WILL(total) : ATTACK(total), DEFENSE(defense)], result: `${spectralNote}${damageWords(total, defense, placed, toughness)}${after}` };
   }
   // Travel: the staging threat now and after the picked location leaves staging, and the progress it takes first (rr.travel).
   if (sheet?.kind === "pick" && game.window?.kind === "travel") {
+    // A move on the Middle-earth Map leaves no location from the staging area: the readout says what the move costs.
+    if (game.regions) return { kind: "travel", stats: [], result: regionMoveCost(game) };
     // Once stages are separate the traveler reads its own staging area (mec109.multiple-staging-areas).
     const area = viewOf(game, questSeat(game));
     const now = stagingThreat(area, ctx.cards);

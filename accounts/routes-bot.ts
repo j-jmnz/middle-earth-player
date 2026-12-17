@@ -13,7 +13,7 @@ import { lastUpload, listFeats, listPrinted } from "./store-feats.ts";
 const SNOWFLAKE = /^\d{5,25}$/;
 
 /** Whether two secrets are equal, compared as hashes so the time does not tell where they differ. */
-async function sameKey(given: string, expected: string): Promise<boolean> {
+export async function sameKey(given: string, expected: string): Promise<boolean> {
   const [a, b] = await Promise.all([sha256hex(given), sha256hex(expected)]);
   let difference = a.length ^ b.length;
   for (let at = 0; at < a.length; at += 1) difference |= a.charCodeAt(at) ^ b.charCodeAt(at);

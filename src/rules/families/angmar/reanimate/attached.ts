@@ -17,6 +17,7 @@ import { currentCause, UNATTRIBUTED } from "../../../core/cause.ts";
 import { lastPicked } from "../../../interpret/player-verbs.ts";
 import { effectData, pushPicked } from "../../encounter/moves.ts";
 import { patchTop } from "../../../windows/windows.ts";
+import { removeHostWithIt } from "../../alep-standalone/rouse.ts";
 import { stagingDest } from "../../breaking/areas.ts";
 import type { Focus } from "../../index.ts";
 
@@ -46,7 +47,7 @@ export function attachmentLeaves(state: ScenarioState, id: string, current: Card
   if (current.zone === "attached" && current.host != null && dest.zone !== "removed" && dest.zone !== "attached" && flagged(before, id, "discardsHost")) {
     next = queueEvent(next, { trigger: "attachmentLeft", seat: null, cardId: id, subject: id, other: current.host });
   }
-  return next;
+  return removeHostWithIt(next, current, dest, before);
 }
 
 /** DestroyHighestCostAlly: the ally with the highest printed cost among every player's allies in play (a card with no printed cost or an X counts 0) is destroyed; the first player chooses among allies that tie. It becomes the effect's last picked card, in its owner's discard pile; with no ally in play nothing is picked ("Destroy the highest cost ally in play", 101162:A:2). */

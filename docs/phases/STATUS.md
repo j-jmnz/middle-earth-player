@@ -19,17 +19,21 @@ No phase is open.
 
 ## Open items
 
-Open work that users filed is tracked as GitHub issues. Read the issue of the area your task touches, not all of them. An agent creates no issue and adds no line to one: it fixes an open item it finds (user instruction, 2026-11-25; `.claude/rules/docs-standards.md`, `docs/phases/STATUS.md`).
+Open work that users filed is tracked as GitHub issues. Read the one for your task's area. An agent creates no issue and adds no line to one: it fixes an open item it finds (user instruction, 2026-11-25).
 
 - Rules, engine, render, screens and data: #305.
 - More undo opportunity: #165.
 
 ## Standing decisions
-- An account exists for the online save and for the copy of the earned feats, and sign-in is only on Settings, Saves (user, 2026-12-08; user review, 2026-12-10). A linked Discord sign-in lets the player post a feat to the project's server on a tap, and the server keeps one row for each post (user review, 2026-12-10; `docs/discord-issues.md`, Feat posts). The group stays hidden until `ACCOUNT_SERVER_LIVE` is true, which needs the owner's Cloudflare and OAuth resources (`docs/releasing.md`, Account server).
+- Online play (`docs/plans/online-multiplayer.md`): on as a beta; four points wait for the user; open: the owner's contact address, the legal question, the update keys, the first release's setup. A relay orders a room's intents and runs no rule; hidden cards are not protected; only the asked seat moves; the room's log is the truth; every platform plays from the first step (user decision, 2026-12-13). Section 5 waits for the `expo-updates` check (user instruction, 2026-12-15).
+- A gone table's Discord post is updated, never deleted (user, 2026-12-16; `docs/architecture.md`, Tables on Discord).
+- A new room field or message needs a capability word (`docs/architecture.md`, Protocol).
+- Statistics: the profile is worked out on the device; the server reads the games of an online save; a signed-out device sends a daily count signal (on, with a switch) and shares games only after Share my games; signed-in players see no sheet; no public page (user, 2026-12-14; `docs/architecture.md`, Statistics).
+- An account exists for the online save and for the copy of the earned feats, and sign-in is on Settings, Saves and the places online play needs one (user, 2026-12-08; user review, 2026-12-10; `docs/brief.md`, Product). A linked Discord sign-in lets the player post a feat to the project's server on a tap; the server keeps one row for each post (user review, 2026-12-10; `docs/discord-issues.md`, Feat posts). The group stays hidden until `ACCOUNT_SERVER_LIVE` is true (`docs/releasing.md`, Account server).
 - On Dark, a feat's picture has no seat: a thin bone edge follows its broken outline, on a dark sheet; Light keeps the seat and the parchment sheet (user, 2026-12-10; `docs/design-system-feats.md`, The picture and its seat).
 - The lists for each campaign are open in `docs/plans/achievements-and-feats.md`.
 - A scenario has a `-lost` save fixture and no `-won` one; no agent searches for a won game, and `--won` and `--search` run only when the user asks (user, 2026-11-22; `docs/architecture.md`, Tests).
-- Sources are online; no physical card or box check (user, 2026-10-24). The nine MEC109 cards rest on the older printing's scans.
+- The nine MEC109 cards use the older printing's scans.
 - Every Rules Reference action window opens; Responses are offered as soon as their trigger resolves; deckbuilding follows the Rules Reference (one to three heroes, no sphere match on save) (user, 2026-10-25).
 - An event with no record cannot be played (`rr.triggered-ability`) (user, 2026-10-26).
 - Every deck-legal player card is automated (user, 2026-10-26), Messenger of the King included; RingsDB's `(MotK)` hero stand-ins (`MotKA`) stay out of the pool and import as their ally (user, 2026-11-16).
@@ -40,12 +44,12 @@ Open work that users filed is tracked as GitHub issues. Read the issue of the ar
 - The hand scrub starts after a 150 ms hold and shows a fanned risen hand; the card preview has no Close (user, 2026-10-28).
 - In Daylight, gold is a bronze with a cream `onGold` (user, 2026-10-28).
 - The quest meter (the command column's head) shows only in the Quest phase (user, 2026-11-03).
-- The victory display is a fanned pile at staging's right end, shown only while a card is in it; card lists (piles, rows, the choice's rows) show each card's picture on night (user, 2026-11-03).
+- The victory display is a fanned pile at staging's right end, shown only while a card is in it; card lists show each card's picture on night (user, 2026-11-03).
 - The combat spotlight stage is always dark, a lone attack runs about 2.2 s, and a destroyed target burns (user, 2026-10-29).
 - Page art has no hard edges: it fades to black or into the fog; framed tiles and panels keep theirs (user, 2026-10-30).
-- The screen reader path is independent of ordinary play: with no phone screen reader on, nothing drawn, touched, heard or timed changes, the web build included; new reader behaviour is gated on `useReaderMode()`, which the Show the table as a list setting set to On also turns on (user, 2026-11-05, 2026-11-07).
-- The Black Gate Opens ends when the last player is eliminated, and that end runs 146074's Resolution and unlocks Mount Doom; every other scenario's loss writes nothing (user, 2026-11-12).
-- A rule reading no official ruling, rule span or agreed community answer settles takes the agent's recommendation, recorded in its box's file in `docs/scenarios/` (or `docs/brief.md`) as "agent recommendation (no ruling found)"; it is not an open item (user, 2026-11-12).
+- The screen reader path is independent of ordinary play: with no phone screen reader on, nothing drawn, touched, heard or timed changes; new reader behaviour is gated on `useReaderMode()`, which the Show the table as a list setting set to On also turns on (user, 2026-11-05, 2026-11-07).
+- The Black Gate Opens ends when the last player is eliminated, runs 146074's Resolution and unlocks Mount Doom; no other loss writes anything (user, 2026-11-12).
+- A reading no ruling, rule span or agreed community answer settles takes the agent's recommendation, recorded in its box's file in `docs/scenarios/` (or `docs/brief.md`) as "agent recommendation (no ruling found)"; it is not an open item (user, 2026-11-12).
 - One scenario pipeline; no more A/B tests (user decision, 2026-11-08). The procedure is in `docs/agents/agent-brief.md` (Scenario procedure).
 - An open game is never dropped by the app: after an update the player chooses Continue (from the saved table, checked against the engine) or Restart (user decision, 2026-11-11).
 - Desktop builds are unsigned: Windows Authenticode is an optional step behind secrets and macOS notarization is not wired (user decision, 2026-11-16; `docs/releasing.md`, Signing).

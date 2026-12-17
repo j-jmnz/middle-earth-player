@@ -3,6 +3,7 @@ import { type ConditionTemplates, type Samples, type Templates } from "./family-
 import { str } from "./kit.ts";
 
 export const ALEP_TEMPLATES: Templates = {
+  GrantTurncoat: () => ({ text: "while this card is attached to an enemy, that enemy turns coat (alep.turncoat-enemies): it loses indestructible and the enemy card type, gains the ally card type with Willpower equal to its Threat, loses its tokens, and is an ally under the control of the player who controls this card (it is an enemy engaged with that player again when this card stops granting it)", read: [] }),
   AttachSubjectEvent: () => ({ text: "the event card the answered event is about, once it lies in the discard pile, is attached to the card picked last: it counts as a Song attachment with a blank text box while it stays attached (nothing happens when it is not in the discard pile or nothing was picked)", read: [] }),
   TakeGuardedFromCollection: () => ({ text: "the acting player chooses an attachment with the Guarded (X) keyword from their collection (the card table here) and sets it aside as the picked card; the steps after it attach it ignoring the Guarded (X) keyword (nothing happens with none)", read: [] }),
   EngagePickedSetAside: () => ({ text: "the picked card, set aside, is put into play engaged with the acting player, as an enemy that enters play engaged is", read: [] }),
@@ -12,6 +13,7 @@ export const ALEP_TEMPLATES: Templates = {
 };
 
 export const ALEP_SAMPLES: Samples = {
+  GrantTurncoat: [{ verb: "GrantTurncoat" }],
   AttachSubjectEvent: [{ verb: "AttachSubjectEvent" }],
   TakeGuardedFromCollection: [{ verb: "TakeGuardedFromCollection" }],
   EngagePickedSetAside: [{ verb: "EngagePickedSetAside" }],

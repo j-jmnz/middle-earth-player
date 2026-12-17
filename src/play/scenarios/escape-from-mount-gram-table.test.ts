@@ -131,7 +131,7 @@ describe("the cards captured under a host", () => {
 
   it("10053:A:1 draws a host's captured cards in a game that holds none as nothing", () => {
     const state = two();
-    const quiet = { ...state, capture: undefined } as unknown as ScenarioState;
+    const quiet = { ...state, capture: undefined, cards: Object.fromEntries(Object.entries(state.cards).filter(([, card]) => card.zone !== "captured")) } as unknown as ScenarioState;
     expect(stacksUnder({ game: quiet })).toBe(false);
     expect(capturedByHost(quiet).size).toBe(0);
   });

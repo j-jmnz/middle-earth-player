@@ -46,6 +46,12 @@ export const amountExprSchema = z.strictObject({
   threat: z.enum(["actor", "tens"]).optional(),
   // Cards in the actor's hand.
   hand: z.literal(true).optional(),
+  // The most cards any player holds in their hand ("X is the number of cards in the hand of the player with the greatest number of cards in their hand", 501032:A:2). Read by the alep-standalone family (regions/amounts.ts).
+  handMost: z.literal(true).optional(),
+  // The number of the main quest at the stage of the source (2 The Eastern Defenses to 5 Erebor; its staging area, its active location, or the stage of the player an enemy is engaged with; "X is the stage number of the main quest", 502014:A:1), and the other copies of the source's title in the staging area of its stage
+  // ("for each other copy of The River Running in The Riverlands' staging area", 502021:A:1). Read by the alep-standalone family (siege/hooks.ts).
+  siegeStage: z.literal(true).optional(),
+  siegeCopies: z.literal(true).optional(),
   // The damage the answered event dealt ("cancel that damage", "place that damage on ~ instead").
   dealt: z.literal(true).optional(),
   // The total Threat of all cards in the staging area now, modifiers and the active location's effects read as they are (the staging step's total, rr.staging-area; "raises his threat by the total Threat of all cards in the staging area", 02047:A:1).
