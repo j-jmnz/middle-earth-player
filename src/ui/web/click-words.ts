@@ -22,7 +22,7 @@ const ENGLISH: Swap = [
   [/\btapped\b/g, "clicked"],
 ];
 
-// The Italian table says the same swaps (src/ui/words/it): Tocca is Clicca, a double tap is a click, a hold is a right click, and "Un tocco" (the One tap setting) is "Un clic". A bare "tocco" is the touch the Accessibility page names, and stays.
+// The Italian table says the same swaps (src/ui/words/messages/it): Tocca is Clicca, a double tap is a click, a hold is a right click, and "Un tocco" (the One tap setting) is "Un clic". A bare "tocco" is the touch the Accessibility page names, and stays.
 // "Tieni premuto" turns only where it leads an instruction ("Tieni premuto per leggerla"), never "Tieni premuto Alt", a key.
 const ITALIAN: Swap = [
   [/\bTocca una carta luminosa per giocarla, o trascinala\./g, "Clicca o trascina una carta luminosa."],
