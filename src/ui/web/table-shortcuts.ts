@@ -67,7 +67,7 @@ export type Shortcut = { id: string; switchable: boolean };
 /** A row of the list as it is said: the key's name and what it does, in the words table given. */
 export type ShortcutRow = { keys: string; does: string; switchable: boolean };
 
-// The list the table's ? sheet and Settings show, in this order. `switchable` marks a key the Keyboard shortcuts setting turns off. The key names and what each does are the words table's (words/en/shortcuts.ts), by id.
+// The list the table's ? sheet and Settings show, in this order. `switchable` marks a key the Keyboard shortcuts setting turns off. The key names and what each does are the words table's (src/ui/words/messages/en/shortcuts.po), by id.
 export const SHORTCUTS: readonly Shortcut[] = [
   { id: "space", switchable: true },
   { id: "digits", switchable: true },

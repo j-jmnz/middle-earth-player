@@ -1,5 +1,5 @@
 // The words the Storage pages of every platform share (docs/design-system.md, Pictures on this device): a group's name and size line, what a Remove asks and what its buttons say. The sentences are in the
-// words table (src/ui/words/en/settings-storage.ts, in the language of the Language setting); a function here takes the table `w` it speaks from: a render passes the one it reads with `useWords()`, and code
+// words table (src/ui/words/messages/en/settings-storage.po, in the language of the Language setting); a function here takes the table `w` it speaks from: a render passes the one it reads with `useWords()`, and code
 // that runs at an event leaves it out and speaks the table of the moment. The web app's own words are web/words.ts.
 import { FAN_MADE_PUBLISHERS, isPublisherId } from "../../../catalog/publishers";
 import { wordsNow, type Words } from "../../../ui/words";

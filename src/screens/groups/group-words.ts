@@ -1,5 +1,5 @@
 // The headings and the copy words of the Cards tab's groups in the table's language. The trees are built once per catalog from data (the English titles stay in them, which the search and the tests read);
-// the screens put the words of the Language setting on them by the heading's id. Boons, Burdens and Treasures stay English (the glossary in src/ui/words/it/index.ts).
+// the screens put the words of the Language setting on them by the heading's id. Boons, Burdens and Treasures stay English (the glossary in src/ui/words/messages/it/GLOSSARY.md).
 import type { Words } from "../../ui/words";
 
 /** A heading of a type group or a scenario's group by its id; an id no table word names (a type no spec lists) keeps the data's title. */

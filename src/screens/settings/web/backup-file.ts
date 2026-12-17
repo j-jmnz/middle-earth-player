@@ -6,7 +6,7 @@ import { wordsNow } from "../../../ui/words";
 const MAGIC = "SQLite format 3\u0000";
 
 /**
- * The Settings button's own words: one sentence per reason a restore is refused, in the language of the table (src/ui/words/en/settings-pages.ts) at the moment it is read. A getter, so the sentence a
+ * The Settings button's own words: one sentence per reason a restore is refused, in the language of the table (src/ui/words/messages/en/settings-pages.po) at the moment it is read. A getter, so the sentence a
  * restore refuses with is the language the player has now, and the callers (the account's too) read `REFUSALS[reason]` as before.
  */
 export const REFUSALS = {

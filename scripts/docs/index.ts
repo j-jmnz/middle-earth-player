@@ -49,6 +49,16 @@ function markdownIn(dir: string, skip: (name: string) => boolean = () => false):
     .map((name) => `${dir}/${name}`);
 }
 
+// The glossary of each menu language that has one (src/ui/words/messages/<locale>/GLOSSARY.md).
+function glossaries(): string[] {
+  const dir = "src/ui/words/messages";
+  if (!existsSync(path.join(ROOT, dir))) return [];
+  return readdirSync(path.join(ROOT, dir), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && existsSync(path.join(ROOT, dir, entry.name, "GLOSSARY.md")))
+    .map((entry) => `${dir}/${entry.name}/GLOSSARY.md`)
+    .sort();
+}
+
 const stem = (name: string): string => name.replace(/\.md$/, "");
 
 // A folder's files and those of the folders in it (docs/scenarios/<box>/<scenario-id>.md); a box file comes before its folder.
@@ -70,6 +80,7 @@ export function groups(): Group[] {
     { title: "Product, code and design", note: "Read the sections your task touches.", files: markdownIn("docs", (name) => name === "INDEX.md") },
     { title: "Scenarios", note: "A box file (docs/scenarios/<box>.md) holds what its scenarios share: campaign rules, pool cards, shared readings. A scenario file (docs/scenarios/<box>/<scenario-id>.md) holds that scenario's mechanics, readings, decisions and table pieces. Read the scenario your task names.", files: markdownTree("docs/scenarios") },
     { title: "Agent procedures", note: "The scenario procedure, the effect-authoring cookbook and the card audit; read when a task names one.", files: markdownIn("docs/agents") },
+    { title: "Menu glossaries", note: "The printed terms of each menu language (src/ui/words/messages/<locale>/GLOSSARY.md); read when a task translates or words a menu string.", files: glossaries() },
     { title: "Phases", note: "STATUS.md, then the active phase file.", files: ["docs/phases/STATUS.md", ...markdownIn("docs/phases", (name) => name === "STATUS.md")] },
     { title: "Live plans", note: "Read when a task names the plan.", files: markdownIn("docs/plans") },
     { title: "Handovers", note: "Open work; read when a task names it.", files: markdownIn("docs/handover") },

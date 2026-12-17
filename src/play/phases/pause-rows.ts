@@ -66,7 +66,7 @@ export function stepNow(game: ScenarioState): string | null {
   return game.mode === "questCommit" ? COMMIT_STEP : null;
 }
 
-/** A pause in a few words, for the top bar and the dock: the step's label ("Shadow"), with its phase where the label alone is not clear ("Combat start"), or "Planning" for null. The words are the table's (words/en/pauses.ts). */
+/** A pause in a few words, for the top bar and the dock: the step's label ("Shadow"), with its phase where the label alone is not clear ("Combat start"), or "Planning" for null. The words are the table's (src/ui/words/messages/en/pauses.po). */
 export function pauseWord(point: string | null, w: Words = wordsNow()): string {
   const known = PAUSE_ROWS.some((row) => row.steps.some((step) => step.id === point));
   return known && point !== null ? groupWord(w.pauseWord, point) : w.pausePlanning;

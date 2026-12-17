@@ -29,7 +29,7 @@ Every agent that changes code follows these. `docs/architecture.md` (State, Pers
 - A committed state never references a released native resource (`SkImage.dispose`). Clear the state, or fall back to the live drawing, before releasing it.
 - Every timer, listener, animation (`cancelAnimation`) and frame request is cancelled on unmount. A platform listener many components read (AccessibilityInfo) is one module store read through `useSyncExternalStore`.
 - An optimization must not move, cover or resize a control the player taps.
-- A menu string is a key in `src/ui/words` with English and Italian (`docs/architecture.md`, Menu words).
+- A menu string is a key in every language's catalogue (`docs/architecture.md`, Menu words).
 
 ## Saving
 

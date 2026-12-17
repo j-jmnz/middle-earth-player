@@ -1,5 +1,5 @@
 // The words and lists the Settings screen (src/screens/settings/view.tsx) and the table's settings panel (reading-panels.tsx) share,
-// so the two say the same thing (user request, 2026-10-28). The words are in the table (src/ui/words/en/settings.ts, in the language of the Language setting); each function here takes the table
+// so the two say the same thing (user request, 2026-10-28). The words are in the table (src/ui/words/messages/en/settings.po, in the language of the Language setting); each function here takes the table
 // `w` it speaks from, which a render reads with `useWords()` and passes in, so the result follows the language. Pure, so a test reads them.
 import { Platform } from "react-native";
 
