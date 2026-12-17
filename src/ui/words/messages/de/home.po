@@ -262,7 +262,7 @@ msgstr "Szenario, Box oder Quelle suchen"
 
 #. js-lingui-explicit-id
 msgid "scnSearch"
-msgstr "Szenario oder Box suchen"
+msgstr "Szenario oder Box"
 
 #. js-lingui-explicit-id
 msgid "scnSearchLabel"

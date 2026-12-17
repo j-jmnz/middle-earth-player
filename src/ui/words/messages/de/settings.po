@@ -214,7 +214,7 @@ msgstr "Entscheidungen bestätigen"
 
 #. js-lingui-explicit-id
 msgid "setTitleTimingTips"
-msgstr "Hilfe zu Schlüsselwörtern"
+msgstr "Schlüsselwort-Hilfe"
 
 #. js-lingui-explicit-id
 msgid "setTitleAwake"

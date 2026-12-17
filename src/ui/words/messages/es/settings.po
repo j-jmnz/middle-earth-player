@@ -154,7 +154,7 @@ msgstr "Velocidad de animación"
 
 #. js-lingui-explicit-id
 msgid "setTitleRevealSpeed"
-msgstr "Velocidad al revelar Encuentros"
+msgstr "Velocidad al revelar encuentros"
 
 #. js-lingui-explicit-id
 msgid "setTitleRevealWait"

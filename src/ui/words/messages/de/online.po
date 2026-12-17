@@ -674,7 +674,7 @@ msgstr "Noch einmal tippen: das Spiel endet als Niederlage"
 
 #. js-lingui-explicit-id
 msgid "onFrFrontTitle"
-msgstr "Online spielen"
+msgstr "Online-Spiel"
 
 #. js-lingui-explicit-id
 msgid "onFrGoToTable"
@@ -742,7 +742,7 @@ msgstr "Wähle ein Szenario. Sein Briefing öffnet sich mit der Option „Online
 
 #. js-lingui-explicit-id
 msgid "onFrPickSearch"
-msgstr "Szenario oder Box suchen"
+msgstr "Szenario oder Box"
 
 #. js-lingui-explicit-id
 msgid "onFrPickNone"

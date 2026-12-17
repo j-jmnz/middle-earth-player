@@ -6,7 +6,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 msgid "plSearchCards"
-msgstr "Karten suchen"
+msgstr "Suchen"
 
 #. js-lingui-explicit-id
 msgid "plViewGrid"
@@ -158,7 +158,7 @@ msgstr "{max} oder weniger"
 
 #. js-lingui-explicit-id
 msgid "plSort"
-msgstr "Sortieren"
+msgstr "Ordnen"
 
 #. js-lingui-explicit-id
 msgid "plCloseSort"

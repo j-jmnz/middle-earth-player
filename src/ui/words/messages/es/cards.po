@@ -86,7 +86,7 @@ msgstr "Atrás"
 
 #. js-lingui-explicit-id
 msgid "plFilter"
-msgstr "Filtrar"
+msgstr "Filtro"
 
 #. js-lingui-explicit-id
 msgid "plClose"
@@ -158,7 +158,7 @@ msgstr "{max} o menos"
 
 #. js-lingui-explicit-id
 msgid "plSort"
-msgstr "Ordenar"
+msgstr "Orden"
 
 #. js-lingui-explicit-id
 msgid "plCloseSort"
@@ -294,11 +294,11 @@ msgstr "En {count} {count, plural, one {mazo} other {mazos}} · {names}"
 
 #. js-lingui-explicit-id
 msgid "plViewPlayer"
-msgstr "Cartas de Jugador"
+msgstr "Cartas de jugador"
 
 #. js-lingui-explicit-id
 msgid "plViewEncounter"
-msgstr "Cartas de Encuentros"
+msgstr "Cartas de encuentro"
 
 #. js-lingui-explicit-id
 msgid "plSearchEncounter"

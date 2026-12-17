@@ -174,7 +174,7 @@ msgstr "Fin de Recuperación"
 
 #. js-lingui-explicit-id
 msgid "pausesNameExtra"
-msgstr "0"
+msgstr "30"
 
 #. js-lingui-explicit-id
 msgid "pauseNext"

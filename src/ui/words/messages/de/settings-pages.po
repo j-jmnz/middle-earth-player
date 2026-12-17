@@ -14,7 +14,7 @@ msgstr "Gefunden"
 
 #. js-lingui-explicit-id
 msgid "settingsSearch"
-msgstr "Einstellungen durchsuchen"
+msgstr "Einstellungen suchen"
 
 #. js-lingui-explicit-id
 msgid "settingsNoMatch"
@@ -170,7 +170,7 @@ msgstr "Online-Tisch"
 
 #. js-lingui-explicit-id
 msgid "summaryLook"
-msgstr "{language, select, null {} other {{language} · }}{theme} · Text {scale} · {carved, select, true {Geschnitzte} other {Schlichte}} Titel · {tableLook}"
+msgstr "{language, select, null {} other {{language} · }}{theme} · Text {scaleLower} · {carved, select, true {Geschnitzte} other {Schlichte}} Titel · {tableLook}"
 
 #. js-lingui-explicit-id
 msgid "summarySpeed"
