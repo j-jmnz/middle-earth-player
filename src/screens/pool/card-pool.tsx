@@ -290,8 +290,13 @@ export function CardPoolBody({
       ) : null}
       <View className="mt-3 flex-row items-center gap-2">
         <SearchField testID="pool-search" value={search} onChangeText={setSearch} placeholder={w.plSearchCards} accessibilityLabel={w.plSearchCards} accessibilityHint={w.a11yPoolSearchHint} />
-        <SortButton sort={sort} onPress={() => setSorting(true)} />
-        <FilterButton testID="pool-filter" count={filters} onPress={openSheet} />
+        {/* Sort and Filter shrink to the width the search field leaves (one line each), so a longer word never runs off the screen. */}
+        <View className="shrink">
+          <SortButton sort={sort} onPress={() => setSorting(true)} />
+        </View>
+        <View className="shrink">
+          <FilterButton testID="pool-filter" count={filters} onPress={openSheet} />
+        </View>
       </View>
       {fold.enabled ? null : filterRows}
       <View

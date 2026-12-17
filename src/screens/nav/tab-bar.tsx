@@ -252,8 +252,13 @@ export function HubHeader({ title, children }: { title: string; children?: React
         <Text accessibilityRole="header" numberOfLines={1} className="shrink-0 font-display text-bone" style={{ fontSize: big * s, lineHeight: big * 1.25 * s, letterSpacing: 0.5 * s, ...shadow }}>
           {title}
         </Text>
-        <View className="ml-auto max-w-full shrink flex-row flex-wrap items-center justify-end" style={{ gap: 8 * s, rowGap: 8 * s }}>
-          {children}
+        {/* The hub's controls wrap among themselves; the gear stays beside them, never alone on a row of its own. */}
+        <View className="ml-auto max-w-full shrink flex-row items-center justify-end" style={{ gap: 8 * s }}>
+          {children == null ? null : (
+            <View className="shrink flex-row flex-wrap items-center justify-end" style={{ gap: 8 * s, rowGap: 8 * s }}>
+              {children}
+            </View>
+          )}
           <GearButton />
         </View>
       </View>
