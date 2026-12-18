@@ -271,8 +271,14 @@ export function imageLayoutSize(
   return { width, height: Math.round((pixelHeight * width) / pixelWidth) };
 }
 
+// A picture the web app keeps in its own cache is read at an address of the page's own origin (images/language/web-backend.ts): it is on the device, not a remote picture. The phone has no page origin.
+function ownOrigin(uri: string): boolean {
+  const origin = (globalThis as { location?: { origin?: unknown } }).location?.origin;
+  return typeof origin === "string" && origin.startsWith("http") && uri.startsWith(`${origin}/`);
+}
+
 export function isRemoteImageUri(uri: string): boolean {
-  return uri.startsWith("https://") || uri.startsWith("http://");
+  return (uri.startsWith("https://") || uri.startsWith("http://")) && !ownOrigin(uri);
 }
 
 export function shownCardImage(input: {

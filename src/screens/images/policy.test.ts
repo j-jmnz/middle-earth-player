@@ -299,3 +299,21 @@ describe("image policy", () => {
     expect(queue).not.toContain("createDownloadResumable");
   });
 });
+
+describe("isRemoteImageUri", () => {
+  it("is true for an address of another origin and false for a file, an app address and the page's own origin", async () => {
+    const { isRemoteImageUri } = await import("./policy");
+    expect(isRemoteImageUri("https://ringsdb.com/x.png")).toBe(true);
+    expect(isRemoteImageUri("file:///a/b")).toBe(false);
+    expect(isRemoteImageUri("app://middle-earth-player/pictures-it/a")).toBe(false);
+    const before = (globalThis as { location?: unknown }).location;
+    (globalThis as { location?: unknown }).location = { origin: "https://ringsplayer.app" };
+    try {
+      expect(isRemoteImageUri(`https://ringsplayer.app/pictures-es/${"a".repeat(64)}`)).toBe(false);
+      expect(isRemoteImageUri("https://ringsplayer.app.evil.test/x")).toBe(true);
+      expect(isRemoteImageUri("https://ringsdb.com/x.png")).toBe(true);
+    } finally {
+      (globalThis as { location?: unknown }).location = before;
+    }
+  });
+});
