@@ -16,19 +16,24 @@ export function dropSocket(room: RoomState, socket: string, reason: CloseReason)
 export interface Asks {
   counts: boolean;
   phrases: boolean;
-  results?: boolean;
+  results: boolean;
 }
 
-export function connect(room: RoomState, socket: string, ticket: string, code: string, seed: number | null, now: number, { counts, phrases, results }: Asks = { counts: false, phrases: false }): Result {
+const NO_ASKS: Asks = { counts: false, phrases: false, results: false };
+
+/** The words a connection keeps from what its client asked, each only when true, so an attachment holds no false flag. */
+const asksOf = (asks: Partial<Asks>): Partial<Asks> => ({ ...(asks.counts ? { counts: true } : {}), ...(asks.phrases ? { phrases: true } : {}), ...(asks.results ? { results: true } : {}) });
+
+export function connect(room: RoomState, socket: string, ticket: string, code: string, seed: number | null, now: number, asks: Asks = NO_ASKS): Result {
   const waiting = Object.values(room.connections).filter((other) => other.stage !== "live").length;
   if (waiting >= MAX_PENDING_SOCKETS) return dropSocket(room, socket, "timeout");
-  const connection: Connection = { stage: "new", ticket, code, seed, since: now, ...(counts ? { counts: true } : {}), ...(phrases ? { phrases: true } : {}), ...(results ? { results: true } : {}) };
+  const connection: Connection = { stage: "new", ticket, code, seed, since: now, ...asksOf(asks) };
   return result(withConnection(room, socket, connection), [{ type: "attach", socket, attachment: connection }]);
 }
 
 /** The first message was read and the protocol is right: the ticket goes to the account server. */
 export function askTicket(room: RoomState, socket: string, connection: Extract<Connection, { stage: "new" }>, open: Extract<Connection, { stage: "asked" }>["open"]): Result {
-  const asked: Connection = { stage: "asked", code: connection.code, seed: connection.seed, open, since: connection.since, ...(connection.counts ? { counts: true } : {}), ...(connection.phrases ? { phrases: true } : {}), ...(connection.results ? { results: true } : {}) };
+  const asked: Connection = { stage: "asked", code: connection.code, seed: connection.seed, open, since: connection.since, ...asksOf(connection) };
   return result(withConnection(room, socket, asked), [{ type: "attach", socket, attachment: asked }, { type: "redeem", socket, ticket: connection.ticket }]);
 }
 
@@ -73,7 +78,7 @@ function openRoom(room: RoomState, socket: string, asked: Extract<Connection, { 
     lastMove: now,
     hostAwaySince: null,
   };
-  const live: Connection = { stage: "live", publicId: answer.publicId, seat: 0, synced: false, ...(asked.counts ? { counts: true } : {}), ...(asked.phrases ? { phrases: true } : {}), ...(asked.results ? { results: true } : {}) };
+  const live: Connection = { stage: "live", publicId: answer.publicId, seat: 0, synced: false, ...asksOf(asked) };
   return result({ ...withConnection(room, socket, live), head }, [{ type: "attach", socket, attachment: live }]);
 }
 
@@ -99,7 +104,8 @@ function joinedFor(room: RoomState, socket: string, connection: LiveConnection, 
 }
 
 /** Gives a joining account its place by the seat list as it is now. A second connection of one account takes over the first. */
-function place(room: RoomState, head: Head, socket: string, answer: Extract<Redeemed, { ok: true }>, watchOnly: boolean, now: number, { counts, phrases, results }: Asks): Result {
+function place(room: RoomState, head: Head, socket: string, answer: Extract<Redeemed, { ok: true }>, watchOnly: boolean, now: number, asks: Asks): Result {
+  const { phrases } = asks;
   const known = head.seats.findIndex((record) => record.publicId === answer.publicId);
   // A player who gave the seat away does not sit down again: the seat is the other player's to take.
   if (known >= 0 && head.given === known) return dropSocket(room, socket, "gave");
@@ -129,7 +135,7 @@ function place(room: RoomState, head: Head, socket: string, answer: Extract<Rede
     const refused = dropSocket(state, socket, "full");
     return { room: refused.room, effects: [...effects, ...refused.effects] };
   }
-  const live: Connection = { stage: "live", publicId: answer.publicId, seat, synced: false, ...(counts ? { counts: true } : {}), ...(phrases ? { phrases: true } : {}), ...(results ? { results: true } : {}), ...(seat === null ? { name: answer.displayName } : {}) };
+  const live: Connection = { stage: "live", publicId: answer.publicId, seat, synced: false, ...asksOf(asks), ...(seat === null ? { name: answer.displayName } : {}) };
   const awayCleared = seat === 0 && head.hostAwaySince !== null ? { hostAwaySince: null } : {};
   state = { ...withConnection(state, socket, live), head: { ...head, seats, ...awayCleared } };
   const placed = state.head;

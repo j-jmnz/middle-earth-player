@@ -34,6 +34,8 @@ describe("a seat's result", () => {
     expect(h.refusals(eve)).toEqual(["spectator"]);
     h.say(alice, { type: "result", result: "won", cause: null, rounds: 3 });
     expect(h.room.head?.told).toBe(true);
+    // The record carries the seat's word; the head keeps no copy of it.
+    expect(h.room.head?.result).toBeUndefined();
     const waiting = new Harness();
     const cleo = waiting.client("cleo");
     waiting.connect(cleo, { open: SPEC });
@@ -44,6 +46,12 @@ describe("a seat's result", () => {
 });
 
 describe("the ends the room sees", () => {
+  it("drops the loss's word of a won result", () => {
+    const { h, alice } = startedGame();
+    h.say(alice, { type: "result", result: "won", cause: "threat", rounds: 5 });
+    expect(endsOf(h)[0]?.cause).toBeNull();
+  });
+
   it("tells an agreed resign", () => {
     const { h, alice, bob } = startedGame();
     h.say(alice, { type: "resign", base: 0, id: "r1" });

@@ -8,12 +8,12 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import type { BanNotice as AccountBan, ChatReportOut as AccountChatReport } from "../../accounts/chat-types.ts";
 import type { ChatReportResult, RedeemedChat as AccountRedeemedChat, RoomDesk } from "../../accounts/room-desk.ts";
 import type { RoomWrite, WriteOutcome as AccountWriteOutcome } from "../../accounts/store-rooms.ts";
-import type { BanNotice } from "../../src/campaign/online/protocol/index.ts";
+import { MAX_RESULT_ROUNDS, type BanNotice } from "../../src/campaign/online/protocol/index.ts";
 import { MAX_MINUTES, MINUTES_STEP } from "../../rooms/ends.ts";
 import type { ChatReportOutcome, RoomDeskService, StatsService } from "../../rooms/env.ts";
 import { END_KINDS, type ChatReportOut, type OnlineEnd, type RedeemedChat, type RoomRow, type WriteOutcome } from "../../rooms/types.ts";
 import type { Ingest } from "../../stats/ingest.ts";
-import { MAX_ONLINE_MINUTES, MINUTES_STEP as STATS_MINUTES_STEP } from "../../stats/limits.ts";
+import { MAX_ONLINE_MINUTES, MAX_ROUNDS, MINUTES_STEP as STATS_MINUTES_STEP } from "../../stats/limits.ts";
 import { ONLINE_ENDS, type OnlineEnd as StatsOnlineEnd } from "../../stats/online.ts";
 import { targetPart } from "../accounts/config.ts";
 
@@ -48,7 +48,7 @@ describe("the room server's RPC to the stats Worker", () => {
     expectTypeOf<Awaited<ReturnType<StatsService["recordOnline"]>>>().toEqualTypeOf<Awaited<ReturnType<Ingest["recordOnline"]>>>();
     expectTypeOf<StatsOnlineEnd["end"]>().toEqualTypeOf<OnlineEnd["end"]>();
     expect([...END_KINDS]).toEqual([...ONLINE_ENDS]);
-    expect([MINUTES_STEP, MAX_MINUTES]).toEqual([STATS_MINUTES_STEP, MAX_ONLINE_MINUTES]);
+    expect([MINUTES_STEP, MAX_MINUTES, MAX_RESULT_ROUNDS]).toEqual([STATS_MINUTES_STEP, MAX_ONLINE_MINUTES, MAX_ROUNDS]);
   });
 });
 

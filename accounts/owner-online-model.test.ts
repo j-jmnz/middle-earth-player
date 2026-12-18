@@ -1,6 +1,7 @@
 // The online games' figures of the owner's statistics page (owner-online-model.ts), which the browser works out from the ends the room server told.
 import { describe, expect, it } from "vitest";
 
+import { ONLINE_ENDS } from "../stats/online.ts";
 import type { OwnerOnline } from "../stats/owner-types.ts";
 import { END_WORDS, endRows, endWords, onlineIn, onlineRates, onlineSeries } from "./owner-online-model.ts";
 
@@ -16,7 +17,7 @@ const ends: OwnerOnline[] = [
 
 describe("the online figures", () => {
   it("names every end kind the stats Worker keeps", () => {
-    expect(END_WORDS.map(([kind]) => kind)).toEqual(["won", "lost", "resigned", "stopped", "taken", "ended", "abandoned"]);
+    expect(END_WORDS.map(([kind]) => kind)).toEqual([...ONLINE_ENDS]);
     expect(endWords("taken")).toBe("Seat taken over");
     expect(endWords("new")).toBe("new");
   });

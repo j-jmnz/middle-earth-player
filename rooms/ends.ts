@@ -44,8 +44,13 @@ export function onResult({ room, head, socket, conn }: Ctx, said: GameResult): R
   if (conn.seat === null) return refuse(room, socket, "spectator");
   if (head.phase !== "playing" && head.phase !== "over") return refuse(room, socket, "not_started");
   if (head.result || head.told === true) return refuse(room, socket, "no_change");
-  return result(withHead(room, { result: { result: said.result, cause: said.cause, rounds: said.rounds } }));
+  // A won game has no loss's word, whatever a client sent, so the stats server does not refuse the record.
+  return result(withHead(room, { result: { result: said.result, cause: said.result === "lost" ? said.cause : null, rounds: said.rounds } }));
 }
 
-/** The head with its end told, and the effect that tells it. */
-export const tell = (room: RoomState, end: OnlineEnd | null): Result => (end === null ? result(room) : result(withHead(room, { told: true }), [{ type: "end", end }]));
+/** The head with its end told and the seat's word dropped (the record carries it), and the effect that tells it. */
+export function tell(room: RoomState, end: OnlineEnd | null): Result {
+  if (end === null || !room.head) return result(room);
+  const { result: _said, ...head } = room.head;
+  return result({ ...room, head: { ...head, told: true } }, [{ type: "end", end }]);
+}

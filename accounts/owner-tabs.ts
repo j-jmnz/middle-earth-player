@@ -7,7 +7,17 @@ import { online } from "./owner-online.ts";
 import { enemies, feats, heroes, lineups, recent, scenarios } from "./owner-tables.ts";
 import { h, num, picker, segmented } from "./owner-view.ts";
 
-/** The filter bar: a range and a select for each field, over every view but Devices. */
+/** The range of the filter, which the Online tab shares with the rest. */
+function rangeControl(view: View): HTMLElement {
+  const pick = (value: string) => {
+    view.state.filter = { ...view.state.filter, range: value };
+    view.state.shown = {};
+    view.redraw();
+  };
+  return segmented("Range", RANGES.map((range): [string, string] => [range, range === "all" ? "All" : `${range} days`]), view.state.filter.range, pick);
+}
+
+/** The filter bar: a range and a select for each field, over every view but Devices and Online. */
 export function filterBar(view: View): HTMLElement {
   const { state } = view;
   const all = view.data.stats.games;
@@ -21,7 +31,7 @@ export function filterBar(view: View): HTMLElement {
   return h(
     "div",
     { class: "filters" },
-    segmented("Range", RANGES.map((range): [string, string] => [range, range === "all" ? "All" : `${range} days`]), state.filter.range, set("range")),
+    rangeControl(view),
     picker("Scenario", options(choicesOf(all, (game) => game.scenario), view.scenario).sort((a, b) => a[1].localeCompare(b[1])), state.filter.scenario, set("scenario")),
     picker("Kind", options(choicesOf(all, (game) => game.kind)), state.filter.kind, set("kind")),
     picker("Difficulty", options(choicesOf(all, (game) => game.difficulty), (value) => value), state.filter.difficulty, set("difficulty")),
@@ -60,15 +70,10 @@ export function filterBar(view: View): HTMLElement {
 export function barOf(view: View): HTMLElement {
   if (view.state.tab === "devices") return h("p", { class: "note", text: "The filter does not apply to devices: the count signal names no game." });
   if (view.state.tab !== "online") return filterBar(view);
-  const range = (value: string) => {
-    view.state.filter = { ...view.state.filter, range: value };
-    view.state.shown = {};
-    view.redraw();
-  };
   return h(
     "div",
     { class: "filters" },
-    segmented("Range", RANGES.map((value): [string, string] => [value, value === "all" ? "All" : `${value} days`]), view.state.filter.range, range),
+    rangeControl(view),
     h("span", { class: "match", text: "Only the range applies to online games." }),
   );
 }

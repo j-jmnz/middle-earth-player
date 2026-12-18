@@ -93,7 +93,7 @@ export interface Head {
   chatSeq?: number;
   /** When the room dealt (rooms/count.ts), for the play time of the game's end (rooms/ends.ts). Absent before the deal, and in a head stored before the ends were counted. */
   dealtAt?: number;
-  /** How the game ended on the first seat that said so (the `result` message), kept until the end is told. */
+  /** How the game ended on the first seat that said so (the `result` message), dropped when the end is told (rooms/ends.ts, `tell`). */
   result?: GameResult;
   /** The game's end went to the stats server (rooms/ends.ts): a room tells one end, the first. */
   told?: true;

@@ -19,7 +19,11 @@ export const onlineEndSchema = z
     difficulty: z.enum(DIFFICULTIES).nullable(),
     isPublic: z.boolean(),
     end: z.enum(ONLINE_ENDS),
-    cause: z.enum(LOSS_CAUSES).nullable(),
+    // A loss's word the app's list does not hold (a client of another version) is kept as not known, so the game is still counted.
+    cause: z
+      .string()
+      .nullable()
+      .transform((cause) => ((LOSS_CAUSES as readonly string[]).includes(cause ?? "") ? cause : null)),
     rounds: z.number().int().min(0).max(MAX_ROUNDS).nullable(),
     minutes: z
       .number()

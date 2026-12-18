@@ -13,8 +13,8 @@ export type Thanks = z.infer<typeof ThanksSchema>;
 export const NextPickSchema = z.strictObject({ scenarioId: ScenarioIdSchema, difficulty: DifficultySchema, keep: z.boolean() });
 export type NextPick = z.infer<typeof NextPickSchema>;
 
-/** The most rounds a result names: far past any game, so only a wrong client meets it. */
-export const MAX_RESULT_ROUNDS = 999;
+/** The most rounds a result names: the stats server's bound for a game (stats/limits.ts, `MAX_ROUNDS`; scripts/rooms/contract.test.ts holds the two equal), far past any game. */
+export const MAX_RESULT_ROUNDS = 200;
 
 /**
  * How a game ended on a seat's device: won or lost, the closed word of a loss (`lossCauseOf`, stats/loss-cause.ts: the stats server checks it against its own list) and the round. The room keeps it for the

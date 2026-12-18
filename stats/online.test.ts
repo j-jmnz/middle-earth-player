@@ -17,11 +17,14 @@ describe("readOnlineEnd", () => {
     expect(readOnlineEnd(end({ end: "abandoned", cause: null, rounds: null, minutes: null, difficulty: null }), NOW)).not.toBeNull();
   });
 
-  it("refuses an unknown scenario, end or cause, a cause without a loss, an unrounded time, a day ahead and any extra field", () => {
+  it("keeps a loss's word outside the app's list as not known", () => {
+    expect(readOnlineEnd(end({ cause: "boredom" }), NOW)?.cause).toBeNull();
+  });
+
+  it("refuses an unknown scenario or end, a cause without a loss, an unrounded time, a day ahead and any extra field", () => {
     for (const bad of [
       end({ scenarioId: "no-such-quest" }),
       end({ end: "drawn" }),
-      end({ cause: "boredom" }),
       end({ end: "won", cause: "threat" }),
       end({ minutes: 52 }),
       end({ day: dayOf(NOW + DAY_MS) }),

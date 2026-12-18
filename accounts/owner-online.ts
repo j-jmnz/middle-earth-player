@@ -6,7 +6,7 @@ import { endRows, endWords, FINISHED, onlineIn, onlineRates, onlineSeries } from
 import { capital, type View } from "./owner-state.ts";
 import { barChart, barList, card, dataTable, h, num, pct, shortDay, tile, type Bar, type Column } from "./owner-view.ts";
 
-function rateCard(view: View, title: string, ends: readonly OwnerOnline[], keyOf: (end: OwnerOnline) => string, label: (key: string) => string = capital): HTMLElement {
+function rateCard(title: string, ends: readonly OwnerOnline[], keyOf: (end: OwnerOnline) => string, label: (key: string) => string = capital): HTMLElement {
   const lines = onlineRates(ends, keyOf).map((row) => ({ label: label(row.key), value: row.games, inner: row.wins, after: `${num(row.games)} · ${pct(percent(row.wins, row.games))} won`, tip: `${label(row.key)}: ${num(row.games)} games, ${num(row.wins)} won` }));
   return card(title, "", barList(lines));
 }
@@ -63,10 +63,10 @@ export function online(view: View): HTMLElement[] {
     h(
       "div",
       { class: "grid" },
-      card("How online games ended", "Won or lost as a seat's app said it; the rest as the room saw them. Seat taken over: one player went on alone after the other gave up the seat or was away a week. Ended after a give-up: the other player ended the game instead. Abandoned: no move for 30 days.", barList(endRows(ends).map((row) => ({ label: row.label, value: row.n, after: `${num(row.n)} · ${pct(percent(row.n, ends.length))}` })), 16)),
-      rateCard(view, "By scenario", ends, (end) => end.scenario, view.scenario),
-      rateCard(view, "Public or private", ends, (end) => (end.isPublic ? "public" : "private")),
-      rateCard(view, "By difficulty", ends, (end) => end.difficulty ?? "not known", (key) => key),
+      card("How online games ended", "Won or lost as a seat's app said it; the rest as the room saw them. Seat taken over: one player went on alone after the other gave up the seat or was away a week. Ended after a give-up: the other player ended the game instead. Abandoned: no move for 30 days, or a game neither app could report (an app or a table older than the count).", barList(endRows(ends).map((row) => ({ label: row.label, value: row.n, after: `${num(row.n)} · ${pct(percent(row.n, ends.length))}` })), 16)),
+      rateCard("By scenario", ends, (end) => end.scenario, view.scenario),
+      rateCard("Public or private", ends, (end) => (end.isPublic ? "public" : "private")),
+      rateCard("By difficulty", ends, (end) => end.difficulty ?? "not known", (key) => key),
     ),
     h(
       "div",
