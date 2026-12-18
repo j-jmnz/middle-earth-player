@@ -387,10 +387,6 @@ msgid "germanCredits"
 msgstr "German card pictures: photos from the HdR-LCG Wiki (hdr-lcg.fandom.com/de), served from ringsplayer.app."
 
 #. js-lingui-explicit-id
-msgid "featsCredits"
-msgstr "The pictures for feats and achievements were made by a machine with Higgsfield (GPT Image 2.6)."
-
-#. js-lingui-explicit-id
 msgid "thisAppTitle"
 msgstr "This app"
 

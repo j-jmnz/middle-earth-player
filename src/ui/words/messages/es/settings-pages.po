@@ -353,10 +353,6 @@ msgid "germanCredits"
 msgstr "Imágenes de cartas en alemán: fotos del HdR-LCG Wiki (hdr-lcg.fandom.com/de), servidas desde ringsplayer.app."
 
 #. js-lingui-explicit-id
-msgid "featsCredits"
-msgstr "Las imágenes de las hazañas y los logros las ha hecho una máquina con Higgsfield (GPT Image 2.6)."
-
-#. js-lingui-explicit-id
 msgid "thisAppTitle"
 msgstr "Esta app"
 

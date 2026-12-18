@@ -40,9 +40,8 @@ export function AboutPage({ settings, onChange, scrollRef }: { settings: TableSe
       <Label testID="app-settings-credits-english">{w.englishPictureCredits}</Label>
       <Label testID="app-settings-credits-italian">{w.italianCredits}</Label>
       <Label testID="app-settings-credits-spanish">{w.spanishCredits}</Label>
-      <Label testID="app-settings-credits-german">{w.germanCredits}</Label>
-      <Label className="pb-2" testID="app-settings-credits-feats">
-        {w.featsCredits}
+      <Label className="pb-2" testID="app-settings-credits-german">
+        {w.germanCredits}
       </Label>
       <Section title={w.fanMadeCreditsTitle} testID="app-settings-credits-fan-made-title" className="pt-3" />
       <Label testID="app-settings-credits-fan-made">{fanMadeCredits(w)}</Label>

@@ -2076,7 +2076,6 @@ export function makeWords(i18n: I18n) {
     italianCredits: text("italianCredits"),
     spanishCredits: text("spanishCredits"),
     germanCredits: text("germanCredits"),
-    featsCredits: text("featsCredits"),
     thisAppTitle: text("thisAppTitle"),
     unofficialNotice: text("unofficialNotice"),
     supportAppLabel: text("supportAppLabel"),
