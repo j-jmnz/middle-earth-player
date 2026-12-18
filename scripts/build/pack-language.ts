@@ -4,7 +4,7 @@
 // size, pixels of the prepared file) are written to src/screens/images/language/es.ts and de.ts. A release's pack (`PACK_LANGUAGE=1`) prepares nothing: it reads each language's manifest from the
 // production language bucket (the rows the push wrote last, scripts/webapp/language-data.ts) and writes those rows, so a release lists only a picture the bucket holds. No manifest, or no Cloudflare
 // secrets, leaves the list empty with one warning. A plain pack writes the empty lists and reads no file and makes no request. No build bundles a language picture. An original the cache lacks comes
-// from the asset mirror, then its source URL, checked against its pin. A German photo is not straightened or cut. Preparing is deterministic for an original and a pinned sharp version.
+// from the asset mirror, then its source URL, checked against its pin. A Spanish card whose title passed the upscale's check (`pnpm assets upscale spanish`) is prepared from the upscaled picture. A German photo is not straightened or cut. Preparing is deterministic for an original and a pinned sharp version.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -17,6 +17,7 @@ import { ROOT } from "../data/paths.ts";
 import { fetchAtPin, sha256 } from "../data/sources/fetch.ts";
 import { eachAtOnce, languageCacheDir, languagePinPath, languageRawPath, politeGet, type LanguageFile, type LanguageSource } from "../data/sources/language-pictures.ts";
 import { bytes, isDirectRun, runPack, type Log } from "../log.ts";
+import { aiEntryFor, readReport, upscaledFile } from "./upscale/report.ts";
 
 /** The environment variable that asks the pack for the rows; the release workflow sets it on the assets job. */
 export const ASK_VARIABLE = "PACK_LANGUAGE";
@@ -60,6 +61,8 @@ export type PrepareOptions = {
   get: (url: string) => Promise<{ status: number; body: Uint8Array }>;
   log: Pick<Log, "info" | "warn" | "debug">;
   retryWaitsMs?: readonly number[];
+  /** The upscaled picture to prepare in place of a row's original, or null (none made, or none held at its pin). */
+  upscaled?: (row: LanguageFile) => Promise<Uint8Array | null>;
 };
 
 /** The original of a row: the cache at its pin, else the asset mirror, else its source URL, each checked against the pin and kept in the cache. */
@@ -90,7 +93,7 @@ export async function prepareLanguage(options: PrepareOptions): Promise<Prepared
   mkdirSync(out, { recursive: true });
   const prepared: PreparedFile[] = [];
   await eachAtOnce(options.rows, AT_ONCE, async (row) => {
-    const picture = await prepareOriginal(await loadOriginal(row, options));
+    const picture = await prepareOriginal((await options.upscaled?.(row)) ?? (await loadOriginal(row, options)));
     const meta = await sharp(picture).metadata();
     const hash = sha256(picture);
     const file = path.join(out, hash);
@@ -101,6 +104,31 @@ export async function prepareLanguage(options: PrepareOptions): Promise<Prepared
   const total = rows.reduce((sum, row) => sum + row.size, 0);
   options.log.info(`${rows.length} ${options.language} picture${rows.length === 1 ? "" : "s"} prepared (${bytes(total)}) in ${out}`);
   return rows;
+}
+
+/**
+ * The upscaled picture of a Spanish row (`pnpm assets upscale spanish`, data/raw/spanish/upscaled.json), read only when the report says `ai` for the original the row still has: the cache at its pin, else the asset mirror, each
+ * checked against the pin. A report that names a file neither holds leaves the original in use, with one warning.
+ */
+export function upscaledReader(options: { language: LanguageSource; mirror: PrepareOptions["mirror"]; log: Pick<Log, "warn">; cacheDir?: string; report?: ReturnType<typeof readReport> }): PrepareOptions["upscaled"] {
+  if (options.language !== "spanish") return undefined;
+  const report = options.report === undefined ? readReport(options.language) : options.report;
+  return async (row) => {
+    const entry = aiEntryFor(report, row.code, row.sha256);
+    if (!entry) return null;
+    const file = upscaledFile(options.language, entry.file.sha256, options.cacheDir);
+    const cached = existsSync(file) ? new Uint8Array(readFileSync(file)) : null;
+    const body = cached && sha256(cached) === entry.file.sha256 ? cached : await options.mirror(entry.file.sha256);
+    if (!body || sha256(body) !== entry.file.sha256) {
+      options.log.warn(`${row.code}: the upscaled picture ${entry.file.sha256} is neither cached nor in the mirror; the original is used`);
+      return null;
+    }
+    if (body !== cached) {
+      mkdirSync(path.dirname(file), { recursive: true });
+      writeFileSync(file, body);
+    }
+    return body;
+  };
 }
 
 const rowsOf = (language: LanguageSource): LanguageFile[] => {
@@ -120,7 +148,7 @@ export const noRows = (): Record<LanguageSource, PreparedFile[]> => ({ spanish: 
 export async function prepareAll(options: { preparedDir: string; cacheDir?: (language: LanguageSource) => string; mirror: PrepareOptions["mirror"]; get: PrepareOptions["get"]; rowsOf?: typeof rowsOf; log: PrepareOptions["log"] }): Promise<Record<LanguageSource, PreparedFile[]>> {
   const result = noRows();
   for (const language of LANGUAGES) {
-    result[language.language] = await prepareLanguage({ language: language.language, rows: (options.rowsOf ?? rowsOf)(language.language), cacheDir: (options.cacheDir ?? languageCacheDir)(language.language), preparedDir: options.preparedDir, mirror: options.mirror, get: options.get, log: options.log });
+    result[language.language] = await prepareLanguage({ language: language.language, rows: (options.rowsOf ?? rowsOf)(language.language), cacheDir: (options.cacheDir ?? languageCacheDir)(language.language), preparedDir: options.preparedDir, mirror: options.mirror, get: options.get, log: options.log, upscaled: upscaledReader({ language: language.language, mirror: options.mirror, log: options.log }) });
   }
   return result;
 }

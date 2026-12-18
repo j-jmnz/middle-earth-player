@@ -70374,15 +70374,15 @@
       "site": "https://susurrosdelbosqueviejo.com",
       "pin": {
         "kind": "sha256",
-        "value": "46be4b215152b1df3025ebb0886e5bd41dd6bf3fe9b1fa979afb76b95c7f7a66"
+        "value": "e74d233d46ef447dd04fc934c81ebaf1a86b98c38f5a40ece11afa16c903e94a"
       },
-      "fetchedAt": "2026-12-17T23:00:48.473Z",
+      "fetchedAt": "2026-12-18T01:20:37.588Z",
       "files": [
         {
           "path": "raw/spanish/files.json",
           "url": "https://susurrosdelbosqueviejo.com",
-          "sha256": "97d8678c3a0eedfa6bfc101f8b85479f33b62242ce8c8c931e8afcd1a235def3",
-          "bytes": 253296
+          "sha256": "e543d0216f87c653542f2ed5d28506a0405ec49f71d79ac69c727b1ee645f06e",
+          "bytes": 282520
         },
         {
           "path": "pictures-spanish/01001.png",

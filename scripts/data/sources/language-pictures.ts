@@ -12,8 +12,8 @@ import { combinedPin, sha256, writeRaw, type SourceFile, type SourceRecord } fro
 export type LanguageSource = "spanish" | "german";
 export type ImageType = "png" | "jpeg" | "webp";
 
-/** One picture a sync kept: the card code, the side, where it came from, its hash, size, pixels and real type (sniffed from the bytes, never taken from the file name). */
-export type LanguageFile = { code: string; side: "A" | "B"; url: string; sha256: string; size: number; width: number; height: number; type: ImageType };
+/** One picture a sync kept: the card code, the side, where it came from, its hash, size, pixels and real type (sniffed from the bytes, never taken from the file name) and, when the site lists it, the card's name in that language (Spanish only: the upscale's title check reads it). */
+export type LanguageFile = { code: string; side: "A" | "B"; url: string; sha256: string; size: number; width: number; height: number; type: ImageType; name?: string };
 
 /** The cache folder of a language's originals, a sibling of `.cache/pictures`. */
 export const languageCacheDir = (language: LanguageSource): string => path.join(path.dirname(PICTURE_CACHE_DIR), `pictures-${language}`);

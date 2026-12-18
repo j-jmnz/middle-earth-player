@@ -1,6 +1,6 @@
 // The Spanish and German lists the pack writes (scripts/build/pack-language.ts): rows only, none in git, none in a bundle. A plain pack writes the empty lists and reads nothing; a release's pack
 // (PACK_LANGUAGE=1) prepares nothing and lists each language's manifest rows; `pnpm assets language` prepares each original from the cache, the mirror or its URL at its pin. All over fakes.
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -9,7 +9,8 @@ import { describe, expect, it } from "vitest";
 
 import { sha256 } from "../data/sources/fetch.ts";
 import type { LanguageFile } from "../data/sources/language-pictures.ts";
-import { ASK_VARIABLE, LANGUAGES, PREPARED_SIDE, keyOf, listSource, loadOriginal, manifestRows, noRows, prepareAll, prepareOriginal, writeLists, type PrepareOptions } from "./pack-language.ts";
+import { ASK_VARIABLE, LANGUAGES, PREPARED_SIDE, keyOf, listSource, loadOriginal, manifestRows, noRows, prepareAll, prepareLanguage, prepareOriginal, upscaledReader, writeLists, type PrepareOptions } from "./pack-language.ts";
+import { upscaledFile, type UpscaledReport } from "./upscale/report.ts";
 import { MAX_SIDE } from "./pack-scans.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
@@ -136,5 +137,66 @@ describe("the rows a pack writes", () => {
     const root = scratch();
     const options: PrepareOptions = { language: "spanish", rows: [row], cacheDir: path.join(root, "cache"), preparedDir: root, mirror: () => Promise.resolve(null), get: () => Promise.resolve({ status: 200, body: new Uint8Array([1, 2, 3]) }), log: quiet, retryWaitsMs: [] };
     await expect(loadOriginal(row, options)).rejects.toThrow(/pinned/);
+  });
+});
+
+describe("an upscaled Spanish picture", () => {
+  const dir = () => mkdtempSync(path.join(tmpdir(), "pack-upscaled-"));
+  const reportFor = (row: LanguageFile, upscaled: Uint8Array, chosen: "ai" | "plain"): UpscaledReport => ({
+    version: 1,
+    model: "m",
+    ocrData: "d",
+    files: [{ code: row.code, original: row.sha256, chosen, reason: "r", name: "N", aiDistance: 0, plainDistance: 0, aiRead: "N", plainRead: "N", file: { sha256: sha256(upscaled), size: upscaled.byteLength, width: 0, height: 0, type: "webp" } }],
+  });
+  const webp = (width: number, height: number) => sharp({ create: { width, height, channels: 3, background: "#09c" } }).webp({ lossless: true }).toBuffer().then((buffer) => new Uint8Array(buffer));
+
+  it("is prepared in place of the original when the report says ai, from the cache then the mirror, at its pin", async () => {
+    const original = await png(336, 480);
+    const upscaled = await webp(840, 1200);
+    const row = rowFor("01001", "A", original);
+    const cache = dir();
+    mkdirSync(path.join(cache, "spanish"), { recursive: true });
+    writeFileSync(upscaledFile("spanish", sha256(upscaled), cache), upscaled);
+    const reader = upscaledReader({ language: "spanish", mirror: () => Promise.resolve(null), log: quiet, cacheDir: cache, report: reportFor(row, upscaled, "ai") })!;
+    expect(await reader(row)).toEqual(upscaled);
+    const mirrored = upscaledReader({ language: "spanish", mirror: (hash) => Promise.resolve(hash === sha256(upscaled) ? upscaled : null), log: quiet, cacheDir: dir(), report: reportFor(row, upscaled, "ai") })!;
+    expect(await mirrored(row)).toEqual(upscaled);
+    const prepared = await sharp(await prepareOriginal((await reader(row))!)).metadata();
+    expect([prepared.format, prepared.width, prepared.height]).toEqual(["jpeg", 840, 1200]);
+  });
+
+  it("is not read for a plain choice, another original, another language or a file nothing holds", async () => {
+    const original = await png(336, 480);
+    const upscaled = await webp(840, 1200);
+    const row = rowFor("01001", "A", original);
+    const warnings: string[] = [];
+    const log = { warn: (message: string) => void warnings.push(message) };
+    const make = (report: UpscaledReport | null, language: "spanish" | "german" = "spanish") => upscaledReader({ language, mirror: () => Promise.resolve(null), log, cacheDir: dir(), report });
+    expect(await make(reportFor(row, upscaled, "plain"))!(row)).toBeNull();
+    expect(await make(reportFor({ ...row, sha256: "b".repeat(64) }, upscaled, "ai"))!(row)).toBeNull();
+    expect(await make(null)!(row)).toBeNull();
+    expect(make(reportFor(row, upscaled, "ai"), "german")).toBeUndefined();
+    expect(warnings).toEqual([]);
+    expect(await make(reportFor(row, upscaled, "ai"))!(row)).toBeNull();
+    expect(warnings).toHaveLength(1);
+  });
+
+  it("changes a prepared file only for the card it names: the other row is prepared from its original", async () => {
+    const root = dir();
+    const one = await png(336, 480);
+    const two = await png(300, 400);
+    const rows = [rowFor("01001", "A", one), rowFor("01002", "A", two)];
+    const upscaled = await webp(840, 1200);
+    const result = await prepareLanguage({
+      language: "spanish",
+      rows,
+      cacheDir: path.join(root, "cache"),
+      preparedDir: path.join(root, "prepared"),
+      mirror: (hash) => Promise.resolve(hash === sha256(one) ? one : hash === sha256(two) ? two : null),
+      get: () => Promise.reject(new Error("no request")),
+      log: quiet,
+      upscaled: (row) => Promise.resolve(row.code === "01001" ? upscaled : null),
+    });
+    expect(result.map((each) => [each.key, each.width, each.height])).toEqual([["01001", 840, 1200], ["01002", 300, 400]]);
   });
 });

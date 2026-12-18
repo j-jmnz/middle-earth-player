@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createLog } from "../../log.ts";
 import { sha256, type SourceFile, type SourceRecord } from "../sources/fetch.ts";
 import type { Mirror } from "./client.ts";
-import { cachedPins, notPushed, pullPins, pushPins, type CacheDirs } from "./run.ts";
+import { cachedPins, upscaledPins, notPushed, pullPins, pushPins, type CacheDirs } from "./run.ts";
 
 const roots: string[] = [];
 const log = createLog("mirror-test");
@@ -23,7 +23,7 @@ const record = (id: string, files: SourceFile[]): SourceRecord => ({ id, site: "
 function dirs(): CacheDirs {
   const root = mkdtempSync(path.join(tmpdir(), "mirror-"));
   roots.push(root);
-  const made = { scans: path.join(root, "scans"), pictures: path.join(root, "pictures"), pdf: path.join(root, "pdf"), sounds: path.join(root, "sounds"), music: path.join(root, "music"), "pictures-spanish": path.join(root, "pictures-spanish"), "pictures-german": path.join(root, "pictures-german") };
+  const made = { scans: path.join(root, "scans"), pictures: path.join(root, "pictures"), pdf: path.join(root, "pdf"), sounds: path.join(root, "sounds"), music: path.join(root, "music"), "pictures-spanish": path.join(root, "pictures-spanish"), "pictures-german": path.join(root, "pictures-german"), upscale: path.join(root, "upscale") };
   for (const dir of Object.values(made)) mkdirSync(dir);
   return made;
 }
@@ -47,6 +47,31 @@ const SOURCES = {
   // Committed under data/raw: not the mirror's.
   ringsdb: record("ringsdb", [file("raw/ringsdb/packs.json", "packs")]),
 };
+
+describe("the upscaled Spanish pictures", () => {
+  const entry = (code: string, chosen: "ai" | "plain", hash: string) => ({ code, original: "o".repeat(64), chosen, reason: "r", name: "N", aiDistance: 0, plainDistance: 0, aiRead: "N", plainRead: "N", file: { sha256: hash, size: 7, width: 1, height: 2, type: "webp" as const } });
+
+  it("are the report's ai files, once each, held at .cache/language-upscaled/spanish/<sha256>.webp and pushed from there", async () => {
+    const cache = mkdtempSync(path.join(tmpdir(), "mirror-up-"));
+    roots.push(cache);
+    mkdirSync(path.join(cache, "spanish"));
+    const a = sha256(bytesOf("ai one"));
+    const report = { version: 1, model: "m", ocrData: "d", files: [entry("01001", "ai", a), entry("01002", "ai", a), entry("01003", "plain", "p".repeat(64))] };
+    const pins = upscaledPins(report, cache);
+    expect(pins.map((pin) => pin.cached)).toEqual([path.join(cache, "spanish", `${a}.webp`)]);
+    expect(upscaledPins(null, cache)).toEqual([]);
+    writeFileSync(pins[0]!.cached, "ai one");
+    const mirror = memoryMirror();
+    expect((await pushPins(mirror, pins, log, { waits: [] })).pushed).toBe(1);
+    expect(mirror.objects.has(a)).toBe(true);
+  });
+
+  it("caches the model and the OCR data under .cache/upscale", () => {
+    const at = dirs();
+    const sources = { upscale: record("upscale", [file("upscale/spa.traineddata", "data")]) };
+    expect(cachedPins(sources, [], at).map((pin) => pin.cached)).toEqual([path.join(at.upscale, "spa.traineddata")]);
+  });
+});
 
 describe("asset mirror commands", () => {
   it("pushes the Spanish and German originals when they are named, each from its own cache folder", async () => {

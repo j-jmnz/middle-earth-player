@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { PNG } from "./test-images.ts";
-import { askSpanish, spanishCodes, spanishUrl } from "./spanish.ts";
+import { askSpanish, askSpanishNames, namesOfPage, spanishCodes, spanishUrl } from "./spanish.ts";
 
 const card = (code: string, type: string, origin?: object) => ({ code, type, ...(origin ? { origin } : {}) }) as Parameters<typeof spanishCodes>[0][number];
 
@@ -30,5 +30,25 @@ describe("asking the site", () => {
 
   it("fails on a status that is neither 200 nor 404", async () => {
     await expect(askSpanish(["01001"], site({ [spanishUrl("01001")]: { status: 403, body: new Uint8Array() } }))).rejects.toThrow("answered 403");
+  });
+});
+
+describe("the card names", () => {
+  const page = (...cards: [string, string][]) => `<table><tbody>${cards.map(([code, name]) => `<tr><td><a href="/index.php/juego/cartas?code=${code}" class="si-popup" data-code="${code}">${name}</a></td></tr>`).join("")}</tbody></table>`;
+
+  it("reads the code and the name of each link of a result page, decoding entities", () => {
+    expect(namesOfPage(page(["01001", "Aragorn"], ["01004", "Gimli &amp; Co.  &#39;X&#039;"], ["306183", "Águilas"]))).toEqual([["01001", "Aragorn"], ["01004", "Gimli & Co. 'X'"], ["306183", "Águilas"]]);
+  });
+
+  it("asks page after page until one names no card, keeping the first name of a code", async () => {
+    const pages = [page(["01001", "Aragorn"]), page(["01002", "Théodred"], ["01001", "Other"]), page()];
+    const asked: number[] = [];
+    const names = await askSpanishNames(async (number) => (asked.push(number), pages[number] ?? page()));
+    expect([...names]).toEqual([["01001", "Aragorn"], ["01002", "Théodred"]]);
+    expect(asked).toEqual([0, 1, 2]);
+  });
+
+  it("stops at the page limit", async () => {
+    expect((await askSpanishNames(async (number) => page([String(number), "N"]), 3)).size).toBe(3);
   });
 });
