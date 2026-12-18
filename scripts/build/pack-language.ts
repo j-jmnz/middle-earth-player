@@ -1,9 +1,10 @@
-// The Spanish and German pictures a release prepares (docs/development.md, Fan-made pictures in a build; plan docs/plans/spanish-german-pictures.md). Each original that
-// `pnpm data sync spanish german` pinned is scaled to the English pictures' size and format (at most MAX_SIDE on the long side, JPEG) and kept under its own SHA-256 in
-// `.cache/language-prepared/<language>/<sha256>`, the folder the push to the site's bucket reads. The rows (key, SHA-256, size, pixels of the prepared file) are written to
-// src/screens/images/language/es.ts and de.ts, which the app reads to offer and verify a download. No build bundles a language picture. A plain pack (`PACK_LANGUAGE` unset) writes
-// the empty lists, reads no file and makes no request. An original the cache lacks comes from the asset mirror, then its source URL, checked against its pin. A German photo is not
-// straightened or cut. Preparing is deterministic for an original and a pinned sharp version, so a second run writes the same files.
+// The Spanish and German pictures (docs/architecture.md, Language pictures on every platform; docs/development.md, Fan-made pictures in a build). Two steps share this file.
+// `pnpm assets language` is the local step before a push: each original that `pnpm data sync spanish german` pinned is scaled to the English pictures' size and format (at most MAX_SIDE on the long
+// side, JPEG, alpha flattened onto black) and kept under its own SHA-256 in `.cache/language-prepared/<language>/<sha256>`, the folder `pnpm webapp language push` reads, and the rows (key, SHA-256,
+// size, pixels of the prepared file) are written to src/screens/images/language/es.ts and de.ts. A release's pack (`PACK_LANGUAGE=1`) prepares nothing: it reads each language's manifest from the
+// production language bucket (the rows the push wrote last, scripts/webapp/language-data.ts) and writes those rows, so a release lists only a picture the bucket holds. No manifest, or no Cloudflare
+// secrets, leaves the list empty with one warning. A plain pack writes the empty lists and reads no file and makes no request. No build bundles a language picture. An original the cache lacks comes
+// from the asset mirror, then its source URL, checked against its pin. A German photo is not straightened or cut. Preparing is deterministic for an original and a pinned sharp version.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -37,9 +38,9 @@ export const LANGUAGES: readonly Language[] = [
 /** The key a picture has in the list and the image store: `<code>` for side A, `<code>.B` for side B. */
 export const keyOf = (row: Pick<LanguageFile, "code" | "side">): string => (row.side === "B" ? `${row.code}.B` : row.code);
 
-/** An original scaled to PREPARED_SIDE on its long side (never enlarged) as a JPEG, the English pictures' format; metadata is dropped, the picture is neither turned nor cut. */
+/** An original scaled to PREPARED_SIDE on its long side (never enlarged) as a JPEG, the English pictures' format; metadata is dropped, the picture is neither turned nor cut. A transparent corner is flattened onto black, the colour of the English pictures' frame. */
 export async function prepareOriginal(body: Uint8Array): Promise<Uint8Array> {
-  return new Uint8Array(await sharp(body).resize({ width: PREPARED_SIDE, height: PREPARED_SIDE, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 85, mozjpeg: true }).toBuffer());
+  return new Uint8Array(await sharp(body).flatten({ background: "#000000" }).resize({ width: PREPARED_SIDE, height: PREPARED_SIDE, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 85, mozjpeg: true }).toBuffer());
 }
 
 /** The source of es.ts or de.ts: one row a line, in key order. */
@@ -47,7 +48,7 @@ export function listSource(language: Language, rows: readonly PreparedFile[]): s
   const lines = rows.map((row) => `  { key: ${JSON.stringify(row.key)}, sha256: ${JSON.stringify(row.sha256)}, size: ${row.size}, width: ${row.width}, height: ${row.height} },`);
   const body = lines.length > 0 ? `\n${lines.join("\n")}\n` : "";
   const name = language.language === "spanish" ? "Spanish" : "German";
-  return `import type { PreparedFile } from "./files.ts";\n\n// Leave this array empty in git. scripts/build/pack-language.ts replaces it in a release's pack (PACK_LANGUAGE=1) with the ${name} pictures it prepared (rows only: no build bundles a language picture).\nexport const ${language.exportName}: readonly PreparedFile[] = [${body}];\n`;
+  return `import type { PreparedFile } from "./files.ts";\n\n// Leave this array empty in git. scripts/build/pack-language.ts replaces it in a release's pack (PACK_LANGUAGE=1) with the ${name} pictures the language bucket's manifest lists, and pnpm assets language with the ones it prepared (rows only: no build bundles a language picture).\nexport const ${language.exportName}: readonly PreparedFile[] = [${body}];\n`;
 }
 
 export type PrepareOptions = {
@@ -107,27 +108,62 @@ const rowsOf = (language: LanguageSource): LanguageFile[] => {
   return existsSync(raw) ? (JSON.parse(readFileSync(raw, "utf8")) as { files: LanguageFile[] }).files : [];
 };
 
-/**
- * Writes src/screens/images/language/es.ts and de.ts under `root`. Not asked: both empty, and nothing is read or requested. Asked: each language's pinned originals are prepared (files under
- * `preparedDir`) and listed.
- */
-export async function packLanguage(options: { root: string; asked: boolean; preparedDir: string; cacheDir?: (language: LanguageSource) => string; mirror: PrepareOptions["mirror"]; get: PrepareOptions["get"]; rowsOf?: typeof rowsOf; log: PrepareOptions["log"] }): Promise<Record<LanguageSource, PreparedFile[]>> {
-  const result: Record<LanguageSource, PreparedFile[]> = { spanish: [], german: [] };
+/** Writes src/screens/images/language/es.ts and de.ts under `root`, each with the rows it is given. */
+export function writeLists(root: string, rows: Record<LanguageSource, readonly PreparedFile[]>): void {
+  for (const language of LANGUAGES) writeFileSync(path.join(root, "src/screens/images/language", language.file), listSource(language, rows[language.language]));
+}
+
+/** The empty rows of both languages. */
+export const noRows = (): Record<LanguageSource, PreparedFile[]> => ({ spanish: [], german: [] });
+
+/** The local step: prepares each language's pinned originals (files under `preparedDir`) and returns their rows. */
+export async function prepareAll(options: { preparedDir: string; cacheDir?: (language: LanguageSource) => string; mirror: PrepareOptions["mirror"]; get: PrepareOptions["get"]; rowsOf?: typeof rowsOf; log: PrepareOptions["log"] }): Promise<Record<LanguageSource, PreparedFile[]>> {
+  const result = noRows();
   for (const language of LANGUAGES) {
-    if (options.asked) {
-      result[language.language] = await prepareLanguage({ language: language.language, rows: (options.rowsOf ?? rowsOf)(language.language), cacheDir: (options.cacheDir ?? languageCacheDir)(language.language), preparedDir: options.preparedDir, mirror: options.mirror, get: options.get, log: options.log });
-    }
-    writeFileSync(path.join(options.root, "src/screens/images/language", language.file), listSource(language, result[language.language]));
+    result[language.language] = await prepareLanguage({ language: language.language, rows: (options.rowsOf ?? rowsOf)(language.language), cacheDir: (options.cacheDir ?? languageCacheDir)(language.language), preparedDir: options.preparedDir, mirror: options.mirror, get: options.get, log: options.log });
   }
   return result;
 }
 
-/** The pack's step, run by pack-scans.ts and by `pnpm assets language` (which always asks). */
-export async function runLanguagePack(asked: boolean, log: Log): Promise<void> {
-  await packLanguage({ root: ROOT, asked, preparedDir: PREPARED_DIR, mirror: asked ? mirrorReader(mirrorFromEnv(), log) : () => Promise.resolve(null), get: (url) => politeGet(url, log), log });
+/** Reads the rows of a language's manifest in the production language bucket: null when it holds none (never pushed, or no bucket); throws on any other answer. */
+export type ManifestReader = (code: LanguageCode) => Promise<PreparedFile[] | null>;
+
+/**
+ * The release's rows: each language's manifest. `read` null (no Cloudflare secrets) or a language with no manifest leaves that list empty with one warning, so the release goes on exactly as without
+ * the feature; a failing read throws, never a silent empty list (as the fan-made store does).
+ */
+export async function manifestRows(options: { read: ManifestReader | null; bucket: string; log: Pick<Log, "info" | "warn"> }): Promise<Record<LanguageSource, PreparedFile[]>> {
+  const result = noRows();
+  if (!options.read) {
+    options.log.warn("the Cloudflare variables are not set, so no Spanish or German picture is listed: set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, and run pnpm webapp language push --target production first");
+    return result;
+  }
+  const lacking: string[] = [];
+  for (const language of LANGUAGES) {
+    const rows = await options.read(language.code);
+    if (rows) result[language.language] = rows;
+    else lacking.push(`${options.bucket}/${language.code}/files.json`);
+  }
+  if (lacking.length > 0) options.log.warn(`${lacking.join(" and ")} ${lacking.length === 1 ? "is" : "are"} not there, so that language is not offered: run pnpm assets language, then pnpm webapp language push --target production`);
+  for (const language of LANGUAGES) options.log.info(`${result[language.language].length} ${language.language} picture${result[language.language].length === 1 ? "" : "s"} listed for download`);
+  return result;
+}
+
+/** What a run writes: nothing (the empty lists), the release's rows from the bucket's manifests, or the rows of a local preparation. */
+export type Mode = { kind: "empty" } | { kind: "release"; read: ManifestReader | null; bucket: string } | { kind: "prepare" };
+
+/** The pack's step, run by pack-scans.ts (empty, or release when `PACK_LANGUAGE` asks) and by `pnpm assets language` (prepare). */
+export async function runLanguagePack(mode: Mode, log: Log): Promise<void> {
+  const rows =
+    mode.kind === "empty"
+      ? noRows()
+      : mode.kind === "release"
+        ? await manifestRows({ read: mode.read, bucket: mode.bucket, log })
+        : await prepareAll({ preparedDir: PREPARED_DIR, mirror: mirrorReader(mirrorFromEnv(), log), get: (url) => politeGet(url, log), log });
+  writeLists(ROOT, rows);
+  if (mode.kind === "prepare") log.notice("the lists are written for this checkout only (never commit es.ts or de.ts): next pnpm webapp language push --target test|production, which writes the manifests a release lists from");
 }
 
 if (isDirectRun(import.meta.url)) {
-  runPack("pack-language", "language pictures not prepared", (log) => runLanguagePack(true, log));
+  runPack("pack-language", "language pictures not prepared", (log) => runLanguagePack({ kind: "prepare" }, log));
 }
-

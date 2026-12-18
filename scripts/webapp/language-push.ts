@@ -1,5 +1,5 @@
-// The pure part of `pnpm webapp language push` (language.ts): which prepared pictures the bucket lacks, which the prepared folder lacks, and the check that a body is the file its name says.
-// Pure, so language-push.test.ts runs it.
+// The pure part of `pnpm webapp language push` (language.ts): which prepared pictures the bucket lacks, which the prepared folder lacks, the check that a body is the file its name says, and the
+// manifest of each language (`es/files.json`), which the push writes last and a release's pack reads (language-data.ts). Pure, so language-push.test.ts runs it.
 import type { PreparedFile } from "../../src/screens/images/language/files.ts";
 import { languageKey, type LanguageCode } from "../../webapp/language.ts";
 import { sha256 } from "../data/sources/fetch.ts";
@@ -32,4 +32,42 @@ export const unpreparedMessage = (missing: readonly LanguagePush[]): string =>
 export function checkedLanguageBody(push: LanguagePush, body: Uint8Array): void {
   const hash = sha256(body);
   if (hash !== push.row.sha256) throw new Error(`${push.key} has sha256 ${hash} in .cache/language-prepared: run pnpm assets language again`);
+}
+
+/** The bucket key of a language's manifest: the rows of every picture the push confirmed the bucket holds. It is no 64-hex name, so the Worker never answers it (webapp/language.ts, `languageRequest`). */
+export const manifestKey = (code: LanguageCode): string => `${code}/files.json`;
+
+/** The body of a manifest: the rows as the pack's list takes them, in the list's order. */
+export const manifestBody = (rows: readonly PreparedFile[]): string => `${JSON.stringify(rows, null, 1)}\n`;
+
+const isRow = (value: unknown): value is PreparedFile => {
+  const row = value as Record<string, unknown> | null;
+  return typeof row === "object" && row !== null && typeof row["key"] === "string" && typeof row["sha256"] === "string" && /^[0-9a-f]{64}$/.test(row["sha256"]) && ["size", "width", "height"].every((name) => typeof row[name] === "number");
+};
+
+/** The rows of a manifest body; throws on any body that is not a list of rows, so a damaged manifest never reads as an empty one. */
+export function parseManifest(text: string, name: string): PreparedFile[] {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new Error(`${name} is not JSON: run pnpm webapp language push again`);
+  }
+  if (!Array.isArray(parsed) || !parsed.every(isRow)) throw new Error(`${name} is not a list of picture rows: run pnpm webapp language push again`);
+  return parsed;
+}
+
+/** What the push does around the bucket. `put` stores one file and throws when it cannot; `putManifest` stores a language's manifest. */
+export type PushIo = { has: ((key: string) => boolean) | null; put: (push: LanguagePush) => void; putManifest: (code: LanguageCode, body: string) => void };
+
+/**
+ * Stores each file the bucket lacks, then, only when every one of them is held, writes each language's manifest. A file that fails to store throws before any manifest is written, so a manifest never
+ * names a picture the bucket lacks. A language with no row gets no manifest.
+ */
+export function pushLanguages(rows: Record<LanguageCode, readonly PreparedFile[]>, io: PushIo): { stored: number; present: number } {
+  const all = (Object.keys(rows) as LanguageCode[]).flatMap((code) => pushes(code, rows[code]));
+  const { store, present } = languagePlan(all, io.has);
+  for (const push of store) io.put(push);
+  for (const code of Object.keys(rows) as LanguageCode[]) if (rows[code].length > 0) io.putManifest(code, manifestBody(rows[code]));
+  return { stored: store.length, present: present.length };
 }

@@ -11,7 +11,9 @@ import { DATA_DIR, PDF_CACHE_DIR, PICTURE_CACHE_DIR, SCAN_CACHE_DIR } from "../d
 import { fetchAtPin, fetchBytesRetrying, sha256, type SourceFile, type SourceRecord } from "../data/sources/fetch.ts";
 import { mirrorFromEnv, mirrorReader } from "../data/mirror/client.ts";
 import { renderPdfPage } from "../data/sources/pictures.ts";
+import { LANGUAGE_BUCKETS } from "../webapp/deploy-config.ts";
 import { loadHeldFanMade, releaseStore } from "../webapp/fan-made-data.ts";
+import { releaseManifests } from "../webapp/language-data.ts";
 import { ASK_VARIABLE as ASK_LANGUAGE, runLanguagePack } from "./pack-language.ts";
 import { ASK_VARIABLE, fanMadeRows, writeFanMadeList } from "./pack-fan-made.ts";
 import { ASK_VARIABLE as ASK_DOWNLOADS, LIST_URL, THIN_LIST, THIN_MAP, packOfficial } from "./pack-official.ts";
@@ -435,8 +437,8 @@ if (isDirectRun(import.meta.url)) {
     const store = releaseStore();
     const rows = await fanMadeRows({ asked: process.env[ASK_VARIABLE] === "1", load: async () => (await loadHeldFanMade(store, log)).pictures, store, log });
     writeFanMadeList(path.join(root, "src/screens/images/fan-made/list.ts"), rows);
-    // The rows of the Spanish and German pictures a download fetches, and their prepared files: empty unless the release asks (pack-language.ts).
-    await runLanguagePack(process.env[ASK_LANGUAGE] === "1", log);
+    // The rows of the Spanish and German pictures a download fetches: empty unless the release asks, and then only what the production language bucket's manifests list (pack-language.ts).
+    await runLanguagePack(process.env[ASK_LANGUAGE] === "1" ? { kind: "release", read: releaseManifests(), bucket: LANGUAGE_BUCKETS.production } : { kind: "empty" }, log);
     // The rows of the official pictures a phone or desktop build downloads, and the scan map of the rest, written beside the packed pictures only when the release asks (pack-official.ts).
     await packOfficial({
       asked: process.env[ASK_DOWNLOADS] === "1",

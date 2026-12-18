@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { sha256 } from "../data/sources/fetch.ts";
-import { checkedLanguageBody, languagePlan, pushes, unprepared, unpreparedMessage } from "./language-push.ts";
+import { checkedLanguageBody, languagePlan, manifestBody, manifestKey, parseManifest, pushes, pushLanguages, unprepared, unpreparedMessage } from "./language-push.ts";
 
 const body = new TextEncoder().encode("jpeg");
 const row = (key: string, sha: string) => ({ key, sha256: sha, size: body.length, width: 1, height: 1 });
@@ -40,5 +40,49 @@ describe("a body checked against its name", () => {
     const [push] = pushes("es", [row("a", sha256(body))]);
     expect(() => checkedLanguageBody(push!, body)).not.toThrow();
     expect(() => checkedLanguageBody(push!, new TextEncoder().encode("changed"))).toThrow(/es\/.* has sha256 .*pnpm assets language/);
+  });
+});
+
+describe("a language's manifest", () => {
+  it("is keyed beside the pictures, and reads back the rows it was written from", () => {
+    expect(manifestKey("de")).toBe("de/files.json");
+    expect(parseManifest(manifestBody(rows), "x")).toEqual(rows);
+  });
+
+  it("refuses a body that is no list of rows, never reads it as empty", () => {
+    expect(() => parseManifest("nope", "x")).toThrow(/not JSON/);
+    expect(() => parseManifest('{"a":1}', "x")).toThrow(/not a list/);
+    expect(() => parseManifest('[{"key":"a","sha256":"zz","size":1,"width":1,"height":1}]', "x")).toThrow(/not a list/);
+  });
+});
+
+describe("the push", () => {
+  const lists = { es: rows, de: rows.slice(0, 1) };
+  const io = (events: string[], failOn?: string) => ({
+    has: (key: string) => key === `es/${"2".repeat(64)}`,
+    put: (push: { key: string }) => {
+      if (push.key === failOn) throw new Error(`could not store ${push.key}`);
+      events.push(`put ${push.key}`);
+    },
+    putManifest: (code: string, text: string) => void events.push(`manifest ${code} ${JSON.parse(text).length}`),
+  });
+
+  it("writes each manifest after the last file", () => {
+    const events: string[] = [];
+    expect(pushLanguages(lists, io(events))).toEqual({ stored: 3, present: 1 });
+    expect(events.map((event) => event.split(" ")[0])).toEqual(["put", "put", "put", "manifest", "manifest"]);
+    expect(events.slice(3)).toEqual(["manifest es 4", "manifest de 1"]);
+  });
+
+  it("writes no manifest when a file failed to store", () => {
+    const events: string[] = [];
+    expect(() => pushLanguages(lists, io(events, `es/${"3".repeat(64)}`))).toThrow(/could not store/);
+    expect(events.some((event) => event.startsWith("manifest"))).toBe(false);
+  });
+
+  it("writes no manifest for a language with no row", () => {
+    const events: string[] = [];
+    pushLanguages({ es: [], de: rows.slice(0, 1) }, io(events));
+    expect(events.filter((event) => event.startsWith("manifest"))).toEqual(["manifest de 1"]);
   });
 });

@@ -1,5 +1,5 @@
 // The Spanish and German lists the pack writes (scripts/build/pack-language.ts): rows only, none in git, none in a bundle. A plain pack writes the empty lists and reads nothing; a release's pack
-// (PACK_LANGUAGE=1) prepares each original from the cache, the mirror or its URL at its pin, over fakes.
+// (PACK_LANGUAGE=1) prepares nothing and lists each language's manifest rows; `pnpm assets language` prepares each original from the cache, the mirror or its URL at its pin. All over fakes.
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 
 import { sha256 } from "../data/sources/fetch.ts";
 import type { LanguageFile } from "../data/sources/language-pictures.ts";
-import { ASK_VARIABLE, LANGUAGES, PREPARED_SIDE, keyOf, listSource, loadOriginal, packLanguage, prepareOriginal, type PrepareOptions } from "./pack-language.ts";
+import { ASK_VARIABLE, LANGUAGES, PREPARED_SIDE, keyOf, listSource, loadOriginal, manifestRows, noRows, prepareAll, prepareOriginal, writeLists, type PrepareOptions } from "./pack-language.ts";
 import { MAX_SIDE } from "./pack-scans.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
@@ -49,6 +49,12 @@ describe("preparing an original", () => {
     expect(sha256(await prepareOriginal(original))).toBe(sha256(await prepareOriginal(original)));
   });
 
+  it("flattens a transparent corner onto black, not white or a stray colour", async () => {
+    const corner = new Uint8Array(await sharp({ create: { width: 40, height: 40, channels: 4, background: { r: 255, g: 255, b: 255, alpha: 0 } } }).png().toBuffer());
+    const { data } = await sharp(await prepareOriginal(corner)).raw().toBuffer({ resolveWithObject: true });
+    expect([...data.subarray(0, 3)].every((value) => value < 8)).toBe(true);
+  });
+
   it("names side B with a suffix", () => {
     expect(keyOf({ code: "01001", side: "A" })).toBe("01001");
     expect(keyOf({ code: "01001", side: "B" })).toBe("01001.B");
@@ -61,14 +67,46 @@ describe("the rows a pack writes", () => {
     mkdirSync(path.join(root, "src/screens/images/language"), { recursive: true });
     return root;
   };
+  const warnings: string[] = [];
+  const log = { info: () => {}, warn: (message: string) => void warnings.push(message), debug: () => {} };
+  const row = (key: string) => ({ key, sha256: "a".repeat(64), size: 5, width: 2, height: 3 });
 
-  it("writes the empty lists and touches nothing when the release did not ask", async () => {
+  it("writes the empty lists and touches nothing for a plain pack", () => {
     const root = scratch();
-    const never = () => Promise.reject(new Error("asked"));
-    const result = await packLanguage({ root, asked: false, preparedDir: path.join(root, "prepared"), cacheDir: () => path.join(root, "cache"), mirror: never, get: never, rowsOf: () => { throw new Error("read"); }, log: quiet });
-    expect(result).toEqual({ spanish: [], german: [] });
+    writeLists(root, noRows());
     for (const { file, exportName } of LANGUAGES) expect(readFileSync(path.join(root, "src/screens/images/language", file), "utf8")).toContain(`${exportName}: readonly PreparedFile[] = [];`);
     expect(readdirSync(root)).not.toContain("prepared");
+  });
+
+  it("lists a release's rows from each language's manifest and prepares nothing", async () => {
+    warnings.length = 0;
+    const root = scratch();
+    const rows = await manifestRows({ read: (code) => Promise.resolve(code === "es" ? [row("01001")] : [row("01002"), row("01003")]), bucket: "b", log });
+    expect(rows.spanish.map((each) => each.key)).toEqual(["01001"]);
+    expect(rows.german).toHaveLength(2);
+    expect(warnings).toEqual([]);
+    writeLists(root, rows);
+    expect(readFileSync(path.join(root, "src/screens/images/language/es.ts"), "utf8")).toContain('{ key: "01001", sha256: "' + "a".repeat(64) + '", size: 5, width: 2, height: 3 },');
+    expect(readdirSync(root)).not.toContain("prepared");
+  });
+
+  it("lists a language with no manifest as empty and warns once", async () => {
+    warnings.length = 0;
+    const rows = await manifestRows({ read: (code) => Promise.resolve(code === "es" ? [row("01001")] : null), bucket: "ringsplayer-language", log });
+    expect(rows.spanish).toHaveLength(1);
+    expect(rows.german).toEqual([]);
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toMatch(/ringsplayer-language\/de\/files\.json is not there/);
+  });
+
+  it("lists nothing and warns once without the Cloudflare variables", async () => {
+    warnings.length = 0;
+    expect(await manifestRows({ read: null, bucket: "b", log })).toEqual({ spanish: [], german: [] });
+    expect(warnings).toHaveLength(1);
+  });
+
+  it("fails when a manifest cannot be read, never a shorter list", async () => {
+    await expect(manifestRows({ read: () => Promise.reject(new Error("Cloudflare could not read")), bucket: "b", log })).rejects.toThrow(/Cloudflare could not read/);
   });
 
   it("prepares each original into a file named by its SHA-256 and lists it, taking a missing file from the mirror then the URL at its pin", async () => {
@@ -82,8 +120,9 @@ describe("the rows a pack writes", () => {
       asked.push(url);
       return Promise.resolve({ status: 200, body: two });
     };
-    const result = await packLanguage({ root, asked: true, preparedDir: path.join(root, "prepared"), cacheDir: (language) => path.join(root, "cache", language), mirror, get, rowsOf: (language) => (language === "spanish" ? rows : []), log: quiet });
-    expect(result.spanish.map((row) => row.key)).toEqual(["01001", "01002.B"]);
+    const result = await prepareAll({ preparedDir: path.join(root, "prepared"), cacheDir: (language) => path.join(root, "cache", language), mirror, get, rowsOf: (language) => (language === "spanish" ? rows : []), log: quiet });
+    writeLists(root, result);
+    expect(result.spanish.map((each) => each.key)).toEqual(["01001", "01002.B"]);
     expect(asked).toEqual(["https://example.test/01002.png"]);
     const first = result.spanish[0]!;
     expect(sha256(readFileSync(path.join(root, "prepared/spanish", first.sha256)))).toBe(first.sha256);

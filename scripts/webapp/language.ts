@@ -1,9 +1,11 @@
 // `pnpm webapp language push --target test|production [--dry-run]`: fills the target's language bucket (`LANGUAGE_BUCKETS`, deploy-config.ts: `ringsplayer-language-test` and `ringsplayer-language`, which must
 // exist first) with the Spanish and German pictures `pnpm assets language` prepared (docs/releasing.md, Web app). Each file in `.cache/language-prepared/<spanish|german>/<sha256>` that the lists
 // (src/screens/images/language/es.ts and de.ts) name goes in as `es/<sha256>` or `de/<sha256>`, the path the Worker answers it at (webapp/language.ts), unless the bucket has it already; each body is hashed
-// against its name just before it is stored. Run it before the deploy whose build lists them. `--dry-run` stores nothing: it lists what it would store, and asks the bucket what it has only when
+// against its name just before it is stored. When every file is held it writes each language's manifest (`es/files.json`, `de/files.json`: the rows it pushed) last: a release's pack lists a language
+// from that manifest only (language-data.ts), so a release never offers a picture the bucket lacks. Run it before the release. `--dry-run` stores nothing: it lists what it would store, and asks the bucket what it has only when
 // CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are set (a read). Wrangler reads the two variables from the environment.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { GERMAN_FILES } from "../../src/screens/images/language/de.ts";
@@ -12,7 +14,7 @@ import { flagValue } from "../args.ts";
 import { LANGUAGES, PREPARED_DIR } from "../build/pack-language.ts";
 import { bytes, runScript, type Log } from "../log.ts";
 import { LANGUAGE_BUCKETS } from "./deploy-config.ts";
-import { checkedLanguageBody, languagePlan, pushes, unprepared, unpreparedMessage } from "./language-push.ts";
+import { checkedLanguageBody, languagePlan, manifestKey, pushes, pushLanguages, unprepared, unpreparedMessage } from "./language-push.ts";
 import { putArgs } from "./wrangler.ts";
 import { objectExists, wrangler } from "./wrangler-run.ts";
 
@@ -40,19 +42,34 @@ async function main(log: Log): Promise<void> {
   if (missing.length > 0) throw new Error(unpreparedMessage(missing));
   if (signedIn) log.notice(`asking ${bucket} which of ${all.length} pictures it holds (one Wrangler call each, before the first is stored)`);
   const asked = signedIn ? (key: string) => objectExists(bucket, key, env) : null;
-  const { store, present } = languagePlan(all, asked);
   if (dryRun) {
+    const { store, present } = languagePlan(all, asked);
     for (const push of store) log.notice(`dry run: would store ${push.key} (${bytes(push.row.size)}) as ${bucket}/${push.key}`);
     log.notice(`dry run: ${store.length} to store, ${present.length} in ${bucket} already${asked ? "" : " (the bucket was not asked: no Cloudflare variables set)"}`);
+    log.notice(`dry run: would write ${LANGUAGES.filter((language) => ROWS[language.code].length > 0).map((language) => `${bucket}/${manifestKey(language.code)}`).join(" and ")} once every file is held`);
     return;
   }
-  for (const push of store) {
-    const file = fileOf(push.code, push.row.sha256);
-    checkedLanguageBody(push, new Uint8Array(readFileSync(file)));
-    log.notice(`storing ${push.key} (${bytes(push.row.size)}) as ${bucket}/${push.key}`);
-    if (wrangler(putArgs(bucket, push.key, file, "image/jpeg"), env, "inherit").status !== 0) throw new Error(`wrangler could not store ${push.key} in ${bucket}`);
+  const scratch = mkdtempSync(path.join(tmpdir(), "language-manifest-"));
+  try {
+    const { stored, present: held } = pushLanguages(ROWS, {
+      has: asked,
+      put: (push) => {
+        const file = fileOf(push.code, push.row.sha256);
+        checkedLanguageBody(push, new Uint8Array(readFileSync(file)));
+        log.notice(`storing ${push.key} (${bytes(push.row.size)}) as ${bucket}/${push.key}`);
+        if (wrangler(putArgs(bucket, push.key, file, "image/jpeg"), env, "inherit").status !== 0) throw new Error(`wrangler could not store ${push.key} in ${bucket}`);
+      },
+      putManifest: (code, body) => {
+        const file = path.join(scratch, `${code}.json`);
+        writeFileSync(file, body);
+        log.notice(`every ${code} picture is held: writing ${bucket}/${manifestKey(code)}`);
+        if (wrangler(putArgs(bucket, manifestKey(code), file, "application/json"), env, "inherit").status !== 0) throw new Error(`wrangler could not store ${manifestKey(code)} in ${bucket}`);
+      },
+    });
+    log.notice(`${bucket}: ${stored} stored, ${held} there already`);
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
   }
-  log.notice(`${bucket}: ${store.length} stored, ${present.length} there already`);
 }
 
 await runScript("webapp:language", main);

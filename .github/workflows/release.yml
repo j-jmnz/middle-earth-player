@@ -133,7 +133,7 @@ jobs:
       R2_BUCKET: ${{ vars.R2_BUCKET || secrets.R2_BUCKET }}
       # The pack lists a fan-made picture for download only when this is set and the production fan-made bucket holds its file (docs/development.md, Fan-made pictures in a build).
       PACK_FAN_MADE: "1"
-      # The pack prepares the Spanish and German pictures and writes their lists (docs/development.md, Fan-made pictures in a build); the web build lists them for its deploy to bind their bucket.
+      # The pack lists the Spanish and German pictures the production language bucket's manifests name, and prepares none (docs/development.md, Fan-made pictures in a build); the web build lists them for its deploy to bind their bucket.
       PACK_LANGUAGE: "1"
       # The pack lists for download each official picture the public site serves, and writes the scan map of the rest beside the pictures (docs/development.md, Official pictures in a build): the
       # phone and desktop builds apply both with `pnpm assets thin` and bundle only the pictures the site lacks. When the site does not answer, every picture stays bundled.
