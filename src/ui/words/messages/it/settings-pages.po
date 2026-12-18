@@ -337,8 +337,12 @@ msgid "officialCredits"
 msgstr "I dati delle carte vengono da RingsDB, Hall of Beorn e DragnCards. I caratteri sono Marcellus SC e Barlow Semi Condensed, con licenza SIL Open Font License."
 
 #. js-lingui-explicit-id
+msgid "englishPictureCredits"
+msgstr "Immagini delle carte in inglese: le scansioni a 600 dpi di u/LepcisMagna, ripulite da JvZijp e pubblicate anche da lotr.cardgame.tools; le carte campagna stampa-e-gioca di Fantasy Flight Games; i proxy Incubo della community; e, per le altre, RingsDB, Hall of Beorn e DragnCards."
+
+#. js-lingui-explicit-id
 msgid "italianCredits"
-msgstr "Immagini delle carte in italiano: scansioni della community italiana di LOTR LCG, servite dal loro server."
+msgstr "Immagini delle carte in italiano: di Nickfilth (Discord), servite dal server della community italiana di LOTR LCG."
 
 #. js-lingui-explicit-id
 msgid "spanishCredits"

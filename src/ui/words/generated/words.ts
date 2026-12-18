@@ -2072,6 +2072,7 @@ export function makeWords(i18n: I18n) {
     aboutResetButton: text("aboutResetButton"),
     officialCreditsTitle: text("officialCreditsTitle"),
     officialCredits: text("officialCredits"),
+    englishPictureCredits: text("englishPictureCredits"),
     italianCredits: text("italianCredits"),
     spanishCredits: text("spanishCredits"),
     germanCredits: text("germanCredits"),

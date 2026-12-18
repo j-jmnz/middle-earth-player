@@ -37,6 +37,7 @@ export function AboutPage({ settings, onChange, scrollRef }: { settings: TableSe
       <SettingRow id="debugTools" settings={settings} onChange={onChange} always={[]} testPrefix="app-settings" />
       <Section title={w.officialCreditsTitle} testID="app-settings-credits-official-title" className="pt-3" />
       <Label testID="app-settings-credits">{w.officialCredits}</Label>
+      <Label testID="app-settings-credits-english">{w.englishPictureCredits}</Label>
       <Label testID="app-settings-credits-italian">{w.italianCredits}</Label>
       <Label testID="app-settings-credits-spanish">{w.spanishCredits}</Label>
       <Label testID="app-settings-credits-german">{w.germanCredits}</Label>

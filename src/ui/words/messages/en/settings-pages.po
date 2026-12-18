@@ -368,10 +368,15 @@ msgstr "Cards, data and type"
 msgid "officialCredits"
 msgstr "Card data comes from RingsDB, Hall of Beorn and DragnCards. The type is Marcellus SC and Barlow Semi Condensed, under the SIL Open Font License."
 
-#. The owner's credit for the Italian pictures a player may download (Settings, Storage; guide/attribution.md). The exact wording is the owner's to give.
+#. The sources of the English pictures (docs/brief.md, Card images).
+#. js-lingui-explicit-id
+msgid "englishPictureCredits"
+msgstr "English card pictures: u/LepcisMagna's 600 dpi scans, cleaned up by JvZijp and also hosted by lotr.cardgame.tools; Fantasy Flight Games' print-and-play campaign cards; the community's Nightmare proxies; and, for the rest, RingsDB, Hall of Beorn and DragnCards."
+
+#. The credit for the Italian pictures a player may download: Nickfilth on Discord (user instruction, 2026-12-18).
 #. js-lingui-explicit-id
 msgid "italianCredits"
-msgstr "Italian card pictures: scans by the Italian LOTR LCG community, served from their own server."
+msgstr "Italian card pictures: by Nickfilth (Discord), served from the Italian LOTR LCG community's own server."
 
 #. js-lingui-explicit-id
 msgid "spanishCredits"

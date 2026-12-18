@@ -5,7 +5,6 @@ The pictures and the menu words are built (`docs/architecture.md`, Language pict
 ## Open for the user
 
 - **Who reviews the Italian.** A native speaker reads the Italian menus once. Check first: the glossary's "aggiunta" for attachment (the Italian edition may print "Connessione"), and "tappa" for a quest stage.
-- **The credit's wording**, from the owner of the picture server (`ITALIAN_CREDITS`).
 
 ## Still English on purpose
 
