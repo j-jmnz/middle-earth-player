@@ -239,7 +239,7 @@ export class FakeStats implements StatsService {
   }
 
   /** The owner's statistics: `owner` as set, a read with nothing in it otherwise. */
-  owner: OwnerStats = { readAt: 0, counters: [], days: [], totals: null };
+  owner: OwnerStats = { readAt: 0, counters: [], games: [], gamesTotal: 0, totals: null };
 
   async ownerStats(): Promise<OwnerStats> {
     if (this.down) throw new Error("the stats Worker is down");

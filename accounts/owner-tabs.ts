@@ -1,0 +1,58 @@
+// The tabs of the owner's statistics page: the filter bar over every view but Devices, and the view each tab draws (owner-client.ts draws the open one again on every change). The views are
+// owner-charts.ts's and owner-tables.ts's. Bundled into the page's script (owner-client.generated.ts).
+import { devices, gamesTab, overview } from "./owner-charts.ts";
+import { choicesOf, playersLabel, RANGES, type OwnerFilter } from "./owner-model.ts";
+import { capital, NO_FILTER, type View } from "./owner-state.ts";
+import { enemies, feats, heroes, lineups, recent, scenarios } from "./owner-tables.ts";
+import { h, num, picker, segmented } from "./owner-view.ts";
+
+/** The filter bar: a range and a select for each field, over every view but Devices. */
+export function filterBar(view: View): HTMLElement {
+  const { state } = view;
+  const all = view.data.stats.games;
+  const set = (key: keyof OwnerFilter) => (value: string) => {
+    state.filter = { ...state.filter, [key]: value };
+    state.shown = {};
+    view.redraw();
+  };
+  const options = (values: readonly string[], text: (value: string) => string = capital): [string, string][] => values.map((value) => [value, text(value)]);
+  const changed = JSON.stringify(state.filter) !== JSON.stringify(NO_FILTER);
+  return h(
+    "div",
+    { class: "filters" },
+    segmented("Range", RANGES.map((range): [string, string] => [range, range === "all" ? "All" : `${range} days`]), state.filter.range, set("range")),
+    picker("Scenario", options(choicesOf(all, (game) => game.scenario), view.scenario).sort((a, b) => a[1].localeCompare(b[1])), state.filter.scenario, set("scenario")),
+    picker("Kind", options(choicesOf(all, (game) => game.kind)), state.filter.kind, set("kind")),
+    picker("Difficulty", options(choicesOf(all, (game) => game.difficulty), (value) => value), state.filter.difficulty, set("difficulty")),
+    picker("Players", options(choicesOf(all, (game) => String(game.seats)), playersLabel), state.filter.seats, set("seats")),
+    picker("Result", [["won", "Won"], ["lost", "Lost"]], state.filter.result, set("result")),
+    h(
+      "label",
+      { class: "check" },
+      h("input", {
+        type: "checkbox",
+        id: "pick-verified",
+        checked: state.filter.verified,
+        onchange: (event: Event) => {
+          state.filter = { ...state.filter, verified: (event.target as HTMLInputElement).checked };
+          view.redraw();
+        },
+      }),
+      "Verified only",
+    ),
+    h("span", { class: "match", text: `${num(view.games.length)} of ${num(all.length)} games` }),
+    changed
+      ? h("button", {
+          type: "button",
+          class: "ghost",
+          text: "Clear filters",
+          onclick: () => {
+            state.filter = { ...NO_FILTER };
+            view.redraw();
+          },
+        })
+      : null,
+  );
+}
+
+export const RENDER: Record<string, (view: View) => HTMLElement[]> = { overview, devices, games: gamesTab, scenarios, heroes, lineups, enemies, feats, recent };

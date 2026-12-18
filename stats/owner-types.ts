@@ -11,12 +11,30 @@ export interface OwnerCounter {
   n: number;
 }
 
-/** The games that ended on one UTC day. */
-export interface OwnerDay {
+/** One stored game, as the owner's page reads it: the row's fields (docs/architecture.md, What a game row holds) without the run's hash. */
+export interface OwnerGame {
   day: string;
-  games: number;
-  wins: number;
-  verified: number;
+  scenario: string;
+  kind: string;
+  difficulty: string;
+  modeCard: string | null;
+  seats: number;
+  /** Each seat's heroes, as sorted codes joined by a comma. */
+  lineups: string[];
+  decks: string;
+  result: string;
+  lossCause: string | null;
+  rounds: number;
+  score: number | null;
+  /** Each seat's threat at the end. */
+  threats: number[];
+  minutes: number | null;
+  engine: number | null;
+  heroesDestroyed: number | null;
+  verified: boolean;
+  /** The enemies destroyed, by printed name, with how many times. */
+  enemies: [name: string, count: number][];
+  feats: string[];
 }
 
 export interface OwnerStats {
@@ -24,8 +42,9 @@ export interface OwnerStats {
   readAt: number;
   /** The counters of the last OWNER_DAYS days, OWNER_WEEKS weeks, every month and ever, newest first. */
   counters: OwnerCounter[];
-  /** The games of each day, newest first, for the last OWNER_DAYS days. */
-  days: OwnerDay[];
+  /** The newest OWNER_GAMES games, newest first, and how many are stored in all. */
+  games: OwnerGame[];
+  gamesTotal: number;
   /** The document `GET /totals` answers, or null before the daily job's first run. */
   totals: Totals | null;
 }

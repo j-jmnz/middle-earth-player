@@ -100,6 +100,7 @@ export const GROUPS: Record<string, Record<string, Command>> = {
     stage: { steps: [{ script: "desktop/stage.ts" }], about: "the release job's installers from desktop/out, with a .sha256 each and the 2 GiB check (--tag, --out, --suffix, --github-output)" },
   },
   accounts: {
+    "owner-client": { steps: [{ script: "accounts/owner-client.ts" }], about: "bundles the owner's statistics page's script (accounts/owner-client.ts) into accounts/owner-client.generated.ts; run it after a change to the page's script" },
     deploy: { steps: [{ script: "accounts/deploy.ts" }], about: "applies the D1 migrations and deploys the account server's Worker (--target test|production, --dry-run); refuses a target whose wrangler.toml still holds a placeholder; the release workflow runs it for the test target on a dry run and for production on a real release (docs/releasing.md, Account server)" },
   },
   rooms: {
