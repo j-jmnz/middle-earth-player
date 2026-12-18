@@ -17,7 +17,7 @@ import { attachmentTargets } from "../../../rules/player/planning.ts";
 import { play, playedLayout } from "../../../../test/harness/card-spec-play.ts";
 import { attack, defend, endPhase, endRound, quest, reveal, announce } from "../../../../test/harness/card-spec.ts";
 import { finish, idOf, idsOf, type Layout, type LayoutTable, legalIntents, send, start, statOf, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
-import { keyOf, questOnto, revealUnderKey, THRORS_KEY } from "../../../../test/harness/thrors-key.ts";
+import { keyOf, questOnto, revealPlain, revealUnderKey, THRORS_KEY } from "../../../../test/harness/thrors-key.ts";
 
 const SCENARIO = "the-ring-goes-south";
 const zonesOf = (state: ScenarioState, code: string) => idsOf(state, code).map((id) => state.cards[id]?.zone);
@@ -119,7 +119,7 @@ describe("the false cases and durations of the encounter cards", () => {
     expect(blank.state.cards[idOf(blank.state, "ally")]?.exhausted).toBe(false);
     expect(blank.state.cards[idOf(blank.state, "dh3")]?.exhausted).toBe(false);
     // Without the Key the same quest exhausts the 2 ready characters.
-    const plain = revealUnderKey(made, "142031", false);
+    const plain = revealPlain(made, "142031");
     const exhausting = questOnto(made, plain.state, plain.id, { damage: 2, progress: 5 }, 7).run;
     expect(exhausting.state.cards[idOf(exhausting.state, "ally")]?.exhausted).toBe(true);
   });

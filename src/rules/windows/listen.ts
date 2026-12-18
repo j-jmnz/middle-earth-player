@@ -95,8 +95,10 @@ export function subjectLeftPlayOf(state: ScenarioState, event: GameEvent, effect
 
 // Whether the listener's text box is blank for this event. A card's own ability that hears it leave play reads the text box as it left, though what blanked it left with it (`leftBlank`, noted by
 // noteLeavingBlank): Thrór's Key's blank "doesn't end until after the attached location is discarded" (ruling 3.060), however long the explored location's Forced effects wait (a stage that completes in the same resolution).
+// Only the events of its leaving read the note: a later event about the card out of play reads it as it is then.
+const LEAVING: ReadonlySet<GameEvent["trigger"]> = new Set(["leftPlay", "activeExplored", "locationExplored", "placedUnder", "enemyDestroyed", "characterDestroyed", "leftStagingArea"]);
 function blankAsHeard(state: ScenarioState, effect: Effect, listener: CardInstance, event: GameEvent, ctx: ReduceContext): boolean {
-  if (listener.leftBlank === true && !inPlay(listener.zone) && hearsFromAnywhere(effect, listener, event)) return true;
+  if (listener.leftBlank === true && !inPlay(listener.zone) && LEAVING.has(event.trigger) && hearsFromAnywhere(effect, listener, event)) return true;
   return textBlank(state, listener.id, ctx.cards);
 }
 

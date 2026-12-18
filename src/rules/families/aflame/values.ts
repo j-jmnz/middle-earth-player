@@ -3,6 +3,7 @@
 import type { Condition } from "../../../catalog/boundary.ts";
 
 import { printedOf } from "../../core/printed.ts";
+import { printedKeywordsBlank } from "../../core/keyword-flags.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { livingSeats } from "../../core/state.ts";
@@ -16,10 +17,12 @@ export const HAVENS_BURN = "The Havens Burn";
 /** The code of The Havens Burn (11038): the card the destroyed Aflame locations lie facedown under. */
 export const BURN_CODE = "11038";
 
-/** The Aflame value a card prints, null for a card without the keyword. */
+/** The Aflame value a card prints, null for a card without the keyword or one whose printed text box is blank (rr.blank: keywords are in the text box; Thrór's Key, 132016:A:2). */
 export function aflameOf(state: ScenarioState, id: string, ctx: Pick<ReduceContext, "cards">): number | null {
   const card = state.cards[id];
-  return card ? printedOf(ctx.cards, card.code).keywords.aflame : null;
+  if (!card) return null;
+  const value = printedOf(ctx.cards, card.code).keywords.aflame;
+  return value == null || printedKeywordsBlank(state, id, ctx.cards) ? null : value;
 }
 
 /** The Havens Burn in play, or null in a game without one. */

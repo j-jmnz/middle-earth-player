@@ -15,7 +15,7 @@ import { legalIntents, type PlayerIntent } from "../../../rules/engine/reduce.ts
 import { play } from "../../../../test/harness/card-spec-play.ts";
 import { announce, answer, attack, endRound, reveal, travel, type Act, type Row } from "../../../../test/harness/card-spec.ts";
 import { finish, idOf, idsOf, opening, resolveRecords, revealFromTop, send, start, tableFromLayout, type Layout, type Run } from "../../../../test/harness/scene-kit.ts";
-import { keyOf, questOnto, revealUnderKey, THRORS_KEY } from "../../../../test/harness/thrors-key.ts";
+import { keyOf, questOnto, revealPlain, revealUnderKey, THRORS_KEY } from "../../../../test/harness/thrors-key.ts";
 
 const SCENARIO = "the-redhorn-gate";
 const table = (layout: Layout) => tableFromLayout(SCENARIO, layout);
@@ -360,7 +360,7 @@ describe("03059 Warg Lair under Thrór's Key", () => {
 
   it("03059:A:2 is offered when it is explored without the Key", () => {
     const made = tableFromLayout(SCENARIO, { ...layout, attached: [] }, { extra: [THRORS_KEY, MATHOM] });
-    const plain = revealUnderKey(made, "03059", false);
+    const plain = revealPlain(made, "03059");
     const { offered } = questOnto(made, plain.state, plain.id, { progress: 2 });
     expect(offered).toContain("03059:response:1");
   });

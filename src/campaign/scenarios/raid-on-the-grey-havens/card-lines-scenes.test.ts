@@ -14,6 +14,8 @@ import { legalIntents, reduce, type PlayerIntent } from "../../../rules/engine/r
 import { play } from "../../../../test/harness/card-spec-play.ts";
 import { attack, quest, resolve, reveal, withoutLine, type Act } from "../../../../test/harness/card-spec.ts";
 import { idOf, revealFromTop, send, start, tableFromLayout, type Layout, type Run } from "../../../../test/harness/scene-kit.ts";
+import { revealPlain, revealUnderKey, THRORS_KEY } from "../../../../test/harness/thrors-key.ts";
+import { aflameOf } from "../../../rules/families/aflame/values.ts";
 
 const SCENARIO = "raid-on-the-grey-havens";
 const played = (layout: Layout, act: Act | readonly Act[], effects: readonly Effect[] = EFFECTS) => play(SCENARIO, { line: "", layout, act, expect: [] }, effects, effects !== EFFECTS).run.state;
@@ -183,5 +185,16 @@ describe("11188 Graxar", () => {
     const layout: Layout = { engaged: ["11188"], deck: ["f0", "f0", "f0"] };
     expect(resources(played(layout, reveal("11067")), "11188")).toBe(2);
     expect(resources(played(layout, reveal("11067"), withoutLine(EFFECTS, "11188:A:4")), "11188")).toBe(1);
+  });
+});
+
+// Aflame X is a keyword in the printed text box (dcce.aflame), so a Burning Piers that Thrór's Key blanks (132016:A:2, rr.blank) has no Aflame value: its damage never places it underneath The Havens Burn.
+describe("11043 Burning Piers under Thrór's Key", () => {
+  it("has no Aflame value while the Key is attached, and its printed one without the Key", () => {
+    const made = tableFromLayout("raid-on-the-grey-havens", { attached: [{ code: THRORS_KEY, to: "dh1" }], deck: ["f0", "f0"] }, { extra: [THRORS_KEY] });
+    const keyed = revealUnderKey(made, "11043");
+    expect(aflameOf(keyed.state, keyed.id, made.ctx)).toBeNull();
+    const plain = revealPlain(made, "11043");
+    expect(aflameOf(plain.state, plain.id, made.ctx)).not.toBeNull();
   });
 });

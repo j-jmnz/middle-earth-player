@@ -9,24 +9,32 @@ import { finish, idOf, opening, revealFromTop, send, type Run } from "./scene-ki
 
 export const THRORS_KEY = "132016";
 
-/** The location is revealed from the encounter deck and its When Revealed effects resolve; the first player then uses the Key's Response to move it onto the location, or with `key` false passes every Response. */
-export function revealUnderKey(made: LayoutTable, code: string, key = true): { state: ScenarioState; id: string } {
+/** The location is revealed from the encounter deck and its When Revealed effects resolve; the first player then uses the Key's Response to move it onto the location. */
+export function revealUnderKey(made: LayoutTable, code: string): { state: ScenarioState; id: string } {
+  const revealed = revealPassing(made, code, `${THRORS_KEY}:response:1`);
+  if (!revealed.used) throw new Error(`Thrór's Key's Response was not offered for ${code}`);
+  return revealed;
+}
+
+/** The location is revealed from the encounter deck as `revealUnderKey` reveals it, and every Response offered is passed. */
+export function revealPlain(made: LayoutTable, code: string): { state: ScenarioState; id: string } {
+  return revealPassing(made, code);
+}
+
+// Reveals the card and passes each Response window, unless the window offers the record `use`: that one is triggered and the reveal ends.
+function revealPassing(made: LayoutTable, code: string, use?: string): { state: ScenarioState; id: string; used: boolean } {
   const steps: EngineStep[] = [];
   const revealed = revealFromTop({ ...made.state, ...opening("Quest"), mode: "stopped", window: null }, made.ctx, code, steps);
   let run: Run = { state: revealed.state, steps };
   for (let guard = 0; guard < 10; guard += 1) {
     const offered = legalIntents(run.state, made.ctx);
-    const used = key ? offered.find((intent) => intent.type === "Trigger" && intent.effectId === `${THRORS_KEY}:response:1`) : undefined;
-    if (used) return { state: finish(send(run, used as PlayerIntent, made.ctx), made.ctx).state, id: revealed.id };
+    const used = use == null ? undefined : offered.find((intent) => intent.type === "Trigger" && intent.effectId === use);
+    if (used) return { state: finish(send(run, used as PlayerIntent, made.ctx), made.ctx).state, id: revealed.id, used: true };
     const pass = offered.find((intent) => intent.type === "Pass");
-    if (!pass) return key ? fail(code) : { state: run.state, id: revealed.id };
+    if (!pass) break;
     run = send(run, pass as PlayerIntent, made.ctx);
   }
-  return key ? fail(code) : { state: run.state, id: revealed.id };
-}
-
-function fail(code: string): never {
-  throw new Error(`Thrór's Key's Response was not offered for ${code}`);
+  return { state: run.state, id: revealed.id, used: false };
 }
 
 /**

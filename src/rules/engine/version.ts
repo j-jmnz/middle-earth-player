@@ -276,6 +276,7 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 100, scenarios: "all", note: "The Frodo Baggins hero who cancels an attack's damage can use his Response after he exhausts to defend: it exhausts whichever copy of The One Ring your game deals, in every saga scenario, not only the copy from his own box." },
   { version: 101, scenarios: "all", note: "A card that goes on a threat dial, in a play area or in the staging area, like Favor of the Valar, can be put into play with Vilya, played from the hand by another card, or put into play after it is rescued from capture: it no longer goes to the bottom of the deck or stays where it is. A card with Guarded that Vilya puts into play, or that another card plays from your hand, is guarded first, as when you play it yourself." },
   { version: 102, scenarios: "all", note: "A location with Thrór's Key attached stays blank as it is explored, so its own effects for being explored, like Tree-crowned Hill's and Warg Lair's, no longer resolve, also when the quest stage is completed at the same time." },
+  { version: 102, scenarios: ["raid-on-the-grey-havens"], note: "A location with Thrór's Key attached loses its Aflame keyword, so its damage no longer places it underneath The Havens Burn." },
 ];
 
 export const ENGINE_VERSION = 102;
