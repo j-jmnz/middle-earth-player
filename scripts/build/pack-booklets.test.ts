@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { BOOKLETS, FAN_MADE_BOOKLETS, OFFICIAL_BOOKLETS } from "../../src/screens/booklets/books.ts";
 import { sha256 } from "../data/sources/fetch.ts";
 import { createLog } from "../log.ts";
-import { BOOKLET_SOURCES, bookletSource, packBooklets, packsFanMade } from "./pack-booklets.ts";
+import { BOOKLET_SOURCES, bookletSource, packBooklets, packsFanMade, writeBookletMap } from "./pack-booklets.ts";
 
 const roots: string[] = [];
 const log = createLog("test");
@@ -106,6 +106,17 @@ describe("pack booklets", () => {
   it("keeps the committed map empty", () => {
     const map = readFileSync(path.join(import.meta.dirname, "../../src/screens/booklets/bundled-map.ts"), "utf8");
     expect(map).toContain("bundledBooklets: Partial<Record<string, BundledBooklet>> = {};");
+  });
+
+  // Metro bundles the packed map in place of the stub, so an export the stub gains and the packed map lacks is missing from the phone bundle (issue #653).
+  it("writes a map with the stub's exports", () => {
+    const exportsOf = (source: string) => [...source.matchAll(/^export (?:type |const |function )(\w+)/gm)].map((match) => match[1]);
+    const root = mkdtempSync(path.join(tmpdir(), "booklet-map-"));
+    roots.push(root);
+    writeBookletMap(path.join(root, "bundled-map.ts"), []);
+    const stub = readFileSync(path.join(import.meta.dirname, "../../src/screens/booklets/bundled-map.ts"), "utf8");
+    expect(exportsOf(readFileSync(path.join(root, "bundled-map.ts"), "utf8"))).toEqual(exportsOf(stub));
+    expect(exportsOf(stub)).toEqual(["BundledBooklet", "bundledBooklets"]);
   });
 });
 

@@ -91,7 +91,7 @@ export async function packBooklets(options: PackBookletsOptions, log: Log): Prom
   return packed;
 }
 
-function writeBookletMap(mapPath: string, packed: readonly PackedBooklet[]): void {
+export function writeBookletMap(mapPath: string, packed: readonly PackedBooklet[]): void {
   const lines = packed.map(
     (book) => `  ${JSON.stringify(book.id)}: { moduleId: require("./${book.filename}") as number, filename: ${JSON.stringify(BOOKLET_SOURCES[book.id])}, bytes: ${book.bytes}, sha256: ${JSON.stringify(book.sha256)} },`,
   );

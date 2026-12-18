@@ -46,6 +46,11 @@ describe("the fan-made list source", () => {
     expect(listSource([])).toContain("FAN_MADE_FILES: readonly FanMadeFile[] = [];");
   });
 
+  // A release pack writes the committed file from listSource, so the two must not drift apart (issue #653).
+  it("is the committed list.ts with no picture", () => {
+    expect(listSource([])).toBe(readFileSync(path.join(ROOT, "src/screens/images/fan-made/list.ts"), "utf8"));
+  });
+
   it("is never read by the scan map: no scan-map entry names a fan-made file", () => {
     const map = readFileSync(path.join(ROOT, "src/screens/images/scan-map.ts"), "utf8");
     expect(map).not.toContain("fan-made");
