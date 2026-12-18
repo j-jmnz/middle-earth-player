@@ -17,6 +17,7 @@ import { attachmentTargets } from "../../../rules/player/planning.ts";
 import { play, playedLayout } from "../../../../test/harness/card-spec-play.ts";
 import { attack, defend, endPhase, endRound, quest, reveal, announce } from "../../../../test/harness/card-spec.ts";
 import { finish, idOf, idsOf, type Layout, type LayoutTable, legalIntents, send, start, statOf, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
+import { keyOf, questOnto, revealUnderKey, THRORS_KEY } from "../../../../test/harness/thrors-key.ts";
 
 const SCENARIO = "the-ring-goes-south";
 const zonesOf = (state: ScenarioState, code: string) => idsOf(state, code).map((id) => state.cards[id]?.zone);
@@ -103,6 +104,24 @@ describe("the false cases and durations of the encounter cards", () => {
   it("142031:A:1 gives no enemy -1 Threat while it is in the staging area", () => {
     const made = tableFromLayout(SCENARIO, { staging: ["142031", "f3"] });
     expect(statOf(made.state, made.cards, "f3", "threat")).toBe(3);
+  });
+
+  // "Forced: When Tree-crowned Hill is explored, the players, as a group, exhaust X characters in play." Thrór's Key on it (132016:A:2) blanks it until after it is discarded (ruling 3.060), also when the same quest
+  // resolution completes the stage (issue 642). Stage 1 (8 quest points) holds 7 progress and the Hill 5 of its 6, so the quest explores the Hill and completes the stage.
+  it("142031:A:2 exhausts no character when Thrór's Key is attached, though the quest explores it and completes the stage", () => {
+    const layout: Layout = { seats: 2, stage: "142021", play: ["ally"], attached: [{ code: THRORS_KEY, to: "dh1" }], deck: ["f0", "f0"] };
+    const made = tableFromLayout(SCENARIO, layout, { extra: [THRORS_KEY] });
+    const keyed = revealUnderKey(made, "142031");
+    expect(keyed.state.cards[keyOf(keyed.state)]?.host).toBe(keyed.id);
+    const blank = questOnto(made, keyed.state, keyed.id, { damage: 2, progress: 5 }, 7).run;
+    expect(blank.steps.some((step) => step.kind === "advance")).toBe(true);
+    expect(blank.state.cards[keyed.id]?.zone).toBe("encounterDiscard");
+    expect(blank.state.cards[idOf(blank.state, "ally")]?.exhausted).toBe(false);
+    expect(blank.state.cards[idOf(blank.state, "dh3")]?.exhausted).toBe(false);
+    // Without the Key the same quest exhausts the 2 ready characters.
+    const plain = revealUnderKey(made, "142031", false);
+    const exhausting = questOnto(made, plain.state, plain.id, { damage: 2, progress: 5 }, 7).run;
+    expect(exhausting.state.cards[idOf(exhausting.state, "ally")]?.exhausted).toBe(true);
   });
 
   // 142032 Hills of Hollin: "While Hills of Hollin is the active location": in the staging area it gives no +5 engagement cost.

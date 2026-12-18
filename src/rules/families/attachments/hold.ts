@@ -71,6 +71,18 @@ export function textBlank(state: ScenarioState, id: string, cards: ReadonlyMap<s
   return false;
 }
 
+/**
+ * Called where a card leaves play (destroyCard, leavePlay), before its attachments are released: notes whether its printed text box is blank now, so its own abilities that hear it leave play read it as it left
+ * (windows/listen.ts). Thrór's Key's blank "doesn't end until after the attached location is discarded", so it stops the location's ability that answers its exploring (ruling 3.060, Warg Lair 03059:A:2).
+ */
+export function noteLeavingBlank(state: ScenarioState, id: string, cards: ReadonlyMap<string, PrintedCard>): ScenarioState {
+  const card = state.cards[id];
+  if (!card) return state;
+  const blank = textBlank(state, id, cards);
+  if (blank === (card.leftBlank === true)) return state;
+  return updateCard(state, id, { leftBlank: blank ? true : undefined });
+}
+
 // The total Threat in the staging area less the table's lessStagingThreat modifiers ("reduce the total Threat in the staging
 // area by X"), not below 0.
 export function withStagingThreat(state: ScenarioState, total: number, cards: ReadonlyMap<string, PrintedCard>): number {

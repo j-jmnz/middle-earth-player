@@ -377,6 +377,8 @@ function moveCardTo(state: ScenarioState, id: string, requested: Destination, op
   // A captured card that leaves the zone is no one's but its owner's again (mec108.captured-cards); a card that enters play from out of play with Capture X captures (families/captured/entry.ts).
   if (current.zone === "captured" && dest.zone !== "captured") moved = updateCard(moved, id, { owner: undefined });
   if (moved.capture && !inPlay(current.zone) && inPlay(dest.zone)) moved = captureOnEntry(moved, id, dest);
+  // A card that enters play again no longer holds the blank it left play with (families/attachments/hold.ts noteLeavingBlank).
+  if (current.leftBlank === true && inPlay(dest.zone)) moved = updateCard(moved, id, { leftBlank: undefined });
   // An enemy lying as an attachment (Wraith of Carn Dûm) and an attachment that takes its host with it (Possession) change as they leave that role (families/angmar/reanimate/attached.ts).
   moved = attachmentLeaves(moved, id, current, dest, state);
   // A host that leaves play rescues every card captured underneath it (mec108.captured-cards).

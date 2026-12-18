@@ -1,5 +1,5 @@
 // Rules: rr.destroy, rr.hit-points, rr.attachment-cards, rr.discard-pile-and-victory-display, rr.victory, ltp.victory-x (data/rules/entries.json). A card leaving play: its destruction by damage, the attachments it releases and the zone it goes to.
-import { announceHostLeaving, isGuarded, noteHostDefeated, releaseGuarded } from "../families/attachments/hold.ts";
+import { announceHostLeaving, isGuarded, noteHostDefeated, noteLeavingBlank, releaseGuarded } from "../families/attachments/hold.ts";
 import type { EngineStep } from "./intents.ts";
 import { cardTypeOf, fromEncounterDeck, isCharacterType, isLocationCard, printedOf, type PrintedCard } from "./printed.ts";
 import { queueEvent } from "../windows/queue.ts";
@@ -187,6 +187,8 @@ export function destroyCard(
   next = noteExplored(next, id, explored, cards);
   if (stays) return addModifier(next, id, id, "exploredHeld", 1, "whileSourceInPlay");
   next = steedsToWild(next, id, explored, byDamage);
+  // Its own abilities that hear it leave play read its text box as it is now, before an attachment that blanks it is released (ruling 3.060).
+  next = noteLeavingBlank(next, id, cards);
   next = releaseAttachments(next, id, cards, steps);
   const latest = next.cards[id] ?? instance;
   // "Add each ally that leaves play to its owner's hand instead of placing it in the discard pile" (families/deck/rules.ts).

@@ -8,13 +8,14 @@ import { describe, expect, it } from "vitest";
 import { EFFECTS } from "../../../effects/index.ts";
 import { definePrinted } from "../../../rules/core/printed.ts";
 import { updateCard, type ScenarioState } from "../../../rules/core/state.ts";
-import { spawn } from "../../../rules/core/zones.ts";
+import { attachTo, spawn } from "../../../rules/core/zones.ts";
 import { modifiedStat } from "../../../rules/core/keywords.ts";
 import { victoryPointsOf } from "../../../rules/core/printed-stat.ts";
 import { legalIntents, type PlayerIntent } from "../../../rules/engine/reduce.ts";
 import { play } from "../../../../test/harness/card-spec-play.ts";
 import { announce, answer, attack, endRound, reveal, travel, type Act, type Row } from "../../../../test/harness/card-spec.ts";
 import { finish, idOf, idsOf, opening, resolveRecords, revealFromTop, send, start, tableFromLayout, type Layout, type Run } from "../../../../test/harness/scene-kit.ts";
+import { keyOf, questOnto, revealUnderKey, THRORS_KEY } from "../../../../test/harness/thrors-key.ts";
 
 const SCENARIO = "the-redhorn-gate";
 const table = (layout: Layout) => tableFromLayout(SCENARIO, layout);
@@ -336,5 +337,31 @@ describe("901307:A:2 Blinding Blizzard's fifth progress", () => {
     }
     expect(run.state.cards[blizzard]?.zone).toBe("encounterDiscard");
     expect(run.state.cards[idOf(run.state, "04012")]?.progress).toBe(2);
+  });
+});
+
+// Ruling 3.060: Thrór's Key (132016:A:2) attaches to Warg Lair only after it was added to the staging area, so its When Revealed resolves; the Key's blank lasts until after Warg Lair is discarded, so
+// "After Warg Lair leaves play as an explored location, each player draws 1 card" (03059:A:2) is not offered. Ancient Mathom (02056:A:2) answers its own host's exploring, so it still is.
+describe("03059 Warg Lair under Thrór's Key", () => {
+  const MATHOM = "02056";
+  const layout: Layout = { attached: [{ code: THRORS_KEY, to: "dh1" }, { code: MATHOM, to: "dh2" }], deck: ["f0", "03055", "f0"], deckOf: ["ally", "ally", "ally", "ally"] };
+
+  it("03059:A:1 resolves before the Key moves onto it, and 03059:A:2 is not offered when it is explored, while Ancient Mathom's Response is", () => {
+    const made = tableFromLayout(SCENARIO, layout, { extra: [THRORS_KEY, MATHOM] });
+    const keyed = revealUnderKey(made, "03059");
+    expect(keyed.state.cards[idOf(keyed.state, "03055")]?.zone).toBe("staging");
+    expect(keyed.state.cards[keyOf(keyed.state)]?.host).toBe(keyed.id);
+    const mathomed = attachTo(keyed.state, idOf(keyed.state, MATHOM), keyed.id);
+    const { run, offered } = questOnto(made, mathomed, keyed.id, { progress: 2 });
+    expect(run.state.cards[keyed.id]?.zone).toBe("encounterDiscard");
+    expect(offered).toContain(`${MATHOM}:response:1`);
+    expect(offered).not.toContain("03059:response:1");
+  });
+
+  it("03059:A:2 is offered when it is explored without the Key", () => {
+    const made = tableFromLayout(SCENARIO, { ...layout, attached: [] }, { extra: [THRORS_KEY, MATHOM] });
+    const plain = revealUnderKey(made, "03059", false);
+    const { offered } = questOnto(made, plain.state, plain.id, { progress: 2 });
+    expect(offered).toContain("03059:response:1");
   });
 });

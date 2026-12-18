@@ -28,5 +28,11 @@
   "sha256": "ab111ad3d9ccdb7791e1f9379d4a53835b9f4b72076ad14f8b7096576937ccfa",
   "status": "agrees",
   "test": "src/campaign/player-cards/the-blood-of-gondor.test.ts"
+ },
+ {
+  "id": "3.060",
+  "sha256": "2d56ffa67bb90803c62b22c807cd54f4074ed7cc088e910f4b3c42537ab8f614",
+  "status": "agrees",
+  "test": "src/campaign/scenarios/the-redhorn-gate/lines.test.ts"
  }
 ]
