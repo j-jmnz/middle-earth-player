@@ -1,6 +1,6 @@
 # Plan: Italian card pictures and Italian menus
 
-The pictures and the menu words are built (`docs/architecture.md`, Italian pictures on every platform and Menu words). These points stay open.
+The pictures and the menu words are built (`docs/architecture.md`, Language pictures on every platform and Menu words). These points stay open.
 
 ## Open for the user
 

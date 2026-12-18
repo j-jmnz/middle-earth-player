@@ -43,6 +43,7 @@ import { clickFacts, waitForIdle } from "./webapp-smoke-click.ts";
 import { CHECK_LIMIT_MS, pageResponse, StuckCheck, stuckMessage, withDeadline } from "./webapp-smoke-deadline.ts";
 import { diagnosticWorker } from "../webapp/diagnostic-worker.ts";
 import { italian } from "./webapp-smoke-italian.ts";
+import { spanish } from "./webapp-smoke-spanish.ts";
 import { pictures, removePictures } from "./webapp-smoke-pictures.ts";
 import { androidNotice, backupTime, cannotRun, inAppBrowser, iosInstall } from "./webapp-smoke-browsers.ts";
 import { BACKUP_NAME, SAVE } from "../webapp/smoke-backup-name.ts";
@@ -392,7 +393,9 @@ function watch(page: Page, run: Run): void {
     // A large file the device does not hold (a music loop, a picture, a booklet) cannot come while its request is offline: that is expected, and the app is silent about it, even when the failure is
     // reported just after the network came back (webapp-smoke-offline.ts). A shell file, or a large file that failed with the network on the whole time, must come.
     // The smoke's own settle request (webapp-smoke-settle.ts) fails the check that sent it, with its own message: it is not reported a second time here.
-    const expected = url.searchParams.has(SETTLE_PARAM) || expectedFailure({ scan: url.pathname.startsWith("/assets/assets/scans/"), largeFile: isLargeFile(url.pathname), start: run.offline.stampOf(request), now: run.offline.now() });
+    // The page cancels the body of a language picture the site answers 404 for (images/language/web-backend.ts): the browser reports that request as aborted, and the picture is passed over by design.
+    const cancelled = /^\/pictures\/(?:es|de)\/[0-9a-f]{64}$/.test(url.pathname) && request.failure()?.errorText === "net::ERR_ABORTED";
+    const expected = cancelled || url.searchParams.has(SETTLE_PARAM) || expectedFailure({ scan: url.pathname.startsWith("/assets/assets/scans/"), largeFile: isLargeFile(url.pathname), start: run.offline.stampOf(request), now: run.offline.now() });
     if (url.origin === new URL(run.base).origin && run.context.pages().includes(page) && !expected) {
       const errorText = request.failure()?.errorText ?? "failed";
       run.failures.push({ line: `${url.pathname}: ${errorText}`, errorText, at: Date.now(), leftAt });
@@ -462,6 +465,8 @@ async function main(log: Log): Promise<void> {
     await later("pictures: Remove deletes pictures and no save", () => removePictures(run, run.local?.dir ?? null));
     if (local) await check(results, log, "Italian pictures: Download over CORS, offline, Remove, and a refused file", () => italian(run, true));
     else skip(results, log, "Italian pictures: Download over CORS, offline, Remove, and a refused file", "a deployed site does not read the stand-in's list of pictures");
+    if (local) await check(results, log, "Spanish pictures: Download from the site's own origin, offline, Remove, and a missing file", () => spanish(run, true));
+    else skip(results, log, "Spanish pictures: Download from the site's own origin, offline, Remove, and a missing file", "a deployed site does not read the stand-in's list of pictures");
     await check(results, log, "an in-app browser is sent out and saves nothing", () => inAppBrowser(shared(run)));
     if (local) await check(results, log, "a page without isolation shows the cannot-run screen", () => cannotRun(shared(run)));
     else skip(results, log, "a page without isolation shows the cannot-run screen", "a deployed site cannot be served without its headers from here");

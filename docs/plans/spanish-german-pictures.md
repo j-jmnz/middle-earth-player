@@ -1,6 +1,6 @@
 # Plan: Spanish and German card pictures
 
-A player can download Spanish or German card pictures and see them in place of the English ones, as an Italian player can (`docs/architecture.md`, Italian pictures on every platform). Unlike the Italian pictures, the project keeps its own copy of every file and serves it from `https://ringsplayer.app` (user instruction, 2026-12-17). Card names and card text stay English; the menus are already translated (`docs/architecture.md`, Menu words).
+A player can download Spanish or German card pictures and see them in place of the English ones, as an Italian player can (`docs/architecture.md`, Language pictures on every platform). Unlike the Italian pictures, the project keeps its own copy of every file and serves it from `https://ringsplayer.app` (user instruction, 2026-12-17). Card names and card text stay English; the menus are already translated (`docs/architecture.md`, Menu words).
 
 ## Decisions
 

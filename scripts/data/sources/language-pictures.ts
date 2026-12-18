@@ -5,7 +5,7 @@ import { PICTURE_CACHE_DIR, RAW_DIR } from "../paths.ts";
 import { bytes, type Log } from "../../log.ts";
 import { combinedPin, sha256, writeRaw, type SourceFile, type SourceRecord } from "./fetch.ts";
 
-// What the Spanish and German card-picture adapters share (docs/architecture.md, Italian pictures on every platform; plan docs/plans/spanish-german-pictures.md). Unlike the
+// What the Spanish and German card-picture adapters share (docs/architecture.md, Language pictures on every platform; plan docs/plans/spanish-german-pictures.md). Unlike the
 // Italian pictures, the project keeps its own copy of each file: it is cached in `.cache/pictures-<language>` under `<code>.<type>`, pinned in data/sources.json like any
 // picture and held in the asset mirror (pnpm data mirror push spanish german). The rows are written to data/raw/<language>/files.json.
 

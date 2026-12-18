@@ -22,7 +22,7 @@ const scanCount = (page: Page): Promise<number> =>
 type Read = { status: number; type: string | null; hash: string; drawn: boolean };
 
 // Asks the site for a path as a page does (the service worker answers it), and draws it in an image: whether the browser decoded it.
-const readIn = (page: Page, path: string): Promise<Read> =>
+export const readIn = (page: Page, path: string): Promise<Read> =>
   page.evaluate(async (address) => {
     const response = await fetch(address);
     const bytes = await response.arrayBuffer();

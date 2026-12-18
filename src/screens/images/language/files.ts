@@ -30,7 +30,7 @@ export const SITE_ABSENT: readonly number[] = [404, 410];
 /** The statuses that mean the server of a language has no such picture. */
 export const absentOf = (code: LanguageCode): readonly number[] => (code === "it" ? ITALIAN_ABSENT : SITE_ABSENT);
 
-// A folder of digits, a file of digits with an optional side letter and `.jpg`; the folder is the file's code without its last three digits (the owner's file rule, docs/architecture.md, Italian pictures on every platform).
+// A folder of digits, a file of digits with an optional side letter and `.jpg`; the folder is the file's code without its last three digits (the owner's file rule, docs/architecture.md, Language pictures on every platform).
 const PATH = /^(\d{2,4})\/(\d{5,7})[AB]?\.jpg$/;
 
 /** Whether a string is an object's path on the bucket in the one form asked: `01/01001.jpg`, `01/01119A.jpg`, `900/900101.jpg`. */

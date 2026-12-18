@@ -6,7 +6,7 @@ import { bytes, createLog, type Log } from "../../log.ts";
 import { loadCards } from "../load-cards.ts";
 import { combinedPin, fetchBytes, HttpError, sha256, writeRaw, type SourceRecord } from "./fetch.ts";
 
-// The Italian community's card pictures (docs/architecture.md, Italian pictures on every platform). The bucket lists nothing, so each address is built from data/cards: the file is
+// The Italian community's card pictures (docs/architecture.md, Language pictures on every platform). The bucket lists nothing, so each address is built from data/cards: the file is
 // `<folder>/<code>.jpg`, the folder being the code without its last three digits (`01/01001.jpg`, `100/100158.jpg`); a card with a side B is `<code>A.jpg` and `<code>B.jpg` and has no
 // `<code>.jpg`. A 403 or 404 is a card not uploaded yet. Each body is read to hash it and measure it, and kept nowhere: nothing goes to .cache or the mirror. The app downloads a
 // picture only when the player asks (opt-in). The rows are written to data/raw/italian/files.json; pnpm data build turns them into src/screens/images/language/it.ts.

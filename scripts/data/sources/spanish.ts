@@ -5,7 +5,7 @@ import { PLAYER_TYPES } from "../printed/pool.ts";
 import type { SourceRecord } from "./fetch.ts";
 import { eachAtOnce, keepOriginals, languageRecord, languageRow, NotAnImageError, politeGet, type LanguageFile } from "./language-pictures.ts";
 
-// The Spanish card pictures of Susurros del Bosque Viejo (docs/architecture.md, Italian pictures on every platform; plan docs/plans/spanish-german-pictures.md): the file rule is
+// The Spanish card pictures of Susurros del Bosque Viejo (docs/architecture.md, Language pictures on every platform; plan docs/plans/spanish-german-pictures.md): the file rule is
 // `/images/cartas/<code>.png`, `<code>` being the RingsDB code, so no map is needed. The site holds player cards only; an encounter code answers 404. A 404 is a card the site does not
 // hold, never an error. Fan-made (ALeP) cards are out of scope. Each file is kept in .cache/pictures-spanish and pinned; run only when named (`pnpm data sync spanish`).
 export const SPANISH_SITE = "https://susurrosdelbosqueviejo.com";
