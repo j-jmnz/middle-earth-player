@@ -49,7 +49,8 @@ describe("the catalogues", () => {
   });
 
   it("have no key that a file outside the table leaves unused", () => {
-    const files = tracked(["src"]).filter((file) => /\.(ts|tsx)$/.test(file) && (!file.startsWith("src/ui/words/") || file === "src/ui/words/list.ts") && !/\.test\.tsx?$/.test(file));
+    // The scripts count too: the web app build reads the invite card's words by key (scripts/webapp/site.ts, `englishWord`).
+    const files = tracked(["src", "scripts"]).filter((file) => /\.(ts|tsx)$/.test(file) && (!file.startsWith("src/ui/words/") || file === "src/ui/words/list.ts") && !/\.test\.tsx?$/.test(file));
     // Every identifier in the sources, read once: one set lookup per key, where a regex per key over the whole source took over 30 s on a busy runner.
     const words = new Set(files.flatMap((file) => readFileSync(path.join(ROOT, file), "utf8").match(/[A-Za-z_$][\w$]*/g) ?? []));
     const stale = names.filter((key) => !words.has(key));
