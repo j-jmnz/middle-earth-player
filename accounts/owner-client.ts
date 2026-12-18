@@ -3,7 +3,7 @@
 // this file into owner-client.generated.ts; the page runs it under a nonce (owner-page.ts).
 import { cleanFilter } from "./owner-model.ts";
 import { PERIODS, TABS, viewOf, type OwnerData, type PageState } from "./owner-state.ts";
-import { filterBar, RENDER } from "./owner-tabs.ts";
+import { barOf, RENDER } from "./owner-tabs.ts";
 import { chartTips, h, num } from "./owner-view.ts";
 
 const KEY = "owner-stats";
@@ -75,7 +75,7 @@ function start(): void {
         }),
       ),
     );
-    filters.replaceChildren(state.tab === "devices" ? h("p", { class: "note", text: "The filter does not apply to devices: the count signal names no game." }) : filterBar(view));
+    filters.replaceChildren(barOf(view));
     body.replaceChildren(...(RENDER[state.tab] ?? RENDER["overview"])(view));
     if (focused) document.getElementById(focused)?.focus();
   };

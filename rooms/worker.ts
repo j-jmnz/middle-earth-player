@@ -32,6 +32,8 @@ export default {
     if (url.searchParams.get("counts") === "1") headers.set("x-room-counts", "1");
     // A client that reads the fixed phrases asks with `phrases=1`; an older one is sent no phrase, no `RoomView.talk` and no phrase signal (rooms/audience.ts, rooms/chat.ts).
     if (url.searchParams.get("phrases") === "1") headers.set("x-room-phrases", "1");
+    // A client that tells the room how its game ended asks with `results=1`; an older one gets a picture without `RoomView.results` (rooms/audience.ts, rooms/ends.ts).
+    if (url.searchParams.get("results") === "1") headers.set("x-room-results", "1");
     return env.ROOM.get(env.ROOM.idFromName(code)).fetch(new Request(`https://room.invalid/?ticket=${encodeURIComponent(ticket)}`, { headers }));
   },
 };

@@ -80,8 +80,8 @@ export function onRemove(ctx: Ctx): Result {
 }
 
 /** The host closes the waiting room: every socket closes and the room and its row are deleted. */
-export function onCloseTable({ room, head, socket, conn }: Ctx): Result {
+export function onCloseTable({ room, head, socket, conn, now }: Ctx): Result {
   if (conn.seat !== 0) return refuse(room, socket, conn.seat === null ? "spectator" : "not_host");
   if (head.phase !== "lobby") return refuse(room, socket, "started");
-  return destroy(room, "closed");
+  return destroy(room, "closed", now);
 }

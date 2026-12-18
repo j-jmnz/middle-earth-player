@@ -1,5 +1,5 @@
 // The room server and the account server share no code, so the RPC between them is written twice (accounts/room-desk.ts, `RoomDesk`; rooms/env.ts, `RoomDeskService`). This holds the two shapes equal, and the two
-// wrangler.toml files to the names each side binds.
+// wrangler.toml files to the names each side binds. The same for the room server's call to the stats Worker (stats/ingest.ts, `Ingest.recordOnline`; rooms/env.ts, `StatsService`).
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -9,8 +9,12 @@ import type { BanNotice as AccountBan, ChatReportOut as AccountChatReport } from
 import type { ChatReportResult, RedeemedChat as AccountRedeemedChat, RoomDesk } from "../../accounts/room-desk.ts";
 import type { RoomWrite, WriteOutcome as AccountWriteOutcome } from "../../accounts/store-rooms.ts";
 import type { BanNotice } from "../../src/campaign/online/protocol/index.ts";
-import type { ChatReportOutcome, RoomDeskService } from "../../rooms/env.ts";
-import type { ChatReportOut, RedeemedChat, RoomRow, WriteOutcome } from "../../rooms/types.ts";
+import { MAX_MINUTES, MINUTES_STEP } from "../../rooms/ends.ts";
+import type { ChatReportOutcome, RoomDeskService, StatsService } from "../../rooms/env.ts";
+import { END_KINDS, type ChatReportOut, type OnlineEnd, type RedeemedChat, type RoomRow, type WriteOutcome } from "../../rooms/types.ts";
+import type { Ingest } from "../../stats/ingest.ts";
+import { MAX_ONLINE_MINUTES, MINUTES_STEP as STATS_MINUTES_STEP } from "../../stats/limits.ts";
+import { ONLINE_ENDS, type OnlineEnd as StatsOnlineEnd } from "../../stats/online.ts";
 import { targetPart } from "../accounts/config.ts";
 
 const read = (...parts: string[]) => readFileSync(path.resolve(import.meta.dirname, "..", "..", ...parts), "utf8");
@@ -35,6 +39,19 @@ describe("the room server's RPC to the account server", () => {
   });
 });
 
+describe("the room server's RPC to the stats Worker", () => {
+  it("sends the end Ingest checks, with its kinds and bounds", () => {
+    expectTypeOf<Parameters<StatsService["recordOnline"]>[0]>().toEqualTypeOf<OnlineEnd>();
+    // The stats Worker takes the end as unknown and checks it (stats/online.ts): the room sends the same fields.
+    expectTypeOf<keyof OnlineEnd>().toEqualTypeOf<keyof StatsOnlineEnd>();
+    expectTypeOf<Parameters<Ingest["recordOnline"]>[0]>().toBeUnknown();
+    expectTypeOf<Awaited<ReturnType<StatsService["recordOnline"]>>>().toEqualTypeOf<Awaited<ReturnType<Ingest["recordOnline"]>>>();
+    expectTypeOf<StatsOnlineEnd["end"]>().toEqualTypeOf<OnlineEnd["end"]>();
+    expect([...END_KINDS]).toEqual([...ONLINE_ENDS]);
+    expect([MINUTES_STEP, MAX_MINUTES]).toEqual([STATS_MINUTES_STEP, MAX_ONLINE_MINUTES]);
+  });
+});
+
 describe("rooms/wrangler.toml", () => {
   const toml = read("rooms", "wrangler.toml");
   const accounts = read("accounts", "wrangler.toml");
@@ -44,6 +61,13 @@ describe("rooms/wrangler.toml", () => {
   it("binds each target to the account server of its own target and its RoomDesk class", () => {
     expect(bound(targetPart(toml, "test"))).toEqual([nameOf(targetPart(accounts, "test")), "RoomDesk"]);
     expect(bound(targetPart(toml, "production"))).toEqual([/^\[env\.production\]\s*\nname\s*=\s*"([^"]+)"/m.exec(accounts)?.[1], "RoomDesk"]);
+  });
+
+  it("binds each target to the stats Worker of its own target and its Ingest class", () => {
+    const stats = read("stats", "wrangler.toml");
+    const statsBound = (part: string) => /binding\s*=\s*"STATS"\s*\nservice\s*=\s*"([^"]+)"\s*\nentrypoint\s*=\s*"([^"]+)"/.exec(part)?.slice(1);
+    expect(statsBound(targetPart(toml, "test"))).toEqual([nameOf(targetPart(stats, "test")), "Ingest"]);
+    expect(statsBound(targetPart(toml, "production"))).toEqual([/^\[env\.production\]\s*\nname\s*=\s*"([^"]+)"/m.exec(stats)?.[1], "Ingest"]);
   });
 
   it("names the Durable Object class the Worker exports, with a SQLite migration, for both targets", () => {

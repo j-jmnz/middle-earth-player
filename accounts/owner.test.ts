@@ -46,6 +46,8 @@ const read: OwnerStats = {
   ],
   games: [game],
   gamesTotal: 1,
+  online: [{ day: "2026-12-16", scenario: "passage-through-mirkwood", difficulty: "Normal", isPublic: true, end: "lost", cause: "threat", rounds: 7, minutes: 55 }],
+  onlineTotal: 1,
   totals: null,
 };
 

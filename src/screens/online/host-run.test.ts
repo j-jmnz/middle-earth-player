@@ -71,7 +71,7 @@ describe("startHosting", () => {
     const hosting = await host();
     await settle();
     const socket = FakeWebSocket.made[0]!;
-    expect(socket.url).toBe("wss://rooms.test/open?ticket=t-1&counts=1&phrases=1");
+    expect(socket.url).toBe("wss://rooms.test/open?ticket=t-1&counts=1&phrases=1&results=1");
     expect(storeOf(HOST_KEY)).not.toBeNull();
     socket.onopen?.();
     socket.onmessage?.({ data: JSON.stringify(joined) });

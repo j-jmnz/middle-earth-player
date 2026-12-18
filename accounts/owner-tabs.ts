@@ -1,8 +1,9 @@
-// The tabs of the owner's statistics page: the filter bar over every view but Devices, and the view each tab draws (owner-client.ts draws the open one again on every change). The views are
+// The tabs of the owner's statistics page: the filter bar over every view but Devices and Online, and the view each tab draws (owner-client.ts draws the open one again on every change). The views are
 // owner-charts.ts's and owner-tables.ts's. Bundled into the page's script (owner-client.generated.ts).
 import { devices, gamesTab, overview } from "./owner-charts.ts";
 import { choicesOf, playersLabel, RANGES, type OwnerFilter } from "./owner-model.ts";
 import { capital, NO_FILTER, type View } from "./owner-state.ts";
+import { online } from "./owner-online.ts";
 import { enemies, feats, heroes, lineups, recent, scenarios } from "./owner-tables.ts";
 import { h, num, picker, segmented } from "./owner-view.ts";
 
@@ -55,4 +56,21 @@ export function filterBar(view: View): HTMLElement {
   );
 }
 
-export const RENDER: Record<string, (view: View) => HTMLElement[]> = { overview, devices, games: gamesTab, scenarios, heroes, lineups, enemies, feats, recent };
+/** The bar over the open tab: a note on Devices, the range alone on Online (the room tells no game row's other fields), and the whole filter on the rest. */
+export function barOf(view: View): HTMLElement {
+  if (view.state.tab === "devices") return h("p", { class: "note", text: "The filter does not apply to devices: the count signal names no game." });
+  if (view.state.tab !== "online") return filterBar(view);
+  const range = (value: string) => {
+    view.state.filter = { ...view.state.filter, range: value };
+    view.state.shown = {};
+    view.redraw();
+  };
+  return h(
+    "div",
+    { class: "filters" },
+    segmented("Range", RANGES.map((value): [string, string] => [value, value === "all" ? "All" : `${value} days`]), view.state.filter.range, range),
+    h("span", { class: "match", text: "Only the range applies to online games." }),
+  );
+}
+
+export const RENDER: Record<string, (view: View) => HTMLElement[]> = { overview, devices, games: gamesTab, scenarios, heroes, lineups, enemies, feats, recent, online };

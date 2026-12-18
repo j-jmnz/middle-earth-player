@@ -26,14 +26,21 @@ const withoutTalk = (view: RoomView): RoomView => {
   return rest;
 };
 
-const viewOf = (message: ServerMessage, seat: Seat | null, hides: boolean, counts: boolean, phrases: boolean): ServerMessage => {
+// A client built before the results does not know `results`: it gets none, and so sends no `result` (rooms/ends.ts).
+const withoutResults = (view: RoomView): RoomView => {
+  const { results: _results, ...rest } = view;
+  return rest;
+};
+
+const viewOf = (message: ServerMessage, seat: Seat | null, hides: boolean, counts: boolean, phrases: boolean, results: boolean): ServerMessage => {
   if (message.type !== "room" && message.type !== "joined") return message;
   const named = seat !== null ? message.room : withoutNames(message.room);
   const counted = counts ? named : withoutCount(named);
-  return { ...message, room: phrases ? thanksFor(counted, seat, hides) : withoutTalk(counted) };
+  const told = results ? counted : withoutResults(counted);
+  return { ...message, room: phrases ? thanksFor(told, seat, hides) : withoutTalk(told) };
 };
 
-/** The effects with every picture of the room split: the seats get the list of spectators, everyone else gets the picture without it, a client that did not ask for the count gets the picture without `dealAt`, one that did not ask for the phrases gets it without `talk` and `after`, and each audience reads the thanks it may. */
+/** The effects with every picture of the room split: the seats get the list of spectators, everyone else gets the picture without it, a client that did not ask for the count gets the picture without `dealAt`, one that did not ask for the phrases gets it without `talk` and `after`, one that did not ask for the results gets it without `results`, and each audience reads the thanks it may. */
 export function forAudience(effects: Effect[], room: RoomState): Effect[] {
   return effects.flatMap((effect): Effect[] => {
     if (effect.type !== "send" || (effect.message.type !== "room" && effect.message.type !== "joined")) return [effect];
@@ -43,10 +50,10 @@ export function forAudience(effects: Effect[], room: RoomState): Effect[] {
       const live = connection?.stage === "live" ? connection : null;
       const seat = live?.seat ?? null;
       const hides = seat !== null && room.head?.seats[seat]?.chat?.hides === true;
-      const key = `${seat ?? "o"}${hides ? "h" : "v"}${live?.counts === true ? "c" : "n"}${live?.phrases === true ? "p" : "n"}`;
+      const key = `${seat ?? "o"}${hides ? "h" : "v"}${live?.counts === true ? "c" : "n"}${live?.phrases === true ? "p" : "n"}${live?.results === true ? "r" : "n"}`;
       const held = groups.get(key);
       groups.set(key, { to: [...(held?.to ?? []), socket], seat, hides });
     }
-    return [...groups].map(([key, group]) => ({ ...effect, to: group.to, message: viewOf(effect.message, group.seat, group.hides, key[2] === "c", key[3] === "p") }));
+    return [...groups].map(([key, group]) => ({ ...effect, to: group.to, message: viewOf(effect.message, group.seat, group.hides, key[2] === "c", key[3] === "p", key[4] === "r") }));
   });
 }

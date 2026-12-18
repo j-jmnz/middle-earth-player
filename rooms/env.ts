@@ -1,7 +1,7 @@
 // The Worker's bindings and the part of the runtime the shell uses (docs/architecture.md, Room server, The shell). The types are written here because no Workers types package is a dependency; the tests in
 // workerd run the real runtime, and the Node tests give the storage a `node:sqlite` stand-in.
 import type { BanNotice } from "../src/campaign/online/protocol/index.ts";
-import type { ChatReportOut, ReportOutcome, Redeemed, RoomRow, WriteOutcome } from "./types.ts";
+import type { ChatReportOut, OnlineEnd, ReportOutcome, Redeemed, RoomRow, WriteOutcome } from "./types.ts";
 
 /** The account server's RPC entrypoint (accounts/room-desk.ts, `RoomDesk`), bound by name in wrangler.toml. scripts/rooms/contract.test.ts holds the shapes equal. */
 export interface RoomDeskService {
@@ -19,6 +19,12 @@ export interface RoomDeskService {
 }
 
 export type ChatReportOutcome = { ok: true } | { ok: false; reason: "unknown_player" | "rate_limited" | "too_big" };
+
+/** The stats server's RPC entrypoint (stats/ingest.ts, `Ingest`), bound by name in wrangler.toml. scripts/rooms/contract.test.ts holds the shapes equal. */
+export interface StatsService {
+  /** Keeps one dealt game's end (rooms/ends.ts). */
+  recordOnline(end: OnlineEnd): Promise<{ stored: boolean }>;
+}
 
 export interface AnalyticsDataset {
   writeDataPoint(point: { blobs?: string[]; doubles?: number[]; indexes?: string[] }): void;
@@ -65,6 +71,8 @@ export interface Env {
   DESK: RoomDeskService;
   /** Absent in local tests; the room then counts nothing. */
   ANALYTICS?: AnalyticsDataset;
+  /** Absent in local tests; the room then tells no game's end. */
+  STATS?: StatsService;
   /** The browser origins of the app, comma separated. A request with no `Origin`, or with the Worker's own (a phone app), is allowed. */
   ALLOWED_ORIGINS: string;
 }

@@ -28,6 +28,6 @@ export function dealNow(room: RoomState, now: number): Result {
   const [first, second] = room.decks;
   if (!head || first === null || second === null) return result(room);
   const { dealAt: _gone, ...rest } = head;
-  const next = { ...room, head: { ...rest, phase: "playing" as const, lastMove: now, hostAwaySince: null } };
+  const next = { ...room, head: { ...rest, phase: "playing" as const, lastMove: now, hostAwaySince: null, dealtAt: now } };
   return result(next, send(allSockets(next), roomMessage(next, next.head!)), send(allSockets(next), { type: "dealt", deal: { decks: [first, second], seed: head.seed } }));
 }

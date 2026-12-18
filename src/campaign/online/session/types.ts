@@ -123,6 +123,8 @@ export interface Session {
   mismatchAt: number | null;
   /** The newer client's report was sent. */
   reported: boolean;
+  /** The game's result was sent to the room (`result.ts`): a session tells it once. */
+  resultSent: boolean;
   repair: RepairState | null;
   /** The state a host sent and waits to take as its start, until the room says the repair is done. */
   copySent: Base | null;

@@ -10,6 +10,7 @@ import { onSignal } from "./signals.ts";
 import { hello, onContinue, onIntent, onOption, onRemoveSpectator, onReply, onResign, onUndo } from "./moves.ts";
 import { onServerMessage } from "./messages.ts";
 import { reportMessage, reportTooLarge } from "./report.ts";
+import { resultMessage } from "./result.ts";
 import { emptySession, fault, heldOf, sessionFromCopy } from "./table.ts";
 import { STALL_MS, type Draft, type Input, type Result, type Session, type SessionConfig } from "./types.ts";
 
@@ -94,7 +95,7 @@ function route(s: Session, input: Input, now: number): Draft {
   }
 }
 
-/** What follows whatever the input was: the digests, the answers and the reports that wait for an up-to-date table, then the table to show and the copy to keep. */
+/** What follows whatever the input was: the digests, the answers and the reports that wait for an up-to-date table, then the table to show, the game's result for the room and the copy to keep. */
 function conclude(before: Session, made: Draft, now: number): Result {
   const settled = settle(made, now);
   const effects = [...settled.effects];
@@ -102,6 +103,12 @@ function conclude(before: Session, made: Draft, now: number): Result {
   const shown = pending && !pending.dropped && pending.after ? pending.after : settled.session.confirmed;
   let session: Session = { ...settled.session, shown, held: settled.session.held !== null && settled.session.applied > settled.session.held ? null : settled.session.held };
   if (shown && (shown !== before.shown || settled.moves.length > 0)) effects.push({ type: "show", state: shown, moves: settled.moves });
+  // A table the log ended tells the room how, once (`result.ts`).
+  const told = resultMessage(session);
+  if (told) {
+    effects.push({ type: "send", message: told });
+    session = { ...session, resultSent: true };
+  }
   const moved = session.applied !== before.applied || session.base !== before.base || session.deal !== before.deal || session.setFrom !== before.setFrom;
   const copy = moved && !session.rebuilding ? copyOf(session) : null;
   if (copy) effects.push({ type: "save", copy });

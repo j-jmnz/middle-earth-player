@@ -1,6 +1,6 @@
 // The room's state, inputs and effects (docs/architecture.md, Room server, The pure room). `step` (step.ts) takes a state and an input and returns a new state and a list of effects; the Durable Object
 // (shell.ts) applies them. Nothing here is changed after it is built: a step makes new objects, as the engine's reducer does.
-import type { BanNotice, Base, NextPick, Thanks, ChatEntry, ChatReport, CloseReason, Deal, Entry, Face, FaultReportMessage, Json, OpenSpec, Options, ProposalWhat, Seat, ServerMessage, Stamp, StopReason } from "../src/campaign/online/protocol/index.ts";
+import type { BanNotice, Base, GameResult, NextPick, Thanks, ChatEntry, ChatReport, CloseReason, Deal, Entry, Face, FaultReportMessage, Json, OpenSpec, Options, ProposalWhat, Seat, ServerMessage, Stamp, StopReason } from "../src/campaign/online/protocol/index.ts";
 
 /** One digest a seat reported for a number. */
 export type Digest = { online: string; table: number } | { refused: true };
@@ -91,13 +91,19 @@ export interface Head {
   unwatched?: readonly string[];
   /** The id of the last chat line (rooms/chat.ts): ids count up and never repeat in a table. */
   chatSeq?: number;
+  /** When the room dealt (rooms/count.ts), for the play time of the game's end (rooms/ends.ts). Absent before the deal, and in a head stored before the ends were counted. */
+  dealtAt?: number;
+  /** How the game ended on the first seat that said so (the `result` message), kept until the end is told. */
+  result?: GameResult;
+  /** The game's end went to the stats server (rooms/ends.ts): a room tells one end, the first. */
+  told?: true;
 }
 
 /** A connection (a socket). It is also the socket's attachment: it survives a sleep, and holds no more than a seat and a public id once the ticket was answered. */
 export type Connection =
-  | { stage: "new"; ticket: string; code: string; seed: number | null; since: number; counts?: boolean; phrases?: boolean }
-  | { stage: "asked"; code: string; seed: number | null; open: OpenSpec | null; since: number; counts?: boolean; phrases?: boolean }
-  | { stage: "live"; publicId: string; seat: Seat | null; synced: boolean; /** The client reads `RoomView.dealAt` (it asked with `counts=1`); an older client gets a picture without it. */ counts?: boolean; /** The client reads the fixed phrases and `RoomView.talk` (it asked with `phrases=1`); an older client is sent none of them. */ phrases?: boolean; /** A spectator's display name, for the list the seats read; a seat's is in the seat list. */ name?: string };
+  | { stage: "new"; ticket: string; code: string; seed: number | null; since: number; counts?: boolean; phrases?: boolean; results?: boolean }
+  | { stage: "asked"; code: string; seed: number | null; open: OpenSpec | null; since: number; counts?: boolean; phrases?: boolean; results?: boolean }
+  | { stage: "live"; publicId: string; seat: Seat | null; synced: boolean; /** The client reads `RoomView.dealAt` (it asked with `counts=1`); an older client gets a picture without it. */ counts?: boolean; /** The client reads the fixed phrases and `RoomView.talk` (it asked with `phrases=1`); an older client is sent none of them. */ phrases?: boolean; /** The client tells the room how its game ended (it asked with `results=1`, and reads `RoomView.results`); an older client gets a picture without it. */ results?: boolean; /** A spectator's display name, for the list the seats read; a seat's is in the seat list. */ name?: string };
 export type LiveConnection = Extract<Connection, { stage: "live" }>;
 
 /** The messages of one kind that one socket sent in the current window. */
@@ -143,7 +149,7 @@ export type ReportOutcome = { ok: true } | { ok: false; reason: "unknown_player"
 
 export type RoomInput =
   /** A socket was accepted. The Worker checked the `Origin`. `seed` is set only on a request that opens a room. */
-  | { type: "connect"; socket: string; ticket: string; code: string; seed: number | null; /** The client asked with `counts=1` (it reads `RoomView.dealAt`). */ counts?: boolean; /** The client asked with `phrases=1` (it reads the fixed phrases and `RoomView.talk`). */ phrases?: boolean }
+  | { type: "connect"; socket: string; ticket: string; code: string; seed: number | null; /** The client asked with `counts=1` (it reads `RoomView.dealAt`). */ counts?: boolean; /** The client asked with `phrases=1` (it reads the fixed phrases and `RoomView.talk`). */ phrases?: boolean; /** The client asked with `results=1` (it sends `result`, rooms/ends.ts). */ results?: boolean }
   /** A text message of a socket, unread. */
   | { type: "message"; socket: string; text: string }
   /** The account server's answer to the ticket of `socket`. */
@@ -213,7 +219,25 @@ export type Effect =
   | { type: "chatCheck"; publicId: string }
   /** A seat's report of the other seat, read from the room's own buffer, for the account server to store and post (accounts/room-desk.ts, `reportChat`). */
   | { type: "chatReport"; report: ChatReportOut }
-  | { type: "count"; metric: Metric };
+  | { type: "count"; metric: Metric }
+  /** How a dealt game ended, for the stats server (rooms/ends.ts; stats/online.ts, `recordOnline`). */
+  | { type: "end"; end: OnlineEnd };
+
+/** The ways a dealt game ends, as the room sees them: a seat said it was won or lost, the players agreed to resign, the table stopped on a difference, a seat was given up and the other player took it or ended the game, or the room was deleted after its last move with none of these. */
+export const END_KINDS = ["won", "lost", "resigned", "stopped", "taken", "ended", "abandoned"] as const;
+export type EndKind = (typeof END_KINDS)[number];
+
+/** One dealt game's end as the stats server keeps it: no room code, no account and no time of day. `minutes` is the time from the deal, rounded to five; `cause` and `rounds` come with a seat's result only. */
+export interface OnlineEnd {
+  day: string;
+  scenarioId: string;
+  difficulty: string | null;
+  isPublic: boolean;
+  end: EndKind;
+  cause: string | null;
+  rounds: number | null;
+  minutes: number | null;
+}
 
 /** A chat report as the room hands it on: the room's own facts, never the reporter's client's. `messages` holds the picked lines and up to `REPORT_CONTEXT` lines before the first of them, oldest first. */
 export interface ChatReportOut {

@@ -3,8 +3,9 @@
 #
 # Bindings: ROOM, the Durable Object class of one room (SQLite storage, so the migration names it in new_sqlite_classes); DESK, the service binding to the account server's `RoomDesk` entrypoint (accounts/room-desk.ts),
 # which redeems a ticket and keeps the table of rooms; ANALYTICS, Workers Analytics Engine, where the room counts rooms opened, differences, void numbers, refused intents and repairs as numbers with no id
-# (rooms/counts.ts). A binding is not inherited by an environment, so each target names its own. No secret: the account server is reached by a service binding, and nothing here is a key.
-# Deploy the account server before this one: a binding to a Worker that does not exist fails the deploy. The account server does not bind this Worker, so two Workers never bind each other: a ban placed during a game
+# (rooms/counts.ts); STATS, the service binding to the stats Worker's `Ingest` entrypoint (stats/ingest.ts), each target to the stats Worker of its own target, where the room tells how each dealt game ended with no
+# id (rooms/ends.ts). A binding is not inherited by an environment, so each target names its own. No secret: the account server is reached by a service binding, and nothing here is a key.
+# Deploy the account server and the stats Worker before this one: a binding to a Worker that does not exist fails the deploy. The account server does not bind this Worker, so two Workers never bind each other: a ban placed during a game
 # reaches the room because the room asks the account server (rooms/chat.ts, `CHAT_CHECK_MS`), and `RoomHost.closeAccount` (rooms/rpc.ts) stays unused until a lookup of a player's rooms by public id exists.
 name = "middle-earth-rooms"
 main = "worker.ts"
@@ -29,6 +30,11 @@ new_sqlite_classes = ["RoomObject"]
 binding = "DESK"
 service = "middle-earth-accounts"
 entrypoint = "RoomDesk"
+
+[[services]]
+binding = "STATS"
+service = "middle-earth-stats"
+entrypoint = "Ingest"
 
 [[analytics_engine_datasets]]
 binding = "ANALYTICS"
@@ -63,6 +69,12 @@ new_sqlite_classes = ["RoomObject"]
 binding = "DESK"
 service = "ringsplayer-accounts"
 entrypoint = "RoomDesk"
+
+# The permanent stats Worker (stats/wrangler.toml, `[env.production]` name).
+[[env.production.services]]
+binding = "STATS"
+service = "ringsplayer-stats"
+entrypoint = "Ingest"
 
 [[env.production.analytics_engine_datasets]]
 binding = "ANALYTICS"

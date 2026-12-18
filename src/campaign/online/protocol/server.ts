@@ -83,6 +83,8 @@ export const RoomViewSchema = z.strictObject({
   talk: z.strictObject({ reads: z.array(z.boolean()).max(2), free: z.array(z.boolean()).max(2) }).optional(),
   /** What the table says after the game (`after.ts`): present only in a picture for a client that asked with `phrases=1`, and then always, so its presence says the room reads `pick` and `thank`. `pick` is the choice of the seat that opened the next table. `thanks` is by the seat that gave it (null: none); a seat reads its own and the other's unless it hides the other, a spectator reads none. */
   after: z.strictObject({ pick: NextPickSchema.optional(), thanks: z.array(ThanksSchema.nullable()).max(2) }).optional(),
+  /** True in a picture for a client that asked with `results=1`, and then always: its presence says the room reads `result`. Absent for any other client. */
+  results: z.literal(true).optional(),
 });
 export type RoomView = z.infer<typeof RoomViewSchema>;
 

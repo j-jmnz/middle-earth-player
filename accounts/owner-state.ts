@@ -28,6 +28,7 @@ export const TABS: readonly [id: string, label: string][] = [
   ["enemies", "Enemies"],
   ["feats", "Feats"],
   ["recent", "Recent games"],
+  ["online", "Online"],
 ];
 
 export const PERIODS = ["day", "week", "month"] as const;

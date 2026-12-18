@@ -20,6 +20,8 @@ export const MAX_THREAT = 100;
 export const SCORE_RANGE = { min: -200, max: 5000 } as const;
 /** The longest game, in minutes of the table on screen. */
 export const MAX_MINUTES = 2880;
+/** The longest online game, in minutes from the deal to its end: a room is deleted 30 days after its last move, so a game can last longer than one sitting. */
+export const MAX_ONLINE_MINUTES = 60 * 24 * 60;
 /** Minutes are rounded to this step before they leave the device. */
 export const MINUTES_STEP = 5;
 /** The highest engine version a row may name. */

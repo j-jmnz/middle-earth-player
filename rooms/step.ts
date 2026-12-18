@@ -2,6 +2,7 @@
 // I/O: the shell passes the time, and a seed and a code for a request that opens a room. The effects come back in the order the shell applies them: every store first, then the rest as the handlers made them.
 import { onChatBan } from "./chat.ts";
 import { withCount } from "./count.ts";
+import { endOfStep, tell } from "./ends.ts";
 import { forAudience } from "./audience.ts";
 import { onMessage } from "./messages.ts";
 import { onAccount, onClosed, onRowAnswer, onTicket, connect } from "./join.ts";
@@ -15,7 +16,7 @@ export { EMPTY_ROOM } from "./types.ts";
 function route(room: RoomState, input: RoomInput, now: number): Result {
   switch (input.type) {
     case "connect":
-      return connect(room, input.socket, input.ticket, input.code, input.seed, now, { counts: input.counts === true, phrases: input.phrases === true });
+      return connect(room, input.socket, input.ticket, input.code, input.seed, now, { counts: input.counts === true, phrases: input.phrases === true, results: input.results === true });
     case "message":
       return onMessage(room, input.socket, input.text, now);
     case "ticket":
@@ -33,14 +34,16 @@ function route(room: RoomState, input: RoomInput, now: number): Result {
   }
 }
 
-/** What follows from the new state whatever the input was: the head stored when it changed, the room's row written when it changed, the alarm set for the nearest deadline (the last move moves it at most once an hour), and the stores first. */
+/** What follows from the new state whatever the input was: the game's end told when the step ended it, the head stored when it changed, the room's row written when it changed, the alarm set for the nearest deadline (the last move moves it at most once an hour), and the stores first. */
 function finish(before: RoomState, out: Result, now: number): Result {
   // The count follows who is connected too: a seat whose last socket closed cancels it, and a seat that came back with both Ready marks still set starts it again. The seats are told when the stamp changed (a close sends only the presence).
   const counted = withCount(out.room, now);
   const recount = counted.head?.dealAt !== out.room.head?.dealAt && counted.head ? send(allSockets(counted), roomMessage(counted, counted.head)) : [];
-  const next = markSeatsAway(markHostAway(counted, now), now);
+  // A step that ended the game (a seat's result, an agreed resign, a stop) tells the end once (rooms/ends.ts).
+  const told = tell(markSeatsAway(markHostAway(counted, now), now), endOfStep(before.head, counted.head, now));
+  const next = told.room;
   const ops: StoreOp[] = out.effects.flatMap((effect) => (effect.type === "store" ? effect.ops : []));
-  const rest: Effect[] = forAudience([...out.effects, ...recount].filter((effect) => effect.type !== "store"), next);
+  const rest: Effect[] = forAudience([...out.effects, ...recount, ...told.effects].filter((effect) => effect.type !== "store"), next);
   const wiped = ops.some((op) => op.op === "wipe");
   if (!wiped && next.head && next.head.phase !== "opening" && next.head !== before.head) ops.push({ op: "head", head: next.head });
   const row = rowOf(next);

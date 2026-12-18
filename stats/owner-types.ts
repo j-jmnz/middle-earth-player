@@ -37,6 +37,19 @@ export interface OwnerGame {
   feats: string[];
 }
 
+/** One dealt online game's end (stats/online.ts): no room code, account or time of day. */
+export interface OwnerOnline {
+  day: string;
+  scenario: string;
+  difficulty: string | null;
+  isPublic: boolean;
+  /** won, lost, resigned, stopped, taken, ended or abandoned (stats/online.ts, `ONLINE_ENDS`). */
+  end: string;
+  cause: string | null;
+  rounds: number | null;
+  minutes: number | null;
+}
+
 export interface OwnerStats {
   /** When the stats Worker read this. */
   readAt: number;
@@ -45,6 +58,9 @@ export interface OwnerStats {
   /** The newest OWNER_GAMES games, newest first, and how many are stored in all. */
   games: OwnerGame[];
   gamesTotal: number;
+  /** The newest OWNER_GAMES online game ends, newest first, and how many are stored in all. */
+  online: OwnerOnline[];
+  onlineTotal: number;
   /** The document `GET /totals` answers, or null before the daily job's first run. */
   totals: Totals | null;
 }

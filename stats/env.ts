@@ -14,7 +14,7 @@ export interface D1Db {
 }
 
 export interface Env {
-  /** The D1 database (`games` and its child tables, `signals`, `totals`: migrations/). */
+  /** The D1 database (`games` and its child tables, `signals`, `totals`, `online_games`: migrations/). */
   DB: D1Db;
   /** The one browser origin CORS allows besides the desktop app's: the web app's. */
   WEB_ORIGIN: string;

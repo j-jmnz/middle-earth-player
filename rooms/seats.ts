@@ -37,23 +37,23 @@ export function onTakeSeat({ room, head, socket, conn, now }: Ctx): Result {
   const away = head.seats[other]?.awaySince ?? null;
   const absent = !seatConnected(room, other) && away !== null && now - away >= ABSENT_SEAT_MS;
   if (head.given !== other && !absent) return refuse(room, socket, "not_absent");
-  return destroy(room, "taken");
+  return destroy(room, "taken", now);
 }
 
 /** The player who was given a seat ends the game instead of going on. */
-export function onEndTable({ room, head, socket, conn }: Ctx): Result {
+export function onEndTable({ room, head, socket, conn, now }: Ctx): Result {
   if (conn.seat === null) return refuse(room, socket, "spectator");
   if (head.given === undefined || head.given === conn.seat) return refuse(room, socket, "not_allowed");
-  return destroy(room, "ended");
+  return destroy(room, "ended", now);
 }
 
 /** A seat of a stopped table says it went on alone. Both seats saying it closes the room. */
-export function onContinueAlone({ room, head, socket, conn }: Ctx): Result {
+export function onContinueAlone({ room, head, socket, conn, now }: Ctx): Result {
   if (conn.seat === null) return refuse(room, socket, "spectator");
   if (head.stopped === null) return refuse(room, socket, "not_stopped");
   const alone = head.alone ?? [];
   if (alone.includes(conn.seat)) return refuse(room, socket, "no_change");
   const next = [...alone, conn.seat];
-  if (next.length === 2) return destroy(room, "closed");
+  if (next.length === 2) return destroy(room, "closed", now);
   return result(withHead(room, { alone: next }));
 }

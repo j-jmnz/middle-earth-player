@@ -2,6 +2,7 @@
 // with its row on the account server. One alarm serves both: it is set for the nearest deadline and, when it rings early, set again.
 import { PENDING_SOCKET_MS, ROOM_LIFETIME_MS, WAITING_ROOM_MS, type CloseReason } from "../src/campaign/online/protocol/index.ts";
 import { bothReady, dealNow, withCount } from "./count.ts";
+import { endOfClose } from "./ends.ts";
 import { dropSocket } from "./join.ts";
 import { result } from "./out.ts";
 import { EMPTY_ROOM, type Effect, type Result, type RoomState } from "./types.ts";
@@ -60,9 +61,10 @@ function dropStale(room: RoomState, now: number): Result {
   return result(state, effects);
 }
 
-/** Closes every socket, forgets everything the room stored and deletes its row. */
-export function destroy(room: RoomState, reason: CloseReason): Result {
+/** Closes every socket, forgets everything the room stored and deletes its row. A game in play whose end was not told tells it now (`endOfClose`): `now` is the time of the close. */
+export function destroy(room: RoomState, reason: CloseReason, now: number): Result {
   const code = room.head?.code;
+  const end = endOfClose(room.head, reason, now);
   let state = room;
   const effects: Effect[] = [];
   for (const socket of Object.keys(room.connections)) {
@@ -70,15 +72,15 @@ export function destroy(room: RoomState, reason: CloseReason): Result {
     state = closed.room;
     effects.push(...closed.effects);
   }
-  return result({ ...EMPTY_ROOM, connections: state.connections }, effects, [{ type: "store", ops: [{ op: "wipe" }] }], code ? [{ type: "deleteRow", code }] : []);
+  return result({ ...EMPTY_ROOM, connections: state.connections }, effects, [{ type: "store", ops: [{ op: "wipe" }] }], code ? [{ type: "deleteRow", code }] : [], end ? [{ type: "end", end }] : []);
 }
 
 export function onAlarm(room: RoomState, now: number): Result {
   const head = room.head;
   const stale = dropStale({ ...room, alarmAt: null }, now);
   if (!head || head.phase === "opening") return stale;
-  if (head.phase === "lobby" && head.hostAwaySince !== null && !seatConnected(room, 0) && now >= head.hostAwaySince + WAITING_ROOM_MS) return destroy(stale.room, "closed");
-  if (now >= head.lastMove + ROOM_LIFETIME_MS) return destroy(stale.room, "expired");
+  if (head.phase === "lobby" && head.hostAwaySince !== null && !seatConnected(room, 0) && now >= head.hostAwaySince + WAITING_ROOM_MS) return destroy(stale.room, "closed", now);
+  if (now >= head.lastMove + ROOM_LIFETIME_MS) return destroy(stale.room, "expired", now);
   // The count ran out with both seats still ready and connected: deal. A stamp left with a seat not ready or not connected is cleared, so the alarm does not ring for it again.
   if (head.phase === "lobby" && head.dealAt != null && now >= head.dealAt) {
     if (!bothReady(stale.room)) return { room: withCount(stale.room, now), effects: stale.effects };
