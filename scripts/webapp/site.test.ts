@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
@@ -68,6 +69,14 @@ describe("what the web app adds to the export for Cloudflare", () => {
     expect(tagged).not.toMatch(/online\/|code/i);
     expect(withInviteCard(tagged)).toBe(tagged);
     expect(withInviteCard("no head")).toBe("no head");
+  });
+
+  it("loads in plain Node, as the release's web app build runs it", () => {
+    // Vitest resolves an import with no extension and a folder import; Node does not, and the release's build failed on one (src/ui/words).
+    const code = 'const { withInviteCard } = await import("./scripts/webapp/site.ts"); console.log(withInviteCard("<head></head>").includes("og:title"));';
+    const run = spawnSync(process.execPath, ["--disable-warning=ExperimentalWarning", "--input-type=module", "-e", code], { cwd: new URL("../..", import.meta.url), encoding: "utf8" });
+    expect(run.stderr).toBe("");
+    expect(run.stdout.trim()).toBe("true");
   });
 
   it("links the manifest and sets the theme colour in each page", () => {

@@ -7,7 +7,7 @@ import { palette } from "../../src/screens/kit/palette.js";
 import { OFFLINE_LIST_FILE, WORKER_FILE } from "../../src/ui/web/offline-cache.ts";
 import { PAGE_CACHE } from "../../webapp/routes.ts";
 import { ASSET_LINKS_FILE, LANGUAGE_FILES_FILE } from "../../webapp/sw/kinds.ts";
-import { inviteCard } from "../../src/screens/online/invite/words.ts";
+import { messages as onlineRoomWords } from "../../src/ui/words/messages/en/online-rooms.ts";
 
 /** The room server (rooms/, docs/architecture.md, Room server): the web app's WebSocket to an online table. The address is the desktop policy's (one definition), re-exported here for the web build's policy and its test. */
 export { ROOMS_SITE };
@@ -162,6 +162,16 @@ export function withHomeScreenTags(html: string): string {
 /** The export's file of the invite link's route (`/online/<code>`). */
 export const INVITE_PAGE_FILE = "online/[code].html";
 
+/**
+ * A plain English menu word of the online rooms' catalogue, read from its compiled messages. The build runs in plain Node, which cannot load the menu words' table (src/ui/words, whose imports
+ * name no extension so that Metro picks a phone's file), and the static page has one language, English.
+ */
+function englishWord(key: string): string {
+  const word = (onlineRoomWords as Record<string, unknown>)[key];
+  if (!Array.isArray(word) || word.length !== 1 || typeof word[0] !== "string") throw new Error(`${key} is not a plain message in the English online-rooms catalogue`);
+  return word[0];
+}
+
 const escapeAttribute = (text: string): string => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 /**
@@ -170,8 +180,8 @@ const escapeAttribute = (text: string): string => text.replace(/&/g, "&amp;").re
  */
 export function withInviteCard(html: string): string {
   if (html.includes('property="og:title"') || !html.includes("</head>")) return html;
-  const title = escapeAttribute(inviteCard().title);
-  const text = escapeAttribute(inviteCard().text);
+  const title = escapeAttribute(englishWord("onInInviteCardTitle"));
+  const text = escapeAttribute(englishWord("onInInviteCardText"));
   const tags = [
     '<meta property="og:type" content="website"/>',
     `<meta property="og:site_name" content="Middle-Earth Player"/>`,

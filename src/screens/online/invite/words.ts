@@ -8,6 +8,3 @@ export const satTitle = (name: string, w: Words = wordsNow()): string => w.onInS
 export const satBody = (name: string, scenario: string, w: Words = wordsNow()): string => w.onInSatBody({ name, scenario });
 /** The wrong-code limit's line: how long the player waits before the next try, in whole minutes. */
 export const joinLimited = (seconds: number, w: Words = wordsNow()): string => w.onInJoinLimited({ minutes: Math.max(1, Math.ceil(seconds / 60)) });
-
-/** The title and the description of the card a pasted invite link shows. The page is static, so they do not name the table (scripts/webapp/site.ts, `withInviteCard`). */
-export const inviteCard = (w: Words = wordsNow()): { title: string; text: string } => ({ title: w.onInInviteCardTitle, text: w.onInInviteCardText });

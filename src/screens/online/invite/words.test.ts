@@ -1,7 +1,7 @@
 // The words of the invite section and the card a pasted link shows: one sentence with the host, the scenario and the difficulty, then the link.
 import { describe, expect, it } from "vitest";
 
-import { inviteCard, inviteMessage, inviteSentence, satBody, satTitle } from "./words";
+import { inviteMessage, inviteSentence, satBody, satTitle } from "./words";
 import { wordsNow } from "../../../ui/words";
 
 describe("the invite's message", () => {
@@ -10,11 +10,6 @@ describe("the invite's message", () => {
     expect(sentence).toBe("Frodo invites you to play Passage Through Mirkwood on Normal difficulty in Middle-Earth Player.");
     expect(sentence.match(/\./g)).toHaveLength(1);
     expect(inviteMessage("Frodo", "Passage Through Mirkwood", "Normal", "https://ringsplayer.app/online/abc", wordsNow())).toBe(`${sentence}\nhttps://ringsplayer.app/online/abc`);
-  });
-
-  it("gives the card of a pasted link a title and a description that name no table", () => {
-    expect(inviteCard().title).toBe("You are invited to a table");
-    expect(inviteCard().text.length).toBeGreaterThan(0);
   });
 });
 
