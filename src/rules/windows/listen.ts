@@ -3,7 +3,7 @@ import type { Effect, PickSpec } from "../../catalog/boundary.ts";
 import { effectWithId, recordsOf } from "../../catalog/effect-index.ts";
 
 import { effectCause, type Cause } from "../core/cause.ts";
-import { textBlank } from "../families/attachments/hold.ts";
+import { LEAVING_EVENTS, textBlank } from "../families/attachments/hold.ts";
 import { triggerHears } from "../families/play/hooks.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
 import { matchesPick } from "../interpret/pick.ts";
@@ -95,10 +95,9 @@ export function subjectLeftPlayOf(state: ScenarioState, event: GameEvent, effect
 
 // Whether the listener's text box is blank for this event. A card's own ability that hears it leave play reads the text box as it left, though what blanked it left with it (`leftBlank`, noted by
 // noteLeavingBlank): Thrór's Key's blank "doesn't end until after the attached location is discarded" (ruling 3.060), however long the explored location's Forced effects wait (a stage that completes in the same resolution).
-// Only the events of its leaving read the note: a later event about the card out of play reads it as it is then.
-const LEAVING: ReadonlySet<GameEvent["trigger"]> = new Set(["leftPlay", "activeExplored", "locationExplored", "placedUnder", "enemyDestroyed", "characterDestroyed", "leftStagingArea"]);
+// Only the events of its leaving read the note (LEAVING_EVENTS): a later event about the card out of play reads it as it is then.
 function blankAsHeard(state: ScenarioState, effect: Effect, listener: CardInstance, event: GameEvent, ctx: ReduceContext): boolean {
-  if (listener.leftBlank === true && !inPlay(listener.zone) && LEAVING.has(event.trigger) && hearsFromAnywhere(effect, listener, event)) return true;
+  if (listener.leftBlank === true && !inPlay(listener.zone) && LEAVING_EVENTS.has(event.trigger) && hearsFromAnywhere(effect, listener, event)) return true;
   return textBlank(state, listener.id, ctx.cards);
 }
 

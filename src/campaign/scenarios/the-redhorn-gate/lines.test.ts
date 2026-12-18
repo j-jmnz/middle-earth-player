@@ -14,8 +14,7 @@ import { victoryPointsOf } from "../../../rules/core/printed-stat.ts";
 import { legalIntents, type PlayerIntent } from "../../../rules/engine/reduce.ts";
 import { play } from "../../../../test/harness/card-spec-play.ts";
 import { announce, answer, attack, endRound, reveal, travel, type Act, type Row } from "../../../../test/harness/card-spec.ts";
-import { finish, idOf, idsOf, opening, resolveRecords, revealFromTop, send, start, tableFromLayout, type Layout, type Run } from "../../../../test/harness/scene-kit.ts";
-import { keyOf, questOnto, revealPlain, revealUnderKey, THRORS_KEY } from "../../../../test/harness/thrors-key.ts";
+import { finish, idOf, idsOf, keyOf, opening, questOnto, resolveRecords, revealFromTop, revealPlain, revealUnderKey, send, start, tableFromLayout, THRORS_KEY, type Layout, type Run } from "../../../../test/harness/scene-kit.ts";
 
 const SCENARIO = "the-redhorn-gate";
 const table = (layout: Layout) => tableFromLayout(SCENARIO, layout);

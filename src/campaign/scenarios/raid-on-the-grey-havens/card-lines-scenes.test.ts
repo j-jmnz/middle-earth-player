@@ -13,8 +13,7 @@ import { settle } from "../../../rules/engine/machine.ts";
 import { legalIntents, reduce, type PlayerIntent } from "../../../rules/engine/reduce.ts";
 import { play } from "../../../../test/harness/card-spec-play.ts";
 import { attack, quest, resolve, reveal, withoutLine, type Act } from "../../../../test/harness/card-spec.ts";
-import { idOf, revealFromTop, send, start, tableFromLayout, type Layout, type Run } from "../../../../test/harness/scene-kit.ts";
-import { revealPlain, revealUnderKey, THRORS_KEY } from "../../../../test/harness/thrors-key.ts";
+import { idOf, revealFromTop, revealPlain, revealUnderKey, send, start, tableFromLayout, THRORS_KEY, type Layout, type Run } from "../../../../test/harness/scene-kit.ts";
 import { aflameOf } from "../../../rules/families/aflame/values.ts";
 
 const SCENARIO = "raid-on-the-grey-havens";

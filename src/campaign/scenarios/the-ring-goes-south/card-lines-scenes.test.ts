@@ -16,8 +16,7 @@ import { runInstruction } from "../../../rules/interpret/interpret.ts";
 import { attachmentTargets } from "../../../rules/player/planning.ts";
 import { play, playedLayout } from "../../../../test/harness/card-spec-play.ts";
 import { attack, defend, endPhase, endRound, quest, reveal, announce } from "../../../../test/harness/card-spec.ts";
-import { finish, idOf, idsOf, type Layout, type LayoutTable, legalIntents, send, start, statOf, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
-import { keyOf, questOnto, revealPlain, revealUnderKey, THRORS_KEY } from "../../../../test/harness/thrors-key.ts";
+import { finish, idOf, idsOf, keyOf, type Layout, type LayoutTable, legalIntents, questOnto, revealPlain, revealUnderKey, send, start, statOf, tableFromLayout, THRORS_KEY } from "../../../../test/harness/scene-kit.ts";
 
 const SCENARIO = "the-ring-goes-south";
 const zonesOf = (state: ScenarioState, code: string) => idsOf(state, code).map((id) => state.cards[id]?.zone);

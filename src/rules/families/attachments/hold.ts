@@ -26,10 +26,20 @@ function heldAttachments(state: ScenarioState, hostId: string): string[] {
 // announced only to the attachments that listen for it (an enemy's and a quest card's always are).
 const HOST_LISTENERS = new WeakMap<object, ReadonlySet<string>>();
 
-export function registerHostListeners(ctx: { cards: object; effects: readonly { cardCode: string; trigger?: string }[] }): void {
+export function registerHostListeners(ctx: { cards: object; effects: readonly { cardCode: string; trigger?: string; subject?: unknown }[] }): void {
   if (HOST_LISTENERS.has(ctx.cards)) return;
   HOST_LISTENERS.set(ctx.cards, new Set(ctx.effects.filter((effect) => effect.trigger === "hostDefeated").map((effect) => effect.cardCode)));
+  LEAVING_LISTENERS.set(ctx.cards, new Set(ctx.effects.filter((effect) => hearsOwnLeaving(effect)).map((effect) => effect.cardCode)));
 }
+
+/** The events that announce a card's leaving play (its exploring, its destruction, its placing underneath a card): a card's own ability that hears one reads the blank it left with (windows/listen.ts). */
+export const LEAVING_EVENTS: ReadonlySet<string> = new Set(["leftPlay", "activeExplored", "locationExplored", "placedUnder", "enemyDestroyed", "characterDestroyed", "leftStagingArea"]);
+// The record triggers that hear those events (families/play/hooks.ts triggerHears).
+const LEAVING_TRIGGERS: ReadonlySet<string> = new Set([...LEAVING_EVENTS, "enteredOrLeftPlay", "exploredInStaging", "wizardry"]);
+const hearsOwnLeaving = (effect: { trigger?: string; subject?: unknown }): boolean => effect.trigger != null && LEAVING_TRIGGERS.has(effect.trigger) && (effect.subject == null || effect.subject === "self");
+
+// The codes of the cards with a record that hears its own card leave play, by card map: registered with the host listeners, so only those cards note the blank they leave with (noteLeavingBlank).
+const LEAVING_LISTENERS = new WeakMap<object, ReadonlySet<string>>();
 
 // `heroCards`: the host is a hero, so only the attachments with a `hostDefeated` record hear it (when the reducer registered them).
 export function noteHostDefeated(state: ScenarioState, hostId: string, heroCards?: object): ScenarioState {
@@ -78,6 +88,9 @@ export function textBlank(state: ScenarioState, id: string, cards: ReadonlyMap<s
 export function noteLeavingBlank(state: ScenarioState, id: string, cards: ReadonlyMap<string, PrintedCard>): ScenarioState {
   const card = state.cards[id];
   if (!card) return state;
+  // A card with no record that hears its own leaving needs no note (every card, when the reducer registered none).
+  const listeners = LEAVING_LISTENERS.get(cards);
+  if (listeners != null && !listeners.has(card.code) && card.leftBlank !== true) return state;
   const blank = textBlank(state, id, cards);
   if (blank === (card.leftBlank === true)) return state;
   return updateCard(state, id, { leftBlank: blank ? true : undefined });
