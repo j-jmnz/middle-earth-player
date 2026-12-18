@@ -13,7 +13,7 @@ export type Thanks = z.infer<typeof ThanksSchema>;
 export const NextPickSchema = z.strictObject({ scenarioId: ScenarioIdSchema, difficulty: DifficultySchema, keep: z.boolean() });
 export type NextPick = z.infer<typeof NextPickSchema>;
 
-/** The most rounds a result names: the stats server's bound for a game (stats/limits.ts, `MAX_ROUNDS`; scripts/rooms/contract.test.ts holds the two equal), far past any game. */
+/** The most rounds a result names: the stats server's bound for a game (stats/limits.ts, `MAX_ROUNDS`; the room server's contract test holds the two equal), far past any game. */
 export const MAX_RESULT_ROUNDS = 200;
 
 /**
