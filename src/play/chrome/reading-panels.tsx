@@ -198,19 +198,24 @@ export function SetAsideList({ title, head, cards, facedown, onRead, onClose }: 
       <ScrollView className="mt-3" style={{ flexShrink: 1 }}>
         {cards.length === 0 && !facedown ? <Text className="text-center text-body text-muted">{w.setAsideEmpty}</Text> : null}
         {facedown ? <FacedownRow words={facedown} /> : null}
-        {cards.map((card, at) => (
-          <View key={card.id}>
-            {card.group != null && card.group !== cards[at - 1]?.group ? (
-              <Text testID={`set-aside-group-${card.group}`} accessibilityRole="header" className="mb-1 mt-2 px-1.5 font-display text-eyebrow uppercase text-faint">
-                {card.group}
-              </Text>
-            ) : null}
-            <CardRow card={card} playable={false} testID={`set-aside-card-${card.id}`} onPress={() => onRead(card.id)} />
-          </View>
-        ))}
+        <GroupedRows cards={cards} prefix="set-aside" onRead={onRead} />
       </ScrollView>
     </View>
   );
+}
+
+// The rows of a list whose cards carry a group (an encounter set, a card type): a heading over the first card of each group, then the card rows; testIDs `<prefix>-group-<group>`, `<prefix>-card-<id>`.
+function GroupedRows({ cards, prefix, onRead }: { cards: readonly ListCard[]; prefix: string; onRead: (cardId: string) => void }) {
+  return cards.map((card, at) => (
+    <View key={card.id}>
+      {card.group != null && card.group !== cards[at - 1]?.group ? (
+        <Text testID={`${prefix}-group-${card.group}`} accessibilityRole="header" className="mb-1 mt-2 px-1.5 font-display text-eyebrow uppercase text-faint">
+          {card.group}
+        </Text>
+      ) : null}
+      <CardRow card={card} playable={false} testID={`${prefix}-card-${card.id}`} onPress={() => onRead(card.id)} />
+    </View>
+  ));
 }
 
 /**
@@ -227,16 +232,7 @@ export function DeckList({ title, cards, total, onRead, onClose }: { title: stri
       <Text className="mt-1 text-center text-label text-muted">{w.deckListNote}</Text>
       <ScrollView className="mt-3" style={{ flexShrink: 1 }}>
         {cards.length === 0 ? <Text className="text-center text-body text-muted">{w.deckListEmpty}</Text> : null}
-        {cards.map((card, at) => (
-          <View key={card.id}>
-            {card.group != null && card.group !== cards[at - 1]?.group ? (
-              <Text testID={`deck-list-group-${card.group}`} accessibilityRole="header" className="mb-1 mt-2 px-1.5 font-display text-eyebrow uppercase text-faint">
-                {card.group}
-              </Text>
-            ) : null}
-            <CardRow card={card} playable={false} testID={`deck-list-card-${card.id}`} onPress={() => onRead(card.id)} />
-          </View>
-        ))}
+        <GroupedRows cards={cards} prefix="deck-list" onRead={onRead} />
       </ScrollView>
     </View>
   );

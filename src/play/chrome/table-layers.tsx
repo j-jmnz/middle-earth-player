@@ -148,7 +148,7 @@ function DeckListReading({ store, ctx, deck, seat, nameOf, picture, onRead, onCl
   const list = deckContentsFromKey(key);
   const cards = list.rows.map((row): ListCard => {
     const name = nameOf(row.code);
-    return { id: row.code, label: copiesLabel(name, row.count), spoken: copiesSaid(name, row.count), detail: kindWords(ctx.cards.get(row.code)), picture: picture(row.picture), pictureKey: row.picture, ...(list.grouped ? { group: row.group } : {}) };
+    return { id: row.code, label: copiesLabel(name, row.count), spoken: copiesSaid(name, row.count), detail: kindWords(ctx.cards.get(row.code)), picture: picture(row.picture), pictureKey: row.picture, ...(list.grouped ? { group: row.group === "" ? w.setAsideOther : row.group } : {}) };
   });
   return <DeckList title={deck === "deck" ? w.deckListPlayer : w.deckListEncounter} cards={cards} total={list.total} onRead={onRead} onClose={onClose} />;
 }

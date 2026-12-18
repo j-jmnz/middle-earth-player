@@ -12,6 +12,8 @@
 // Pure, so a test reads it; nothing in the engine reads it.
 import { memoOf, type StateMemo } from "../../rules/interpret/constant-records.ts";
 import { scenarioOwned, type CardType, type PrintedCard } from "../../rules/core/printed.ts";
+import { fallenBase, reanimatedBase } from "../../rules/core/derived-card.ts";
+import type { CardInstance } from "../../rules/core/state.ts";
 import type { ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
 import { pictureKey } from "../canvas/picture-key.ts";
 import { asideSorter } from "./set-aside.ts";
@@ -63,33 +65,48 @@ function listedPicture(code: string): string {
   return pictureKey({ code, face: "A" });
 }
 
+// Where a card of the game is listed: its group and the group's place, or null when this list leaves it out.
+type Listing = { group: string; order: number } | null;
+
+// The encounter list's rule (the file's header): an encounter card of an encounter set, no quest card and no card of a Quick-build set left out; by encounter set.
+function encounterListing(sort: ReturnType<typeof asideSorter>): (card: CardInstance, printed: PrintedCard, code: string) => Listing {
+  return (card, printed, code) => {
+    if (!scenarioOwned(printed) || NOT_ENCOUNTER.has(printed.type)) return null;
+    if (card.zone === "setAside" && sort(printed, code) === "unused") return null;
+    return { group: printed.encounterSet ?? "", order: 0 };
+  };
+}
+
+// A player list's rule: a player card of the seat that is no hero, contract or collection card; by printed type, in a decklist's order.
+function playerListing(game: ScenarioState, seat: number): (card: CardInstance, printed: PrintedCard) => Listing {
+  const seatOf = seatsOf(game);
+  return (card, printed) => {
+    if (!isListedPlayerCard(printed) || card.collection != null || seatOf(card.id) !== seat) return null;
+    const at = PLAYER_ORDER.indexOf(printed.type);
+    return { group: printed.typeName || printed.type, order: at < 0 ? PLAYER_ORDER.length : at };
+  };
+}
+
+// The code a card is listed by: its own printing. A card the engine shows under a derived code (a Reanimated Dead, a Ship-objective, a turncoat: rules/core/derived-card.ts) is the
+// card it was made from, so a facedown Reanimated Dead stays on its seat's row and the list never says what lies under it (mec108.reanimated-dead). A card that shows another side
+// now (a Grotto location, families/uncharted/grotto.ts) is listed by the side it was dealt on, the lower code of its two.
+function listedCode(card: CardInstance): string {
+  const code = fallenBase(reanimatedBase(card.code));
+  return card.other != null && card.other < code ? card.other : code;
+}
+
 function build(game: ScenarioState, ctx: ReduceContext, deck: ListedDeck, seat: number): DeckContents {
-  const sort = deck === "encounterDeck" ? asideSorter(game, ctx) : null;
-  const seatOf = deck === "deck" ? seatsOf(game) : null;
+  const listing = deck === "encounterDeck" ? encounterListing(asideSorter(game, ctx)) : playerListing(game, seat);
   const counts = new Map<string, { code: string; name: string; group: string; order: number; count: number }>();
   for (const card of Object.values(game.cards)) {
-    const printed = ctx.cards.get(card.code);
+    const code = listedCode(card);
+    const printed = ctx.cards.get(code);
     if (!printed) continue;
-    let group: string;
-    let order: number;
-    if (sort) {
-      if (!scenarioOwned(printed) || NOT_ENCOUNTER.has(printed.type)) continue;
-      if (card.zone === "setAside" && sort(printed, card.code) === "unused") continue;
-      group = printed.encounterSet ?? "";
-      order = 0;
-    } else {
-      if (!isListedPlayerCard(printed) || card.collection != null) continue;
-      if (seatOf?.(card.id) !== seat) continue;
-      group = printed.typeName || printed.type;
-      const at = PLAYER_ORDER.indexOf(printed.type);
-      order = at < 0 ? PLAYER_ORDER.length : at;
-    }
-    // A card that shows another side now (a Grotto location, families/uncharted/grotto.ts) is listed by the side it was dealt on: the lower code of its two.
-    const code = card.other != null && card.other < card.code ? card.other : card.code;
-    const named = ctx.cards.get(code) ?? printed;
+    const listed = listing(card, printed, code);
+    if (!listed) continue;
     const entry = counts.get(code);
     if (entry) entry.count += 1;
-    else counts.set(code, { code, name: named.name, group, order, count: 1 });
+    else counts.set(code, { code, name: printed.name, ...listed, count: 1 });
   }
   if (counts.size === 0) return EMPTY;
   const entries = [...counts.values()];

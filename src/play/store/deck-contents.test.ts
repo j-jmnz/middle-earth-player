@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { idOf, idsOf, tableFromLayout } from "../../../test/harness/scene-kit.ts";
 import { moveCard } from "../../rules/core/zones.ts";
+import { reanimateCard } from "../../rules/families/angmar/reanimate/reanimate.ts";
 import { deckContents, deckContentsFromKey, deckContentsKey } from "./deck-contents.ts";
 
 // Passage Through Mirkwood with two seats: encounter cards in the encounter deck, in staging and in the encounter discard pile, and player cards in each seat's deck and hand.
@@ -50,6 +51,16 @@ describe("the deck lists", () => {
     moved = moveCard(moved, idOf(moved, "01074"), { zone: "encounterDeck" });
     expect(deckContentsKey(moved, made.ctx, "encounterDeck", 0)).toBe(encounter);
     expect(deckContentsKey(moved, made.ctx, "deck", 0)).toBe(player);
+  });
+
+  it("keeps a card turned facedown into a Reanimated Dead on its seat's row, so the list never says which card lies facedown (mec108.reanimated-dead)", () => {
+    const made = scene();
+    const before = deckContentsKey(made.state, made.ctx, "deck", 0);
+    const top = made.state.seats[0].deck[0] ?? "";
+    const dead = reanimateCard(made.state, top, 0, "engaged", []);
+    expect(dead.cards[top]?.code).toMatch(/~dead$/);
+    expect(deckContentsKey(dead, made.ctx, "deck", 0)).toBe(before);
+    expect(deckContentsKey(dead, made.ctx, "encounterDeck", 0)).toBe(deckContentsKey(made.state, made.ctx, "encounterDeck", 0));
   });
 
   it("does not follow the order of the deck", () => {

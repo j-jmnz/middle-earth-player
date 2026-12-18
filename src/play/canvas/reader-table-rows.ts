@@ -69,7 +69,9 @@ function pileItem(game: ScenarioState, view: PileView, deps: ReaderRowsDeps): Re
   const topId = faceUp ?? (view.top && view.pile !== "grottoDeck" ? view.top.id : undefined);
   const top = topId ? `, ${nameOfCard(game.cards, topId, deps.nameOf)} on top` : "";
   const held = (view.attached ?? []).length > 0 ? `, ${(view.attached ?? []).map((card) => deps.nameOf(card.code)).join(", ")} attached` : "";
-  return { kind: "pile", id, pile: view.pile, label: `${speech.label}${top}${held}`, hint: speech.hint, opens: speech.hint != null };
+  // A deck with an encounter card attached to it (Iron Shackles, 01105:A:1) opens that card before anything else (use-table-wiring.ts, onPile).
+  const hint = held !== "" && view.pile === "deck" ? "Opens the attached card" : speech.hint;
+  return { kind: "pile", id, pile: view.pile, label: `${speech.label}${top}${held}`, hint, opens: hint != null };
 }
 
 /**
