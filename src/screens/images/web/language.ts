@@ -11,12 +11,26 @@ export type Languages = {
 };
 
 let bound: Languages | null = null;
+let stopForwarding: (() => void) | null = null;
+
+// A page can subscribe before the web app's start binds the queue (a direct open of /settings/storage): the listeners wait here, are told once when the queue binds, and hear every later change.
+const listeners = new Set<() => void>();
+const notify = (): void => {
+  for (const listener of [...listeners]) listener();
+};
 
 /** Starts reading the language queue: called once by the web app's start. */
 export function bindLanguages(languages: Languages | null): void {
+  stopForwarding?.();
+  stopForwarding = null;
   bound = languages;
+  if (languages) stopForwarding = languages.subscribe(notify);
+  notify();
 }
 
 export const languageHeldBytes = (): number => bound?.bytes() ?? 0;
-export const subscribeLanguages = (listener: () => void): (() => void) => bound?.subscribe(listener) ?? (() => undefined);
+export const subscribeLanguages = (listener: () => void): (() => void) => {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+};
 export const removeLanguages = (): Promise<void> => bound?.remove() ?? Promise.resolve();
