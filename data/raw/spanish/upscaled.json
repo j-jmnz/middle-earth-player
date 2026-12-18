@@ -1,0 +1,385 @@
+{
+  "version": 1,
+  "model": "c3fa2805b924272fc881de98cfbbeb343e9d1192fa93f2b1dfe8753b9ab65018",
+  "ocrData": "e2c1ffdad8b30f26c45d4017a9183d3a7f9aa69e59918be4f88b126fac99ab2c",
+  "files": [
+    {
+      "code": "01001",
+      "original": "57c3d39029766f19d871be9fdeeb49cc1277f218c5741f34c979c545933ad7bc",
+      "chosen": "ai",
+      "reason": "the upscaled title matches the name",
+      "name": "Aragorn",
+      "aiDistance": 0,
+      "plainDistance": 0,
+      "aiRead": "| O ARAGORN NOA",
+      "plainRead": ", € ARAGORN NY",
+      "file": {
+        "sha256": "74ca8e6cdc033fad6869a520b5393ce472b206d1149d6ef40139111b482401ec",
+        "size": 1152062,
+        "width": 840,
+        "height": 1200,
+        "type": "webp"
+      }
+    },
+    {
+      "code": "01008",
+      "original": "92faa5b0cce3746ca6c5cb2d08afb31b1a6653b8438240c29acbb3ff11ed9ea9",
+      "chosen": "ai",
+      "reason": "the upscaled title matches the name",
+      "name": "Eleanor",
+      "aiDistance": 0,
+      "plainDistance": 0,
+      "aiRead": "(Y) ELEANOR Va",
+      "plainRead": "a. WXELEANOR €... A",
+      "file": {
+        "sha256": "9455ae067259ea0e89e98787ca9bfc85a0c18cacc61cbeaefa7e90cbdb77a91b",
+        "size": 1159800,
+        "width": 840,
+        "height": 1200,
+        "type": "webp"
+      }
+    },
+    {
+      "code": "01028",
+      "original": "add5a97a1047278afdbc0e830245007757f1cf09a4a879dde72f74eb0a8ad262",
+      "chosen": "ai",
+      "reason": "the upscaled title matches the name",
+      "name": "Soldado con Hacha Veterano",
+      "aiDistance": 1,
+      "plainDistance": 1,
+      "aiRead": "SOLDADO CON +lacHA VETERANO NO Z",
+      "plainRead": "SOLDADO CON Hacia VETERANO NA ,",
+      "file": {
+        "sha256": "585cdb26bc487a1f78707ea0542d2002593d7ee5305069690b14ae15f26c36f9",
+        "size": 1139036,
+        "width": 840,
+        "height": 1200,
+        "type": "webp"
+      }
+    },
+    {
+      "code": "01046",
+      "original": "58cb058d37d0bf42c088dd5725486d68861f5d1ea48a1949ccf16f88677b6195",
+      "chosen": "ai",
+      "reason": "the upscaled title matches the name",
+      "name": "El Saludo de los Galadrim",
+      "aiDistance": 0,
+      "plainDistance": 0,
+      "aiRead": "“el EL SALUDO DE LOS GALADRIM sz Y",
+      "plainRead": "ro EL SALUDO DE. LOS GALADRIM ven Y",
+      "file": {
+        "sha256": "82cd598aa4ed222accb75974c9a6790186ea14a955d4ea3924b4a326a500f750",
+        "size": 1103746,
+        "width": 840,
+        "height": 1200,
+        "type": "webp"
+      }
+    },
+    {
+      "code": "02003",
+      "original": "6c7263a84b12c8098856724570fc225ee83070b170dde86c5e47e0068389c450",
+      "chosen": "ai",
+      "reason": "the upscaled title matches the name",
+      "name": "Relatos de Campamento",
+      "aiDistance": 0,
+      "plainDistance": 0,
+      "aiRead": "e) RELATOS DE CAMPAMENTO =>",
+      "plainRead": "e N RELATOS DE CAMPAMENTO 5",
+      "file": {
+        "sha256": "69efad13d7f5aaac0880586acacd11993765423738f4bc1f0596928f399e3aa1",
+        "size": 1148122,
+        "width": 840,
+        "height": 1200,
+        "type": "webp"
+      }
+    },
+    {
+      "code": "02118",
+      "original": "fb141275a304d58890575be101d4f2daf8b85e0754bf4ba7469b3fe6686c4eba",
+      "chosen": "plain",
+      "reason": "the upscaled title reads further from the name",
+      "name": "Que el Amanecer Caiga Sobre Todos",
+      "aiDistance": 3,
+      "plainDistance": 2,
+      "aiRead": "O Que EL AHANECER CAIGA Sonre Toros NN",
+      "plainRead": "\" NY Que EL AMANECER CAIGA Soere Tobos NN",
+      "file": {
+        "sha256": "fb141275a304d58890575be101d4f2daf8b85e0754bf4ba7469b3fe6686c4eba",
+        "size": 387210,
+        "width": 337,
+        "height": 480,
+        "type": "png"
+      }
+    },
+    {
+      "code": "02119",
+      "original": "eec290a2a12c7fdf5cd3df61dd02fdf113fd8e788e43216a761e9d37c80c946e",
+      "chosen": "plain",
+      "reason": "the upscaled title reads further from the name",
+      "name": "Águilas de las Montañas Nubladas",
+      "aiDistance": 4,
+      "plainDistance": 1,
+      "aiRead": "Ácuras DE LAS Montañas NueLaDas A",
+      "plainRead": "¡ÁGUILAS DE LAS MONTAÑAS NusLaDas ADD,",
+      "file": {
+        "sha256": "eec290a2a12c7fdf5cd3df61dd02fdf113fd8e788e43216a761e9d37c80c946e",
+        "size": 396690,
+        "width": 337,
+        "height": 480,
+        "type": "png"
+      }
+    },
+    {
+      "code": "02121",
+      "original": "4d0b3fdd71c57ed71eb491c01bb41f6d91b4396069d79d1558d883c8d5f72803",
+      "chosen": "ai",
+      "reason": "the upscaled title matches the name",
+      "name": "Viajera del Camino del Oeste",
+      "aiDistance": 0,
+      "plainDistance": 0,
+      "aiRead": "VIAJERA DEL CAMINO DEL OESTE A",
+      "plainRead": "VIAJERA DEL CAMINO Del. Oeste 37",
+      "file": {
+        "sha256": "13ccb35c4100895f127fa4fccc4b5686323ef163f7ba8bf0e8e07aad4d7172f6",
+        "size": 1158226,
+        "width": 843,
+        "height": 1200,
+        "type": "webp"
+      }
+    },
+    {
+      "code": "03009",
+      "original": "669009756d90a58a1896566d37f4ee87c5275470e7bf78672b30eeb617130830",
+      "chosen": "ai",
+      "reason": "the upscaled title matches the name",
+      "name": "Minero Zigil",
+      "aiDistance": 0,
+      "plainDistance": 0,
+      "aiRead": "N MINERO ZIGIL uu",
+      "plainRead": "| MINERO ZIGIL MX",
+      "file": {
+        "sha256": "72c230ce343dce1a820276dbc3c6f9da0f0284d82802dc56a3d6216466ba08e8",
+        "size": 1152412,
+        "width": 843,
+        "height": 1200,
+        "type": "webp"
+      }
+    },
+    {
+      "code": "04005",
+      "original": "f22d94e4cfa4f27c4383471f60f37d2f5c4b04cfb02005725036a0dcb8d5f892",
+      "chosen": "ai",
+      "reason": "the upscaled title matches the name",
+      "name": "Llevando la Cuenta",
+      "aiDistance": 0,
+      "plainDistance": 0,
+      "aiRead": "D LLEVANDO LA CUENTA —'",
+      "plainRead": "D LLEVANDO LA CUENTA —'",
+      "file": {
+        "sha256": "f3e42528c3753f7f5cd12deebc7aa6b994ccdfa3fab7e545f53479de64f6d64b",
+        "size": 1209794,
+        "width": 840,
+        "height": 1200,
+        "type": "webp"
+      }
+    },
+    {
+      "code": "04106",
+      "original": "8bf6dbc25893cb564059a1fe4c64492fa06f3c5a7fb591fa589af57d6b46f428",
+      "chosen": "ai",
+      "reason": "the upscaled title matches the name",
+      "name": "Observadora de las Estrellas de Imladris",
+      "aiDistance": 1,
+      "plainDistance": 8,
+      "aiRead": "q OBsErVADORA DE LAS ESTRELLAS DE ÍMADRIS NA 7",
+      "plainRead": ". Q0s£R VADORA DE LAS ESTRELLAS DE Tnareis MN",
+      "file": {
+        "sha256": "69ec729f4b90cca76823d21c1904061d3dd394a15f73fe71d51d9d297ecf66ef",
+        "size": 1138064,
+        "width": 840,
+        "height": 1200,
+        "type": "webp"
+      }
+    },
+    {
+      "code": "04132",
+      "original": "ce413a30cf239ed527277e1a3c57e9c7bba1696994ad600bcd4f490bf68cf473",
+      "chosen": "plain",
+      "reason": "the upscaled title reads further from the name",
+      "name": "¡Elbereth! ¡Gilthoniel!",
+      "aiDistance": 3,
+      "plainDistance": 1,
+      "aiRead": "(a ¡ELpereTA ¡GILTHONTEL! u N J",
+      "plainRead": "a] ¡ELoereTH! ¡GILTHONIEL! r S",
+      "file": {
+        "sha256": "ce413a30cf239ed527277e1a3c57e9c7bba1696994ad600bcd4f490bf68cf473",
+        "size": 376880,
+        "width": 336,
+        "height": 480,
+        "type": "png"
+      }
+    },
+    {
+      "code": "04137",
+      "original": "b6cfd05cac960b7c2de75029620c51492e8822baf1eee0e6a3581cfe8e53187c",
+      "chosen": "ai",
+      "reason": "the upscaled title matches the name",
+      "name": "Vilya",
+      "aiDistance": 1,
+      "plainDistance": 2,
+      "aiRead": "D O VILA |",
+      "plainRead": "D O Viva f",
+      "file": {
+        "sha256": "afba4b9e4958f09fb51297478b02a57767f4a122777dd6119d07435571c97e92",
+        "size": 1120202,
+        "width": 840,
+        "height": 1200,
+        "type": "webp"
+      }
+    },
+    {
+      "code": "06001",
+      "original": "f1e7954de3608d9c80dde87e4780e802282732a698c3e7e6a4cbe259c038eed0",
+      "chosen": "plain",
+      "reason": "the upscaled title reads further from the name",
+      "name": "Hirluin el Hermoso",
+      "aiDistance": 1,
+      "plainDistance": 0,
+      "aiRead": "O FIIRLUIN EL HERMOSO A",
+      "plainRead": "| O HIRLUIN EL HERMOSO wz",
+      "file": {
+        "sha256": "f1e7954de3608d9c80dde87e4780e802282732a698c3e7e6a4cbe259c038eed0",
+        "size": 382440,
+        "width": 336,
+        "height": 480,
+        "type": "png"
+      }
+    },
+    {
+      "code": "10061",
+      "original": "5c8ef44981d5117f46b73b6f7ae658b1d38e775aa7e0fc1271819f0b0fb44b69",
+      "chosen": "plain",
+      "reason": "the upscaled title reads further from the name",
+      "name": "Custodio de la Casa del Manantial",
+      "aiDistance": 1,
+      "plainDistance": 0,
+      "aiRead": "CUSTODIO DE LA CASA DEL ManantIrAL ABS",
+      "plainRead": "CustodIO DE LA CASA dEL MANANTIAL WS",
+      "file": {
+        "sha256": "5c8ef44981d5117f46b73b6f7ae658b1d38e775aa7e0fc1271819f0b0fb44b69",
+        "size": 440127,
+        "width": 336,
+        "height": 480,
+        "type": "png"
+      }
+    },
+    {
+      "code": "11001",
+      "original": "0e149a2fb5ed48142057b87c72d0185433c23bf1606e95706fe6fa0a75caf4a7",
+      "chosen": "ai",
+      "reason": "the upscaled title matches the name",
+      "name": "Círdan el Carpintero de Barcos",
+      "aiDistance": 1,
+      "plainDistance": 1,
+      "aiRead": "(O CÍRDAN EL CARDINTERO DE Barcos 37",
+      "plainRead": "O CIRDAN EL CARDINTERO DE BARCOS .>",
+      "file": {
+        "sha256": "7b1d07a228dd7050cbec50da814622ef5d50e9bb8b0d4b2ec58039ee9281fc83",
+        "size": 1174818,
+        "width": 855,
+        "height": 1200,
+        "type": "webp"
+      }
+    },
+    {
+      "code": "11011",
+      "original": "7667e9ae49760cfcbcf16bddebf6c11d17ecc884ab088d08b8c2586491b3a5d4",
+      "chosen": "ai",
+      "reason": "the upscaled title matches the name",
+      "name": "Almanaque del Explorador",
+      "aiDistance": 0,
+      "plainDistance": 2,
+      "aiRead": "O ALMANAQUE DEL EXPLORADOR (",
+      "plainRead": "« ALMANAQUE, DeL ExpLoanor",
+      "file": {
+        "sha256": "b4f1715170335d5e0766bb616dd6aff292f225de44087b2987f0f7fce669e879",
+        "size": 1238780,
+        "width": 855,
+        "height": 1200,
+        "type": "webp"
+      }
+    },
+    {
+      "code": "132017",
+      "original": "dd5fedbbd0d27816166be121ba3564df77f54edf3deab074d9eafa3bc6279407",
+      "chosen": "ai",
+      "reason": "the upscaled title matches the name",
+      "name": "Experto Buscador de Tesoros",
+      "aiDistance": 0,
+      "plainDistance": 1,
+      "aiRead": "3 Experto BuscADOR De Tesoros (",
+      "plainRead": "D EXPERTO Buscabor De Tesoros |",
+      "file": {
+        "sha256": "758adb737b7aa616ecb81ef579097e6decc7be83d6c096088e9f292b47fb58af",
+        "size": 1198500,
+        "width": 840,
+        "height": 1200,
+        "type": "webp"
+      }
+    },
+    {
+      "code": "17036",
+      "original": "535b8972b1a5bfcd4795fc0424ab859d55be9ce6b0c3d60e051e12a7eb291cac",
+      "chosen": "plain",
+      "reason": "no title band for the card's type",
+      "name": "Examinar costumbres secretas",
+      "aiDistance": null,
+      "plainDistance": null,
+      "aiRead": null,
+      "plainRead": null,
+      "file": {
+        "sha256": "535b8972b1a5bfcd4795fc0424ab859d55be9ce6b0c3d60e051e12a7eb291cac",
+        "size": 299968,
+        "width": 480,
+        "height": 338,
+        "type": "png"
+      }
+    },
+    {
+      "code": "21001",
+      "original": "a28b0531237769378f07195cd8d21ad6063625ff34902658208d34f53124de4a",
+      "chosen": "ai",
+      "reason": "the upscaled title matches the name",
+      "name": "El Anillo Único",
+      "aiDistance": 0,
+      "plainDistance": 0,
+      "aiRead": "_ O EL ANILLO ÚNICO",
+      "plainRead": "_ O EL ANILLO ÚNICO",
+      "file": {
+        "sha256": "51b2da253711f9dc1b70870672081a2c1860688f1cb2ca86220519419762941c",
+        "size": 1084592,
+        "width": 845,
+        "height": 1200,
+        "type": "webp"
+      }
+    },
+    {
+      "code": "22110",
+      "original": "fad3cabbfd0ae9a291482c654e075a74bf6eb77de2f01345bd8b7da48c2df31a",
+      "chosen": "plain",
+      "reason": "the upscaled title is too far from the name",
+      "name": "Libro Rojo de la Frontera del Oeste",
+      "aiDistance": 22,
+      "plainDistance": 26,
+      "aiRead": "da fume dee — Y",
+      "plainRead": "Ae Pita",
+      "file": {
+        "sha256": "fad3cabbfd0ae9a291482c654e075a74bf6eb77de2f01345bd8b7da48c2df31a",
+        "size": 360002,
+        "width": 337,
+        "height": 480,
+        "type": "png"
+      }
+    }
+  ]
+}
