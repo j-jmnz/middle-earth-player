@@ -59,7 +59,7 @@ export type TableSettings = {
   reduceMotion: ReduceMotionOption;
   // Keep the screen from sleeping while a table is open.
   keepAwake: boolean;
-  // The language of the menus (src/ui/words): English or Italiano. Card names and the game's own sentences stay as printed.
+  // The language of the menus (src/ui/words): English, Italiano, Español or Deutsch. Card names, card text, the game's own sentences and the rules stay English.
   language: Language;
   // The colors: Dark, Light, or whichever the phone is set to.
   theme: ThemeOption;

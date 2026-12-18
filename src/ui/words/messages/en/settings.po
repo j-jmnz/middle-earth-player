@@ -13,7 +13,7 @@ msgstr "Language"
 
 #. js-lingui-explicit-id
 msgid "languageLine"
-msgstr "The language of the menus. Card names and game text stay as printed."
+msgstr "Partial support: only the menus are translated. Card names, card text, game text and the rules stay in English."
 
 #. The choices' own words, one for "follows the device" and one for "on" on every row that has them.
 #. js-lingui-explicit-id
