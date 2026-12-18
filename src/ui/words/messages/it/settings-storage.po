@@ -370,7 +370,17 @@ msgstr "Immagini delle carte per lingua"
 
 #. js-lingui-explicit-id
 msgid "languageNote"
-msgstr "Le immagini in italiano si scaricano dal server della community solo quando tocchi Scarica. Una carta che il server non ha mantiene l'immagine in inglese."
+msgstr "Le immagini in altre lingue si scaricano solo quando tocchi Scarica. Una carta che non ne ha una mantiene l'immagine in inglese."
+
+#. values: held: number, total: number
+#. js-lingui-explicit-id
+msgid "languageCoversItalian"
+msgstr "{held} di {total, plural, one {# immagine} other {# immagini}} · Dal server della community italiana"
+
+#. values: held: number, total: number
+#. js-lingui-explicit-id
+msgid "languageCoversSite"
+msgstr "{held} di {total, plural, one {# immagine} other {# immagini}} · Da ringsplayer.app"
 
 #. js-lingui-explicit-id
 msgid "languageEnglishName"
@@ -391,10 +401,6 @@ msgstr "Español"
 #. js-lingui-explicit-id
 msgid "languageGermanName"
 msgstr "Deutsch"
-
-#. js-lingui-explicit-id
-msgid "languageSiteNote"
-msgstr "Le immagini in spagnolo e in tedesco si scaricano da ringsplayer.app solo quando tocchi Scarica. Una carta che non ne ha una mantiene l'immagine in inglese."
 
 #. js-lingui-explicit-id
 msgid "languageRemoveAlso"

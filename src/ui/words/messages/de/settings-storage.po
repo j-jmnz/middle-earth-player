@@ -370,7 +370,17 @@ msgstr "Kartenbilder nach Sprache"
 
 #. js-lingui-explicit-id
 msgid "languageNote"
-msgstr "Italienische Bilder werden vom eigenen Server der Community nur heruntergeladen, wenn du auf „Herunterladen“ tippst. Eine Karte, die der Server nicht hat, behält ihr englisches Bild."
+msgstr "Bilder in anderen Sprachen werden nur heruntergeladen, wenn du auf „Herunterladen“ tippst. Eine Karte ohne Bild in dieser Sprache behält das englische."
+
+#. values: held: number, total: number
+#. js-lingui-explicit-id
+msgid "languageCoversItalian"
+msgstr "{held} von {total, plural, one {# Bild} other {# Bildern}} · Vom Server der italienischen Community"
+
+#. values: held: number, total: number
+#. js-lingui-explicit-id
+msgid "languageCoversSite"
+msgstr "{held} von {total, plural, one {# Bild} other {# Bildern}} · Von ringsplayer.app"
 
 #. js-lingui-explicit-id
 msgid "languageEnglishName"
@@ -391,10 +401,6 @@ msgstr "Español"
 #. js-lingui-explicit-id
 msgid "languageGermanName"
 msgstr "Deutsch"
-
-#. js-lingui-explicit-id
-msgid "languageSiteNote"
-msgstr "Spanische und deutsche Bilder werden von ringsplayer.app nur heruntergeladen, wenn du auf „Herunterladen“ tippst. Eine Karte ohne eigenes Bild behält ihr englisches Bild."
 
 #. js-lingui-explicit-id
 msgid "languageRemoveAlso"

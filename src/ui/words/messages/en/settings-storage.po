@@ -399,7 +399,17 @@ msgstr "Card pictures by language"
 
 #. js-lingui-explicit-id
 msgid "languageNote"
-msgstr "Italian pictures download from the community's own server only when you tap Download. A card the server lacks keeps its English picture."
+msgstr "Pictures in other languages download only when you tap Download. A card without one keeps its English picture."
+
+#. values: held: number, total: number
+#. js-lingui-explicit-id
+msgid "languageCoversItalian"
+msgstr "{held} of {total, plural, one {# picture} other {# pictures}} · From the Italian community's server"
+
+#. values: held: number, total: number
+#. js-lingui-explicit-id
+msgid "languageCoversSite"
+msgstr "{held} of {total, plural, one {# picture} other {# pictures}} · From ringsplayer.app"
 
 #. js-lingui-explicit-id
 msgid "languageEnglishName"
@@ -420,10 +430,6 @@ msgstr "Español"
 #. js-lingui-explicit-id
 msgid "languageGermanName"
 msgstr "Deutsch"
-
-#. js-lingui-explicit-id
-msgid "languageSiteNote"
-msgstr "Spanish and German pictures download from ringsplayer.app only when you tap Download. A card without one keeps its English picture."
 
 #. js-lingui-explicit-id
 msgid "languageRemoveAlso"
