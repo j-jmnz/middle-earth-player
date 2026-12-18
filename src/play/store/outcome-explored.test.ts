@@ -8,6 +8,7 @@ import { printedOf } from "../../rules/core/printed.ts";
 import { placeProgress } from "../../rules/interpret/effect-verbs.ts";
 import { idOf, tableFromLayout } from "../../../test/harness/scene-kit.ts";
 
+import { leftPlayVerb } from "./left-play.ts";
 import { momentsOf } from "./outcome.ts";
 
 const VENT = "143057";
@@ -39,5 +40,19 @@ describe("a location that leaves the staging area", () => {
     const steps: EngineStep[] = [];
     const after = destroyCard(state, id, ctx.cards, steps);
     expect(texts(momentsOf(state, after, steps, names).full)).toContain("Steaming Vent is discarded");
+  });
+
+  it("is explored when it held progress from an earlier intent (the sweep explores it when its quest points drop)", () => {
+    const { state, ctx, id, names } = setup();
+    const held = { ...state, cards: { ...state.cards, [id]: { ...state.cards[id]!, progress: 3 } } };
+    const steps: EngineStep[] = [];
+    const after = destroyCard(held, id, ctx.cards, steps, true);
+    expect(texts(momentsOf(held, after, steps, names).full)).toContain("Steaming Vent is explored");
+  });
+
+  it("does not count progress taken off it as progress placed", () => {
+    const { state, id, names } = setup();
+    const steps: EngineStep[] = [{ kind: "progress", targetId: id, amount: -2, cause: { rule: "rr.explored" } } as EngineStep, { kind: "destroy", targetId: id }];
+    expect(leftPlayVerb(state, steps, 1, id, names.typeOf)).toBe("discarded");
   });
 });
