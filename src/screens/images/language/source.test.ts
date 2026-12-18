@@ -22,7 +22,7 @@ async function listAt(host: string | null, webApp: boolean, set: unknown) {
   if (webApp) vi.stubEnv("EXPO_PUBLIC_WEBAPP", "1");
   if (host !== null) vi.stubGlobal("location", { hostname: host });
   vi.stubGlobal("__ITALIAN_FILES__", set);
-  return (await import("./source")).ITALIAN_LISTED;
+  return (await import("./source")).LISTED.it;
 }
 
 describe("the Italian list", () => {

@@ -4,7 +4,7 @@ import { loadCards } from "../load-cards.ts";
 import type { SourceRecord } from "./fetch.ts";
 import { eachAtOnce, keepOriginals, languageRecord, languageRow, NotAnImageError, politeGet, type LanguageFile } from "./language-pictures.ts";
 
-// The German card pictures of the HdR-LCG Wiki on Fandom (docs/architecture.md, Language pictures on every platform; plan docs/plans/spanish-german-pictures.md). The web pages answer an
+// The German card pictures of the HdR-LCG Wiki on Fandom (docs/architecture.md, Language pictures on every platform). The web pages answer an
 // automated request with a Cloudflare check, so the adapter reads the MediaWiki API (`/de/api.php`): the members of Kategorie:Spielerkarte and Kategorie:Begegnungskarte, each page's
 // `Infobox_Karte` (the German product in `enthalten_in`, the number in `karten-nummer`, the German file in `image1`) and each file's address (`imageinfo`). The product is mapped to our
 // pack by GERMAN_PACKS and the number to a card by its printing; a page the adapter cannot place is listed in the summary, never guessed. A file named `.jpg` is often WebP, so the

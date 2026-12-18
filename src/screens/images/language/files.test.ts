@@ -1,7 +1,7 @@
 // The Italian pictures' one address (files.ts): the bucket, a folder of digits, a file of digits with an optional side letter and `.jpg`, the folder being the code without its last three digits. Every row of the generated list has it.
 import { describe, expect, it } from "vitest";
 
-import { addressOf, fromPrepared, groupOf, isSitePath, ITALIAN_BUCKET, isLanguagePath, italianKey, languageKey, languageOfGroup, languageUrl, pathsOf, picturesPathOf, queueFiles, siteUrl } from "./files";
+import { addressOf, fromPrepared, groupOf, isSitePath, ITALIAN_BUCKET, isLanguagePath, languageKey, languageOfGroup, languageUrl, pathsOf, picturesPathOf, queueFiles, siteUrl } from "./files";
 import { ITALIAN_FILES } from "./it";
 
 describe("languageUrl", () => {
@@ -29,8 +29,8 @@ describe("the queue's rows", () => {
     const rows = queueFiles(ITALIAN_FILES);
     expect(rows).toHaveLength(ITALIAN_FILES.length);
     expect(new Set(rows.map((row) => row.publisher))).toEqual(new Set(["language:it"]));
-    expect(italianKey("01001")).toBe("it:01001");
-    expect(italianKey("01119.B")).toBe("it:01119.B");
+    expect(languageKey("it", "01001")).toBe("it:01001");
+    expect(languageKey("it", "01119.B")).toBe("it:01119.B");
     expect(pathsOf(ITALIAN_FILES).size).toBeGreaterThan(0);
   });
 });

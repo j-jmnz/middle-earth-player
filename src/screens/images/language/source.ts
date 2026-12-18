@@ -34,6 +34,3 @@ function site(code: "es" | "de", rows: readonly PreparedFile[]): readonly Langua
 
 /** The rows the queue downloads for each language: the generated list, or on a loopback page of the web app the smoke's own. Read once, when the module loads. */
 export const LISTED: Readonly<Record<LanguageCode, readonly LanguageFile[]>> = { it: italian(), es: site("es", SPANISH_FILES), de: site("de", GERMAN_FILES) };
-
-/** The Italian rows. */
-export const ITALIAN_LISTED: readonly LanguageFile[] = LISTED.it;

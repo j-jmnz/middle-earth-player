@@ -12,9 +12,6 @@ export type LanguageCode = (typeof LANGUAGE_CODES)[number];
 export type LanguageFile = { key: string; path: string; sha256: string; size: number; width: number; height: number };
 export type ItalianFile = LanguageFile;
 
-/** The one group the queue runs for the Italian pictures (the queue's `publisher`, images/fan-made/run.ts). */
-export const ITALIAN = "language:it";
-
 /** The group of a language's pictures: `language:it`, `language:es`, `language:de`. */
 export const groupOf = (code: LanguageCode): string => `language:${code}`;
 
@@ -73,14 +70,11 @@ export const queueFiles = (files: readonly LanguageFile[], code: LanguageCode = 
 /** The bucket path of each hash (two keys with the same bytes share one). */
 export const pathsOf = (files: readonly LanguageFile[]): Map<string, string> => new Map(files.map((file) => [file.sha256, file.path]));
 
-/** The key a held Italian picture is published under in the image store, beside the English one it does not replace. */
-export const italianKey = (key: string): string => `it:${key}`;
-
 /** The key a held picture of a language is published under in the image store: `it:<key>`, `es:<key>`, `de:<key>`. */
 export const languageKey = (code: LanguageCode, key: string): string => `${code}:${key}`;
 
 /**
- * One prepared Spanish or German picture (es.ts, de.ts; plan docs/plans/spanish-german-pictures.md): `key` is `<code>` for side A and `<code>.B` for side B, as for the Italian rows;
+ * One prepared Spanish or German picture (es.ts, de.ts; docs/architecture.md, Language pictures on every platform): `key` is `<code>` for side A and `<code>.B` for side B, as for the Italian rows;
  * `sha256`, `size`, `width` and `height` are the prepared JPEG's, which the site serves at `https://ringsplayer.app/pictures/<language>/<sha256>`.
  */
 export type PreparedFile = { key: string; sha256: string; size: number; width: number; height: number };

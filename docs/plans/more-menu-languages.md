@@ -4,7 +4,7 @@ The menus, settings, sheets and spoken labels gain Français and Português (Bra
 
 ## Decisions
 
-- **Menus only** (user instruction, 2026-12-15). No card pictures and no card text in French and Portuguese. Spanish and German pictures are a separate download (`docs/plans/spanish-german-pictures.md`).
+- **Menus only** (user instruction, 2026-12-15). No card pictures and no card text in French and Portuguese. Spanish and German pictures are a separate download (`docs/architecture.md`, Language pictures on every platform).
 - **The agent translates** (user instruction, 2026-12-15). No outside translator or translation service. Each language's game terms come from that language's printed edition, researched online as `.claude/rules/authority.md` (Open points) says, never from memory.
 - **The editions**: French and Portuguese as printed in Brazil, so the language is `pt-BR` (to confirm in the glossary task).
 - **The default stays English** (user instruction, 2026-12-17), and the app does not guess the language from the device.

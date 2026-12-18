@@ -1,4 +1,4 @@
-// The Spanish and German card pictures (docs/architecture.md, Web app, Which pictures; plan docs/plans/spanish-german-pictures.md). A prepared picture is a file of the private R2 bucket
+// The Spanish and German card pictures (docs/architecture.md, Web app, Which pictures). A prepared picture is a file of the private R2 bucket
 // `LANGUAGE_PICTURES` (webapp/wrangler.toml), stored as `<code>/<sha256>` by `pnpm webapp language push` and answered by worker.ts on the site's own origin at `/pictures/<code>/<sha256>`,
 // as the fan-made pictures are (fan-made.ts). The bucket is apart from the fan-made ones, so one language's files can be removed alone. Only `es` and `de` exist: any other path under
 // `/pictures/` is a 404. Pure over its arguments, so language.test.ts runs it.
@@ -13,9 +13,6 @@ export type LanguageCode = (typeof LANGUAGE_CODES)[number];
 
 /** The folder of the site's own origin the pictures are asked at. */
 export const LANGUAGE_PATH = "/pictures/";
-
-/** The path a picture is asked at. */
-export const languagePath = (code: LanguageCode, sha256: string): string => `${LANGUAGE_PATH}${code}/${sha256}`;
 
 /** The bucket's key of a picture: the same path without its folder. */
 export const languageKey = (code: LanguageCode, sha256: string): string => `${code}/${sha256}`;

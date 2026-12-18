@@ -2,13 +2,13 @@
 import { describe, expect, it } from "vitest";
 
 import { FAN_MADE_CACHE } from "./fan-made.ts";
-import { languageKey, languagePath, languageRequest, languageResponse } from "./language.ts";
+import { languageKey, languageRequest, languageResponse } from "./language.ts";
 
 const SHA = "0123456789abcdef".repeat(4);
 
 describe("a language picture's path", () => {
   it("is /pictures/, the language code and the SHA-256, for es and de only", () => {
-    expect(languagePath("es", SHA)).toBe(`/pictures/es/${SHA}`);
+    expect(languageRequest(`/pictures/es/${SHA}`)).toEqual({ code: "es", sha256: SHA });
     expect(languageKey("de", SHA)).toBe(`de/${SHA}`);
     expect(languageRequest(`/pictures/de/${SHA}`)).toEqual({ code: "de", sha256: SHA });
     for (const path of ["/pictures/", "/pictures/es", `/pictures/it/${SHA}`, `/pictures/fr/${SHA}`, `/pictures/es/${SHA}/`, `/pictures/es/${SHA}.jpg`, `/pictures/es/${SHA.toUpperCase()}`, `/pictures/es/${SHA.slice(1)}`, `/pictures/${SHA}`, `/x/pictures/es/${SHA}`]) {
