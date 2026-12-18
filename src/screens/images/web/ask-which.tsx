@@ -9,22 +9,24 @@ import type { FanMade } from "./controller";
 import { useWhich } from "./hooks";
 import { WHICH } from "./state";
 import { publisherNames } from "../storage/words";
-import { WHICH_SHORT, WHICH_TITLE, whichNote } from "./words";
+import { whichNote, whichShort } from "./words";
+import { useWords } from "../../../ui/words";
 
 export function AskWhich({ fanMade }: { fanMade: FanMade }) {
   const which = useWhich();
+  const w = useWords();
   return (
-    <View testID="pictures-ask-which" accessibilityRole="radiogroup" accessibilityLabel={WHICH_TITLE} className="mt-4">
+    <View testID="pictures-ask-which" accessibilityRole="radiogroup" accessibilityLabel={w.whichTitle} className="mt-4">
       <Text accessibilityRole="header" className="mb-2 text-label text-inkLabel">
-        {WHICH_TITLE}
+        {w.whichTitle}
       </Text>
       <View className="flex-row flex-wrap">
         {WHICH.map((each) => (
-          <PaperChip key={each} testID={`pictures-ask-which-${each}`} label={WHICH_SHORT[each]} selected={which === each} onPress={() => setWhich(each)} />
+          <PaperChip key={each} testID={`pictures-ask-which-${each}`} label={whichShort(w)[each]} selected={which === each} onPress={() => setWhich(each)} />
         ))}
       </View>
       <Text testID="pictures-ask-which-note" className="text-label text-inkMuted">
-        {whichNote(which, publisherNames(fanMade.ids), fanMade.bytes)}
+        {whichNote(which, publisherNames(fanMade.ids), fanMade.bytes, w)}
       </Text>
     </View>
   );

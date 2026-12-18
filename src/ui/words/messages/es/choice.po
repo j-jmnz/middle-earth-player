@@ -1,0 +1,373 @@
+# The choice sheets' menu words in Spanish.
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "chCommitTo"
+msgstr "Asignar personajes a la misión"
+
+#. js-lingui-explicit-id
+msgid "chCommitToSide"
+msgstr "Asignar personajes a {name} (misión actual hasta el final de la fase)"
+
+#. js-lingui-explicit-id
+msgid "chCommitNote"
+msgstr "Los personajes asignados se agotan y suman su {statLower} contra la Amenaza del área de preparación."
+
+#. js-lingui-explicit-id
+msgid "chActions"
+msgstr "Acciones"
+
+#. js-lingui-explicit-id
+msgid "chActionsNote"
+msgstr "Solo aparecen las Acciones que puedes usar ahora."
+
+#. js-lingui-explicit-id
+msgid "chMustCommit"
+msgstr "{who} {count, plural, one {debe} other {deben}} asignar personajes a la misión"
+
+#. js-lingui-explicit-id
+msgid "chMustCommitTap"
+msgstr "{owed}. Toca un personaje para asignarlo."
+
+#. js-lingui-explicit-id
+msgid "chCommitMore"
+msgstr "Toca más personajes para la misión, o termina la asignación."
+
+#. js-lingui-explicit-id
+msgid "chDoneEnds"
+msgstr "{done} termina la asignación."
+
+#. js-lingui-explicit-id
+msgid "chNoElseQuests"
+msgstr "Toca de nuevo: nadie más va a la misión"
+
+#. js-lingui-explicit-id
+msgid "chTapToQuest"
+msgstr "Toca los personajes que van a la misión. Se agotan, así que no podrán defender ni atacar esta ronda."
+
+#. js-lingui-explicit-id
+msgid "dockCommitNone"
+msgstr "No asignar a nadie"
+
+#. js-lingui-explicit-id
+msgid "chPassSendsNone"
+msgstr "{pass} no envía a nadie."
+
+#. js-lingui-explicit-id
+msgid "chNoOneQuests"
+msgstr "Toca de nuevo: nadie va a la misión"
+
+#. js-lingui-explicit-id
+msgid "chNoOneQuestsThreat"
+msgstr "Toca de nuevo: nadie va a la misión (Amenaza {threat}+)"
+
+#. js-lingui-explicit-id
+msgid "chPlanTitle"
+msgstr "Jugar Aliados y Vinculadas"
+
+#. js-lingui-explicit-id
+msgid "chPlanTapGlow"
+msgstr "Toca una carta resplandeciente para jugarla, o arrástrala."
+
+#. js-lingui-explicit-id
+msgid "chPlanNothing"
+msgstr "Ahora no puedes jugar nada de tu mano."
+
+#. js-lingui-explicit-id
+msgid "chPileNote"
+msgstr "Toca tu pila de descartes para jugar {names} desde ella."
+
+#. js-lingui-explicit-id
+msgid "chNoFight"
+msgstr "En esta fase no se puede atacar a ningún Enemigo."
+
+#. js-lingui-explicit-id
+msgid "chReaderPlays"
+msgstr "Las cartas que dicen «se puede jugar» se pueden jugar ahora."
+
+#. js-lingui-explicit-id
+msgid "chReaderUses"
+msgstr "Las cartas que dicen «se puede usar» se pueden usar ahora."
+
+#. js-lingui-explicit-id
+msgid "chEndPlanning"
+msgstr "Terminar planificación"
+
+#. js-lingui-explicit-id
+msgid "chEndPlanningNote"
+msgstr "{end} cuando hayas jugado lo que quieras."
+
+#. js-lingui-explicit-id
+msgid "chPlanningEnds"
+msgstr "Toca de nuevo: termina la planificación"
+
+#. js-lingui-explicit-id
+msgid "chActionWindow"
+msgstr "Ventana de Acciones"
+
+#. js-lingui-explicit-id
+msgid "chTapUse"
+msgstr "Toca una carta resplandeciente para usarla."
+
+#. js-lingui-explicit-id
+msgid "chBothPass"
+msgstr "La partida avanza cuando ambos jugadores pasan."
+
+#. js-lingui-explicit-id
+msgid "chPassMoves"
+msgstr "{pass} hace avanzar la partida."
+
+#. js-lingui-explicit-id
+msgid "chOffTurnTitle"
+msgstr "Acciones en el turno de planificación del {planner}"
+
+#. js-lingui-explicit-id
+msgid "chOffTurnLead"
+msgstr "El {planner} ha pasado. Ahora solo el {planner} juega Aliados y Vinculadas; tú puedes jugar Eventos y usar Acciones."
+
+#. js-lingui-explicit-id
+msgid "chOffTurnOut"
+msgstr "El {planner} está fuera de la partida. Puedes jugar Eventos y usar Acciones."
+
+#. js-lingui-explicit-id
+msgid "chAllPass"
+msgstr "La ventana se cierra cuando todos los jugadores pasan."
+
+#. js-lingui-explicit-id
+msgid "chPassEndsPlanning"
+msgstr "{pass} termina la fase de planificación."
+
+#. js-lingui-explicit-id
+msgid "chPassStarts"
+msgstr "{pass} inicia {turn}."
+
+#. js-lingui-explicit-id
+msgid "chYourPlanningTurn"
+msgstr "tu turno de planificación"
+
+#. js-lingui-explicit-id
+msgid "chSeatPlanningTurn"
+msgstr "el turno de planificación del {seat}"
+
+#. js-lingui-explicit-id
+msgid "chPlay"
+msgstr "Jugar {name}"
+
+#. js-lingui-explicit-id
+msgid "chAttachTo"
+msgstr "Vincular a"
+
+#. js-lingui-explicit-id
+msgid "chNoHost"
+msgstr "Ninguna carta puede recibirla ahora."
+
+#. js-lingui-explicit-id
+msgid "chTapHost"
+msgstr "Toca la carta a la que vincularla."
+
+#. js-lingui-explicit-id
+msgid "chChooseHost"
+msgstr "Elige dónde jugarla."
+
+#. js-lingui-explicit-id
+msgid "chCostsNothing"
+msgstr "No cuesta nada."
+
+#. js-lingui-explicit-id
+msgid "chOtherAbility"
+msgstr "Toca la carta de nuevo para usar su otra habilidad."
+
+#. js-lingui-explicit-id
+msgid "chPayPrevent"
+msgstr "Paga {total} para evitar el efecto de {source}"
+
+#. js-lingui-explicit-id
+msgid "chPayFor"
+msgstr "Paga {total} por {source}"
+
+#. js-lingui-explicit-id
+msgid "chPayForX"
+msgstr "Paga por {source}"
+
+#. js-lingui-explicit-id
+msgid "chPayX"
+msgstr "X es lo que pagas."
+
+#. js-lingui-explicit-id
+msgid "chPayTap"
+msgstr "Toca un Héroe para tomar un recurso de su reserva."
+
+#. js-lingui-explicit-id
+msgid "chPayOne"
+msgstr "Paga con un solo Héroe."
+
+#. js-lingui-explicit-id
+msgid "chPayBetween"
+msgstr "Paga con entre {min} y {max} Héroes distintos."
+
+#. js-lingui-explicit-id
+msgid "chPayAtLeast"
+msgstr "Paga con al menos {min} Héroes distintos."
+
+#. js-lingui-explicit-id
+msgid "chPayAtMost"
+msgstr "Paga con un máximo de {max} Héroes."
+
+#. js-lingui-explicit-id
+msgid "dockCloseSheet"
+msgstr "Cancelar"
+
+#. js-lingui-explicit-id
+msgid "dockCommit"
+msgstr "Asignar"
+
+#. js-lingui-explicit-id
+msgid "dockCommitN"
+msgstr "Asignar {count}"
+
+#. js-lingui-explicit-id
+msgid "dockAttackN"
+msgstr "Atacar {count}"
+
+#. js-lingui-explicit-id
+msgid "dockAttackNone"
+msgstr "No atacar a nadie"
+
+#. js-lingui-explicit-id
+msgid "dockAssign"
+msgstr "Asignar"
+
+#. js-lingui-explicit-id
+msgid "dockPlay"
+msgstr "Jugar"
+
+#. js-lingui-explicit-id
+msgid "dockPay"
+msgstr "Pagar"
+
+#. js-lingui-explicit-id
+msgid "dockUse"
+msgstr "Usar"
+
+#. js-lingui-explicit-id
+msgid "dockPayPrevent"
+msgstr "Pagar para evitar"
+
+#. js-lingui-explicit-id
+msgid "dockClear"
+msgstr "Borrar"
+
+#. js-lingui-explicit-id
+msgid "dockAlwaysUse"
+msgstr "Usar siempre"
+
+#. js-lingui-explicit-id
+msgid "dockAlwaysArmed"
+msgstr "Toca de nuevo: úsala ahora y siempre"
+
+#. js-lingui-explicit-id
+msgid "dockNothingUsed"
+msgstr "Toca de nuevo: no se usa nada"
+
+#. js-lingui-explicit-id
+msgid "dockNobodyCommitted"
+msgstr "Toca de nuevo: no se asigna a nadie"
+
+#. js-lingui-explicit-id
+msgid "dockPassWithout"
+msgstr "Toca de nuevo: {passLower} sin usarla"
+
+#. js-lingui-explicit-id
+msgid "dockArmedClose"
+msgstr "Toca de nuevo para cerrarla"
+
+#. js-lingui-explicit-id
+msgid "dockArmedDefault"
+msgstr "Toca de nuevo para {labelLower}"
+
+#. js-lingui-explicit-id
+msgid "dockArmedLabel"
+msgstr "Toca de nuevo: {label}"
+
+#. js-lingui-explicit-id
+msgid "dockTapAgainLead"
+msgstr "Toca de nuevo: "
+
+#. js-lingui-explicit-id
+msgid "dockTapNamedLead"
+msgstr "Toca {label} de nuevo: "
+
+#. js-lingui-explicit-id
+msgid "dockTapNamed"
+msgstr "Toca {label} de nuevo"
+
+#. js-lingui-explicit-id
+msgid "dockSkipArmed"
+msgstr "Toca de nuevo: saltar a {end}"
+
+#. js-lingui-explicit-id
+msgid "dockPickAbove"
+msgstr "Elige una arriba."
+
+#. js-lingui-explicit-id
+msgid "dockPickGlow"
+msgstr "Toca una carta resplandeciente."
+
+#. js-lingui-explicit-id
+msgid "dockPickGlowOne"
+msgstr "Toca una carta resplandeciente para elegirla."
+
+#. js-lingui-explicit-id
+msgid "dockPickRow"
+msgstr "Elige una de las opciones."
+
+#. js-lingui-explicit-id
+msgid "dockNoCharacter"
+msgstr "No se puede elegir ningún personaje."
+
+#. js-lingui-explicit-id
+msgid "dockPickAboveMany"
+msgstr "Elige al menos una arriba."
+
+#. js-lingui-explicit-id
+msgid "dockPickGlowMany"
+msgstr "Toca al menos una carta resplandeciente."
+
+#. js-lingui-explicit-id
+msgid "dockNothingPays"
+msgstr "Nada puede pagar esto."
+
+#. js-lingui-explicit-id
+msgid "dockAssignAll"
+msgstr "Asigna primero los {total}."
+
+#. js-lingui-explicit-id
+msgid "dockUndoPickHint"
+msgstr "Devuelve esta elección"
+
+#. js-lingui-explicit-id
+msgid "dockUndoLastHint"
+msgstr "Deshace tu última elección"
+
+#. js-lingui-explicit-id
+msgid "dockHint"
+msgstr "Pista: {text}"
+
+#. js-lingui-explicit-id
+msgid "logRule"
+msgstr "Regla: "
+
+#. js-lingui-explicit-id
+msgid "trayShowsCard"
+msgstr "Muestra la carta"
+
+#. js-lingui-explicit-id
+msgid "chMustCommitBy"
+msgstr "{who} {count, plural, one {debe} other {deben}} asignar personajes a la misión ({by})"
+
+#. js-lingui-explicit-id
+msgid "listOr"
+msgstr "o"

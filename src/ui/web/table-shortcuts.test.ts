@@ -1,7 +1,7 @@
 // The table's keys on the web and the desktop (table-shortcuts.ts): what each key does, and what the Keyboard shortcuts setting turns off.
 import { describe, expect, it } from "vitest";
 
-import { bareAlt, buttonKey, SHORTCUTS, tableKey } from "./table-shortcuts.ts";
+import { bareAlt, buttonKey, shortcutRows, tableKey } from "./table-shortcuts.ts";
 import { DEFAULT_KEY_PREFS, parseKeyPrefs } from "./key-prefs.ts";
 
 const key = (k: string, extra: Record<string, boolean> = {}) => ({ key: k, ...extra });
@@ -103,7 +103,7 @@ describe("the list", () => {
   });
 
   it("marks every key but Escape and Ctrl+Z as one the setting turns off", () => {
-    expect(SHORTCUTS.filter((row) => !row.switchable).map((row) => row.keys)).toEqual(["Ctrl+Z or Cmd+Z", "Escape"]);
+    expect(shortcutRows().filter((row) => !row.switchable).map((row) => row.keys)).toEqual(["Ctrl+Z or Cmd+Z", "Escape"]);
   });
 });
 
@@ -128,6 +128,6 @@ describe("the Alt look", () => {
 
   it("maps no table key for Alt, and is a row of the list the setting turns off", () => {
     expect(tableKey(key("Alt", { altKey: true }), true)).toBeNull();
-    expect(SHORTCUTS.find((row) => row.keys.startsWith("Hold Alt"))).toMatchObject({ keys: "Hold Alt (Option on a Mac)", switchable: true });
+    expect(shortcutRows().find((row) => row.keys.startsWith("Hold Alt"))).toMatchObject({ keys: "Hold Alt (Option on a Mac)", switchable: true });
   });
 });

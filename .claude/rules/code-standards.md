@@ -8,8 +8,8 @@ Every agent that changes code follows these. `docs/architecture.md` (State, Pers
 - No `oxlint-disable` or `eslint-disable` of `react/exhaustive-deps`. An effect that must run only when X changes lists X and reads the rest through `useEffectEvent`.
 - No `try/catch` or `try/finally` in a component or hook body: put it in a module-level helper.
 - No default parameter that is not a plain literal (`color = t.bone`): take `color?: string` and write `color ?? t.bone` in the body. No computed object keys, and no ternary inside a `||`/`&&` chain: name it in a `const` first.
-- No read of the store (`getState()`), of a mutable log or of module state during a render. Pass the value in, or subscribe with a selector. The compiler caches a call by its arguments, so such a read goes stale.
-- Do not hand-write a `useMemo` or `useCallback` whose dependency list the compiler cannot keep. Let the compiler memoize.
+- No read of the store (`getState()`), of a mutable log or of module state during a render: the compiler caches the render, so it goes stale. Pass it in, or subscribe with a selector.
+- Hand-write no `useMemo` or `useCallback` whose deps the compiler cannot keep.
 
 ## State and caches
 
@@ -23,12 +23,13 @@ Every agent that changes code follows these. `docs/architecture.md` (State, Pers
 
 - Subscribe narrowly. A selector returns a primitive or a stable value, and it returns its previous result when the game (and seat) are the same objects. Never subscribe to all of `game` or `settings` to read one field. A panel subscribes itself while it is open.
 - Keep what re-renders the Skia canvas small. A canvas records its whole scene on every commit.
-- Feedback comes before heavy work, but never changes what it answers. A haptic plays as early as its event is known (the Sent tick on acceptance, not before `reduce`). A tick tied to an animation follows the animation clock (`useAnimatedReaction` plus `scheduleOnRN`), not a `setTimeout`.
+- Feedback comes before heavy work and never changes what it answers. A haptic plays as early as its event is known (the Sent tick on acceptance, not before `reduce`). A tick tied to an animation follows the animation clock (`useAnimatedReaction` plus `scheduleOnRN`), not a `setTimeout`.
 - Heavy work runs after the first paint or once: replays deferred and cached, catalog pools cached per database, module-level parses lazy and memoized, a noise texture drawn once into a tile. Expensive work spread over frames is time-boxed (about 6 ms a frame), not one item per frame.
 - Hidden screens are held by React Activity (`activityEnabled`). Their effects are torn down and run again on show, so an effect must be safe to run again. It must not reopen a session, rebuild a store or reset state the player had.
 - A committed state never references a released native resource (`SkImage.dispose`). Clear the state, or fall back to the live drawing, before releasing it.
 - Every timer, listener, animation (`cancelAnimation`) and frame request is cancelled on unmount. A platform listener many components read (AccessibilityInfo) is one module store read through `useSyncExternalStore`.
 - An optimization must not move, cover or resize a control the player taps.
+- A menu string is a key in every language's catalogue (`docs/architecture.md`, Menu words).
 
 ## Saving
 
@@ -39,7 +40,7 @@ Every agent that changes code follows these. `docs/architecture.md` (State, Pers
 ## Making a change
 
 - Keep the behaviour the user sees exactly: the spotlight gate, skip, Back, the haptics, the last move's line, Undo and relaunch replay. If a speed-up cannot be had without changing one, stop and ask the user. Do not work around it silently.
-- Measure a speed-up before and after with a scratch script in the session scratchpad, and report both numbers. The script is not committed.
+- Measure a speed-up before and after with a scratch script (not committed) and report both numbers.
 - A change that makes the app send, store or share anything it did not before (a new request, a new kind of saved data, an SDK) updates `PRIVACY.md` in the same change.
 - `src/screens` imports nothing from `src/rules`. The lint zones (`pnpm lint`) decide where a new helper lives.
 - A hand-written `.ts` or `.tsx` file has one job. Past roughly 300 lines it needs a single reason to stay together; past 500 it is split along behavior, not by an arbitrary line cut. `scripts/checks/file-size.test.ts` holds the 500: it lists the files over it, none may grow, and one back under the limit fails as stale. `pnpm test scenario` runs it.

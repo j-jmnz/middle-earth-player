@@ -1,6 +1,8 @@
 // The fold state of the screens' sections (phase 28b): a map from a section's id to whether it is folded, kept per viewer in
 // user.db `settings` under the key "sections". A section with no entry follows its default (everything open except the
 // archived lists). Pure; the store is section-store.ts.
+import { wordsNow, type Words } from "../../ui/words";
+
 export type Sections = Readonly<Record<string, boolean>>;
 
 /** The stored value as a map; anything that is not a map of booleans reads as no entries. */
@@ -25,11 +27,11 @@ export function withAllFolded(sections: Sections, ids: readonly { id: string; de
 }
 
 /** What the screen's fold-all control offers: Collapse all while any of its sections is open, else Expand all. */
-export function foldAllOffer(folded: readonly boolean[]): { label: "Collapse all" | "Expand all"; folds: boolean } {
-  return folded.some((one) => !one) ? { label: "Collapse all", folds: true } : { label: "Expand all", folds: false };
+export function foldAllOffer(folded: readonly boolean[], w: Words = wordsNow()): { label: string; folds: boolean } {
+  return folded.some((one) => !one) ? { label: w.foldCollapseAll, folds: true } : { label: w.foldExpandAll, folds: false };
 }
 
 /** What a folded header says about its count to a screen reader and in words ("3 hidden"). */
-export function foldWords(title: string, folded: boolean, count: number | string | null): string {
-  return `${title}${count == null ? "" : `, ${count}`}${folded ? ", folded" : ""}`;
+export function foldWords(title: string, folded: boolean, count: number | string | null, w: Words = wordsNow()): string {
+  return `${title}${count == null ? "" : `, ${count}`}${folded ? `, ${w.foldedWord}` : ""}`;
 }

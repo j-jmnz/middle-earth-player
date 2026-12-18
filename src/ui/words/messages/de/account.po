@@ -1,0 +1,417 @@
+# The Online save and Account words in German. A place is "dieses Gerät" or "dieser Computer" (nominative), so each sentence uses it as a subject or in a clause.
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "acctTitle"
+msgstr "Online-Spielstand"
+
+#. js-lingui-explicit-id
+msgid "acctSignedOutLine"
+msgstr "Melde dich an, um eine Kopie deiner Spielstände online zu halten und auf ein anderes Gerät zu übertragen."
+
+#. js-lingui-explicit-id
+msgid "acctPrivacyLine"
+msgstr "Der Server speichert diese Kopie und die ID, die Google oder Discord dafür vergibt. Er speichert keine E-Mail-Adresse, keinen Namen und kein Bild."
+
+#. js-lingui-explicit-id
+msgid "acctEndedLine"
+msgstr "Deine Sitzung ist beendet. Melde dich erneut an, um den Online-Spielstand zu nutzen."
+
+#. js-lingui-explicit-id
+msgid "acctSignInWith"
+msgstr "Mit {provider} anmelden"
+
+#. js-lingui-explicit-id
+msgid "acctAddProvider"
+msgstr "{provider} hinzufügen"
+
+#. js-lingui-explicit-id
+msgid "acctSignOut"
+msgstr "Abmelden"
+
+#. js-lingui-explicit-id
+msgid "acctSignOutDetail"
+msgstr "{place} behält deine Spielstände"
+
+#. js-lingui-explicit-id
+msgid "acctAccountTitle"
+msgstr "Konto"
+
+#. js-lingui-explicit-id
+msgid "acctDelete"
+msgstr "Konto und Online-Spielstand löschen"
+
+#. js-lingui-explicit-id
+msgid "acctDeleteAsk"
+msgstr "Das löscht dein Konto und den Online-Spielstand. Was {place} gespeichert hat, bleibt erhalten. Du kannst das nicht rückgängig machen."
+
+#. js-lingui-explicit-id
+msgid "acctDeleteConfirm"
+msgstr "Alles online löschen"
+
+#. js-lingui-explicit-id
+msgid "acctAutoLabel"
+msgstr "Automatisch hochladen"
+
+#. js-lingui-explicit-id
+msgid "acctAutoHelpWeb"
+msgstr "Beim Öffnen der App oder dieser Seite. Das ändert nie, was {place} gespeichert hat."
+
+#. js-lingui-explicit-id
+msgid "acctAutoHelpApp"
+msgstr "Beim Verlassen der App. Das ändert nie, was {place} gespeichert hat."
+
+#. js-lingui-explicit-id
+msgid "acctCancel"
+msgstr "Abbrechen"
+
+#. js-lingui-explicit-id
+msgid "acctSigningIn"
+msgstr "Anmeldung mit {provider}. Schließe sie im Browser ab."
+
+#. js-lingui-explicit-id
+msgid "acctAdding"
+msgstr "{provider} wird hinzugefügt. Schließe es im Browser ab."
+
+#. js-lingui-explicit-id
+msgid "acctCodeLabel"
+msgstr "Code von der Seite"
+
+#. js-lingui-explicit-id
+msgid "acctCodeWaitingSignIn"
+msgstr "Melde dich in deinem Browser mit {provider} an und gib dann den Code ein, den er zeigt."
+
+#. js-lingui-explicit-id
+msgid "acctCodeWaitingAdd"
+msgstr "Füge {provider} in deinem Browser hinzu und gib dann den Code ein, den er zeigt."
+
+#. js-lingui-explicit-id
+msgid "acctCodeButton"
+msgstr "Anmeldung abschließen"
+
+#. js-lingui-explicit-id
+msgid "acctCodePlaceholder"
+msgstr "Code"
+
+#. js-lingui-explicit-id
+msgid "acctFromPhone"
+msgstr "von der Smartphone-App"
+
+#. js-lingui-explicit-id
+msgid "acctFromWeb"
+msgstr "von der Web-App"
+
+#. js-lingui-explicit-id
+msgid "acctFromDesktop"
+msgstr "von der Desktop-App"
+
+#. js-lingui-explicit-id
+msgid "acctFromOther"
+msgstr "von einem anderen Gerät"
+
+#. js-lingui-explicit-id
+msgid "acctNoChanges"
+msgstr "Noch keine Änderungen"
+
+#. js-lingui-explicit-id
+msgid "acctDeviceLine"
+msgstr "{place}: {time}"
+
+#. js-lingui-explicit-id
+msgid "acctOnlineLine"
+msgstr "Online: {time}, {from}"
+
+#. js-lingui-explicit-id
+msgid "acctOnlineNothing"
+msgstr "Online: noch nichts"
+
+#. js-lingui-explicit-id
+msgid "acctUploadedLine"
+msgstr "Letzter Upload ({place}): {time}"
+
+#. js-lingui-explicit-id
+msgid "acctOnlineName"
+msgstr "Online"
+
+#. js-lingui-explicit-id
+msgid "acctNothingYet"
+msgstr "Noch nichts"
+
+#. js-lingui-explicit-id
+msgid "acctToday"
+msgstr "Heute"
+
+#. js-lingui-explicit-id
+msgid "acctLatest"
+msgstr "Neuester"
+
+#. js-lingui-explicit-id
+msgid "acctChecking"
+msgstr "Der Online-Spielstand wird geprüft."
+
+#. js-lingui-explicit-id
+msgid "acctCheckAgain"
+msgstr "Erneut prüfen"
+
+#. js-lingui-explicit-id
+msgid "acctReplace"
+msgstr "Ersetzen"
+
+#. js-lingui-explicit-id
+msgid "acctWhenFrom"
+msgstr "{time}, {from}"
+
+#. js-lingui-explicit-id
+msgid "acctUploadLabel"
+msgstr "Spielstände hochladen ({place})"
+
+#. js-lingui-explicit-id
+msgid "acctGetLabel"
+msgstr "Online-Spielstand holen"
+
+#. js-lingui-explicit-id
+msgid "acctGetAsk"
+msgstr "Das ersetzt alles, was {place} gespeichert hat, auch die Einstellungen, durch den Online-Spielstand."
+
+#. js-lingui-explicit-id
+msgid "acctGetAskLater"
+msgstr "Das ersetzt alles, was {place} gespeichert hat, auch die Einstellungen, durch den Online-Spielstand. {placeCap} wurde später geändert."
+
+#. js-lingui-explicit-id
+msgid "acctUploadAsk"
+msgstr "Das ersetzt den Online-Spielstand durch das, was {place} gespeichert hat."
+
+#. js-lingui-explicit-id
+msgid "acctUploadAskLater"
+msgstr "Das ersetzt den Online-Spielstand durch das, was {place} gespeichert hat. Der Online-Spielstand wurde später geändert."
+
+#. js-lingui-explicit-id
+msgid "acctOtherProvider"
+msgstr "Wenn du {provider} schon einmal genutzt hast, tippe auf {add}. Das verbindet die beiden Konten."
+
+#. js-lingui-explicit-id
+msgid "acctNoSavesToUpload"
+msgstr "Es gibt nichts hochzuladen: {place} hat keine Spielstände. Spiele zuerst eine Partie."
+
+#. js-lingui-explicit-id
+msgid "acctStateSame"
+msgstr "Beide sind gleich."
+
+#. js-lingui-explicit-id
+msgid "acctStateDevice"
+msgstr "{placeCap} wurde seit der letzten Synchronisierung geändert."
+
+#. js-lingui-explicit-id
+msgid "acctStateOnlineEmpty"
+msgstr "Derzeit hat {place} keine Spielstände. Hole den Online-Spielstand, um ihn hier zu spielen."
+
+#. js-lingui-explicit-id
+msgid "acctStateOnline"
+msgstr "Der Online-Spielstand hat sich geändert, seit {place} zuletzt synchronisiert hat."
+
+#. js-lingui-explicit-id
+msgid "acctStateNoneHasSaves"
+msgstr "Lade hoch, um eine Kopie deiner Spielstände online zu speichern."
+
+#. js-lingui-explicit-id
+msgid "acctStateBothDevice"
+msgstr "Beide wurden seit der letzten Synchronisierung geändert. {placeCap} wurde später geändert."
+
+#. js-lingui-explicit-id
+msgid "acctStateBothOnline"
+msgstr "Beide wurden seit der letzten Synchronisierung geändert. Der Online-Spielstand wurde später geändert."
+
+#. js-lingui-explicit-id
+msgid "acctJoinTitle"
+msgstr "Diese Anmeldung hat schon einen Online-Spielstand"
+
+#. js-lingui-explicit-id
+msgid "acctJoinLine"
+msgstr "Diese Anmeldung mit {provider} hat schon ein eigenes Konto. Wähle, welchen Online-Spielstand du behältst. Der andere wird gelöscht."
+
+#. js-lingui-explicit-id
+msgid "acctJoinSide"
+msgstr "Dein {names}-Konto: {what}"
+
+#. js-lingui-explicit-id
+msgid "acctJoinNothing"
+msgstr "nichts online"
+
+#. js-lingui-explicit-id
+msgid "acctJoinName"
+msgstr "Dein {names}-Konto"
+
+#. js-lingui-explicit-id
+msgid "acctKeepSave"
+msgstr "Spielstand von {names} behalten"
+
+#. js-lingui-explicit-id
+msgid "acctJoinAskDeletes"
+msgstr "Das löscht den Online-Spielstand deines {names}-Kontos. Du kannst das nicht rückgängig machen."
+
+#. js-lingui-explicit-id
+msgid "acctJoinAskJoins"
+msgstr "Das verbindet dein {names}-Konto mit diesem. Es hat keinen Online-Spielstand. Du kannst das nicht rückgängig machen."
+
+#. js-lingui-explicit-id
+msgid "acctJoinConfirm"
+msgstr "Löschen und verbinden"
+
+#. js-lingui-explicit-id
+msgid "acctSignedIn"
+msgstr "Du bist angemeldet."
+
+#. js-lingui-explicit-id
+msgid "acctSignedOut"
+msgstr "Du bist abgemeldet. Deine Spielstände und der Online-Spielstand sind unverändert."
+
+#. js-lingui-explicit-id
+msgid "acctDeleted"
+msgstr "Das Konto und der Online-Spielstand sind gelöscht."
+
+#. js-lingui-explicit-id
+msgid "acctProviderAdded"
+msgstr "{provider} wurde deinem Konto hinzugefügt."
+
+#. js-lingui-explicit-id
+msgid "acctProviderTaken"
+msgstr "Dein Konto hat schon eine andere Anmeldung mit {provider}. Ein Konto hat von jeder Art eine Anmeldung."
+
+#. js-lingui-explicit-id
+msgid "acctJoined"
+msgstr "Die Konten sind verbunden."
+
+#. js-lingui-explicit-id
+msgid "acctUploaded"
+msgstr "Deine Spielstände sind online."
+
+#. js-lingui-explicit-id
+msgid "acctRestored"
+msgstr "Aus dem Online-Spielstand wiederhergestellt. Die App startet neu."
+
+#. js-lingui-explicit-id
+msgid "acctNoSignInWaiting"
+msgstr "Keine Anmeldung wartet. Starte sie erneut."
+
+#. js-lingui-explicit-id
+msgid "acctWrongCode"
+msgstr "Dieser Code hat nicht funktioniert. Prüfe ihn und versuche es erneut, oder starte die Anmeldung neu."
+
+#. js-lingui-explicit-id
+msgid "acctSignInCancelled"
+msgstr "Die Anmeldung wurde abgebrochen."
+
+#. js-lingui-explicit-id
+msgid "acctConflict"
+msgstr "Der Online-Spielstand hat sich seit der letzten Synchronisierung geändert. Wähle, welchen du behältst."
+
+#. js-lingui-explicit-id
+msgid "acctReadFailed"
+msgstr "Die App konnte den Online-Spielstand nicht prüfen. {reason}"
+
+#. js-lingui-explicit-id
+msgid "acctChangedAgain"
+msgstr "Der Online-Spielstand hat sich erneut geändert, während du dich entschieden hast. Nichts wurde geändert. Die Seite zeigt ihn jetzt. Wähle erneut."
+
+#. js-lingui-explicit-id
+msgid "acctAsksNext"
+msgstr "Der Online-Spielstand fragt vor der nächsten Synchronisierung nach."
+
+#. js-lingui-explicit-id
+msgid "acctNotAsked"
+msgstr "Die App hat dich nicht vorher gefragt, daher wurde nichts geändert."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseOffline"
+msgstr "Der Kontoserver ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseTimeout"
+msgstr "Der Kontoserver hat zu lange für die Antwort gebraucht. Versuche es erneut."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseRateLimitedMin"
+msgstr "Das hast du zu oft getan. Versuche es in {minutes} Min. erneut."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseRateLimited"
+msgstr "Das hast du zu oft getan. Versuche es später erneut."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseTooLarge"
+msgstr "Deine Spielstände sind zu groß für den Online-Spielstand."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNotABackup"
+msgstr "Der Server hat die Datei abgelehnt, weil sie kein Backup ist."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNotFound"
+msgstr "Der Kontoserver kennt das nicht. Melde dich erneut an."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseUnavailable"
+msgstr "Der Kontoserver kann das gerade nicht. Versuche es später erneut."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseForbidden"
+msgstr "Der Kontoserver erlaubt dieser App nicht, ihn aufzurufen."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseBadRequest"
+msgstr "Der Kontoserver hat die Anfrage nicht angenommen. Aktualisiere die App und versuche es erneut."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseBadAnswer"
+msgstr "Der Kontoserver hat eine Antwort gesendet, die die App nicht lesen kann. Versuche es später erneut."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNoName"
+msgstr "Wähle zuerst einen Anzeigenamen."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseTableFull"
+msgstr "Dieser Tisch ist voll."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNoSpectators"
+msgstr "Dieser Tisch nimmt keine Zuschauer auf."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNameTaken"
+msgstr "Ein anderer Spieler hat diesen Namen oder einen ähnlichen. Wähle einen anderen."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNameTooSoon"
+msgstr "Du hast deinen Namen erst vor Kurzem geändert. Versuche es später erneut."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseRoomLimit"
+msgstr "Du hast zu viele offene Tische. Schließe zuerst einen."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNoDiscord"
+msgstr "Dieser Spieler hat sich nicht mit Discord angemeldet."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseCannotRemind"
+msgstr "Dieser Spieler kann keine Erinnerungen erhalten."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseRemindTooSoon"
+msgstr "Du hast diesen Spieler erst vor Kurzem erinnert."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseDmsClosed"
+msgstr "Der Bot kann diesem Spieler keine Nachricht senden."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseBanned"
+msgstr "Du kannst mit diesem Konto nicht online spielen. Eine Person hat das entschieden. Für eine Überprüfung schreibe an {contact}."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseFailed"
+msgstr "Beim Kontoserver ist ein Fehler aufgetreten. Versuche es erneut."

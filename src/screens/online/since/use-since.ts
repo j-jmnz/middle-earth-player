@@ -9,13 +9,15 @@ import type { OnlineStore } from "../../../campaign/online";
 import { nameOfCard } from "../../../play/store/signal-facts";
 import type { ReduceContext, TableStore } from "../../../play/store/store";
 import { readOnlineShown, writeOnlineShown } from "../../data/online-games";
-import { OTHER_PLAYER, moveWordsOf } from "../decision/words";
+import { moveWordsOf } from "../decision/words";
 import { appliedOf, statusOfSnapshot, useStoreValue } from "../use-store-value";
 import { decideSince, type SinceView } from "./decide";
 import { sinceKicker } from "./words";
 import { FRESH_VISIT, stepVisit, type Visit } from "./visit";
+import { useWords } from "../../../ui/words";
 
 export function useSince({ store, table, ctx, user, code, spectating }: { store: OnlineStore; table: TableStore; ctx: ReduceContext; user: BaseSQLiteDatabase<"sync", unknown>; code: string; spectating: boolean }): { since: SinceView | null; close: () => void } {
+  const w = useWords();
   const live = useStoreValue(store, statusOfSnapshot).kind === "live";
   const applied = useStoreValue(store, appliedOf);
   const [since, setSince] = useState<SinceView | null>(null);
@@ -23,7 +25,7 @@ export function useSince({ store, table, ctx, user, code, spectating }: { store:
   const decide = useEffectEvent(() => {
     const session = store.session;
     const now = table.getState();
-    const other = session.seat === null ? OTHER_PLAYER : (now.seatNames[session.seat === 0 ? 1 : 0] ?? OTHER_PLAYER);
+    const other = session.seat === null ? w.onDeOtherPlayer : (now.seatNames[session.seat === 0 ? 1 : 0] ?? w.onDeOtherPlayer);
     const view = decideSince({
       marks: { read: () => readOnlineShown(user, code), write: (n) => writeOnlineShown(user, code, n) },
       entries: session.entries,
@@ -31,7 +33,7 @@ export function useSince({ store, table, ctx, user, code, spectating }: { store:
       applied: session.applied,
       words: (intent) => moveWordsOf(intent, (cardId) => nameOfCard(now.game, ctx, cardId)),
       other,
-      kicker: sinceKicker(now.game.round, now.game.phase),
+      kicker: sinceKicker(now.game.round, now.game.phase, w),
     });
     if (view) setSince(view);
   });

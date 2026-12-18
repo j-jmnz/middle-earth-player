@@ -2,6 +2,7 @@
 // carries the PDF page it is cut from (`page`, data/rules/entries.json), which is the page index the booklet view counts from 1 and
 // reports in `onPageChange`, so the two match with no offset.
 import { bookPage, type GlossaryEntry } from "../rules/glossary";
+import { wordsNow, type Words } from "../../ui/words";
 import type { BookletId } from "./books";
 
 /** The glossary entries printed on `page` of the book `bookId`, in column order and then title order. Setups, stages and decklists are not in the glossary, so they are not listed. */
@@ -12,7 +13,6 @@ export function rulesOnPage(rows: readonly GlossaryEntry[], bookId: BookletId, p
 }
 
 /** What the button says: the page and how many rules it holds. */
-export function pageRulesLabel(page: number, count: number): string {
-  if (count === 0) return `Rules on this page, page ${page}: none`;
-  return `Rules on this page, page ${page}: ${count} ${count === 1 ? "rule" : "rules"}`;
+export function pageRulesLabel(page: number, count: number, w: Words = wordsNow()): string {
+  return w.rdRulesHereLabel({ page, count });
 }

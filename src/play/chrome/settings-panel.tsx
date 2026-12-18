@@ -7,6 +7,7 @@ import { SectionHeading } from "../../ui/section-heading.tsx";
 import type { TableSettings } from "../../ui/table-settings.ts";
 import { Text } from "../../ui/text.tsx";
 import { useUiScale } from "../../ui/ui-scale.ts";
+import { useWords } from "../../ui/words/index.ts";
 import { CLOSE_CLEAR, PanelClose } from "./reading-panels.tsx";
 import { SettingRow } from "./setting-row.tsx";
 import { PANEL_BARE_ROWS, panelGroupsFor } from "./settings-catalog.ts";
@@ -38,6 +39,7 @@ export function SettingsPanel({
   online?: boolean;
 }) {
   const s = useUiScale();
+  const w = useWords();
   const focus = usePanelFocus();
   const { panel, scroll, hold, onScroll, onPanelLayout, onViewLayout, onContentSize, onGroupLayout, onRowLayout } = useKeepRow();
   const change = (next: Partial<TableSettings>) => {
@@ -48,11 +50,11 @@ export function SettingsPanel({
     <View ref={panel} testID="settings-panel" collapsable={false} style={{ flexShrink: 1 }} onLayout={onPanelLayout}>
       <View className="flex-row flex-wrap items-center justify-between" style={{ paddingRight: CLOSE_CLEAR * s, columnGap: 8 * s }}>
         <Text ref={focus} accessibilityRole="header" className="font-display text-title text-bone">
-          Table settings
+          {w.menuSettings}
         </Text>
         {/* The word lines up with the title's left edge when it wraps under it: a text button pads its own target, and its right pad keeps the word clear of the ✕. */}
         <View className="-ml-3">
-          <TextButton tone="accent" label="All settings" accessibilityLabel="All settings. Opens Settings and leaves the table" testID="settings-all" onPress={onAllSettings} />
+          <TextButton tone="accent" label={w.panelAllSettings} accessibilityLabel={w.a11yOpensSettingsLeaves({ label: w.panelAllSettings })} testID="settings-all" onPress={onAllSettings} />
         </View>
       </View>
       <PanelClose testID="settings-close" onPress={onClose} paper={false} />
@@ -67,7 +69,7 @@ export function SettingsPanel({
         onContentSizeChange={onContentSize}
       >
         <View style={{ gap: 4 * s }} testID="settings-rows">
-          {panelGroupsFor(SETTINGS_PLATFORM, always.length > 0, online).map((group) => (
+          {panelGroupsFor(SETTINGS_PLATFORM, always.length > 0, online, w).map((group) => (
             <View key={group.id} testID={`settings-group-${group.id}`} onLayout={group.rows.includes("scale") ? onGroupLayout : undefined}>
               <SectionHeading title={group.title} />
               {group.rows.map((id) => {

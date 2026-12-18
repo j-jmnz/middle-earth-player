@@ -13,6 +13,7 @@ import { CardSideSwitch, useCardSide } from "../../pool/card-side";
 import { useListPreview } from "../../pool/list-preview";
 import { pictureMaxWidth, type PicturePane } from "../../pool/card-picture";
 import { DECORATIVE_ALT } from "../../../ui/decorative";
+import { useWords } from "../../../ui/words";
 import { cachePolicyFor } from "../../../ui/image-cache";
 import { nightFade } from "../../../ui/surfaces";
 import { useTableTokens } from "../../../ui/use-table-tokens";
@@ -30,6 +31,7 @@ function clampPan(value: number, size: number, nextScale: number): number {
 
 // Pinch and pan zoom the picture; a tap opens the long-press preview (`onTap`), and a screen reader opens it with its activate action.
 function Zoomable({ children, width, height, label, onTap }: { children: ReactNode; width: number; height: number; label: string; onTap: () => void }) {
+  const w = useWords();
   const scale = useSharedValue(1);
   const savedScale = useSharedValue(1);
   const translateX = useSharedValue(0);
@@ -75,7 +77,7 @@ function Zoomable({ children, width, height, label, onTap }: { children: ReactNo
         accessible
         accessibilityRole="button"
         accessibilityLabel={label}
-        accessibilityHint="Shows the card large"
+        accessibilityHint={w.a11yShowsCardLarge}
         accessibilityActions={[{ name: "activate" }]}
         onAccessibilityAction={onTap}
         style={[{ width, height }, animatedStyle]}
@@ -88,6 +90,7 @@ function Zoomable({ children, width, height, label, onTap }: { children: ReactNo
 
 export default function CardScreen() {
   const t = useTableTokens();
+  const w = useWords();
   const art = useArtGround();
   const s = useUiScale();
   const router = useRouter();
@@ -132,8 +135,8 @@ export default function CardScreen() {
     </>
   ) : (
     <View className="items-center">
-      <ScreenTitle>Card</ScreenTitle>
-      <BodyText className="mt-6 text-center">{`Card ${code} is not in the catalog.`}</BodyText>
+      <ScreenTitle>{w.plCard}</ScreenTitle>
+      <BodyText className="mt-6 text-center">{w.plNotInCatalog({ code })}</BodyText>
     </View>
   );
 

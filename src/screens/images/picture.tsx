@@ -8,27 +8,22 @@ import { DECORATIVE_ALT } from "../../ui/decorative";
 import { cachePolicyFor } from "../../ui/image-cache";
 import { usePictureHold } from "../../ui/showcase/use-picture-hold";
 
+import { usePictureFor } from "./lookup";
 import { shownCardImage } from "./policy";
 import { remotePictureUrl } from "./remote";
-import { scanAssets } from "./scan-map";
-import { useCachedImage } from "./store";
 
 const focusTop: ImageContentPosition = "top";
 
 // The same source object until the card's file changes: expo-image reloads on a new source, and a list re-renders its rows often.
 export function useCardPreview(code: string, imagesrc: string | null): { uri: string } | number | null {
-  const cached = useCachedImage(code);
+  const { cached, bundled } = usePictureFor(code);
   return useMemo(() => {
-    const { source } = shownCardImage({
-      cached,
-      imagesrc,
-      bundled: scanAssets[code] ?? null,
-    });
+    const { source } = shownCardImage({ cached, imagesrc, bundled });
     if (source) return source;
     if (!imagesrc) return null;
     const remote = remotePictureUrl(imagesrc);
     return remote ? { uri: remote } : null;
-  }, [code, imagesrc, cached]);
+  }, [imagesrc, cached, bundled]);
 }
 
 export function RowCardImage({

@@ -8,6 +8,7 @@ import { PopoverFrame, PopoverRow, type PopoverRowItem, type PressableRef } from
 import type { Rect } from "../../../play/layout/layout";
 import { menuPlace } from "./menu-place";
 import { useUiScale } from "../../../ui/ui-scale";
+import { useWords } from "../../../ui/words";
 
 const WIDTH = 236;
 const ROW_HEIGHT = 52;
@@ -28,6 +29,7 @@ const ITEMS: Readonly<Record<Exclude<MenuRow, "pointPlace">, PopoverRowItem>> = 
 
 export function CardMenu({ rect, rows, pointLabel, frame, onRow, onClose }: { rect: Rect | null; rows: readonly MenuRow[]; pointLabel?: string; frame: { width: number; height: number }; onRow: (row: MenuRow) => void; onClose: () => void }) {
   const s = useUiScale();
+  const w = useWords();
   const first = useRef<PressableRef>(null);
   const width = WIDTH * s;
   const height = rows.length * ROW_HEIGHT * s + 24 * s;
@@ -39,7 +41,7 @@ export function CardMenu({ rect, rows, pointLabel, frame, onRow, onClose }: { re
       width={width}
       origin={place.origin}
       ids={{ layer: "card-menu-layer", scrim: "card-menu-scrim", popover: "card-menu" }}
-      closeLabel="Close the card menu"
+      closeLabel={w.onCloseCardMenu}
       focusRef={first}
       onClose={onClose}
     >

@@ -2,6 +2,7 @@
 // rule titles and ledger lines. Kept apart from the table view, which hands it the session, the game and the names it already holds.
 import { useMemo } from "react";
 
+import { useWords } from "../../ui/words";
 import { ledgerLine, ruleTitle } from "../../play/cards/ledger";
 import type { SheetNames } from "../../play/choice/sheet-types";
 import { causeKey, type LogNames } from "../../play/store/log";
@@ -10,6 +11,7 @@ import type { OpenedTable } from "./view";
 
 export function useLogNames(session: OpenedTable, game: ScenarioState, names: SheetNames, nameOf: (code: string) => string): LogNames {
   const ctx = session.ctx;
+  const w = useWords();
   return useMemo(
     () => ({
       card: names.card,
@@ -19,10 +21,11 @@ export function useLogNames(session: OpenedTable, game: ScenarioState, names: Sh
         const code = effectById(ctx, effectId)?.cardCode;
         return code ? causeKey(code, lineId, session.world.cards.get(code)?.keywords.uncharted === true) : null;
       },
+      rulePrefix: w.logRule,
       rule: ruleTitle,
       line: ledgerLine,
       typeOf: (cardId: string) => session.world.cards.get(game.cards[cardId]?.code ?? "")?.type ?? null,
     }),
-    [names, nameOf, ctx, session, game],
+    [names, nameOf, ctx, session, game, w],
   );
 }

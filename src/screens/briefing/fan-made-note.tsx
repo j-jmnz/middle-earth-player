@@ -9,11 +9,13 @@ import { useDatabases } from "../data/databases";
 import { releaseLine } from "../data/fan-made";
 import { releaseOf } from "../data/fan-made-catalog";
 import { open } from "../settings/links";
+import { useWords } from "../../ui/words";
 
 /** Null for an official scenario. */
 export function FanMadeNote({ scenarioId }: { scenarioId: string }) {
   const { catalog } = useDatabases();
   const titleShadow = useTitleShadow();
+  const w = useWords();
   const publisher = scenarioOf(scenarioId)?.origin?.publisher;
   if (publisher === undefined || !isPublisherId(publisher)) return null;
   const { rulesUrl, name } = FAN_MADE_PUBLISHERS[publisher];
@@ -23,7 +25,7 @@ export function FanMadeNote({ scenarioId }: { scenarioId: string }) {
       <Text className="text-label text-bone" style={titleShadow}>
         {releaseLine(publisher, releaseOf(catalog, publisher))}
       </Text>
-      <TextButton label="Rules sheet" tone="accent" small testID="briefing-rules-sheet" accessibilityLabel={`${name}: rules sheet, opens in the browser`} onPress={open(rulesUrl)} />
+      <TextButton label={w.briefRulesSheet} tone="accent" small testID="briefing-rules-sheet" accessibilityLabel={w.a11yRulesSheet({ name })} onPress={open(rulesUrl)} />
     </View>
   );
 }

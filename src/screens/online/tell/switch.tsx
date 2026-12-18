@@ -7,9 +7,10 @@ import { View } from "react-native";
 import { putTellOpen, readTellOpen, type RemindSetting } from "../../account/api";
 import { Label, SettingSwitch } from "../../kit/chrome";
 import { useOnlineAccount } from "../use-account";
-import { TELL_SETTING, TELL_SETTING_DETAIL, TELL_SETTING_FAILED, TELL_SETTING_NO_DISCORD } from "./words";
+import { useWords } from "../../../ui/words";
 
 export function TellOpenSwitch({ testID }: { testID: string }) {
+  const w = useWords();
   const { io, state } = useOnlineAccount();
   const signedIn = state.kind === "signed-in";
   const [setting, setSetting] = useState<RemindSetting | null>(null);
@@ -39,10 +40,10 @@ export function TellOpenSwitch({ testID }: { testID: string }) {
   }
   return (
     <View>
-      <SettingSwitch roomy testID={testID} label={TELL_SETTING} detail={setting.discord ? TELL_SETTING_DETAIL : TELL_SETTING_NO_DISCORD} value={setting.on} dim={!setting.discord} onChange={(on) => void change(on)} />
+      <SettingSwitch roomy testID={testID} label={w.onTeTellSetting} detail={setting.discord ? w.onTeTellSettingDetail : w.onTeTellSettingNoDiscord} value={setting.on} dim={!setting.discord} onChange={(on) => void change(on)} />
       {failed ? (
         <Label tone="danger" testID={`${testID}-failed`}>
-          {TELL_SETTING_FAILED}
+          {w.onTeTellSettingFailed}
         </Label>
       ) : null}
     </View>

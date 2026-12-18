@@ -9,17 +9,19 @@ import { Text } from "../../ui/text";
 import { useTheme } from "../../ui/theme";
 import { capLines, useUiScale } from "../../ui/ui-scale";
 import { useTableTokens } from "../../ui/use-table-tokens";
+import { useWords } from "../../ui/words";
 import { usePalette } from "../kit/palette-hook";
 import type { FamilyTile } from "./cabinet";
 import { FeatPicture, readsBare } from "./picture";
 import { FamilyMeter } from "./tiles";
-import { countWords, tileLabel, TIER_WORDS } from "./words";
+import { countWords, tierWord, tileLabel } from "./words";
 
 // The count's width ("10 of 18" at Medium), so the meters of every row end together.
 const COUNT_WIDTH = 44;
 
 /** One family. `selected` is undefined while no family is shown, so no row says it is selected. */
 function FamilyRow({ tile, selected, onPress }: { tile: FamilyTile; selected: boolean | undefined; onPress: () => void }) {
+  const w = useWords();
   const s = useUiScale();
   const t = useTableTokens();
   const palette = usePalette();
@@ -32,8 +34,8 @@ function FamilyRow({ tile, selected, onPress }: { tile: FamilyTile; selected: bo
       collapsable={false}
       accessibilityRole="button"
       accessibilityState={selected == null ? undefined : { selected }}
-      accessibilityLabel={tileLabel(tile.tier, tile.earned, tile.total)}
-      accessibilityHint="Shows the family"
+      accessibilityLabel={tileLabel(tile.tier, tile.earned, tile.total, w)}
+      accessibilityHint={w.a11yShowsFamily}
       onPress={onPress}
     >
       {/* The surface is on a view inside: NativeWind drops a style function on a Pressable that also has a className. */}
@@ -43,14 +45,14 @@ function FamilyRow({ tile, selected, onPress }: { tile: FamilyTile; selected: bo
           {badge != null ? <FeatPicture id={badge} tier={tile.tier} size={48} bare={light && readsBare(tile.tier, "ground")} /> : null}
           <View className="min-w-0 flex-1" style={{ gap: 6 * s }}>
             <Text numberOfLines={capLines(1, fontScale)} className={`font-display ${selected === true ? "text-accentHigh" : "text-bone"}`} style={{ fontSize: 16 * s, lineHeight: 21 * s }}>
-              {TIER_WORDS[tile.tier]}
+              {tierWord(tile.tier, w)}
             </Text>
             <View className="flex-row items-center" style={{ gap: 10 * s }}>
               <View className="flex-1">
                 <FamilyMeter earned={tile.earned} total={tile.total} testID={`feats-family-row-meter-${tile.tier}`} accessible={false} height={4} tone="accent" />
               </View>
               <Text testID={`feats-family-row-count-${tile.tier}`} className="text-right text-label text-muted" style={{ minWidth: COUNT_WIDTH * s }}>
-                {countWords(tile.earned, tile.total)}
+                {countWords(tile.earned, tile.total, w)}
               </Text>
             </View>
           </View>

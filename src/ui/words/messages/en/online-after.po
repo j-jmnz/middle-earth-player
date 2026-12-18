@@ -1,0 +1,265 @@
+# The onlineAfter area's English words (docs/architecture.md, Menu words).
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "onAfAgainNext"
+msgstr "The next scenario"
+
+#. js-lingui-explicit-id
+msgid "onAfAgainSame"
+msgstr "The same scenario"
+
+#. js-lingui-explicit-id
+msgid "onAfAgainHarder"
+msgstr "The same scenario, harder"
+
+#. js-lingui-explicit-id
+msgid "onAfKeepDecks"
+msgstr "Keep the same decks"
+
+#. js-lingui-explicit-id
+msgid "onAfKeepDecksHint"
+msgstr "Each player's deck goes to the new table. Each player still taps Ready."
+
+#. js-lingui-explicit-id
+msgid "onAfAgainNotNow"
+msgstr "Not now"
+
+#. js-lingui-explicit-id
+msgid "onAfAgainSheetClose"
+msgstr "Close Play again"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onAfAgainSheetTitle"
+msgstr "Play again with {name}"
+
+#. values: scenario: string, difficulty: string
+#. js-lingui-explicit-id
+msgid "onAfAgainChoiceLine"
+msgstr "{scenario} · {difficulty}"
+
+#. values: scenario: string
+#. js-lingui-explicit-id
+msgid "onAfPlayChoiceNext"
+msgstr "Play {scenario}"
+
+#. values: scenario: string
+#. js-lingui-explicit-id
+msgid "onAfPlayChoiceSame"
+msgstr "Play {scenario} again"
+
+#. values: scenario: string, difficulty: string
+#. js-lingui-explicit-id
+msgid "onAfPlayChoiceHarder"
+msgstr "Play {scenario} on {difficulty}"
+
+#. values: scenario: string, difficulty: string, keep: boolean
+#. js-lingui-explicit-id
+msgid "onAfAgainChosen"
+msgstr "{scenario} · {difficulty}{keep, select, true { · Same decks} other {}}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onAfThankTitle"
+msgstr "Thank {name}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onAfThankNote"
+msgstr "Only {name} sees your thanks."
+
+#. js-lingui-explicit-id
+msgid "onAfThanksGroup"
+msgstr "Thanks"
+
+#. js-lingui-explicit-id
+msgid "onBlDisplayNameRow"
+msgstr "Display name"
+
+#. js-lingui-explicit-id
+msgid "onBlNameChange"
+msgstr "Change"
+
+#. js-lingui-explicit-id
+msgid "onBlNoNameYet"
+msgstr "No name yet"
+
+#. js-lingui-explicit-id
+msgid "onBlBlockedTitle"
+msgstr "Blocked players"
+
+#. js-lingui-explicit-id
+msgid "onBlUnblock"
+msgstr "Unblock"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onBlUnblockHint"
+msgstr "Unblock {name}"
+
+#. js-lingui-explicit-id
+msgid "onBlNoBlocks"
+msgstr "You blocked no one. Block a player from their name at a table."
+
+#. js-lingui-explicit-id
+msgid "onBlNameNotLoaded"
+msgstr "The name did not load."
+
+#. js-lingui-explicit-id
+msgid "onBlBlocksFailed"
+msgstr "The list of blocked players did not load. Check the connection, then try again."
+
+#. js-lingui-explicit-id
+msgid "onBlUnblockFailed"
+msgstr "Unblock did not go through. Check the connection, then try again."
+
+#. js-lingui-explicit-id
+msgid "onBlRemindNotLoaded"
+msgstr "The reminder setting did not load. Check the connection, then try again."
+
+#. js-lingui-explicit-id
+msgid "onBlSettingsRetry"
+msgstr "Try again"
+
+#. js-lingui-explicit-id
+msgid "onBlSettingsSignInButton"
+msgstr "Sign in"
+
+#. js-lingui-explicit-id
+msgid "onBlSettingsSignIn"
+msgstr "Sign in on the Saves page to use online play."
+
+#. values: when: string
+#. js-lingui-explicit-id
+msgid "onBlBlockedOn"
+msgstr "Blocked {when}"
+
+#. js-lingui-explicit-id
+msgid "onCoBannerLost"
+msgstr "No connection to the table."
+
+#. js-lingui-explicit-id
+msgid "onCoBannerSaved"
+msgstr "Your game is saved."
+
+#. js-lingui-explicit-id
+msgid "onCoTryNow"
+msgstr "Try now"
+
+#. js-lingui-explicit-id
+msgid "onCoBackLine"
+msgstr "The connection is back."
+
+#. js-lingui-explicit-id
+msgid "onCoNotSent"
+msgstr "Not sent while there is no connection."
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onCoAwayNote"
+msgstr "{name} is away. The seat is kept, and the game goes on when {name} comes back."
+
+#. values: other: string, lit: boolean, short: string
+#. js-lingui-explicit-id
+msgid "onCoTurnOtherAwayLabel"
+msgstr "{lit, select, true {{other}, deciding, {short}} other {{other}, {short}}}"
+
+#. js-lingui-explicit-id
+msgid "onDeCueTitle"
+msgstr "Your decision"
+
+#. js-lingui-explicit-id
+msgid "onDeTurnYou"
+msgstr "You"
+
+#. js-lingui-explicit-id
+msgid "onDeOtherPlayer"
+msgstr "The other player"
+
+#. values: other: string, move: string | null
+#. js-lingui-explicit-id
+msgid "onDeNoticeBody"
+msgstr "{move, select, null {{other} made a move. The table waits for you.} other {{other}: {move}}}"
+
+#. values: other: string, lit: boolean
+#. js-lingui-explicit-id
+msgid "onDeTurnOtherLabel"
+msgstr "{lit, select, true {{other}, deciding} other {{other}}}"
+
+#. js-lingui-explicit-id
+msgid "onAfThanksGoodPartner"
+msgstr "Good partner"
+
+#. js-lingui-explicit-id
+msgid "onAfThanksGoodPlans"
+msgstr "Good plans"
+
+#. js-lingui-explicit-id
+msgid "onAfThanksPatientTeacher"
+msgstr "Patient teacher"
+
+#. values: name: string, say: string
+#. js-lingui-explicit-id
+msgid "onAfThankSent"
+msgstr "You thanked {name}: {say}."
+
+#. values: name: string, say: string
+#. js-lingui-explicit-id
+msgid "onAfThankedYou"
+msgstr "{name} thanks you: {say}."
+
+#. js-lingui-explicit-id
+msgid "onDeTurnYouLit"
+msgstr "You, your decision"
+
+#. js-lingui-explicit-id
+msgid "onCoRetryNow"
+msgstr "The app is trying again."
+
+#. values: seconds: number
+#. js-lingui-explicit-id
+msgid "onCoRetryIn"
+msgstr "The app tries again in {seconds} {seconds, plural, one {second} other {seconds}}."
+
+#. js-lingui-explicit-id
+msgid "onCoAwayShortNow"
+msgstr "away"
+
+#. values: n: number
+#. js-lingui-explicit-id
+msgid "onCoAwayShortMin"
+msgstr "away {n} min"
+
+#. values: n: number
+#. js-lingui-explicit-id
+msgid "onCoAwayShortHour"
+msgstr "away {n} h"
+
+#. values: date: string
+#. js-lingui-explicit-id
+msgid "onCoAwayShortDay"
+msgstr "away since {date}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onCoAwayLongNow"
+msgstr "{name} is away."
+
+#. values: name: string, n: number
+#. js-lingui-explicit-id
+msgid "onCoAwayLongMin"
+msgstr "{name} has been away for {n} min."
+
+#. values: name: string, n: number
+#. js-lingui-explicit-id
+msgid "onCoAwayLongHour"
+msgstr "{name} has been away for {n} h."
+
+#. values: name: string, date: string
+#. js-lingui-explicit-id
+msgid "onCoAwayLongDay"
+msgstr "{name} has been away since {date}."

@@ -7,7 +7,7 @@ import { SHAPE } from "../../ui/motion-tokens.ts";
 import { avatarPictureBox } from "./avatars/avatar-geometry.ts";
 import { frameBox, unitOf } from "../layout/avatar-rows.ts";
 import { PORTRAIT_FOCUS, PORTRAIT_REGIONS } from "../../ui/art/portrait.ts";
-import { boxesKey, coverPixels, HAND_PICTURE_SCALE, pictureBoxes, pictureBytes, pictureRatio, pixelBoxes, redecode, SLACK } from "./table-pictures.ts";
+import { boxesKey, coverPixels, HAND_PICTURE_SCALE, pictureBoxes, pictureBytes, pictureRatio, pixelBoxes, redecode, SLACK, sourceId } from "./table-pictures.ts";
 
 const slot = (id: string, code: string, zone: CardSlot["zone"], w: number, h: number, extra: Partial<CardSlot> = {}): CardSlot => ({
   id,
@@ -165,5 +165,13 @@ describe("a full table's pictures in the Avatars look", () => {
   it("stays under 36 MB on a 2x 12.9-inch tablet", () => {
     const { boxes } = avatars(120, 1.15);
     expect(pictureBytes(boxes, SCAN, 2) / 2 ** 20).toBeLessThan(36);
+  });
+});
+
+describe("sourceId", () => {
+  it("tells an Italian file from the English picture of the same code, and a module number from a uri", () => {
+    expect(sourceId({ uri: "file:///it/01001.jpg" })).not.toBe(sourceId({ uri: "file:///en/01001.jpg" }));
+    expect(sourceId({ uri: "file:///a.jpg" })).toBe("file:///a.jpg");
+    expect(sourceId(7)).toBe(7);
   });
 });

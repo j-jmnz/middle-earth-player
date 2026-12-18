@@ -12,12 +12,13 @@ import { withAlphaHex } from "../../ui/tokens";
 import { useUiScale } from "../../ui/ui-scale";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { useTheme } from "../../ui/theme";
+import { useWords } from "../../ui/words";
 import { BodyText, Chevron } from "../kit/chrome";
 import { usePalette } from "../kit/palette-hook";
 import { FeatPicture } from "./picture";
 import { isSearching, noAchievementMatch } from "./search";
 import { ShareButton } from "./share/share-button";
-import { BY_HAND_WORDS, CAMPAIGN_ONLY_HEAD, DONE_WORD, LIST_EYEBROW, doneLine, listLabel, rowLabel, textParts, type PrintedRow, type PrintedSheet } from "./printed-words";
+import { doneLine, listLabel, rowLabel, textParts, type PrintedRow, type PrintedSheet } from "./printed-words";
 
 type Props = {
   // The sheets to show (printed-words.ts), cut to the lines that match the search when there is one.
@@ -37,13 +38,14 @@ const CHECK = 24;
 /** The printed text of a line: the name in display type, then the text as one paragraph, each icon drawn in its place. */
 function Paragraph({ row }: { row: PrintedRow }) {
   const s = useUiScale();
+  const w = useWords();
   return (
     <Text className="text-body text-ink" style={{ lineHeight: 21 * s }}>
       <Text className="font-display text-ink" style={{ fontSize: 15 * s }}>
         {/[?!]$/.test(row.name) ? row.name : `${row.name}:`}
       </Text>
       {" "}
-      {textParts(row.text).map((part, at) => (part.kind === "text" ? part.text : <GameIcon key={at} name={part.name} size={14 * s} tint="ink" label={part.word} />))}
+      {textParts(row.text, w).map((part, at) => (part.kind === "text" ? part.text : <GameIcon key={at} name={part.name} size={14 * s} tint="ink" label={part.word} />))}
     </Text>
   );
 }
@@ -60,14 +62,15 @@ function Box({ done, byHand }: { done: boolean; byHand: boolean }) {
 }
 
 function RowBody({ row }: { row: PrintedRow }) {
+  const w = useWords();
   const s = useUiScale();
   return (
     <View className="flex-row items-start" style={{ gap: 10 * s }}>
       <Box done={row.done} byHand={row.byHand} />
       <View className="min-w-0 flex-1">
         <Paragraph row={row} />
-        {row.done ? <Text className="text-label font-bold text-inkLabel">{DONE_WORD}</Text> : null}
-        {row.byHand ? <Text className="text-label text-inkLabel">{BY_HAND_WORDS}</Text> : null}
+        {row.done ? <Text className="text-label font-bold text-inkLabel">{w.dockDone}</Text> : null}
+        {row.byHand ? <Text className="text-label text-inkLabel">{w.ftByHand}</Text> : null}
       </View>
     </View>
   );
@@ -76,22 +79,23 @@ function RowBody({ row }: { row: PrintedRow }) {
 /** One line of a sheet. A line to tick is the whole text as a control (44 pt at least); any other is not pressable. A done line's Share stands at the right of its Done line, beside the line's own control and not inside it, so a press on one never reaches the other. */
 function Line({ row, first, canShare, onTick, onShare }: { row: PrintedRow; first: boolean; canShare: boolean; onTick: (id: string, on: boolean) => void; onShare: (row: PrintedRow) => void }) {
   const s = useUiScale();
+  const w = useWords();
   const palette = usePalette();
   const frame = { flexDirection: "row" as const, alignItems: "flex-end" as const, borderTopWidth: first ? 0 : 1, borderTopColor: withAlphaHex(palette.inkLine, 0.25) };
   const target = { flex: 1, minWidth: 0, paddingVertical: 10 * s, minHeight: 44 * s };
   const body = !row.byHand ? (
-    <View testID={`printed-${row.id}`} accessible accessibilityRole="checkbox" accessibilityState={{ checked: row.done, disabled: true }} accessibilityLabel={rowLabel(row)} style={target}>
+    <View testID={`printed-${row.id}`} accessible accessibilityRole="checkbox" accessibilityState={{ checked: row.done, disabled: true }} accessibilityLabel={rowLabel(row, w)} style={target}>
       <RowBody row={row} />
     </View>
   ) : (
-    <Pressable testID={`printed-${row.id}`} collapsable={false} accessibilityRole="checkbox" accessibilityState={{ checked: row.done }} accessibilityLabel={rowLabel(row)} onPress={() => onTick(row.id, !row.done)} style={target}>
+    <Pressable testID={`printed-${row.id}`} collapsable={false} accessibilityRole="checkbox" accessibilityState={{ checked: row.done }} accessibilityLabel={rowLabel(row, w)} onPress={() => onTick(row.id, !row.done)} style={target}>
       <RowBody row={row} />
     </Pressable>
   );
   return (
     <View style={frame}>
       {body}
-      {row.done && canShare ? <ShareButton testID={`printed-share-${row.id}`} label={`Share ${row.name}`} onPress={() => onShare(row)} /> : null}
+      {row.done && canShare ? <ShareButton testID={`printed-share-${row.id}`} label={w.ftShareNamed({ name: row.name })} onPress={() => onShare(row)} /> : null}
     </View>
   );
 }
@@ -108,6 +112,7 @@ function Lines({ rows, canShare, onTick, onShare }: { rows: readonly PrintedRow[
 
 /** The seal and the words at the head of a sheet. */
 function SheetHead({ sheet }: { sheet: PrintedSheet }) {
+  const w = useWords();
   const s = useUiScale();
   const light = useTheme() === "light";
   const { list } = sheet;
@@ -116,12 +121,12 @@ function SheetHead({ sheet }: { sheet: PrintedSheet }) {
       <FeatPicture id={list.seal} tier="kindred" size={76} seated={light} />
       <View className="min-w-0 flex-1">
         <Text className="text-label text-inkLabel" style={{ textTransform: "uppercase", letterSpacing: 1 * s }}>
-          {LIST_EYEBROW}
+          {w.ftListEyebrow}
         </Text>
         <Text className="font-display text-ink" style={{ fontSize: 22 * s, lineHeight: 28 * s }}>
           {list.name}
         </Text>
-        <Text className="text-label text-inkMuted">{doneLine(sheet.done)}</Text>
+        <Text className="text-label text-inkMuted">{doneLine(sheet.done, w)}</Text>
       </View>
     </>
   );
@@ -129,6 +134,7 @@ function SheetHead({ sheet }: { sheet: PrintedSheet }) {
 
 /** The parchment sheet of the open list. Its head is the control that closes it, except while a search holds it open (`onClose` is null). */
 function Sheet({ sheet, onClose, onTick, onShare, canShare }: { sheet: PrintedSheet; onClose: (() => void) | null; onTick: (id: string, on: boolean) => void; onShare: (row: PrintedRow, list: PrintedList) => void; canShare: (id: string) => boolean }) {
+  const w = useWords();
   const s = useUiScale();
   const t = useTableTokens();
   const palette = usePalette();
@@ -137,12 +143,12 @@ function Sheet({ sheet, onClose, onTick, onShare, canShare }: { sheet: PrintedSh
   return (
     <View testID={`printed-sheet-${list.id}`} className="rounded-container" style={{ padding: 14 * s, ...parchmentSurface(t) }}>
       {onClose ? (
-        <Pressable testID={`printed-close-${list.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={`${listLabel(list, sheet.done)}. Close the list`} accessibilityState={{ expanded: true }} onPress={onClose} className="flex-row items-center" style={{ gap: 12 * s, minHeight: 44 * s }}>
+        <Pressable testID={`printed-close-${list.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={w.a11yCloseList({ label: listLabel(list, sheet.done, w) })} accessibilityState={{ expanded: true }} onPress={onClose} className="flex-row items-center" style={{ gap: 12 * s, minHeight: 44 * s }}>
           <SheetHead sheet={sheet} />
           <Chevron direction="down" color={palette.inkLabel} size={9} />
         </Pressable>
       ) : (
-        <View accessible accessibilityRole="header" accessibilityLabel={listLabel(list, sheet.done)} className="flex-row items-center" style={{ gap: 12 * s, minHeight: 44 * s }}>
+        <View accessible accessibilityRole="header" accessibilityLabel={listLabel(list, sheet.done, w)} className="flex-row items-center" style={{ gap: 12 * s, minHeight: 44 * s }}>
           <SheetHead sheet={sheet} />
         </View>
       )}
@@ -152,7 +158,7 @@ function Sheet({ sheet, onClose, onTick, onShare, canShare }: { sheet: PrintedSh
       {sheet.campaignRows.length > 0 ? (
         <View testID={`printed-campaign-${list.id}`} className="mt-3">
           <Text accessibilityRole="header" className="text-label font-bold text-inkLabel" style={{ paddingBottom: 4 * s }}>
-            {CAMPAIGN_ONLY_HEAD}
+            {w.ftCampaignOnly}
           </Text>
           <Lines rows={sheet.campaignRows} canShare={canShare} onTick={onTick} onShare={share} />
         </View>
@@ -163,18 +169,19 @@ function Sheet({ sheet, onClose, onTick, onShare, canShare }: { sheet: PrintedSh
 
 /** A closed list: its seal, name, count and a chevron. */
 function ListRow({ sheet, onOpen }: { sheet: PrintedSheet; onOpen: () => void }) {
+  const w = useWords();
   const s = useUiScale();
   const t = useTableTokens();
   const palette = usePalette();
   const { list } = sheet;
   return (
-    <Pressable testID={`printed-list-${list.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={listLabel(list, sheet.done)} accessibilityState={{ expanded: false }} onPress={onOpen}>
+    <Pressable testID={`printed-list-${list.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={listLabel(list, sheet.done, w)} accessibilityState={{ expanded: false }} onPress={onOpen}>
       {({ pressed }) => (
         <View className="flex-row items-center rounded-item" style={{ padding: 12 * s, gap: 12 * s, ...rowSurface(pressed, t) }}>
           <FeatPicture id={list.seal} tier="kindred" size={52} />
           <View className="min-w-0 flex-1">
             <Text className="font-display text-heading text-bone">{list.name}</Text>
-            <Text className="text-label text-muted">{doneLine(sheet.done)}</Text>
+            <Text className="text-label text-muted">{doneLine(sheet.done, w)}</Text>
           </View>
           <Chevron direction="right" color={palette.faint} size={8} />
         </View>
@@ -184,12 +191,13 @@ function ListRow({ sheet, onOpen }: { sheet: PrintedSheet; onOpen: () => void })
 }
 
 export function PrintedLists({ sheets, query, onTick, onShare, canShare }: Props) {
+  const w = useWords();
   const [open, setOpen] = useState<string | null>(null);
   const searching = isSearching(query);
   if (searching && sheets.length === 0) {
     return (
       <BodyText tone="muted" className="pt-3 text-center" testID="feats-lists-empty">
-        {noAchievementMatch(query)}
+        {noAchievementMatch(query, w)}
       </BodyText>
     );
   }

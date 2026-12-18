@@ -27,6 +27,7 @@ import { capLines, touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { Text } from "../../ui/text.tsx";
 import { usePanelFocus } from "./use-panel-focus.ts";
+import { useWords } from "../../ui/words/index.ts";
 
 // The round ✕ at a panel's top right, level with its title: a 44 pt target that sits in the frame's padding. The header keeps this much
 // clear at each side so a long title never runs under it.
@@ -64,9 +65,10 @@ function CardRow({ card, playable, testID, onPress, onLongPress }: { card: ListC
   const h = box.h * s;
   // Two lines each at the phone's default text size; larger text grows the row (capLines, ui/ui-scale.ts).
   const cap = capLines(2, useWindowDimensions().fontScale);
-  const detail = playable ? "Playable now · tap to play" : (card.detail ?? null);
+  const words = useWords();
+  const detail = playable ? words.playableNow : (card.detail ?? null);
   // The tap is in the hint ("Plays it"), so the label says only that the card can be played.
-  const said = playable ? "Playable now" : (card.said ?? detail);
+  const said = playable ? words.tbPlayableSaid : (card.said ?? detail);
   return (
     <Pressable
       {...ring.props}
@@ -74,8 +76,8 @@ function CardRow({ card, playable, testID, onPress, onLongPress }: { card: ListC
       accessibilityRole="button"
       accessibilityState={{ selected: playable }}
       accessibilityLabel={[card.spoken ?? card.label, said].filter(Boolean).join(". ")}
-      {...(onLongPress ? longPressA11y("Show card", onLongPress) : null)}
-      accessibilityHint={[playable ? "Plays it" : "Shows the card", onLongPress ? longPressHint("Show card") : null].filter(Boolean).join(". ")}
+      {...(onLongPress ? longPressA11y(words.a11yShowCard, onLongPress, words) : null)}
+      accessibilityHint={[playable ? words.a11yPlaysIt : words.a11yShowsCard, onLongPress ? longPressHint(words.a11yShowCard, words) : null].filter(Boolean).join(". ")}
       onPress={onPress}
       onLongPress={onLongPress}
     >
@@ -141,14 +143,15 @@ export function PileList({
   onPlay?: (cardId: string) => void;
   onClose: () => void;
 }) {
+  const w = useWords();
   const plays = onPlay ? playable : [];
   const ordered = [...cards.filter((card) => plays.includes(card.id)), ...cards.filter((card) => !plays.includes(card.id))];
   return (
     <View testID="pile-list" collapsable={false} style={{ flexShrink: 1 }}>
-      <ListHead count={`${cards.length} ${cards.length === 1 ? "card" : "cards"}`} title={title} />
+      <ListHead count={w.pileCount({ count: cards.length })} title={title} />
       <PanelClose testID="pile-list-close" onPress={onClose} paper={false} />
       <ScrollView className="mt-3" style={{ flexShrink: 1 }}>
-        {cards.length === 0 ? <Text className="text-center text-body text-muted">The pile is empty.</Text> : null}
+        {cards.length === 0 ? <Text className="text-center text-body text-muted">{w.pileEmpty}</Text> : null}
         {ordered.map((card) =>
           plays.includes(card.id) && onPlay ? (
             <CardRow key={card.id} card={card} playable testID={`pile-card-${card.id}`} onPress={() => onPlay(card.id)} onLongPress={() => onRead(card.id)} />
@@ -166,12 +169,13 @@ export function PileList({
  * panel like a discard pile's list. A row shows the card large and sends nothing.
  */
 export function RowList({ title, cards, onRead, onClose }: { title: string; cards: readonly ListCard[]; onRead: (cardId: string) => void; onClose: () => void }) {
+  const w = useWords();
   return (
     <View testID="row-list" collapsable={false} style={{ flexShrink: 1 }}>
-      <ListHead count={`${cards.length} more ${cards.length === 1 ? "card" : "cards"}`} title={title} />
+      <ListHead count={w.rowMore({ count: cards.length })} title={title} />
       <PanelClose testID="row-list-close" onPress={onClose} paper={false} />
       <ScrollView className="mt-3" style={{ flexShrink: 1 }}>
-        {cards.length === 0 ? <Text className="text-center text-body text-muted">Nothing is folded away.</Text> : null}
+        {cards.length === 0 ? <Text className="text-center text-body text-muted">{w.rowEmpty}</Text> : null}
         {cards.map((card) => (
           <CardRow key={card.id} card={card} playable={false} testID={`row-card-${card.id}`} onPress={() => onRead(card.id)} />
         ))}
@@ -186,12 +190,13 @@ export function RowList({ title, cards, onRead, onClose }: { title: string; card
  * its copies on one row ("Deep Deep Dark ×4"); a row shows the card large and sends nothing. Cards of more than one encounter set are grouped under the set's name, as the Aside dial's panel lists them (Reading panels).
  */
 export function SetAsideList({ title, head, cards, facedown, onRead, onClose }: { title: string; head: string; cards: readonly ListCard[]; facedown: string | null; onRead: (cardId: string) => void; onClose: () => void }) {
+  const w = useWords();
   return (
     <View testID="set-aside-list" collapsable={false} style={{ flexShrink: 1 }}>
       <ListHead count={head} title={title} />
       <PanelClose testID="set-aside-list-close" onPress={onClose} paper={false} />
       <ScrollView className="mt-3" style={{ flexShrink: 1 }}>
-        {cards.length === 0 && !facedown ? <Text className="text-center text-body text-muted">No card is set aside.</Text> : null}
+        {cards.length === 0 && !facedown ? <Text className="text-center text-body text-muted">{w.setAsideEmpty}</Text> : null}
         {facedown ? <FacedownRow words={facedown} /> : null}
         {cards.map((card, at) => (
           <View key={card.id}>
@@ -230,12 +235,13 @@ function FacedownRow({ words }: { words: string }) {
  * take. A row shows the card large and sends nothing.
  */
 export function ThreatSourceList({ title, total, cards, adjust, onRead, onClose }: { title: string; total: number; cards: readonly ListCard[]; adjust: string | null; onRead: (cardId: string) => void; onClose: () => void }) {
+  const w = useWords();
   return (
     <View testID="threat-sources" collapsable={false} style={{ flexShrink: 1 }}>
-      <ListHead count={`${total} Threat`} title={title} />
+      <ListHead count={w.threatCount({ total })} title={title} />
       <PanelClose testID="threat-sources-close" onPress={onClose} paper={false} />
       <ScrollView className="mt-3" style={{ flexShrink: 1 }}>
-        {cards.length === 0 ? <Text className="text-center text-body text-muted">No card adds Threat.</Text> : null}
+        {cards.length === 0 ? <Text className="text-center text-body text-muted">{w.threatNoCards}</Text> : null}
         {cards.map((card) => (
           <CardRow key={card.id} card={card} playable={false} testID={`threat-source-${card.id}`} onPress={() => onRead(card.id)} />
         ))}
@@ -255,6 +261,7 @@ export function DialPanel({ title, lists, grid, pick, said, note, onRead, onCard
   const t = useTableTokens();
   const s = useUiScale();
   const focus = usePanelFocus();
+  const w = useWords();
   return (
     <View testID="dial-panel" collapsable={false} style={{ flexShrink: 1 }}>
       <View ref={focus} accessible accessibilityRole="header" accessibilityLabel={said} className="items-center" style={{ paddingHorizontal: CLOSE_CLEAR * s }}>
@@ -278,14 +285,14 @@ export function DialPanel({ title, lists, grid, pick, said, note, onRead, onCard
                 </Text>
               ))
             ) : (
-              <Text className="mt-0.5 text-body text-ink">{list.lines.length > 0 ? list.lines.join(", ") : "None"}</Text>
+              <Text className="mt-0.5 text-body text-ink">{list.lines.length > 0 ? list.lines.join(", ") : w.dialNone}</Text>
             )}
           </View>
         ))}
         {/* The key stands after the lists, so a long legend never pushes where the players are below the fold (docs/design-system-table.md, The Glittering Caves' table pieces). */}
         {grid && grid.legend.length > 0 ? (
           <View testID="dial-grid-legend" className="py-2">
-            <Text className="font-display text-eyebrow uppercase text-inkLabel">Key</Text>
+            <Text className="font-display text-eyebrow uppercase text-inkLabel">{w.dialKey}</Text>
             {grid.legend.map((line) => (
               <Text key={line} className="mt-0.5 text-label text-inkMuted">
                 {line}
@@ -295,7 +302,7 @@ export function DialPanel({ title, lists, grid, pick, said, note, onRead, onCard
         ) : null}
         {note ? <Text className="mt-2 text-label text-inkMuted">{note}</Text> : null}
         {/* A dial that names a card as well as lists opens its panel; the card is one tap away (docs/design-system-table.md, Top bar, Dials that share a panel). */}
-        {onCard ? <TextButton testID="dial-panel-card" label="Show the card" tone="ink" accessibilityHint="Shows the dial's card large" onPress={onCard} /> : null}
+        {onCard ? <TextButton testID="dial-panel-card" label={w.dialShowCard} tone="ink" accessibilityHint={w.a11yShowsDialCard} onPress={onCard} /> : null}
       </ScrollView>
     </View>
   );
@@ -309,16 +316,17 @@ export function LogPanel({ round, lines, latest = false, onClose }: { round: num
   const focus = usePanelFocus();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const toEnd = () => scroll.current?.scrollToEnd({ animated: false });
+  const w = useWords();
   return (
     <View testID="log-sheet" collapsable={false} style={{ flexShrink: 1 }}>
       <View className="items-center" style={{ paddingHorizontal: CLOSE_CLEAR * s }}>
-        <Text ref={lines.length === 0 ? focus : undefined} accessibilityRole="header" accessibilityLabel={`Log, round ${round}`} className="font-display text-title text-ink">
-          Log
+        <Text ref={lines.length === 0 ? focus : undefined} accessibilityRole="header" accessibilityLabel={w.a11yLogRound({ round })} className="font-display text-title text-ink">
+          {w.tableLogTitle}
         </Text>
       </View>
       <PanelClose testID="log-close" onPress={onClose} />
       <ScrollView ref={scroll} onContentSizeChange={latest ? toEnd : undefined} className="mt-3" style={{ flexGrow: 0, flexShrink: 1 }}>
-        {lines.length === 0 ? <Text className="text-center text-body text-inkMuted">Nothing has happened this round yet.</Text> : null}
+        {lines.length === 0 ? <Text className="text-center text-body text-inkMuted">{w.logEmpty}</Text> : null}
         {lines.map((line, index) => (
           <View key={line.key} ref={index === lines.length - 1 ? focus : undefined} testID={`log-line-${line.key}`} accessible accessibilityLabel={logLineSpeech(line)} className="border-b py-2" style={{ borderColor: t.inkLine }}>
             <View className="flex-row items-center gap-2">
@@ -362,16 +370,17 @@ export function ThreatPanel({
   const s = useUiScale();
   const focus = usePanelFocus();
   const of = limit ?? ELIMINATION_THREAT;
+  const w = useWords();
   return (
     <View testID="threat-panel" collapsable={false} style={{ flexShrink: 1 }}>
-      <View ref={focus} accessible accessibilityRole="header" accessibilityLabel={`${seatLabel ? `${seatLabel}, ` : ""}Threat ${threat} of ${of}`} className="items-center" style={{ paddingHorizontal: CLOSE_CLEAR * s }}>
+      <View ref={focus} accessible accessibilityRole="header" accessibilityLabel={`${seatLabel ? `${seatLabel}, ` : ""}${w.a11yThreatOf({ threat, of })}`} className="items-center" style={{ paddingHorizontal: CLOSE_CLEAR * s }}>
         {seatLabel ? <Text className="font-display text-eyebrow uppercase text-inkLabel">{seatLabel}</Text> : null}
-        <Text className="mt-1 font-display text-title text-ink">Threat</Text>
-        <Text className="font-display text-heading text-inkMuted">{`${threat} of ${of}`}</Text>
+        <Text className="mt-1 font-display text-title text-ink">{w.threatTitle}</Text>
+        <Text className="font-display text-heading text-inkMuted">{w.threatOf({ threat, limit: of })}</Text>
       </View>
       <PanelClose testID="threat-panel-close" onPress={onClose} />
       <ScrollView className="mt-3" style={{ flexGrow: 0, flexShrink: 1 }}>
-        <Text className="text-body text-inkMuted">{`At the engagement checks, each enemy in staging whose engagement cost is at or below your threat engages you. At ${of} you are eliminated.`}</Text>
+        <Text className="text-body text-inkMuted">{w.threatRule({ limit: of })}</Text>
         {(held ?? []).map((words) => (
           <Text key={words} testID="threat-held" className="mt-2 text-body text-ink">{`${words}.`}</Text>
         ))}
@@ -380,20 +389,20 @@ export function ThreatPanel({
             {words}
           </Text>
         ))}
-        {rows.length === 0 ? <Text className="mt-2 text-body text-inkMuted">No enemy is in staging.</Text> : null}
+        {rows.length === 0 ? <Text className="mt-2 text-body text-inkMuted">{w.threatNoEnemy}</Text> : null}
         {rows.map((row) => (
           <View
             key={row.id}
             testID={`threat-row-${row.id}`}
             accessible
-            accessibilityLabel={`${row.name}, engagement cost ${row.cost}, ${row.verdict.word}`}
+            accessibilityLabel={w.tbEngagementRow({ name: row.name, cost: row.cost, verdict: row.verdict.word })}
             className="flex-row items-center justify-between py-2"
           >
             <Text className="shrink text-body text-ink">{row.name}</Text>
             <Text className={`font-display text-body ${row.verdict.engages ? "text-ink" : "text-inkMuted"}`}>{`${row.cost} · ${row.verdict.word}`}</Text>
           </View>
         ))}
-        <Text className="mt-2 text-label text-inkMuted">The refresh phase raises your threat by 1 at the end of the round; a failed quest raises it by what it falls short.</Text>
+        <Text className="mt-2 text-label text-inkMuted">{w.threatRefresh}</Text>
       </ScrollView>
     </View>
   );

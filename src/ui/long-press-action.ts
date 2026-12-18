@@ -3,6 +3,8 @@
 // here, so a touch is exactly what it was (user instruction, 2026-11-05: the reader path is separate from ordinary play).
 import type { AccessibilityActionEvent, AccessibilityActionInfo } from "react-native";
 
+import { wordsNow, type Words } from "./words/index.ts";
+
 export const LONG_PRESS_ACTION = "longPressAction";
 
 type ActionHandler = (event: AccessibilityActionEvent) => void;
@@ -14,18 +16,18 @@ export type A11yActions = {
 };
 
 /** The hint that names a long press: "Hold to show card large". */
-export function longPressHint(label: string): string {
-  return `Hold to ${label.charAt(0).toLowerCase()}${label.slice(1)}`;
+export function longPressHint(label: string, w: Words = wordsNow()): string {
+  return w.a11yHoldTo({ action: label });
 }
 
 /** The actions, the handler and the hint for a control whose long press does `label`. */
-export function longPressA11y(label: string, onLongPress: () => void): A11yActions {
+export function longPressA11y(label: string, onLongPress: () => void, w: Words = wordsNow()): A11yActions {
   return {
     accessibilityActions: [{ name: LONG_PRESS_ACTION, label }],
     onAccessibilityAction: (event) => {
       if (event.nativeEvent.actionName === LONG_PRESS_ACTION) onLongPress();
     },
-    accessibilityHint: longPressHint(label),
+    accessibilityHint: longPressHint(label, w),
   };
 }
 

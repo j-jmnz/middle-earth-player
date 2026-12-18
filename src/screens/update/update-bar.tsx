@@ -7,12 +7,13 @@ import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withRepeat
 import { MOTION } from "../../ui/motion-tokens";
 import { timing, useMotionScale } from "../../ui/motion-run";
 import { useTableTokens } from "../../ui/use-table-tokens";
-import { NEEDED_PROGRESS_LABEL } from "./words";
+import { useWords } from "../../ui/words";
 
 /** The part of the track the sweep covers. */
 const PART = 0.35;
 
 export function UpdateBar({ fraction, night }: { fraction: number | null; night: boolean }) {
+  const w = useWords();
   const t = useTableTokens();
   const scale = useMotionScale();
   const [track, setTrack] = useState(0);
@@ -31,7 +32,7 @@ export function UpdateBar({ fraction, night }: { fraction: number | null; night:
       testID="update-needed-bar"
       onLayout={onLayout}
       accessibilityRole="progressbar"
-      accessibilityLabel={NEEDED_PROGRESS_LABEL}
+      accessibilityLabel={w.updNeededProgressLabel}
       {...(fraction !== null ? { accessibilityValue: { min: 0, max: 100, now: Math.round(fraction * 100) } } : {})}
       className={`h-1.5 overflow-hidden rounded-full ${night ? "bg-hairline" : "bg-inkLine/30"}`}
     >

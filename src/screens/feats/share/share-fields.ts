@@ -1,6 +1,7 @@
 // What a feat or a printed achievement says on its share card and in its copy text, built from the app's own records (docs/architecture.md, Earned feats). Pure: the caller passes the scenario and
 // the heroes already named and marked, so no catalogue is read here. A feat earned over many games shows the feat only, with no game, since no one game earned it; a feat whose test reads one game
 // shows that game (docs/brief.md, Feats). A printed achievement is never called a feat.
+import { TABLES } from "../../../ui/words/index.ts";
 import type { PrintedList } from "../../../campaign/achievements/catalogue.ts";
 import type { Feat } from "../../../campaign/feats/catalogue.ts";
 import type { FamilyFields, GameFields } from "../../../campaign/feats/share/card-fields.ts";
@@ -8,6 +9,7 @@ import type { ShareDay, ShareFields, ShareGame, ShareName } from "../../../campa
 import type { PostGame, SharePost } from "../../../campaign/feats/share/post.ts";
 import type { RunRecord } from "../../../campaign/runs.ts";
 import { seatWord } from "../../data/seats.ts";
+
 import { spokenText, type PrintedRow } from "../printed-words.ts";
 import { TIER_WORDS } from "../words.ts";
 
@@ -57,7 +59,7 @@ export function featFields(feat: Feat, earnedAt: number, run: RunRecord | null, 
 export function printedFields(row: PrintedRow, list: PrintedList, campaign: string | null, earnedAt: number): Sharing {
   const same = campaign !== null && campaign.toLowerCase() === list.name.toLowerCase();
   const earnedOn = dayOf(earnedAt);
-  return { kind: "printed", label: list.name, campaign: same ? null : campaign, badge: list.seal, name: row.name, condition: spokenText(row.text), earnedOn, game: null, post: { kind: "printed", id: row.id, earnedOn, game: null } };
+  return { kind: "printed", label: list.name, campaign: same ? null : campaign, badge: list.seal, name: row.name, condition: spokenText(row.text, TABLES.en), earnedOn, game: null, post: { kind: "printed", id: row.id, earnedOn, game: null } };
 }
 
 /** What the share panel takes: a feat's or an achievement's fields (with the post's ids), a game card's or a family card's. */

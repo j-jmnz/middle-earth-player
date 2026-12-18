@@ -1,0 +1,143 @@
+# The booklet reader's words in English (docs/design-system.md, Booklet): the page controls, the empty and failing states and the lines a stored file's
+# import says. The booklet's own pages stay as printed.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "rdPrevious"
+msgstr "Previous"
+
+#. js-lingui-explicit-id
+msgid "rdNext"
+msgstr "Next"
+
+#. js-lingui-explicit-id
+msgid "rdPreviousPage"
+msgstr "Previous page"
+
+#. js-lingui-explicit-id
+msgid "rdNextPage"
+msgstr "Next page"
+
+#. js-lingui-explicit-id
+msgid "rdZoomOut"
+msgstr "Zoom out"
+
+#. js-lingui-explicit-id
+msgid "rdZoomIn"
+msgstr "Zoom in"
+
+#. js-lingui-explicit-id
+msgid "rdZoomOutLabel"
+msgstr "Zoom out"
+
+#. js-lingui-explicit-id
+msgid "rdZoomInLabel"
+msgstr "Zoom in"
+
+#. values: shown: number, count: number
+#. js-lingui-explicit-id
+msgid "rdPage"
+msgstr "Page {shown} of {count}"
+
+#. js-lingui-explicit-id
+msgid "rdOpening"
+msgstr "Opening the booklet"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "rdOpeningName"
+msgstr "Opening {name}"
+
+#. values: problem: string
+#. js-lingui-explicit-id
+msgid "rdCouldNot"
+msgstr "Couldn't open this booklet. {problem}"
+
+#. js-lingui-explicit-id
+msgid "rdNotDrawn"
+msgstr "The page could not be drawn."
+
+#. js-lingui-explicit-id
+msgid "rdCloseLabel"
+msgstr "Close the booklet"
+
+#. js-lingui-explicit-id
+msgid "rdUnknown"
+msgstr "That booklet is not one this app knows."
+
+#. values: reason: string
+#. js-lingui-explicit-id
+msgid "rdNoPdfs"
+msgstr "This version can't show PDFs. {reason}"
+
+#. values: notCarried: boolean
+#. js-lingui-explicit-id
+msgid "rdMissing"
+msgstr "This booklet isn't on this phone.{notCarried, select, true { This version doesn't include it. Add it from your files.} other {}} Scenarios play fine without it."
+
+#. js-lingui-explicit-id
+msgid "rdAdd"
+msgstr "Add booklet"
+
+#. js-lingui-explicit-id
+msgid "rdAdding"
+msgstr "Adding"
+
+#. js-lingui-explicit-id
+msgid "rdAddLabel"
+msgstr "Add the booklet from your files"
+
+#. js-lingui-explicit-id
+msgid "rdAddingLabel"
+msgstr "Adding the booklet"
+
+#. js-lingui-explicit-id
+msgid "rdRulesHere"
+msgstr "Rules on this page"
+
+#. values: page: number, count: number
+#. js-lingui-explicit-id
+msgid "rdRulesHereLabel"
+msgstr "{count, plural, =0 {Rules on this page, page {page}: none} other {Rules on this page, page {page}: # {count, plural, one {rule} other {rules}}}}"
+
+#. What an import or an install of a booklet file says when it stops.
+#. js-lingui-explicit-id
+msgid "rdNotIncluded"
+msgstr "This version doesn't include that booklet."
+
+#. js-lingui-explicit-id
+msgid "rdNotPdf"
+msgstr "That file is not a PDF."
+
+#. values: detail: string
+#. js-lingui-explicit-id
+msgid "rdReaderCannot"
+msgstr "That file is not a PDF this reader can open. {detail}"
+
+#. values: detail: string
+#. js-lingui-explicit-id
+msgid "rdPhoneCannot"
+msgstr "That file is not a PDF this phone can open.{detail}"
+
+#. js-lingui-explicit-id
+msgid "rdNoBrowserSave"
+msgstr "This browser can't save files for the app."
+
+#. js-lingui-explicit-id
+msgid "rdNoFile"
+msgstr "No file was picked."
+
+#. js-lingui-explicit-id
+msgid "rdNotStored"
+msgstr "The booklet could not be stored."
+
+#. js-lingui-explicit-id
+msgid "rdBundledUnread"
+msgstr "The bundled booklet could not be read."
+
+#. js-lingui-explicit-id
+msgid "rdBundledNotStored"
+msgstr "The bundled booklet could not be stored."

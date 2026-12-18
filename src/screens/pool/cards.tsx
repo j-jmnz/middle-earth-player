@@ -5,7 +5,6 @@ import { memo } from "react";
 import { Pressable, View } from "react-native";
 
 import { FanMadeMark, ListRow, SphereMark, markedSphere } from "../kit/chrome";
-import { FAN_MADE, SET_OFF } from "../data/fan-made";
 import { CountStepper } from "../kit/count-stepper";
 import { addDraftCard, announceDraftChange, takeDraftCard, type TitleLookup } from "../deck/draft";
 import { CardThumbFrame, RowCardImage, useCardPreview } from "../images/picture";
@@ -18,11 +17,11 @@ import { useTableTokens } from "../../ui/use-table-tokens";
 import { usePalette } from "../kit/palette-hook";
 import { useUiScale } from "../../ui/ui-scale";
 import { poolDetail, sideRefusedNote, type PoolCard } from "./filter";
-import { NOT_OWNED } from "../collection/view";
 import { CARD_RATIO } from "./grid";
-import { sortLabel, type PoolSortKey } from "./stats";
+import { statLabel, type PoolSortKey } from "./stats";
 import { StatMark } from "./sheet-parts";
 import { Text } from "../../ui/text";
+import { useWords, type Words } from "../../ui/words";
 
 export type PoolRowCard = PoolCard & {
   typeName: string;
@@ -41,14 +40,14 @@ const UNOWNED_OPACITY = 0.5;
 
 // A row's line: "Ally · Spirit · 2", the sorted stat ("Attack 3") unless it is the cost or threat the line already ends in, then what
 // the app does not apply and "Not owned" when they hold.
-function rowDetail(detail: string, refused: string | null, loss: string | null, unowned: boolean, stat: string | null, statKey: PoolSortKey, fanMade: boolean): string {
-  const sorted = stat != null && statKey !== "cost" && statKey !== "threat" ? `${sortLabel(statKey)} ${stat}` : null;
-  return [detail, sorted, refused, loss, fanMade ? FAN_MADE : null, unowned ? unownedWord(fanMade) : null].filter((part) => part != null).join(" · ");
+function rowDetail(detail: string, refused: string | null, loss: string | null, unowned: boolean, stat: string | null, statKey: PoolSortKey, fanMade: boolean, w: Words): string {
+  const sorted = stat != null && statKey !== "cost" && statKey !== "threat" ? `${statLabel(statKey, w)} ${stat}` : null;
+  return [detail, sorted, refused, loss, fanMade ? w.groupFanMade : null, unowned ? unownedLabel(fanMade, w) : null].filter((part) => part != null).join(" · ");
 }
 
 // What a card outside the collection says: "Set off" for a card of a fan-made set that is off, "Not owned" for an official card the player did not switch on.
-function unownedWord(fanMade: boolean): string {
-  return fanMade ? SET_OFF : NOT_OWNED;
+function unownedLabel(fanMade: boolean, w: Words): string {
+  return fanMade ? w.coSetOff : w.coNotOwned;
 }
 
 // The sorted stat on a grid card's top corner: its printed icon (HP for Hit points) and the number, on night.
@@ -103,12 +102,13 @@ export const PoolCardRow = memo(function PoolCardRow({
 }) {
   const picture = useCardPreview(item.code, item.imagesrc);
   const s = useUiScale();
+  const w = useWords();
   const card = { code: item.code, name: item.name, typeCode: item.typeCode, deckLimit: item.deckLimit };
   return (
     <ListRow
       testID={`card-${item.code}`}
       label={item.name}
-      detail={rowDetail(poolDetail(item), sideRefusedNote(side, item.typeCode), loss, unowned, stat, statKey, item.origin != null)}
+      detail={rowDetail(poolDetail(item, w), sideRefusedNote(side, item.typeCode, w), loss, unowned, stat, statKey, item.origin != null, w)}
       detailIcons={<RowIcons sphere={item.sphereCode} />}
       leading={
         <View style={unowned ? { opacity: UNOWNED_OPACITY } : undefined}>
@@ -178,6 +178,7 @@ export const PoolCardCell = memo(function PoolCardCell({
   const t = useTableTokens();
   const s = useUiScale();
   const picture = useCardPreview(item.code, item.imagesrc);
+  const w = useWords();
   const card = { code: item.code, name: item.name, typeCode: item.typeCode, deckLimit: item.deckLimit };
   const height = Math.round(width * CARD_RATIO);
   const fan = item.origin != null;
@@ -189,9 +190,9 @@ export const PoolCardCell = memo(function PoolCardCell({
         testID={`card-${item.code}`}
         collapsable={false}
         accessibilityRole="button"
-        accessibilityLabel={`${item.name}, ${poolDetail(item)}${stat != null && statKey !== "cost" && statKey !== "threat" ? `, ${sortLabel(statKey)} ${stat}` : ""}${loss ? `, ${loss}` : ""}${item.origin != null ? `, ${FAN_MADE.toLowerCase()}` : ""}${unowned ? `, ${unownedWord(item.origin != null).toLowerCase()}` : ""}${adding && count > 0 ? `, ${count} in the ${side ? "side deck" : "deck"}` : ""}`}
-        {...longPressA11y("Show card", () => onPreview(item.code, item.name, picture))}
-        accessibilityHint="Opens the card. Hold to show it large"
+        accessibilityLabel={`${item.name}, ${poolDetail(item, w)}${stat != null && statKey !== "cost" && statKey !== "threat" ? `, ${statLabel(statKey, w)} ${stat}` : ""}${loss ? `, ${loss}` : ""}${item.origin != null ? `, ${w.groupFanMade.toLowerCase()}` : ""}${unowned ? `, ${unownedLabel(item.origin != null, w).toLowerCase()}` : ""}${adding && count > 0 ? `, ${w.a11yStepCount({ count, side: side === true })}` : ""}`}
+        {...longPressA11y(w.a11yShowCard, () => onPreview(item.code, item.name, picture), w)}
+        accessibilityHint={w.a11yOpensCardHold}
         onPress={() => onOpen(item.code)}
         onLongPress={() => onPreview(item.code, item.name, picture)}
         delayLongPress={350}
@@ -226,7 +227,7 @@ export const PoolCardCell = memo(function PoolCardCell({
                 {/* The picture's corners stay clear (its cost, the sorted stat): "Fan-made" is a word of the foot strip, before what the card is outside of. Not owned (or Set off) before the
                     loss: it is what the player is choosing by; a card can be both. */}
                 <Text testID={fanMadePicture ? `fan-made-${item.code}` : undefined} className={`text-center text-micro ${unowned ? "text-moon" : "text-muted"}`} numberOfLines={1}>
-                  {[fanMadePicture ? FAN_MADE : null, unowned ? unownedWord(fan) : loss].filter((part) => part != null).join(" · ")}
+                  {[fanMadePicture ? w.groupFanMade : null, unowned ? unownedLabel(fan, w) : loss].filter((part) => part != null).join(" · ")}
                 </Text>
               </View>
             ) : null}

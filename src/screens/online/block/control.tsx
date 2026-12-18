@@ -8,11 +8,13 @@ import { SecondaryButton } from "../../kit/chrome";
 import { Text } from "../../../ui/text";
 import { useChatKit } from "../chat/host";
 import { useOnlineAccount } from "../use-account";
-import { BLOCK_FAILED, blockArmed, blockButton, blockedDone, blockNote } from "../words";
+import { blockArmed, blockButton, blockedDone, blockNote } from "../words";
+import { useWords } from "../../../ui/words";
 
 type Step = "idle" | "armed" | "busy" | "done" | "failed";
 
 export function BlockControl({ name, publicId, night, testID }: { name: string; publicId: string; night: boolean; testID: string }) {
+  const w = useWords();
   const { io } = useOnlineAccount();
   const kit = useChatKit();
   const [step, setStep] = useState<Step>("idle");
@@ -31,17 +33,17 @@ export function BlockControl({ name, publicId, night, testID }: { name: string; 
   if (step === "done") {
     return (
       <Text testID={`${testID}-done`} className={`text-center text-body ${night ? "text-bone" : "text-ink"}`}>
-        {blockedDone(name)}
+        {blockedDone(name, w)}
       </Text>
     );
   }
   return (
     <View className="gap-2">
-      <SecondaryButton testID={`${testID}-block`} label={step === "armed" || step === "busy" ? blockArmed(name) : blockButton(name)} tone={step === "armed" || step === "busy" ? "danger" : "accent"} paper={!night} disabled={step === "busy"} onPress={() => void press()} />
-      <Text className={`px-1 ${muted}`}>{blockNote(name)}</Text>
+      <SecondaryButton testID={`${testID}-block`} label={step === "armed" || step === "busy" ? blockArmed(name, w) : blockButton(name, w)} tone={step === "armed" || step === "busy" ? "danger" : "accent"} paper={!night} disabled={step === "busy"} onPress={() => void press()} />
+      <Text className={`px-1 ${muted}`}>{blockNote(name, w)}</Text>
       {step === "failed" ? (
         <Text testID={`${testID}-failed`} className="px-1 text-label text-danger">
-          {BLOCK_FAILED}
+          {w.onBlockFailed}
         </Text>
       ) : null}
     </View>

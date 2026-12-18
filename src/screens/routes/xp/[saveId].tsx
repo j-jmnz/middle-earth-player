@@ -9,6 +9,8 @@ import { pickSentence, xpView, type XpRowView } from "../../../campaign/xp-view"
 import { rowSurface } from "../../../ui/surfaces";
 import { useTableTokens } from "../../../ui/use-table-tokens";
 import { ActionBar, BodyText, IconButton, Label, NavBar, PrimaryButton, Screen, ScreenScroll, Section, StatTile, TextButton } from "../../kit/chrome";
+import { useWords } from "../../../ui/words";
+import { xpSay } from "../../data/xp-say";
 import { campaignOf, scenarioNames } from "../../data/campaign-data";
 import { goBack } from "../../nav/go-back";
 import { usePalette } from "../../kit/palette-hook";
@@ -52,7 +54,6 @@ function Boxes({ marked, picked, boxes }: { marked: number; picked: number; boxe
 // A row that cannot take another box is dimmed to 70%: its words stay above 4.5 to 1 against the ground in both themes (about 5 to 1 on Light), and
 // why it is dimmed is in its words and, when it is tapped, in the sentence.
 const DIMMED = 0.7;
-const OPEN_REASON = "XP is spent only before or after a scenario";
 
 // The room Undo keeps beside a row whether or not it shows, so a pick never moves the row's words.
 const UNDO_SLOT = 64;
@@ -76,9 +77,10 @@ function CardRow({
 }) {
   const t = useTableTokens();
   const s = useUiScale();
+  const w = useWords();
   const live = enabled && row.canPick;
   const dimmed = !live && row.picked === 0 && !row.full;
-  const reason = enabled ? row.reason : OPEN_REASON;
+  const reason = enabled ? row.reason : w.xpOnlyBetween;
   const face = (pressed: boolean) => (
     <View className="min-h-14 justify-center overflow-hidden rounded-item px-3.5 py-2" style={{ ...rowSurface(pressed && live, t), opacity: dimmed ? DIMMED : 1 }}>
       <View className="flex-row items-center justify-between gap-2">
@@ -93,7 +95,7 @@ function CardRow({
   return (
     <View className="mb-1.5 flex-row items-center">
       {row.full && row.picked === 0 ? (
-        <View testID={`xp-row-${row.code}`} accessible accessibilityLabel={`${row.label}, every box marked`} className="flex-1">
+        <View testID={`xp-row-${row.code}`} accessible accessibilityLabel={w.xpRowFull({ label: row.label })} className="flex-1">
           {face(false)}
         </View>
       ) : (
@@ -101,19 +103,19 @@ function CardRow({
           testID={`xp-row-${row.code}`}
           collapsable={false}
           accessibilityRole="button"
-          accessibilityLabel={live ? `Mark a box beside ${row.label}` : row.label}
+          accessibilityLabel={live ? w.xpRowMark({ label: row.label }) : row.label}
           accessibilityHint={live ? undefined : (reason ?? undefined)}
           accessibilityState={{ disabled: !live }}
-          onPress={live ? onPick : () => onRefuse(reason ?? "That card cannot take another box")}
+          onPress={live ? onPick : () => onRefuse(reason ?? w.xpCannotPick)}
           className="flex-1"
         >
           {({ pressed }) => face(pressed)}
         </Pressable>
       )}
       <View style={{ width: UNDO_SLOT * s }} className="items-center">
-        {row.picked > 0 ? <TextButton label="Undo" testID={`xp-unpick-${row.code}`} tone="accent" accessibilityLabel={`Take back the box picked beside ${row.name}`} onPress={onUnpick} /> : null}
+        {row.picked > 0 ? <TextButton label={w.xpUndo} testID={`xp-unpick-${row.code}`} tone="accent" accessibilityLabel={w.xpTakeBack({ name: row.name })} onPress={onUnpick} /> : null}
       </View>
-      <IconButton glyph="i" label={`Inspect ${row.name}`} testID={`xp-info-${row.code}`} tone="bone" onPress={onInspect} />
+      <IconButton glyph="i" label={w.xpInspect({ name: row.name })} testID={`xp-info-${row.code}`} tone="bone" onPress={onInspect} />
     </View>
   );
 }
@@ -125,16 +127,17 @@ export default function SpendXp() {
   const [picks, setPicks] = useState<Picks>({});
   const [refused, setRefused] = useState<string | null>(null);
   const s = useUiScale();
+  const w = useWords();
 
   const campaign = save ? campaignOf(save.campaignId) : null;
   const back = () => goBack(router, saveId ? { pathname: "/path/[saveId]", params: { saveId } } : "/");
-  const bar = <NavBar onBack={back} backTestID="xp-back" backLabel="Path" title="Spend XP" {...(campaign ? { subtitle: campaign.name } : {})} />;
+  const bar = <NavBar onBack={back} backTestID="xp-back" backLabel={w.navPath} title={w.xpTitle} {...(campaign ? { subtitle: campaign.name } : {})} />;
   if (!loaded) {
     return (
       <Screen testID="xp" scene="path">
         {bar}
         <View className="mt-10">
-          <RingLoader />
+          <RingLoader label={w.briefingLoading} />
         </View>
       </Screen>
     );
@@ -143,13 +146,14 @@ export default function SpendXp() {
     return (
       <Screen testID="xp" scene="path">
         {bar}
-        <BodyText tone="danger">This playthrough has no XP to spend.</BodyText>
+        <BodyText tone="danger">{w.xpNone}</BodyText>
       </Screen>
     );
   }
 
   const names = scenarioNames(campaign);
-  const view = xpView(save.log, picks, names);
+  const say = xpSay(w);
+  const view = xpView(save.log, picks, names, say);
   // XP is spent only before or after a scenario: never with one open.
   const open = save.active != null;
 
@@ -194,32 +198,32 @@ export default function SpendXp() {
       {bar}
       <ScreenScroll top={8} bottom={24} max="readable">
         <View className="flex-row" style={{ gap: 8 * s }}>
-          <StatTile label="Gained" value={String(view.gained)} testID="xp-gained" />
-          <StatTile label="Spent" value={String(view.spent)} testID="xp-spent" />
-          <StatTile label="Unspent" value={String(view.unspent)} testID="xp-unspent" />
+          <StatTile label={w.xpGained} value={String(view.gained)} testID="xp-gained" />
+          <StatTile label={w.xpSpent} value={String(view.spent)} testID="xp-spent" />
+          <StatTile label={w.xpUnspent} value={String(view.unspent)} testID="xp-unspent" />
         </View>
         <Label tone="muted" className="mt-3">
-          One XP marks one box beside a card. A scalable card is as strong as its marked boxes; an upgradable card upgrades when every box is marked. XP is spent only before or after a scenario.
+          {w.xpIntro}
         </Label>
         {open ? (
           <BodyText tone="danger" className="mt-3" testID="xp-open-scenario">
-            A scenario is open. Finish it, or leave it, before spending XP.
+            {w.xpScenarioOpen}
           </BodyText>
         ) : null}
-        <Section title="Scalable cards" className="mt-5" />
+        <Section title={w.xpScalable} className="mt-5" />
         {rows(view.scalable)}
-        <Section title="Upgradable cards" className="mt-5" />
+        <Section title={w.xpUpgradable} className="mt-5" />
         {rows(view.upgradable)}
       </ScreenScroll>
       <ActionBar>
         <View className="gap-2">
           <Label tone={refused != null ? "danger" : "muted"} className="text-center" testID="xp-sentence">
-            {refused ?? pickSentence(view)}
+            {refused ?? pickSentence(view, say)}
           </Label>
           <View className="flex-row items-center gap-2">
-            {view.picked > 0 ? <TextButton label="Clear picks" testID="xp-clear" tone="muted" onPress={clear} /> : null}
+            {view.picked > 0 ? <TextButton label={w.xpClear} testID="xp-clear" tone="muted" onPress={clear} /> : null}
             <View className="min-w-0 flex-1">
-              <PrimaryButton compact label={view.picked === 0 ? "Mark boxes" : `Mark ${view.picked} ${view.picked === 1 ? "box" : "boxes"}`} testID="xp-commit" disabled={view.picked === 0 || open} onPress={mark} />
+              <PrimaryButton compact label={view.picked === 0 ? w.xpMarkNone : w.xpMark({ picked: view.picked })} testID="xp-commit" disabled={view.picked === 0 || open} onPress={mark} />
             </View>
           </View>
         </View>

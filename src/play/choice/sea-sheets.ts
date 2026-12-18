@@ -13,6 +13,7 @@ import { printedOf } from "../../rules/core/printed.ts";
 import { damageOutcome } from "../store/foresight.ts";
 import { option, step } from "./sheet-parts.ts";
 import type { LookRow, MultiSheet, PickSheet, Sheet, SheetNames } from "./sheet-types.ts";
+import { wordsNow, type Words } from "../../ui/words/index.ts";
 
 /** The success symbols a card prints: the engine's own count (families/sea/sailing.ts), which the table's marks, rows and total all read. */
 export const successOf = successSymbols;
@@ -84,7 +85,7 @@ export function sailingShiftSheet(game: ScenarioState, ctx: ReduceContext, names
 }
 
 /** The look with nothing to answer (no symbol found, or the heading is back on Sun): the strip and its one answer, Done, before the cards are discarded. */
-export function sailingLookSheet(game: ScenarioState, ctx: ReduceContext, names: SheetNames): PickSheet | null {
+export function sailingLookSheet(game: ScenarioState, ctx: ReduceContext, names: SheetNames, w: Words = wordsNow()): PickSheet | null {
   const test = sailingTest(game);
   if (test?.step !== "look") return null;
   const total = successesOf(game, ctx);
@@ -97,17 +98,17 @@ export function sailingLookSheet(game: ScenarioState, ctx: ReduceContext, names:
     verb: "",
     options: [],
     look: lookRows(game, ctx, names),
-    primary: { label: "Done", intent: { type: "Choose", optionId: "done" } },
+    primary: { label: w.dockDone, intent: { type: "Choose", optionId: "done" } },
     alternative: null,
     selectionMade: true,
   };
 }
 
 /** The Sailing test's question for the open window, or null when no test is being asked. */
-export function sailingSheet(game: ScenarioState, ctx: ReduceContext, names: SheetNames): Sheet | null {
+export function sailingSheet(game: ScenarioState, ctx: ReduceContext, names: SheetNames, w: Words = wordsNow()): Sheet | null {
   if (askingToCommit(game)) return sailingCommitSheet(game, ctx, names);
   if (askingToShift(game)) return sailingShiftSheet(game, ctx, names);
-  if (askingToLook(game)) return sailingLookSheet(game, ctx, names);
+  if (askingToLook(game)) return sailingLookSheet(game, ctx, names, w);
   return null;
 }
 

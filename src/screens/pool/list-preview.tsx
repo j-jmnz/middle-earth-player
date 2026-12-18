@@ -9,6 +9,7 @@ import { useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 
 import { cards } from "../../catalog/schema";
+import { wordsNow } from "../../ui/words";
 import { CardPreview, type PreviewCard } from "../../play/cards/card-preview";
 import { contractSides } from "../../play/cards/contract-sides";
 import type { PictureSource } from "../../play/canvas/table-canvas-types";
@@ -17,15 +18,14 @@ import { hasSideB, sideBText } from "./card-back";
 
 import { shownCardImage } from "../images/policy";
 import { remotePictureUrl } from "../images/remote";
-import { scanAssets } from "../images/scan-map";
-import { cachedImage } from "../images/store";
+import { pictureFor } from "../images/lookup";
 
 /** One side of a card to show: side B reads its own picture (`<code>.B`, picture-key.ts) and its ledger lines. `label` is the line over its name ("Stage 2B"). */
 export type CardSide = { code: string; side: "A" | "B"; label?: string };
 
-// The picture a card shows now, read on the tap: its downloaded file, else its bundled scan, else its remote picture.
+// The picture a card shows now, read on the tap: its held Italian picture, else its downloaded file or bundled scan, else its remote picture (images/lookup.ts).
 function pictureNow(code: string, imagesrc: string | null): PictureSource | null {
-  const { source } = shownCardImage({ cached: cachedImage(code), imagesrc, bundled: scanAssets[code] ?? null });
+  const { source } = shownCardImage({ ...pictureFor(code), imagesrc });
   if (source) return source;
   const remote = imagesrc ? remotePictureUrl(imagesrc) : null;
   return remote ? { uri: remote } : null;
@@ -39,6 +39,8 @@ function previewSides(catalog: ReturnType<typeof useDatabases>["catalog"], sides
     .where(inArray(cards.code, [...new Set(sides.map((entry) => entry.code))]))
     .all();
   const byCode = new Map(rows.map((row) => [row.code, row]));
+  // Read on the tap, as the picture is.
+  const w = wordsNow();
   return sides.flatMap((entry): PreviewCard[] => {
     const row = byCode.get(entry.code);
     if (!row) return [];
@@ -47,7 +49,7 @@ function previewSides(catalog: ReturnType<typeof useDatabases>["catalog"], sides
     const contract = contractSides(row.typeCode, row.text);
     // Side B shows its own lines or none, never side A's.
     const text = back ? sideBText(row) : (contract?.A ?? row.text ?? null);
-    const role = entry.label ?? (back || hasSideB(row) ? `Side ${entry.side}` : null);
+    const role = entry.label ?? (back || hasSideB(row) ? (entry.side === "B" ? w.sideB : w.sideA) : null);
     // Side B takes the title it prints where it has its own (the Storm the Castle stages).
     return [{ code: entry.code, name: (back ? row.backName : null) ?? row.name, source, landscape: row.typeCode === "quest", text, ...(role ? { role } : {}) }];
   });

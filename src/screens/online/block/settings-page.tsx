@@ -13,9 +13,9 @@ import { listRetry, nameRow } from "./name-row";
 import { NameSheet } from "../sheets";
 import { useOnlineAccount } from "../use-account";
 import { dayLabel } from "../when";
-import { BLOCKED_TITLE, BLOCKS_FAILED, DISPLAY_NAME_ROW, NAME_CHANGE, NO_BLOCKS, NO_NAME_YET, REMIND_NOT_LOADED, SETTINGS_RETRY, SETTINGS_SIGN_IN, SETTINGS_SIGN_IN_BUTTON, UNBLOCK, UNBLOCK_FAILED, blockedOn, unblockHint } from "./words";
+import { blockedOn, unblockHint } from "./words";
 import { TellOpenSwitch } from "../tell/switch";
-import { REMIND_SETTING, REMIND_SETTING_DETAIL, REMIND_SETTING_FAILED, REMIND_SETTING_NO_DISCORD } from "../remind/words";
+import { useWords } from "../../../ui/words";
 
 type Asked = "asking" | "done";
 
@@ -24,6 +24,7 @@ const TABLE_ROWS = "Online table";
 const ACCOUNT_ROWS = "Account";
 
 export function OnlineSettingsPage({ rows }: { rows: ReactNode }) {
+  const w = useWords();
   const s = useUiScale();
   const { io, state } = useOnlineAccount();
   const signedIn = state.kind === "signed-in";
@@ -82,10 +83,10 @@ export function OnlineSettingsPage({ rows }: { rows: ReactNode }) {
         {rows}
         <Section title={ACCOUNT_ROWS} />
         <BodyText tone="muted" testID="app-settings-online-signed-out">
-          {SETTINGS_SIGN_IN}
+          {w.onBlSettingsSignIn}
         </BodyText>
         <View className="mt-2 items-start">
-          <PrimaryButton testID="app-settings-online-sign-in" label={SETTINGS_SIGN_IN_BUTTON} onPress={() => router.push({ pathname: "/settings/[category]", params: { category: "saves" } })} />
+          <PrimaryButton testID="app-settings-online-sign-in" label={w.onBlSettingsSignInButton} onPress={() => router.push({ pathname: "/settings/[category]", params: { category: "saves" } })} />
         </View>
       </View>
     );
@@ -95,16 +96,16 @@ export function OnlineSettingsPage({ rows }: { rows: ReactNode }) {
     <View testID="app-settings-page-online" style={{ gap: 4 * s }}>
       <Section title={TABLE_ROWS} />
       {rows}
-      <Section title={DISPLAY_NAME_ROW} />
+      <Section title={w.onBlDisplayNameRow} />
       <Panel className="flex-row items-center justify-between gap-3">
         <BodyText testID="app-settings-online-name" {...(row.danger ? { tone: "danger" as const } : {})}>
           {row.text}
         </BodyText>
-        {row.action === "change" ? <SecondaryButton tight testID="app-settings-online-change" label={NAME_CHANGE} onPress={() => setSheet(true)} /> : <SecondaryButton tight testID="app-settings-online-name-retry" label={SETTINGS_RETRY} onPress={() => setRound((now) => now + 1)} />}
+        {row.action === "change" ? <SecondaryButton tight testID="app-settings-online-change" label={w.onBlNameChange} onPress={() => setSheet(true)} /> : <SecondaryButton tight testID="app-settings-online-name-retry" label={w.onBlSettingsRetry} onPress={() => setRound((now) => now + 1)} />}
       </Panel>
       {lost.remind ? (
         <Label tone="danger" testID="app-settings-online-remind-lost">
-          {REMIND_NOT_LOADED}
+          {w.onBlRemindNotLoaded}
         </Label>
       ) : null}
       {remind !== null ? (
@@ -112,40 +113,40 @@ export function OnlineSettingsPage({ rows }: { rows: ReactNode }) {
           <SettingSwitch
             roomy
             testID="app-settings-online-remind"
-            label={REMIND_SETTING}
-            detail={remind.discord ? REMIND_SETTING_DETAIL : REMIND_SETTING_NO_DISCORD}
+            label={w.onReRemindSetting}
+            detail={remind.discord ? w.onReRemindSettingDetail : w.onReRemindSettingNoDiscord}
             value={remind.on}
             dim={!remind.discord}
             onChange={(on) => void changeRemind(on)}
           />
           {remindFailed ? (
             <Label tone="danger" testID="app-settings-online-remind-failed">
-              {REMIND_SETTING_FAILED}
+              {w.onReRemindSettingFailed}
             </Label>
           ) : null}
         </>
       ) : null}
       <TellOpenSwitch testID="app-settings-online-tell-open" />
-      <Section title={BLOCKED_TITLE} />
+      <Section title={w.onBlBlockedTitle} />
       {lost.blocks ? (
         <Label tone="danger" testID="app-settings-online-failed">
-          {BLOCKS_FAILED}
+          {w.onBlBlocksFailed}
         </Label>
       ) : null}
       {unblockFailed ? (
         <Label tone="danger" testID="app-settings-online-unblock-failed">
-          {UNBLOCK_FAILED}
+          {w.onBlUnblockFailed}
         </Label>
       ) : null}
-      {listRetry(lost) ? <TextButton testID="app-settings-online-retry" label={SETTINGS_RETRY} tone="accent" onPress={() => setRound((now) => now + 1)} /> : null}
-      {asked === "done" && !lost.blocks && blocks.length === 0 ? <Label testID="app-settings-online-none">{NO_BLOCKS}</Label> : null}
+      {listRetry(lost) ? <TextButton testID="app-settings-online-retry" label={w.onBlSettingsRetry} tone="accent" onPress={() => setRound((now) => now + 1)} /> : null}
+      {asked === "done" && !lost.blocks && blocks.length === 0 ? <Label testID="app-settings-online-none">{w.onBlNoBlocks}</Label> : null}
       {blocks.map((player) => (
         <Panel key={player.publicId} testID={`app-settings-online-block-${player.publicId}`} className="min-h-touch flex-row items-center justify-between gap-3">
           <View className="min-w-0 flex-1">
-            <BodyText>{player.displayName ?? NO_NAME_YET}</BodyText>
-            <Label>{blockedOn(dayLabel(player.blockedAt, today))}</Label>
+            <BodyText>{player.displayName ?? w.onBlNoNameYet}</BodyText>
+            <Label>{blockedOn(dayLabel(player.blockedAt, today), w)}</Label>
           </View>
-          <SecondaryButton tight testID={`app-settings-online-unblock-${player.publicId}`} label={UNBLOCK} accessibilityHint={unblockHint(player.displayName ?? NO_NAME_YET)} onPress={() => void unblock(player)} />
+          <SecondaryButton tight testID={`app-settings-online-unblock-${player.publicId}`} label={w.onBlUnblock} accessibilityHint={unblockHint(player.displayName ?? w.onBlNoNameYet, w)} onPress={() => void unblock(player)} />
         </Panel>
       ))}
       <NameSheet

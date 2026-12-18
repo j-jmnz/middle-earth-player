@@ -12,6 +12,7 @@ import { rowSurface } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
 import { touch, useUiScale } from "../../ui/ui-scale";
 import { useTableTokens } from "../../ui/use-table-tokens";
+import { useWords } from "../../ui/words";
 
 import type { CollectionPack } from "./view";
 
@@ -28,12 +29,13 @@ function RowWords({ label, detail, on }: { label: string; detail: string; on: bo
 function PackRow({ pack, owned, onSwitch }: { pack: CollectionPack; owned: boolean; onSwitch: (owned: boolean) => void }) {
   const s = useUiScale();
   const t = useTableTokens();
+  const w = useWords();
   const [pressed, setPressed] = useState(false);
   return (
     <Pressable
       testID={`pack-${pack.code}-owned`}
       accessibilityRole="switch"
-      accessibilityLabel={`Own ${pack.name}, ${pack.cards} ${pack.cards === 1 ? "card" : "cards"}`}
+      accessibilityLabel={w.a11yOwn({ label: pack.name, detail: w.cardsCount({ count: pack.cards }) })}
       accessibilityState={{ checked: owned }}
       aria-checked={owned}
       onPress={() => onSwitch(!owned)}
@@ -75,6 +77,7 @@ export function OwnedRow({
 }) {
   const palette = usePalette();
   const t = useTableTokens();
+  const w = useWords();
   const s = useUiScale();
   const [pressed, setPressed] = useState(false);
   const on = ownership === "all";
@@ -88,7 +91,7 @@ export function OwnedRow({
       <Pressable
         testID={`${testID}-owned`}
         accessibilityRole="switch"
-        accessibilityLabel={`Own ${label}, ${detail}`}
+        accessibilityLabel={w.a11yOwn({ label, detail })}
         accessibilityState={{ checked }}
         aria-checked={checked}
         onPress={() => onSwitch(!on)}
@@ -110,7 +113,7 @@ export function OwnedRow({
           testID={testID}
           accessibilityRole="button"
           accessibilityLabel={`${label}, ${detail}`}
-          accessibilityHint={open ? "Hides its packs" : "Shows its packs"}
+          accessibilityHint={open ? w.a11yHidesPacks : w.a11yShowsPacks}
           accessibilityState={{ expanded: open }}
           aria-expanded={open}
           onPress={onToggle}
@@ -126,7 +129,7 @@ export function OwnedRow({
           testID={`${testID}-owned`}
           accessibilityRole="switch"
           // A switch has no mixed state on the web, so the line ("3 of 7 packs") is heard with the name.
-          accessibilityLabel={`Own ${label}, ${detail}`}
+          accessibilityLabel={w.a11yOwn({ label, detail })}
           accessibilityState={{ checked }}
           aria-checked={checked}
           onPress={() => onSwitch(!on)}

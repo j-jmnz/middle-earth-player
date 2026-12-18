@@ -10,6 +10,7 @@ import { cards } from "../../catalog/schema";
 import { longPressA11y } from "../../ui/long-press-action";
 import { rowSurface, selectedRingOf, selectedWash } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
+import { useWords } from "../../ui/words";
 import { touchSlop, useUiScale } from "../../ui/ui-scale";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import type { HeroFace } from "../art/hero-tile";
@@ -60,6 +61,7 @@ function ChoiceRow({
 }) {
   const t = useTableTokens();
   const s = useUiScale();
+  const w = useWords();
   const state = radio ? { selected, checked: selected, disabled } : { disabled };
   return (
     <Pressable
@@ -70,7 +72,7 @@ function ChoiceRow({
       accessibilityState={state}
       aria-checked={radio ? selected : undefined}
       disabled={disabled}
-      {...(onLongPress ? longPressA11y("Show card", onLongPress) : null)}
+      {...(onLongPress ? longPressA11y(w.a11yShowCard, onLongPress, w) : null)}
       onPress={onPress}
       onLongPress={onLongPress}
       delayLongPress={350}
@@ -91,7 +93,7 @@ function ChoiceRow({
               </Text>
             ))}
           </View>
-          {selected ? <Text className="text-label font-semibold text-accent">Selected</Text> : null}
+          {selected ? <Text className="text-label font-semibold text-accent">{w.selectedMark}</Text> : null}
         </View>
       )}
     </Pressable>
@@ -101,15 +103,17 @@ function ChoiceRow({
 // A card's thumbnail as its own control: a tap shows the card large. Its slop makes the 32 × 44 picture a 44 pt target.
 function PreviewThumb({ code, name, imagesrc, onOpen }: { code: string; name: string; imagesrc: string | null; onOpen: (code: string) => void }) {
   const s = useUiScale();
+  const w = useWords();
   const slop = touchSlop(s, 32 * s);
   return (
-    <Pressable testID={`choice-show-${code}`} accessibilityRole="button" accessibilityLabel={`Show ${name}`} hitSlop={{ left: slop, right: slop }} onPress={() => onOpen(code)}>
+    <Pressable testID={`choice-show-${code}`} accessibilityRole="button" accessibilityLabel={w.a11yShowNamed({ name })} hitSlop={{ left: slop, right: slop }} onPress={() => onOpen(code)}>
       <CardThumb code={code} imagesrc={imagesrc} />
     </Pressable>
   );
 }
 
 export function NeedChoices({ options, words, nameOf, faceOf, onChoose, cardWord }: Props) {
+  const w = useWords();
   const openCard = useContext(OpenCardContext);
   const { catalog } = useDatabases();
   const paired = pairedChoice(options);
@@ -122,7 +126,7 @@ export function NeedChoices({ options, words, nameOf, faceOf, onChoose, cardWord
   const textOf = useMemo(() => Object.fromEntries([...printed].map(([code, row]) => [code, row.text])), [printed]);
   const [card, setCard] = useState<string | null>(null);
   const [host, setHost] = useState<string | null>(null);
-  const labelOf = (option: string) => optionLabel(option, nameOf, textOf, words);
+  const labelOf = (option: string) => optionLabel(option, nameOf, textOf, words, w);
   // What a card does, in the lines its row shows: the icon it grants and its Action (a boon), else nothing.
   const linesOf = (code: string) => {
     const text = printed.get(code)?.text;
@@ -140,8 +144,8 @@ export function NeedChoices({ options, words, nameOf, faceOf, onChoose, cardWord
     };
     return (
       <>
-        <Label className="mb-1.5">{cardWord ?? "Card"}</Label>
-        <View accessibilityRole="radiogroup" accessibilityLabel={cardWord ?? "Card"}>
+        <Label className="mb-1.5">{cardWord ?? w.needCardHeading}</Label>
+        <View accessibilityRole="radiogroup" accessibilityLabel={cardWord ?? w.needCardHeading}>
           {paired.cards.map((code) => (
             <ChoiceRow
               key={code}
@@ -157,8 +161,8 @@ export function NeedChoices({ options, words, nameOf, faceOf, onChoose, cardWord
             />
           ))}
         </View>
-        <Label className="mb-1.5 mt-3">Carried by</Label>
-        <View accessibilityRole="radiogroup" accessibilityLabel="Carried by">
+        <Label className="mb-1.5 mt-3">{w.needCarriedBy}</Label>
+        <View accessibilityRole="radiogroup" accessibilityLabel={w.needCarriedBy}>
           {paired.hosts.map((code) => (
             <ChoiceRow
               key={code}
@@ -176,7 +180,7 @@ export function NeedChoices({ options, words, nameOf, faceOf, onChoose, cardWord
         </View>
         {paired.skip ? (
           <View className="items-start">
-            <TextButton label="Skip" testID="choice-skip" onPress={() => onChoose("skip", "Skip")} />
+            <TextButton label={w.needSkip} testID="choice-skip" onPress={() => onChoose("skip", w.needSkip)} />
           </View>
         ) : null}
       </>
@@ -206,7 +210,7 @@ export function NeedChoices({ options, words, nameOf, faceOf, onChoose, cardWord
         })}
       {options.includes("skip") ? (
         <View className="items-start">
-          <TextButton label="Skip" testID="choice-skip" onPress={() => onChoose("skip", "Skip")} />
+          <TextButton label={w.needSkip} testID="choice-skip" onPress={() => onChoose("skip", w.needSkip)} />
         </View>
       ) : null}
     </>

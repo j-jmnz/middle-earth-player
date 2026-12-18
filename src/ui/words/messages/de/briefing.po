@@ -1,0 +1,449 @@
+# The Briefing words in German. Boon, Adaptation, Ring-bearer and Campaign Pool stay English, as in the Italian menus.
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "navPath"
+msgstr "Weg"
+
+#. js-lingui-explicit-id
+msgid "navBriefing"
+msgstr "Briefing"
+
+#. js-lingui-explicit-id
+msgid "navTable"
+msgstr "Tisch"
+
+#. js-lingui-explicit-id
+msgid "briefingLoading"
+msgstr "Lädt"
+
+#. js-lingui-explicit-id
+msgid "briefingNotHere"
+msgstr "Dieses Szenario ist nicht auf diesem Smartphone."
+
+#. js-lingui-explicit-id
+msgid "briefingSoon"
+msgstr "{name} kommt demnächst."
+
+#. js-lingui-explicit-id
+msgid "briefingThisScenario"
+msgstr "Dieses Szenario"
+
+#. js-lingui-explicit-id
+msgid "briefingDealFailed"
+msgstr "Das Szenario ließ sich nicht austeilen."
+
+#. js-lingui-explicit-id
+msgid "briefingEyebrow"
+msgstr "Szenario {number} · {campaign}"
+
+#. js-lingui-explicit-id
+msgid "briefingEyebrowStandalone"
+msgstr "Einzeln · Szenario {number}"
+
+#. js-lingui-explicit-id
+msgid "briefingStages"
+msgstr "Abschnitte: {stages}"
+
+#. js-lingui-explicit-id
+msgid "briefingBeforeDeal"
+msgstr "Vor dem Austeilen"
+
+#. js-lingui-explicit-id
+msgid "briefingPenaltyWaived"
+msgstr "Die Kampagnenkarte erlässt die Strafe für den Heldenwechsel."
+
+#. js-lingui-explicit-id
+msgid "briefingAcceptPenalty"
+msgstr "+{threat} Bedrohung für die Kampagne akzeptieren"
+
+#. js-lingui-explicit-id
+msgid "briefingReplay"
+msgstr "Du hast dieses Szenario schon gewonnen. Spielst du es erneut, bekommst du seine Belohnung nicht noch einmal."
+
+#. js-lingui-explicit-id
+msgid "briefingXpUnspent"
+msgstr "{xp} XP nicht ausgegeben. Gib sie auf dem Weg aus, bevor du austeilst."
+
+#. js-lingui-explicit-id
+msgid "briefingPlayers"
+msgstr "Spieler"
+
+#. js-lingui-explicit-id
+msgid "briefingPlayersLabel"
+msgstr "Anzahl der Spieler"
+
+#. js-lingui-explicit-id
+msgid "difficultyTitle"
+msgstr "Schwierigkeit"
+
+#. js-lingui-explicit-id
+msgid "difficultyEncounterCards"
+msgstr "{count} Begegnungskarten"
+
+#. js-lingui-explicit-id
+msgid "difficultyEasy"
+msgstr "Einfach"
+
+#. js-lingui-explicit-id
+msgid "difficultyNormal"
+msgstr "Normal"
+
+#. js-lingui-explicit-id
+msgid "difficultyNightmare"
+msgstr "Albtraum"
+
+#. js-lingui-explicit-id
+msgid "difficultyNoteEasy"
+msgstr "Jeder Held startet mit 1 Ressource, und Begegnungskarten mit goldenem Schwierigkeitsrand bleiben draußen. Gut für ein erstes Spiel."
+
+#. js-lingui-explicit-id
+msgid "difficultyNoteNormal"
+msgstr "Volles Begegnungsdeck, keine Startressourcen."
+
+#. js-lingui-explicit-id
+msgid "difficultyNoteNightmare"
+msgstr "Die Vorbereitungskarte tauscht einige Begegnungskarten gegen ihr Albtraum-Deck aus und liegt dann mit aktiven Regeln das ganze Spiel neben dem Abenteuerdeck. Für erfahrene Spieler."
+
+#. js-lingui-explicit-id
+msgid "modeCardTitle"
+msgstr "Hard/Expert-Mode-Karte"
+
+#. js-lingui-explicit-id
+msgid "modeNone"
+msgstr "Keine"
+
+#. js-lingui-explicit-id
+msgid "modeLabel"
+msgstr "Hard- oder Expert-Mode-Karte für {campaign}"
+
+#. js-lingui-explicit-id
+msgid "modeNoteNone"
+msgstr "Keine Hard/Expert-Mode-Karte.{setup, select, true { Das Briefing jedes Szenarios kann das ändern.} other {}}"
+
+#. js-lingui-explicit-id
+msgid "modeNoteCard"
+msgstr "Die Seite {name} kommt am Ende der Vorbereitung neben das Abenteuerdeck. Ein Sieg bringt {xp} XP, die du zwischen den Szenarien für Karten des Kampagnenlogbuchs ausgibst. Die anderen Zeilen der Karte gelten nicht.{setup, select, true { Das Briefing jedes Szenarios kann das ändern.} other {}}"
+
+#. js-lingui-explicit-id
+msgid "briefingEncounterCards"
+msgstr "Begegnungskarten"
+
+#. js-lingui-explicit-id
+msgid "briefingCardCount"
+msgstr "{count, plural, one {# Karte} other {# Karten}}"
+
+#. js-lingui-explicit-id
+msgid "dealButton"
+msgstr "Austeilen"
+
+#. js-lingui-explicit-id
+msgid "dealDropsOpen"
+msgstr "Ein Szenario ist schon geöffnet. Erneutes Austeilen verwirft es."
+
+#. js-lingui-explicit-id
+msgid "dealNeedsRingBearer"
+msgstr "Spieler 1 braucht einen Ring-bearer."
+
+#. js-lingui-explicit-id
+msgid "briefingSeatChose"
+msgstr "Spieler {seat} hat gewählt"
+
+#. js-lingui-explicit-id
+msgid "briefingSeatChooses"
+msgstr "Spieler {seat} wählt"
+
+#. js-lingui-explicit-id
+msgid "briefingChange"
+msgstr "Ändern"
+
+#. js-lingui-explicit-id
+msgid "needHeroFor"
+msgstr "Wähle oben den Helden für {card} von Spieler {seat}."
+
+#. js-lingui-explicit-id
+msgid "needTheCard"
+msgstr "die Karte"
+
+#. js-lingui-explicit-id
+msgid "needCardHeading"
+msgstr "Karte"
+
+#. js-lingui-explicit-id
+msgid "needBoonHeading"
+msgstr "Boon"
+
+#. js-lingui-explicit-id
+msgid "needAdaptationIntro"
+msgstr "Wähle 1 Adaptation-Boon und den Helden, der ihn trägt. Er kommt in deinen Campaign Pool."
+
+#. js-lingui-explicit-id
+msgid "needCounselIntro"
+msgstr "Wähle 1 {card} für deine Hand oder überspringe. Die Karte kommt in deinen Campaign Pool, wenn du das Szenario gewinnst."
+
+#. js-lingui-explicit-id
+msgid "needWaitingAdaptation"
+msgstr "Wähle oben eine Adaptation für Spieler {seat}."
+
+#. js-lingui-explicit-id
+msgid "needWaitingCounsel"
+msgstr "Wähle oben {card} für Spieler {seat}."
+
+#. js-lingui-explicit-id
+msgid "needWaitingCard"
+msgstr "Wähle oben eine Karte für Spieler {seat}."
+
+#. js-lingui-explicit-id
+msgid "needCarriedBy"
+msgstr "Getragen von"
+
+#. js-lingui-explicit-id
+msgid "needSkip"
+msgstr "Überspringen"
+
+#. js-lingui-explicit-id
+msgid "needOptionOn"
+msgstr "{card} auf {hero}"
+
+#. js-lingui-explicit-id
+msgid "selectedMark"
+msgstr "Gewählt"
+
+#. js-lingui-explicit-id
+msgid "seatTitleFellowship"
+msgstr "Gemeinschaft"
+
+#. js-lingui-explicit-id
+msgid "seatTitleHeroes"
+msgstr "Helden"
+
+#. js-lingui-explicit-id
+msgid "seatTitleSeat"
+msgstr "Spieler {seat}"
+
+#. js-lingui-explicit-id
+msgid "seatNoDeckYet"
+msgstr "Noch kein Deck"
+
+#. js-lingui-explicit-id
+msgid "seatNotReady"
+msgstr "Nicht bereit"
+
+#. js-lingui-explicit-id
+msgid "seatNotReadYet"
+msgstr "Noch nicht gelesen"
+
+#. js-lingui-explicit-id
+msgid "seatReady"
+msgstr "Bereit"
+
+#. js-lingui-explicit-id
+msgid "seatNeedsRingBearer"
+msgstr "Braucht einen Ring-bearer"
+
+#. js-lingui-explicit-id
+msgid "seatFellChoose"
+msgstr "{names} gefallen: Wähle {count, plural, one {einen neuen Helden} other {neue Helden}}"
+
+#. js-lingui-explicit-id
+msgid "doneButton"
+msgstr "Fertig"
+
+#. js-lingui-explicit-id
+msgid "seatStartersMissing"
+msgstr "Die Starterdecks fehlen. Speichere zuerst ein Deck unter „Decks“."
+
+#. js-lingui-explicit-id
+msgid "seatNoDeck"
+msgstr "Kein gespeichertes Deck. Speichere zuerst eines unter „Decks“."
+
+#. js-lingui-explicit-id
+msgid "seatPickAnother"
+msgstr "Wähle ein anderes Deck für diesen Spieler."
+
+#. js-lingui-explicit-id
+msgid "seatNoMatch"
+msgstr "Keine Decks passen."
+
+#. js-lingui-explicit-id
+msgid "seatClearFilter"
+msgstr "Filter leeren"
+
+#. js-lingui-explicit-id
+msgid "seatOpenInDecks"
+msgstr "In „Decks“ öffnen"
+
+#. js-lingui-explicit-id
+msgid "seatNotApplied"
+msgstr "In diesem Deck nicht angewendet:"
+
+#. js-lingui-explicit-id
+msgid "seatRingBearer"
+msgstr "Ring-bearer"
+
+#. js-lingui-explicit-id
+msgid "partyFell"
+msgstr "{name} gefallen"
+
+#. js-lingui-explicit-id
+msgid "partyChooseHero"
+msgstr "Held wählen"
+
+#. js-lingui-explicit-id
+msgid "partyPlaysFor"
+msgstr "{hero} spielt in dieser Kampagne für {out}. Dein gespeichertes Deck ändert sich nicht."
+
+#. js-lingui-explicit-id
+msgid "partyTrade"
+msgstr "Held tauschen"
+
+#. js-lingui-explicit-id
+msgid "heroInPlaceOf"
+msgstr "Anstelle von {name}"
+
+#. js-lingui-explicit-id
+msgid "heroWordsFell"
+msgstr "{name} ist gefallen. Der neue Held spielt in dieser Kampagne. Dein gespeichertes Deck ändert sich nicht."
+
+#. js-lingui-explicit-id
+msgid "heroWordsTrade"
+msgstr "Zwischen den Szenarien darf ein Spieler 1 Helden gegen einen mit anderem Namen tauschen. Dein gespeichertes Deck ändert sich nicht."
+
+#. js-lingui-explicit-id
+msgid "heroWordsPenalty"
+msgstr "Jeder Spieler erhält dauerhaft eine Strafe von +1 auf die Startbedrohung, außer die Kampagnenkarte erlässt sie."
+
+#. js-lingui-explicit-id
+msgid "heroPickTradeFirst"
+msgstr "Wähle zuerst den Helden zum Tauschen"
+
+#. js-lingui-explicit-id
+msgid "heroToTrade"
+msgstr "Zu tauschender Held"
+
+#. js-lingui-explicit-id
+msgid "heroSearch"
+msgstr "Helden suchen"
+
+#. js-lingui-explicit-id
+msgid "heroMyCollection"
+msgstr "Meine Sammlung"
+
+#. js-lingui-explicit-id
+msgid "heroNone"
+msgstr "Kein Held passt."
+
+#. js-lingui-explicit-id
+msgid "heroMissing"
+msgstr "Diese Kampagne ist nicht auf diesem Gerät."
+
+#. js-lingui-explicit-id
+msgid "cardsCampaignCard"
+msgstr "Kampagnenkarte"
+
+#. js-lingui-explicit-id
+msgid "cardsQuestCards"
+msgstr "Abenteuerkarten"
+
+#. js-lingui-explicit-id
+msgid "cardsSetupTap"
+msgstr "Vorbereitung · tippen, um die Karte zu sehen"
+
+#. js-lingui-explicit-id
+msgid "cardsStageOne"
+msgstr "Abschnitt 1 · beide Seiten"
+
+#. js-lingui-explicit-id
+msgid "cardsAllQuest"
+msgstr "Alle Abenteuerkarten"
+
+#. js-lingui-explicit-id
+msgid "cardsStagesSpoilers"
+msgstr "Abschnitte 1 bis {count} · Spoiler"
+
+#. js-lingui-explicit-id
+msgid "cardsQuestSpoiler"
+msgstr "Die späteren Abenteuerkarten verraten, was in diesem Szenario kommt. Trotzdem lesen?"
+
+#. js-lingui-explicit-id
+msgid "cardsShowAllStages"
+msgstr "Alle Abschnitte zeigen"
+
+#. js-lingui-explicit-id
+msgid "spoilerText"
+msgstr "Abenteuer-, Begegnungs- und Kampagnenkarten verraten, was in den Szenarien kommt. Alle zeigen?"
+
+#. js-lingui-explicit-id
+msgid "spoilerShowThem"
+msgstr "Zeigen"
+
+#. js-lingui-explicit-id
+msgid "spoilerNotNow"
+msgstr "Nicht jetzt"
+
+#. js-lingui-explicit-id
+msgid "spoilerSuffix"
+msgstr " · Spoiler"
+
+#. js-lingui-explicit-id
+msgid "boonsTitle"
+msgstr "Boons in deinem Deck"
+
+#. js-lingui-explicit-id
+msgid "boonsNote"
+msgstr "Boons aus dem Campaign Pool sind optional. Schalte einen aus, um ihn für dieses Szenario aus dem Deck zu lassen."
+
+#. js-lingui-explicit-id
+msgid "boonsSeatLabel"
+msgstr "Spieler {seat}: {name}"
+
+#. js-lingui-explicit-id
+msgid "setupCardsFirst"
+msgstr "Szenario 1 · {name}"
+
+#. js-lingui-explicit-id
+msgid "setupCardsSetupSide"
+msgstr "Vorbereitungsseite"
+
+#. js-lingui-explicit-id
+msgid "setupCardsSetupOf"
+msgstr "{name} · Vorbereitung"
+
+#. js-lingui-explicit-id
+msgid "setupCardsStage"
+msgstr "Abschnitt 1"
+
+#. js-lingui-explicit-id
+msgid "setupCardsStages"
+msgstr "Abschnitte 1 bis {count}"
+
+#. js-lingui-explicit-id
+msgid "setupCardsSets"
+msgstr "{sets, plural, one {# Set} other {# Sets}} · {cards}"
+
+#. js-lingui-explicit-id
+msgid "setupCardsLater"
+msgstr "Spätere Szenarien"
+
+#. js-lingui-explicit-id
+msgid "setupCardsSecond"
+msgstr "Szenario 2"
+
+#. js-lingui-explicit-id
+msgid "setupCardsRange"
+msgstr "Szenarien 2 bis {last}"
+
+#. js-lingui-explicit-id
+msgid "setupCardsLaterCount"
+msgstr "{count, plural, one {# Szenario} other {# Szenarien}}"
+
+#. js-lingui-explicit-id
+msgid "dealNeedsDeck"
+msgstr "Wähle ein gespeichertes Deck für Spieler {seat}."
+
+#. js-lingui-explicit-id
+msgid "briefingHowYouPlay"
+msgstr "So spielst du"

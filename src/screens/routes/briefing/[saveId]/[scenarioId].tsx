@@ -12,6 +12,7 @@ import { logCodes, loadWorld } from "../../../../campaign/world";
 import { xpUnspentOf, type ModeCard } from "../../../../campaign/xp";
 import type { Difficulty } from "../../../../catalog/scenario-data";
 import { EFFECTS } from "../../../../effects";
+import { useWords, wordsNow, type Words } from "../../../../ui/words";
 import { BodyText, Label, Section, TextButton } from "../../../kit/chrome";
 import { bookletParams, campaignOf, scenarioOf } from "../../../data/campaign-data";
 import { goBack } from "../../../nav/go-back";
@@ -36,7 +37,7 @@ function attempt(run: () => string | null): string | null {
   try {
     return run();
   } catch (error: unknown) {
-    return error instanceof Error ? error.message : "The scenario could not be dealt.";
+    return error instanceof Error ? error.message : wordsNow().briefingDealFailed;
   }
 }
 
@@ -48,13 +49,14 @@ function heroSwapHref(saveId: string, briefing: string, seat: number, party: rea
 type Made = { seat: number; option: string; label: string };
 
 // What a scenario the app cannot deal yet says in place of its briefing.
-function comingSoonLine(scenarioId: string): string {
+function comingSoonLine(scenarioId: string, w: Words): string {
   const scenario = scenarioOf(scenarioId);
-  return `${scenario ? printedScenarioName(scenario.name) : "This scenario"} is coming soon.`;
+  return w.briefingSoon({ name: scenario ? printedScenarioName(scenario.name) : w.briefingThisScenario });
 }
 
 export default function Briefing() {
   const router = useRouter();
+  const w = useWords();
   const params = useLocalSearchParams<{ saveId: string; scenarioId: string }>();
   const saveId = routeCode(params.saveId);
   const scenarioId = routeCode(params.scenarioId);
@@ -88,7 +90,7 @@ export default function Briefing() {
   const scenario = scenarioId ? scenarioOf(scenarioId) : null;
   const nightmare = scenarioId != null && isNightmarePlayable(scenarioId);
   // A scenario the app cannot deal yet opens no briefing, whoever types its address (user decision, 2026-11-01).
-  const soon = scenarioId != null && !isPlayable(scenarioId) ? comingSoonLine(scenarioId) : null;
+  const soon = scenarioId != null && !isPlayable(scenarioId) ? comingSoonLine(scenarioId, w) : null;
   const briefingDecks = useBriefingDecks(campaign?.saga ?? false, swaps.map((swap) => swap.in));
   const { savedDecks, candidates } = briefingDecks;
 
@@ -123,7 +125,7 @@ export default function Briefing() {
   const frame = {
     testID: "briefing",
     scenarioId,
-    backLabel: "Path",
+    backLabel: w.navPath,
     onBack: () => goBack(router, saveId ? { pathname: "/path/[saveId]", params: { saveId } } : "/"),
     ...(save ? { onBooklet: () => router.push({ pathname: "/booklet/[id]", params: bookletParams(save.campaignId, scenarioId) }) } : {}),
   } as const;
@@ -131,7 +133,7 @@ export default function Briefing() {
     return (
       <BriefingScreen {...frame} banner={null}>
         <View className="mt-10">
-          <RingLoader />
+          <RingLoader label={w.briefingLoading} />
         </View>
       </BriefingScreen>
     );
@@ -149,7 +151,7 @@ export default function Briefing() {
     return (
       <BriefingScreen {...frame} banner={null}>
         <BodyText tone="danger" className="mt-4">
-          That scenario is not on this phone.
+          {w.briefingNotHere}
         </BodyText>
       </BriefingScreen>
     );
@@ -157,7 +159,7 @@ export default function Briefing() {
 
   const nameOf = (code: string) => world.cards.get(code)?.name ?? code;
   const faceOf = (code: string) => heroFace(briefingDecks.faces, code, nameOf(code));
-  const asked = result.needs ? needWords(result.needs.seat, result.needs.options, (code) => world.cards.get(code)?.traits ?? [], nameOf) : null;
+  const asked = result.needs ? needWords(result.needs.seat, result.needs.options, (code) => world.cards.get(code)?.traits ?? [], nameOf, w) : null;
   // What the choice is, when the options alone do not say (a search of the encounter deck for cards the log's line removes).
   const intro = asked?.intro ?? result.needs?.note ?? null;
   const completed = save.log.completed.includes(scenario.id);
@@ -214,12 +216,12 @@ export default function Briefing() {
       {...frame}
       campaignCard={world.scenario.campaignCard}
       stages={world.scenario.stages}
-      banner={<ScenarioBanner facts={facts} eyebrow={`Scenario ${facts.number} · ${campaign.name}`} scenarioId={scenario.id} />}
+      banner={<ScenarioBanner facts={facts} eyebrow={w.briefingEyebrow({ number: facts.number, campaign: campaign.name })} scenarioId={scenario.id} />}
       bar={
         <DealBar problems={result.problems} dealError={dealError} dropsOpen={save.loadout != null} dealable={result.dealable} waiting={asked?.waiting ?? null} onDeal={onDeal}>
           {result.penaltyAdded > 0 && !accepted ? (
             <View className="items-start">
-              <TextButton label={`Accept +${result.penaltyAdded} threat for the campaign`} testID="accept-penalty" tone="accent" onPress={() => setAcceptedFor(swapKey)} />
+              <TextButton label={w.briefingAcceptPenalty({ threat: result.penaltyAdded })} testID="accept-penalty" tone="accent" onPress={() => setAcceptedFor(swapKey)} />
             </View>
           ) : null}
         </DealBar>
@@ -228,7 +230,7 @@ export default function Briefing() {
         <>
           {changeLines.length > 0 ? (
             <View testID="briefing-checklist" className="mt-5 gap-1">
-              <Section title="Before the deal" />
+              <Section title={w.briefingBeforeDeal} />
               {changeLines.map((item) => (
                 <Label key={item.key} tone="muted">
                   {item.line}
@@ -238,7 +240,7 @@ export default function Briefing() {
           ) : null}
           {result.penaltyWaived ? (
             <Label tone="muted" className="mt-2">
-              The campaign card waives the hero-change penalty.
+              {w.briefingPenaltyWaived}
             </Label>
           ) : null}
 
@@ -248,14 +250,14 @@ export default function Briefing() {
     >
       {completed ? (
         <BodyText tone="muted" className="mt-3" testID="briefing-replay">
-          {"You've already won this scenario. Playing it again won't give its reward twice."}
+          {w.briefingReplay}
         </BodyText>
       ) : null}
 
       {/* Dream-chaser: XP is spent only before or after a scenario (dcce.scalable-upgradable), so the reminder comes before the deal. */}
       {campaign.xp && xpUnspentOf(save.log) > 0 ? (
         <BodyText className="mt-3" testID="briefing-xp-unspent">
-          {`${xpUnspentOf(save.log)} XP unspent. Spend it on the path before you deal.`}
+          {w.briefingXpUnspent({ xp: xpUnspentOf(save.log) })}
         </BodyText>
       ) : null}
 
@@ -294,17 +296,17 @@ export default function Briefing() {
       {made.map((answer, index) => (
         <View key={`${index}-${answer.option}`} testID={`briefing-chosen-${index}`} className="mt-4 flex-row items-center gap-3">
           <View className="min-w-0 flex-1">
-            <Section title={`Seat ${answer.seat + 1} chose`} />
+            <Section title={w.briefingSeatChose({ seat: answer.seat + 1 })} />
             <BodyText>{answer.label}</BodyText>
           </View>
           {/* Changing an answer asks again from it: a later seat's options can depend on it (a boon one seat took is not offered to the next). */}
-          <TextButton label="Change" testID={`choice-change-${index}`} tone="accent" accessibilityLabel={`Change seat ${answer.seat + 1}'s choice, now ${answer.label}`} onPress={() => setMade((current) => current.slice(0, index))} />
+          <TextButton label={w.briefingChange} testID={`choice-change-${index}`} tone="accent" accessibilityLabel={w.a11yChangeChoice({ seat: answer.seat + 1, label: answer.label })} onPress={() => setMade((current) => current.slice(0, index))} />
         </View>
       ))}
 
       {result.needs ? (
         <View testID="briefing-choice" className="mt-5">
-          <Section title={`Seat ${result.needs.seat + 1} chooses`} />
+          <Section title={w.briefingSeatChooses({ seat: result.needs.seat + 1 })} />
           {intro ? (
             <Label tone="muted" testID="briefing-choice-intro" className="mb-2">
               {intro}

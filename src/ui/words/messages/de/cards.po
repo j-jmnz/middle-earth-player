@@ -1,0 +1,417 @@
+# The Cards words in German. Card text, names, traits and type names stay as the data gives them.
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "plSearchCards"
+msgstr "Suchen"
+
+#. js-lingui-explicit-id
+msgid "plViewGrid"
+msgstr "Raster"
+
+#. js-lingui-explicit-id
+msgid "plPileDeck"
+msgstr "Deck"
+
+#. js-lingui-explicit-id
+msgid "plPileSide"
+msgstr "Nebendeck"
+
+#. js-lingui-explicit-id
+msgid "plInDeck"
+msgstr "Im Deck"
+
+#. js-lingui-explicit-id
+msgid "plAddingSide"
+msgstr "Zum Nebendeck hinzufügen"
+
+#. js-lingui-explicit-id
+msgid "plAddingCards"
+msgstr "Karten hinzufügen"
+
+#. js-lingui-explicit-id
+msgid "plBrowseOnly"
+msgstr "{cards} · nur Ansicht"
+
+#. js-lingui-explicit-id
+msgid "plInCollection"
+msgstr "{cards} in deiner Sammlung"
+
+#. js-lingui-explicit-id
+msgid "plNotOwnedCount"
+msgstr "{cards} · {count} besitzt du nicht"
+
+#. js-lingui-explicit-id
+msgid "plLootKept"
+msgstr "{found} Beute, {size} behalten"
+
+#. js-lingui-explicit-id
+msgid "plLootOf"
+msgstr "{found} von {size} Beute"
+
+#. js-lingui-explicit-id
+msgid "plNoCards"
+msgstr "Keine Karte passt."
+
+#. js-lingui-explicit-id
+msgid "plNoSetOn"
+msgstr "In der Sammlung ist kein Fan-made-Set eingeschaltet."
+
+#. js-lingui-explicit-id
+msgid "plPileEmpty"
+msgstr "{side, select, true {Das Nebendeck enthält} other {Das Deck enthält}} noch keine Karten."
+
+#. js-lingui-explicit-id
+msgid "plPileNoMatch"
+msgstr "Keine Karte {side, select, true {des Nebendecks} other {des Decks}} passt."
+
+#. js-lingui-explicit-id
+msgid "plNotSideCard"
+msgstr "Keine Nebendeck-Karte"
+
+#. js-lingui-explicit-id
+msgid "plNotInCatalog"
+msgstr "Die Karte {code} ist nicht im Katalog."
+
+#. js-lingui-explicit-id
+msgid "plCard"
+msgstr "Karte"
+
+#. js-lingui-explicit-id
+msgid "plBack"
+msgstr "Zurück"
+
+#. js-lingui-explicit-id
+msgid "plFilter"
+msgstr "Filter"
+
+#. js-lingui-explicit-id
+msgid "plClose"
+msgstr "Schließen"
+
+#. js-lingui-explicit-id
+msgid "plApply"
+msgstr "Anwenden"
+
+#. js-lingui-explicit-id
+msgid "plPackOrCycle"
+msgstr "Pack oder Zyklus"
+
+#. js-lingui-explicit-id
+msgid "plTrait"
+msgstr "Merkmal"
+
+#. js-lingui-explicit-id
+msgid "plSourceBoth"
+msgstr "Beide"
+
+#. js-lingui-explicit-id
+msgid "plSphere"
+msgstr "Sphäre"
+
+#. js-lingui-explicit-id
+msgid "plUnique"
+msgstr "Einzigartig"
+
+#. js-lingui-explicit-id
+msgid "plAppliedOnlyDetail"
+msgstr "Nur Karten, deren Text die App umsetzt"
+
+#. js-lingui-explicit-id
+msgid "plMyCollection"
+msgstr "Meine Sammlung"
+
+#. js-lingui-explicit-id
+msgid "plMyCollectionDetail"
+msgstr "Nur die Karten, die du besitzt"
+
+#. js-lingui-explicit-id
+msgid "plAtLeast"
+msgstr "Mindestens"
+
+#. js-lingui-explicit-id
+msgid "plAtMost"
+msgstr "Höchstens"
+
+#. js-lingui-explicit-id
+msgid "plCycle"
+msgstr "Zyklus"
+
+#. js-lingui-explicit-id
+msgid "plPack"
+msgstr "Pack"
+
+#. js-lingui-explicit-id
+msgid "plRangeTo"
+msgstr "{min} bis {max}"
+
+#. js-lingui-explicit-id
+msgid "plRangeMore"
+msgstr "{min} oder mehr"
+
+#. js-lingui-explicit-id
+msgid "plRangeLess"
+msgstr "{max} oder weniger"
+
+#. js-lingui-explicit-id
+msgid "plSort"
+msgstr "Ordnen"
+
+#. js-lingui-explicit-id
+msgid "plCloseSort"
+msgstr "Sortierung schließen"
+
+#. js-lingui-explicit-id
+msgid "plLowFirst"
+msgstr "Niedrig zuerst"
+
+#. js-lingui-explicit-id
+msgid "plHighFirst"
+msgstr "Hoch zuerst"
+
+#. js-lingui-explicit-id
+msgid "plSortName"
+msgstr "Name"
+
+#. js-lingui-explicit-id
+msgid "plStatCost"
+msgstr "Kosten"
+
+#. js-lingui-explicit-id
+msgid "plStatThreat"
+msgstr "Bedrohung"
+
+#. js-lingui-explicit-id
+msgid "plStatWillpower"
+msgstr "Willenskraft"
+
+#. js-lingui-explicit-id
+msgid "plStatAttack"
+msgstr "Angriff"
+
+#. js-lingui-explicit-id
+msgid "plStatDefense"
+msgstr "Verteidigung"
+
+#. js-lingui-explicit-id
+msgid "plStatHitPoints"
+msgstr "Trefferpunkte"
+
+#. js-lingui-explicit-id
+msgid "plStatEngagement"
+msgstr "Bereitschaft"
+
+#. js-lingui-explicit-id
+msgid "plStatQuestPoints"
+msgstr "Abenteuerpunkte"
+
+#. js-lingui-explicit-id
+msgid "plSphereLeadership"
+msgstr "Führung"
+
+#. js-lingui-explicit-id
+msgid "plSphereTactics"
+msgstr "Taktik"
+
+#. js-lingui-explicit-id
+msgid "plSphereSpirit"
+msgstr "Geist"
+
+#. js-lingui-explicit-id
+msgid "plSphereLore"
+msgstr "Wissen"
+
+#. js-lingui-explicit-id
+msgid "plSphereNeutral"
+msgstr "Neutral"
+
+#. js-lingui-explicit-id
+msgid "plSphereFellowship"
+msgstr "Gefährten"
+
+#. js-lingui-explicit-id
+msgid "plTypeHero"
+msgstr "Held"
+
+#. js-lingui-explicit-id
+msgid "plTypeAlly"
+msgstr "Verbündeter"
+
+#. js-lingui-explicit-id
+msgid "plTypeAttachment"
+msgstr "Verstärkung"
+
+#. js-lingui-explicit-id
+msgid "plTypeEvent"
+msgstr "Ereignis"
+
+#. js-lingui-explicit-id
+msgid "plTypeContract"
+msgstr "Vertrag"
+
+#. js-lingui-explicit-id
+msgid "plTypeObjective"
+msgstr "Spielerziel"
+
+#. js-lingui-explicit-id
+msgid "plTypeSideQuest"
+msgstr "Spieler-Nebenabenteuer"
+
+#. js-lingui-explicit-id
+msgid "plMotkHeroes"
+msgstr "MotK-Helden"
+
+#. js-lingui-explicit-id
+msgid "plSideA"
+msgstr "Seite A"
+
+#. js-lingui-explicit-id
+msgid "plSideB"
+msgstr "Seite B"
+
+#. js-lingui-explicit-id
+msgid "plMotkNote"
+msgstr "Nur Ansicht · gespielt mit dem Vertrag Messenger of the King"
+
+#. js-lingui-explicit-id
+msgid "plRulings"
+msgstr "Die Rulings stammen aus den eigenen Errata und FAQ des Verlags."
+
+#. js-lingui-explicit-id
+msgid "plErrata"
+msgstr "Errata"
+
+#. js-lingui-explicit-id
+msgid "plVersion"
+msgstr "Version {version}"
+
+#. js-lingui-explicit-id
+msgid "plInDecks"
+msgstr "In {count} {count, plural, one {Deck} other {Decks}} · {names}"
+
+#. js-lingui-explicit-id
+msgid "plViewPlayer"
+msgstr "Spielerkarten"
+
+#. js-lingui-explicit-id
+msgid "plViewEncounter"
+msgstr "Begegnungskarten"
+
+#. js-lingui-explicit-id
+msgid "plSearchEncounter"
+msgstr "Szenario, Set oder Kampagne suchen"
+
+#. js-lingui-explicit-id
+msgid "plPickSet"
+msgstr "Wähle ein Set oder einen Kampagnenabschnitt, um hier seine Karten zu sehen."
+
+#. js-lingui-explicit-id
+msgid "plTapCard"
+msgstr "Tippe auf eine Karte, um sie hier zu lesen."
+
+#. js-lingui-explicit-id
+msgid "plNothingMatches"
+msgstr "Nichts passt."
+
+#. js-lingui-explicit-id
+msgid "plCampaign"
+msgstr "Kampagne"
+
+#. js-lingui-explicit-id
+msgid "plTreasures"
+msgstr "Schätze"
+
+#. js-lingui-explicit-id
+msgid "plCycleOf"
+msgstr "{title}-Zyklus"
+
+#. js-lingui-explicit-id
+msgid "plSets"
+msgstr "{count} {count, plural, one {Set} other {Sets}}"
+
+#. js-lingui-explicit-id
+msgid "plSetsAndCampaign"
+msgstr "{count} {count, plural, one {Set} other {Sets}} + Kampagne"
+
+#. js-lingui-explicit-id
+msgid "grQuestCards"
+msgstr "Abenteuerkarten"
+
+#. js-lingui-explicit-id
+msgid "grEnemies"
+msgstr "Gegner"
+
+#. js-lingui-explicit-id
+msgid "grLocations"
+msgstr "Orte"
+
+#. js-lingui-explicit-id
+msgid "grTreacheries"
+msgstr "Verrat"
+
+#. js-lingui-explicit-id
+msgid "grObjectives"
+msgstr "Ziele"
+
+#. js-lingui-explicit-id
+msgid "grSideQuests"
+msgstr "Nebenabenteuer"
+
+#. js-lingui-explicit-id
+msgid "grShipCards"
+msgstr "Schiffskarten"
+
+#. js-lingui-explicit-id
+msgid "grNightmareSetup"
+msgstr "Albtraum-Vorbereitung"
+
+#. js-lingui-explicit-id
+msgid "grNightmareCards"
+msgstr "Albtraum-Karten"
+
+#. js-lingui-explicit-id
+msgid "grNightmareDecks"
+msgstr "Albtraum-Decks"
+
+#. js-lingui-explicit-id
+msgid "grCampaignCard"
+msgstr "Kampagnenkarte"
+
+#. js-lingui-explicit-id
+msgid "grHeroes"
+msgstr "Helden"
+
+#. js-lingui-explicit-id
+msgid "grAllies"
+msgstr "Verbündete"
+
+#. js-lingui-explicit-id
+msgid "grAttachments"
+msgstr "Verstärkungen"
+
+#. js-lingui-explicit-id
+msgid "grEvents"
+msgstr "Ereignisse"
+
+#. js-lingui-explicit-id
+msgid "grNotInEasy"
+msgstr "Nicht in Einfach"
+
+#. js-lingui-explicit-id
+msgid "grEasyCopies"
+msgstr "Einfach ×{count}"
+
+#. js-lingui-explicit-id
+msgid "grCopiesSaid"
+msgstr "{count} Exemplare"
+
+#. js-lingui-explicit-id
+msgid "grNotInEasySaid"
+msgstr "nicht im Einfachen Modus"
+
+#. js-lingui-explicit-id
+msgid "grEasySaid"
+msgstr "{count} im Einfachen Modus"

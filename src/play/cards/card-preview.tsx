@@ -28,6 +28,7 @@ import { MOTION } from "../../ui/motion-tokens.ts";
 import { PREVIEW_Z, previewSideSize, previewSize, previewStrip, tokenLines } from "./preview-size.ts";
 import { clampStep, swipeStep } from "./preview-swipe.ts";
 import { listHeading, previewValue, type ReadyState } from "./preview-words.ts";
+import { useWords } from "../../ui/words/index.ts";
 import { SecondaryButton } from "../../ui/buttons.tsx";
 import { RelatedChip, RelatedRow } from "./related-rows.tsx";
 import type { PictureSource } from "../canvas/table-canvas-types.ts";
@@ -143,6 +144,7 @@ export function CardPreview({
   onUse?: (id: string) => unknown;
 }) {
   const screen = useWindowDimensions();
+  const w = useWords();
   const insets = useSafeAreaInsets();
   // The update ribbon's height above the stack (0 on the table, where it never shows): the window is that much taller than the preview's room.
   const ribbon = useRibbonRoom();
@@ -255,9 +257,9 @@ export function CardPreview({
         testID="card-preview-card"
         accessible={count > 1}
         accessibilityRole={count > 1 ? "adjustable" : undefined}
-        accessibilityLabel={count > 1 ? "Card shown large" : undefined}
-        accessibilityValue={count > 1 ? { text: previewValue(shown, at, count) } : undefined}
-        accessibilityHint={count > 1 ? "Adjust to show the other cards with it" : undefined}
+        accessibilityLabel={count > 1 ? w.cpLarge : undefined}
+        accessibilityValue={count > 1 ? { text: previewValue(shown, at, count, w) } : undefined}
+        accessibilityHint={count > 1 ? w.cpAdjust : undefined}
         accessibilityActions={count > 1 ? [{ name: "increment" }, { name: "decrement" }] : undefined}
         onAccessibilityAction={(event) => step(event.nativeEvent.actionName === "increment" ? 1 : -1)}
         style={[{ width: size.width, height: size.height, borderRadius: shown.source ? 0 : cardCorner(size.width, size.height), overflow: "hidden", backgroundColor: shown.source ? "transparent" : t.cardPaper }, cardStyle]}
@@ -268,9 +270,9 @@ export function CardPreview({
   );
   const details = onDetails && shown.lostIsland !== true && shown.faceless !== true && shown.sealed !== true ? (
     <SecondaryButton
-      label="Details"
+      label={w.cpDetails}
       testID="card-preview-details"
-      accessibilityLabel={`Open ${shown.name}`}
+      accessibilityLabel={w.cpOpen({ name: shown.name })}
       onPress={() => {
         onClose();
         onDetails(shown.code);
@@ -288,7 +290,7 @@ export function CardPreview({
     };
   };
   const useShown = !wide || all.length < 2 ? actionOf(shown) : undefined;
-  const useButton = useShown ? <SecondaryButton label="Use" testID="card-preview-use" accessibilityLabel={`Use ${shown.name}`} accessibilityHint="Closes the preview and uses its Action" lit onPress={useShown} /> : null;
+  const useButton = useShown ? <SecondaryButton label={w.dockUse} testID="card-preview-use" accessibilityLabel={w.tblUseNamed({ name: shown.name })} accessibilityHint={w.tblUseHint} lit onPress={useShown} /> : null;
   const buttons = details || useButton ? (
     <>
       {details}
@@ -316,7 +318,7 @@ export function CardPreview({
     <>
         {shown.note ? (
           <View testID="card-preview-why" className="mb-2">
-            <Text className="font-display text-eyebrow uppercase text-accent">{shown.noteTitle ?? "Not playable now"}</Text>
+            <Text className="font-display text-eyebrow uppercase text-accent">{shown.noteTitle ?? w.cpNotPlayable}</Text>
             <Text className="mt-1 text-body text-bone">{shown.note}</Text>
           </View>
         ) : null}
@@ -327,17 +329,17 @@ export function CardPreview({
         ) : null}
         {(shown.steps ?? []).length > 0 ? (
           <View testID="card-preview-steps" className="mb-2">
-            <Text className="font-display text-eyebrow uppercase text-accent">The four steps</Text>
+            <Text className="font-display text-eyebrow uppercase text-accent">{w.cpFourSteps}</Text>
             {(shown.steps ?? []).map((row) => (
               <Text key={row.text} accessibilityState={{ selected: row.current }} className={`mt-1 text-label ${row.current ? "text-accent" : "text-bone"}`}>
-                {row.current ? `Now · ${row.text}` : row.text}
+                {row.current ? w.cpNow({ text: row.text }) : row.text}
               </Text>
             ))}
           </View>
         ) : null}
         {(shown.effects ?? []).length > 0 ? (
           <View testID="card-preview-effects" className="mb-2">
-            <Text className="font-display text-eyebrow uppercase text-accent">Effects on it</Text>
+            <Text className="font-display text-eyebrow uppercase text-accent">{w.cpEffects}</Text>
             {(shown.effects ?? []).map((line) => (
               <Text key={line} className="mt-1 text-label text-bone">
                 {line}
@@ -347,7 +349,7 @@ export function CardPreview({
         ) : null}
         {all.length > 1 ? (
           <View testID="card-preview-attached">
-            <Text className="font-display text-eyebrow uppercase text-accent">{listHeading(all, at)}</Text>
+            <Text className="font-display text-eyebrow uppercase text-accent">{listHeading(all, at, w)}</Text>
             {all.map((item, index) => (
               <RelatedRow key={`${item.code}:${index}`} item={item} index={index} selected={index === at} onPress={() => show(index)} onUse={actionOf(item)} />
             ))}
@@ -361,7 +363,7 @@ export function CardPreview({
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: t.night }, scrimStyle]} />
       {/* The scrim is a button of its own under the content, so no control sits inside another (the web nests them as buttons in a button). The wrapper over it is not a
           control (no role, no tab stop): it takes the tap that lands on no control of the preview, and the preview closes, as before (user request, 2026-10-29). */}
-      <Pressable testID="card-preview-scrim" accessibilityRole="button" accessibilityLabel="Close the preview" onPress={close} style={StyleSheet.absoluteFill} />
+      <Pressable testID="card-preview-scrim" accessibilityRole="button" accessibilityLabel={w.cpClose} onPress={close} style={StyleSheet.absoluteFill} />
       <Pressable
         accessible={false}
         tabIndex={-1}

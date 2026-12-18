@@ -2,6 +2,8 @@
 // order, every card its encounter sets deal under their type's heading with the copies the scenario file deals in Normal and Easy Mode, and,
 // where a Nightmare deck is printed for it, the deck's setup card and its cards (user decision, 2026-11-18). The campaign setup opens it for
 // each scenario. Pure: the rows come from groups/cache.ts and the scenario from its data file.
+
+import { TABLES } from "../../ui/words/index.ts";
 import { groupCard, placementCopies, SCENARIO_TYPES, setsCount, typeGroups, type GroupRow, type TypeGroup } from "./group-types";
 
 /** What a scenario file says that this reads (`AnyScenarioData`). */
@@ -44,10 +46,10 @@ export function scenarioCards(scenario: ScenarioLike, byCode: ReadonlyMap<string
     return row ? [{ ...row, quantity: card.copies }] : [];
   });
   const groups: TypeGroup[] = [
-    ...(campaign.length > 0 ? [{ id: "campaign-card", title: "Campaign card", cards: campaign.map((row) => groupCard(row)) }] : []),
+    ...(campaign.length > 0 ? [{ id: "campaign-card", title: TABLES.en.grCampaignCard, cards: campaign.map((row) => groupCard(row)) }] : []),
     ...cards,
-    ...(setup.length > 0 ? [{ id: "nightmare-setup", title: "Nightmare setup", cards: setup.map((row) => groupCard(row)) }] : []),
-    ...(added.length > 0 ? [{ id: "nightmare-cards", title: "Nightmare cards", cards: typeGroups(added, SCENARIO_TYPES).flatMap((group) => group.cards) }] : []),
+    ...(setup.length > 0 ? [{ id: "nightmare-setup", title: TABLES.en.grNightmareSetup, cards: setup.map((row) => groupCard(row)) }] : []),
+    ...(added.length > 0 ? [{ id: "nightmare-cards", title: TABLES.en.grNightmareCards, cards: typeGroups(added, SCENARIO_TYPES).flatMap((group) => group.cards) }] : []),
   ];
   return { groups, count: setsCount(scenario.encounterSets) };
 }

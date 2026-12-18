@@ -5,15 +5,17 @@
 import { View } from "react-native";
 
 import { Text } from "../../ui/text";
+import { useWords } from "../../ui/words";
 import { SecondaryButton, TextButton } from "./chrome-buttons";
 
 export function SpoilerAsk({ testID, text, showLabel, onShow, onCancel, className }: { testID: string; text: string; showLabel: string; onShow: () => void; onCancel: () => void; className?: string }) {
+  const w = useWords();
   return (
     <View testID={testID} className={`gap-2 ${className ?? "mt-3"}`}>
       <Text className="text-body text-bone">{text}</Text>
       <View className="flex-row flex-wrap items-center gap-3">
         <SecondaryButton label={showLabel} testID={`${testID}-show`} onPress={onShow} />
-        <TextButton label="Not now" testID={`${testID}-cancel`} tone="muted" onPress={onCancel} />
+        <TextButton label={w.spoilerNotNow} testID={`${testID}-cancel`} tone="muted" onPress={onCancel} />
       </View>
     </View>
   );

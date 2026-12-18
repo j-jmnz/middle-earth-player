@@ -1,6 +1,7 @@
 // What the table says without typing, as the screen reads it from the room's picture (docs/architecture.md, Room server, Phrases; docs/online-chat-duties.md, Fixed phrases). Pure.
 import type { RoomView } from "../../../campaign/online/protocol";
-import { FREE_OFF, FREE_ON, freeAsked, freeWaiting } from "./words";
+import { freeAsked, freeWaiting } from "./words";
+import { wordsNow } from "../../../ui/words";
 
 export type Talk = {
   isPublic: boolean;
@@ -26,4 +27,4 @@ export function talkOf(room: RoomView | null, seat: number | null): Talk | null 
 }
 
 /** What the switch's note says at a public table: off, waiting for the other player, asked by the other player, or on. */
-export const freeNote = (talk: Talk, name: string): string => (talk.mine && talk.other ? FREE_ON : talk.mine ? freeWaiting(name) : talk.other ? freeAsked(name) : FREE_OFF);
+export const freeNote = (talk: Talk, name: string): string => (talk.mine && talk.other ? wordsNow().onChFreeOn : talk.mine ? freeWaiting(name, wordsNow()) : talk.other ? freeAsked(name, wordsNow()) : wordsNow().onChFreeOff);

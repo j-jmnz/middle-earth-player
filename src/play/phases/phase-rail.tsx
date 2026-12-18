@@ -7,7 +7,6 @@ import { useEffect, useRef } from "react";
 import { Platform, Pressable, View } from "react-native";
 import Animated, { LayoutAnimationConfig, useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
 
-import { STOP_AHEAD_WORDS } from "./carousel.ts";
 import { timing, useMotionScale } from "../../ui/motion-run.ts";
 import { MOTION } from "../../ui/motion-tokens.ts";
 import { playSound } from "../../ui/sound/sound.ts";
@@ -16,6 +15,7 @@ import { CONTROL_RADIUS } from "../../ui/radius.ts";
 import { usePlainTitles } from "../../ui/display-prefs.ts";
 import { touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
+import { useWords, groupWord } from "../../ui/words/index.ts";
 import { ROUND_PHASES, type Rail } from "./rail.ts";
 import { NEIGHBOR_GAP, STOP_MARK, TICK, TICK_GAP } from "../chrome/top-bar-layout.ts";
 import { Text } from "../../ui/text.tsx";
@@ -71,21 +71,23 @@ export function PhaseRail({
     if (scale > 0) flash.set(withSequence(withTiming(1, timing(MOTION.railFlashIn, scale)), withTiming(0, timing(MOTION.railFlashOut, scale))));
   }, [rail.phase, scale, flash]);
   const glow = useAnimatedStyle(() => ({ opacity: 0.55 + 0.45 * flash.get() }));
-  const round = rail.round > 0 ? `round ${rail.round}` : "";
-  // The headline is the phase; Setup and the mulligan have none, so their step takes its place.
+    // The headline is the phase; Setup and the mulligan have none, so their step takes its place.
+  const w = useWords();
+  const round = rail.round > 0 ? w.a11yRoundNumber({ round: rail.round }) : "";
   const head = rail.phase || rail.current;
   const at = ROUND_PHASES.findIndex((phase) => phase.toLowerCase() === rail.phase.toLowerCase());
   // Label in Name: the spoken label starts with the visible phase ("Planning, round 1"), names the step only when it is not the phase itself,
   // then the stop note.
   const step = rail.phase && rail.current.toLowerCase() !== rail.phase.toLowerCase() ? rail.current : "";
-  const label = [rail.additional ? `${head}, additional` : head, round, step, stopAhead ? STOP_AHEAD_WORDS : ""].filter(Boolean).join(", ");
+  const spokenHead = rail.phase ? groupWord(w.phaseName, head) : head;
+  const label = [rail.additional ? w.a11yAdditional({ head: spokenHead }) : spokenHead, round, step, stopAhead ? w.a11yPauseAhead : ""].filter(Boolean).join(", ");
   return (
     <Pressable
       testID="rail"
       accessible
       accessibilityRole={onPress ? "button" : undefined}
       accessibilityLabel={label}
-      accessibilityHint={onPress ? "Opens Pauses: the round's phases and where the table pauses" : undefined}
+      accessibilityHint={onPress ? w.a11yOpensPauses : undefined}
       accessibilityState={{ expanded: open }}
       aria-expanded={open}
       disabled={!onPress}
@@ -107,7 +109,7 @@ export function PhaseRail({
         <View style={{ alignSelf: "stretch", flexDirection: "row", alignItems: "center", justifyContent: "center" }}>
           {wide && rail.phase ? (
             <View style={{ flex: 1, alignItems: "flex-end" }}>
-              <Neighbor side="previous" name={rail.previousPhase} s={s} />
+              <Neighbor side="previous" name={groupWord(w.phaseName, rail.previousPhase)} s={s} />
             </View>
           ) : null}
           {head ? (
@@ -130,11 +132,11 @@ export function PhaseRail({
                   ...(t.depth === "light" ? {} : { textShadowColor: withAlphaHex(t.glow, 0.8), textShadowRadius: 10 * s, textShadowOffset: { width: 0, height: 0 } }),
                 }}
               >
-                {head}
+                {rail.phase ? groupWord(w.phaseName, head) : head}
               </Text>
               {/* The S stands after the phase, in the room the floor keeps. */}
               {stopAhead ? (
-                <Text testID="rail-stop-ahead" accessibilityLabel={STOP_AHEAD_WORDS} className="font-display text-label text-accent" style={{ position: "absolute", right: 0, width: (STOP_MARK - 4) * s, lineHeight: 21 * s }}>
+                <Text testID="rail-stop-ahead" accessibilityLabel={w.a11yPauseAhead} className="font-display text-label text-accent" style={{ position: "absolute", right: 0, width: (STOP_MARK - 4) * s, lineHeight: 21 * s }}>
                   S
                 </Text>
               ) : null}
@@ -142,7 +144,7 @@ export function PhaseRail({
           ) : null}
           {wide && rail.phase ? (
             <View style={{ flex: 1, alignItems: "flex-start" }}>
-              <Neighbor side="next" name={rail.nextPhase} s={s} />
+              <Neighbor side="next" name={groupWord(w.phaseName, rail.nextPhase)} s={s} />
             </View>
           ) : null}
         </View>

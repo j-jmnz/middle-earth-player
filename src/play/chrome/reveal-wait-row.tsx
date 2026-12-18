@@ -13,7 +13,7 @@ import { Text } from "../../ui/text.tsx";
 import { touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { RoundMark, spaceTaps } from "./pause-mark.tsx";
-import { HOLD_EACH_WORDS } from "./settings-words.ts";
+import { useWords } from "../../ui/words/index.ts";
 
 const tapRevealWait = () => {
   playSound("ui.select");
@@ -26,14 +26,15 @@ export function RevealWaitRow({ flow }: { flow: boolean }) {
   const t = useTableTokens();
   const s = useUiScale();
   const ring = useFocusRing();
+  const w = useWords();
   const holds = useStore(tableSettings, (state) => state.settings.revealWait === "tap");
   return (
     <Pressable
       {...ring.props}
       testID="stops-reveal-wait"
       accessibilityRole="switch"
-      accessibilityLabel={HOLD_EACH_WORDS}
-      accessibilityHint="Each revealed encounter card waits for Continue"
+      accessibilityLabel={w.setHoldEach}
+      accessibilityHint={w.revHoldEachSwitchHint}
       accessibilityState={{ checked: holds }}
       aria-checked={holds}
       onPress={tapRevealWait}
@@ -42,7 +43,7 @@ export function RevealWaitRow({ flow }: { flow: boolean }) {
       style={{ ...rowSurface(false, t), marginTop: 4 * s, paddingLeft: 10 * s, paddingRight: 4 * s, minHeight: touch(s, 44), gap: flow ? 4 * s : 10 * s }}
     >
       <Text className="text-body font-semibold" numberOfLines={1} style={{ ...(flow ? {} : { flex: 1 }), color: holds ? t.bone : t.muted }}>
-        {HOLD_EACH_WORDS}
+        {w.setHoldEach}
       </Text>
       <View style={{ width: touch(s, 44), height: touch(s, 44), alignItems: "center", justifyContent: "center" }}>
         <RoundMark lit={holds} focus={ring.style} />

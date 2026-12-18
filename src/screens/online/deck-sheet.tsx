@@ -12,15 +12,15 @@ import { useDatabases } from "../data/databases";
 import { RowCardImage } from "../images/picture";
 import { shownCardImage } from "../images/policy";
 import { remotePictureUrl } from "../images/remote";
-import { scanAssets } from "../images/scan-map";
-import { useCachedImage } from "../images/store";
+import { usePictureFor } from "../images/lookup";
 import { useListPreview } from "../pool/list-preview";
 import { cardCorner } from "../../ui/card-corner";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
 import type { DeckRow } from "./deck-view";
 import { useNight } from "./sheets";
-import { OPEN_HANDS_SHEET_LINE, SHOW_DECK_CLOSE, deckCardLabel, deckSheetTitle, deckTitle, heroesTitle } from "./words";
+import { deckCardLabel, deckSheetTitle, deckTitle, heroesTitle } from "./words";
+import { useWords } from "../../ui/words";
 
 // The sheet's share of the window's height: the header and the grid scroll and Close stays in view.
 const SHEET_SHARE = 0.86;
@@ -32,14 +32,15 @@ type Picture = { uri: string } | number;
 
 function Tile({ row, imagesrc, night, testID, onOpen }: { row: DeckRow; imagesrc: string | null; night: boolean; testID: string; onOpen: (code: string, name: string, source: Picture | null) => void }) {
   const s = useUiScale();
-  const cached = useCachedImage(row.code);
-  const { source } = shownCardImage({ cached, imagesrc, bundled: scanAssets[row.code] ?? null });
+  const w = useWords();
+  const { cached, bundled } = usePictureFor(row.code);
+  const { source } = shownCardImage({ cached, imagesrc, bundled });
   const remote = !source && imagesrc ? remotePictureUrl(imagesrc) : null;
   const picture: Picture | null = source ?? (remote ? { uri: remote } : null);
   const width = TILE_WIDTH * s;
   const height = TILE_HEIGHT * s;
   return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={deckCardLabel(row.name, row.line, row.copies)} accessibilityHint="Shows the card large" onPress={() => onOpen(row.code, row.name, picture)} style={{ width }}>
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={deckCardLabel(row.name, row.line, row.copies)} accessibilityHint={w.onShowsCardLarge} onPress={() => onOpen(row.code, row.name, picture)} style={{ width }}>
       {({ pressed }) => (
         <>
           <View className="overflow-hidden bg-raised" style={{ width, height, borderRadius: cardCorner(width, height), opacity: pressed ? 0.8 : 1 }}>
@@ -71,6 +72,7 @@ function Grid({ rows, pictures, night, prefix, onOpen }: { rows: readonly DeckRo
 }
 
 export function DeckSheet({ name, heroes, deck, count, onClose }: { name: string; heroes: readonly DeckRow[]; deck: readonly DeckRow[]; count: number; onClose: () => void }) {
+  const w = useWords();
   const night = useNight();
   const { height } = useWindowDimensions();
   const { catalog } = useDatabases();
@@ -83,25 +85,25 @@ export function DeckSheet({ name, heroes, deck, count, onClose }: { name: string
     return new Map(found.map((row) => [row.code, row.imagesrc]));
   });
   return (
-    <SheetModal visible onRequestClose={onClose} scrimLabel={SHOW_DECK_CLOSE} overlay={preview.overlay}>
+    <SheetModal visible onRequestClose={onClose} scrimLabel={w.onShowDeckClose} overlay={preview.overlay}>
       <View testID="online-deck-sheet" collapsable={false}>
         <PaperSheet
-          title={deckSheetTitle(name)}
+          title={deckSheetTitle(name, w)}
           night={night}
           maxHeight={height * SHEET_SHARE}
           footer={
             <View className="mt-3 items-center">
-              <TextButton testID="online-deck-sheet-close" label={SHOW_DECK_CLOSE} tone={night ? "accent" : "ink"} onPress={onClose} />
+              <TextButton testID="online-deck-sheet-close" label={w.onShowDeckClose} tone={night ? "accent" : "ink"} onPress={onClose} />
             </View>
           }
         >
-          <Text className={`text-body ${night ? "text-muted" : "text-inkMuted"}`}>{OPEN_HANDS_SHEET_LINE}</Text>
+          <Text className={`text-body ${night ? "text-muted" : "text-inkMuted"}`}>{w.onOpenHandsSheetLine}</Text>
           <Text accessibilityRole="header" className={`mt-4 mb-2 font-display text-heading ${night ? "text-accent" : "text-inkLabel"}`}>
-            {heroesTitle(heroes.length)}
+            {heroesTitle(heroes.length, w)}
           </Text>
           <Grid rows={heroes} pictures={pictures} night={night} prefix="online-deck-hero" onOpen={preview.open} />
           <Text accessibilityRole="header" className={`mt-4 mb-2 font-display text-heading ${night ? "text-accent" : "text-inkLabel"}`}>
-            {deckTitle(count)}
+            {deckTitle(count, w)}
           </Text>
           <Grid rows={deck} pictures={pictures} night={night} prefix="online-deck-card" onOpen={preview.open} />
         </PaperSheet>

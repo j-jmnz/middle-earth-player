@@ -24,13 +24,15 @@ import { useClaimReturn } from "./use-return";
 import { useSeatEnd } from "./seat/use-seat-flow";
 import { blockedOf, roomOf, seatOfSnapshot, shownOf, statusOfSnapshot, useStoreValue } from "./use-store-value";
 import { finishInviteReturn } from "./return";
-import { bannedSentence, BANNED_TITLE } from "./chat/words";
-import { CANNOT_JOIN_TITLE, SCENARIOS_BUTTON, statusLine, blockedWords, CONNECTING_LINE, DROPPED_LINE, endedWords, NAME_BODY, NAME_TITLE, SIGN_IN_BUTTON, SIGN_IN_INVITE_BODY, TABLE_STARTING, UPDATE_BUTTON, updateTableLine } from "./words";
+import { bannedSentence } from "./chat/words";
+import { statusLine, blockedWords, endedWords, updateTableLine } from "./words";
 import { worldForCatalog } from "./world-for";
+import { useWords } from "../../ui/words";
 
 // A screen that says one thing and leaves the way out at the foot, in thumb reach: the title (when the player was turned away), the line in the reading column, and the action bar (the home button, or the screen's own action).
 // `loading`: the screen waits for the room (connecting, the deal on its way), so the ring loader pulses over the line.
 function Frame({ children, onBack, action, title, home, loading }: { children: string; onBack?: () => void; action?: ReactNode; title?: string; home?: boolean; loading?: boolean }) {
+  const w = useWords();
   const router = useRouter();
   return (
     <Screen testID="online-table">
@@ -53,7 +55,7 @@ function Frame({ children, onBack, action, title, home, loading }: { children: s
       {action || home ? (
         <ActionBar testID="online-table-bar">
           {action}
-          {home ? <PrimaryButton testID="online-table-home" label={SCENARIOS_BUTTON} onPress={() => goBack(router, "/scenarios")} /> : null}
+          {home ? <PrimaryButton testID="online-table-home" label={w.onScenariosButton} onPress={() => goBack(router, "/scenarios")} /> : null}
         </ActionBar>
       ) : null}
     </Screen>
@@ -64,10 +66,11 @@ function Frame({ children, onBack, action, title, home, loading }: { children: s
 const WEB = Platform.OS === "web";
 
 function UpdateNeededFrame({ needs, code }: { needs: UpdateNeeds | null; code: string }) {
+  const w = useWords();
   const [open, setOpen] = useState(true);
   return (
     <>
-      <Frame action={needs !== null && !open ? <PrimaryButton testID="online-update" label={UPDATE_BUTTON} onPress={() => setOpen(true)} /> : undefined}>{updateTableLine(WEB)}</Frame>
+      <Frame action={needs !== null && !open ? <PrimaryButton testID="online-update" label={w.onUpdateButton} onPress={() => setOpen(true)} /> : undefined}>{updateTableLine(WEB, w)}</Frame>
       {needs !== null ? <UpdateNeededSheet open={open} onClose={() => setOpen(false)} minimum={needs} code={code} /> : null}
     </>
   );
@@ -85,6 +88,7 @@ export function WaitingRoom({ code, at = "lobby" }: { code: string; at?: "lobby"
 }
 
 function Room({ store, code, at }: { store: OnlineStore; code: string; at: "lobby" | "table" | "result" }) {
+  const w = useWords();
   const router = useRouter();
   const { user } = useDatabases();
   const { io, state } = useOnlineAccount();
@@ -125,28 +129,28 @@ function Room({ store, code, at }: { store: OnlineStore; code: string; at: "lobb
       <Screen testID="online-table">
         <NavBar backLabel="Scenarios" backTestID="online-table-back" onBack={() => goBack(router, "/scenarios")} />
         <BodyText className="mt-4" testID="online-table-line">
-          {signIn ? SIGN_IN_INVITE_BODY : NAME_BODY}
+          {signIn ? w.onSignInInviteBody : w.onNameBody}
         </BodyText>
         {said ? (
           <BodyText tone="danger" className="mt-3" testID="online-return-said">
             {said}
           </BodyText>
         ) : null}
-        <PrimaryButton testID="online-fix" label={signIn ? SIGN_IN_BUTTON : NAME_TITLE} onPress={() => setSheet(signIn ? "sign-in" : "name")} />
+        <PrimaryButton testID="online-fix" label={signIn ? w.onSignInButton : w.onNameTitle} onPress={() => setSheet(signIn ? "sign-in" : "name")} />
         <SignInSheet visible={sheet === "sign-in"} onClose={() => setSheet(null)} io={io} purpose={{ kind: "invite", code }} onSignedIn={() => (setSheet(null), store.start())} />
         <NameSheet visible={sheet === "name"} onClose={() => setSheet(null)} io={io} onSaved={() => (setSheet(null), store.start())} />
       </Screen>
     );
   }
-  if (blocked !== null) return <Frame title={bannedSentence(blocked) !== null ? BANNED_TITLE : CANNOT_JOIN_TITLE} home>{blockedWords(blocked)}</Frame>;
+  if (blocked !== null) return <Frame title={bannedSentence(blocked) !== null ? w.onChBannedTitle : w.onCannotJoinTitle} home>{blockedWords(blocked)}</Frame>;
   // A spectator whom the players turned away because Spectators went off may watch again later: the table is forgotten as one to watch. A removed one stays refused by the room.
   // A table that is full turns the player away as a refused ticket does: the title, the line and the way out.
-  if (status.kind === "ended") return <Frame {...(status.reason === "spectators_off" ? { onBack: () => finishTable(user, code) } : {})} {...(status.reason === "full" ? { title: CANNOT_JOIN_TITLE, home: true } : {})}>{endedWords(status.reason)}</Frame>;
+  if (status.kind === "ended") return <Frame {...(status.reason === "spectators_off" ? { onBack: () => finishTable(user, code) } : {})} {...(status.reason === "full" ? { title: w.onCannotJoinTitle, home: true } : {})}>{endedWords(status.reason)}</Frame>;
   if (dealt && at === "table") return <OnlineTable store={store} code={code} />;
   if (dealt && at === "result") return <OnlineResult store={store} code={code} />;
   if (status.kind === "update") return <UpdateNeededFrame needs={status.needs} code={code} />;
-  if (status.kind === "stopped") return <Frame>{statusLine(status, null, true, 0) ?? TABLE_STARTING}</Frame>;
-  if (room === null) return <Frame loading={status.kind !== "disconnected"}>{status.kind === "disconnected" ? DROPPED_LINE : CONNECTING_LINE}</Frame>;
+  if (status.kind === "stopped") return <Frame>{statusLine(status, null, true, 0, w) ?? w.onTableStarting}</Frame>;
+  if (room === null) return <Frame loading={status.kind !== "disconnected"}>{status.kind === "disconnected" ? w.onDroppedLine : w.onConnectingLine}</Frame>;
   if (room.phase !== "lobby" || status.kind !== "lobby") {
     // Dropped in the lobby: the screen stays and says so. Dealt or over: the table's route is next.
     return room.phase === "lobby" ? (
@@ -155,7 +159,7 @@ function Room({ store, code, at }: { store: OnlineStore; code: string; at: "lobb
         <ChatLayer />
       </>
     ) : (
-      <Frame loading>{TABLE_STARTING}</Frame>
+      <Frame loading>{w.onTableStarting}</Frame>
     );
   }
   return (

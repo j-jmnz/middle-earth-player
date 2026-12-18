@@ -16,6 +16,7 @@ import { bindTableSettings, readTableSettings } from "../settings/store";
 import { bindCollection } from "../collection/store";
 import { bindDeckLists } from "../deck/deck-lists-store";
 import { startFanMade } from "../images/fan-made/session";
+import { startLanguage } from "../images/language/session";
 import { startOfficial } from "../images/official/session";
 import { fanMadePackPublishers } from "../pool/cache";
 import { startImageDownloads } from "../images/queue";
@@ -25,6 +26,7 @@ import { palettes, themeVars } from "../kit/palette.js";
 import { tableSettings, type ThemeOption } from "../../ui/table-settings";
 import { ThemeContext, useResolvedTheme, type ThemeName } from "../../ui/theme";
 import { REM_BASE, UiScaleContext, uiFactor } from "../../ui/ui-scale";
+import { useDocumentLanguage } from "../../ui/words/use-document-language";
 import { useIsTablet } from "../../ui/use-size-class";
 import { PicturesReady } from "../../ui/showcase/pictures-ready";
 import { SplashGlow } from "../kit/splash-glow";
@@ -102,6 +104,8 @@ function startDownloads(databases: AppDatabases): void {
     startFanMade();
     // Reads the official pictures on the device, and fetches the ones it lacks only when the player's stored answer is Download (images/official/session.ts); nothing in a build that bundles them.
     startOfficial(databases.user);
+    // Reads the Italian pictures on the device and makes no request: a download starts only from the Storage page (images/language/session.ts).
+    startLanguage();
   } catch (error: unknown) {
     const reason = error instanceof Error ? error : new Error("Image downloads did not start");
     console.warn(reason.message);
@@ -144,6 +148,9 @@ export default function RootLayout() {
     for (const [name, value] of Object.entries(themeVars(resolved))) root.style.setProperty(name, value);
     root.style.colorScheme = schemeOf(resolved);
   }, [resolved]);
+
+  // Web only (a no-op on the phone): <html lang> follows the Language setting.
+  useDocumentLanguage();
 
   useEffect(() => {
     let cancelled = false;

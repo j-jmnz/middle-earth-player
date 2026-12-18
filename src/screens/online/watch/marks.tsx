@@ -6,12 +6,14 @@ import { CONTROL_RADIUS } from "../../../ui/radius";
 import { Text } from "../../../ui/text";
 import { useUiScale } from "../../../ui/ui-scale";
 import { useTableTokens } from "../../../ui/use-table-tokens";
-import { WATCHING_MARK, spectatorCount } from "./words";
+import { spectatorCount } from "./words";
+import { useWords } from "../../../ui/words";
 
 export function SpectatorMarks({ watching, spectators }: { watching: boolean; spectators: number }) {
+  const w = useWords();
   const t = useTableTokens();
   const s = useUiScale();
-  const words = [...(watching ? [WATCHING_MARK] : []), ...(spectators > 0 ? [spectatorCount(spectators)] : [])];
+  const words = [...(watching ? [w.onWtWatchingMark] : []), ...(spectators > 0 ? [spectatorCount(spectators, w)] : [])];
   if (words.length === 0) return null;
   return (
     <View testID="online-watch-marks" pointerEvents="none" className="flex-row items-center" style={{ gap: 6 * s }}>

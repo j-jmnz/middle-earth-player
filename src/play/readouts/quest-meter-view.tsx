@@ -17,6 +17,7 @@ import { Text } from "../../ui/text.tsx";
 import { withAlphaHex } from "../../ui/tokens.ts";
 import { useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
+import { useWords } from "../../ui/words/index.ts";
 
 // A bar's fill (0..1) that eases to each new value, or snaps under reduced motion; its animation is cancelled when the meter leaves.
 function useFill(target: number): SharedValue<number> {
@@ -140,6 +141,7 @@ function CompactMeter({ scale, height }: { scale: QuestScale; height: number }) 
 }
 
 export function QuestMeterView({ scale, compact, height, onPress }: { scale: QuestScale; compact: boolean; height: number; onPress?: () => void }) {
+  const w = useWords();
   return (
     <Pressable
       testID="quest-meter"
@@ -148,7 +150,7 @@ export function QuestMeterView({ scale, compact, height, onPress }: { scale: Que
       accessible
       accessibilityRole={onPress ? "button" : undefined}
       accessibilityLabel={scaleLabel(scale)}
-      accessibilityHint={onPress ? "Shows the cards that make up the threat" : undefined}
+      accessibilityHint={onPress ? w.tbMeterHint : undefined}
       style={({ pressed }) => ({ height, opacity: pressed ? 0.7 : 1 })}
     >
       {compact ? <CompactMeter scale={scale} height={height} /> : <FullMeter scale={scale} height={height} />}

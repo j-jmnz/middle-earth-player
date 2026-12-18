@@ -1,0 +1,97 @@
+# The Stale words in German (the sheet of a game dealt on other rules or card data, and the lines of a closed table).
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "staleStep"
+msgstr "Du musst wählen"
+
+#. js-lingui-explicit-id
+msgid "staleSentence"
+msgstr "Ein Update hat die Regeln oder Karten geändert, mit denen dieses Spiel ausgeteilt wurde."
+
+#. js-lingui-explicit-id
+msgid "staleChanges"
+msgstr "Das hat sich im Update geändert:"
+
+#. js-lingui-explicit-id
+msgid "staleMoreChanges"
+msgstr "{count, plural, one {und 1 weitere Änderung.} other {und # weitere Änderungen.}}"
+
+#. js-lingui-explicit-id
+msgid "staleContinueNote"
+msgstr "„Fortsetzen“ spielt deine Züge noch einmal nach den neuen Regeln ab, soweit sie noch gehen. Der Tisch sieht danach vielleicht anders aus als bei deinem Weggehen."
+
+#. js-lingui-explicit-id
+msgid "staleCheckpointNote"
+msgstr "„Fortsetzen“ geht an der Stelle weiter, an der du den Tisch zuletzt verlassen oder eine Phase begonnen hast, und spielt spätere Züge nach den neuen Regeln noch einmal ab. Davor kannst du nichts mehr rückgängig machen."
+
+#. js-lingui-explicit-id
+msgid "staleCheckpointLoss"
+msgstr "Einige Züge seitdem werden eventuell zurückgenommen."
+
+#. js-lingui-explicit-id
+msgid "staleTakenBack"
+msgstr "{count, plural, one {Nach den neuen Regeln wird 1 Zug zurückgenommen.} other {Nach den neuen Regeln werden # Züge zurückgenommen.}}"
+
+#. js-lingui-explicit-id
+msgid "staleKept"
+msgstr "{standalone, select, true {Deine Decks bleiben erhalten.} other {Dein Kampagnenlogbuch und deine Decks bleiben erhalten.}}"
+
+#. js-lingui-explicit-id
+msgid "staleRestartNote"
+msgstr "„Neu starten“ teilt das Szenario mit denselben Decks und neu gemischt noch einmal aus. {standalone, select, true {Deine Decks bleiben erhalten.} other {Dein Kampagnenlogbuch und deine Decks bleiben erhalten.}}"
+
+#. js-lingui-explicit-id
+msgid "staleRestartNone"
+msgstr "„Neu starten“ teilt dieses Spiel noch einmal aus."
+
+#. js-lingui-explicit-id
+msgid "staleRestartMoves"
+msgstr "„Neu starten“ verwirft {moves, plural, one {den 1 Zug} other {die # Züge}} dieses Spiels und teilt es noch einmal aus."
+
+#. js-lingui-explicit-id
+msgid "staleContinue"
+msgstr "Fortsetzen"
+
+#. js-lingui-explicit-id
+msgid "staleRestart"
+msgstr "Neu starten"
+
+#. js-lingui-explicit-id
+msgid "staleNotNow"
+msgstr "Nicht jetzt"
+
+#. js-lingui-explicit-id
+msgid "staleClosed"
+msgstr "Dieses Spiel braucht eine Auswahl, bevor es sich öffnen lässt."
+
+#. js-lingui-explicit-id
+msgid "staleCannotContinue"
+msgstr "Dieses Spiel lässt sich nicht nach den neuen Regeln abspielen. Du kannst es neu starten."
+
+#. js-lingui-explicit-id
+msgid "staleCannotRestart"
+msgstr "Dieses Spiel konnte nicht noch einmal ausgeteilt werden."
+
+#. js-lingui-explicit-id
+msgid "staleMissingGame"
+msgstr "Dieses Spiel ist nicht mehr auf diesem Smartphone."
+
+#. js-lingui-explicit-id
+msgid "staleDroppedSave"
+msgstr "Das laufende Szenario ließ sich nicht lesen und wurde verworfen. Dein Kampagnenlogbuch und deine Decks bleiben erhalten."
+
+#. js-lingui-explicit-id
+msgid "staleDroppedGame"
+msgstr "Das laufende Spiel ließ sich nicht lesen und wurde verworfen. Deine Decks bleiben erhalten. Teile es unter „Szenarien“ neu aus."
+
+#. js-lingui-explicit-id
+msgid "tableNoScenario"
+msgstr "Es ist kein Szenario geöffnet."
+
+#. js-lingui-explicit-id
+msgid "tableNoGame"
+msgstr "Dieses Spiel ist nicht geöffnet."

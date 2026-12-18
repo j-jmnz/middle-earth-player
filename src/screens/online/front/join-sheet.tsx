@@ -7,12 +7,12 @@ import { View } from "react-native";
 import { PrimaryButton, TextButton } from "../../kit/chrome";
 import { Text } from "../../../ui/text";
 import { joinWith } from "../invite/join-code";
-import { JOIN_BUTTON, JOIN_LABEL, JOIN_PLACEHOLDER, JOIN_TITLE } from "../invite/words";
 import { PaperField, Sheet, useNight } from "../sheets";
 import { useOnlineAccount } from "../use-account";
-import { PICK_CLOSE } from "./words";
+import { useWords } from "../../../ui/words";
 
 export function JoinSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const w = useWords();
   const router = useRouter();
   const night = useNight();
   const { io, state } = useOnlineAccount();
@@ -40,12 +40,12 @@ export function JoinSheet({ visible, onClose }: { visible: boolean; onClose: () 
     <Sheet
       visible={visible}
       onClose={close}
-      closeLabel={PICK_CLOSE}
+      closeLabel={w.onFrPickClose}
       testID="online-join-sheet"
-      title={JOIN_TITLE}
+      title={w.onInJoinTitle}
       footer={
         <View className="mt-3 items-center">
-          <TextButton testID="online-join-close" label={PICK_CLOSE} tone={night ? "accent" : "ink"} onPress={close} />
+          <TextButton testID="online-join-close" label={w.onFrPickClose} tone={night ? "accent" : "ink"} onPress={close} />
         </View>
       }
     >
@@ -58,15 +58,15 @@ export function JoinSheet({ visible, onClose }: { visible: boolean; onClose: () 
             setSaid(null);
           }}
           onSubmit={join}
-          label={JOIN_LABEL}
-          placeholder={JOIN_PLACEHOLDER}
+          label={w.onInJoinLabel}
+          placeholder={w.onInJoinPlaceholder}
         />
         {said !== null ? (
           <Text testID="online-join-bad" className="text-label text-danger">
             {said}
           </Text>
         ) : null}
-        <PrimaryButton testID="online-join" label={JOIN_BUTTON} surface={night ? "night" : "paper"} disabled={text.trim() === "" || asking} onPress={join} />
+        <PrimaryButton testID="online-join" label={w.onInJoinButton} surface={night ? "night" : "paper"} disabled={text.trim() === "" || asking} onPress={join} />
       </View>
     </Sheet>
   );

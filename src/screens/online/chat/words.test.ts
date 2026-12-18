@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import { CONTACT_ADDRESS } from "../../account/contact";
 import { blockedWords } from "../words";
-import { banBlock, banSentence, bannedSentence, REPORT_REASONS, RULES_LINES, unreadBadge, unreadWords } from "./words";
+import { banBlock, banSentence, bannedSentence, reportReasons, rulesLines, unreadBadge, unreadWords } from "./words";
+import { wordsNow } from "../../../ui/words";
 
 describe("banSentence", () => {
   it("names the scope, the end, the reason, the moderator's words and the contact", () => {
@@ -31,8 +32,8 @@ describe("banSentence reads as sentences", () => {
 
 describe("the chat words", () => {
   it("has a word for each report reason and three lines of rules", () => {
-    expect(Object.keys(REPORT_REASONS).sort()).toEqual(["abuse", "hate", "minor", "other", "privacy", "spam", "threat"]);
-    expect(RULES_LINES).toHaveLength(3);
+    expect(Object.keys(reportReasons()).sort()).toEqual(["abuse", "hate", "minor", "other", "privacy", "spam", "threat"]);
+    expect(rulesLines()).toHaveLength(3);
   });
 });
 
@@ -54,20 +55,20 @@ describe("the unread count", () => {
   });
 
   it("names one message and many", () => {
-    expect(unreadWords(1)).toBe("1 new message");
-    expect(unreadWords(3)).toBe("3 new messages");
+    expect(unreadWords(1, wordsNow())).toBe("1 new message");
+    expect(unreadWords(3, wordsNow())).toBe("3 new messages");
   });
 });
 
 describe("the fixed phrases and the free text switch", () => {
   it("say the plan's words, and a phrase line reads as its words", async () => {
-    const { CHAT_PHRASE_WORDS, lineWords, phrasesOlder, phraseHint, FREE_TEXT, freeWaiting, freeAsked } = await import("./words");
-    expect(Object.values(CHAT_PHRASE_WORDS)).toEqual(["Good plan", "Wait", "I keep one to defend", "Your call", "Well played", "Thanks"]);
+    const { chatPhraseWords, lineWords, phrasesOlder, phraseHint, freeWaiting, freeAsked } = await import("./words");
+    expect(Object.values(chatPhraseWords())).toEqual(["Good plan", "Wait", "I keep one to defend", "Your call", "Well played", "Thanks"]);
     expect(lineWords({ id: 1, seat: 0, at: 1, say: "wait" })).toBe("Wait");
     expect(lineWords({ id: 2, seat: 0, at: 1, text: "Hello" })).toBe("Hello");
     expect(phraseHint("Gimli", "Wait")).toBe("Gimli said: Wait");
     expect(phrasesOlder("Gimli")).toBe("Gimli's app is out of date, so it cannot show phrases.");
-    expect(FREE_TEXT).toBe("Free text at this table");
+    expect(wordsNow().onChFreeText).toBe("Free text at this table");
     expect(freeWaiting("Gimli")).toContain("Gimli");
     expect(freeAsked("Gimli")).toContain("Gimli");
   });

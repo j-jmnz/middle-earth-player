@@ -1,0 +1,532 @@
+# The words a screen reader says: labels, hints and announcements (docs/design-system.md, Screen reader).
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "a11yShowCard"
+msgstr "Show card"
+
+#. values: action: string
+#. derived: actionLower = `${action.charAt(0).toLowerCase()}${action.slice(1)}`
+#. js-lingui-explicit-id
+msgid "a11yHoldTo"
+msgstr "Hold to {actionLower}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yBackTo"
+msgstr "Back to {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yDismiss"
+msgstr "Dismiss"
+
+#. values: text: string
+#. js-lingui-explicit-id
+msgid "a11yUndoToast"
+msgstr "Undo: {text}"
+
+#. js-lingui-explicit-id
+msgid "a11yMenu"
+msgstr "Menu"
+
+#. values: name: string, side: boolean
+#. js-lingui-explicit-id
+msgid "a11yStepRemove"
+msgstr "Remove {name}{side, select, true { from the side deck} other {}}"
+
+#. values: name: string, side: boolean
+#. js-lingui-explicit-id
+msgid "a11yStepRemoveCopy"
+msgstr "Remove a copy of {name}{side, select, true { from the side deck} other {}}"
+
+#. values: count: number, side: boolean
+#. js-lingui-explicit-id
+msgid "a11yStepCount"
+msgstr "{count} in the {side, select, true {side deck} other {deck}}"
+
+#. values: name: string, side: boolean, hasCopy: boolean
+#. js-lingui-explicit-id
+msgid "a11yStepAdd"
+msgstr "Add {hasCopy, select, true {a copy of } other {}}{name}{side, select, true { to the side deck} other {}}"
+
+#. js-lingui-explicit-id
+msgid "a11yBackToPath"
+msgstr "Back to the path"
+
+#. js-lingui-explicit-id
+msgid "a11yBackToScenarios"
+msgstr "Back to the scenarios"
+
+#. js-lingui-explicit-id
+msgid "a11yBackToTable"
+msgstr "Back to the table"
+
+#. js-lingui-explicit-id
+msgid "a11yBackToSettings"
+msgstr "Back to Settings"
+
+#. js-lingui-explicit-id
+msgid "a11yOpenBooklet"
+msgstr "Open the booklet"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yShowNamed"
+msgstr "Show {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yShowsCard"
+msgstr "Shows the card"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensCardHold"
+msgstr "Opens the card. Hold to show it large"
+
+#. values: label: string, detail: string
+#. js-lingui-explicit-id
+msgid "a11yOwn"
+msgstr "Own {label}, {detail}"
+
+#. js-lingui-explicit-id
+msgid "a11yHidesPacks"
+msgstr "Hides its packs"
+
+#. js-lingui-explicit-id
+msgid "a11yShowsPacks"
+msgstr "Shows its packs"
+
+#. values: label: string
+#. js-lingui-explicit-id
+msgid "a11yOpensStorage"
+msgstr "{label}. Opens Settings, Storage."
+
+#. values: scenario: string, won: boolean
+#. js-lingui-explicit-id
+msgid "a11yShareRun"
+msgstr "Share {scenario}, {won, select, true {won} other {lost}}"
+
+#. js-lingui-explicit-id
+msgid "a11yStartManaging"
+msgstr "Start managing"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yRestoreNamed"
+msgstr "Restore {name}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yArchiveNamed"
+msgstr "Archive {name}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yDeleteNamed"
+msgstr "Delete {name}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yDeleteForGoodNamed"
+msgstr "Delete {name}, for good"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yKeepNamed"
+msgstr "Keep {name}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yShowingNamed"
+msgstr "Showing {name}."
+
+#. js-lingui-explicit-id
+msgid "a11yShowingGame"
+msgstr "Showing the game."
+
+#. values: sentence: string
+#. js-lingui-explicit-id
+msgid "a11yTapDeleteForGood"
+msgstr "{sentence} Tap Delete for good to confirm."
+
+#. js-lingui-explicit-id
+msgid "spokenLessThanMinute"
+msgstr "less than a minute"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "spokenMinutes"
+msgstr "{count} {count, plural, one {minute} other {minutes}}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "spokenHours"
+msgstr "{count} {count, plural, one {hour} other {hours}}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "spokenDays"
+msgstr "{count} {count, plural, one {day} other {days}}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "spokenRuns"
+msgstr "{count} {count, plural, one {run} other {runs}}"
+
+#. values: runs: string, latest: string
+#. js-lingui-explicit-id
+msgid "spokenLatest"
+msgstr "{runs}, latest: {latest}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "unitDeck"
+msgstr "{count} {count, plural, one {deck} other {decks}}"
+
+#. values: count: string
+#. js-lingui-explicit-id
+msgid "a11yMeter"
+msgstr "{count} earned"
+
+#. values: tier: string
+#. derived: tierLower = tier.toLowerCase()
+#. js-lingui-explicit-id
+msgid "a11yFeatPhrase"
+msgstr "{tierLower} feat"
+
+#. js-lingui-explicit-id
+msgid "a11yEarned"
+msgstr "earned"
+
+#. js-lingui-explicit-id
+msgid "a11yNotEarned"
+msgstr "not earned"
+
+#. values: day: string
+#. js-lingui-explicit-id
+msgid "a11yEarnedOn"
+msgstr "earned {day}"
+
+#. values: names: string
+#. js-lingui-explicit-id
+msgid "a11yFeatsEarned"
+msgstr "Feats earned: {names}"
+
+#. js-lingui-explicit-id
+msgid "a11yEnlargeBadge"
+msgstr "Enlarge badge"
+
+#. js-lingui-explicit-id
+msgid "a11yEnlargeHint"
+msgstr "Shows the badge large"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseEnlarged"
+msgstr "Close the large badge"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensFeat"
+msgstr "Opens the feat"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensFamily"
+msgstr "Opens the family"
+
+#. js-lingui-explicit-id
+msgid "a11yShowsFamily"
+msgstr "Shows the family"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "a11yFeatsFound"
+msgstr "{count, plural, =0 {No feat matches} one {1 feat matches} other {# feats match}}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "a11yListsFound"
+msgstr "{count, plural, =0 {No achievement matches} one {1 achievement matches} other {# achievements match}}"
+
+#. js-lingui-explicit-id
+msgid "a11yNotDone"
+msgstr "Not done"
+
+#. values: name: string, done: string
+#. js-lingui-explicit-id
+msgid "a11yListLabel"
+msgstr "{name} achievement list. {done}"
+
+#. values: label: string
+#. js-lingui-explicit-id
+msgid "a11yCloseList"
+msgstr "{label}. Close the list"
+
+#. js-lingui-explicit-id
+msgid "a11ySailingSuccess"
+msgstr "Sailing success symbol"
+
+#. js-lingui-explicit-id
+msgid "a11yRainHeading"
+msgstr "Rain heading"
+
+#. values: name: string, channel: string
+#. js-lingui-explicit-id
+msgid "a11yPreview"
+msgstr "Preview: {name} {channel}"
+
+#. values: head: string, card: string
+#. js-lingui-explicit-id
+msgid "a11yPreviewCard"
+msgstr "{head}, the {card}"
+
+#. values: channel: string
+#. js-lingui-explicit-id
+msgid "a11ySeePost"
+msgstr "See the post in {channel} on Discord"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensSettingsSaves"
+msgstr "Opens Settings, Saves"
+
+#. js-lingui-explicit-id
+msgid "a11yRemovePost"
+msgstr "Remove the post from the Discord server"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseShare"
+msgstr "Close the share sheet"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseFeat"
+msgstr "Close the feat"
+
+#. values: word: string
+#. js-lingui-explicit-id
+msgid "a11yShareFamily"
+msgstr "Share the {word} family"
+
+#. js-lingui-explicit-id
+msgid "a11yShareGame"
+msgstr "Share this game"
+
+#. js-lingui-explicit-id
+msgid "a11yPart"
+msgstr "Part"
+
+#. js-lingui-explicit-id
+msgid "a11yShow"
+msgstr "Show"
+
+#. js-lingui-explicit-id
+msgid "a11yView"
+msgstr "View"
+
+#. js-lingui-explicit-id
+msgid "briefRulesSheet"
+msgstr "Rules sheet"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yRulesSheet"
+msgstr "{name}: rules sheet, opens in the browser"
+
+#. js-lingui-explicit-id
+msgid "a11yHeroSearchHint"
+msgstr "Name, trait or sphere"
+
+#. values: seat: number
+#. js-lingui-explicit-id
+msgid "a11yTradeHero"
+msgstr "Trade a hero of seat {seat} for a new one, for a permanent +1 threat penalty"
+
+#. values: label: string
+#. js-lingui-explicit-id
+msgid "a11yInDeck"
+msgstr "{label} in the deck"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yOpenInDecks"
+msgstr "Open {name} in Decks to finish it"
+
+#. values: title: string, name: string
+#. derived: titleLower = title.toLowerCase()
+#. js-lingui-explicit-id
+msgid "a11yChangeDeck"
+msgstr "Change the deck of {titleLower}, now {name}"
+
+#. values: name: string, pack: string | null
+#. js-lingui-explicit-id
+msgid "a11yChooseHero"
+msgstr "Choose {name}{pack, select, null {} other {, {pack}}}"
+
+#. values: seat: number, label: string
+#. js-lingui-explicit-id
+msgid "a11yChangeChoice"
+msgstr "Change seat {seat}'s choice, now {label}"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensCard"
+msgstr "Opens the card"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensDeck"
+msgstr "Opens the deck"
+
+#. js-lingui-explicit-id
+msgid "a11yShowsCardLarge"
+msgstr "Shows the card large"
+
+#. js-lingui-explicit-id
+msgid "a11yManageDecks"
+msgstr "Manage decks"
+
+#. values: name: string, count: number, side: boolean
+#. js-lingui-explicit-id
+msgid "a11yCardLine"
+msgstr "{name}, {count} in the {side, select, true {side deck} other {deck}}"
+
+#. values: noun: string
+#. js-lingui-explicit-id
+msgid "a11yAddNoun"
+msgstr "Add {noun}"
+
+#. values: title: string, count: number
+#. js-lingui-explicit-id
+msgid "a11yGoTo"
+msgstr "Go to {title}, {count}"
+
+#. values: line: string, list: string | null
+#. js-lingui-explicit-id
+msgid "a11ySpheres"
+msgstr "{line}. Spheres: {list, select, null {none yet} other {{list}}}"
+
+#. values: list: string, average: number | null
+#. js-lingui-explicit-id
+msgid "a11yCostCurve"
+msgstr "Cost curve: {list}{average, select, null {} other {, average {average}}}"
+
+#. values: count: number, cost: string
+#. js-lingui-explicit-id
+msgid "a11yAtCost"
+msgstr "{count} at cost {cost}"
+
+#. js-lingui-explicit-id
+msgid "a11yDeckName"
+msgstr "Deck name"
+
+#. js-lingui-explicit-id
+msgid "a11yShareDeckHint"
+msgstr "Shares the deck in RingsDB's text layout"
+
+#. js-lingui-explicit-id
+msgid "a11yCopyDeckHint"
+msgstr "Copies the deck in RingsDB's text layout"
+
+#. js-lingui-explicit-id
+msgid "a11ySearchDecks"
+msgstr "Search decks or heroes"
+
+#. js-lingui-explicit-id
+msgid "a11yDeckView"
+msgstr "Deck view"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yFavourite"
+msgstr "Favourite, {name}"
+
+#. values: last: boolean, name: string, toSide: boolean
+#. js-lingui-explicit-id
+msgid "a11yMoveCopy"
+msgstr "Move {last, select, true {the last copy} other {a copy}} of {name} to {toSide, select, true {the side deck} other {the deck}}"
+
+#. js-lingui-explicit-id
+msgid "a11yPoolSearchHint"
+msgstr "Searches card name, traits, type, sphere and text"
+
+#. js-lingui-explicit-id
+msgid "a11yCardView"
+msgstr "Card view"
+
+#. js-lingui-explicit-id
+msgid "a11yAddCardsTo"
+msgstr "Add cards to"
+
+#. js-lingui-explicit-id
+msgid "a11yOnlyDeckCards"
+msgstr "Show only the deck's cards"
+
+#. js-lingui-explicit-id
+msgid "a11yOnlySideCards"
+msgstr "Show only the side deck's cards"
+
+#. js-lingui-explicit-id
+msgid "a11yCardSide"
+msgstr "Card side"
+
+#. js-lingui-explicit-id
+msgid "a11ySortBy"
+msgstr "Sort by"
+
+#. js-lingui-explicit-id
+msgid "a11yOrder"
+msgstr "Order"
+
+#. js-lingui-explicit-id
+msgid "a11ySortByName"
+msgstr "Sort, by name"
+
+#. values: stat: string, desc: boolean
+#. derived: statLower = stat.toLowerCase()
+#. js-lingui-explicit-id
+msgid "a11ySortByStat"
+msgstr "Sort, by {statLower}, {desc, select, true {high} other {low}} first"
+
+#. values: count: number, names: string
+#. js-lingui-explicit-id
+msgid "a11yInDecks"
+msgstr "In {count} {count, plural, one {deck} other {decks}}: {names}"
+
+#. values: label: string, bound: string
+#. derived: boundLower = bound.toLowerCase()
+#. js-lingui-explicit-id
+msgid "a11yRangeOf"
+msgstr "{label}, {boundLower}"
+
+#. js-lingui-explicit-id
+msgid "a11yChooseCycles"
+msgstr "Choose the cycles and packs you own"
+
+#. js-lingui-explicit-id
+msgid "a11ySearchEncounter"
+msgstr "Search encounter cards"
+
+#. values: text: string, back: string
+#. js-lingui-explicit-id
+msgid "a11yPeekReturn"
+msgstr "{text}. {back} is the button to return."
+
+#. values: place: string
+#. js-lingui-explicit-id
+msgid "a11yPutsSavesOnline"
+msgstr "Puts the saves on {place} online"
+
+#. values: place: string
+#. js-lingui-explicit-id
+msgid "a11yAsksBeforeReplaceSaves"
+msgstr "Asks before it replaces the saves on {place}"
+
+#. js-lingui-explicit-id
+msgid "a11yFoldsEvery"
+msgstr "Folds every product"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensEvery"
+msgstr "Opens every product"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "a11yFilterOn"
+msgstr "Filter, {count} on"

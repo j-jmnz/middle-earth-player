@@ -4,6 +4,8 @@
 // window it was turned off at, stops.ts `windowKey`, its point and its few words), which the dock's reason line offers to put back. A module store, so the top bar reads it without the game.
 import { createStore } from "zustand/vanilla";
 
+import { wordsNow, type Words } from "../../ui/words/index.ts";
+
 export type PauseOff = { window: string; point: string; word: string };
 type Trail = { passed: number; last: string | null; next: string | null; off: PauseOff | null; add: (windows: readonly string[]) => void; reset: () => void; setNext: (next: string | null) => void; setOff: (off: PauseOff | null) => void };
 
@@ -32,8 +34,8 @@ export const pauseTrail = createStore<Trail>()((set, get) => ({
 }));
 
 /** The button's words: a pause just turned off, or what was passed and then the next pause; null when there is none of them, and the button shows the preset's name. */
-export function trailWords(passed: number, next: string | null, off: string | null = null): string | null {
-  if (off) return `Pause off: ${off}`;
-  const parts = [passed > 0 ? `Passed ${passed} ${passed === 1 ? "window" : "windows"}` : null, next ? `Next: ${next}` : null].filter((part) => part != null);
+export function trailWords(passed: number, next: string | null, off: string | null = null, w: Words = wordsNow()): string | null {
+  if (off) return w.trailOff({ word: off });
+  const parts = [passed > 0 ? w.trailPassed({ count: passed }) : null, next ? w.trailNext({ word: next }) : null].filter((part) => part != null);
   return parts.length > 0 ? parts.join(" \u00B7 ") : null;
 }

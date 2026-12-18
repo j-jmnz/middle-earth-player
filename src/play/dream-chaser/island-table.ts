@@ -9,6 +9,7 @@ import type { ScenarioState } from "../../rules/core/state.ts";
 import { cardsUnder } from "../../rules/core/zones.ts";
 
 import { LOST_ISLAND_NAME, TEMPLE_NAME } from "../words/scenarios/uncharted.ts";
+import { wordsNow, type Words } from "../../ui/words/index.ts";
 import { touch } from "../../ui/ui-scale.ts";
 
 export { COLS, ROWS, TEMPLE_NAME };
@@ -33,8 +34,6 @@ export type IslandCell = {
   progress: number;
   // The quest points of a location that shows its real side; null for a covered one (a Lost Island has none).
   points: number | null;
-  // The words a screen reader says of the cell.
-  words: string;
 };
 
 export type IslandReadout = {
@@ -60,8 +59,21 @@ function nameOf(game: ScenarioState, id: string, cards: ReadonlyMap<string, Prin
   return printed.name;
 }
 
-const place = (row: number, col: number): string => `row ${row + 1}, column ${col + 1}`;
-const progressWords = (progress: number, points: number | null): string => (points == null ? (progress > 0 ? `${progress} progress` : "") : `${progress} of ${points} progress`);
+const place = (row: number, col: number, w: Words): string => w.imPlace({ row: row + 1, col: col + 1 });
+const progressWords = (progress: number, points: number | null, w: Words): string => (points == null ? (progress > 0 ? w.imProgress({ progress }) : "") : w.imProgressOf({ progress, points }));
+
+/** What a screen reader says of a cell, in the table's language (read when the cell is drawn, so a readout built once speaks the language it is read in). */
+export function cellWords(cell: IslandCell, w: Words = wordsNow()): string {
+  return [
+    `${place(cell.row, cell.col, w)}: ${cell.name}`,
+    cell.state === "active" ? w.imStateActive : cell.state === "covered" ? w.imStateCovered : cell.state === "revealed" ? w.imStateRevealed : w.imStateExplored,
+    cell.next ? w.imNext : "",
+    progressWords(cell.progress, cell.points, w),
+    cell.secret ? w.imSecretUnder : "",
+  ]
+    .filter((part) => part !== "")
+    .join(", ");
+}
 
 /** The map as the table draws it, or null in a game with no Island Map. */
 export function islandReadout(game: ScenarioState, cards: ReadonlyMap<string, PrintedCard>): IslandReadout | null {
@@ -80,27 +92,17 @@ export function islandReadout(game: ScenarioState, cards: ReadonlyMap<string, Pr
     const progress = card?.progress ?? 0;
     const secret = temple && cardsUnder(game, id).length > 0;
     const name = nameOf(game, id, cards, temple);
-    const words = [
-      `${place(row, col)}: ${name}`,
-      state === "active" ? "active location, the marker is here" : state === "covered" ? "not explored" : state === "revealed" ? "revealed, not explored" : "explored",
-      next ? "next to the active location" : "",
-      progressWords(progress, points),
-      secret ? "a secret lies under it" : "",
-    ]
-      .filter((part) => part !== "")
-      .join(", ");
-    return { id, row, col, state, next, temple, secret, name, progress, points, words };
+    return { id, row, col, state, next, temple, secret, name, progress, points };
   });
   const active = cells.find((cell) => cell.state === "active") ?? null;
   return { cells, cols, active, staging: cells.filter((cell) => cell.next).length, mayTravel: islandMayTravel(game, cards), covered: cells.filter((cell) => cell.state === "covered").length, explored: cells.filter((cell) => cell.state === "explored").length };
 }
 
 /** What the chip says: "Island Map, active: row 2, column 1, Cursed Temple, 3 locations in staging, 2 of 15 explored, the players may not travel yet". */
-export function chipWords(readout: IslandReadout): string {
+export function chipWords(readout: IslandReadout, w: Words = wordsNow()): string {
   const active = readout.active;
-  const where = active ? `active: ${place(active.row, active.col)}, ${active.name}` : "no active location";
-  const staging = `${readout.staging} ${readout.staging === 1 ? "location" : "locations"} in staging`;
-  return `Island Map, ${where}, ${staging}, ${readout.explored} of ${readout.cells.length} explored, ${readout.mayTravel ? "the players may travel" : "the players may not travel yet"}`;
+  const where = active ? w.imActiveAt({ place: place(active.row, active.col, w), name: active.name }) : w.imNoActive;
+  return `${w.imTitle}, ${where}, ${w.imInStaging({ count: readout.staging })}, ${w.imExplored({ explored: readout.explored, total: readout.cells.length })}, ${readout.mayTravel ? w.imMayTravel : w.imMayNotTravel}`;
 }
 
 /** The one or two lines a tile shows (the second is smaller): a covered one "?", the active one the marker over its progress, an explored one its progress or a check over its quest points, a revealed one its progress. */
@@ -113,26 +115,28 @@ export function tileMarks(cell: Pick<IslandCell, "state" | "progress" | "points"
 }
 
 /** The line under the grid: where the players stand and what they need to travel on. */
-export function standingWords(readout: IslandReadout): string {
+export function standingWords(readout: IslandReadout, w: Words = wordsNow()): string {
   const active = readout.active;
-  if (!active) return "No location is active yet.";
-  const need = active.points == null ? "" : active.progress >= active.points ? " It is full: the players may travel from it." : ` It needs ${active.points - active.progress} more progress before the players can travel from it.`;
+  if (!active) return w.imNoneActive;
+  const need = active.points == null ? "" : active.progress >= active.points ? w.imFull : w.imNeeds({ more: active.points - active.progress });
   const columns = readout.cols - 1 - active.col;
-  const temple = columns > 0 ? ` The Temple is ${columns} ${columns === 1 ? "column" : "columns"} to the right.` : " The marker is in the Temple column.";
-  return `The marker is on ${active.name} (${place(active.row, active.col)}).${need}${temple}`;
+  const temple = columns > 0 ? w.imTempleRight({ columns }) : w.imMarkerTemple;
+  return `${w.imMarkerOn({ name: active.name, place: place(active.row, active.col, w) })}${need}${temple}`;
 }
 
 /** What the legend explains, in the order of the grid's states; the Temple column's label and the secret mark follow it in the panel. */
-export const LEGEND: readonly { state: IslandState | "next"; word: string }[] = [
-  { state: "active", word: "Active" },
-  { state: "next", word: "In staging" },
-  { state: "explored", word: "Explored" },
-  { state: "revealed", word: "Revealed" },
-  { state: "covered", word: "Not explored" },
-];
+export const LEGEND: readonly { state: IslandState | "next" }[] = [{ state: "active" }, { state: "next" }, { state: "explored" }, { state: "revealed" }, { state: "covered" }];
+
+/** The word the legend gives a state. */
+export function legendWord(state: IslandState | "next", w: Words = wordsNow()): string {
+  if (state === "active") return w.imLegendActive;
+  if (state === "next") return w.imLegendStaging;
+  if (state === "explored") return w.imLegendExplored;
+  return state === "revealed" ? w.imLegendRevealed : w.imLegendCovered;
+}
 /** The word over the Temple column and in the legend (dcce.island-map: the three Temple of the Deceived locations lie in the right-hand column). */
 export const TEMPLE_LABEL_WORD = "Temple";
-const LEGEND_WORDS: readonly string[] = [...LEGEND.map((item) => item.word), TEMPLE_LABEL_WORD, "Secret"];
+const legendWords = (w: Words): readonly string[] => [...LEGEND.map((item) => legendWord(item.state, w)), TEMPLE_LABEL_WORD, w.imSecret];
 
 // ---- Geometry. All sizes are logical points at Medium, as the other table layouts; the panel is drawn at scale `s`. ----
 
@@ -184,7 +188,7 @@ const textHeight = (chars: number, w: number, size: number, line: number, s: num
 function legendHeight(w: number, s: number): number {
   let rows = 1;
   let used = 0;
-  for (const word of LEGEND_WORDS) {
+  for (const word of legendWords(wordsNow())) {
     const item = (12 + 4 + 10) * s + word.length * 13 * EM * s;
     if (used > 0 && used + item > w) {
       rows += 1;

@@ -33,6 +33,8 @@ export type LogNames = {
   // The picture key of the card an effect record belongs to (`causeKey`): its code, or the Lost Island key for a line of the Lost Island side.
   effectCard: (effectId: string, lineId: string) => string | null;
   rule: (ruleId: string) => string | null;
+  // The words that lead a rule's title in a cause ("Rule: "), in the table's language; English when absent.
+  rulePrefix?: string;
   line: (lineId: string) => string | null;
   // The printed type of a card instance ("location", "enemy"), when the table can tell it; a log with no answer reads every card as a character.
   typeOf?: (cardId: string) => string | null;
@@ -95,7 +97,7 @@ export function causeKey(code: string, lineId: string, uncharted: boolean): stri
 
 /** The cause of a step in words: "Rule: <title>", or "<card>: <printed line>". */
 export function causeText(cause: Cause, names: LogNames): string {
-  if ("rule" in cause) return `Rule: ${names.rule(cause.rule) ?? cause.rule}`;
+  if ("rule" in cause) return `${names.rulePrefix ?? "Rule: "}${names.rule(cause.rule) ?? cause.rule}`;
   const code = names.effectCard(cause.effect, cause.line);
   const card = code ? names.code(code) : cause.effect;
   const line = names.line(cause.line);

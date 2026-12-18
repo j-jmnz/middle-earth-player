@@ -10,23 +10,25 @@ import { nameOfCard } from "../../../play/store/signal-facts";
 import { createDecisionNotice } from "../../../ui/notice/decision-notice";
 import { decisionFeedback } from "../../../ui/sound/feedback";
 import { tableSettings } from "../../../ui/table-settings";
-import { OTHER_PLAYER, cueLine, moveWordsOf, noticeBody, tabTitle } from "./words";
+import { cueLine, moveWordsOf, noticeBody, tabTitle } from "./words";
+import { useWords } from "../../../ui/words";
 
 /** How long the line stays at the top of the play area. */
 export const CUE_LINE_MS = 4000;
 
 /** The line to draw now, or null: it shows while the table still asks the player, never after they acted. While the connection is down (`down`) the line is held, its four seconds not yet running, and it shows when the connection is back. */
 export function useDecisionCue({ store, table, ctx, scenario, watching, down }: { store: OnlineStore; table: TableStore; ctx: ReduceContext; scenario: string; watching: boolean; down: boolean }): string | null {
+  const w = useWords();
   const [told, setTold] = useState<{ n: number; line: string } | null>(null);
   const [notice] = useState(createDecisionNotice);
   const fire = useEffectEvent((cue: DecisionCue) => {
     const settings = tableSettings.getState().settings;
     const now = table.getState();
-    const other = now.seatNames[cue.by] ?? OTHER_PLAYER;
+    const other = now.seatNames[cue.by] ?? w.onDeOtherPlayer;
     const move = moveWordsOf(cue.intent, (cardId) => nameOfCard(now.game, ctx, cardId), now.moment?.kind === "sent" ? now.moment.before : undefined);
     decisionFeedback({ sound: settings.decisionSound, haptic: settings.decisionHaptic });
-    notice.raise({ title: tabTitle(scenario), body: noticeBody(other, move), notify: settings.decisionNotify });
-    setTold({ n: cue.n, line: cueLine(other, move) });
+    notice.raise({ title: tabTitle(scenario, w), body: noticeBody(other, move, w), notify: settings.decisionNotify });
+    setTold({ n: cue.n, line: cueLine(other, move, w) });
   });
   useEffect(() => {
     const off = store.cues(fire);

@@ -10,6 +10,7 @@ import { Text } from "../../../ui/text";
 import { ringRoom } from "../../../ui/focus-ring-style";
 import { useTableTokens } from "../../../ui/use-table-tokens";
 import { useUiScale } from "../../../ui/ui-scale";
+import { useWords, wordsNow } from "../../../ui/words";
 import type { BookletPdfViewProps } from "booklet-pdf";
 
 import { openPdf } from "./open-pdf";
@@ -40,11 +41,12 @@ function pressClose(): void {
 }
 
 function describe(error: unknown): string {
-  return error instanceof Error && error.message ? error.message : "The page could not be drawn.";
+  return error instanceof Error && error.message ? error.message : wordsNow().rdNotDrawn;
 }
 
 export function WebBookletPdf({ uri, page: startPage, onPageChange, style, testID }: BookletPdfViewProps) {
   const t = useTableTokens();
+  const w = useWords();
   // The room a keyboard's focus ring takes outside its control: the toolbar and the page region keep it, so no ring is cut by the window, the toolbar's edge or the page frame.
   const room = ringRoom(useUiScale());
   const [loaded, setLoaded] = useState<Loaded | null>(null);
@@ -216,22 +218,22 @@ export function WebBookletPdf({ uri, page: startPage, onPageChange, style, testI
     };
   }, []);
 
-  const label = renderer ? `Page ${shown} of ${pageCount}` : "Opening the booklet";
+  const label = renderer ? w.rdPage({ shown, count: pageCount }) : w.rdOpening;
   const problem = failure ?? drawError;
 
   return (
     <View style={style} testID={testID}>
       <View className="flex-row items-center justify-between px-2" style={{ backgroundColor: t.dusk, paddingVertical: room, paddingHorizontal: Math.max(8, room) }}>
         <View className="flex-row items-center">
-          <TextButton label="Previous" accessibilityLabel="Previous page" testID="booklet-prev" tone="accent" disabled={!renderer || shown <= 1} onPress={() => act("previous")} />
-          <TextButton label="Next" accessibilityLabel="Next page" testID="booklet-next" tone="accent" disabled={!renderer || shown >= pageCount} onPress={() => act("next")} />
+          <TextButton label={w.rdPrevious} accessibilityLabel={w.rdPreviousPage} testID="booklet-prev" tone="accent" disabled={!renderer || shown <= 1} onPress={() => act("previous")} />
+          <TextButton label={w.rdNext} accessibilityLabel={w.rdNextPage} testID="booklet-next" tone="accent" disabled={!renderer || shown >= pageCount} onPress={() => act("next")} />
         </View>
         <Text testID="booklet-page-label" aria-live="polite" className="text-label text-muted">
           {label}
         </Text>
         <View className="flex-row items-center">
-          <TextButton label="Zoom out" accessibilityLabel="Zoom out" testID="booklet-zoom-out" tone="accent" disabled={!renderer || zoom <= ZOOM_MIN} onPress={() => act("zoomOut")} />
-          <TextButton label="Zoom in" accessibilityLabel="Zoom in" testID="booklet-zoom-in" tone="accent" disabled={!renderer || zoom >= ZOOM_MAX} onPress={() => act("zoomIn")} />
+          <TextButton label={w.rdZoomOut} accessibilityLabel={w.rdZoomOutLabel} testID="booklet-zoom-out" tone="accent" disabled={!renderer || zoom <= ZOOM_MIN} onPress={() => act("zoomOut")} />
+          <TextButton label={w.rdZoomIn} accessibilityLabel={w.rdZoomInLabel} testID="booklet-zoom-in" tone="accent" disabled={!renderer || zoom >= ZOOM_MAX} onPress={() => act("zoomIn")} />
         </View>
       </View>
       <div ref={frame} style={{ position: "relative", flex: 1, minHeight: 0, backgroundColor: t.night }}>
@@ -246,7 +248,7 @@ export function WebBookletPdf({ uri, page: startPage, onPageChange, style, testI
           <canvas ref={canvas} role="img" aria-label={label} data-testid="booklet-page" style={{ display: renderer ? "block" : "none", margin: "auto", flex: "none" }} />
           {renderer ? null : (
             <div style={{ margin: "auto", textAlign: "center" }}>
-              {problem ? <BodyText tone="danger">{`Couldn't open this booklet. ${problem}`}</BodyText> : <BodyText tone="muted">Opening the booklet</BodyText>}
+              {problem ? <BodyText tone="danger">{w.rdCouldNot({ problem })}</BodyText> : <BodyText tone="muted">{w.rdOpening}</BodyText>}
             </div>
           )}
         </div>

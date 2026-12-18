@@ -2,11 +2,11 @@
 // own (docs/releasing.md, Web app).
 import { describe, expect, it } from "vitest";
 
-import { ASK_SENTENCE } from "../../src/screens/images/web/words";
+import { TABLES } from "../../src/ui/words";
 import { ASK_PHRASE } from "./webapp-smoke-kit.ts";
 
 describe("the words the web app smoke looks for", () => {
   it("finds its phrase in the first launch's question about pictures", () => {
-    expect(ASK_SENTENCE).toContain(ASK_PHRASE);
+    expect(TABLES.en.askSentence).toContain(ASK_PHRASE);
   });
 });

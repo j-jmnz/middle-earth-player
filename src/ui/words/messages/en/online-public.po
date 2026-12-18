@@ -1,0 +1,248 @@
+# The onlinePublic area's English words (docs/architecture.md, Menu words).
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "onPubPublicTitle"
+msgstr "Public tables"
+
+#. js-lingui-explicit-id
+msgid "onPubPublicBeta"
+msgstr "Beta"
+
+#. js-lingui-explicit-id
+msgid "onPubPublicHint"
+msgstr "Opens the list of tables any signed-in player can join."
+
+#. js-lingui-explicit-id
+msgid "onPubTabJoin"
+msgstr "Can join now"
+
+#. js-lingui-explicit-id
+msgid "onPubTabAll"
+msgstr "All"
+
+#. js-lingui-explicit-id
+msgid "onPubTabPlay"
+msgstr "In play"
+
+#. values: active: number
+#. js-lingui-explicit-id
+msgid "onPubFiltersButton"
+msgstr "{active, plural, =0 {Filters} other {Filters · #}}"
+
+#. values: label: string
+#. js-lingui-explicit-id
+msgid "onPubRemoveFilterHint"
+msgstr "Remove the filter {label}"
+
+#. values: shown: number, total: number
+#. js-lingui-explicit-id
+msgid "onPubMatchLine"
+msgstr "{shown} of {total} {total, plural, one {table matches} other {tables match}}."
+
+#. js-lingui-explicit-id
+msgid "onPubOpenPublic"
+msgstr "Open a public table"
+
+#. js-lingui-explicit-id
+msgid "onPubJoinRow"
+msgstr "Join"
+
+#. js-lingui-explicit-id
+msgid "onPubUpdateToJoin"
+msgstr "Update to join"
+
+#. values: scenario: string
+#. js-lingui-explicit-id
+msgid "onPubUpdateHint"
+msgstr "{scenario} needs a newer version of the app. Opens the update."
+
+#. js-lingui-explicit-id
+msgid "onPubJustFilled"
+msgstr "Just filled"
+
+#. js-lingui-explicit-id
+msgid "onPubNoLongerOpen"
+msgstr "No longer open"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onPubWithGuest"
+msgstr "with {name}"
+
+#. values: scenario: string, host: string
+#. js-lingui-explicit-id
+msgid "onPubJoinHint"
+msgstr "Join the table of {host} for {scenario}"
+
+#. js-lingui-explicit-id
+msgid "onPubJoinThis"
+msgstr "Join this table"
+
+#. js-lingui-explicit-id
+msgid "onPubWatch"
+msgstr "Watch"
+
+#. values: threat: number
+#. js-lingui-explicit-id
+msgid "onPubStartingThreat"
+msgstr "Starting threat {threat}"
+
+#. values: on: boolean
+#. js-lingui-explicit-id
+msgid "onPubHandsMark"
+msgstr "Open hands {on, select, true {on} other {off}}"
+
+#. values: on: boolean
+#. js-lingui-explicit-id
+msgid "onPubSpectatorsMark"
+msgstr "Spectators {on, select, true {on} other {off}}"
+
+#. js-lingui-explicit-id
+msgid "onPubSameVersion"
+msgstr "Same version as yours"
+
+#. js-lingui-explicit-id
+msgid "onPubNewerVersion"
+msgstr "Newer version than yours"
+
+#. js-lingui-explicit-id
+msgid "onPubNeedsUpdateNote"
+msgstr "This table plays a newer version than this app. Update to join."
+
+#. js-lingui-explicit-id
+msgid "onPubEmptyTitle"
+msgstr "No table waits for a player now"
+
+#. js-lingui-explicit-id
+msgid "onPubEmptyBody"
+msgstr "Open a public table. It shows here and, if you let it, in #tables on Discord."
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "onPubInPlayHead"
+msgstr "In play · {count}"
+
+#. js-lingui-explicit-id
+msgid "onPubYourTables"
+msgstr "Your tables"
+
+#. js-lingui-explicit-id
+msgid "onPubEmptyNote"
+msgstr "A table whose host is away does not show. A table that fills stays in the list for a moment, marked Just filled, so the rows do not jump."
+
+#. js-lingui-explicit-id
+msgid "onPubNoMatchTitle"
+msgstr "No table matches your filters"
+
+#. values: waiting: number
+#. js-lingui-explicit-id
+msgid "onPubNoMatchBody"
+msgstr "{waiting} {waiting, plural, one {table waits} other {tables wait}} for a player. Clear the filters to see {waiting, plural, one {it} other {them}}, or open a table with these choices."
+
+#. js-lingui-explicit-id
+msgid "onPubClearAll"
+msgstr "Clear all filters"
+
+#. js-lingui-explicit-id
+msgid "onPubOpenLikeThis"
+msgstr "Open a table like this"
+
+#. js-lingui-explicit-id
+msgid "onPubFiltersKept"
+msgstr "The filters stay until you clear them. The app keeps them on this device."
+
+#. js-lingui-explicit-id
+msgid "onPubPublicFailed"
+msgstr "The list of public tables did not load. Check the connection, then try again."
+
+#. js-lingui-explicit-id
+msgid "onPubPublicRetry"
+msgstr "Try again"
+
+#. js-lingui-explicit-id
+msgid "onPubSignInForPublic"
+msgstr "Sign in to see the public tables and to join one."
+
+#. js-lingui-explicit-id
+msgid "onPubFiltersTitle"
+msgstr "Filters"
+
+#. js-lingui-explicit-id
+msgid "onPubScenarioFilter"
+msgstr "Scenario"
+
+#. js-lingui-explicit-id
+msgid "onPubAnyScenario"
+msgstr "Any scenario"
+
+#. js-lingui-explicit-id
+msgid "onPubDifficultyFilter"
+msgstr "Difficulty"
+
+#. js-lingui-explicit-id
+msgid "onPubAnyWord"
+msgstr "Any"
+
+#. js-lingui-explicit-id
+msgid "onPubOnWord"
+msgstr "On"
+
+#. js-lingui-explicit-id
+msgid "onPubOffWord"
+msgstr "Off"
+
+#. js-lingui-explicit-id
+msgid "onPubFitsLabel"
+msgstr "Fits my deck"
+
+#. values: deck: string
+#. js-lingui-explicit-id
+msgid "onPubFitsHelp"
+msgstr "Only tables whose host has none of the heroes of {deck}."
+
+#. js-lingui-explicit-id
+msgid "onPubFitsNoDeck"
+msgstr "Save a deck to use this filter."
+
+#. js-lingui-explicit-id
+msgid "onPubHideUpdateLabel"
+msgstr "Hide tables that need an update"
+
+#. js-lingui-explicit-id
+msgid "onPubHideUpdateHelp"
+msgstr "Tables that play a newer version than this app."
+
+#. js-lingui-explicit-id
+msgid "onPubOrderLabel"
+msgstr "Order"
+
+#. js-lingui-explicit-id
+msgid "onPubOrderLongest"
+msgstr "Waits longest"
+
+#. js-lingui-explicit-id
+msgid "onPubOrderNewest"
+msgstr "Newest"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "onPubShowTables"
+msgstr "Show {count} {count, plural, one {table} other {tables}}"
+
+#. js-lingui-explicit-id
+msgid "onPubPickScenario"
+msgstr "Pick a scenario"
+
+#. values: number: number
+#. js-lingui-explicit-id
+msgid "onPubScenarioNumber"
+msgstr "Scenario {number}"
+
+#. values: heroes: number
+#. js-lingui-explicit-id
+msgid "onPubFitsNote"
+msgstr "You need a deck with none of {heroes, plural, =1 {this hero} =0 {these no heroes} =2 {these two heroes} =3 {these three heroes} other {these four heroes}}. You pick it in the waiting room."

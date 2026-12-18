@@ -17,6 +17,7 @@ import { BLIZZARD_LIMIT } from "../../rules/families/quest/blizzard.ts";
 import { dungeonDetail } from "./dungeon-preview.ts";
 import { deadPreview } from "./realm-preview.ts";
 import { earlierStages, heldStage } from "./earlier-stages.ts";
+import { wordsNow, type Words } from "../../ui/words/index.ts";
 import { EARLIER_STAGE, REMOVED_STAGE } from "./preview-words.ts";
 import { grappleDetail, shipLoss } from "../words/scenarios/grapple.ts";
 import { oathDetail } from "./oath-preview.ts";
@@ -130,12 +131,12 @@ export function readyState(game: ScenarioState, ctx: ReduceContext, card: CardIn
 // An earlier stage as the quest stage's preview lists it: "Stage 1B" over its name, on its B side, the side it was played on. Its number
 // is the stage number it holds (earlier-stages.ts heldStage).
 // A stage a Response removed from the quest deck was never played: it is "Stage 3", not 3B, and its role says it was removed (`removedStage`, stage-remove.ts).
-function earlierStage(game: ScenarioState, ctx: ReduceContext, id: string, describe: Describe): PreviewCard {
+function earlierStage(game: ScenarioState, ctx: ReduceContext, id: string, describe: Describe, w: Words): PreviewCard {
   const code = game.cards[id]?.code ?? id;
   const removed = game.cards[id]?.removedStage === true;
   const place = heldStage(game, ctx, code);
   const described = describe(code, pictureKey({ code, face: "B" }));
-  return { code, ...described, ...(place ? { title: `Stage ${place.at}${removed ? "" : "B"}`, detail: described.name } : {}), effects: [], role: removed ? REMOVED_STAGE : EARLIER_STAGE };
+  return { code, ...described, ...(place ? { title: w.qaStageSide({ at: place.at, side: removed ? "" : "B" }), detail: described.name } : {}), effects: [], role: removed ? REMOVED_STAGE : EARLIER_STAGE };
 }
 
 /**
@@ -143,7 +144,7 @@ function earlierStage(game: ScenarioState, ctx: ReduceContext, id: string, descr
  * oldest first, each on side A ("Stage 1A") and then side B ("Stage 1B"), each with that side's printed lines (`side`, the ledger), so a side B with none shows no side A text. A stage a Response removed was never played: side A only, "Stage 3".
  * Empty on the quest's first stage.
  */
-export function earlierStageSides(game: ScenarioState, ctx: ReduceContext, stageId: string, describe: Describe, side: (code: string, side: "A" | "B") => string | null): PreviewCard[] {
+export function earlierStageSides(game: ScenarioState, ctx: ReduceContext, stageId: string, describe: Describe, side: (code: string, side: "A" | "B") => string | null, w: Words = wordsNow()): PreviewCard[] {
   return earlierStages(game, ctx, stageId)
     .reverse()
     .flatMap((id) => {
@@ -153,8 +154,8 @@ export function earlierStageSides(game: ScenarioState, ctx: ReduceContext, stage
       const front = describe(code);
       const text = side(code, "A") ?? front.text;
       const role = removed ? REMOVED_STAGE : EARLIER_STAGE;
-      const a: PreviewCard = { code, ...front, text, ...(place ? { title: `Stage ${place.at}${removed ? "" : "A"}`, detail: front.name } : {}), effects: [], role };
-      return removed ? [a] : [a, { ...earlierStage(game, ctx, id, describe), text: side(code, "B") }];
+      const a: PreviewCard = { code, ...front, text, ...(place ? { title: w.qaStageSide({ at: place.at, side: removed ? "" : "A" }), detail: front.name } : {}), effects: [], role };
+      return removed ? [a] : [a, { ...earlierStage(game, ctx, id, describe, w), text: side(code, "B") }];
     });
 }
 
@@ -180,7 +181,7 @@ export function previewCards(
   // Why the card the player pressed cannot be chosen in the pick that is open (why.ts, whyNotChosen), or null.
   chosen: (cardId: string) => string | null = () => null,
   // `ruleDoc`: the document whose wording a keyword's rule is quoted from first (the open scenario's own booklet; glossary.ts, scenarioRuleDoc), or null for the Rules Reference.
-  options: { ruleDoc?: string | null; seatNames?: readonly string[] } = {},
+  options: { ruleDoc?: string | null; seatNames?: readonly string[]; w?: Words } = {},
 ): { cards: PreviewCard[]; start: number } {
   // A choice whose rows are card codes, not cards on the table (the random undiscovered treasures to choose among, 120165:A:3;
   // a boon of the campaign pool): a long press shows the printed card.
@@ -190,7 +191,7 @@ export function previewCards(
   const groups = ids.map((id, index): PreviewCard[] => {
     const card = game.cards[id];
     if (!card) return [];
-    if (earlier.includes(id)) return [earlierStage(game, ctx, id, describe)];
+    if (earlier.includes(id)) return [earlierStage(game, ctx, id, describe, options.w ?? wordsNow())];
     // The loot a location guards is under it, out of play, and still its player's (22024:B:2).
     const loot = game.lootDecks != null && card.zone === "under" && card.controller != null;
     const role = index === 0 ? null : card.zone === "shadow" ? "Shadow card" : loot ? LOOT_ROLE : (underAlleywayRole(game, id) ?? erelasLootRole(game, id, cardName) ?? guardedRole(game, id) ?? capturedRole(game, id) ?? (card.host ? (clueRole(game, id) ?? hostedRole(printedOf(ctx.cards, card.code))) : null));

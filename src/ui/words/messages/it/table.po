@@ -1,0 +1,193 @@
+# The table chrome's words in Italian. Card, scenario and campaign names stay English inside the sentences.
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "menuLog"
+msgstr "Registro"
+
+#. js-lingui-explicit-id
+msgid "menuSetAside"
+msgstr "Messe da parte ({count})"
+
+#. js-lingui-explicit-id
+msgid "menuRules"
+msgstr "Regole"
+
+#. js-lingui-explicit-id
+msgid "menuBooklet"
+msgstr "Libretto"
+
+#. js-lingui-explicit-id
+msgid "menuSetup"
+msgstr "Carta di preparazione"
+
+#. js-lingui-explicit-id
+msgid "menuPauses"
+msgstr "Pause"
+
+#. js-lingui-explicit-id
+msgid "menuPausesWith"
+msgstr "Pause · {preset}"
+
+#. js-lingui-explicit-id
+msgid "menuSettings"
+msgstr "Impostazioni del tavolo"
+
+#. js-lingui-explicit-id
+msgid "menuDebug"
+msgstr "Copia lo stato della partita"
+
+#. js-lingui-explicit-id
+msgid "menuResign"
+msgstr "Arrenditi"
+
+#. js-lingui-explicit-id
+msgid "menuLeave"
+msgstr "Lascia il tavolo"
+
+#. js-lingui-explicit-id
+msgid "menuHandsOff"
+msgstr "Disattiva Mani aperte"
+
+#. js-lingui-explicit-id
+msgid "menuHandsOn"
+msgstr "Attiva Mani aperte"
+
+#. js-lingui-explicit-id
+msgid "menuAskResign"
+msgstr "Chiedi di arrendersi"
+
+#. js-lingui-explicit-id
+msgid "menuStopWatching"
+msgstr "Smetti di guardare"
+
+#. js-lingui-explicit-id
+msgid "menuKeys"
+msgstr "Scorciatoie da tastiera"
+
+#. js-lingui-explicit-id
+msgid "panelAllSettings"
+msgstr "Tutte le impostazioni"
+
+#. js-lingui-explicit-id
+msgid "setAsideTitle"
+msgstr "Messe da parte"
+
+#. js-lingui-explicit-id
+msgid "setAsideHead"
+msgstr "{count} {count, plural, one {carta} other {carte}} · fuori dal gioco"
+
+#. js-lingui-explicit-id
+msgid "setAsideFacedown"
+msgstr "{count, plural, one {1 carta è coperta} other {# carte sono coperte}}"
+
+#. js-lingui-explicit-id
+msgid "setAsideEmpty"
+msgstr "Nessuna carta è messa da parte."
+
+#. js-lingui-explicit-id
+msgid "setAsideOther"
+msgstr "Altre carte"
+
+#. js-lingui-explicit-id
+msgid "facedownCard"
+msgstr "Carta coperta"
+
+#. js-lingui-explicit-id
+msgid "pileDiscard"
+msgstr "Pila degli scarti"
+
+#. js-lingui-explicit-id
+msgid "pileEncounterDiscard"
+msgstr "Scarti del mazzo incontri"
+
+#. js-lingui-explicit-id
+msgid "pileVictory"
+msgstr "Area vittoria"
+
+#. js-lingui-explicit-id
+msgid "pileCount"
+msgstr "{count} {count, plural, one {carta} other {carte}}"
+
+#. js-lingui-explicit-id
+msgid "pileEmpty"
+msgstr "La pila è vuota."
+
+#. js-lingui-explicit-id
+msgid "rowMore"
+msgstr "{count} {count, plural, one {altra carta} other {altre carte}}"
+
+#. js-lingui-explicit-id
+msgid "rowEmpty"
+msgstr "Nessuna carta è ripiegata."
+
+#. js-lingui-explicit-id
+msgid "playableNow"
+msgstr "Giocabile ora · tocca per giocare"
+
+#. js-lingui-explicit-id
+msgid "threatCount"
+msgstr "{total} Minaccia"
+
+#. js-lingui-explicit-id
+msgid "threatNoCards"
+msgstr "Nessuna carta aggiunge Minaccia."
+
+#. js-lingui-explicit-id
+msgid "threatSourcesTitle"
+msgstr "Minaccia in allestimento"
+
+#. js-lingui-explicit-id
+msgid "threatSourcesSeat"
+msgstr "Minaccia in allestimento del giocatore {player}"
+
+#. js-lingui-explicit-id
+msgid "seatLabel"
+msgstr "Giocatore {player}"
+
+#. js-lingui-explicit-id
+msgid "dialNone"
+msgstr "Nessuno"
+
+#. js-lingui-explicit-id
+msgid "dialKey"
+msgstr "Legenda"
+
+#. js-lingui-explicit-id
+msgid "dialShowCard"
+msgstr "Mostra la carta"
+
+#. js-lingui-explicit-id
+msgid "tableLogTitle"
+msgstr "Registro"
+
+#. js-lingui-explicit-id
+msgid "logEmpty"
+msgstr "In questo round non è ancora successo nulla."
+
+#. js-lingui-explicit-id
+msgid "threatTitle"
+msgstr "Minaccia"
+
+#. js-lingui-explicit-id
+msgid "threatOf"
+msgstr "{threat} su {limit}"
+
+#. js-lingui-explicit-id
+msgid "threatRule"
+msgstr "Ai controlli di ingaggio, ogni nemico nell'area di allestimento con costo di ingaggio pari o inferiore alla tua minaccia ti ingaggia. A {limit} sei eliminato."
+
+#. js-lingui-explicit-id
+msgid "threatNoEnemy"
+msgstr "Nessun nemico è nell'area di allestimento."
+
+#. js-lingui-explicit-id
+msgid "threatRefresh"
+msgstr "La fase di ripristino aumenta la tua minaccia di 1 alla fine del round; una missione fallita la aumenta di quanto manca."
+
+#. js-lingui-explicit-id
+msgid "choiceWaiting"
+msgstr "Scelta in attesa"

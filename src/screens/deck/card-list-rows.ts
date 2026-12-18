@@ -3,6 +3,7 @@
 // has no heading here: the list says only what the deck holds.
 import { sortedSide, type EditorCard } from "./editor-cards";
 import { deckSections } from "./status";
+import { wordsNow, type Words } from "../../ui/words";
 
 export type CardListHero = { code: string; name: string; threat: number | null; sphereCode: string | null; imagesrc: string | null };
 
@@ -13,19 +14,19 @@ export type CardListRow =
   | { kind: "empty"; key: string; text: string };
 
 /** The list's rows for the deck's heroes, its cards and its side deck. `heroLimit` is the number of hero slots (three, or the contract's). */
-export function cardListRows(heroes: readonly CardListHero[], cards: readonly EditorCard[], side: readonly EditorCard[], heroLimit: number): CardListRow[] {
-  const rows: CardListRow[] = [{ kind: "heading", key: "heading-hero", title: "Heroes", count: `${heroes.length} of ${heroLimit}` }];
+export function cardListRows(heroes: readonly CardListHero[], cards: readonly EditorCard[], side: readonly EditorCard[], heroLimit: number, w: Words = wordsNow()): CardListRow[] {
+  const rows: CardListRow[] = [{ kind: "heading", key: "heading-hero", title: w.dkHeroesHead, count: w.dkOfLimit({ count: heroes.length, most: heroLimit }) }];
   for (const hero of heroes) rows.push({ kind: "hero", key: `hero-${hero.code}`, hero });
-  if (heroes.length === 0) rows.push({ kind: "empty", key: "empty-hero", text: "No heroes yet." });
-  const sections = deckSections<EditorCard>(cards).filter((row) => row.kind !== "empty");
+  if (heroes.length === 0) rows.push({ kind: "empty", key: "empty-hero", text: w.dkNoneYet({ noun: w.dkNounHeroes }) });
+  const sections = deckSections<EditorCard>(cards, w).filter((row) => row.kind !== "empty");
   for (const row of sections) {
     if (row.kind === "type" && row.count > 0) rows.push({ kind: "heading", key: row.key, title: row.title, count: String(row.count) });
     else if (row.kind === "card") rows.push({ kind: "card", key: `deck-${row.card.code}`, card: row.card });
   }
-  if (cards.length === 0) rows.push({ kind: "empty", key: "empty-cards", text: "No cards yet." });
+  if (cards.length === 0) rows.push({ kind: "empty", key: "empty-cards", text: w.dkNoCardsYet });
   if (side.length > 0) {
     const { sorted, count } = sortedSide(side);
-    rows.push({ kind: "heading", key: "heading-side", title: "Side deck", count: String(count) });
+    rows.push({ kind: "heading", key: "heading-side", title: w.dkSideDeck, count: String(count) });
     for (const card of sorted) rows.push({ kind: "card", key: `side-${card.code}`, card });
   }
   return rows;

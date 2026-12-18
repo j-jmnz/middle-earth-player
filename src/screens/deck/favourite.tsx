@@ -8,6 +8,7 @@ import { withAlphaHex } from "../../ui/tokens";
 import { useUiScale } from "../../ui/ui-scale";
 import { withSound } from "../../ui/sound/sound";
 import { Text } from "../../ui/text";
+import { useWords } from "../../ui/words";
 
 /** The star as text: filled (★) when on, outlined (☆) when off. Decorative: its button or chip says what it is. */
 export function StarGlyph({ on, size, color }: { on: boolean; size: number; color?: string }) {
@@ -28,13 +29,14 @@ export function StarGlyph({ on, size, color }: { on: boolean; size: number; colo
 export function FavouriteButton({ name, on, onToggle, onArt = false, testID }: { name: string; on: boolean; onToggle: () => void; onArt?: boolean; testID: string }) {
   const palette = usePalette();
   const s = useUiScale();
+  const w = useWords();
   return (
     <Pressable
       testID={testID}
       accessibilityRole="switch"
       accessibilityState={{ checked: on }}
       aria-checked={on}
-      accessibilityLabel={`Favourite, ${name}`}
+      accessibilityLabel={w.a11yFavourite({ name })}
       onPress={withSound(onToggle, on ? "ui.toggle-off" : "ui.toggle-on")}
       hitSlop={4}
       className="min-h-touch min-w-touch items-center justify-center"

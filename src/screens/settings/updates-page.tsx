@@ -10,20 +10,21 @@ import { SettingRow } from "../../play/chrome/setting-row";
 import type { TableSettings } from "../../ui/table-settings";
 import { useUiScale } from "../../ui/ui-scale";
 import { installStore } from "../../ui/update/install";
-import { checksFor, manualLine, offerLinkLabel, OFFER_LINK_HINT, updateStore } from "../../ui/update/offer";
+import { checksFor, manualLine, offerLinkLabel, offerLinkHint, updateStore } from "../../ui/update/offer";
 import { checkNow } from "../update/check";
 import { useShownOffer } from "../update/shown-offer";
 import { APP_VERSION } from "../update/offer";
 import { checkInstallNow, installReady } from "../update/run";
-import { UPDATES_CHECK_NOW, UPDATES_CHECK_NOW_HINT, UPDATES_INSTALL, UPDATES_INSTALL_HINT, UPDATES_READY_LINE, UPDATES_READY_LINE_WEB, UPDATES_READY_TITLE, UPDATES_VERSION } from "../update/words";
 import { openReleasePage } from "./links";
 import { updatesLine } from "./updates-view";
+import { useWords } from "../../ui/words";
 
 type Change = Partial<TableSettings>;
 
 const WEB = Platform.OS === "web";
 
 export function UpdatesPage({ settings, onChange }: { settings: TableSettings; onChange: (change: Change) => void }) {
+  const w = useWords();
   const s = useUiScale();
   // The page opens at one moment: "checked today" is read against it.
   const [now] = useState(() => Date.now());
@@ -34,35 +35,35 @@ export function UpdatesPage({ settings, onChange }: { settings: TableSettings; o
   const checkedAt = useStore(updateStore, (state) => state.stored.checkedAt);
   const offer = useShownOffer();
   const checks = checksFor(APP_VERSION);
-  const line = updatesLine({ install: { phase, inApp, answeredAt }, manual, offer, checks, checkedAt, now });
+  const line = updatesLine({ install: { phase, inApp, answeredAt }, manual, offer, checks, checkedAt, now }, w);
   const canAsk = inApp || checks;
   const asking = phase === "checking" || phase === "downloading" || manual === "checking";
   // A release found on GitHub that this build cannot reach by itself keeps a link to its page; a failure of the release check says so under the version.
-  const failed = manual === "failed" ? manualLine(manual, offer, checks) : null;
+  const failed = manual === "failed" ? manualLine(manual, offer, checks, w) : null;
   return (
     <View testID="app-settings-page-updates" style={{ gap: 4 * s }}>
       <SettingRow id="checkUpdates" settings={settings} onChange={onChange} always={[]} testPrefix="app-settings" />
       {phase === "ready" ? (
         <Panel testID="app-settings-update-ready" className="mt-2 flex-row items-center justify-between gap-3">
           <View className="min-w-0 flex-1">
-            <BodyText>{UPDATES_READY_TITLE}</BodyText>
-            <Label>{WEB ? UPDATES_READY_LINE_WEB : UPDATES_READY_LINE}</Label>
+            <BodyText>{w.updUpdatesReadyTitle}</BodyText>
+            <Label>{WEB ? w.updUpdatesReadyLineWeb : w.updUpdatesReadyLine}</Label>
           </View>
-          <SecondaryButton tight testID="app-settings-update-install" label={UPDATES_INSTALL} accessibilityHint={UPDATES_INSTALL_HINT} onPress={() => void installReady(null)} />
+          <SecondaryButton tight testID="app-settings-update-install" label={w.updUpdatesInstall} accessibilityHint={w.updUpdatesInstallHint} onPress={() => void installReady(null)} />
         </Panel>
       ) : null}
       {offer ? (
         <View testID="app-settings-update" className="mt-2">
-          <BodyText>{`Version ${offer} is available`}</BodyText>
+          <BodyText>{w.updVersionAvailableNoStop({ version: offer })}</BodyText>
           <View className="-mx-3 items-start">
-            <TextButton label="Download" tone="accent" testID="app-settings-update-get" accessibilityLabel={offerLinkLabel(offer)} accessibilityHint={OFFER_LINK_HINT} onPress={() => openReleasePage(offer)} />
+            <TextButton label={w.updDownload} tone="accent" testID="app-settings-update-get" accessibilityLabel={offerLinkLabel(offer, w)} accessibilityHint={offerLinkHint(w)} onPress={() => openReleasePage(offer)} />
           </View>
         </View>
       ) : null}
       <Panel testID="app-settings-version-card" className="mt-2 flex-row items-center justify-between gap-3">
         <View className="min-w-0 flex-1">
           <BodyText testID="app-settings-updates-version" className="font-display">
-            {UPDATES_VERSION(APP_VERSION)}
+            {w.updUpdatesVersion({ version: APP_VERSION })}
           </BodyText>
           <Label testID="app-settings-check-line">{failed ?? line}</Label>
         </View>
@@ -70,8 +71,8 @@ export function UpdatesPage({ settings, onChange }: { settings: TableSettings; o
           <SecondaryButton
             tight
             testID="app-settings-check-now"
-            label={UPDATES_CHECK_NOW}
-            accessibilityHint={UPDATES_CHECK_NOW_HINT}
+            label={w.updUpdatesCheckNow}
+            accessibilityHint={w.updUpdatesCheckNowHint}
             disabled={asking}
             onPress={() => {
               void checkInstallNow();

@@ -10,6 +10,7 @@ import { scheduleOnRN } from "react-native-worklets";
 
 import { MOTION } from "../../ui/motion-tokens.ts";
 import { timing, useMotionScale } from "../../ui/motion-run.ts";
+import { useWords } from "../../ui/words/index.ts";
 
 export const RING = require("../../../assets/images/splash-icon.png") as number;
 // app.json, expo-splash-screen: `imageWidth` and `backgroundColor`. The picture is square.
@@ -32,6 +33,7 @@ export type SplashProps = {
 };
 
 export function SplashGlow({ loading, onShown, onDone }: SplashProps) {
+  const w = useWords();
   const scale = useMotionScale();
   // The halo's strength coming in (0..1), its breath (0..1), the flare at the end (0..1) and the black's opacity.
   const rampIn = useSharedValue(0);
@@ -87,7 +89,7 @@ export function SplashGlow({ loading, onShown, onDone }: SplashProps) {
     <Animated.View
       pointerEvents={loading ? "auto" : "none"}
       accessible
-      accessibilityLabel="Loading"
+      accessibilityLabel={w.briefingLoading}
       style={[StyleSheet.absoluteFill, styles.veil, veilStyle]}
     >
       <View style={styles.ring}>

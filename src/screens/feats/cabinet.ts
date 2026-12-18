@@ -1,6 +1,7 @@
 // What the Feats screen's two levels show (docs/design-system-feats.md, Feats screen, A family's page): the tile of each family, Latest, a family's page and the search results grouped by family. Pure, so a test
 // reads it. Each family has a count of its own feats earned and a meter; nothing here adds the families together or gives a percentage as text (docs/brief.md, Feats).
 import { TIERS, type Feat, type Tier } from "../../campaign/feats/catalogue";
+import { wordsNow, type Words } from "../../ui/words";
 import { featMatches, isSearching } from "./search";
 import type { ShowOption } from "./words";
 
@@ -70,10 +71,10 @@ export function familyPage(catalogue: readonly Feat[], tier: Tier, show: ShowOpt
 export type ResultGroup = { tier: Tier; cells: FamilyCell[] };
 
 /** The feats a query finds in every family, grouped by family in the catalogue's order; a family with no match is left out, and a query with no word finds none. */
-export function resultGroups(catalogue: readonly Feat[], query: string, earnedAt: ReadonlyMap<string, number>): ResultGroup[] {
+export function resultGroups(catalogue: readonly Feat[], query: string, earnedAt: ReadonlyMap<string, number>, w: Words = wordsNow()): ResultGroup[] {
   if (!isSearching(query)) return [];
   return TIERS.flatMap((tier) => {
-    const cells = cellsOf(featsOf(catalogue, tier).filter((feat) => featMatches(feat, query)), earnedAt);
+    const cells = cellsOf(featsOf(catalogue, tier).filter((feat) => featMatches(feat, query, w)), earnedAt);
     return cells.length > 0 ? [{ tier, cells }] : [];
   });
 }

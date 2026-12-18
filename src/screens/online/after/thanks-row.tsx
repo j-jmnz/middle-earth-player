@@ -7,27 +7,29 @@ import { Label, Section } from "../../kit/chrome";
 import { Text } from "../../../ui/text";
 import { useUiScale } from "../../../ui/ui-scale";
 import { useTableTokens } from "../../../ui/use-table-tokens";
-import { THANKS_GROUP, THANKS_WORDS, thankNote, thankSent, thankTitle, thankedYou } from "./words";
+import { thanksWords, thankNote, thankSent, thankTitle, thankedYou } from "./words";
+import { useWords } from "../../../ui/words";
 
 export function ThanksRow({ name, sent, received, onThank }: { name: string; sent: Thanks | null; received: Thanks | null; onThank: (say: Thanks) => void }) {
+  const w = useWords();
   const t = useTableTokens();
   const s = useUiScale();
   return (
     <View testID="online-thanks">
-      <Section title={thankTitle(name)} className="mt-8" />
+      <Section title={thankTitle(name, w)} className="mt-8" />
       {sent === null ? (
         <>
-          <View testID="online-thanks-choices" accessibilityRole="toolbar" accessibilityLabel={THANKS_GROUP} className="flex-row flex-wrap" style={{ gap: 8 * s }}>
+          <View testID="online-thanks-choices" accessibilityRole="toolbar" accessibilityLabel={w.onAfThanksGroup} className="flex-row flex-wrap" style={{ gap: 8 * s }}>
             {THANKS.map((say) => (
               <Pressable key={say} testID={`online-thanks-${say}`} accessibilityRole="button" onPress={() => onThank(say)} hitSlop={{ top: 4 * s, bottom: 4 * s }} style={{ minHeight: 44 * s, borderRadius: 22 * s, paddingHorizontal: 16 * s, justifyContent: "center", backgroundColor: t.raised }}>
                 <Text className="text-label" style={{ color: t.bone }}>
-                  {THANKS_WORDS[say]}
+                  {thanksWords(w)[say]}
                 </Text>
               </Pressable>
             ))}
           </View>
           <Label tone="muted" className="mt-2" testID="online-thanks-note">
-            {thankNote(name)}
+            {thankNote(name, w)}
           </Label>
         </>
       ) : (

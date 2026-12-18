@@ -1,7 +1,8 @@
 // What Settings, Updates says (docs/design-system.md, Updates for installed apps): the line under the version, from the installer's state, the release check's answer and the clock. Pure.
 import type { InstallState } from "../../ui/update/install";
 import type { ManualCheck } from "../../ui/update/offer";
-import { checkedWhen, installLine, UPDATES_DEV, UPDATES_NO_INSTALL } from "../update/words";
+import { checkedWhen, installLine } from "../update/words";
+import { wordsNow, type Words } from "../../ui/words";
 
 export type UpdatesInputs = {
   install: Pick<InstallState, "phase" | "inApp" | "answeredAt">;
@@ -17,15 +18,15 @@ export type UpdatesInputs = {
 };
 
 /** The line under "Version 1.5.0". */
-export function updatesLine(input: UpdatesInputs): string {
+export function updatesLine(input: UpdatesInputs, w: Words = wordsNow()): string {
   const { install, manual, offer, checks, checkedAt, now } = input;
   // What the installer is doing, or has found, comes first: the player is waiting on it.
-  if (install.inApp && (install.phase === "checking" || install.phase === "downloading" || install.phase === "ready" || install.phase === "failed")) return installLine(install, now);
-  if (manual === "checking") return "Asking the project's server…";
-  if (offer !== null) return `Version ${offer} is available.`;
-  if (manual === "failed" && !install.inApp) return "The project's server did not answer. Try again later.";
+  if (install.inApp && (install.phase === "checking" || install.phase === "downloading" || install.phase === "ready" || install.phase === "failed")) return installLine(install, now, w);
+  if (manual === "checking") return w.updAskingServer;
+  if (offer !== null) return w.updVersionAvailable({ version: offer });
+  if (manual === "failed" && !install.inApp) return w.updServerDidNotAnswer;
   const at = install.answeredAt ?? checkedAt;
-  if (at !== null) return `Up to date · checked ${checkedWhen(at, now)}`;
-  if (!checks && !install.inApp) return UPDATES_DEV;
-  return install.inApp ? installLine(install, now) : manual === "answered" ? "Up to date · checked today" : UPDATES_NO_INSTALL;
+  if (at !== null) return w.updUpToDate({ when: checkedWhen(at, now, w) });
+  if (!checks && !install.inApp) return w.updUpdatesDev;
+  return install.inApp ? installLine(install, now, w) : manual === "answered" ? w.updUpToDateToday : w.updUpdatesNoInstall;
 }

@@ -4,6 +4,7 @@ import { useWindowDimensions, ScrollView, View } from "react-native";
 
 import { newId } from "../collection/collections";
 import { useReduceMotion } from "../../ui/motion-run";
+import { useWords } from "../../ui/words";
 import { PaperSheet, PrimaryButton } from "../kit/chrome";
 import { NameField } from "../kit/name-field";
 import { SheetModal } from "../kit/sheet-modal";
@@ -14,6 +15,7 @@ import { listOfDeck } from "./deck-lists";
 import { deckListsStore, useDeckLists } from "./deck-lists-store";
 
 export function MoveToListSheet({ deck, onDismiss }: { deck: { id: string; name: string } | null; onDismiss: () => void }) {
+  const w = useWords();
   const reduceMotion = useReduceMotion();
   const { height } = useWindowDimensions();
   const lists = useDeckLists();
@@ -22,7 +24,7 @@ export function MoveToListSheet({ deck, onDismiss }: { deck: { id: string; name:
     if (!deck) return;
     deckListsStore.getState().move(deck.id, list);
     onDismiss();
-    showToast(name ? `Moved ${deck.name} to ${name}` : `${deck.name} is in no list`);
+    showToast(name ? w.dlsMoved({ deck: deck.name, list: name }) : w.dlsInNoList({ deck: deck.name }));
   }
   function add(name: string): void {
     if (!deck) return;
@@ -32,21 +34,21 @@ export function MoveToListSheet({ deck, onDismiss }: { deck: { id: string; name:
     move(id, name);
   }
   return (
-    <SheetModal visible={deck != null} animationType={filterSheetAnimation(reduceMotion)} onRequestClose={onDismiss} scrimLabel="Close">
-      <PaperSheet title={deck ? `Move ${deck.name}` : "Move"}>
+    <SheetModal visible={deck != null} animationType={filterSheetAnimation(reduceMotion)} onRequestClose={onDismiss} scrimLabel={w.dlsMoveClose}>
+      <PaperSheet title={deck ? w.dlsMoveName({ deck: deck.name }) : w.dlsMove}>
         <ScrollView style={{ maxHeight: height * 0.62 }} keyboardShouldPersistTaps="handled">
-          <View className="flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel="Deck list">
-            <PaperChip testID="move-to-list-none" label="No list" selected={current == null} onPress={() => move(null, null)} />
+          <View className="flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel={w.dlsDeckList}>
+            <PaperChip testID="move-to-list-none" label={w.dlsNoList} selected={current == null} onPress={() => move(null, null)} />
             {lists.map((list) => (
               <PaperChip key={list.id} testID={`move-to-list-${list.id}`} label={list.name} selected={current === list.id} onPress={() => move(list.id, list.name)} />
             ))}
           </View>
           <View className="mt-2">
-            <NameField label="New list" start="" button="Add" testID="move-to-list-new" onName={add} />
+            <NameField label={w.dlsNewList} start="" button={w.dlsAdd} testID="move-to-list-new" onName={add} />
           </View>
         </ScrollView>
         <View className="mt-4">
-          <PrimaryButton testID="move-to-list-done" label="Done" surface="paper" onPress={onDismiss} />
+          <PrimaryButton testID="move-to-list-done" label={w.dlsDone} surface="paper" onPress={onDismiss} />
         </View>
       </PaperSheet>
     </SheetModal>

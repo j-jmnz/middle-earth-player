@@ -12,12 +12,12 @@ import { showToast } from "../kit/toast";
 import { copyText } from "../table/clipboard";
 import { Text } from "../../ui/text";
 import { inviteOrigin } from "./invite-origin";
-import { COPY_LINK, HIDE_CODE, INVITE_NOTE, INVITE_TITLE, LINK_TITLE, SHARE_INVITE, SHOW_CODE, inviteMessage, inviteSentence } from "./invite/words";
+import { inviteMessage, inviteSentence } from "./invite/words";
 import { ShortCodePanel } from "./invite/short-code-panel";
-import { LINK_COPIED, LINK_NOT_COPIED } from "./words";
+import { wordsNow, useWords } from "../../ui/words";
 
 async function copy(link: string): Promise<void> {
-  showToast((await copyText(link)) ? LINK_COPIED : LINK_NOT_COPIED);
+  showToast((await copyText(link)) ? wordsNow().onLinkCopied : wordsNow().onLinkNotCopied);
 }
 
 async function share(message: string, link: string): Promise<void> {
@@ -33,6 +33,7 @@ export type InviteFacts = { hostName: string; scenario: string; difficulty: stri
 
 /** `taken`: the second seat holds a player. `primary`: Share the invite is the screen's primary (the bar's I'm ready is not one). */
 export function InvitePanel({ code, facts, taken, primary }: { code: string; facts: InviteFacts; taken: boolean; primary: boolean }) {
+  const w = useWords();
   const link = inviteLink(inviteOrigin(), code);
   const [showing, setShowing] = useState(false);
   // The code opens under the buttons, maybe below the fold: the screen scrolls it into view when it shows and again when its size changes (the code arrives).
@@ -40,13 +41,13 @@ export function InvitePanel({ code, facts, taken, primary }: { code: string; fac
   const codeBox = useRef<ViewHandle>(null);
   return (
     <View testID="online-invite" className="mt-5">
-      <Section title={taken ? LINK_TITLE : INVITE_TITLE} />
+      <Section title={taken ? w.onInLinkTitle : w.onInInviteTitle} />
       {taken ? null : (
         <>
-          <BodyText tone="muted">{INVITE_NOTE}</BodyText>
+          <BodyText tone="muted">{w.onInInviteNote}</BodyText>
           <Panel className="mt-3" testID="online-invite-message">
             <Text selectable testID="online-invite-sentence" className="text-body text-bone">
-              {inviteSentence(facts.hostName, facts.scenario, facts.difficulty)}
+              {inviteSentence(facts.hostName, facts.scenario, facts.difficulty, w)}
             </Text>
             <Text selectable testID="online-invite-link" className="mt-1 text-body text-muted">
               {link}
@@ -54,19 +55,19 @@ export function InvitePanel({ code, facts, taken, primary }: { code: string; fac
           </Panel>
           <View className="mt-3">
             {primary ? (
-              <PrimaryButton testID="online-invite-share" label={SHARE_INVITE} onPress={() => void share(inviteMessage(facts.hostName, facts.scenario, facts.difficulty, link), link)} />
+              <PrimaryButton testID="online-invite-share" label={w.onInShareInvite} onPress={() => void share(inviteMessage(facts.hostName, facts.scenario, facts.difficulty, link, w), link)} />
             ) : (
-              <SecondaryButton testID="online-invite-share" label={SHARE_INVITE} onPress={() => void share(inviteMessage(facts.hostName, facts.scenario, facts.difficulty, link), link)} />
+              <SecondaryButton testID="online-invite-share" label={w.onInShareInvite} onPress={() => void share(inviteMessage(facts.hostName, facts.scenario, facts.difficulty, link, w), link)} />
             )}
           </View>
         </>
       )}
       <View className="mt-3 flex-row gap-3">
         <View className="flex-1">
-          <SecondaryButton testID="online-invite-copy" label={COPY_LINK} onPress={() => void copy(link)} />
+          <SecondaryButton testID="online-invite-copy" label={w.onInCopyLink} onPress={() => void copy(link)} />
         </View>
         <View className="flex-1">
-          <SecondaryButton testID="online-invite-code" label={showing ? HIDE_CODE : SHOW_CODE} onPress={() => setShowing((now) => !now)} />
+          <SecondaryButton testID="online-invite-code" label={showing ? w.onInHideCode : w.onInShowCode} onPress={() => setShowing((now) => !now)} />
         </View>
       </View>
       {showing ? (

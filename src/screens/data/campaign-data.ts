@@ -150,7 +150,7 @@ import theScouringOfTheShire from "../../../data/scenarios/the-scouring-of-the-s
 import theNineAreAbroad from "../../../data/scenarios/the-nine-are-abroad.json";
 import theSiegeOfErebor from "../../../data/scenarios/the-siege-of-erebor.json";
 import { printedScenarioName } from "../../campaign/printed-name";
-import { CAMPAIGN_GROUPS, type CampaignGroup } from "../../catalog/campaign-groups";
+import type { CampaignGroup } from "../../catalog/campaign-groups";
 import { campaignDataSchema, parseAnyScenarioData, type AnyScenarioData, type CampaignData } from "../../catalog/scenario-data";
 import { isPublisherId, type PublisherId } from "../../catalog/publishers";
 import type { Source } from "./fan-made";
@@ -169,10 +169,6 @@ const scenarios = new Map<string, AnyScenarioData>();
 export function campaignIds(): readonly string[] {
   return Object.keys(RAW_CAMPAIGNS);
 }
-
-/** Each group's heading on the Scenarios tab (CAMPAIGN_GROUPS: the core set and the cycles, the sagas, the standalone packs), in the groups' order. */
-const GROUP_TITLES: Readonly<Record<CampaignGroup, string>> = { cycle: "Cycles", saga: "Sagas", standalone: "Standalone" };
-export const BOX_GROUPS: readonly { id: CampaignGroup; title: string }[] = CAMPAIGN_GROUPS.map((id) => ({ id, title: GROUP_TITLES[id] }));
 
 /**
  * A box: the scenarios one product prints, as the Scenarios tab lists them and standalone play deals them. `campaignId` is the

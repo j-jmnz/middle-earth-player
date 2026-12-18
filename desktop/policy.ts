@@ -1,5 +1,5 @@
 // What the desktop app may reach and open (docs/architecture.md, Desktop, Policy: the only requests that leave the computer are the RingsDB deck import, the
-// once-a-day update check, the pictures the player downloads and, once a player signed in, the account server and the room server's WebSocket, and the stats server's count signal, game report and totals). Pure, so
+// once-a-day update check, the pictures the player downloads (the site's and the Italian bucket's) and, once a player signed in, the account server and the room server's WebSocket, and the stats server's count signal, game report and totals). Pure, so
 // desktop/policy.test.ts runs it; desktop/main.ts applies it to the session, to navigation, to new windows and to permission requests.
 import { APP_HOST, APP_SCHEME } from "./identity.ts";
 
@@ -121,6 +121,30 @@ export function isOfficialUrl(url: URL): boolean {
 /** Where the page reads a kept official picture, on its own origin (src/screens/images/official/backend.canvaskit.ts, `PICTURES_PATH`, which policy.test.ts holds equal). */
 export const PICTURES_PATH = "/pictures/";
 
+/**
+ * The Italian pictures' one address (src/screens/images/language/files.ts, `ITALIAN_BUCKET`, `languageUrl` and `LANGUAGE_PICTURES_PATH`, which policy.test.ts holds equal): the owner's bucket and an object path of the one form
+ * `<folder>/<code>[A|B].jpg`, the folder being the code without its last three digits. The main process asks it for a listed picture when the player taps Download under Italiano (desktop/fan-made.ts, `languageAddress`).
+ */
+export const LANGUAGE_BUCKET = "https://il-signore-degli-anelli-lcg.s3.eu-north-1.amazonaws.com";
+const LANGUAGE_PATH = /^(\d{2,4})\/(\d{5,7})[AB]?\.jpg$/;
+
+/** Whether a string is an object's path on the bucket in the one form asked. */
+export function isLanguagePath(path: string): boolean {
+  const match = LANGUAGE_PATH.exec(path);
+  return match !== null && match[2]?.slice(0, -3) === match[1];
+}
+
+/** The address of one Italian picture, or null for a path of any other form. */
+export const languageUrl = (path: string): string | null => (isLanguagePath(path) ? `${LANGUAGE_BUCKET}/${path}` : null);
+
+/** Whether `url` is exactly the address of an Italian picture: https on the bucket's host, no port, credentials, query or fragment. */
+export function isLanguageUrl(url: URL): boolean {
+  return url.protocol === "https:" && url.hostname === new URL(LANGUAGE_BUCKET).hostname && url.port === "" && url.username === "" && url.password === "" && url.search === "" && url.hash === "" && url.pathname.startsWith("/") && isLanguagePath(url.pathname.slice(1));
+}
+
+/** Where the page reads a kept Italian picture, on its own origin (src/screens/images/language/files.ts, `LANGUAGE_PICTURES_PATH`, which policy.test.ts holds equal). */
+export const LANGUAGE_PICTURES_PATH = "/pictures-it/";
+
 /** The development server `pnpm desktop dev` loads; allowed only then. */
 export const DEV_ORIGIN = "http://localhost:8081";
 
@@ -149,7 +173,7 @@ function isApp(url: URL): boolean {
   return url.protocol === `${APP_SCHEME}:` && url.host === APP_HOST && url.username === "" && url.password === "";
 }
 
-/** Whether a request may go out: the bundle, a data or blob URL (no network), a RingsDB deck endpoint, the update check, one fan-made or official picture's address, a call of the account server's API, one socket of the room server, one of the stats server's three, and in development the Metro server. */
+/** Whether a request may go out: the bundle, a data or blob URL (no network), a RingsDB deck endpoint, the update check, one fan-made, official or Italian picture's address, a call of the account server's API, one socket of the room server, one of the stats server's three, and in development the Metro server. */
 export function allowRequest(url: string, dev: boolean): boolean {
   const parsed = parse(url);
   if (parsed === null) return false;
@@ -158,7 +182,7 @@ export function allowRequest(url: string, dev: boolean): boolean {
   if (dev && (parsed.origin === DEV_ORIGIN || parsed.origin === DEV_ORIGIN.replace("http:", "ws:"))) return true;
   if (isRoomSocketUrl(parsed)) return true;
   if (parsed.protocol !== "https:" || parsed.username !== "" || parsed.password !== "") return false;
-  return parsed.href === LATEST_RELEASE_URL || RINGSDB_PATHS.some((prefix) => parsed.href.startsWith(prefix)) || isFanMadeUrl(parsed) || isOfficialUrl(parsed) || isUpdateUrl(parsed) || isAccountApiUrl(parsed) || isStatsApiUrl(parsed);
+  return parsed.href === LATEST_RELEASE_URL || RINGSDB_PATHS.some((prefix) => parsed.href.startsWith(prefix)) || isFanMadeUrl(parsed) || isOfficialUrl(parsed) || isLanguageUrl(parsed) || isUpdateUrl(parsed) || isAccountApiUrl(parsed) || isStatsApiUrl(parsed);
 }
 
 /** Whether the window may navigate to a URL: only within the app's origin (and the dev server in development). */

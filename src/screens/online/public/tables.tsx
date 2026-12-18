@@ -30,15 +30,15 @@ import { finishInviteReturn } from "../return";
 import { TellOpenSwitch } from "../tell/switch";
 import { usePublicList } from "./use-list";
 import { YourTables } from "./your-tables";
-import { CLEAR_ALL, EMPTY_BODY, EMPTY_NOTE, EMPTY_TITLE, FILTERS_KEPT, NO_MATCH_TITLE, OPEN_LIKE_THIS, OPEN_PUBLIC, PUBLIC_BETA, PUBLIC_FAILED, PUBLIC_RETRY, PUBLIC_TITLE, SIGN_IN_FOR_PUBLIC, TAB_ALL, TAB_JOIN, TAB_PLAY, YOUR_TABLES, filtersButton, inPlayHead, matchLine, noMatchBody, removeFilterHint } from "./words";
-import { SIGN_IN_BUTTON } from "../words";
+import { filtersButton, inPlayHead, matchLine, noMatchBody, removeFilterHint } from "./words";
 import { RingLoader } from "../../kit/ring-loader";
+import { useWords, type Words } from "../../../ui/words";
 
 const KEY = "online-lobby-filters";
-const TABS: readonly { id: StateTab; label: string }[] = [
-  { id: "join", label: TAB_JOIN },
-  { id: "all", label: TAB_ALL },
-  { id: "play", label: TAB_PLAY },
+const tabsOf = (w: Words): readonly { id: StateTab; label: string }[] => [
+  { id: "join", label: w.onPubTabJoin },
+  { id: "all", label: w.onPubTabAll },
+  { id: "play", label: w.onPubTabPlay },
 ];
 
 const numberOf = (scenarioId: string): number | null => {
@@ -47,6 +47,7 @@ const numberOf = (scenarioId: string): number | null => {
 };
 
 export function PublicTablesScreen() {
+  const w = useWords();
   const router = useRouter();
   const { size } = useSizeClass();
   const wide = size !== "compact";
@@ -74,7 +75,7 @@ export function PublicTablesScreen() {
   const rows = useMemo(() => drawnRows(list.rows, filters, context), [list.rows, filters, context]);
   const inTab = useMemo(() => inTabOf(tables, filters), [tables, filters]);
   const waiting = useMemo(() => tables.filter((table) => table.state === "open").length, [tables]);
-  const chips = chipsOf(filters, scenarioName);
+  const chips = chipsOf(filters, scenarioName, w);
   const scenarios = useMemo(() => [...new Set(tables.map((table) => table.scenarioId))].map((id) => ({ id, name: scenarioName(id) })), [tables]);
   // The empty state holds its own Open a public table, so the bar does not repeat it.
   const failedEmpty = signedIn && failedWithNoList(list.status, list.rows);
@@ -104,20 +105,20 @@ export function PublicTablesScreen() {
     <View>
       <View className="mt-2 flex-row items-start justify-between gap-3">
         <View className="flex-1 flex-row flex-wrap items-center gap-3">
-          <ScreenTitle>{PUBLIC_TITLE}</ScreenTitle>
-          <Chip testID="public-beta" label={PUBLIC_BETA} tone="accent" />
+          <ScreenTitle>{w.onPubPublicTitle}</ScreenTitle>
+          <Chip testID="public-beta" label={w.onPubPublicBeta} tone="accent" />
         </View>
-        {wide && !emptyList ? <SecondaryButton testID="public-open" label={OPEN_PUBLIC} onPress={() => open(false)} /> : null}
+        {wide && !emptyList ? <SecondaryButton testID="public-open" label={w.onPubOpenPublic} onPress={() => open(false)} /> : null}
       </View>
       <View className="mt-4 flex-row flex-wrap gap-2">
-        {TABS.map((tab) => (
+        {tabsOf(w).map((tab) => (
           <ToggleChip key={tab.id} testID={`public-tab-${tab.id}`} label={tab.label} selected={filters.tab === tab.id} onPress={() => change({ ...filters, tab: tab.id })} />
         ))}
       </View>
       <View className="mt-3 flex-row flex-wrap items-center gap-2">
-        <ToggleChip testID="public-filters-open" label={filtersButton(chips.length)} selected={chips.length > 0} onPress={() => setSheet("filters")} />
+        <ToggleChip testID="public-filters-open" label={filtersButton(chips.length, w)} selected={chips.length > 0} onPress={() => setSheet("filters")} />
         {chips.map((chip) => (
-          <Pressable key={chip.id} testID={`public-chip-${chip.id}`} accessibilityRole="button" accessibilityLabel={chip.label} accessibilityHint={removeFilterHint(chip.label)} onPress={() => change(chip.cleared)} className="min-h-[44px] flex-row items-center gap-2 rounded-control border border-accent px-3">
+          <Pressable key={chip.id} testID={`public-chip-${chip.id}`} accessibilityRole="button" accessibilityLabel={chip.label} accessibilityHint={removeFilterHint(chip.label, w)} onPress={() => change(chip.cleared)} className="min-h-[44px] flex-row items-center gap-2 rounded-control border border-accent px-3">
             <Text className="text-label text-bone">{chip.label}</Text>
             <Text className="text-label text-muted">×</Text>
           </Pressable>
@@ -131,16 +132,16 @@ export function PublicTablesScreen() {
     body = (
       <View className="mt-6 gap-3">
         <BodyText tone="muted" testID="public-signed-out">
-          {SIGN_IN_FOR_PUBLIC}
+          {w.onPubSignInForPublic}
         </BodyText>
         {saidReturn ? <BodyText tone="danger">{saidReturn}</BodyText> : null}
-        <PrimaryButton testID="public-sign-in" label={SIGN_IN_BUTTON} onPress={() => setSheet("sign-in")} />
+        <PrimaryButton testID="public-sign-in" label={w.onSignInButton} onPress={() => setSheet("sign-in")} />
       </View>
     );
   } else if (list.status === "loading") {
     body = (
       <View testID="public-loading" className="mt-8">
-        <RingLoader label="Loading the open tables" />
+        <RingLoader label={w.onPubLoadingOpen} />
       </View>
     );
   } else if (failedWithNoList(list.status, list.rows)) {
@@ -148,10 +149,10 @@ export function PublicTablesScreen() {
     body = (
       <View className="mt-4 gap-3" testID="public-failed-body">
         <Label tone="danger" testID="public-failed">
-          {PUBLIC_FAILED}
+          {w.onPubPublicFailed}
         </Label>
-        <PrimaryButton testID="public-retry" label={PUBLIC_RETRY} onPress={list.refresh} />
-        <SecondaryButton testID="public-failed-open" label={OPEN_PUBLIC} onPress={() => open(false)} />
+        <PrimaryButton testID="public-retry" label={w.onPubPublicRetry} onPress={list.refresh} />
+        <SecondaryButton testID="public-failed-open" label={w.onPubOpenPublic} onPress={() => open(false)} />
       </View>
     );
   } else if (inTab.length === 0 && chips.length === 0) {
@@ -159,14 +160,14 @@ export function PublicTablesScreen() {
     body = (
       <View className="mt-4 gap-3" testID="public-empty">
         <View className="gap-2 rounded-container p-4" style={rowSurface(false, t)}>
-          <Text className="font-display text-title text-bone">{EMPTY_TITLE}</Text>
-          <BodyText tone="muted">{EMPTY_BODY}</BodyText>
+          <Text className="font-display text-title text-bone">{w.onPubEmptyTitle}</Text>
+          <BodyText tone="muted">{w.onPubEmptyBody}</BodyText>
           <TellOpenSwitch testID="public-tell-open" />
-          <PrimaryButton testID="public-empty-open" label={OPEN_PUBLIC} onPress={() => open(false)} />
+          <PrimaryButton testID="public-empty-open" label={w.onPubOpenPublic} onPress={() => open(false)} />
         </View>
         {filters.tab === "join" && playing.length > 0 ? (
           <View testID="public-in-play">
-            <Section title={inPlayHead(playing.length)} />
+            <Section title={inPlayHead(playing.length, w)} />
             {drawnRows(list.rows, { ...filters, tab: "play" }, context).map((row) => (
               <View key={row.table.code} className="mb-2">
                 <PublicRow row={row} facts={factsOf(row.table)} now={list.now} engine={ENGINE_VERSION} selected={false} onSelect={null} onJoin={() => join(row.table.code, row.table.state === "playing")} />
@@ -174,20 +175,20 @@ export function PublicTablesScreen() {
             ))}
           </View>
         ) : null}
-        <Section title={YOUR_TABLES} />
+        <Section title={w.onPubYourTables} />
         <YourTables io={io} />
-        <Label tone="muted">{EMPTY_NOTE}</Label>
+        <Label tone="muted">{w.onPubEmptyNote}</Label>
       </View>
     );
   } else if (rows.length === 0) {
     body = (
       <View className="mt-4 gap-2" testID="public-no-match">
-        <Text className="font-display text-title text-bone">{NO_MATCH_TITLE}</Text>
-        <BodyText tone="muted">{noMatchBody(waiting)}</BodyText>
-        <SecondaryButton testID="public-clear" label={CLEAR_ALL} onPress={() => change(clearedFilters(filters))} />
-        <PrimaryButton testID="public-open-like" label={OPEN_LIKE_THIS} onPress={() => open(true)} />
+        <Text className="font-display text-title text-bone">{w.onPubNoMatchTitle}</Text>
+        <BodyText tone="muted">{noMatchBody(waiting, w)}</BodyText>
+        <SecondaryButton testID="public-clear" label={w.onPubClearAll} onPress={() => change(clearedFilters(filters))} />
+        <PrimaryButton testID="public-open-like" label={w.onPubOpenLikeThis} onPress={() => open(true)} />
         <Label tone="muted" className="mt-2">
-          {FILTERS_KEPT}
+          {w.onPubFiltersKept}
         </Label>
       </View>
     );
@@ -197,14 +198,14 @@ export function PublicTablesScreen() {
         {chips.length > 0 ? (
           <View className="mb-1 flex-row flex-wrap items-center gap-3">
             <Label tone="muted" testID="public-match-line">
-              {matchLine(rows.length, inTab.length)}
+              {matchLine(rows.length, inTab.length, w)}
             </Label>
-            {wide ? <TextButton testID="public-clear-all" label={CLEAR_ALL} tone="accent" onPress={() => change(clearedFilters(filters))} /> : null}
+            {wide ? <TextButton testID="public-clear-all" label={w.onPubClearAll} tone="accent" onPress={() => change(clearedFilters(filters))} /> : null}
           </View>
         ) : null}
         {list.status === "failed" ? (
           <Label tone="danger" testID="public-failed">
-            {PUBLIC_FAILED}
+            {w.onPubPublicFailed}
           </Label>
         ) : null}
         {rows.map((row) => (
@@ -250,7 +251,7 @@ export function PublicTablesScreen() {
       </ScreenScroll>
       {emptyList ? null : (
         <ActionBar>
-          <SecondaryButton testID="public-open" label={OPEN_PUBLIC} onPress={() => open(false)} />
+          <SecondaryButton testID="public-open" label={w.onPubOpenPublic} onPress={() => open(false)} />
         </ActionBar>
       )}
       {sheets}

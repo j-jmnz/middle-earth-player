@@ -19,6 +19,7 @@ import { withAlphaHex } from "../../ui/tokens.ts";
 import { capLines, touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { Text } from "../../ui/text.tsx";
+import { useWords } from "../../ui/words/index.ts";
 
 /**
  * Which corners the parchment rounds: "top" for a sheet that rises from the bottom edge, "all" for one that floats centred on a wide
@@ -145,6 +146,7 @@ export function Tile({
   reader?: { role: AccessibilityRole; checks: boolean; name?: string; value?: { min: number; max: number; now: number; text: string }; onStep?: (delta: 1 | -1) => void };
 }) {
   const t = useTableTokens();
+  const w = useWords();
   const s = useUiScale();
   const night = surface === "night";
   const ring = useFocusRing(!night);
@@ -155,7 +157,7 @@ export function Tile({
   const onStep = reader?.onStep;
   const actions = mergeA11yActions(
     onStep ? { accessibilityActions: STEP_ACTIONS, onAccessibilityAction: (event) => onStep(event.nativeEvent.actionName === "increment" ? 1 : -1) } : null,
-    onLongPress ? longPressA11y("Show card", onLongPress) : null,
+    onLongPress ? longPressA11y(w.a11yShowCard, onLongPress, w) : null,
   );
   const numbers = stats.length > 0 || trailing != null ? (
     <View className="flex-row flex-wrap items-center gap-2">

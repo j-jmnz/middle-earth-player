@@ -6,15 +6,16 @@ import { formatShortCode } from "../../../campaign/online/protocol";
 import { BodyText, Label, Panel } from "../../kit/chrome";
 import { Text } from "../../../ui/text";
 import { useOnlineAccount } from "../use-account";
-import { CODE_NOTE, CODE_TITLE, CODE_WAITING } from "./words";
 import { useShortCode } from "./use-short-code";
+import { useWords } from "../../../ui/words";
 
 export function ShortCodePanel({ code }: { code: string }) {
+  const w = useWords();
   const { io } = useOnlineAccount();
   const short = useShortCode(io, code);
   return (
     <Panel className="mt-3" unfilled testID="online-short-code-panel">
-      <Label>{CODE_TITLE}</Label>
+      <Label>{w.onInCodeTitle}</Label>
       <View className="mt-2 items-center">
         {short.kind === "ready" ? (
           <Text selectable accessibilityLabel={[...short.code].join(" ")} testID="online-short-code" className="font-display text-display text-bone" style={{ letterSpacing: 4 }}>
@@ -22,12 +23,12 @@ export function ShortCodePanel({ code }: { code: string }) {
           </Text>
         ) : (
           <Text testID="online-short-code-wait" className="text-body text-muted">
-            {CODE_WAITING}
+            {w.onInCodeWaiting}
           </Text>
         )}
       </View>
       <BodyText tone="muted" className="mt-3" testID="online-short-code-note">
-        {CODE_NOTE}
+        {w.onInCodeNote}
       </BodyText>
     </Panel>
   );

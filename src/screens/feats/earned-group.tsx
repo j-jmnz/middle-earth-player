@@ -11,6 +11,7 @@ import type { RunRecord } from "../../campaign/runs";
 import { announce } from "../../ui/announce";
 import { tickSent } from "../../ui/haptics";
 import { tableSettings } from "../../ui/table-settings";
+import { useWords, wordsNow } from "../../ui/words";
 import { useDatabases } from "../data/databases";
 import { firstTelling, getFeatNews, newFeatsOf, subscribeFeatNews } from "../data/feat-news";
 import { listFeats, type PendingRun } from "../data/feat-store";
@@ -22,7 +23,7 @@ import { readMoved, type Moved } from "./read";
 import { FeatRow } from "./rows";
 import { FeatSheet } from "./sheet";
 import type { SheetModel } from "./sheet-model";
-import { groupAnnouncement, movedLine } from "./words";
+import { featName, groupAnnouncement, movedLine } from "./words";
 
 const NONE: readonly string[] = [];
 
@@ -43,6 +44,7 @@ const landedOf = (runId: string | null): boolean => runId != null && getFeatNews
  */
 // `kept`: a game reopened from History passes the feats its run earned (feat-store.ts, featsOfRun). They are shown as they are, with no haptic, no announcement and no progress line: the game is not new.
 export function FeatsEarned({ runId, pending, onOpenHistory, kept = null }: { runId: string | null; pending: () => PendingRun | null; onOpenHistory: (history: { refId: string; kind: RunRecord["kind"] }) => void; kept?: readonly string[] | null }) {
+  const w = useWords();
   const { catalog, user } = useDatabases();
   const setting = useStore(tableSettings, (state) => state.settings.feats);
   const progressOn = useStore(tableSettings, (state) => state.settings.featsProgress);
@@ -60,12 +62,12 @@ export function FeatsEarned({ runId, pending, onOpenHistory, kept = null }: { ru
   const feats = ids.flatMap((id) => FEAT_BY_ID.get(id) ?? []);
 
   // The one haptic and the one announcement, the first time the group is shown for the game: not again on a re-render, a return to the screen (Activity runs the effect again) or a change of setting.
-  const names = feats.map((feat) => feat.name).join("\u0000");
+  const names = feats.map((feat) => featName(feat, w)).join("\u0000");
   useEffect(() => {
     if (!shown || runId == null || names === "" || kept != null) return;
     if (!firstTelling(runId)) return;
     tickSent();
-    announce(groupAnnouncement(names.split("\u0000")));
+    announce(groupAnnouncement(names.split("\u0000"), wordsNow()));
   }, [shown, runId, names, kept]);
 
   // What the game moved, once its facts have landed and while Progress is on. The judge runs after a paint, not in the frame that shows the group.
@@ -89,7 +91,7 @@ export function FeatsEarned({ runId, pending, onOpenHistory, kept = null }: { ru
     <View testID="feats-earned-group" className="mt-8">
       {feats.length > 0 ? (
         <>
-          <Section title="Feats earned" testID="feats-earned" />
+          <Section title={w.ftEarnedHead} testID="feats-earned" />
           <View className="gap-1.5 pt-1">
             {feats.map((feat) => (
               <FeatRow key={feat.id} feat={feat} onPress={() => open(feat)} />
@@ -99,7 +101,7 @@ export function FeatsEarned({ runId, pending, onOpenHistory, kept = null }: { ru
       ) : null}
       {line.length > 0 ? (
         <Label className="mt-2" testID="feats-progress-line">
-          {line.map((one) => movedLine(one.feat, one.progress)).join(" · ")}
+          {line.map((one) => movedLine(one.feat, one.progress, w)).join(" · ")}
         </Label>
       ) : null}
       {sheet ? (

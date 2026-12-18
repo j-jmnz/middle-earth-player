@@ -14,6 +14,7 @@ import type { TableTokens } from "../../../ui/tokens.ts";
 import { touch, useUiScale } from "../../../ui/ui-scale.ts";
 import { useTableTokens } from "../../../ui/use-table-tokens.ts";
 import { Text } from "../../../ui/text.tsx";
+import { useWords } from "../../../ui/words/index.ts";
 
 const GAP = 6;
 // The popover frame's padding on both sides of its content (popover-frame.tsx).
@@ -23,11 +24,12 @@ const toneOf = (t: TableTokens) => ({ guide: t.bone, note: t.muted, unavailable:
 export function LinesPopover({ open, top, words, commandWidth, insetRight, onClose }: { open: boolean; top: number | null; words: DockWords; commandWidth: number; insetRight: number; onClose: () => void }) {
   const screen = useWindowDimensions();
   const t = useTableTokens();
+  const w = useWords();
   const s = useUiScale();
   const close = useRef<PressableRef>(null);
   const at = top ?? 0;
   const { width, maxHeight } = linesPlace({ screenWidth: screen.width, screenHeight: screen.height, commandWidth, insetLeft: 0, insetRight, top: at }, s);
-  const lines = dockLines({ guide: words.guide, note: words.note, unavailable: words.unavailable });
+  const lines = dockLines({ guide: words.guide, note: words.note, unavailable: words.unavailable }, w);
   const tones = toneOf(t);
   const all = lines.first ? [lines.first, ...lines.rest] : [];
   // A dense dock's result and refusal are fixed slots (table-dock.tsx): a cut one is whole here.
@@ -39,7 +41,7 @@ export function LinesPopover({ open, top, words, commandWidth, insetRight, onClo
       width={width}
       origin="100% 0%"
       ids={{ layer: "dock-more-lines-layer", scrim: "dock-more-lines-scrim", popover: "dock-more-lines" }}
-      closeLabel="Close the notes"
+      closeLabel={w.a11yCloseNotes}
       focusRef={close}
       onClose={onClose}
     >

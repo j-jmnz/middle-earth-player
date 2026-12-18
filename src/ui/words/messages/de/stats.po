@@ -1,0 +1,173 @@
+# The stats area's German words (the community statistics sheet).
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "stSheetShare"
+msgstr "Meine Spiele teilen"
+
+#. js-lingui-explicit-id
+msgid "stSheetLater"
+msgstr "Nicht jetzt"
+
+#. js-lingui-explicit-id
+msgid "stSheetClose"
+msgstr "Schließen und nichts teilen"
+
+#. js-lingui-explicit-id
+msgid "stSignalTitle"
+msgstr "Spielerzahl"
+
+#. js-lingui-explicit-id
+msgid "stSignalSwitch"
+msgstr "Das tägliche „In Benutzung“-Signal senden"
+
+#. js-lingui-explicit-id
+msgid "stSignalDetail"
+msgstr "Höchstens einmal am Tag, solange die App offen ist. An, bis du es ausschaltest."
+
+#. js-lingui-explicit-id
+msgid "stSignalSent"
+msgstr "Was gesendet wird"
+
+#. js-lingui-explicit-id
+msgid "stGamesTitle"
+msgstr "Community-Statistiken"
+
+#. js-lingui-explicit-id
+msgid "stGamesSwitch"
+msgstr "Meine beendeten Spiele teilen"
+
+#. js-lingui-explicit-id
+msgid "stGamesDetail"
+msgstr "Aus, bis du es einschaltest. Jedes beendete Spiel wird einmal gesendet, kurz nachdem es endet."
+
+#. js-lingui-explicit-id
+msgid "stGamesSent"
+msgstr "Was für jedes Spiel gesendet wird"
+
+#. js-lingui-explicit-id
+msgid "stGamesFinal"
+msgstr "Ein gesendetes Spiel lässt sich nicht löschen. Nichts hält fest, von wem es stammt."
+
+#. js-lingui-explicit-id
+msgid "stOnlineTitle"
+msgstr "Mit einem Online-Spielstand"
+
+#. js-lingui-explicit-id
+msgid "stOnlineLine"
+msgstr "Solange du angemeldet bist, fügt der Server die beendeten Spiele deines Online-Spielstands den Statistiken hinzu. Sie sind nicht mit deinem Konto verknüpft."
+
+#. js-lingui-explicit-id
+msgid "stPolicyLabel"
+msgstr "Datenschutzerklärung lesen"
+
+#. js-lingui-explicit-id
+msgid "stPolicyHint"
+msgstr "Öffnet die Datenschutzerklärung in deinem Browser"
+
+#. js-lingui-explicit-id
+msgid "stCountTitle"
+msgstr "Hilf uns, unsere Spieler zu zählen"
+
+#. js-lingui-explicit-id
+msgid "stCountSentence1"
+msgstr "Die Zahl sagt uns, welche Abenteuer und Funktionen wir als Nächstes bauen."
+
+#. js-lingui-explicit-id
+msgid "stCountSentence2"
+msgstr "Einmal am Tag sendet die App ein „In Benutzung“-Signal. Es enthält keine Kennung und nichts über deine Spiele. Schalte es in den Einstellungen unter „Community“ aus."
+
+#. js-lingui-explicit-id
+msgid "stGamesPartTitle"
+msgstr "Sieh, wie deine Spiele im Vergleich zu allen anderen abschneiden"
+
+#. js-lingui-explicit-id
+msgid "stGamesSentence1"
+msgstr "Deine beendeten Spiele fließen in die Siegquoten jedes Abenteuers und jedes Helden ein, die alle Spieler sehen."
+
+#. js-lingui-explicit-id
+msgid "stGamesSentence2"
+msgstr "Jedes Spiel sendet sein Abenteuer, die Helden, das Ergebnis, die Runden, die Punkte und die Taten. Nichts verknüpft es mit dir."
+
+#. js-lingui-explicit-id
+msgid "stGamesSentence3"
+msgstr "Ein gesendetes Spiel lässt sich nicht zurückholen."
+
+#. js-lingui-explicit-id
+msgid "stSignalList1"
+msgstr "Ob dies das erste Signal dieses Geräts heute, diese Woche, diesen Monat und überhaupt ist."
+
+#. js-lingui-explicit-id
+msgid "stSignalList2"
+msgstr "Die Art der App (Smartphone, Web oder Desktop) und ihre Version."
+
+#. js-lingui-explicit-id
+msgid "stSignalList3"
+msgstr "Sonst nichts: keine Kennung, kein Name und nichts über deine Spiele."
+
+#. js-lingui-explicit-id
+msgid "stGamesList1"
+msgstr "Das Abenteuer und ob es eine Kampagne oder ein Einzelspiel war."
+
+#. js-lingui-explicit-id
+msgid "stGamesList2"
+msgstr "Die Schwierigkeit und die Modus-Karte."
+
+#. js-lingui-explicit-id
+msgid "stGamesList3"
+msgstr "Die Helden jedes Spielers und ob jedes Deck ein vorgefertigtes war."
+
+#. js-lingui-explicit-id
+msgid "stGamesList4"
+msgstr "Das Ergebnis und wie ein verlorenes Spiel endete: durch die Bedrohung, die Helden, das Abenteuer oder eine Niederlage."
+
+#. js-lingui-explicit-id
+msgid "stGamesList5"
+msgstr "Die Runden, die Punkte und die Bedrohung jedes Spielers am Ende."
+
+#. js-lingui-explicit-id
+msgid "stGamesList6"
+msgstr "Die Spielzeit, auf fünf Minuten gerundet, und der Tag, an dem das Spiel endete. Nie die Uhrzeit."
+
+#. js-lingui-explicit-id
+msgid "stGamesList7"
+msgstr "Die Version der Regeln, nach der das Spiel gespielt wurde."
+
+#. js-lingui-explicit-id
+msgid "stGamesList8"
+msgstr "Wie viele Helden das Spiel zerstört hat und wie oft jeder Gegner zerstört wurde."
+
+#. js-lingui-explicit-id
+msgid "stGamesList9"
+msgstr "Die Taten und gedruckten Errungenschaften, die das Spiel eingebracht hat."
+
+#. js-lingui-explicit-id
+msgid "stGamesList10"
+msgstr "Ein zufälliger Code für das Spiel, damit kein Spiel doppelt gezählt wird. Außerhalb deiner Spielstände bedeutet er nichts."
+
+#. js-lingui-explicit-id
+msgid "stSignalOn"
+msgstr "Spielerzahl an"
+
+#. js-lingui-explicit-id
+msgid "stSignalOff"
+msgstr "Spielerzahl aus"
+
+#. js-lingui-explicit-id
+msgid "stGamesShared"
+msgstr "Spiele geteilt"
+
+#. js-lingui-explicit-id
+msgid "stGamesNotShared"
+msgstr "Spiele nicht geteilt"
+
+#. js-lingui-explicit-id
+msgid "stSummarySignedIn"
+msgstr "{signal} · Spiele aus deinem Online-Spielstand"
+
+#. js-lingui-explicit-id
+msgid "stSummary"
+msgstr "{signal} · {games}"

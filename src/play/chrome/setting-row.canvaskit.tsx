@@ -7,8 +7,8 @@ import type { ComponentProps } from "react";
 import { SettingRow as PhoneSettingRow } from "./setting-row";
 import { releaseChecksOffered } from "../../ui/web/release-checks.ts";
 import { SettingSwitch } from "../../ui/setting-switch.tsx";
-import { SETTING_TITLES } from "./settings-catalog.ts";
-import { WEB_STOPS_LINE } from "./web/stops-words.ts";
+import { settingTitles } from "./settings-catalog.ts";
+import { useWords } from "../../ui/words/index.ts";
 
 export { ChoiceRow, SettingChoice } from "./setting-row";
 
@@ -26,8 +26,9 @@ export function SettingRows({ rows, bare, ...props }: Omit<RowProps, "id" | "bar
 }
 
 export function SettingRow(props: RowProps) {
+  const w = useWords();
   if (props.id === "checkUpdates" && !releaseChecksOffered()) return null;
   // The web has no rail to choose stops on: the row says where the Pauses panel is.
-  if (props.id === "stops") return <SettingSwitch roomy label={SETTING_TITLES.stops} detail={WEB_STOPS_LINE} value={props.settings.stopsOn} onChange={(stopsOn) => props.onChange({ stopsOn })} testID={`${props.testPrefix}-stops`} />;
+  if (props.id === "stops") return <SettingSwitch roomy label={settingTitles(w).stops} detail={w.setLineStopsWeb} value={props.settings.stopsOn} onChange={(stopsOn) => props.onChange({ stopsOn })} testID={`${props.testPrefix}-stops`} />;
   return <PhoneSettingRow {...props} />;
 }

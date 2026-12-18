@@ -1,0 +1,149 @@
+# The deck list's and the RingsDB import's words in German. RingsDB's own setting name (Share my decks) stays English.
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "dlSearch"
+msgstr "Suchen"
+
+#. js-lingui-explicit-id
+msgid "dlStatusAll"
+msgstr "Alle"
+
+#. js-lingui-explicit-id
+msgid "dlStatusReady"
+msgstr "Bereit"
+
+#. js-lingui-explicit-id
+msgid "dlStatusNotReady"
+msgstr "Nicht bereit"
+
+#. js-lingui-explicit-id
+msgid "dlOfficialOnly"
+msgstr "Nur offiziell"
+
+#. js-lingui-explicit-id
+msgid "dlWithFanMade"
+msgstr "Mit Fan-made"
+
+#. js-lingui-explicit-id
+msgid "dlViewCards"
+msgstr "Karten"
+
+#. js-lingui-explicit-id
+msgid "dlViewList"
+msgstr "Liste"
+
+#. js-lingui-explicit-id
+msgid "dlFavourites"
+msgstr "Favoriten"
+
+#. js-lingui-explicit-id
+msgid "dlOtherDecks"
+msgstr "Andere Decks"
+
+#. js-lingui-explicit-id
+msgid "dlShownOf"
+msgstr "{shown} von {total} Decks"
+
+#. js-lingui-explicit-id
+msgid "dlFilterDecks"
+msgstr "Decks filtern"
+
+#. js-lingui-explicit-id
+msgid "dlCloseFilter"
+msgstr "Filter schließen"
+
+#. js-lingui-explicit-id
+msgid "dlThreatAtLeast"
+msgstr "Startbedrohung, mindestens"
+
+#. js-lingui-explicit-id
+msgid "dlThreatAtMost"
+msgstr "Startbedrohung, höchstens"
+
+#. js-lingui-explicit-id
+msgid "dlHeroTrait"
+msgstr "Heldenmerkmal"
+
+#. js-lingui-explicit-id
+msgid "dlAny"
+msgstr "Beliebig"
+
+#. js-lingui-explicit-id
+msgid "dlAppliedOnly"
+msgstr "Nur angewendet"
+
+#. js-lingui-explicit-id
+msgid "dlAppliedOnlyDetail"
+msgstr "Nur Decks, in denen die App jede Karte anwendet"
+
+#. js-lingui-explicit-id
+msgid "dlRingsDbField"
+msgstr "RingsDB-URL oder Decklist-ID"
+
+#. js-lingui-explicit-id
+msgid "dlImporting"
+msgstr "Import von RingsDB …"
+
+#. js-lingui-explicit-id
+msgid "dlImported"
+msgstr "{name} importiert"
+
+#. js-lingui-explicit-id
+msgid "dlImportedDropped"
+msgstr "{name} importiert. {dropped}"
+
+#. js-lingui-explicit-id
+msgid "dlNotRingsDb"
+msgstr "Das ist kein RingsDB-Deck und keine RingsDB-Decklist."
+
+#. js-lingui-explicit-id
+msgid "dlUnreadable"
+msgstr "Diese Decklist konnte nicht gelesen werden."
+
+#. js-lingui-explicit-id
+msgid "dlPrivateDeck"
+msgstr "Dieses Deck ist nicht freigegeben. Der Besitzer muss in den RingsDB-Kontoeinstellungen „Share my decks“ einschalten."
+
+#. js-lingui-explicit-id
+msgid "dlMissingDeck"
+msgstr "RingsDB hat kein Deck mit dieser Nummer."
+
+#. js-lingui-explicit-id
+msgid "dlDeckLimitOne"
+msgstr "Das Deck-Limit ist 1."
+
+#. js-lingui-explicit-id
+msgid "dlNoAnswer"
+msgstr "RingsDB hat nicht geantwortet. Prüfe deine Verbindung und versuche es noch einmal."
+
+#. js-lingui-explicit-id
+msgid "dlCouldntSend"
+msgstr "RingsDB konnte {kind, select, deck {dieses Deck} other {diese Decklist}} nicht senden (Fehler {status}). Versuche es später noch einmal."
+
+#. js-lingui-explicit-id
+msgid "dlNoDecklist"
+msgstr "RingsDB hat keine veröffentlichte Decklist mit dieser Nummer."
+
+#. js-lingui-explicit-id
+msgid "dlWontSend"
+msgstr "RingsDB sendet dieses Deck nicht. Prüfe, ob der Link zu deinem eigenen Deck führt und ob „Share my decks“ in deinen RingsDB-Kontoeinstellungen eingeschaltet und gespeichert ist."
+
+#. js-lingui-explicit-id
+msgid "dlDroppedCount"
+msgstr "{count} {count, plural, one {Karte} other {Karten}} weggelassen."
+
+#. js-lingui-explicit-id
+msgid "dlDroppedNamed"
+msgstr "{list} weggelassen."
+
+#. js-lingui-explicit-id
+msgid "dlDroppedNamedMore"
+msgstr "{list} und {more} weitere {more, plural, one {Karte} other {Karten}} weggelassen."
+
+#. js-lingui-explicit-id
+msgid "dlNotAppliedOf"
+msgstr "{off} von {total} Karten mit Text nicht angewendet"

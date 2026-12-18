@@ -12,12 +12,11 @@ import { copyText } from "../table/clipboard";
 import { openLatestRelease } from "../settings/links";
 import { inviteOrigin } from "../online/invite-origin";
 import { Sheet, useNight } from "../online/sheets";
-import { LINK_NOT_COPIED } from "../online/words";
 import { neededView } from "./needed-view";
 import { updateNow } from "./run";
 import { useInstallPhase, useInstallProgress, useUpdateState } from "./use-update";
 import { UpdateBar } from "./update-bar";
-import { INSTALL_COPIED } from "./words";
+import { useWords } from "../../ui/words";
 
 const WEB = Platform.OS === "web";
 
@@ -26,6 +25,7 @@ const WEB = Platform.OS === "web";
  * Nothing draws while the state asks nothing of the player.
  */
 export function UpdateNeededSheet({ open, onClose, minimum, code }: { open: boolean; onClose: () => void; minimum: Minimum; code: string }) {
+  const w = useWords();
   const link = inviteLink(inviteOrigin(), code);
   const resume = `/online/${code}`;
   const night = useNight();
@@ -35,7 +35,7 @@ export function UpdateNeededSheet({ open, onClose, minimum, code }: { open: bool
   const view = neededView(state, { phase, progress }, WEB);
   if (!open || view === null) return null;
   const copy = async (): Promise<void> => {
-    showToast((await copyText(link)) ? INSTALL_COPIED : LINK_NOT_COPIED);
+    showToast((await copyText(link)) ? w.updInstallCopied : w.onLinkNotCopied);
   };
   const primary = view.kind === "update" ? () => void updateNow(resume) : openLatestRelease;
   return (

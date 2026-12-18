@@ -5,7 +5,8 @@
 import { webAppBuild } from "../nav/webapp";
 import { isHere, noteAbsent } from "./web/here";
 import { getFanMade, setPacked } from "./web/packed";
-import { scanAssets as packed, type ScanAsset } from "./scan-map.ts";
+import { scanAssets as packed, useScan as phoneUseScan, type ScanAsset } from "./scan-map.ts";
+import { useHere } from "./web/here-hooks";
 
 export type { ScanAsset };
 
@@ -23,3 +24,10 @@ const seen: Record<string, ScanAsset> = new Proxy(packed, {
 if (webAppBuild()) setPacked(packed);
 
 export const scanAssets: Record<string, ScanAsset> = webAppBuild() ? seen : packed;
+
+function useScanHere(key: string): ScanAsset | null {
+  useHere(key);
+  return scanAssets[key] ?? null;
+}
+
+export const useScan: typeof phoneUseScan = webAppBuild() ? useScanHere : phoneUseScan;

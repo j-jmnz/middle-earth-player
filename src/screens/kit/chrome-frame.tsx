@@ -32,6 +32,7 @@ import { useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
 import { ThemeContext, useResolvedTheme } from "../../ui/theme";
 import { READING_SCRIM } from "./reading-scrim";
+import { useWords } from "../../ui/words";
 
 // The music waits this long under the win or loss sting, then fades back in (docs/design-system-table.md, Sound).
 const STING_MS = 5000;
@@ -165,7 +166,7 @@ export function FloatingBarShade({ shown, top }: { shown: boolean; top: number }
 export function NavBar({
   onBack,
   backTestID,
-  backLabel = "Back",
+  backLabel,
   title,
   subtitle,
   right,
@@ -181,10 +182,11 @@ export function NavBar({
   wrap?: boolean;
 }) {
   const s = useUiScale();
+  const w = useWords();
   return (
     // box-none: floating over a scrolling page, the bar takes only its buttons' touches, so the rows under its empty middle stay live.
     <View pointerEvents="box-none" className="min-h-14 flex-row items-center justify-between gap-3 py-1">
-      <IconButton chevron testID={backTestID} label={backLabel === "Back" ? "Back" : `Back to ${backLabel}`} onPress={onBack} />
+      <IconButton chevron testID={backTestID} label={backLabel == null || backLabel === w.plBack ? w.plBack : w.a11yBackTo({ name: backLabel })} onPress={onBack} />
       {title ? (
         <View className="flex-1 items-center">
           <Text accessibilityRole="header" numberOfLines={wrap ? 2 : 1} className={wrap ? "text-center font-display text-title text-bone" : "font-display text-title text-bone"}>
@@ -215,7 +217,7 @@ export function ListRow({
   detail,
   onPress,
   onLongPress,
-  longPressLabel = "Show card",
+  longPressLabel,
   testID,
   leading,
   trailing,
@@ -250,8 +252,9 @@ export function ListRow({
   const palette = usePalette();
   const t = useTableTokens();
   const s = useUiScale();
+  const w = useWords();
   // A trailing control of its own (a stepper) is a sibling of the row's press, never inside it.
-  if (trailing != null) return <SplitListRow label={label} detail={detail} onPress={onPress} onLongPress={onLongPress} longPressLabel={longPressLabel} testID={testID} leading={leading} trailing={trailing} detailIcons={detailIcons} selected={selected} />;
+  if (trailing != null) return <SplitListRow label={label} detail={detail} onPress={onPress} onLongPress={onLongPress} longPressLabel={longPressLabel ?? w.a11yShowCard} testID={testID} leading={leading} trailing={trailing} detailIcons={detailIcons} selected={selected} />;
   return (
     <Pressable
       testID={testID}
@@ -260,7 +263,7 @@ export function ListRow({
       accessibilityHint={accessibilityHint}
       accessibilityState={selected == null ? { disabled } : { selected, disabled }}
       disabled={disabled}
-      {...(onLongPress ? longPressA11y(longPressLabel, onLongPress) : null)}
+      {...(onLongPress ? longPressA11y(longPressLabel ?? w.a11yShowCard, onLongPress, w) : null)}
       onPress={withSound(onPress, "ui.confirm")}
       onLongPress={onLongPress}
       delayLongPress={350}
@@ -378,11 +381,11 @@ export function ActionBar({ children, safe = true, testID, align = "auto" }: { c
   const { size, s } = useSizeClass();
   const group = align === "fill" || size === "compact" ? null : size === "medium" ? { width: "100%" as const, maxWidth: MEDIUM_ACTION_GROUP * s, alignSelf: "center" as const } : { width: "100%" as const, maxWidth: ACTION_GROUP * s, alignSelf: "flex-end" as const };
   // The bottom inset is measured by the native view itself and, as well, never less than the portrait one seen before
-  // (bottom-inset.ts): back from the landscape table, the provider's insets can still be the landscape ones (no bottom inset) and
-  // the bar would sit under the phone's own buttons.
+  // (bottom-inset.ts): back from the landscape table, the provider's insets can still be the landscape ones, and the bar would sit
+  // under the phone's own buttons.
   const bottom = useBottomInset();
-  // And it never runs past the app's root view: where a screen is laid out taller than the window (the campaign path on a phone,
-  // user report, 2026-10-29), the overrun is added to the padding, so the buttons stay in view (use-overrun.ts).
+  // And it never runs past the app's root view: where a screen is taller than the window (the campaign path on a phone, user report,
+  // 2026-10-29), the overrun is added to the padding, so the buttons stay in view (use-overrun.ts).
   const { ref: barRef, onLayout: onBarLayout, overrun: past } = useOverrun();
   return (
     <SafeAreaView
@@ -440,6 +443,7 @@ export function PaperSheet({ step, title, titleLabel, children, footer, maxHeigh
  * say it this way.
  */
 export function OutcomeTitle({ won, scenario, testID, ended }: { won: boolean; scenario: string; testID: string; ended?: boolean }) {
+  const w = useWords();
   const palette = usePalette();
   const t = useTableTokens();
   const { size, s, short } = useSizeClass();
@@ -447,8 +451,7 @@ export function OutcomeTitle({ won, scenario, testID, ended }: { won: boolean; s
   const big = short ? 36 : size === "compact" ? 50 : 72;
   const ring = (short ? 96 : size === "compact" ? 240 : 330) * s;
   const light = t.depth === "light";
-  // The win or loss sting plays once, as the title first shows; an end plays none, and a screen shown again by Activity does not
-  // play it again (docs/design-system-table.md, Sound).
+  // The win or loss sting plays once, as the title first shows; an end plays none, nor a screen shown again (docs/design-system-table.md, Sound).
   const stung = useRef(false);
   useEffect(() => {
     if (stung.current || ended === true) return;
@@ -489,7 +492,7 @@ export function OutcomeTitle({ won, scenario, testID, ended }: { won: boolean; s
           ...(light || ended === true ? {} : { textShadowColor: won ? withAlphaHex(palette.glow, 0.7) : withAlphaHex(palette.threat, 0.7), textShadowRadius: 24, textShadowOffset: { width: 0, height: 0 } }),
         }}
       >
-        {ended ? "The end" : won ? "Victory" : "Defeat"}
+        {ended ? w.resTheEnd : won ? w.resVictory : w.resDefeat}
       </Text>
       <Text className="mt-1 text-center font-display text-heading text-muted">{scenario}</Text>
     </View>

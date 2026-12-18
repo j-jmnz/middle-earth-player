@@ -3,6 +3,7 @@
 // before and after any of them is armed: arming moves nothing. Pure: a character-per-line estimate of the dock's text width.
 
 import type { ConfirmTimeOption } from "../../../ui/table-settings.ts";
+import { wordsNow, type Words } from "../../../ui/words/index.ts";
 import type { Dock, DockButton } from "../table-choice.ts";
 
 // Label type is about 6.6 pt a character; the narrowest dock text (the 210 pt column) is 168 pt wide, so about 25 a line. 24 keeps a
@@ -16,9 +17,8 @@ export const MAX_LINES = 4;
 // whether or not a button is armed, on a short phone's dock too.
 export const BAR_PX = 4;
 export const BAR_DENSE_PX = 4;
-// The words a sheet's armed line leads with; a dense dock drops them from a consequence clause when that saves a line (`armedWords`):
+// The words a sheet's armed line leads with (`dockTapAgainLead`); a dense dock drops them from a consequence clause when that saves a line (`armedWords`):
 // the line is accent and a bar runs down under the button, so it is plainly the second tap, and a screen reader hears the full line.
-export const LEAD = "Tap again: ";
 
 /** How many lines a greedy word wrap of `text` takes at `chars` characters a line. */
 export function lineCount(text: string, chars: number = CHARS_PER_LINE): number {
@@ -48,33 +48,30 @@ export function armedRoom(lines: number, dense = false, scale = 1, text = 1): nu
   return (lines * LINE_PX * text + (dense ? BAR_DENSE_PX : BAR_PX)) * scale;
 }
 
-// The line above the buttons in a moment with one legal answer.
-export const ONLY = "The only choice now: one tap sends it";
-
 /**
  * The dock with each button that is not the primary naming itself in its armed line when the primary sends on its first press ("Tap Pass again: pass without it"),
  * so a player who reads "again" does not press the filled button that is not armed (a lone Response picked: Use). The room (`dockArmedLines`) then holds the longer words.
  */
-export function nameArmed(dock: Dock): Dock {
+export function nameArmed(dock: Dock, w: Words = wordsNow()): Dock {
   const { primary } = dock;
   if (primary == null || primary.arm) return dock;
   const named = (button: DockButton): DockButton => {
     if (!button.arm) return button;
     const said = button.armed;
-    return { ...button, armed: said?.startsWith(LEAD) ? `Tap ${button.label} again: ${said.slice(LEAD.length)}` : (said ?? `Tap ${button.label} again`) };
+    return { ...button, armed: said?.startsWith(w.dockTapAgainLead) ? `${w.dockTapNamedLead({ label: button.label })}${said.slice(w.dockTapAgainLead.length)}` : (said ?? w.dockTapNamed({ label: button.label })) };
   };
   return { ...dock, secondary: dock.secondary.map(named) };
 }
 
 /** What an armed button's line says: its caution or "Tap again: <label>", the lead-in dropped on a dense dock when that saves a line. */
-export function armedSaid(button: DockButton, dense: boolean, chars: number = CHARS_PER_LINE): string {
-  return armedWords(button.armed ?? `${LEAD}${button.label}`, dense, chars);
+export function armedSaid(button: DockButton, dense: boolean, chars: number = CHARS_PER_LINE, w: Words = wordsNow()): string {
+  return armedWords(button.armed ?? w.dockArmedLabel({ label: button.label }), dense, chars, w);
 }
 
 /** The lines the dock's armed room holds for this moment: the longest thing its buttons can say when armed, the why line or the only-choice line. */
-export function dockArmedLines(dock: Dock, dense: boolean, chars: number = CHARS_PER_LINE): number {
-  const armed = [dock.primary, ...dock.secondary].map((button) => (button?.arm ? armedSaid(button, dense, chars) : null));
-  return armedLines([...armed, dock.why, dock.single ? ONLY : null], chars);
+export function dockArmedLines(dock: Dock, dense: boolean, chars: number = CHARS_PER_LINE, w: Words = wordsNow()): number {
+  const armed = [dock.primary, ...dock.secondary].map((button) => (button?.arm ? armedSaid(button, dense, chars, w) : null));
+  return armedLines([...armed, dock.why, dock.single ? w.dockOnlyChoice : null], chars);
 }
 
 // A consequence clause: it says what the second tap costs (a card that falls or is destroyed, the game lost), not just which button.
@@ -85,9 +82,9 @@ const CONSEQUENCE = /\b(falls|destroyed|is lost)\b/i;
  * falls and the game is lost") drops its "Tap again: " lead-in when that takes a line off, and is still in full. A bare label
  * ("Tap again: Leave undefended") and any other line keep it. A screen reader always hears the whole line.
  */
-export function armedWords(text: string, dense: boolean, chars: number = CHARS_PER_LINE): string {
-  if (!dense || !text.startsWith(LEAD)) return text;
-  const short = text.slice(LEAD.length);
+export function armedWords(text: string, dense: boolean, chars: number = CHARS_PER_LINE, w: Words = wordsNow()): string {
+  if (!dense || !text.startsWith(w.dockTapAgainLead)) return text;
+  const short = text.slice(w.dockTapAgainLead.length);
   return CONSEQUENCE.test(short) && lineCount(short, chars) < lineCount(text, chars) ? short : text;
 }
 

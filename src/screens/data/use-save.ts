@@ -3,12 +3,7 @@ import { useCallback, useState } from "react";
 
 import type { Save } from "../../campaign/save";
 import { readSaveChecked, writeSave } from "./campaign-store";
-import { DROPPED_SAVE } from "../session/stale-words";
 import { useDatabases } from "./databases";
-
-export function droppedSentence(): string {
-  return DROPPED_SAVE;
-}
 
 /**
  * One save of user.db, read again each time the screen comes into focus. An open scenario that does not read at all is dropped

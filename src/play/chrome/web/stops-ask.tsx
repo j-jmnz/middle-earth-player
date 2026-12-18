@@ -20,18 +20,14 @@ import { keyPrefs } from "../../../ui/web/key-prefs.ts";
 import { shortcutSheet } from "../../../ui/web/shortcut-sheet-store.ts";
 import { closeStopsAsk, stopsAsk, stopsPanel, tableAdvance } from "../../../ui/web/stops-store.ts";
 import { Text } from "../../../ui/text.tsx";
+import { useWords } from "../../../ui/words/index.ts";
 import { useSpotlightHold } from "../../spotlight/use-spotlight.ts";
-import { PRESET_NOTES, presetChange, type StopPreset } from "../../phases/stop-presets.ts";
+import { presetChange, presetNotes, type StopPreset } from "../../phases/stop-presets.ts";
 import { plainMoment } from "./plain-moment.ts";
 import { SheetFrame } from "../../choice/sheet-paper.tsx";
 import type { TableStore } from "../../store/store.ts";
 
-export const ASK_TITLE = "How often should the table pause?";
-export const ASK_WHERE = "Press S or click the phase name at the top to change this.";
-const ANSWERS: readonly { preset: StopPreset; word: string }[] = [
-  { preset: "every", word: "At every step" },
-  { preset: "key", word: "Only at key moments" },
-];
+const ANSWERS: readonly StopPreset[] = ["every", "key"];
 
 // The question is due once: the guide is on and it was not asked.
 function useAskDue(): boolean {
@@ -57,11 +53,12 @@ const answer = (preset: StopPreset) => {
 
 // One answer: its word and the line of what it changes, on a tonal capsule. Both answers are this button, so neither is the one to press.
 function Answer({ preset, word }: { preset: StopPreset; word: string }) {
+  const w = useWords();
   const t = useTableTokens();
   const s = useUiScale();
   const ring = useFocusRing(true);
   return (
-    <Pressable {...ring.props} testID={`stops-ask-${preset}`} collapsable={false} accessibilityRole="button" accessibilityLabel={word} accessibilityHint={PRESET_NOTES[preset]} onPress={() => {
+    <Pressable {...ring.props} testID={`stops-ask-${preset}`} collapsable={false} accessibilityRole="button" accessibilityLabel={word} accessibilityHint={presetNotes(w)[preset]} onPress={() => {
       playSound("ui.confirm");
       answer(preset);
     }}>
@@ -71,7 +68,7 @@ function Answer({ preset, word }: { preset: StopPreset; word: string }) {
             {word}
           </Text>
           <Text className="text-label" style={{ color: t.inkLabel }}>
-            {PRESET_NOTES[preset]}
+            {presetNotes(w)[preset]}
           </Text>
         </View>
       )}
@@ -81,6 +78,7 @@ function Answer({ preset, word }: { preset: StopPreset; word: string }) {
 
 // The sheet, mounted by the Modal: its own effect puts the focus on the title before the Modal's trap would take the first focusable thing, the scrim.
 function AskSheet() {
+  const w = useWords();
   const t = useTableTokens();
   const s = useUiScale();
   const { height } = useWindowDimensions();
@@ -90,24 +88,24 @@ function AskSheet() {
   }, []);
   return (
     <View className="flex-1 items-center justify-center" style={{ padding: 16 * s }}>
-      <Pressable testID="stops-ask-scrim" focusable={false} accessibilityRole="button" accessibilityLabel="Close the question" onPress={closeStopsAsk} style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: t.night, opacity: 0.72 }} />
+      <Pressable testID="stops-ask-scrim" focusable={false} accessibilityRole="button" accessibilityLabel={w.a11yCloseQuestion} onPress={closeStopsAsk} style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: t.night, opacity: 0.72 }} />
       <View style={{ width: "100%", maxWidth: 440 * s }}>
         <SheetFrame testID="stops-ask" corners="all" animated={false} paddingTop={20} maxHeight={height - 32 * s}>
           <View className="flex-row items-start justify-between" style={{ gap: 8 * s }}>
             <View ref={title} tabIndex={-1} accessible className="shrink" style={{ outlineWidth: 0 }}>
               <Text accessibilityRole="header" className="font-display text-title text-ink">
-                {ASK_TITLE}
+                {w.pausesAskTitle}
               </Text>
             </View>
             <CloseButton paper testID="stops-ask-close" onPress={closeStopsAsk} />
           </View>
           <View style={{ gap: 10 * s, marginTop: 14 * s }}>
-            {ANSWERS.map((one) => (
-              <Answer key={one.preset} {...one} />
+            {ANSWERS.map((preset) => (
+              <Answer key={preset} preset={preset} word={preset === "every" ? w.pausesAskEvery : w.pausesAskKey} />
             ))}
           </View>
           <Text testID="stops-ask-where" className="text-label text-inkLabel" style={{ marginTop: 12 * s }}>
-            {ASK_WHERE}
+            {w.pausesAskWhere}
           </Text>
         </SheetFrame>
       </View>

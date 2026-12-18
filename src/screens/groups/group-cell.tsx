@@ -12,6 +12,7 @@ import { RowCardImage, useCardPreview } from "../images/picture";
 import { usePalette } from "../kit/palette-hook";
 import type { PictureSource } from "../../play/canvas/table-canvas-types";
 import { CARD_RATIO } from "../pool/grid";
+import { useWords } from "../../ui/words";
 import { copyBadge, copyWords, type GroupCard } from "./group-types";
 
 export const GroupCell = memo(function GroupCell({
@@ -27,10 +28,11 @@ export const GroupCell = memo(function GroupCell({
 }) {
   const palette = usePalette();
   const s = useUiScale();
+  const w = useWords();
   const picture = useCardPreview(card.code, card.imagesrc);
   const height = Math.round(card.landscape ? width / CARD_RATIO : width * CARD_RATIO);
-  const badge = copyBadge(card);
-  const words = [card.name, copyWords(card), card.note].filter((part) => part != null).join(", ");
+  const badge = copyBadge(card, w);
+  const words = [card.name, copyWords(card, w), card.note].filter((part) => part != null).join(", ");
   return (
     <View style={{ width, marginBottom: 14 * s }}>
       <Pressable
@@ -38,8 +40,8 @@ export const GroupCell = memo(function GroupCell({
         collapsable={false}
         accessibilityRole="button"
         accessibilityLabel={words}
-        {...longPressA11y("Show card", () => onPreview(card.code, card.name, picture))}
-        accessibilityHint="Opens the card. Hold to show it large"
+        {...longPressA11y(w.a11yShowCard, () => onPreview(card.code, card.name, picture), w)}
+        accessibilityHint={w.a11yOpensCardHold}
         onPress={() => onOpen(card.code)}
         onLongPress={() => onPreview(card.code, card.name, picture)}
         delayLongPress={350}

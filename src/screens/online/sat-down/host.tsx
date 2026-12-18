@@ -12,10 +12,11 @@ import { useDatabases } from "../../data/databases";
 import { listOnlineGames, type OnlineGameRow } from "../../data/online-games";
 import { tableSettings } from "../../../ui/table-settings";
 import { useOnlineAccount } from "../use-account";
-import { SAT_PLAYER, satBody, satTitle } from "../invite/words";
+import { satBody, satTitle } from "../invite/words";
 import { lookingAt, onLookingChange } from "./looking";
 import { clearSeatNotice, raiseSeatNotice } from "./notice";
 import { startSatWatch, type SatWatchDeps } from "./watch";
+import { wordsNow } from "../../../ui/words";
 
 type UserDb = Parameters<typeof listOnlineGames>[0];
 
@@ -30,8 +31,8 @@ function depsOf(user: UserDb, io: AccountIo): SatWatchDeps {
     looking: () => (AppState.currentState === "active" ? lookingAt() : null),
     choice: () => tableSettings.getState().settings.satDownNotice,
     raise: (sat) => {
-      const name = sat.name ?? SAT_PLAYER;
-      raiseSeatNotice({ code: sat.code, title: satTitle(name), body: satBody(name, scenarioName(sat.scenarioId)), notify: tableSettings.getState().settings.decisionNotify });
+      const name = sat.name ?? wordsNow().onInSatPlayer;
+      raiseSeatNotice({ code: sat.code, title: satTitle(name, wordsNow()), body: satBody(name, scenarioName(sat.scenarioId), wordsNow()), notify: tableSettings.getState().settings.decisionNotify });
     },
     onForeground: (listener) => {
       const subscription = AppState.addEventListener("change", (state) => {

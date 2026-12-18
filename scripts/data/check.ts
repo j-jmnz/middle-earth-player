@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { runScript } from "../log.ts";
+import { checkWords } from "../words/build.ts";
 import { build } from "./build.ts";
 import { DATA_DIR, ROOT } from "./paths.ts";
 
@@ -34,6 +35,7 @@ void runScript("data:check", (log) => {
   cpSync(path.join(DATA_DIR, "rules"), path.join(scratch, "data", "rules"), { recursive: true });
   process.env.EFFECTS_OUT = path.join(scratch, "effects");
   process.env.ASKS_OUT = path.join(scratch, "asks");
+  process.env.ITALIAN_OUT = path.join(scratch, "italian");
   process.env.SHARE_OUT = path.join(scratch, "share");
   process.env.ICONS_OUT = path.join(scratch, "icons");
   process.env.ICON_MODULES_OUT = path.join(scratch, "icon-modules");
@@ -44,11 +46,13 @@ void runScript("data:check", (log) => {
     ...compare("data/rules", path.join(DATA_DIR, "rules"), path.join(scratch, "data", "rules"), (name) => name.endsWith(".json") || name.endsWith(".md")),
     ...compare("src/effects/generated", path.join(ROOT, "src", "effects", "generated"), path.join(scratch, "effects")),
     ...compare("src/play/words/asks", path.join(ROOT, "src", "play", "words", "asks"), path.join(scratch, "asks"), (name) => name === "index.ts"),
+    ...compare("src/screens/images/language", path.join(ROOT, "src", "screens", "images", "language"), path.join(scratch, "italian"), (name) => name === "it.ts"),
     ...compare("accounts", path.join(ROOT, "accounts"), path.join(scratch, "share", "accounts"), (name) => name === "share-ids.generated.ts"),
     ...compare("discord", path.join(ROOT, "discord"), path.join(scratch, "share", "discord"), (name) => name === "share-names.generated.ts"),
     ...compare("stats", path.join(ROOT, "stats"), path.join(scratch, "share", "stats"), (name) => name === "ids.generated.ts"),
     ...compare("assets/icons", path.join(ROOT, "assets", "icons"), path.join(scratch, "icons")),
     ...compare("src/ui/icons", path.join(ROOT, "src", "ui", "icons"), path.join(scratch, "icon-modules")),
+    ...log.step("the menu words", () => checkWords(log.child("words"))),
   ]);
   if (problems.length > 0) {
     log.error(`${problems.length} difference(s). Run pnpm data build and commit the result.\n  ${problems.join("\n  ")}`);

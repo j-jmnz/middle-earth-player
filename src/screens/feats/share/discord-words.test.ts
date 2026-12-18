@@ -2,14 +2,19 @@
 import { describe, expect, it } from "vitest";
 
 import { FEAT } from "../../../campaign/feats/share/samples.ts";
-import { CONFIRM_LINE, CONFIRM_POST, CONFIRM_TITLE, nameWords, postedSaid, previewWords, removeSaid, waitWords } from "./discord-words";
+import { TABLES } from "../../../ui/words/index.ts";
+
+import { CHANNEL, SERVER_NAME, nameWords, postedSaid, previewWords, removeSaid, waitWords } from "./discord-words";
 import { cardWords } from "./share-words";
+
+const en = TABLES.en;
+const italian = TABLES.it;
 
 describe("the first post's question", () => {
   it("asks about the channel, and names who sees the post", () => {
-    expect(CONFIRM_TITLE).toBe("Post to #feats?");
-    expect(CONFIRM_POST).toBe("Post to #feats");
-    expect(CONFIRM_LINE).toBe("Everyone on the Middle-Earth Player server can see it. You can remove it later.");
+    expect(en.ftConfirmTitle({ channel: CHANNEL })).toBe("Post to #feats?");
+    expect(en.ftConfirmPost({ channel: CHANNEL })).toBe("Post to #feats");
+    expect(en.ftConfirmLine({ server: SERVER_NAME })).toBe("Everyone on the Middle-Earth Player server can see it. You can remove it later.");
   });
 
   it("names the linked Discord name when the session is Discord's, and the member's own name otherwise", () => {
@@ -52,6 +57,16 @@ describe("what a post says", () => {
     expect(removeSaid({ kind: "removed" })).toBe("Post removed.");
     expect(removeSaid({ kind: "refused", why: "unavailable" })).toBe("The post could not be removed. It is still there. Try again.");
     expect(removeSaid({ kind: "refused", why: "offline" })).toMatch(/still there/);
+  });
+});
+
+describe("the words in Italian", () => {
+  it("says a post's outcome and its wait in Italian, with the channel name as it is", () => {
+    expect(postedSaid({ kind: "posted", replaced: false, url: null }, italian)).toBe("Pubblicato su #feats.");
+    expect(postedSaid({ kind: "refused", why: "rate-limited", retryAfter: 750 }, italian)).toBe("Hai pubblicato molto nell'ultima ora. Riprova tra 13 minuti.");
+    expect(waitWords(30, italian)).toBe("Riprova tra 1 minuto.");
+    expect(removeSaid({ kind: "removed" }, italian)).toBe("Post rimosso.");
+    expect(nameWords(null, italian)).toBe("Il tuo nickname sul server");
   });
 });
 

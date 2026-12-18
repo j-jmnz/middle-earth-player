@@ -8,29 +8,30 @@ import { Label, ListRow, NavBar, Screen, ScreenScroll, ScreenTitle } from "../..
 import { goBack } from "../../nav/go-back";
 import { RemindRow } from "../remind/row";
 import { rowDetail } from "../table-list";
-import { LIST_FAILED, NO_TABLES, openTableHint } from "../words";
+import { openTableHint } from "../words";
 import { useTables } from "./use-tables";
-import { ALL_TABLES_BACK, ALL_TABLES_TITLE } from "./words";
+import { useWords } from "../../../ui/words";
 
 export function TablesScreen() {
+  const w = useWords();
   const router = useRouter();
   const { rows, signedIn, failed, io } = useTables();
   return (
     <Screen testID="online-tables-screen">
-      <NavBar backLabel={ALL_TABLES_BACK} backTestID="online-list-back" onBack={() => goBack(router, "/scenarios")} />
+      <NavBar backLabel={w.onFrAllTablesBack} backTestID="online-list-back" onBack={() => goBack(router, "/scenarios")} />
       <ScreenScroll testID="online-list-scroll" bottom={24}>
         <View className="mt-2">
-          <ScreenTitle>{ALL_TABLES_TITLE}</ScreenTitle>
+          <ScreenTitle>{w.onFrAllTablesTitle}</ScreenTitle>
         </View>
         <View testID="online-list-rows" className="mt-4">
           {rows.length === 0 ? (
             <Label tone={failed ? "danger" : "muted"} testID="online-tables-empty" className="mb-1">
-              {failed ? LIST_FAILED : NO_TABLES}
+              {failed ? w.onListFailed : w.onNoTables}
             </Label>
           ) : null}
           {failed && rows.length > 0 ? (
             <Label tone="danger" testID="online-tables-failed" className="mb-1">
-              {LIST_FAILED}
+              {w.onListFailed}
             </Label>
           ) : null}
           {rows.map((row) =>
@@ -42,7 +43,7 @@ export function TablesScreen() {
                 testID={`online-table-${row.code}`}
                 label={scenarioName(row.scenarioId)}
                 detail={rowDetail(row)}
-                accessibilityHint={openTableHint(scenarioName(row.scenarioId))}
+                accessibilityHint={openTableHint(scenarioName(row.scenarioId), w)}
                 leading={row.mine ? <View testID={`online-table-turn-${row.code}`} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className="size-2.5 rounded-full bg-accent" /> : undefined}
                 onPress={() => router.push({ pathname: "/online/[code]", params: { code: row.code } })}
               />

@@ -15,6 +15,7 @@ import { SectionHeading } from "../../ui/section-heading";
 import { withAlphaHex } from "../../ui/tokens";
 import { useUiScale } from "../../ui/ui-scale";
 import { Text } from "../../ui/text";
+import { useWords, type Words } from "../../ui/words";
 import { announceDraftChange, changeDraftCount, draftHeroLimit, removeDraftHero, type TitleLookup } from "./draft";
 import { cardListRows, type CardListHero, type CardListRow } from "./card-list-rows";
 import { useDraftCards } from "./draft-cards";
@@ -72,6 +73,7 @@ function Lead({ value, stat }: { value: string; stat: "cost" | "threat" }) {
 
 // The pressable part of a row: the lead, the sphere and the name. A tap shows the card large; a hover shows its picture.
 function RowName({ code, name, imagesrc, sphere, lead, stat, label, hover, onPreview }: { code: string; name: string; imagesrc: string | null; sphere: string | null; lead: string; stat: "cost" | "threat"; label: string; hover: boolean; onPreview: Preview }) {
+  const w = useWords();
   const palette = usePalette();
   const s = useUiScale();
   const picture = useCardPreview(code, imagesrc);
@@ -84,7 +86,7 @@ function RowName({ code, name, imagesrc, sphere, lead, stat, label, hover, onPre
       collapsable={false}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityHint="Shows the card large"
+      accessibilityHint={w.a11yShowsCardLarge}
       onPress={() => onPreview(code, name, picture)}
       onHoverIn={(event) => {
         if (!hover) return;
@@ -112,11 +114,17 @@ function RowName({ code, name, imagesrc, sphere, lead, stat, label, hover, onPre
 }
 
 // What a screen reader hears for a card's row: what the row shows ("Faramir, Leadership, cost 4"); the stepper says the count.
-function cardLabel(card: EditorCard): string {
-  return [card.name, card.sphereName, card.cost == null ? null : `cost ${card.cost}`].filter((part) => part != null).join(", ");
+function cardLabel(card: EditorCard, w: Words): string {
+  return [card.name, card.sphereName, card.cost == null ? null : w.dkListCost({ cost: card.cost })].filter((part) => part != null).join(", ");
+}
+
+// What a screen reader hears for a hero's row: "Sam Gamgee, hero, threat 8".
+function heroLabel(hero: CardListHero, w: Words): string {
+  return [hero.name, w.dkListHero, hero.threat == null ? null : w.dkListThreat({ threat: hero.threat })].filter((part) => part != null).join(", ");
 }
 
 function CardRow({ card, full, lookup, hover, onPreview }: { card: EditorCard; full: boolean; lookup: TitleLookup; hover: boolean; onPreview: Preview }) {
+  const w = useWords();
   const side = card.pile === "side";
   return (
     <View testID={`deck-list-${card.pile}-${card.code}`} className="flex-row items-center gap-1">
@@ -127,7 +135,7 @@ function CardRow({ card, full, lookup, hover, onPreview }: { card: EditorCard; f
         sphere={card.sphereCode}
         lead={card.cost ?? ""}
         stat="cost"
-        label={cardLabel(card)}
+        label={cardLabel(card, w)}
         hover={hover}
         onPreview={onPreview}
       />
@@ -145,15 +153,16 @@ function CardRow({ card, full, lookup, hover, onPreview }: { card: EditorCard; f
 }
 
 function HeroRow({ hero, hover, onPreview }: { hero: CardListHero; hover: boolean; onPreview: Preview }) {
+  const w = useWords();
   const palette = usePalette();
   return (
     <View testID={`deck-list-hero-${hero.code}`} className="flex-row items-center gap-1">
-      <RowName code={hero.code} name={hero.name} imagesrc={hero.imagesrc} sphere={hero.sphereCode} lead={hero.threat == null ? "" : String(hero.threat)} stat="threat" label={[hero.name, "hero", hero.threat == null ? null : `threat ${hero.threat}`].filter((part) => part != null).join(", ")} hover={hover} onPreview={onPreview} />
+      <RowName code={hero.code} name={hero.name} imagesrc={hero.imagesrc} sphere={hero.sphereCode} lead={hero.threat == null ? "" : String(hero.threat)} stat="threat" label={heroLabel(hero, w)} hover={hover} onPreview={onPreview} />
       <Pressable
         testID={`deck-list-remove-${hero.code}`}
         collapsable={false}
         accessibilityRole="button"
-        accessibilityLabel={`Remove ${hero.name}`}
+        accessibilityLabel={w.onRemoveLabel({ name: hero.name })}
         onPress={() => announceDraftChange(removeDraftHero(hero.code, hero.name))}
         className="min-h-touch min-w-touch items-center justify-center"
       >
@@ -173,17 +182,18 @@ function HeroRow({ hero, hover, onPreview }: { hero: CardListHero; hover: boolea
  * alone). `hover` shows the row's picture where `HoveredCard` stands, in the deck editor, which draws one.
  */
 export function DeckCardList({ onPreview, padding, top = 0, count = false, hover = false }: { onPreview: Preview; padding: number; top?: number; count?: boolean; hover?: boolean }) {
+  const w = useWords();
   const s = useUiScale();
   const { heroes, cards, faces, lookup, editorCards, sideCards, refused } = useDraftCards();
   const heroRows: CardListHero[] = heroes.map((code) => {
     const face = faces.get(code);
     return { code, name: face?.name ?? code, threat: face?.threat ?? null, sphereCode: face?.sphereCode ?? null, imagesrc: face?.imagesrc ?? null };
   });
-  const rows = cardListRows(heroRows, editorCards, sideCards, draftHeroLimit(cards));
+  const rows = cardListRows(heroRows, editorCards, sideCards, draftHeroLimit(cards), w);
   const minimum = deckMinimum({ heroes, cards }, useCasualDecks());
   const threat = startingThreat(heroes, faces);
-  const countLine = count ? deckCountLine({ heroes, cards }, faces, minimum) : null;
-  const summary = [countLine, threat == null ? null : `Threat ${threat}`].filter((part) => part != null).join(" · ");
+  const countLine = count ? deckCountLine({ heroes, cards }, faces, minimum, w) : null;
+  const summary = [countLine, threat == null ? null : w.dkThreat({ threat })].filter((part) => part != null).join(" · ");
   // A row the pointer leaves as the list goes away (Done) leaves no picture behind.
   useEffect(() => () => setHovered(null), []);
 

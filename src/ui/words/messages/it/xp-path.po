@@ -1,0 +1,214 @@
+# The Spend XP, campaign path and campaign cards words in Italian. Scenario, campaign and card names, the sheet's own headings and the campaign layer's
+# reasons stay English.
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "xpTitle"
+msgstr "Spendi XP"
+
+#. js-lingui-explicit-id
+msgid "xpNone"
+msgstr "Questa partita non ha XP da spendere."
+
+#. js-lingui-explicit-id
+msgid "xpGained"
+msgstr "Avuti"
+
+#. js-lingui-explicit-id
+msgid "xpSpent"
+msgstr "Spesi"
+
+#. js-lingui-explicit-id
+msgid "xpUnspent"
+msgstr "Non spesi"
+
+#. js-lingui-explicit-id
+msgid "xpIntro"
+msgstr "Un XP segna una casella accanto a una carta. Una carta scalabile è forte quanto le sue caselle segnate; una carta potenziabile si potenzia quando ogni casella è segnata. Gli XP si spendono solo prima o dopo uno scenario."
+
+#. js-lingui-explicit-id
+msgid "xpScenarioOpen"
+msgstr "C'è uno scenario aperto. Finiscilo, o lascialo, prima di spendere XP."
+
+#. js-lingui-explicit-id
+msgid "xpScalable"
+msgstr "Carte scalabili"
+
+#. js-lingui-explicit-id
+msgid "xpUpgradable"
+msgstr "Carte potenziabili"
+
+#. js-lingui-explicit-id
+msgid "xpClear"
+msgstr "Azzera le scelte"
+
+#. js-lingui-explicit-id
+msgid "xpMarkNone"
+msgstr "Segna caselle"
+
+#. js-lingui-explicit-id
+msgid "xpMark"
+msgstr "Segna {picked} {picked, plural, one {casella} other {caselle}}"
+
+#. js-lingui-explicit-id
+msgid "xpUndo"
+msgstr "Annulla"
+
+#. js-lingui-explicit-id
+msgid "xpOnlyBetween"
+msgstr "Gli XP si spendono solo prima o dopo uno scenario"
+
+#. js-lingui-explicit-id
+msgid "xpCannotPick"
+msgstr "Quella carta non può avere un'altra casella"
+
+#. js-lingui-explicit-id
+msgid "xpRowFull"
+msgstr "{label}, tutte le caselle segnate"
+
+#. js-lingui-explicit-id
+msgid "xpRowMark"
+msgstr "Segna una casella accanto a {label}"
+
+#. js-lingui-explicit-id
+msgid "xpTakeBack"
+msgstr "Togli la casella scelta accanto a {name}"
+
+#. js-lingui-explicit-id
+msgid "xpInspect"
+msgstr "Esamina {name}"
+
+#. js-lingui-explicit-id
+msgid "xpLevel"
+msgstr "Livello {level}"
+
+#. js-lingui-explicit-id
+msgid "xpUpgraded"
+msgstr "Potenziata"
+
+#. js-lingui-explicit-id
+msgid "xpOfBoxes"
+msgstr "{marked} su {boxes}"
+
+#. js-lingui-explicit-id
+msgid "xpAfter"
+msgstr "Dopo {scenario}"
+
+#. js-lingui-explicit-id
+msgid "xpNoUpgraded"
+msgstr "Lato potenziato non presente nelle fonti"
+
+#. js-lingui-explicit-id
+msgid "xpPending"
+msgstr ", {picked} da segnare"
+
+#. js-lingui-explicit-id
+msgid "xpBoxesOf"
+msgstr "{boxes} caselle"
+
+#. js-lingui-explicit-id
+msgid "xpNoneLeft"
+msgstr "Non resta nessun XP da spendere."
+
+#. js-lingui-explicit-id
+msgid "xpToSpend"
+msgstr "{left} XP da spendere. Scegli una carta per segnare una casella accanto."
+
+#. js-lingui-explicit-id
+msgid "xpPicked"
+msgstr "{picked, plural, one {1 casella scelta} other {# caselle scelte}}, {left} XP rimasti. Le caselle segnate non si possono togliere."
+
+#. js-lingui-explicit-id
+msgid "xpMarkedLabel"
+msgstr "{name}, {marked} caselle su {boxes} segnate"
+
+#. js-lingui-explicit-id
+msgid "xpGainedLine"
+msgstr "{gained} ottenuti, {unspent} non spesi"
+
+#. js-lingui-explicit-id
+msgid "pathSubtitle"
+msgstr "{seats} · {done} su {total} completati"
+
+#. js-lingui-explicit-id
+msgid "pathStages"
+msgstr "Tappe: {names}"
+
+#. js-lingui-explicit-id
+msgid "pathRounds"
+msgstr "{rounds} round"
+
+#. js-lingui-explicit-id
+msgid "pathScore"
+msgstr "punteggio {score}"
+
+#. js-lingui-explicit-id
+msgid "pathReplay"
+msgstr "Rigioca"
+
+#. js-lingui-explicit-id
+msgid "pathReplayLabel"
+msgstr "Rigioca {name}"
+
+#. js-lingui-explicit-id
+msgid "pathNothingEarned"
+msgstr "Ancora niente."
+
+#. js-lingui-explicit-id
+msgid "pathNone"
+msgstr "Nessuna."
+
+#. js-lingui-explicit-id
+msgid "pathNoneDiscovered"
+msgstr "Nessuno scoperto."
+
+#. js-lingui-explicit-id
+msgid "pathSpendAfter"
+msgstr "Spendi dopo questo scenario."
+
+#. js-lingui-explicit-id
+msgid "pathSpendXp"
+msgstr "Spendi XP"
+
+#. js-lingui-explicit-id
+msgid "pathCards"
+msgstr "Carte della campagna"
+
+#. js-lingui-explicit-id
+msgid "pathNewCampaign"
+msgstr "Inizia una nuova campagna"
+
+#. js-lingui-explicit-id
+msgid "pathCompleted"
+msgstr "Completati"
+
+#. js-lingui-explicit-id
+msgid "pathScenarioEyebrow"
+msgstr "Scenario {number} · {word}"
+
+#. js-lingui-explicit-id
+msgid "pathResumes"
+msgstr "Riprende la partita al tavolo"
+
+#. js-lingui-explicit-id
+msgid "pathOpensBriefing"
+msgstr "Apre il briefing per iniziare"
+
+#. js-lingui-explicit-id
+msgid "pathWon"
+msgstr "{name}: campagna vinta."
+
+#. js-lingui-explicit-id
+msgid "ccEvery"
+msgstr "Ogni carta della campagna"
+
+#. js-lingui-explicit-id
+msgid "ccScenarioFrom"
+msgstr "Scenari da {from} a {to}"
+
+#. js-lingui-explicit-id
+msgid "ccMissing"
+msgstr "Quella campagna non è nell'app."

@@ -13,6 +13,7 @@ import { withAlphaHex } from "../../ui/tokens.ts";
 import { touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { Text } from "../../ui/text.tsx";
+import { useWords, type Words } from "../../ui/words/index.ts";
 import { CardTextView } from "./card-text-view.tsx";
 import { bubblePlace, type Anchor } from "./bubble-place.ts";
 import type { Bubble, RuleTip } from "./keyword-tip-types.ts";
@@ -31,12 +32,13 @@ export function focusChip(chip: RefObject<PressableRef | null>): void {
   }
 }
 
-function labelOf(chip: PreviewKeyword): string {
-  if (chip.timing) return `${chip.word}, timing word`;
-  return chip.lost ? `${chip.word}, keyword, lost for now` : `${chip.word}, keyword`;
+function labelOf(chip: PreviewKeyword, w: Words): string {
+  if (chip.timing) return w.ktTiming({ word: chip.word });
+  return chip.lost ? w.ktKeywordLost({ word: chip.word }) : w.ktKeyword({ word: chip.word });
 }
 
 function Chip({ chip, onPick }: { chip: PreviewKeyword; onPick: PickChip }) {
+  const w = useWords();
   const t = useTableTokens();
   const s = useUiScale();
   // The capsule and its "i" follow the text size: the system's font scale grows the label, so they grow with it (a 200% label must fit its capsule).
@@ -51,8 +53,8 @@ function Chip({ chip, onPick }: { chip: PreviewKeyword; onPick: PickChip }) {
       collapsable={false}
       testID={`card-preview-keyword-${chip.word}`}
       accessibilityRole="button"
-      accessibilityLabel={labelOf(chip)}
-      accessibilityHint="Shows its rule"
+      accessibilityLabel={labelOf(chip, w)}
+      accessibilityHint={w.ktShowsRule}
       onPress={open}
       style={{ minHeight: touch(s, 44), justifyContent: "center" }}
     >
@@ -113,6 +115,7 @@ export function KeywordChips({ chips, wrap, onPick }: { chips: readonly PreviewK
  * the preview offers chips, so it grows in and out; `bubble` keeps the last chip's words while it leaves.
  */
 export function KeywordBubble({ bubble, open, rule, onOpenRule, onClose }: { bubble: Bubble | null; open: boolean; rule: (id: string) => RuleTip | null; onOpenRule?: (id: string) => void; onClose: () => void }) {
+  const w = useWords();
   const screen = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const s = useUiScale();
@@ -128,7 +131,7 @@ export function KeywordBubble({ bubble, open, rule, onOpenRule, onClose }: { bub
       width={where.width}
       origin={where.below ? "top left" : "bottom left"}
       ids={{ layer: "card-preview-keyword-layer", scrim: "card-preview-keyword-scrim", popover: "card-preview-keyword-bubble" }}
-      closeLabel="Close the rule"
+      closeLabel={w.ktCloseRule}
       focusRef={title}
       onClose={onClose}
     >
@@ -145,7 +148,7 @@ export function KeywordBubble({ bubble, open, rule, onOpenRule, onClose }: { bub
           {tip ? <Text className="mt-2 text-label text-muted">{tip.source}</Text> : null}
           {tip?.openable && onOpenRule ? (
             <View className="mt-1 flex-row">
-              <TextButton testID="card-preview-keyword-open" label="Open in Rules" tone="accent" onPress={() => onOpenRule(bubble.ruleId)} />
+              <TextButton testID="card-preview-keyword-open" label={w.ktOpenRules} tone="accent" onPress={() => onOpenRule(bubble.ruleId)} />
             </View>
           ) : null}
         </View>

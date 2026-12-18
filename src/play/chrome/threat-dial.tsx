@@ -21,6 +21,7 @@ import { holdContextMenu, longPressA11y, mergeA11yActions } from "../../ui/long-
 import { touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { Text } from "../../ui/text.tsx";
+import { useWords } from "../../ui/words/index.ts";
 
 // How long the change badge stays beside the dial; the banner and the log say it too.
 export const DELTA_MS = 3000;
@@ -120,6 +121,7 @@ export function ThreatDial({
   const speed = useMotionScale();
   const t = useTableTokens();
   const s = useUiScale();
+  const w = useWords();
   const focus = useFocusRing();
   const badge = useMemo(() => ({ in: layoutAnim(FadeIn, MOTION.threatBadgeIn, speed), out: layoutAnim(FadeOut, MOTION.threatBadgeOut, speed) }), [speed]);
   const { own, level, look, tint } = dialLook(t, { threat: filled ?? threat.threat, eliminated: threat.eliminated, elimination, goal: goal === true, limit, warn });
@@ -157,7 +159,7 @@ export function ThreatDial({
   }, [change]);
   const pop = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
   // A seat that left the game wears the word "Out" on its dimmed dial, where a sighted player reads its number (the spoken label says "eliminated").
-  const said = word ?? (threat.eliminated ? "Out" : undefined);
+  const said = word ?? (threat.eliminated ? w.tbOut : undefined);
   // A dial whose one word is a plain number (the Time dial's "4") is a numeral like the threat's: it keeps the numeral's size and weight, not the word's.
   const shown = said != null && /^\d+$/.test(said) ? undefined : said;
   const numeral = shown == null ? (said ?? String(threat.threat)) : shown;
@@ -178,7 +180,7 @@ export function ThreatDial({
   const tickWords = ticks.length === 0 ? "" : ticks.length === 1 ? `, the enemy in staging ${engaging === 1 ? "engages" : "does not engage"} at this threat` : `, ${engaging} of the ${ticks.length} enemies in staging engage at this threat`;
   // The dial is one control with one name (the change badge's words included), so Android gives it one focus stop.
   const dialWords = `${spokenWord ? dialSpeech(spokenWord, threat.threat, label, role) : `${name} ${word ?? threat.threat}`}${threat.eliminated ? ", eliminated" : levelWords}${note ? `, ${note}` : ""}${limit != null ? `, ${limitWords ?? `the players lose at ${limit}`}` : ""}${tickWords}${ring ? `. ${ring}` : ""}${deltaWords ? `. ${deltaWords}` : ""}`;
-  const tapHint = onPress ? (hint ?? "Shows each enemy's engagement cost against your threat") : undefined;
+  const tapHint = onPress ? (hint ?? w.tbEngagementHint) : undefined;
   const value = (
     <Text testID={`${id}-value`} className="font-display" numberOfLines={shown == null ? undefined : 1} adjustsFontSizeToFit={shown != null} minimumFontScale={0.6} style={{ fontSize: (shown == null ? 20 : 12) * s, lineHeight: (shown == null ? 24 : 16) * s, color: valueColor }}>
       {numeral}
@@ -195,7 +197,7 @@ export function ThreatDial({
       accessibilityHint={tapHint}
       onLongPress={onHold}
       delayLongPress={350}
-      {...(onHold ? mergeA11yActions({ accessibilityHint: tapHint }, longPressA11y(holdLabel ?? "Point at this dial", onHold)) : null)}
+      {...(onHold ? mergeA11yActions({ accessibilityHint: tapHint }, longPressA11y(holdLabel ?? w.tbPointAtDial, onHold)) : null)}
       {...holdContextMenu(onHold)}
       style={({ pressed }) => ({ minHeight: touch(s, 44), flexDirection: "row", alignItems: "center", gap: 6 * s, paddingHorizontal: 4 * s, borderRadius: 999, backgroundColor: pressed ? withAlphaHex(t.bone, 0.12) : "transparent", ...focus.style })}
     >

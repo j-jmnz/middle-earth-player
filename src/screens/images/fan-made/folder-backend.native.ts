@@ -5,7 +5,7 @@ import { Directory, File, Paths } from "expo-file-system";
 import { excludeImageDirectoryFromBackup } from "image-backup-exclusion";
 
 import { isSha256 } from "./files";
-import { keepPicture, type Disk } from "./keep";
+import { ABSENT, keepPicture, type Disk } from "./keep";
 import type { Backend } from "./run";
 
 export type FolderOptions = {
@@ -15,6 +15,8 @@ export type FolderOptions = {
   urlOf: (sha256: string) => string | null;
   /** The size the list gives a hash, when it names it: a listed file's size is then not read from the disk (a folder of thousands is read at launch). */
   sizeOf?: (sha256: string) => number | undefined;
+  /** The HTTP statuses that mean the site does not have the picture; 404 and 410 when not given. */
+  absent?: readonly number[];
 };
 
 export function folderBackend(options: FolderOptions): Backend {
@@ -70,7 +72,7 @@ export function folderBackend(options: FolderOptions): Backend {
     // Every name built here is a checked hash, so no path leaves the folder.
     fetch: (sha256, size) => {
       const url = isSha256(sha256) ? options.urlOf(sha256) : null;
-      return url === null ? Promise.resolve("failed") : keepPicture(disk, sha256, url, size);
+      return url === null ? Promise.resolve("failed") : keepPicture(disk, sha256, url, size, options.absent ?? ABSENT);
     },
     remove: (sha256) => {
       if (!isSha256(sha256)) return Promise.resolve();

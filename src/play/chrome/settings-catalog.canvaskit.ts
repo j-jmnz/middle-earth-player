@@ -5,11 +5,10 @@
 import { fullScreenSearched } from "../../ui/web/full-screen.ts";
 import { releaseChecksOffered } from "../../ui/web/release-checks.ts";
 import { wakeLockOffered } from "../../ui/web/wake-lock.ts";
-import { SAVES_SEARCH_WORDS } from "./web/saves-words.ts";
+import { TABLES, wordsNow, type Words } from "../../ui/words/index.ts";
 import { panelGroupsFor as phonePanelGroupsFor, searchSettings as phoneSearchSettings, shown as phoneShown, type PanelGroup, type SearchHit, type SettingId, type SettingsPlatform } from "./settings-catalog";
 
 export {
-  ACCESSIBILITY_LINE,
   CATEGORIES,
   categoriesFor,
   categoryOf,
@@ -21,11 +20,11 @@ export {
   PANEL_GROUPS,
   PANEL_ROWS,
   quickSetups,
-  SETTING_KEYWORDS,
-  SETTING_TITLES,
+  settingKeywords,
+  settingTitles,
   setupInUse,
 } from "./settings-catalog";
-export type { Category, CategoryId, PanelGroup, QuickSetup, SearchHit, SettingId, SettingsPlatform } from "./settings-catalog";
+export type { Category, CategoryDef, CategoryId, PanelGroup, QuickSetup, SearchHit, SettingId, SettingsPlatform } from "./settings-catalog";
 
 /** A page cannot stop or hear another app's audio, so no web build draws Pause other apps' audio, a phone's or a tablet's included (the phone's file hides it for a computer only). */
 export function shown(id: SettingId, platform: SettingsPlatform): boolean {
@@ -36,15 +35,15 @@ export function rowsFor(rows: readonly SettingId[], platform: SettingsPlatform):
   return rows.filter((id) => shown(id, platform) && (id !== "checkUpdates" || releaseChecksOffered()) && (id !== "awake" || wakeLockOffered()));
 }
 
-export function panelGroupsFor(platform: SettingsPlatform, hasAlways: boolean, online = false): PanelGroup[] {
-  return phonePanelGroupsFor(platform, hasAlways, online, rowsFor);
+export function panelGroupsFor(platform: SettingsPlatform, hasAlways: boolean, online = false, w: Words = wordsNow()): PanelGroup[] {
+  return phonePanelGroupsFor(platform, hasAlways, online, w, rowsFor);
 }
 
-export function searchSettings(query: string, platform: SettingsPlatform): SearchHit[] {
-  const hits = phoneSearchSettings(query, platform).filter((hit) => !(hit.kind === "setting" && hit.id === "stopOtherAudio"));
+export function searchSettings(query: string, platform: SettingsPlatform, w: Words = wordsNow()): SearchHit[] {
+  const hits = phoneSearchSettings(query, platform, w).filter((hit) => !(hit.kind === "setting" && hit.id === "stopOtherAudio"));
   const withChecks = releaseChecksOffered() ? hits : hits.filter((hit) => !(hit.kind === "setting" && hit.id === "checkUpdates"));
   const found = wakeLockOffered() ? withChecks : withChecks.filter((hit) => !(hit.kind === "setting" && hit.id === "awake"));
-  const withSaves = process.env.EXPO_PUBLIC_WEBAPP === "1" ? withPageWords(query, found, "saves", SAVES_SEARCH_WORDS) : found;
+  const withSaves = process.env.EXPO_PUBLIC_WEBAPP === "1" ? withPageWords(query, found, "saves", `${w.catWordsSavesWeb} ${TABLES.en.catWordsSavesWeb}`) : found;
   return fullScreenSearched(query) ? withPage(withSaves, "look") : withSaves;
 }
 

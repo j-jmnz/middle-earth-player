@@ -13,6 +13,7 @@ import type { Frame } from "./beats.ts";
 import { SPOT } from "./shape.ts";
 import type { Stage } from "./stage.ts";
 import { withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
+import { useWords } from "../../ui/words/index.ts";
 
 /** A patch of black smoke behind a readout: a night radial gradient stretched to an ellipse, dense in the middle and gone at its edge. */
 export function Smoke({ cx, cy, rx, ry, strength, t }: { cx: number; cy: number; rx: number; ry: number; strength?: number; t: TableTokens }) {
@@ -133,7 +134,8 @@ export function Chip({ at, text, font, opacity, t, s }: { at: { cx: number; cy: 
 
 /** The note under the top inset: a dot for each attack (lit up to this one), then "Tap to skip", on smoke. */
 export function Note({ at, index, total, font, opacity, t, s }: { at: Stage["note"]; index: number; total: number; font: SkFont; opacity: SharedValue<number>; t: TableTokens; s: number }) {
-  const label = "Tap to skip";
+  const w = useWords();
+  const label = w.spotlightSkip;
   const step = 13 * s;
   const dots = total > 1 ? total : 0;
   const dotsW = dots > 0 ? (dots - 1) * step + 12 * s : 0;

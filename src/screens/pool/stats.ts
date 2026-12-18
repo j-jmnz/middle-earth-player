@@ -2,20 +2,41 @@
 // the Sort sheet orders the kept cards by name or by one stat. A card without the stat (an event has no Willpower, a card whose
 // cost is X has no number) is outside any range set on it, and sorts after every card that has it, whichever way the order runs.
 import type { IconName } from "../../ui/icon-map";
+import { wordsNow, type Words } from "../../ui/words";
 
 export type PoolStat = "cost" | "threat" | "willpower" | "attack" | "defense" | "health";
 
 /** The stats in the Filter sheet's and the Sort sheet's order, with the game icon printed for each (Hit points has none). */
-export const POOL_STATS: readonly { key: PoolStat; label: string; icon: IconName | null }[] = [
-  { key: "cost", label: "Cost", icon: "cost" },
-  { key: "threat", label: "Threat", icon: "threat" },
-  { key: "willpower", label: "Willpower", icon: "willpower" },
-  { key: "attack", label: "Attack", icon: "attack" },
-  { key: "defense", label: "Defense", icon: "defense" },
-  { key: "health", label: "Hit points", icon: null },
+export const POOL_STATS: readonly { key: PoolStat; icon: IconName | null }[] = [
+  { key: "cost", icon: "cost" },
+  { key: "threat", icon: "threat" },
+  { key: "willpower", icon: "willpower" },
+  { key: "attack", icon: "attack" },
+  { key: "defense", icon: "defense" },
+  { key: "health", icon: null },
 ];
 
-/** The stat's entry: its label and icon. */
+/** The stat's name as the screens write it in the table's language (the sheets' rows, a sorted card's line, the spoken labels). */
+export function statLabel(key: PoolSortKey, w: Words): string {
+  switch (key) {
+    case "name":
+      return w.plSortName;
+    case "cost":
+      return w.plStatCost;
+    case "threat":
+      return w.plStatThreat;
+    case "willpower":
+      return w.plStatWillpower;
+    case "attack":
+      return w.plStatAttack;
+    case "defense":
+      return w.plStatDefense;
+    case "health":
+      return w.plStatHitPoints;
+  }
+}
+
+/** The stat's entry: its key and icon. */
 export function poolStat(key: PoolStat): (typeof POOL_STATS)[number] {
   return POOL_STATS.find((entry) => entry.key === key) ?? POOL_STATS[0];
 }
@@ -64,12 +85,12 @@ export function rangeCount(ranges: StatRanges): number {
 }
 
 /** A range in words, as the sheet's row shows it: "Any", "2", "2 to 4", "2 or more", "2 or less". */
-export function rangeWords(range: StatRange | undefined): string {
-  if (!bounded(range)) return "Any";
+export function rangeWords(range: StatRange | undefined, w: Words = wordsNow()): string {
+  if (!bounded(range)) return w.dlAny;
   const { min, max } = range;
-  if (min != null && max != null) return min === max ? String(min) : `${min} to ${max}`;
-  if (min != null) return `${min} or more`;
-  return `${String(max)} or less`;
+  if (min != null && max != null) return min === max ? String(min) : w.plRangeTo({ min, max });
+  if (min != null) return w.plRangeMore({ min });
+  return w.plRangeLess({ max: max ?? 0 });
 }
 
 /** Picks a bound: a pick that would cross the other bound moves that bound with it, so the range is never empty. */
@@ -100,22 +121,17 @@ export type PoolSort = { key: PoolSortKey; desc: boolean };
 export const nameSort: PoolSort = { key: "name", desc: false };
 
 /** The Sort sheet's rows: Name, then the stats. */
-export const SORT_KEYS: readonly { key: PoolSortKey; label: string }[] = [{ key: "name", label: "Name" }, ...POOL_STATS];
+export const SORT_KEYS: readonly { key: PoolSortKey }[] = [{ key: "name" }, ...POOL_STATS];
 
 /** A new key starts with its useful end first: the cheapest card for Cost and Threat, the strongest for the rest. */
 export function sortBy(key: PoolSortKey): PoolSort {
   return { key, desc: key !== "name" && key !== "cost" && key !== "threat" };
 }
 
-/** The sort's label: "Name", "Attack". */
-export function sortLabel(key: PoolSortKey): string {
-  return key === "name" ? "Name" : poolStat(key).label;
-}
-
 /** What a screen reader hears on the Sort button: "Sort, by attack, high first", or "Sort, by name". */
-export function sortWords(sort: PoolSort): string {
-  if (sort.key === "name") return "Sort, by name";
-  return `Sort, by ${sortLabel(sort.key).toLowerCase()}, ${sort.desc ? "high" : "low"} first`;
+export function sortWords(sort: PoolSort, w: Words = wordsNow()): string {
+  if (sort.key === "name") return w.a11ySortByName;
+  return w.a11ySortByStat({ stat: statLabel(sort.key, w), desc: sort.desc });
 }
 
 /**

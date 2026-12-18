@@ -1,0 +1,566 @@
+# A feat's name and description in Italian, by the feat's id (a test holds that every feat of the catalogue has both). The names of cards, scenarios,
+# campaigns and traits (Orc, Dwarf, Rohan, Nazgûl, and so on) stay English inside the sentence.
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-road-goes-ever-on"
+msgstr "Sempre avanti"
+
+#. js-lingui-explicit-id
+msgid "ftName.a-light-in-dark-places"
+msgstr "Una luce nel buio"
+
+#. js-lingui-explicit-id
+msgid "ftName.gathering-of-the-company"
+msgstr "Raduno del gruppo"
+
+#. js-lingui-explicit-id
+msgid "ftName.lone-wanderer"
+msgstr "Viandante solitario"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-tale-begins"
+msgstr "Inizia il racconto"
+
+#. js-lingui-explicit-id
+msgid "ftName.onward"
+msgstr "Avanti"
+
+#. js-lingui-explicit-id
+msgid "ftName.together-we-strike"
+msgstr "Uniti colpiamo"
+
+#. js-lingui-explicit-id
+msgid "ftName.swift-arrows"
+msgstr "Frecce rapide"
+
+#. js-lingui-explicit-id
+msgid "ftName.shield-wall"
+msgstr "Muro di scudi"
+
+#. js-lingui-explicit-id
+msgid "ftName.not-all-who-wander"
+msgstr "Non tutti vagano"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-blade-reforged"
+msgstr "La lama rinata"
+
+#. js-lingui-explicit-id
+msgid "ftName.banner-of-leadership"
+msgstr "Vessillo Comando"
+
+#. js-lingui-explicit-id
+msgid "ftName.edge-of-tactics"
+msgstr "Filo della Tattica"
+
+#. js-lingui-explicit-id
+msgid "ftName.flame-of-spirit"
+msgstr "Fiamma di Spirito"
+
+#. js-lingui-explicit-id
+msgid "ftName.leaf-of-lore"
+msgstr "Foglia di Sapienza"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-three-hunters"
+msgstr "Tre sulle tracce"
+
+#. js-lingui-explicit-id
+msgid "ftName.kin-and-company"
+msgstr "Stessa stirpe"
+
+#. js-lingui-explicit-id
+msgid "ftName.unseen-by-the-eye"
+msgstr "Ignoti all'Occhio"
+
+#. js-lingui-explicit-id
+msgid "ftName.edge-of-a-knife"
+msgstr "Sul filo"
+
+#. js-lingui-explicit-id
+msgid "ftName.none-shall-fall"
+msgstr "Nessuno cadrà"
+
+#. js-lingui-explicit-id
+msgid "ftName.last-one-standing"
+msgstr "L'ultimo in piedi"
+
+#. js-lingui-explicit-id
+msgid "ftName.swift-as-the-wind"
+msgstr "Come il vento"
+
+#. js-lingui-explicit-id
+msgid "ftName.stand-together"
+msgstr "Resistere insieme"
+
+#. js-lingui-explicit-id
+msgid "ftName.mighty-blow"
+msgstr "Colpo possente"
+
+#. js-lingui-explicit-id
+msgid "ftName.a-better-road"
+msgstr "Strada migliore"
+
+#. js-lingui-explicit-id
+msgid "ftName.back-again"
+msgstr "Andata e ritorno"
+
+#. js-lingui-explicit-id
+msgid "ftName.many-paths"
+msgstr "Molti sentieri"
+
+#. js-lingui-explicit-id
+msgid "ftName.journeys-end"
+msgstr "Fine del viaggio"
+
+#. js-lingui-explicit-id
+msgid "ftName.a-cycle-complete"
+msgstr "Un ciclo completo"
+
+#. js-lingui-explicit-id
+msgid "ftName.a-hundred-victories"
+msgstr "Cento vittorie"
+
+#. js-lingui-explicit-id
+msgid "ftName.a-victory-in-every-land"
+msgstr "Vittoria ovunque"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-free-peoples"
+msgstr "I Popoli Liberi"
+
+#. js-lingui-explicit-id
+msgid "ftName.no-one-left-behind"
+msgstr "Nessuno indietro"
+
+#. js-lingui-explicit-id
+msgid "ftName.faithful-company"
+msgstr "Gruppo fedele"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-saga-entire"
+msgstr "La saga completa"
+
+#. js-lingui-explicit-id
+msgid "ftName.keeper-of-the-lists"
+msgstr "Custode di liste"
+
+#. js-lingui-explicit-id
+msgid "ftName.keeper-of-the-red-book"
+msgstr "Il Libro Rosso"
+
+#. js-lingui-explicit-id
+msgid "ftName.captain-of-the-west"
+msgstr "Capitano dell'Ovest"
+
+#. js-lingui-explicit-id
+msgid "ftName.into-the-dark"
+msgstr "Nel buio"
+
+#. js-lingui-explicit-id
+msgid "ftName.alone-in-the-night"
+msgstr "Solo nella notte"
+
+#. js-lingui-explicit-id
+msgid "ftName.not-one-lost"
+msgstr "Nessuno perduto"
+
+#. js-lingui-explicit-id
+msgid "ftName.before-the-dawn"
+msgstr "Prima dell'alba"
+
+#. js-lingui-explicit-id
+msgid "ftName.under-the-eye"
+msgstr "Sotto l'Occhio"
+
+#. js-lingui-explicit-id
+msgid "ftName.one-banner-in-the-night"
+msgstr "Vessillo nel buio"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-same-company"
+msgstr "Lo stesso gruppo"
+
+#. js-lingui-explicit-id
+msgid "ftName.a-cycle-of-nights"
+msgstr "Un ciclo di notti"
+
+#. js-lingui-explicit-id
+msgid "ftName.through-shadow"
+msgstr "Oltre l'ombra"
+
+#. js-lingui-explicit-id
+msgid "ftName.unbroken-by-shadow"
+msgstr "Saldi nel buio"
+
+#. js-lingui-explicit-id
+msgid "ftName.orc-slayer"
+msgstr "Uccisore di Orchi"
+
+#. js-lingui-explicit-id
+msgid "ftName.goblin-slayer"
+msgstr "Uccisore di Goblin"
+
+#. js-lingui-explicit-id
+msgid "ftName.spider-slayer"
+msgstr "Uccisore di ragni"
+
+#. js-lingui-explicit-id
+msgid "ftName.warg-slayer"
+msgstr "Uccisore di Warg"
+
+#. js-lingui-explicit-id
+msgid "ftName.troll-slayer"
+msgstr "Uccisore di Troll"
+
+#. js-lingui-explicit-id
+msgid "ftName.barrow-bane"
+msgstr "Flagello dei tumuli"
+
+#. js-lingui-explicit-id
+msgid "ftName.scourge-of-the-corsairs"
+msgstr "Flagello dei Corsari"
+
+#. js-lingui-explicit-id
+msgid "ftName.ringwraith-slayer"
+msgstr "Uccisore di Nazgûl"
+
+#. js-lingui-explicit-id
+msgid "ftName.dragon-slayer"
+msgstr "Uccisore di draghi"
+
+#. js-lingui-explicit-id
+msgid "ftName.flame-of-udun"
+msgstr "Fiamma di Udûn"
+
+#. js-lingui-explicit-id
+msgid "ftName.foe-hammer"
+msgstr "Martello dei nemici"
+
+#. js-lingui-explicit-id
+msgid "ftName.durins-folk"
+msgstr "Gente di Durin"
+
+#. js-lingui-explicit-id
+msgid "ftName.riders-of-the-mark"
+msgstr "Cavalieri di Rohan"
+
+#. js-lingui-explicit-id
+msgid "ftName.men-of-gondor"
+msgstr "Uomini di Gondor"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-firstborn"
+msgstr "I Primi Nati"
+
+#. js-lingui-explicit-id
+msgid "ftName.under-leaf-and-bough"
+msgstr "Sotto le foglie"
+
+#. js-lingui-explicit-id
+msgid "ftName.stout-hearts"
+msgstr "Cuori saldi"
+
+#. js-lingui-explicit-id
+msgid "ftName.rangers-of-the-north"
+msgstr "Raminghi del Nord"
+
+#. js-lingui-explicit-id
+msgid "ftName.men-of-dale"
+msgstr "Uomini di Dale"
+
+#. js-lingui-explicit-id
+msgid "ftName.shepherds-of-the-trees"
+msgstr "Pastori di alberi"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-last-alliance"
+msgstr "L'ultima alleanza"
+
+#. js-lingui-explicit-id
+msgid "ftName.true-silver"
+msgstr "Vero argento"
+
+#. js-lingui-explicit-id
+msgid "ftText.the-road-goes-ever-on"
+msgstr "Concludi una partita, vinta o persa."
+
+#. js-lingui-explicit-id
+msgid "ftText.a-light-in-dark-places"
+msgstr "Vinci uno scenario."
+
+#. js-lingui-explicit-id
+msgid "ftText.gathering-of-the-company"
+msgstr "Vinci con un mazzo che hai costruito, importato o modificato."
+
+#. js-lingui-explicit-id
+msgid "ftText.lone-wanderer"
+msgstr "Completa la missione con successo con un solo personaggio impegnato."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-tale-begins"
+msgstr "Vinci il primo scenario di una campagna."
+
+#. js-lingui-explicit-id
+msgid "ftText.onward"
+msgstr "Completa la missione con successo con un margine di 20 o più."
+
+#. js-lingui-explicit-id
+msgid "ftText.together-we-strike"
+msgstr "Distruggi un nemico con un solo attacco di tre o più personaggi."
+
+#. js-lingui-explicit-id
+msgid "ftText.swift-arrows"
+msgstr "Distruggi due nemici in una sola fase di combattimento."
+
+#. js-lingui-explicit-id
+msgid "ftText.shield-wall"
+msgstr "Difendi tre attacchi in un round senza danni a nessun difensore."
+
+#. js-lingui-explicit-id
+msgid "ftText.not-all-who-wander"
+msgstr "Esplora quattro luoghi in una sola partita."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-blade-reforged"
+msgstr "Vinci uno scenario che avevi perso prima."
+
+#. js-lingui-explicit-id
+msgid "ftText.banner-of-leadership"
+msgstr "Vinci con soli eroi Comando."
+
+#. js-lingui-explicit-id
+msgid "ftText.edge-of-tactics"
+msgstr "Vinci con soli eroi Tattica."
+
+#. js-lingui-explicit-id
+msgid "ftText.flame-of-spirit"
+msgstr "Vinci con soli eroi Spirito."
+
+#. js-lingui-explicit-id
+msgid "ftText.leaf-of-lore"
+msgstr "Vinci con soli eroi Sapienza."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-three-hunters"
+msgstr "Vinci con Aragorn, Legolas e Gimli tra i tuoi eroi."
+
+#. js-lingui-explicit-id
+msgid "ftText.kin-and-company"
+msgstr "Vinci con tre o più eroi che condividono tutti un tratto."
+
+#. js-lingui-explicit-id
+msgid "ftText.unseen-by-the-eye"
+msgstr "Vinci con la minaccia di ogni giocatore a 30 o meno."
+
+#. js-lingui-explicit-id
+msgid "ftText.edge-of-a-knife"
+msgstr "Vinci con la minaccia di un giocatore a 45 o più."
+
+#. js-lingui-explicit-id
+msgid "ftText.none-shall-fall"
+msgstr "Vinci senza che nessun tuo personaggio venga distrutto."
+
+#. js-lingui-explicit-id
+msgid "ftText.last-one-standing"
+msgstr "Vinci con un solo eroe rimasto in gioco."
+
+#. js-lingui-explicit-id
+msgid "ftText.swift-as-the-wind"
+msgstr "Vinci in cinque round o meno."
+
+#. js-lingui-explicit-id
+msgid "ftText.stand-together"
+msgstr "Difendi un attacco contro ogni giocatore con lo stesso personaggio in una sola fase di combattimento."
+
+#. js-lingui-explicit-id
+msgid "ftText.mighty-blow"
+msgstr "Distruggi un nemico con un solo attacco di 12 o più."
+
+#. js-lingui-explicit-id
+msgid "ftText.a-better-road"
+msgstr "Vinci di nuovo uno scenario con un punteggio migliore del tuo migliore."
+
+#. js-lingui-explicit-id
+msgid "ftText.back-again"
+msgstr "Vinci di nuovo uno scenario senza nessun eroe della tua vittoria precedente."
+
+#. js-lingui-explicit-id
+msgid "ftText.many-paths"
+msgstr "Vinci con cinque mazzi diversi."
+
+#. js-lingui-explicit-id
+msgid "ftText.journeys-end"
+msgstr "Completa una campagna."
+
+#. js-lingui-explicit-id
+msgid "ftText.a-cycle-complete"
+msgstr "Vinci ogni scenario di un ciclo."
+
+#. js-lingui-explicit-id
+msgid "ftText.a-hundred-victories"
+msgstr "Vinci 100 partite."
+
+#. js-lingui-explicit-id
+msgid "ftText.a-victory-in-every-land"
+msgstr "Vinci uno scenario di ogni ciclo e campagna del set."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-free-peoples"
+msgstr "Vinci con 40 eroi diversi."
+
+#. js-lingui-explicit-id
+msgid "ftText.no-one-left-behind"
+msgstr "Completa una campagna senza nessun eroe caduto."
+
+#. js-lingui-explicit-id
+msgid "ftText.faithful-company"
+msgstr "Completa una campagna con gli eroi con cui l'hai iniziata."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-saga-entire"
+msgstr "Completa le tre campagne della saga di The Lord of the Rings."
+
+#. js-lingui-explicit-id
+msgid "ftText.keeper-of-the-lists"
+msgstr "Completa ogni traguardo di un elenco stampato."
+
+#. js-lingui-explicit-id
+msgid "ftText.keeper-of-the-red-book"
+msgstr "Completa ogni campagna del set."
+
+#. js-lingui-explicit-id
+msgid "ftText.captain-of-the-west"
+msgstr "Vinci ogni scenario del set."
+
+#. js-lingui-explicit-id
+msgid "ftText.into-the-dark"
+msgstr "Vinci una partita in Incubo."
+
+#. js-lingui-explicit-id
+msgid "ftText.alone-in-the-night"
+msgstr "Vinci una partita in Incubo con un solo eroe rimasto in gioco."
+
+#. js-lingui-explicit-id
+msgid "ftText.not-one-lost"
+msgstr "Vinci una partita in Incubo senza nessun eroe distrutto."
+
+#. js-lingui-explicit-id
+msgid "ftText.before-the-dawn"
+msgstr "Vinci una partita in Incubo in sei round o meno."
+
+#. js-lingui-explicit-id
+msgid "ftText.under-the-eye"
+msgstr "Vinci una partita in Incubo con la minaccia di ogni giocatore a 35 o meno."
+
+#. js-lingui-explicit-id
+msgid "ftText.one-banner-in-the-night"
+msgstr "Vinci una partita in Incubo con eroi di una sola sfera."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-same-company"
+msgstr "Vinci uno scenario in Normale e in Incubo con gli stessi eroi."
+
+#. js-lingui-explicit-id
+msgid "ftText.a-cycle-of-nights"
+msgstr "Vinci ogni scenario Incubo di un ciclo o di una campagna."
+
+#. js-lingui-explicit-id
+msgid "ftText.through-shadow"
+msgstr "Vinci 10 scenari Incubo diversi."
+
+#. js-lingui-explicit-id
+msgid "ftText.unbroken-by-shadow"
+msgstr "Vinci ogni scenario Incubo del set."
+
+#. js-lingui-explicit-id
+msgid "ftText.orc-slayer"
+msgstr "Distruggi 100 nemici Orc."
+
+#. js-lingui-explicit-id
+msgid "ftText.goblin-slayer"
+msgstr "Distruggi 80 nemici Goblin."
+
+#. js-lingui-explicit-id
+msgid "ftText.spider-slayer"
+msgstr "Distruggi 50 nemici Spider."
+
+#. js-lingui-explicit-id
+msgid "ftText.warg-slayer"
+msgstr "Distruggi 45 nemici Warg."
+
+#. js-lingui-explicit-id
+msgid "ftText.troll-slayer"
+msgstr "Distruggi 25 nemici Troll."
+
+#. js-lingui-explicit-id
+msgid "ftText.barrow-bane"
+msgstr "Distruggi 100 nemici Undead."
+
+#. js-lingui-explicit-id
+msgid "ftText.scourge-of-the-corsairs"
+msgstr "Distruggi 130 nemici Corsair."
+
+#. js-lingui-explicit-id
+msgid "ftText.ringwraith-slayer"
+msgstr "Distruggi 25 nemici Nazgûl."
+
+#. js-lingui-explicit-id
+msgid "ftText.dragon-slayer"
+msgstr "Distruggi un nemico Dragon."
+
+#. js-lingui-explicit-id
+msgid "ftText.flame-of-udun"
+msgstr "Vinci una partita con un nemico Balrog in gioco alla fine."
+
+#. js-lingui-explicit-id
+msgid "ftText.foe-hammer"
+msgstr "Ottieni ogni altra impresa della famiglia Caccia."
+
+#. js-lingui-explicit-id
+msgid "ftText.durins-folk"
+msgstr "Vinci con soli eroi Dwarf."
+
+#. js-lingui-explicit-id
+msgid "ftText.riders-of-the-mark"
+msgstr "Vinci con soli eroi Rohan."
+
+#. js-lingui-explicit-id
+msgid "ftText.men-of-gondor"
+msgstr "Vinci con soli eroi Gondor."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-firstborn"
+msgstr "Vinci con soli eroi Noldor."
+
+#. js-lingui-explicit-id
+msgid "ftText.under-leaf-and-bough"
+msgstr "Vinci con soli eroi Silvan."
+
+#. js-lingui-explicit-id
+msgid "ftText.stout-hearts"
+msgstr "Vinci con soli eroi Hobbit."
+
+#. js-lingui-explicit-id
+msgid "ftText.rangers-of-the-north"
+msgstr "Vinci con soli eroi Dúnedain."
+
+#. js-lingui-explicit-id
+msgid "ftText.men-of-dale"
+msgstr "Vinci con soli eroi Dale."
+
+#. js-lingui-explicit-id
+msgid "ftText.shepherds-of-the-trees"
+msgstr "Vinci con soli eroi Ent."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-last-alliance"
+msgstr "Ottieni ogni altra impresa della famiglia Stirpi."
+
+#. js-lingui-explicit-id
+msgid "ftText.true-silver"
+msgstr "Ottieni ogni altra impresa del primo set, comprese le famiglie Incubo, Caccia e Stirpi."

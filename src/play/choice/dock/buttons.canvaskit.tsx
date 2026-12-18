@@ -12,7 +12,7 @@ import { useWindowDimensions, View } from "react-native";
 import { useStore } from "zustand";
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
-import { armedRoom, armedSaid, armMs, BAR_DENSE_PX, BAR_PX, dockArmedLines, LINE_PX, ONLY } from "./armed-room.ts";
+import { armedRoom, armedSaid, armMs, BAR_DENSE_PX, BAR_PX, dockArmedLines, LINE_PX } from "./armed-room.ts";
 import { MORE_ID } from "./extras.ts";
 import { pausedFor } from "./phase-pause.ts";
 import { useArmReport } from "./use-arm-report.ts";
@@ -30,6 +30,7 @@ import { primaryReady, type Dock, type DockButton } from "../table-choice.ts";
 import { useUiScale } from "../../../ui/ui-scale.ts";
 import { useTableTokens } from "../../../ui/use-table-tokens.ts";
 import { Text } from "../../../ui/text.tsx";
+import { useWords, wordsNow } from "../../../ui/words/index.ts";
 import { announce } from "../../../ui/announce.ts";
 import { buttonKey } from "../../../ui/web/table-shortcuts.ts";
 import { KeyHint, useDockKeys } from "./web/dock-keys.tsx";
@@ -38,11 +39,6 @@ import { KeyHint, useDockKeys } from "./web/dock-keys.tsx";
 // reader speaks, and No limit waits for another button, a new pick or a new moment, the bar drawn full and still. That is a timer, not a
 // motion token: the bar only shows it running out, on the linear curve of src/ui/motion-tokens.ts, and does not run under reduced motion
 // (the line says it). Quick does not shorten it: the second tap's window stays the same.
-const HINT = "Tap twice to confirm";
-// A moment with one legal answer: the line above the buttons says the one tap sends it (ONLY, armed-room.ts).
-const ONLY_HINT = "Sends at once";
-// While a revealed encounter card waits for its Continue (motion/reveal-panel.tsx), the dock's answers wait for it: its line and the primary's hint say so.
-const AFTER_REVEAL = "After the revealed card";
 
 // The mark of the run to the next pause, before its word and in its colour (ui/pauses/marks.tsx).
 const skipMark = (color: string) => <SkipMark color={color} />;
@@ -84,6 +80,7 @@ export function DockButtons({
 }) {
   const t = useTableTokens();
   const s = useUiScale();
+  const w = useWords();
   const text = useWindowDimensions().fontScale;
   const moreRef = useRef<ComponentRef<typeof View>>(null);
   const [armed, setArmed] = useState<string | null>(null);
@@ -124,7 +121,7 @@ export function DockButtons({
       tickArmed();
       playSound("ui.select");
       // A screen reader hears what the second tap does, the loss a caution names included.
-      announce(button.armed ?? `Tap again: ${button.label}`);
+      announce(button.armed ?? wordsNow().a11yTapAgain({ label: button.label }));
       return;
     }
     setArmed(null);
@@ -145,31 +142,31 @@ export function DockButtons({
   };
   const bar = useAnimatedStyle(() => ({ width: `${Math.round(left.get() * 100)}%` }));
   const primary = dock.primary;
-  const hints = [picked ? `Picked: ${picked}` : null, primary?.arm ? HINT : dock.single ? ONLY_HINT : null].filter(Boolean).join(". ");
-  const primaryHint = cardWaits ? AFTER_REVEAL : hints === "" ? undefined : hints;
+  const hints = [picked ? w.dockPickedHint({ picked }) : null, primary?.arm ? w.dockTapTwice : dock.single ? w.dockSendsAtOnce : null].filter(Boolean).join(". ");
+  const primaryHint = cardWaits ? w.dockAfterReveal : hints === "" ? undefined : hints;
   const ready = primaryReady(dock) && !cardWaits;
   const armedButton = [primary, ...dock.secondary].find((button) => button?.testID === armed) ?? null;
   useArmReport(armedButton, onArm);
-  const said = armedButton ? armedSaid(armedButton, dense, chars) : (dock.why ?? (dock.single ? ONLY : null));
-  const line = cardWaits ? AFTER_REVEAL : said;
+  const said = armedButton ? armedSaid(armedButton, dense, chars, w) : (dock.why ?? (dock.single ? w.dockOnlyChoice : null));
+  const line = cardWaits ? w.dockAfterReveal : said;
   // An armed answer that ends the phase says so in gold, its line and its bar alike. The run to the next pause is lit while it is armed, and the
   // primary beside it dims, so the line above reads as that button's (docs/design-system-table.md, Two taps).
   const armedGold = armedButton?.reach === "phase";
   const runArmed = armedButton?.reach === "run";
   const armedColor = armedGold ? t.phase : t.accent;
   // The room holds the longest thing this moment's buttons can say when armed, in full, so arming moves nothing (armed-room.ts).
-  const lines = dockArmedLines(dock, dense, chars);
+  const lines = dockArmedLines(dock, dense, chars, w);
   const inline = aidsFolded && more.length > 0;
   const moreButton =
     more.length > 0 ? (
       <View ref={moreRef} collapsable={false}>
         <TextButton
-          label="More"
+          label={w.dockMore}
           testID={MORE_ID}
           small
           tight={dense}
           tone="muted"
-          accessibilityHint={`Lists ${more.map((item) => item.accessibilityLabel ?? item.label).join(", ")}`}
+          accessibilityHint={w.a11yListsItems({ items: more.map((item) => item.accessibilityLabel ?? item.label).join(", ") })}
           onPress={pressMore}
         />
       </View>
@@ -182,7 +179,7 @@ export function DockButtons({
         {/* A fixed slot: the armed line keeps the lines this moment's longest caution takes (numberOfLines {lines}), each as tall as the phone's text size makes it. */}
         <View style={{ height: lines * LINE_PX * s * text, justifyContent: "flex-end" }}>
           {line ? (
-            <Text testID={cardWaits ? "dock-after-reveal" : armedButton ? `${armedButton.testID}-armed` : dock.why ? "sheet-why" : "dock-only"} numberOfLines={lines} accessibilityLabel={armedButton ? (armedButton.armed ?? `Tap again: ${armedButton.label}`) : undefined} className={`text-center text-label ${armedButton ? "text-accent" : "text-muted"}`} style={armedGold ? { color: armedColor } : undefined}>
+            <Text testID={cardWaits ? "dock-after-reveal" : armedButton ? `${armedButton.testID}-armed` : dock.why ? "sheet-why" : "dock-only"} numberOfLines={lines} accessibilityLabel={armedButton ? (armedButton.armed ?? w.a11yTapAgain({ label: armedButton.label })) : undefined} className={`text-center text-label ${armedButton ? "text-accent" : "text-muted"}`} style={armedGold ? { color: armedColor } : undefined}>
               {line}
             </Text>
           ) : null}
@@ -195,7 +192,7 @@ export function DockButtons({
       </View>
       {primary ? (
         <View style={runArmed ? { opacity: STEPPED_BACK_OPACITY } : undefined}>
-          <KeyHint label={ready ? "Space" : null} here={keysHere} word={primary.label}>
+          <KeyHint label={ready ? (w.shortcutKeys.space ?? null) : null} here={keysHere} word={primary.label}>
             <PrimaryButton
               label={primary.label}
               testID={primary.testID}
@@ -216,7 +213,7 @@ export function DockButtons({
         <View className="flex-row flex-wrap items-center justify-center gap-2" style={{ marginTop: (dense ? 4 : 6) * s }}>
           {dock.secondary.map((button, index) => (
             <KeyHint key={button.testID} label={buttonKey(index)} here={keysHere} corner dense={dense}>
-              <SecondaryButton label={button.label} testID={button.testID} edged={button.reach === "run"} lit={button.reach === "run" && armed === button.testID} leading={button.reach === "run" && !dense ? skipMark : undefined} tight={dense} disabled={cardWaits || dock.held === true} accessibilityHint={button.arm ? HINT : undefined} onPress={() => press(button)} />
+              <SecondaryButton label={button.label} testID={button.testID} edged={button.reach === "run"} lit={button.reach === "run" && armed === button.testID} leading={button.reach === "run" && !dense ? skipMark : undefined} tight={dense} disabled={cardWaits || dock.held === true} accessibilityHint={button.arm ? w.dockTapTwice : undefined} onPress={() => press(button)} />
             </KeyHint>
           ))}
           {inline ? moreButton : null}

@@ -7,6 +7,7 @@ import { touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
 import { Text } from "../../ui/text.tsx";
+import { useWords } from "../../ui/words/index.ts";
 
 /** The fill and the ring of a cell by its state, from the table's tokens. */
 export function cellLook(cell: Pick<IslandCell, "state" | "next" | "temple">, t: TableTokens): { fill: string; ring: string | null; edge: string | null } {
@@ -19,6 +20,7 @@ export function cellLook(cell: Pick<IslandCell, "state" | "next" | "temple">, t:
 export function IslandChip({ readout, compact, onPress }: { readout: IslandReadout; compact: boolean; onPress: () => void }) {
   const t = useTableTokens();
   const s = useUiScale();
+  const w = useWords();
   const cell = CHIP.cell * s;
   const gap = CHIP.gap * s;
   const pad = CHIP.pad * s;
@@ -29,8 +31,8 @@ export function IslandChip({ readout, compact, onPress }: { readout: IslandReado
     <Pressable
       testID="island-map-chip"
       accessibilityRole="button"
-      accessibilityLabel={chipWords(readout)}
-      accessibilityHint="Opens the Island Map"
+      accessibilityLabel={chipWords(readout, w)}
+      accessibilityHint={w.imOpens}
       onPress={onPress}
       style={({ pressed }) => ({ minHeight: touch(s, 44), flexDirection: "row", alignItems: "center", gap: 6 * s, paddingHorizontal: 4 * s, borderRadius: 999, backgroundColor: pressed ? withAlphaHex(t.bone, 0.12) : "transparent" })}
     >
@@ -45,7 +47,7 @@ export function IslandChip({ readout, compact, onPress }: { readout: IslandReado
           </View>
         ))}
       </View>
-      {compact ? null : <Text className="text-label text-muted">Map</Text>}
+      {compact ? null : <Text className="text-label text-muted">{w.imMap}</Text>}
     </Pressable>
   );
 }

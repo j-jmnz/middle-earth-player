@@ -10,6 +10,7 @@ import { LinesPopover } from "./lines-popover.tsx";
 import type { Unavailable } from "../sheet-types.ts";
 import { PopoverFrame, PopoverRow, type PressableRef } from "../../../ui/popover-frame.tsx";
 import { useUiScale } from "../../../ui/ui-scale.ts";
+import { useWords } from "../../../ui/words/index.ts";
 
 const WIDTH = 220;
 // The gap between the popover and the command column.
@@ -52,6 +53,7 @@ export type DockWords = { title: string; guide: string | null; note: string | nu
 
 export function MorePopoverView({ more, items, words, commandWidth, insetRight, onClose }: { more: MorePopover; items: readonly DockExtra[]; words: DockWords; commandWidth: number; insetRight: number; onClose: () => void }) {
   const screen = useWindowDimensions();
+  const w = useWords();
   const s = useUiScale();
   const first = useRef<PressableRef>(null);
   const foot = more.foot ?? screen.height;
@@ -63,7 +65,7 @@ export function MorePopoverView({ more, items, words, commandWidth, insetRight, 
         width={WIDTH * s}
         origin="100% 100%"
         ids={{ layer: "dock-more-layer", scrim: "dock-more-scrim", popover: "dock-more-popover" }}
-        closeLabel="Close the list"
+        closeLabel={w.a11yCloseMoreList}
         focusRef={first}
         onClose={onClose}
       >

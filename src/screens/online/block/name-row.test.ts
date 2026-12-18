@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
 
 import { listRetry, nameRow } from "./name-row";
-import { NAME_NOT_LOADED, NO_NAME_YET } from "./words";
+import { wordsNow } from "../../../ui/words";
 
 describe("the display name row of Settings", () => {
   it("is a danger line with Try again in place of Change while the name did not load", () => {
-    expect(nameRow(null, true)).toEqual({ text: NAME_NOT_LOADED, danger: true, action: "retry" });
+    expect(nameRow(null, true)).toEqual({ text: wordsNow().onBlNameNotLoaded, danger: true, action: "retry" });
   });
   it("shows the name with Change once it loaded", () => {
     expect(nameRow("Ann", false)).toEqual({ text: "Ann", danger: false, action: "change" });
   });
   it("shows Change for an account with no name yet", () => {
-    expect(nameRow(null, false)).toEqual({ text: NO_NAME_YET, danger: false, action: "change" });
+    expect(nameRow(null, false)).toEqual({ text: wordsNow().onBlNoNameYet, danger: false, action: "change" });
   });
 });
 

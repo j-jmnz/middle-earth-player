@@ -1,32 +1,24 @@
 // The words of what the result offers after an online game (docs/design-system.md, Online play, After the game): the choices of Play again, the line that tells the other player what was chosen, and the
 // thanks. The room holds the ids of a thanks only (`protocol/after.ts`); every word is here.
 import type { Thanks } from "../../../campaign/online/protocol";
-
-export const AGAIN_NEXT = "The next scenario";
-export const AGAIN_SAME = "The same scenario";
-export const AGAIN_HARDER = "The same scenario, harder";
-export const KEEP_DECKS = "Keep the same decks";
-export const KEEP_DECKS_HINT = "Each player's deck goes to the new table. Each player still taps Ready.";
-export const AGAIN_NOT_NOW = "Not now";
-export const AGAIN_SHEET_CLOSE = "Close Play again";
+import { wordsNow, type Words } from "../../../ui/words";
 
 /** The sheet's title. */
-export const againSheetTitle = (name: string): string => `Play again with ${name}`;
+export const againSheetTitle = (name: string, w: Words = wordsNow()): string => w.onAfAgainSheetTitle({ name });
 /** The line under a choice: the scenario and the difficulty it opens. */
-export const againChoiceLine = (scenario: string, difficulty: string): string => `${scenario} · ${difficulty}`;
+export const againChoiceLine = (scenario: string, difficulty: string, w: Words = wordsNow()): string => w.onAfAgainChoiceLine({ scenario, difficulty });
 /** The primary button names the choice. */
-export const playChoiceNext = (scenario: string): string => `Play ${scenario}`;
-export const playChoiceSame = (scenario: string): string => `Play ${scenario} again`;
-export const playChoiceHarder = (scenario: string, difficulty: string): string => `Play ${scenario} on ${difficulty}`;
+export const playChoiceNext = (scenario: string, w: Words = wordsNow()): string => w.onAfPlayChoiceNext({ scenario });
+export const playChoiceSame = (scenario: string, w: Words = wordsNow()): string => w.onAfPlayChoiceSame({ scenario });
+export const playChoiceHarder = (scenario: string, difficulty: string, w: Words = wordsNow()): string => w.onAfPlayChoiceHarder({ scenario, difficulty });
 
 /** The other player's result: what the player who opened the new table chose, on the line above Join the new table. */
-export const againChosen = (scenario: string, difficulty: string, keep: boolean): string => `${scenario} · ${difficulty}${keep ? " · Same decks" : ""}`;
+export const againChosen = (scenario: string, difficulty: string, keep: boolean, w: Words = wordsNow()): string => w.onAfAgainChosen({ scenario, difficulty, keep });
 
-export const THANKS_WORDS: Readonly<Record<Thanks, string>> = { goodPartner: "Good partner", goodPlans: "Good plans", patientTeacher: "Patient teacher" };
-export const thankTitle = (name: string): string => `Thank ${name}`;
-export const thankNote = (name: string): string => `Only ${name} sees your thanks.`;
-export const THANKS_GROUP = "Thanks";
+export const thanksWords = (w: Words = wordsNow()): Readonly<Record<Thanks, string>> => ({ goodPartner: w.onAfThanksGoodPartner, goodPlans: w.onAfThanksGoodPlans, patientTeacher: w.onAfThanksPatientTeacher });
+export const thankTitle = (name: string, w: Words = wordsNow()): string => w.onAfThankTitle({ name });
+export const thankNote = (name: string, w: Words = wordsNow()): string => w.onAfThankNote({ name });
 /** What the player sent: it stays and cannot be changed. */
-export const thankSent = (name: string, say: Thanks): string => `You thanked ${name}: ${THANKS_WORDS[say]}.`;
+export const thankSent = (name: string, say: Thanks, w: Words = wordsNow()): string => w.onAfThankSent({ name, say: thanksWords(w)[say] });
 /** What the other player sent: on the result, and as a line on the finished table's row. */
-export const thankedYou = (name: string, say: Thanks): string => `${name} thanks you: ${THANKS_WORDS[say]}.`;
+export const thankedYou = (name: string, say: Thanks, w: Words = wordsNow()): string => w.onAfThankedYou({ name, say: thanksWords(w)[say] });

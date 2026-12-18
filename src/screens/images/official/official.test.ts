@@ -6,6 +6,7 @@ import { officialAskShows } from "./ask";
 import { OFFICIAL, isPictureName, namesOf, officialUrl, queueFiles, type OfficialFile } from "./files";
 import { OFFICIAL_FILES } from "./list";
 import { parseAnswer } from "./prefs";
+import { TABLES } from "../../../ui/words";
 import { askSentence, runLine } from "./words";
 
 const MD5 = "0123456789abcdef0123456789abcdef";
@@ -48,6 +49,9 @@ describe("the first-launch question", () => {
     expect(runLine(999, 1000, false)).toBe("Downloading 99%");
     expect(runLine(400, 1000, false, true)).toBe("Download stopped at 40%");
     expect(runLine(1000, 1000, true)).toBe("Card pictures downloaded.");
+    expect(askSentence(1100 * 1024 * 1024, TABLES.it)).toContain("(1,1 GB, meglio con il Wi-Fi)");
+    expect(askSentence(1000, TABLES.it)).toContain("(meno di 1 MB)");
+    expect(runLine(400, 1000, false, true, TABLES.it)).toBe("Download interrotto al 40%");
   });
 
   it("reads a stored answer, and anything else as none", () => {

@@ -1,0 +1,175 @@
+# The stats area's English words (docs/architecture.md, Menu words).
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "stSheetShare"
+msgstr "Share my games"
+
+#. js-lingui-explicit-id
+msgid "stSheetLater"
+msgstr "Not now"
+
+#. js-lingui-explicit-id
+msgid "stSheetClose"
+msgstr "Close and share nothing"
+
+#. js-lingui-explicit-id
+msgid "stSignalTitle"
+msgstr "Player count"
+
+#. js-lingui-explicit-id
+msgid "stSignalSwitch"
+msgstr "Send the daily “in use” signal"
+
+#. js-lingui-explicit-id
+msgid "stSignalDetail"
+msgstr "At most once a day, while the app is open. On until you turn it off."
+
+#. js-lingui-explicit-id
+msgid "stSignalSent"
+msgstr "What is sent"
+
+#. js-lingui-explicit-id
+msgid "stGamesTitle"
+msgstr "Community statistics"
+
+#. js-lingui-explicit-id
+msgid "stGamesSwitch"
+msgstr "Share my finished games"
+
+#. js-lingui-explicit-id
+msgid "stGamesDetail"
+msgstr "Off until you turn it on. Each finished game is sent once, a little after it ends."
+
+#. js-lingui-explicit-id
+msgid "stGamesSent"
+msgstr "What is sent for each game"
+
+#. js-lingui-explicit-id
+msgid "stGamesFinal"
+msgstr "A sent game cannot be deleted. Nothing records whose it is."
+
+#. js-lingui-explicit-id
+msgid "stOnlineTitle"
+msgstr "With an online save"
+
+#. js-lingui-explicit-id
+msgid "stOnlineLine"
+msgstr "While you are signed in, the server adds the finished games in your online save to the statistics. They are not linked to your account."
+
+#. js-lingui-explicit-id
+msgid "stPolicyLabel"
+msgstr "Read the privacy policy"
+
+#. js-lingui-explicit-id
+msgid "stPolicyHint"
+msgstr "Opens the privacy policy in your browser"
+
+#. js-lingui-explicit-id
+msgid "stCountTitle"
+msgstr "Help us count our players"
+
+#. js-lingui-explicit-id
+msgid "stCountSentence1"
+msgstr "The count tells us which quests and features to build next."
+
+#. js-lingui-explicit-id
+msgid "stCountSentence2"
+msgstr "Once a day the app sends an “in use” signal. It holds no identifier and nothing about your games. Turn it off in Settings, Community."
+
+#. js-lingui-explicit-id
+msgid "stGamesPartTitle"
+msgstr "See how your games compare with everyone's"
+
+#. js-lingui-explicit-id
+msgid "stGamesSentence1"
+msgstr "Your finished games add to the win rates of each quest and hero that every player sees."
+
+#. js-lingui-explicit-id
+msgid "stGamesSentence2"
+msgstr "Each game sends its quest, heroes, result, rounds, score and feats. Nothing links it to you."
+
+#. js-lingui-explicit-id
+msgid "stGamesSentence3"
+msgstr "A sent game cannot be taken back."
+
+#. js-lingui-explicit-id
+msgid "stSignalList1"
+msgstr "Whether this is the device's first signal today, this week, this month and ever."
+
+#. js-lingui-explicit-id
+msgid "stSignalList2"
+msgstr "The kind of app (phone, web or desktop) and its version."
+
+#. js-lingui-explicit-id
+msgid "stSignalList3"
+msgstr "Nothing else: no identifier, no name and nothing about your games."
+
+#. js-lingui-explicit-id
+msgid "stGamesList1"
+msgstr "The quest, and whether it was a campaign or a standalone game."
+
+#. js-lingui-explicit-id
+msgid "stGamesList2"
+msgstr "The difficulty and the mode card."
+
+#. js-lingui-explicit-id
+msgid "stGamesList3"
+msgstr "The heroes of each player, and whether each deck was a pre-built one."
+
+#. js-lingui-explicit-id
+msgid "stGamesList4"
+msgstr "The result, and how a lost game ended: the threat, the heroes, the quest or a defeat."
+
+#. js-lingui-explicit-id
+msgid "stGamesList5"
+msgstr "The rounds, the score and each player's threat at the end."
+
+#. js-lingui-explicit-id
+msgid "stGamesList6"
+msgstr "The time played, rounded to five minutes, and the day the game ended. Never the time of day."
+
+#. js-lingui-explicit-id
+msgid "stGamesList7"
+msgstr "The version of the rules the game was played on."
+
+#. js-lingui-explicit-id
+msgid "stGamesList8"
+msgstr "How many heroes the game destroyed, and how many times each enemy was destroyed."
+
+#. js-lingui-explicit-id
+msgid "stGamesList9"
+msgstr "The feats and printed achievements the game earned."
+
+#. js-lingui-explicit-id
+msgid "stGamesList10"
+msgstr "A random code made for the game, so no game is counted twice. It means nothing outside your saves."
+
+#. js-lingui-explicit-id
+msgid "stSignalOn"
+msgstr "Player count on"
+
+#. js-lingui-explicit-id
+msgid "stSignalOff"
+msgstr "Player count off"
+
+#. js-lingui-explicit-id
+msgid "stGamesShared"
+msgstr "Games shared"
+
+#. js-lingui-explicit-id
+msgid "stGamesNotShared"
+msgstr "Games not shared"
+
+#. values: signal: string
+#. js-lingui-explicit-id
+msgid "stSummarySignedIn"
+msgstr "{signal} · Games from your online save"
+
+#. values: signal: string, games: string
+#. js-lingui-explicit-id
+msgid "stSummary"
+msgstr "{signal} · {games}"

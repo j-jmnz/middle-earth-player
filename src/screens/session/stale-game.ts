@@ -10,7 +10,7 @@ import { loadWorld, worldHash, type World } from "../../campaign/world";
 import { EFFECTS } from "../../effects";
 
 import { campaignOf, scenarioOf } from "../data/campaign-data";
-import { CANNOT_CONTINUE, MISSING_GAME, restartProblems, type StaleChoice } from "./stale-words";
+import { cannotContinue, missingGame, restartProblems, type StaleChoice } from "./stale-words";
 
 /** What a stale open reports besides its reason (TableSession, StandaloneSession): what changed under the game, and what Continue would do. `at` is the index a checked replay stopped at, or null when nothing was compared. */
 export type StaleFields = { changes: readonly string[]; takenBack: number | null; fromCheckpoint: boolean };
@@ -37,9 +37,9 @@ export function gameWorld<TCatalog>(catalog: BaseSQLiteDatabase<"sync", TCatalog
 
 /** Continue on a game read now: `run` replays it on the new rules (rebased or cut back) and `write` stores what comes back, in one statement. */
 export function continueChoice<H>(game: H | null, world: World | null, run: (game: H, world: World) => Continued<H>, write: (held: H) => void): StaleChoice {
-  if (!game || !world) return { ok: false, message: MISSING_GAME };
+  if (!game || !world) return { ok: false, message: missingGame() };
   const continued = run(game, world);
-  if (!continued.ok) return { ok: false, message: CANNOT_CONTINUE };
+  if (!continued.ok) return { ok: false, message: cannotContinue() };
   write(continued.holder);
   return { ok: true };
 }
@@ -49,7 +49,7 @@ export type Dealt<H> = { ok: true; holder: H } | { ok: false; problems: readonly
 
 /** Restart on a game read now: `run` deals it again and `write` stores the new deal, in one statement. */
 export function restartChoice<H>(game: H | null, world: World | null, run: (game: H, world: World) => Dealt<H>, write: (held: H) => void): StaleChoice {
-  if (!game || !world) return { ok: false, message: MISSING_GAME };
+  if (!game || !world) return { ok: false, message: missingGame() };
   const dealt = run(game, world);
   if (!dealt.ok) return { ok: false, message: restartProblems(dealt.problems) };
   write(dealt.holder);

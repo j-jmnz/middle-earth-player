@@ -13,10 +13,12 @@ import { playerNameHint } from "../words";
 import { AWAY_TICK_MS, useNow } from "../connection/use-connection";
 import { awayShort, awaySpan, turnOtherAwayLabel } from "../connection/words";
 import { AWAY_DOT, segmentWidth } from "./turn-mark-width";
-import { TURN_YOU, turnOtherLabel, turnYouLabel } from "./words";
+import { turnOtherLabel, turnYouLabel } from "./words";
+import { useWords } from "../../../ui/words";
 
 /** `lit`: whose decision the table waits for (`you`, `other`, or none while the game is over). `publicId`: the other player's, for Block and Report on their sheet. `away`: the other player's seat has no connection; `since` is when it closed, or null when no time is known (a dot before the name, and the state for a screen reader). */
 export function TurnMark({ other, publicId, lit, away, since }: { other: string; publicId?: string; lit: "you" | "other" | null; away?: boolean; since?: number | null }) {
+  const w = useWords();
   const t = useTableTokens();
   const s = useUiScale();
   const now = useNow(AWAY_TICK_MS);
@@ -27,17 +29,17 @@ export function TurnMark({ other, publicId, lit, away, since }: { other: string;
   return (
     <>
       <View testID="online-turn-mark" className="flex-row items-center" style={{ padding: 2 * s, borderRadius: CONTROL_RADIUS, backgroundColor: t.dusk }}>
-        <View testID="online-turn-you" accessible accessibilityLabel={turnYouLabel(lit === "you")} style={{ ...segment, width: segmentWidth(TURN_YOU) * s, backgroundColor: lit === "you" ? t.accent : "transparent" }}>
+        <View testID="online-turn-you" accessible accessibilityLabel={turnYouLabel(lit === "you", w)} style={{ ...segment, width: segmentWidth(w.onDeTurnYou) * s, backgroundColor: lit === "you" ? t.accent : "transparent" }}>
           <Text numberOfLines={1} className="text-label font-semibold" style={{ color: lit === "you" ? t.night : t.muted }}>
-            {TURN_YOU}
+            {w.onDeTurnYou}
           </Text>
         </View>
         <Pressable
           testID="online-turn-other"
           accessibilityRole="button"
-          accessibilityLabel={state === null ? turnOtherLabel(other, lit === "other") : turnOtherAwayLabel(other, lit === "other", state)}
+          accessibilityLabel={state === null ? turnOtherLabel(other, lit === "other", w) : turnOtherAwayLabel(other, lit === "other", state, w)}
           accessibilityState={{ selected: lit === "other" }}
-          accessibilityHint={playerNameHint(other)}
+          accessibilityHint={playerNameHint(other, w)}
           onPress={() => setOpen(true)}
           hitSlop={{ top: Math.max(0, (touch(s, 44) - height) / 2), bottom: Math.max(0, (touch(s, 44) - height) / 2) }}
           style={{ ...segment, flexDirection: "row", width: (segmentWidth(other) + (away ? AWAY_DOT : 0)) * s, backgroundColor: lit === "other" ? t.spiritInk : "transparent" }}

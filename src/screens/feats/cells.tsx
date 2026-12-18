@@ -6,13 +6,14 @@ import { Pressable, useWindowDimensions, View } from "react-native";
 import { withSound } from "../../ui/sound/sound";
 import { Text } from "../../ui/text";
 import { capLines, useUiScale } from "../../ui/ui-scale";
+import { useWords } from "../../ui/words";
 import { Label } from "../kit/chrome";
 import type { Tier } from "../../campaign/feats/catalogue";
 import type { Progress } from "../../campaign/feats/judge";
 import { fillersOf, type FamilyCell } from "./cabinet";
 import { CELL_GAP, type GridFit } from "./grid-fit";
 import { FeatSeat } from "./seat";
-import { cellLine, cellSpoken, nameTone, TIER_SECTIONS, TIER_WORDS } from "./words";
+import { cellLine, cellSpoken, featName, nameTone, tierSection, tierWord } from "./words";
 
 /** The gap between the name box and the line under it. */
 const LINE_GAP = 6;
@@ -22,17 +23,18 @@ const LINE_GAP = 6;
  * name above it, and the date in the accent, or the progress or Not earned, muted.
  */
 function BadgeCell({ cell, progress, fit, onPress }: { cell: FamilyCell; progress: Progress | undefined; fit: GridFit; onPress: () => void }) {
+  const w = useWords();
   const s = useUiScale();
   const { fontScale } = useWindowDimensions();
   const { feat, earnedAt } = cell;
   const earned = earnedAt != null;
-  const line = cellLine(earnedAt, progress);
+  const line = cellLine(earnedAt, progress, w);
   const lineHeight = fit.name + 4;
   return (
-    <Pressable testID={`feat-cell-${feat.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={cellSpoken(feat, earnedAt, progress)} accessibilityHint="Opens the feat" onPress={withSound(onPress, "ui.pick")} className="min-w-0 flex-1 items-center" style={{ minHeight: 44 * s, paddingVertical: 4 * s }}>
+    <Pressable testID={`feat-cell-${feat.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={cellSpoken(feat, earnedAt, progress, w)} accessibilityHint={w.a11yOpensFeat} onPress={withSound(onPress, "ui.pick")} className="min-w-0 flex-1 items-center" style={{ minHeight: 44 * s, paddingVertical: 4 * s }}>
       <FeatSeat id={feat.id} tier={feat.tier} seat={fit.seat} earned={earned} />
       <Text numberOfLines={capLines(2, fontScale)} className={`text-center font-display ${nameTone(earned)}`} style={{ marginTop: 8 * s, fontSize: fit.name * s, lineHeight: lineHeight * s, minHeight: 2 * lineHeight * s }}>
-        {feat.name}
+        {featName(feat, w)}
       </Text>
       {/* The name box holds two lines in every cell, so the lines under the names of a row align, and a gap under it keeps a two-line name off its line. */}
       <Text testID={`feat-cell-line-${feat.id}`} className={`text-center text-label ${line.tone}`} style={{ marginTop: LINE_GAP * s }}>
@@ -82,11 +84,12 @@ export function HeadText({ children }: { children: ReactNode }) {
 
 /** A family's heading over its search results: the tier word in moon and the subtitle muted. A header to a screen reader. */
 export function FamilyHead({ tier }: { tier: Tier }) {
+  const w = useWords();
   const s = useUiScale();
   return (
-    <View testID={`feats-head-${tier}`} accessible accessibilityRole="header" accessibilityLabel={`${TIER_WORDS[tier]}, ${TIER_SECTIONS[tier]}`} className="flex-row flex-wrap items-end" style={{ minHeight: 44 * s, columnGap: 10 * s, paddingTop: 10 * s, paddingBottom: 4 * s }}>
-      <HeadText>{TIER_WORDS[tier]}</HeadText>
-      <Label>{TIER_SECTIONS[tier]}</Label>
+    <View testID={`feats-head-${tier}`} accessible accessibilityRole="header" accessibilityLabel={`${tierWord(tier, w)}, ${tierSection(tier, w)}`} className="flex-row flex-wrap items-end" style={{ minHeight: 44 * s, columnGap: 10 * s, paddingTop: 10 * s, paddingBottom: 4 * s }}>
+      <HeadText>{tierWord(tier, w)}</HeadText>
+      <Label>{tierSection(tier, w)}</Label>
     </View>
   );
 }

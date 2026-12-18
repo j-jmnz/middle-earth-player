@@ -21,7 +21,7 @@ import { campaignOf, scenarioOf } from "../data/campaign-data";
 import { listRuns } from "../data/run-store.ts";
 import { recordCampaignRun } from "../data/run-writers.ts";
 import { readStandalone, readStandaloneCheckpoint, writeStandalone, writeStandaloneActive } from "../data/standalone-store.ts";
-import { CANNOT_CONTINUE } from "./stale-words.ts";
+import { cannotContinue } from "./stale-words.ts";
 import { standaloneStore, continueStandaloneGame, openStandalone } from "./standalone-open.ts";
 import { continueTable, openTable, sessionStore } from "./table-open.ts";
 
@@ -174,7 +174,7 @@ describe("Continue after the rules changed", () => {
     const from = { ...rebased.active!.from!, state: { ...rebased.active!.from!.state, cards: { ...rebased.active!.from!.state.cards, [id!]: { ...rebased.active!.from!.state.cards[id!]!, code: "no-such-card" } } } };
     writeSave(user, { ...rebased, active: { ...rebased.active!, from, engineVersion: ENGINE_VERSION - 1 } });
     expect(openTable(catalog, user, "s1")).toMatchObject({ ok: false, reason: "stale", write: null });
-    expect(continueTable(catalog, user, "s1")).toEqual({ ok: false, message: CANNOT_CONTINUE });
+    expect(continueTable(catalog, user, "s1")).toEqual({ ok: false, message: cannotContinue() });
   });
 });
 

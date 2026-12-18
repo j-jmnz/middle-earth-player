@@ -6,6 +6,7 @@
 import type { SettingsPlatform } from "./settings-catalog.ts";
 import { MUSIC_BUNDLED } from "../../ui/sound/music.ts";
 import { SOUNDS_BUNDLED } from "../../ui/sound/sound.ts";
+import type { Words } from "../../ui/words/index.ts";
 import { fingerIsMain } from "../../ui/web/main-pointer.ts";
 import { keyPrefs } from "../../ui/web/key-prefs.ts";
 import { useStore } from "zustand";
@@ -15,8 +16,7 @@ import { useStore } from "zustand";
 export const SETTINGS_PLATFORM: SettingsPlatform = { haptics: false, notices: typeof Notification !== "undefined", tableList: true, saves: true, storage: process.env.EXPO_PUBLIC_WEBAPP === "1", computer: !fingerIsMain(), sounds: SOUNDS_BUNDLED, music: MUSIC_BUNDLED, mouse: !fingerIsMain() };
 
 // Show the table as a list, worded for a browser and the desktop app (the phone's line names TalkBack, VoiceOver and Switch Access): a screen reader a browser cannot detect and keyboard play.
-export const TABLE_LIST_DETAIL =
-  "Shows cards and choices as a text list instead of the drawn table. Auto turns it on only in the desktop app, when it reports a screen reader. In a browser, pick On to use a screen reader or to play by keyboard.";
+export const tableListDetail = (w: Words): string => w.setLineTableListWeb;
 
 /** Whether Keyboard shortcuts are on, which is what turns the Alt look on (table-shortcuts.ts). */
 export function useShortcutsOn(): boolean {
@@ -24,10 +24,7 @@ export function useShortcutsOn(): boolean {
 }
 
 /**
- * A detail line as the web says it: a page cannot hear another app's audio, so the music does not pause for it (src/ui/sound/other-audio.ts), and a computer has no battery to spare, so
+ * The clauses a detail line keeps on the web: a page cannot hear another app's audio, so the music does not pause for it (src/ui/sound/other-audio.ts), and a computer has no battery to spare, so
  * its battery clauses are dropped (a phone or a tablet keeps them).
  */
-export function platformLine(line: string): string {
-  const said = line.replace(" It pauses while another app plays audio.", "");
-  return SETTINGS_PLATFORM.computer ? said.replace(/ (Turn it off to save|Uses more) battery\./, "") : said;
-}
+export const PLATFORM_CLAUSES: { audio: boolean; battery: boolean } = { audio: false, battery: !SETTINGS_PLATFORM.computer };

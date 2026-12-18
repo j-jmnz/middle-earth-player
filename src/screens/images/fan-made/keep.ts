@@ -22,26 +22,29 @@ export type Disk = {
 
 const NO_SPACE = /ENOSPC|no space|not enough (?:space|storage)|disk (?:is )?full|quota/i;
 
-/** The failure an error from the disk or the network means. A 404 or 410 is the site not having the picture; no status and no sign of a full disk is the network. */
-export function failureOf(error: unknown): Failure {
+/** The statuses that mean the site does not have the picture. */
+export const ABSENT: readonly number[] = [404, 410];
+
+/** The failure an error from the disk or the network means. A status of `absent` (404 or 410) is the site not having the picture; no status and no sign of a full disk is the network. */
+export function failureOf(error: unknown, absent: readonly number[] = ABSENT): Failure {
   const message = error instanceof Error ? error.message : typeof error === "string" ? error : "";
   if (NO_SPACE.test(message)) return "no-room";
   const status = statusFromDownloadError(error);
-  if (status === 404 || status === 410) return "missing";
+  if (status !== null && absent.includes(status)) return "missing";
   return status === null ? "offline" : "failed";
 }
 
 /** The part file's name for a hash. */
 export const partOf = (sha256: string): string => `${sha256}.part`;
 
-/** Downloads `url`, checks it against `sha256` and keeps it; null when the file is kept, else why not. A file larger than `maxBytes` (the size the list gives) is not kept. The part file is gone in every case. */
-export async function keepPicture(disk: Disk, sha256: string, url: string, maxBytes: number): Promise<Failure | null> {
+/** Downloads `url`, checks it against `sha256` and keeps it; null when the file is kept, else why not. A file larger than `maxBytes` (the size the list gives) is not kept. The part file is gone in every case. `absent` names the statuses that mean the picture is not there (the Italian bucket answers 403 for an object it lacks). */
+export async function keepPicture(disk: Disk, sha256: string, url: string, maxBytes: number, absent: readonly number[] = ABSENT): Promise<Failure | null> {
   const part = partOf(sha256);
   try {
     await disk.download(url, part);
   } catch (error: unknown) {
     await disk.discard(part);
-    return failureOf(error);
+    return failureOf(error, absent);
   }
   try {
     if ((await disk.size(part)) > maxBytes || (await disk.digest(part)) !== sha256) {

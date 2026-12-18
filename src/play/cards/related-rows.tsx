@@ -13,6 +13,7 @@ import { cachePolicyFor } from "../../ui/image-cache.ts";
 import { capLines, touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { Text } from "../../ui/text.tsx";
+import { useWords } from "../../ui/words/index.ts";
 import type { PictureSource } from "../canvas/table-canvas-types.ts";
 import { chipLabel, EARLIER_STAGE, rowLabel, rowName, stateWord, type ReadyState } from "./preview-words.ts";
 
@@ -38,7 +39,8 @@ function Thumb({ item, index }: { item: Related; index: number }) {
 function StateTag({ item, index }: { item: Related; index: number }) {
   const t = useTableTokens();
   const s = useUiScale();
-  const word = stateWord(item);
+  const w = useWords();
+  const word = stateWord(item, w);
   if (word == null) return null;
   const ready = item.state === "ready";
   return (
@@ -57,7 +59,8 @@ export function RelatedRow({ item, index, selected, onPress, onUse }: Props & { 
   const ring = useFocusRing();
   const cap = capLines(1, useWindowDimensions().fontScale);
   // With a state, the row says it after the name and role; without one the row's words are its label.
-  const label = rowLabel(item) ?? undefined;
+  const w = useWords();
+  const label = rowLabel(item, w) ?? undefined;
   return (
     <View className="mt-1 flex-row items-center gap-2">
       {/* Use is a sibling of the row's control, never inside it: the web nests a button in a button otherwise. */}
@@ -76,7 +79,7 @@ export function RelatedRow({ item, index, selected, onPress, onUse }: Props & { 
           </View>
         )}
       </Pressable>
-      {onUse ? <SecondaryButton label="Use" testID={`card-preview-use-${index}`} accessibilityLabel={`Use ${item.name}`} accessibilityHint="Closes the preview and uses its Action" edged tight onPress={onUse} /> : null}
+      {onUse ? <SecondaryButton label={w.dockUse} testID={`card-preview-use-${index}`} accessibilityLabel={w.tblUseNamed({ name: item.name })} accessibilityHint={w.tblUseHint} edged tight onPress={onUse} /> : null}
     </View>
   );
 }
@@ -87,10 +90,11 @@ export function RelatedChip({ item, index, selected, onPress }: Props) {
   const s = useUiScale();
   const ring = useFocusRing();
   const cap = capLines(1, useWindowDimensions().fontScale);
-  const word = stateWord(item);
+  const w = useWords();
+  const word = stateWord(item, w);
   const base = index > 0 && item.title ? item.title : (item.role ?? item.name);
   return (
-    <Pressable {...ring.props} testID={`card-preview-related-${index}`} accessibilityRole="button" accessibilityLabel={chipLabel(item)} accessibilityState={{ selected }} onPress={onPress}>
+    <Pressable {...ring.props} testID={`card-preview-related-${index}`} accessibilityRole="button" accessibilityLabel={chipLabel(item, w)} accessibilityState={{ selected }} onPress={onPress}>
       {({ pressed }) => (
         <View className="flex-row items-center gap-2 rounded-item px-2" style={{ minHeight: touch(s, 44), backgroundColor: pressed ? t.pressed : selected ? t.raised : "transparent", ...ring.style }}>
           <Thumb item={item} index={index} />

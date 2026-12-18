@@ -1,0 +1,133 @@
+# The Reader words in Spanish.
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "rdPrevious"
+msgstr "Anterior"
+
+#. js-lingui-explicit-id
+msgid "rdNext"
+msgstr "Siguiente"
+
+#. js-lingui-explicit-id
+msgid "rdPreviousPage"
+msgstr "Página anterior"
+
+#. js-lingui-explicit-id
+msgid "rdNextPage"
+msgstr "Página siguiente"
+
+#. js-lingui-explicit-id
+msgid "rdZoomOut"
+msgstr "Alejar"
+
+#. js-lingui-explicit-id
+msgid "rdZoomIn"
+msgstr "Acercar"
+
+#. js-lingui-explicit-id
+msgid "rdZoomOutLabel"
+msgstr "Alejar"
+
+#. js-lingui-explicit-id
+msgid "rdZoomInLabel"
+msgstr "Acercar"
+
+#. js-lingui-explicit-id
+msgid "rdPage"
+msgstr "Página {shown} de {count}"
+
+#. js-lingui-explicit-id
+msgid "rdOpening"
+msgstr "Abriendo el cuaderno"
+
+#. js-lingui-explicit-id
+msgid "rdOpeningName"
+msgstr "Abriendo {name}"
+
+#. js-lingui-explicit-id
+msgid "rdCouldNot"
+msgstr "No se pudo abrir este cuaderno. {problem}"
+
+#. js-lingui-explicit-id
+msgid "rdNotDrawn"
+msgstr "No se pudo dibujar la página."
+
+#. js-lingui-explicit-id
+msgid "rdCloseLabel"
+msgstr "Cerrar el cuaderno"
+
+#. js-lingui-explicit-id
+msgid "rdUnknown"
+msgstr "Esta app no conoce ese cuaderno."
+
+#. js-lingui-explicit-id
+msgid "rdNoPdfs"
+msgstr "Esta versión no puede mostrar PDF. {reason}"
+
+#. js-lingui-explicit-id
+msgid "rdMissing"
+msgstr "Este cuaderno no está en este móvil.{notCarried, select, true { Esta versión no lo incluye. Añádelo desde tus archivos.} other {}} Los escenarios se juegan bien sin él."
+
+#. js-lingui-explicit-id
+msgid "rdAdd"
+msgstr "Añadir cuaderno"
+
+#. js-lingui-explicit-id
+msgid "rdAdding"
+msgstr "Añadiendo"
+
+#. js-lingui-explicit-id
+msgid "rdAddLabel"
+msgstr "Añadir el cuaderno desde tus archivos"
+
+#. js-lingui-explicit-id
+msgid "rdAddingLabel"
+msgstr "Añadiendo el cuaderno"
+
+#. js-lingui-explicit-id
+msgid "rdRulesHere"
+msgstr "Reglas de esta página"
+
+#. js-lingui-explicit-id
+msgid "rdRulesHereLabel"
+msgstr "{count, plural, =0 {Reglas de esta página, página {page}: ninguna} other {Reglas de esta página, página {page}: # {count, plural, one {regla} other {reglas}}}}"
+
+#. js-lingui-explicit-id
+msgid "rdNotIncluded"
+msgstr "Esta versión no incluye ese cuaderno."
+
+#. js-lingui-explicit-id
+msgid "rdNotPdf"
+msgstr "Ese archivo no es un PDF."
+
+#. js-lingui-explicit-id
+msgid "rdReaderCannot"
+msgstr "Ese archivo no es un PDF que este lector pueda abrir. {detail}"
+
+#. js-lingui-explicit-id
+msgid "rdPhoneCannot"
+msgstr "Ese archivo no es un PDF que este móvil pueda abrir.{detail}"
+
+#. js-lingui-explicit-id
+msgid "rdNoBrowserSave"
+msgstr "Este navegador no puede guardar archivos para la app."
+
+#. js-lingui-explicit-id
+msgid "rdNoFile"
+msgstr "No se eligió ningún archivo."
+
+#. js-lingui-explicit-id
+msgid "rdNotStored"
+msgstr "No se pudo guardar el cuaderno."
+
+#. js-lingui-explicit-id
+msgid "rdBundledUnread"
+msgstr "No se pudo leer el cuaderno incluido."
+
+#. js-lingui-explicit-id
+msgid "rdBundledNotStored"
+msgstr "No se pudo guardar el cuaderno incluido."

@@ -3,6 +3,7 @@
 // panel shows locked. Each step has a one-word label under its mark; its full title is the rail's (rail.ts) and is what a screen reader hears.
 import { STOP_POINTS } from "../../ui/table-settings.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
+import { wordsNow, type Words, groupWord } from "../../ui/words/index.ts";
 import { pointTitle, windowPoint } from "./rail.ts";
 
 export type PauseStep = { id: string; short: string; title: string; locked: boolean };
@@ -53,8 +54,8 @@ export const PAUSE_ROWS: readonly PauseRow[] = ROWS.map((row) => ({
 }));
 
 /** What a screen reader hears for a step: its phase, its title, and that it always asks when it is locked. Two steps share the title "Before damage", so the phase and the label tell them apart. */
-export function stepSaid(row: PauseRow, step: PauseStep): string {
-  return step.locked ? `${row.phase}. ${step.title}. The table always asks here` : `${row.phase}, ${step.short}. ${step.title}`;
+export function stepSaid(row: PauseRow, step: PauseStep, w: Words = wordsNow()): string {
+  return step.locked ? w.a11yPauseLockedSaid({ phase: groupWord(w.phaseName, row.phase), title: step.title }) : w.a11yPauseStepSaid({ phase: groupWord(w.phaseName, row.phase), short: groupWord(w.pauseShort, step.id), title: step.title });
 }
 
 /** The step the game is at, as the panel marks it: a window point of STOP_POINTS, planning, the quest commit, or null. */
@@ -65,17 +66,8 @@ export function stepNow(game: ScenarioState): string | null {
   return game.mode === "questCommit" ? COMMIT_STEP : null;
 }
 
-// The end of one enemy's attack is not the end of the phase: its words say so.
-const WORDS: Readonly<Record<string, string>> = { end: "Attack end" };
-
-// A label that is not clear without its row.
-const BARE: ReadonlySet<string> = new Set(["Start", "End"]);
-
-/** A pause in a few words, for the top bar and the dock: the step's label ("Shadow"), with its phase where the label alone is not clear ("Combat start"), or "Planning" for null. */
-export function pauseWord(point: string | null): string {
-  for (const row of PAUSE_ROWS) {
-    const step = row.steps.find((one) => one.id === point);
-    if (step) return WORDS[step.id] ?? (BARE.has(step.short) ? `${row.phase} ${step.short.toLowerCase()}` : step.short);
-  }
-  return "Planning";
+/** A pause in a few words, for the top bar and the dock: the step's label ("Shadow"), with its phase where the label alone is not clear ("Combat start"), or "Planning" for null. The words are the table's (src/ui/words/messages/en/pauses.po). */
+export function pauseWord(point: string | null, w: Words = wordsNow()): string {
+  const known = PAUSE_ROWS.some((row) => row.steps.some((step) => step.id === point));
+  return known && point !== null ? groupWord(w.pauseWord, point) : w.pausePlanning;
 }

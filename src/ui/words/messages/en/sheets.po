@@ -1,0 +1,200 @@
+# The first-launch sheets' words in English (docs/design-system.md, Pictures on this device, Install steps): the web app's question about pictures, the
+# official downloads' question and the run it leaves, and the install steps and the Android app notice of the web app.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. The web app's first-launch question: the three answers as the sheet's buttons say them (Storage says them short).
+#. js-lingui-explicit-id
+msgid "askTitle"
+msgstr "Pictures for offline play"
+
+#. js-lingui-explicit-id
+msgid "askSentence"
+msgstr "Card pictures are saved on this device so you can play offline. You can change this in Settings, Storage."
+
+#. js-lingui-explicit-id
+msgid "askQuestion"
+msgstr "How should they come?"
+
+#. js-lingui-explicit-id
+msgid "modeLabelPlay"
+msgstr "Download as I play"
+
+#. js-lingui-explicit-id
+msgid "modeLabelEverything"
+msgstr "Download everything now"
+
+#. js-lingui-explicit-id
+msgid "modeLabelAsk"
+msgstr "Only download when I ask"
+
+#. The official downloads' question (phone and desktop) and the run it shows after Download now. `size` is the download's size; `wifi` is the same with the advice to use Wi-Fi.
+#. js-lingui-explicit-id
+msgid "officialAskTitle"
+msgstr "Card pictures"
+
+#. values: size: string
+#. js-lingui-explicit-id
+msgid "officialAskSentence"
+msgstr "Card pictures aren't built into the app, which keeps updates small. They download from ringsplayer.app ({size}) and stay on this device. Later updates only fetch new or changed ones. Until a picture arrives, its card shows as text."
+
+#. values: size: string
+#. js-lingui-explicit-id
+msgid "officialAskSizeWifi"
+msgstr "{size}, so Wi-Fi is best"
+
+#. js-lingui-explicit-id
+msgid "officialAskDownload"
+msgstr "Download now"
+
+#. js-lingui-explicit-id
+msgid "officialAskLater"
+msgstr "Later"
+
+#. js-lingui-explicit-id
+msgid "officialAskLaterNote"
+msgstr "You can start it in Settings, Storage."
+
+#. js-lingui-explicit-id
+msgid "officialAskClose"
+msgstr "Close. You'll be asked again next launch."
+
+#. js-lingui-explicit-id
+msgid "officialRunDone"
+msgstr "Card pictures downloaded."
+
+#. values: percent: number
+#. js-lingui-explicit-id
+msgid "officialRunStopped"
+msgstr "Download stopped at {percent}%"
+
+#. values: percent: number
+#. js-lingui-explicit-id
+msgid "officialRunDownloading"
+msgstr "Downloading {percent}%"
+
+#. js-lingui-explicit-id
+msgid "officialRunNote"
+msgstr "It keeps downloading while you play. Check progress in Settings, Storage."
+
+#. js-lingui-explicit-id
+msgid "officialRunContinue"
+msgstr "Continue"
+
+#. js-lingui-explicit-id
+msgid "officialRunRetry"
+msgstr "Try again"
+
+#. js-lingui-explicit-id
+msgid "officialRunClose"
+msgstr "Close"
+
+#. The iOS install steps (Safari in a tab) and where Settings, Saves finds them again.
+#. js-lingui-explicit-id
+msgid "installTitle"
+msgstr "Add the app to your Home Screen"
+
+#. js-lingui-explicit-id
+msgid "installSentence"
+msgstr "Then it opens like any other app, works offline and keeps your games safe."
+
+#. js-lingui-explicit-id
+msgid "installStepShare"
+msgstr "Choose Share. It's in the page's toolbar or under the ••• menu."
+
+#. js-lingui-explicit-id
+msgid "installStepScroll"
+msgstr "Scroll down. Choose Add to Home Screen."
+
+#. js-lingui-explicit-id
+msgid "installStepAdd"
+msgstr "Choose Add. Then open the app from your Home Screen."
+
+#. values: browser: string
+#. js-lingui-explicit-id
+msgid "installWarning"
+msgstr "{browser} deletes the games in this tab after a week away. The Home Screen app won't have them."
+
+#. js-lingui-explicit-id
+msgid "installContinue"
+msgstr "To bring them over, use Back up in Settings, Saves here, then Restore in the app."
+
+#. js-lingui-explicit-id
+msgid "installNotNow"
+msgstr "Not now"
+
+#. js-lingui-explicit-id
+msgid "installRowTitle"
+msgstr "Install the app"
+
+#. js-lingui-explicit-id
+msgid "installRowTitleAndroid"
+msgstr "Add the web app to the Home screen"
+
+#. values: browser: string
+#. js-lingui-explicit-id
+msgid "installRowSteps"
+msgstr "Use the Share button of {browser} to add the app to your Home Screen. Games in this tab are deleted after a week away."
+
+#. js-lingui-explicit-id
+msgid "installRowPrompt"
+msgstr "Opens the app in its own window, without the browser bar."
+
+#. js-lingui-explicit-id
+msgid "installShowSteps"
+msgstr "Show the steps"
+
+#. js-lingui-explicit-id
+msgid "installNow"
+msgstr "Install"
+
+#. js-lingui-explicit-id
+msgid "browserThis"
+msgstr "This browser"
+
+#. js-lingui-explicit-id
+msgid "browserThisLower"
+msgstr "this browser"
+
+#. The Android app notice.
+#. js-lingui-explicit-id
+msgid "androidTitle"
+msgstr "Get the Android app"
+
+#. js-lingui-explicit-id
+msgid "androidSentence"
+msgstr "The Android app plays faster and feels better than the web app."
+
+#. js-lingui-explicit-id
+msgid "androidFile"
+msgstr "It's a file download, not the Play Store, so Android asks you to allow the install."
+
+#. js-lingui-explicit-id
+msgid "androidNoGames"
+msgstr "Games you play here don't carry over to the Android app."
+
+#. js-lingui-explicit-id
+msgid "androidGet"
+msgstr "Download the app"
+
+#. js-lingui-explicit-id
+msgid "androidStay"
+msgstr "Stay in the web app"
+
+#. js-lingui-explicit-id
+msgid "androidClose"
+msgstr "Close"
+
+#. js-lingui-explicit-id
+msgid "androidHint"
+msgstr "Opens the download of the Android app"
+
+#. js-lingui-explicit-id
+msgid "androidDownloadingChrome"
+msgstr "The file is downloading. Open it, then let Chrome install it."
+
+#. js-lingui-explicit-id
+msgid "androidDownloadingOther"
+msgstr "The file is downloading. Open it, then allow the install."

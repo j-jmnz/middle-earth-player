@@ -7,6 +7,7 @@ import { longPressA11y } from "../../ui/long-press-action";
 import { rowSurface } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
 import { useTableTokens } from "../../ui/use-table-tokens";
+import { useWords } from "../../ui/words";
 import type { HeroFace } from "../art/hero-tile";
 import { Chevron } from "../kit/chrome";
 import { usePalette } from "../kit/palette-hook";
@@ -33,6 +34,7 @@ export function HeroRow({
   onShow: () => void;
 }) {
   const t = useTableTokens();
+  const w = useWords();
   const palette = usePalette();
   const blocked = reason != null;
   return (
@@ -42,7 +44,7 @@ export function HeroRow({
       accessibilityRole="button"
       accessibilityLabel={blocked ? `${spoken}. ${reason}` : spoken}
       accessibilityState={{ disabled: blocked }}
-      {...longPressA11y("Show card", onShow)}
+      {...longPressA11y(w.a11yShowCard, onShow, w)}
       onPress={blocked ? undefined : onPress}
       onLongPress={onShow}
       delayLongPress={350}

@@ -5,11 +5,12 @@ import { useEffect, useEffectEvent, useRef, type ComponentRef } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 
 import { CloseButton } from "../../ui/buttons.tsx";
-import { LEGEND, ROWS, TEMPLE_LABEL_WORD, standingWords, tileMarks, type IslandCell, type IslandFit, type IslandReadout, type IslandState } from "./island-table.ts";
+import { LEGEND, ROWS, TEMPLE_LABEL_WORD, cellWords, legendWord, standingWords, tileMarks, type IslandCell, type IslandFit, type IslandReadout, type IslandState } from "./island-table.ts";
 import { useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
 import { Text } from "../../ui/text.tsx";
+import { useWords } from "../../ui/words/index.ts";
 import { usePanelFocus } from "../chrome/use-panel-focus.ts";
 
 const CLOSE_CLEAR = 44;
@@ -18,6 +19,7 @@ export function IslandPanel({ readout, fit, onRead, onClose }: { readout: Island
   const cols = readout.cols;
   const t = useTableTokens();
   const s = useUiScale();
+  const w = useWords();
   const beside = fit.layout === "beside";
   const focus = usePanelFocus();
   // When the map cannot fit its box it scrolls: the scrollbar stays drawn and flashes once as the panel opens, so a player who cannot see the
@@ -31,9 +33,9 @@ export function IslandPanel({ readout, fit, onRead, onClose }: { readout: Island
   }, []);
   return (
     <View testID="island-map" collapsable={false} style={{ flexShrink: 1 }}>
-      <View ref={focus} accessible accessibilityRole="header" accessibilityLabel={`Island Map, ${readout.explored} of ${readout.cells.length} locations explored`} className="flex-row flex-wrap items-end justify-center" style={{ paddingHorizontal: CLOSE_CLEAR * s, columnGap: 8 * s }}>
-        <Text className="font-display text-title text-ink">Island Map</Text>
-        <Text className="font-display text-eyebrow uppercase text-inkLabel">{`${readout.explored} of ${readout.cells.length} explored`}</Text>
+      <View ref={focus} accessible accessibilityRole="header" accessibilityLabel={w.imHeadLabel({ explored: readout.explored, total: readout.cells.length })} className="flex-row flex-wrap items-end justify-center" style={{ paddingHorizontal: CLOSE_CLEAR * s, columnGap: 8 * s }}>
+        <Text className="font-display text-title text-ink">{w.imTitle}</Text>
+        <Text className="font-display text-eyebrow uppercase text-inkLabel">{w.imExplored({ explored: readout.explored, total: readout.cells.length })}</Text>
       </View>
       <View style={{ position: "absolute", top: -6 * s, right: -6 * s }}>
         <CloseButton testID="island-map-close" onPress={onClose} paper />
@@ -56,12 +58,12 @@ export function IslandPanel({ readout, fit, onRead, onClose }: { readout: Island
           </View>
         </View>
         <View style={{ width: fit.textW }}>
-          <Text className={`${fit.compact ? "text-label" : "text-body"} text-ink${beside ? "" : " text-center"}`}>{standingWords(readout)}</Text>
+          <Text className={`${fit.compact ? "text-label" : "text-body"} text-ink${beside ? "" : " text-center"}`}>{standingWords(readout, w)}</Text>
           <View className="flex-row flex-wrap" style={{ marginTop: 8 * s, gap: 6 * s, columnGap: 10 * s, justifyContent: beside ? "flex-start" : "center" }}>
             {LEGEND.map((item) => (
               <View key={item.state} className="flex-row items-center" style={{ gap: 4 * s }}>
                 <View style={swatch(item.state, t, s)} />
-                <Text className="text-label text-inkMuted">{item.word}</Text>
+                <Text className="text-label text-inkMuted">{legendWord(item.state, w)}</Text>
               </View>
             ))}
             <View className="flex-row items-center" style={{ gap: 4 * s }}>
@@ -71,7 +73,7 @@ export function IslandPanel({ readout, fit, onRead, onClose }: { readout: Island
             {readout.cells.some((cell) => cell.secret) ? (
               <View className="flex-row items-center" style={{ gap: 4 * s }}>
                 <View style={{ width: 6 * s, height: 6 * s, borderRadius: 3 * s, backgroundColor: t.inkLabel }} />
-                <Text className="text-label text-inkMuted">Secret</Text>
+                <Text className="text-label text-inkMuted">{w.imSecret}</Text>
               </View>
             ) : null}
           </View>
@@ -91,14 +93,15 @@ function swatch(state: IslandState | "next", t: TableTokens, s: number) {
 function Tile({ cell, fit, row, col, onRead }: { cell: IslandCell; fit: IslandFit; row: number; col: number; onRead: (cardId: string) => void }) {
   const t = useTableTokens();
   const s = useUiScale();
+  const w = useWords();
   const [top, below] = tileMarks(cell);
   const dark = cell.state === "active";
   return (
     <Pressable
       testID={`island-map-cell-${row + 1}-${col + 1}`}
       accessibilityRole="button"
-      accessibilityLabel={cell.words}
-      accessibilityHint="Shows the card"
+      accessibilityLabel={cellWords(cell, w)}
+      accessibilityHint={w.a11yShowsCard}
       onPress={() => onRead(cell.id)}
       style={({ pressed }) => ({
         width: fit.tileW,

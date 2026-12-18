@@ -1,13 +1,26 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { CATEGORIES, categoriesFor, categorySummary, drawnFor, homeOf, PANEL_BARE_ROWS, PANEL_GROUPS, PANEL_ROWS, panelGroupsFor, quickSetups, rowsFor, searchSettings, SETTING_TITLES, setupInUse, type SettingId, type SettingsPlatform } from "./settings-catalog.ts";
-import { DEFAULT_SETTINGS, restoreDefaults } from "../../ui/table-settings.ts";
+import { CATEGORIES, categoriesFor, categorySummary, drawnFor, homeOf, PANEL_BARE_ROWS, PANEL_GROUPS, PANEL_ROWS, panelGroupsFor, quickSetups, rowsFor, searchSettings, settingTitles, setupInUse, type SettingId, type SettingsPlatform } from "./settings-catalog.ts";
+import { DEFAULT_SETTINGS, restoreDefaults, tableSettings } from "../../ui/table-settings.ts";
+import { TABLES } from "../../ui/words/index.ts";
 // The lines that name the phone's own setting follow the platform; the tests read the iOS one.
 vi.mock("react-native", () => ({ Platform: { OS: "ios", select: (choices: { ios?: string; default?: string }) => choices.ios ?? choices.default } }));
 
 const PHONE: SettingsPlatform = { haptics: true, tableList: true, saves: true, storage: false, computer: false, sounds: true, music: true };
 const COMPUTER: SettingsPlatform = { haptics: false, tableList: true, saves: true, storage: false, computer: true, sounds: false, music: false };
 const ids = (query: string, platform = PHONE) => searchSettings(query, platform).map((hit) => `${hit.kind}:${hit.id}`);
+
+describe("the Language setting", () => {
+  it("is found by each word a player may type, and lives in Appearance", () => {
+    for (const query of ["language", "lingua", "italiano", "english"]) expect(ids(query), query).toContain("setting:language");
+    expect(homeOf("language")).toBe("look");
+  });
+
+  it("is named in the summary of Appearance only when it is not English", () => {
+    expect(categorySummary("look", DEFAULT_SETTINGS, PHONE)).not.toContain("Italiano");
+    expect(categorySummary("look", { ...DEFAULT_SETTINGS, language: "it" }, PHONE)).toContain("Italiano");
+  });
+});
 
 describe("the decision cue's rows (Settings, Online play)", () => {
   const rows = CATEGORIES.find((each) => each.id === "online")?.rows ?? [];
@@ -34,7 +47,7 @@ describe("the decision cue's rows (Settings, Online play)", () => {
 
 describe("the categories", () => {
   it("hold every setting, each with one home outside Accessibility but Show the table as a list", () => {
-    const all = Object.keys(SETTING_TITLES) as SettingId[];
+    const all = Object.keys(settingTitles()) as SettingId[];
     const homes = CATEGORIES.filter((each) => each.id !== "accessibility").flatMap((each) => each.rows);
     expect(new Set(homes).size).toBe(homes.length);
     expect([...homes, "tableList"].sort()).toEqual([...all].sort());
@@ -103,8 +116,8 @@ describe("the categories", () => {
 
 describe("the table's panel", () => {
   it("keeps the settings a player changes during a game, in five groups, Display first", () => {
-    expect(PANEL_GROUPS.map((group) => [group.title, ...group.rows])).toEqual([
-      ["Display", "tableLook", "portraitSize", "scale", "sphereTally", "fullCard"],
+    expect(panelGroupsFor(PHONE, true).map((group) => [group.title, ...group.rows])).toEqual([
+      ["Display", "tableLook", "portraitSize", "scale", "sphereTally"],
       ["Pace", "speed", "revealSpeed", "revealWait", "spotlight", "confirmTime"],
       ["Help", "guide", "timingTips", "always"],
       ["Sound and feedback", "sounds", "soundVolume", "music", "musicVolume", "haptics"],
@@ -126,7 +139,7 @@ describe("the table's panel", () => {
     expect(panelGroupsFor(PHONE, false).map((group) => group.id)).toEqual(["display", "pace", "help", "sound", "performance"]);
     // At an online table the Online table group comes first.
     expect(panelGroupsFor(PHONE, false, true).map((group) => group.id)).toEqual(["online", "display", "pace", "help", "sound", "performance"]);
-    expect(panelGroupsFor(PHONE, true, false, () => [])).toEqual([]);
+    expect(panelGroupsFor(PHONE, true, false, undefined, () => [])).toEqual([]);
   });
 
   it("heads the sound group by what the platform draws under it", () => {
@@ -155,7 +168,7 @@ describe("the table's panel", () => {
     const look = CATEGORIES.find((category) => category.id === "look");
     expect(look?.rows.slice(look.rows.indexOf("tableLook"), look.rows.indexOf("tableLook") + 2)).toEqual(["tableLook", "portraitSize"]);
     expect(homeOf("portraitSize")).toBe("look");
-    expect(SETTING_TITLES.portraitSize).toBe("Portrait size");
+    expect(settingTitles().portraitSize).toBe("Portrait size");
     expect(PANEL_ROWS).toContain("portraitSize");
     expect(drawnFor("portraitSize", DEFAULT_SETTINGS)).toBe(false);
     expect(drawnFor("portraitSize", { ...DEFAULT_SETTINGS, tableLook: "avatars" })).toBe(true);
@@ -241,5 +254,41 @@ describe("the quick presets", () => {
     const light = quickSetups(COMPUTER)[2];
     expect(light?.title).toBe("Run smoother");
     expect(light?.change).not.toHaveProperty("keepAwake");
+  });
+});
+
+describe("the search in Italian", () => {
+  const italian = TABLES.it;
+  const idsIt = (query: string, platform = PHONE) => searchSettings(query, platform, italian).map((hit) => `${hit.kind}:${hit.id}`);
+
+  it("finds a setting by its Italian title, first, and still by the English keywords and names", () => {
+    expect(idsIt("tema")[0]).toBe("setting:theme");
+    expect(idsIt("velocità animazioni")).toContain("setting:speed");
+    expect(idsIt("vibrazione")).toEqual(["setting:haptics"]);
+    // The English words a guide uses still find it.
+    expect(idsIt("vibrate")).toEqual(["setting:haptics"]);
+    expect(idsIt("theme")).toContain("setting:theme");
+    expect(idsIt("dark")).toContain("setting:theme");
+    expect(idsIt("backup")).toEqual(["category:saves"]);
+    expect(idsIt("salvataggi")).toContain("category:saves");
+  });
+
+  it("names the categories, the presets and the summaries in Italian", () => {
+    expect(categoriesFor(PHONE, italian).map((each) => each.title)).toEqual(["Aspetto", "Animazioni e feedback", "Audio", "Gioco", "Accessibilità", "Prestazioni", "Salvataggi", "Aggiornamenti", "Informazioni"]);
+    expect(quickSetups(PHONE, italian).map((each) => each.title)).toEqual(["Più facile da leggere", "Tavolo tranquillo", "Risparmia batteria"]);
+    expect(categorySummary("look", { ...DEFAULT_SETTINGS, language: "it" }, PHONE, italian)).toBe("Italiano · Ringwraith · Testo medio · Titoli intagliati · Carte intere");
+    expect(categorySummary("playing", DEFAULT_SETTINGS, PHONE, italian)).toBe("Suggerimenti: sì · Pause: no · Aiuto parole chiave: no");
+    expect(panelGroupsFor(PHONE, false, false, italian).map((group) => group.title)).toEqual(["Schermo", "Ritmo", "Aiuto", "Audio e feedback", "Prestazioni"]);
+  });
+
+  it("follows the Language setting when no table is passed", () => {
+    tableSettings.getState().update({ language: "it" });
+    try {
+      expect(settingTitles().theme).toBe("Tema");
+      expect(searchSettings("tema", PHONE)[0]).toEqual({ kind: "setting", id: "theme", home: "look" });
+    } finally {
+      tableSettings.getState().hydrate(DEFAULT_SETTINGS);
+    }
+    expect(settingTitles().theme).toBe("Theme");
   });
 });

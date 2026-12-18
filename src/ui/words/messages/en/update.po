@@ -1,0 +1,295 @@
+# The update offer's words in English (docs/design-system.md, Update ribbon): the ribbon, the table menu's row, Settings' Check now, and the web app's
+# waiting service worker.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. values: version: string
+#. js-lingui-explicit-id
+msgid "updateOfferTitle"
+msgstr "Version {version} is available"
+
+#. values: current: string
+#. js-lingui-explicit-id
+msgid "updateOfferDetail"
+msgstr "You have {current}. Your saves are kept."
+
+#. js-lingui-explicit-id
+msgid "updateLinkHint"
+msgstr "Opens the release page in your browser"
+
+#. values: version: string
+#. js-lingui-explicit-id
+msgid "updateLinkLabel"
+msgstr "Download version {version}"
+
+#. js-lingui-explicit-id
+msgid "updateCloseNext"
+msgstr "Close until the next version"
+
+#. js-lingui-explicit-id
+msgid "updateCloseNow"
+msgstr "Close for now"
+
+#. js-lingui-explicit-id
+msgid "updateMonth.0"
+msgstr "January"
+
+#. js-lingui-explicit-id
+msgid "updateMonth.1"
+msgstr "February"
+
+#. js-lingui-explicit-id
+msgid "updateMonth.2"
+msgstr "March"
+
+#. js-lingui-explicit-id
+msgid "updateMonth.3"
+msgstr "April"
+
+#. js-lingui-explicit-id
+msgid "updateMonth.4"
+msgstr "May"
+
+#. js-lingui-explicit-id
+msgid "updateMonth.5"
+msgstr "June"
+
+#. js-lingui-explicit-id
+msgid "updateMonth.6"
+msgstr "July"
+
+#. js-lingui-explicit-id
+msgid "updateMonth.7"
+msgstr "August"
+
+#. js-lingui-explicit-id
+msgid "updateMonth.8"
+msgstr "September"
+
+#. js-lingui-explicit-id
+msgid "updateMonth.9"
+msgstr "October"
+
+#. js-lingui-explicit-id
+msgid "updateMonth.10"
+msgstr "November"
+
+#. js-lingui-explicit-id
+msgid "updateMonth.11"
+msgstr "December"
+
+#. values: day: number, month: string, year: number
+#. js-lingui-explicit-id
+msgid "updateReleased"
+msgstr "Released {day} {month} {year}"
+
+#. js-lingui-explicit-id
+msgid "updateNotRelease"
+msgstr "This build is not a release, so it does not check."
+
+#. js-lingui-explicit-id
+msgid "updateAsking"
+msgstr "Asking GitHub…"
+
+#. js-lingui-explicit-id
+msgid "updateFailed"
+msgstr "GitHub did not answer. Try again later."
+
+#. js-lingui-explicit-id
+msgid "updateLatest"
+msgstr "You have the latest version."
+
+#. js-lingui-explicit-id
+msgid "updateWorkerTitle"
+msgstr "A new version is ready"
+
+#. js-lingui-explicit-id
+msgid "updateWorkerDetail"
+msgstr "Your saves are kept."
+
+#. js-lingui-explicit-id
+msgid "updateWorkerAction"
+msgstr "Reload"
+
+#. js-lingui-explicit-id
+msgid "updateWorkerHint"
+msgstr "Loads the new version of the app"
+
+#. js-lingui-explicit-id
+msgid "updNeededTitle"
+msgstr "This table needs a newer version"
+
+#. js-lingui-explicit-id
+msgid "updNeededBody"
+msgstr "The table plays with rules that are newer than this app's. The update takes the new rules and cards. Your saves and decks stay."
+
+#. js-lingui-explicit-id
+msgid "updNeededBodyWeb"
+msgstr "The table plays with rules that are newer than this page's. The update takes the new rules and cards. Your saves and decks stay."
+
+#. js-lingui-explicit-id
+msgid "updNeededAction"
+msgstr "Update and join"
+
+#. js-lingui-explicit-id
+msgid "updNeededRetry"
+msgstr "Try again"
+
+#. js-lingui-explicit-id
+msgid "updNeededLater"
+msgstr "Cancel"
+
+#. js-lingui-explicit-id
+msgid "updNeededAsking"
+msgstr "Looking for the update."
+
+#. js-lingui-explicit-id
+msgid "updNeededDownloading"
+msgstr "Downloading the update. The app then opens again at this table."
+
+#. js-lingui-explicit-id
+msgid "updNeededDownloadingWeb"
+msgstr "Downloading the update. The page then loads again at this table."
+
+#. js-lingui-explicit-id
+msgid "updNeededReady"
+msgstr "The update is ready. The app then opens again at this table."
+
+#. js-lingui-explicit-id
+msgid "updNeededReadyWeb"
+msgstr "The update is ready. The page then loads again at this table."
+
+#. js-lingui-explicit-id
+msgid "updNeededFailed"
+msgstr "The update did not download. Check the connection, then try again."
+
+#. js-lingui-explicit-id
+msgid "updNeededNone"
+msgstr "No update was found yet. Try again in a minute."
+
+#. js-lingui-explicit-id
+msgid "updNeededProgressLabel"
+msgstr "Downloading the update"
+
+#. js-lingui-explicit-id
+msgid "updInstallTitle"
+msgstr "This table needs a new install"
+
+#. js-lingui-explicit-id
+msgid "updInstallBody"
+msgstr "This version of the app cannot update itself to the table's version. Install the newest release, then open the link again."
+
+#. js-lingui-explicit-id
+msgid "updInstallNote"
+msgstr "Your saves and decks stay when you install over this app."
+
+#. js-lingui-explicit-id
+msgid "updInstallAction"
+msgstr "Open the release page"
+
+#. js-lingui-explicit-id
+msgid "updInstallCopy"
+msgstr "Copy the table's link"
+
+#. js-lingui-explicit-id
+msgid "updInstallCopied"
+msgstr "Link copied"
+
+#. values: version: string
+#. js-lingui-explicit-id
+msgid "updUpdatesVersion"
+msgstr "Version {version}"
+
+#. js-lingui-explicit-id
+msgid "updUpdatesCheckNow"
+msgstr "Check now"
+
+#. js-lingui-explicit-id
+msgid "updUpdatesCheckNowHint"
+msgstr "Asks the project's server for a newer version now"
+
+#. js-lingui-explicit-id
+msgid "updUpdatesInstall"
+msgstr "Install and restart"
+
+#. js-lingui-explicit-id
+msgid "updUpdatesInstallHint"
+msgstr "Saves your games, installs the update and opens the app again"
+
+#. js-lingui-explicit-id
+msgid "updUpdatesReadyTitle"
+msgstr "An update is ready"
+
+#. js-lingui-explicit-id
+msgid "updUpdatesReadyLine"
+msgstr "The app saves your games, then opens again."
+
+#. js-lingui-explicit-id
+msgid "updUpdatesReadyLineWeb"
+msgstr "The page saves your games, then loads again."
+
+#. js-lingui-explicit-id
+msgid "updUpdatesNoInstall"
+msgstr "Updates come with a new install of the app."
+
+#. js-lingui-explicit-id
+msgid "updUpdatesDev"
+msgstr "This build is not a release, so it does not check."
+
+#. values: days: number
+#. js-lingui-explicit-id
+msgid "updCheckedWhen"
+msgstr "{days, plural, =0 {today} one {yesterday} other {# days ago}}"
+
+#. js-lingui-explicit-id
+msgid "updLookingForUpdate"
+msgstr "Looking for an update…"
+
+#. js-lingui-explicit-id
+msgid "updDownloadingUpdate"
+msgstr "Downloading the update…"
+
+#. js-lingui-explicit-id
+msgid "updReadyToInstall"
+msgstr "An update is ready to install."
+
+#. js-lingui-explicit-id
+msgid "updServerSilent"
+msgstr "The update server did not answer. Try again later."
+
+#. js-lingui-explicit-id
+msgid "updNotChecked"
+msgstr "Not checked yet."
+
+#. values: when: string
+#. js-lingui-explicit-id
+msgid "updUpToDate"
+msgstr "Up to date · checked {when}"
+
+#. js-lingui-explicit-id
+msgid "updAskingServer"
+msgstr "Asking the project's server…"
+
+#. values: version: string
+#. js-lingui-explicit-id
+msgid "updVersionAvailable"
+msgstr "Version {version} is available."
+
+#. js-lingui-explicit-id
+msgid "updServerDidNotAnswer"
+msgstr "The project's server did not answer. Try again later."
+
+#. js-lingui-explicit-id
+msgid "updUpToDateToday"
+msgstr "Up to date · checked today"
+
+#. js-lingui-explicit-id
+msgid "updDownload"
+msgstr "Download"
+
+#. values: version: string
+#. js-lingui-explicit-id
+msgid "updVersionAvailableNoStop"
+msgstr "Version {version} is available"

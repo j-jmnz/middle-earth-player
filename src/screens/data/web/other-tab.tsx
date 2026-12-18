@@ -6,27 +6,27 @@ import { View } from "react-native";
 
 import { PrimaryButton } from "../../../ui/buttons";
 import { BodyText, Screen, ScreenTitle } from "../../kit/chrome";
+import { useWords } from "../../../ui/words";
 import { whenPageFree } from "./snapshot-store";
-
-export const OTHER_TAB_TITLE = "The app is open in another tab";
 
 function reload(): void {
   window.location.reload();
 }
 
 export function OtherTab() {
+  const w = useWords();
   useEffect(() => whenPageFree(reload), []);
   return (
     <Screen testID="other-tab">
       <View className="pt-6">
-        <ScreenTitle>{OTHER_TAB_TITLE}</ScreenTitle>
+        <ScreenTitle>{w.otherTabTitle}</ScreenTitle>
       </View>
-      <BodyText className="mt-6">Only one tab or window can use your games at a time.</BodyText>
+      <BodyText className="mt-6">{w.otherTabOnlyOne}</BodyText>
       <BodyText tone="muted" className="mt-2">
-        Close this one and switch back. If you already closed the other, this page opens the app in a moment.
+        {w.otherTabClose}
       </BodyText>
       <View className="mt-6 flex-row">
-        <PrimaryButton label="Try again" testID="other-tab-retry" onPress={reload} />
+        <PrimaryButton label={w.otherTabRetry} testID="other-tab-retry" onPress={reload} />
       </View>
     </Screen>
   );

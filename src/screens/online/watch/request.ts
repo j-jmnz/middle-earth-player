@@ -2,19 +2,20 @@
 // (and back) and Stop watching. Pure: the table view passes what each press does in.
 import type { DockButton } from "../../../play/choice/table-choice";
 import type { OnlineRequest } from "../../table/view";
-import { STOP_WATCHING, WATCH_NOTE, WATCH_OVER, viewArea } from "./words";
+import { viewArea } from "./words";
+import { wordsNow, type Words } from "../../../ui/words";
 
 export const WATCH_VIEW_ID = "online-watch-view";
 export const WATCH_STOP_ID = "online-watch-stop";
 
 /** `title`: the dock's line (whose decision it is); `over`: the game has ended; `viewName`: whose area the view button looks at next (null when the other seat has no name yet). */
-export function watchRequest(args: { title: string | null; over: boolean; viewName: string | null; view: () => void; stop: () => void }): OnlineRequest {
+export function watchRequest(args: { title: string | null; over: boolean; viewName: string | null; view: () => void; stop: () => void }, w: Words = wordsNow()): OnlineRequest {
   const { title, over, viewName, view, stop } = args;
-  const viewButton: DockButton | null = viewName === null ? null : { label: viewArea(viewName), action: { kind: "close" }, arm: false, testID: WATCH_VIEW_ID };
-  const stopButton: DockButton = { label: STOP_WATCHING, action: { kind: "close" }, arm: false, testID: WATCH_STOP_ID };
+  const viewButton: DockButton | null = viewName === null ? null : { label: viewArea(viewName, w), action: { kind: "close" }, arm: false, testID: WATCH_VIEW_ID };
+  const stopButton: DockButton = { label: w.onWtStopWatching, action: { kind: "close" }, arm: false, testID: WATCH_STOP_ID };
   return {
-    title: over ? WATCH_OVER : (title ?? WATCH_NOTE),
-    ...(over || title === null ? {} : { note: WATCH_NOTE }),
+    title: over ? w.onWtWatchOver : (title ?? w.onWtWatchNote),
+    ...(over || title === null ? {} : { note: w.onWtWatchNote }),
     primary: viewButton,
     secondary: [stopButton],
     answer: (button) => (button.testID === WATCH_VIEW_ID ? view() : stop()),

@@ -1,0 +1,277 @@
+# The Profile words in Spanish.
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "pfProfileEmpty"
+msgstr "Aún no hay ninguna partida. Termina un escenario y tus cifras empezarán aquí."
+
+#. js-lingui-explicit-id
+msgid "pfWinWords"
+msgstr "{games} {games, plural, one {victoria} other {victorias}}"
+
+#. js-lingui-explicit-id
+msgid "pfLossWords"
+msgstr "{games} {games, plural, one {derrota} other {derrotas}}"
+
+#. js-lingui-explicit-id
+msgid "pfProgressWords"
+msgstr "{won} de {total}"
+
+#. js-lingui-explicit-id
+msgid "pfPairWords"
+msgstr "{a} y {b}"
+
+#. js-lingui-explicit-id
+msgid "pfCompareButton"
+msgstr "Comparar con todos los jugadores"
+
+#. js-lingui-explicit-id
+msgid "pfCompareNote"
+msgstr "Obtiene los totales de la comunidad. No se envía nada sobre ti."
+
+#. js-lingui-explicit-id
+msgid "pfCompareHide"
+msgstr "Ocultar"
+
+#. js-lingui-explicit-id
+msgid "pfCompareFailed"
+msgstr "No se pudieron cargar los totales."
+
+#. js-lingui-explicit-id
+msgid "pfCompareRetry"
+msgstr "Reintentar"
+
+#. js-lingui-explicit-id
+msgid "pfCompareLoading"
+msgstr "Cargando los totales"
+
+#. js-lingui-explicit-id
+msgid "pfTooFew"
+msgstr "Pocas partidas compartidas"
+
+#. js-lingui-explicit-id
+msgid "pfAllPlayersWords"
+msgstr "Todos los jugadores {percent} %"
+
+#. js-lingui-explicit-id
+msgid "pfPlayedMin"
+msgstr "{n} min"
+
+#. js-lingui-explicit-id
+msgid "pfPlayedHourMin"
+msgstr "1 h {min} min"
+
+#. js-lingui-explicit-id
+msgid "pfPlayedHours"
+msgstr "{n} h"
+
+#. js-lingui-explicit-id
+msgid "pfGames"
+msgstr "{n, plural, one {1 partida} other {# partidas}}"
+
+#. js-lingui-explicit-id
+msgid "pfRounds"
+msgstr "{n, plural, one {1 ronda} other {# rondas}}"
+
+#. js-lingui-explicit-id
+msgid "pfWon"
+msgstr "{rate} ganadas"
+
+#. js-lingui-explicit-id
+msgid "pfPlayed"
+msgstr "{time} de juego"
+
+#. js-lingui-explicit-id
+msgid "pfRoundsAverage"
+msgstr "{n} {n, plural, one {ronda} other {rondas}} de media"
+
+#. js-lingui-explicit-id
+msgid "pfAndMore"
+msgstr "{list} y {more} más"
+
+#. js-lingui-explicit-id
+msgid "pfThreatAverage"
+msgstr "Amenaza más alta entre los jugadores, de media en {games}"
+
+#. js-lingui-explicit-id
+msgid "pfFromGames"
+msgstr "De {games} de {of} partidas"
+
+#. js-lingui-explicit-id
+msgid "pfEveryQuestWon"
+msgstr "Todas las misiones ganadas"
+
+#. js-lingui-explicit-id
+msgid "pfNotWonYet"
+msgstr "Aún sin ganar: {list}"
+
+#. js-lingui-explicit-id
+msgid "pfCompareMark"
+msgstr "La marca de cada barra muestra a todos los jugadores: {games} {one, select, true {partida compartida} other {partidas compartidas}}, a fecha de {day}."
+
+#. js-lingui-explicit-id
+msgid "pfTileGames"
+msgstr "Partidas"
+
+#. js-lingui-explicit-id
+msgid "pfTileWon"
+msgstr "Ganadas"
+
+#. js-lingui-explicit-id
+msgid "pfTileWinRate"
+msgstr "% de victorias"
+
+#. js-lingui-explicit-id
+msgid "pfTilePlayed"
+msgstr "Jugado"
+
+#. js-lingui-explicit-id
+msgid "pfQuests"
+msgstr "Misiones"
+
+#. js-lingui-explicit-id
+msgid "pfHeroesMost"
+msgstr "Héroes que más juegas"
+
+#. js-lingui-explicit-id
+msgid "pfProfile"
+msgstr "Perfil"
+
+#. js-lingui-explicit-id
+msgid "pfFeats"
+msgstr "Hazañas"
+
+#. js-lingui-explicit-id
+msgid "pfFeatsEarned"
+msgstr "{count} {count, plural, one {hazaña conseguida} other {hazañas conseguidas}}"
+
+#. js-lingui-explicit-id
+msgid "pfSaid"
+msgstr "{title}, {rate, select, null {ninguna ganada} other {{rate} ganadas}}, {line}"
+
+#. js-lingui-explicit-id
+msgid "pfEnemiesDestroyed"
+msgstr "Enemigos destruidos"
+
+#. js-lingui-explicit-id
+msgid "pfEnemiesByPhase"
+msgstr "Enemigos por fase"
+
+#. js-lingui-explicit-id
+msgid "pfEnemiesByTrait"
+msgstr "Enemigos por rasgo"
+
+#. js-lingui-explicit-id
+msgid "pfBiggestAttack"
+msgstr "Mayor ataque"
+
+#. js-lingui-explicit-id
+msgid "pfLocationsExplored"
+msgstr "Lugares explorados"
+
+#. js-lingui-explicit-id
+msgid "pfMostCharacters"
+msgstr "Más personajes en una misma misión"
+
+#. js-lingui-explicit-id
+msgid "pfCommittedSucceeded"
+msgstr "Asignados a una misión superada"
+
+#. js-lingui-explicit-id
+msgid "pfHeroesLost"
+msgstr "Héroes perdidos"
+
+#. js-lingui-explicit-id
+msgid "pfAlliesLost"
+msgstr "Aliados perdidos"
+
+#. js-lingui-explicit-id
+msgid "pfHeroesLostAGame"
+msgstr "Héroes perdidos por partida · {games}"
+
+#. js-lingui-explicit-id
+msgid "pfInPlay"
+msgstr "En juego"
+
+#. js-lingui-explicit-id
+msgid "pfLongestWin"
+msgstr "Mayor racha de victorias"
+
+#. js-lingui-explicit-id
+msgid "pfLongestLoss"
+msgstr "Mayor racha de derrotas"
+
+#. js-lingui-explicit-id
+msgid "pfCurrentStreak"
+msgstr "Racha actual"
+
+#. js-lingui-explicit-id
+msgid "pfGamesAWeek"
+msgstr "Partidas por semana"
+
+#. js-lingui-explicit-id
+msgid "pfWeeklyLine"
+msgstr "De media, desde tu primera partida hasta la última"
+
+#. js-lingui-explicit-id
+msgid "pfLongestGame"
+msgstr "Partida más larga"
+
+#. js-lingui-explicit-id
+msgid "pfStreaksAndPace"
+msgstr "Rachas y ritmo"
+
+#. js-lingui-explicit-id
+msgid "pfModeTitle"
+msgstr "Modo {card}"
+
+#. js-lingui-explicit-id
+msgid "pfPrebuiltDecks"
+msgstr "Mazos prediseñados"
+
+#. js-lingui-explicit-id
+msgid "pfOwnDecks"
+msgstr "Tus propios mazos"
+
+#. js-lingui-explicit-id
+msgid "pfDifficultyAndDecks"
+msgstr "Dificultad y mazos"
+
+#. js-lingui-explicit-id
+msgid "pfDefeats"
+msgstr "Derrotas"
+
+#. js-lingui-explicit-id
+msgid "pfThreat"
+msgstr "Amenaza"
+
+#. js-lingui-explicit-id
+msgid "pfThreatAtEnd"
+msgstr "Amenaza al final"
+
+#. js-lingui-explicit-id
+msgid "pfCloseCall"
+msgstr "Por los pelos: {name}"
+
+#. js-lingui-explicit-id
+msgid "pfThreatFigure"
+msgstr "Amenaza {threat}"
+
+#. js-lingui-explicit-id
+msgid "pfCloseCallSaid"
+msgstr "Por los pelos, {name}, ganada con Amenaza {threat}{line, select, null {} other {, {line}}}"
+
+#. js-lingui-explicit-id
+msgid "pfCampaignProgress"
+msgstr "Progreso de la campaña"
+
+#. js-lingui-explicit-id
+msgid "pfHeroPairs"
+msgstr "Parejas de Héroes"
+
+#. js-lingui-explicit-id
+msgid "pfProgressSaid"
+msgstr "{name}, {figure} misiones ganadas. {line}"

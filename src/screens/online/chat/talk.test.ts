@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import type { RoomView } from "../../../campaign/online/protocol";
 import { freeNote, talkOf } from "./talk";
-import { FREE_OFF, FREE_ON, freeAsked, freeWaiting } from "./words";
+import { freeAsked, freeWaiting } from "./words";
+import { wordsNow } from "../../../ui/words";
 
 const seat = (n: 0 | 1) => ({ seat: n, publicId: `player${n}000000`, displayName: n === 0 ? "Aragorn" : "Gimli", ready: false, hasDeck: false, face: null, connected: true });
 const room = (patch: Partial<RoomView>): RoomView => ({ code: "AAAAAAAAAAAAAAAAAAAAAA", phase: "lobby", scenarioId: "a-journey-to-rhosgobel", difficulty: "Normal", isPublic: false, options: { openHands: false, spectators: false }, seats: [seat(0), seat(1)], spectators: 0, stamp: { engine: 1, world: null }, last: 0, stopped: null, repair: null, proposal: null, ...patch });
@@ -41,9 +42,9 @@ describe("talkOf", () => {
 describe("the switch's note", () => {
   it("says where the table stands for each state", () => {
     const base = { isPublic: true, otherReads: true, field: false };
-    expect(freeNote({ ...base, mine: false, other: false }, "Gimli")).toBe(FREE_OFF);
-    expect(freeNote({ ...base, mine: true, other: false }, "Gimli")).toBe(freeWaiting("Gimli"));
-    expect(freeNote({ ...base, mine: false, other: true }, "Gimli")).toBe(freeAsked("Gimli"));
-    expect(freeNote({ ...base, mine: true, other: true, field: true }, "Gimli")).toBe(FREE_ON);
+    expect(freeNote({ ...base, mine: false, other: false }, "Gimli")).toBe(wordsNow().onChFreeOff);
+    expect(freeNote({ ...base, mine: true, other: false }, "Gimli")).toBe(freeWaiting("Gimli", wordsNow()));
+    expect(freeNote({ ...base, mine: false, other: true }, "Gimli")).toBe(freeAsked("Gimli", wordsNow()));
+    expect(freeNote({ ...base, mine: true, other: true, field: true }, "Gimli")).toBe(wordsNow().onChFreeOn);
   });
 });

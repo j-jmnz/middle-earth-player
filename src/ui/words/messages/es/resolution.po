@@ -1,0 +1,185 @@
+# The Resolution's and the standalone outcome's words in Spanish: the title, the score tiles, the buttons, the details under the outcome and the phrases of a carry-over. What the campaign layer builds and the card names stay as the data gives them.
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "resVictory"
+msgstr "Victoria"
+
+#. js-lingui-explicit-id
+msgid "resDefeat"
+msgstr "Derrota"
+
+#. js-lingui-explicit-id
+msgid "resTheEnd"
+msgstr "Fin"
+
+#. js-lingui-explicit-id
+msgid "resLostConsequence"
+msgstr "Escenario perdido. No se anota nada en el diario."
+
+#. js-lingui-explicit-id
+msgid "resBackToPath"
+msgstr "Volver al recorrido"
+
+#. js-lingui-explicit-id
+msgid "resNotOver"
+msgstr "El escenario aún no ha terminado."
+
+#. js-lingui-explicit-id
+msgid "resNoScenario"
+msgstr "No hay ningún escenario abierto."
+
+#. js-lingui-explicit-id
+msgid "resEndedAll"
+msgstr "Todos los jugadores han caído. El escenario termina aquí y la campaña continúa."
+
+#. js-lingui-explicit-id
+msgid "resConfirm"
+msgstr "Confirmar"
+
+#. js-lingui-explicit-id
+msgid "resFinishCampaign"
+msgstr "Terminar la campaña"
+
+#. js-lingui-explicit-id
+msgid "resAnswered"
+msgstr "Jugador {seat}: {words}"
+
+#. js-lingui-explicit-id
+msgid "resUndo"
+msgstr "Deshacer última jugada"
+
+#. js-lingui-explicit-id
+msgid "resScore"
+msgstr "Puntos"
+
+#. js-lingui-explicit-id
+msgid "resRounds"
+msgstr "Rondas"
+
+#. js-lingui-explicit-id
+msgid "resVictoryPoints"
+msgstr "PV"
+
+#. js-lingui-explicit-id
+msgid "resThreatBoth"
+msgstr "Amenaza, ambos"
+
+#. js-lingui-explicit-id
+msgid "resFinalThreat"
+msgstr "Amenaza final"
+
+#. js-lingui-explicit-id
+msgid "resLowerBetter"
+msgstr "Cuanto menos, mejor."
+
+#. js-lingui-explicit-id
+msgid "resScoreAdds"
+msgstr "Cómo se suman los puntos"
+
+#. js-lingui-explicit-id
+msgid "resVictoryDisplay"
+msgstr "Zona de victoria"
+
+#. js-lingui-explicit-id
+msgid "outcomeNotOpen"
+msgstr "Esta partida no está abierta."
+
+#. js-lingui-explicit-id
+msgid "outcomeNotOver"
+msgstr "La partida aún no ha terminado."
+
+#. js-lingui-explicit-id
+msgid "outcomePlayAgain"
+msgstr "Volver a jugar"
+
+#. js-lingui-explicit-id
+msgid "outcomeLostRounds"
+msgstr "{count} {count, plural, one {ronda completada} other {rondas completadas}}."
+
+#. js-lingui-explicit-id
+msgid "outcomeScoreLine"
+msgstr "Puntos: {score}. Cuanto menos, mejor."
+
+#. js-lingui-explicit-id
+msgid "outcomeWonLine"
+msgstr "{rounds} {rounds, plural, one {ronda completada} other {rondas completadas}} · {points} {points, plural, one {punto de victoria} other {puntos de victoria}}"
+
+#. js-lingui-explicit-id
+msgid "endWonWithLine"
+msgstr "{name}: victoria. {line}"
+
+#. js-lingui-explicit-id
+msgid "endWon"
+msgstr "{name}: victoria."
+
+#. js-lingui-explicit-id
+msgid "endLostWithLine"
+msgstr "{name}: derrota. {line}"
+
+#. js-lingui-explicit-id
+msgid "endComplete"
+msgstr "{name} está completa: {scenarios} de {scenarios} escenarios ganados."
+
+#. js-lingui-explicit-id
+msgid "carryAnd"
+msgstr "y"
+
+#. js-lingui-explicit-id
+msgid "carryPerPlayerBefore"
+msgstr "una copia de "
+
+#. js-lingui-explicit-id
+msgid "carryPerPlayerAfter"
+msgstr " por cada jugador"
+
+#. js-lingui-explicit-id
+msgid "carryCopiesBefore"
+msgstr "{count} copias de "
+
+#. js-lingui-explicit-id
+msgid "carryHeroes"
+msgstr "{count} {count, plural, one {Héroe} other {Héroes}}"
+
+#. js-lingui-explicit-id
+msgid "carryFallenHeroes"
+msgstr "{count} {count, plural, one {Héroe caído} other {Héroes caídos}}"
+
+#. js-lingui-explicit-id
+msgid "carryCaptives"
+msgstr "{count} {count, plural, one {cautivo} other {cautivos}}"
+
+#. js-lingui-explicit-id
+msgid "carryPoolCards"
+msgstr "{count} {count, plural, one {carta en la reserva} other {cartas en la reserva}}"
+
+#. js-lingui-explicit-id
+msgid "carryEnemies"
+msgstr "{count} {count, plural, one {Enemigo bajo The Black Gate} other {Enemigos bajo The Black Gate}}"
+
+#. js-lingui-explicit-id
+msgid "carryPenalty"
+msgstr "una penalización de Amenaza de {signed}"
+
+#. js-lingui-explicit-id
+msgid "carryPenalties"
+msgstr "penalizaciones de Amenaza ({words})"
+
+#. js-lingui-explicit-id
+msgid "carryEmptyLog"
+msgstr "un diario vacío"
+
+#. js-lingui-explicit-id
+msgid "carryWaits"
+msgstr "{names} {many, select, true {esperan} other {espera}} tu próxima campaña."
+
+#. js-lingui-explicit-id
+msgid "resUndoPickHint"
+msgstr "Devuelve esta elección"
+
+#. js-lingui-explicit-id
+msgid "resUndoChoiceHint"
+msgstr "Deshace tu última elección"

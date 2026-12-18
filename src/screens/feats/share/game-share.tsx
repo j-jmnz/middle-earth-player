@@ -15,12 +15,13 @@ import { useNewFeats } from "../earned-group";
 import { runGameCard } from "./share-cards";
 import { ShareButton } from "./share-button";
 import { ShareSheet } from "./share-sheet";
-import { GAME_SHARE_LABEL } from "./share-words";
+import { useWords } from "../../../ui/words";
 
 export function GameShare({ runId, pending }: { runId: string | null; pending: () => PendingRun | null }) {
   const { catalog, user } = useDatabases();
   const setting = useStore(tableSettings, (state) => state.settings.feats);
   const night = useTheme() !== "light";
+  const w = useWords();
   const fresh = useNewFeats(runId);
   const [card, setCard] = useState<GameFields | null>(null);
   if (setting !== "on" || runId == null) return null;
@@ -30,7 +31,7 @@ export function GameShare({ runId, pending }: { runId: string | null; pending: (
   };
   return (
     <View className="mt-2 items-center" testID="game-share">
-      <ShareButton testID="game-share-button" label={GAME_SHARE_LABEL} night={night} onPress={open} />
+      <ShareButton testID="game-share-button" label={w.a11yShareGame} night={night} onPress={open} />
       {card ? <ShareSheet fields={card} onClose={() => setCard(null)} /> : null}
     </View>
   );

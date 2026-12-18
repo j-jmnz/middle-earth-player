@@ -8,6 +8,7 @@ import { Text } from "../../ui/text";
 import { withAlphaHex } from "../../ui/tokens";
 import { usePalette } from "../kit/palette-hook";
 import { useReduceMotion } from "../../ui/motion-run";
+import { useWords } from "../../ui/words";
 import { useCollections } from "../collection/store";
 import { PaperSheet, PrimaryButton, TextButton } from "../kit/chrome";
 import { NameField } from "../kit/name-field";
@@ -18,6 +19,7 @@ import { deckListsStore, useDeckLists } from "./deck-lists-store";
 import type { DeckList } from "./deck-lists";
 
 function ListEditor({ list, deleting, onDelete }: { list: DeckList; deleting: boolean; onDelete: () => void }) {
+  const w = useWords();
   const palette = usePalette();
   const collections = useCollections();
   // A collection the list names that is gone reads as the active one (collectionOf), so its chip is on.
@@ -28,12 +30,12 @@ function ListEditor({ list, deleting, onDelete }: { list: DeckList; deleting: bo
       <Text accessibilityRole="header" className="mb-2 text-body font-semibold text-ink">
         {list.name}
       </Text>
-      <NameField label="Name" start={list.name} button="Rename" testID={`deck-list-name-${list.id}`} onName={(name) => deckListsStore.getState().rename(list.id, name)} />
+      <NameField label={w.dlsName} start={list.name} button={w.dlsRename} testID={`deck-list-name-${list.id}`} onName={(name) => deckListsStore.getState().rename(list.id, name)} />
       {collections.length > 1 ? (
         <View className="mb-1">
-          <Text className="mb-2 text-label text-inkLabel">Cards from</Text>
-          <View className="flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel={`Collection of ${list.name}`}>
-            <PaperChip testID={`deck-list-${list.id}-collection-active`} label="Active collection" selected={named == null} onPress={() => deckListsStore.getState().setCollection(list.id, null)} />
+          <Text className="mb-2 text-label text-inkLabel">{w.dlsCardsFrom}</Text>
+          <View className="flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel={w.dlsCollectionOf({ name: list.name })}>
+            <PaperChip testID={`deck-list-${list.id}-collection-active`} label={w.ccActive} selected={named == null} onPress={() => deckListsStore.getState().setCollection(list.id, null)} />
             {collections.map((item) => (
               <PaperChip key={item.id} testID={`deck-list-${list.id}-collection-${item.id}`} label={item.name} selected={named === item.id} onPress={() => deckListsStore.getState().setCollection(list.id, item.id)} />
             ))}
@@ -43,9 +45,9 @@ function ListEditor({ list, deleting, onDelete }: { list: DeckList; deleting: bo
       <View className="-mx-3 flex-row">
         <TextButton
           testID={`deck-list-delete-${list.id}`}
-          label={deleting ? "Delete for good (decks stay)" : "Delete list"}
+          label={deleting ? w.dlsDeleteForGood : w.dlsDeleteList}
           tone="danger"
-          accessibilityLabel={deleting ? `Delete ${list.name} for good. Its decks stay.` : `Delete ${list.name}`}
+          accessibilityLabel={deleting ? w.dlsDeleteNameForGood({ name: list.name }) : w.dlsDeleteName({ name: list.name })}
           onPress={onDelete}
         />
       </View>
@@ -54,6 +56,7 @@ function ListEditor({ list, deleting, onDelete }: { list: DeckList; deleting: bo
 }
 
 export function DeckListsSheet({ open, onDismiss }: { open: boolean; onDismiss: () => void }) {
+  const w = useWords();
   const reduceMotion = useReduceMotion();
   const { height } = useWindowDimensions();
   const lists = useDeckLists();
@@ -73,23 +76,21 @@ export function DeckListsSheet({ open, onDismiss }: { open: boolean; onDismiss: 
     onDismiss();
   }
   return (
-    <SheetModal visible={open} animationType={filterSheetAnimation(reduceMotion)} onRequestClose={close} scrimLabel="Close deck lists">
-      <PaperSheet title="Deck lists">
+    <SheetModal visible={open} animationType={filterSheetAnimation(reduceMotion)} onRequestClose={close} scrimLabel={w.dlsClose}>
+      <PaperSheet title={w.dlsTitle}>
         <ScrollView style={{ maxHeight: height * 0.62 }} keyboardShouldPersistTaps="handled">
           <Text className="mb-3 text-body text-inkMuted">
-            {collections.length > 1
-              ? "Keep decks apart, like folders. A list can take its cards from one of your collections."
-              : "Keep decks apart, like folders. Make more collections on the Collection screen to give a list its own cards."}
+            {collections.length > 1 ? w.dlsIntroMany : w.dlsIntroOne}
           </Text>
           <View className="mb-3">
-            <NameField label="New list" start="" button="Add" testID="deck-list-new" onName={(name) => deckListsStore.getState().add(newId("list"), name, null)} />
+            <NameField label={w.dlsNewList} start="" button={w.dlsAdd} testID="deck-list-new" onName={(name) => deckListsStore.getState().add(newId("list"), name, null)} />
           </View>
           {lists.map((list) => (
             <ListEditor key={list.id} list={list} deleting={deleting === list.id} onDelete={() => remove(list.id)} />
           ))}
         </ScrollView>
         <View className="mt-4">
-          <PrimaryButton testID="deck-lists-done" label="Done" surface="paper" onPress={close} />
+          <PrimaryButton testID="deck-lists-done" label={w.dlsDone} surface="paper" onPress={close} />
         </View>
       </PaperSheet>
     </SheetModal>

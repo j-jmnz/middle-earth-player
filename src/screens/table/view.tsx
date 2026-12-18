@@ -27,12 +27,13 @@ import { TableLayers } from "../../play/chrome/table-layers";
 import { openReading, type Reading } from "../../play/chrome/reading";
 import { stopAheadOf } from "../../play/phases/carousel";
 import { useLook } from "../../ui/display-prefs";
+import { useWords } from "../../ui/words";
 import { tableSettings } from "../../ui/table-settings";
 import { useKeepAwake } from "../../play/chrome/use-keep-awake";
 import { ResignAsk } from "./resign-ask";
 import { UpdateTableMenu } from "./update-menu";
 import type { OnlineBits } from "./online-bits";
-import { LOCAL_RESIGN, useMenuRow } from "./use-menu-row";
+import { localResign, useMenuRow } from "./use-menu-row";
 import type { GameStateSource } from "./copy-state";
 import type { MenuItemId } from "../../play/chrome/table-menu-items";
 import { earlierStageSides, previewCards, readCode } from "../../play/cards/table-preview";
@@ -172,13 +173,14 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
   // The rail opens the Pauses panel, and so do S, the Pauses button and the menu's row through the panel's store (use-pauses-bridge.ts); the rail's S (a pause lies ahead) is read apart.
   const pausesOpen = reading?.kind === "pauses";
   usePausesBridge(pausesOpen, setReading);
+  const w = useWords();
   const stopAhead = useMemo(() => stopAheadOf(game, { stopsOn, stops }), [game, stopsOn, stops]);
   const logNames = useLogNames(session, game, names, nameOf);
 
   // A menu row closes the menu and then acts (use-menu-row.ts).
   const [resigning, setResigning] = useState(false);
   const leaveTable = nav.leave ?? (() => goBack(router, nav.back));
-  const onMenuRow = useMenuRow(store, nav, { closeMenu: () => setMenuOpen(false), setReading, clearPreview: () => setPreview(null), showSetup: () => setListed("setup") }, online?.resign ?? LOCAL_RESIGN, online ? () => setResigning(true) : undefined, online?.hands);
+  const onMenuRow = useMenuRow(store, nav, { closeMenu: () => setMenuOpen(false), setReading, clearPreview: () => setPreview(null), showSetup: () => setListed("setup") }, online?.resign ?? localResign(w), online ? () => setResigning(true) : undefined, online?.hands);
   const onOutcome = useCallback(() => router.replace(nav.outcome), [router, nav]);
   // The printed facts, the preview opener, the pile taps, the Heading dial and the Island Map chip (use-table-wiring.ts).
   const { facts, success, onPreview, onPile, headingDial, island } = useTableWiring({ store, ctx, game, setReading, setPreview });
@@ -188,7 +190,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
   // A card shown large reads its picture from the cache, so it is described again when a file lands (pictureAt) while it is up.
   const revision = useImageRevision(preview != null || advance.shown != null);
   // The quiet pills: Undo and up to two others, or Undo and More, or every one behind More at a larger text size when the room is short (dock/extras.ts); More opens a popover (dock/more.tsx).
-  const aidsFolded = foldAids({ height: screen.height, s, text: screen.fontScale, insets, width: dockTextWidth(commandWidthOf(screen.width, s), s), trayOpen: choice.panelOpen, dock: choice.dock, readout: choice.readout, refusal, extras: choice.extras });
+  const aidsFolded = foldAids({ height: screen.height, s, text: screen.fontScale, insets, width: dockTextWidth(commandWidthOf(screen.width, s), s), trayOpen: choice.panelOpen, dock: choice.dock, readout: choice.readout, refusal, extras: choice.extras, w });
   const pills = dockPills(choice.extras, aidsFolded);
   const request = online?.request ?? null;
   const line = request?.title ?? online?.line ?? null;
@@ -253,7 +255,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
     landscape: session.world.cards.get(code)?.type === "quest",
     // A revealed quest stage reads its B side.
     text: (key !== code ? sideText(code, "B") : null) ?? session.facts.get(code)?.text ?? standInText(session.world.cards, code, (base) => session.facts.get(base)?.text ?? null),
-    notApplied: lostIsland(key) ? null : notApplied(code, session.world.cards.get(code)?.type, session.facts.get(code)?.text ?? null),
+    notApplied: lostIsland(key) ? null : notApplied(code, session.world.cards.get(code)?.type, session.facts.get(code)?.text ?? null, undefined, w),
   });
   const advancedCard = advance.shown ? game.cards[advance.shown.stageId] : undefined;
   // The stage's side A, when the advance screen offers it, and the side it opens on (quest-advance.ts advanceSides).
@@ -268,14 +270,14 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
         preview.extra,
         ledgerLine,
         (cardId) => whyNotChosen(game, ctx, cardId, choice.sheet),
-        { ruleDoc: scenarioRuleDoc(session.world.scenario.id, session.world.campaign.bookletId), seatNames },
+        { ruleDoc: scenarioRuleDoc(session.world.scenario.id, session.world.campaign.bookletId), seatNames, w },
       )
     : null;
   const shown = previewed?.cards[previewed.start];
   // The setup card: the scenario's campaign card on its Setup side (rr.campaign-cards), then the Nightmare setup card on Nightmare.
   // The menu's rows a game has nothing behind: no booklet (a cycle's scenario), no setup card (no campaign card, no Nightmare deck).
   const menuWithout: readonly MenuItemId[] = [...(nav.booklet ? [] : (["booklet"] as const)), ...(session.world.scenario.campaignCard !== undefined || setupCodes(game).length > 0 ? [] : (["setup"] as const))];
-  const earlier = advance.shown ? earlierStageSides(game, ctx, advance.shown.stageId, describe, sideText) : [];
+  const earlier = advance.shown ? earlierStageSides(game, ctx, advance.shown.stageId, describe, sideText, w) : [];
   const setupCards = listed === "earlier" ? earlier : listed === "setup" ? [...(session.world.scenario.campaignCard === undefined ? [] : [session.world.scenario.campaignCard]), ...setupCodes(game)].map((code) => ({ code, ...describe(code) })) : [];
 
   // The stack locks the table to landscape, but iPadOS can still give the app a portrait window (a resizable window, Split
@@ -285,7 +287,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
       <Screen testID="table-portrait" scene="table">
         <NavBar onBack={leaveTable} backTestID="table-back" backLabel={nav.backLabel} />
         <View className="flex-1 items-center justify-center px-6">
-          <BodyText tone="muted">Make this window wider, or turn the screen to landscape, to play. The game is saved.</BodyText>
+          <BodyText tone="muted">{w.tbPortrait}</BodyText>
         </View>
       </Screen>
     );
@@ -441,8 +443,8 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
           sideA={sides?.sideA != null ? { code: advancedCard.code, ...describe(advancedCard.code), text: sides.sideA } : null}
           opensOn={sides?.opensOn ?? "B"}
           revealed={advance.shown.revealed ? revealLines(advance.shown.revealed, (id) => nameOfCard(game.cards, id, nameOf)) : []}
-          words={advanceWords(game, ctx, advance.shown.stageId, nameOf(advancedCard.code), ledgerLine, advance.shown.also, nameOf, advance.shown.back)}
-          button={advanceButton(game, ctx, advance.shown, ledgerLine, resumed)}
+          words={advanceWords(game, ctx, advance.shown.stageId, nameOf(advancedCard.code), ledgerLine, advance.shown.also, nameOf, advance.shown.back, w)}
+          button={advanceButton(game, ctx, advance.shown, ledgerLine, resumed, w)}
           asks={advance.asks} grid={advance.asks ? advanceGrid(game, ctx, nameOf) : null}
           choice={choice}
           picture={pictureOf}

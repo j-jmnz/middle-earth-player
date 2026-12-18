@@ -1,6 +1,7 @@
 // The public tables list's rules (docs/design-system.md, Online play; docs/plans/online-multiplayer.md, 10): the filters and what they keep, the order, how a fresh answer of the server joins the rows on screen so that no
 // row jumps while the player reads, and how long a table has waited. Pure: the screen asks the server and draws. The server lists at most a hundred tables, and every filter runs here, over that list.
 import type { PublicTable } from "../../account/answers-lobby";
+import { wordsNow, type Words } from "../../../ui/words";
 
 export type StateTab = "join" | "all" | "play";
 export type OpenHandsFilter = "any" | "on" | "off";
@@ -44,13 +45,13 @@ export function readFilters(value: unknown): Filters {
 export type FilterChip = { id: string; label: string; cleared: Filters };
 
 /** The active filters as removable chips, in the sheet's order. `scenarioName` words the scenario; `onOff` words Open hands. */
-export function chipsOf(filters: Filters, scenarioName: (id: string) => string): FilterChip[] {
+export function chipsOf(filters: Filters, scenarioName: (id: string) => string, w: Words = wordsNow()): FilterChip[] {
   const chips: FilterChip[] = [];
   if (filters.scenario !== null) chips.push({ id: "scenario", label: scenarioName(filters.scenario), cleared: { ...filters, scenario: null } });
   for (const level of filters.difficulties) chips.push({ id: `difficulty-${level}`, label: level, cleared: { ...filters, difficulties: filters.difficulties.filter((each) => each !== level) } });
-  if (filters.openHands !== "any") chips.push({ id: "open-hands", label: `Open hands ${filters.openHands}`, cleared: { ...filters, openHands: "any" } });
-  if (filters.fitsMyDeck) chips.push({ id: "fits", label: "Fits my deck", cleared: { ...filters, fitsMyDeck: false } });
-  if (filters.hideNeedsUpdate) chips.push({ id: "update", label: "Needs no update", cleared: { ...filters, hideNeedsUpdate: false } });
+  if (filters.openHands !== "any") chips.push({ id: "open-hands", label: w.onPubChipOpenHands({ value: filters.openHands }), cleared: { ...filters, openHands: "any" } });
+  if (filters.fitsMyDeck) chips.push({ id: "fits", label: w.onPubChipFits, cleared: { ...filters, fitsMyDeck: false } });
+  if (filters.hideNeedsUpdate) chips.push({ id: "update", label: w.onPubChipNoUpdate, cleared: { ...filters, hideNeedsUpdate: false } });
   return chips;
 }
 

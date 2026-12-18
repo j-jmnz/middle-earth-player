@@ -61,10 +61,6 @@ export const workerUpdates = createStore<WorkerUpdateState>()(() => ({ waiting: 
 
 /** The offer the ribbon shows while a newer worker waits (src/ui/update/offer.ts compares offers by text; this is not a version). */
 export const WORKER_OFFER = "web-update";
-export const WORKER_TITLE = "A new version is ready";
-export const WORKER_DETAIL = "Your saves are kept.";
-export const WORKER_ACTION = "Reload";
-export const WORKER_ACTION_HINT = "Loads the new version of the app";
 
 export function setGameOnScreen(on: boolean): void {
   if (workerUpdates.getState().gameOnScreen !== on) workerUpdates.setState({ gameOnScreen: on });

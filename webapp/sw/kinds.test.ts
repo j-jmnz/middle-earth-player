@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { FAN_MADE_FOLDER, isFanMadeKey, isHeld, keyOf, kindOf } from "./kinds.ts";
+import { FAN_MADE_FOLDER, isFanMadeKey, isHeld, isLanguageKey, keyOf, kindOf, LANGUAGE_FOLDER } from "./kinds.ts";
 
 describe("which cache holds a file", () => {
   it("keeps what the app needs to open and play in the shell", () => {
@@ -20,6 +20,14 @@ describe("which cache holds a file", () => {
     expect(kindOf(key)).toBe("files");
     expect(isFanMadeKey(key)).toBe(true);
     for (const other of [FAN_MADE_FOLDER, `${FAN_MADE_FOLDER}ABC`, `${key}/x`, `x/${key}`, `${key}.png`]) expect(isFanMadeKey(other), other).toBe(false);
+  });
+
+  it("keeps an Italian picture in the large-file cache, by its SHA-256 alone", () => {
+    const key = `${LANGUAGE_FOLDER}${"0123456789abcdef".repeat(4)}`;
+    expect(kindOf(key)).toBe("files");
+    expect(isLanguageKey(key)).toBe(true);
+    expect(isFanMadeKey(key)).toBe(false);
+    for (const other of [LANGUAGE_FOLDER, `${LANGUAGE_FOLDER}ABC`, `${key}/x`, `x/${key}`, `${key}.jpg`]) expect(isLanguageKey(other), other).toBe(false);
   });
 
   it("does not hold the worker or what Cloudflare reads", () => {

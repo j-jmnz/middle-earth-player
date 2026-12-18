@@ -12,22 +12,24 @@ import { touch, useUiScale } from "../../ui/ui-scale";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { PlayerName } from "./player-name";
 import { joinMarks } from "./waiting/words";
-import { FREE_SEAT, HOST_MARK, SHOW_DECK, YOU_MARK, showDeckHint, seatState, threatLine } from "./words";
+import { showDeckHint, seatState, threatLine } from "./words";
+import { useWords } from "../../ui/words";
 
 /** `onShowDeck` is given for the other player's seat at an Open hands table once their deck is in: a button that opens the deck sheet. */
 export function SeatTile({ line, index, heroes, onShowDeck }: { line: SeatLine | null; index: 0 | 1; heroes: readonly HeroFace[]; onShowDeck?: () => void }) {
+  const w = useWords();
   const t = useTableTokens();
   const s = useUiScale();
   if (line === null) {
     return (
       <View testID={`online-seat-${index}`} className="min-h-[64px] flex-1 justify-center rounded-item border border-dashed border-faint px-3 py-3">
         <Label tone="muted" testID={`online-seat-${index}-free`}>
-          {FREE_SEAT}
+          {w.onNoOther}
         </Label>
       </View>
     );
   }
-  const marks = joinMarks([line.you ? YOU_MARK : null, index === 0 ? HOST_MARK : null].filter((mark): mark is string => mark !== null));
+  const marks = joinMarks([line.you ? w.onYouMark : null, index === 0 ? w.onHostMark : null].filter((mark): mark is string => mark !== null));
   return (
     <View testID={`online-seat-${index}`} className="min-h-[64px] flex-1 gap-2 rounded-item px-3 py-3" style={rowSurface(false, t)}>
       <HeroTrio heroes={heroes} placeholder />
@@ -44,14 +46,14 @@ export function SeatTile({ line, index, heroes, onShowDeck }: { line: SeatLine |
         )}
         {/* The other player has no mark: a no-break space keeps the line's height, so Threat and the state line up with the tile beside it. */}
         <Label tone="muted">{marks === "" ? "\u00A0" : marks}</Label>
-        {line.face ? <Label tone="muted">{threatLine(line.face.threat)}</Label> : null}
+        {line.face ? <Label tone="muted">{threatLine(line.face.threat, w)}</Label> : null}
       </View>
       <View className="mt-auto items-start">
-        <Chip label={seatState(line)} tone={line.ready ? "ok" : "neutral"} testID={`online-seat-${index}-state`} />
+        <Chip label={seatState(line, w)} tone={line.ready ? "ok" : "neutral"} testID={`online-seat-${index}-state`} />
       </View>
       {onShowDeck ? (
         <View className="items-start">
-          <TextButton testID={`online-seat-${index}-show-deck`} label={SHOW_DECK} accessibilityHint={showDeckHint(line.name)} tone="accent" onPress={onShowDeck} />
+          <TextButton testID={`online-seat-${index}-show-deck`} label={w.onShowDeck} accessibilityHint={showDeckHint(line.name, w)} tone="accent" onPress={onShowDeck} />
         </View>
       ) : null}
     </View>

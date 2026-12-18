@@ -12,14 +12,15 @@ import { Text } from "../../../ui/text";
 import { useTableTokens } from "../../../ui/use-table-tokens";
 import { PlayerName } from "../player-name";
 import { needsUpdate, waitLabel, type ShownRow } from "./list";
-import { JOIN_ROW, JUST_FILLED, NO_LONGER_OPEN, UPDATE_TO_JOIN, WATCH, joinHint, tableLine, updateHint, withGuest } from "./words";
+import { joinHint, tableLine, updateHint, withGuest } from "./words";
+import { useWords, wordsNow } from "../../../ui/words";
 
 export type RowFacts = { scenarioTitle: string; scenarioNumber: number | null; faces: ReadonlyMap<string, HeroFace> };
 
 /** The mark a table that cannot be joined wears, or null for one that can. */
 export function markOf(row: ShownRow): string | null {
-  if (row.goneAt !== null) return row.table.state === "full" ? JUST_FILLED : NO_LONGER_OPEN;
-  return row.table.state === "full" ? JUST_FILLED : null;
+  if (row.goneAt !== null) return row.table.state === "full" ? wordsNow().onPubJustFilled : wordsNow().onPubNoLongerOpen;
+  return row.table.state === "full" ? wordsNow().onPubJustFilled : null;
 }
 
 /** The heroes of a table as the art shows them. */
@@ -29,6 +30,7 @@ export const heroesOfTable = (heroes: readonly string[], faces: ReadonlyMap<stri
 export const spheresOf = (heroes: readonly HeroFace[]): string[] => [...new Set(heroes.flatMap((hero) => (hero.sphereName ? [hero.sphereName] : [])))];
 
 export function PublicRow({ row, facts, now, engine, selected, onSelect, onJoin }: { row: ShownRow; facts: RowFacts; now: number; engine: number; selected: boolean; onSelect: (() => void) | null; onJoin: () => void }) {
+  const w = useWords();
   const t = useTableTokens();
   const { table } = row;
   const mark = markOf(row);
@@ -56,11 +58,11 @@ export function PublicRow({ row, facts, now, engine, selected, onSelect, onJoin 
         {mark ? (
           <Chip label={mark} testID={`public-row-mark-${code}`} />
         ) : onSelect !== null ? null : table.state === "playing" ? (
-          table.options.spectators ? <SecondaryButton testID={`public-row-watch-${code}`} label={WATCH} onPress={onJoin} accessibilityHint={joinHint(facts.scenarioTitle, table.host.displayName)} /> : null
+          table.options.spectators ? <SecondaryButton testID={`public-row-watch-${code}`} label={w.onPubWatch} onPress={onJoin} accessibilityHint={joinHint(facts.scenarioTitle, table.host.displayName, w)} /> : null
         ) : needsUpdate(table, engine) ? (
-          <SecondaryButton testID={`public-row-update-${code}`} label={UPDATE_TO_JOIN} onPress={onJoin} accessibilityHint={updateHint(facts.scenarioTitle)} />
+          <SecondaryButton testID={`public-row-update-${code}`} label={w.onPubUpdateToJoin} onPress={onJoin} accessibilityHint={updateHint(facts.scenarioTitle, w)} />
         ) : (
-          <PrimaryButton testID={`public-row-join-${code}`} label={JOIN_ROW} compact onPress={onJoin} accessibilityHint={joinHint(facts.scenarioTitle, table.host.displayName)} />
+          <PrimaryButton testID={`public-row-join-${code}`} label={w.onPubJoinRow} compact onPress={onJoin} accessibilityHint={joinHint(facts.scenarioTitle, table.host.displayName, w)} />
         )}
       </View>
       <View className="flex-row items-center gap-3">
@@ -71,7 +73,7 @@ export function PublicRow({ row, facts, now, engine, selected, onSelect, onJoin 
             {spheresOf(heroes).map((sphere) => (
               <Chip key={sphere} label={sphere} />
             ))}
-            {table.state === "open" ? <Text className="text-label text-muted">{waitLabel(table.createdAt, now)}</Text> : table.guest ? <Text className="text-label text-muted">{withGuest(table.guest)}</Text> : null}
+            {table.state === "open" ? <Text className="text-label text-muted">{waitLabel(table.createdAt, now)}</Text> : table.guest ? <Text className="text-label text-muted">{withGuest(table.guest, w)}</Text> : null}
           </View>
         </View>
       </View>

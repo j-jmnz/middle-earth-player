@@ -6,9 +6,11 @@ import { PrimaryButton } from "../../kit/chrome";
 import { Text } from "../../../ui/text";
 import { Sheet, useNight } from "../sheets";
 import type { SinceView } from "./decide";
-import { SINCE_SHOW, SINCE_SHOW_HINT, SINCE_TITLE, earlierMoves, sinceAsk, sinceLabel } from "./words";
+import { earlierMoves, sinceAsk, sinceLabel } from "./words";
+import { useWords } from "../../../ui/words";
 
 export function SinceSheet({ since, ask, mine, onClose }: { since: SinceView | null; ask: string; mine: boolean; onClose: () => void }) {
+  const w = useWords();
   const night = useNight();
   const muted = night ? "text-muted" : "text-inkMuted";
   const ink = night ? "text-bone" : "text-ink";
@@ -17,16 +19,16 @@ export function SinceSheet({ since, ask, mine, onClose }: { since: SinceView | n
     <Sheet
       visible
       onClose={onClose}
-      closeLabel={SINCE_SHOW}
+      closeLabel={w.onSiSinceShow}
       testID="online-since"
-      title={SINCE_TITLE}
+      title={w.onSiSinceTitle}
       footer={
         <View className="mt-4">
-          <PrimaryButton testID="online-since-show" label={SINCE_SHOW} surface={night ? "night" : "paper"} accessibilityHint={SINCE_SHOW_HINT} onPress={onClose} />
+          <PrimaryButton testID="online-since-show" label={w.onSiSinceShow} surface={night ? "night" : "paper"} accessibilityHint={w.onSiSinceShowHint} onPress={onClose} />
         </View>
       }
     >
-      <View accessible accessibilityLabel={sinceLabel(since.lines.length + since.earlier)} testID="online-since-lines" className="gap-1">
+      <View accessible accessibilityLabel={sinceLabel(since.lines.length + since.earlier, w)} testID="online-since-lines" className="gap-1">
         {since.kicker ? (
           <Text testID="online-since-kicker" className={`mb-1 text-label uppercase ${muted}`}>
             {since.kicker}
@@ -34,7 +36,7 @@ export function SinceSheet({ since, ask, mine, onClose }: { since: SinceView | n
         ) : null}
         {since.earlier > 0 ? (
           <Text testID="online-since-earlier" className={`text-body ${muted}`}>
-            {earlierMoves(since.earlier)}
+            {earlierMoves(since.earlier, w)}
           </Text>
         ) : null}
         {since.lines.map((line) => (
@@ -45,7 +47,7 @@ export function SinceSheet({ since, ask, mine, onClose }: { since: SinceView | n
         ))}
       </View>
       <Text testID="online-since-ask" className={`mt-3 font-display text-heading ${ink}`}>
-        {sinceAsk(ask, mine)}
+        {sinceAsk(ask, mine, w)}
       </Text>
     </Sheet>
   );

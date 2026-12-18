@@ -6,9 +6,10 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { useUiScale } from "../../ui/ui-scale";
+import { useWords } from "../../ui/words";
 import { publisherName } from "../data/fan-made";
 import { webAppBuild } from "../nav/webapp";
-import { picturesMissingLine, PICTURES_ROW_NAME } from "../images/fan-made/words";
+import { picturesMissingLine } from "../images/fan-made/words";
 import { campaignGroup } from "../images/storage/plan";
 import { keepOf, rowState } from "../images/storage/rows";
 import type { Freed } from "../images/storage/words";
@@ -27,6 +28,7 @@ export function FanMadePictures({ publisher, place }: { publisher: string; place
 
 function WebPictures({ publisher, place }: { publisher: string; place: PicturesPlace }) {
   const s = useUiScale();
+  const w = useWords();
   const fanMade = useFanMade();
   const campaigns = campaignsOf(fanMade.origins, publisher);
   const { rows } = useCounted(campaigns);
@@ -49,12 +51,12 @@ function WebPictures({ publisher, place }: { publisher: string; place: PicturesP
     <View testID={`scenarios-pictures-${publisher}`} style={{ paddingTop: (place === "top" ? 8 : 18) * s }}>
       <StorageRow
         row={row}
-        name={PICTURES_ROW_NAME}
+        name={w.storageKindPictures}
         what={{ kind: "campaign", name }}
         keep={keep}
         busy={busy}
         everything={everything}
-        reason={picturesMissingLine(row.held, row.total, running)}
+        reason={picturesMissingLine(row.held, row.total, running, w)}
         asking={asking}
         onStart={() => ids.forEach(startGroup)}
         onResume={() => ids.forEach(resumeGroup)}

@@ -9,6 +9,7 @@ import { touch } from "../../../ui/ui-scale.ts";
 import { armedRoom, dockArmedLines, lineCount } from "./armed-room.ts";
 import { DOCK_PAD_DENSE_PX, DOCK_PAD_PX, isDense, LABEL_CHAR_PT, LABEL_PX, labelChars, planWords, smallPictures, TITLE_PX, trayRoom, wordsWindow, type WordsPlan } from "./budget.ts";
 import type { Dock } from "../table-choice.ts";
+import { wordsNow, type Words } from "../../../ui/words/index.ts";
 
 // The foot under the command column (table/view.tsx): 8 pt at Medium, or the bottom inset when that is more.
 export const FOOT_PX = 8;
@@ -92,8 +93,9 @@ export function showsReason(dense: boolean, s: number, text: number): boolean {
  * takes in `width`, the answers wrapped in a row (More joins them when `folded`, and wraps to a row of its own when they fill it) and, when
  * not `folded`, the quiet row.
  */
-export function pinnedBlock(a: { content: DockContent; dense: boolean; s: number; text: number; width: number; trayOpen: boolean; folded: boolean }): number {
+export function pinnedBlock(a: { content: DockContent; dense: boolean; s: number; text: number; width: number; trayOpen: boolean; folded: boolean; w?: Words }): number {
   const { content, dense, s, text } = a;
+  const w = a.w ?? wordsNow();
   const { dock, readout, refusal } = content;
   const chars = labelChars(a.width, s, text);
   const cap = a.width / s;
@@ -111,11 +113,11 @@ export function pinnedBlock(a: { content: DockContent; dense: boolean; s: number
   const textItem = (word: string) => capsule(word, { cap, text, s, charPt: LABEL_CHAR_PT, pad: TEXT_BUTTON_PAD, line: LABEL_PX, floorH: answerRow, minW: 44 });
   const inline = a.folded && content.hasExtras;
   // The run to the next pause wears the skip mark before its word, but for a short phone's dock: about three characters of room.
-  const answers = [...dock.secondary.map((button) => answerItem(button.reach === "run" && !dense ? `>>| ${button.label}` : button.label)), ...(inline ? [textItem("More")] : [])];
+  const answers = [...dock.secondary.map((button) => answerItem(button.reach === "run" && !dense ? `>>| ${button.label}` : button.label)), ...(inline ? [textItem(w.dockMore)] : [])];
   const answersRow = answers.length > 0 ? (dense ? 4 : 6) * s + wrapped(answers, a.width, GAP_TWO * s) : 0;
   const aidItems = a.folded ? [] : content.aids.map(textItem);
   const aidsRow = aidItems.length > 0 ? (dense ? 2 : 4) * s + wrapped(aidItems, a.width, GAP_ONE * s) : 0;
-  const rows = [armedRoom(dockArmedLines(dock, dense, chars), dense, s, text), primary, answersRow, aidsRow];
+  const rows = [armedRoom(dockArmedLines(dock, dense, chars, w), dense, s, text), primary, answersRow, aidsRow];
   const buttons = rows.reduce((sum, h) => sum + h, 0) + (dense ? 0 : GAP_HALF * s) * Math.max(0, rows.filter((h) => h > 0).length - 1);
   // The reason line (pause-reason-line.tsx): one label line.
   const reasonRow = dock.reason && showsReason(dense, s, text) ? Math.max(REASON_PT * s, label) : 0;
@@ -130,11 +132,11 @@ export type DockFit = { column: number; used: number; plan: WordsPlan };
  * The column and what the dock uses in it, with the choice's one row open or not: the title at the lines the words' window leaves it, the
  * dock's padding, one row and the pinned block. `used` over `column` is a control or a title line cut.
  */
-export function dockFit(a: { height: number; s: number; text: number; insets: { top: number; bottom: number }; width: number; content: DockContent; trayOpen: boolean; folded: boolean; title: string }): DockFit {
+export function dockFit(a: { height: number; s: number; text: number; insets: { top: number; bottom: number }; width: number; content: DockContent; trayOpen: boolean; folded: boolean; title: string; w?: Words }): DockFit {
   const { height, s, text } = a;
   const dense = isDense(height, s);
   const column = dockColumn(height, s, a.insets);
-  const block = pinnedBlock({ content: a.content, dense, s, text, width: a.width, trayOpen: a.trayOpen, folded: a.folded });
+  const block = pinnedBlock({ content: a.content, dense, s, text, width: a.width, trayOpen: a.trayOpen, folded: a.folded, ...(a.w ? { w: a.w } : {}) });
   const row = a.trayOpen ? trayRoom(smallPictures(height, s), text) * s : 0;
   const space = wordsWindow({ room: column, block: block + row, dense }, s);
   const plan = planWords({ space, dense, clamp: a.trayOpen, title: a.title, textWidth: a.width, hasLine: false, foldable: true, text }, s);
@@ -148,12 +150,12 @@ export function dockFit(a: { height: number; s: number; text: number; insets: { 
  * room back (More wraps to a row of its own when the answers fill theirs, which can cost as much as the quiet row). At a font scale of 1 it
  * is never true, so every layout there is unchanged. Folded, More sits on the answers' row and the quiet row is not drawn.
  */
-export function aidsFoldHelps(a: { height: number; s: number; text: number; insets: { top: number; bottom: number }; width: number; content: DockContent; trayOpen: boolean }): boolean {
+export function aidsFoldHelps(a: { height: number; s: number; text: number; insets: { top: number; bottom: number }; width: number; content: DockContent; trayOpen: boolean; w?: Words }): boolean {
   if (a.text <= 1) return false;
   const dense = isDense(a.height, a.s);
   const row = a.trayOpen ? trayRoom(smallPictures(a.height, a.s), a.text) * a.s : 0;
   const pad = (dense ? DOCK_PAD_DENSE_PX : DOCK_PAD_PX) * a.s;
-  const block = (folded: boolean) => pinnedBlock({ content: a.content, dense, s: a.s, text: a.text, width: a.width, trayOpen: a.trayOpen, folded });
+  const block = (folded: boolean) => pinnedBlock({ content: a.content, dense, s: a.s, text: a.text, width: a.width, trayOpen: a.trayOpen, folded, ...(a.w ? { w: a.w } : {}) });
   const open = block(false);
   return TITLE_PX * a.text * a.s + pad + row + open > dockColumn(a.height, a.s, a.insets) && block(true) < open;
 }

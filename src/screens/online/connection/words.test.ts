@@ -2,25 +2,26 @@
 import { describe, expect, it } from "vitest";
 
 import { BACK_MS, DOWN_GRACE_MS, connectionDown, phaseAfter, retrySeconds } from "./view";
-import { BACK_LINE, NOT_SENT, TRY_NOW, awayLong, awayNote, awayShort, awaySpan, bannerLine, retryWords, turnOtherAwayLabel } from "./words";
+import { awayLong, awayNote, awayShort, awaySpan, bannerLine, retryWords, turnOtherAwayLabel } from "./words";
+import { wordsNow } from "../../../ui/words";
 
 const MIN = 60_000;
 const NOW = new Date(2026, 11, 16, 12, 0).getTime();
 
 describe("the banner's words", () => {
   it("says the connection is lost, that the game is saved and when the app tries again", () => {
-    expect(bannerLine(5)).toBe("No connection to the table. Your game is saved. The app tries again in 5 seconds.");
+    expect(bannerLine(5, wordsNow())).toBe("No connection to the table. Your game is saved. The app tries again in 5 seconds.");
     expect(retryWords(1)).toBe("The app tries again in 1 second.");
   });
 
   it("says the app is trying now when no wait is known or the wait is over", () => {
     expect(retryWords(null)).toBe("The app is trying again.");
     expect(retryWords(0)).toBe("The app is trying again.");
-    expect(bannerLine(null)).toContain("Your game is saved.");
+    expect(bannerLine(null, wordsNow())).toContain("Your game is saved.");
   });
 
   it("holds the other sentences of the feature", () => {
-    expect([TRY_NOW, BACK_LINE, NOT_SENT]).toEqual(["Try now", "The connection is back.", "Not sent while there is no connection."]);
+    expect([wordsNow().onCoTryNow, wordsNow().onCoBackLine, wordsNow().onCoNotSent]).toEqual(["Try now", "The connection is back.", "Not sent while there is no connection."]);
   });
 });
 
@@ -49,9 +50,9 @@ describe("the time away", () => {
   });
 
   it("says in the dock's note that the seat is kept, and names the state for a screen reader", () => {
-    expect(awayNote("Sam")).toBe("Sam is away. The seat is kept, and the game goes on when Sam comes back.");
-    expect(turnOtherAwayLabel("Sam", false, "away 4 min")).toBe("Sam, away 4 min");
-    expect(turnOtherAwayLabel("Sam", true, "away 4 min")).toBe("Sam, deciding, away 4 min");
+    expect(awayNote("Sam", wordsNow())).toBe("Sam is away. The seat is kept, and the game goes on when Sam comes back.");
+    expect(turnOtherAwayLabel("Sam", false, "away 4 min", wordsNow())).toBe("Sam, away 4 min");
+    expect(turnOtherAwayLabel("Sam", true, "away 4 min", wordsNow())).toBe("Sam, deciding, away 4 min");
   });
 });
 

@@ -2,11 +2,13 @@
 // phone's, with the phone's "Tap" in an instruction worded "Click" for a mouse (ui/web/click-words.ts). It is a copy of the phone's file from its first function on (it holds
 // the face hooks the phone's file keeps to itself), held to it by scripts/checks/web-copies.test.ts.
 import { useSyncExternalStore, type ComponentProps } from "react";
+import { useStore } from "zustand";
 import { Text as NativeText, TextInput as NativeTextInput, type TextInputProps, type TextProps } from "react-native";
 
 import { accessibility, subscribeAccessibility } from "../accessibility.ts";
 import { off, usePlainTitles } from "../display-prefs.ts";
 import { faceClass } from "../faces.ts";
+import { tableSettings } from "../table-settings.ts";
 import { clickChildren } from "./click-words.ts";
 
 // Bold Text (the phone's, read from the one accessibility store) and the Title font setting decide the face (faces.ts). Each is one boolean
@@ -22,9 +24,10 @@ function useFaceClass(className: string | undefined): string {
 // `ref` reaches the native text through the props (React 19); it is typed so a screen reader's focus can be sent to a title (use-reader-focus.ts).
 export function Text({ className, children, ...props }: TextProps & { className?: string; ref?: ComponentProps<typeof NativeText>["ref"] }) {
   const face = useFaceClass(className);
+  const language = useStore(tableSettings, (state) => state.settings.language);
   return (
     <NativeText className={face} {...props}>
-      {clickChildren(children)}
+      {clickChildren(children, language)}
     </NativeText>
   );
 }

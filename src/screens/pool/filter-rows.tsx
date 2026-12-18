@@ -2,7 +2,7 @@
 import { useEffect, useRef, type ComponentRef } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 
-import { ToggleChip, sphereWord } from "../kit/chrome";
+import { ToggleChip, sphereLabel, typeLabel } from "../kit/chrome";
 import { usePalette } from "../kit/palette-hook";
 import { GameIcon } from "../../ui/game-icon";
 import { SPHERE_TINT } from "../../ui/icon-map";
@@ -12,6 +12,7 @@ import { useTableTokens } from "../../ui/use-table-tokens";
 import { touch, useUiScale } from "../../ui/ui-scale";
 import { toggleSphere } from "./filter";
 import { withSound } from "../../ui/sound/sound";
+import { useWords } from "../../ui/words";
 
 // Night chips for the type, one tap from the search field: only types, one picked at a time. The filter sheet leaves the type to them and
 // holds the switches (Applied only, My collection).
@@ -34,7 +35,8 @@ export function TypeChips({
     const x = chipX.current.get(request.type ?? "all");
     if (x != null) row.current?.scrollTo({ x: Math.max(0, x - 24), animated: true });
   }, [request]);
-  const options = [{ code: null, name: "All" }, ...types];
+  const w = useWords();
+  const options = [{ code: null, name: w.dlStatusAll }, ...types.map((type) => ({ code: type.code, name: typeLabel(type.code, type.name, w) }))];
   return (
     <ScrollView ref={row} horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" className="-mx-6 mt-1 grow-0" contentContainerClassName="gap-1.5 px-6">
       {options.map((option) => (
@@ -59,9 +61,10 @@ export function SphereToggles({ value, onChange }: { value: readonly string[]; o
   const palette = usePalette();
   const t = useTableTokens();
   const s = useUiScale();
+  const w = useWords();
   const box = touch(s, 44);
   return (
-    <View className="mt-2 flex-row" style={{ gap: 6 * s }} accessibilityLabel="Sphere">
+    <View className="mt-2 flex-row" style={{ gap: 6 * s }} accessibilityLabel={w.plSphere}>
       {SPHERES.map((sphere) => {
         const on = value.includes(sphere);
         const tint = SPHERE_TINT[sphere] ?? "faint";
@@ -73,7 +76,7 @@ export function SphereToggles({ value, onChange }: { value: readonly string[]; o
             accessibilityRole="checkbox"
             accessibilityState={{ checked: on }}
             aria-checked={on}
-            accessibilityLabel={sphereWord(sphere)}
+            accessibilityLabel={sphereLabel(sphere, w)}
             // Turning a sphere on plays the choice's sound; turning it off plays the toggle-off sound.
             onPress={withSound(() => onChange(toggleSphere(value, sphere)), on ? "ui.toggle-off" : "ui.select")}
           >
@@ -93,3 +96,5 @@ export function SphereToggles({ value, onChange }: { value: readonly string[]; o
     </View>
   );
 }
+
+export { typeLabel };

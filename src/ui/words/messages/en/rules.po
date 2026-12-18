@@ -1,0 +1,66 @@
+# The Rules screen's chrome in English (docs/design-system.md, Rules): the headings, the search field and the lines around a rule. The rules text and
+# its page numbers stay as the data gives them.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "ruBooks"
+msgstr "Books"
+
+#. js-lingui-explicit-id
+msgid "ruBooksDetail"
+msgstr "Rule books and campaign books"
+
+#. js-lingui-explicit-id
+msgid "ruFanMadeSheets"
+msgstr "Fan-made rules sheets"
+
+#. js-lingui-explicit-id
+msgid "ruGlossary"
+msgstr "Glossary"
+
+#. js-lingui-explicit-id
+msgid "ruSearch"
+msgstr "Search the rules"
+
+#. js-lingui-explicit-id
+msgid "ruNoMatch"
+msgstr "No rule matches."
+
+#. js-lingui-explicit-id
+msgid "ruChoose"
+msgstr "Choose a rule to read it here."
+
+#. values: page: number
+#. js-lingui-explicit-id
+msgid "ruOpenInBook"
+msgstr "Open in book · page {page}"
+
+#. js-lingui-explicit-id
+msgid "ruSeeAlso"
+msgstr "See also"
+
+#. js-lingui-explicit-id
+msgid "ruRule"
+msgstr "Rule"
+
+#. values: id: string
+#. js-lingui-explicit-id
+msgid "ruMissingId"
+msgstr "Rule {id} is not in the glossary."
+
+#. js-lingui-explicit-id
+msgid "ruMissing"
+msgstr "That rule is not in the glossary."
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yOpenBook"
+msgstr "Open {name}"
+
+#. values: name: string, publisher: string
+#. js-lingui-explicit-id
+msgid "a11yOpenBookFanMade"
+msgstr "Open {name}, fan-made by {publisher}"

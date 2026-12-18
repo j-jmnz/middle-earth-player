@@ -19,10 +19,12 @@ import { changeRecord, statsStore } from "./record";
 import { sheetKind, type SheetKind } from "./sheet-gate";
 import { signInStore } from "./signed-in";
 import { SHEET_DELAY_MS } from "./timing";
-import { COUNT_PART, GAMES_PART, SHEET_CLOSE, SHEET_LATER, SHEET_SHARE } from "./words";
+import { countPart, gamesPart } from "./words";
 import type { FanMade } from "../images/fan-made/run";
+import { useWords } from "../../ui/words";
 
 function Sheet({ picturesAsking }: { picturesAsking: boolean }) {
+  const w = useWords();
   const path = usePathname();
   const loaded = useStore(statsStore, (state) => state.loaded);
   const record = useStore(statsStore, (state) => state.record);
@@ -50,12 +52,12 @@ function Sheet({ picturesAsking }: { picturesAsking: boolean }) {
     <NoticeSheet
       open={open !== null}
       onClose={() => answer(false)}
-      closeLabel={SHEET_CLOSE}
+      closeLabel={w.stSheetClose}
       testID="stats-sheet"
-      parts={open === "games" ? [GAMES_PART] : [COUNT_PART, GAMES_PART]}
+      parts={open === "games" ? [gamesPart(w)] : [countPart(w), gamesPart(w)]}
       answers={[
-        { label: SHEET_SHARE, onPress: () => answer(true), testID: "stats-sheet-share", accessibilityHint: "Sends your finished games to the project, with no link to you" },
-        { label: SHEET_LATER, onPress: () => answer(false), testID: "stats-sheet-later", accessibilityHint: "Sends none of your games. You can change this in Settings, Community" },
+        { label: w.stSheetShare, onPress: () => answer(true), testID: "stats-sheet-share", accessibilityHint: w.stSheetShareHint },
+        { label: w.stSheetLater, onPress: () => answer(false), testID: "stats-sheet-later", accessibilityHint: w.stSheetLaterHint },
       ]}
     />
   );

@@ -27,10 +27,11 @@ import { questSeat } from "../store/selectors.ts";
 import { STAGE_LOSS } from "../words/scenarios/stormcaller.ts";
 import { stageAdvanceWords } from "./hobbit/roast-mutton.ts";
 import type { TableMoment } from "../store/store.ts";
-import { backDetail, backEyebrow, backFrom } from "./quest-reset.ts";
+import { backDetail, backFrom } from "./quest-reset.ts";
 import { flagWords } from "../words/table-flags.ts";
 import { listAnd } from "../words/list.ts";
 import type { EngineStep } from "../../rules/core/intents.ts";
+import { wordsNow, type Words } from "../../ui/words/index.ts";
 import { effectById } from "../../rules/windows/listen.ts";
 
 /**
@@ -133,6 +134,7 @@ export function advanceWords(
   also?: readonly string[],
   nameOf?: (code: string) => string,
   back?: { from: string },
+  w: Words = wordsNow(),
 ): { eyebrow: string | null; title: string; detail: string | null; also: readonly string[] } {
   const area = game.sea?.stormcaller;
   // The Stormcaller's stage (dcce.stormcallers-area-stages): told by its place among the Stormcaller's stages, and, at the last, what filling it does.
@@ -148,15 +150,14 @@ export function advanceWords(
   const points = stage ? stagePoints(view, stage, ctx) : null;
   const hold = advanceHold(view, ctx, line);
   const objective = points == null ? questObjective(view, ctx, line) : null;
-  const won = points != null ? `${points} quest point${points === 1 ? "" : "s"} to complete it` : (amonDinWin(view) ?? valeWin(view, ctx) ?? (objective ? `To win: ${objective}` : stage ? stageAdvanceWords(view, stage) : null));
+  const won = points != null ? w.qaPointsToComplete({ points }) : (amonDinWin(view) ?? valeWin(view, ctx) ?? (objective ? `To win: ${objective}` : stage ? stageAdvanceWords(view, stage) : null));
   // A stage with Defense says where questing's progress goes, one whose filling loses the game says so (mec112.defense, 143075:B:3).
   const detail = (stage ? stageDetail(view, ctx, stage.code, points, hold, won) : [hold ?? won].filter((text) => text != null)).join(". ") || null;
   const who = seat != null && game.seatCount > 1 ? `Player ${seat + 1}` : null;
-  const stageWords = place ? `Stage ${place.at} of ${place.of}` : null;
+  const placeWords = place ? (back ? w.qaBackTo({ at: place.at, of: place.of }) : w.qaStageOf({ at: place.at, of: place.of })) : null;
   // A stage 4A a Great Barrow trapped a player at (Fog on the Barrow-downs) is no step toward the last stage: the overline says trapped and the detail says who stays at stage 3B and when he comes back.
   const trap = trapAdvance(game, ctx, stageId);
   // A stage the quest went back to (a reset of the quest deck) says so over its name and first under it.
-  const placeWords = back && stageWords ? backEyebrow(stageWords) : stageWords;
   const eyebrow = trap ? trap.eyebrow : who && placeWords ? `${who} · ${placeWords}` : (who ?? placeWords);
   const others = (also ?? []).flatMap((id) => {
     const code = game.cards[id]?.code;
@@ -182,11 +183,12 @@ export function advanceButton(
   advance: QuestAdvance,
   line: (id: string) => string | null,
   resumed?: boolean,
+  w: Words = wordsNow(),
 ): { label: string; hint: string } {
-  if (isOpening(advance)) return game.round <= 1 && !resumed ? { label: "Begin", hint: "Begins the game at the table" } : { label: "Continue", hint: "Back to the table" };
+  if (isOpening(advance)) return game.round <= 1 && !resumed ? { label: w.advanceBegin, hint: w.a11yBeginsGame } : { label: w.advanceContinue, hint: w.a11yBackToTable };
   // The stage is read as the seat that holds it sees it, as its words are (advanceWords): a hold on another seat's stage does not hold this one. A stage a player is trapped at only goes back to the table.
-  if (isTrapStage(game, advance.stageId) || advanceHold(viewOf(game, stageSeat(game, advance.stageId) ?? undefined), ctx, line)) return { label: "Continue", hint: "Back to the table" };
-  return { label: "Progress", hint: "Back to the table" };
+  if (isTrapStage(game, advance.stageId) || advanceHold(viewOf(game, stageSeat(game, advance.stageId) ?? undefined), ctx, line)) return { label: w.advanceContinue, hint: w.a11yBackToTable };
+  return { label: w.advanceProgress, hint: w.a11yBackToTable };
 }
 
 /**

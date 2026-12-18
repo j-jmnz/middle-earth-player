@@ -2,20 +2,21 @@
 // pages the Worker reads (webapp/worker.ts) and the `.assetsignore` of what is not uploaded. Pure, so site.test.ts runs it.
 import { contentSecurityPolicy } from "../../desktop/serve.ts";
 import { ACCOUNT_SITE, ROOMS_SITE, STATS_SITE } from "../../desktop/policy.ts";
+import { ITALIAN_BUCKET } from "../../src/screens/images/language/files.ts";
 import { palette } from "../../src/screens/kit/palette.js";
-import { INVITE_CARD_TEXT, INVITE_CARD_TITLE } from "../../src/screens/online/invite/words.ts";
 import { OFFLINE_LIST_FILE, WORKER_FILE } from "../../src/ui/web/offline-cache.ts";
 import { PAGE_CACHE } from "../../webapp/routes.ts";
 import { ASSET_LINKS_FILE } from "../../webapp/sw/kinds.ts";
+import { inviteCard } from "../../src/screens/online/invite/words.ts";
 
 /** The room server (rooms/, docs/architecture.md, Room server): the web app's WebSocket to an online table. The address is the desktop policy's (one definition), re-exported here for the web build's policy and its test. */
 export { ROOMS_SITE };
 
 /**
  * The web app's CSP: the desktop's directives (one definition, desktop/serve.ts) with the web app's `connect-src`, which names the app's own origin and the RingsDB deck
- * import the account server (the Saves page's online save), the stats server (the count signal, game reports and totals) and the room server (an online table's WebSocket), and no release address (the update check does not run here: src/ui/update/offer.ts, releaseChecksOffered), and `manifest-src` for the manifest.
+ * import the account server (the Saves page's online save), the stats server (the count signal, game reports and totals) and the room server (an online table's WebSocket) and the Italian pictures' bucket (the page fetches one there in CORS mode when the player taps Download, src/screens/images/language/web-backend.ts), and no release address (the update check does not run here: src/ui/update/offer.ts, releaseChecksOffered), and `manifest-src` for the manifest.
  */
-export const WEBAPP_CSP = contentSecurityPolicy({ connectSrc: `'self' https://ringsdb.com ${ACCOUNT_SITE} ${STATS_SITE} ${ROOMS_SITE}`, extra: ["manifest-src 'self'"] });
+export const WEBAPP_CSP = contentSecurityPolicy({ connectSrc: `'self' https://ringsdb.com ${ACCOUNT_SITE} ${STATS_SITE} ${ROOMS_SITE} ${ITALIAN_BUCKET}`, extra: ["manifest-src 'self'"] });
 
 /** Cloudflare's limit for one static asset. A larger file is not uploaded; the plan serves it from R2. */
 export const ASSET_FILE_LIMIT = 25 * 1024 * 1024;
@@ -169,8 +170,8 @@ const escapeAttribute = (text: string): string => text.replace(/&/g, "&amp;").re
  */
 export function withInviteCard(html: string): string {
   if (html.includes('property="og:title"') || !html.includes("</head>")) return html;
-  const title = escapeAttribute(INVITE_CARD_TITLE);
-  const text = escapeAttribute(INVITE_CARD_TEXT);
+  const title = escapeAttribute(inviteCard().title);
+  const text = escapeAttribute(inviteCard().text);
   const tags = [
     '<meta property="og:type" content="website"/>',
     `<meta property="og:site_name" content="Middle-Earth Player"/>`,

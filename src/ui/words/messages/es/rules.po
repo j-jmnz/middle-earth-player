@@ -1,0 +1,61 @@
+# The Rules screen's chrome in Spanish. The rules text stays English.
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "ruBooks"
+msgstr "Cuadernos"
+
+#. js-lingui-explicit-id
+msgid "ruBooksDetail"
+msgstr "Cuadernos de reglas y de campañas"
+
+#. js-lingui-explicit-id
+msgid "ruFanMadeSheets"
+msgstr "Hojas de reglas fan-made"
+
+#. js-lingui-explicit-id
+msgid "ruGlossary"
+msgstr "Glosario"
+
+#. js-lingui-explicit-id
+msgid "ruSearch"
+msgstr "Buscar en las reglas"
+
+#. js-lingui-explicit-id
+msgid "ruNoMatch"
+msgstr "Ninguna regla coincide."
+
+#. js-lingui-explicit-id
+msgid "ruChoose"
+msgstr "Elige una regla para leerla aquí."
+
+#. js-lingui-explicit-id
+msgid "ruOpenInBook"
+msgstr "Abrir en el cuaderno · página {page}"
+
+#. js-lingui-explicit-id
+msgid "ruSeeAlso"
+msgstr "Véase también"
+
+#. js-lingui-explicit-id
+msgid "ruRule"
+msgstr "Regla"
+
+#. js-lingui-explicit-id
+msgid "ruMissingId"
+msgstr "La regla {id} no está en el glosario."
+
+#. js-lingui-explicit-id
+msgid "ruMissing"
+msgstr "Esa regla no está en el glosario."
+
+#. js-lingui-explicit-id
+msgid "a11yOpenBook"
+msgstr "Abrir {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yOpenBookFanMade"
+msgstr "Abrir {name}, fan-made de {publisher}"

@@ -11,12 +11,12 @@ const sha = (letter: string): string => letter.repeat(64);
 const file = (key: string, publisher: string, letter: string, size = 1000): FanMadeFile => ({ key, publisher, sha256: sha(letter), size, width: 750, height: 1050 });
 const FILES = [file("1", "alep", "a"), file("1.B", "alep", "b"), file("2", "alep", "c"), file("9", "other", "d")];
 
-function setup(options: { held?: [string, number][]; fail?: (sha256: string) => Failure | null; free?: number | null; passMissing?: boolean } = {}) {
+function setup(options: { held?: [string, number][]; fail?: (sha256: string) => Failure | null; free?: number | null; passMissing?: boolean; passDamaged?: boolean } = {}) {
   const disk = new Map<string, number>(options.held ?? []);
   const requested: string[] = [];
   const shown = new Map<string, string>();
   const gone: string[] = [];
-  const ended: [string, Failure | null][] = [];
+  const ended: [string, Failure | null, number][] = [];
   const gate: { open: (() => void) | null; waiting: Promise<void> | null } = { open: null, waiting: null };
   const backend: Backend = {
     held: () => Promise.resolve(new Map(disk)),
@@ -38,8 +38,9 @@ function setup(options: { held?: [string, number][]; fail?: (sha256: string) => 
     files: FILES,
     backend,
     show: (each, uri) => shown.set(each.key, uri),
-    ended: (publisher, failure) => ended.push([publisher, failure]),
+    ended: (publisher, failure, passed) => ended.push([publisher, failure, passed]),
     passMissing: options.passMissing ?? false,
+    passDamaged: options.passDamaged ?? false,
     hide: (key) => {
       shown.delete(key);
       gone.push(key);
@@ -226,12 +227,12 @@ describe("the fan-made queue", () => {
     const done = setup();
     await done.queue.scan();
     await done.queue.start("alep");
-    expect(done.ended).toEqual([["alep", null]]);
+    expect(done.ended).toEqual([["alep", null, 0]]);
 
     const failed = setup({ fail: () => "missing" });
     await failed.queue.scan();
     await failed.queue.start("alep");
-    expect(failed.ended).toEqual([["alep", "missing"]]);
+    expect(failed.ended).toEqual([["alep", "missing", 0]]);
 
     const paused = setup();
     await paused.queue.scan();
@@ -251,12 +252,25 @@ describe("the fan-made queue", () => {
     expect(passed.requested.sort()).toEqual([sha("a"), sha("b"), sha("c")]);
     expect([...passed.queue.store.getState().held.keys()].sort()).toEqual([sha("b"), sha("c")]);
     expect(passed.queue.store.getState().runs["alep"]).toEqual({ running: false, paused: false, failure: "missing" });
-    expect(passed.ended).toEqual([["alep", "missing"]]);
+    expect(passed.ended).toEqual([["alep", "missing", 1]]);
 
     const offline = setup({ passMissing: true, fail: () => "offline" });
     await offline.queue.scan();
     await offline.queue.start("alep");
     expect(offline.queue.store.getState().held.size).toBe(0);
     expect(offline.queue.store.getState().runs["alep"]?.failure).toBe("offline");
+  });
+
+  it("with passDamaged too, a file whose bytes are not the row's is passed over and counted; without it that failure stops the run", async () => {
+    const both = setup({ passMissing: true, passDamaged: true, fail: (hash) => (hash === sha("a") ? "damaged" : hash === sha("b") ? "missing" : null) });
+    await both.queue.scan();
+    await both.queue.start("alep");
+    expect([...both.queue.store.getState().held.keys()]).toEqual([sha("c")]);
+    expect(both.ended).toEqual([["alep", "missing", 2]]);
+
+    const plain = setup({ passMissing: true, fail: () => "damaged" });
+    await plain.queue.scan();
+    await plain.queue.start("alep");
+    expect(plain.queue.store.getState().runs["alep"]?.failure).toBe("damaged");
   });
 });

@@ -3,7 +3,7 @@ import { sizeWords } from "../storage/plan";
 import type { RowCount } from "../storage/rows";
 import type { FanMadeFile } from "./files";
 import type { Failure } from "./keep";
-import { FAN_MADE_TITLE } from "./words";
+import { wordsNow, type Words } from "../../../ui/words";
 
 /** The files on the device: hash to size in bytes. Only a whole file that matched its hash is in it. */
 export type Held = ReadonlyMap<string, number>;
@@ -61,17 +61,18 @@ export function offerBytes(files: readonly FanMadeFile[], on: ReadonlySet<string
 export type SummaryInput = { scanned: boolean; held: Held; runs: Readonly<Record<string, { running: boolean; paused: boolean; failure: Failure | null }>> };
 
 /** The Storage row's line on the Settings first page: the title (the fan-made pictures' unless another is given), then the state of the downloads (stopped, but not by a picture the site lacks, which leaves every other picture here; downloading, paused, ready offline, or the size on the device; with nothing on the device, `empty` where one is given). */
-export function storageSummary(files: readonly FanMadeFile[], state: SummaryInput, title: string = FAN_MADE_TITLE, empty = ""): string {
-  if (!state.scanned) return title;
+export function storageSummary(files: readonly FanMadeFile[], state: SummaryInput, title?: string, empty = "", w: Words = wordsNow()): string {
+  if (!state.scanned) return title ?? w.fanMadeTitle;
   const runs = Object.values(state.runs);
   const named = new Set(files.map((file) => file.sha256));
   const on = [...named].filter((sha256) => state.held.has(sha256));
   const bytes = heldBytesOf(new Map(on.map((sha256) => [sha256, state.held.get(sha256) ?? 0])));
   let line = empty;
-  if (runs.some((run) => run.failure !== null && run.failure !== "missing")) line = "Download stopped";
-  else if (runs.some((run) => run.running && !run.paused)) line = "Downloading";
-  else if (runs.some((run) => run.paused)) line = "Paused";
-  else if (named.size > 0 && on.length === named.size) line = "Ready offline";
-  else if (bytes > 0) line = sizeWords(bytes);
-  return line === "" ? title : `${title} · ${line}`;
+  if (runs.some((run) => run.failure !== null && run.failure !== "missing")) line = w.stateStopped;
+  else if (runs.some((run) => run.running && !run.paused)) line = w.stateDownloadingShort;
+  else if (runs.some((run) => run.paused)) line = w.statePaused;
+  else if (named.size > 0 && on.length === named.size) line = w.stateReady;
+  else if (bytes > 0) line = sizeWords(bytes, w);
+  const heading = title ?? w.fanMadeTitle;
+  return line === "" ? heading : `${heading} · ${line}`;
 }

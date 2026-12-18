@@ -16,19 +16,22 @@ import { slateSurface } from "../../../ui/surfaces";
 import { useTableTokens } from "../../../ui/use-table-tokens";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { Text } from "../../../ui/text";
+import { useWords } from "../../../ui/words";
 
 // Full-screen reader for one stored PDF. It opens from the campaign list, the path, the briefing and the log, and Close
 // returns to the screen that opened it. The engine never reads the file, and a missing file blocks nothing.
 function CloseBar({ onClose }: { onClose: () => void }) {
+  const w = useWords();
   return (
     <View className="items-center pb-safe pt-1">
-      <TextButton label="Close" accessibilityLabel="Close the booklet" testID="booklet-close" onPress={onClose} />
+      <TextButton label={w.plClose} accessibilityLabel={w.rdCloseLabel} testID="booklet-close" onPress={onClose} />
     </View>
   );
 }
 
 export default function Booklet() {
   const t = useTableTokens();
+  const w = useWords();
   const { size, s } = useSizeClass();
   // The empty and installing states sit in a 480 pt column outside compact; the PDF stays full bleed.
   const column = size === "compact" ? undefined : { width: "100%" as const, maxWidth: 480 * s, alignSelf: "center" as const };
@@ -69,7 +72,7 @@ export default function Booklet() {
     return (
       <Screen testID="booklet" scene="calm">
         <View className="flex-1 justify-center gap-3">
-          <BodyText tone="danger">That booklet is not one this app knows.</BodyText>
+          <BodyText tone="danger">{w.rdUnknown}</BodyText>
         </View>
         <CloseBar onClose={close} />
       </Screen>
@@ -113,7 +116,7 @@ export default function Booklet() {
         <View testID="booklet-installing" className="flex-1 items-center justify-center gap-4 px-2" style={column}>
           <RingMark size={28} state="current" />
           <BodyText tone="muted" className="text-center">
-            {`Opening ${bookletName(id)}`}
+            {w.rdOpeningName({ name: bookletName(id) })}
           </BodyText>
         </View>
         <CloseBar onClose={close} />
@@ -123,8 +126,7 @@ export default function Booklet() {
 
   const reason = bookletPdfAvailable() ? null : bookletPdfUnavailableReason();
   // A build packed without the books (Metro started before `pnpm assets booklets`) says so, so it is not taken for a lost file.
-  const notCarried = hasBundledBooklet(id) ? "" : " This version doesn't include it. Add it from your files.";
-  const missing = reason ? `This version can't show PDFs. ${reason}` : `This booklet isn't on this phone.${notCarried} Scenarios play fine without it.`;
+  const missing = reason ? w.rdNoPdfs({ reason }) : w.rdMissing({ notCarried: !hasBundledBooklet(id) });
 
   async function add(): Promise<void> {
     if (!id || busy) return;
@@ -153,7 +155,7 @@ export default function Booklet() {
             {message}
           </BodyText>
         ) : null}
-        <PrimaryButton label={busy ? "Adding" : "Add booklet"} accessibilityLabel={busy ? "Adding the booklet" : "Add the booklet from your files"} testID="booklet-add" disabled={busy || !bookletPdfAvailable()} onPress={() => void add()} />
+        <PrimaryButton label={busy ? w.rdAdding : w.rdAdd} accessibilityLabel={busy ? w.rdAddingLabel : w.rdAddLabel} testID="booklet-add" disabled={busy || !bookletPdfAvailable()} onPress={() => void add()} />
       </View>
       <CloseBar onClose={close} />
     </Screen>

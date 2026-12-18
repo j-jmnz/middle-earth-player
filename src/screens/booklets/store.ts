@@ -12,6 +12,7 @@ import { hex, looksLikePdf } from "./web/pdf-check";
 import { countPages, openPdf, openPdfBytes } from "./web/open-pdf";
 import { opfsAvailable, opfsUri, writeOpfsFile } from "./web/opfs";
 import { pickFile } from "../../ui/web/pick-file";
+import { wordsNow } from "../../ui/words";
 
 export type ImportResult = { ok: true; row: BookletRow } | { ok: false; reason: "cancelled" | "notPdf" | "unavailable" | "failed"; message: string };
 
@@ -60,14 +61,14 @@ export function installBundledBooklet<TRun>(user: BaseSQLiteDatabase<"sync", TRu
 async function installFromAsset<TRun>(user: BaseSQLiteDatabase<"sync", TRun>, id: string): Promise<ImportResult> {
   const bundled = bundledBooklets[id];
   const url = bundledUrl(id);
-  if (!bundled || !url) return { ok: false, reason: "unavailable", message: "This version doesn't include that booklet." };
+  if (!bundled || !url) return { ok: false, reason: "unavailable", message: wordsNow().rdNotIncluded };
   try {
     const pageCount = await countPages(() => openPdf(url));
     const row: BookletRow = { id, path: bundledPath(id), originalFilename: bundled.filename, byteSize: bundled.bytes, sha256: bundled.sha256, pageCount, lastPage: readBooklet(user, id)?.lastPage ?? 1 };
     writeBooklet(user, row);
     return { ok: true, row };
   } catch (error: unknown) {
-    return { ok: false, reason: "failed", message: error instanceof Error ? error.message : "The bundled booklet could not be read." };
+    return { ok: false, reason: "failed", message: error instanceof Error ? error.message : wordsNow().rdBundledUnread };
   }
 }
 
@@ -79,11 +80,11 @@ async function digestOf(bytes: Uint8Array): Promise<string> {
 
 async function storePicked<TRun>(user: BaseSQLiteDatabase<"sync", TRun>, id: string, file: File): Promise<ImportResult> {
   const bytes = new Uint8Array(await file.arrayBuffer());
-  if (!looksLikePdf(bytes)) return { ok: false, reason: "notPdf", message: "That file is not a PDF." };
+  if (!looksLikePdf(bytes)) return { ok: false, reason: "notPdf", message: wordsNow().rdNotPdf };
   const sha256 = await digestOf(bytes);
   // pdf.js takes over the buffer it is given, so it reads a copy.
   const opened = await openPdfBytes(bytes.slice());
-  if (!opened.ok) return { ok: false, reason: "notPdf", message: `That file is not a PDF this reader can open. ${opened.message}` };
+  if (!opened.ok) return { ok: false, reason: "notPdf", message: wordsNow().rdReaderCannot({ detail: opened.message }) };
   const pageCount = opened.doc.numPages;
   await opened.doc.loadingTask.destroy();
   await writeOpfsFile(bookletPath(id), file);
@@ -94,12 +95,12 @@ async function storePicked<TRun>(user: BaseSQLiteDatabase<"sync", TRun>, id: str
 
 /** Picks a PDF and stores it. Called from the tap that asked for it, since a browser opens its file picker only then. */
 export async function importBooklet<TRun>(user: BaseSQLiteDatabase<"sync", TRun>, id: string): Promise<ImportResult> {
-  if (!opfsAvailable()) return { ok: false, reason: "unavailable", message: "This browser can't save files for the app." };
+  if (!opfsAvailable()) return { ok: false, reason: "unavailable", message: wordsNow().rdNoBrowserSave };
   try {
     const file = await pickFile("application/pdf,.pdf");
-    if (!file) return { ok: false, reason: "cancelled", message: "No file was picked." };
+    if (!file) return { ok: false, reason: "cancelled", message: wordsNow().rdNoFile };
     return await storePicked(user, id, file);
   } catch (error: unknown) {
-    return { ok: false, reason: "failed", message: error instanceof Error ? error.message : "The booklet could not be stored." };
+    return { ok: false, reason: "failed", message: error instanceof Error ? error.message : wordsNow().rdNotStored };
   }
 }

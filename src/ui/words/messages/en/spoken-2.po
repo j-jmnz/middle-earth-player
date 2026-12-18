@@ -1,0 +1,514 @@
+# The words a screen reader says: labels, hints and announcements (docs/design-system.md, Screen reader).
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "a11ySearchEncounterHint"
+msgstr "Searches set, pack, product and campaign names"
+
+#. js-lingui-explicit-id
+msgid "a11yCardsParts"
+msgstr "Cards"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yDuplicate"
+msgstr "Duplicate {name}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yCopyAsText"
+msgstr "Copy {name} as text for RingsDB"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yResetPrinted"
+msgstr "Reset {name} to the printed list"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yMoveToList"
+msgstr "Move {name} to a deck list"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yMoveDeckUp"
+msgstr "Move {name} up"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yMoveDeckDown"
+msgstr "Move {name} down"
+
+#. values: name: string, place: number, total: number
+#. js-lingui-explicit-id
+msgid "a11yMovedDeck"
+msgstr "Moved {name} to place {place} of {total}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yRemovedFavourite"
+msgstr "Removed {name} from favourites"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yAddedFavourite"
+msgstr "Added {name} to favourites"
+
+#. js-lingui-explicit-id
+msgid "a11yAskDeleteDeck"
+msgstr "Delete this deck? Tap Delete for good to confirm."
+
+#. js-lingui-explicit-id
+msgid "a11yAskResetDeck"
+msgstr "Reset this deck? Tap Reset to confirm."
+
+#. js-lingui-explicit-id
+msgid "a11yImportDeck"
+msgstr "Import a deck"
+
+#. js-lingui-explicit-id
+msgid "a11yRingsDbField"
+msgstr "RingsDB deck or decklist link, or decklist number"
+
+#. values: thing: string
+#. js-lingui-explicit-id
+msgid "a11yDownloadThing"
+msgstr "Download {thing}"
+
+#. values: thing: string
+#. js-lingui-explicit-id
+msgid "a11yPauseThing"
+msgstr "Pause the download of {thing}"
+
+#. values: thing: string
+#. js-lingui-explicit-id
+msgid "a11yResumeThing"
+msgstr "Resume the download of {thing}"
+
+#. values: thing: string
+#. js-lingui-explicit-id
+msgid "a11yRemoveThing"
+msgstr "Remove {thing} from this device"
+
+#. values: thing: string
+#. js-lingui-explicit-id
+msgid "a11yKeepThing"
+msgstr "Keep {thing}"
+
+#. values: title: string
+#. js-lingui-explicit-id
+msgid "a11yUseSetup"
+msgstr "Use {title}"
+
+#. values: title: string
+#. js-lingui-explicit-id
+msgid "a11ySetupInUse"
+msgstr "{title} is in use. You can still change each setting."
+
+#. js-lingui-explicit-id
+msgid "a11ySettingsSearchHint"
+msgstr "Finds a setting by its name or what it does"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensFilePicker"
+msgstr "Opens your file picker"
+
+#. js-lingui-explicit-id
+msgid "a11yBackupDownloadHint"
+msgstr "Downloads a backup file"
+
+#. js-lingui-explicit-id
+msgid "a11yBackupMakeHint"
+msgstr "Makes a backup file and asks where to put it"
+
+#. js-lingui-explicit-id
+msgid "a11ySignInHint"
+msgstr "Opens the sign-in in your browser"
+
+#. js-lingui-explicit-id
+msgid "a11ySignOutHint"
+msgstr "Signs out. Your saves and the online save stay"
+
+#. js-lingui-explicit-id
+msgid "a11yDeleteAccount"
+msgstr "Delete your account and the online save"
+
+#. js-lingui-explicit-id
+msgid "a11yKeepAccount"
+msgstr "Keep your account and the online save"
+
+#. js-lingui-explicit-id
+msgid "a11yAsksBeforeDelete"
+msgstr "Asks before it deletes anything"
+
+#. js-lingui-explicit-id
+msgid "a11yAsksAccountServer"
+msgstr "Asks the account server again"
+
+#. js-lingui-explicit-id
+msgid "a11yKeepsBothAccounts"
+msgstr "Keeps both accounts as they are"
+
+#. js-lingui-explicit-id
+msgid "a11yTypeCode"
+msgstr "Type the code the browser shows"
+
+#. js-lingui-explicit-id
+msgid "a11yFinishSignIn"
+msgstr "Finishes the sign-in with the code"
+
+#. js-lingui-explicit-id
+msgid "a11yStopsSignIn"
+msgstr "Stops the sign-in"
+
+#. js-lingui-explicit-id
+msgid "spokenDoneOfficial"
+msgstr "Card pictures downloaded and ready offline."
+
+#. js-lingui-explicit-id
+msgid "spokenDoneFanMade"
+msgstr "Fan-made pictures downloaded and ready offline."
+
+#. js-lingui-explicit-id
+msgid "spokenDoneItalian"
+msgstr "Italian card pictures downloaded and ready offline."
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "spokenPassedItalian"
+msgstr "Italian card pictures downloaded. {count, plural, one {One picture was} other {# pictures were}} not available, so {count, plural, one {its card keeps} other {those cards keep}} the English picture."
+
+#. js-lingui-explicit-id
+msgid "a11yChooseAsIPlay"
+msgstr "Choose Download as I play"
+
+#. values: place: string, name: string
+#. js-lingui-explicit-id
+msgid "a11yReplaceEverything"
+msgstr "Replace everything on {place} with {name}"
+
+#. values: place: string
+#. js-lingui-explicit-id
+msgid "a11yKeepOnPlace"
+msgstr "Keep what is on {place}"
+
+#. js-lingui-explicit-id
+msgid "a11yResetSettings"
+msgstr "Reset every setting to its default"
+
+#. js-lingui-explicit-id
+msgid "a11yKeepSettings"
+msgstr "Keep my settings"
+
+#. js-lingui-explicit-id
+msgid "a11yAsksBeforeReplace"
+msgstr "Asks before it replaces anything"
+
+#. js-lingui-explicit-id
+msgid "a11yJoinDelete"
+msgstr "Delete the other online save and join the accounts"
+
+#. js-lingui-explicit-id
+msgid "a11yAsksBeforeDeleteOther"
+msgstr "Asks before it deletes the other online save"
+
+#. values: name: string, page: number
+#. js-lingui-explicit-id
+msgid "a11yOpenBookAtPage"
+msgstr "Open {name} at page {page}"
+
+#. values: sentence: string
+#. js-lingui-explicit-id
+msgid "a11yTapRestart"
+msgstr "{sentence} Tap Restart to confirm."
+
+#. js-lingui-explicit-id
+msgid "a11yRestartDiscard"
+msgstr "Restart, throwing away this game's moves"
+
+#. js-lingui-explicit-id
+msgid "a11yKeepGame"
+msgstr "Keep this game and its moves"
+
+#. js-lingui-explicit-id
+msgid "a11yLeaveWithout"
+msgstr "Leave without choosing"
+
+#. js-lingui-explicit-id
+msgid "a11yNightmareCard"
+msgstr "Nightmare setup card"
+
+#. js-lingui-explicit-id
+msgid "a11yNightmareCardHint"
+msgstr "Shows the Nightmare setup card"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yFellChoose"
+msgstr "{name} fell. Choose a new hero"
+
+#. values: place: string
+#. js-lingui-explicit-id
+msgid "a11yReplaceHere"
+msgstr "Replace everything on {place} with the online save"
+
+#. values: place: string
+#. js-lingui-explicit-id
+msgid "a11yReplaceOnline"
+msgstr "Replace the online save with the saves on {place}"
+
+#. js-lingui-explicit-id
+msgid "a11yInstallSteps"
+msgstr "Opens the steps to add the app to your Home Screen"
+
+#. js-lingui-explicit-id
+msgid "a11yInstallNow"
+msgstr "Asks the browser to install the app"
+
+#. js-lingui-explicit-id
+msgid "roadLocked"
+msgstr "Locked"
+
+#. values: done: string, score: string
+#. js-lingui-explicit-id
+msgid "a11yStopScore"
+msgstr "{done}, score {score}"
+
+#. js-lingui-explicit-id
+msgid "a11yRoundLog"
+msgstr "This round's log"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "a11ySetAside"
+msgstr "Set aside cards, {count}"
+
+#. js-lingui-explicit-id
+msgid "a11ySetAsideHint"
+msgstr "Lists the cards that are set aside"
+
+#. js-lingui-explicit-id
+msgid "a11yLookUpRule"
+msgstr "Look up a rule"
+
+#. js-lingui-explicit-id
+msgid "a11ySetupCard"
+msgstr "Show the scenario's setup card"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yPausesNamed"
+msgstr "Pauses: {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yPausesHint"
+msgstr "Opens the panel to pick where the table pauses"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensTableSettings"
+msgstr "Opens the table settings"
+
+#. js-lingui-explicit-id
+msgid "a11yCopyState"
+msgstr "Copy the game state"
+
+#. js-lingui-explicit-id
+msgid "a11yCopyStateHint"
+msgstr "Copies the whole game as text, hidden cards included"
+
+#. js-lingui-explicit-id
+msgid "a11yResign"
+msgstr "Resign the scenario"
+
+#. js-lingui-explicit-id
+msgid "a11yResignHint"
+msgstr "Ends the scenario as lost, after you confirm"
+
+#. js-lingui-explicit-id
+msgid "a11yGameSaved"
+msgstr "The game is saved"
+
+#. js-lingui-explicit-id
+msgid "a11yKeysHint"
+msgstr "Shows the list of the table's keys"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseMenu"
+msgstr "Close the menu"
+
+#. js-lingui-explicit-id
+msgid "a11yClosePanel"
+msgstr "Close the panel"
+
+#. js-lingui-explicit-id
+msgid "a11yPlaysIt"
+msgstr "Plays it"
+
+#. js-lingui-explicit-id
+msgid "a11yShowsDialCard"
+msgstr "Shows the dial's card large"
+
+#. values: round: number
+#. js-lingui-explicit-id
+msgid "a11yLogRound"
+msgstr "Log, round {round}"
+
+#. values: threat: number, of: number
+#. js-lingui-explicit-id
+msgid "a11yThreatOf"
+msgstr "Threat {threat} of {of}"
+
+#. values: label: string
+#. js-lingui-explicit-id
+msgid "a11yOpensSettingsLeaves"
+msgstr "{label}. Opens Settings and leaves the table"
+
+#. values: label: string
+#. js-lingui-explicit-id
+msgid "a11yAskAgain"
+msgstr "Ask again: {label}"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseQuestion"
+msgstr "Close the question"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseShortcuts"
+msgstr "Close the keyboard shortcuts"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseMoreList"
+msgstr "Close the list"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseNotes"
+msgstr "Close the notes"
+
+#. js-lingui-explicit-id
+msgid "a11yReadCard"
+msgstr "Read the card"
+
+#. js-lingui-explicit-id
+msgid "a11yMoreMoment"
+msgstr "More about this moment"
+
+#. values: label: string
+#. js-lingui-explicit-id
+msgid "a11yTapAgain"
+msgstr "Tap again: {label}"
+
+#. values: items: string
+#. js-lingui-explicit-id
+msgid "a11yListsItems"
+msgstr "Lists {items}"
+
+#. js-lingui-explicit-id
+msgid "a11yHowOften"
+msgstr "How often the table pauses"
+
+#. js-lingui-explicit-id
+msgid "a11yShowsPhase"
+msgstr "Shows what happens in this phase"
+
+#. js-lingui-explicit-id
+msgid "a11yNowMark"
+msgstr "Now"
+
+#. js-lingui-explicit-id
+msgid "a11yPausingAgain"
+msgstr "Pausing at this step again"
+
+#. js-lingui-explicit-id
+msgid "a11yYourPause"
+msgstr "Your pause. Stop pausing at this step every round"
+
+#. js-lingui-explicit-id
+msgid "a11yPauseOff"
+msgstr "Pause off. Pause at this step again"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensPauses"
+msgstr "Opens Pauses: the round's phases and where the table pauses"
+
+#. values: head: string
+#. js-lingui-explicit-id
+msgid "a11yAdditional"
+msgstr "{head}, additional"
+
+#. values: round: number
+#. js-lingui-explicit-id
+msgid "a11yRoundNumber"
+msgstr "round {round}"
+
+#. js-lingui-explicit-id
+msgid "a11yPauseAhead"
+msgstr "A pause is ahead"
+
+#. values: phase: string, short: string, title: string
+#. js-lingui-explicit-id
+msgid "a11yPauseStepSaid"
+msgstr "{phase}, {short}. {title}"
+
+#. values: phase: string, title: string
+#. js-lingui-explicit-id
+msgid "a11yPauseLockedSaid"
+msgstr "{phase}. {title}. The table always asks here"
+
+#. js-lingui-explicit-id
+msgid "a11yActionMoveUp"
+msgstr "Move up"
+
+#. js-lingui-explicit-id
+msgid "a11yActionMoveDown"
+msgstr "Move down"
+
+#. js-lingui-explicit-id
+msgid "a11yDoneManaging"
+msgstr "Done managing decks"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensGame"
+msgstr "Opens the game"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensLog"
+msgstr "Opens the log"
+
+#. js-lingui-explicit-id
+msgid "a11yBeginsGame"
+msgstr "Begins the game at the table"
+
+#. js-lingui-explicit-id
+msgid "a11yHandsOffHint"
+msgstr "Closes both hands at once"
+
+#. js-lingui-explicit-id
+msgid "a11yHandsOnHint"
+msgstr "Asks the other player. Hands open only if they agree"
+
+#. js-lingui-explicit-id
+msgid "a11ySpectatorsHint"
+msgstr "Lists who watches the table and asks to turn Spectators on or off"
+
+#. js-lingui-explicit-id
+msgid "a11yAskResign"
+msgstr "Ask the other player to resign"
+
+#. js-lingui-explicit-id
+msgid "a11yAskResignHint"
+msgstr "The game ends as lost only if the other player agrees"
+
+#. js-lingui-explicit-id
+msgid "a11yStopWatching"
+msgstr "Stop watching this table"
+
+#. js-lingui-explicit-id
+msgid "a11yLeavesTable"
+msgstr "Leaves the table"
+
+#. js-lingui-explicit-id
+msgid "a11yTableStaysOpen"
+msgstr "The table stays open and you can come back"

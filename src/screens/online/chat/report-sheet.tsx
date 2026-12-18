@@ -12,11 +12,12 @@ import { useUiScale } from "../../../ui/ui-scale";
 import { Text } from "../../../ui/text";
 import { useTableTokens } from "../../../ui/use-table-tokens";
 import { Sheet, useNight } from "../sheets";
-import { BLOCK_FAILED, blockArmed, blockButton, blockedDone } from "../words";
+import { blockArmed, blockButton, blockedDone } from "../words";
 import { reportable, toggled } from "./picks";
 import { linesOf, reportedOf, useChat } from "./use-chat";
-import { REPORT_BODY, REPORT_CANCEL, REPORT_CLOSE, REPORT_DONE, REPORT_FAILED, REPORT_NO_MESSAGES, REPORT_NOTE, REPORT_REASON, REPORT_REASONS, REPORT_SEND, REPORT_SENDING, reportPicked, reportTitle } from "./words";
+import { reportDone, reportReasons, reportPicked, reportTitle } from "./words";
 import { timeOfDay } from "../when";
+import { useWords } from "../../../ui/words";
 
 /** How long Send report waits for the room's answer before it says the report did not go. */
 export const REPORT_WAIT_MS = 8_000;
@@ -38,6 +39,7 @@ function Box({ on }: { on: boolean }) {
 }
 
 export function ReportSheet({ visible, chat, seat, name, publicId, initial, io, onClose }: { visible: boolean; chat: ChatStore; seat: number | null; name: string; publicId: string; initial: readonly number[]; io: AccountIo; onClose: () => void }) {
+  const w = useWords();
   const night = useNight();
   const s = useUiScale();
   const lines = useChat(chat, linesOf);
@@ -75,20 +77,20 @@ export function ReportSheet({ visible, chat, seat, name, publicId, initial, io, 
   }
 
   return (
-    <Sheet visible={visible} onClose={onClose} closeLabel={REPORT_CANCEL} testID="chat-report" title={reportTitle(name)}>
+    <Sheet visible={visible} onClose={onClose} closeLabel={w.onChReportCancel} testID="chat-report" title={reportTitle(name, w)}>
       {step === "done" ? (
         <View className="gap-4">
           <Text testID="chat-report-done" className={`text-body ${ink}`}>
-            {REPORT_DONE}
+            {reportDone(w)}
           </Text>
           <View className="items-start">
-            <TextButton testID="chat-report-close" label={REPORT_CLOSE} tone={night ? "accent" : "ink"} onPress={onClose} />
+            <TextButton testID="chat-report-close" label={w.onChReportClose} tone={night ? "accent" : "ink"} onPress={onClose} />
           </View>
         </View>
       ) : (
         <View className="gap-3">
-          <Text className={`text-label ${muted}`}>{REPORT_BODY}</Text>
-          {shown.length === 0 ? <Text className={`text-body ${muted}`}>{REPORT_NO_MESSAGES}</Text> : null}
+          <Text className={`text-label ${muted}`}>{w.onChReportBody}</Text>
+          {shown.length === 0 ? <Text className={`text-body ${muted}`}>{w.onChReportNoMessages}</Text> : null}
           {shown.map((line) => (
             <Pressable key={line.id} testID={`chat-report-line-${line.id}`} accessibilityRole="checkbox" accessibilityState={{ checked: picked.includes(line.id) }} accessibilityLabel={line.text} onPress={() => setPicked(toggled(picked, line.id))} style={{ minHeight: 48 * s, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 * s, paddingHorizontal: 12 * s }}>
               <View className="min-w-0 flex-1">
@@ -98,36 +100,36 @@ export function ReportSheet({ visible, chat, seat, name, publicId, initial, io, 
               <Box on={picked.includes(line.id)} />
             </Pressable>
           ))}
-          <Text className={`text-label ${muted}`}>{reportPicked(picked.length, MAX_REPORT_PICKS)}</Text>
+          <Text className={`text-label ${muted}`}>{reportPicked(picked.length, MAX_REPORT_PICKS, w)}</Text>
           <View>
-            <Text className={`mb-1 text-label ${muted}`}>{REPORT_REASON}</Text>
+            <Text className={`mb-1 text-label ${muted}`}>{w.onChReportReason}</Text>
             <View className="flex-row flex-wrap" style={{ gap: 6 * s }}>
               {REASONS.map((one) => (
-                <ToggleChip key={one} testID={`chat-report-reason-${one}`} label={REPORT_REASONS[one]} selected={reason === one} onPress={() => setReason(one)} />
+                <ToggleChip key={one} testID={`chat-report-reason-${one}`} label={reportReasons(w)[one]} selected={reason === one} onPress={() => setReason(one)} />
               ))}
             </View>
           </View>
-          <Text className={`text-label ${muted}`}>{REPORT_NOTE}</Text>
+          <Text className={`text-label ${muted}`}>{w.onChReportNote}</Text>
           {step === "failed" ? (
             <Text testID="chat-report-failed" className="text-label text-danger">
-              {REPORT_FAILED}
+              {w.onChReportFailed}
             </Text>
           ) : null}
           {block === "failed" ? (
             <Text testID="chat-report-block-failed" className="text-label text-danger">
-              {BLOCK_FAILED}
+              {w.onBlockFailed}
             </Text>
           ) : null}
           {block === "done" ? (
             <Text testID="chat-report-block-done" className={`text-label ${muted}`}>
-              {blockedDone(name)}
+              {blockedDone(name, w)}
             </Text>
           ) : null}
           <View className="gap-2">
-            <PrimaryButton testID="chat-report-send" label={step === "sending" ? REPORT_SENDING : REPORT_SEND} surface={night ? "night" : "paper"} disabled={step === "sending"} onPress={send} />
-            {block === "done" ? null : <SecondaryButton testID="chat-report-block" label={block === "armed" || block === "busy" ? blockArmed(name) : blockButton(name)} tone={block === "armed" || block === "busy" ? "danger" : "accent"} paper={!night} disabled={block === "busy"} onPress={() => void blockNow()} />}
+            <PrimaryButton testID="chat-report-send" label={step === "sending" ? w.onChReportSending : w.onChReportSend} surface={night ? "night" : "paper"} disabled={step === "sending"} onPress={send} />
+            {block === "done" ? null : <SecondaryButton testID="chat-report-block" label={block === "armed" || block === "busy" ? blockArmed(name, w) : blockButton(name, w)} tone={block === "armed" || block === "busy" ? "danger" : "accent"} paper={!night} disabled={block === "busy"} onPress={() => void blockNow()} />}
             <View className="items-center">
-              <TextButton testID="chat-report-cancel" label={REPORT_CANCEL} tone={night ? "accent" : "ink"} onPress={onClose} />
+              <TextButton testID="chat-report-cancel" label={w.onChReportCancel} tone={night ? "accent" : "ink"} onPress={onClose} />
             </View>
           </View>
         </View>

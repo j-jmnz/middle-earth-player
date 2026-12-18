@@ -5,6 +5,7 @@ import { Alert } from "react-native";
 
 import type { Reading } from "../../play/chrome/reading";
 import type { TableStore } from "../../play/store/store";
+import type { Words } from "../../ui/words";
 import { goBack } from "../nav/go-back";
 import type { TableNav } from "./view";
 import type { TableMenuRow } from "./update-menu";
@@ -12,7 +13,7 @@ import type { TableMenuRow } from "./update-menu";
 /** The words of the Resign question: the local table's, or an online table's (the other player's OK is asked). */
 export type ResignWords = { title: string; body: string; keep: string; confirm: string };
 
-export const LOCAL_RESIGN: ResignWords = { title: "Resign this scenario?", body: "The game ends as a loss.", keep: "Keep playing", confirm: "Resign" };
+export const localResign = (w: Words): ResignWords => ({ title: w.tblResignTitle, body: w.tblResignBody, keep: w.onResignKeep, confirm: w.menuResign });
 
 type Setters = { closeMenu: () => void; setReading: (reading: Reading) => void; clearPreview: () => void; showSetup: () => void };
 

@@ -2,13 +2,14 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 
+import { useWords } from "../../../../ui/words";
 import { BodyText, NavBar, Screen } from "../../../kit/chrome";
 import { bookletOf, scenarioName } from "../../../data/campaign-data";
 import { useDatabases } from "../../../data/databases";
 import { goBack } from "../../../nav/go-back";
 import { routeCode } from "../../../nav/route-code";
 import { continueStandaloneGame, restartStandaloneGame, standaloneStore, useStandaloneSessionAfterPaint } from "../../../session/standalone-session";
-import { DROPPED_GAME, MISSING_GAME, STALE_CLOSED } from "../../../session/stale-words";
+import { droppedGame, missingGame, staleClosed } from "../../../session/stale-words";
 import { useStaleChoice } from "../../../session/use-stale-choice";
 import { StaleSheet } from "../../../table/stale-sheet";
 import { TableLoading } from "../../../table/loading";
@@ -16,15 +17,16 @@ import { TableView, type TableNav } from "../../../table/view";
 import { TableMusic } from "../../../../play/chrome/table-music";
 
 // What a choice answers when the route has no game id: nothing to continue.
-const MISSING = { ok: false, message: MISSING_GAME } as const;
+const missing = () => ({ ok: false, message: missingGame() }) as const;
 
 export default function StandaloneTableScreen() {
   const router = useRouter();
+  const w = useWords();
   const params = useLocalSearchParams<{ gameId: string; landing?: string }>();
   const gameId = routeCode(params.gameId);
   const { catalog, user } = useDatabases();
   // Each choice of the stale sheet runs once after a paint and opens the game again; a refusal stays on the sheet with its sentence (use-stale-choice.ts).
-  const choice = useStaleChoice({ continue: () => (gameId ? continueStandaloneGame(catalog, user, gameId) : MISSING), restart: () => (gameId ? restartStandaloneGame(catalog, user, gameId) : MISSING) });
+  const choice = useStaleChoice({ continue: () => (gameId ? continueStandaloneGame(catalog, user, gameId) : missing()), restart: () => (gameId ? restartStandaloneGame(catalog, user, gameId) : missing()) });
   // Opened once per game, after the first paint (null until then): the store holds the game from here on, and each accepted intent is
   // written to user.db.
   const session = useStandaloneSessionAfterPaint(gameId, choice.attempt);
@@ -37,15 +39,15 @@ export default function StandaloneTableScreen() {
 
   if (gameId && (!session || choice.running)) {
     // The replay has not run yet (a miss in the session cache): the table's own frame, so the table replaces it without a jump.
-    return <TableLoading onBack={() => goBack(router, "/scenarios")} backLabel="Scenarios" />;
+    return <TableLoading onBack={() => goBack(router, "/scenarios")} backLabel={w.tabScenarios} />;
   }
   if (!gameId || !session || !session.ok || !table) {
     const stale = session?.ok === false && session.reason === "stale";
-    const sentence = stale ? STALE_CLOSED : session?.ok === false && session.reason === "dropped" ? DROPPED_GAME : "This game is not open.";
+    const sentence = stale ? staleClosed(w) : session?.ok === false && session.reason === "dropped" ? droppedGame(w) : w.tableNoGame;
     const leave = () => goBack(router, "/scenarios");
     return (
       <Screen testID="table" scene="calm">
-        <NavBar onBack={leave} backTestID="table-back" backLabel="Scenarios" />
+        <NavBar onBack={leave} backTestID="table-back" backLabel={w.tabScenarios} />
         <BodyText tone="muted" testID="table-closed">
           {sentence}
         </BodyText>
@@ -67,8 +69,8 @@ export default function StandaloneTableScreen() {
     );
   }
   const nav: TableNav = {
-    backLabel: "Scenarios",
-    backAccessibilityLabel: "Back to the scenarios",
+    backLabel: w.tabScenarios,
+    backAccessibilityLabel: w.a11yBackToScenarios,
     back: "/scenarios",
     outcome: { pathname: "/standalone/outcome/[gameId]", params: { gameId } },
     booklet: bookletOf(session.stored.campaignId, session.stored.scenarioId),

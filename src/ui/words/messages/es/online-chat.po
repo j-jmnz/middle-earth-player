@@ -1,0 +1,301 @@
+# The Online chat words in Spanish.
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "onChChatTitle"
+msgstr "Chat de la mesa"
+
+#. js-lingui-explicit-id
+msgid "onChChatPill"
+msgstr "Chat"
+
+#. js-lingui-explicit-id
+msgid "onChChatPillMuted"
+msgstr "Silenciado"
+
+#. js-lingui-explicit-id
+msgid "onChChatPillHint"
+msgstr "{muted, select, true {Chat, silenciado} other {{unread, plural, =0 {Chat} other {Chat, # {unread, plural, one {mensaje nuevo} other {mensajes nuevos}}}}}}"
+
+#. js-lingui-explicit-id
+msgid "onChChatClose"
+msgstr "Cerrar el chat"
+
+#. js-lingui-explicit-id
+msgid "onChChatPlaceholder"
+msgstr "Mensaje"
+
+#. js-lingui-explicit-id
+msgid "onChChatSend"
+msgstr "Enviar"
+
+#. js-lingui-explicit-id
+msgid "onChChatNote"
+msgstr "Solo texto. Mantén pulsado un mensaje para denunciarlo."
+
+#. js-lingui-explicit-id
+msgid "onChChatYou"
+msgstr "Tú"
+
+#. js-lingui-explicit-id
+msgid "onChChatEmpty"
+msgstr "Aún no hay mensajes. Saluda al otro jugador."
+
+#. js-lingui-explicit-id
+msgid "onChChatDown"
+msgstr "La mesa no está conectada. Tu mensaje no se envió."
+
+#. js-lingui-explicit-id
+msgid "onChChatOff"
+msgstr "El chat está desactivado en este dispositivo. Puedes activarlo en Ajustes, en Juego online."
+
+#. js-lingui-explicit-id
+msgid "onChMessageHint"
+msgstr "Mensaje de {name}. Mantén pulsado para denunciarlo."
+
+#. js-lingui-explicit-id
+msgid "onChReportAction"
+msgstr "Denunciar este mensaje"
+
+#. js-lingui-explicit-id
+msgid "onChSentAt"
+msgstr "Enviado a las {time}."
+
+#. js-lingui-explicit-id
+msgid "onChUnreadWords"
+msgstr "{unread, plural, one {1 mensaje nuevo} other {# mensajes nuevos}}"
+
+#. js-lingui-explicit-id
+msgid "onChRulesTitle"
+msgstr "Antes de tu primer mensaje"
+
+#. js-lingui-explicit-id
+msgid "onChRulesAccept"
+msgstr "Acepto"
+
+#. js-lingui-explicit-id
+msgid "onChRulesLater"
+msgstr "Cancelar"
+
+#. js-lingui-explicit-id
+msgid "onChReportTitle"
+msgstr "Denunciar a {name}"
+
+#. js-lingui-explicit-id
+msgid "onChReportBody"
+msgstr "Elige los mensajes que deben leer los moderadores."
+
+#. js-lingui-explicit-id
+msgid "onChReportNoMessages"
+msgstr "No se conserva ningún mensaje de este jugador en esta mesa. La denuncia envía el nombre."
+
+#. js-lingui-explicit-id
+msgid "onChReportReason"
+msgstr "Motivo"
+
+#. js-lingui-explicit-id
+msgid "onChReportNote"
+msgstr "Tu denuncia envía los mensajes elegidos, los dos nombres y el código de esta mesa a los moderadores. Una sola persona lee las denuncias, así que la respuesta puede tardar días. Bloquear funciona al instante."
+
+#. js-lingui-explicit-id
+msgid "onChReportSend"
+msgstr "Enviar denuncia"
+
+#. js-lingui-explicit-id
+msgid "onChReportSending"
+msgstr "Enviando"
+
+#. js-lingui-explicit-id
+msgid "onChReportCancel"
+msgstr "Cancelar"
+
+#. js-lingui-explicit-id
+msgid "onChReportClose"
+msgstr "Cerrar"
+
+#. js-lingui-explicit-id
+msgid "onChReportPicked"
+msgstr "{picked} de {most} elegidos"
+
+#. js-lingui-explicit-id
+msgid "onChReportFailed"
+msgstr "La denuncia no se envió. Comprueba la conexión e inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+msgid "onChNameSheetReport"
+msgstr "Denunciar a {name}"
+
+#. js-lingui-explicit-id
+msgid "onChNameSheetReportNote"
+msgstr "Una denuncia llega a los moderadores con este nombre y los mensajes de la mesa que elijas."
+
+#. js-lingui-explicit-id
+msgid "onChPhrasesGroup"
+msgstr "Frases"
+
+#. js-lingui-explicit-id
+msgid "onChPhraseHint"
+msgstr "{name} dijo: {words}"
+
+#. js-lingui-explicit-id
+msgid "onChPhrasesOlder"
+msgstr "La app de {name} está desactualizada, así que no puede mostrar frases."
+
+#. js-lingui-explicit-id
+msgid "onChFreeText"
+msgstr "Texto libre en esta mesa"
+
+#. js-lingui-explicit-id
+msgid "onChFreeOff"
+msgstr "El texto libre está desactivado en una mesa pública hasta que lo activen los dos jugadores."
+
+#. js-lingui-explicit-id
+msgid "onChFreeWaiting"
+msgstr "Has activado el texto libre. Se abrirá cuando {name} lo active."
+
+#. js-lingui-explicit-id
+msgid "onChFreeAsked"
+msgstr "{name} ha activado el texto libre. Actívalo para escribir."
+
+#. js-lingui-explicit-id
+msgid "onChFreeOn"
+msgstr "El texto libre está activado. Cualquiera de los dos puede desactivarlo al instante."
+
+#. js-lingui-explicit-id
+msgid "onChMute"
+msgstr "Silenciar"
+
+#. js-lingui-explicit-id
+msgid "onChUnmute"
+msgstr "Dejar de silenciar"
+
+#. js-lingui-explicit-id
+msgid "onChMuteTable"
+msgstr "Silenciar el chat de esta mesa"
+
+#. js-lingui-explicit-id
+msgid "onChUnmuteTable"
+msgstr "Dejar de silenciar el chat de esta mesa"
+
+#. js-lingui-explicit-id
+msgid "onChBannedTitle"
+msgstr "Ahora no puedes jugar online"
+
+#. js-lingui-explicit-id
+msgid "onChRulesLine1"
+msgstr "El chat es para la partida. Sé amable con el otro jugador."
+
+#. js-lingui-explicit-id
+msgid "onChRulesLine2"
+msgstr "Nada de insultos, amenazas ni odio. Nada de datos privados de otras personas. Nada de publicidad."
+
+#. js-lingui-explicit-id
+msgid "onChRulesLine3"
+msgstr "El servidor guarda los mensajes de una mesa mientras la mesa existe. Un jugador puede denunciar un mensaje, y un moderador puede entonces leerlo. Un moderador puede vetar una cuenta."
+
+#. js-lingui-explicit-id
+msgid "onChReasonAbuse"
+msgstr "Insultos"
+
+#. js-lingui-explicit-id
+msgid "onChReasonHate"
+msgstr "Odio"
+
+#. js-lingui-explicit-id
+msgid "onChReasonThreat"
+msgstr "Amenazas"
+
+#. js-lingui-explicit-id
+msgid "onChReasonPrivacy"
+msgstr "Datos privados"
+
+#. js-lingui-explicit-id
+msgid "onChReasonSpam"
+msgstr "Publicidad"
+
+#. js-lingui-explicit-id
+msgid "onChReasonMinor"
+msgstr "Un menor"
+
+#. js-lingui-explicit-id
+msgid "onChReasonOther"
+msgstr "Otro"
+
+#. js-lingui-explicit-id
+msgid "onChReportDone"
+msgstr "Denuncia enviada. Los moderadores la leerán. Para escribirles, usa {contact}."
+
+#. js-lingui-explicit-id
+msgid "onChPhraseGoodPlan"
+msgstr "Buen plan"
+
+#. js-lingui-explicit-id
+msgid "onChPhraseWait"
+msgstr "Espera"
+
+#. js-lingui-explicit-id
+msgid "onChPhraseKeepOneToDefend"
+msgstr "Me guardo uno para defender"
+
+#. js-lingui-explicit-id
+msgid "onChPhraseYourCall"
+msgstr "Tú decides"
+
+#. js-lingui-explicit-id
+msgid "onChPhraseWellPlayed"
+msgstr "Bien jugado"
+
+#. js-lingui-explicit-id
+msgid "onChPhraseThanks"
+msgstr "Gracias"
+
+#. js-lingui-explicit-id
+msgid "onChBanAbuse"
+msgstr "insultos"
+
+#. js-lingui-explicit-id
+msgid "onChBanHate"
+msgstr "lenguaje de odio"
+
+#. js-lingui-explicit-id
+msgid "onChBanThreat"
+msgstr "amenazas"
+
+#. js-lingui-explicit-id
+msgid "onChBanPrivacy"
+msgstr "datos privados de otra persona"
+
+#. js-lingui-explicit-id
+msgid "onChBanSpam"
+msgstr "publicidad"
+
+#. js-lingui-explicit-id
+msgid "onChBanMinor"
+msgstr "un menor en riesgo"
+
+#. js-lingui-explicit-id
+msgid "onChBanOther"
+msgstr "incumplir las normas del chat"
+
+#. js-lingui-explicit-id
+msgid "onChBanScopePlay"
+msgstr "tu juego online"
+
+#. js-lingui-explicit-id
+msgid "onChBanScopeChat"
+msgstr "tu chat"
+
+#. js-lingui-explicit-id
+msgid "onChBanUntil"
+msgstr " hasta el {date} (UTC)"
+
+#. js-lingui-explicit-id
+msgid "onChBanNote"
+msgstr " Su nota: «{text}»"
+
+#. js-lingui-explicit-id
+msgid "onChBanSentence"
+msgstr "Un moderador ha cerrado {what} por {reason}{until}.{note} Una persona tomó esta decisión. Para pedir una revisión, escribe a {contact}."

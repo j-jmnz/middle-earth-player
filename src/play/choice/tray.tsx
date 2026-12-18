@@ -12,6 +12,7 @@ import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { CardImage } from "../../ui/card-image.tsx";
 import { cardCorner } from "../../ui/card-corner.ts";
 import { ringRoom, ringScroll } from "../../ui/focus-ring-style.ts";
+import { useWords } from "../../ui/words/index.ts";
 import { detailLines, LIST_PICTURE, LIST_PICTURE_SMALL, moreBelow, smallPictures, trayRoom } from "./dock/budget.ts";
 import { RowsRoom } from "./dock/rows-room.ts";
 import { dropShadowOf } from "../../ui/surfaces.ts";
@@ -122,6 +123,7 @@ export function ChoiceTray({
   limitLine?: string | null;
 }) {
   const s = useUiScale();
+  const w = useWords();
   // A phone screen reader hears each row as a radio, a checkbox, a button or an adjustable share (tray-logic.ts, tileRole); no one else does.
   const reader = useReaderMode();
   // A phone draws the small picture, and the rows keep one row of it (dock/budget.ts; the dock budgets its words against the same).
@@ -178,7 +180,7 @@ export function ChoiceTray({
               said={mark ? `${mark.danger ? "destroyed" : "damage"} ${mark.value}` : ""}
               // A card the Sailing test looked at is no choice: a tap opens it large, as a long press does.
               onPress={() => (tileAction(tile) === "read" ? (onRead && readId ? onRead(readId) : undefined) : onTile(tile.id))}
-              hint={tile.look != null ? "Shows the card" : reader && shown.kind === "distribute" ? shareHint(shown, picked.shares, tile.id) : undefined}
+              hint={tile.look != null ? w.trayShowsCard : reader && shown.kind === "distribute" ? shareHint(shown, picked.shares, tile.id) : undefined}
               detailSpoken={tile.look == null}
               reader={reader ? { role: tileRole(shown), checks: tileRole(shown) === "radio" || tileRole(shown) === "checkbox", ...(shown.kind === "distribute" ? { name: tile.label, value: { min: 0, ...shareValue(shown, picked.shares, tile.id) }, onStep: (delta: 1 | -1) => onStep?.(tile.id, delta) } : {}) } : undefined}
               onLongPress={onRead && readId ? () => onRead(readId) : null}

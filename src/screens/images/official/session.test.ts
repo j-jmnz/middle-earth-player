@@ -6,7 +6,7 @@ import type { Failure } from "../fan-made/keep";
 import type { Backend } from "../fan-made/run";
 import type { OfficialFile } from "./files";
 import type { OfficialAnswer } from "./prefs";
-import { DONE_LINE, failureLine } from "./words";
+import { doneLine, failureLine } from "./words";
 
 const said = vi.hoisted(() => [] as string[]);
 vi.mock("../../../ui/announce", () => ({ announce: (line: string) => said.push(line) }));
@@ -83,7 +83,7 @@ describe("the official-picture session", () => {
     loaded.startOfficial({} as never);
     await vi.waitFor(() => expect(loaded.cachedImage("01001.B")).toEqual({ uri: `file:///${"b".repeat(64)}`, width: 800, height: 1200 }));
     expect([...files.fetches].sort()).toEqual(["a".repeat(64), "b".repeat(64)]);
-    await vi.waitFor(() => expect(said).toEqual([DONE_LINE]));
+    await vi.waitFor(() => expect(said).toEqual([doneLine()]));
   });
 
   it("does not say at a launch that the site lacks a picture, and says it when the player asks", async () => {

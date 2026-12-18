@@ -1,0 +1,133 @@
+# The words of the screens that replace the web app in Spanish: a browser inside another app, a browser that cannot run the app, a second tab, and the database failure.
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "browserYours"
+msgstr "tu navegador"
+
+#. js-lingui-explicit-id
+msgid "inAppTitleOther"
+msgstr "Abrir en tu navegador"
+
+#. js-lingui-explicit-id
+msgid "inAppTitleIn"
+msgstr "Abrir en {browser}"
+
+#. js-lingui-explicit-id
+msgid "inAppWhereAnother"
+msgstr "dentro de otra app"
+
+#. js-lingui-explicit-id
+msgid "inAppWhere"
+msgstr "dentro de {app}"
+
+#. js-lingui-explicit-id
+msgid "inAppSentence"
+msgstr "Esta página está abierta {where}. Los navegadores integrados en las apps pueden hacerte perder las partidas, así que aquí la app no arranca."
+
+#. js-lingui-explicit-id
+msgid "inAppIosMenu"
+msgstr "Abre el botón Compartir o el menú ••• de esta página."
+
+#. js-lingui-explicit-id
+msgid "inAppIosChoose"
+msgstr "Elige Abrir en Safari."
+
+#. js-lingui-explicit-id
+msgid "inAppIosCopy"
+msgstr "Si no aparece, copia la dirección de abajo en Safari."
+
+#. js-lingui-explicit-id
+msgid "inAppAndroidMenu"
+msgstr "Abre el menú ⋮ o ••• de esta página."
+
+#. js-lingui-explicit-id
+msgid "inAppAndroidChoose"
+msgstr "Elige Abrir en Chrome o Abrir en el navegador."
+
+#. js-lingui-explicit-id
+msgid "inAppAndroidCopy"
+msgstr "Si no aparece, copia la dirección de abajo en Chrome."
+
+#. js-lingui-explicit-id
+msgid "inAppOtherMenu"
+msgstr "Abre el menú de esta página."
+
+#. js-lingui-explicit-id
+msgid "inAppOtherChoose"
+msgstr "Elige Abrir en el navegador."
+
+#. js-lingui-explicit-id
+msgid "inAppOtherCopy"
+msgstr "Si no aparece, copia la dirección de abajo en tu navegador."
+
+#. js-lingui-explicit-id
+msgid "cannotRunTitle"
+msgstr "Este navegador no puede ejecutar la app"
+
+#. js-lingui-explicit-id
+msgid "cannotRunSentence"
+msgstr "Abre esta dirección en Safari o Chrome."
+
+#. js-lingui-explicit-id
+msgid "cannotRunPrivate"
+msgstr "Abre esta dirección en una ventana normal, no en una privada."
+
+#. js-lingui-explicit-id
+msgid "cannotRunUpdateIos"
+msgstr "Actualiza tu iPhone o iPad y abre esta dirección en Safari."
+
+#. js-lingui-explicit-id
+msgid "cannotRunMissing"
+msgstr "Aquí falta: {list}."
+
+#. js-lingui-explicit-id
+msgid "copyAddress"
+msgstr "Copiar dirección"
+
+#. js-lingui-explicit-id
+msgid "copyDone"
+msgstr "Dirección copiada"
+
+#. js-lingui-explicit-id
+msgid "copyFailed"
+msgstr "No se pudo copiar. Mantén pulsada la dirección para copiarla."
+
+#. js-lingui-explicit-id
+msgid "otherTabTitle"
+msgstr "La app está abierta en otra pestaña"
+
+#. js-lingui-explicit-id
+msgid "otherTabOnlyOne"
+msgstr "Solo una pestaña o ventana puede usar tus partidas a la vez."
+
+#. js-lingui-explicit-id
+msgid "otherTabClose"
+msgstr "Cierra esta y vuelve a la otra. Si ya cerraste la otra, esta página abrirá la app en un momento."
+
+#. js-lingui-explicit-id
+msgid "otherTabRetry"
+msgstr "Reintentar"
+
+#. js-lingui-explicit-id
+msgid "databaseTitlePhone"
+msgstr "Base de datos"
+
+#. js-lingui-explicit-id
+msgid "databaseTitle"
+msgstr "Tus partidas guardadas"
+
+#. js-lingui-explicit-id
+msgid "databaseCouldNot"
+msgstr "No se pudieron leer tus partidas guardadas en este momento."
+
+#. js-lingui-explicit-id
+msgid "databaseNothingChanged"
+msgstr "No se ha cambiado nada. Inténtalo de nuevo en un momento."
+
+#. js-lingui-explicit-id
+msgid "databaseRetry"
+msgstr "Reintentar"

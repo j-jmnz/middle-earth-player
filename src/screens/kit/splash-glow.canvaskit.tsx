@@ -12,6 +12,7 @@ import { Image, StyleSheet, View, type ViewStyle } from "react-native";
 
 import { MOTION, ms, type EasingName } from "../../ui/motion-tokens";
 import { useMotionScale } from "../../ui/motion-run";
+import { useWords } from "../../ui/words";
 import { startCanvasKitOnFrame } from "../../ui/skia/skia-web";
 import { startModalLayers } from "../../ui/web/modal-layers";
 import { startPageStyles } from "../../ui/web/page-styles";
@@ -48,6 +49,7 @@ const onPage = (): boolean => true;
 const onServer = (): boolean => false;
 
 export function SplashGlow({ loading, onShown, onDone }: SplashProps) {
+  const w = useWords();
   const live = useSyncExternalStore(never, onPage, onServer);
   const speed = useMotionScale();
   const scale = live ? speed : 0;
@@ -97,7 +99,7 @@ export function SplashGlow({ loading, onShown, onDone }: SplashProps) {
   });
 
   return (
-    <View pointerEvents={loading ? "auto" : "none"} accessible accessibilityLabel="Loading" style={[StyleSheet.absoluteFill, styles.veil, veil]}>
+    <View pointerEvents={loading ? "auto" : "none"} accessible accessibilityLabel={w.briefingLoading} style={[StyleSheet.absoluteFill, styles.veil, veil]}>
       <View style={styles.ring}>
         <View style={[styles.layer, moving ? rampIn : null]}>
           <View style={[styles.layer, moving ? breath : styles.steady]}>

@@ -1,0 +1,133 @@
+# The Browser words in German. No tap or click in the steps.
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "browserYours"
+msgstr "deinem Browser"
+
+#. js-lingui-explicit-id
+msgid "inAppTitleOther"
+msgstr "In deinem Browser öffnen"
+
+#. js-lingui-explicit-id
+msgid "inAppTitleIn"
+msgstr "In {browser} öffnen"
+
+#. js-lingui-explicit-id
+msgid "inAppWhereAnother"
+msgstr "in einer anderen App"
+
+#. js-lingui-explicit-id
+msgid "inAppWhere"
+msgstr "in {app}"
+
+#. js-lingui-explicit-id
+msgid "inAppSentence"
+msgstr "Diese Seite ist {where} geöffnet. In-App-Browser können deine Spiele verlieren, darum startet die App hier nicht."
+
+#. js-lingui-explicit-id
+msgid "inAppIosMenu"
+msgstr "Öffne den Teilen-Button oder das •••-Menü dieser Seite."
+
+#. js-lingui-explicit-id
+msgid "inAppIosChoose"
+msgstr "Wähle „In Safari öffnen“."
+
+#. js-lingui-explicit-id
+msgid "inAppIosCopy"
+msgstr "Ist die Option nicht da, kopiere die Adresse unten in Safari."
+
+#. js-lingui-explicit-id
+msgid "inAppAndroidMenu"
+msgstr "Öffne das ⋮- oder •••-Menü dieser Seite."
+
+#. js-lingui-explicit-id
+msgid "inAppAndroidChoose"
+msgstr "Wähle „In Chrome öffnen“ oder „Im Browser öffnen“."
+
+#. js-lingui-explicit-id
+msgid "inAppAndroidCopy"
+msgstr "Ist die Option nicht da, kopiere die Adresse unten in Chrome."
+
+#. js-lingui-explicit-id
+msgid "inAppOtherMenu"
+msgstr "Öffne das Menü dieser Seite."
+
+#. js-lingui-explicit-id
+msgid "inAppOtherChoose"
+msgstr "Wähle „Im Browser öffnen“."
+
+#. js-lingui-explicit-id
+msgid "inAppOtherCopy"
+msgstr "Ist die Option nicht da, kopiere die Adresse unten in deinen Browser."
+
+#. js-lingui-explicit-id
+msgid "cannotRunTitle"
+msgstr "Dieser Browser kann die App nicht ausführen"
+
+#. js-lingui-explicit-id
+msgid "cannotRunSentence"
+msgstr "Öffne diese Adresse in Safari oder Chrome."
+
+#. js-lingui-explicit-id
+msgid "cannotRunPrivate"
+msgstr "Öffne diese Adresse in einem normalen Fenster, nicht in einem privaten."
+
+#. js-lingui-explicit-id
+msgid "cannotRunUpdateIos"
+msgstr "Aktualisiere dein iPhone oder iPad und öffne diese Adresse dann in Safari."
+
+#. js-lingui-explicit-id
+msgid "cannotRunMissing"
+msgstr "Hier fehlt: {list}."
+
+#. js-lingui-explicit-id
+msgid "copyAddress"
+msgstr "Adresse kopieren"
+
+#. js-lingui-explicit-id
+msgid "copyDone"
+msgstr "Adresse kopiert"
+
+#. js-lingui-explicit-id
+msgid "copyFailed"
+msgstr "Kopieren fehlgeschlagen. Halte die Adresse gedrückt, um sie zu kopieren."
+
+#. js-lingui-explicit-id
+msgid "otherTabTitle"
+msgstr "Die App ist in einem anderen Tab geöffnet"
+
+#. js-lingui-explicit-id
+msgid "otherTabOnlyOne"
+msgstr "Nur ein Tab oder Fenster kann gleichzeitig auf deine Spiele zugreifen."
+
+#. js-lingui-explicit-id
+msgid "otherTabClose"
+msgstr "Schließe diesen Tab und wechsle zurück. Hast du den anderen schon geschlossen, öffnet diese Seite die App gleich."
+
+#. js-lingui-explicit-id
+msgid "otherTabRetry"
+msgstr "Erneut versuchen"
+
+#. js-lingui-explicit-id
+msgid "databaseTitlePhone"
+msgstr "Datenbank"
+
+#. js-lingui-explicit-id
+msgid "databaseTitle"
+msgstr "Deine Spielstände"
+
+#. js-lingui-explicit-id
+msgid "databaseCouldNot"
+msgstr "Deine Spielstände ließen sich gerade nicht lesen."
+
+#. js-lingui-explicit-id
+msgid "databaseNothingChanged"
+msgstr "Es wurde nichts geändert. Versuche es gleich noch einmal."
+
+#. js-lingui-explicit-id
+msgid "databaseRetry"
+msgstr "Erneut versuchen"

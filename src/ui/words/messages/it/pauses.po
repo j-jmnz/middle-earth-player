@@ -1,0 +1,265 @@
+# The Pauses words in Italian. A step's label is one short word: it sits under a 44 pt mark.
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "pausesTitle"
+msgstr "Pause"
+
+#. js-lingui-explicit-id
+msgid "pausesRound"
+msgstr "Round {round}"
+
+#. js-lingui-explicit-id
+msgid "pausesLegendPauses"
+msgstr "Si ferma"
+
+#. js-lingui-explicit-id
+msgid "pausesLegendPasses"
+msgstr "Passa"
+
+#. js-lingui-explicit-id
+msgid "pausesLegendAsks"
+msgstr "Chiede sempre"
+
+#. js-lingui-explicit-id
+msgid "phaseName.Resource"
+msgstr "Risorse"
+
+#. js-lingui-explicit-id
+msgid "phaseName.Planning"
+msgstr "Pianificazione"
+
+#. js-lingui-explicit-id
+msgid "phaseName.Quest"
+msgstr "Missione"
+
+#. js-lingui-explicit-id
+msgid "phaseName.Travel"
+msgstr "Viaggio"
+
+#. js-lingui-explicit-id
+msgid "phaseName.Encounter"
+msgstr "Incontri"
+
+#. js-lingui-explicit-id
+msgid "phaseName.Combat"
+msgstr "Combattimento"
+
+#. js-lingui-explicit-id
+msgid "phaseName.Refresh"
+msgstr "Ripristino"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.resourceActions"
+msgstr "Inizio"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.plan"
+msgstr "Gioca"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.commit"
+msgstr "Impegna"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.3.3"
+msgstr "Risolvi"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.3.4"
+msgstr "Fine"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.4.2"
+msgstr "Fine"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.5.2"
+msgstr "Ingaggi"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.5.3"
+msgstr "Fine"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.6.2"
+msgstr "Inizio"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.defense"
+msgstr "Difesa"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.shadow"
+msgstr "Ombra"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.damage"
+msgstr "Danni"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.end"
+msgstr "Dopo"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.strike"
+msgstr "Colpo"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.7.4"
+msgstr "Fine"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.resourceActions"
+msgstr "Inizio risorse"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.plan"
+msgstr "Gioca"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.commit"
+msgstr "Impegna"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.3.3"
+msgstr "Risolvi"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.3.4"
+msgstr "Fine missione"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.4.2"
+msgstr "Fine viaggio"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.5.2"
+msgstr "Ingaggi"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.5.3"
+msgstr "Fine incontri"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.6.2"
+msgstr "Inizio combattimento"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.defense"
+msgstr "Difesa"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.shadow"
+msgstr "Ombra"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.damage"
+msgstr "Danni"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.end"
+msgstr "Fine attacco"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.strike"
+msgstr "Colpo"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.7.4"
+msgstr "Fine ripristino"
+
+#. js-lingui-explicit-id
+msgid "pausesNameExtra"
+msgstr "30"
+
+#. js-lingui-explicit-id
+msgid "pauseNext"
+msgstr "{word}, di nuovo"
+
+#. js-lingui-explicit-id
+msgid "presetEvery"
+msgstr "Ogni passo"
+
+#. js-lingui-explicit-id
+msgid "presetKey"
+msgstr "Momenti chiave"
+
+#. js-lingui-explicit-id
+msgid "presetCombat"
+msgstr "Combattimento"
+
+#. js-lingui-explicit-id
+msgid "presetFewest"
+msgstr "Il minimo"
+
+#. js-lingui-explicit-id
+msgid "presetCustom"
+msgstr "Personale"
+
+#. js-lingui-explicit-id
+msgid "presetNoteEvery"
+msgstr "Si ferma a ogni passo in cui puoi giocare una carta."
+
+#. js-lingui-explicit-id
+msgid "presetNoteKey"
+msgstr "Si ferma solo ai passi che usa la maggior parte dei mazzi."
+
+#. js-lingui-explicit-id
+msgid "presetNoteCombat"
+msgstr "Si ferma solo durante gli attacchi dei nemici e i tuoi."
+
+#. js-lingui-explicit-id
+msgid "presetNoteFewest"
+msgstr "Si ferma solo per la pianificazione, l'impegno nella missione, le Risposte e le scelte."
+
+#. js-lingui-explicit-id
+msgid "pausesAskTitle"
+msgstr "Ogni quanto deve fermarsi il tavolo?"
+
+#. js-lingui-explicit-id
+msgid "pausesAskWhere"
+msgstr "Premi S o clicca il nome della fase in alto per cambiarlo."
+
+#. js-lingui-explicit-id
+msgid "pausesAskEvery"
+msgstr "A ogni passo"
+
+#. js-lingui-explicit-id
+msgid "pausesAskKey"
+msgstr "Solo nei momenti chiave"
+
+#. js-lingui-explicit-id
+msgid "reasonYours"
+msgstr "Una tua pausa"
+
+#. js-lingui-explicit-id
+msgid "reasonOff"
+msgstr "Pausa disattivata"
+
+#. js-lingui-explicit-id
+msgid "reasonTurnOff"
+msgstr "Disattiva"
+
+#. js-lingui-explicit-id
+msgid "reasonPutBack"
+msgstr "Rimetti"
+
+#. js-lingui-explicit-id
+msgid "trailOff"
+msgstr "Pausa disattivata: {word}"
+
+#. js-lingui-explicit-id
+msgid "trailPassed"
+msgstr "{count, plural, one {Superata 1 finestra} other {Superate # finestre}}"
+
+#. js-lingui-explicit-id
+msgid "trailNext"
+msgstr "Prossima: {word}"
+
+#. js-lingui-explicit-id
+msgid "pausePlanning"
+msgstr "Pianificazione"

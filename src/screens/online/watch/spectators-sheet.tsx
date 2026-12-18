@@ -10,10 +10,11 @@ import { rowSurface } from "../../../ui/surfaces";
 import { Text } from "../../../ui/text";
 import { useTableTokens } from "../../../ui/use-table-tokens";
 import { Sheet, useNight } from "../sheets";
-import { NO_SPECTATORS_YET, REMOVE_SPECTATOR, SPECTATORS_CLOSE, SPECTATORS_SHEET_BODY, SPECTATORS_SHEET_TITLE, removeSpectatorArmed, removeSpectatorHint, removeSpectatorNote, spectatorsHelp } from "./words";
-import { SPECTATORS_LABEL } from "../words";
+import { removeSpectatorArmed, removeSpectatorHint, removeSpectatorNote, spectatorsHelp } from "./words";
+import { useWords } from "../../../ui/words";
 
 export function SpectatorsSheet({ open, watchers, on, onRemove, onToggle, onClose }: { open: boolean; watchers: readonly Watcher[]; on: boolean; onRemove: (publicId: string) => void; onToggle: (value: boolean) => void; onClose: () => void }) {
+  const w = useWords();
   const night = useNight();
   const t = useTableTokens();
   const muted = night ? "text-muted" : "text-inkMuted";
@@ -28,20 +29,20 @@ export function SpectatorsSheet({ open, watchers, on, onRemove, onToggle, onClos
     <Sheet
       visible={open}
       onClose={onClose}
-      closeLabel={SPECTATORS_CLOSE}
+      closeLabel={w.onWtSpectatorsClose}
       testID="online-spectators-sheet"
-      title={SPECTATORS_SHEET_TITLE}
+      title={w.onWtSpectatorsSheetTitle}
       footer={
         <View className="mt-3 items-center">
-          <TextButton testID="online-spectators-close" label={SPECTATORS_CLOSE} tone={night ? "accent" : "ink"} onPress={onClose} />
+          <TextButton testID="online-spectators-close" label={w.onWtSpectatorsClose} tone={night ? "accent" : "ink"} onPress={onClose} />
         </View>
       }
     >
-      <Text className={`text-body ${muted}`}>{SPECTATORS_SHEET_BODY}</Text>
+      <Text className={`text-body ${muted}`}>{w.onWtSpectatorsSheetBody}</Text>
       <View className="mt-3 gap-2" testID="online-spectators-list">
         {watchers.length === 0 ? (
           <Text testID="online-spectators-none" className={`text-body ${muted}`}>
-            {NO_SPECTATORS_YET}
+            {w.onWtNoSpectatorsYet}
           </Text>
         ) : (
           watchers.map((watcher) => (
@@ -52,20 +53,20 @@ export function SpectatorsSheet({ open, watchers, on, onRemove, onToggle, onClos
                 </Text>
                 <SecondaryButton
                   testID={`online-spectator-remove-${watcher.publicId}`}
-                  label={armed === watcher.publicId ? removeSpectatorArmed(watcher.displayName) : REMOVE_SPECTATOR}
+                  label={armed === watcher.publicId ? removeSpectatorArmed(watcher.displayName, w) : w.onWtRemoveSpectator}
                   tone={armed === watcher.publicId ? "danger" : night ? "accent" : "danger"}
                   paper={!night}
-                  accessibilityHint={removeSpectatorHint(watcher.displayName)}
+                  accessibilityHint={removeSpectatorHint(watcher.displayName, w)}
                   onPress={() => press(watcher.publicId)}
                 />
               </View>
-              {armed === watcher.publicId ? <Text className={`text-label ${muted}`}>{removeSpectatorNote(watcher.displayName)}</Text> : null}
+              {armed === watcher.publicId ? <Text className={`text-label ${muted}`}>{removeSpectatorNote(watcher.displayName, w)}</Text> : null}
             </View>
           ))
         )}
       </View>
       <View className="mt-4">
-        <SettingSwitch testID="online-spectators-switch" surface={night ? "night" : "paper"} label={SPECTATORS_LABEL} detail={spectatorsHelp(on)} value={on} onChange={(value) => onToggle(value)} />
+        <SettingSwitch testID="online-spectators-switch" surface={night ? "night" : "paper"} label={w.onSpectatorsLabel} detail={spectatorsHelp(on, w)} value={on} onChange={(value) => onToggle(value)} />
       </View>
     </Sheet>
   );

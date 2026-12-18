@@ -12,6 +12,7 @@ import { playSound } from "../../ui/sound/sound.ts";
 import { glassSurface } from "../../ui/surfaces.ts";
 import { tableSettings } from "../../ui/table-settings.ts";
 import { Text } from "../../ui/text.tsx";
+import { useWords } from "../../ui/words/index.ts";
 import { touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { shortcutSheet } from "../../ui/web/shortcut-sheet-store.ts";
@@ -33,20 +34,21 @@ const togglePauses = () => {
 // The Pauses button: a glass capsule with the pause mark in the accent and a few words. While the table passes steps for the player the words are what it passed since the
 // player's last answer and the pause it reaches next ("Passed 3 windows \u00B7 Next: Shadow"), or the pause the player just turned off from the dock ("Pause off: Shadow"); otherwise they are the preset's name. A screen reader hears "Pauses" first.
 function PausesButton() {
+  const w = useWords();
   const t = useTableTokens();
   const s = useUiScale();
-  const preset = useStore(tableSettings, (state) => presetWord(presetOf(state.settings)));
+  const preset = useStore(tableSettings, (state) => presetWord(presetOf(state.settings), w));
   const on = useStore(tableSettings, (state) => state.settings.stopsOn);
   // A pause turned off from the dock is said only while the setting still has it off (pause-dock.ts, offNow).
   const off = useStore(pauseTrail, (state) => state.off);
   const offWord = useStore(tableSettings, (state) => offNow(off, state.settings)?.word ?? null);
-  const said = useStore(pauseTrail, (state) => trailWords(state.passed, state.next, offWord));
+  const said = useStore(pauseTrail, (state) => trailWords(state.passed, state.next, offWord, w));
   // With Pauses off the table still passes the combat windows of a round with no enemy (stops.ts): that is not the player's setting at work, so it is not counted here.
   const trail = on ? said : null;
   const open = useStore(stopsPanel, (state) => state.open);
   const words = trail ?? preset;
   return (
-    <Pressable testID="stops-button" accessibilityRole="button" accessibilityLabel={`Pauses: ${words}`} accessibilityHint="Opens the panel to pick where the table pauses" accessibilityState={{ expanded: open }} aria-expanded={open} onPress={togglePauses}>
+    <Pressable testID="stops-button" accessibilityRole="button" accessibilityLabel={w.a11yPausesNamed({ name: words })} accessibilityHint={w.a11yPausesHint} accessibilityState={{ expanded: open }} aria-expanded={open} onPress={togglePauses}>
       {({ pressed }) => (
         <View className="flex-row items-center" style={{ minHeight: touch(s, 44), paddingHorizontal: 14 * s, gap: 8 * s, borderRadius: 22 * s, ...glassSurface(pressed, t) }}>
           <PauseMark color={t.accent} />

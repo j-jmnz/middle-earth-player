@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { CODES, loadTempleWorld, templeTable, type TempleLayout, type TempleWorld } from "../../../test/scenarios/temple-of-the-deceived/scene.ts";
 import { trayBox } from "../choice/tray-logic.ts";
-import { CHIP, COLS, LEGEND, ROWS, TEMPLE_LABEL_WORD, TEMPLE_NAME, WAITING, chipHeight, chipWidth, chipWords, islandFit, islandPanelWidth, islandReadout, standingWords, tileMarks } from "./island-table.ts";
+import { CHIP, COLS, LEGEND, legendWord, ROWS, TEMPLE_LABEL_WORD, TEMPLE_NAME, WAITING, chipHeight, cellWords, chipWidth, chipWords, islandFit, islandPanelWidth, islandReadout, standingWords, tileMarks } from "./island-table.ts";
 import { LOST_ISLAND_NAME } from "../words/scenarios/uncharted.ts";
 import { UI_SCALES, touch } from "../../ui/ui-scale.ts";
 
@@ -55,7 +55,7 @@ describe("the Island Map readout", () => {
       expect(cell.name, cell.id).toBe(cell.temple ? TEMPLE_NAME : LOST_ISLAND_NAME);
       expect(cell.points, cell.id).toBeNull();
       // No word a screen reader says names a card's real side.
-      expect(cell.words, cell.id).not.toMatch(/Halls|Grotto|Cliffs|Caverns|Jungle|Ruins|Graves|Cursed/);
+      expect(cellWords(cell), cell.id).not.toMatch(/Halls|Grotto|Cliffs|Caverns|Jungle|Ruins|Graves|Cursed/);
     }
     // The same location, flipped over, says what it is.
     const flipped = readoutOf({ map: MAP.map((code, at) => (at === 7 ? "12072" : code)) });
@@ -67,8 +67,8 @@ describe("the Island Map readout", () => {
     expect(readout.cells.filter((cell) => cell.state === "explored").map((cell) => [cell.row, cell.col])).toEqual([[0, 0], [2, 0]]);
     expect(readout.cells[1]).toMatchObject({ state: "revealed" });
     expect(readout.explored).toBe(2);
-    expect(readout.cells[0]?.words).toContain("explored");
-    expect(readout.cells[1]?.words).toContain("revealed, not explored");
+    expect(cellWords(readout.cells[0]!)).toContain("explored");
+    expect(cellWords(readout.cells[1]!)).toContain("revealed, not explored");
   });
 
   it("shows the marker on the active location and its progress against its quest points", () => {
@@ -98,13 +98,13 @@ describe("the Island Map readout", () => {
 
   it("names the Temple column in the legend and over the column", () => {
     expect(TEMPLE_LABEL_WORD).toBe("Temple");
-    expect(LEGEND.map((item) => item.word)).toEqual(["Active", "In staging", "Explored", "Revealed", "Not explored"]);
+    expect(LEGEND.map((item) => legendWord(item.state))).toEqual(["Active", "In staging", "Explored", "Revealed", "Not explored"]);
   });
 
   it("marks a Temple location that a secret lies under, without saying what it is", () => {
     const { readout } = readoutOf({ secrets: ["", CODES.starla, CODES.nightmare], campaign: true });
     expect(readout.cells.filter((cell) => cell.secret).map((cell) => [cell.row, cell.col])).toEqual([[1, 4], [2, 4]]);
-    for (const cell of readout.cells.filter((cell) => cell.secret)) expect(cell.words).toContain("a secret lies under it");
+    for (const cell of readout.cells.filter((cell) => cell.secret)) expect(cellWords(cell)).toContain("a secret lies under it");
     expect(JSON.stringify(readout)).not.toMatch(/Starla|Nightmare/);
   });
 

@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import { reply, signedInIo } from "../../account/test-io";
 import { joinWith } from "./join-code";
-import { JOIN_BAD, JOIN_FAILED, JOIN_NO_TABLE, JOIN_SIGN_IN, joinLimited } from "./words";
+import { joinLimited } from "./words";
+import { wordsNow } from "../../../ui/words";
 
 const LONG = "aB3_-aB3_-aB3_-aB3_-aB";
 
@@ -32,18 +33,18 @@ describe("joinWith", () => {
 
   it("says to sign in for a short code, and asks nothing", async () => {
     const { outcome, calls } = await ask("K7M2QD", false);
-    expect(outcome).toEqual({ kind: "say", line: JOIN_SIGN_IN });
+    expect(outcome).toEqual({ kind: "say", line: wordsNow().onInJoinSignIn });
     expect(calls).toEqual([]);
   });
 
   it("says what a wrong code, the limit and a failed ask come to", async () => {
-    expect((await ask("K7M2QD", true, { status: 404, body: { error: "not_found", message: "m" } })).outcome).toEqual({ kind: "say", line: JOIN_NO_TABLE });
+    expect((await ask("K7M2QD", true, { status: 404, body: { error: "not_found", message: "m" } })).outcome).toEqual({ kind: "say", line: wordsNow().onInJoinNoTable });
     expect((await ask("K7M2QD", true, { status: 429, body: { error: "rate_limited", message: "m" }, headers: { "retry-after": "540" } })).outcome).toEqual({ kind: "say", line: joinLimited(540) });
-    expect((await ask("K7M2QD", true, { status: 500, body: { error: "x", message: "m" } })).outcome).toEqual({ kind: "say", line: JOIN_FAILED });
+    expect((await ask("K7M2QD", true, { status: 500, body: { error: "x", message: "m" } })).outcome).toEqual({ kind: "say", line: wordsNow().onInJoinFailed });
   });
 
   it("says that a text is no code", async () => {
-    for (const text of ["hello", "K7M20D", "https://ringsplayer.app/other"]) expect((await ask(text, true)).outcome).toEqual({ kind: "say", line: JOIN_BAD });
+    for (const text of ["hello", "K7M20D", "https://ringsplayer.app/other"]) expect((await ask(text, true)).outcome).toEqual({ kind: "say", line: wordsNow().onInJoinBad });
   });
 
   it("words the wait in whole minutes", () => {

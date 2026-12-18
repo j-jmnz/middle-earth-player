@@ -15,6 +15,7 @@ import { fillAlpha, withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
 import { useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { Text } from "../../ui/text.tsx";
+import { useWords } from "../../ui/words/index.ts";
 
 /** The line's fill: the notice surface, a dark red for a failure or an attack on Dark; opaque under the phone's Reduce Transparency (fillAlpha). */
 function moveFill(t: TableTokens, tone: Moment["tone"], pressed: boolean) {
@@ -38,6 +39,7 @@ export function LastMove({ moment, mode, onPress }: { moment: Moment; mode: "ful
   const row = mode !== "full";
   const strip = mode === "strip";
   const t = useTableTokens();
+  const w = useWords();
   const s = useUiScale();
   const scale = useMotionScale();
   const fade = useMemo(() => ({ enter: layoutAnim(FadeIn, MOTION.bannerIn, scale), leave: layoutAnim(FadeOut, MOTION.bannerOut, scale) }), [scale]);
@@ -46,7 +48,7 @@ export function LastMove({ moment, mode, onPress }: { moment: Moment; mode: "ful
   return (
     <Animated.View entering={fade.enter} exiting={fade.leave}>
       {/* The strip's target reaches 8 pt into the dock's empty top padding, which holds no control, so it is 32 pt tall. */}
-      <Pressable testID="moment" accessibilityRole="button" accessibilityLabel={bannerLabel(moment)} accessibilityHint="Opens the log" onPress={onPress} hitSlop={strip ? { bottom: 8 * s } : undefined} style={{ borderRadius: radius }}>
+      <Pressable testID="moment" accessibilityRole="button" accessibilityLabel={bannerLabel(moment)} accessibilityHint={w.a11yOpensLog} onPress={onPress} hitSlop={strip ? { bottom: 8 * s } : undefined} style={{ borderRadius: radius }}>
         {/* The fill is on a view inside: NativeWind drops a style function on a Pressable that also has a className. */}
         {({ pressed }) => (
           // A hairline tells the night fill from the night ground on Dark; a 44 pt target whatever the words' length.

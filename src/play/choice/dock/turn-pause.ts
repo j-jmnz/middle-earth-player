@@ -2,8 +2,8 @@
 import { announce } from "../../../ui/announce.ts";
 import { playSound } from "../../../ui/sound/sound.ts";
 import { tableSettings } from "../../../ui/table-settings.ts";
+import { wordsNow } from "../../../ui/words/index.ts";
 import type { ScenarioState } from "../../../rules/engine/reduce.ts";
-import { PAUSE_OFF_HERE } from "../../phases/pause-reason.ts";
 import { pauseTrail } from "../../phases/pause-trail.ts";
 
 import { pauseTurn } from "./pause-dock.ts";
@@ -18,5 +18,5 @@ export function turnPause(game: ScenarioState, off: boolean, point: string): voi
   tableSettings.getState().update(turn.settings);
   pauseTrail.getState().setOff(turn.off);
   playSound("ui.confirm");
-  announce(off ? PAUSE_OFF_HERE : "Pausing at this step again");
+  announce(off ? wordsNow().reasonOff : wordsNow().a11yPausingAgain);
 }

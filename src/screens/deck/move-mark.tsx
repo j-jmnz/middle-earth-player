@@ -6,6 +6,7 @@ import { announceDraftChange, moveDraftCard, type DraftAdd, type DraftPile, type
 import { usePalette } from "../kit/palette-hook";
 import { dropShadowOf } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
+import { useWords } from "../../ui/words";
 import { touchSlop, useUiScale } from "../../ui/ui-scale";
 import { useTableTokens } from "../../ui/use-table-tokens";
 
@@ -33,16 +34,16 @@ export function MoveMark({ add, pile, count, full, lookup }: { add: DraftAdd; pi
   const palette = usePalette();
   const t = useTableTokens();
   const s = useUiScale();
+  const w = useWords();
   const side = pile === "side";
   const height = MARK_HEIGHT * s;
   const slop = touchSlop(s, height);
-  const to = side ? "the deck" : "the side deck";
   return (
     <Pressable
       testID={side ? `deck-move-side-${add.code}` : `deck-move-${add.code}`}
       collapsable={false}
       accessibilityRole="button"
-      accessibilityLabel={`Move ${count === 1 ? "the last copy" : "a copy"} of ${add.name} to ${to}`}
+      accessibilityLabel={w.a11yMoveCopy({ last: count === 1, name: add.name, toSide: !side })}
       accessibilityState={{ disabled: full }}
       hitSlop={{ top: slop, bottom: slop, left: slop, right: slop }}
       onPress={() => announceDraftChange(moveDraftCard(add, pile, lookup))}
@@ -64,7 +65,7 @@ export function MoveMark({ add, pile, count, full, lookup }: { add: DraftAdd; pi
             boxShadow: dropShadowOf(t, 4, 10, 0.85),
           }}
         >
-          <Text className="text-micro text-accentHigh">{side ? "Deck" : "Side"}</Text>
+          <Text className="text-micro text-accentHigh">{side ? w.dkMarkDeck : w.dkMarkSide}</Text>
           <MoveArrow up={side} color={palette.accent} size={11 * s} />
         </View>
       )}

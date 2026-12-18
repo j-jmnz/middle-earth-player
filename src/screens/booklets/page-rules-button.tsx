@@ -7,6 +7,7 @@ import { ScrollView, View } from "react-native";
 
 import { useReaderMode } from "../../ui/screen-reader";
 import { useUiScale } from "../../ui/ui-scale";
+import { useWords } from "../../ui/words";
 import { ListRow, SecondaryButton } from "../kit/chrome";
 import { glossary } from "../rules/glossary";
 import type { BookletId } from "./books";
@@ -16,6 +17,7 @@ import { pageRulesLabel, rulesOnPage } from "./page-rules";
 function PageRules({ id, first }: { id: BookletId; first: number }) {
   const router = useRouter();
   const s = useUiScale();
+  const w = useWords();
   const [open, setOpen] = useState(false);
   const reported = useSyncExternalStore(
     subscribeBookletPage,
@@ -27,9 +29,9 @@ function PageRules({ id, first }: { id: BookletId; first: number }) {
   return (
     <View testID="booklet-page-rules" className="items-center pb-1">
       <SecondaryButton
-        label="Rules on this page"
+        label={w.rdRulesHere}
         testID="booklet-page-rules-open"
-        accessibilityLabel={pageRulesLabel(page, rows.length)}
+        accessibilityLabel={pageRulesLabel(page, rows.length, w)}
         expanded={open && rows.length > 0}
         disabled={rows.length === 0}
         onPress={() => setOpen(!open)}

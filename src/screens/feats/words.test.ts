@@ -2,6 +2,8 @@
 // lines, the sheet's rows, and that every feat has a tier word, a unit when it counts and a "How to earn it" line.
 import { describe, expect, it } from "vitest";
 
+import { TABLES } from "../../ui/words/index.ts";
+
 import { FEAT_BY_ID, FEATS, TIERS } from "../../campaign/feats/catalogue";
 import { runOf } from "../../../test/harness/feats/runs";
 import {
@@ -20,8 +22,13 @@ import {
   nameTone,
   rowLabel,
   VIEW_OPTIONS,
-  VIEW_WORDS,
-  SHOW_WORDS,
+  viewWords,
+  showWords,
+  tierSection,
+  tierWord,
+  featName,
+  featText,
+  gameWords,
   aheadRows,
   cellLabel,
   dayWords,
@@ -36,6 +43,9 @@ import {
   unitOf,
   howToEarn,
 } from "./words";
+
+const en = TABLES.en;
+const italian = TABLES.it;
 
 const feat = (id: string) => {
   const found = FEAT_BY_ID.get(id);
@@ -111,12 +121,12 @@ describe("the sheet's rows", () => {
   it("gives an earned feat its date, scenario, decks and game, and none of what the run does not know", () => {
     const names = (code: string) => ({ a: "Aragorn", b: "Legolas", c: "Gimli", d: "Boromir" })[code] ?? code;
     expect(earnedRows(Date.UTC(2026, 11, 2, 12), run, "Journey Along the Anduin", names)).toEqual([
-      { label: "Earned", value: "2 December 2026" },
-      { label: "Scenario", value: "Journey Along the Anduin" },
-      { label: "Decks", value: "Aragorn, Legolas, Gimli / Boromir" },
-      { label: "Game", value: "Two-handed · Normal · 9 rounds" },
+      { id: "earned", label: "Earned", value: "2 December 2026" },
+      { id: "scenario", label: "Scenario", value: "Journey Along the Anduin" },
+      { id: "decks", label: "Decks", value: "Aragorn, Legolas, Gimli / Boromir" },
+      { id: "game", label: "Game", value: "Two-handed · Normal · 9 rounds" },
     ]);
-    expect(earnedRows(Date.UTC(2026, 11, 2, 12), null, null, names)).toEqual([{ label: "Earned", value: "2 December 2026" }]);
+    expect(earnedRows(Date.UTC(2026, 11, 2, 12), null, null, names)).toEqual([{ id: "earned", label: "Earned", value: "2 December 2026" }]);
   });
 
   it("gives a feat ahead the four lines, with None yet until a game counts, and no limit and no unlock", () => {
@@ -139,15 +149,15 @@ describe("the sheet's rows", () => {
   });
 
   it("names the three Show choices with the words the rows use", () => {
-    expect(Object.values(SHOW_WORDS)).toEqual(["All", "Earned", "Not earned"]);
-    expect(SHOW_WORDS.ahead).toBe(NOT_EARNED);
+    expect(Object.values(showWords())).toEqual(["All", "Earned", "Not earned"]);
+    expect(showWords().ahead).toBe(NOT_EARNED);
   });
 });
 
 describe("the list view", () => {
   it("names the two views", () => {
     expect(VIEW_OPTIONS).toEqual(["grid", "list"]);
-    expect(Object.values(VIEW_WORDS)).toEqual(["Grid", "List"]);
+    expect(Object.values(viewWords())).toEqual(["Grid", "List"]);
   });
 
   it("reads a row as the badge's sentence and the whole condition", () => {
@@ -196,5 +206,48 @@ describe("the list view", () => {
     expect(rarityOf(900, 1200)).toEqual({ line: "Earned in 75% of shared games", rare: false });
     expect(rarityOf(0, 1200)).toBeNull();
     expect(rarityOf(5, 0)).toBeNull();
+  });
+});
+
+describe("the words in Italian", () => {
+  it("holds a name and a description in Italian for every feat, and none for a feat that is gone", () => {
+    for (const words of [en, italian]) {
+      expect(Object.keys(words.ftName).sort()).toEqual(FEATS.map((one) => one.id).sort());
+      expect(Object.keys(words.ftText).sort()).toEqual(FEATS.map((one) => one.id).sort());
+    }
+    for (const one of FEATS) {
+      expect(en.ftName[one.id], one.id).toBe(one.name);
+      expect(en.ftText[one.id], one.id).toBe(one.description);
+    }
+    for (const one of FEATS) {
+      expect(featName(one, italian), one.id).not.toBe("");
+      expect(featText(one, italian), one.id).not.toBe(one.description);
+      expect(featName(one, en)).toBe(one.name);
+      expect(featText(one, en)).toBe(one.description);
+    }
+  });
+
+  it("keeps the English words the card and the bot print", () => {
+    for (const tier of TIERS) {
+      expect(tierWord(tier, en)).toBe(TIER_WORDS[tier]);
+      expect(tierSection(tier, en)).toBe(TIER_SECTIONS[tier]);
+      expect(tierWord(tier, italian)).toBeTruthy();
+    }
+  });
+
+  it("tells the count, the unit and the date in Italian, with the singular for one", () => {
+    expect(progressWords(feat("a-hundred-victories"), { have: 14, need: 100 }, italian)).toBe("14 su 100 vittorie");
+    expect(movedLine(feat("a-hundred-victories"), { have: 1, need: 100 }, italian)).toBe("Cento vittorie: 1 vittoria");
+    expect(unitOf(feat("orc-slayer"), 25, italian)).toBe("nemici Orc distrutti");
+    expect(countWords(7, 18, italian)).toBe("7 su 18");
+    expect(dayWords(Date.UTC(2026, 11, 2, 12), italian)).toBe("2 dicembre 2026");
+    expect(foundWords(1, italian)).toBe("1 impresa trovata");
+    expect(howToEarn(feat("through-shadow"), italian)).toBe("Ogni scenario diverso con cui vinci in Incubo, una volta.");
+  });
+
+  it("builds the game line from the table", () => {
+    const run = runOf({ id: "r1", scenarioId: "journey-along-the-anduin", seatCount: 1, rounds: 3, heroes: [["a"]], setup: { difficulty: "Nightmare", modeCard: null, seats: [] } });
+    expect(gameWords(run, en)).toBe("True solo · Nightmare · 3 rounds");
+    expect(gameWords(run, italian)).toBe(`${italian.seatSolo} · Incubo · 3 round`);
   });
 });

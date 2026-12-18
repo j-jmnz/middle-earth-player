@@ -5,6 +5,7 @@
 // a 44 pt target), so the cards under the rest of the pill stay tappable and it hides as little of the staging row as it can. Both
 // words are one line, at most 1.3 times the system font scale, so the pill never grows past the room the table keeps for it. It fades
 // in and out over the banner tokens and snaps under reduced motion. It holds no state and sends nothing.
+import { useWords } from "../../ui/words/index.ts";
 import { useEffect, useMemo } from "react";
 import { Pressable, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
@@ -29,6 +30,7 @@ const SCALE = 1.3;
 
 export function PeekBanner({ words, top, left, width, onBack }: { words: PeekWords; top: number; left: number; width: number; onBack: () => void }) {
   const scale = useMotionScale();
+  const w = useWords();
   const t = useTableTokens();
   const s = useUiScale();
   const pill = PILL * s;
@@ -37,8 +39,8 @@ export function PeekBanner({ words, top, left, width, onBack }: { words: PeekWor
   const fade = useMemo(() => ({ enter: layoutAnim(FadeIn, MOTION.bannerIn, scale), leave: layoutAnim(FadeOut, MOTION.bannerOut, scale) }), [scale]);
   // Android reads a live region on a view that has just mounted unreliably: announce on both platforms.
   useEffect(() => {
-    announce(`${words.text}. ${words.back} is the button to return.`);
-  }, [words.text, words.back]);
+    announce(w.a11yPeekReturn({ text: words.text, back: words.back }));
+  }, [words.text, words.back, w]);
   return (
     <Animated.View testID="peek-layer" entering={fade.enter} exiting={fade.leave} pointerEvents="box-none" style={{ position: "absolute", top, left, width, alignItems: "center", paddingHorizontal: 8 * s }}>
       {/* The shadow sits on an outer view: iOS clips a shadow on the view that clips its own corners. */}

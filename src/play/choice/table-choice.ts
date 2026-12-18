@@ -21,6 +21,7 @@ import type { LegalIntent } from "../store/store.ts";
 import type { Sheet, SheetNames, SheetStat } from "./sheet-types.ts";
 import { fortitudeCommitCaution } from "../readouts/fortitude.ts";
 import { commitTap, stillOffered } from "./commit-limit.ts";
+import { wordsNow, type Words } from "../../ui/words/index.ts";
 
 /** What the player has picked for the open sheet. `key` is the sheet's: a new sheet starts a new choice. */
 export type Choice = { key: string; ids: readonly string[]; shares: readonly Share[] };
@@ -98,7 +99,8 @@ export function onlyAnswer(sheet: Sheet, legal: readonly LegalIntent[]): Choice 
 }
 
 // What the table needs to open the sheets a tap leads to.
-export type TapContext = { game: ScenarioState; ctx: ReduceContext; legal: readonly LegalIntent[]; names: SheetNames };
+// `w`: the words table of the moment (the render's), for a sheet a tap opens; absent, the table in force when the tap lands.
+export type TapContext = { game: ScenarioState; ctx: ReduceContext; legal: readonly LegalIntent[]; names: SheetNames; w?: Words };
 
 /** The cards of the seat's discard pile the open window lets it play (Elven-light, 10145:A:1): its pile glows and its list plays them. */
 export function discardPlays(game: ScenarioState, seat: number, sheet: Sheet): readonly string[] {
@@ -163,10 +165,10 @@ export function tap(sheet: Sheet, held: Choice | null, id: string, table: TapCon
     case "window": {
       if (sheet.commit?.options.some((item) => item.id === id)) return commitTap(choice, id, table);
       if (sheet.plays.includes(id)) {
-        const opened = playSheet(table.game, table.ctx, table.legal, table.names, id);
+        const opened = playSheet(table.game, table.ctx, table.legal, table.names, id, null, table.w);
         return opened ? { kind: "open", sheet: opened } : { kind: "none" };
       }
-      const use = cardTriggerSheet(table.game, table.names, sheet.triggers, id);
+      const use = cardTriggerSheet(table.game, table.names, sheet.triggers, id, table.w);
       return use ? { kind: "open", sheet: use } : { kind: "none" };
     }
     case "outcome":
@@ -283,6 +285,13 @@ function alternativeButton(alternative: NonNullable<Extract<Sheet, { kind: "pick
 
 const PASS = (label: string, testID: string, armed: string): DockButton => ({ label, action: { kind: "intent", intent: { type: "Pass" } }, arm: true, armed, testID });
 
+// A multi sheet's button: the verb the sheet names and the number picked, in the table's language (the verbs are Commit and Attack).
+function multiLabel(verb: string, count: number, none: boolean, w: Words): string {
+  if (verb === "Commit") return none ? w.dockCommitNone : w.dockCommitN({ count });
+  if (verb === "Attack") return none ? w.dockAttackNone : w.dockAttackN({ count });
+  return `${verb} ${count}`;
+}
+
 // The verb on a pick's primary: the card picked is named on the line above it, so the pill stays short.
 function verbOf(verb: string): string {
   return verb.split(" ")[0] ?? verb;
@@ -308,16 +317,19 @@ export function dockFor(
     stopWord?: string | null;
     // The free Responses the player may set to Always (stops.ts, isFreeResponse).
     free?: ReadonlySet<string>;
+    // The words table for the dock's fixed buttons; the table of the moment when absent.
+    w?: Words;
   },
 ): Dock {
+  const w = options.w ?? wordsNow();
   const secondary: DockButton[] = [];
   let primary: DockButton | null = null;
   let why: string | null = null;
-  const pickWords = options.surface === "panel" ? "Choose one above." : "Tap a glowing card.";
+  const pickWords = options.surface === "panel" ? w.dockPickAbove : w.dockPickGlow;
   switch (sheet.kind) {
     case "pick": {
       if (sheet.primary) {
-        const armed = sheet.caution ?? (sheet.primary.intent.type === "Pass" ? "Tap again to close it" : `Tap again to ${sheet.primary.label.toLowerCase()}`);
+        const armed = sheet.caution ?? (sheet.primary.intent.type === "Pass" ? w.dockArmedClose : w.dockArmedDefault({ label: sheet.primary.label }));
         primary = { label: sheet.primary.label, action: { kind: "intent", intent: sheet.primary.intent }, arm: !sheet.selectionMade || sheet.caution != null, armed, testID: "sheet-primary", ...(sheet.caution == null ? { plain: true as const } : {}) };
       } else if (sheet.options.length > 0) {
         const item = sheet.options.find((option) => option.id === choice.ids[0]) ?? null;
@@ -328,7 +340,7 @@ export function dockFor(
         primary = caution ? { label, action, arm: true, armed: caution, testID: "sheet-primary" } : { label, action, arm: false, testID: "sheet-primary" };
         // A glow points at a card on the table; rows of words (a sphere, a branch of a Choose) have none, so the sentence points at the rows.
         const glows = sheet.options.some((option) => table.game.cards[option.id] != null);
-        if (!item) why = options.surface === "panel" ? pickWords : glows ? "Tap a glowing card to choose it." : "Pick one of the choices.";
+        if (!item) why = options.surface === "panel" ? pickWords : glows ? w.dockPickGlowOne : w.dockPickRow;
       }
       // With nothing to pick (no defender is ready, no location to travel to), the alternative is the one filled button.
       if (sheet.alternative && !primary) primary = { ...alternativeButton(sheet.alternative), testID: "sheet-alternative" };
@@ -337,23 +349,23 @@ export function dockFor(
     }
     case "multi": {
       const count = choice.ids.length;
-      const label = count === 0 && sheet.allowEmpty ? `${sheet.verb} no one` : `${sheet.verb} ${count}`;
+      const label = multiLabel(sheet.verb, count, count === 0 && sheet.allowEmpty, w);
       // A Fortitude commit that cannot pass names the failure it makes certain; no one committed is armed either way. No one committed to a Hide X
       // or an Escape test fails it for certain too: its armed line names that, and One tap does not send it (dock/one-press.ts).
       const failing = (sheet.fortitude ? fortitudeCommitCaution(sheet.fortitude, choice.ids) : null) ?? (count === 0 ? (sheet.emptyCaution ?? null) : (dealsDamage(sheet, choice.ids) ? (sheet.caution ?? null) : null));
-      primary = { label, action: { kind: "intent", intent: multiIntent(sheet, choice.ids) }, arm: count === 0 || failing != null, armed: failing ?? "Tap again: nobody is committed", testID: "sheet-primary", ...(failing == null ? { plain: true as const } : {}) };
-      if (!sheet.allowEmpty && count === 0) why = sheet.options.length === 0 ? "No character can be chosen." : options.surface === "panel" ? "Choose at least one above." : "Tap at least one glowing card.";
+      primary = { label, action: { kind: "intent", intent: multiIntent(sheet, choice.ids) }, arm: count === 0 || failing != null, armed: failing ?? w.dockNobodyCommitted, testID: "sheet-primary", ...(failing == null ? { plain: true as const } : {}) };
+      if (!sheet.allowEmpty && count === 0) why = sheet.options.length === 0 ? w.dockNoCharacter : options.surface === "panel" ? w.dockPickAboveMany : w.dockPickGlowMany;
       if (sheet.alternative) secondary.push(alternativeButton(sheet.alternative));
       break;
     }
     case "distribute": {
       const purpose = sheet.purpose;
       const paid = purpose.kind === "trigger" && purpose.cancels === true;
-      const label = purpose.kind === "archery" ? "Assign" : purpose.kind === "play" ? "Play" : paid ? "Pay" : "Use";
+      const label = purpose.kind === "archery" ? w.dockAssign : purpose.kind === "play" ? w.dockPlay : paid ? w.dockPay : w.dockUse;
       const action: DockAction = { kind: "intent", intent: distributeIntent(sheet, choice.shares) };
       primary = sheet.caution ? { label, action, arm: true, armed: sheet.caution, testID: "sheet-primary" } : { label, action, arm: false, testID: "sheet-primary" };
-      if (!sharesReady(choice.shares, sheet.total, sheet.exact)) why = sheet.options.length === 0 ? "Nothing can pay this." : `Assign all ${sheet.total} first.`;
-      if (choice.shares.length > 0) secondary.push({ label: "Clear", action: { kind: "clear" }, arm: false, testID: "sheet-clear" });
+      if (!sharesReady(choice.shares, sheet.total, sheet.exact)) why = sheet.options.length === 0 ? w.dockNothingPays : w.dockAssignAll({ total: sheet.total });
+      if (choice.shares.length > 0) secondary.push({ label: w.dockClear, action: { kind: "clear" }, arm: false, testID: "sheet-clear" });
       break;
     }
     case "trigger": {
@@ -363,16 +375,16 @@ export function dockFor(
         const purpose = { kind: "trigger" as const, cardId: item.cardId, effectId: item.effectId, ...(item.cancels ? { cancels: true as const } : {}) };
         const action: DockAction = item.pay ? { kind: "open", sheet: paySheet(table.game, table.names, item.pay, purpose) } : { kind: "intent", intent };
         // An ability that can lose the game asks twice, with the loss named (item.caution). A paid cancel says what the tap does ("prevent", pay.ts).
-        const use = item.cancels ? "Pay to prevent" : "Use";
+        const use = item.cancels ? w.dockPayPrevent : w.dockUse;
         primary = item.caution ? { label: use, action, arm: true, armed: item.caution, testID: "sheet-primary" } : { label: use, action, arm: false, testID: "sheet-primary" };
-        if (sheet.pass) secondary.push(PASS(sheet.pass, "sheet-pass", sheet.passCaution ?? `Tap again: ${sheet.pass.toLowerCase()} without it`));
+        if (sheet.pass) secondary.push(PASS(sheet.pass, "sheet-pass", sheet.passCaution ?? w.dockPassWithout({ pass: sheet.pass })));
         // A free Response may be set to Always: the table then uses it whenever it is offered (a standing answer).
-        if (!item.pay && !item.caution && options.free?.has(item.effectId)) secondary.push({ label: "Always use", action: { kind: "alwaysUse", effectId: item.effectId, intent }, arm: true, armed: "Tap again: use it now and every time", testID: "sheet-always" });
+        if (!item.pay && !item.caution && options.free?.has(item.effectId)) secondary.push({ label: w.dockAlwaysUse, action: { kind: "alwaysUse", effectId: item.effectId, intent }, arm: true, armed: w.dockAlwaysArmed, testID: "sheet-always" });
       } else if (sheet.pass) {
         // Nothing picked: the window's own Pass is the one filled button, in the same place.
-        primary = PASS(sheet.pass, "sheet-pass", sheet.passCaution ?? "Tap again: nothing is used");
+        primary = PASS(sheet.pass, "sheet-pass", sheet.passCaution ?? w.dockNothingUsed);
       } else if (sheet.options.length > 0) {
-        primary = { label: "Use", action: { kind: "clear" }, arm: false, testID: "sheet-primary" };
+        primary = { label: w.dockUse, action: { kind: "clear" }, arm: false, testID: "sheet-primary" };
         why = pickWords;
       }
       break;
@@ -380,10 +392,10 @@ export function dockFor(
     case "window": {
       const count = choice.ids.length;
       if (sheet.commit && count > 0) {
-        primary = { label: `Commit ${count}`, action: { kind: "intent", intent: { type: "Commit", cardIds: [...choice.ids] } }, arm: false, testID: "table-commit" };
+        primary = { label: w.dockCommitN({ count }), action: { kind: "intent", intent: { type: "Commit", cardIds: [...choice.ids] } }, arm: false, testID: "table-commit" };
       } else if (sheet.mustCommit != null) {
         // A hero must commit (A Fell Dread): Pass is not legal, so the primary waits for a pick and says who.
-        primary = { label: "Commit", action: { kind: "clear" }, arm: false, testID: "table-commit" };
+        primary = { label: w.dockCommit, action: { kind: "clear" }, arm: false, testID: "table-commit" };
         why = sheet.mustCommit;
       } else if (sheet.pass != null && sheet.armed != null) {
         // Nothing picked: Pass is the filled button. In the commit window it sends no one on the quest.
@@ -391,15 +403,15 @@ export function dockFor(
         const pass: DockButton = { ...PASS(sheet.pass, "table-pass", sheet.armed), plain: true };
         primary = sheet.passReach ? { ...pass, reach: sheet.passReach } : pass;
       }
-      if (options.stopPass && count === 0) secondary.push({ label: `Skip to ${options.stopWord ?? "the next pause"}`, action: { kind: "passToStop" }, arm: true, armed: options.stopPass, testID: "table-pass-to-stop", reach: "run", plain: true });
+      if (options.stopPass && count === 0) secondary.push({ label: options.stopWord ? w.dockSkipTo({ word: options.stopWord }) : w.dockSkipNext, action: { kind: "passToStop" }, arm: true, armed: options.stopPass, testID: "table-pass-to-stop", reach: "run", plain: true });
       break;
     }
     case "outcome":
       primary = { label: sheet.action, action: { kind: "outcome" }, arm: false, testID: "sheet-outcome" };
       break;
   }
-  if (options.passLegal && !sheetSendsPass(sheet) && !options.overlay) secondary.push(PASS("Pass", "sheet-pass-window", "Tap again to pass"));
-  if (options.overlay) secondary.push({ label: "Cancel", action: { kind: "close" }, arm: false, testID: "sheet-cancel" });
+  if (options.passLegal && !sheetSendsPass(sheet) && !options.overlay) secondary.push(PASS(w.dockPass, "sheet-pass-window", w.dockPassArmed));
+  if (options.overlay) secondary.push({ label: w.dockCloseSheet, action: { kind: "close" }, arm: false, testID: "sheet-cancel" });
   const single = options.single ?? false;
   if (!single) return { primary, why, secondary, single };
   const once = (button: DockButton): DockButton => ({ ...button, arm: false });

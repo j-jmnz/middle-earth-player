@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { View } from "react-native";
 
 import { setOwnership, unownedCodes } from "../../catalog/collection";
-import { publisherName, setName, NOT_OFFICIAL_LINE } from "../data/fan-made";
+import { publisherName, setName } from "../data/fan-made";
 import { collectionSource } from "../data/source-view";
 import { BodyText, NavBar, Screen, ScreenTitle, Section, SourceControl, TextButton } from "../kit/chrome";
 import { CollectionChooser } from "../collection/chooser";
@@ -21,6 +21,7 @@ import { fanMadeOffered } from "../pool/offered";
 import { sunkSurface } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
+import { useWords } from "../../ui/words";
 import { useTableTokens } from "../../ui/use-table-tokens";
 
 function setCodes(rows: readonly CollectionRow[]): string[] {
@@ -38,6 +39,7 @@ function toggled(open: ReadonlySet<string>, id: string): ReadonlySet<string> {
 // opens another screen. A switch saves at once.
 export default function Collection() {
   const router = useRouter();
+  const w = useWords();
   const list = useListGutter("readable", 0);
   const scale = useUiScale();
   const t = useTableTokens();
@@ -52,8 +54,8 @@ export default function Collection() {
   const notOwnedList = useNotOwned();
   const notOwned = useMemo(() => new Set(notOwnedList), [notOwnedList]);
   const ownedCards = pool.length - useMemo(() => unownedCodes(pool, collectionPacks(), notOwned), [pool, notOwned]).size;
-  const officialRows = useMemo(() => collectionRows(collectionSets(), pool, new Map(packs.map((pack) => [pack.code, pack.name]))), [pool, packs]);
-  const fanRows = useMemo(() => fanMadeRows(fanMade.packs, fanMade.rows, { publisherName, setName, notOfficial: NOT_OFFICIAL_LINE }), [fanMade]);
+  const officialRows = useMemo(() => collectionRows(collectionSets(), pool, new Map(packs.map((pack) => [pack.code, pack.name])), w), [pool, packs, w]);
+  const fanRows = useMemo(() => fanMadeRows(fanMade.packs, fanMade.rows, { publisherName, setName, notOfficial: w.notOfficialLine }, w), [fanMade, w]);
   const rows = fan ? fanRows : officialRows;
   // Every pack code of a side's rows: All and None switch them, and a new collection with nothing owned starts with the official ones off.
   const officialEvery = useMemo(() => setCodes(officialRows), [officialRows]);
@@ -99,7 +101,7 @@ export default function Collection() {
         <OwnedRow
           testID={`collection-${entry.id}`}
           label={entry.label}
-          detail={entryLine(entry, ownership, shownOff)}
+          detail={entryLine(entry, ownership, shownOff, w)}
           ownership={ownership}
           packs={entry.packs}
           notOwned={shownOff}
@@ -115,10 +117,10 @@ export default function Collection() {
   const head = (
     <View className="px-6 pb-1" style={pad}>
       <View className="pt-1">
-        <ScreenTitle>Collection</ScreenTitle>
+        <ScreenTitle>{w.coTitle}</ScreenTitle>
       </View>
       <BodyText tone="muted" className="mt-1">
-        {fan ? "Turn on the fan-made sets you play to add them to the deck builder and picture downloads." : "Turn on what you own, and the card pool and deck builder show only those cards."}
+        {fan ? w.coIntroFan : w.coIntro}
       </BodyText>
       <CollectionChooser every={officialEvery} />
       {sourced ? (
@@ -128,11 +130,11 @@ export default function Collection() {
       ) : null}
       <View className="mt-3 flex-row items-center justify-between">
         <Text testID="collection-tally" className="shrink text-label text-muted">
-          {fan ? fanMadeTally(fanOnCount, fanMade.packs.length) : collectionTally(ownedCards, pool.length)}
+          {fan ? fanMadeTally(fanOnCount, fanMade.packs.length, w) : collectionTally(ownedCards, pool.length, w)}
         </Text>
         <View className="flex-row">
-          <TextButton testID="collection-all" label="All" tone="accent" small accessibilityLabel={fan ? "Turn on every fan-made set" : "Own everything"} onPress={() => (fan ? switchSets(every, true) : collectionStore.getState().ownAll())} />
-          <TextButton testID="collection-none" label="None" tone="accent" small accessibilityLabel={fan ? "Turn off every fan-made set" : "Own nothing"} onPress={() => (fan ? switchSets(every, false) : collectionStore.getState().ownNone(every))} />
+          <TextButton testID="collection-all" label={w.coAll} tone="accent" small accessibilityLabel={fan ? w.coAllSets : w.coOwnAll} onPress={() => (fan ? switchSets(every, true) : collectionStore.getState().ownAll())} />
+          <TextButton testID="collection-none" label={w.coNone} tone="accent" small accessibilityLabel={fan ? w.coNoSets : w.coOwnNone} onPress={() => (fan ? switchSets(every, false) : collectionStore.getState().ownNone(every))} />
         </View>
       </View>
       {/* The share of the pool owned, drawn; the tally says it in words. */}
@@ -145,7 +147,7 @@ export default function Collection() {
   return (
     <Screen scene="calm" inset={false}>
       <View className="px-6">
-        <NavBar backLabel="Cards" backTestID="collection-back" onBack={() => goBack(router, "/cards")} />
+        <NavBar backLabel={w.tabCards} backTestID="collection-back" onBack={() => goBack(router, "/cards")} />
       </View>
       <View className="min-h-0 flex-1" onLayout={list.onLayout}>
         <FlashList

@@ -42,6 +42,9 @@ function baseCommit(asked: string | null): { sha: string } | { skip: string } {
 type Platform = "android" | "ios";
 const PLATFORMS: readonly Platform[] = ["android", "ios"];
 
+// A string only @formatjs/intl-pluralrules holds.
+const PLURAL_POLYFILL_MARK = "pluralrules must be initialized";
+
 function exportBundle(log: Log, platform: Platform, tree: string, out: string): void {
   const cli = createRequire(path.join(ROOT, "package.json")).resolve("expo/bin/cli");
   const started = performance.now();
@@ -167,6 +170,10 @@ async function main(log: Log): Promise<void> {
       exportBundle(log, platform, ROOT, headOut);
       const baseText = normalise(bundleOf(platform, baseOut), tree);
       const headText = normalise(bundleOf(platform, headOut), ROOT);
+      // The phone's Hermes has no Intl.PluralRules: the bundle holds the polyfill the menu words install (src/ui/words/plural-rules.native.ts), or the first plural message throws. A module's path is not in the bundle; an error message of the polyfill is.
+      if (!headText.includes(PLURAL_POLYFILL_MARK)) {
+        throw new Error(`the ${platform} bundle holds no @formatjs/intl-pluralrules: an import of src/ui/words/plural-rules names its extension (scripts/checks/native-imports.test.ts)`);
+      }
       if (baseText === headText) {
         log.info(`IDENTICAL: the ${platform} bundle matches the one at ${base.sha.slice(0, 9)} (${bytes(headText.length)}, ${modulesOf(headText).length} modules)`);
         continue;

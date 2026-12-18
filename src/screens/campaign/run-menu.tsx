@@ -9,6 +9,7 @@ import { useFocusRing } from "../../ui/focus-ring";
 import { PopoverFrame, PopoverRow, POPOVER_PAD, POPOVER_ROW, type PopoverRowItem, type PressableRef } from "../../ui/popover-frame";
 import { touch, useUiScale } from "../../ui/ui-scale";
 import { usePalette } from "../kit/palette-hook";
+import { useWords, wordsNow, type Words } from "../../ui/words";
 import { placeOf, type Frame } from "./run-menu-place";
 
 export type { Frame };
@@ -47,6 +48,7 @@ function Dots({ color, s }: { color: string; s: number }) {
 export function RunMoreButton({ testID, label, expanded, onOpen }: { testID: string; label: string; expanded: boolean; onOpen: (anchor: Frame) => void }) {
   const palette = usePalette();
   const s = useUiScale();
+  const w = useWords();
   const ring = useFocusRing();
   const self = useRef<ComponentRef<typeof Pressable>>(null);
   const size = touch(s, 44);
@@ -58,7 +60,7 @@ export function RunMoreButton({ testID, label, expanded, onOpen }: { testID: str
       collapsable={false}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityHint="Opens a menu with Archive"
+      accessibilityHint={w.runMenuHint}
       accessibilityState={{ expanded }}
       onPress={() => self.current?.measureInWindow((x, y, width, height) => onOpen({ x, y, width, height }))}
       style={{ width: size, height: size }}
@@ -78,6 +80,7 @@ export function RunMoreButton({ testID, label, expanded, onOpen }: { testID: str
  */
 export function RunMenu({ menu, idPrefix }: { menu: RunMenuState; idPrefix: string }) {
   const s = useUiScale();
+  const w = useWords();
   const layer = useRef<ComponentRef<typeof View>>(null);
   const [frame, setFrame] = useState<Frame | null>(null);
   const first = useRef<PressableRef>(null);
@@ -104,7 +107,7 @@ export function RunMenu({ menu, idPrefix }: { menu: RunMenuState; idPrefix: stri
         width={WIDTH * s}
         origin={place.top == null ? "100% 100%" : "100% 0%"}
         ids={{ layer: `${idPrefix}-menu-layer`, scrim: `${idPrefix}-menu-scrim`, popover: `${idPrefix}-menu` }}
-        closeLabel="Close the menu"
+        closeLabel={w.runMenuClose}
         focusRef={first}
         onClose={close}
       >
@@ -130,9 +133,9 @@ function measure(layer: RefObject<ComponentRef<typeof View> | null>, set: (frame
 }
 
 /** A run's menu rows: its open action under `openLabel`, then Archive under `archiveLabel`. Test ids follow the row's (`<rowId>-open`, `<rowId>-archive`). */
-export function runMenuItems(rowId: string, name: string, open: { label: string; onPress: () => void }, archive: { label: string; onPress: () => void }): RunMenuItem[] {
+export function runMenuItems(rowId: string, name: string, open: { label: string; onPress: () => void }, archive: { label: string; onPress: () => void }, w: Words = wordsNow()): RunMenuItem[] {
   return [
     { testID: `${rowId}-open`, label: open.label, accessibilityLabel: `${open.label}, ${name}`, onPress: open.onPress },
-    { testID: `${rowId}-archive`, label: archive.label, accessibilityLabel: `${archive.label}, ${name}`, accessibilityHint: "Moves it to History. Restore brings it back.", onPress: archive.onPress },
+    { testID: `${rowId}-archive`, label: archive.label, accessibilityLabel: `${archive.label}, ${name}`, accessibilityHint: w.runArchiveHint, onPress: archive.onPress },
   ];
 }

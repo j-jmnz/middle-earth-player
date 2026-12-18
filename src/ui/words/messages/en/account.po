@@ -1,0 +1,460 @@
+# The Online save and Account sections' words in English (docs/architecture.md, Accounts): the rows, the sign-in lines, the sentences after a call and
+# what a refused call says. A `place` is "this device" or "this computer" in the language of the table (account/words.ts, `placeIn`).
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "acctTitle"
+msgstr "Online save"
+
+#. js-lingui-explicit-id
+msgid "acctSignedOutLine"
+msgstr "Sign in to keep one copy of your saves online and move them to another device."
+
+#. js-lingui-explicit-id
+msgid "acctPrivacyLine"
+msgstr "The server keeps that copy and the id that Google or Discord gives it. It keeps no email, no name and no picture."
+
+#. js-lingui-explicit-id
+msgid "acctEndedLine"
+msgstr "Your session ended. Sign in again to use the online save."
+
+#. values: provider: string
+#. js-lingui-explicit-id
+msgid "acctSignInWith"
+msgstr "Sign in with {provider}"
+
+#. values: provider: string
+#. js-lingui-explicit-id
+msgid "acctAddProvider"
+msgstr "Add {provider}"
+
+#. js-lingui-explicit-id
+msgid "acctSignOut"
+msgstr "Sign out"
+
+#. values: place: string
+#. js-lingui-explicit-id
+msgid "acctSignOutDetail"
+msgstr "Your saves stay on {place}"
+
+#. js-lingui-explicit-id
+msgid "acctAccountTitle"
+msgstr "Account"
+
+#. js-lingui-explicit-id
+msgid "acctDelete"
+msgstr "Delete account and online save"
+
+#. values: place: string
+#. js-lingui-explicit-id
+msgid "acctDeleteAsk"
+msgstr "This deletes your account and the online save. The saves on {place} stay. You cannot undo it."
+
+#. js-lingui-explicit-id
+msgid "acctDeleteConfirm"
+msgstr "Delete everything online"
+
+#. js-lingui-explicit-id
+msgid "acctAutoLabel"
+msgstr "Upload automatically"
+
+#. values: place: string
+#. js-lingui-explicit-id
+msgid "acctAutoHelpWeb"
+msgstr "When the app or this page opens. It never changes the saves on {place}."
+
+#. values: place: string
+#. js-lingui-explicit-id
+msgid "acctAutoHelpApp"
+msgstr "When you leave the app. It never changes the saves on {place}."
+
+#. js-lingui-explicit-id
+msgid "acctCancel"
+msgstr "Cancel"
+
+#. values: provider: string
+#. js-lingui-explicit-id
+msgid "acctSigningIn"
+msgstr "Signing in with {provider}. Finish in the browser."
+
+#. values: provider: string
+#. js-lingui-explicit-id
+msgid "acctAdding"
+msgstr "Adding {provider}. Finish in the browser."
+
+#. The code the desktop app's player types.
+#. js-lingui-explicit-id
+msgid "acctCodeLabel"
+msgstr "Code from the page"
+
+#. values: provider: string
+#. js-lingui-explicit-id
+msgid "acctCodeWaitingSignIn"
+msgstr "Sign in with {provider} in your browser, then type the code it shows."
+
+#. values: provider: string
+#. js-lingui-explicit-id
+msgid "acctCodeWaitingAdd"
+msgstr "Add {provider} in your browser, then type the code it shows."
+
+#. js-lingui-explicit-id
+msgid "acctCodeButton"
+msgstr "Finish signing in"
+
+#. js-lingui-explicit-id
+msgid "acctCodePlaceholder"
+msgstr "Code"
+
+#. The two sides and the lines about them. `from` is one of the four `acctFrom` lines; `time` is the device's own time.
+#. js-lingui-explicit-id
+msgid "acctFromPhone"
+msgstr "from the phone app"
+
+#. js-lingui-explicit-id
+msgid "acctFromWeb"
+msgstr "from the web app"
+
+#. js-lingui-explicit-id
+msgid "acctFromDesktop"
+msgstr "from the desktop app"
+
+#. js-lingui-explicit-id
+msgid "acctFromOther"
+msgstr "from another device"
+
+#. js-lingui-explicit-id
+msgid "acctNoChanges"
+msgstr "No changes yet"
+
+#. values: place: string, time: string
+#. js-lingui-explicit-id
+msgid "acctDeviceLine"
+msgstr "{place}: {time}"
+
+#. values: time: string, from: string
+#. js-lingui-explicit-id
+msgid "acctOnlineLine"
+msgstr "Online: {time}, {from}"
+
+#. js-lingui-explicit-id
+msgid "acctOnlineNothing"
+msgstr "Online: nothing yet"
+
+#. values: place: string, time: string
+#. js-lingui-explicit-id
+msgid "acctUploadedLine"
+msgstr "Last upload from {place}: {time}"
+
+#. js-lingui-explicit-id
+msgid "acctOnlineName"
+msgstr "Online"
+
+#. js-lingui-explicit-id
+msgid "acctNothingYet"
+msgstr "Nothing yet"
+
+#. js-lingui-explicit-id
+msgid "acctToday"
+msgstr "Today"
+
+#. js-lingui-explicit-id
+msgid "acctLatest"
+msgstr "Latest"
+
+#. js-lingui-explicit-id
+msgid "acctChecking"
+msgstr "Checking the online save."
+
+#. js-lingui-explicit-id
+msgid "acctCheckAgain"
+msgstr "Check again"
+
+#. js-lingui-explicit-id
+msgid "acctReplace"
+msgstr "Replace"
+
+#. values: time: string, from: string
+#. js-lingui-explicit-id
+msgid "acctWhenFrom"
+msgstr "{time}, {from}"
+
+#. The five states: the line that says why, the two actions and the questions before a replace. `place` capitalised where it starts a sentence.
+#. values: place: string
+#. js-lingui-explicit-id
+msgid "acctUploadLabel"
+msgstr "Upload {place}'s saves"
+
+#. js-lingui-explicit-id
+msgid "acctGetLabel"
+msgstr "Get the online save"
+
+#. values: place: string
+#. js-lingui-explicit-id
+msgid "acctGetAsk"
+msgstr "This replaces everything on {place}, settings included, with the online save."
+
+#. values: place: string, placeCap: string
+#. js-lingui-explicit-id
+msgid "acctGetAskLater"
+msgstr "This replaces everything on {place}, settings included, with the online save. {placeCap} changed later."
+
+#. values: place: string
+#. js-lingui-explicit-id
+msgid "acctUploadAsk"
+msgstr "This replaces the online save with the saves on {place}."
+
+#. values: place: string
+#. js-lingui-explicit-id
+msgid "acctUploadAskLater"
+msgstr "This replaces the online save with the saves on {place}. The online save changed later."
+
+#. values: provider: string, add: string
+#. js-lingui-explicit-id
+msgid "acctOtherProvider"
+msgstr "If you used {provider} before, tap {add}. It joins the two accounts."
+
+#. values: place: string
+#. js-lingui-explicit-id
+msgid "acctNoSavesToUpload"
+msgstr "There are no saves on {place} to upload. Play a game first."
+
+#. js-lingui-explicit-id
+msgid "acctStateSame"
+msgstr "Both are the same."
+
+#. values: placeCap: string
+#. js-lingui-explicit-id
+msgid "acctStateDevice"
+msgstr "{placeCap} changed since the last sync."
+
+#. values: place: string
+#. js-lingui-explicit-id
+msgid "acctStateOnlineEmpty"
+msgstr "There are no saves on {place}. Get the online save to play it here."
+
+#. values: place: string
+#. js-lingui-explicit-id
+msgid "acctStateOnline"
+msgstr "The online save changed since {place} last synced."
+
+#. js-lingui-explicit-id
+msgid "acctStateNoneHasSaves"
+msgstr "Upload to put a copy of your saves online."
+
+#. values: placeCap: string
+#. js-lingui-explicit-id
+msgid "acctStateBothDevice"
+msgstr "Both changed since the last sync. {placeCap} changed later."
+
+#. js-lingui-explicit-id
+msgid "acctStateBothOnline"
+msgstr "Both changed since the last sync. The online save changed later."
+
+#. Two accounts met.
+#. js-lingui-explicit-id
+msgid "acctJoinTitle"
+msgstr "That sign-in already has an online save"
+
+#. values: provider: string
+#. js-lingui-explicit-id
+msgid "acctJoinLine"
+msgstr "This {provider} sign-in already has its own account. Choose which online save to keep. The other one is deleted."
+
+#. values: names: string, what: string
+#. js-lingui-explicit-id
+msgid "acctJoinSide"
+msgstr "Your {names} account: {what}"
+
+#. js-lingui-explicit-id
+msgid "acctJoinNothing"
+msgstr "nothing online"
+
+#. values: names: string
+#. js-lingui-explicit-id
+msgid "acctJoinName"
+msgstr "Your {names} account"
+
+#. values: names: string
+#. js-lingui-explicit-id
+msgid "acctKeepSave"
+msgstr "Keep the {names} save"
+
+#. values: names: string
+#. js-lingui-explicit-id
+msgid "acctJoinAskDeletes"
+msgstr "This deletes the online save of your {names} account. You cannot undo it."
+
+#. values: names: string
+#. js-lingui-explicit-id
+msgid "acctJoinAskJoins"
+msgstr "This joins your {names} account into this one. It has no online save. You cannot undo it."
+
+#. js-lingui-explicit-id
+msgid "acctJoinConfirm"
+msgstr "Delete it and join"
+
+#. The sentences after a call.
+#. js-lingui-explicit-id
+msgid "acctSignedIn"
+msgstr "You are signed in."
+
+#. js-lingui-explicit-id
+msgid "acctSignedOut"
+msgstr "You are signed out. Your saves and the online save are as they were."
+
+#. js-lingui-explicit-id
+msgid "acctDeleted"
+msgstr "The account and the online save are deleted."
+
+#. values: provider: string
+#. js-lingui-explicit-id
+msgid "acctProviderAdded"
+msgstr "{provider} is added to your account."
+
+#. values: provider: string
+#. js-lingui-explicit-id
+msgid "acctProviderTaken"
+msgstr "Your account has a different {provider} sign-in already. An account has one sign-in of each kind."
+
+#. js-lingui-explicit-id
+msgid "acctJoined"
+msgstr "The accounts are joined."
+
+#. js-lingui-explicit-id
+msgid "acctUploaded"
+msgstr "Your saves are online."
+
+#. js-lingui-explicit-id
+msgid "acctRestored"
+msgstr "Restored from the online save. The app is starting again."
+
+#. js-lingui-explicit-id
+msgid "acctNoSignInWaiting"
+msgstr "No sign-in is waiting. Start it again."
+
+#. js-lingui-explicit-id
+msgid "acctWrongCode"
+msgstr "That code did not work. Check it and try again, or start the sign-in again."
+
+#. js-lingui-explicit-id
+msgid "acctSignInCancelled"
+msgstr "The sign-in was cancelled."
+
+#. js-lingui-explicit-id
+msgid "acctConflict"
+msgstr "The online save changed since the last sync. Choose which one to keep."
+
+#. values: reason: string
+#. js-lingui-explicit-id
+msgid "acctReadFailed"
+msgstr "The app could not check the online save. {reason}"
+
+#. js-lingui-explicit-id
+msgid "acctChangedAgain"
+msgstr "The online save changed again while you were deciding. Nothing was changed. The page shows it now. Choose again."
+
+#. js-lingui-explicit-id
+msgid "acctAsksNext"
+msgstr "The online save asks before the next sync."
+
+#. js-lingui-explicit-id
+msgid "acctNotAsked"
+msgstr "The app did not ask you first, so nothing was changed."
+
+#. What a refused call says.
+#. js-lingui-explicit-id
+msgid "acctRefuseOffline"
+msgstr "The account server cannot be reached. Check your connection and try again."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseTimeout"
+msgstr "The account server took too long to answer. Try again."
+
+#. values: minutes: number
+#. js-lingui-explicit-id
+msgid "acctRefuseRateLimitedMin"
+msgstr "You did that too often. Try again in {minutes} min."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseRateLimited"
+msgstr "You did that too often. Try again later."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseTooLarge"
+msgstr "Your saves are too large for the online save."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNotABackup"
+msgstr "The server refused the file because it is not a backup."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNotFound"
+msgstr "The account server has no such thing. Sign in again."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseUnavailable"
+msgstr "The account server cannot do that now. Try again later."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseForbidden"
+msgstr "The account server does not allow this app to call it."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseBadRequest"
+msgstr "The account server did not accept the request. Update the app and try again."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseBadAnswer"
+msgstr "The account server sent an answer the app cannot read. Try again later."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNoName"
+msgstr "Pick a display name first."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseTableFull"
+msgstr "This table is full."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNoSpectators"
+msgstr "This table does not take spectators."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNameTaken"
+msgstr "Another player has that name, or one that looks like it. Pick another."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNameTooSoon"
+msgstr "You changed your name a short time ago. Try again later."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseRoomLimit"
+msgstr "You have too many open tables. Close one first."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNoDiscord"
+msgstr "This player did not sign in with Discord."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseCannotRemind"
+msgstr "This player cannot get reminders."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseRemindTooSoon"
+msgstr "You reminded this player not long ago."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseDmsClosed"
+msgstr "The bot cannot send this player a message."
+
+#. values: contact: string
+#. js-lingui-explicit-id
+msgid "acctRefuseBanned"
+msgstr "You cannot play online with this account. A person made this decision. To ask for a review, write to {contact}."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseFailed"
+msgstr "The account server failed. Try again."

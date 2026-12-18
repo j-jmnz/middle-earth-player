@@ -7,6 +7,7 @@ import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import { writeBooklet, type BookletRow } from "../data/campaign-store";
 import { BOOKLET_DIRECTORY, bookletPath } from "./books";
 import { bundledBooklets } from "./bundled-map";
+import { wordsNow } from "../../ui/words";
 
 export type ImportResult = { ok: true; row: BookletRow } | { ok: false; reason: "cancelled" | "notPdf" | "unavailable" | "failed"; message: string };
 
@@ -46,7 +47,7 @@ async function storeBooklet<TRun>(user: BaseSQLiteDatabase<"sync", TRun>, id: st
       partial.delete();
       // The native reason (the exception, the size, the first bytes) is kept so a report says why.
       const detail = error instanceof Error ? ` ${error.message}` : "";
-      return { ok: false, reason: "notPdf", message: `That file is not a PDF this phone can open.${detail}` };
+      return { ok: false, reason: "notPdf", message: wordsNow().rdPhoneCannot({ detail }) };
     }
 
     // The stored book stays where it is until the new file has its digest and the row is written. The old book moves
@@ -79,7 +80,7 @@ async function storeBooklet<TRun>(user: BaseSQLiteDatabase<"sync", TRun>, id: st
       throw error;
     }
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "The booklet could not be stored.";
+    const message = error instanceof Error ? error.message : wordsNow().rdNotStored;
     return { ok: false, reason: "failed", message };
   } finally {
     if (partial?.exists) partial.delete();
@@ -109,12 +110,12 @@ export function installBundledBooklet<TRun>(user: BaseSQLiteDatabase<"sync", TRu
 
 async function installFromAsset<TRun>(user: BaseSQLiteDatabase<"sync", TRun>, id: string): Promise<ImportResult> {
   const bundled = bundledBooklets[id];
-  if (!bundled) return { ok: false, reason: "unavailable", message: "This version doesn't include that booklet." };
+  if (!bundled) return { ok: false, reason: "unavailable", message: wordsNow().rdNotIncluded };
   const asset = Asset.fromModule(bundled.moduleId);
   let resolved: File | null = null;
   try {
     await asset.downloadAsync();
-    if (!asset.localUri) return { ok: false, reason: "failed", message: "The bundled booklet could not be read." };
+    if (!asset.localUri) return { ok: false, reason: "failed", message: wordsNow().rdBundledUnread };
     resolved = new File(asset.localUri);
     // The bytes must be the pinned PDF before the platform reader sees them; a short or changed copy says so here.
     const size = resolved.size ?? 0;
@@ -123,7 +124,7 @@ async function installFromAsset<TRun>(user: BaseSQLiteDatabase<"sync", TRun>, id
     if (digest !== bundled.sha256) return { ok: false, reason: "failed", message: `The bundled booklet does not match its pin (sha256 ${digest}).` };
     return await storeBooklet(user, id, resolved, bundled.filename, size);
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "The bundled booklet could not be stored.";
+    const message = error instanceof Error ? error.message : wordsNow().rdBundledNotStored;
     return { ok: false, reason: "failed", message };
   } finally {
     // Android resolves the asset to a copy in the cache; the stored book is the only copy kept. iOS reads it in place.
@@ -142,11 +143,11 @@ export async function importBooklet<TRun>(user: BaseSQLiteDatabase<"sync", TRun>
   try {
     const result = await DocumentPicker.getDocumentAsync({ type: "application/pdf", copyToCacheDirectory: true, multiple: false });
     const asset = result.canceled ? null : (result.assets[0] ?? null);
-    if (!asset) return { ok: false, reason: "cancelled", message: "No file was picked." };
+    if (!asset) return { ok: false, reason: "cancelled", message: wordsNow().rdNoFile };
     picked = new File(asset.uri);
     return await storeBooklet(user, id, picked, asset.name, asset.size ?? null);
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "The booklet could not be stored.";
+    const message = error instanceof Error ? error.message : wordsNow().rdNotStored;
     return { ok: false, reason: "failed", message };
   } finally {
     if (picked?.exists) picked.delete();

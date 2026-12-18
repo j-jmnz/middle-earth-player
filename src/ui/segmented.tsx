@@ -1,7 +1,7 @@
 // The segmented switch (docs/design-system.md, Components): two to four words in a tonal capsule track with no edge, a word optionally
 // led by a game icon. It lives in src/play, in the table tokens, because the table's settings panel uses it too and src/play cannot
 // import src/screens; chrome-buttons.tsx re-exports it.
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
 import { useFocusRing } from "./focus-ring.ts";
@@ -56,6 +56,14 @@ export function Segmented<T extends string>({
   const thumb = (compact ? 32 : 38) * s;
   const pad = (compact ? 2 : 3) * s;
   const slop = touchSlop(s, thumb);
+  // A stretched track of four words that no longer fit one line wraps 2 + 2, each option half the track, never 3 + 1 with a lone thumb
+  // three times as wide. The widest each word has been seen (its one-line width) is kept per word set, then compared with the track.
+  const setKey = options.join("|") + (words == null ? "" : Object.values(words).join("|"));
+  const [seen, setSeen] = useState<{ key: string; text: Record<string, number>; track: number }>({ key: setKey, text: {}, track: 0 });
+  const measured = seen.key === setKey ? seen : { key: setKey, text: {}, track: 0 };
+  const quad = stretch && options.length === 4;
+  const natural = options.reduce((sum, option) => sum + (measured.text[option] ?? 0) + 24 * s, 0);
+  const halves = quad && measured.track > 0 && natural > measured.track - 2 * pad;
   // The capsule radii are drawn in the style, not the `rounded-control` class: on Android the selected thumb lost the class's radius when
   // its fill changed on a pick and was drawn square (user report, 2026-11-01), so both corners are computed from their heights here.
   return (
@@ -65,6 +73,10 @@ export function Segmented<T extends string>({
       className={`flex-row ${stretch ? "" : "self-start"}`}
       // A stretched track whose words no longer fit one line (four words at Extra large, or at the phone's larger text sizes) wraps its
       // options onto a second line, so none is cut or pushed off the screen.
+      onLayout={quad ? (event) => {
+        const track = Math.floor(event.nativeEvent.layout.width);
+        setSeen((prev) => (prev.key === setKey ? (prev.track === track ? prev : { ...prev, track }) : { key: setKey, text: {}, track }));
+      } : undefined}
       style={{ padding: pad, flexWrap: stretch ? "wrap" : "nowrap", borderRadius: thumb / 2 + pad, ...sunkSurface(t) }}
     >
       {options.map((option) => (
@@ -77,6 +89,11 @@ export function Segmented<T extends string>({
           glyph={glyphs?.[option]}
           selected={option === value}
           stretch={stretch}
+          half={halves}
+          onText={quad ? (width) => setSeen((prev) => {
+            const base = prev.key === setKey ? prev : { key: setKey, text: {}, track: prev.track };
+            return (base.text[option] ?? 0) >= width ? base : { ...base, text: { ...base.text, [option]: width } };
+          }) : undefined}
           compact={compact}
           thumb={thumb}
           slop={slop}
@@ -91,7 +108,7 @@ export function Segmented<T extends string>({
 }
 
 // One option of the track. The focus ring (focus-ring.ts) is on a view around the thumb, whose own overflow would clip it.
-function SegmentOption({ testID, label, word, icon, glyph, selected, stretch, compact, thumb, slop, onPress }: { testID: string; label?: string; word: string; icon?: IconName; glyph?: (color: string) => ReactNode; selected: boolean; stretch: boolean; compact: boolean; thumb: number; slop: number; onPress: () => void }) {
+function SegmentOption({ testID, label, word, icon, glyph, selected, stretch, half, onText, compact, thumb, slop, onPress }: { testID: string; label?: string; word: string; icon?: IconName; glyph?: (color: string) => ReactNode; selected: boolean; stretch: boolean; half: boolean; onText?: (width: number) => void; compact: boolean; thumb: number; slop: number; onPress: () => void }) {
   const t = useTableTokens();
   const s = useUiScale();
   const ring = useFocusRing();
@@ -107,7 +124,7 @@ function SegmentOption({ testID, label, word, icon, glyph, selected, stretch, co
       hitSlop={{ top: slop, bottom: slop }}
       // Stretched, each option grows from its own width (a word with an icon needs more than a third of a 320 pt phone's track),
       // with tighter padding; a word never breaks, and a stretched track's option may take a second line (numberOfLines 2, centred) where a phrase such as Auto is wider than its share.
-      style={stretch ? { flexGrow: 1, flexBasis: "auto" } : undefined}
+      style={stretch ? (half ? { flexGrow: 1, flexShrink: 0, flexBasis: "50%" } : { flexGrow: 1, flexBasis: "auto" }) : undefined}
     >
       {/* The thumb and its pressed fill are on a view inside: NativeWind drops a style function on a Pressable that also has a className. */}
       {({ pressed }) => (
@@ -118,7 +135,7 @@ function SegmentOption({ testID, label, word, icon, glyph, selected, stretch, co
           >
             {icon ? <GameIcon name={icon} size={(compact ? 14 : 16) * s} tint={selected ? "threat" : "muted"} /> : null}
             {glyph ? glyph(selected ? t.bone : t.muted) : null}
-            {glyph ? null : <Text numberOfLines={stretch ? 2 : 1} className={`${stretch ? "text-center " : ""}${compact ? "text-label" : "text-body"} ${selected ? "font-semibold text-bone" : "text-muted"}`}>{word}</Text>}
+            {glyph ? null : <Text onLayout={onText ? (event) => onText(Math.ceil(event.nativeEvent.layout.width)) : undefined} numberOfLines={stretch ? 2 : 1} className={`${stretch ? "text-center " : ""}${compact ? "text-label" : "text-body"} ${selected ? "font-semibold text-bone" : "text-muted"}`}>{word}</Text>}
           </View>
         </View>
       )}

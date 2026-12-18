@@ -34,18 +34,15 @@ import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { Text } from "../../ui/text.tsx";
 import { Segmented } from "../../ui/segmented.tsx";
 import { announce } from "../../ui/announce.ts";
+import { useWords, wordsNow } from "../../ui/words/index.ts";
 import type { Side } from "./quest-advance.ts";
 
 // Opaque once the screen is up: at 90% the table's dock and rows showed through the column's words.
 const SCRIM = 1;
 
 const SIDES: readonly Side[] = ["A", "B"];
-const SIDE_WORDS: Record<Side, string> = { A: "Side A", B: "Side B" };
-const TURN_HINT = "Shows side B, the side the stage is played on";
 
 // Under options that are cards: a tap picks one and shows it large; a long press opens it in the card preview (Right-click on the web, click-words.ts).
-const READ_HINT = "Tap a card to choose it and see it large. Hold a card to read it.";
-const EARLIER_HINT = "Shows the stages before this one, side A and side B";
 
 // A screen this many points tall or less, at Medium, is short for the question's column.
 const SHORT = 440;
@@ -96,6 +93,7 @@ export function QuestAdvanceView({
   // Opens the stages defeated before this one (table-preview.ts earlierStageSides); null on the quest's first stage.
   onEarlier: (() => void) | null;
 }) {
+  const w = useWords();
   const screen = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const scale = useMotionScale();
@@ -157,7 +155,7 @@ export function QuestAdvanceView({
     setSettled(scale === 0);
     setSide("B");
     setTurned(true);
-    announce("Side B");
+    announce(wordsNow().sideB);
   };
   const ignore = () => undefined;
   // Both sides are drawn while the stage itself is shown (not a picked option's card).
@@ -247,8 +245,8 @@ export function QuestAdvanceView({
           ) : null}
           {(sideA || onEarlier) && !(asks && short) ? (
             <View className="mt-3 flex-row flex-wrap items-center self-start" style={{ gap: 8 * s }}>
-              {sideA ? <Segmented options={SIDES} value={side} onChange={setSide} testIDPrefix="quest-advance-side" accessibilityLabel="Card side" words={SIDE_WORDS} compact /> : null}
-              {onEarlier ? <SecondaryButton label="Earlier stages" testID="quest-advance-earlier" tone="bone" tight accessibilityHint={EARLIER_HINT} onPress={onEarlier} /> : null}
+              {sideA ? <Segmented options={SIDES} value={side} onChange={setSide} testIDPrefix="quest-advance-side" accessibilityLabel={w.a11yCardSide} words={{ A: w.sideA, B: w.sideB }} compact /> : null}
+              {onEarlier ? <SecondaryButton label={w.cpEarlierStages} testID="quest-advance-earlier" tone="bone" tight accessibilityHint={w.qaEarlierHint} onPress={onEarlier} /> : null}
             </View>
           ) : null}
           {asks && grid != null && pick != null ? (
@@ -283,9 +281,9 @@ export function QuestAdvanceView({
                   );
                 })}
                 {splits && short ? <Text testID="quest-advance-printed" className="mt-1 text-label text-muted">{printed}</Text> : null}
-                {short && reads ? <Text className="mt-1 text-label text-muted">{READ_HINT}</Text> : null}
+                {short && reads ? <Text className="mt-1 text-label text-muted">{w.qaReadHint}</Text> : null}
               </ScrollView>
-              {!short && reads ? <Text className="mt-1 text-label text-muted">{READ_HINT}</Text> : null}
+              {!short && reads ? <Text className="mt-1 text-label text-muted">{w.qaReadHint}</Text> : null}
               <View className="mt-2">
                 <DockButtons key={choice.resetKey} dock={choice.dock} picked={choice.picked} onButton={choice.onButton} />
               </View>
@@ -294,9 +292,9 @@ export function QuestAdvanceView({
             <View className="mt-4">
               {/* One button, so focus stays on it when Turn to side B becomes Begin, Continue or Progress; a tap during the turn does nothing. */}
               <PrimaryButton
-                label={turning ? "Turn to side B" : button.label}
+                label={turning ? w.advanceTurn : button.label}
                 testID={turning ? "quest-advance-turn" : "quest-advance-progress"}
-                accessibilityHint={turning ? TURN_HINT : button.hint}
+                accessibilityHint={turning ? w.qaTurnHint : button.hint}
                 onPress={turning ? turnOver : settled ? onProgress : ignore}
               />
             </View>

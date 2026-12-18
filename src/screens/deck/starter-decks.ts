@@ -6,9 +6,6 @@ import { decks } from "../data/user-schema";
 export const STEALTH_ID = "stealth-and-steadfastness";
 export const WISDOM_ID = "wisdom-and-wizardry";
 
-export const STARTER_NOTE =
-  "When both decks are used together, replace the three copies of Gandalf in Stealth and Steadfastness with three copies of Elrond.";
-
 const STARTER_PACKS = new Set(["Core", "RevCore", "TBR", "TRD"]);
 const SAGA_PACKS = new Set(["TBR", "TRD"]);
 

@@ -12,11 +12,13 @@ import { touchSlop, useUiScale } from "../../../ui/ui-scale.ts";
 import { useTableTokens } from "../../../ui/use-table-tokens.ts";
 import type { DockButton, DockReason } from "../table-choice.ts";
 import { REASON_PT } from "./fit.ts";
+import { useWords } from "../../../ui/words/index.ts";
 
 const DOT = 14;
 
 export function PauseReasonLine({ reason, onButton }: { reason: DockReason; onButton: (button: DockButton) => void }) {
   const t = useTableTokens();
+  const w = useWords();
   const s = useUiScale();
   const ring = useFocusRing();
   const { button } = reason;
@@ -29,7 +31,7 @@ export function PauseReasonLine({ reason, onButton }: { reason: DockReason; onBu
       {...ring.props}
       testID={button.testID}
       accessibilityRole="button"
-      accessibilityLabel={off ? "Your pause. Stop pausing at this step every round" : "Pause off. Pause at this step again"}
+      accessibilityLabel={off ? w.a11yYourPause : w.a11yPauseOff}
       hitSlop={{ top: slop, bottom: slop }}
       onPress={() => onButton(button)}
       style={{ minHeight: REASON_PT * s, justifyContent: "center", borderRadius: CONTROL_RADIUS, ...ring.style }}

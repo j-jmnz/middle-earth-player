@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { CARD_PHRASES, CHAT_PHRASES, ENEMY_PHRASES, SignalDataSchema } from "../../../campaign/online/protocol";
 import { CARD_PHRASE_IDS, CARD_PHRASE_WORDS, ENEMY_PHRASE_IDS } from "../../../play/words/online/signals";
-import { CHAT_PHRASE_WORDS } from "../chat/words";
+import { chatPhraseWords } from "../chat/words";
 
 describe("the fixed phrases", () => {
   it("are the same ids on the table and in the protocol", () => {
@@ -14,14 +14,14 @@ describe("the fixed phrases", () => {
 
   it("have words for every id, and no id has words twice", () => {
     expect(Object.keys(CARD_PHRASE_WORDS).sort()).toEqual([...CARD_PHRASES].sort());
-    expect(Object.keys(CHAT_PHRASE_WORDS).sort()).toEqual([...CHAT_PHRASES].sort());
+    expect(Object.keys(chatPhraseWords()).sort()).toEqual([...CHAT_PHRASES].sort());
     expect(new Set(Object.values(CARD_PHRASE_WORDS)).size).toBe(CARD_PHRASES.length);
-    expect(new Set(Object.values(CHAT_PHRASE_WORDS)).size).toBe(CHAT_PHRASES.length);
+    expect(new Set(Object.values(chatPhraseWords())).size).toBe(CHAT_PHRASES.length);
   });
 
   it("say what the plan says", () => {
     expect(CARD_PHRASE_WORDS).toEqual({ takeEnemy: "I take this enemy", canDefend: "I can defend this", needHelp: "I need help here", leaveIt: "Leave this one" });
-    expect(Object.values(CHAT_PHRASE_WORDS)).toEqual(["Good plan", "Wait", "I keep one to defend", "Your call", "Well played", "Thanks"]);
+    expect(Object.values(chatPhraseWords())).toEqual(["Good plan", "Wait", "I keep one to defend", "Your call", "Well played", "Thanks"]);
   });
 
   it("pass the room's schema as a signal on a card, and nothing else does", () => {

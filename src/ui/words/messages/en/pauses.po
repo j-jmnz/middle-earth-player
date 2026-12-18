@@ -1,0 +1,271 @@
+# The Pauses words in English (docs/design-system-table.md, Pauses and Always use): the panel's title and legend, the phases and the one-word names of
+# their steps, the four answers to how often the table pauses, the line the dock draws at a pause and the top bar's Pauses button.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "pausesTitle"
+msgstr "Pauses"
+
+#. values: round: number
+#. js-lingui-explicit-id
+msgid "pausesRound"
+msgstr "Round {round}"
+
+#. js-lingui-explicit-id
+msgid "pausesLegendPauses"
+msgstr "Pauses"
+
+#. js-lingui-explicit-id
+msgid "pausesLegendPasses"
+msgstr "Passes"
+
+#. js-lingui-explicit-id
+msgid "pausesLegendAsks"
+msgstr "Always asks"
+
+#. js-lingui-explicit-id
+msgid "phaseName.Resource"
+msgstr "Resource"
+
+#. js-lingui-explicit-id
+msgid "phaseName.Planning"
+msgstr "Planning"
+
+#. js-lingui-explicit-id
+msgid "phaseName.Quest"
+msgstr "Quest"
+
+#. js-lingui-explicit-id
+msgid "phaseName.Travel"
+msgstr "Travel"
+
+#. js-lingui-explicit-id
+msgid "phaseName.Encounter"
+msgstr "Encounter"
+
+#. js-lingui-explicit-id
+msgid "phaseName.Combat"
+msgstr "Combat"
+
+#. js-lingui-explicit-id
+msgid "phaseName.Refresh"
+msgstr "Refresh"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.resourceActions"
+msgstr "Start"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.plan"
+msgstr "Play"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.commit"
+msgstr "Commit"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.3.3"
+msgstr "Resolve"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.3.4"
+msgstr "End"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.4.2"
+msgstr "End"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.5.2"
+msgstr "Engage"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.5.3"
+msgstr "End"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.6.2"
+msgstr "Start"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.defense"
+msgstr "Defend"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.shadow"
+msgstr "Shadow"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.damage"
+msgstr "Damage"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.end"
+msgstr "After"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.strike"
+msgstr "Strike"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.7.4"
+msgstr "End"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.resourceActions"
+msgstr "Resource start"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.plan"
+msgstr "Play"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.commit"
+msgstr "Commit"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.3.3"
+msgstr "Resolve"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.3.4"
+msgstr "Quest end"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.4.2"
+msgstr "Travel end"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.5.2"
+msgstr "Engage"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.5.3"
+msgstr "Encounter end"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.6.2"
+msgstr "Combat start"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.defense"
+msgstr "Defend"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.shadow"
+msgstr "Shadow"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.damage"
+msgstr "Damage"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.end"
+msgstr "Attack end"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.strike"
+msgstr "Strike"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.7.4"
+msgstr "Refresh end"
+
+#. js-lingui-explicit-id
+msgid "pausesNameExtra"
+msgstr "0"
+
+#. values: word: string
+#. js-lingui-explicit-id
+msgid "pauseNext"
+msgstr "next {word}"
+
+#. js-lingui-explicit-id
+msgid "presetEvery"
+msgstr "Every step"
+
+#. js-lingui-explicit-id
+msgid "presetKey"
+msgstr "Key moments"
+
+#. js-lingui-explicit-id
+msgid "presetCombat"
+msgstr "Combat"
+
+#. js-lingui-explicit-id
+msgid "presetFewest"
+msgstr "Fewest"
+
+#. js-lingui-explicit-id
+msgid "presetCustom"
+msgstr "Custom"
+
+#. js-lingui-explicit-id
+msgid "presetNoteEvery"
+msgstr "Pauses at every step where you can play a card."
+
+#. js-lingui-explicit-id
+msgid "presetNoteKey"
+msgstr "Pauses only at the steps most decks use."
+
+#. js-lingui-explicit-id
+msgid "presetNoteCombat"
+msgstr "Pauses only during enemy attacks and your own."
+
+#. js-lingui-explicit-id
+msgid "presetNoteFewest"
+msgstr "Pauses only for planning, the quest commit, Responses and choices."
+
+#. js-lingui-explicit-id
+msgid "pausesAskTitle"
+msgstr "How often should the table pause?"
+
+#. js-lingui-explicit-id
+msgid "pausesAskWhere"
+msgstr "Press S or click the phase name at the top to change this."
+
+#. js-lingui-explicit-id
+msgid "pausesAskEvery"
+msgstr "At every step"
+
+#. js-lingui-explicit-id
+msgid "pausesAskKey"
+msgstr "Only at key moments"
+
+#. js-lingui-explicit-id
+msgid "reasonYours"
+msgstr "Your pause"
+
+#. js-lingui-explicit-id
+msgid "reasonOff"
+msgstr "Pause off"
+
+#. js-lingui-explicit-id
+msgid "reasonTurnOff"
+msgstr "Turn off"
+
+#. js-lingui-explicit-id
+msgid "reasonPutBack"
+msgstr "Put back"
+
+#. values: word: string
+#. js-lingui-explicit-id
+msgid "trailOff"
+msgstr "Pause off: {word}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "trailPassed"
+msgstr "Passed {count} {count, plural, one {window} other {windows}}"
+
+#. values: word: string
+#. js-lingui-explicit-id
+msgid "trailNext"
+msgstr "Next: {word}"
+
+#. js-lingui-explicit-id
+msgid "pausePlanning"
+msgstr "Planning"

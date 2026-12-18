@@ -10,6 +10,7 @@ import { TextButton } from "./chrome";
 import { dismissToast, leaveToastScreen, toastDuration, useToast } from "./toast";
 import { Text } from "../../ui/text";
 import { announce } from "../../ui/announce";
+import { useWords } from "../../ui/words";
 
 // A phone's screen reader hears the toast once, through `announce` (a live region as well made Android read it twice). The web keeps its live region.
 const LIVE_REGION = Platform.OS === "web" ? ("polite" as const) : undefined;
@@ -19,6 +20,7 @@ const LIVE_REGION = Platform.OS === "web" ? ("polite" as const) : undefined;
  * room, so it never covers a row or sits on a row's +. Each screen that can show one draws it once.
  */
 export function ToastView() {
+  const w = useWords();
   const store = useToast();
   // Screens under the one in front stay mounted; only the focused screen shows, times and announces the toast.
   const focused = useIsFocused();
@@ -53,16 +55,16 @@ export function ToastView() {
           {undo ? (
             <TextButton
               testID="toast-undo"
-              label="Undo"
+              label={w.toastUndo}
               tone="accent"
-              accessibilityLabel={`Undo: ${toast.text}`}
+              accessibilityLabel={w.a11yUndoToast({ text: toast.text })}
               onPress={() => {
                 undo();
                 dismissToast(toast.id);
               }}
             />
           ) : (
-            <TextButton testID="toast-close" label="OK" accessibilityLabel="Dismiss" onPress={() => dismissToast(toast.id)} />
+            <TextButton testID="toast-close" label={w.toastOk} accessibilityLabel={w.a11yDismiss} onPress={() => dismissToast(toast.id)} />
           )}
         </View>
       </Animated.View>

@@ -10,7 +10,8 @@ import { PaperSheet, TextButton } from "../../kit/chrome";
 import { SheetModal } from "../../kit/sheet-modal";
 import { Text } from "../../../ui/text";
 import { PaperField, useNight } from "../sheets";
-import { PICK_BODY, PICK_CLOSE, PICK_NONE, PICK_SEARCH, PICK_TITLE, pickHint, pickNumber, pickSpoken } from "./words";
+import { pickHint, pickNumber, pickSpoken } from "./words";
+import { useWords } from "../../../ui/words";
 
 /** A box of the tab with the scenarios the app can deal, as the tab computes them. */
 export type PickBox = { box: { id: string; name: string; find?: string }; playable: readonly { id: string; number: number }[] };
@@ -19,6 +20,7 @@ export type PickBox = { box: { id: string; name: string; find?: string }; playab
 const SHEET_SHARE = 0.86;
 
 export function ScenarioSheet({ visible, boxes, onClose }: { visible: boolean; boxes: readonly PickBox[]; onClose: () => void }) {
+  const w = useWords();
   const router = useRouter();
   const night = useNight();
   const { height } = useWindowDimensions();
@@ -34,25 +36,25 @@ export function ScenarioSheet({ visible, boxes, onClose }: { visible: boolean; b
     router.push({ pathname: "/standalone/briefing/[scenarioId]", params: { scenarioId, table: "private" } });
   };
   return (
-    <SheetModal visible onRequestClose={close} scrimLabel={PICK_CLOSE}>
+    <SheetModal visible onRequestClose={close} scrimLabel={w.onFrPickClose}>
       <View testID="online-pick-sheet" collapsable={false}>
         <PaperSheet
-          title={PICK_TITLE}
+          title={w.onFrPickTitle}
           night={night}
           maxHeight={height * SHEET_SHARE}
           footer={
             <View className="mt-3 items-center">
-              <TextButton testID="online-pick-close" label={PICK_CLOSE} tone={night ? "accent" : "ink"} onPress={close} />
+              <TextButton testID="online-pick-close" label={w.onFrPickClose} tone={night ? "accent" : "ink"} onPress={close} />
             </View>
           }
         >
-          <Text className={`text-body ${night ? "text-bone" : "text-ink"}`}>{PICK_BODY}</Text>
+          <Text className={`text-body ${night ? "text-bone" : "text-ink"}`}>{w.onFrPickBody}</Text>
           <View className="mt-3">
-            <PaperField testID="online-pick-search" value={query} onChange={setQuery} onSubmit={() => undefined} label={PICK_SEARCH} placeholder={PICK_SEARCH} />
+            <PaperField testID="online-pick-search" value={query} onChange={setQuery} onSubmit={() => undefined} label={w.onFrPickSearch} placeholder={w.onFrPickSearch} />
           </View>
           {found.boxes.length === 0 ? (
             <Text testID="online-pick-empty" className={`mt-4 text-body ${night ? "text-muted" : "text-inkMuted"}`}>
-              {PICK_NONE}
+              {w.onFrPickNone}
             </Text>
           ) : null}
           {found.boxes.map(({ box, playable }) => (
@@ -65,13 +67,13 @@ export function ScenarioSheet({ visible, boxes, onClose }: { visible: boolean; b
                   key={id}
                   testID={`online-pick-${id}`}
                   accessibilityRole="button"
-                  accessibilityLabel={pickSpoken(scenarioName(id), number)}
-                  accessibilityHint={pickHint(scenarioName(id))}
+                  accessibilityLabel={pickSpoken(scenarioName(id), number, w)}
+                  accessibilityHint={pickHint(scenarioName(id), w)}
                   onPress={() => pick(id)}
                   className={`min-h-touch justify-center border-b py-2 ${night ? "border-hairline" : "border-inkLine"}`}
                 >
                   <Text className={`font-display text-body ${night ? "text-bone" : "text-ink"}`}>{scenarioName(id)}</Text>
-                  <Text className={`text-label ${night ? "text-muted" : "text-inkMuted"}`}>{pickNumber(number)}</Text>
+                  <Text className={`text-label ${night ? "text-muted" : "text-inkMuted"}`}>{pickNumber(number, w)}</Text>
                 </Pressable>
               ))}
             </View>

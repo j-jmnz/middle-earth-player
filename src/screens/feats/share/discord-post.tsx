@@ -11,9 +11,10 @@ import { announce } from "../../../ui/announce";
 import { tickSent } from "../../../ui/haptics";
 import { Text } from "../../../ui/text";
 import { useTheme } from "../../../ui/theme";
+import { useWords } from "../../../ui/words";
 import { usePosting } from "../../account/feat-post-use";
 import { SecondaryButton, TextButton } from "../../kit/chrome";
-import { INVITE_LABEL, INVITE_URL, LINK_LABEL, OPEN_POST_LABEL, OPEN_POST_SPOKEN, POST_LABEL, POSTING_LABEL, REMOVE_LABEL, REMOVING_LABEL, REPLACE_LABEL, SETTINGS_HINT, SIGN_IN_LABEL, nameWords, postedSaid, removeSaid } from "./discord-words";
+import { CHANNEL, INVITE_URL, nameWords, postedSaid, removeSaid } from "./discord-words";
 import { PostConfirm } from "./post-confirm";
 import { postPreview } from "./post-preview";
 import type { Sharing } from "./share-fields";
@@ -40,6 +41,7 @@ export function useDiscordPost({ fields, rows, look, size, drawn, say, onLeave, 
   extras: ReactNode;
 } {
   const night = useTheme() !== "light";
+  const w = useWords();
   const router = useRouter();
   // A game card and a family card have no post: the server takes a feat or an achievement only, so nothing is read for them.
   const posting = usePosting(fields?.post.id ?? "", true, fields !== null);
@@ -88,7 +90,7 @@ export function useDiscordPost({ fields, rows, look, size, drawn, say, onLeave, 
   };
   const toSettings = standing === "signed-out" || standing === "no-discord" || (refused !== null && sendsToSettings(refused));
   const noDiscord = standing === "no-discord" || refused === "no-discord";
-  const label = busy === "posting" ? POSTING_LABEL : toSettings ? (noDiscord ? LINK_LABEL : SIGN_IN_LABEL) : posting.live ? REPLACE_LABEL : POST_LABEL;
+  const label = busy === "posting" ? w.ftPostingLabel : toSettings ? (noDiscord ? w.ftLinkLabel : w.ftSignInLabel) : posting.live ? w.ftReplaceLabel : w.ftPostLabel;
   const button = (
     <SecondaryButton
       testID="share-discord"
@@ -96,24 +98,25 @@ export function useDiscordPost({ fields, rows, look, size, drawn, say, onLeave, 
       paper={!night}
       tone={night ? "accent" : "bone"}
       disabled={busy !== null}
-      {...(toSettings ? { accessibilityHint: SETTINGS_HINT } : {})}
+      {...(toSettings ? { accessibilityHint: w.a11yOpensSettingsSaves } : {})}
       onPress={toSettings ? leave : posting.confirmed ? send : () => setAsking(true)}
     />
   );
   const extras = (
     <>
-      {link !== null && posting.live ? <TextButton testID="share-discord-open" label={OPEN_POST_LABEL} accessibilityLabel={OPEN_POST_SPOKEN} tone={night ? "accent" : "ink"} onPress={() => openLink(link)} /> : null}
-      {posting.live ? <TextButton testID="share-remove-post" label={busy === "removing" ? REMOVING_LABEL : REMOVE_LABEL} tone={night ? "accent" : "ink"} disabled={busy !== null} onPress={remove} /> : null}
-      {refused === "not-member" ? <TextButton testID="share-discord-invite" label={INVITE_LABEL} tone={night ? "accent" : "ink"} onPress={openInvite} /> : null}
+      {link !== null && posting.live ? <TextButton testID="share-discord-open" label={w.ftOpenPostLabel} accessibilityLabel={w.a11ySeePost({ channel: CHANNEL })} tone={night ? "accent" : "ink"} onPress={() => openLink(link)} /> : null}
+      {posting.live ? <TextButton testID="share-remove-post" label={busy === "removing" ? w.ftRemovingLabel : w.ftRemoveLabel} tone={night ? "accent" : "ink"} disabled={busy !== null} onPress={remove} /> : null}
+      {refused === "not-member" ? <TextButton testID="share-discord-invite" label={w.ftInviteLabel} tone={night ? "accent" : "ink"} onPress={openInvite} /> : null}
     </>
   );
   // The preview shows the card the post sends: the Post size, in the look and with the game the post sends.
-  const confirm = asking ? <PostConfirm name={nameWords(posting.name)} preview={postPreview(fields, rows, look, size, drawn)} onPost={confirmed} onCancel={() => setAsking(false)} maxHeight={maxHeight} /> : null;
+  const confirm = asking ? <PostConfirm name={nameWords(posting.name, w)} preview={postPreview(fields, rows, look, size, drawn)} onPost={confirmed} onCancel={() => setAsking(false)} maxHeight={maxHeight} /> : null;
   return { confirm, button, extras };
 }
 
 /** Remove post on a feat's sheet, under Share, while the feat has a live post. Never blocks the sheet: it shows when the live posts are known, and not at all signed out or with no Discord linked. */
 export function RemovePost({ id, night }: { id: string; night: boolean }): ReactNode {
+  const w = useWords();
   const posting = usePosting(id, true);
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState("");
@@ -129,7 +132,7 @@ export function RemovePost({ id, night }: { id: string; night: boolean }): React
   };
   return (
     <View className="items-center">
-      {posting.live ? <TextButton testID="feat-remove-post" label={busy ? REMOVING_LABEL : REMOVE_LABEL} accessibilityLabel="Remove the post from the Discord server" tone={night ? "accent" : "ink"} disabled={busy} onPress={remove} /> : null}
+      {posting.live ? <TextButton testID="feat-remove-post" label={busy ? w.ftRemovingLabel : w.ftRemoveLabel} accessibilityLabel={w.a11yRemovePost} tone={night ? "accent" : "ink"} disabled={busy} onPress={remove} /> : null}
       {said === "" ? null : (
         <Text testID="feat-remove-said" className={`text-center text-label ${night ? "text-muted" : "text-inkMuted"}`}>
           {said}

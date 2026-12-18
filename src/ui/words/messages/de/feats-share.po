@@ -1,0 +1,237 @@
+# The Share sheet words in German. The card's own words stay English. Post and Story stay English.
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "ftShare"
+msgstr "Teilen"
+
+#. js-lingui-explicit-id
+msgid "ftShareNamed"
+msgstr "{name} teilen"
+
+#. js-lingui-explicit-id
+msgid "ftShareTitleFeat"
+msgstr "Diese Tat teilen"
+
+#. js-lingui-explicit-id
+msgid "ftShareTitlePrinted"
+msgstr "Diese Errungenschaft teilen"
+
+#. js-lingui-explicit-id
+msgid "ftShareTitleGame"
+msgstr "Dieses Spiel teilen"
+
+#. js-lingui-explicit-id
+msgid "ftShareTitleFamily"
+msgstr "Diese Familie teilen"
+
+#. js-lingui-explicit-id
+msgid "ftSizePost"
+msgstr "Post"
+
+#. js-lingui-explicit-id
+msgid "ftSizeStory"
+msgstr "Story"
+
+#. js-lingui-explicit-id
+msgid "ftLookLight"
+msgstr "Hell"
+
+#. js-lingui-explicit-id
+msgid "ftLookDark"
+msgstr "Dunkel"
+
+#. js-lingui-explicit-id
+msgid "ftSizeHead"
+msgstr "Größe"
+
+#. js-lingui-explicit-id
+msgid "ftLookHead"
+msgstr "Aussehen"
+
+#. js-lingui-explicit-id
+msgid "ftRowsLabel"
+msgstr "Spiel zeigen"
+
+#. js-lingui-explicit-id
+msgid "ftRowsDetail"
+msgstr "Das Szenario, die Helden und das Spiel"
+
+#. js-lingui-explicit-id
+msgid "ftSharePicture"
+msgstr "Bild teilen"
+
+#. js-lingui-explicit-id
+msgid "ftCopyText"
+msgstr "Text kopieren"
+
+#. js-lingui-explicit-id
+msgid "ftDrawing"
+msgstr "Karte wird gezeichnet"
+
+#. js-lingui-explicit-id
+msgid "ftDrawFailed"
+msgstr "Die Karte ließ sich nicht zeichnen. „Text kopieren“ geht weiterhin. Schließe das Fenster und versuche es noch einmal."
+
+#. js-lingui-explicit-id
+msgid "ftOutCopied"
+msgstr "Bild kopiert."
+
+#. js-lingui-explicit-id
+msgid "ftOutSaved"
+msgstr "Bild in deine Downloads gelegt."
+
+#. js-lingui-explicit-id
+msgid "ftOutText"
+msgstr "Text kopiert."
+
+#. js-lingui-explicit-id
+msgid "ftOutFailed"
+msgstr "Das Bild ließ sich nicht kopieren oder speichern."
+
+#. js-lingui-explicit-id
+msgid "ftOutTextFailed"
+msgstr "Der Text ließ sich nicht kopieren."
+
+#. js-lingui-explicit-id
+msgid "ftPostLabel"
+msgstr "Auf dem Discord-Server posten"
+
+#. js-lingui-explicit-id
+msgid "ftReplaceLabel"
+msgstr "Discord-Post ersetzen"
+
+#. js-lingui-explicit-id
+msgid "ftPostingLabel"
+msgstr "Wird gepostet"
+
+#. js-lingui-explicit-id
+msgid "ftSignInLabel"
+msgstr "Anmelden, um auf Discord zu posten"
+
+#. js-lingui-explicit-id
+msgid "ftLinkLabel"
+msgstr "Discord verknüpfen, um zu posten"
+
+#. js-lingui-explicit-id
+msgid "ftRemoveLabel"
+msgstr "Post entfernen"
+
+#. js-lingui-explicit-id
+msgid "ftRemovingLabel"
+msgstr "Wird entfernt"
+
+#. js-lingui-explicit-id
+msgid "ftInviteLabel"
+msgstr "Einladung holen"
+
+#. js-lingui-explicit-id
+msgid "ftOpenPostLabel"
+msgstr "Post ansehen"
+
+#. js-lingui-explicit-id
+msgid "ftConfirmTitle"
+msgstr "In {channel} posten?"
+
+#. js-lingui-explicit-id
+msgid "ftConfirmPost"
+msgstr "In {channel} posten"
+
+#. js-lingui-explicit-id
+msgid "ftConfirmLine"
+msgstr "Alle auf dem Server {server} können es sehen. Du kannst es später entfernen."
+
+#. js-lingui-explicit-id
+msgid "ftInChannel"
+msgstr "in {channel}"
+
+#. js-lingui-explicit-id
+msgid "ftWithoutGame"
+msgstr "Ohne das Spiel"
+
+#. js-lingui-explicit-id
+msgid "ftNickname"
+msgstr "Dein Spitzname auf dem Server"
+
+#. js-lingui-explicit-id
+msgid "ftCardOf"
+msgstr "Karte ({look}, {size}) von {subject}"
+
+#. js-lingui-explicit-id
+msgid "ftCardThe"
+msgstr "Die {card}"
+
+#. js-lingui-explicit-id
+msgid "ftSubjectFamily"
+msgstr "{label}-Taten"
+
+#. js-lingui-explicit-id
+msgid "ftPreviewFailed"
+msgstr "Die Karte ließ sich hier nicht zeichnen. Der Post geht trotzdem raus."
+
+#. js-lingui-explicit-id
+msgid "ftTryLater"
+msgstr "Versuche es später noch einmal."
+
+#. js-lingui-explicit-id
+msgid "ftTryMinutes"
+msgstr "Versuche es in {minutes, plural, one {# Minute} other {# Minuten}} noch einmal."
+
+#. js-lingui-explicit-id
+msgid "ftWhyNotSignedIn"
+msgstr "Du bist nicht angemeldet. Melde dich unter Einstellungen, Spielstände an."
+
+#. js-lingui-explicit-id
+msgid "ftWhyNoDiscord"
+msgstr "Es ist keine Discord-Anmeldung verknüpft. Füge Discord unter Einstellungen, Spielstände hinzu."
+
+#. js-lingui-explicit-id
+msgid "ftWhyNotMember"
+msgstr "Dein Discord-Konto ist noch nicht auf dem Server. Tritt ihm bei und versuche es dann noch einmal."
+
+#. js-lingui-explicit-id
+msgid "ftWhyUnavailable"
+msgstr "Der Post ist nicht durchgegangen. Versuche es noch einmal."
+
+#. js-lingui-explicit-id
+msgid "ftWhyOffline"
+msgstr "Keine Verbindung. Versuche es noch einmal."
+
+#. js-lingui-explicit-id
+msgid "ftWhyChannelUnset"
+msgstr "Der Server hat noch keinen Kanal für Taten. Versuche es später noch einmal."
+
+#. js-lingui-explicit-id
+msgid "ftWhyOutdated"
+msgstr "Der Server kennt diese noch nicht. Aktualisiere die App und versuche es dann noch einmal."
+
+#. js-lingui-explicit-id
+msgid "ftPosted"
+msgstr "In {channel} gepostet."
+
+#. js-lingui-explicit-id
+msgid "ftPostedReplaced"
+msgstr "In {channel} gepostet. Der Post ersetzt deinen früheren."
+
+#. js-lingui-explicit-id
+msgid "ftPostRemoved"
+msgstr "Post entfernt."
+
+#. js-lingui-explicit-id
+msgid "ftRateLimited"
+msgstr "Du hast in der letzten Stunde viel gepostet. {wait}"
+
+#. js-lingui-explicit-id
+msgid "ftRemoveRateLimited"
+msgstr "Zu viele Anfragen. {wait}"
+
+#. js-lingui-explicit-id
+msgid "ftRemoveOffline"
+msgstr "Keine Verbindung. Der Post ist noch da. Versuche es noch einmal."
+
+#. js-lingui-explicit-id
+msgid "ftRemoveFailed"
+msgstr "Der Post ließ sich nicht entfernen. Er ist noch da. Versuche es noch einmal."

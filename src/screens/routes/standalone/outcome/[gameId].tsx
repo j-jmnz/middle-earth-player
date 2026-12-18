@@ -34,9 +34,11 @@ import { usePlayFacts } from "../../../session/use-play-facts";
 import { standaloneStore, useStandaloneSession } from "../../../session/standalone-session";
 import { ResultUndo } from "../../../table/result-undo";
 import { outcomeLines } from "../../../history/standalone-words";
+import { useWords } from "../../../../ui/words";
 
 export default function StandaloneOutcome() {
   const router = useRouter();
+  const w = useWords();
   const { size, short } = useSizeClass();
   const params = useLocalSearchParams<{ gameId: string }>();
   const gameId = routeCode(params.gameId);
@@ -59,11 +61,11 @@ export default function StandaloneOutcome() {
     if (ended || !finished?.result) return null;
     const run = readRun(user, standaloneRunId(finished.id));
     const faces = deckFaces(catalog, run?.heroes.flat() ?? []);
-    return { run, feats: run ? featsOfRun(user, run.id) : [], report: keptReport(finished.result, run, (code) => faces.get(code)?.name ?? code) };
-  }, [ended, finished, user, catalog]);
+    return { run, feats: run ? featsOfRun(user, run.id) : [], report: keptReport(finished.result, run, (code) => faces.get(code)?.name ?? code, w) };
+  }, [ended, finished, user, catalog, w]);
   // The details of the game: read from its final state while it is at hand, else the ones kept with its result.
   const report = useMemo(() => (session?.ok && finished?.result ? gameReport(session.game, session.world.cards, session.destroyedHeroes) : (kept?.report ?? null)), [session, finished, kept]);
-  const played = kept?.run ? playedLine(kept.run) : null;
+  const played = kept?.run ? playedLine(kept.run, w) : null;
   const runId = session?.ok ? standaloneRunId(session.stored.id) : (kept?.run?.id ?? null);
   // The store of the game that just ended, for Undo only: it takes the last move back and writes the shorter game, as the table's Undo does.
   const opened = useMemo(() => (session?.ok ? standaloneStore(session, user) : null), [session, user]);
@@ -90,14 +92,14 @@ export default function StandaloneOutcome() {
   };
   // Encounter at Amon Dîn's comparison loss says the two counts, and Mustering of the Rohirrim's loss the empty Massing deck, as the Defeat sheet did (null for any other loss).
   const counts = session?.ok ? (comparisonLossNote(session.game) ?? massingLoss(session.game)) : null;
-  const back = <NavBar onBack={() => { settle(); goBack(router, "/scenarios"); }} backTestID="outcome-back" backLabel="Scenarios" />;
+  const back = <NavBar onBack={() => { settle(); goBack(router, "/scenarios"); }} backTestID="outcome-back" backLabel={w.tabScenarios} />;
 
   if (!gameId || !finished || (!session?.ok && !finished.result)) {
     return (
       <Screen testID="standalone-outcome" scene="calm">
         {back}
         <BodyText tone="muted" testID="outcome-closed">
-          This game is not open.
+          {w.outcomeNotOpen}
         </BodyText>
       </Screen>
     );
@@ -107,8 +109,8 @@ export default function StandaloneOutcome() {
   if (!result) {
     return (
       <Screen testID="standalone-outcome" scene="calm">
-        <NavBar onBack={() => goBack(router, { pathname: "/standalone/table/[gameId]", params: { gameId } })} backTestID="outcome-table" backLabel="Table" />
-        <BodyText tone="muted">The game is not over yet.</BodyText>
+        <NavBar onBack={() => goBack(router, { pathname: "/standalone/table/[gameId]", params: { gameId } })} backTestID="outcome-table" backLabel={w.navTable} />
+        <BodyText tone="muted">{w.outcomeNotOver}</BodyText>
       </Screen>
     );
   }
@@ -138,15 +140,15 @@ export default function StandaloneOutcome() {
       // The score as the numbers the player watches: score, completed rounds, victory points (ltp.scoring).
       <View className="mt-4" testID="outcome-lines">
         <View className="flex-row gap-2">
-          <StatTile label="Score" value={String(result.score.score)} />
-          <StatTile label="Rounds" value={String(result.score.rounds)} />
-          <StatTile label="Victory points" value={String(result.score.victoryPoints)} />
+          <StatTile label={w.resScore} value={String(result.score.score)} />
+          <StatTile label={w.resRounds} value={String(result.score.rounds)} />
+          <StatTile label={w.resVictoryPoints} value={String(result.score.victoryPoints)} />
         </View>
-        <Label className="mt-2 text-center">Lower score is better.</Label>
+        <Label className="mt-2 text-center">{w.resLowerBetter}</Label>
       </View>
     ) : (
       <View className={short ? "mt-2 gap-1" : "mt-6 gap-1"} testID="outcome-lines">
-        {outcomeLines(result, counts ?? report?.lossReason).map((line) => (
+        {outcomeLines(result, counts ?? report?.lossReason, w).map((line) => (
           <BodyText key={line} tone="muted" className="text-center">
             {line}
           </BodyText>
@@ -155,11 +157,11 @@ export default function StandaloneOutcome() {
     );
 
   const undo = opened ? <ResultUndo store={opened.store} testID="outcome-undo" onUndone={undone} /> : null;
-  const again = <TextButton label="Play again" testID="outcome-again" tone="accent" onPress={playAgain} />;
+  const again = <TextButton label={w.outcomePlayAgain} testID="outcome-again" tone="accent" onPress={playAgain} />;
   // A short window (a phone on its side) puts Play again and Undo side by side under Done: stacked, the three buttons fill half the screen.
   const actions = (
     <>
-      <PrimaryButton label="Done" testID="outcome-done" onPress={done} />
+      <PrimaryButton label={w.doneButton} testID="outcome-done" onPress={done} />
       {short ? (
         <View className="mt-1 flex-row items-center justify-center gap-4">
           {again}

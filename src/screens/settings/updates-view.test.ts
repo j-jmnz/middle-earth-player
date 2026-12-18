@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { START_INSTALL, type InstallState } from "../../ui/update/install";
-import { UPDATES_DEV } from "../update/words";
 import { updatesLine, type UpdatesInputs } from "./updates-view";
+import { wordsNow } from "../../ui/words";
 
 const DAY = 86_400_000;
 const base: UpdatesInputs = { install: START_INSTALL, manual: "idle", offer: null, checks: true, checkedAt: null, now: 10 * DAY };
@@ -27,7 +27,7 @@ describe("updatesLine", () => {
   });
 
   it("says why a build that cannot update does not check, and where updates come from", () => {
-    expect(updatesLine({ ...base, checks: false })).toBe(UPDATES_DEV);
+    expect(updatesLine({ ...base, checks: false })).toBe(wordsNow().updUpdatesDev);
     expect(updatesLine({ ...base })).toBe("Updates come with a new install of the app.");
   });
 });

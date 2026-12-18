@@ -5,6 +5,7 @@ import { View } from "react-native";
 import { TextButton } from "../kit/chrome";
 import { AskInPlace } from "../kit/ask-in-place";
 import type { SavedDeck } from "./store";
+import { useWords } from "../../ui/words";
 
 // What waits on a second tap in Manage: a delete, or putting a starter back to its printed list.
 export type Asking = { id: string; action: "delete" | "reset" } | null;
@@ -38,36 +39,37 @@ export function DeckActions({
   onDelete: () => void;
   onReset: () => void;
 }) {
+  const w = useWords();
   if (asking?.id === deck.id) {
     const reset = asking.action === "reset";
     return (
       <AskInPlace
         testID={`deck-confirm-${deck.id}`}
         className="px-3 py-2"
-        sentence={reset ? `Reset ${deck.name} to the printed list? You'll lose your changes.` : `Delete ${deck.name} for good? Playthroughs that used it keep their cards.`}
+        sentence={reset ? w.dkAskReset({ name: deck.name }) : w.dkAskDelete({ name: deck.name })}
         confirm={{
-          label: reset ? "Reset" : "Delete for good",
+          label: reset ? w.dkReset : w.dkDeleteForGood,
           testID: `deck-confirm-yes-${deck.id}`,
-          accessibilityLabel: reset ? `Reset ${deck.name} to the printed list` : `Delete ${deck.name}, for good`,
+          accessibilityLabel: reset ? w.a11yResetPrinted({ name: deck.name }) : w.a11yDeleteForGoodNamed({ name: deck.name }),
           onPress: reset ? onReset : onDelete,
         }}
-        keep={{ testID: `deck-confirm-no-${deck.id}`, accessibilityLabel: `Keep ${deck.name}`, onPress: onCancel }}
+        keep={{ testID: `deck-confirm-no-${deck.id}`, accessibilityLabel: w.a11yKeepNamed({ name: deck.name }), onPress: onCancel }}
       />
     );
   }
   return (
     <View className="flex-row flex-wrap">
-      <TextButton label="Duplicate" testID={`deck-duplicate-${deck.id}`} tone="accent" accessibilityLabel={`Duplicate ${deck.name}`} onPress={onDuplicate} />
-      <TextButton label="Copy text" testID={`deck-copy-${deck.id}`} tone="accent" accessibilityLabel={`Copy ${deck.name} as text for RingsDB`} onPress={onCopy} />
-      <TextButton label="Move to list" testID={`deck-list-move-${deck.id}`} tone="accent" accessibilityLabel={`Move ${deck.name} to a deck list`} onPress={onList} />
+      <TextButton label={w.dkDuplicate} testID={`deck-duplicate-${deck.id}`} tone="accent" accessibilityLabel={w.a11yDuplicate({ name: deck.name })} onPress={onDuplicate} />
+      <TextButton label={w.dkCopyText} testID={`deck-copy-${deck.id}`} tone="accent" accessibilityLabel={w.a11yCopyAsText({ name: deck.name })} onPress={onCopy} />
+      <TextButton label={w.dkMoveToList} testID={`deck-list-move-${deck.id}`} tone="accent" accessibilityLabel={w.a11yMoveToList({ name: deck.name })} onPress={onList} />
       {starter ? (
-        <TextButton label="Reset" testID={`deck-reset-${deck.id}`} accessibilityLabel={`Reset ${deck.name} to the printed list`} onPress={() => onAsk("reset")} />
+        <TextButton label={w.dkReset} testID={`deck-reset-${deck.id}`} accessibilityLabel={w.a11yResetPrinted({ name: deck.name })} onPress={() => onAsk("reset")} />
       ) : (
-        <TextButton label="Delete" testID={`deck-delete-${deck.id}`} tone="danger" accessibilityLabel={`Delete ${deck.name}`} onPress={() => onAsk("delete")} />
+        <TextButton label={w.dkDelete} testID={`deck-delete-${deck.id}`} tone="danger" accessibilityLabel={w.a11yDeleteNamed({ name: deck.name })} onPress={() => onAsk("delete")} />
       )}
       {/* Fixed slots: the first deck's Move up and the last deck's Move down are drawn disabled, so a repeat tap never lands on the other move. */}
-      {onMove && canMove ? <TextButton label="Move up" testID={`deck-move-up-${deck.id}`} accessibilityLabel={`Move ${deck.name} up`} disabled={!canMove.up} onPress={() => onMove("up")} /> : null}
-      {onMove && canMove ? <TextButton label="Move down" testID={`deck-move-down-${deck.id}`} accessibilityLabel={`Move ${deck.name} down`} disabled={!canMove.down} onPress={() => onMove("down")} /> : null}
+      {onMove && canMove ? <TextButton label={w.dkMoveUp} testID={`deck-move-up-${deck.id}`} accessibilityLabel={w.a11yMoveDeckUp({ name: deck.name })} disabled={!canMove.up} onPress={() => onMove("up")} /> : null}
+      {onMove && canMove ? <TextButton label={w.dkMoveDown} testID={`deck-move-down-${deck.id}`} accessibilityLabel={w.a11yMoveDeckDown({ name: deck.name })} disabled={!canMove.down} onPress={() => onMove("down")} /> : null}
     </View>
   );
 }

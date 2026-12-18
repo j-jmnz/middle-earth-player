@@ -36,6 +36,7 @@ import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { announce } from "../../../ui/announce";
 import { useReduceMotion } from "../../../ui/motion-run";
+import { useWords, type Words } from "../../../ui/words";
 import { RingLoader } from "../../kit/ring-loader";
 
 type Row =
@@ -59,17 +60,18 @@ function useSeedReason(): string | null {
 
 // One list in the player's order, the favourites first (listDecks), with a heading over each group (deckListGroups); the starters
 // are ordinary rows. `listOpen`: a deck list is open, so an empty one says how to fill it.
-function listRows(shown: readonly SavedDeck[], total: number, seed: StarterSeed, listOpen: boolean): Row[] {
+function listRows(shown: readonly SavedDeck[], total: number, seed: StarterSeed, listOpen: boolean, w: Words): Row[] {
   const rows: Row[] = [];
   if (seed === "missing") rows.push({ kind: "starter-missing", key: "starter-missing" });
   if (total === 0) rows.push(listOpen ? { kind: "list-empty", key: "list-empty" } : { kind: "empty", key: "empty" });
   else if (shown.length === 0) rows.push({ kind: "no-match", key: "no-match" });
-  for (const item of deckListGroups(shown)) rows.push(item.kind === "heading" ? item : { kind: "deck", key: item.deck.id, deck: item.deck, starter: isStarterDeck(item.deck.id) });
+  for (const item of deckListGroups(shown, w)) rows.push(item.kind === "heading" ? item : { kind: "deck", key: item.deck.id, deck: item.deck, starter: isStarterDeck(item.deck.id) });
   return rows;
 }
 
 export default function Decks() {
   const router = useRouter();
+  const w = useWords();
   const s = useUiScale();
   const { size } = useSizeClass();
   const seed = useSeedStatus();
@@ -111,7 +113,7 @@ export default function Decks() {
 
   const faces = useMemo(() => deckFaces(catalog, saved.flatMap((deck) => [...deck.heroes, ...deck.cards.map((card) => card.code), ...deck.side.map((card) => card.code)])), [catalog, saved]);
   const casual = useCasualDecks();
-  const readiness = useMemo(() => new Map(saved.map((deck) => [deck.id, deckReadiness(deck, faces, true, deckMinimum(deck, casual))])), [saved, faces, casual]);
+  const readiness = useMemo(() => new Map(saved.map((deck) => [deck.id, deckReadiness(deck, faces, true, deckMinimum(deck, casual), w)])), [saved, faces, casual, w]);
   // The cards whose text the app does not apply: each deck says how many it holds (docs/brief.md, Three layers).
   const inactive = useMemo(() => notAppliedIn(faces), [faces]);
   const spheres = useMemo(() => deckListSpheres(listed, faces), [listed, faces]);
@@ -119,7 +121,7 @@ export default function Decks() {
   const traits = useMemo(() => deckListTraits(listed, faces), [listed, faces]);
   const fanMade = useMemo(() => deckListHasFanMade(listed, faces), [listed, faces]);
   const shown = useMemo(() => filterDecks(listed, filter, faces, (deck) => readiness.get(deck.id)?.ready ?? false, inactive), [listed, filter, faces, readiness, inactive]);
-  const rows = useMemo(() => listRows(shown, listed.length, seed, openList != null), [shown, listed, openList, seed]);
+  const rows = useMemo(() => listRows(shown, listed.length, seed, openList != null, w), [shown, listed, openList, seed, w]);
   // The decks can be dragged into a new order while the whole list shows; a filtered list or a deck list is only part of it. A deck moves among
   // the decks of its group: the favourites, or the others.
   const ids = useMemo(() => shown.map((deck) => deck.id), [shown]);
@@ -161,7 +163,7 @@ export default function Decks() {
     const { start, end } = groupBounds(groups, at);
     writeDeckOrder(user, moveItem(ids, at, to).slice(start, end));
     refresh();
-    announce(`Moved ${deck.name} to place ${to + 1} of ${ids.length}`);
+    announce(w.a11yMovedDeck({ name: deck.name, place: to + 1, total: ids.length }));
   }
 
   // The star: a favourite leads the list; an unstarred deck goes back to its place among the others.
@@ -169,7 +171,7 @@ export default function Decks() {
     setDeckFavourite(user, deck.id, !deck.favourite);
     follow.current = deck.id;
     refresh();
-    announce(deck.favourite ? `Removed ${deck.name} from favourites` : `Added ${deck.name} to favourites`);
+    announce(deck.favourite ? w.a11yRemovedFavourite({ name: deck.name }) : w.a11yAddedFavourite({ name: deck.name }));
   }
 
   function facesFor(deck: SavedDeck): HeroFace[] {
@@ -183,17 +185,17 @@ export default function Decks() {
   }
 
   function newDeck(): void {
-    startNewDeck({ name: newDeckName(saved.map((deck) => deck.name)) });
+    startNewDeck({ name: newDeckName(saved.map((deck) => deck.name), w) });
     router.push({ pathname: "/deck/[id]", params: { id: "new" } });
   }
 
   function duplicate(deck: SavedDeck): void {
-    const copy = duplicateDeck(user, deck.id, copyDeckName(deck.name, saved.map((item) => item.name)));
+    const copy = duplicateDeck(user, deck.id, copyDeckName(deck.name, saved.map((item) => item.name), w));
     refresh();
     if (!copy) return;
     // The copy goes into the source's deck list.
     placeNewDeck(copy.id, listOfDeck(deckListsStore.getState(), deck.id)?.id ?? null);
-    showToast(`Made ${copy.name}`, {
+    showToast(w.dkMade({ name: copy.name }), {
       undo: () => {
         deckListsStore.getState().move(copy.id, null);
         deleteDeck(user, copy.id);
@@ -212,25 +214,25 @@ export default function Decks() {
     deckListsStore.getState().move(deck.id, null);
     deleteDeck(user, deck.id);
     refresh();
-    showToast(`Deleted ${deck.name}`);
+    showToast(w.dkDeleted({ name: deck.name }));
   }
 
   function reset(deck: SavedDeck): void {
     resetStarterDeck(user, deck.id);
     refresh();
-    showToast(`${deck.name} is back to the printed list`);
+    showToast(w.dkBackToPrinted({ name: deck.name }));
   }
 
   function ask(id: string, action: "delete" | "reset"): void {
     setAsking({ id, action });
-    announce(action === "delete" ? "Delete this deck? Tap Delete for good to confirm." : "Reset this deck? Tap Reset to confirm.");
+    announce(action === "delete" ? w.a11yAskDeleteDeck : w.a11yAskResetDeck);
   }
 
   function renderBody(item: Row) {
     if (item.kind === "empty") {
       return (
         <BodyText testID="decks-empty" tone="muted" className="mt-4">
-          No decks yet. Tap + to build one, or Import one from RingsDB or a pre-built list.
+          {w.dkEmpty}
         </BodyText>
       );
     }
@@ -245,10 +247,10 @@ export default function Decks() {
       return (
         <View className="mt-4 items-start">
           <BodyText testID="decks-no-match" tone="muted">
-            {noFavourites ? "No favourite decks yet. Tap ☆ on a deck to add it." : "No decks match."}
+            {noFavourites ? w.dkNoFavourites : w.dkNoMatch}
           </BodyText>
           <View className="-mx-3">
-            <TextButton testID="decks-clear-filter" label="Clear filter" tone="accent" onPress={() => setFilter(emptyDeckListFilter)} />
+            <TextButton testID="decks-clear-filter" label={w.seatClearFilter} tone="accent" onPress={() => setFilter(emptyDeckListFilter)} />
           </View>
         </View>
       );
@@ -260,7 +262,7 @@ export default function Decks() {
       return (
         <View className="mb-3 gap-2">
           <BodyText tone="danger" testID="starter-missing">
-            The starter decks are missing.
+            {w.dkStarterMissing}
           </BodyText>
           {seedReason ? (
             <BodyText tone="danger" testID="starter-missing-reason">
@@ -277,10 +279,10 @@ export default function Decks() {
       testID: `deck-${deck.id}`,
       name: deck.name,
       heroes: facesFor(deck),
-      detail: deckCountLine(deck, faces, minimum),
-      short: deckSizeLine(deck, faces, minimum),
+      detail: deckCountLine(deck, faces, minimum, w),
+      short: deckSizeLine(deck, faces, minimum, w),
       status: readiness.get(deck.id) ?? { ready: false, text: "" },
-      note: deckNote(deck, faces, inactive),
+      note: deckNote(deck, faces, inactive, w),
       onPress: () => openDeck(deck),
       // A long press drags the deck while the list can be reordered, and starts Manage when it cannot.
       onLongPress: draggable
@@ -345,22 +347,22 @@ export default function Decks() {
   // The title with the list's own actions beside it: Import and Manage (glass capsules) and New deck (+, a round glass button), so the decks start high.
   const header = (
     <View>
-      <HubHeader title="Decks">
+      <HubHeader title={w.tabDecks}>
         {seed !== "pending" ? (
           <>
-            <PillButton testID="deck-import" label="Import" accessibilityLabel="Import a deck" onPress={() => router.push("/deck-import")} />
+            <PillButton testID="deck-import" label={w.dkImport} accessibilityLabel={w.a11yImportDeck} onPress={() => router.push("/deck-import")} />
             {saved.length > 0 ? (
               <PillButton
                 testID="decks-manage"
-                label={managing ? "Done" : "Manage"}
-                accessibilityLabel={managing ? "Done managing decks" : "Manage decks"}
+                label={managing ? w.doneButton : w.histManage}
+                accessibilityLabel={managing ? w.a11yDoneManaging : w.a11yManageDecks}
                 onPress={() => {
                   setManaging(!managing);
                   setAsking(null);
                 }}
               />
             ) : null}
-            <IconButton testID="deck-new" label="New deck" glyph="+" onPress={newDeck} />
+            <IconButton testID="deck-new" label={w.dkNewDeck} glyph="+" onPress={newDeck} />
           </>
         ) : null}
       </HubHeader>
@@ -373,7 +375,7 @@ export default function Decks() {
       {header}
       {seed === "pending" ? (
         <View className="mt-10">
-          <RingLoader label="Loading the decks" />
+          <RingLoader label={w.briefingLoading} />
         </View>
       ) : (
         <View

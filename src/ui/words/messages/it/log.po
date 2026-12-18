@@ -1,0 +1,89 @@
+# The campaign log's words in Italian. Card, hero and campaign names, and the campaign cards' own log headings, stay English.
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "logNotHere"
+msgstr "Questa partita non è su questo dispositivo."
+
+#. js-lingui-explicit-id
+msgid "logTitle"
+msgstr "Diario della campagna"
+
+#. js-lingui-explicit-id
+msgid "logHeroes"
+msgstr "Eroi"
+
+#. js-lingui-explicit-id
+msgid "logFallen"
+msgstr "Eroi caduti"
+
+#. js-lingui-explicit-id
+msgid "logThreat"
+msgstr "Modificatori di minaccia"
+
+#. js-lingui-explicit-id
+msgid "logCaptives"
+msgstr "Prigionieri"
+
+#. js-lingui-explicit-id
+msgid "logPrisoner"
+msgstr "Prigioniero"
+
+#. js-lingui-explicit-id
+msgid "logUsedOnce"
+msgstr "Usate in questa campagna"
+
+#. js-lingui-explicit-id
+msgid "logNextCampaign"
+msgstr "Prossima campagna"
+
+#. js-lingui-explicit-id
+msgid "logScenariosDone"
+msgstr "Scenari completati"
+
+#. js-lingui-explicit-id
+msgid "logNotCompleted"
+msgstr "Da fare"
+
+#. js-lingui-explicit-id
+msgid "logRoundsScore"
+msgstr "{rounds} round · {score}"
+
+#. js-lingui-explicit-id
+msgid "logTotal"
+msgstr "Totale della campagna"
+
+#. js-lingui-explicit-id
+msgid "logNotes"
+msgstr "Note"
+
+#. js-lingui-explicit-id
+msgid "logNotePlaceholder"
+msgstr "Scrivi una nota"
+
+#. js-lingui-explicit-id
+msgid "logSaveNotes"
+msgstr "Salva le note"
+
+#. js-lingui-explicit-id
+msgid "logNone"
+msgstr "Nessuno"
+
+#. js-lingui-explicit-id
+msgid "logPlayerPrefix"
+msgstr "Giocatore {seat}: "
+
+#. js-lingui-explicit-id
+msgid "logCaptiveSeat"
+msgstr " (Giocatore {seat})"
+
+#. js-lingui-explicit-id
+msgid "logOn"
+msgstr " su "
+
+#. js-lingui-explicit-id
+msgid "logUsed"
+msgstr " · usata"

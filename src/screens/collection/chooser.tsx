@@ -6,6 +6,7 @@ import { ScrollView, useWindowDimensions, View } from "react-native";
 
 import { newId } from "./collections";
 import { useReduceMotion } from "../../ui/motion-run";
+import { useWords } from "../../ui/words";
 import { sunkSurface } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
 import { useTableTokens } from "../../ui/use-table-tokens";
@@ -21,6 +22,7 @@ import { collectionStore, useActiveCollection, useCollections } from "./store";
 type Start = "everything" | "nothing";
 
 function CollectionsSheet({ open, every, onDismiss }: { open: boolean; every: readonly string[]; onDismiss: () => void }) {
+  const w = useWords();
   const reduceMotion = useReduceMotion();
   const { height } = useWindowDimensions();
   const collections = useCollections();
@@ -32,7 +34,7 @@ function CollectionsSheet({ open, every, onDismiss }: { open: boolean; every: re
   function add(name: string): void {
     collectionStore.getState().add(newId("collection"), name, start === "nothing" ? every : []);
     setDeleting(false);
-    showToast(`Made ${name}. It is now the active collection.`);
+    showToast(w.ccMade({ name }));
   }
   function remove(): void {
     if (!deleting) {
@@ -42,19 +44,19 @@ function CollectionsSheet({ open, every, onDismiss }: { open: boolean; every: re
     deckListsStore.getState().forgetCollection(active.id);
     collectionStore.getState().remove(active.id);
     setDeleting(false);
-    showToast(`Deleted ${active.name}`);
+    showToast(w.ccDeleted({ name: active.name }));
   }
   function close(): void {
     setDeleting(false);
     onDismiss();
   }
   return (
-    <SheetModal visible={open} animationType={filterSheetAnimation(reduceMotion)} onRequestClose={close} scrimLabel="Close collections">
-      <PaperSheet title="Collections">
+    <SheetModal visible={open} animationType={filterSheetAnimation(reduceMotion)} onRequestClose={close} scrimLabel={w.ccClose}>
+      <PaperSheet title={w.ccTitle}>
         <ScrollView style={{ maxHeight: height * 0.62 }} keyboardShouldPersistTaps="handled">
-          <Text className="mb-3 text-body text-inkMuted">Keep one collection for everything you own and others for a progression run. A deck list can take its cards from any of them.</Text>
-          <Text className="mb-2 text-label text-inkLabel">Active collection</Text>
-          <View className="flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel="Active collection">
+          <Text className="mb-3 text-body text-inkMuted">{w.ccIntro}</Text>
+          <Text className="mb-2 text-label text-inkLabel">{w.ccActive}</Text>
+          <View className="flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel={w.ccActive}>
             {collections.map((item) => (
               <PaperChip
                 key={item.id}
@@ -70,35 +72,35 @@ function CollectionsSheet({ open, every, onDismiss }: { open: boolean; every: re
           </View>
           {/* Keyed on the collection, so the field opens on the name of the one just picked. */}
           <View className="mt-2">
-            <NameField key={active.id} label={`Name of ${active.name}`} start={active.name} button="Rename" testID="collection-rename" onName={(name) => collectionStore.getState().rename(active.id, name)} />
+            <NameField key={active.id} label={w.ccNameOf({ name: active.name })} start={active.name} button={w.ccRename} testID="collection-rename" onName={(name) => collectionStore.getState().rename(active.id, name)} />
           </View>
           {collections.length > 1 ? (
             <View className="mb-2">
               {deleting && readers.length > 0 ? (
                 <Text testID="collection-delete-lists" className="text-body text-inkMuted">
-                  {`${readers.map((list) => list.name).join(", ")} will take ${readers.length === 1 ? "its" : "their"} cards from the active collection.`}
+                  {w.ccReadersMove({ names: readers.map((list) => list.name).join(", "), one: readers.length === 1 })}
                 </Text>
               ) : null}
               <View className="-mx-3 flex-row">
               <TextButton
                 testID="collection-delete"
-                label={deleting ? "Delete for good" : `Delete ${active.name}`}
+                label={deleting ? w.ccDeleteForGood : w.ccDelete({ name: active.name })}
                 tone="danger"
-                accessibilityLabel={deleting ? `Delete ${active.name} for good` : `Delete ${active.name}`}
+                accessibilityLabel={deleting ? w.ccDeleteNameForGood({ name: active.name }) : w.ccDelete({ name: active.name })}
                 onPress={remove}
               />
               </View>
             </View>
           ) : null}
-          <Text className="mb-2 mt-2 text-label text-inkLabel">A new collection starts with</Text>
-          <View className="flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel="A new collection starts with">
-            <PaperChip testID="collection-start-nothing" label="Nothing owned" selected={start === "nothing"} onPress={() => setStart("nothing")} />
-            <PaperChip testID="collection-start-everything" label="Everything owned" selected={start === "everything"} onPress={() => setStart("everything")} />
+          <Text className="mb-2 mt-2 text-label text-inkLabel">{w.ccStartsWith}</Text>
+          <View className="flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel={w.ccStartsWith}>
+            <PaperChip testID="collection-start-nothing" label={w.ccNothingOwned} selected={start === "nothing"} onPress={() => setStart("nothing")} />
+            <PaperChip testID="collection-start-everything" label={w.ccEverythingOwned} selected={start === "everything"} onPress={() => setStart("everything")} />
           </View>
-          <NameField label="New collection" start="" button="Add" testID="collection-new" onName={add} />
+          <NameField label={w.ccNew} start="" button={w.ccAdd} testID="collection-new" onName={add} />
         </ScrollView>
         <View className="mt-4">
-          <PrimaryButton testID="collections-done" label="Done" surface="paper" onPress={close} />
+          <PrimaryButton testID="collections-done" label={w.ccDone} surface="paper" onPress={close} />
         </View>
       </PaperSheet>
     </SheetModal>
@@ -107,6 +109,7 @@ function CollectionsSheet({ open, every, onDismiss }: { open: boolean; every: re
 
 /** `every`: the official pack codes the screen lists, which a new collection with nothing owned switches off. */
 export function CollectionChooser({ every }: { every: readonly string[] }) {
+  const w = useWords();
   const t = useTableTokens();
   const active = useActiveCollection();
   const collections = useCollections();
@@ -115,12 +118,12 @@ export function CollectionChooser({ every }: { every: readonly string[] }) {
   return (
     <View className="mt-3 min-h-touch flex-row items-center rounded-control pl-4" style={sunkSurface(t)}>
       <View className="min-w-0 flex-1 py-2">
-        <Text className="text-label text-muted">{collections.length > 1 ? `Collection ${place} of ${collections.length}` : "Collection"}</Text>
+        <Text className="text-label text-muted">{collections.length > 1 ? w.ccPlace({ place, of: collections.length }) : w.ccCollection}</Text>
         <Text testID="collection-name" className="text-body font-semibold text-bone" numberOfLines={1}>
           {active.name}
         </Text>
       </View>
-      <TextButton testID="collection-change" label="Change" tone="accent" accessibilityLabel={`Change collection. ${active.name} is active`} onPress={() => setOpen(true)} />
+      <TextButton testID="collection-change" label={w.ccChange} tone="accent" accessibilityLabel={w.ccChangeLabel({ name: active.name })} onPress={() => setOpen(true)} />
       <CollectionsSheet open={open} every={every} onDismiss={() => setOpen(false)} />
     </View>
   );

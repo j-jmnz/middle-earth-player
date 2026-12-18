@@ -1,0 +1,505 @@
+# The Online rooms words in Spanish.
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "onInInviteTitle"
+msgstr "Invitar a un jugador"
+
+#. js-lingui-explicit-id
+msgid "onInLinkTitle"
+msgstr "Enlace y código"
+
+#. js-lingui-explicit-id
+msgid "onInInviteHostFallback"
+msgstr "Un jugador"
+
+#. js-lingui-explicit-id
+msgid "onInInviteNote"
+msgstr "Envía este mensaje. El enlace abre esta sala de espera."
+
+#. js-lingui-explicit-id
+msgid "onInShareInvite"
+msgstr "Compartir la invitación"
+
+#. js-lingui-explicit-id
+msgid "onInCopyLink"
+msgstr "Copiar enlace"
+
+#. js-lingui-explicit-id
+msgid "onInShowCode"
+msgstr "Mostrar código"
+
+#. js-lingui-explicit-id
+msgid "onInHideCode"
+msgstr "Ocultar código"
+
+#. js-lingui-explicit-id
+msgid "onInInviteSentence"
+msgstr "{host} te invita a jugar {scenario} en dificultad {difficulty} en Middle-Earth Player."
+
+#. js-lingui-explicit-id
+msgid "onInCodeTitle"
+msgstr "Código de la mesa"
+
+#. js-lingui-explicit-id
+msgid "onInCodeNote"
+msgstr "Di el código o envía el enlace. El otro jugador escribe el código en Unirse con un código."
+
+#. js-lingui-explicit-id
+msgid "onInCodeWaiting"
+msgstr "El código aún no está listo."
+
+#. js-lingui-explicit-id
+msgid "onInSatSwitch"
+msgstr "Avisarme cuando se siente un jugador"
+
+#. js-lingui-explicit-id
+msgid "onInSatSwitchNote"
+msgstr "Si salgo de esta pantalla."
+
+#. js-lingui-explicit-id
+msgid "onInSatTitle"
+msgstr "{name} se ha sentado"
+
+#. js-lingui-explicit-id
+msgid "onInSatBody"
+msgstr "{name} se ha sentado en tu mesa de {scenario}."
+
+#. js-lingui-explicit-id
+msgid "onInSatPlayer"
+msgstr "Un jugador"
+
+#. js-lingui-explicit-id
+msgid "onInSatBackOn"
+msgstr "Atrás deja la mesa abierta. La app te avisa cuando se sienta un jugador."
+
+#. js-lingui-explicit-id
+msgid "onInSatBackOff"
+msgstr "Atrás deja la mesa abierta. La app no te avisa cuando se sienta un jugador."
+
+#. js-lingui-explicit-id
+msgid "onInGoToWaitingRoom"
+msgstr "Ir a la sala de espera"
+
+#. js-lingui-explicit-id
+msgid "onInSatNotNow"
+msgstr "Ahora no"
+
+#. js-lingui-explicit-id
+msgid "onInJoinTitle"
+msgstr "Unirse con un código"
+
+#. js-lingui-explicit-id
+msgid "onInJoinPlaceholder"
+msgstr "Código o enlace de invitación"
+
+#. js-lingui-explicit-id
+msgid "onInJoinLabel"
+msgstr "Código de la mesa o enlace de invitación"
+
+#. js-lingui-explicit-id
+msgid "onInJoinButton"
+msgstr "Unirse"
+
+#. js-lingui-explicit-id
+msgid "onInJoinBad"
+msgstr "Eso no es un código de mesa ni un enlace de invitación. Escribe los seis caracteres o pega el enlace completo."
+
+#. js-lingui-explicit-id
+msgid "onInJoinNoTable"
+msgstr "Ninguna mesa abierta tiene ese código. Compruébalo e inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+msgid "onInJoinSignIn"
+msgstr "Inicia sesión para unirte con un código. Un enlace de invitación te pide iniciar sesión al abrirse."
+
+#. js-lingui-explicit-id
+msgid "onInJoinFailed"
+msgstr "No se pudo comprobar el código. Inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+msgid "onReRemindButton"
+msgstr "Recordar por Discord"
+
+#. js-lingui-explicit-id
+msgid "onReRemindSending"
+msgstr "Enviando"
+
+#. js-lingui-explicit-id
+msgid "onReRemindSent"
+msgstr "Recordatorio enviado"
+
+#. js-lingui-explicit-id
+msgid "onReRemindNote"
+msgstr "El bot envía a {name} un mensaje con el enlace de la mesa."
+
+#. js-lingui-explicit-id
+msgid "onReRemindNext"
+msgstr "Podrás enviar el siguiente {when}."
+
+#. js-lingui-explicit-id
+msgid "onReRemindFailed"
+msgstr "El recordatorio no se envió. Comprueba la conexión e inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+msgid "onReRemindBusy"
+msgstr "Has tocado Recordar por Discord demasiadas veces. Inténtalo de nuevo más tarde."
+
+#. js-lingui-explicit-id
+msgid "onReRemindNoTable"
+msgstr "Esta mesa no tiene un segundo jugador al que recordar."
+
+#. js-lingui-explicit-id
+msgid "onReRemindCannot"
+msgstr "{name} no puede recibir recordatorios."
+
+#. js-lingui-explicit-id
+msgid "onReRemindNoDiscord"
+msgstr "{name} no inició sesión con Discord."
+
+#. js-lingui-explicit-id
+msgid "onReRemindClosed"
+msgstr "El Discord de {name} no admite mensajes del bot."
+
+#. js-lingui-explicit-id
+msgid "onReRemindTooSoon"
+msgstr "Ya enviaste un recordatorio a {name} hace poco. Podrás enviar el siguiente {when}."
+
+#. js-lingui-explicit-id
+msgid "onReRemindSetting"
+msgstr "Permitir que los jugadores me avisen por Discord"
+
+#. js-lingui-explicit-id
+msgid "onReRemindSettingDetail"
+msgstr "Un jugador de tu mesa puede hacer que el bot te envíe un mensaje."
+
+#. js-lingui-explicit-id
+msgid "onReRemindSettingNoDiscord"
+msgstr "Solo una cuenta con sesión iniciada en Discord puede recibir un recordatorio."
+
+#. js-lingui-explicit-id
+msgid "onReRemindSettingFailed"
+msgstr "El ajuste no se guardó. Comprueba la conexión e inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+msgid "onSeLeaveSheetTitle"
+msgstr "¿Salir de esta mesa?"
+
+#. js-lingui-explicit-id
+msgid "onSeLeaveSheetBody"
+msgstr "La mesa sigue abierta y puedes volver. Si no piensas volver, cede tu plaza a {name}. Entonces {name} jugará con los dos jugadores sin ti."
+
+#. js-lingui-explicit-id
+msgid "onSeLeaveBack"
+msgstr "Volver a Escenarios"
+
+#. js-lingui-explicit-id
+msgid "onSeGiveSeatButton"
+msgstr "Ceder mi plaza a {name}"
+
+#. js-lingui-explicit-id
+msgid "onSeLeaveStay"
+msgstr "Quedarme en la mesa"
+
+#. js-lingui-explicit-id
+msgid "onSeGivenTitle"
+msgstr "{name} te ha cedido su plaza"
+
+#. js-lingui-explicit-id
+msgid "onSeGivenNote"
+msgstr "Juegas con los dos jugadores en este dispositivo. La partida sale de la mesa online y su registro es solo tuyo."
+
+#. js-lingui-explicit-id
+msgid "onSeGivenWaitNote"
+msgstr "Este dispositivo aún está cargando la partida. Podrás continuar cuando termine."
+
+#. js-lingui-explicit-id
+msgid "onSeContinueTwoHanded"
+msgstr "Continuar a dos manos"
+
+#. js-lingui-explicit-id
+msgid "onSeEndGameHere"
+msgstr "Terminar la partida aquí"
+
+#. js-lingui-explicit-id
+msgid "onSeEndGameArmed"
+msgstr "Toca de nuevo: la partida termina y se elimina"
+
+#. js-lingui-explicit-id
+msgid "onSeTakeSeat"
+msgstr "Tomar la plaza"
+
+#. js-lingui-explicit-id
+msgid "onSeTakeSeatNote"
+msgstr "{name} lleva {days} {days, plural, one {día} other {días}} ausente. Si tomas la plaza, juegas con los dos jugadores en este dispositivo."
+
+#. js-lingui-explicit-id
+msgid "onSeTakeConfirmNote"
+msgstr "{name} pierde la plaza en esta mesa. Juegas con los dos jugadores en este dispositivo."
+
+#. js-lingui-explicit-id
+msgid "onSeTakeCancel"
+msgstr "Cancelar"
+
+#. js-lingui-explicit-id
+msgid "onSeStoppedTitle"
+msgstr "La mesa se ha detenido"
+
+#. js-lingui-explicit-id
+msgid "onSeStoppedAloneNote"
+msgstr "Las dos partidas ya no coinciden. Puedes seguir solo desde tu partida, como una partida a dos manos."
+
+#. js-lingui-explicit-id
+msgid "onSeStoppedAloneWorldNote"
+msgstr "Los dos dispositivos tienen datos de cartas distintos. Puedes seguir solo desde tu partida, como una partida a dos manos."
+
+#. js-lingui-explicit-id
+msgid "onSeStoppedPlain"
+msgstr "Las dos partidas ya no coinciden."
+
+#. js-lingui-explicit-id
+msgid "onSeStoppedPlainWorld"
+msgstr "Los dos dispositivos tienen datos de cartas distintos."
+
+#. js-lingui-explicit-id
+msgid "onSeContinueAlone"
+msgstr "Continuar solo"
+
+#. js-lingui-explicit-id
+msgid "onSeGiveWaitNote"
+msgstr "Podrás ceder la plaza cuando la mesa vuelva a estar conectada."
+
+#. js-lingui-explicit-id
+msgid "onSiSinceTitle"
+msgstr "Desde tu última jugada"
+
+#. js-lingui-explicit-id
+msgid "onSiSinceShow"
+msgstr "Mostrar la mesa"
+
+#. js-lingui-explicit-id
+msgid "onSiSinceShowHint"
+msgstr "Cierra la lista de jugadas y muestra la mesa"
+
+#. js-lingui-explicit-id
+msgid "onSiEarlierMoves"
+msgstr "{count, plural, one {y 1 jugada anterior} other {y # jugadas anteriores}}"
+
+#. js-lingui-explicit-id
+msgid "onSiSinceKicker"
+msgstr "Ronda {round} · {phase}"
+
+#. js-lingui-explicit-id
+msgid "onSiSinceAsk"
+msgstr "{mine, select, true {Tu decisión: {ask}} other {{ask}}}"
+
+#. js-lingui-explicit-id
+msgid "onTeTellSetting"
+msgstr "Avisarme por Discord cuando se abra una mesa pública"
+
+#. js-lingui-explicit-id
+msgid "onTeTellSettingDetail"
+msgstr "El bot te envía un mensaje por cada mesa, como máximo 3 al día."
+
+#. js-lingui-explicit-id
+msgid "onTeTellSettingNoDiscord"
+msgstr "Solo una cuenta con sesión iniciada en Discord puede recibir este mensaje."
+
+#. js-lingui-explicit-id
+msgid "onTeTellSettingFailed"
+msgstr "El ajuste no se guardó. Comprueba la conexión e inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+msgid "onWaBothReady"
+msgstr "Los dos jugadores están listos."
+
+#. js-lingui-explicit-id
+msgid "onWaBothNeedDeck"
+msgstr "Los dos jugadores necesitan un mazo."
+
+#. js-lingui-explicit-id
+msgid "onWaBothNeedReady"
+msgstr "Los dos jugadores tienen que estar listos."
+
+#. js-lingui-explicit-id
+msgid "onWaPickAndReady"
+msgstr "Elige un mazo y toca Estoy listo."
+
+#. js-lingui-explicit-id
+msgid "onWaDealsIn"
+msgstr "La mesa reparte en {seconds} {seconds, plural, one {segundo} other {segundos}}."
+
+#. js-lingui-explicit-id
+msgid "onWaFellowshipTitle"
+msgstr "Tu Comunidad"
+
+#. js-lingui-explicit-id
+msgid "onWaThreatRow"
+msgstr "Amenaza inicial"
+
+#. js-lingui-explicit-id
+msgid "onWaHeroesBothRow"
+msgstr "Héroes que tienen ambos mazos"
+
+#. js-lingui-explicit-id
+msgid "onWaUniqueBothRow"
+msgstr "Cartas únicas que tienen ambos mazos"
+
+#. js-lingui-explicit-id
+msgid "onWaNoneWord"
+msgstr "Ninguna"
+
+#. js-lingui-explicit-id
+msgid "onWaThreatsValue"
+msgstr "{first} y {second}"
+
+#. js-lingui-explicit-id
+msgid "onWaSphereChip"
+msgstr "{sphereCap} {count}"
+
+#. js-lingui-explicit-id
+msgid "onWaChangeDeck"
+msgstr "Cambiar"
+
+#. js-lingui-explicit-id
+msgid "onWaChangeDeckLabel"
+msgstr "Cambiar el mazo, ahora {deck}"
+
+#. js-lingui-explicit-id
+msgid "onWtWatchingMark"
+msgstr "Mirando"
+
+#. js-lingui-explicit-id
+msgid "onWtSpectatorCount"
+msgstr "{count} {count, plural, one {espectador} other {espectadores}}"
+
+#. js-lingui-explicit-id
+msgid "onWtWatchNote"
+msgstr "Miras esta mesa. No puedes hacer ninguna jugada."
+
+#. js-lingui-explicit-id
+msgid "onWtStopWatching"
+msgstr "Dejar de mirar"
+
+#. js-lingui-explicit-id
+msgid "onWtViewArea"
+msgstr "Ver el área de {name}"
+
+#. js-lingui-explicit-id
+msgid "onWtWatchLobbyLine"
+msgstr "Miras esta mesa. Empieza cuando los dos jugadores estén listos."
+
+#. js-lingui-explicit-id
+msgid "onWtSpectatorsRow"
+msgstr "Espectadores · {count, plural, =0 {{on, select, true {Sí} other {No}}} other {#}}"
+
+#. js-lingui-explicit-id
+msgid "onWtSpectatorsSheetTitle"
+msgstr "Espectadores"
+
+#. js-lingui-explicit-id
+msgid "onWtSpectatorsSheetBody"
+msgstr "Estos jugadores miran la mesa. Un espectador solo ve una mano cuando Manos abiertas está activado."
+
+#. js-lingui-explicit-id
+msgid "onWtNoSpectatorsYet"
+msgstr "Nadie mira esta mesa."
+
+#. js-lingui-explicit-id
+msgid "onWtRemoveSpectator"
+msgstr "Quitar"
+
+#. js-lingui-explicit-id
+msgid "onWtRemoveSpectatorArmed"
+msgstr "Toca de nuevo para quitar a {name}"
+
+#. js-lingui-explicit-id
+msgid "onWtRemoveSpectatorNote"
+msgstr "{name} no podrá volver a mirar esta mesa."
+
+#. js-lingui-explicit-id
+msgid "onWtRemoveSpectatorHint"
+msgstr "Quita a {name} de los espectadores. Toca dos veces. {name} no podrá volver a mirar esta mesa."
+
+#. js-lingui-explicit-id
+msgid "onWtSpectatorsHelp"
+msgstr "{on, select, true {Sí: los jugadores con sesión iniciada pueden mirar. Para desactivarlo, el otro jugador debe estar de acuerdo.} other {No: nadie puede mirar. Para activarlo, el otro jugador debe estar de acuerdo.}}"
+
+#. js-lingui-explicit-id
+msgid "onWtSpectatorsClose"
+msgstr "Cerrar"
+
+#. js-lingui-explicit-id
+msgid "onWtSpectatorsAsked"
+msgstr "{name} pide {on, select, true {activar} other {desactivar}} los Espectadores."
+
+#. js-lingui-explicit-id
+msgid "onWtSpectatorsAskedNote"
+msgstr "{on, select, true {Los jugadores con sesión iniciada podrían mirar esta mesa.} other {Se quitaría a todos los que miran.}}"
+
+#. js-lingui-explicit-id
+msgid "onWtSpectatorsWaiting"
+msgstr "Esperando a que {name} acepte {on, select, true {activar} other {desactivar}} los Espectadores."
+
+#. js-lingui-explicit-id
+msgid "onWtSpectatorsKeep"
+msgstr "{on, select, true {Mantener los Espectadores desactivados} other {Mantener los Espectadores activados}}"
+
+#. js-lingui-explicit-id
+msgid "onWtWatchOver"
+msgstr "La partida ha terminado."
+
+#. js-lingui-explicit-id
+msgid "onWaWaitingReady"
+msgstr "Esperando a que {name} esté listo."
+
+#. js-lingui-explicit-id
+msgid "onWaAnd"
+msgstr " y "
+
+#. js-lingui-explicit-id
+msgid "onWaUniqueSentence"
+msgstr "{list} {one, select, true {está} other {están}} en ambos mazos. Solo puede haber en juego una copia de cada una."
+
+#. js-lingui-explicit-id
+msgid "onWaCardCount"
+msgstr "{cards} {cards, plural, one {carta} other {cartas}}"
+
+#. js-lingui-explicit-id
+msgid "onSiSinceLabel"
+msgstr "{count, plural, one {Desde tu última jugada, 1 jugada} other {Desde tu última jugada, # jugadas}}"
+
+#. js-lingui-explicit-id
+msgid "onReShortCannot"
+msgstr "No puede recibir recordatorios"
+
+#. js-lingui-explicit-id
+msgid "onReShortNoDiscord"
+msgstr "Sin sesión de Discord"
+
+#. js-lingui-explicit-id
+msgid "onReShortClosed"
+msgstr "Mensajes cerrados"
+
+#. js-lingui-explicit-id
+msgid "onReShortTooSoon"
+msgstr "Enviado hace poco"
+
+#. js-lingui-explicit-id
+msgid "onReShortNoSecond"
+msgstr "Sin segundo jugador"
+
+#. js-lingui-explicit-id
+msgid "onInJoinLimited"
+msgstr "Demasiados códigos erróneos. Inténtalo de nuevo en {minutes} {minutes, plural, one {minuto} other {minutos}}."
+
+#. js-lingui-explicit-id
+msgid "onInInviteCardTitle"
+msgstr "Te han invitado a una mesa"
+
+#. js-lingui-explicit-id
+msgid "onInInviteCardText"
+msgstr "Abre el enlace para unirte a una partida de Middle-Earth Player."

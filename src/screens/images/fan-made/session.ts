@@ -8,12 +8,12 @@ import type { Failure } from "./keep";
 import { FAN_MADE_FILES } from "./list";
 import { countOf } from "./plan";
 import { createFanMade, type FanMade } from "./run";
-import { DONE_LINE, failureLine } from "./words";
+import { doneLine, failureLine } from "./words";
 
 // A run that ended by itself is said aloud: its failure line, or that its pictures are ready offline.
 function say(publisher: string, failure: Failure | null): void {
   if (failure === null) {
-    announce(DONE_LINE);
+    announce(doneLine());
     return;
   }
   const held = fanMadeQueue ? countOf(FAN_MADE_FILES, publisher, fanMadeQueue.store.getState().held).held : 0;

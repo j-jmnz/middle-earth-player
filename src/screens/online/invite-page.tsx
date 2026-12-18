@@ -15,7 +15,8 @@ import { heroFace } from "../art/hero-tile";
 import { deckFaces } from "../deck/store";
 import { ActionBar, BodyText, Eyebrow, Label, Panel, PrimaryButton, Screen, ScreenTitle, SecondaryButton } from "../kit/chrome";
 import { Text } from "../../ui/text";
-import { APP_NOT_OPENED, INVITE_PAGE_EYEBROW, INVITE_PAGE_EYEBROW_READ, INVITE_PAGE_LINE, INVITE_PAGE_NOTE, INVITE_PAGE_ROW, INVITE_PAGE_ROW_NOTE, INVITE_PAGE_TITLE, OPEN_IN_APP, PLAY_IN_BROWSER, invitePageLine, inviteRowLine } from "./words";
+import { invitePageLine, inviteRowLine } from "./words";
+import { useWords } from "../../ui/words";
 
 /** Opens the app's scheme from the browser. A page with no `location` does nothing. */
 function openScheme(link: string): void {
@@ -38,6 +39,7 @@ function usePreview(code: string): TablePreview | null {
 }
 
 export function InvitePage({ code, onBrowser }: { code: string; onBrowser: () => void }) {
+  const w = useWords();
   const [tried, setTried] = useState(false);
   const preview = usePreview(code);
   const { catalog } = useDatabases();
@@ -45,12 +47,12 @@ export function InvitePage({ code, onBrowser }: { code: string; onBrowser: () =>
   return (
     <Screen testID="online-invite-page">
       <View className="mt-6 flex-1">
-        <Eyebrow>{preview ? INVITE_PAGE_EYEBROW_READ : INVITE_PAGE_EYEBROW}</Eyebrow>
+        <Eyebrow>{preview ? w.onInvitePageEyebrowRead : w.onInvitePageEyebrow}</Eyebrow>
         <View className="mt-3">
-          <ScreenTitle>{preview ? scenarioName(preview.scenarioId) : INVITE_PAGE_TITLE}</ScreenTitle>
+          <ScreenTitle>{preview ? scenarioName(preview.scenarioId) : w.onInvitePageTitle}</ScreenTitle>
         </View>
         <BodyText tone="muted" className="mt-3" testID="online-invite-page-line">
-          {preview ? invitePageLine(preview.hostName) : INVITE_PAGE_LINE}
+          {preview ? invitePageLine(preview.hostName, w) : w.onInvitePageLine}
         </BodyText>
         {preview ? (
           <Panel className="mt-4 flex-row items-center justify-between gap-3" testID="online-invite-page-row">
@@ -62,26 +64,26 @@ export function InvitePage({ code, onBrowser }: { code: string; onBrowser: () =>
           </Panel>
         ) : (
           <Panel className="mt-4" testID="online-invite-page-row">
-            <Text className="font-display text-title text-bone">{INVITE_PAGE_ROW}</Text>
-            <Label className="mt-1">{INVITE_PAGE_ROW_NOTE}</Label>
+            <Text className="font-display text-title text-bone">{w.onInvitePageRow}</Text>
+            <Label className="mt-1">{w.onInvitePageRowNote}</Label>
           </Panel>
         )}
         <View className="flex-1" />
         <BodyText tone="muted" className="mb-6" testID="online-invite-page-note">
-          {tried ? APP_NOT_OPENED : INVITE_PAGE_NOTE}
+          {tried ? w.onAppNotOpened : w.onInvitePageNote}
         </BodyText>
       </View>
       <ActionBar testID="online-invite-page-bar">
         <PrimaryButton
           testID="online-invite-open-app"
-          label={OPEN_IN_APP}
+          label={w.onOpenInApp}
           onPress={() => {
             setTried(true);
             openScheme(inviteAppLink(code));
           }}
         />
         <View className="mt-3">
-          <SecondaryButton testID="online-invite-browser" label={PLAY_IN_BROWSER} onPress={onBrowser} />
+          <SecondaryButton testID="online-invite-browser" label={w.onPlayInBrowser} onPress={onBrowser} />
         </View>
       </ActionBar>
     </Screen>

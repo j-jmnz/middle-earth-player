@@ -13,7 +13,7 @@ import { panelSurface } from "../../ui/surfaces.ts";
 import { Text } from "../../ui/text.tsx";
 import { touchSlop, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
-import { HOLD_EACH_WORDS } from "../chrome/settings-words.ts";
+import { useWords, wordsNow, type Words } from "../../ui/words/index.ts";
 import { stopHoldingClear, type Aside } from "./reveal-aside.ts";
 import type { RevealWait } from "./reveal-run.ts";
 
@@ -31,10 +31,8 @@ export type WaitingWords = { name: string; text: string | null; result: string }
  * The words the Continue says to a screen reader: the card, its When Revealed and what it did (which the canvas and the panel show), which card of the run
  * it is, and what the tap does.
  */
-export function continueLabel(wait: RevealWait, line: string): string {
-  const said = line === "" ? "" : `${line}. `;
-  const last = wait.index + 1 >= wait.count;
-  return `${said}Revealed card ${wait.index + 1} of ${wait.count}. ${last ? "Continue." : "Continue to the next card."}`;
+export function continueLabel(wait: RevealWait, line: string, w: Words = wordsNow()): string {
+  return w.revRevealed({ line: line === "" ? null : line, at: wait.index + 1, of: wait.count, last: wait.index + 1 >= wait.count });
 }
 
 // The room between the panel's parts, in Medium's points.
@@ -56,6 +54,7 @@ function Band({ aside, children }: { aside: Aside; children: ReactNode }) {
 export function RevealPanel({ wait, words, aside, onContinue, onStopHolding }: { wait: RevealWait; words: WaitingWords; aside: Aside; onContinue: () => void; onStopHolding: () => void }) {
   const t = useTableTokens();
   const s = useUiScale();
+  const w = useWords();
   const line = [words.name, words.text, words.result].filter((part) => part != null && part !== "").join(". ");
   return (
     <Band aside={aside}>
@@ -70,7 +69,7 @@ export function RevealPanel({ wait, words, aside, onContinue, onStopHolding }: {
             {words.result}
           </Text>
         </ScrollView>
-        <SecondaryButton label="Continue" tone="bone" onPress={onContinue} accessibilityLabel={continueLabel(wait, line)} testID="reveal-continue" />
+        <SecondaryButton label={w.revContinue} tone="bone" onPress={onContinue} accessibilityLabel={continueLabel(wait, line, w)} testID="reveal-continue" />
         <StopHolding onPress={onStopHolding} gap={GAP * s} />
       </View>
     </Band>
@@ -84,6 +83,7 @@ function StopHolding({ onPress, gap }: { onPress: () => void; gap: number }) {
   const t = useTableTokens();
   const s = useUiScale();
   const ring = useFocusRing();
+  const w = useWords();
   const slop = touchSlop(s, 32 * s);
   const clear = stopHoldingClear(slop, gap);
   return (
@@ -91,17 +91,17 @@ function StopHolding({ onPress, gap }: { onPress: () => void; gap: number }) {
       {...ring.props}
       testID="reveal-stop-holding"
       accessibilityRole="button"
-      accessibilityLabel="Stop holding. The rest of the encounter cards move on by themselves"
+      accessibilityLabel={w.revStopHoldingLabel}
       hitSlop={{ top: slop, bottom: slop }}
       onPress={onPress}
       style={{ minHeight: 32 * s, marginTop: clear, justifyContent: "center", borderRadius: CONTROL_RADIUS, ...ring.style }}
     >
       <View className="flex-row flex-wrap items-center justify-center" style={{ columnGap: 6 * s }}>
         <Text className="text-label" style={{ color: t.muted }}>
-          Each card waits
+          {w.revEachCardWaits}
         </Text>
         <Text className="text-label" style={{ color: t.bone, textDecorationLine: "underline" }}>
-          Stop holding
+          {w.revStopHolding}
         </Text>
       </View>
     </Pressable>
@@ -110,10 +110,11 @@ function StopHolding({ onPress, gap }: { onPress: () => void; gap: number }) {
 
 /** Hold each card, beside a card of a run that moves on by itself: a quiet secondary, not the dock's answer. */
 export function RevealHoldEach({ aside, onPress }: { aside: Aside; onPress: () => void }) {
+  const w = useWords();
   return (
     <Band aside={aside}>
       <View className="flex-row">
-        <SecondaryButton label={HOLD_EACH_WORDS} tone="bone" onPress={onPress} accessibilityHint="Each revealed encounter card then waits for Continue" testID="reveal-hold-each" />
+        <SecondaryButton label={w.setHoldEach} tone="bone" onPress={onPress} accessibilityHint={w.revHoldEachHint} testID="reveal-hold-each" />
       </View>
     </Band>
   );

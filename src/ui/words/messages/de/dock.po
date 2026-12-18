@@ -1,0 +1,137 @@
+# The Dock words in German.
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "dockUndo"
+msgstr "Rückgängig"
+
+#. js-lingui-explicit-id
+msgid "dockRead"
+msgstr "Lesen"
+
+#. js-lingui-explicit-id
+msgid "dockList"
+msgstr "Liste"
+
+#. js-lingui-explicit-id
+msgid "dockActions"
+msgstr "Aktionen ({count})"
+
+#. js-lingui-explicit-id
+msgid "dockChoose"
+msgstr "Wählen"
+
+#. js-lingui-explicit-id
+msgid "dockMore"
+msgstr "Mehr"
+
+#. js-lingui-explicit-id
+msgid "dockPass"
+msgstr "Passen"
+
+#. js-lingui-explicit-id
+msgid "dockPassArmed"
+msgstr "Noch einmal tippen, um zu passen"
+
+#. js-lingui-explicit-id
+msgid "dockSkipTo"
+msgstr "Springen zu {word}"
+
+#. js-lingui-explicit-id
+msgid "dockSkipNext"
+msgstr "Zur nächsten Pause springen"
+
+#. js-lingui-explicit-id
+msgid "dockCancel"
+msgstr "Abbrechen"
+
+#. js-lingui-explicit-id
+msgid "dockDone"
+msgstr "Fertig"
+
+#. js-lingui-explicit-id
+msgid "dockConfirm"
+msgstr "Bestätigen"
+
+#. js-lingui-explicit-id
+msgid "notAppliedEyebrow"
+msgstr "Nicht umgesetzt"
+
+#. js-lingui-explicit-id
+msgid "notAppliedAbility"
+msgstr "Fähigkeit nicht umgesetzt"
+
+#. js-lingui-explicit-id
+msgid "notAppliedCannotPlay"
+msgstr "Nicht spielbar"
+
+#. js-lingui-explicit-id
+msgid "notAppliedText"
+msgstr "Text nicht umgesetzt"
+
+#. js-lingui-explicit-id
+msgid "notAppliedAbilitySaid"
+msgstr "Die App spielt diese Karte mit ihren aufgedruckten Werten und Schlüsselwörtern. Diese Zeilen bewirken noch nichts:"
+
+#. js-lingui-explicit-id
+msgid "notAppliedCannotPlaySaid"
+msgstr "Die App kann dieses Ereignis noch nicht umsetzen, daher ist es nicht spielbar. Sein Text:"
+
+#. js-lingui-explicit-id
+msgid "notAppliedTextSaid"
+msgstr "Die App legt diese Karte an, aber ihr Text bewirkt noch nichts. Sie zu bezahlen bringt nur ihre Schlüsselwörter:"
+
+#. js-lingui-explicit-id
+msgid "advanceBegin"
+msgstr "Beginnen"
+
+#. js-lingui-explicit-id
+msgid "advanceContinue"
+msgstr "Weiter"
+
+#. js-lingui-explicit-id
+msgid "advanceProgress"
+msgstr "Fortschritt"
+
+#. js-lingui-explicit-id
+msgid "advanceTurn"
+msgstr "Auf Seite B wenden"
+
+#. js-lingui-explicit-id
+msgid "sideA"
+msgstr "Seite A"
+
+#. js-lingui-explicit-id
+msgid "sideB"
+msgstr "Seite B"
+
+#. js-lingui-explicit-id
+msgid "spotlightSkip"
+msgstr "Tippen zum Überspringen"
+
+#. js-lingui-explicit-id
+msgid "spotlightBlocked"
+msgstr "Abgewehrt"
+
+#. js-lingui-explicit-id
+msgid "spotlightDestroyed"
+msgstr "Zerstört"
+
+#. js-lingui-explicit-id
+msgid "notAppliedPayWords"
+msgstr "Der Kartentext ist nicht umgesetzt: Du zahlst {cost} ohne Wirkung"
+
+#. js-lingui-explicit-id
+msgid "notAppliedPayArmed"
+msgstr "Noch einmal tippen: {cost} ohne Wirkung zahlen"
+
+#. js-lingui-explicit-id
+msgid "notAppliedNoEffectWords"
+msgstr "Der Kartentext ist nicht umgesetzt: Die Karte hat keine Wirkung"
+
+#. js-lingui-explicit-id
+msgid "notAppliedNoEffectArmed"
+msgstr "Noch einmal tippen: ohne Wirkung spielen"

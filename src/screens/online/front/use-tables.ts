@@ -8,6 +8,7 @@ import type { TableRow } from "../../account/answers";
 import type { AccountIo } from "../../account/io";
 import { useDatabases } from "../../data/databases";
 import { listOnlineGames, onlineGamesVersion, onlineWaitingCount, subscribeOnlineGames, type OnlineGameRow } from "../../data/online-games";
+import { useWords } from "../../../ui/words";
 import { tableRows, type TableListRow } from "../table-list";
 import { useOnlineAccount } from "../use-account";
 
@@ -22,6 +23,7 @@ export type TablesView = { rows: TableListRow[]; signedIn: boolean; failed: bool
 export function useTables(): TablesView {
   const { user } = useDatabases();
   const { io, state } = useOnlineAccount();
+  const w = useWords();
   const signedIn = state.kind === "signed-in";
   const version = useSyncExternalStore(subscribeOnlineGames, onlineGamesVersion);
   const [asked, setAsked] = useState<Asked>({ rooms: [], how: "waiting" });
@@ -38,7 +40,7 @@ export function useTables(): TablesView {
       };
     }, [io, signedIn]),
   );
-  return { rows: tableRows(asked.rooms, gamesAt(user, version)), signedIn, failed: signedIn && asked.how === "failed", io };
+  return { rows: tableRows(asked.rooms, gamesAt(user, version), w), signedIn, failed: signedIn && asked.how === "failed", io };
 }
 
 /** The number of tables that wait for the player, from the stored rows alone (no request): the Scenarios tab's count. */

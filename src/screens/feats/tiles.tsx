@@ -12,11 +12,12 @@ import { useTheme } from "../../ui/theme";
 import { withAlphaHex } from "../../ui/tokens";
 import { capLines, useUiScale } from "../../ui/ui-scale";
 import { useTableTokens } from "../../ui/use-table-tokens";
+import { useWords } from "../../ui/words";
 import { usePalette } from "../kit/palette-hook";
 import { inLines, LATEST_SIZE, type FamilyTile } from "./cabinet";
 import { Fillers, HeadText } from "./cells";
 import { FeatPicture, paleSeat, readsBare } from "./picture";
-import { badgeLabel, countWords, LATEST_HEAD, meterAccess, tileLabel, TIER_SECTIONS, TIER_WORDS } from "./words";
+import { badgeLabel, countWords, meterAccess, tierSection, tierWord, tileLabel, featName } from "./words";
 
 // The track is bone at 20% over the tile, so the bar's whole length shows beside its fill.
 const TRACK_ALPHA = 0.2;
@@ -68,25 +69,26 @@ function BadgeStack({ tile }: { tile: FamilyTile }) {
  * line (the last of an odd count: Mithril) is wide, with its badge at the left. The tile is one stop for a screen reader, so its meter is hidden.
  */
 function FamilyTileView({ tile, wide = false, onPress }: { tile: FamilyTile; wide?: boolean; onPress: () => void }) {
+  const w = useWords();
   const s = useUiScale();
   const t = useTableTokens();
   const { fontScale } = useWindowDimensions();
   return (
-    <Pressable testID={`feats-tile-${tile.tier}`} collapsable={false} accessibilityRole="button" accessibilityLabel={tileLabel(tile.tier, tile.earned, tile.total)} accessibilityHint="Opens the family" onPress={onPress} className="min-w-0 flex-1">
+    <Pressable testID={`feats-tile-${tile.tier}`} collapsable={false} accessibilityRole="button" accessibilityLabel={tileLabel(tile.tier, tile.earned, tile.total, w)} accessibilityHint={w.a11yOpensFamily} onPress={onPress} className="min-w-0 flex-1">
       {({ pressed }) => (
         <View className={`flex-1 rounded-container ${wide ? "flex-row items-center" : ""}`} style={{ padding: 10 * s, gap: 6 * s, ...tileSurface(pressed, t) }}>
           <BadgeStack tile={tile} />
           <View className="min-w-0 flex-1 self-stretch" style={{ gap: 2 * s }}>
             <View className="flex-row flex-wrap items-end justify-between" style={{ columnGap: 6 * s }}>
               <Text numberOfLines={capLines(1, fontScale)} className="font-display text-bone" style={{ fontSize: 17 * s, lineHeight: 22 * s }}>
-                {TIER_WORDS[tile.tier]}
+                {tierWord(tile.tier, w)}
               </Text>
               <Text testID={`feats-count-${tile.tier}`} className="text-label text-moon">
-                {countWords(tile.earned, tile.total)}
+                {countWords(tile.earned, tile.total, w)}
               </Text>
             </View>
             <Text numberOfLines={capLines(1, fontScale)} className="text-label text-muted">
-              {TIER_SECTIONS[tile.tier]}
+              {tierSection(tile.tier, w)}
             </Text>
             <View className="mt-auto" style={{ paddingTop: 4 * s }}>
               <FamilyMeter earned={tile.earned} total={tile.total} testID={`feats-meter-${tile.tier}`} accessible={false} />
@@ -117,6 +119,7 @@ export function TileGrid({ tiles, onOpen }: { tiles: readonly FamilyTile[]; onOp
 
 /** Latest: the last feats earned as small badges with their name (the cell's type, two lines), each opening its sheet. Not drawn when none is earned. On Light a badge that reads on the ground has no seat. */
 export function LatestStrip({ feats, onOpen }: { feats: readonly { feat: Feat; at: number }[]; onOpen: (feat: Feat) => void }) {
+  const w = useWords();
   const s = useUiScale();
   const { fontScale } = useWindowDimensions();
   const light = useTheme() === "light";
@@ -124,14 +127,14 @@ export function LatestStrip({ feats, onOpen }: { feats: readonly { feat: Feat; a
   return (
     <View testID="feats-latest" style={{ paddingBottom: 12 * s }}>
       <View accessibilityRole="header">
-        <HeadText>{LATEST_HEAD}</HeadText>
+        <HeadText>{w.ftLatest}</HeadText>
       </View>
       <View className="flex-row" style={{ paddingTop: 4 * s }}>
         {feats.map(({ feat, at }) => (
-          <Pressable key={feat.id} testID={`feats-latest-${feat.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={badgeLabel(feat, at)} accessibilityHint="Opens the feat" onPress={withSound(() => onOpen(feat), "ui.pick")} className="min-w-0 flex-1 items-center" style={{ minHeight: 44 * s, paddingVertical: 2 * s }}>
+          <Pressable key={feat.id} testID={`feats-latest-${feat.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={badgeLabel(feat, at, w)} accessibilityHint={w.a11yOpensFeat} onPress={withSound(() => onOpen(feat), "ui.pick")} className="min-w-0 flex-1 items-center" style={{ minHeight: 44 * s, paddingVertical: 2 * s }}>
             <FeatPicture id={feat.id} tier={feat.tier} size={52} bare={light && readsBare(feat.tier, "ground")} />
             <Text numberOfLines={capLines(2, fontScale)} className="mt-1 text-center font-display text-bone" style={{ fontSize: 12 * s, lineHeight: 16 * s, minHeight: 32 * s }}>
-              {feat.name}
+              {featName(feat, w)}
             </Text>
           </Pressable>
         ))}

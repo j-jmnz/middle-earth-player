@@ -33,6 +33,7 @@ import type { SpotFonts } from "../canvas/table-fonts.native.ts";
 import type { ThemeName } from "../../ui/theme.ts";
 import type { TableTokens } from "../../ui/tokens.ts";
 import { tickToken } from "../../ui/haptics.ts";
+import { useWords } from "../../ui/words/index.ts";
 
 // The sparks leave the point of contact turned a little up from the target's side.
 const SPARK_DIR = -0.3;
@@ -82,12 +83,13 @@ function ClashView({ plan, index, total, now, dark, punch, ...common }: Common &
   });
   const camera = useDerivedValue(() => [{ scale: punch.get() }]);
   const moreOpacity = useDerivedValue(() => Math.min(1, frame.get().badgeA));
+  const w = useWords();
   const blocked = shape.damage === 0;
   const rim = plan.enemyAttack ? t.threat : t.accent;
   // The result in the middle of the stage: the damage placed ("−1"), "Blocked", or "Destroyed".
   const damageWord = { text: `\u2212${shape.damage}`, color: t.threat };
-  const endWord = shape.destroyed ? { text: "Destroyed", color: t.threat } : damageWord;
-  const outcome = blocked ? { text: "Blocked", color: t.accent } : endWord;
+  const endWord = shape.destroyed ? { text: w.spotlightDestroyed, color: t.threat } : damageWord;
+  const outcome = blocked ? { text: w.spotlightBlocked, color: t.accent } : endWord;
   const front = stage.attackers[stage.attackers.length - 1] ?? stage.target;
   const burns = shape.destroyed && burn != null;
   // The gauge, and where the sparks of its lit hearts rise from, a token's gap apart (at Normal speed): the hearts light during the

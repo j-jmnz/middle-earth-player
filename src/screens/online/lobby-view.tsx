@@ -26,7 +26,6 @@ import { useUiScale } from "../../ui/ui-scale";
 import { goBack } from "../nav/go-back";
 import { LobbyChatRow } from "./chat/lobby-row";
 import { InvitePanel, type InviteFacts } from "./invite-panel";
-import { INVITE_HOST_FALLBACK } from "./invite/words";
 import { setLookingAt } from "./sat-down/looking";
 import { clearSeatNoticeFor } from "./sat-down/notice";
 import { SatDownSwitch } from "./sat-down/switch";
@@ -35,19 +34,19 @@ import { chosenDeck, rememberDeck } from "./chosen";
 import { DeckSheet } from "./deck-sheet";
 import { deckRows } from "./deck-view";
 import { SeatTile } from "./seat-tile";
-import { DECK_TITLE, DROPPED_LINE, OPEN_HANDS_LOBBY_LINE, READY_NOTE, SPECTATE_POST_LOBBY_LINE } from "./words";
-import { WATCH_LOBBY_LINE } from "./watch/words";
 import { useDealSeconds } from "./waiting/count";
 import { DeckRow } from "./waiting/deck-row";
 import { FellowshipPanel } from "./waiting/fellowship-panel";
 import { stackSeats } from "./waiting/layout";
 import { deckLine } from "./waiting/words";
+import { useWords } from "../../ui/words";
 
 const NO_FACES = new Map();
 
 type Props = { store: OnlineStore; code: string; room: RoomView; seat: Seat | null; dropped: boolean };
 
 export function LobbyView({ store, code, room, seat, dropped }: Props) {
+  const w = useWords();
   const router = useRouter();
   const { catalog } = useDatabases();
   const scenario = scenarioOf(room.scenarioId);
@@ -134,7 +133,7 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
     ...(booklet ? { onBooklet: () => router.push({ pathname: "/booklet/[id]", params: booklet }) } : {}),
   } as const;
   const facts = world ? scenarioFacts(world, difficulty, "standalone") : null;
-  const invite: InviteFacts = { hostName: lobby.seats[0]?.name ?? INVITE_HOST_FALLBACK, scenario: scenarioName(room.scenarioId), difficulty };
+  const invite: InviteFacts = { hostName: lobby.seats[0]?.name ?? w.onInInviteHostFallback, scenario: scenarioName(room.scenarioId), difficulty };
   const mineLine = seat === null ? null : lobby.seats[seat];
   // The other player's deck, readable while the table has Open hands on and their face lists it.
   const theirs = openHands && seat !== null ? (lobby.seats[seat === 0 ? 1 : 0] ?? null) : null;
@@ -148,10 +147,10 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
     >
       {dropped ? (
         <Label tone="danger" testID="online-dropped" className="mt-4">
-          {DROPPED_LINE}
+          {w.onDroppedLine}
         </Label>
       ) : null}
-      <Section title="Table" className="mt-4" />
+      <Section title={w.onTableTitle} className="mt-4" />
       <View className={stacked ? "gap-2" : "flex-row gap-2"} testID="online-seats">
         <SeatTile line={lobby.seats[0]} index={0} heroes={heroesOf(0)} {...(theirs && theirDeck && theirs.seat === 0 ? { onShowDeck: () => setReading(true) } : {})} />
         <SeatTile line={lobby.seats[1]} index={1} heroes={heroesOf(1)} {...(theirs && theirDeck && theirs.seat === 1 ? { onShowDeck: () => setReading(true) } : {})} />
@@ -159,19 +158,19 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
       <LobbyChatRow ready={seat !== null && lobby.seats[1] !== null} />
       {openHands ? (
         <Label tone="muted" testID="online-open-hands-line" className="mt-2">
-          {OPEN_HANDS_LOBBY_LINE}
+          {w.onOpenHandsLobbyLine}
         </Label>
       ) : null}
       {posted ? (
         <Label tone="muted" testID="online-spectate-post-line" className="mt-2">
-          {SPECTATE_POST_LOBBY_LINE}
+          {w.onSpectatePostLobbyLine}
         </Label>
       ) : null}
       {host && lobby.seats[1] === null ? <InvitePanel code={code} facts={invite} taken={false} primary={mineLine?.ready === true} /> : null}
       {fellowship ? <FellowshipPanel facts={fellowship} /> : null}
       {seat === null ? (
         <Label tone="muted" testID="online-watch-line" className="mt-2">
-          {WATCH_LOBBY_LINE}
+          {w.onWtWatchLobbyLine}
         </Label>
       ) : null}
       {lobby.problem ? (
@@ -181,12 +180,12 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
       ) : null}
       {seat !== null && world && campaign ? (
         <>
-          <Section title={DECK_TITLE} className="mt-5" />
+          <Section title={w.onDeckTitle} className="mt-5" />
           {rowShown && saved ? (
             <>
               <DeckRow name={saved.name} line={deckLine(spheres, mine.deck.length)} onChange={() => setChanging(true)} />
               <Label tone="muted" testID="online-ready-note" className="mt-2">
-                {READY_NOTE}
+                {w.onReadyNote}
               </Label>
               {notAppliedCards(saved, decks.inactive).length > 0 ? (
                 <Label tone="muted" testID="online-not-applied" className="mt-2">

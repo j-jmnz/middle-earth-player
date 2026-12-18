@@ -1,0 +1,478 @@
+# The table's remaining chrome words in English (docs/design-system-table.md, Cards, The Island Map, Top bar): the card preview's headings and buttons,
+# the keyword bubble, the Island Map, the top bar's dial names, the dock's hints, the quest panels' hints and a few labels. Card, scenario and location
+# names, the printed Life, Pursuit and Burden dials and the sentences the engine builds stay as they are.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. The card preview.
+#. js-lingui-explicit-id
+msgid "cpDetails"
+msgstr "Details"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "cpOpen"
+msgstr "Open {name}"
+
+#. js-lingui-explicit-id
+msgid "cpClose"
+msgstr "Close the preview"
+
+#. js-lingui-explicit-id
+msgid "cpLarge"
+msgstr "Card shown large"
+
+#. js-lingui-explicit-id
+msgid "cpAdjust"
+msgstr "Adjust to show the other cards with it"
+
+#. js-lingui-explicit-id
+msgid "cpNotPlayable"
+msgstr "Not playable now"
+
+#. js-lingui-explicit-id
+msgid "cpFourSteps"
+msgstr "The four steps"
+
+#. values: text: string
+#. js-lingui-explicit-id
+msgid "cpNow"
+msgstr "Now · {text}"
+
+#. js-lingui-explicit-id
+msgid "cpEffects"
+msgstr "Effects on it"
+
+#. values: at: number, count: number
+#. js-lingui-explicit-id
+msgid "cpPosition"
+msgstr "{at} of {count}"
+
+#. js-lingui-explicit-id
+msgid "cpEarlierStages"
+msgstr "Earlier stages"
+
+#. js-lingui-explicit-id
+msgid "cpThisAndBefore"
+msgstr "This stage and before"
+
+#. js-lingui-explicit-id
+msgid "cpWithIt"
+msgstr "With it"
+
+#. js-lingui-explicit-id
+msgid "cpCardAndWith"
+msgstr "The card and what is with it"
+
+#. js-lingui-explicit-id
+msgid "cpReady"
+msgstr "Ready"
+
+#. js-lingui-explicit-id
+msgid "cpExhausted"
+msgstr "Exhausted"
+
+#. The keyword bubble.
+#. js-lingui-explicit-id
+msgid "ktShowsRule"
+msgstr "Shows its rule"
+
+#. js-lingui-explicit-id
+msgid "ktCloseRule"
+msgstr "Close the rule"
+
+#. js-lingui-explicit-id
+msgid "ktOpenRules"
+msgstr "Open in Rules"
+
+#. values: word: string
+#. js-lingui-explicit-id
+msgid "ktTiming"
+msgstr "{word}, timing word"
+
+#. values: word: string
+#. js-lingui-explicit-id
+msgid "ktKeyword"
+msgstr "{word}, keyword"
+
+#. values: word: string
+#. js-lingui-explicit-id
+msgid "ktKeywordLost"
+msgstr "{word}, keyword, lost for now"
+
+#. The Island Map.
+#. js-lingui-explicit-id
+msgid "imMap"
+msgstr "Map"
+
+#. js-lingui-explicit-id
+msgid "imTitle"
+msgstr "Island Map"
+
+#. js-lingui-explicit-id
+msgid "imOpens"
+msgstr "Opens the Island Map"
+
+#. values: explored: number, total: number
+#. js-lingui-explicit-id
+msgid "imExplored"
+msgstr "{explored} of {total} explored"
+
+#. values: explored: number, total: number
+#. js-lingui-explicit-id
+msgid "imHeadLabel"
+msgstr "Island Map, {explored} of {total} locations explored"
+
+#. js-lingui-explicit-id
+msgid "imSecret"
+msgstr "Secret"
+
+#. values: row: number, col: number
+#. js-lingui-explicit-id
+msgid "imPlace"
+msgstr "row {row}, column {col}"
+
+#. values: progress: number
+#. js-lingui-explicit-id
+msgid "imProgress"
+msgstr "{progress} progress"
+
+#. values: progress: number, points: number
+#. js-lingui-explicit-id
+msgid "imProgressOf"
+msgstr "{progress} of {points} progress"
+
+#. js-lingui-explicit-id
+msgid "imStateActive"
+msgstr "active location, the marker is here"
+
+#. js-lingui-explicit-id
+msgid "imStateCovered"
+msgstr "not explored"
+
+#. js-lingui-explicit-id
+msgid "imStateRevealed"
+msgstr "revealed, not explored"
+
+#. js-lingui-explicit-id
+msgid "imStateExplored"
+msgstr "explored"
+
+#. js-lingui-explicit-id
+msgid "imNext"
+msgstr "next to the active location"
+
+#. js-lingui-explicit-id
+msgid "imSecretUnder"
+msgstr "a secret lies under it"
+
+#. values: place: string, name: string
+#. js-lingui-explicit-id
+msgid "imActiveAt"
+msgstr "active: {place}, {name}"
+
+#. js-lingui-explicit-id
+msgid "imNoActive"
+msgstr "no active location"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "imInStaging"
+msgstr "{count} {count, plural, one {location} other {locations}} in staging"
+
+#. js-lingui-explicit-id
+msgid "imMayTravel"
+msgstr "the players may travel"
+
+#. js-lingui-explicit-id
+msgid "imMayNotTravel"
+msgstr "the players may not travel yet"
+
+#. js-lingui-explicit-id
+msgid "imNoneActive"
+msgstr "No location is active yet."
+
+#. js-lingui-explicit-id
+msgid "imFull"
+msgstr " It is full: the players may travel from it."
+
+#. values: more: number
+#. js-lingui-explicit-id
+msgid "imNeeds"
+msgstr " It needs {more} more progress before the players can travel from it."
+
+#. values: columns: number
+#. js-lingui-explicit-id
+msgid "imTempleRight"
+msgstr " The Temple is {columns} {columns, plural, one {column} other {columns}} to the right."
+
+#. js-lingui-explicit-id
+msgid "imMarkerTemple"
+msgstr " The marker is in the Temple column."
+
+#. values: name: string, place: string
+#. js-lingui-explicit-id
+msgid "imMarkerOn"
+msgstr "The marker is on {name} ({place})."
+
+#. js-lingui-explicit-id
+msgid "imLegendActive"
+msgstr "Active"
+
+#. js-lingui-explicit-id
+msgid "imLegendStaging"
+msgstr "In staging"
+
+#. js-lingui-explicit-id
+msgid "imLegendExplored"
+msgstr "Explored"
+
+#. js-lingui-explicit-id
+msgid "imLegendRevealed"
+msgstr "Revealed"
+
+#. js-lingui-explicit-id
+msgid "imLegendCovered"
+msgstr "Not explored"
+
+#. The top bar's dials.
+#. js-lingui-explicit-id
+msgid "tbTokens"
+msgstr "Tokens"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "tbResourceTokens"
+msgstr "Resource tokens on {name}"
+
+#. js-lingui-explicit-id
+msgid "tbPursuitValue"
+msgstr "Pursuit value"
+
+#. js-lingui-explicit-id
+msgid "tbShowsTokensCard"
+msgstr "Shows the card the tokens are on"
+
+#. js-lingui-explicit-id
+msgid "tbBurdenDeck"
+msgstr "Burden deck"
+
+#. js-lingui-explicit-id
+msgid "tbOut"
+msgstr "Out"
+
+#. js-lingui-explicit-id
+msgid "tbPointAtDial"
+msgstr "Point at this dial"
+
+#. js-lingui-explicit-id
+msgid "tbEngagementHint"
+msgstr "Shows each enemy's engagement cost against your threat"
+
+#. js-lingui-explicit-id
+msgid "tbMeterHint"
+msgstr "Shows the cards that make up the threat"
+
+#. values: name: string, cost: number, verdict: string
+#. js-lingui-explicit-id
+msgid "tbEngagementRow"
+msgstr "{name}, engagement cost {cost}, {verdict}"
+
+#. js-lingui-explicit-id
+msgid "tbPlayableSaid"
+msgstr "Playable now"
+
+#. js-lingui-explicit-id
+msgid "tbPortrait"
+msgstr "Make this window wider, or turn the screen to landscape, to play. The game is saved."
+
+#. The dock's hints and the quest panels'.
+#. js-lingui-explicit-id
+msgid "dockTapTwice"
+msgstr "Tap twice to confirm"
+
+#. values: picked: string
+#. js-lingui-explicit-id
+msgid "dockPickedHint"
+msgstr "Picked: {picked}"
+
+#. js-lingui-explicit-id
+msgid "dockSendsAtOnce"
+msgstr "Sends at once"
+
+#. js-lingui-explicit-id
+msgid "dockOnlyChoice"
+msgstr "The only choice now: one tap sends it"
+
+#. js-lingui-explicit-id
+msgid "dockAfterReveal"
+msgstr "After the revealed card"
+
+#. js-lingui-explicit-id
+msgid "qaTurnHint"
+msgstr "Shows side B, the side the stage is played on"
+
+#. js-lingui-explicit-id
+msgid "qaReadHint"
+msgstr "Tap a card to choose it and see it large. Hold a card to read it."
+
+#. js-lingui-explicit-id
+msgid "qaEarlierHint"
+msgstr "Shows the stages before this one, side A and side B"
+
+#. The deck editor's hero tile, the toast and the groups.
+#. js-lingui-explicit-id
+msgid "heroSagaOnly"
+msgstr "Saga only"
+
+#. js-lingui-explicit-id
+msgid "heroNoneYet"
+msgstr "No heroes yet"
+
+#. js-lingui-explicit-id
+msgid "toastUndo"
+msgstr "Undo"
+
+#. js-lingui-explicit-id
+msgid "toastOk"
+msgstr "OK"
+
+#. values: size: string
+#. js-lingui-explicit-id
+msgid "coDownloadPictures"
+msgstr "Download pictures ({size})"
+
+#. js-lingui-explicit-id
+msgid "groupMissing"
+msgstr "That group is not in the catalog."
+
+#. js-lingui-explicit-id
+msgid "ftSearchHintLists"
+msgstr "Finds an achievement by its printed name or text"
+
+#. js-lingui-explicit-id
+msgid "ftSearchHintFeats"
+msgstr "Finds a feat by its name or what it asks"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensChoice"
+msgstr "Opens a choice"
+
+#. The links on the About page (their hints).
+#. js-lingui-explicit-id
+msgid "setPrivacyHint"
+msgstr "Opens the privacy policy of this app in your browser"
+
+#. js-lingui-explicit-id
+msgid "setSupportAppHint"
+msgstr "Opens how to support this app in your browser"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "setPublisherSiteHint"
+msgstr "Opens the {name} website in your browser"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "setPublisherSupportHint"
+msgstr "Opens the {name} support page in your browser"
+
+#. values: at: number, of: number
+#. js-lingui-explicit-id
+msgid "qaStageOf"
+msgstr "Stage {at} of {of}"
+
+#. values: at: number, of: number
+#. js-lingui-explicit-id
+msgid "qaBackTo"
+msgstr "Back to stage {at} of {of}"
+
+#. values: points: number
+#. js-lingui-explicit-id
+msgid "qaPointsToComplete"
+msgstr "{points} quest point{points, plural, one {} other {s}} to complete it"
+
+#. values: at: number, side: string
+#. js-lingui-explicit-id
+msgid "qaStageSide"
+msgstr "Stage {at}{side}"
+
+#. js-lingui-explicit-id
+msgid "revHoldEachHint"
+msgstr "Each revealed encounter card then waits for Continue"
+
+#. js-lingui-explicit-id
+msgid "revHoldEachSwitchHint"
+msgstr "Each revealed encounter card waits for Continue"
+
+#. js-lingui-explicit-id
+msgid "revEachCardWaits"
+msgstr "Each card waits"
+
+#. js-lingui-explicit-id
+msgid "revStopHolding"
+msgstr "Stop holding"
+
+#. js-lingui-explicit-id
+msgid "revStopHoldingLabel"
+msgstr "Stop holding. The rest of the encounter cards move on by themselves"
+
+#. js-lingui-explicit-id
+msgid "revContinue"
+msgstr "Continue"
+
+#. values: line: string | null, at: number, of: number, last: boolean
+#. js-lingui-explicit-id
+msgid "revRevealed"
+msgstr "{line, select, null {} other {{line}. }}Revealed card {at} of {of}. {last, select, true {Continue.} other {Continue to the next card.}}"
+
+#. js-lingui-explicit-id
+msgid "tblOpening"
+msgstr "Opening the table"
+
+#. js-lingui-explicit-id
+msgid "tblResignTitle"
+msgstr "Resign this scenario?"
+
+#. js-lingui-explicit-id
+msgid "tblResignBody"
+msgstr "The game ends as a loss."
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "tblUseNamed"
+msgstr "Use {name}"
+
+#. js-lingui-explicit-id
+msgid "tblUseHint"
+msgstr "Closes the preview and uses its Action"
+
+#. js-lingui-explicit-id
+msgid "dimFromFile"
+msgstr "From a file"
+
+#. js-lingui-explicit-id
+msgid "dimFromFileHint"
+msgstr "With no network: a deck file you downloaded from RingsDB, the OCTGN file, the text file or the JSON."
+
+#. js-lingui-explicit-id
+msgid "dimImportFile"
+msgstr "Import from file"
+
+#. js-lingui-explicit-id
+msgid "stSheetShareHint"
+msgstr "Sends your finished games to the project, with no link to you"
+
+#. js-lingui-explicit-id
+msgid "stSheetLaterHint"
+msgstr "Sends none of your games. You can change this in Settings, Community"
+
+#. js-lingui-explicit-id
+msgid "dlsNoDecksHere"
+msgstr "No decks in this list."
+
+#. js-lingui-explicit-id
+msgid "dlsShowAllDecks"
+msgstr "Show all decks"

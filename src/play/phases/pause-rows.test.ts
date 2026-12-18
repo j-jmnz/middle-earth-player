@@ -44,6 +44,6 @@ describe("pause rows", () => {
     // The end of one enemy's attack is not the end of the combat phase.
     expect(pauseWord("end")).toBe("Attack end");
     expect(pauseWord(null)).toBe("Planning");
-    expect(new Set(STOP_POINTS.map(pauseWord)).size).toBe(STOP_POINTS.length);
+    expect(new Set(STOP_POINTS.map((point) => pauseWord(point))).size).toBe(STOP_POINTS.length);
   });
 });

@@ -1,0 +1,469 @@
+# The words a screen reader says in German: labels, hints and announcements.
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "a11yShowCard"
+msgstr "Karte anzeigen"
+
+#. js-lingui-explicit-id
+msgid "a11yHoldTo"
+msgstr "Gedrückt halten: {action}"
+
+#. js-lingui-explicit-id
+msgid "a11yBackTo"
+msgstr "Zurück zu {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yDismiss"
+msgstr "Schließen"
+
+#. js-lingui-explicit-id
+msgid "a11yUndoToast"
+msgstr "Rückgängig: {text}"
+
+#. js-lingui-explicit-id
+msgid "a11yMenu"
+msgstr "Menü"
+
+#. js-lingui-explicit-id
+msgid "a11yStepRemove"
+msgstr "{name}{side, select, true { aus dem Nebendeck} other {}} entfernen"
+
+#. js-lingui-explicit-id
+msgid "a11yStepRemoveCopy"
+msgstr "Eine Kopie von {name}{side, select, true { aus dem Nebendeck} other {}} entfernen"
+
+#. js-lingui-explicit-id
+msgid "a11yStepCount"
+msgstr "{count} im {side, select, true {Nebendeck} other {Deck}}"
+
+#. js-lingui-explicit-id
+msgid "a11yStepAdd"
+msgstr "{hasCopy, select, true {Eine Kopie von } other {}}{name}{side, select, true { zum Nebendeck} other {}} hinzufügen"
+
+#. js-lingui-explicit-id
+msgid "a11yBackToPath"
+msgstr "Zurück zum Weg"
+
+#. js-lingui-explicit-id
+msgid "a11yBackToScenarios"
+msgstr "Zurück zu den Szenarien"
+
+#. js-lingui-explicit-id
+msgid "a11yBackToTable"
+msgstr "Zurück zum Tisch"
+
+#. js-lingui-explicit-id
+msgid "a11yBackToSettings"
+msgstr "Zurück zu den Einstellungen"
+
+#. js-lingui-explicit-id
+msgid "a11yOpenBooklet"
+msgstr "Das Heft öffnen"
+
+#. js-lingui-explicit-id
+msgid "a11yShowNamed"
+msgstr "{name} anzeigen"
+
+#. js-lingui-explicit-id
+msgid "a11yShowsCard"
+msgstr "Zeigt die Karte"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensCardHold"
+msgstr "Öffnet die Karte. Gedrückt halten, um sie groß anzuzeigen"
+
+#. js-lingui-explicit-id
+msgid "a11yOwn"
+msgstr "{label} besitzen, {detail}"
+
+#. js-lingui-explicit-id
+msgid "a11yHidesPacks"
+msgstr "Blendet seine Packs aus"
+
+#. js-lingui-explicit-id
+msgid "a11yShowsPacks"
+msgstr "Zeigt seine Packs"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensStorage"
+msgstr "{label}. Öffnet Einstellungen, Speicher."
+
+#. js-lingui-explicit-id
+msgid "a11yShareRun"
+msgstr "{scenario} teilen, {won, select, true {gewonnen} other {verloren}}"
+
+#. js-lingui-explicit-id
+msgid "a11yStartManaging"
+msgstr "Verwalten beginnen"
+
+#. js-lingui-explicit-id
+msgid "a11yRestoreNamed"
+msgstr "{name} wiederherstellen"
+
+#. js-lingui-explicit-id
+msgid "a11yArchiveNamed"
+msgstr "{name} archivieren"
+
+#. js-lingui-explicit-id
+msgid "a11yDeleteNamed"
+msgstr "{name} löschen"
+
+#. js-lingui-explicit-id
+msgid "a11yDeleteForGoodNamed"
+msgstr "{name} endgültig löschen"
+
+#. js-lingui-explicit-id
+msgid "a11yKeepNamed"
+msgstr "{name} behalten"
+
+#. js-lingui-explicit-id
+msgid "a11yShowingNamed"
+msgstr "{name} wird angezeigt."
+
+#. js-lingui-explicit-id
+msgid "a11yShowingGame"
+msgstr "Das Spiel wird angezeigt."
+
+#. js-lingui-explicit-id
+msgid "a11yTapDeleteForGood"
+msgstr "{sentence} Tippe zur Bestätigung auf „Endgültig löschen“."
+
+#. js-lingui-explicit-id
+msgid "spokenLessThanMinute"
+msgstr "weniger als eine Minute"
+
+#. js-lingui-explicit-id
+msgid "spokenMinutes"
+msgstr "{count} {count, plural, one {Minute} other {Minuten}}"
+
+#. js-lingui-explicit-id
+msgid "spokenHours"
+msgstr "{count} {count, plural, one {Stunde} other {Stunden}}"
+
+#. js-lingui-explicit-id
+msgid "spokenDays"
+msgstr "{count} {count, plural, one {Tag} other {Tage}}"
+
+#. js-lingui-explicit-id
+msgid "spokenRuns"
+msgstr "{count} {count, plural, one {Durchlauf} other {Durchläufe}}"
+
+#. js-lingui-explicit-id
+msgid "spokenLatest"
+msgstr "{runs}, zuletzt: {latest}"
+
+#. js-lingui-explicit-id
+msgid "unitDeck"
+msgstr "{count} {count, plural, one {Deck} other {Decks}}"
+
+#. js-lingui-explicit-id
+msgid "a11yMeter"
+msgstr "{count} erreicht"
+
+#. js-lingui-explicit-id
+msgid "a11yFeatPhrase"
+msgstr "Tat, Stufe {tier}"
+
+#. js-lingui-explicit-id
+msgid "a11yEarned"
+msgstr "erreicht"
+
+#. js-lingui-explicit-id
+msgid "a11yNotEarned"
+msgstr "nicht erreicht"
+
+#. js-lingui-explicit-id
+msgid "a11yEarnedOn"
+msgstr "erreicht am {day}"
+
+#. js-lingui-explicit-id
+msgid "a11yFeatsEarned"
+msgstr "Erreichte Taten: {names}"
+
+#. js-lingui-explicit-id
+msgid "a11yEnlargeBadge"
+msgstr "Abzeichen vergrößern"
+
+#. js-lingui-explicit-id
+msgid "a11yEnlargeHint"
+msgstr "Zeigt das Abzeichen groß"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseEnlarged"
+msgstr "Das große Abzeichen schließen"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensFeat"
+msgstr "Öffnet die Tat"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensFamily"
+msgstr "Öffnet die Familie"
+
+#. js-lingui-explicit-id
+msgid "a11yShowsFamily"
+msgstr "Zeigt die Familie"
+
+#. js-lingui-explicit-id
+msgid "a11yFeatsFound"
+msgstr "{count, plural, =0 {Keine Tat passt} one {1 Tat passt} other {# Taten passen}}"
+
+#. js-lingui-explicit-id
+msgid "a11yListsFound"
+msgstr "{count, plural, =0 {Keine Errungenschaft passt} one {1 Errungenschaft passt} other {# Errungenschaften passen}}"
+
+#. js-lingui-explicit-id
+msgid "a11yNotDone"
+msgstr "Nicht erledigt"
+
+#. js-lingui-explicit-id
+msgid "a11yListLabel"
+msgstr "Errungenschaftsliste {name}. {done}"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseList"
+msgstr "{label}. Die Liste schließen"
+
+#. js-lingui-explicit-id
+msgid "a11ySailingSuccess"
+msgstr "Symbol für Segelerfolg"
+
+#. js-lingui-explicit-id
+msgid "a11yRainHeading"
+msgstr "Überschrift Regen"
+
+#. js-lingui-explicit-id
+msgid "a11yPreview"
+msgstr "Vorschau: {name} {channel}"
+
+#. js-lingui-explicit-id
+msgid "a11yPreviewCard"
+msgstr "{head}, die {card}"
+
+#. js-lingui-explicit-id
+msgid "a11ySeePost"
+msgstr "Den Beitrag in {channel} auf Discord ansehen"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensSettingsSaves"
+msgstr "Öffnet Einstellungen, Spielstände"
+
+#. js-lingui-explicit-id
+msgid "a11yRemovePost"
+msgstr "Den Beitrag vom Discord-Server entfernen"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseShare"
+msgstr "Das Teilen-Fenster schließen"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseFeat"
+msgstr "Die Tat schließen"
+
+#. js-lingui-explicit-id
+msgid "a11yShareFamily"
+msgstr "Die Familie {word} teilen"
+
+#. js-lingui-explicit-id
+msgid "a11yShareGame"
+msgstr "Dieses Spiel teilen"
+
+#. js-lingui-explicit-id
+msgid "a11yPart"
+msgstr "Teil"
+
+#. js-lingui-explicit-id
+msgid "a11yShow"
+msgstr "Anzeigen"
+
+#. js-lingui-explicit-id
+msgid "a11yView"
+msgstr "Ansicht"
+
+#. js-lingui-explicit-id
+msgid "briefRulesSheet"
+msgstr "Regelblatt"
+
+#. js-lingui-explicit-id
+msgid "a11yRulesSheet"
+msgstr "{name}: Regelblatt, öffnet sich im Browser"
+
+#. js-lingui-explicit-id
+msgid "a11yHeroSearchHint"
+msgstr "Name, Merkmal oder Sphäre"
+
+#. js-lingui-explicit-id
+msgid "a11yTradeHero"
+msgstr "Einen Helden von Spieler {seat} gegen einen neuen tauschen, mit dauerhaft +1 Bedrohung als Strafe"
+
+#. js-lingui-explicit-id
+msgid "a11yInDeck"
+msgstr "{label} im Deck"
+
+#. js-lingui-explicit-id
+msgid "a11yOpenInDecks"
+msgstr "{name} in den Decks öffnen, um es fertigzustellen"
+
+#. js-lingui-explicit-id
+msgid "a11yChangeDeck"
+msgstr "Deck von {title} ändern, jetzt {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yChooseHero"
+msgstr "{name}{pack, select, null {} other {, {pack}}} wählen"
+
+#. js-lingui-explicit-id
+msgid "a11yChangeChoice"
+msgstr "Auswahl von Spieler {seat} ändern, jetzt {label}"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensCard"
+msgstr "Öffnet die Karte"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensDeck"
+msgstr "Öffnet das Deck"
+
+#. js-lingui-explicit-id
+msgid "a11yShowsCardLarge"
+msgstr "Zeigt die Karte groß"
+
+#. js-lingui-explicit-id
+msgid "a11yManageDecks"
+msgstr "Decks verwalten"
+
+#. js-lingui-explicit-id
+msgid "a11yCardLine"
+msgstr "{name}, {count} im {side, select, true {Nebendeck} other {Deck}}"
+
+#. js-lingui-explicit-id
+msgid "a11yAddNoun"
+msgstr "{noun} hinzufügen"
+
+#. js-lingui-explicit-id
+msgid "a11yGoTo"
+msgstr "Gehe zu {title}, {count}"
+
+#. js-lingui-explicit-id
+msgid "a11ySpheres"
+msgstr "{line}. Sphären: {list, select, null {noch keine} other {{list}}}"
+
+#. js-lingui-explicit-id
+msgid "a11yCostCurve"
+msgstr "Kostenkurve: {list}{average, select, null {} other {, Durchschnitt {average}}}"
+
+#. js-lingui-explicit-id
+msgid "a11yAtCost"
+msgstr "{count} zu Kosten {cost}"
+
+#. js-lingui-explicit-id
+msgid "a11yDeckName"
+msgstr "Deckname"
+
+#. js-lingui-explicit-id
+msgid "a11yShareDeckHint"
+msgstr "Teilt das Deck im Textformat von RingsDB"
+
+#. js-lingui-explicit-id
+msgid "a11yCopyDeckHint"
+msgstr "Kopiert das Deck im Textformat von RingsDB"
+
+#. js-lingui-explicit-id
+msgid "a11ySearchDecks"
+msgstr "Decks oder Helden suchen"
+
+#. js-lingui-explicit-id
+msgid "a11yDeckView"
+msgstr "Deckansicht"
+
+#. js-lingui-explicit-id
+msgid "a11yFavourite"
+msgstr "Favorit, {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yMoveCopy"
+msgstr "{last, select, true {Die letzte Kopie} other {Eine Kopie}} von {name} {toSide, select, true {ins Nebendeck} other {ins Deck}} verschieben"
+
+#. js-lingui-explicit-id
+msgid "a11yPoolSearchHint"
+msgstr "Durchsucht Kartenname, Merkmale, Typ, Sphäre und Text"
+
+#. js-lingui-explicit-id
+msgid "a11yCardView"
+msgstr "Kartenansicht"
+
+#. js-lingui-explicit-id
+msgid "a11yAddCardsTo"
+msgstr "Karten hinzufügen zu"
+
+#. js-lingui-explicit-id
+msgid "a11yOnlyDeckCards"
+msgstr "Nur die Karten des Decks anzeigen"
+
+#. js-lingui-explicit-id
+msgid "a11yOnlySideCards"
+msgstr "Nur die Karten des Nebendecks anzeigen"
+
+#. js-lingui-explicit-id
+msgid "a11yCardSide"
+msgstr "Kartenseite"
+
+#. js-lingui-explicit-id
+msgid "a11ySortBy"
+msgstr "Sortieren nach"
+
+#. js-lingui-explicit-id
+msgid "a11yOrder"
+msgstr "Reihenfolge"
+
+#. js-lingui-explicit-id
+msgid "a11ySortByName"
+msgstr "Sortieren, nach Name"
+
+#. js-lingui-explicit-id
+msgid "a11ySortByStat"
+msgstr "Sortieren, nach {stat}, {desc, select, true {hohe} other {niedrige}} zuerst"
+
+#. js-lingui-explicit-id
+msgid "a11yInDecks"
+msgstr "In {count} {count, plural, one {Deck} other {Decks}}: {names}"
+
+#. js-lingui-explicit-id
+msgid "a11yRangeOf"
+msgstr "{label}, {boundLower}"
+
+#. js-lingui-explicit-id
+msgid "a11yChooseCycles"
+msgstr "Wähle die Zyklen und Packs, die du besitzt"
+
+#. js-lingui-explicit-id
+msgid "a11ySearchEncounter"
+msgstr "Begegnungskarten suchen"
+
+#. js-lingui-explicit-id
+msgid "a11yPeekReturn"
+msgstr "{text}. {back} ist der Button zum Zurückkehren."
+
+#. js-lingui-explicit-id
+msgid "a11yPutsSavesOnline"
+msgstr "Legt online ab, was {place} gespeichert hat"
+
+#. js-lingui-explicit-id
+msgid "a11yAsksBeforeReplaceSaves"
+msgstr "Fragt nach, bevor es ersetzt, was {place} gespeichert hat"
+
+#. js-lingui-explicit-id
+msgid "a11yFoldsEvery"
+msgstr "Klappt jedes Produkt ein"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensEvery"
+msgstr "Klappt jedes Produkt aus"
+
+#. js-lingui-explicit-id
+msgid "a11yFilterOn"
+msgstr "Filter, {count} an"

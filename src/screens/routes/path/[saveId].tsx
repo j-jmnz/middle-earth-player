@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { View } from "react-native";
 
 import { needsChoiceBeforeOpen } from "../../../campaign/replay";
-import { campaignPath, openNode, soonNode, soonWords, type PathNode } from "../../../campaign/path";
+import { campaignPath, openNode, soonNode, type PathNode } from "../../../campaign/path";
 import { rowSurface } from "../../../ui/surfaces";
 import { useTableTokens } from "../../../ui/use-table-tokens";
 import { SceneArt } from "../../art/art";
@@ -14,6 +14,8 @@ import { poolCardLine, type Line } from "../../campaign/log-facts";
 import { PoolEncounterLine, WilderlandLine } from "../../campaign/wilderland-log";
 import { useListPreview } from "../../pool/list-preview";
 import { carryVerb, carryWords } from "../../../campaign/carry-words";
+import { carryTable } from "../../campaign/carry-words";
+import { useWords } from "../../../ui/words";
 import { keepsWilderlandLog, wilderlandView } from "../../../campaign/wilderland-view";
 import { xpWords } from "../../../campaign/xp-view";
 import { xpUnspentOf } from "../../../campaign/xp";
@@ -25,11 +27,12 @@ import { useDatabases } from "../../data/databases";
 import { usePalette } from "../../kit/palette-hook";
 import { routeCode } from "../../nav/route-code";
 import { briefingHref, tableHref } from "../../campaign/scenario-links";
-import { seatWord } from "../../data/seats";
+import { seatLabel } from "../../data/seats";
+import { xpSay } from "../../data/xp-say";
 import { goBack } from "../../nav/go-back";
 import { useBottomInset } from "../../nav/use-bottom-inset";
-import { droppedSentence, useSave } from "../../data/use-save";
-import { STALE_STEP } from "../../session/stale-words";
+import { useSave } from "../../data/use-save";
+import { droppedSave, staleStep } from "../../session/stale-words";
 import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { Text } from "../../../ui/text";
@@ -42,9 +45,10 @@ const LABEL = 58;
 
 /** The quest stages of a scenario as small chips: "1 Bree-land", in order. */
 function StageChips({ names }: { names: readonly string[] }) {
+  const w = useWords();
   if (names.length === 0) return null;
   return (
-    <View className="flex-row flex-wrap gap-1.5" accessible accessibilityLabel={`Stages: ${names.join(", ")}`}>
+    <View className="flex-row flex-wrap gap-1.5" accessible accessibilityLabel={w.pathStages({ names: names.join(", ") })}>
       {names.map((stage, index) => (
         <Chip key={`${stage}:${index}`} label={`${index + 1} ${stage}`} />
       ))}
@@ -57,6 +61,7 @@ function WonRow({ node, rounds, rewards, onReplay }: { node: PathNode; rounds: n
   const palette = usePalette();
   const t = useTableTokens();
   const s = useUiScale();
+  const w = useWords();
   return (
     <View className="flex-row items-center gap-3 rounded-item px-3 py-2.5" style={rowSurface(false, t)} accessible={false}>
       <View style={{ width: 22 * s, height: 22 * s, transform: [{ rotate: "45deg" }], backgroundColor: palette.accent, alignItems: "center", justifyContent: "center" }}>
@@ -66,21 +71,22 @@ function WonRow({ node, rounds, rewards, onReplay }: { node: PathNode; rounds: n
         <Text className="font-display text-heading text-bone" numberOfLines={1}>
           {node.name}
         </Text>
-        <Label>{[rounds != null ? `${rounds} rounds` : null, node.score != null ? `score ${node.score}` : null, node.xp != null ? `${node.xp} XP` : null, rewards.length > 0 ? rewards.join(", ") : null].filter(Boolean).join(" · ")}</Label>
+        <Label>{[rounds != null ? w.pathRounds({ rounds }) : null, node.score != null ? w.pathScore({ score: node.score }) : null, node.xp != null ? `${node.xp} XP` : null, rewards.length > 0 ? rewards.join(", ") : null].filter(Boolean).join(" · ")}</Label>
       </View>
-      <TextButton label="Replay" testID={`replay-${node.id}`} tone="accent" accessibilityLabel={`Replay ${node.name}`} onPress={onReplay} />
+      <TextButton label={w.pathReplay} testID={`replay-${node.id}`} tone="accent" accessibilityLabel={w.pathReplayLabel({ name: node.name })} onPress={onReplay} />
     </View>
   );
 }
 
 export default function CampaignPath() {
+  const w = useWords();
   const { size } = useSizeClass();
   const router = useRouter();
   const params = useLocalSearchParams<{ saveId: string }>();
   const saveId = routeCode(params.saveId);
   const { catalog } = useDatabases();
   const { save, loaded, dropped } = useSave(saveId ?? undefined);
-  const notice = dropped ? droppedSentence() : null;
+  const notice = dropped ? droppedSave(w) : null;
   const [picked, setPicked] = useState<string | null>(null);
   const [roadWidth, setRoadWidth] = useState(0);
   const palette = usePalette();
@@ -98,12 +104,12 @@ export default function CampaignPath() {
     return cardNames(catalog, [...save.log.campaignPool.map((card) => card.code), ...save.log.campaignPool.flatMap((card) => (card.attachedTo ? [card.attachedTo] : [])), ...Object.values(save.log.earned).flat(), ...save.log.carryOver.map((card) => card.code), ...save.log.treasures, ...Object.keys(save.log.encounterPool)]);
   }, [catalog, save]);
 
-  if (!loaded) return <Screen scene="path" testID="campaign-path"><NavBar onBack={() => goBack(router, "/")} backTestID="path-back" /><View className="mt-10"><RingLoader /></View></Screen>;
+  if (!loaded) return <Screen scene="path" testID="campaign-path"><NavBar onBack={() => goBack(router, "/")} backTestID="path-back" /><View className="mt-10"><RingLoader label={w.briefingLoading} /></View></Screen>;
   if (!save || !campaign) {
     return (
       <Screen scene="path" testID="campaign-path">
         <NavBar onBack={() => goBack(router, "/")} backTestID="path-back" />
-        <BodyText tone="danger">That playthrough is not on this phone.</BodyText>
+        <BodyText tone="danger">{w.logNotHere}</BodyText>
       </Screen>
     );
   }
@@ -116,7 +122,7 @@ export default function CampaignPath() {
   const asksChoice = open != null && save.active != null && needsChoiceBeforeOpen(save.active, save.active.intents.length, save.active.checks?.length ?? null);
   const name = (code: string) => names.get(code) ?? code;
   // The pool on one line, the cards a comma apart, each name opening its card.
-  const poolLines: Line[] = save.log.campaignPool.length === 0 ? [] : [save.log.campaignPool.flatMap((card, at) => [...(at > 0 ? [{ text: ", " }] : []), ...poolCardLine(card, save.log.usedOnce, name)])];
+  const poolLines: Line[] = save.log.campaignPool.length === 0 ? [] : [save.log.campaignPool.flatMap((card, at) => [...(at > 0 ? [{ text: ", " }] : []), ...poolCardLine(card, save.log.usedOnce, name, w)])];
 
   const current = currentIndex >= 0 ? nodes[currentIndex] : null;
   // The path stops at a scenario the app cannot deal yet: "Coming soon", no Begin, no briefing.
@@ -124,12 +130,12 @@ export default function CampaignPath() {
   // The stop a tap begins or resumes the game from: the open scenario, else the current one. The path has no Begin or Resume button
   // (user request, 2026-10-29): a tap on that stop on the road does it.
   const goNode = open ?? current;
-  const go = goNode ? { id: goNode.id, action: open ? "Resumes the game on the table" : "Opens the briefing to begin" } : null;
+  const go = goNode ? { id: goNode.id, action: open ? w.pathResumes : w.pathOpensBriefing } : null;
 
   // Every scenario is won: the bar says so, and says what waits for the next campaign (the carry-over a Resolution kept, 41051:B:1).
   const complete = nodes.length > 0 && done === nodes.length;
   const kept = save.log.carryOver.map((card) => ({ code: card.code, perPlayer: card.perPlayer }));
-  const waiting = kept.length > 0 ? carryWords(kept, name) : null;
+  const waiting = kept.length > 0 ? carryWords(kept, name, carryTable(w)) : null;
   // The campaign's end: "Ered Mithrin won. The players win the campaign!", the line the last campaign card prints.
   const lastId = nodes.at(-1)?.id;
   const end = complete ? campaignEnd(campaign, lastId ? (scenarioOf(lastId)?.campaignCard ?? null) : null, save.log.campaignEnd) : null;
@@ -138,10 +144,10 @@ export default function CampaignPath() {
     <NavBar
       onBack={() => goBack(router, "/")}
       backTestID="path-back"
-      backLabel="Campaigns"
+      backLabel={w.tabCampaigns}
       title={campaign.name}
-      subtitle={`${seatWord(save.seatCount)} · ${done} of ${nodes.length} completed`}
-      right={<IconButton icon="lore" label="Open the booklet" testID="booklet-open" onPress={() => router.push({ pathname: "/booklet/[id]", params: bookletParams(save.campaignId, nodes[currentIndex]?.id ?? soon?.id) })} />}
+      subtitle={w.pathSubtitle({ seats: seatLabel(save.seatCount, w), done, total: nodes.length })}
+      right={<IconButton icon="lore" label={w.a11yOpenBooklet} testID="booklet-open" onPress={() => router.push({ pathname: "/booklet/[id]", params: bookletParams(save.campaignId, nodes[currentIndex]?.id ?? soon?.id) })} />}
     />
   );
   const noticeRow = notice ? (
@@ -176,7 +182,7 @@ export default function CampaignPath() {
   const poolLine = (
     <View className="mt-3">
       <Eyebrow header>Pool</Eyebrow>
-      <CardLines lines={poolLines} empty="Nothing earned yet." onCard={preview.openCode} testID="pool" className="mt-0.5 text-label text-bone" />
+      <CardLines lines={poolLines} empty={w.pathNothingEarned} onCard={preview.openCode} testID="pool" className="mt-0.5 text-label text-bone" />
     </View>
   );
   // A campaign with XP (Dream-chaser): what the won scenarios gave and what is unspent, and Spend XP between scenarios (dcce.scalable-upgradable).
@@ -184,17 +190,17 @@ export default function CampaignPath() {
     <View className="mt-3">
       <Eyebrow header>XP</Eyebrow>
       <Text testID="xp-line" className="mt-0.5 text-label text-bone">
-        {xpWords(save.log)}
+        {xpWords(save.log, xpSay(w))}
       </Text>
       {save.active != null ? (
         <Label tone="muted" testID="xp-after-scenario">
-          Spend after this scenario.
+          {w.pathSpendAfter}
         </Label>
       ) : null}
       {/* Once the last scenario is won there is no scenario to spend before: the total stays, the control goes. */}
       {save.active == null && !complete && xpUnspentOf(save.log) > 0 ? (
         <View className="-ml-3 mt-1 items-start">
-          <TextButton label="Spend XP" testID="xp-open" tone="accent" onPress={() => router.push({ pathname: "/xp/[saveId]", params: { saveId: save.id } })} />
+          <TextButton label={w.pathSpendXp} testID="xp-open" tone="accent" onPress={() => router.push({ pathname: "/xp/[saveId]", params: { saveId: save.id } })} />
         </View>
       ) : null}
     </View>
@@ -207,8 +213,8 @@ export default function CampaignPath() {
   // every scenario's cards and the campaign's sections, behind the one spoiler answer (user decision, 2026-11-18).
   const logButton = (
     <View className="-ml-3 mt-1 items-start">
-      <TextButton label="Campaign log" icon="contract" testID="log-open" tone="accent" onPress={() => router.push({ pathname: "/log/[saveId]", params: { saveId: save.id } })} />
-      <TextButton label="Campaign cards" testID="path-cards-open" tone="accent" onPress={() => router.push({ pathname: "/campaign-cards/[campaignId]", params: { campaignId: save.campaignId } })} />
+      <TextButton label={w.hubCampaignLog} icon="contract" testID="log-open" tone="accent" onPress={() => router.push({ pathname: "/log/[saveId]", params: { saveId: save.id } })} />
+      <TextButton label={w.pathCards} testID="path-cards-open" tone="accent" onPress={() => router.push({ pathname: "/campaign-cards/[campaignId]", params: { campaignId: save.campaignId } })} />
     </View>
   );
   const pickedNode = picked ? (nodes.find((node) => node.id === picked && node.status === "completed") ?? null) : null;
@@ -223,7 +229,7 @@ export default function CampaignPath() {
     if (soon) {
       return (
         <Label testID="path-soon" className="text-center">
-          {`${soonWords(soon)}.`}
+          {`${w.nextSoonSummary({ name: soon.name })}.`}
         </Label>
       );
     }
@@ -231,14 +237,14 @@ export default function CampaignPath() {
       return (
         <View>
           <Label testID="path-complete" tone={end?.tone === "danger" ? "danger" : "muted"} className="mb-2.5 text-center">
-            {end?.won ?? `${campaign.name} won.`}
+            {end?.won ?? w.pathWon({ name: campaign.name })}
           </Label>
           {waiting ? (
             <Text testID="path-carry" className="mb-2.5 text-center text-label text-bone">
-              {`${waiting.charAt(0).toUpperCase()}${waiting.slice(1)} ${carryVerb(kept) === "is" ? "waits" : "wait"} for your next campaign.`}
+              {w.carryWaits({ names: `${waiting.charAt(0).toUpperCase()}${waiting.slice(1)}`, many: carryVerb(kept) !== "is" })}
             </Text>
           ) : null}
-          <PrimaryButton label="Start a new campaign" testID="path-new-campaign" onPress={() => router.navigate({ pathname: "/", params: { start: "1" } })} />
+          <PrimaryButton label={w.pathNewCampaign} testID="path-new-campaign" onPress={() => router.navigate({ pathname: "/", params: { start: "1" } })} />
         </View>
       );
     }
@@ -267,7 +273,7 @@ export default function CampaignPath() {
             <ScreenScroll bottom={24 + bottomInset / s}>
               {won.length > 0 ? (
                 <View style={{ gap: 8 * s }} className="mb-4">
-                  <Eyebrow header>Completed</Eyebrow>
+                  <Eyebrow header>{w.pathCompleted}</Eyebrow>
                   {won.map((entry) => (
                     <WonRow key={entry.id} node={entry} rounds={save.log.scenarios[entry.id]?.rounds ?? null} rewards={entry.reward.map(name)} onReplay={replay(entry)} />
                   ))}
@@ -277,7 +283,7 @@ export default function CampaignPath() {
                 <Panel padded={false}>
                   <SceneArt scenarioId={goNode.id} height={200 * s} fade={0.45} fadeTo={palette.dusk} />
                   <View className="px-4 pb-4" style={{ marginTop: -44 * s, gap: 10 * s }}>
-                    <Eyebrow>{`Scenario ${goNode.number} · ${open ? (asksChoice ? STALE_STEP : "On the table") : "Next"}`}</Eyebrow>
+                    <Eyebrow>{w.pathScenarioEyebrow({ number: goNode.number, word: open ? (asksChoice ? staleStep(w) : w.nextWordOnTable) : w.nextWordNext })}</Eyebrow>
                     <Text className="font-display text-bone" style={{ fontSize: 26 * s, lineHeight: 30 * s }}>
                       {goNode.name}
                     </Text>

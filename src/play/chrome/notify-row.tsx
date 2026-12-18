@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { askNoticePermission } from "../../ui/notice/decision-notice.ts";
 import { SettingSwitch } from "../../ui/setting-switch.tsx";
-import { DECISION_NOTIFY_DENIED_LINE, DECISION_NOTIFY_LINE } from "./settings-words.ts";
+import { useWords } from "../../ui/words/index.ts";
 
 /** Whether the browser allows notifications now, asking when it has not been asked. Module level: a component holds no `try`. */
 async function allowed(): Promise<boolean> {
@@ -12,6 +12,7 @@ async function allowed(): Promise<boolean> {
 }
 
 export function DecisionNotifyRow({ title, on, onChange, testID, bare }: { title: string; on: boolean; onChange: (on: boolean) => void; testID: string; bare: boolean }) {
+  const w = useWords();
   const [denied, setDenied] = useState(false);
   const change = (next: boolean): void => {
     if (!next) {
@@ -24,6 +25,6 @@ export function DecisionNotifyRow({ title, on, onChange, testID, bare }: { title
       onChange(granted);
     });
   };
-  const line = denied ? DECISION_NOTIFY_DENIED_LINE : DECISION_NOTIFY_LINE;
+  const line = denied ? w.setLineDecisionNotifyDenied : w.setLineDecisionNotify;
   return <SettingSwitch roomy label={title} detail={bare && !denied ? undefined : line} hint={line} value={on} onChange={change} testID={testID} />;
 }

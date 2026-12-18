@@ -12,11 +12,12 @@ import { Text } from "../../../ui/text";
 import { useTheme } from "../../../ui/theme";
 import { useTableTokens } from "../../../ui/use-table-tokens";
 import { useUiScale } from "../../../ui/ui-scale";
+import { useWords } from "../../../ui/words";
 import { PaperSheet, PrimaryButton, TextButton } from "../../kit/chrome";
 import { usePalette } from "../../kit/palette-hook";
-import { CONFIRM_CANCEL, CONFIRM_LINE, CONFIRM_POST, CONFIRM_TITLE, IN_CHANNEL, PREVIEW_FAILED, previewWords } from "./discord-words";
+import { CHANNEL, SERVER_NAME, previewWords } from "./discord-words";
 import { POST_SIZE, type PostPreview } from "./post-preview";
-import { DRAWING, cardWords } from "./share-words";
+import { cardWords } from "./share-words";
 import { useDrawnCard, type Drawn } from "./use-drawn-card";
 
 // The card's width in points at Medium; its height keeps the Post size's 4:5. The disc beside the name, and the card's corner, which is the panel's.
@@ -43,6 +44,7 @@ function Avatar() {
 
 /** The card the post sends, or a quiet box of its size that says it is drawing or could not be drawn, as the panel's does: the post goes either way. */
 function Picture({ drawn }: { drawn: Drawn }) {
+  const w = useWords();
   const palette = usePalette();
   const night = useTheme() !== "light";
   const s = useUiScale();
@@ -55,7 +57,7 @@ function Picture({ drawn }: { drawn: Drawn }) {
       ) : (
         <View className="flex-1 items-center justify-center" style={{ padding: 8 * s }}>
           <Text testID={drawn.status === "error" ? "share-discord-error" : "share-discord-drawing"} className={`text-center text-label ${night ? "text-muted" : "text-ink"}`}>
-            {drawn.status === "error" ? PREVIEW_FAILED : DRAWING}
+            {drawn.status === "error" ? w.ftPreviewFailed : w.ftDrawing}
           </Text>
         </View>
       )}
@@ -65,9 +67,10 @@ function Picture({ drawn }: { drawn: Drawn }) {
 
 /** The post as Discord shows it, one element for a screen reader. Its fill is the tonal one, so it stands apart from the sheet with no edge. */
 function Preview({ name, preview, drawn }: { name: string; preview: PostPreview; drawn: Drawn }) {
+  const w = useWords();
   const s = useUiScale();
   const t = useTableTokens();
-  const label = previewWords(name, cardWords(preview.card, preview.look, POST_SIZE), drawn.status);
+  const label = previewWords(name, cardWords(preview.card, preview.look, POST_SIZE, w), drawn.status, w);
   return (
     <View
       testID="share-discord-preview"
@@ -85,7 +88,7 @@ function Preview({ name, preview, drawn }: { name: string; preview: PostPreview;
           <Text testID="share-discord-name" className="text-body font-semibold text-bone">
             {name}
           </Text>
-          <Text className="text-label text-faint">{IN_CHANNEL}</Text>
+          <Text className="text-label text-faint">{w.ftInChannel({ channel: CHANNEL })}</Text>
         </View>
         <View className="mt-2">
           <Picture drawn={drawn} />
@@ -102,24 +105,25 @@ function DrawnPreview({ name, preview }: { name: string; preview: PostPreview })
 }
 
 export function PostConfirm({ name, preview, onPost, onCancel, maxHeight }: { name: string; preview: PostPreview; onPost: () => void; onCancel: () => void; maxHeight: number }) {
+  const w = useWords();
   const night = useTheme() !== "light";
   return (
     <PaperSheet
-      title={CONFIRM_TITLE}
+      title={w.ftConfirmTitle({ channel: CHANNEL })}
       night={night}
       maxHeight={maxHeight}
       footer={
         <View className="mt-3">
-          <PrimaryButton testID="share-discord-confirm-post" label={CONFIRM_POST} surface={night ? "night" : "paper"} onPress={onPost} />
+          <PrimaryButton testID="share-discord-confirm-post" label={w.ftConfirmPost({ channel: CHANNEL })} surface={night ? "night" : "paper"} onPress={onPost} />
           <View className="mt-1 items-center">
-            <TextButton testID="share-discord-confirm-cancel" label={CONFIRM_CANCEL} tone={night ? "accent" : "ink"} onPress={onCancel} />
+            <TextButton testID="share-discord-confirm-cancel" label={w.dockCancel} tone={night ? "accent" : "ink"} onPress={onCancel} />
           </View>
         </View>
       }
     >
       {preview.drawn ? <Preview name={name} preview={preview} drawn={preview.drawn} /> : <DrawnPreview name={name} preview={preview} />}
       <Text testID="share-discord-line" className={`mt-3 text-body ${night ? "text-muted" : "text-inkMuted"}`}>
-        {CONFIRM_LINE}
+        {w.ftConfirmLine({ server: SERVER_NAME })}
       </Text>
     </PaperSheet>
   );

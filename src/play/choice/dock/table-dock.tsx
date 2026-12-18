@@ -26,6 +26,7 @@ import { withAlphaHex } from "../../../ui/tokens.ts";
 import { capLines, touchSlop, useUiScale } from "../../../ui/ui-scale.ts";
 import { useTableTokens } from "../../../ui/use-table-tokens.ts";
 import { Text } from "../../../ui/text.tsx";
+import { useWords } from "../../../ui/words/index.ts";
 
 /** The engine's numbers for the moment, large, and what they come to: inline in the dock, on no band. */
 // `oneLine`: the result is one line (the choice rows are open in the dock on a short phone); its words stay in the label.
@@ -156,6 +157,7 @@ export function TableDock({
   onNumbers?: (height: number) => void;
 }) {
   const t = useTableTokens();
+  const w = useWords();
   // The "i" button's focus ring (ui/focus-ring.ts), on the 26 pt round inside its 44 pt target.
   const pillRing = useFocusRing();
   // The UI scale (ui-scale.ts): the dock's padding and budget are Medium's sizes times it.
@@ -172,7 +174,7 @@ export function TableDock({
   const { height: screenHeight, fontScale } = useWindowDimensions();
   const dense = isDense(screenHeight, s);
   const cap = lineCap ?? (dense ? 1 : 2);
-  const lines = dockLines({ guide, note, unavailable, chars: cap * labelChars(room.text - PILL_PT * s, s, fontScale) });
+  const lines = dockLines({ guide, note, unavailable, chars: cap * labelChars(room.text - PILL_PT * s, s, fontScale) }, w);
   // The words' window (budget in dock/budget.ts): the title keeps the lines that fit above the folded line and the buttons (and, with the
   // choice open, above one row), and the rest of it waits behind the "i", which sits on the title row when the room cannot hold a
   // folded line. With the choice open the folded line waits behind the "i" too.
@@ -192,7 +194,7 @@ export function TableDock({
       testID="dock-more"
       collapsable={false}
       accessibilityRole="button"
-      accessibilityLabel="More about this moment"
+      accessibilityLabel={w.a11yMoreMoment}
       hitSlop={{ top: touchSlop(s, PILL * s), bottom: touchSlop(s, PILL * s), left: 6 * s, right: 12 * s }}
       onPress={() => pillRef.current?.measureInWindow((_x, y) => onLines?.(Math.round(y)))}
     >

@@ -17,6 +17,7 @@ import { accentPlate, DISABLED_OPACITY, glassSurface, phaseSurface, PRESSED_FILT
 import { withAlphaHex } from "./tokens.ts";
 import { capLines, touch, touchSlop, useUiScale } from "./ui-scale.ts";
 import { useTableTokens } from "./use-table-tokens.ts";
+import { useWords } from "./words/index.ts";
 import { Text } from "./text.tsx";
 import { withSound } from "./sound/sound.ts";
 import type { SoundSlot } from "./sound/slots.ts";
@@ -257,7 +258,7 @@ export function TextButton({
   small = false,
   tight = false,
   onLongPress,
-  longPressLabel = "Show card",
+  longPressLabel,
   sound,
 }: {
   label: string;
@@ -284,6 +285,7 @@ export function TextButton({
   sound?: SoundSlot | null;
 }) {
   const t = useTableTokens();
+  const w = useWords();
   const slot = sound === undefined ? "ui.confirm" : sound;
   const s = useUiScale();
   const color = tone === "accent" ? t.accent : tone === "ink" ? t.inkLabel : tone === "danger" ? t.danger : tone === "muted" ? t.muted : t.bone;
@@ -297,7 +299,7 @@ export function TextButton({
     </Text>
   );
   // A long press is also an action in the reader's menu; the hint names it after any hint the caller gave.
-  const longPress = onLongPress ? longPressA11y(longPressLabel, onLongPress) : null;
+  const longPress = onLongPress ? longPressA11y(longPressLabel ?? w.a11yShowCard, onLongPress, w) : null;
   const hint = [accessibilityHint, longPress?.accessibilityHint].filter(Boolean).join(". ") || undefined;
   const ring = useFocusRing(tone === "ink");
   return (
@@ -425,5 +427,6 @@ export function CrossMark({ color }: { color: string }) {
 
 /** The round ✕ that closes a reading panel, labelled "Close": on paper for the parchment panels, on night for the settings panel. */
 export function CloseButton({ onPress, testID, paper = false, pressRef }: { onPress: () => void; testID: string; paper?: boolean; pressRef?: Ref<ComponentRef<typeof Pressable>> }) {
-  return <GlassIconButton label="Close" testID={testID} paper={paper} onPress={onPress} pressRef={pressRef} sound="ui.close" mark={(color) => <CrossMark color={color} />} />;
+  const w = useWords();
+  return <GlassIconButton label={w.plClose} testID={testID} paper={paper} onPress={onPress} pressRef={pressRef} sound="ui.close" mark={(color) => <CrossMark color={color} />} />;
 }

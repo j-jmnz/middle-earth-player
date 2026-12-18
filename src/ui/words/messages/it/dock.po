@@ -1,0 +1,137 @@
+# The dock's fixed buttons in Italian.
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "dockUndo"
+msgstr "Annulla mossa"
+
+#. js-lingui-explicit-id
+msgid "dockRead"
+msgstr "Leggi"
+
+#. js-lingui-explicit-id
+msgid "dockList"
+msgstr "Elenco"
+
+#. js-lingui-explicit-id
+msgid "dockActions"
+msgstr "Azioni ({count})"
+
+#. js-lingui-explicit-id
+msgid "dockChoose"
+msgstr "Scegli"
+
+#. js-lingui-explicit-id
+msgid "dockMore"
+msgstr "Altro"
+
+#. js-lingui-explicit-id
+msgid "dockPass"
+msgstr "Passa"
+
+#. js-lingui-explicit-id
+msgid "dockPassArmed"
+msgstr "Tocca di nuovo per passare"
+
+#. js-lingui-explicit-id
+msgid "dockSkipTo"
+msgstr "Salta a {word}"
+
+#. js-lingui-explicit-id
+msgid "dockSkipNext"
+msgstr "Salta alla prossima pausa"
+
+#. js-lingui-explicit-id
+msgid "dockCancel"
+msgstr "Annulla"
+
+#. js-lingui-explicit-id
+msgid "dockDone"
+msgstr "Fatto"
+
+#. js-lingui-explicit-id
+msgid "dockConfirm"
+msgstr "Conferma"
+
+#. js-lingui-explicit-id
+msgid "notAppliedEyebrow"
+msgstr "Non applicato"
+
+#. js-lingui-explicit-id
+msgid "notAppliedAbility"
+msgstr "Abilità non applicata"
+
+#. js-lingui-explicit-id
+msgid "notAppliedCannotPlay"
+msgstr "Non giocabile"
+
+#. js-lingui-explicit-id
+msgid "notAppliedText"
+msgstr "Testo non applicato"
+
+#. js-lingui-explicit-id
+msgid "notAppliedAbilitySaid"
+msgstr "L'app gioca questa carta con i valori e le parole chiave stampati. Queste righe per ora non fanno nulla:"
+
+#. js-lingui-explicit-id
+msgid "notAppliedCannotPlaySaid"
+msgstr "L'app non sa ancora applicare questo evento, quindi non si può giocare. Il suo testo:"
+
+#. js-lingui-explicit-id
+msgid "notAppliedTextSaid"
+msgstr "L'app gioca questa aggiunta, ma il suo testo per ora non fa nulla. Pagarla non dà nulla oltre alle sue parole chiave:"
+
+#. js-lingui-explicit-id
+msgid "advanceBegin"
+msgstr "Inizia"
+
+#. js-lingui-explicit-id
+msgid "advanceContinue"
+msgstr "Continua"
+
+#. js-lingui-explicit-id
+msgid "advanceProgress"
+msgstr "Avanza"
+
+#. js-lingui-explicit-id
+msgid "advanceTurn"
+msgstr "Gira sul lato B"
+
+#. js-lingui-explicit-id
+msgid "sideA"
+msgstr "Lato A"
+
+#. js-lingui-explicit-id
+msgid "sideB"
+msgstr "Lato B"
+
+#. js-lingui-explicit-id
+msgid "spotlightSkip"
+msgstr "Tocca per saltare"
+
+#. js-lingui-explicit-id
+msgid "spotlightBlocked"
+msgstr "Bloccato"
+
+#. js-lingui-explicit-id
+msgid "spotlightDestroyed"
+msgstr "Distrutto"
+
+#. js-lingui-explicit-id
+msgid "notAppliedPayWords"
+msgstr "Il suo testo non è applicato: paghi {cost} per nessun effetto"
+
+#. js-lingui-explicit-id
+msgid "notAppliedPayArmed"
+msgstr "Tocca di nuovo: paghi {cost} per nessun effetto"
+
+#. js-lingui-explicit-id
+msgid "notAppliedNoEffectWords"
+msgstr "Il suo testo non è applicato: non ha effetto"
+
+#. js-lingui-explicit-id
+msgid "notAppliedNoEffectArmed"
+msgstr "Tocca di nuovo: giocala senza effetto"

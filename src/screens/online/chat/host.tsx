@@ -13,7 +13,7 @@ import { talkOf, type Talk } from "./talk";
 import { ChatPreview } from "./pill";
 import { ReportSheet } from "./report-sheet";
 import { RulesSheet } from "./rules-sheet";
-import { CHAT_DOWN } from "./words";
+import { useWords } from "../../../ui/words";
 
 /** What the chat gives the screens below it: the chat, the other player (null while the seat is empty) and the way to open the Report sheet. */
 export type ChatKit = {
@@ -48,6 +48,7 @@ const otherOf = (presence: readonly Presence[], seat: number | null): { publicId
 };
 
 export function ChatProvider({ store, children }: { store: OnlineStore; children: ReactNode }) {
+  const w = useWords();
   const { io } = useOnlineAccount();
   const seat = useStoreValue(store, seatOfSnapshot);
   const watching = useStoreValue(store, watchingOf);
@@ -71,7 +72,7 @@ export function ChatProvider({ store, children }: { store: OnlineStore; children
       setDraft("");
       setProblem(null);
     } else if (result === "rules") setRules(true);
-    else if (result === "down") setProblem(CHAT_DOWN);
+    else if (result === "down") setProblem(w.onChChatDown);
   }
   const kit: ChatKit | null = watching ? null : { chat, seat, other, report: (ids) => setReporting(ids ?? []), draft, setDraft, send: () => send(draft), problem, talk: talkOf(room, seat), say: (say) => void chat.phrase(say), setFree: (on) => void chat.setFree(on), visible: !chatOff };
   function accept(): void {

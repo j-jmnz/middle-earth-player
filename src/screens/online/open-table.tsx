@@ -19,35 +19,37 @@ import { NameSheet, SignInSheet } from "./sheets";
 import { useOnlineAccount } from "./use-account";
 import { useClaimReturn } from "./use-return";
 import { finishBriefingReturn } from "./return";
-import { ANNOUNCE_HELP, ANNOUNCE_LABEL, blockedWords, CANCEL_OPEN, CHOOSE_DECK, NO_DECK_RULE, OPEN_HANDS_HELP, OPEN_HANDS_LABEL, OPEN_NOTE, OPEN_PUBLIC_NOTE, OPEN_TABLE, OPENING_LINE, PRIVATE_LINE, PRIVATE_WORD, PUBLIC_LINE, PUBLIC_SEEN_LINE, PUBLIC_WORD, SPECTATORS_HELP, SPECTATORS_LABEL, TABLE_NOT_OPENED, TABLE_TITLE } from "./words";
+import { blockedWords } from "./words";
 import { worldForCatalog } from "./world-for";
+import { useWords, wordsNow } from "../../ui/words";
 
 /** A random text for the session: a message id is never the same as one an earlier session of this seat sent. */
 export const nonceOf = (bytes: Uint8Array): string => [...bytes].map((byte) => byte.toString(36)).join("");
 
-const VISIBILITY = [PRIVATE_WORD, PUBLIC_WORD] as const;
+const VISIBILITY = [wordsNow().onPrivateWord, wordsNow().onPublicWord] as const;
 
 export type TableOptions = { openHands: boolean; spectators: boolean; isPublic: boolean; announce: boolean };
 
 /** The Table section: Private or Public, what a public table makes visible, the Discord announcement (a public table only) and the room's two options. */
 export function TableOptionsSection({ options, onChange }: { options: TableOptions; onChange: (next: TableOptions) => void }) {
+  const w = useWords();
   return (
     <View testID="online-table-options" className="mt-5">
-      <Section title={TABLE_TITLE} />
-      <Segmented options={VISIBILITY} value={options.isPublic ? PUBLIC_WORD : PRIVATE_WORD} onChange={(next) => onChange({ ...options, isPublic: next === PUBLIC_WORD, announce: next === PUBLIC_WORD && options.announce })} testIDPrefix="online-visibility" accessibilityLabel={TABLE_TITLE} stretch />
+      <Section title={w.onTableTitle} />
+      <Segmented options={VISIBILITY} value={options.isPublic ? w.onPublicWord : w.onPrivateWord} onChange={(next) => onChange({ ...options, isPublic: next === w.onPublicWord, announce: next === w.onPublicWord && options.announce })} testIDPrefix="online-visibility" accessibilityLabel={w.onTableTitle} stretch />
       <Label tone="muted" testID={options.isPublic ? "online-public-line" : "online-private-line"} className="mb-1 mt-3">
-        {options.isPublic ? PUBLIC_LINE : PRIVATE_LINE}
+        {options.isPublic ? w.onPublicLine : w.onPrivateLine}
       </Label>
       {options.isPublic ? (
         <>
           <Label tone="muted" testID="online-public-seen" className="mb-1">
-            {PUBLIC_SEEN_LINE}
+            {w.onPublicSeenLine}
           </Label>
-          <SettingSwitch testID="online-announce" label={ANNOUNCE_LABEL} detail={ANNOUNCE_HELP} value={options.announce} onChange={(announce) => onChange({ ...options, announce })} />
+          <SettingSwitch testID="online-announce" label={w.onAnnounceLabel} detail={w.onAnnounceHelp} value={options.announce} onChange={(announce) => onChange({ ...options, announce })} />
         </>
       ) : null}
-      <SettingSwitch testID="online-open-hands" label={OPEN_HANDS_LABEL} detail={OPEN_HANDS_HELP} value={options.openHands} onChange={(openHands) => onChange({ ...options, openHands })} />
-      <SettingSwitch testID="online-spectators" label={SPECTATORS_LABEL} detail={SPECTATORS_HELP} value={options.spectators} onChange={(spectators) => onChange({ ...options, spectators })} />
+      <SettingSwitch testID="online-open-hands" label={w.onOpenHandsLabel} detail={w.onOpenHandsHelp} value={options.openHands} onChange={(openHands) => onChange({ ...options, openHands })} />
+      <SettingSwitch testID="online-spectators" label={w.onSpectatorsLabel} detail={w.onSpectatorsHelp} value={options.spectators} onChange={(spectators) => onChange({ ...options, spectators })} />
     </View>
   );
 }
@@ -87,6 +89,7 @@ type BarProps = {
 
 /** The Open table bar: the briefing's problems in danger, the line about what comes next, and Open table. While the table opens, the line says so and Cancel stops it. */
 export function OnlineBar({ scenarioId, world, difficulty, seat, ringBearer, options, problems, dealable }: BarProps) {
+  const w = useWords();
   const router = useRouter();
   const { user, catalog } = useDatabases();
   const { io } = useOnlineAccount();
@@ -109,7 +112,7 @@ export function OnlineBar({ scenarioId, world, difficulty, seat, ringBearer, opt
     const deck = onlineDeckOf(seat, ringBearer);
     const config = onlineConfig({ worldFor: worldForCatalog(catalog), nonce: nonceOf(io.random(9)), difficulty, openSpec: openSpecOf(scenarioId, difficulty, { openHands: options.openHands, spectators: options.spectators }, options.isPublic, options.announce) });
     const hosting = startHosting({ user, io, config, deck, face: faceOf(world, 0, deck, options.openHands), deckId: seat.deckId });
-    if (hosting === null) return setSaid(TABLE_NOT_OPENED);
+    if (hosting === null) return setSaid(w.onTableNotOpened);
     setOpening(hosting);
     const done = await hosting.done;
     setOpening(null);
@@ -123,10 +126,10 @@ export function OnlineBar({ scenarioId, world, difficulty, seat, ringBearer, opt
   return (
     <View className="gap-2">
       {problems.map((problem, index) => {
-        const hint = problem.rule === NO_DECK_RULE && !tried;
+        const hint = problem.rule === w.onNoDeckRule && !tried;
         return (
           <Label key={`${index}-${problem.message}`} tone={hint ? "muted" : "danger"} testID={`briefing-error-${index}`}>
-            {problem.rule === NO_DECK_RULE ? CHOOSE_DECK : problemWords(problem)}
+            {problem.rule === w.onNoDeckRule ? w.onChooseDeck : problemWords(problem)}
           </Label>
         );
       })}
@@ -136,9 +139,9 @@ export function OnlineBar({ scenarioId, world, difficulty, seat, ringBearer, opt
         </Label>
       ) : null}
       <Label tone="muted" testID="online-open-note" className="text-center">
-        {opening ? OPENING_LINE : options.isPublic ? OPEN_PUBLIC_NOTE : OPEN_NOTE}
+        {opening ? w.onOpeningLine : options.isPublic ? w.onOpenPublicNote : w.onOpenNote}
       </Label>
-      {opening ? <SecondaryButton testID="online-open-cancel" label={CANCEL_OPEN} tone="bone" onPress={() => opening.cancel()} /> : <PrimaryButton testID="online-open" label={OPEN_TABLE} onPress={() => void open()} />}
+      {opening ? <SecondaryButton testID="online-open-cancel" label={w.onCancelOpen} tone="bone" onPress={() => opening.cancel()} /> : <PrimaryButton testID="online-open" label={w.onOpenTable} onPress={() => void open()} />}
       <SignInSheet
         visible={sheet === "sign-in"}
         onClose={() => setSheet(null)}

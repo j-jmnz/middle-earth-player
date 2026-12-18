@@ -21,6 +21,7 @@ import { RAIL } from "../../ui/size-class";
 import { useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
+import { useWords } from "../../ui/words";
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
 
@@ -162,6 +163,7 @@ function RailTabBar(props: TabBarProps) {
   const { state } = props;
   const palette = usePalette();
   const router = useRouter();
+  const w = useWords();
   const s = useUiScale();
   const insets = useSafeAreaInsets();
   const labelScale = Math.min(s, 1);
@@ -209,11 +211,11 @@ function RailTabBar(props: TabBarProps) {
           return item(route.key, focused, options.tabBarIcon?.({ focused, color: focused ? palette.bone : palette.faint, size: RAIL_ICON * s }) as ReactElement | undefined, word, button, badge);
         })}
         <View className="mt-auto">
-          {item("settings", false, <GearMark color={palette.faint} size={RAIL_ICON * s} />, "Settings", {
+          {item("settings", false, <GearMark color={palette.faint} size={RAIL_ICON * s} />, w.settingsTitle, {
             testID: "settings-open",
             collapsable: false,
             accessibilityRole: "button",
-            accessibilityLabel: "Settings",
+            accessibilityLabel: w.settingsTitle,
             onPress: pressSettings(router),
           })}
         </View>
@@ -231,8 +233,9 @@ export function pressSettings(router: ReturnType<typeof useRouter>): () => void 
 export function GearButton() {
   const router = useRouter();
   const { rail } = useSizeClass();
+  const w = useWords();
   if (rail) return null;
-  return <IconButton label="Settings" testID="settings-open" mark={GearMark} sound="ui.open" onPress={() => router.push("/settings")} />;
+  return <IconButton label={w.settingsTitle} testID="settings-open" mark={GearMark} sound="ui.open" onPress={() => router.push("/settings")} />;
 }
 
 /**
@@ -249,8 +252,13 @@ export function HubHeader({ title, children }: { title: string; children?: React
         <Text accessibilityRole="header" numberOfLines={1} className="shrink-0 font-display text-bone" style={{ fontSize: big * s, lineHeight: big * 1.25 * s, letterSpacing: 0.5 * s, ...shadow }}>
           {title}
         </Text>
-        <View className="ml-auto max-w-full shrink flex-row flex-wrap items-center justify-end" style={{ gap: 8 * s, rowGap: 8 * s }}>
-          {children}
+        {/* The hub's controls wrap among themselves; the gear stays beside them, never alone on a row of its own. */}
+        <View className="ml-auto max-w-full shrink flex-row items-center justify-end" style={{ gap: 8 * s }}>
+          {children == null ? null : (
+            <View className="shrink flex-row flex-wrap items-center justify-end" style={{ gap: 8 * s, rowGap: 8 * s }}>
+              {children}
+            </View>
+          )}
           <GearButton />
         </View>
       </View>

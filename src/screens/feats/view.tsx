@@ -10,6 +10,7 @@ import type { PrintedList } from "../../campaign/achievements/catalogue";
 import { FEAT_BY_ID, FEATS, TIERS, type Feat, type Tier } from "../../campaign/feats/catalogue";
 import type { ShareInput } from "./share/share-fields";
 import { announce } from "../../ui/announce";
+import { useWords, wordsNow } from "../../ui/words";
 import { Segmented } from "../../ui/segmented";
 import { useUiScale } from "../../ui/ui-scale";
 import { paneWidths } from "../../ui/size-class";
@@ -49,6 +50,7 @@ export function FeatsView() {
   const wide = size === "expanded";
   const { catalog, user } = useDatabases();
   const feats = useFeats();
+  const w = useWords();
   const { data, earnedAt } = feats;
   const [part, setPart] = useState<PartWord>("Feats");
   // What the player typed; it ends when the screen is left.
@@ -69,7 +71,7 @@ export function FeatsView() {
 
   const lists = part === "Achievements";
   const searching = !lists && isSearching(query);
-  const groups = resultGroups(FEATS, query, earnedAt);
+  const groups = resultGroups(FEATS, query, earnedAt, w);
   const shown = searching ? groups : [];
   const sheets = searchSheets(printedSheets(data.printedDone, data.reached), query);
   const found = lists ? lineCount(sheets) : resultCount(groups);
@@ -100,7 +102,7 @@ export function FeatsView() {
   };
 
   // A polite line with the number of matches, once the player stops typing or the part changes under a query.
-  const sayFound = useEffectEvent(() => announce(resultAnnouncement(lists ? "achievement" : "feat", found)));
+  const sayFound = useEffectEvent(() => announce(resultAnnouncement(lists ? "achievement" : "feat", found, wordsNow())));
   useEffect(() => {
     if (!isSearching(query)) return;
     const timer = setTimeout(sayFound, ANNOUNCE_AFTER_MS);
@@ -110,23 +112,23 @@ export function FeatsView() {
   const printed = <PrintedLists sheets={sheets} query={query} onTick={tick} onShare={share} canShare={canShare} />;
   const noMatch = (
     <BodyText tone="muted" className="pt-2 text-center" testID="feats-empty">
-      {noFeatMatch(query)}
+      {noFeatMatch(query, w)}
     </BodyText>
   );
-  const nav = <NavBar onBack={() => goBack(router, "/")} backTestID="feats-back" title="Feats" />;
+  const nav = <NavBar onBack={() => goBack(router, "/")} backTestID="feats-back" title={w.ftTitle} />;
   const controls = (
     <View>
       <View className="pb-1 pt-1">
-        <Segmented options={PARTS} value={part} onChange={setPart} testIDPrefix="feats-part" testIDs={{ Feats: "feats-part-feats", Achievements: "feats-part-lists" }} accessibilityLabel="Part" stretch />
+        <Segmented options={PARTS} value={part} onChange={setPart} testIDPrefix="feats-part" testIDs={{ Feats: "feats-part-feats", Achievements: "feats-part-lists" }} accessibilityLabel={w.a11yPart} words={{ Feats: w.ftPartFeats, Achievements: w.ftPartLists }} stretch />
       </View>
       <View className="flex-row pb-2 pt-1">
         <SearchField
           testID="feats-search"
           value={query}
           onChangeText={setQuery}
-          placeholder={lists ? "Search achievements" : "Search feats"}
-          accessibilityLabel={lists ? "Search achievements" : "Search feats"}
-          accessibilityHint={lists ? "Finds an achievement by its printed name or text" : "Finds a feat by its name or what it asks"}
+          placeholder={lists ? w.ftSearchLists : w.ftSearchFeats}
+          accessibilityLabel={lists ? w.ftSearchLists : w.ftSearchFeats}
+          accessibilityHint={lists ? w.ftSearchHintLists : w.ftSearchHintFeats}
         />
       </View>
     </View>
@@ -140,7 +142,7 @@ export function FeatsView() {
     pane === "lists" ? (
       <FeatsList groups={[]} feats={feats} header={<View style={{ height: LISTS_TOP * s }} />} empty={printed} extra={extra} cap="readable" seed={seed} />
     ) : pane === "results" ? (
-      <FeatsList groups={shown} feats={feats} heading={found > 0 ? foundWords(found) : undefined} empty={noMatch} extra={extra} cap={PANE_CAP} seed={seed} />
+      <FeatsList groups={shown} feats={feats} heading={found > 0 ? foundWords(found, w) : undefined} empty={noMatch} extra={extra} cap={PANE_CAP} seed={seed} />
     ) : (
       <FamilyBody key={family} tier={family} feats={feats} onShare={setShared} heading cap={PANE_CAP} seed={seed} />
     );

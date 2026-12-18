@@ -1,0 +1,442 @@
+# The table's remaining chrome words in Italian. Card, scenario and location names, the printed Life, Pursuit and Burden dials and the engine's
+# sentences stay English.
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "cpDetails"
+msgstr "Dettagli"
+
+#. js-lingui-explicit-id
+msgid "cpOpen"
+msgstr "Apri {name}"
+
+#. js-lingui-explicit-id
+msgid "cpClose"
+msgstr "Chiudi l'anteprima"
+
+#. js-lingui-explicit-id
+msgid "cpLarge"
+msgstr "Carta mostrata in grande"
+
+#. js-lingui-explicit-id
+msgid "cpAdjust"
+msgstr "Regola per mostrare le altre carte con questa"
+
+#. js-lingui-explicit-id
+msgid "cpNotPlayable"
+msgstr "Non giocabile ora"
+
+#. js-lingui-explicit-id
+msgid "cpFourSteps"
+msgstr "I quattro passaggi"
+
+#. js-lingui-explicit-id
+msgid "cpNow"
+msgstr "Ora · {text}"
+
+#. js-lingui-explicit-id
+msgid "cpEffects"
+msgstr "Effetti su di essa"
+
+#. js-lingui-explicit-id
+msgid "cpPosition"
+msgstr "{at} di {count}"
+
+#. js-lingui-explicit-id
+msgid "cpEarlierStages"
+msgstr "Tappe precedenti"
+
+#. js-lingui-explicit-id
+msgid "cpThisAndBefore"
+msgstr "Questa tappa e le precedenti"
+
+#. js-lingui-explicit-id
+msgid "cpWithIt"
+msgstr "Con essa"
+
+#. js-lingui-explicit-id
+msgid "cpCardAndWith"
+msgstr "La carta e ciò che è con essa"
+
+#. js-lingui-explicit-id
+msgid "cpReady"
+msgstr "Pronta"
+
+#. js-lingui-explicit-id
+msgid "cpExhausted"
+msgstr "Esaurita"
+
+#. js-lingui-explicit-id
+msgid "ktShowsRule"
+msgstr "Mostra la sua regola"
+
+#. js-lingui-explicit-id
+msgid "ktCloseRule"
+msgstr "Chiudi la regola"
+
+#. js-lingui-explicit-id
+msgid "ktOpenRules"
+msgstr "Apri in Regole"
+
+#. js-lingui-explicit-id
+msgid "ktTiming"
+msgstr "{word}, parola di tempistica"
+
+#. js-lingui-explicit-id
+msgid "ktKeyword"
+msgstr "{word}, parola chiave"
+
+#. js-lingui-explicit-id
+msgid "ktKeywordLost"
+msgstr "{word}, parola chiave, persa per ora"
+
+#. js-lingui-explicit-id
+msgid "imMap"
+msgstr "Mappa"
+
+#. js-lingui-explicit-id
+msgid "imTitle"
+msgstr "Mappa dell'isola"
+
+#. js-lingui-explicit-id
+msgid "imOpens"
+msgstr "Apre la mappa dell'isola"
+
+#. js-lingui-explicit-id
+msgid "imExplored"
+msgstr "{explored} su {total} esplorati"
+
+#. js-lingui-explicit-id
+msgid "imHeadLabel"
+msgstr "Mappa dell'isola, {explored} luoghi su {total} esplorati"
+
+#. js-lingui-explicit-id
+msgid "imSecret"
+msgstr "Segreto"
+
+#. js-lingui-explicit-id
+msgid "imPlace"
+msgstr "riga {row}, colonna {col}"
+
+#. js-lingui-explicit-id
+msgid "imProgress"
+msgstr "{progress} progressi"
+
+#. js-lingui-explicit-id
+msgid "imProgressOf"
+msgstr "{progress} su {points} progressi"
+
+#. js-lingui-explicit-id
+msgid "imStateActive"
+msgstr "luogo attivo, qui c'è il segnalino"
+
+#. js-lingui-explicit-id
+msgid "imStateCovered"
+msgstr "non esplorato"
+
+#. js-lingui-explicit-id
+msgid "imStateRevealed"
+msgstr "rivelato, non esplorato"
+
+#. js-lingui-explicit-id
+msgid "imStateExplored"
+msgstr "esplorato"
+
+#. js-lingui-explicit-id
+msgid "imNext"
+msgstr "accanto al luogo attivo"
+
+#. js-lingui-explicit-id
+msgid "imSecretUnder"
+msgstr "sotto c'è un segreto"
+
+#. js-lingui-explicit-id
+msgid "imActiveAt"
+msgstr "attivo: {place}, {name}"
+
+#. js-lingui-explicit-id
+msgid "imNoActive"
+msgstr "nessun luogo attivo"
+
+#. js-lingui-explicit-id
+msgid "imInStaging"
+msgstr "{count} {count, plural, one {luogo} other {luoghi}} nell'area di allestimento"
+
+#. js-lingui-explicit-id
+msgid "imMayTravel"
+msgstr "i giocatori possono viaggiare"
+
+#. js-lingui-explicit-id
+msgid "imMayNotTravel"
+msgstr "i giocatori non possono ancora viaggiare"
+
+#. js-lingui-explicit-id
+msgid "imNoneActive"
+msgstr "Nessun luogo è ancora attivo."
+
+#. js-lingui-explicit-id
+msgid "imFull"
+msgstr " È pieno: i giocatori possono viaggiare da qui."
+
+#. js-lingui-explicit-id
+msgid "imNeeds"
+msgstr " Servono ancora {more} progressi prima che i giocatori possano viaggiare da qui."
+
+#. js-lingui-explicit-id
+msgid "imTempleRight"
+msgstr " Il Temple è {columns} {columns, plural, one {colonna} other {colonne}} a destra."
+
+#. js-lingui-explicit-id
+msgid "imMarkerTemple"
+msgstr " Il segnalino è nella colonna del Temple."
+
+#. js-lingui-explicit-id
+msgid "imMarkerOn"
+msgstr "Il segnalino è su {name} ({place})."
+
+#. js-lingui-explicit-id
+msgid "imLegendActive"
+msgstr "Attivo"
+
+#. js-lingui-explicit-id
+msgid "imLegendStaging"
+msgstr "In allestimento"
+
+#. js-lingui-explicit-id
+msgid "imLegendExplored"
+msgstr "Esplorato"
+
+#. js-lingui-explicit-id
+msgid "imLegendRevealed"
+msgstr "Rivelato"
+
+#. js-lingui-explicit-id
+msgid "imLegendCovered"
+msgstr "Non esplorato"
+
+#. js-lingui-explicit-id
+msgid "tbTokens"
+msgstr "Segnalini"
+
+#. js-lingui-explicit-id
+msgid "tbResourceTokens"
+msgstr "Segnalini risorsa su {name}"
+
+#. js-lingui-explicit-id
+msgid "tbPursuitValue"
+msgstr "Valore di Pursuit"
+
+#. js-lingui-explicit-id
+msgid "tbShowsTokensCard"
+msgstr "Mostra la carta su cui sono i segnalini"
+
+#. js-lingui-explicit-id
+msgid "tbBurdenDeck"
+msgstr "Mazzo Burden"
+
+#. js-lingui-explicit-id
+msgid "tbOut"
+msgstr "Fuori"
+
+#. js-lingui-explicit-id
+msgid "tbPointAtDial"
+msgstr "Indica questo quadrante"
+
+#. js-lingui-explicit-id
+msgid "tbEngagementHint"
+msgstr "Mostra il costo di ingaggio di ogni nemico rispetto alla tua minaccia"
+
+#. js-lingui-explicit-id
+msgid "tbMeterHint"
+msgstr "Mostra le carte che compongono la minaccia"
+
+#. js-lingui-explicit-id
+msgid "tbEngagementRow"
+msgstr "{name}, costo di ingaggio {cost}, {verdict}"
+
+#. js-lingui-explicit-id
+msgid "tbPlayableSaid"
+msgstr "Giocabile ora"
+
+#. js-lingui-explicit-id
+msgid "tbPortrait"
+msgstr "Allarga questa finestra, o ruota lo schermo in orizzontale, per giocare. La partita è salvata."
+
+#. js-lingui-explicit-id
+msgid "dockTapTwice"
+msgstr "Tocca due volte per confermare"
+
+#. js-lingui-explicit-id
+msgid "dockPickedHint"
+msgstr "Scelto: {picked}"
+
+#. js-lingui-explicit-id
+msgid "dockSendsAtOnce"
+msgstr "Invia subito"
+
+#. js-lingui-explicit-id
+msgid "dockOnlyChoice"
+msgstr "Unica scelta ora: un tocco la invia"
+
+#. js-lingui-explicit-id
+msgid "dockAfterReveal"
+msgstr "Dopo la carta rivelata"
+
+#. js-lingui-explicit-id
+msgid "qaTurnHint"
+msgstr "Mostra il lato B, il lato su cui si gioca la tappa"
+
+#. js-lingui-explicit-id
+msgid "qaReadHint"
+msgstr "Tocca una carta per sceglierla e vederla in grande. Tieni premuto per leggerla."
+
+#. js-lingui-explicit-id
+msgid "qaEarlierHint"
+msgstr "Mostra le tappe prima di questa, lato A e lato B"
+
+#. js-lingui-explicit-id
+msgid "heroSagaOnly"
+msgstr "Solo saga"
+
+#. js-lingui-explicit-id
+msgid "heroNoneYet"
+msgstr "Ancora nessun eroe"
+
+#. js-lingui-explicit-id
+msgid "toastUndo"
+msgstr "Annulla"
+
+#. js-lingui-explicit-id
+msgid "toastOk"
+msgstr "OK"
+
+#. js-lingui-explicit-id
+msgid "coDownloadPictures"
+msgstr "Scarica le immagini ({size})"
+
+#. js-lingui-explicit-id
+msgid "groupMissing"
+msgstr "Quel gruppo non è nel catalogo."
+
+#. js-lingui-explicit-id
+msgid "ftSearchHintLists"
+msgstr "Trova un traguardo dal nome stampato o dal testo"
+
+#. js-lingui-explicit-id
+msgid "ftSearchHintFeats"
+msgstr "Trova un'impresa dal nome o da ciò che chiede"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensChoice"
+msgstr "Apre una scelta"
+
+#. js-lingui-explicit-id
+msgid "setPrivacyHint"
+msgstr "Apre l'informativa sulla privacy di questa app nel browser"
+
+#. js-lingui-explicit-id
+msgid "setSupportAppHint"
+msgstr "Apre come sostenere questa app nel browser"
+
+#. js-lingui-explicit-id
+msgid "setPublisherSiteHint"
+msgstr "Apre il sito {name} nel browser"
+
+#. js-lingui-explicit-id
+msgid "setPublisherSupportHint"
+msgstr "Apre la pagina di supporto di {name} nel browser"
+
+#. js-lingui-explicit-id
+msgid "qaStageOf"
+msgstr "Tappa {at} di {of}"
+
+#. js-lingui-explicit-id
+msgid "qaBackTo"
+msgstr "Di nuovo alla tappa {at} di {of}"
+
+#. js-lingui-explicit-id
+msgid "qaPointsToComplete"
+msgstr "{points} {points, plural, one {punto missione} other {punti missione}} per completarla"
+
+#. js-lingui-explicit-id
+msgid "qaStageSide"
+msgstr "Tappa {at}{side}"
+
+#. js-lingui-explicit-id
+msgid "revHoldEachHint"
+msgstr "Ogni carta incontro rivelata resta in attesa di Continua"
+
+#. js-lingui-explicit-id
+msgid "revHoldEachSwitchHint"
+msgstr "Ogni carta incontro rivelata resta in attesa di Continua"
+
+#. js-lingui-explicit-id
+msgid "revEachCardWaits"
+msgstr "Ogni carta aspetta"
+
+#. js-lingui-explicit-id
+msgid "revStopHolding"
+msgstr "Smetti di trattenere"
+
+#. js-lingui-explicit-id
+msgid "revStopHoldingLabel"
+msgstr "Smetti di trattenere. Le altre carte incontro proseguono da sole"
+
+#. js-lingui-explicit-id
+msgid "revContinue"
+msgstr "Continua"
+
+#. js-lingui-explicit-id
+msgid "revRevealed"
+msgstr "{line, select, null {} other {{line}. }}Carta rivelata {at} di {of}. {last, select, true {Continua.} other {Continua alla carta successiva.}}"
+
+#. js-lingui-explicit-id
+msgid "tblOpening"
+msgstr "Apertura del tavolo"
+
+#. js-lingui-explicit-id
+msgid "tblResignTitle"
+msgstr "Abbandonare questo scenario?"
+
+#. js-lingui-explicit-id
+msgid "tblResignBody"
+msgstr "La partita finisce con una sconfitta."
+
+#. js-lingui-explicit-id
+msgid "tblUseNamed"
+msgstr "Usa {name}"
+
+#. js-lingui-explicit-id
+msgid "tblUseHint"
+msgstr "Chiude l'anteprima e usa la sua Azione"
+
+#. js-lingui-explicit-id
+msgid "dimFromFile"
+msgstr "Da un file"
+
+#. js-lingui-explicit-id
+msgid "dimFromFileHint"
+msgstr "Senza rete: un file di mazzo scaricato da RingsDB, il file OCTGN, il file di testo o il JSON."
+
+#. js-lingui-explicit-id
+msgid "dimImportFile"
+msgstr "Importa da file"
+
+#. js-lingui-explicit-id
+msgid "stSheetShareHint"
+msgstr "Invia al progetto le tue partite concluse, senza alcun legame con te"
+
+#. js-lingui-explicit-id
+msgid "stSheetLaterHint"
+msgstr "Non invia nessuna partita. Puoi cambiarlo in Impostazioni, Comunità"
+
+#. js-lingui-explicit-id
+msgid "dlsNoDecksHere"
+msgstr "Nessun mazzo in questo elenco."
+
+#. js-lingui-explicit-id
+msgid "dlsShowAllDecks"
+msgstr "Mostra tutti i mazzi"

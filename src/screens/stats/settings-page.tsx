@@ -11,7 +11,8 @@ import { BodyText, Label, Section, TextButton } from "../kit/chrome";
 import { openPrivacyPolicy } from "../settings/links";
 import { changeRecord, statsStore } from "./record";
 import { refreshSignIn, signInStore } from "./signed-in";
-import { GAMES_DETAIL, GAMES_FINAL, GAMES_LIST, GAMES_SENT, GAMES_SWITCH, GAMES_TITLE, ONLINE_LINE, ONLINE_TITLE, POLICY_HINT, POLICY_LABEL, SIGNAL_DETAIL, SIGNAL_LIST, SIGNAL_SENT, SIGNAL_SWITCH, SIGNAL_TITLE } from "./words";
+import { gamesList, signalList } from "./words";
+import { useWords } from "../../ui/words";
 
 function Bullets({ lines, testID }: { lines: readonly string[]; testID: string }) {
   const s = useUiScale();
@@ -32,6 +33,7 @@ function Bullets({ lines, testID }: { lines: readonly string[]; testID: string }
 }
 
 export function StatisticsPage() {
+  const w = useWords();
   const s = useUiScale();
   const loaded = useStore(statsStore, (state) => state.loaded);
   const record = useStore(statsStore, (state) => state.record);
@@ -43,29 +45,29 @@ export function StatisticsPage() {
   if (!loaded) return null;
   return (
     <View testID="app-settings-page-community" style={{ gap: 4 * s }}>
-      <Section title={SIGNAL_TITLE} />
-      <SettingSwitch roomy label={SIGNAL_SWITCH} detail={SIGNAL_DETAIL} value={record.signal} onChange={(signal) => changeRecord({ signal })} testID="app-settings-stats-signal" />
-      <BodyText className="pt-1 font-semibold">{SIGNAL_SENT}</BodyText>
-      <Bullets lines={SIGNAL_LIST} testID="app-settings-stats-signal-list" />
+      <Section title={w.stSignalTitle} />
+      <SettingSwitch roomy label={w.stSignalSwitch} detail={w.stSignalDetail} value={record.signal} onChange={(signal) => changeRecord({ signal })} testID="app-settings-stats-signal" />
+      <BodyText className="pt-1 font-semibold">{w.stSignalSent}</BodyText>
+      <Bullets lines={signalList(w)} testID="app-settings-stats-signal-list" />
       {signedIn ? null : (
         <>
-          <Section title={GAMES_TITLE} className="pt-3" />
-          <SettingSwitch roomy label={GAMES_SWITCH} detail={GAMES_DETAIL} value={record.reports} onChange={(reports) => changeRecord({ reports, gamesAnswered: true })} testID="app-settings-stats-games" />
-          <BodyText className="pt-1 font-semibold">{GAMES_SENT}</BodyText>
-          <Bullets lines={GAMES_LIST} testID="app-settings-stats-games-list" />
-          <Label testID="app-settings-stats-final">{GAMES_FINAL}</Label>
+          <Section title={w.stGamesTitle} className="pt-3" />
+          <SettingSwitch roomy label={w.stGamesSwitch} detail={w.stGamesDetail} value={record.reports} onChange={(reports) => changeRecord({ reports, gamesAnswered: true })} testID="app-settings-stats-games" />
+          <BodyText className="pt-1 font-semibold">{w.stGamesSent}</BodyText>
+          <Bullets lines={gamesList(w)} testID="app-settings-stats-games-list" />
+          <Label testID="app-settings-stats-final">{w.stGamesFinal}</Label>
         </>
       )}
       {signedIn ? (
         <>
-          <Section title={ONLINE_TITLE} className="pt-3" />
-          <Label testID="app-settings-stats-online">{ONLINE_LINE}</Label>
-          <BodyText className="pt-1 font-semibold">{GAMES_SENT}</BodyText>
-          <Bullets lines={GAMES_LIST} testID="app-settings-stats-games-list" />
+          <Section title={w.stOnlineTitle} className="pt-3" />
+          <Label testID="app-settings-stats-online">{w.stOnlineLine}</Label>
+          <BodyText className="pt-1 font-semibold">{w.stGamesSent}</BodyText>
+          <Bullets lines={gamesList(w)} testID="app-settings-stats-games-list" />
         </>
       ) : null}
       <View className="-mx-3 items-start pt-2">
-        <TextButton label={POLICY_LABEL} tone="accent" testID="app-settings-stats-policy" accessibilityHint={POLICY_HINT} onPress={openPrivacyPolicy} />
+        <TextButton label={w.stPolicyLabel} tone="accent" testID="app-settings-stats-policy" accessibilityHint={w.stPolicyHint} onPress={openPrivacyPolicy} />
       </View>
     </View>
   );

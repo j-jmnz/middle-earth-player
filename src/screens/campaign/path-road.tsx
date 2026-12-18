@@ -12,9 +12,9 @@ import { withAlphaHex } from "../../ui/tokens";
 import { useUiScale } from "../../ui/ui-scale";
 import { withSound } from "../../ui/sound/sound";
 import { Text } from "../../ui/text";
+import { useWords } from "../../ui/words";
 import { stopLabel, stopState } from "./road-speech";
 
-const TAG = { completed: "Won", ended: "Ended", current: "Next", locked: "Locked", soon: "Coming soon" } as const;
 
 /** Where the stops sit across the road, as fractions of its width: two columns on a phone, a wandering line on a wide screen. */
 const NARROW = [0.27, 0.73];
@@ -91,6 +91,8 @@ export function Road({ stops, height, width, label, onStop, scores, go = null }:
 }) {
   const palette = usePalette();
   const s = useUiScale();
+  const w = useWords();
+  const tags = { completed: w.statusWon, ended: w.histEnded, current: w.nextWordNext, locked: w.roadLocked, soon: w.comingSoon };
   return (
     <View style={{ width, height }} testID="path-road">
       {stops.slice(1).map((stop, index) => (
@@ -99,14 +101,14 @@ export function Road({ stops, height, width, label, onStop, scores, go = null }:
       {stops.map((stop) => {
         const { node, size } = stop;
         const press = onStop(node);
-        const tag = node.status === "completed" ? `${node.ended === true ? TAG.ended : TAG.completed}${scores.get(node.id) ? ` · ${scores.get(node.id)}` : ""}` : TAG[node.status];
+        const tag = node.status === "completed" ? `${node.ended === true ? tags.ended : tags.completed}${scores.get(node.id) ? ` · ${scores.get(node.id)}` : ""}` : tags[node.status];
         const tone = node.status === "completed" ? palette.ok : node.status === "current" ? palette.accentHigh : palette.faint;
         const labelWidth = Math.min(width * 0.46, 200 * s);
         return (
           <View key={node.id} testID={`node-${node.id}`} style={{ position: "absolute", left: stop.x - labelWidth / 2, top: stop.y - size / 2, width: labelWidth, alignItems: "center" }}>
             <Pressable
               accessibilityRole={press ? "button" : undefined}
-              accessibilityLabel={stopLabel(node.name, node.status, scores.get(node.id), node.ended)}
+              accessibilityLabel={stopLabel(node.name, node.status, scores.get(node.id), node.ended, w)}
               accessibilityState={stopState(press != null)}
               accessibilityHint={go?.id === node.id ? go.action : undefined}
               disabled={!press}

@@ -1,0 +1,133 @@
+# The words of the screens that replace the web app, in Italian.
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "browserYours"
+msgstr "il tuo browser"
+
+#. js-lingui-explicit-id
+msgid "inAppTitleOther"
+msgstr "Apri nel tuo browser"
+
+#. js-lingui-explicit-id
+msgid "inAppTitleIn"
+msgstr "Apri in {browser}"
+
+#. js-lingui-explicit-id
+msgid "inAppWhereAnother"
+msgstr "dentro un'altra app"
+
+#. js-lingui-explicit-id
+msgid "inAppWhere"
+msgstr "dentro {app}"
+
+#. js-lingui-explicit-id
+msgid "inAppSentence"
+msgstr "Questa pagina è aperta {where}. I browser integrati nelle app possono far perdere le tue partite, quindi qui l'app non parte."
+
+#. js-lingui-explicit-id
+msgid "inAppIosMenu"
+msgstr "Apri il pulsante Condividi o il menu ••• di questa pagina."
+
+#. js-lingui-explicit-id
+msgid "inAppIosChoose"
+msgstr "Scegli Apri in Safari."
+
+#. js-lingui-explicit-id
+msgid "inAppIosCopy"
+msgstr "Se non c'è, copia l'indirizzo qui sotto in Safari."
+
+#. js-lingui-explicit-id
+msgid "inAppAndroidMenu"
+msgstr "Apri il menu ⋮ o ••• di questa pagina."
+
+#. js-lingui-explicit-id
+msgid "inAppAndroidChoose"
+msgstr "Scegli Apri in Chrome, oppure Apri nel browser."
+
+#. js-lingui-explicit-id
+msgid "inAppAndroidCopy"
+msgstr "Se non c'è, copia l'indirizzo qui sotto in Chrome."
+
+#. js-lingui-explicit-id
+msgid "inAppOtherMenu"
+msgstr "Apri il menu di questa pagina."
+
+#. js-lingui-explicit-id
+msgid "inAppOtherChoose"
+msgstr "Scegli Apri nel browser."
+
+#. js-lingui-explicit-id
+msgid "inAppOtherCopy"
+msgstr "Se non c'è, copia l'indirizzo qui sotto nel tuo browser."
+
+#. js-lingui-explicit-id
+msgid "cannotRunTitle"
+msgstr "Questo browser non può usare l'app"
+
+#. js-lingui-explicit-id
+msgid "cannotRunSentence"
+msgstr "Apri questo indirizzo in Safari o Chrome."
+
+#. js-lingui-explicit-id
+msgid "cannotRunPrivate"
+msgstr "Apri questo indirizzo in una finestra normale, non privata."
+
+#. js-lingui-explicit-id
+msgid "cannotRunUpdateIos"
+msgstr "Aggiorna il tuo iPhone o iPad, poi apri questo indirizzo in Safari."
+
+#. js-lingui-explicit-id
+msgid "cannotRunMissing"
+msgstr "Qui manca: {list}."
+
+#. js-lingui-explicit-id
+msgid "copyAddress"
+msgstr "Copia indirizzo"
+
+#. js-lingui-explicit-id
+msgid "copyDone"
+msgstr "Indirizzo copiato"
+
+#. js-lingui-explicit-id
+msgid "copyFailed"
+msgstr "Impossibile copiare. Tieni premuto sull'indirizzo per copiarlo."
+
+#. js-lingui-explicit-id
+msgid "otherTabTitle"
+msgstr "L'app è aperta in un'altra scheda"
+
+#. js-lingui-explicit-id
+msgid "otherTabOnlyOne"
+msgstr "Solo una scheda o finestra alla volta può usare le tue partite."
+
+#. js-lingui-explicit-id
+msgid "otherTabClose"
+msgstr "Chiudi questa e torna all'altra. Se hai già chiuso l'altra, questa pagina apre l'app tra un attimo."
+
+#. js-lingui-explicit-id
+msgid "otherTabRetry"
+msgstr "Riprova"
+
+#. js-lingui-explicit-id
+msgid "databaseTitlePhone"
+msgstr "Database"
+
+#. js-lingui-explicit-id
+msgid "databaseTitle"
+msgstr "I tuoi salvataggi"
+
+#. js-lingui-explicit-id
+msgid "databaseCouldNot"
+msgstr "Non è stato possibile leggere i tuoi salvataggi."
+
+#. js-lingui-explicit-id
+msgid "databaseNothingChanged"
+msgstr "Non è stato modificato nulla. Riprova tra un momento."
+
+#. js-lingui-explicit-id
+msgid "databaseRetry"
+msgstr "Riprova"

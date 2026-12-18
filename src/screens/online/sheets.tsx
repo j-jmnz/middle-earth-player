@@ -7,7 +7,7 @@ import { PROVIDERS, type Provider } from "../account/facts";
 import type { AccountIo } from "../account/io";
 import { useSession } from "../account/session";
 import { cancelSignIn } from "../account/sign-in-run";
-import { CODE_BUTTON, CODE_LABEL, CODE_PLACEHOLDER, codeWaitingLine, signInLabel, type Say } from "../account/words";
+import { codeWaitingLine, signInLabel, type Say } from "../account/words";
 import { PaperSheet, PrimaryButton, SecondaryButton, TextButton } from "../kit/chrome";
 import { SheetModal } from "../kit/sheet-modal";
 import { usePalette } from "../kit/palette-hook";
@@ -16,7 +16,7 @@ import { Text, TextInput } from "../../ui/text";
 import { finishBriefingReturn, finishInviteReturn, signInFromBriefing, signInFromInvite, signInFromLobby, type ReturnChoices } from "./return";
 import { suggestedName } from "./default-name";
 import { saveName } from "./open-run";
-import { NAME_BODY, NAME_FROM_DISCORD, NAME_LABEL, NAME_PLACEHOLDER, NAME_RULES, NAME_SAVE, NAME_SAVING, NAME_TITLE, SIGN_IN_BODY, SIGN_IN_CLOSE, SIGN_IN_INVITE_BODY, SIGN_IN_LOBBY_BODY, SIGN_IN_PRIVACY, SIGN_IN_TITLE } from "./words";
+import { useWords } from "../../ui/words";
 
 /** Where a sign-in comes back to: a briefing (with the choices it keeps) or an invite's waiting room. */
 export type SignInPurpose = { kind: "briefing"; scenarioId: string; keep: () => ReturnChoices } | { kind: "invite"; code: string } | { kind: "lobby" };
@@ -49,6 +49,7 @@ function Said({ say, night }: { say: Say | null; night: boolean }) {
 
 /** The sign-in sheet. The web app and the phone leave for the provider's page and come back with the claim in the address (the screen takes it); the desktop's page stays and the code its browser shows is typed here. */
 export function SignInSheet({ visible, onClose, io, purpose, onSignedIn }: { visible: boolean; onClose: () => void; io: AccountIo; purpose: SignInPurpose; onSignedIn: (choices: ReturnChoices | null) => void }) {
+  const w = useWords();
   const night = useNight();
   const state = useSession((current) => current);
   const [say, setSay] = useState<Say | null>(null);
@@ -86,21 +87,21 @@ export function SignInSheet({ visible, onClose, io, purpose, onSignedIn }: { vis
     <Sheet
       visible={visible}
       onClose={() => void cancel()}
-      closeLabel={SIGN_IN_CLOSE}
+      closeLabel={w.onSignInClose}
       testID="online-sign-in-sheet"
-      title={SIGN_IN_TITLE}
+      title={w.onSignInTitle}
       footer={
         <View className="mt-3 items-center">
-          <TextButton testID="online-sign-in-close" label={SIGN_IN_CLOSE} tone={night ? "accent" : "ink"} disabled={busy} onPress={() => void cancel()} />
+          <TextButton testID="online-sign-in-close" label={w.onSignInClose} tone={night ? "accent" : "ink"} disabled={busy} onPress={() => void cancel()} />
         </View>
       }
     >
-      <Text className={`text-body ${night ? "text-bone" : "text-ink"}`}>{purpose.kind === "briefing" ? SIGN_IN_BODY : purpose.kind === "lobby" ? SIGN_IN_LOBBY_BODY : SIGN_IN_INVITE_BODY}</Text>
+      <Text className={`text-body ${night ? "text-bone" : "text-ink"}`}>{purpose.kind === "briefing" ? w.onSignInBody : purpose.kind === "lobby" ? w.onSignInLobbyBody : w.onSignInInviteBody}</Text>
       {waiting ? (
         <View className="mt-4 gap-3">
           <Text className={`text-body ${night ? "text-bone" : "text-ink"}`}>{codeWaitingLine(waiting.provider, waiting.adding)}</Text>
-          <PaperField value={code} onChange={setCode} label={CODE_LABEL} placeholder={CODE_PLACEHOLDER} testID="online-sign-in-code" onSubmit={() => void finish()} />
-          <PrimaryButton testID="online-sign-in-code-go" label={CODE_BUTTON} surface={night ? "night" : "paper"} disabled={busy || code.trim() === ""} onPress={() => void finish()} />
+          <PaperField value={code} onChange={setCode} label={w.acctCodeLabel} placeholder={w.acctCodePlaceholder} testID="online-sign-in-code" onSubmit={() => void finish()} />
+          <PrimaryButton testID="online-sign-in-code-go" label={w.acctCodeButton} surface={night ? "night" : "paper"} disabled={busy || code.trim() === ""} onPress={() => void finish()} />
         </View>
       ) : (
         <View className="mt-4 gap-2">
@@ -108,7 +109,7 @@ export function SignInSheet({ visible, onClose, io, purpose, onSignedIn }: { vis
             const props = { label: signInLabel(provider), testID: `online-sign-in-${provider}`, disabled: busy, onPress: () => void start(provider) };
             return at === 0 ? <PrimaryButton key={provider} {...props} surface={night ? "night" : "paper"} /> : <SecondaryButton key={provider} {...props} paper={!night} />;
           })}
-          <Text className={`mt-1 text-label ${night ? "text-muted" : "text-inkMuted"}`}>{SIGN_IN_PRIVACY}</Text>
+          <Text className={`mt-1 text-label ${night ? "text-muted" : "text-inkMuted"}`}>{w.onSignInPrivacy}</Text>
         </View>
       )}
       <Said say={say} night={night} />
@@ -139,6 +140,7 @@ export function PaperField({ value, onChange, label, placeholder, testID, onSubm
 
 /** The display name step: a text field, the rules under it and the account server's own refusals in the words of words.ts. */
 export function NameSheet({ visible, onClose, io, onSaved }: { visible: boolean; onClose: () => void; io: AccountIo; onSaved: () => void }) {
+  const w = useWords();
   const night = useNight();
   // The field opens with the player's Discord name, fitted to the rules, until they type; nothing is saved before Save name.
   const suggestion = useSession(suggestedName);
@@ -150,7 +152,7 @@ export function NameSheet({ visible, onClose, io, onSaved }: { visible: boolean;
   async function save(): Promise<void> {
     if (busy || name.trim() === "") return;
     setBusy(true);
-    setSay({ text: NAME_SAVING, failed: false });
+    setSay({ text: w.onNameSaving, failed: false });
     const saved = await saveName(io, name);
     setBusy(false);
     if (saved.ok) {
@@ -163,27 +165,27 @@ export function NameSheet({ visible, onClose, io, onSaved }: { visible: boolean;
     <Sheet
       visible={visible}
       onClose={onClose}
-      closeLabel={SIGN_IN_CLOSE}
+      closeLabel={w.onSignInClose}
       testID="online-name-sheet"
-      title={NAME_TITLE}
+      title={w.onNameTitle}
       footer={
         <View className="mt-3">
-          <PrimaryButton testID="online-name-save" label={NAME_SAVE} surface={night ? "night" : "paper"} disabled={busy || name.trim() === ""} onPress={() => void save()} />
+          <PrimaryButton testID="online-name-save" label={w.onNameSave} surface={night ? "night" : "paper"} disabled={busy || name.trim() === ""} onPress={() => void save()} />
           <View className="mt-1 items-center">
-            <TextButton testID="online-name-close" label={SIGN_IN_CLOSE} tone={night ? "accent" : "ink"} disabled={busy} onPress={onClose} />
+            <TextButton testID="online-name-close" label={w.onSignInClose} tone={night ? "accent" : "ink"} disabled={busy} onPress={onClose} />
           </View>
         </View>
       }
     >
-      <Text className={`text-body ${night ? "text-bone" : "text-ink"}`}>{NAME_BODY}</Text>
+      <Text className={`text-body ${night ? "text-bone" : "text-ink"}`}>{w.onNameBody}</Text>
       <View className="mt-4 gap-2">
-        <PaperField value={name} onChange={setTyped} label={NAME_LABEL} placeholder={NAME_PLACEHOLDER} testID="online-name-field" onSubmit={() => void save()} />
+        <PaperField value={name} onChange={setTyped} label={w.onNameLabel} placeholder={w.onNamePlaceholder} testID="online-name-field" onSubmit={() => void save()} />
         {suggestion !== null && name === suggestion ? (
           <Text testID="online-name-from-discord" className={`text-label ${night ? "text-muted" : "text-inkMuted"}`}>
-            {NAME_FROM_DISCORD}
+            {w.onNameFromDiscord}
           </Text>
         ) : null}
-        <Text className={`text-label ${night ? "text-muted" : "text-inkMuted"}`}>{NAME_RULES}</Text>
+        <Text className={`text-label ${night ? "text-muted" : "text-inkMuted"}`}>{w.onNameRules}</Text>
       </View>
       <Said say={say} night={night} />
     </Sheet>

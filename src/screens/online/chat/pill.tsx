@@ -10,7 +10,8 @@ import { Text } from "../../../ui/text";
 import { touch, useUiScale } from "../../../ui/ui-scale";
 import { useTableTokens } from "../../../ui/use-table-tokens";
 import { mutedOf, previewOf, unreadOf, useChat } from "./use-chat";
-import { CHAT_PILL, CHAT_PILL_MUTED, chatPillHint, lineWords, unreadBadge } from "./words";
+import { chatPillHint, lineWords, unreadBadge } from "./words";
+import { useWords } from "../../../ui/words";
 
 /** The count of new messages on the blue, ringed in the night so it reads over the table and the glass: the Chat pill's corner and the waiting room's Chat button. */
 export function UnreadBadge({ unread, testID }: { unread: number; testID: string }) {
@@ -26,17 +27,18 @@ export function UnreadBadge({ unread, testID }: { unread: number; testID: string
 }
 
 export function ChatPill({ chat }: { chat: ChatStore }) {
+  const w = useWords();
   const t = useTableTokens();
   const s = useUiScale();
   const unread = useChat(chat, unreadOf);
   const muted = useChat(chat, mutedOf);
   const lit = unread > 0 && !muted;
   return (
-    <Pressable testID="chat-pill" collapsable={false} accessibilityRole="button" accessibilityLabel={chatPillHint(unread, muted)} onPress={() => chat.open()}>
+    <Pressable testID="chat-pill" collapsable={false} accessibilityRole="button" accessibilityLabel={chatPillHint(unread, muted, w)} onPress={() => chat.open()}>
       {({ pressed }) => (
         <View style={{ width: PILL_WIDTH * s, height: touch(s, 44), borderRadius: CONTROL_RADIUS, alignItems: "center", justifyContent: "center", ...glassSurface(pressed, t) }}>
           <Text className={lit ? "text-label font-semibold" : "text-label"} style={{ color: lit ? t.spiritInk : t.bone }}>
-            {muted ? CHAT_PILL_MUTED : CHAT_PILL}
+            {muted ? w.onChChatPillMuted : w.onChChatPill}
           </Text>
           {lit ? (
             <View pointerEvents="none" style={{ position: "absolute", top: -6 * s, right: -6 * s }}>
@@ -53,16 +55,17 @@ export function ChatPill({ chat }: { chat: ChatStore }) {
 export function ChatPreview({ chat, name }: { chat: ChatStore; name: string }) {
   const t = useTableTokens();
   const s = useUiScale();
+  const w = useWords();
   const line = useChat(chat, previewOf);
   if (!line) return null;
   return (
     <View pointerEvents="box-none" style={{ marginBottom: 6 * s }}>
-      <Pressable testID="chat-preview" accessibilityRole="button" accessibilityLabel={`${name}: ${lineWords(line)}`} accessibilityLiveRegion="polite" onPress={() => chat.open()} style={{ borderRadius: 12 * s, paddingHorizontal: 12 * s, paddingVertical: 8 * s, backgroundColor: t.dusk }}>
+      <Pressable testID="chat-preview" accessibilityRole="button" accessibilityLabel={`${name}: ${lineWords(line, w)}`} accessibilityLiveRegion="polite" onPress={() => chat.open()} style={{ borderRadius: 12 * s, paddingHorizontal: 12 * s, paddingVertical: 8 * s, backgroundColor: t.dusk }}>
         <Text numberOfLines={1} className="text-label" style={{ color: t.muted }}>
           <Text className="text-label font-semibold" style={{ color: t.spiritInk }}>
             {`${name} `}
           </Text>
-          {lineWords(line)}
+          {lineWords(line, w)}
         </Text>
       </Pressable>
     </View>

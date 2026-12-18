@@ -3,9 +3,11 @@
 import { Fragment } from "react";
 
 import { Text } from "../../ui/text";
+import { useWords } from "../../ui/words";
 import type { Line } from "./log-facts";
 
 export function CardLines({ lines, empty, onCard, testID, className, speech }: { lines: readonly Line[]; empty: string; onCard: (code: string) => void; testID: string; className: string; speech?: string }) {
+  const w = useWords();
   if (lines.length === 0) {
     return (
       <Text testID={testID} className={className}>
@@ -24,7 +26,7 @@ export function CardLines({ lines, empty, onCard, testID, className, speech }: {
                 key={index}
                 testID={`${testID}-card-${segment.code}`}
                 accessibilityRole="link"
-                accessibilityHint="Shows the card"
+                accessibilityHint={w.a11yShowsCard}
                 onPress={() => onCard(segment.code ?? "")}
                 style={{ textDecorationLine: "underline", textDecorationStyle: "dotted" }}
               >

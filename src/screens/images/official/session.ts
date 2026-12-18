@@ -13,7 +13,7 @@ import { officialBackend } from "./backend";
 import { OFFICIAL, queueFiles } from "./files";
 import { OFFICIAL_FILES } from "./list";
 import { answerOfficial, bindOfficialPrefs } from "./prefs";
-import { DONE_LINE, failureLine } from "./words";
+import { doneLine, failureLine } from "./words";
 
 /** The rows as the queue reads them, made once: the Storage row and the sheet count over the same array. */
 export const OFFICIAL_QUEUE_FILES = queueFiles(OFFICIAL_FILES);
@@ -23,7 +23,7 @@ let atLaunch = false;
 
 function say(_group: string, failure: Failure | null): void {
   if (atLaunch && failure === "missing") return;
-  announce(failure === null ? DONE_LINE : failureLine(failure));
+  announce(failure === null ? doneLine() : failureLine(failure));
 }
 
 /** The queue; null in a build that bundles every official picture. */

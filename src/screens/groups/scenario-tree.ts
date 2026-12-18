@@ -2,7 +2,9 @@
 // boxes), each pack's encounter sets, and each set's cards under their type's heading. A set carries its scenario's quest cards, which print
 // the set's name, and a Nightmare deck is its own product at the end (the decks are sold apart from the boxes), one set to a deck with its setup
 // card and every card its code puts in the deck. A pack with no encounter card is left out, and so is a product with no pack left. Pure; groups/cache.ts reads the rows once per catalog.
+import { TABLES } from "../../ui/words/index.ts";
 import { printedSetName } from "../../campaign/printed-name";
+
 import { copiesOf, SCENARIO_TYPES, typeGroups, type Decorate, type EasyCopies, type GroupRow, type TypeGroup } from "./group-types";
 
 /** The packs the Nightmare decks are printed in: none of the catalog's (the pack code is the cards' own). */
@@ -85,7 +87,7 @@ export function scenarioTree(rows: readonly GroupRow[], collection: readonly Col
   const nightmare = inScenario.filter((row) => row.packCode === NIGHTMARE_PACK);
   const names = deckNames(nightmare);
   const decks = packSets(NIGHTMARE_PACK, nightmare, decorate, (row) => names.get(row.code.slice(0, DECK_DIGITS)));
-  if (decks.length > 0) products.push({ id: "nightmare", title: "Nightmare decks", packs: [{ code: NIGHTMARE_PACK, name: "Nightmare decks", sets: decks }] });
+  if (decks.length > 0) products.push({ id: "nightmare", title: TABLES.en.grNightmareDecks, packs: [{ code: NIGHTMARE_PACK, name: TABLES.en.grNightmareDecks, sets: decks }] });
   const byKey = new Map<string, { product: ProductNode; pack: PackNode; set: SetNode }>();
   for (const product of products) for (const pack of product.packs) for (const set of pack.sets) byKey.set(set.key, { product, pack, set });
   return { products, byKey };

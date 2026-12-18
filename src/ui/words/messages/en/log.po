@@ -1,0 +1,94 @@
+# The campaign log's words in English (docs/design-system.md, Campaign log): the sheet's headings and the lines the app writes on it. Card, hero and
+# campaign names, the campaign cards' own log headings (Treasures, Beldis, the Marshes, XP) and the sentences the campaign layer builds stay as the data
+# gives them.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "logNotHere"
+msgstr "That playthrough is not on this phone."
+
+#. js-lingui-explicit-id
+msgid "logTitle"
+msgstr "Campaign Log"
+
+#. js-lingui-explicit-id
+msgid "logHeroes"
+msgstr "Heroes"
+
+#. js-lingui-explicit-id
+msgid "logFallen"
+msgstr "Fallen Heroes"
+
+#. js-lingui-explicit-id
+msgid "logThreat"
+msgstr "Threat Modifiers"
+
+#. js-lingui-explicit-id
+msgid "logCaptives"
+msgstr "Captives"
+
+#. js-lingui-explicit-id
+msgid "logPrisoner"
+msgstr "Prisoner"
+
+#. js-lingui-explicit-id
+msgid "logUsedOnce"
+msgstr "Used this campaign"
+
+#. js-lingui-explicit-id
+msgid "logNextCampaign"
+msgstr "Next Campaign"
+
+#. js-lingui-explicit-id
+msgid "logScenariosDone"
+msgstr "Scenarios Completed"
+
+#. js-lingui-explicit-id
+msgid "logNotCompleted"
+msgstr "Not completed"
+
+#. values: rounds: number, score: number
+#. js-lingui-explicit-id
+msgid "logRoundsScore"
+msgstr "{rounds} rounds · {score}"
+
+#. js-lingui-explicit-id
+msgid "logTotal"
+msgstr "Campaign Total"
+
+#. js-lingui-explicit-id
+msgid "logNotes"
+msgstr "Notes"
+
+#. js-lingui-explicit-id
+msgid "logNotePlaceholder"
+msgstr "Write a note"
+
+#. js-lingui-explicit-id
+msgid "logSaveNotes"
+msgstr "Save notes"
+
+#. js-lingui-explicit-id
+msgid "logNone"
+msgstr "None"
+
+#. values: seat: number
+#. js-lingui-explicit-id
+msgid "logPlayerPrefix"
+msgstr "Player {seat}: "
+
+#. values: seat: number
+#. js-lingui-explicit-id
+msgid "logCaptiveSeat"
+msgstr " (Player {seat})"
+
+#. js-lingui-explicit-id
+msgid "logOn"
+msgstr " on "
+
+#. js-lingui-explicit-id
+msgid "logUsed"
+msgstr " · used"

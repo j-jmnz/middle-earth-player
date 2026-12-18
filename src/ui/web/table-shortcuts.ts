@@ -4,6 +4,7 @@
 // guessed), Up shows it large, and Down or Escape lowers the hand. The Enter after the one that opened a Play sheet is its confirm: it presses the dock's primary, so
 // Enter, Enter plays the card, a pick and a confirm as docs/brief.md (Screens, Table) asks, never one key that sends. Keyboard shortcuts off (key-prefs.ts) turns every one of them off but Escape and Ctrl+Z or Cmd+Z: WCAG 2.1.4 (Character Key Shortcuts) asks it of the single
 // character keys, and the arrows go with them so the setting means one thing.
+import { groupWord, wordsNow, type Words } from "../words/index.ts";
 import { keyAction, type KeyInput } from "../key-shortcuts.ts";
 
 // What a key does to the drawn hand (play/canvas/web/hand-keys.ts runs it).
@@ -62,25 +63,27 @@ export function buttonKey(index: number): string | null {
   return index >= 0 && index < BUTTON_KEYS ? String(index + 1) : null;
 }
 
-export type Shortcut = { keys: string; does: string; switchable: boolean };
+export type Shortcut = { id: string; switchable: boolean };
+/** A row of the list as it is said: the key's name and what it does, in the words table given. */
+export type ShortcutRow = { keys: string; does: string; switchable: boolean };
 
-// The list the table's ? sheet and Settings show, in this order. `switchable` marks a key the Keyboard shortcuts setting turns off.
+// The list the table's ? sheet and Settings show, in this order. `switchable` marks a key the Keyboard shortcuts setting turns off. The key names and what each does are the words table's (src/ui/words/messages/en/shortcuts.po), by id.
 export const SHORTCUTS: readonly Shortcut[] = [
-  { keys: "Space", does: "Presses the dock's main button: confirm, pass or the next step. Press again if it asks twice.", switchable: true },
-  { keys: "1 to 9", does: "Presses the dock's other buttons, counting from the left, such as Skip to the next pause or Cancel.", switchable: true },
-  { keys: "Left / Right", does: "Raises the hand and moves along its cards.", switchable: true },
-  { keys: "Enter", does: "With the hand raised by the arrows, opens the raised card as a click does. Press Enter again to play it.", switchable: true },
-  { keys: "Up arrow", does: "Shows the raised card large, even if the mouse raised it. Closes a card that is already large.", switchable: true },
-  { keys: "Down arrow", does: "Lowers the hand, as Escape does. Closes a card that is shown large.", switchable: true },
-  { keys: "Hold Alt (Option on a Mac)", does: "Shows the card under the pointer large. Let go to put it back.", switchable: true },
-  { keys: "Z", does: "Undoes the last move.", switchable: true },
-  { keys: "Ctrl+Z or Cmd+Z", does: "Undoes the last move.", switchable: false },
-  { keys: "Escape", does: "Closes the top panel, menu or card.", switchable: false },
-  { keys: "S", does: "Opens the Pauses panel, to pick where the table pauses.", switchable: true },
-  { keys: "?", does: "Shows this list.", switchable: true },
+  { id: "space", switchable: true },
+  { id: "digits", switchable: true },
+  { id: "arrows", switchable: true },
+  { id: "enter", switchable: true },
+  { id: "up", switchable: true },
+  { id: "down", switchable: true },
+  { id: "alt", switchable: true },
+  { id: "z", switchable: true },
+  { id: "ctrlZ", switchable: false },
+  { id: "escape", switchable: false },
+  { id: "pauses", switchable: true },
+  { id: "help", switchable: true },
 ];
 
-// What the list says under the keys.
-export const SHORTCUTS_NOTE = "A button you Tab to keeps Enter and Space for itself. Space, the numbers and the arrows do nothing during an attack replay or while a menu, panel or card is open. On the quest advance screen, and while a revealed card waits, Space is Continue.";
-export const SHORTCUTS_OFF_NOTE = "Keyboard shortcuts are off. Only Escape and Ctrl+Z or Cmd+Z work.";
-export const SHORTCUTS_ON_WHERE = "Turn them on in Settings, Gameplay.";
+/** The list in the words table's language. */
+export function shortcutRows(w: Words = wordsNow()): readonly ShortcutRow[] {
+  return SHORTCUTS.map((row) => ({ keys: groupWord(w.shortcutKeys, row.id), does: groupWord(w.shortcutDoes, row.id), switchable: row.switchable }));
+}

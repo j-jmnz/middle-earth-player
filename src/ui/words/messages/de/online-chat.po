@@ -1,0 +1,301 @@
+# The Online chat words in German.
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "onChChatTitle"
+msgstr "Tisch-Chat"
+
+#. js-lingui-explicit-id
+msgid "onChChatPill"
+msgstr "Chat"
+
+#. js-lingui-explicit-id
+msgid "onChChatPillMuted"
+msgstr "Stumm"
+
+#. js-lingui-explicit-id
+msgid "onChChatPillHint"
+msgstr "{muted, select, true {Chat, stummgeschaltet} other {{unread, plural, =0 {Chat} other {Chat, # {unread, plural, one {neue Nachricht} other {neue Nachrichten}}}}}}"
+
+#. js-lingui-explicit-id
+msgid "onChChatClose"
+msgstr "Chat schließen"
+
+#. js-lingui-explicit-id
+msgid "onChChatPlaceholder"
+msgstr "Nachricht"
+
+#. js-lingui-explicit-id
+msgid "onChChatSend"
+msgstr "Senden"
+
+#. js-lingui-explicit-id
+msgid "onChChatNote"
+msgstr "Nur Text. Halte eine Nachricht gedrückt, um sie zu melden."
+
+#. js-lingui-explicit-id
+msgid "onChChatYou"
+msgstr "Du"
+
+#. js-lingui-explicit-id
+msgid "onChChatEmpty"
+msgstr "Noch keine Nachrichten. Sag dem anderen Spieler Hallo."
+
+#. js-lingui-explicit-id
+msgid "onChChatDown"
+msgstr "Der Tisch ist nicht verbunden. Deine Nachricht wurde nicht gesendet."
+
+#. js-lingui-explicit-id
+msgid "onChChatOff"
+msgstr "Der Chat ist auf diesem Gerät aus. Du kannst ihn in den Einstellungen unter Online-Spiel einschalten."
+
+#. js-lingui-explicit-id
+msgid "onChMessageHint"
+msgstr "Nachricht von {name}. Lange drücken, um sie zu melden."
+
+#. js-lingui-explicit-id
+msgid "onChReportAction"
+msgstr "Diese Nachricht melden"
+
+#. js-lingui-explicit-id
+msgid "onChSentAt"
+msgstr "Gesendet um {time}."
+
+#. js-lingui-explicit-id
+msgid "onChUnreadWords"
+msgstr "{unread, plural, one {1 neue Nachricht} other {# neue Nachrichten}}"
+
+#. js-lingui-explicit-id
+msgid "onChRulesTitle"
+msgstr "Vor deiner ersten Nachricht"
+
+#. js-lingui-explicit-id
+msgid "onChRulesAccept"
+msgstr "Ich stimme zu"
+
+#. js-lingui-explicit-id
+msgid "onChRulesLater"
+msgstr "Abbrechen"
+
+#. js-lingui-explicit-id
+msgid "onChReportTitle"
+msgstr "{name} melden"
+
+#. js-lingui-explicit-id
+msgid "onChReportBody"
+msgstr "Wähle die Nachrichten, die die Moderatoren lesen sollen."
+
+#. js-lingui-explicit-id
+msgid "onChReportNoMessages"
+msgstr "Für diesen Tisch sind keine Nachrichten dieses Spielers gespeichert. Die Meldung sendet den Namen."
+
+#. js-lingui-explicit-id
+msgid "onChReportReason"
+msgstr "Grund"
+
+#. js-lingui-explicit-id
+msgid "onChReportNote"
+msgstr "Deine Meldung sendet die gewählten Nachrichten, die beiden Namen und den Code dieses Tisches an die Moderatoren. Eine Person liest die Meldungen, daher kann eine Antwort Tage dauern. Blockieren wirkt sofort."
+
+#. js-lingui-explicit-id
+msgid "onChReportSend"
+msgstr "Meldung senden"
+
+#. js-lingui-explicit-id
+msgid "onChReportSending"
+msgstr "Wird gesendet"
+
+#. js-lingui-explicit-id
+msgid "onChReportCancel"
+msgstr "Abbrechen"
+
+#. js-lingui-explicit-id
+msgid "onChReportClose"
+msgstr "Schließen"
+
+#. js-lingui-explicit-id
+msgid "onChReportPicked"
+msgstr "{picked} von {most} gewählt"
+
+#. js-lingui-explicit-id
+msgid "onChReportFailed"
+msgstr "Die Meldung wurde nicht gesendet. Prüfe die Verbindung und versuche es erneut."
+
+#. js-lingui-explicit-id
+msgid "onChNameSheetReport"
+msgstr "{name} melden"
+
+#. js-lingui-explicit-id
+msgid "onChNameSheetReportNote"
+msgstr "Eine Meldung geht mit diesem Namen und den Nachrichten dieses Tisches, die du wählst, an die Moderatoren."
+
+#. js-lingui-explicit-id
+msgid "onChPhrasesGroup"
+msgstr "Schnellnachrichten"
+
+#. js-lingui-explicit-id
+msgid "onChPhraseHint"
+msgstr "{name} sagte: {words}"
+
+#. js-lingui-explicit-id
+msgid "onChPhrasesOlder"
+msgstr "Die App von {name} ist veraltet und kann keine Schnellnachrichten anzeigen."
+
+#. js-lingui-explicit-id
+msgid "onChFreeText"
+msgstr "Freitext an diesem Tisch"
+
+#. js-lingui-explicit-id
+msgid "onChFreeOff"
+msgstr "Freitext ist an einem öffentlichen Tisch aus, bis beide Spieler ihn einschalten."
+
+#. js-lingui-explicit-id
+msgid "onChFreeWaiting"
+msgstr "Du hast Freitext eingeschaltet. Er öffnet sich, sobald {name} ihn einschaltet."
+
+#. js-lingui-explicit-id
+msgid "onChFreeAsked"
+msgstr "{name} hat Freitext eingeschaltet. Schalte ihn ein, um zu schreiben."
+
+#. js-lingui-explicit-id
+msgid "onChFreeOn"
+msgstr "Freitext ist an. Jeder der beiden Spieler kann ihn sofort ausschalten."
+
+#. js-lingui-explicit-id
+msgid "onChMute"
+msgstr "Stummschalten"
+
+#. js-lingui-explicit-id
+msgid "onChUnmute"
+msgstr "Stummschaltung aufheben"
+
+#. js-lingui-explicit-id
+msgid "onChMuteTable"
+msgstr "Chat an diesem Tisch stummschalten"
+
+#. js-lingui-explicit-id
+msgid "onChUnmuteTable"
+msgstr "Chat an diesem Tisch wieder einschalten"
+
+#. js-lingui-explicit-id
+msgid "onChBannedTitle"
+msgstr "Du kannst gerade nicht online spielen"
+
+#. js-lingui-explicit-id
+msgid "onChRulesLine1"
+msgstr "Der Chat ist für das Spiel da. Sei nett zum anderen Spieler."
+
+#. js-lingui-explicit-id
+msgid "onChRulesLine2"
+msgstr "Keine Beleidigungen, Drohungen oder Hassrede. Keine privaten Daten anderer Personen. Keine Werbung."
+
+#. js-lingui-explicit-id
+msgid "onChRulesLine3"
+msgstr "Der Server speichert die Nachrichten eines Tisches, solange der Tisch besteht. Ein Spieler kann eine Nachricht melden, und ein Moderator kann sie dann lesen. Ein Moderator kann ein Konto sperren."
+
+#. js-lingui-explicit-id
+msgid "onChReasonAbuse"
+msgstr "Beleidigungen"
+
+#. js-lingui-explicit-id
+msgid "onChReasonHate"
+msgstr "Hassrede"
+
+#. js-lingui-explicit-id
+msgid "onChReasonThreat"
+msgstr "Drohungen"
+
+#. js-lingui-explicit-id
+msgid "onChReasonPrivacy"
+msgstr "Private Daten"
+
+#. js-lingui-explicit-id
+msgid "onChReasonSpam"
+msgstr "Werbung"
+
+#. js-lingui-explicit-id
+msgid "onChReasonMinor"
+msgstr "Ein Kind"
+
+#. js-lingui-explicit-id
+msgid "onChReasonOther"
+msgstr "Anderes"
+
+#. js-lingui-explicit-id
+msgid "onChReportDone"
+msgstr "Meldung gesendet. Die Moderatoren lesen sie. Um ihnen zu schreiben, nutze {contact}."
+
+#. js-lingui-explicit-id
+msgid "onChPhraseGoodPlan"
+msgstr "Guter Plan"
+
+#. js-lingui-explicit-id
+msgid "onChPhraseWait"
+msgstr "Warte"
+
+#. js-lingui-explicit-id
+msgid "onChPhraseKeepOneToDefend"
+msgstr "Ich behalte einen zur Verteidigung"
+
+#. js-lingui-explicit-id
+msgid "onChPhraseYourCall"
+msgstr "Du entscheidest"
+
+#. js-lingui-explicit-id
+msgid "onChPhraseWellPlayed"
+msgstr "Gut gespielt"
+
+#. js-lingui-explicit-id
+msgid "onChPhraseThanks"
+msgstr "Danke"
+
+#. js-lingui-explicit-id
+msgid "onChBanAbuse"
+msgstr "Beleidigungen"
+
+#. js-lingui-explicit-id
+msgid "onChBanHate"
+msgstr "Hassrede"
+
+#. js-lingui-explicit-id
+msgid "onChBanThreat"
+msgstr "Drohungen"
+
+#. js-lingui-explicit-id
+msgid "onChBanPrivacy"
+msgstr "private Daten einer anderen Person"
+
+#. js-lingui-explicit-id
+msgid "onChBanSpam"
+msgstr "Werbung"
+
+#. js-lingui-explicit-id
+msgid "onChBanMinor"
+msgstr "ein gefährdetes Kind"
+
+#. js-lingui-explicit-id
+msgid "onChBanOther"
+msgstr "ein Verstoß gegen die Chat-Regeln"
+
+#. js-lingui-explicit-id
+msgid "onChBanScopePlay"
+msgstr "dein Online-Spiel"
+
+#. js-lingui-explicit-id
+msgid "onChBanScopeChat"
+msgstr "deinen Chat"
+
+#. js-lingui-explicit-id
+msgid "onChBanUntil"
+msgstr " bis {date} (UTC)"
+
+#. js-lingui-explicit-id
+msgid "onChBanNote"
+msgstr " Notiz des Moderators: „{text}“"
+
+#. js-lingui-explicit-id
+msgid "onChBanSentence"
+msgstr "Ein Moderator hat {what}{until} gesperrt. Grund: {reason}.{note} Eine Person hat das entschieden. Für eine Überprüfung schreibe an {contact}."

@@ -1,7 +1,9 @@
 // The Feats screen's search (docs/design-system-feats.md, Search): every word of the query must appear in the text it is read against, case, accents and punctuation ignored. Pure, so a test reads it.
 import type { Feat } from "../../campaign/feats/catalogue";
+import { wordsNow, type Words } from "../../ui/words";
 import { searchFold, searchWords } from "../kit/fold";
 import { spokenText, type PrintedRow, type PrintedSheet } from "./printed-words";
+import { featName, featText } from "./words";
 
 /** Whether every word of `query` appears in `texts`. An empty query (or one with no word) matches everything. */
 export function matchesQuery(query: string, ...texts: readonly string[]): boolean {
@@ -15,7 +17,7 @@ export function matchesQuery(query: string, ...texts: readonly string[]): boolea
 export const isSearching = (query: string): boolean => searchWords(query).length > 0;
 
 /** A feat matches by its name and its description. */
-export const featMatches = (feat: Feat, query: string): boolean => matchesQuery(query, feat.name, feat.description);
+export const featMatches = (feat: Feat, query: string, w: Words = wordsNow()): boolean => matchesQuery(query, featName(feat, w), featText(feat, w), feat.name);
 
 /** An achievement's line matches by its printed name and its printed text (icons as their words). */
 export const rowMatches = (row: PrintedRow, query: string): boolean => matchesQuery(query, row.name, spokenText(row.text));
@@ -32,8 +34,8 @@ export function searchSheets(sheets: readonly PrintedSheet[], query: string): Pr
 export const lineCount = (sheets: readonly PrintedSheet[]): number => sheets.reduce((sum, sheet) => sum + sheet.rows.length + sheet.campaignRows.length, 0);
 
 /** The line under a search that finds nothing. */
-export const noFeatMatch = (query: string): string => `No feat matches “${query.trim()}”.`;
-export const noAchievementMatch = (query: string): string => `No achievement matches “${query.trim()}”.`;
+export const noFeatMatch = (query: string, w: Words = wordsNow()): string => w.ftNoMatch({ query: query.trim() });
+export const noAchievementMatch = (query: string, w: Words = wordsNow()): string => w.ftNoListMatch({ query: query.trim() });
 
 /** What the polite live region says after the player stops typing: "3 feats match", "1 feat matches", "No feat matches". */
-export const resultAnnouncement = (kind: "feat" | "achievement", count: number): string => (count === 0 ? `No ${kind} matches` : count === 1 ? `1 ${kind} matches` : `${count} ${kind}s match`);
+export const resultAnnouncement = (kind: "feat" | "achievement", count: number, w: Words = wordsNow()): string => (kind === "feat" ? w.a11yFeatsFound({ count }) : w.a11yListsFound({ count }));

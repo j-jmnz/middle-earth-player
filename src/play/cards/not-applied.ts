@@ -5,13 +5,10 @@ import { inactiveCodes, textCheck, textLoss, unappliedLines, type CardLine, type
 import type { Effect } from "../../catalog/boundary.ts";
 import { shippedLedger } from "../../catalog/printed-ledger.ts";
 import { EFFECTS } from "../../effects/index.ts";
+import { wordsNow, type Words } from "../../ui/words/index.ts";
 
 /** The loss in a few words, for a row's detail and the briefing: "Ability not applied", "Cannot be played". */
-const LOSS_WORDS: Readonly<Record<TextLoss, string>> = {
-  ability: "Ability not applied",
-  cannotPlay: "Cannot be played",
-  noEffect: "Text not applied",
-};
+const lossWords = (loss: TextLoss, w: Words): string => (loss === "ability" ? w.notAppliedAbility : loss === "cannotPlay" ? w.notAppliedCannotPlay : w.notAppliedText);
 
 const checks = new WeakMap<readonly Effect[], TextCheck>();
 
@@ -33,23 +30,16 @@ export function shippedCheck(): TextCheck {
 export type NotApplied = { lines: readonly CardLine[]; loss: TextLoss; words: string };
 
 /** What the app leaves unapplied on a card, and what that costs; null when it applies every line. */
-export function notApplied(code: string, type: string | null | undefined, text: string | null | undefined, against: TextCheck = shippedCheck()): NotApplied | null {
+export function notApplied(code: string, type: string | null | undefined, text: string | null | undefined, against: TextCheck = shippedCheck(), w: Words = wordsNow()): NotApplied | null {
   const lines = unappliedLines(code, text, against);
   if (lines.length === 0) return null;
   const loss = textLoss(type, code, against);
-  return { lines, loss, words: LOSS_WORDS[loss] };
+  return { lines, loss, words: lossWords(loss, w) };
 }
 
 /** The sentence under the "Not applied" eyebrow: what the card still does, and what it does not. */
-export function lossSentence(loss: TextLoss): string {
-  switch (loss) {
-    case "ability":
-      return "The app plays this card with its printed numbers and keywords. These lines do nothing yet:";
-    case "cannotPlay":
-      return "The app cannot apply this event yet, so it cannot be played. Its text:";
-    case "noEffect":
-      return "The app attaches this card, but its text does nothing yet. Paying for it gains nothing beyond its keywords:";
-  }
+export function lossSentence(loss: TextLoss, w: Words = wordsNow()): string {
+  return loss === "ability" ? w.notAppliedAbilitySaid : loss === "cannotPlay" ? w.notAppliedCannotPlaySaid : w.notAppliedTextSaid;
 }
 
 /** The codes among these with a line the app does not apply. */
@@ -63,12 +53,12 @@ export function notAppliedCodes(texts: Iterable<readonly [string, string | null]
  * and does nothing (the confirm arms on its first tap); an ally plays with its printed numbers. Null when every line is
  * applied. Events with no record are never offered (src/rules/player/planning.ts), so they have no caution.
  */
-export function playCaution(code: string, type: string, text: string | null, cost: number, against: TextCheck = shippedCheck()): { words: string; armed: string | null } | null {
+export function playCaution(code: string, type: string, text: string | null, cost: number, against: TextCheck = shippedCheck(), w: Words = wordsNow()): { words: string; armed: string | null } | null {
   const lines = unappliedLines(code, text, against);
   if ((type === "attachment" || type === "treasure") && !against.recorded.has(code) && lines.length > 0) {
     return cost > 0
-      ? { words: `Its text is not applied: you pay ${cost} for no effect`, armed: `Tap again: pay ${cost} for no effect` }
-      : { words: "Its text is not applied: it has no effect", armed: "Tap again: play it for no effect" };
+      ? { words: w.notAppliedPayWords({ cost }), armed: w.notAppliedPayArmed({ cost }) }
+      : { words: w.notAppliedNoEffectWords, armed: w.notAppliedNoEffectArmed };
   }
   // An ally with no text, or only keywords the engine reads (Ranged), loses nothing.
   if (type === "ally" && lines.length > 0) return { words: "Its ability is not applied: it plays with its printed numbers", armed: null };
@@ -76,6 +66,6 @@ export function playCaution(code: string, type: string, text: string | null, cos
 }
 
 /** The few words a list row adds for a card the app does not fully apply: "Ability not applied", "Cannot be played". */
-export function notAppliedWords(code: string, type: string | null | undefined, against: TextCheck = shippedCheck()): string {
-  return LOSS_WORDS[textLoss(type, code, against)];
+export function notAppliedWords(code: string, type: string | null | undefined, against: TextCheck = shippedCheck(), w: Words = wordsNow()): string {
+  return lossWords(textLoss(type, code, against), w);
 }

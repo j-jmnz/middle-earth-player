@@ -6,17 +6,18 @@ import { useStore } from "zustand";
 import { SettingSwitch } from "../../../ui/setting-switch";
 import { Text } from "../../../ui/text";
 import { tableSettings } from "../../../ui/table-settings";
-import { SAT_BACK_OFF, SAT_BACK_ON, SAT_SWITCH, SAT_SWITCH_NOTE } from "../invite/words";
 import { satNoticeOn } from "./decide";
+import { useWords } from "../../../ui/words";
 
 export function SatDownSwitch({ isPublic }: { isPublic: boolean }) {
+  const w = useWords();
   const choice = useStore(tableSettings, (store) => store.settings.satDownNotice);
   const on = satNoticeOn(choice, isPublic);
   return (
     <>
-      <SettingSwitch roomy label={SAT_SWITCH} detail={SAT_SWITCH_NOTE} hint={SAT_SWITCH_NOTE} value={on} onChange={(satDownNotice) => tableSettings.getState().update({ satDownNotice })} testID="online-sat-switch" />
+      <SettingSwitch roomy label={w.onInSatSwitch} detail={w.onInSatSwitchNote} hint={w.onInSatSwitchNote} value={on} onChange={(satDownNotice) => tableSettings.getState().update({ satDownNotice })} testID="online-sat-switch" />
       <Text testID="online-sat-back-line" className="mt-1 text-label text-muted">
-        {on ? SAT_BACK_ON : SAT_BACK_OFF}
+        {on ? w.onInSatBackOn : w.onInSatBackOff}
       </Text>
     </>
   );

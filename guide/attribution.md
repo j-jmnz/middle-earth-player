@@ -13,6 +13,7 @@ The Lord of the Rings: The Card Game and all its content are © Fantasy Flight G
 | Card database, scenario lists, pre-built decks, game steps | [DragnCards LotR LCG plugin](https://github.com/seastan/dragncards-lotrlcg-plugin) by seastan |
 | Fan-made scenarios, cards, pictures and rules sheets | [A Long-extended Party](https://alongextendedparty.com) (ALeP); see Fan-made content below |
 | Card pictures | JvZijp's enhanced proxies ([Google Drive](https://drive.google.com/drive/folders/1jEy_yvRaPXGylPfilxhweQjffo9AZQsQ)), then u/LepcisMagna's 600 DPI scans on [lotr.cardgame.tools](https://lotr.cardgame.tools), then the card data sites above |
+| Italian card pictures (optional download) | Scans by the Italian LOTR LCG community, served from [their own server](https://il-signore-degli-anelli-lcg.s3.eu-north-1.amazonaws.com); the app asks for them only when a player taps Download, and this project keeps no copy |
 | Nightmare deck pictures and card lists | A community [Google Drive folder](https://drive.google.com/drive/folders/10pz9RF2e1QrJXqsmmLWPkO1Hu1auQuxB) |
 | Game icons | RingsDB's icon font and DragnCards' token and card-back images; Dream-chaser symbols from the font in FFG's MEC111 rulebook |
 | Fonts | [Barlow Semi Condensed](https://fonts.google.com/specimen/Barlow+Semi+Condensed) and [Marcellus SC](https://fonts.google.com/specimen/Marcellus+SC), SIL Open Font License (`assets/fonts/`) |

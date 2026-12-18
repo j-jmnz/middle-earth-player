@@ -9,6 +9,7 @@ import { rowSurface, selectedWash } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { useUiScale } from "../../ui/ui-scale";
+import { useWords } from "../../ui/words";
 import { usePalette } from "./palette-hook";
 
 export function SplitListRow({
@@ -37,6 +38,7 @@ export function SplitListRow({
   const palette = usePalette();
   const t = useTableTokens();
   const s = useUiScale();
+  const w = useWords();
   return (
     <View className="mb-1.5">
       <View className="min-h-14 flex-row items-center overflow-hidden rounded-item py-2" style={{ paddingLeft: 14 * s, paddingRight: 10 * s }}>
@@ -46,7 +48,7 @@ export function SplitListRow({
           accessibilityRole="button"
           accessibilityLabel={detail ? `${label}, ${detail}` : label}
           accessibilityState={selected == null ? undefined : { selected }}
-          {...(onLongPress ? longPressA11y(longPressLabel, onLongPress) : null)}
+          {...(onLongPress ? longPressA11y(longPressLabel, onLongPress, w) : null)}
           onPress={withSound(onPress, "ui.confirm")}
           onLongPress={onLongPress}
           delayLongPress={350}

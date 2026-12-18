@@ -35,10 +35,12 @@ import { dealtOf, onlineTableStore, openedOf } from "./table-store";
 import { finishTable } from "./table";
 import { useOnlineAccount } from "./use-account";
 import { roomOf, seatOfSnapshot, shownOf, useStoreValue } from "./use-store-value";
-import { AGAIN_FAILED, AGAIN_OPENING, JOIN_AGAIN, PLAY_AGAIN, RESULT_BACK, RESULT_CLOSED, RESULT_DONE, RESULT_NOT_OVER, againOffered } from "./words";
+import { againOffered } from "./words";
 import { worldForCatalog } from "./world-for";
+import { useWords } from "../../ui/words";
 
 export function OnlineResult({ store, code }: { store: OnlineStore; code: string }) {
+  const w = useWords();
   const router = useRouter();
   const { user, catalog } = useDatabases();
   const { io } = useOnlineAccount();
@@ -107,7 +109,7 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
   async function again(pick: AgainPick): Promise<void> {
     if (opening || !dealt || seat === null || !room) return;
     const deck = parseOnlineDeck(store.session.deal?.decks[seat]);
-    if (!deck) return setSaid(AGAIN_FAILED);
+    if (!deck) return setSaid(w.onAgainFailed);
     setSaid(null);
     setSheet(false);
     setOpening(true);
@@ -118,19 +120,19 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
     const hosting = startHosting({ user, io, config, deck, face: faceOf(dealt.world, 0, deck, room.options.openHands), deckId: held?.deckId ?? null, send: sendNow, kept: held?.deckId != null });
     const done = hosting ? await hosting.done : null;
     setOpening(false);
-    if (done?.kind !== "opened") return setSaid(AGAIN_FAILED);
+    if (done?.kind !== "opened") return setSaid(w.onAgainFailed);
     store.dispatch({ type: "again", code: done.code, pick });
     settle();
     router.replace({ pathname: "/online/[code]", params: { code: done.code } });
   }
 
-  const back = <NavBar onBack={() => { settle(); goBack(router, "/scenarios"); }} backTestID="online-result-back" backLabel={RESULT_BACK} />;
+  const back = <NavBar onBack={() => { settle(); goBack(router, "/scenarios"); }} backTestID="online-result-back" backLabel={w.onResultBack} />;
   if (!shown || !dealt) {
     return (
       <Screen testID="online-result" scene="calm">
         {back}
         <BodyText tone="muted" testID="online-result-closed">
-          {RESULT_CLOSED}
+          {w.onResultClosed}
         </BodyText>
       </Screen>
     );
@@ -140,7 +142,7 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
       <Screen testID="online-result" scene="calm">
         <NavBar onBack={() => goBack(router, { pathname: "/online/table/[code]", params: { code } })} backTestID="online-result-table" backLabel="Table" />
         <BodyText tone="muted" testID="online-result-not-over">
-          {RESULT_NOT_OVER}
+          {w.onResultNotOver}
         </BodyText>
       </Screen>
     );
@@ -151,11 +153,11 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
     result.outcome === "won" ? (
       <View className="mt-4" testID="online-result-lines">
         <View className="flex-row gap-2">
-          <StatTile label="Score" value={String(result.score.score)} />
-          <StatTile label="Rounds" value={String(result.score.rounds)} />
-          <StatTile label="Victory points" value={String(result.score.victoryPoints)} />
+          <StatTile label={w.resScore} value={String(result.score.score)} />
+          <StatTile label={w.resRounds} value={String(result.score.rounds)} />
+          <StatTile label={w.resVictoryPoints} value={String(result.score.victoryPoints)} />
         </View>
-        <Label className="mt-2 text-center">Lower score is better.</Label>
+        <Label className="mt-2 text-center">{w.onLowerScoreBetter}</Label>
       </View>
     ) : (
       <View className="mt-6 gap-1" testID="online-result-lines">
@@ -186,27 +188,27 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
           <View className="gap-1" testID="online-again-offer">
             <View className="flex-row flex-wrap items-center justify-center">
               <PlayerName name={other.displayName} publicId={other.publicId} testID="online-again-name" className="text-label text-muted" />
-              <Label>{againOffered(other.displayName).slice(other.displayName.length)}</Label>
+              <Label>{againOffered(other.displayName, w).slice(other.displayName.length)}</Label>
             </View>
             {room?.after?.pick ? (
               <Label className="text-center" testID="online-again-chosen">
-                {againChosen(scenarioName(room.after.pick.scenarioId), room.after.pick.difficulty ?? "Normal", room.after.pick.keep)}
+                {againChosen(scenarioName(room.after.pick.scenarioId), room.after.pick.difficulty ?? "Normal", room.after.pick.keep, w)}
               </Label>
             ) : null}
-            <PrimaryButton label={JOIN_AGAIN} testID="online-again-join" onPress={join} />
+            <PrimaryButton label={w.onJoinAgain} testID="online-again-join" onPress={join} />
             <View className="items-center">
-              <TextButton label={RESULT_DONE} testID="online-result-done" tone="bone" onPress={leave} />
+              <TextButton label={w.onResultDone} testID="online-result-done" tone="bone" onPress={leave} />
             </View>
           </View>
         ) : (
           <>
-            <PrimaryButton label={RESULT_DONE} testID="online-result-done" onPress={leave} />
+            <PrimaryButton label={w.onResultDone} testID="online-result-done" onPress={leave} />
             <View className="mt-1 items-center">
-              <TextButton label={PLAY_AGAIN} testID="online-result-again" tone="accent" disabled={opening} onPress={() => (reads ? setSheet(true) : void again({ scenarioId: room?.scenarioId ?? dealt.world.scenario.id, difficulty: dealt.difficulty, keep: true }))} />
+              <TextButton label={w.onPlayAgain} testID="online-result-again" tone="accent" disabled={opening} onPress={() => (reads ? setSheet(true) : void again({ scenarioId: room?.scenarioId ?? dealt.world.scenario.id, difficulty: dealt.difficulty, keep: true }))} />
             </View>
           </>
         )}
-        {opening ? <Label className="mt-1 text-center">{AGAIN_OPENING}</Label> : null}
+        {opening ? <Label className="mt-1 text-center">{w.onAgainOpening}</Label> : null}
         {said ? (
           <Label tone="danger" className="mt-1 text-center" testID="online-result-said">
             {said}

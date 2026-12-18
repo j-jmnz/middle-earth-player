@@ -79,4 +79,14 @@ describe("keepPicture", () => {
     expect(failureOf("HTTP 404")).toBe("missing");
     expect(failureOf(undefined)).toBe("offline");
   });
+
+  it("reads a status the caller names as absent as a missing picture, and leaves the default to 404 and 410", async () => {
+    expect(failureOf("HTTP 403")).toBe("failed");
+    expect(failureOf("HTTP 403", [403, 404, 410])).toBe("missing");
+    expect(failureOf("HTTP 500", [403, 404, 410])).toBe("failed");
+    const { disk, files } = fakeDisk({ download: () => Promise.reject(new Error("HTTP 403")) });
+    expect(await keepPicture(disk, SHA, "u", 100, [403])).toBe("missing");
+    expect(await keepPicture(disk, SHA, "u", 100)).toBe("failed");
+    expect([...files]).toEqual([]);
+  });
 });

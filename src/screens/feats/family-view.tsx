@@ -11,17 +11,19 @@ import { FamilyBody } from "./family-body";
 import { ShareSheet } from "./share/share-sheet";
 import { FeatSheetHost } from "./sheet-host";
 import { useFeats } from "./use-feats";
-import { TIER_WORDS } from "./words";
+import { tierWord } from "./words";
+import { useWords } from "../../ui/words";
 
 export function FamilyView({ tier }: { tier: Tier }) {
   const router = useRouter();
+  const w = useWords();
   const feats = useFeats();
   // The family card a Share button opened; it ends when the page is left, as the feat's sheet does.
   const [shared, setShared] = useState<FamilyFields | null>(null);
   useFocusEffect(useCallback(() => () => setShared(null), []));
   return (
     <Screen testID={`feats-family-${tier}`} scene="calm" scrim>
-      <NavBar onBack={() => goBack(router, "/feats")} backTestID="feats-family-back" backLabel="Feats" title={TIER_WORDS[tier]} />
+      <NavBar onBack={() => goBack(router, "/feats")} backTestID="feats-family-back" backLabel={w.ftTitle} title={tierWord(tier, w)} />
       <FamilyBody tier={tier} feats={feats} onShare={setShared} />
       {feats.sheet ? <FeatSheetHost model={feats.sheet} onClose={feats.closeSheet} /> : null}
       {shared ? <ShareSheet fields={shared} onClose={() => setShared(null)} /> : null}

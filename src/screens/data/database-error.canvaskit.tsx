@@ -6,11 +6,13 @@ import { View } from "react-native";
 
 import { BodyText, Screen, ScreenTitle } from "../kit/chrome";
 import { PrimaryButton } from "../../ui/buttons";
+import { useWords } from "../../ui/words";
 import { refusedScreen } from "../browser/refused";
 import { OtherTab } from "./web/other-tab";
 import { OTHER_TAB } from "./web/snapshot-store";
 
 export function DatabaseError({ message }: { message: string }) {
+  const w = useWords();
   // A second tab or window of the web app is no fault of the saves: it gets its own screen.
   if (message === OTHER_TAB) return <OtherTab />;
   // A browser the web app does not open in (inside another app, or without what it needs) has its own screen, and it is no fault of the saves (browser/refused.tsx).
@@ -19,16 +21,16 @@ export function DatabaseError({ message }: { message: string }) {
   return (
     <Screen>
       <View className="pt-6">
-        <ScreenTitle>Your saves</ScreenTitle>
+        <ScreenTitle>{w.databaseTitle}</ScreenTitle>
       </View>
       <BodyText testID="database-error" tone="danger" className="mt-6">
-        {"Your saves couldn't be read just now."}
+        {w.databaseCouldNot}
       </BodyText>
       <BodyText tone="muted" className="mt-2">
-        Nothing was changed. Try again in a moment.
+        {w.databaseNothingChanged}
       </BodyText>
       <View className="mt-6 flex-row">
-        <PrimaryButton label="Retry" testID="database-retry" onPress={() => window.location.reload()} />
+        <PrimaryButton label={w.databaseRetry} testID="database-retry" onPress={() => window.location.reload()} />
       </View>
       <BodyText testID="database-error-reason" tone="muted" className="mt-6">
         {message}

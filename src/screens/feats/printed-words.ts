@@ -4,15 +4,14 @@ import { ACHIEVEMENTS, PRINTED_LISTS, type Achievement, type PrintedList } from 
 import { isShown } from "../../campaign/achievements/late";
 import { READINGS } from "../../campaign/achievements/readings";
 import type { IconName } from "../../ui/icon-map";
+import { TABLES, wordsNow, type Words } from "../../ui/words";
 
-export const LIST_EYEBROW = "Achievement list";
-export const CAMPAIGN_ONLY_HEAD = "Campaign-only Achievements";
-export const BY_HAND_WORDS = "You tick this one by hand";
-export const DONE_WORD = "Done";
-export const LISTS_NOTE = "As printed in the campaign booklet";
+
+// The English of the by-hand word, which the tests read; the screen reader hears the table's (`ftByHand`, `dockDone`).
+export const BY_HAND_WORDS = TABLES.en.ftByHand;
 
 /** The line under a list's name: how many of its lines are done, with no total. */
-export const doneLine = (done: number): string => `${LISTS_NOTE} · ${done} done`;
+export const doneLine = (done: number, w: Words = wordsNow()): string => w.ftDoneLine({ done });
 
 /** One line of a sheet: the printed name and text, whether the device holds it, and whether the player ticks it. */
 export type PrintedRow = { id: string; name: string; text: string; done: boolean; byHand: boolean };
@@ -31,19 +30,20 @@ export function printedSheet(list: PrintedList, held: ReadonlySet<string>, reach
 export const printedSheets = (held: ReadonlySet<string>, reached: ReadonlySet<string>): PrintedSheet[] => PRINTED_LISTS.map((list) => printedSheet(list, held, reached));
 
 /** What a screen reader hears for a line: the name, the text, whether it is done and, for a line to tick, that the player does. */
-export const rowLabel = (row: PrintedRow): string => `${row.name}. ${spokenText(row.text)} ${row.done ? DONE_WORD : "Not done"}.${row.byHand ? ` ${BY_HAND_WORDS}.` : ""}`;
+export const rowLabel = (row: PrintedRow, w: Words = wordsNow()): string => `${row.name}. ${spokenText(row.text, w)} ${row.done ? w.dockDone : w.a11yNotDone}.${row.byHand ? ` ${w.ftByHand}.` : ""}`;
 
 /** What a screen reader hears for a list's row and the sheet's head. */
-export const listLabel = (list: PrintedList, done: number): string => `${list.name} achievement list. ${doneLine(done)}`;
+export const listLabel = (list: PrintedList, done: number, w: Words = wordsNow()): string => w.a11yListLabel({ name: list.name, done: doneLine(done, w) });
 
 // The icons the booklet's text prints as private-use glyphs (the MEC111 icon font: the Sailing success symbol and the Heading's rain step).
 const GLYPH_ICONS: Readonly<Record<number, IconName>> = { 0xf2090: "sailingSuccess", 0xf2093: "headingRain" };
-const GLYPH_WORDS: Readonly<Record<number, string>> = { 0xf2090: "Sailing success symbol", 0xf2093: "Rain heading" };
+const glyphWords = (w: Words): Readonly<Record<number, string>> => ({ 0xf2090: w.a11ySailingSuccess, 0xf2093: w.a11yRainHeading });
 
 export type TextPart = { kind: "text"; text: string } | { kind: "icon"; name: IconName; word: string };
 
 /** A printed text cut at its icon glyphs, so the screen draws each icon in its place. */
-export function textParts(text: string): TextPart[] {
+export function textParts(text: string, w: Words = wordsNow()): TextPart[] {
+  const words = glyphWords(w);
   const parts: TextPart[] = [];
   let run = "";
   for (const char of text) {
@@ -54,11 +54,11 @@ export function textParts(text: string): TextPart[] {
     }
     if (run) parts.push({ kind: "text", text: run });
     run = "";
-    parts.push({ kind: "icon", name: icon, word: GLYPH_WORDS[char.codePointAt(0) ?? 0] ?? "" });
+    parts.push({ kind: "icon", name: icon, word: words[char.codePointAt(0) ?? 0] ?? "" });
   }
   if (run) parts.push({ kind: "text", text: run });
   return parts;
 }
 
 /** The spoken form of a printed text: each icon as its word. */
-export const spokenText = (text: string): string => textParts(text).map((part) => (part.kind === "text" ? part.text : part.word)).join("");
+export const spokenText = (text: string, w: Words = wordsNow()): string => textParts(text, w).map((part) => (part.kind === "text" ? part.text : part.word)).join("");

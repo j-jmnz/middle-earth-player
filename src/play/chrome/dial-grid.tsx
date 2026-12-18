@@ -10,6 +10,7 @@ import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
 import { GameIcon } from "../../ui/game-icon.tsx";
 import { Text } from "../../ui/text.tsx";
+import { useWords } from "../../ui/words/index.ts";
 
 const GAP = 12;
 // A grid taller than the Caves' three rows (the Middle-earth Map has four) on a window this short or shorter draws tighter tiles so the whole grid shows: a smaller gap and the 44 pt touch floor as the tile's height.
@@ -120,12 +121,13 @@ function Mark({ mark, t, s }: { mark: GridMark; t: TableTokens; s: number }) {
 // One tile: at least a thumb in both directions. A searched cave is dimmed and ruled with a cross; its name stays readable. While a question offers caves, an offered tile has a heavy ink outline, a picked one a fill and a check, and the others fade.
 function Tile({ cell, row, col, onRead, pick, testPrefix, tight }: { cell: GridCell; row: number; col: number; onRead: (cardId: string) => void; pick: GridPick | null; testPrefix: string; tight: boolean }) {
   const t = useTableTokens();
+  const w = useWords();
   const s = useUiScale();
   const offered = pick?.offered.has(cell.id) === true;
   const picked = pick?.picked.has(cell.id) === true;
   const faded = pick != null && !offered && !picked;
   // A screen reader reads the card with an action, as a row's long press does (docs/design-system.md, Screen reader).
-  const actions = mergeA11yActions(pick ? longPressA11y("Show card", () => onRead(cell.id)) : null);
+  const actions = mergeA11yActions(pick ? longPressA11y(w.a11yShowCard, () => onRead(cell.id), w) : null);
   return (
     <Pressable
       testID={`${testPrefix}-${row + 1}-${col + 1}`}
@@ -133,7 +135,7 @@ function Tile({ cell, row, col, onRead, pick, testPrefix, tight }: { cell: GridC
       accessibilityLabel={cell.words}
       accessibilityActions={actions.accessibilityActions}
       onAccessibilityAction={actions.onAccessibilityAction}
-      accessibilityHint={[pick && (offered || picked) ? pick.hint(cell.id) : "Shows the card", actions.accessibilityHint].filter(Boolean).join(". ")}
+      accessibilityHint={[pick && (offered || picked) ? pick.hint(cell.id) : w.a11yShowsCard, actions.accessibilityHint].filter(Boolean).join(". ")}
       accessibilityState={pick && (offered || picked) ? { selected: picked } : undefined}
       onPress={() => (pick && (offered || picked) ? pick.onPick(cell.id) : onRead(cell.id))}
       onLongPress={pick ? () => onRead(cell.id) : undefined}

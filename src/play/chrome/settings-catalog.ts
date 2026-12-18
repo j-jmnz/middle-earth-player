@@ -1,12 +1,14 @@
 // How Settings is laid out (docs/design-system.md, Settings; user decision, 2026-11-21): the settings by id, the categories that hold
 // them, the groups of rows the table's settings panel keeps, the search over names, details and the words players use, and the quick presets
 // that change several settings at once. Pure, so a test reads it; the rows themselves are drawn by setting-row.tsx.
-import { FULL_CARD_LINE, PORTRAIT_SIZE_LINE, TABLE_LOOK_LINE, TABLE_LOOK_WORDS, REVEAL_SPEED_LINE, REVEAL_WAIT_LINE, MUSIC_LINE, MENU_SHUFFLE_LINE, STOP_OTHER_AUDIO_LINE, SOUNDS_LINE, CONTRAST_LINE, CONFIRM_TIME_LINE, FOG_LINE, GUIDE_LINE, HAPTICS_LINE, PERFORMANCE_LINE, QUALITY_LINE, QUALITY_WORDS, REDUCE_MOTION_LINE, REDUCE_MOTION_WORDS, SCALE_LINE, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, SPOTLIGHT_LINE, STOPS_LINE, STRONG_OUTLINES_WORDS, TABLE_LIST_LINE, TABLE_LIST_WORDS, THEME_LINE, THEME_WORDS, TIMING_TIPS_LINE, SPHERE_TALLY_LINE, TITLE_FACE_LINE, TITLE_FACE_WORDS, ALWAYS_EMPTY_LINE, AWAKE_LINE, CASUAL_DECKS_LINE, DEBUG_LABEL, DEBUG_LINE, FEATS_LINE, FEATS_PROGRESS_LINE, CHAT_LINE, CHAT_PREVIEW_LINE, MARKS_LINE, MARK_COLOR_LINE, MARK_COLOR_WORDS, PEEK_RETURN_LINE, DECISION_SOUND_LINE, DECISION_HAPTIC_LINE, DECISION_NOTIFY_LINE } from "./settings-words.ts";
+import { contrastLine, markColorWords, qualityWords, reduceMotionWords, scaleWords, speedWords, strongOutlinesWords, tableListLine, tableListWords, tableLookWords, themeWords } from "./settings-words.ts";
 import type { TableSettings } from "../../ui/table-settings.ts";
-import { CHECK_LABEL, CHECK_LINE } from "../../ui/update/offer.ts";
 import { volumeWords } from "../../ui/sound/volume.ts";
+import { LANGUAGE_NAMES } from "../../ui/words/languages.ts";
+import { TABLES, wordsNow, type Words } from "../../ui/words/index.ts";
 
 export type SettingId =
+  | "language"
   | "theme"
   | "scale"
   | "contrast"
@@ -55,148 +57,167 @@ export type CategoryId = "look" | "motion" | "sound" | "playing" | "accessibilit
 // What a platform draws: the web and the desktop have a mouse (Show the full card); the phone has haptics and leaves Show the table as a list out of a web build that has no canvas; the sound effects and the
 // music show only in a bundle packed with their files (src/ui/sound/sound.ts, music.ts); Saves is where the app backs up its own saves; Storage is where the app downloads its
 // files, the web app (settings-platform.ts).
-export type SettingsPlatform = { haptics: boolean; notices?: boolean; tableList: boolean; saves: boolean; storage: boolean; computer: boolean; sounds: boolean; music: boolean; storageSummary?: string; accounts?: boolean; statistics?: boolean; onlinePlay?: boolean; mouse?: boolean };
+export type SettingsPlatform = { haptics: boolean; notices?: boolean; tableList: boolean; saves: boolean; storage: boolean; computer: boolean; sounds: boolean; music: boolean; storageSummary?: "official" | "fan-made"; accounts?: boolean; statistics?: boolean; onlinePlay?: boolean; mouse?: boolean };
 
-// The words that find the Saves page for its Online save group. They are searched only where the platform says the account server is live (`accounts`, set by screens/settings/platform.ts),
+// The words that find the Saves page for its Online save group (`catWordsAccount`). They are searched only where the platform says the account server is live (`accounts`, set by screens/settings/platform.ts),
 // so a player finds no trace of accounts before it is.
-const ACCOUNT_WORDS = "account sign in online cloud google discord sync";
 
-// The name of each setting and what the search reads besides its detail: the words a player may type for it.
-export const SETTING_TITLES: Readonly<Record<SettingId, string>> = {
-  theme: "Theme",
-  scale: "Text and button size",
-  contrast: "Strong outlines",
-  sphereTally: "Sphere totals",
-  titleFace: "Title font",
-  quality: "Card picture quality",
-  tableLook: "Cards in play",
-  portraitSize: "Portrait size",
-  fullCard: "Show the full card",
-  fog: "Moving background",
-  speed: "Animation speed",
-  revealSpeed: "Encounter reveal speed",
-  revealWait: "After each reveal",
-  reduceMotion: "Reduce motion",
-  spotlight: "Attack replays",
-  haptics: "Vibration",
-  sounds: "Sound effects",
-  soundVolume: "Sound effects volume",
-  music: "Music",
-  musicVolume: "Music volume",
-  menuShuffle: "Shuffle menu music",
-  stopOtherAudio: "Pause other apps' audio",
-  guide: "Beginner hints",
-  stops: "Pause to play cards",
-  tableList: "Show the table as a list",
-  confirmTime: "Confirming choices",
-  timingTips: "Keyword help",
-  awake: "Keep screen on",
-  casualDecks: "Casual deck size",
-  always: "Automatic Responses",
-  checkUpdates: CHECK_LABEL,
-  debugTools: DEBUG_LABEL,
-  feats: "Feats",
-  featsProgress: "Progress at the end of a game",
-  chat: "Table chat",
-  chatPreview: "New message preview",
-  marks: "Other player's marks",
-  markColor: "Colour of their marks",
-  peekReturn: "Back to your area on your turn",
-  decisionSound: "Sound for my decision",
-  decisionHaptic: "Haptic for my decision",
-  decisionNotify: "Notify me when the window is hidden",
-};
+// The name of each setting, its detail and the words a player may type for it (what the search reads besides them), in the language of `w`: a render passes the table it reads with `useWords()`, so a
+// language change reaches it (the compiler caches a call by its arguments). Code that runs at an event leaves `w` out and speaks the table of the moment.
+export function settingTitles(w: Words = wordsNow()): Readonly<Record<SettingId, string>> {
+  return {
+    language: w.languageTitle,
+    theme: w.setTitleTheme,
+    scale: w.setTitleScale,
+    contrast: w.setTitleContrast,
+    sphereTally: w.setTitleSphereTally,
+    titleFace: w.setTitleTitleFace,
+    quality: w.setTitleQuality,
+    tableLook: w.setTitleTableLook,
+    portraitSize: w.setTitlePortraitSize,
+    fullCard: w.setTitleFullCard,
+    fog: w.setTitleFog,
+    speed: w.setTitleSpeed,
+    revealSpeed: w.setTitleRevealSpeed,
+    revealWait: w.setTitleRevealWait,
+    reduceMotion: w.setTitleReduceMotion,
+    spotlight: w.setTitleSpotlight,
+    haptics: w.setTitleHaptics,
+    sounds: w.setTitleSounds,
+    soundVolume: w.setTitleSoundVolume,
+    music: w.setTitleMusic,
+    musicVolume: w.setTitleMusicVolume,
+    menuShuffle: w.setTitleMenuShuffle,
+    stopOtherAudio: w.setTitleStopOtherAudio,
+    guide: w.setTitleGuide,
+    stops: w.setTitleStops,
+    tableList: w.setTitleTableList,
+    confirmTime: w.setTitleConfirmTime,
+    timingTips: w.setTitleTimingTips,
+    awake: w.setTitleAwake,
+    casualDecks: w.setTitleCasualDecks,
+    always: w.setTitleAlways,
+    checkUpdates: w.setTitleCheckUpdates,
+    debugTools: w.setTitleDebugTools,
+    feats: w.setTitleFeats,
+    featsProgress: w.setTitleFeatsProgress,
+    chat: w.setTitleChat,
+    chatPreview: w.setTitleChatPreview,
+    marks: w.setTitleMarks,
+    markColor: w.setTitleMarkColor,
+    peekReturn: w.setTitlePeekReturn,
+    decisionSound: w.setTitleDecisionSound,
+    decisionHaptic: w.setTitleDecisionHaptic,
+    decisionNotify: w.setTitleDecisionNotify,
+  };
+}
 
-const SETTING_DETAILS: Readonly<Record<SettingId, string>> = {
-  theme: THEME_LINE,
-  scale: SCALE_LINE,
-  contrast: CONTRAST_LINE,
-  sphereTally: SPHERE_TALLY_LINE,
-  titleFace: TITLE_FACE_LINE,
-  quality: QUALITY_LINE,
-  tableLook: TABLE_LOOK_LINE,
-  portraitSize: PORTRAIT_SIZE_LINE,
-  fullCard: FULL_CARD_LINE,
-  fog: FOG_LINE,
-  speed: SPEED_LINE,
-  revealSpeed: REVEAL_SPEED_LINE,
-  revealWait: REVEAL_WAIT_LINE,
-  reduceMotion: REDUCE_MOTION_LINE,
-  spotlight: SPOTLIGHT_LINE,
-  haptics: HAPTICS_LINE,
-  sounds: SOUNDS_LINE,
-  soundVolume: "",
-  music: MUSIC_LINE,
-  musicVolume: "",
-  menuShuffle: MENU_SHUFFLE_LINE,
-  stopOtherAudio: STOP_OTHER_AUDIO_LINE,
-  guide: GUIDE_LINE,
-  stops: STOPS_LINE,
-  tableList: TABLE_LIST_LINE,
-  confirmTime: CONFIRM_TIME_LINE,
-  timingTips: TIMING_TIPS_LINE,
-  awake: AWAKE_LINE,
-  casualDecks: CASUAL_DECKS_LINE,
-  always: ALWAYS_EMPTY_LINE,
-  checkUpdates: CHECK_LINE,
-  debugTools: DEBUG_LINE,
-  feats: FEATS_LINE,
-  featsProgress: FEATS_PROGRESS_LINE,
-  chat: CHAT_LINE,
-  chatPreview: CHAT_PREVIEW_LINE,
-  marks: MARKS_LINE,
-  markColor: MARK_COLOR_LINE,
-  peekReturn: PEEK_RETURN_LINE,
-  decisionSound: DECISION_SOUND_LINE,
-  decisionHaptic: DECISION_HAPTIC_LINE,
-  decisionNotify: DECISION_NOTIFY_LINE,
-};
+function settingDetails(w: Words): Readonly<Record<SettingId, string>> {
+  return {
+    language: w.languageLine,
+    theme: w.setLineTheme,
+    scale: w.setLineScale,
+    contrast: contrastLine(w),
+    sphereTally: w.setLineSphereTally,
+    titleFace: w.setLineTitleFace,
+    quality: w.setLineQuality,
+    tableLook: w.setLineTableLook,
+    portraitSize: w.setLinePortraitSize,
+    fullCard: w.setLineFullCard,
+    fog: w.setLineFogDark({ battery: true }),
+    speed: w.setLineSpeed,
+    revealSpeed: w.setLineRevealSpeed,
+    revealWait: w.setLineRevealWait,
+    reduceMotion: w.setLineReduceMotion,
+    spotlight: w.setLineSpotlight,
+    haptics: w.setLineHaptics,
+    sounds: w.setLineSounds,
+    soundVolume: "",
+    music: w.setLineMusic({ audio: true }),
+    musicVolume: "",
+    menuShuffle: w.setLineMenuShuffle,
+    stopOtherAudio: w.setLineStopOtherAudio,
+    guide: w.setLineGuide,
+    stops: w.setLineStops,
+    tableList: tableListLine(w),
+    confirmTime: w.setLineConfirmTime,
+    timingTips: w.setLineTimingTips,
+    awake: w.setLineAwake({ battery: true }),
+    casualDecks: w.setLineCasualDecks,
+    always: w.setLineAlwaysEmpty,
+    checkUpdates: w.setLineCheckUpdates,
+    debugTools: w.setLineDebugTools,
+    feats: w.setLineFeats,
+    featsProgress: w.setLineFeatsProgress,
+    chat: w.setLineChat,
+    chatPreview: w.setLineChatPreview,
+    marks: w.setLineMarks,
+    markColor: w.setLineMarkColor,
+    peekReturn: w.setLinePeekReturn,
+    decisionSound: w.setLineDecisionSound,
+    decisionHaptic: w.setLineDecisionHaptic,
+    decisionNotify: w.setLineDecisionNotify,
+  };
+}
 
-export const SETTING_KEYWORDS: Readonly<Record<SettingId, string>> = {
-  theme: "dark light mordor red fire night mode colour color appearance",
-  scale: "ui scale interface text size font big bigger larger small zoom",
-  contrast: "contrast outline border see visibility",
-  sphereTally: "sphere spheres resources resource tokens total totals colour color blind colorblind colourblind symbol icon leadership tactics spirit lore",
-  titleFace: "title face title style font typeface letters readable dyslexia",
-  quality: "card pictures graphics resolution memory sharp blurry lag slow stutter",
-  tableLook: "portraits avatars full cards frames table view look display stats picture",
-  portraitSize: "portraits avatars size small medium large bigger smaller frames table view",
-  fullCard: "mouse hover click press large full card preview enlarge zoom pointer desktop",
-  fog: "background animation fog mist embers moving lag stutter",
-  speed: "animation fast faster quick slow slower",
-  revealSpeed: "encounter deck reveal revealed staging card animation fast faster quick slow slower read",
-  revealWait: "encounter deck reveal revealed staging card tap confirm continue wait pause read own pace",
-  reduceMotion: "animation motion sickness still",
-  spotlight: "combat spotlight attack damage replay animation",
-  haptics: "haptics vibrate vibration buzz rumble feedback",
-  sounds: "audio sfx click noise mute quiet",
-  soundVolume: "effects volume audio sfx loud quiet louder softer",
-  music: "audio soundtrack score song film mute quiet",
-  musicVolume: "audio soundtrack score loud quiet louder softer",
-  menuShuffle: "audio soundtrack score song random randomize randomise shuffle variety different playlist mix",
-  stopOtherAudio: "stop other audio music podcast spotify apps background mix pause interrupt",
-  guide: "first-game first game guide tutorial help hint learn new beginner",
-  stops: "stops on pause stop step skip pass auto",
-  tableList: "table as a list screen reader voiceover talkback blind switch keyboard text",
-  confirmTime: "confirm time double tap second tap motor one press one tap single click space",
-  timingTips: "explain timing words rules keyword help chip label tooltip",
-  awake: "keep screen awake sleep lock dim",
-  casualDecks: "deck minimum fifty thirty small short deckbuilding rule limit restriction",
-  always: "responses used every time always use response auto automatic ask again sam pippin",
-  checkUpdates: "check for new versions update version release github",
-  debugTools: "debug tools bug report developer copy game state",
-  feats: "feats achievement achievements badge badges trophy trophies award earned",
-  featsProgress: "feats achievement achievements badge progress counted end of a game line",
-  chat: "online chat messages talk text mute off",
-  chatPreview: "online chat message preview popup notification new line",
-  marks: "online signals indicators marks rings cursor pointer other player hover look point",
-  markColor: "online signals indicators marks rings colour color blue green gold red purple",
-  peekReturn: "online peek view other player area back return own turn decision follow jump",
-  decisionSound: "online your turn decision sound beep chime alert other player moved",
-  decisionHaptic: "online your turn decision haptic vibration buzz tick alert other player moved",
-  decisionNotify: "online your turn decision notification notify system desktop window hidden tab background alert permission",
-};
+function keywordsOf(w: Words): Readonly<Record<SettingId, string>> {
+  return {
+    language: w.wordsLanguage,
+    theme: w.wordsTheme,
+    scale: w.wordsScale,
+    contrast: w.wordsContrast,
+    sphereTally: w.wordsSphereTally,
+    titleFace: w.wordsTitleFace,
+    quality: w.wordsQuality,
+    tableLook: w.wordsTableLook,
+    portraitSize: w.wordsPortraitSize,
+    fullCard: w.wordsFullCard,
+    fog: w.wordsFog,
+    speed: w.wordsSpeed,
+    revealSpeed: w.wordsRevealSpeed,
+    revealWait: w.wordsRevealWait,
+    reduceMotion: w.wordsReduceMotion,
+    spotlight: w.wordsSpotlight,
+    haptics: w.wordsHaptics,
+    sounds: w.wordsSounds,
+    soundVolume: w.wordsSoundVolume,
+    music: w.wordsMusic,
+    musicVolume: w.wordsMusicVolume,
+    menuShuffle: w.wordsMenuShuffle,
+    stopOtherAudio: w.wordsStopOtherAudio,
+    guide: w.wordsGuide,
+    stops: w.wordsStops,
+    tableList: w.wordsTableList,
+    confirmTime: w.wordsConfirmTime,
+    timingTips: w.wordsTimingTips,
+    awake: w.wordsAwake,
+    casualDecks: w.wordsCasualDecks,
+    always: w.wordsAlways,
+    checkUpdates: w.wordsCheckUpdates,
+    debugTools: w.wordsDebugTools,
+    feats: w.wordsFeats,
+    featsProgress: w.wordsFeatsProgress,
+    chat: w.wordsChat,
+    chatPreview: w.wordsChatPreview,
+    marks: w.wordsMarks,
+    markColor: w.wordsMarkColor,
+    peekReturn: w.wordsPeekReturn,
+    decisionSound: w.wordsDecisionSound,
+    decisionHaptic: w.wordsDecisionHaptic,
+    decisionNotify: w.wordsDecisionNotify,
+  };
+}
 
+/** The words a player may type for each setting: the language's own and the English ones, so a search in Italian still finds a setting by what an English guide calls it. */
+export function settingKeywords(w: Words = wordsNow()): Readonly<Record<SettingId, string>> {
+  if (w === TABLES.en) return keywordsOf(TABLES.en);
+  const own = keywordsOf(w);
+  const english = keywordsOf(TABLES.en);
+  const all = Object.keys(own) as SettingId[];
+  return Object.fromEntries(all.map((id) => [id, `${own[id]} ${english[id]}`])) as Record<SettingId, string>;
+}
+
+/** A category as a page draws it, in the language of the table it was made from. */
 export type Category = {
   id: CategoryId;
   title: string;
@@ -207,38 +228,63 @@ export type Category = {
   words: string;
 };
 
-export const ACCESSIBILITY_LINE = "Settings for seeing, tapping and motion. Some also appear in other categories.";
+/** A category's place in the list and its rows, with no words in it. */
+export type CategoryDef = { id: CategoryId; rows: readonly SettingId[] };
 
 // The categories in order. A setting is in one category, its home; Accessibility also lists the ones that help with sight, touch or motion.
-export const CATEGORIES: readonly Category[] = [
-  { id: "look", title: "Appearance", rows: ["theme", "scale", "titleFace", "contrast", "sphereTally", "tableLook", "portraitSize", "fullCard"], words: "look display" },
-  { id: "motion", title: "Animation and feedback", rows: ["speed", "revealSpeed", "revealWait", "reduceMotion", "spotlight", "haptics"], words: "motion feel" },
-  { id: "sound", title: "Sound", rows: ["sounds", "soundVolume", "music", "musicVolume", "menuShuffle", "stopOtherAudio"], words: "audio volume" },
-  { id: "playing", title: "Gameplay", rows: ["guide", "stops", "timingTips", "confirmTime", "awake", "casualDecks", "always", "feats", "featsProgress"], words: "playing game table play" },
-  { id: "accessibility", title: "Accessibility", note: ACCESSIBILITY_LINE, rows: ["tableList", "scale", "contrast", "sphereTally", "reduceMotion", "confirmTime"], words: "a11y access" },
-  { id: "performance", title: "Performance", note: PERFORMANCE_LINE, rows: ["quality", "fog"], words: "battery speed slow lag stutter hot" },
-  { id: "saves", title: "Saves", rows: [], words: "backup back up restore export import file" },
-  { id: "storage", title: "Storage", rows: [], words: "pictures download offline storage music booklets space" },
-  { id: "online", title: "Online play", words: "online play table name display block blocked players unblock account chat marks", rows: ["chat", "chatPreview", "marks", "markColor", "peekReturn", "decisionSound", "decisionHaptic", "decisionNotify"] },
-  { id: "community", title: "Community", words: "community statistics privacy analytics count share players games signal community", rows: [] },
-  { id: "updates", title: "Updates", rows: ["checkUpdates"], words: "version update updates new release check now restart download" },
-  { id: "about", title: "About", rows: ["debugTools"], words: "version privacy support credits licence license restore defaults reset" },
+export const CATEGORIES: readonly CategoryDef[] = [
+  { id: "look", rows: ["language", "theme", "scale", "titleFace", "contrast", "sphereTally", "tableLook", "portraitSize", "fullCard"] },
+  { id: "motion", rows: ["speed", "revealSpeed", "revealWait", "reduceMotion", "spotlight", "haptics"] },
+  { id: "sound", rows: ["sounds", "soundVolume", "music", "musicVolume", "menuShuffle", "stopOtherAudio"] },
+  { id: "playing", rows: ["guide", "stops", "timingTips", "confirmTime", "awake", "casualDecks", "always", "feats", "featsProgress"] },
+  { id: "accessibility", rows: ["tableList", "scale", "contrast", "sphereTally", "reduceMotion", "confirmTime"] },
+  { id: "performance", rows: ["quality", "fog"] },
+  { id: "saves", rows: [] },
+  { id: "storage", rows: [] },
+  { id: "online", rows: ["chat", "chatPreview", "marks", "markColor", "peekReturn", "decisionSound", "decisionHaptic", "decisionNotify"] },
+  { id: "community", rows: [] },
+  { id: "updates", rows: ["checkUpdates"] },
+  { id: "about", rows: ["debugTools"] },
 ];
+
+// What each category says in a language: its title, the words a search for it matches and the line under its page's title.
+function categoryWords(w: Words): Readonly<Record<CategoryId, { title: string; words: string; note?: string }>> {
+  return {
+    look: { title: w.catTitleLook, words: w.catWordsLook },
+    motion: { title: w.catTitleMotion, words: w.catWordsMotion },
+    sound: { title: w.catTitleSound, words: w.catWordsSound },
+    playing: { title: w.catTitlePlaying, words: w.catWordsPlaying },
+    accessibility: { title: w.catTitleAccessibility, words: w.catWordsAccessibility, note: w.accessibilityNote },
+    performance: { title: w.catTitlePerformance, words: w.catWordsPerformance, note: w.setLinePerformance },
+    saves: { title: w.catTitleSaves, words: w.catWordsSaves },
+    storage: { title: w.catTitleStorage, words: w.catWordsStorage },
+    online: { title: w.catTitleOnline, words: w.catWordsOnline },
+    community: { title: w.catTitleCommunity, words: w.catWordsCommunity },
+    updates: { title: w.catTitleUpdates, words: w.catWordsUpdates },
+    about: { title: w.catTitleAbout, words: w.catWordsAbout },
+  };
+}
+
+function defOf(id: CategoryId): CategoryDef {
+  const category = CATEGORIES.find((each) => each.id === id);
+  if (!category) throw new Error(`No settings category ${id}`);
+  return category;
+}
 
 export type PanelGroup = { id: "online" | "display" | "pace" | "help" | "sound" | "performance"; title: string; rows: readonly SettingId[] };
 
 // The online table's rows: the panel draws them first at an online table only (panelGroupsFor), and Settings draws them on its Online play page.
 export const ONLINE_ROWS: readonly SettingId[] = ["chat", "chatPreview", "marks", "markColor", "peekReturn", "decisionSound", "decisionHaptic", "decisionNotify"];
-const ONLINE_GROUP: PanelGroup = { id: "online", title: "Online table", rows: ONLINE_ROWS };
+const ONLINE_GROUP: Omit<PanelGroup, "title"> = { id: "online", rows: ONLINE_ROWS };
 
 // The rows the table's settings panel keeps, in groups with a heading each: the settings whose need a player notices during a game and whose
 // result the table shows at once. The rest is one tap away in All settings; the table's own rail and Pauses panel hold the pauses.
-export const PANEL_GROUPS: readonly PanelGroup[] = [
-  { id: "display", title: "Display", rows: ["tableLook", "portraitSize", "scale", "sphereTally", "fullCard"] },
-  { id: "pace", title: "Pace", rows: ["speed", "revealSpeed", "revealWait", "spotlight", "confirmTime"] },
-  { id: "help", title: "Help", rows: ["guide", "timingTips", "always"] },
-  { id: "sound", title: "Sound and feedback", rows: ["sounds", "soundVolume", "music", "musicVolume", "haptics"] },
-  { id: "performance", title: "Performance", rows: ["quality", "fog"] },
+export const PANEL_GROUPS: readonly Omit<PanelGroup, "title">[] = [
+  { id: "display", rows: ["tableLook", "portraitSize", "scale", "sphereTally", "fullCard"] },
+  { id: "pace", rows: ["speed", "revealSpeed", "revealWait", "spotlight", "confirmTime"] },
+  { id: "help", rows: ["guide", "timingTips", "always"] },
+  { id: "sound", rows: ["sounds", "soundVolume", "music", "musicVolume", "haptics"] },
+  { id: "performance", rows: ["quality", "fog"] },
 ];
 
 /**
@@ -248,22 +294,31 @@ export const PANEL_GROUPS: readonly PanelGroup[] = [
 export const PANEL_BARE_ROWS: readonly SettingId[] = ["speed", "revealSpeed", "spotlight", "sounds", "music", "haptics", "guide", "scale", "quality", "tableLook", "portraitSize"];
 
 // The sound group's heading names what the platform draws under it: the sounds, the vibration (a phone's), or both.
-function soundTitle(rows: readonly SettingId[]): string {
+function soundTitle(rows: readonly SettingId[], w: Words): string {
   const feedback = rows.includes("haptics");
-  if (!feedback) return "Sound";
-  return rows.length > 1 ? "Sound and feedback" : "Feedback";
+  if (!feedback) return w.panelSound;
+  return rows.length > 1 ? w.panelSoundAndFeedback : w.panelFeedback;
 }
 export const PANEL_ROWS: readonly SettingId[] = PANEL_GROUPS.flatMap((group) => group.rows);
 
-export function categoryOf(id: CategoryId): Category {
-  const category = CATEGORIES.find((each) => each.id === id);
-  if (!category) throw new Error(`No settings category ${id}`);
-  return category;
+function panelTitle(id: PanelGroup["id"], w: Words): string {
+  if (id === "online") return w.panelOnline;
+  if (id === "pace") return w.panelPace;
+  if (id === "help") return w.panelHelp;
+  if (id === "performance") return w.panelPerformance;
+  return id === "display" ? w.panelDisplay : w.panelSoundAndFeedback;
+}
+
+/** A category with its words, in the language of `w`. */
+export function categoryOf(id: CategoryId, w: Words = wordsNow()): Category {
+  const def = defOf(id);
+  const said = categoryWords(w)[id];
+  return { ...def, ...said };
 }
 
 /** The first category that lists a setting: where the search says it lives. */
 export function homeOf(id: SettingId): CategoryId {
-  return (CATEGORIES.find((each) => each.rows.includes(id)) ?? categoryOf("about")).id;
+  return (CATEGORIES.find((each) => each.rows.includes(id)) ?? defOf("about")).id;
 }
 
 /** Whether the platform draws a setting. */
@@ -287,8 +342,8 @@ export function drawnFor(id: SettingId, settings: TableSettings): boolean {
 }
 
 /** The categories the platform shows: Saves only where the app backs up its own saves, Storage only where it downloads its files, Sound only in a bundle with sounds or music, Online play only where online play is live (`onlinePlay`), Community only once the stats server is live (`statistics`, screens/settings/platform.ts). */
-export function categoriesFor(platform: SettingsPlatform): readonly Category[] {
-  return CATEGORIES.filter((each) => (each.id !== "saves" || platform.saves) && (each.id !== "storage" || platform.storage) && (each.id !== "sound" || platform.sounds || platform.music) && (each.id !== "online" || platform.onlinePlay === true) && (each.id !== "community" || platform.statistics === true));
+export function categoriesFor(platform: SettingsPlatform, w: Words = wordsNow()): readonly Category[] {
+  return CATEGORIES.filter((each) => (each.id !== "saves" || platform.saves) && (each.id !== "storage" || platform.storage) && (each.id !== "sound" || platform.sounds || platform.music) && (each.id !== "online" || platform.onlinePlay === true) && (each.id !== "community" || platform.statistics === true)).map((each) => categoryOf(each.id, w));
 }
 
 /** The rows of a category, or of the panel, that the platform draws. */
@@ -301,56 +356,58 @@ export function rowsFor(rows: readonly SettingId[], platform: SettingsPlatform):
  * player nothing to do at the table; its Settings page still draws it), and no group whose rows are all left out; the sound group is headed by what is left of it. `draws` is the
  * platform's rowsFor (the web's leaves more out). At an online table (`online`) the Online table group comes first.
  */
-export function panelGroupsFor(platform: SettingsPlatform, hasAlways: boolean, online = false, draws: (rows: readonly SettingId[], platform: SettingsPlatform) => SettingId[] = rowsFor): PanelGroup[] {
+export function panelGroupsFor(platform: SettingsPlatform, hasAlways: boolean, online = false, w: Words = wordsNow(), draws: (rows: readonly SettingId[], platform: SettingsPlatform) => SettingId[] = rowsFor): PanelGroup[] {
   return (online ? [ONLINE_GROUP, ...PANEL_GROUPS] : PANEL_GROUPS).map((group) => {
     const rows = draws(group.rows, platform).filter((id) => id !== "always" || hasAlways);
-    return { ...group, rows, title: group.id === "sound" ? soundTitle(rows) : group.title };
+    return { ...group, rows, title: group.id === "sound" ? soundTitle(rows, w) : panelTitle(group.id, w) };
   }).filter((group) => group.rows.length > 0);
 }
 
-const onOff = (value: boolean): string => (value ? "on" : "off");
-
-/** The line under a category's name in the list: what it is set to now. Updates' line is the screen's (it reads the version). */
-export function categorySummary(id: CategoryId, settings: TableSettings, platform: SettingsPlatform): string {
+/**
+ * The line under a category's name in the list: what it is set to now. Updates' line is the screen's (it reads the version). A render passes the table it reads (`w`), so a language change reaches the line.
+ */
+export function categorySummary(id: CategoryId, settings: TableSettings, platform: SettingsPlatform, w: Words = wordsNow()): string {
   switch (id) {
     case "look":
-      return `${THEME_WORDS[settings.theme]} · ${SCALE_WORDS[settings.uiScale]} text · ${TITLE_FACE_WORDS[settings.titleFace]} titles · ${TABLE_LOOK_WORDS[settings.tableLook]}`;
+      // The language only when it is not English, the one every other line is written in.
+      return w.summaryLook({ language: settings.language === "en" ? null : LANGUAGE_NAMES[settings.language], theme: themeWords(w)[settings.theme], scale: scaleWords(w)[settings.uiScale], carved: settings.titleFace === "carved", tableLook: tableLookWords(w)[settings.tableLook] });
     case "motion": {
       // The reveals' own speed only when it is not the Animation speed, and whether they wait for a tap.
-      const parts = [`${SPEED_WORDS[settings.animationSpeed]} speed`];
-      if (settings.revealSpeed !== settings.animationSpeed) parts.push(`${SPEED_WORDS[settings.revealSpeed]} reveals`);
-      if (settings.revealWait === "tap") parts.push("Reveals wait");
-      parts.push(`Replays ${onOff(settings.spotlight)}`);
-      if (platform.haptics) parts.push(`Vibration ${onOff(settings.haptics)}`);
+      const speeds = speedWords(w);
+      const parts = [w.summarySpeed({ speed: speeds[settings.animationSpeed] })];
+      if (settings.revealSpeed !== settings.animationSpeed) parts.push(w.summaryReveals({ speed: speeds[settings.revealSpeed] }));
+      if (settings.revealWait === "tap") parts.push(w.summaryRevealsWait);
+      parts.push(w.summaryReplays({ on: settings.spotlight }));
+      if (platform.haptics) parts.push(w.summaryVibration({ on: settings.haptics }));
       return parts.join(" · ");
     }
     case "sound": {
       const parts: string[] = [];
-      if (platform.sounds) parts.push(settings.sounds ? `Effects ${volumeWords(settings.soundVolume)}` : "Effects off");
-      if (platform.music) parts.push(settings.music ? `Music ${volumeWords(settings.musicVolume)}` : "Music off");
+      if (platform.sounds) parts.push(settings.sounds ? w.summaryEffects({ volume: volumeWords(settings.soundVolume) }) : w.summaryEffectsOff);
+      if (platform.music) parts.push(settings.music ? w.summaryMusic({ volume: volumeWords(settings.musicVolume) }) : w.summaryMusicOff);
       return parts.join(" · ");
     }
     case "playing":
-      return `Hints ${onOff(settings.guide)} · Pauses ${onOff(settings.stopsOn)} · Keyword help ${onOff(settings.timingTips)}`;
+      return w.summaryPlaying({ hints: settings.guide, pauses: settings.stopsOn, keywordHelp: settings.timingTips });
     case "accessibility": {
-      const parts = platform.tableList ? [`List: ${TABLE_LIST_WORDS[settings.tableAsList]}`] : [`Reduce motion: ${REDUCE_MOTION_WORDS[settings.reduceMotion]}`];
-      parts.push(`Outlines: ${STRONG_OUTLINES_WORDS[settings.highContrast]}`);
+      const parts = platform.tableList ? [w.summaryList({ mode: tableListWords(w)[settings.tableAsList] })] : [w.summaryReduceMotion({ mode: reduceMotionWords(w)[settings.reduceMotion] })];
+      parts.push(w.summaryOutlines({ mode: strongOutlinesWords(w)[settings.highContrast] }));
       return parts.join(" · ");
     }
     case "performance":
-      return `${QUALITY_WORDS[settings.cardQuality]} quality · Background ${onOff(settings.fogDrift)}`;
+      return w.summaryPerformance({ quality: qualityWords(w)[settings.cardQuality], background: settings.fogDrift });
     case "saves":
-      return "Back up and restore";
+      return w.summarySaves;
     case "storage":
-      return platform.storageSummary ?? "Card pictures, music and booklets";
+      return platform.storageSummary === undefined ? w.summaryStorage : platform.storageSummary === "official" ? w.officialTitle : w.fanMadeTitle;
     case "online":
-      return `Chat ${onOff(!settings.chatOff)} · Marks ${settings.marksShown ? MARK_COLOR_WORDS[settings.markColor] : "off"} · Name, reminders, blocked players`;
+      return w.summaryOnline({ chat: !settings.chatOff, marks: settings.marksShown ? markColorWords(w)[settings.markColor] : null });
     case "community":
-      return "Player count and shared games";
+      return w.summaryCommunity;
     case "updates":
-      return "Version, Check now";
+      return w.summaryUpdates;
     case "about":
-      return "Credits, privacy, support";
+      return w.summaryAbout;
   }
 }
 
@@ -361,30 +418,40 @@ const words = (text: string): string[] => text.toLowerCase().split(/\s+/).filter
 /**
  * The settings and categories a query finds. Every word of the query must appear in a setting's name, detail, search words or home
  * category's name; a setting whose name holds the query comes first, then the rest in category order. A category is found by its own
- * name or words, after the settings. An empty query finds nothing.
+ * name or words, after the settings. An empty query finds nothing. The names, details and words are the language's (`w`) and the English ones, so a
+ * player who set Italian finds a setting by its Italian title and by the English name a guide gives it.
  */
-export function searchSettings(query: string, platform: SettingsPlatform): SearchHit[] {
+export function searchSettings(query: string, platform: SettingsPlatform, w: Words = wordsNow()): SearchHit[] {
   const asked = words(query);
   if (asked.length === 0) return [];
   const matches = (text: string) => {
     const lower = text.toLowerCase();
     return asked.every((word) => lower.includes(word));
   };
+  const titles = settingTitles(w);
+  const details = settingDetails(w);
+  const keywords = settingKeywords(w);
+  // The English names are searched too, whatever the language, as the English keywords are.
+  const english = w === TABLES.en ? null : { titles: settingTitles(TABLES.en), categories: categoryWords(TABLES.en) };
   const seen = new Set<SettingId>();
   const named: SearchHit[] = [];
   const described: SearchHit[] = [];
-  for (const category of categoriesFor(platform)) {
+  for (const category of categoriesFor(platform, w)) {
     for (const id of rowsFor(category.rows, platform)) {
       if (seen.has(id)) continue;
       seen.add(id);
       const home = homeOf(id);
-      const title = SETTING_TITLES[id];
+      const title = titles[id];
+      const more = english ? ` ${english.titles[id]} ${english.categories[home].title}` : "";
       if (matches(title)) named.push({ kind: "setting", id, home });
-      else if (matches(`${title} ${SETTING_DETAILS[id]} ${SETTING_KEYWORDS[id]} ${categoryOf(home).title}`)) described.push({ kind: "setting", id, home });
+      else if (matches(`${title} ${details[id]} ${keywords[id]} ${categoryOf(home, w).title}${more}`)) described.push({ kind: "setting", id, home });
     }
   }
-  const categories: SearchHit[] = categoriesFor(platform)
-    .filter((category) => matches(`${category.title} ${category.words}${category.id === "saves" && platform.accounts === true ? ` ${ACCOUNT_WORDS}` : ""}`))
+  const categories: SearchHit[] = categoriesFor(platform, w)
+    .filter((category) => {
+      const more = english ? ` ${english.categories[category.id].title} ${english.categories[category.id].words}` : "";
+      return matches(`${category.title} ${category.words}${more}${category.id === "saves" && platform.accounts === true ? ` ${w.catWordsAccount} ${TABLES.en.catWordsAccount}` : ""}`);
+    })
     .map((category) => ({ kind: "category", id: category.id }));
   return [...named, ...described, ...categories];
 }
@@ -395,13 +462,13 @@ export type QuickSetup = { id: "read" | "calm" | "light"; title: string; line: s
  * The quick presets: each changes several settings at once, and every setting stays its own after. A computer has no battery, so its
  * third preset eases a slow computer and leaves Keep screen on alone.
  */
-export function quickSetups(platform: SettingsPlatform): readonly QuickSetup[] {
+export function quickSetups(platform: SettingsPlatform, w: Words = wordsNow()): readonly QuickSetup[] {
   const light: QuickSetup = platform.computer
-    ? { id: "light", title: "Run smoother", line: "Lower picture quality and no moving background, for a slow computer.", change: { cardQuality: "low", fogDrift: false } }
-    : { id: "light", title: "Save battery", line: "Lower picture quality, no moving background, and the screen can turn off.", change: { cardQuality: "low", fogDrift: false, keepAwake: false } };
+    ? { id: "light", title: w.presetSmootherTitle, line: w.presetSmootherLine, change: { cardQuality: "low", fogDrift: false } }
+    : { id: "light", title: w.presetBatteryTitle, line: w.presetBatteryLine, change: { cardQuality: "low", fogDrift: false, keepAwake: false } };
   return [
-    { id: "read", title: "Easier to read", line: "Large text, plain titles and stronger outlines.", change: { uiScale: "large", titleFace: "plain", highContrast: "always" } },
-    { id: "calm", title: "Calm table", line: "Less animation, no attack replays and more time to confirm.", change: { reduceMotion: "always", spotlight: false, confirmTime: "long" } },
+    { id: "read", title: w.presetReadTitle, line: w.presetReadLine, change: { uiScale: "large", titleFace: "plain", highContrast: "always" } },
+    { id: "calm", title: w.presetCalmTitle, line: w.presetCalmLine, change: { reduceMotion: "always", spotlight: false, confirmTime: "long" } },
     light,
   ];
 }

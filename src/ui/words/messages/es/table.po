@@ -1,0 +1,193 @@
+# The Table words in Spanish.
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "menuLog"
+msgstr "Registro"
+
+#. js-lingui-explicit-id
+msgid "menuSetAside"
+msgstr "Puestas aparte ({count})"
+
+#. js-lingui-explicit-id
+msgid "menuRules"
+msgstr "Reglas"
+
+#. js-lingui-explicit-id
+msgid "menuBooklet"
+msgstr "Cuaderno"
+
+#. js-lingui-explicit-id
+msgid "menuSetup"
+msgstr "Carta de Preparación"
+
+#. js-lingui-explicit-id
+msgid "menuPauses"
+msgstr "Pausas"
+
+#. js-lingui-explicit-id
+msgid "menuPausesWith"
+msgstr "Pausas · {preset}"
+
+#. js-lingui-explicit-id
+msgid "menuSettings"
+msgstr "Ajustes de la mesa"
+
+#. js-lingui-explicit-id
+msgid "menuDebug"
+msgstr "Copiar estado de la partida"
+
+#. js-lingui-explicit-id
+msgid "menuResign"
+msgstr "Rendirse"
+
+#. js-lingui-explicit-id
+msgid "menuLeave"
+msgstr "Salir de la mesa"
+
+#. js-lingui-explicit-id
+msgid "menuHandsOff"
+msgstr "Desactivar Manos abiertas"
+
+#. js-lingui-explicit-id
+msgid "menuHandsOn"
+msgstr "Activar Manos abiertas"
+
+#. js-lingui-explicit-id
+msgid "menuAskResign"
+msgstr "Pedir rendirse"
+
+#. js-lingui-explicit-id
+msgid "menuStopWatching"
+msgstr "Dejar de mirar"
+
+#. js-lingui-explicit-id
+msgid "menuKeys"
+msgstr "Atajos de teclado"
+
+#. js-lingui-explicit-id
+msgid "panelAllSettings"
+msgstr "Todos los ajustes"
+
+#. js-lingui-explicit-id
+msgid "setAsideTitle"
+msgstr "Puestas aparte"
+
+#. js-lingui-explicit-id
+msgid "setAsideHead"
+msgstr "{count} {count, plural, one {carta} other {cartas}} · fuera del juego"
+
+#. js-lingui-explicit-id
+msgid "setAsideFacedown"
+msgstr "{count, plural, one {1 carta está boca abajo} other {# cartas están boca abajo}}"
+
+#. js-lingui-explicit-id
+msgid "setAsideEmpty"
+msgstr "Ninguna carta está puesta aparte."
+
+#. js-lingui-explicit-id
+msgid "setAsideOther"
+msgstr "Otras cartas"
+
+#. js-lingui-explicit-id
+msgid "facedownCard"
+msgstr "Carta boca abajo"
+
+#. js-lingui-explicit-id
+msgid "pileDiscard"
+msgstr "Pila de descartes"
+
+#. js-lingui-explicit-id
+msgid "pileEncounterDiscard"
+msgstr "Pila de descartes de Encuentros"
+
+#. js-lingui-explicit-id
+msgid "pileVictory"
+msgstr "Zona de victoria"
+
+#. js-lingui-explicit-id
+msgid "pileCount"
+msgstr "{count} {count, plural, one {carta} other {cartas}}"
+
+#. js-lingui-explicit-id
+msgid "pileEmpty"
+msgstr "La pila está vacía."
+
+#. js-lingui-explicit-id
+msgid "rowMore"
+msgstr "{count} {count, plural, one {carta más} other {cartas más}}"
+
+#. js-lingui-explicit-id
+msgid "rowEmpty"
+msgstr "No hay nada contraído."
+
+#. js-lingui-explicit-id
+msgid "playableNow"
+msgstr "Jugable ahora · toca para jugar"
+
+#. js-lingui-explicit-id
+msgid "threatCount"
+msgstr "{total} de Amenaza"
+
+#. js-lingui-explicit-id
+msgid "threatNoCards"
+msgstr "Ninguna carta aporta Amenaza."
+
+#. js-lingui-explicit-id
+msgid "threatSourcesTitle"
+msgstr "Amenaza de preparación"
+
+#. js-lingui-explicit-id
+msgid "threatSourcesSeat"
+msgstr "Amenaza de preparación del jugador {player}"
+
+#. js-lingui-explicit-id
+msgid "seatLabel"
+msgstr "Jugador {player}"
+
+#. js-lingui-explicit-id
+msgid "dialNone"
+msgstr "Ninguna"
+
+#. js-lingui-explicit-id
+msgid "dialKey"
+msgstr "Clave"
+
+#. js-lingui-explicit-id
+msgid "dialShowCard"
+msgstr "Mostrar la carta"
+
+#. js-lingui-explicit-id
+msgid "tableLogTitle"
+msgstr "Registro"
+
+#. js-lingui-explicit-id
+msgid "logEmpty"
+msgstr "Aún no ha pasado nada en esta ronda."
+
+#. js-lingui-explicit-id
+msgid "threatTitle"
+msgstr "Amenaza"
+
+#. js-lingui-explicit-id
+msgid "threatOf"
+msgstr "{threat} de {limit}"
+
+#. js-lingui-explicit-id
+msgid "threatRule"
+msgstr "En las comprobaciones de enfrentamiento, cada Enemigo en el área de preparación cuyo coste de enfrentamiento sea igual o inferior a tu Amenaza se enfrenta a ti. Con {limit} quedas eliminado."
+
+#. js-lingui-explicit-id
+msgid "threatNoEnemy"
+msgstr "No hay ningún Enemigo en el área de preparación."
+
+#. js-lingui-explicit-id
+msgid "threatRefresh"
+msgstr "La fase de Recuperación sube tu Amenaza en 1 al final de la ronda; una misión fallida la sube en lo que le falte."
+
+#. js-lingui-explicit-id
+msgid "choiceWaiting"
+msgstr "Elección pendiente"

@@ -5,11 +5,13 @@ import { FactRow } from "../rows";
 import { sourceWords } from "../words";
 import { Block, Columns } from "./block";
 import { playFacts } from "./play-facts";
+import { useWords } from "../../../ui/words";
 
 export function PlaySection({ play, wide }: { play: PlayFigures; wide: boolean }) {
-  const facts = playFacts(play);
+  const w = useWords();
+  const facts = playFacts(play, w);
   return (
-    <Block id="play" title="In play" note={sourceWords(play.games, play.of)}>
+    <Block id="play" title={w.pfInPlay} note={sourceWords(play.games, play.of, w)}>
       <Columns wide={wide}>
         {facts.map((fact) => (
           <FactRow key={fact.id} testID={`profile-play-${fact.id}`} title={fact.title} figure={fact.figure} line={fact.line} said={[fact.title, fact.figure, fact.line].filter((part) => part).join(", ")} />

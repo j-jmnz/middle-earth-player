@@ -3,9 +3,10 @@
 import { View } from "react-native";
 
 import type { Answered } from "../../account/sync-run";
-import { choiceAsk, REPLACE, type Place, type StateWords } from "../../account/words";
+import { choiceAsk, type Place, type StateWords } from "../../account/words";
 import { AskInPlace } from "../../kit/ask-in-place";
 import { PrimaryButton, SecondaryButton } from "../../kit/chrome";
+import { useWords } from "../../../ui/words";
 
 /** What a question that stands asks: the button's get, one of the two choices, or the delete. `seen` is the revision of the online save the player was looking at (null when none). */
 export type Asking = { what: "get" | "device" | "online" | "delete"; seen: string | null } | null;
@@ -25,15 +26,16 @@ type Props = {
 };
 
 export function Offer({ words, asking, later, place, busy, gap, ask, stop, onUpload, onGet }: Props) {
+  const w = useWords();
   const keep = (what: string) => ({ testID: "app-settings-online-keep", accessibilityLabel: what, onPress: stop });
   if (asking?.what === "get" || asking?.what === "online") {
     const seen = asking.seen;
-    const sentence = asking.what === "get" ? (words?.button?.ask ?? "") : choiceAsk("online", later ?? "online", place);
+    const sentence = asking.what === "get" ? (words?.button?.ask ?? "") : choiceAsk("online", later ?? "online", place, w);
     const replaceHere = () => {
       stop();
       onGet({ asked: true, seen });
     };
-    const confirm = { label: REPLACE, testID: "app-settings-online-confirm", accessibilityLabel: `Replace everything on ${place} with the online save`, onPress: replaceHere };
+    const confirm = { label: w.acctReplace, testID: "app-settings-online-confirm", accessibilityLabel: w.a11yReplaceHere({ place }), onPress: replaceHere };
     return <AskInPlace testID="app-settings-online-ask" sentence={sentence} confirm={confirm} keep={keep(`Keep what is on ${place}`)} />;
   }
   if (asking?.what === "device") {
@@ -42,20 +44,20 @@ export function Offer({ words, asking, later, place, busy, gap, ask, stop, onUpl
       stop();
       onUpload({ asked: true, seen });
     };
-    const confirm = { label: REPLACE, testID: "app-settings-online-confirm", accessibilityLabel: `Replace the online save with the saves on ${place}`, onPress: replaceOnline };
-    return <AskInPlace testID="app-settings-online-ask" sentence={choiceAsk("device", later ?? "device", place)} confirm={confirm} keep={keep("Keep the online save")} />;
+    const confirm = { label: w.acctReplace, testID: "app-settings-online-confirm", accessibilityLabel: w.a11yReplaceOnline({ place }), onPress: replaceOnline };
+    return <AskInPlace testID="app-settings-online-ask" sentence={choiceAsk("device", later ?? "device", place, w)} confirm={confirm} keep={keep("Keep the online save")} />;
   }
   if (words?.button) {
     const { label, ask: question } = words.button;
     const upload = question === null;
-    return <PrimaryButton label={label} testID={upload ? "app-settings-online-upload" : "app-settings-online-get"} accessibilityHint={upload ? `Puts the saves on ${place} online` : `Asks before it replaces the saves on ${place}`} disabled={busy} onPress={upload ? () => onUpload() : () => ask("get")} />;
+    return <PrimaryButton label={label} testID={upload ? "app-settings-online-upload" : "app-settings-online-get"} accessibilityHint={upload ? w.a11yPutsSavesOnline({ place }) : w.a11yAsksBeforeReplaceSaves({ place })} disabled={busy} onPress={upload ? () => onUpload() : () => ask("get")} />;
   }
   if (words?.choices) {
     // The later side's answer is the lit one, as its tile is the lighter one; the other is the secondary button. Latest is the tile's word, so the buttons carry none.
     return (
       <View style={{ gap }}>
         {words.choices.map((choice) => {
-          const props = { label: choice.label, testID: `app-settings-online-keep-${choice.side}`, accessibilityHint: "Asks before it replaces anything", disabled: busy, onPress: () => ask(choice.side) };
+          const props = { label: choice.label, testID: `app-settings-online-keep-${choice.side}`, accessibilityHint: w.a11yAsksBeforeReplace, disabled: busy, onPress: () => ask(choice.side) };
           return choice.latest ? <PrimaryButton key={choice.side} {...props} /> : <SecondaryButton key={choice.side} {...props} tone="bone" />;
         })}
       </View>

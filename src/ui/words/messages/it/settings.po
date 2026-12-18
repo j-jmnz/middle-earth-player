@@ -1,0 +1,729 @@
+# The Settings area's words in Italian.
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "languageTitle"
+msgstr "Lingua"
+
+#. js-lingui-explicit-id
+msgid "languageLine"
+msgstr "La lingua dei menu. I nomi delle carte e il testo di gioco restano in inglese, come sulle carte originali."
+
+#. js-lingui-explicit-id
+msgid "optionAuto"
+msgstr "Auto"
+
+#. js-lingui-explicit-id
+msgid "optionOn"
+msgstr "Sì"
+
+#. js-lingui-explicit-id
+msgid "optionOff"
+msgstr "No"
+
+#. js-lingui-explicit-id
+msgid "themeRingwraith"
+msgstr "Ringwraith"
+
+#. js-lingui-explicit-id
+msgid "themeRivendell"
+msgstr "Rivendell"
+
+#. js-lingui-explicit-id
+msgid "themeMordor"
+msgstr "Mordor"
+
+#. js-lingui-explicit-id
+msgid "themeLabelRingwraith"
+msgstr "Ringwraith, scuro"
+
+#. js-lingui-explicit-id
+msgid "themeLabelRivendell"
+msgstr "Rivendell, chiaro"
+
+#. js-lingui-explicit-id
+msgid "themeLabelMordor"
+msgstr "Mordor, scuro e rosso"
+
+#. js-lingui-explicit-id
+msgid "themeLabelAuto"
+msgstr "Auto, segue il dispositivo"
+
+#. js-lingui-explicit-id
+msgid "speedNormal"
+msgstr "Normale"
+
+#. js-lingui-explicit-id
+msgid "speedQuick"
+msgstr "Veloce"
+
+#. js-lingui-explicit-id
+msgid "speedSlow"
+msgstr "Lenta"
+
+#. js-lingui-explicit-id
+msgid "revealMoveOn"
+msgstr "Avanti"
+
+#. js-lingui-explicit-id
+msgid "revealWaitForTap"
+msgstr "Aspetta un tocco"
+
+#. js-lingui-explicit-id
+msgid "scaleSmall"
+msgstr "Piccolo"
+
+#. js-lingui-explicit-id
+msgid "scaleMedium"
+msgstr "Medio"
+
+#. js-lingui-explicit-id
+msgid "scaleLarge"
+msgstr "Grande"
+
+#. js-lingui-explicit-id
+msgid "scaleXLarge"
+msgstr "Molto grande"
+
+#. js-lingui-explicit-id
+msgid "confirmStandard"
+msgstr "Normale"
+
+#. js-lingui-explicit-id
+msgid "confirmLong"
+msgstr "Lungo"
+
+#. js-lingui-explicit-id
+msgid "confirmNone"
+msgstr "Senza limite"
+
+#. js-lingui-explicit-id
+msgid "confirmOnce"
+msgstr "Un tocco"
+
+#. js-lingui-explicit-id
+msgid "titleFaceCarved"
+msgstr "Intagliato"
+
+#. js-lingui-explicit-id
+msgid "titleFacePlain"
+msgstr "Semplice"
+
+#. js-lingui-explicit-id
+msgid "featsQuiet"
+msgstr "Discreto"
+
+#. js-lingui-explicit-id
+msgid "qualityHigh"
+msgstr "Alta"
+
+#. js-lingui-explicit-id
+msgid "qualityLow"
+msgstr "Bassa"
+
+#. js-lingui-explicit-id
+msgid "setTitleTheme"
+msgstr "Tema"
+
+#. js-lingui-explicit-id
+msgid "setTitleScale"
+msgstr "Dimensione di testo e pulsanti"
+
+#. js-lingui-explicit-id
+msgid "setTitleContrast"
+msgstr "Contorni marcati"
+
+#. js-lingui-explicit-id
+msgid "setTitleTitleFace"
+msgstr "Carattere dei titoli"
+
+#. js-lingui-explicit-id
+msgid "setTitleQuality"
+msgstr "Qualità delle immagini"
+
+#. js-lingui-explicit-id
+msgid "setTitleFog"
+msgstr "Sfondo animato"
+
+#. js-lingui-explicit-id
+msgid "setTitleSpeed"
+msgstr "Velocità delle animazioni"
+
+#. js-lingui-explicit-id
+msgid "setTitleRevealSpeed"
+msgstr "Velocità di rivelazione degli incontri"
+
+#. js-lingui-explicit-id
+msgid "setTitleRevealWait"
+msgstr "Dopo ogni rivelazione"
+
+#. js-lingui-explicit-id
+msgid "setTitleReduceMotion"
+msgstr "Riduci i movimenti"
+
+#. js-lingui-explicit-id
+msgid "setTitleSpotlight"
+msgstr "Replay degli attacchi"
+
+#. js-lingui-explicit-id
+msgid "setTitleHaptics"
+msgstr "Vibrazione"
+
+#. js-lingui-explicit-id
+msgid "setTitleSounds"
+msgstr "Effetti sonori"
+
+#. js-lingui-explicit-id
+msgid "setTitleSoundVolume"
+msgstr "Volume degli effetti sonori"
+
+#. js-lingui-explicit-id
+msgid "setTitleMusic"
+msgstr "Musica"
+
+#. js-lingui-explicit-id
+msgid "setTitleMusicVolume"
+msgstr "Volume della musica"
+
+#. js-lingui-explicit-id
+msgid "setTitleMenuShuffle"
+msgstr "Musica dei menu casuale"
+
+#. js-lingui-explicit-id
+msgid "setTitleStopOtherAudio"
+msgstr "Metti in pausa l'audio delle altre app"
+
+#. js-lingui-explicit-id
+msgid "setTitleGuide"
+msgstr "Suggerimenti per principianti"
+
+#. js-lingui-explicit-id
+msgid "setTitleStops"
+msgstr "Pausa per giocare le carte"
+
+#. js-lingui-explicit-id
+msgid "setTitleTableList"
+msgstr "Mostra il tavolo come elenco"
+
+#. js-lingui-explicit-id
+msgid "setTitleConfirmTime"
+msgstr "Conferma delle scelte"
+
+#. js-lingui-explicit-id
+msgid "setTitleTimingTips"
+msgstr "Aiuto sulle parole chiave"
+
+#. js-lingui-explicit-id
+msgid "setTitleAwake"
+msgstr "Tieni lo schermo acceso"
+
+#. js-lingui-explicit-id
+msgid "setTitleCasualDecks"
+msgstr "Dimensione libera del mazzo"
+
+#. js-lingui-explicit-id
+msgid "setTitleAlways"
+msgstr "Response automatiche"
+
+#. js-lingui-explicit-id
+msgid "setTitleCheckUpdates"
+msgstr "Cerca aggiornamenti"
+
+#. js-lingui-explicit-id
+msgid "setTitleDebugTools"
+msgstr "Strumenti per segnalare bug"
+
+#. js-lingui-explicit-id
+msgid "setTitleFeats"
+msgstr "Imprese"
+
+#. js-lingui-explicit-id
+msgid "setTitleFeatsProgress"
+msgstr "Progresso a fine partita"
+
+#. js-lingui-explicit-id
+msgid "setLineTheme"
+msgstr "Ringwraith è scuro, Rivendell è chiaro, Mordor è scuro e rosso. Auto segue il dispositivo."
+
+#. js-lingui-explicit-id
+msgid "setLineScale"
+msgstr "La dimensione di testo, pulsanti e carte in tutta l'app."
+
+#. js-lingui-explicit-id
+msgid "setLineContrastIos"
+msgstr "Contorni più spessi su icone e contatori. Auto segue Aumenta contrasto sul dispositivo."
+
+#. js-lingui-explicit-id
+msgid "setLineContrastOther"
+msgstr "Contorni più spessi su icone e contatori. Auto segue Testo ad alto contrasto sul dispositivo."
+
+#. js-lingui-explicit-id
+msgid "setLineTitleFace"
+msgstr "Intagliato è decorativo. Semplice è più facile da leggere."
+
+#. js-lingui-explicit-id
+msgid "setLinePerformance"
+msgstr "Abbassa queste opzioni se il gioco scatta o il dispositivo si scalda."
+
+#. js-lingui-explicit-id
+msgid "setLineQuality"
+msgstr "Bassa è più fluida sui dispositivi vecchi. Le carte ingrandite restano nitide."
+
+#. js-lingui-explicit-id
+msgid "setLineFogDark"
+msgstr "Nebbia che scorre sullo sfondo.{battery, select, true { Disattivala per risparmiare batteria.} other {}}"
+
+#. js-lingui-explicit-id
+msgid "setLineFogLight"
+msgstr "Foschia che scorre dietro il tavolo.{battery, select, true { Disattivala per risparmiare batteria.} other {}}"
+
+#. js-lingui-explicit-id
+msgid "setLineFogMordor"
+msgstr "Braci che salgono sullo sfondo.{battery, select, true { Disattivale per risparmiare batteria.} other {}}"
+
+#. js-lingui-explicit-id
+msgid "setLineFogReduced"
+msgstr "Riduci i movimenti ferma già lo sfondo animato."
+
+#. js-lingui-explicit-id
+msgid "setLineSpeed"
+msgstr "Quanto veloci si muovono carte, attacchi ed effetti. Veloce salta anche i titoli delle fasi."
+
+#. js-lingui-explicit-id
+msgid "setLineRevealSpeed"
+msgstr "Quanto veloce una carta incontro rivelata va al centro e quanto a lungo resta lì."
+
+#. js-lingui-explicit-id
+msgid "setLineRevealWait"
+msgstr "Aspetta un tocco è Trattieni ogni carta: ogni carta incontro aspetta finché non tocchi Continua. Avanti mostra da sola la carta successiva."
+
+#. js-lingui-explicit-id
+msgid "setLineRevealReduced"
+msgstr "Con Riduci i movimenti attivo, la carta non si muove. Questo imposta quanto resta."
+
+#. js-lingui-explicit-id
+msgid "setLineReduceMotion"
+msgstr "Toglie quasi tutte le animazioni, lo sfondo animato e i replay degli attacchi. Auto segue il dispositivo."
+
+#. js-lingui-explicit-id
+msgid "setLineSpotlight"
+msgstr "Un breve replay di ogni attacco che infligge o blocca danni. Tocca per saltarlo."
+
+#. js-lingui-explicit-id
+msgid "setLineHaptics"
+msgstr "Una breve vibrazione quando succede qualcosa di importante."
+
+#. js-lingui-explicit-id
+msgid "setLineSounds"
+msgstr "Brevi suoni quando succede qualcosa di importante."
+
+#. js-lingui-explicit-id
+msgid "setLineMusic"
+msgstr "Musica per i menu e per ogni scenario.{audio, select, true { Si ferma mentre un'altra app riproduce audio.} other {}}"
+
+#. js-lingui-explicit-id
+msgid "setLineMenuShuffle"
+msgstr "A ogni apertura dell'app, i menu suonano un brano tranquillo della colonna sonora scelto a caso. Le partite mantengono la loro musica."
+
+#. js-lingui-explicit-id
+msgid "setLineMusicOff"
+msgstr "Non usato mentre la musica è spenta."
+
+#. js-lingui-explicit-id
+msgid "setLineStopOtherAudio"
+msgstr "Se attivo, la tua musica o il tuo podcast si ferma quando si apre il gioco. Se disattivo, continua a suonare sotto i suoni del gioco."
+
+#. js-lingui-explicit-id
+msgid "setLineGuide"
+msgstr "Un breve suggerimento le prime due volte che arrivi a ogni passo di un round."
+
+#. js-lingui-explicit-id
+msgid "setLineStops"
+msgstr "Il gioco si ferma dove puoi giocare una carta. Scegli i passi sulla barra laterale del tavolo."
+
+#. js-lingui-explicit-id
+msgid "setLineStopsWeb"
+msgstr "Il gioco si ferma dove puoi giocare una carta. Scegli i passi nel pannello Pause (premi S al tavolo)."
+
+#. js-lingui-explicit-id
+msgid "setLineTimingTips"
+msgstr "Aggiunge un'etichetta a parole come Response, Shadow e Forced su una carta ingrandita. Tocca un'etichetta per leggerne la regola."
+
+#. js-lingui-explicit-id
+msgid "setLineCasualDecks"
+msgstr "Ti lascia giocare un mazzo di 30 carte o più. Le regole ne chiedono 50."
+
+#. js-lingui-explicit-id
+msgid "setLineDebugTools"
+msgstr "Aggiunge Copia stato di gioco al menu del tavolo, per incollare una partita in una segnalazione di bug. La copia mostra le carte nascoste e l'ordine del mazzo."
+
+#. js-lingui-explicit-id
+msgid "setLineAwake"
+msgstr "Tiene lo schermo acceso durante una partita.{battery, select, true { Usa più batteria.} other {}}"
+
+#. js-lingui-explicit-id
+msgid "setLineTableListIos"
+msgstr "Mostra carte e scelte come elenco di testo. Auto lo attiva con VoiceOver. Scegli Sì per Controllo interruttori o Controllo vocale."
+
+#. js-lingui-explicit-id
+msgid "setLineTableListOther"
+msgstr "Mostra carte e scelte come elenco di testo. Auto lo attiva con TalkBack. Scegli Sì per Switch Access."
+
+#. js-lingui-explicit-id
+msgid "setLineTableListWeb"
+msgstr "Mostra carte e scelte come elenco di testo invece del tavolo disegnato. Auto lo attiva solo nell'app per computer, quando segnala un lettore di schermo. In un browser, scegli Sì per usare un lettore di schermo o per giocare con la tastiera."
+
+#. js-lingui-explicit-id
+msgid "setLineConfirmTime"
+msgstr "Passa, Fatto e pulsanti simili chiedono un secondo tocco. Scegli quanto aspettano. Un tocco non chiede il secondo tocco, tranne in una scelta che fa rinunciare a qualcosa."
+
+#. js-lingui-explicit-id
+msgid "setLineCheckUpdates"
+msgstr "Cerca una nuova versione una volta al giorno. Non viene inviato nulla su di te o sulle tue partite."
+
+#. js-lingui-explicit-id
+msgid "setLineFeats"
+msgstr "Sì: a fine partita vedi le imprese ottenute. Discreto: non viene mostrato nulla e la schermata Imprese resta. No: anche il pulsante Imprese è nascosto."
+
+#. js-lingui-explicit-id
+msgid "setLineFeatsProgress"
+msgstr "Una riga per ogni impresa a conteggio che la partita ha fatto avanzare."
+
+#. js-lingui-explicit-id
+msgid "setLineFeatsProgressOff"
+msgstr "Mostrato solo quando Imprese è su Sì."
+
+#. js-lingui-explicit-id
+msgid "setLineAlwaysNone"
+msgstr "Nessuna"
+
+#. js-lingui-explicit-id
+msgid "setLineAlwaysEmpty"
+msgstr "Le Response gratuite impostate su Usa sempre compaiono qui e si giocano senza chiedere."
+
+#. js-lingui-explicit-id
+msgid "setLineAlways"
+msgstr "Queste si giocano senza chiedere. Tocca una per farti chiedere di nuovo."
+
+#. js-lingui-explicit-id
+msgid "featsNote"
+msgstr "Le imprese sono registrate in ogni modalità, quindi non perdi nulla se le riattivi. Non inviano mai notifiche, non scadono mai, non leggono mai l'orologio e non sbloccano né cambiano nulla nel gioco."
+
+#. js-lingui-explicit-id
+msgid "wordsLanguage"
+msgstr "lingua language italiano inglese english traduzione tradurre menu"
+
+#. js-lingui-explicit-id
+msgid "wordsTheme"
+msgstr "tema scuro chiaro mordor rosso fuoco notte modalità colore aspetto"
+
+#. js-lingui-explicit-id
+msgid "wordsScale"
+msgstr "dimensione scala interfaccia testo carattere grande più grande piccolo zoom ingrandire"
+
+#. js-lingui-explicit-id
+msgid "wordsContrast"
+msgstr "contrasto contorno contorni bordo vedere visibilità"
+
+#. js-lingui-explicit-id
+msgid "wordsTitleFace"
+msgstr "carattere titoli stile titolo font lettere leggibile dislessia"
+
+#. js-lingui-explicit-id
+msgid "wordsQuality"
+msgstr "immagini carte grafica risoluzione memoria nitido sfocato lento scatta"
+
+#. js-lingui-explicit-id
+msgid "wordsFog"
+msgstr "sfondo animazione nebbia foschia braci movimento lento scatta"
+
+#. js-lingui-explicit-id
+msgid "wordsSpeed"
+msgstr "animazione animazioni veloce più veloce rapida lenta più lenta"
+
+#. js-lingui-explicit-id
+msgid "wordsRevealSpeed"
+msgstr "mazzo incontri rivelazione rivelata allestimento carta animazione veloce più veloce rapida lenta più lenta leggere"
+
+#. js-lingui-explicit-id
+msgid "wordsRevealWait"
+msgstr "mazzo incontri rivelazione rivelata allestimento carta tocco conferma continua aspetta pausa leggere ritmo"
+
+#. js-lingui-explicit-id
+msgid "wordsReduceMotion"
+msgstr "animazione animazioni movimento movimenti mal di mare fermo"
+
+#. js-lingui-explicit-id
+msgid "wordsSpotlight"
+msgstr "combattimento attacco danno replay animazione"
+
+#. js-lingui-explicit-id
+msgid "wordsHaptics"
+msgstr "vibrazione vibra feedback aptico tattile"
+
+#. js-lingui-explicit-id
+msgid "wordsSounds"
+msgstr "audio suoni effetti click rumore muto silenzio"
+
+#. js-lingui-explicit-id
+msgid "wordsSoundVolume"
+msgstr "volume effetti suoni audio alto basso più forte più piano"
+
+#. js-lingui-explicit-id
+msgid "wordsMusic"
+msgstr "audio colonna sonora musica canzone film muto silenzio"
+
+#. js-lingui-explicit-id
+msgid "wordsMusicVolume"
+msgstr "audio colonna sonora musica volume alto basso più forte più piano"
+
+#. js-lingui-explicit-id
+msgid "wordsMenuShuffle"
+msgstr "audio colonna sonora musica brano casuale mescola variazione diversa playlist"
+
+#. js-lingui-explicit-id
+msgid "wordsStopOtherAudio"
+msgstr "ferma altro audio musica podcast spotify app sfondo mix pausa interrompi"
+
+#. js-lingui-explicit-id
+msgid "wordsGuide"
+msgstr "prima partita guida tutorial aiuto suggerimento imparare nuovo principiante"
+
+#. js-lingui-explicit-id
+msgid "wordsStops"
+msgstr "pause ferma fermata passo salta passa auto"
+
+#. js-lingui-explicit-id
+msgid "wordsTableList"
+msgstr "tavolo elenco lista lettore di schermo voiceover talkback cieco interruttori tastiera testo"
+
+#. js-lingui-explicit-id
+msgid "wordsConfirmTime"
+msgstr "conferma tempo doppio tocco secondo tocco motorio un tocco singolo clic spazio"
+
+#. js-lingui-explicit-id
+msgid "wordsTimingTips"
+msgstr "spiega tempistica parole regole parola chiave aiuto etichetta suggerimento"
+
+#. js-lingui-explicit-id
+msgid "wordsAwake"
+msgstr "schermo acceso sveglio sospensione blocco oscura"
+
+#. js-lingui-explicit-id
+msgid "wordsCasualDecks"
+msgstr "mazzo minimo cinquanta trenta piccolo corto costruzione regola limite restrizione"
+
+#. js-lingui-explicit-id
+msgid "wordsAlways"
+msgstr "response risposte usate sempre ogni volta automatico automatiche chiedi di nuovo sam pippin"
+
+#. js-lingui-explicit-id
+msgid "wordsCheckUpdates"
+msgstr "cerca nuove versioni aggiorna aggiornamento versione release github"
+
+#. js-lingui-explicit-id
+msgid "wordsDebugTools"
+msgstr "debug strumenti segnalazione bug sviluppatore copia stato di gioco"
+
+#. js-lingui-explicit-id
+msgid "wordsFeats"
+msgstr "imprese traguardi traguardo obiettivi distintivi premio trofeo trofei ottenuto"
+
+#. js-lingui-explicit-id
+msgid "wordsFeatsProgress"
+msgstr "imprese traguardi distintivo progresso conteggio fine partita riga"
+
+#. js-lingui-explicit-id
+msgid "setTitleSphereTally"
+msgstr "Totali delle sfere"
+
+#. js-lingui-explicit-id
+msgid "setTitleTableLook"
+msgstr "Carte in gioco"
+
+#. js-lingui-explicit-id
+msgid "setTitlePortraitSize"
+msgstr "Dimensione dei ritratti"
+
+#. js-lingui-explicit-id
+msgid "setTitleFullCard"
+msgstr "Mostra la carta intera"
+
+#. js-lingui-explicit-id
+msgid "setTitleChat"
+msgstr "Chat del tavolo"
+
+#. js-lingui-explicit-id
+msgid "setTitleChatPreview"
+msgstr "Anteprima del nuovo messaggio"
+
+#. js-lingui-explicit-id
+msgid "setTitleMarks"
+msgstr "Segni dell'altro giocatore"
+
+#. js-lingui-explicit-id
+msgid "setTitleMarkColor"
+msgstr "Colore dei suoi segni"
+
+#. js-lingui-explicit-id
+msgid "setTitlePeekReturn"
+msgstr "Torna alla tua area al tuo turno"
+
+#. js-lingui-explicit-id
+msgid "setTitleDecisionSound"
+msgstr "Suono per la mia decisione"
+
+#. js-lingui-explicit-id
+msgid "setTitleDecisionHaptic"
+msgstr "Vibrazione per la mia decisione"
+
+#. js-lingui-explicit-id
+msgid "setTitleDecisionNotify"
+msgstr "Avvisami quando la finestra è nascosta"
+
+#. js-lingui-explicit-id
+msgid "setLineSphereTally"
+msgstr "Mostra il simbolo di ogni sfera e le sue risorse totali sopra il tuo mazzo."
+
+#. js-lingui-explicit-id
+msgid "setLineTableLook"
+msgstr "Ritratti mostra ogni carta in gioco come la sua immagine in una cornice, con le statistiche sotto. La tua mano e la carta missione restano carte intere."
+
+#. js-lingui-explicit-id
+msgid "setLinePortraitSize"
+msgstr "Quanto sono grandi i ritratti sul tavolo. Un tavolo affollato li rimpicciolisce comunque, perché ogni carta ci stia."
+
+#. js-lingui-explicit-id
+msgid "setLineFullCard"
+msgstr "Al passaggio mostra la carta intera quando il puntatore resta un istante su una carta. Un clic la mostra sempre."
+
+#. js-lingui-explicit-id
+msgid "setLineFullCardAlt"
+msgstr " Tenendo premuto Alt la mostra subito."
+
+#. js-lingui-explicit-id
+msgid "setLineChat"
+msgstr "Se è disattivata, nasconde la scheda Chat e ogni messaggio su questo dispositivo. Puoi comunque segnalare un giocatore dal suo nome."
+
+#. js-lingui-explicit-id
+msgid "setLineChatPreview"
+msgstr "Mostra la prima riga di un nuovo messaggio sopra il tavolo per qualche secondo. Se è disattivata, resta solo il conteggio sulla scheda Chat."
+
+#. js-lingui-explicit-id
+msgid "setLineMarks"
+msgstr "Mostra cosa guarda, sceglie, sposta e indica l'altro giocatore, con il suo nome. Se è disattivata, nasconde questi segni."
+
+#. js-lingui-explicit-id
+msgid "setLineMarkColor"
+msgstr "Il colore dei segni dell'altro giocatore sul tuo tavolo."
+
+#. js-lingui-explicit-id
+msgid "setLinePeekReturn"
+msgstr "Quando guardi l'area dell'altro giocatore, la vista resta lì finché non torni indietro. Se è attiva, torna alla tua area quando arriva la tua decisione."
+
+#. js-lingui-explicit-id
+msgid "setLineDecisionSound"
+msgstr "Riproduce un breve suono quando la mossa dell'altro giocatore porta la decisione a te."
+
+#. js-lingui-explicit-id
+msgid "setLineDecisionHaptic"
+msgstr "Dà un breve tocco quando la mossa dell'altro giocatore porta la decisione a te."
+
+#. js-lingui-explicit-id
+msgid "setLineDecisionNotify"
+msgstr "Mostra una notifica quando la mossa dell'altro giocatore porta la decisione a te mentre questa finestra è nascosta. Il browser chiede di consentirla quando la attivi."
+
+#. js-lingui-explicit-id
+msgid "setLineDecisionNotifyDenied"
+msgstr "Il browser non ha consentito le notifiche. Consentile per questo sito nelle impostazioni del browser, poi riattiva questa opzione."
+
+#. js-lingui-explicit-id
+msgid "setHoldEach"
+msgstr "Trattieni ogni carta"
+
+#. js-lingui-explicit-id
+msgid "tableLookCards"
+msgstr "Carte intere"
+
+#. js-lingui-explicit-id
+msgid "tableLookAvatars"
+msgstr "Ritratti"
+
+#. js-lingui-explicit-id
+msgid "markBlue"
+msgstr "Blu"
+
+#. js-lingui-explicit-id
+msgid "markGreen"
+msgstr "Verde"
+
+#. js-lingui-explicit-id
+msgid "markGold"
+msgstr "Oro"
+
+#. js-lingui-explicit-id
+msgid "markRed"
+msgstr "Rosso"
+
+#. js-lingui-explicit-id
+msgid "markPurple"
+msgstr "Viola"
+
+#. js-lingui-explicit-id
+msgid "fullCardPress"
+msgstr "Al clic"
+
+#. js-lingui-explicit-id
+msgid "fullCardHover"
+msgstr "Al passaggio"
+
+#. js-lingui-explicit-id
+msgid "wordsSphereTally"
+msgstr "sfera sfere risorse segnalini totale totali colore daltonismo simbolo icona comando tattica spirito sapienza"
+
+#. js-lingui-explicit-id
+msgid "wordsTableLook"
+msgstr "ritratti avatar carte intere cornici vista tavolo aspetto schermo statistiche immagine"
+
+#. js-lingui-explicit-id
+msgid "wordsPortraitSize"
+msgstr "ritratti avatar dimensione piccolo medio grande più grande più piccolo cornici vista tavolo"
+
+#. js-lingui-explicit-id
+msgid "wordsFullCard"
+msgstr "mouse passaggio clic premi grande carta intera anteprima ingrandisci zoom puntatore computer"
+
+#. js-lingui-explicit-id
+msgid "wordsChat"
+msgstr "online chat messaggi parlare testo silenzia disattiva"
+
+#. js-lingui-explicit-id
+msgid "wordsChatPreview"
+msgstr "online chat messaggio anteprima popup notifica nuova riga"
+
+#. js-lingui-explicit-id
+msgid "wordsMarks"
+msgstr "online segnali indicatori segni anelli cursore puntatore altro giocatore passaggio guarda indica"
+
+#. js-lingui-explicit-id
+msgid "wordsMarkColor"
+msgstr "online segnali indicatori segni anelli colore blu verde oro rosso viola"
+
+#. js-lingui-explicit-id
+msgid "wordsPeekReturn"
+msgstr "online sbircia vista area altro giocatore indietro ritorno proprio turno decisione segui salta"
+
+#. js-lingui-explicit-id
+msgid "wordsDecisionSound"
+msgstr "online tuo turno decisione suono segnale avviso altro giocatore mossa"
+
+#. js-lingui-explicit-id
+msgid "wordsDecisionHaptic"
+msgstr "online tuo turno decisione vibrazione tocco segnale avviso altro giocatore mossa"
+
+#. js-lingui-explicit-id
+msgid "wordsDecisionNotify"
+msgstr "online tuo turno decisione notifica avvisa sistema computer finestra nascosta scheda sfondo avviso permesso"

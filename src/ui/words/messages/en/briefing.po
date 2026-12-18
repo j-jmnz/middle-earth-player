@@ -1,0 +1,494 @@
+# The briefing's words in English (docs/design-system.md, Briefing): the frame, the difficulty and Hard/Expert Mode card, the Deal bar, a seat's
+# fellowship, a campaign card's Setup choice, the hero list and the cards on the briefing and the campaign setup. The validator's own sentences, deck
+# status lines and card text stay as the data and the rules give them. Campaign, scenario, card and hero names stay as the data gives them.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. The frame: Back's labels, what stands in place of a briefing, the overline over the scene.
+#. js-lingui-explicit-id
+msgid "navPath"
+msgstr "Path"
+
+#. js-lingui-explicit-id
+msgid "navBriefing"
+msgstr "Briefing"
+
+#. js-lingui-explicit-id
+msgid "navTable"
+msgstr "Table"
+
+#. js-lingui-explicit-id
+msgid "briefingLoading"
+msgstr "Loading"
+
+#. js-lingui-explicit-id
+msgid "briefingNotHere"
+msgstr "That scenario is not on this phone."
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "briefingSoon"
+msgstr "{name} is coming soon."
+
+#. js-lingui-explicit-id
+msgid "briefingThisScenario"
+msgstr "This scenario"
+
+#. js-lingui-explicit-id
+msgid "briefingDealFailed"
+msgstr "The scenario could not be dealt."
+
+#. values: number: number, campaign: string
+#. js-lingui-explicit-id
+msgid "briefingEyebrow"
+msgstr "Scenario {number} · {campaign}"
+
+#. values: number: number
+#. js-lingui-explicit-id
+msgid "briefingEyebrowStandalone"
+msgstr "Standalone · Scenario {number}"
+
+#. values: stages: string
+#. js-lingui-explicit-id
+msgid "briefingStages"
+msgstr "Stages: {stages}"
+
+#. js-lingui-explicit-id
+msgid "briefingBeforeDeal"
+msgstr "Before the deal"
+
+#. js-lingui-explicit-id
+msgid "briefingPenaltyWaived"
+msgstr "The campaign card waives the hero-change penalty."
+
+#. values: threat: number
+#. js-lingui-explicit-id
+msgid "briefingAcceptPenalty"
+msgstr "Accept +{threat} threat for the campaign"
+
+#. js-lingui-explicit-id
+msgid "briefingReplay"
+msgstr "You've already won this scenario. Playing it again won't give its reward twice."
+
+#. values: xp: number
+#. js-lingui-explicit-id
+msgid "briefingXpUnspent"
+msgstr "{xp} XP unspent. Spend it on the path before you deal."
+
+#. js-lingui-explicit-id
+msgid "briefingPlayers"
+msgstr "Players"
+
+#. js-lingui-explicit-id
+msgid "briefingPlayersLabel"
+msgstr "Number of players"
+
+#. The difficulty and the Hard/Expert Mode card.
+#. js-lingui-explicit-id
+msgid "difficultyTitle"
+msgstr "Difficulty"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "difficultyEncounterCards"
+msgstr "{count} encounter cards"
+
+#. js-lingui-explicit-id
+msgid "difficultyEasy"
+msgstr "Easy"
+
+#. js-lingui-explicit-id
+msgid "difficultyNormal"
+msgstr "Normal"
+
+#. js-lingui-explicit-id
+msgid "difficultyNightmare"
+msgstr "Nightmare"
+
+#. js-lingui-explicit-id
+msgid "difficultyNoteEasy"
+msgstr "Each hero starts with 1 resource, and encounter cards with the gold difficulty border are left out. Good for a first game."
+
+#. js-lingui-explicit-id
+msgid "difficultyNoteNormal"
+msgstr "Full encounter deck, no starting resources."
+
+#. js-lingui-explicit-id
+msgid "difficultyNoteNightmare"
+msgstr "The setup card swaps some encounter cards for its Nightmare deck, then stays by the quest deck with its rules active all game. For seasoned players."
+
+#. js-lingui-explicit-id
+msgid "modeCardTitle"
+msgstr "Hard/Expert Mode card"
+
+#. js-lingui-explicit-id
+msgid "modeNone"
+msgstr "None"
+
+#. values: campaign: string
+#. js-lingui-explicit-id
+msgid "modeLabel"
+msgstr "Hard or Expert Mode card for {campaign}"
+
+#. values: setup: boolean
+#. js-lingui-explicit-id
+msgid "modeNoteNone"
+msgstr "No Hard/Expert Mode card.{setup, select, true { Each scenario's briefing can change it.} other {}}"
+
+#. values: name: string, xp: number, setup: boolean
+#. js-lingui-explicit-id
+msgid "modeNoteCard"
+msgstr "The {name} side goes next to the quest deck at the end of setup. A win earns {xp} XP to spend on Campaign Log cards between scenarios. The card's other lines aren't applied.{setup, select, true { Each scenario's briefing can change it.} other {}}"
+
+#. The encounter sets under the scenario's cards, and the cards counts.
+#. js-lingui-explicit-id
+msgid "briefingEncounterCards"
+msgstr "Encounter cards"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "briefingCardCount"
+msgstr "{count} {count, plural, one {card} other {cards}}"
+
+#. The Deal bar.
+#. js-lingui-explicit-id
+msgid "dealButton"
+msgstr "Deal"
+
+#. js-lingui-explicit-id
+msgid "dealDropsOpen"
+msgstr "A scenario is already open. Dealing again drops it."
+
+#. js-lingui-explicit-id
+msgid "dealNeedsRingBearer"
+msgstr "Seat 1 needs a Ring-bearer."
+
+#. A campaign card's Setup choice: the headings, what the bar waits for and what each kind of choice says.
+#. values: seat: number
+#. js-lingui-explicit-id
+msgid "briefingSeatChose"
+msgstr "Seat {seat} chose"
+
+#. values: seat: number
+#. js-lingui-explicit-id
+msgid "briefingSeatChooses"
+msgstr "Seat {seat} chooses"
+
+#. js-lingui-explicit-id
+msgid "briefingChange"
+msgstr "Change"
+
+#. values: card: string, seat: number
+#. js-lingui-explicit-id
+msgid "needHeroFor"
+msgstr "Choose the hero for {card} for seat {seat} above."
+
+#. js-lingui-explicit-id
+msgid "needTheCard"
+msgstr "the card"
+
+#. js-lingui-explicit-id
+msgid "needCardHeading"
+msgstr "Card"
+
+#. js-lingui-explicit-id
+msgid "needBoonHeading"
+msgstr "Boon"
+
+#. js-lingui-explicit-id
+msgid "needAdaptationIntro"
+msgstr "Choose 1 Adaptation boon and the hero who carries it. It joins your Campaign Pool."
+
+#. values: card: string
+#. js-lingui-explicit-id
+msgid "needCounselIntro"
+msgstr "Choose 1 {card} to add to your hand, or skip. It joins your Campaign Pool if you win the scenario."
+
+#. values: seat: number
+#. js-lingui-explicit-id
+msgid "needWaitingAdaptation"
+msgstr "Choose an Adaptation for seat {seat} above."
+
+#. values: card: string, seat: number
+#. js-lingui-explicit-id
+msgid "needWaitingCounsel"
+msgstr "Choose {card} for seat {seat} above."
+
+#. values: seat: number
+#. js-lingui-explicit-id
+msgid "needWaitingCard"
+msgstr "Choose a card for seat {seat} above."
+
+#. js-lingui-explicit-id
+msgid "needCarriedBy"
+msgstr "Carried by"
+
+#. js-lingui-explicit-id
+msgid "needSkip"
+msgstr "Skip"
+
+#. values: card: string, hero: string
+#. js-lingui-explicit-id
+msgid "needOptionOn"
+msgstr "{card} on {hero}"
+
+#. js-lingui-explicit-id
+msgid "selectedMark"
+msgstr "Selected"
+
+#. A seat's fellowship.
+#. js-lingui-explicit-id
+msgid "seatTitleFellowship"
+msgstr "Fellowship"
+
+#. js-lingui-explicit-id
+msgid "seatTitleHeroes"
+msgstr "Heroes"
+
+#. values: seat: number
+#. js-lingui-explicit-id
+msgid "seatTitleSeat"
+msgstr "Seat {seat}"
+
+#. js-lingui-explicit-id
+msgid "seatNoDeckYet"
+msgstr "No deck yet"
+
+#. js-lingui-explicit-id
+msgid "seatNotReady"
+msgstr "Not ready"
+
+#. js-lingui-explicit-id
+msgid "seatNotReadYet"
+msgstr "Not read yet"
+
+#. js-lingui-explicit-id
+msgid "seatReady"
+msgstr "Ready"
+
+#. js-lingui-explicit-id
+msgid "seatNeedsRingBearer"
+msgstr "Needs a Ring-bearer"
+
+#. values: names: string, count: number
+#. js-lingui-explicit-id
+msgid "seatFellChoose"
+msgstr "{names} fell: choose {count, plural, one {a new hero} other {new heroes}}"
+
+#. js-lingui-explicit-id
+msgid "doneButton"
+msgstr "Done"
+
+#. js-lingui-explicit-id
+msgid "seatStartersMissing"
+msgstr "The starter decks are missing. Save a deck in Decks first."
+
+#. js-lingui-explicit-id
+msgid "seatNoDeck"
+msgstr "No saved deck. Save one in Decks first."
+
+#. js-lingui-explicit-id
+msgid "seatPickAnother"
+msgstr "Pick another deck for this seat."
+
+#. js-lingui-explicit-id
+msgid "seatNoMatch"
+msgstr "No decks match."
+
+#. js-lingui-explicit-id
+msgid "seatClearFilter"
+msgstr "Clear filter"
+
+#. js-lingui-explicit-id
+msgid "seatOpenInDecks"
+msgstr "Open in Decks"
+
+#. js-lingui-explicit-id
+msgid "seatNotApplied"
+msgstr "Not applied in this deck:"
+
+#. js-lingui-explicit-id
+msgid "seatRingBearer"
+msgstr "Ring-bearer"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "partyFell"
+msgstr "{name} fell"
+
+#. js-lingui-explicit-id
+msgid "partyChooseHero"
+msgstr "Choose a hero"
+
+#. values: hero: string, out: string
+#. js-lingui-explicit-id
+msgid "partyPlaysFor"
+msgstr "{hero} plays for {out} in this campaign. Your saved deck doesn't change."
+
+#. js-lingui-explicit-id
+msgid "partyTrade"
+msgstr "Trade a hero"
+
+#. The hero list a fallen hero or a trade opens.
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "heroInPlaceOf"
+msgstr "In place of {name}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "heroWordsFell"
+msgstr "{name} fell. The new hero plays in this campaign. Your saved deck doesn't change."
+
+#. js-lingui-explicit-id
+msgid "heroWordsTrade"
+msgstr "Between scenarios, a player may trade 1 hero for one with a different name. Your saved deck doesn't change."
+
+#. js-lingui-explicit-id
+msgid "heroWordsPenalty"
+msgstr "Each player takes a permanent +1 starting threat penalty, unless the campaign card waives it."
+
+#. js-lingui-explicit-id
+msgid "heroPickTradeFirst"
+msgstr "Pick the hero to trade first"
+
+#. js-lingui-explicit-id
+msgid "heroToTrade"
+msgstr "Hero to trade"
+
+#. js-lingui-explicit-id
+msgid "heroSearch"
+msgstr "Search heroes"
+
+#. js-lingui-explicit-id
+msgid "heroMyCollection"
+msgstr "My collection"
+
+#. js-lingui-explicit-id
+msgid "heroNone"
+msgstr "No heroes match."
+
+#. js-lingui-explicit-id
+msgid "heroMissing"
+msgstr "That campaign is not on this device."
+
+#. The scenario's cards and the Boons of the pool on the briefing.
+#. js-lingui-explicit-id
+msgid "cardsCampaignCard"
+msgstr "Campaign card"
+
+#. js-lingui-explicit-id
+msgid "cardsQuestCards"
+msgstr "Quest cards"
+
+#. js-lingui-explicit-id
+msgid "cardsSetupTap"
+msgstr "Setup · tap to see the card"
+
+#. js-lingui-explicit-id
+msgid "cardsStageOne"
+msgstr "Stage 1 · both sides"
+
+#. js-lingui-explicit-id
+msgid "cardsAllQuest"
+msgstr "All quest cards"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "cardsStagesSpoilers"
+msgstr "Stages 1 to {count} · spoilers"
+
+#. js-lingui-explicit-id
+msgid "cardsQuestSpoiler"
+msgstr "The later quest cards spoil what's ahead in this scenario. Read them anyway?"
+
+#. js-lingui-explicit-id
+msgid "cardsShowAllStages"
+msgstr "Show all stages"
+
+#. js-lingui-explicit-id
+msgid "spoilerText"
+msgstr "Quest, encounter and campaign cards spoil what's in the scenarios. Show them all?"
+
+#. js-lingui-explicit-id
+msgid "spoilerShowThem"
+msgstr "Show them"
+
+#. js-lingui-explicit-id
+msgid "spoilerNotNow"
+msgstr "Not now"
+
+#. js-lingui-explicit-id
+msgid "spoilerSuffix"
+msgstr " · spoilers"
+
+#. js-lingui-explicit-id
+msgid "boonsTitle"
+msgstr "Boons in your deck"
+
+#. js-lingui-explicit-id
+msgid "boonsNote"
+msgstr "Boons from the Campaign Pool are optional. Turn one off to leave it out of that deck for this scenario."
+
+#. values: seat: number, name: string
+#. js-lingui-explicit-id
+msgid "boonsSeatLabel"
+msgstr "Seat {seat}: {name}"
+
+#. The campaign setup's cards.
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "setupCardsFirst"
+msgstr "Scenario 1 · {name}"
+
+#. js-lingui-explicit-id
+msgid "setupCardsSetupSide"
+msgstr "Setup side"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "setupCardsSetupOf"
+msgstr "{name} · Setup"
+
+#. js-lingui-explicit-id
+msgid "setupCardsStage"
+msgstr "Stage 1"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "setupCardsStages"
+msgstr "Stages 1 to {count}"
+
+#. values: sets: number, cards: string
+#. js-lingui-explicit-id
+msgid "setupCardsSets"
+msgstr "{sets} {sets, plural, one {set} other {sets}} · {cards}"
+
+#. js-lingui-explicit-id
+msgid "setupCardsLater"
+msgstr "Later scenarios"
+
+#. js-lingui-explicit-id
+msgid "setupCardsSecond"
+msgstr "Scenario 2"
+
+#. values: last: number
+#. js-lingui-explicit-id
+msgid "setupCardsRange"
+msgstr "Scenarios 2 to {last}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "setupCardsLaterCount"
+msgstr "{count} {count, plural, one {scenario} other {scenarios}}"
+
+#. values: seat: number
+#. js-lingui-explicit-id
+msgid "dealNeedsDeck"
+msgstr "Choose a saved deck for seat {seat}."
+
+#. js-lingui-explicit-id
+msgid "briefingHowYouPlay"
+msgstr "How you play"

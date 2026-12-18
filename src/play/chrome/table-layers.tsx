@@ -21,7 +21,7 @@ import { PEEK_TOP, PeekBanner } from "../readouts/peek-banner.tsx";
 import { PortraitsNotice } from "./portraits-notice.tsx";
 import { PhaseSweep } from "../phases/phase-sweep.tsx";
 import type { Reading } from "./reading.ts";
-import { copiesLabel, copiesSaid, facedownWords, keptWords, kindWords, SET_ASIDE_TITLE, setAsideHead, setAsideWords, threatSourceSaid, threatSourceWords, victorySaid, victoryWords } from "../words/list.ts";
+import { copiesLabel, copiesSaid, keptWords, kindWords, setAsideWords, threatSourceSaid, threatSourceWords, victorySaid, victoryWords } from "../words/list.ts";
 import { setAsideFromKey, setAsideKey } from "../store/set-aside.ts";
 import { adjustWords, threatSourcesOf } from "../readouts/threat-sources.ts";
 import { pictureKey } from "../canvas/picture-key.ts";
@@ -57,6 +57,7 @@ import { discardPlays } from "../choice/table-choice.ts";
 import { touch, useUiScale } from "../../ui/ui-scale.ts";
 import type { TableChoice } from "../choice/use-table-choice.ts";
 import { Text } from "../../ui/text.tsx";
+import { useWords, type Words } from "../../ui/words/index.ts";
 
 // The menu button's zone at the top bar's right (at the UI scale, `menuZone`). A tap there is the menu's, never the tray's.
 const READING_MIN = 300;
@@ -68,25 +69,26 @@ type Pictures = (key: string) => PictureSource | null;
 
 // A card of a list as the table shows it: its name, its picture on the side it lies (`key`, its picture key; "" while facedown), and the
 // line under it: `detail` when given (what a grapple says of a folded location), else its type and sphere, read from its printing.
-function listCard(id: string, code: string, key: string, names: SheetNames, picture: Pictures, cards: ReduceContext["cards"], detail: string | null = null): ListCard {
+function listCard(id: string, code: string, key: string, names: SheetNames, picture: Pictures, cards: ReduceContext["cards"], detail: string | null, w: Words): ListCard {
   const facedown = key === "";
-  return { id, label: facedown ? "Facedown card" : names.card(id), detail: detail ?? (facedown ? null : kindWords(cards.get(code))), picture: facedown ? null : picture(key), pictureKey: key || id };
+  return { id, label: facedown ? w.facedownCard : names.card(id), detail: detail ?? (facedown ? null : kindWords(cards.get(code))), picture: facedown ? null : picture(key), pictureKey: key || id };
 }
 
 // The discard pile list, the log and the threat panel read the game themselves, so the layers above them do not render on every state.
 // A discard pile's line is each card's type and sphere; the victory display's adds the Victory points each card scores (words/list.ts).
 function PileReading({ store, ctx, pile, seat, names, picture, sheet, peeking, onRead, onPlay, onClose }: { store: TableStore; ctx: ReduceContext; pile: PileId; seat: number; names: SheetNames; picture: Pictures; sheet: Sheet; peeking: boolean; onRead: (cardId: string) => void; onPlay: (cardId: string) => void; onClose: () => void }) {
+  const w = useWords();
   const game = useStore(store, (state) => state.game);
   const cards = [...pileIds(game, pile, seat)].reverse().map((id) => {
     const card = game.cards[id];
-    const made = listCard(id, card?.code ?? "", card ? pictureKey(card) : "", names, picture, ctx.cards);
+    const made = listCard(id, card?.code ?? "", card ? pictureKey(card) : "", names, picture, ctx.cards, null, w);
     if (pile !== "victory") return made;
     const points = victoryPointsOf(game, id, ctx.cards);
     return { ...made, detail: victoryWords(made.detail ?? null, points), said: victorySaid(made.detail ?? null, points) };
   });
   return (
     <PileList
-      title={PILE_WORDS[pile]}
+      title={pile === "discard" ? w.pileDiscard : pile === "encounterDiscard" ? w.pileEncounterDiscard : pile === "victory" ? w.pileVictory : PILE_WORDS[pile]}
       cards={cards}
       playable={pile === "discard" && !peeking ? discardPlays(game, seat, sheet) : []}
       onRead={onRead}
@@ -101,6 +103,7 @@ function PileReading({ store, ctx, pile, seat, names, picture, sheet, peeking, o
 // hidesFace) and what a folded location says of the enemies grappled under it (the count and the Threat they add), so a state that changes
 // none of that does not render it.
 function RowReading({ store, ctx, row, names, picture, onRead, onClose }: { store: TableStore; ctx: ReduceContext; row: "staging" | "engaged"; names: SheetNames; picture: Pictures; onRead: (cardId: string) => void; onClose: () => void }) {
+  const w = useWords();
   const ids = useStore(store, (state) => state.rowFolds[row]);
   const rowsKey = useStore(store, (state) =>
     state.rowFolds[row]
@@ -117,7 +120,7 @@ function RowReading({ store, ctx, row, names, picture, onRead, onClose }: { stor
   const rows = rowsKey.split("\n");
   const cards = ids.map((id, at) => {
     const [code = "", key = "", grapple = ""] = (rows[at] ?? "").split("\t");
-    return listCard(id, code, key, names, picture, ctx.cards, grapple || null);
+    return listCard(id, code, key, names, picture, ctx.cards, grapple || null, w);
   });
   return <RowList title={areaOnly ? areaWordsOf(kind).listTitle : foldTitle(row)} cards={cards} onRead={onRead} onClose={onClose} />;
 }
@@ -125,26 +128,28 @@ function RowReading({ store, ctx, row, names, picture, onRead, onClose }: { stor
 // The set-aside cards the players may read, the copies of one card as one row, and the count of the facedown ones (store/set-aside.ts). The panel subscribes to the list as one string,
 // so a state that changes nothing it draws does not render it. Nothing of a facedown card but the count reaches this component.
 function SetAsideReading({ store, ctx, names, picture, onRead, onClose }: { store: TableStore; ctx: ReduceContext; names: SheetNames; picture: Pictures; onRead: (cardId: string) => void; onClose: () => void }) {
+  const w = useWords();
   const key = useStore(store, (state) => setAsideKey(state.game, ctx));
   const list = setAsideFromKey(key);
   const cards = list.rows.map((row) => {
-    const made = listCard(row.id, row.code, row.picture, names, picture, ctx.cards, setAsideWords(kindWords(ctx.cards.get(row.code)), keptWords(row.kept)));
-    return { ...made, label: copiesLabel(made.label, row.count), spoken: copiesSaid(made.label, row.count), ...(list.grouped === true ? { group: row.set === "" ? "Other cards" : row.set } : {}) };
+    const made = listCard(row.id, row.code, row.picture, names, picture, ctx.cards, setAsideWords(kindWords(ctx.cards.get(row.code)), keptWords(row.kept)), w);
+    return { ...made, label: copiesLabel(made.label, row.count), spoken: copiesSaid(made.label, row.count), ...(list.grouped === true ? { group: row.set === "" ? w.setAsideOther : row.set } : {}) };
   });
-  return <SetAsideList title={SET_ASIDE_TITLE} head={setAsideHead(list.total)} cards={cards} facedown={list.facedown === 0 ? null : list.deck ? facedownSplitWords(list.facedown, list.deck) : facedownWords(list.facedown)} onRead={onRead} onClose={onClose} />;
+  return <SetAsideList title={w.setAsideTitle} head={w.setAsideHead({ count: list.total })} cards={cards} facedown={list.facedown === 0 ? null : list.deck ? facedownSplitWords(list.facedown, list.deck) : w.setAsideFacedown({ count: list.facedown })} onRead={onRead} onClose={onClose} />;
 }
 
 // The cards that make up the staging threat the quest meter draws (threat-sources.ts), each with the Threat it adds. A card the table hides
 // the face of is not named.
 function ThreatSourceReading({ store, ctx, names, picture, onRead, onClose }: { store: TableStore; ctx: ReduceContext; names: SheetNames; picture: Pictures; onRead: (cardId: string) => void; onClose: () => void }) {
+  const w = useWords();
   const game = useStore(store, (state) => state.game);
   const read = threatSourcesOf(game, ctx);
   const cards = read.sources.map((source) => {
     const card = game.cards[source.id];
-    const made = listCard(source.id, card?.code ?? "", card && !hidesFace(card) ? pictureKey(card) : "", names, picture, ctx.cards);
+    const made = listCard(source.id, card?.code ?? "", card && !hidesFace(card) ? pictureKey(card) : "", names, picture, ctx.cards, null, w);
     return { ...made, detail: threatSourceWords(made.detail ?? null, source.threat, source.from, source.area), said: threatSourceSaid(made.detail ?? null, source.threat, source.from, source.area) };
   });
-  const title = read.seat == null ? "Staging threat" : `Player ${read.seat + 1}'s staging threat`;
+  const title = read.seat == null ? w.threatSourcesTitle : w.threatSourcesSeat({ player: read.seat + 1 });
   return <ThreatSourceList title={title} total={read.total} cards={cards} adjust={adjustWords(read.adjust)} onRead={onRead} onClose={onClose} />;
 }
 
@@ -158,9 +163,10 @@ function LogReading({ store, logNames, latest, onClose }: { store: TableStore; l
 // The Island Map: the map as the game lays it out, fitted to the room the panel has (island-table.ts); a tile shows its card large.
 function IslandReading({ store, ctx, width, maxHeight, onRead, onClose }: { store: TableStore; ctx: ReduceContext; width: number; maxHeight: number; onRead: (cardId: string) => void; onClose: () => void }) {
   const s = useUiScale();
+  const w = useWords();
   const game = useStore(store, (state) => state.game);
   const readout = useMemo(() => islandReadout(game, ctx.cards), [game, ctx]);
-  const fit = useMemo(() => islandFit(width, maxHeight, s, readout ? standingWords(readout) : "", readout?.cols), [width, maxHeight, s, readout]);
+  const fit = useMemo(() => islandFit(width, maxHeight, s, readout ? standingWords(readout, w) : "", readout?.cols), [width, maxHeight, s, readout, w]);
   return readout ? <IslandPanel readout={readout} fit={fit} onRead={onRead} onClose={onClose} /> : null;
 }
 
@@ -175,10 +181,11 @@ function DialReading({ store, ctx, nameOf, id, choice, onRead, onClose }: { stor
 }
 
 function ThreatReading({ store, ctx, names, seat, onClose }: { store: TableStore; ctx: ReduceContext; names: SheetNames; seat: number; onClose: () => void }) {
+  const w = useWords();
   const game = useStore(store, (state) => state.game);
   return (
     <ThreatPanel
-      seatLabel={game.seatCount > 1 ? `Player ${seat + 1}` : null}
+      seatLabel={game.seatCount > 1 ? w.seatLabel({ player: seat + 1 }) : null}
       threat={game.seats[seat]?.threat ?? 0}
       limit={seatDialLimit(game, seat)}
       rows={threatRows(game, ctx, seat).map((row) => ({ id: row.id, name: names.card(row.id), cost: row.cost, verdict: threatVerdict(row, seat) }))}
@@ -234,6 +241,7 @@ export function TableLayers({
 }) {
   // The UI scale (ui-scale.ts): the layers' sizes below are Medium's times it.
   const s = useUiScale();
+  const w = useWords();
   const menuZone = touch(s, MENU_BUTTON) + BAR_PAD * s;
   // The settings panel reads the settings itself; no state of the game renders this view (the panels that
   // read the game below subscribe to it on their own, and only while they are open).
@@ -293,7 +301,7 @@ export function TableLayers({
           <Pressable testID="tray-outside-column" accessible={false} importantForAccessibility="no" onPress={choice.foldOutside} style={{ position: "absolute", top: barBottom + columnClear, right: insets.right, width: commandWidth, height: Math.max(0, anchor - barBottom - columnClear) }} />
         </>
       ) : null}
-      {reading ? <Pressable testID="reading-scrim" accessibilityRole="button" accessibilityLabel="Close the panel" onPress={close} style={{ position: "absolute", top: barBottom, left: 0, right: 0, bottom: 0 }} /> : null}
+      {reading ? <Pressable testID="reading-scrim" accessibilityRole="button" accessibilityLabel={w.a11yClosePanel} onPress={close} style={{ position: "absolute", top: barBottom, left: 0, right: 0, bottom: 0 }} /> : null}
       <TrayFrame open={reading != null} surface={surface} testID="reading" onClose={close} place={{ right: insets.right, width: shown, bottom: foot, maxHeight: room }}>
         {held?.kind === "pile" ? (
           <PileReading
@@ -334,7 +342,7 @@ export function TableLayers({
         {/* A choice is still open under the panel: say so, and the dock's armed button is untouched by closing it. */}
         {trayShown && reading ? (
           <Text testID="choice-waiting" className={`pt-1 text-center text-label ${surface === "paper" ? "text-inkMuted" : "text-muted"}`}>
-            Choice waiting
+            {w.choiceWaiting}
           </Text>
         ) : null}
       </TrayFrame>

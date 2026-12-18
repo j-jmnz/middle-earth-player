@@ -12,12 +12,13 @@ import { useTableTokens } from "../../../ui/use-table-tokens";
 import { PlayerName } from "../player-name";
 import { fitsDeck, needsUpdate, waitLabel } from "./list";
 import { heroesOfTable, markOf, type RowFacts } from "./row";
-import { HOST_MARK } from "../words";
-import { JOIN_THIS, NEEDS_UPDATE_NOTE, NEWER_VERSION, SAME_VERSION, UPDATE_TO_JOIN, WATCH, fitsNote, handsMark, spectatorsMark, startingThreat, tableLine } from "./words";
+import { fitsNote, handsMark, spectatorsMark, startingThreat, tableLine } from "./words";
+import { useWords } from "../../../ui/words";
 
 const HERO = { width: 96, height: 132 };
 
 export function PublicDetail({ table, facts, now, engine, myHeroes, onJoin, onWatch }: { table: PublicTable; facts: RowFacts; now: number; engine: number; myHeroes: readonly string[] | null; onJoin: () => void; onWatch: () => void }) {
+  const w = useWords();
   const t = useTableTokens();
   const heroes = heroesOfTable(table.heroes, facts.faces);
   const stale = needsUpdate(table, engine);
@@ -32,8 +33,8 @@ export function PublicDetail({ table, facts, now, engine, myHeroes, onJoin, onWa
         </Text>
         <View className="flex-row flex-wrap items-center gap-2">
           <PlayerName name={table.host.displayName} publicId={table.host.publicId} testID="public-detail-host" className="font-display text-title text-bone" />
-          <Chip label={HOST_MARK} />
-          {table.threat !== null ? <Chip label={startingThreat(table.threat)} /> : null}
+          <Chip label={w.onHostMark} />
+          {table.threat !== null ? <Chip label={startingThreat(table.threat, w)} /> : null}
         </View>
         <View className="flex-row flex-wrap gap-4">
           {heroes.map((hero) => (
@@ -49,17 +50,17 @@ export function PublicDetail({ table, facts, now, engine, myHeroes, onJoin, onWa
           ))}
         </View>
         <View className="flex-row flex-wrap gap-2">
-          <Chip label={handsMark(table.options.openHands)} />
-          <Chip label={spectatorsMark(table.options.spectators)} />
-          <Chip label={stale ? NEWER_VERSION : SAME_VERSION} tone={stale ? "danger" : "ok"} testID="public-detail-version" />
+          <Chip label={handsMark(table.options.openHands, w)} />
+          <Chip label={spectatorsMark(table.options.spectators, w)} />
+          <Chip label={stale ? w.onPubNewerVersion : w.onPubSameVersion} tone={stale ? "danger" : "ok"} testID="public-detail-version" />
         </View>
-        {stale ? <Text className="text-body text-muted">{NEEDS_UPDATE_NOTE}</Text> : !playing && myHeroes !== null && table.heroes.length > 0 && !fitsDeck(table, myHeroes) ? <Text className="text-body text-muted">{fitsNote(table.heroes.length)}</Text> : null}
+        {stale ? <Text className="text-body text-muted">{w.onPubNeedsUpdateNote}</Text> : !playing && myHeroes !== null && table.heroes.length > 0 && !fitsDeck(table, myHeroes) ? <Text className="text-body text-muted">{fitsNote(table.heroes.length)}</Text> : null}
       </View>
       <View className="flex-row items-center gap-3">
         <View className="flex-1">
-          {playing ? null : filled ? <PrimaryButton testID="public-detail-join" label={JOIN_THIS} disabled onPress={onJoin} /> : stale ? <PrimaryButton testID="public-detail-join" label={UPDATE_TO_JOIN} onPress={onJoin} /> : <PrimaryButton testID="public-detail-join" label={JOIN_THIS} onPress={onJoin} />}
+          {playing ? null : filled ? <PrimaryButton testID="public-detail-join" label={w.onPubJoinThis} disabled onPress={onJoin} /> : stale ? <PrimaryButton testID="public-detail-join" label={w.onPubUpdateToJoin} onPress={onJoin} /> : <PrimaryButton testID="public-detail-join" label={w.onPubJoinThis} onPress={onJoin} />}
         </View>
-        {table.options.spectators && !stale && (playing || !filled) ? <SecondaryButton testID="public-detail-watch" label={WATCH} onPress={onWatch} /> : null}
+        {table.options.spectators && !stale && (playing || !filled) ? <SecondaryButton testID="public-detail-watch" label={w.onPubWatch} onPress={onWatch} /> : null}
       </View>
     </View>
   );

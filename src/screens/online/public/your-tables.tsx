@@ -11,9 +11,11 @@ import { useDatabases } from "../../data/databases";
 import { listOnlineGames } from "../../data/online-games";
 import { Label, ListRow } from "../../kit/chrome";
 import { tableRows } from "../table-list";
-import { NO_TABLES, openTableHint } from "../words";
+import { openTableHint } from "../words";
+import { useWords } from "../../../ui/words";
 
 export function YourTables({ io }: { io: AccountIo }) {
+  const w = useWords();
   const router = useRouter();
   const { user } = useDatabases();
   const [rooms, setRooms] = useState<TableRow[]>([]);
@@ -26,12 +28,12 @@ export function YourTables({ io }: { io: AccountIo }) {
       current = false;
     };
   }, [io]);
-  const rows = useMemo(() => tableRows(rooms, listOnlineGames(user)), [rooms, user]);
-  if (rows.length === 0) return <Label tone="muted">{NO_TABLES}</Label>;
+  const rows = useMemo(() => tableRows(rooms, listOnlineGames(user), w), [rooms, user, w]);
+  if (rows.length === 0) return <Label tone="muted">{w.onNoTables}</Label>;
   return (
     <View testID="public-your-tables">
       {rows.map((row) => (
-        <ListRow key={row.code} testID={`public-your-${row.code}`} label={scenarioName(row.scenarioId)} detail={row.detail} accessibilityHint={openTableHint(scenarioName(row.scenarioId))} onPress={() => router.push({ pathname: "/online/[code]", params: { code: row.code } })} />
+        <ListRow key={row.code} testID={`public-your-${row.code}`} label={scenarioName(row.scenarioId)} detail={row.detail} accessibilityHint={openTableHint(scenarioName(row.scenarioId), w)} onPress={() => router.push({ pathname: "/online/[code]", params: { code: row.code } })} />
       ))}
     </View>
   );
