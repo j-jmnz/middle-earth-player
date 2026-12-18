@@ -1,7 +1,7 @@
 // The request that reads a bucket object from Cloudflare's API (bucket-api.ts), over a fake `fetch`: no request leaves the test.
 import { describe, expect, it } from "vitest";
 
-import { API, objectBody, type ApiFetch } from "./bucket-api.ts";
+import { API, listKeys, objectBody, type ApiFetch } from "./bucket-api.ts";
 
 const ACCOUNT = { id: "account", token: "secret-token" };
 
@@ -52,5 +52,34 @@ describe("objectBody", () => {
     expect(String(failure)).toContain("Authentication error");
     expect(String(failure)).not.toContain(ACCOUNT.token);
     expect(asked).toHaveLength(1);
+  });
+});
+
+describe("listKeys", () => {
+  const page = (keys: string[], cursor?: string) => ({ status: 200, body: JSON.stringify({ success: true, result: keys.map((key) => ({ key })), result_info: cursor ? { cursor, is_truncated: true } : null }) });
+
+  it("lists every key under the prefix, page after page, with the token", async () => {
+    const { doFetch, asked } = fake([page(["es/a", "es/b"], "next one"), page(["es/c"])]);
+    expect([...(await listKeys("ringsplayer-language", "es/", ACCOUNT, doFetch, []))]).toEqual(["es/a", "es/b", "es/c"]);
+    const base = `${API}/accounts/account/r2/buckets/ringsplayer-language/objects?prefix=es%2F&per_page=1000`;
+    expect(asked).toEqual([
+      { url: base, authorization: "Bearer secret-token" },
+      { url: `${base}&cursor=next%20one`, authorization: "Bearer secret-token" },
+    ]);
+  });
+
+  it("waits and asks again after a 429", async () => {
+    const { doFetch, asked } = fake([{ status: 429 }, page(["de/a"])]);
+    expect([...(await listKeys("bucket", "de/", ACCOUNT, doFetch, [0]))]).toEqual(["de/a"]);
+    expect(asked).toHaveLength(2);
+  });
+
+  it("throws on a bucket that does not exist and on a page that is not a listing, never reading either as empty", async () => {
+    await expect(listKeys("bucket", "es/", ACCOUNT, fake([{ status: 404 }]).doFetch, [])).rejects.toThrow(/no bucket bucket/);
+    await expect(listKeys("bucket", "es/", ACCOUNT, fake([{ status: 200, body: JSON.stringify({ success: false, errors: [] }) }]).doFetch, [])).rejects.toThrow(/not a listing/);
+  });
+
+  it("throws once the waits are spent", async () => {
+    await expect(listKeys("bucket", "es/", ACCOUNT, fake([{ status: 429 }, { status: 429 }]).doFetch, [0])).rejects.toThrow(/could not read the listing of bucket\/es\/ \(status 429\)/);
   });
 });
