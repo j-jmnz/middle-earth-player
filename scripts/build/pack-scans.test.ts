@@ -9,7 +9,7 @@ import { sniffImage } from "../../src/screens/images/policy.ts";
 import { sha256 } from "../data/sources/fetch.ts";
 import { createLog } from "../log.ts";
 import { bundledRows, isBundled } from "./pack-origin.ts";
-import { MAX_SIDE, bleedCut, packScans, sceneOf, shrinkToMaxSide } from "./pack-scans.ts";
+import { MAX_SIDE, bleedCut, packScans, scanMapSource, sceneOf, shrinkToMaxSide } from "./pack-scans.ts";
 import { SCENE_PICTURE } from "../../src/ui/art/crop.ts";
 import sharp from "sharp";
 
@@ -386,5 +386,18 @@ describe("a fan-made card", () => {
     expect(isBundled({ origin: null })).toBe(true);
     expect(isBundled({ origin: "alep" })).toBe(false);
     expect(bundledRows([{ code: "a", origin: null }, { code: "b", origin: "alep" }])).toEqual({ rows: [{ code: "a", origin: null }], left: 1 });
+  });
+});
+
+// A release pack writes scan-map.ts from scanMapSource, so an export the committed file gains and the source lacks is missing from every phone and desktop bundle (issue #653: 1.24.0 shipped with no useScan).
+describe("the scan map source", () => {
+  it("is the committed scan-map.ts with no scans", () => {
+    expect(scanMapSource([])).toBe(readFileSync(path.join(import.meta.dirname, "../../src/screens/images/scan-map.ts"), "utf8"));
+  });
+
+  it("keeps useScan beside a filled map", () => {
+    const source = scanMapSource([{ code: "01001", filename: "01001.jpg", width: 2, height: 3 }]);
+    expect(source).toContain('"01001": { moduleId: require("../../../assets/scans/01001.jpg") as number | { uri: string }, width: 2, height: 3 },');
+    expect(source).toContain("export function useScan(key: string): ScanAsset | null {");
   });
 });

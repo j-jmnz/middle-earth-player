@@ -395,7 +395,8 @@ function writeScan(code: string, body: Uint8Array, scansDir: string): PackedScan
   return { code, filename, width: media.width, height: media.height };
 }
 
-export function writeScanMap(mapPath: string, packed: readonly PackedScan[]): void {
+/** The source of scan-map.ts: the committed file with these scans in its map. With none it is the committed file to the byte (pack-scans.test.ts), so a release bundle keeps every export the app imports. */
+export function scanMapSource(packed: readonly PackedScan[]): string {
   const lines = [...packed]
     .sort((left, right) => left.code.localeCompare(right.code))
     .map(
@@ -403,10 +404,17 @@ export function writeScanMap(mapPath: string, packed: readonly PackedScan[]): vo
         `  ${JSON.stringify(entry.code)}: { moduleId: require("../../../assets/scans/${entry.filename}") as number | { uri: string }, width: ${entry.width}, height: ${entry.height} },`,
     );
   const body = lines.length > 0 ? `\n${lines.join("\n")}\n` : "";
-  writeFileSync(
-    mapPath,
-    `export type ScanAsset = {\n  moduleId: number | { uri: string };\n  width: number;\n  height: number;\n};\n\n// Leave this object empty in git. scripts/build/pack-scans.ts replaces it on the release machine.\nexport const scanAssets: Record<string, ScanAsset> = {${body}};\n`,
-  );
+  return [
+    "export type ScanAsset = {\n  moduleId: number | { uri: string };\n  width: number;\n  height: number;\n};\n",
+    "// Leave this object empty in git. scripts/build/pack-scans.ts replaces it on the release machine.",
+    `export const scanAssets: Record<string, ScanAsset> = {${body}};\n`,
+    "/** The bundled scan of a key in a render (images/lookup.ts); the web app's variant also renders again when the scan becomes available or not. */",
+    "export function useScan(key: string): ScanAsset | null {\n  return scanAssets[key] ?? null;\n}\n",
+  ].join("\n");
+}
+
+export function writeScanMap(mapPath: string, packed: readonly PackedScan[]): void {
+  writeFileSync(mapPath, scanMapSource(packed));
 }
 
 function repoRoot(): string {

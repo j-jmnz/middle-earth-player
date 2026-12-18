@@ -25,6 +25,10 @@ describe("the committed lists", () => {
     expect(source).toContain(`${exportName}: readonly PreparedFile[] = [];`);
   });
 
+  it.each(LANGUAGES)("$file is what an empty pack writes", (language) => {
+    expect(listSource(language, [])).toBe(readFileSync(path.join(ROOT, "src/screens/images/language", language.file), "utf8"));
+  });
+
   it("is named by no scan map and no bundle", () => {
     expect(readFileSync(path.join(ROOT, "src/screens/images/scan-map.ts"), "utf8")).not.toContain("language");
     for (const { file } of LANGUAGES) expect(listSource(LANGUAGES[0]!, []), file).not.toMatch(/require\(|moduleId|assets\//);
