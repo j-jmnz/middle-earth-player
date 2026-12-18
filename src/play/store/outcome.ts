@@ -261,9 +261,9 @@ export function momentsOf(before: ScenarioState, after: ScenarioState, steps: re
           line("A location burns and is placed facedown underneath The Havens Burn");
           return;
         }
-        // A location leaves play explored, an enemy defeated, a character destroyed.
+        // A location leaves play explored (the active one, or one this intent put progress on, in the staging area too: rr.explored) or discarded, an enemy defeated, a character destroyed.
         const was = before.cards[step.targetId]?.zone;
-        const verb = was === "activeLocation" || was === "secondActiveLocation" ? "explored" : was === "engaged" || was === "staging" ? "defeated" : "destroyed";
+        const verb = was === "activeLocation" || was === "secondActiveLocation" ? "explored" : names.typeOf?.(step.targetId) === "location" ? (steps.slice(0, index).some((earlier) => earlier.kind === "progress" && earlier.targetId === step.targetId) ? "explored" : "discarded") : was === "engaged" || was === "staging" ? "defeated" : "destroyed";
         line(`${names.card(step.targetId)} is ${verb}`, null, [step.targetId]);
         // The line has two rows: a card that left play is told before the numbers that did it.
         const last = current?.lines[current.lines.length - 1];
