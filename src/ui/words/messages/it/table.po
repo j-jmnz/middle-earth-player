@@ -191,3 +191,23 @@ msgstr "La fase di ripristino aumenta la tua minaccia di 1 alla fine del round; 
 #. js-lingui-explicit-id
 msgid "choiceWaiting"
 msgstr "Scelta in attesa"
+
+#. js-lingui-explicit-id
+msgid "deckListPlayer"
+msgstr "Elenco del mazzo del giocatore"
+
+#. js-lingui-explicit-id
+msgid "deckListEncounter"
+msgstr "Elenco del mazzo incontri"
+
+#. js-lingui-explicit-id
+msgid "deckListHead"
+msgstr "{count} {count, plural, one {carta} other {carte}} in questa partita"
+
+#. js-lingui-explicit-id
+msgid "deckListNote"
+msgstr "Tutte le carte del mazzo, senza ordine. L'elenco non mostra dove si trova ora ogni carta."
+
+#. js-lingui-explicit-id
+msgid "deckListEmpty"
+msgstr "Questo mazzo non ha carte."

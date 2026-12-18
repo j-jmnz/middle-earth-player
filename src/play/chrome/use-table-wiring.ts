@@ -1,5 +1,5 @@
 // The small wiring the table view hands its pieces (src/screens/table/view.tsx), kept here beside use-table-choice.ts: the printed facts the zone selectors and the look strip read, the card
-// preview opener, what a tap on a pile does (a discard pile's list, a fold stack's row list, the Iron Shackles card on a deck, the Grotto deck's top card), the Heading dial and the Island Map chip the top bar shows. Nothing here changes the game.
+// preview opener, what a tap on a pile does (a discard pile's list, a fold stack's row list, the Iron Shackles card on a deck, the Grotto deck's top card, a deck's list), the Heading dial and the Island Map chip the top bar shows. Nothing here changes the game.
 import { useCallback, useMemo } from "react";
 
 import type { Reading } from "./reading.ts";
@@ -28,7 +28,8 @@ export function useTableWiring({ store, ctx, game, setReading, setPreview }: { s
   const success = useCallback((code: string) => successOf(ctx.cards, code), [ctx]);
   const onPreview = useCallback((id: string, extra: readonly string[] = []) => setPreview({ id, extra }), [setPreview]);
   // A discard pile or the victory display opens its list; a fold stack says which row it folds (row-fold.ts): its list opens on a tap or a long press; a deck with an encounter card attached to it (Iron Shackles,
-  // 01105:A:1) opens that card, whose preview says what it does; a deck the seat plays with its top card faceup (Gandalf, 142002:A:1) opens that card.
+  // 01105:A:1) opens that card, whose preview says what it does; a deck the seat plays with its top card faceup (Gandalf, 142002:A:1) opens that card. Any other player deck, and the
+  // encounter deck, opens its deck list: the cards it holds in the game, not where they are or in what order (store/deck-contents.ts; docs/brief.md, Deck lists).
   const onPile = useCallback(
     (id: string) => {
       if (id === "staging" || id === "engaged") return setReading({ kind: "row", row: id });
@@ -41,7 +42,8 @@ export function useTableWiring({ store, ctx, game, setReading, setPreview }: { s
       const shackles = id === "deck" ? now.seats[seat]?.deckAttached?.[0] : undefined;
       if (shackles) return setPreview({ id: shackles, extra: [] });
       const faceUp = id === "deck" && store.getState().faceUpDecks.includes(seat) ? now.seats[seat]?.deck[0] : undefined;
-      if (faceUp) setPreview({ id: faceUp, extra: [] });
+      if (faceUp) return setPreview({ id: faceUp, extra: [] });
+      if (id === "deck" || id === "encounterDeck") setReading({ kind: "deckList", deck: id });
     },
     [store, setReading, setPreview],
   );

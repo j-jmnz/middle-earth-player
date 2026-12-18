@@ -23,13 +23,14 @@ import { PhaseSweep } from "../phases/phase-sweep.tsx";
 import type { Reading } from "./reading.ts";
 import { copiesLabel, copiesSaid, keptWords, kindWords, setAsideWords, threatSourceSaid, threatSourceWords, victorySaid, victoryWords } from "../words/list.ts";
 import { setAsideFromKey, setAsideKey } from "../store/set-aside.ts";
+import { deckContentsFromKey, deckContentsKey, type ListedDeck } from "../store/deck-contents.ts";
 import { adjustWords, threatSourcesOf } from "../readouts/threat-sources.ts";
 import { pictureKey } from "../canvas/picture-key.ts";
 import { seatDialLimit } from "../readouts/threat-level.ts";
 import { gridDialIds, scenarioDials, seatMarks } from "../readouts/scenario-dials.ts";
 import { heldDials } from "../readouts/widgets.ts";
 import { useGridPick } from "./grid-pick.ts";
-import { DialPanel, LogPanel, PileList, RowList, SetAsideList, ThreatPanel, ThreatSourceList, type ListCard } from "./reading-panels.tsx";
+import { DeckList, DialPanel, LogPanel, PileList, RowList, SetAsideList, ThreatPanel, ThreatSourceList, type ListCard } from "./reading-panels.tsx";
 import { PAUSES_COLUMN_MIN, PAUSES_COLUMN_WIDTH, PAUSES_FLOW_MAX, PausesPanel } from "./pauses-panel.tsx";
 import { SettingsPanel } from "./settings-panel.tsx";
 import { IslandPanel } from "../dream-chaser/island-panel.tsx";
@@ -136,6 +137,20 @@ function SetAsideReading({ store, ctx, names, picture, onRead, onClose }: { stor
     return { ...made, label: copiesLabel(made.label, row.count), spoken: copiesSaid(made.label, row.count), ...(list.grouped === true ? { group: row.set === "" ? w.setAsideOther : row.set } : {}) };
   });
   return <SetAsideList title={w.setAsideTitle} head={w.setAsideHead({ count: list.total })} cards={cards} facedown={list.facedown === 0 ? null : list.deck ? facedownSplitWords(list.facedown, list.deck) : w.setAsideFacedown({ count: list.facedown })} onRead={onRead} onClose={onClose} />;
+}
+
+// A deck's list (store/deck-contents.ts): every card of the shown seat's deck or of the encounter deck in the game, by printed card, never by the copy on the table, so nothing says
+// where a copy lies. The panel subscribes to the list as one string, so a state that changes nothing it draws (a draw, a shuffle, a card played) does not render it. A row's tap
+// shows the printed card by its code (table-preview.ts, previewCards).
+function DeckListReading({ store, ctx, deck, seat, nameOf, picture, onRead, onClose }: { store: TableStore; ctx: ReduceContext; deck: ListedDeck; seat: number; nameOf: (code: string) => string; picture: Pictures; onRead: (code: string) => void; onClose: () => void }) {
+  const w = useWords();
+  const key = useStore(store, (state) => deckContentsKey(state.game, ctx, deck, seat));
+  const list = deckContentsFromKey(key);
+  const cards = list.rows.map((row): ListCard => {
+    const name = nameOf(row.code);
+    return { id: row.code, label: copiesLabel(name, row.count), spoken: copiesSaid(name, row.count), detail: kindWords(ctx.cards.get(row.code)), picture: picture(row.picture), pictureKey: row.picture, ...(list.grouped ? { group: row.group } : {}) };
+  });
+  return <DeckList title={deck === "deck" ? w.deckListPlayer : w.deckListEncounter} cards={cards} total={list.total} onRead={onRead} onClose={onClose} />;
 }
 
 // The cards that make up the staging threat the quest meter draws (threat-sources.ts), each with the Threat it adds. A card the table hides
@@ -273,10 +288,10 @@ export function TableLayers({
   const online = useStore(store, (state) => state.mySeat != null || state.spectating);
   const pausesOpen = held?.kind === "pauses";
 
-  // A pile's list (a discard pile, the victory display) and the set-aside cards' list stand on the banner's plain fill (user request, 2026-11-08); the settings panel and the
+  // A pile's list (a discard pile, the victory display), a deck's list and the set-aside cards' list stand on the banner's plain fill (user request, 2026-11-08); the settings panel and the
   // other card lists (a row's, the staging threat's) on night; the log, the threat panel and the Island Map on paper.
   const night = settingsOpen || pausesOpen || held?.kind === "row" || held?.kind === "stagingThreat";
-  const surface = held?.kind === "pile" || held?.kind === "setAside" ? "notice" : night ? "night" : "paper";
+  const surface = held?.kind === "pile" || held?.kind === "setAside" || held?.kind === "deckList" ? "notice" : night ? "night" : "paper";
   // The settings panel is wider than the other panels, so its three-word switches fit (settings-panel-width.ts); the Pauses panel is as wide, or wider on a short screen.
   const widest = screen.width - insets.left - insets.right - 2 * EDGE * s;
   // Where the frame is too short for the Pauses panel's seven rows one under the other, the panel is wide and its phases flow in lines, so none scrolls away (pauses-panel.tsx).
@@ -322,6 +337,7 @@ export function TableLayers({
           />
         ) : null}
         {held?.kind === "row" ? <RowReading store={store} ctx={ctx} row={held.row} names={names} picture={picture} onRead={onPreview} onClose={close} /> : null}
+        {held?.kind === "deckList" ? <DeckListReading store={store} ctx={ctx} deck={held.deck} seat={seat} nameOf={nameOf} picture={picture} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "setAside" ? <SetAsideReading store={store} ctx={ctx} names={names} picture={picture} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "stagingThreat" ? <ThreatSourceReading store={store} ctx={ctx} names={names} picture={picture} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "log" ? <LogReading store={store} logNames={logNames} latest={held.latest === true} onClose={close} /> : null}

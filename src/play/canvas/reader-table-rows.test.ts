@@ -109,7 +109,7 @@ describe("readerRows piles", () => {
     const ids = piles.items.flatMap((item) => (item.kind === "pile" ? [item.id] : []));
     expect(ids).toEqual(expect.arrayContaining(["pile:deck", "pile:discard", "pile:encounterDeck", "pile:encounterDiscard"]));
     const deck = piles.items.find((item) => item.kind === "pile" && item.id === "pile:deck");
-    expect(deck).toMatchObject({ label: `Deck, ${state.seats[0]?.deck.length} cards`, opens: false });
+    expect(deck).toMatchObject({ label: `Deck, ${state.seats[0]?.deck.length} cards`, opens: true, hint: "Opens the deck list" });
     const discard = piles.items.find((item) => item.kind === "pile" && item.id === "pile:discard");
     expect(discard).toMatchObject({ opens: true, hint: "Opens the list of cards" });
   });

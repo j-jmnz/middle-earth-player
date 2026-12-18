@@ -191,3 +191,23 @@ msgstr "La fase de Recuperación sube tu Amenaza en 1 al final de la ronda; una 
 #. js-lingui-explicit-id
 msgid "choiceWaiting"
 msgstr "Elección pendiente"
+
+#. js-lingui-explicit-id
+msgid "deckListPlayer"
+msgstr "Lista del mazo de Jugador"
+
+#. js-lingui-explicit-id
+msgid "deckListEncounter"
+msgstr "Lista del mazo de Encuentros"
+
+#. js-lingui-explicit-id
+msgid "deckListHead"
+msgstr "{count} {count, plural, one {carta} other {cartas}} en esta partida"
+
+#. js-lingui-explicit-id
+msgid "deckListNote"
+msgstr "Todas las cartas del mazo, sin orden. La lista no muestra dónde está cada carta ahora."
+
+#. js-lingui-explicit-id
+msgid "deckListEmpty"
+msgstr "Este mazo no tiene cartas."

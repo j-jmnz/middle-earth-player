@@ -191,3 +191,23 @@ msgstr "Die Auffrischungsphase erhöht deinen Bedrohungsgrad am Ende der Runde u
 #. js-lingui-explicit-id
 msgid "choiceWaiting"
 msgstr "Wahl ausstehend"
+
+#. js-lingui-explicit-id
+msgid "deckListPlayer"
+msgstr "Spielerdeck-Liste"
+
+#. js-lingui-explicit-id
+msgid "deckListEncounter"
+msgstr "Begegnungsdeck-Liste"
+
+#. js-lingui-explicit-id
+msgid "deckListHead"
+msgstr "{count} {count, plural, one {Karte} other {Karten}} in diesem Spiel"
+
+#. js-lingui-explicit-id
+msgid "deckListNote"
+msgstr "Alle Karten des Decks, ohne Reihenfolge. Die Liste zeigt nicht, wo jede Karte jetzt liegt."
+
+#. js-lingui-explicit-id
+msgid "deckListEmpty"
+msgstr "Dieses Deck hat keine Karten."

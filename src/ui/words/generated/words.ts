@@ -2657,6 +2657,11 @@ export function makeWords(i18n: I18n) {
     threatNoEnemy: text("threatNoEnemy"),
     threatRefresh: text("threatRefresh"),
     choiceWaiting: text("choiceWaiting"),
+    deckListPlayer: text("deckListPlayer"),
+    deckListEncounter: text("deckListEncounter"),
+    deckListHead: (values: { count: number }): string => i18n._("deckListHead", values),
+    deckListNote: text("deckListNote"),
+    deckListEmpty: text("deckListEmpty"),
     // table-more
     cpDetails: text("cpDetails"),
     cpOpen: (values: { name: string }): string => i18n._("cpOpen", values),

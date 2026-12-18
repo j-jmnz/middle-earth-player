@@ -213,6 +213,35 @@ export function SetAsideList({ title, head, cards, facedown, onRead, onClose }: 
   );
 }
 
+/**
+ * A deck's list, from a tap on the player deck or the encounter deck (store/deck-contents.ts; docs/brief.md, Deck lists), on the frame of a discard pile's list. The head counts the cards,
+ * a muted line under it says that the list has no order and shows no place, and each printed card is a row with its copies ("Forest Spider ×3"), grouped under its encounter set or its
+ * type. A row shows the printed card large and sends nothing.
+ */
+export function DeckList({ title, cards, total, onRead, onClose }: { title: string; cards: readonly ListCard[]; total: number; onRead: (code: string) => void; onClose: () => void }) {
+  const w = useWords();
+  return (
+    <View testID="deck-list" collapsable={false} style={{ flexShrink: 1 }}>
+      <ListHead count={w.deckListHead({ count: total })} title={title} />
+      <PanelClose testID="deck-list-close" onPress={onClose} paper={false} />
+      <Text className="mt-1 text-center text-label text-muted">{w.deckListNote}</Text>
+      <ScrollView className="mt-3" style={{ flexShrink: 1 }}>
+        {cards.length === 0 ? <Text className="text-center text-body text-muted">{w.deckListEmpty}</Text> : null}
+        {cards.map((card, at) => (
+          <View key={card.id}>
+            {card.group != null && card.group !== cards[at - 1]?.group ? (
+              <Text testID={`deck-list-group-${card.group}`} accessibilityRole="header" className="mb-1 mt-2 px-1.5 font-display text-eyebrow uppercase text-faint">
+                {card.group}
+              </Text>
+            ) : null}
+            <CardRow card={card} playable={false} testID={`deck-list-card-${card.id}`} onPress={() => onRead(card.id)} />
+          </View>
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
 // The facedown cards of the Set aside list: a card back's plate where a row has its picture, and the count as a sentence in the body face, muted, so it does not read as a card's
 // name or as a row to tap. Text, not a button: there is nothing to open.
 function FacedownRow({ words }: { words: string }) {

@@ -13,7 +13,10 @@ describe("pileSpeech", () => {
     expect(pileSpeech({ zone: "discard", count: 5 }).label).toBe("Discard pile, 5 cards");
   });
 
-  it("gives a deck no hint", () => {
-    expect(pileSpeech({ zone: "deck", count: 30 }).hint).toBeNull();
+  it("says a player deck and the encounter deck open their deck list, and gives another deck no hint", () => {
+    expect(pileSpeech({ zone: "deck", count: 30 }).hint).toBe("Opens the deck list");
+    expect(pileSpeech({ zone: "encounterDeck", count: 30 }).hint).toBe("Opens the deck list");
+    expect(pileSpeech({ zone: "deck", count: 30 }, false, null, true).hint).toBe("Opens the top card");
+    expect(pileSpeech({ zone: "corsairDeck", count: 8 }).hint).toBeNull();
   });
 });

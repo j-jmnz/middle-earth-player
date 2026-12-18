@@ -203,3 +203,24 @@ msgstr "The refresh phase raises your threat by 1 at the end of the round; a fai
 #. js-lingui-explicit-id
 msgid "choiceWaiting"
 msgstr "Choice waiting"
+
+#. js-lingui-explicit-id
+msgid "deckListPlayer"
+msgstr "Player deck list"
+
+#. js-lingui-explicit-id
+msgid "deckListEncounter"
+msgstr "Encounter deck list"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "deckListHead"
+msgstr "{count} {count, plural, one {card} other {cards}} in this game"
+
+#. js-lingui-explicit-id
+msgid "deckListNote"
+msgstr "Every card of the deck, in no order. The list does not show where each card is now."
+
+#. js-lingui-explicit-id
+msgid "deckListEmpty"
+msgstr "This deck has no cards."
