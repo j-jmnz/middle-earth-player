@@ -98,6 +98,7 @@ export function PublicTablesScreen() {
   const open = (like: boolean): void => {
     const scenarioId = like ? filters.scenario : null;
     if (scenarioId) router.push({ pathname: "/standalone/briefing/[scenarioId]", params: { scenarioId, table: "public" } });
+    // Pushed on purpose: Back from the Scenarios list returns to Public tables.
     else router.push("/scenarios");
   };
 
