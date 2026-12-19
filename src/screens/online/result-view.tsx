@@ -38,6 +38,7 @@ import { roomOf, seatOfSnapshot, shownOf, useStoreValue } from "./use-store-valu
 import { againOffered } from "./words";
 import { worldForCatalog } from "./world-for";
 import { useWords } from "../../ui/words";
+import { leaveToTab } from "../nav/to-tab";
 
 export function OnlineResult({ store, code }: { store: OnlineStore; code: string }) {
   const w = useWords();
@@ -95,7 +96,7 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
 
   const leave = (): void => {
     settle();
-    router.replace("/scenarios");
+    leaveToTab(router, "/scenarios");
   };
   const join = (): void => {
     if (offered === null) return;

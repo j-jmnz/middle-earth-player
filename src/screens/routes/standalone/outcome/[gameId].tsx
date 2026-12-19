@@ -35,6 +35,7 @@ import { standaloneStore, useStandaloneSession } from "../../../session/standalo
 import { ResultUndo } from "../../../table/result-undo";
 import { outcomeLines } from "../../../history/standalone-words";
 import { useWords } from "../../../../ui/words";
+import { leaveToTab } from "../../../nav/to-tab";
 
 export default function StandaloneOutcome() {
   const router = useRouter();
@@ -118,7 +119,7 @@ export default function StandaloneOutcome() {
   const won = result.outcome === "won";
   const done = () => {
     settle();
-    router.replace("/scenarios");
+    leaveToTab(router, "/scenarios");
   };
   const playAgain = () => {
     settle();

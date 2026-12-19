@@ -17,6 +17,7 @@ import { remindRequest, remindSecondary, REMIND_TEST_ID, type RemindState } from
 import { REQUEST_IDS, givenRequest, stoppedRequest, takeConfirmRequest, takeRequest } from "../table-request";
 import { canHandOverOf, canSendSeatOf, noticeOf, presenceOfSnapshot, reportableOf, roomOf, seatOfSnapshot, statusOfSnapshot, useStoreValue } from "../use-store-value";
 import { useWords } from "../../../ui/words";
+import { leaveToTab } from "../../nav/to-tab";
 
 /** The statuses where the player can still give the seat: the game is in play and the player holds one. */
 const IN_PLAY = new Set(["live", "syncing", "repairing", "waiting", "mismatch", "disconnected"]);
@@ -41,7 +42,7 @@ export function useSeatEnd(store: OnlineStore): void {
     if (why !== "taken" && why !== "gave" && why !== "ended") return;
     const code = store.session.room?.code;
     if (code) finishTable(user, code);
-    router.replace("/scenarios");
+    leaveToTab(router, "/scenarios");
   });
   useEffect(() => {
     if (ended !== null) leave(ended);
@@ -84,7 +85,7 @@ export function useSeatFlow(store: OnlineStore, line: string | null, other: stri
   const leaveRoom = () => {
     const code = store.session.room?.code;
     if (code) finishTable(user, code);
-    router.replace("/scenarios");
+    leaveToTab(router, "/scenarios");
   };
   const toStandalone = (): boolean => {
     const id = handOver(user, store);
