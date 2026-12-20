@@ -5678,6 +5678,327 @@
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
       "confirmedBy": null
+    },
+    {
+      "code": "505045",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1P7MoEqmYVvJEDTy8H0tX-ntKSrumMKGk&export=download&confirm=t",
+        "sha256": "27a6596eca9c365b9d4fe8d270f48fe6166cc186e316f38dc7af6ef552ecafd9"
+      },
+      "lines": [
+        "While Walls of Rammas is your active location, you must choose to optionally engage enemies you reveal through Siege of Middle-earth's Forced effect, if able. Response: When Walls of Rammas is explored, the Ring-lord player may exhaust The One Ring to ignore the Forced effect on The Ring Comes to Gondor for this location."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505046",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=191GfuMrXNR9iMR_xxdOUVGGC8alZjuxK&export=download&confirm=t",
+        "sha256": "dca272e2c248b6cfbbf4d9709b359e6985ed306145cf1bf5c5347cc6c50f3797"
+      },
+      "lines": [
+        "While The Great Gate is your active location, enemies engaged with you get –1 Attack. While The Great Gate is in the victory display, players cannot travel to Level 0 locations."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505047",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13GhbPzb38shZCF2FYGQjyFct6FiKMP3q&export=download&confirm=t",
+        "sha256": "f04b274c54bfa9ce5d7c586c4a4c556678e0eae65713b3b0f37965d049f99756"
+      },
+      "lines": [
+        "Travel: Raise your threat by 2. The Ring-lord player may exhaust The One Ring to have you search your deck for an ally with 0 Attack or 0 Defense, put it into play under your control, and shuffle your deck.",
+        "Shadow: Retreat 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505048",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1uC68i265VZgKTCP2YEXBOC7RQzFtrIXK&export=download&confirm=t",
+        "sha256": "732f0724f7b53f09f2e7830c29a17bff0b25f948e856c7628bea7152845c1352"
+      },
+      "lines": [
+        "While Contested Courtyard is your active location, it gains: \"Forced: After an enemy engages you, retreat 1.\" Travel: Raise your threat by 2 and deal 1 damage to an enemy engaged with you. The Ring-lord player may exhaust The One Ring to deal 3 damage to that enemy instead."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505049",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1qGQz5uDEh_ygUAGHFfN4rwwdG1_H0GK4&export=download&confirm=t",
+        "sha256": "18c8345cf0b695be7528d26bfea7ae3d931eb82c0536f124392f1f0651b4027c"
+      },
+      "lines": [
+        "Travel: Raise your threat by 2. The Ring-lord player may exhaust The One Ring to have you search your deck for a non-unique Weapon or Armor attachment, attach it to an eligible character you control, and shuffle your deck.",
+        "Shadow: Discard an attachment you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505050",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1IDzr48HNLIXoXlRiNxdMTAGS6Q-mK3Np&export=download&confirm=t",
+        "sha256": "38bf5301caa9bed33df30030eac93bf96f16f5f2755de5f1badf5a3c9f77d68d"
+      },
+      "lines": [
+        "Guard Tower gets +X quest points. X is the Defense of the attached ally. Travel: Raise your threat by 2 and attach an ally from your hand to Guard Tower. Attached ally is considered to be out of play. When Guard Tower is explored, discard the attached ally."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505051",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Y6r16HgLEpe6EASeLOyHwBuRT_IWM1hq&export=download&confirm=t",
+        "sha256": "a9af201bc292d13f1cd593b58d537880580c9e6dd69162ae4ed887537a0f21ea"
+      },
+      "lines": [
+        "Travel: Raise your threat by 2. The Ring-lord player may exhaust The One Ring to have you search your deck for a Mount attachment, attach it to an eligible character you control, and shuffle your deck.",
+        "Shadow: Either discard a Mount attachment you control, or attacking enemy gets +2 Attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505052",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1VPgG04xtJnK7CYGppdVTyyo-SPwAMspM&export=download&confirm=t",
+        "sha256": "24a39677e12c03dc1626ca19dec141ded6ffa76b5b1282904a22226e1fdd1c9b"
+      },
+      "lines": [
+        "If the round number is 5 or 6, the next player with an opportunity to travel must travel here, if able. Forced: After Tower of Ecthelion is explored, the player who traveled to this location discards a hero they control. If Tower of Ecthelion was in the staging area when it was explored, the first player discards a hero. If there are any copies of Fall Back! in play, do not resolve them."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505053",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=11ygqx1Bt8ZetBLzKhZ2KxRLTZ_UdTnC-&export=download&confirm=t",
+        "sha256": "0d1f8e6a06add99684500c8bfad27cb1739967be2f4392794cfc4083b197b62b"
+      },
+      "lines": [
+        "Doomed 2.",
+        "When Revealed: The players as a group must discard X resources. X is the number of locations in the staging area. If no resources were discarded this way, Clouds Over Pelennor gains surge.",
+        "Shadow: Attacking enemy gets +1 Attack (+3 Attack instead if you do not have an active location)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505054",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1qkma8nHbfCYyYbtEpVdfd1lxqdrYuWZV&export=download&confirm=t",
+        "sha256": "2c38b5c35571319b5d8aed3f392e10ae7b2d7f339a2a395a86d79dd1b524f45d"
+      },
+      "lines": [
+        "Surge.",
+        "When Revealed: Add Fall Back! to the staging area. The next time a location is explored, discard Fall Back! and search the encounter deck and discard pile for a location with a higher Level X trait than the explored location and reveal it. Shuffle the encounter deck. Only 1 copy of Fall Back! can trigger per explored location."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505055",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Ky8SJafUXQK3SIYblhCV7gUgzAYfNjHk&export=download&confirm=t",
+        "sha256": "f1364fe4fb004137e81be8c52b130f73dc17217f70f00c60cfc67463761e282f"
+      },
+      "lines": [
+        "Doomed 2.",
+        "When Revealed: Add Man Every Wall! to the staging area. At the end of the travel phase, discard Man Every Wall! and place 1 progress on each location in play. If at least one player does not have an active location, place 1 additional progress on each location in the staging area.",
+        "Shadow: Either retreat 2 or attacking enemy makes an additional attack against you after this one."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505056",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Q6Drs7Rq3qyZ-owqscv3j-WjV-u9COjI&export=download&confirm=t",
+        "sha256": "955fa62db7fdf9b18420bb5157787ff769a43b208704b5bb484f93a59aceb114"
+      },
+      "lines": [
+        "When Revealed: The last player retreats 5. That player may raise their threat by X and distribute X damage among characters they control to reduce that retreat value by X.",
+        "Shadow: Attacking enemy gets +3 Attack. You may retreat by X to reduce this value by X."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505057",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1kjIxX-LsZG2_5cgtMgLs4f8dZqV-ICml&export=download&confirm=t",
+        "sha256": "0e816787830c39ae33ac119797d8c4d8bc04a7ca6dd27f2f13aed74bfdbbb5b6"
+      },
+      "lines": [
+        "X is 10 plus 6 Per Player. Ring attachments cannot exhaust. Characters with 0 or 1 printed Willpower gain deserter (they lose their Traits).",
+        "When Revealed: Trigger Give Me the Ring on The Dark Lord Beckons.",
+        "When Sauron is destroyed, the players win the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505058",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1xTpSfxc3LbsgXlxDiqmxsW7uxlWdw-Ay&export=download&confirm=t",
+        "sha256": "e99661e16c6839da26b4eb44ec7850df991eb82e8d85288e8201ddff86852652"
+      },
+      "lines": [
+        "If the effect below is canceled, the player who revealed this card raises their threat by 10.",
+        "When Revealed: The player who revealed this card chooses the deserter character they control with the highest Attack (any character they control instead if they control no deserter characters). That character gains turncoat until the end of the game and makes an immediate attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505059",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1F320j8XEnMjWddrJERZO4BxxYHh3JRm3&export=download&confirm=t",
+        "sha256": "242dadc6e00f42bd6f9ee6d04c605f12b2e84fe57a293b9edc1ee53953d05bd8"
+      },
+      "lines": [
+        "If the effect below is canceled, the player who revealed this card raises their threat by 10.",
+        "When Revealed: Sauron makes an immediate attack against the player who revealed this card. Deserter characters cannot be declared as defenders for this attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505060",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=11eMw2BmMqb1i7iwKZ_sQx5r9cHnv4_V9&export=download&confirm=t",
+        "sha256": "3ddb08c491b75d7260d0a315324f826341f36c65ac157d7130b9e3cf7e522434"
+      },
+      "lines": [
+        "If the effect below is canceled, the player who revealed this card raises their threat by 10.",
+        "When Revealed: The player who revealed this card deals 1 damage to each character they control, then they retreat 1 for each deserter character damaged in this way."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505061",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Jfefu7mcoWWF2YgZ3ElO2wpcp3b0w2Q-&export=download&confirm=t",
+        "sha256": "4ad0b94f3ef0666306fcce5e8be215e2c4d3e5b42f4efc32e35a93a5cb8e49a2"
+      },
+      "lines": [
+        "If the effect below is canceled, the player who revealed this card raises their threat by 10.",
+        "When Revealed: The player who revealed this card chooses the most common printed Trait among characters they control. That player discards half (rounded up) of the characters they control with the chosen printed Trait. Deserter characters must be discarded first."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
     }
   ]
 }

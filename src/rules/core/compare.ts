@@ -55,7 +55,7 @@ function titleKey(title: string): string {
   return key;
 }
 
-/** Card titles in dictionary order (checked against the order `localeCompare` gives on every title in `data/`). */
 // Titles that differ only in case ("Lone-lands" of The Hobbit, "Lone-Lands" of Over Hill and Under Hill) put the lowercase one first, as the root collation does: the tie breaks on the text with its case swapped.
 const swapCase = (text: string): string => text.replace(/[a-z]|[A-Z]/g, (char) => (char === char.toLowerCase() ? char.toUpperCase() : char.toLowerCase()));
+/** Card titles in dictionary order (checked against the order `localeCompare` gives on every title in `data/`). */
 export const compareTitles = (left: string, right: string): number => compareText(titleKey(left), titleKey(right)) || compareText(swapCase(left), swapCase(right));

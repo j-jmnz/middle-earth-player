@@ -88,6 +88,7 @@ export function unlistedScenarios(raw: Pick<RawData, "dragnSides">): HobScenario
       const a = sides.a;
       if (!a || straight(a.packName) !== `ALeP - ${product}` || a.type !== "Quest" || !sides.b) continue;
       const stage = Number(a.cost);
+      if (!Number.isInteger(stage) || stage < 1) throw new Error(`${product} ${a.name}: no stage number (cost ${a.cost}) on the quest card (scripts/data/normalize/fan-made/alep-cards.ts, unlistedScenarios)`);
       const front = sideOf(a);
       const back = sideOf(sides.b);
       quests.push({

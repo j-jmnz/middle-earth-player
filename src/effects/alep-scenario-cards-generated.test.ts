@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { loadLedger, printedLine } from "../../scripts/data/printed/ledger.ts";
 import { EFFECTS } from "./index.ts";
 
-// The templates write a record for thirteen lines of The Hobbit's and The Mirror of Galadriel's cards (and the boon of the second Mirror set) at build time (src/effects/generated/alep-standalone-scenarios.ts);
+// The templates write a record for the lines of The Hobbit's and The Mirror of Galadriel's cards (and the boons of the second Mirror set) at build time (src/effects/generated/alep-standalone-scenarios.ts);
 // the other lines of those cards are open (src/effects/open-lines.ts) until their scenarios are built (docs/scenarios/alep-standalone-scenarios.md, Data). Each generated record is checked against the
 // scan-read line it names.
 const ledger = loadLedger();
