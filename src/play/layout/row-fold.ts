@@ -130,12 +130,14 @@ export function foldTitle(where: "staging" | "engaged"): string {
 
 // The fold order of a staging group, lowest first (docs/design-system-table.md): the Stormcaller's area while it is not at the players' stage (0), then cards the players control (`claimed`, the engine's marker for an objective a player took; a freed tower is one), then guarded
 // pairs, then locations, then enemies, then any other card; a location with enemies grappled under it folds last of all (the count and the Threat they add are on it, and a fold list reads them, dcce.grapple). A revealed card has a `controller` (the seat that revealed it), so that says nothing here.
-export const STAGING_RANK = { area: 0, controlled: 1, guarded: 2, location: 3, enemy: 4, other: 5, grappled: 6 } as const;
+export const STAGING_RANK = { boons: -1, area: 0, controlled: 1, guarded: 2, location: 3, enemy: 4, other: 5, grappled: 6 } as const;
 
 /** The fold rank of a staging group, from its lead entry and how many cards it holds. */
 export function stagingRank(group: readonly ZoneEntry[]): number {
   const lead = group[0];
   if (!lead) return STAGING_RANK.other;
+  // The boons of The Hobbit end the row and are no staging cards: they leave it before any staging card does (readouts/standalone-scenarios/hobbit.ts).
+  if (lead.card.zone === "boonsArea") return STAGING_RANK.boons;
   // The area's group folds first while its cards are out of the staging area; at the players' stage they are staging cards and fold as a guarded pair does.
   if (lead.area === "stage") return group.some((entry) => entry.area === "together") ? STAGING_RANK.guarded : STAGING_RANK.area;
   if (lead.card.claimed === true) return STAGING_RANK.controlled;
