@@ -188,8 +188,8 @@ export function loadoutProblems(input: LoadoutInput, fallen: readonly string[], 
     if (holders > 1) problems.push({ rule: "One player holds the card", message: `${nameOf(code)} can be in the deck of one player only.` });
   }
   // "This contract cannot be chosen unless you are playing a scenario featuring [baggins] Bilbo Baggins" (503070:A:1): a scenario features him when it deals a hero of the Baggins sphere.
-  const featuresBilbo = world.scenario.cards.some((card) => world.cards.get(card.code)?.type === "hero" && world.cards.get(card.code)?.sphere === "baggins");
-  if (!featuresBilbo && input.seats.slice(0, input.seatCount).some((seat) => seat.deck.includes(THORINS_COMPANY))) problems.push({ rule: "A scenario with Bilbo", message: `${nameOf(THORINS_COMPANY)} can be chosen only for a scenario that features Bilbo Baggins.` });
+  const featuresBilbo = () => world.scenario.cards.some((card) => world.cards.get(card.code)?.type === "hero" && world.cards.get(card.code)?.sphere === "baggins");
+  if (input.seats.slice(0, input.seatCount).some((seat) => seat.deck.includes(THORINS_COMPANY)) && !featuresBilbo()) problems.push({ rule: "A scenario with Bilbo", message: `${nameOf(THORINS_COMPANY)} can be chosen only for a scenario that features Bilbo Baggins.` });
   // "You may attach this card from your collection to an eligible printed hero when you put your starting heroes into play" (503071:A:2): the player states the win, so the briefing checks the hero only.
   input.seats.slice(0, input.seatCount).forEach((seat, index) => {
     if (!seat.masterBurglar) return;
