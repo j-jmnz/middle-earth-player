@@ -25,7 +25,7 @@ describe("effects render read fields, conditions", () => {
     exhausted: [{ kind: "exhausted", code: "12345", is: true }],
     hostNamed: [{ kind: "hostNamed", name: "Aragorn" }],
     exhaustedNamed: [{ kind: "exhaustedNamed", name: "The One Ring", is: true }],
-    count: [{ kind: "count", pick: { type: "hero", control: "you" }, min: 1, max: 3 }],
+    count: [{ kind: "count", pick: { type: "hero", control: "you" }, min: 1, max: 3 }, { kind: "count", pick: { type: "enemy", control: "any" }, min: 1, perPlayer: true }],
     threat: [{ kind: "threat", min: 20, max: 30 }],
     allMatch: [{ kind: "allMatch", of: { type: "hero", control: "you" }, match: { type: "hero", control: "you", sphere: "tactics" } }],
     questKeywords: [{ kind: "questKeywords", is: false }, { kind: "questKeywords", is: true }],

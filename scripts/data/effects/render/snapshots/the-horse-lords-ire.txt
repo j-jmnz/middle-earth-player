@@ -421,7 +421,7 @@ Scenario piles that place cards with no record (quest: 300091 Thieves and Course
     only if the card the event is about had enough progress to be explored
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - if not (the number of enemy (any player controls) or in the staging area is at least 1 [also {"perPlayer":true}]): cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
+    - if not (the number of enemy (any player controls) or in the staging area is at least 1 for each player in the game): cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
     - then, if the picked card is a enemy (any player controls) that is out of play now (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
 
 ## 300082 Horse Lord’s Lodge
@@ -436,7 +436,7 @@ Scenario piles that place cards with no record (quest: 300091 Thieves and Course
     only if the card the event is about had enough progress to be explored
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - if not (the number of location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included) is at least 1 [also {"perPlayer":true}]): cards are discarded from the top of the encounter deck until a location is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
+    - if not (the number of location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included) is at least 1 for each player in the game): cards are discarded from the top of the encounter deck until a location is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
     - then, if the picked card is a location (any player controls) that is out of play now (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
 
 ## 300083 Thirst for Horse Blood
@@ -565,4 +565,4 @@ Scenario piles that place cards with no record (quest: 300091 Thieves and Course
     only if there is no enemy in play (in the staging area or engaged)
     - the players win the game
 
-(rendered pieces: 460 by template, 3 as JSON)
+(rendered pieces: 462 by template, 1 as JSON)

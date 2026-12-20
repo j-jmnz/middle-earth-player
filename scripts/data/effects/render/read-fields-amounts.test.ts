@@ -24,6 +24,7 @@ describe("effects render read fields, amounts", () => {
     { playersAtThreat: 35 },
     { pursuit: true },
     { siegeTally: true },
+    { hobbitBoons: true },
     { lakeTownDamage: true },
     { victoryDisplay: true },
     { questCards: true },
