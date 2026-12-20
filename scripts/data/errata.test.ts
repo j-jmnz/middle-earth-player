@@ -20,6 +20,9 @@ const DIFFERENCES: Readonly<Record<string, string>> = {
   "06157": "punctuation: the card has no comma before \"or reveals\"; the erratum has one",
   "500022": "wording: the card prints \"reveal an equal number\" (the ledger was read from the picture); the erratum of 16 November 2023 has the first player place the progress and reveal the cards (alep.errata.500022)",
   "501040": "wording: the card prints \"must investigate rumors\"; the erratum of 25 May 2023 has \"investigates rumors\" (alep.errata.501040)",
+  "300071": "wording: the card (the ledger was read from the picture) has the earlier text; the erratum of 16 December 2026 on the ALeP errata page (alep.errata.300071) changes it. No later printing was found online",
+  "503052": "wording: the card prints \"makes an immediate attack. The ready character with the most poison tokens must be declared as the defender and exhausted.\" (the ledger was read from the picture); the erratum (alep.errata.503052) has \"against the ready character with the most poison tokens\"",
+  "505042": "wording: the card prints \"After you engage a Brigand enemy, either retreat 2\" (the ledger was read from the picture); the erratum of 18 December 2025 has \"After a player engages ... they either retreat 2\" (alep.errata.505042; the page prints no closing quote, so the quoted wording runs on into ALeP's Note)",
   "144067": "wording: the card (the campaign card, LoS 67) reads \"change hero cards without\"; the erratum \"change hero cards he controls without\"; the ledger was read from the scan, and each player changes only their own heroes in either wording. No later printing was found online",
 };
 

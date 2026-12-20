@@ -2888,6 +2888,2796 @@
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
       "confirmedBy": null
+    },
+    {
+      "code": "503001",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=101UCJyrSREj6stkYvgbjJ_1azDvDIhR3&export=download&confirm=t",
+        "sha256": "3d4ab7295d791837d614e750d7df72728a53953a5fc1a3da87825aa786a8dd50"
+      },
+      "lines": [
+        "Setup: Create the boons area (see rules). Set Baggins Bilbo Baggins, all boons and burdens, and the Adventure objective aside, out of play. Create 5 piles of faceup encounter cards: Stage 2, Stage 3, Stage 4, Stage 5, and Stage 6 by separating the encounter cards by their Stage X trait. Add Terms to the staging area. Remind the players that Thorin's Company is a valid contract to select for this scenario. Read the Master Burglar player card."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503001",
+      "side": "B",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=100ucls3f2A5jAnPX2JRxPfYIemJRuTWl&export=download&confirm=t",
+        "sha256": "ce933f2b9abc6ff42d79824bf859d68768ffa58825a15880fa1947bae531238d"
+      },
+      "lines": [
+        "When Revealed: The first player may add Without a Hat to the staging area. If they do so, earn Lucky Number (see rules).",
+        "At the end of the planning phase, the first player takes control of the set-aside Bilbo Baggins. Reveal the set-aside Adventure objective, \"We Must Away\" side faceup."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503002",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=10-O1XXeOHRfmybjf38kP1_96LNZMyP6z&export=download&confirm=t",
+        "sha256": "697399e6186b8c32d6eca1ed856e240f68d5aa44c27d551050fae9d3a5fc369c"
+      },
+      "lines": [
+        "When Revealed: Distribute the 4 set aside copies of Longing for Home as equally as possible among the players. Shuffle the distributed copies in their respective player's deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503002",
+      "side": "B",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1-vjkvfmSU_oVrG4oTsBDY--a-woGLbcx&export=download&confirm=t",
+        "sha256": "77abd7cbecd5b5770b0b54c36c5c8d6c1bffcf3ee374fb2388c510fcf25f973f"
+      },
+      "lines": [
+        "Resolution: If there is at least 6 Per Player progress on this stage, earn No Bag Went Over Me. If Tom, Bert, and William is in the victory display, earn Sting."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503003",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1-uZrkMEyh_mgucTa-m_klxTVNPpp74Qn&export=download&confirm=t",
+        "sha256": "bbdc71b972ee70006e193973936a1dfb7baedd0d1f7383eab7c9ca0702a08a2b"
+      },
+      "lines": [
+        "When Revealed: Earn Bilbo's Magic Ring. Add Riddles in the Dark to the staging area. Shuffle the 7 Riddle cards together to create a Riddle Deck. Do not flip this card over.",
+        "Forced: At the end of the planning phase, if there are 2 or fewer Riddle cards in the victory display, the players lose the game. If there are 5 Riddle cards in the victory display, earn He that Walks Unseen. Each player may ready up to 5 cards they exhausted for Riddles in the Dark. Remove the Riddle Deck from the game and flip this card over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503003",
+      "side": "B",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=11BnC4Mtdmfec_XZW1qeuPxZqwG5stdgR&export=download&confirm=t",
+        "sha256": "4bb64d25fda573cf432acb94e66367a9375659a5a620aef72d7f7a8151046070"
+      },
+      "lines": [
+        "When Revealed: Add Treetops to the staging area.",
+        "Resolution: If there is fewer than X progress on this stage, each player must choose: for each character you control, either discard it from play or discard the top 3 cards of your deck. X is twice the number of characters in play.",
+        "Resolution: Add all Goblin and Warg enemies in play to the Stage 6 pile. The first player may add Two by Two to the staging area to earn Friend of Bears."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503004",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=11BW7Qe8GlB1-3MDRsDxstnPU3vOZik9x&export=download&confirm=t",
+        "sha256": "b6523b3775334b7fdac875e97fe8544d10896def6b433b1048ed7ad4c3814eff"
+      },
+      "lines": [
+        "Characters get –1 hit point for each poison token on them.",
+        "When Revealed: Each player places 1 poison token on 3 different non-Baggins characters they control (you may use progress tokens as poison tokens). Each player searches the encounter deck for 1 copy of Old Fat Spider and engages it. Shuffle the encounter deck. Discard cards from the encounter deck until a location is discarded and add it to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503004",
+      "side": "B",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=115lY27nj_bW3dk6mO45um133l8uk3O4Y&export=download&confirm=t",
+        "sha256": "928b8dcd6410c1ba0e2f8076abadaeb3756b8bd88f800bef133a44ed8dfa3a2b"
+      },
+      "lines": [
+        "Characters get –1 hit point for each poison token on them.",
+        "Forced: After a character defends against or attacks a Spider enemy, place 1 poison token on that character.",
+        "Resolution: Replace each poison token on a character with a damage token. If there is at least 8 Per Player progress on this stage, earn The Web-cutter. If there are fewer than 1 Per Player enemies in play, earn The Stinging Fly."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503005",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=111_R46jLd-_-sLhL1ssl0wuIW0-OPr3s&export=download&confirm=t",
+        "sha256": "7b1ec5c985ac6f7eb3ee9ca532421196ac257ddfeeb5756130d1f110fe324e83"
+      },
+      "lines": [
+        "When Revealed: Each player distributes 13 barrel tokens among player cards they control (you may use progress tokens as barrel tokens). Discard each non-Baggins hero that does not have 2 barrel tokens on itself. Discard each ally and player attachment that does not have 1 barrel token on itself. If all characters remaining in play are unique, earn Drowner of Friends. If all attachments remaining in play are non-restricted, earn Barrel-rider. Flip this card over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503005",
+      "side": "B",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=10pLsSQaDy0KVh2e_DtZ_9YNjVZ8JMTu-&export=download&confirm=t",
+        "sha256": "362879c91093f40e5293d05f3a6b834962c852db0b72c63c1bdfc6481c3ebc04"
+      },
+      "lines": [
+        "When Revealed: Remove the Adventure objective and all barrel tokens from the game. Reveal Smaug the Wealthy.",
+        "Resolution: If there is at least 1 resource on Smaug the Wealthy, earn Thror's Golden Cup. If there are at least 4 resources on Smaug the Wealthy, also earn The Arkenstone. Remove Smaug the Wealthy from the game and advance to the next stage."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503006",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=10oQQyMYB7XuWCmdgH7gBhGucl9k4Ix3L&export=download&confirm=t",
+        "sha256": "edb0b60073a8e2227dea449e0c411799fb9ca6c134bd8facf560c011c8f47c1c"
+      },
+      "lines": [
+        "When Revealed: Discard all resource tokens from characters in play. Add to the staging area Bolg and any Stage 3 enemies that were added to the Stage 6 pile. Set the Stage 6 objectives aside. Each player searches the Stage 6 pile for 2 different Army enemies and engages them. Shuffle the non-unique cards from the Stage 3 and Stage 6 piles together to form the encounter deck. Flip this card over and begin a new round."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503006",
+      "side": "B",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=10nDUyHRfnDkcp2u-CttfgGo_E7TOmcaJ&export=download&confirm=t",
+        "sha256": "968d705bd66d7da13a78fc3be935f6f0780c08e9d6830972668c696a589b972d"
+      },
+      "lines": [
+        "Skip the quest and travel phase. Bolg is immune to player card effects and cannot leave the staging area (except by being destroyed).",
+        "Forced: At the end of the round, each player must either raise their threat by 5, or discard a hero they control.",
+        "When Bolg is destroyed, the players win the game. If B is 10 or more, each player earns the right to be able to put Master Burglar in play during the setup of future scenarios."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503007",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=10kFaKn1e111lI8-sBlEP8IAgeofUZcYd&export=download&confirm=t",
+        "sha256": "08dff1ff717d693a692e34acc29b01a2a952b6acc95d34094b3644cfc363a1e0"
+      },
+      "lines": [
+        "Cannot gain resources from player card effects. The first player gains control of Bilbo Baggins and can trigger Action and Response effects on cards in the boons area.",
+        "Action: Spend 1 Baggins resource. Then, each player may draw 1 card.",
+        "If Bilbo Baggins leaves play, the players lose the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503008",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=10f0Mocp5XTgq8LPS4fvanMK7iJfJ8zzl&export=download&confirm=t",
+        "sha256": "7a3db994382aa04f11fa59629f72c0ba3f64901873aac81319c1d7e0864d2869"
+      },
+      "lines": [
+        "Action: Add Lucky Number to the victory display to choose a character controlled by each player. Give those characters +2 Willpower, +2 Attack, and +2 Defense until the end of the round."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503009",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=10bs8AQidqEDHOp1kX2zECd7jeH4eJLEa&export=download&confirm=t",
+        "sha256": "58a8360822468c2bdc80e00ee773c1575d2fc61f6ac4ba1650cf4198836a3777"
+      },
+      "lines": [
+        "Action: Add No Bag Went Over Me to the victory display to reduce each player's threat by 3."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503010",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=10bZpLeqVDcXMW0-35fx-CGvrA-x2X73a&export=download&confirm=t",
+        "sha256": "c98e959b9335f16b2dc00ed8863589fdf5168fb00b4b0fad81d067009a187ae1"
+      },
+      "lines": [
+        "Action: Add Sting to the victory display. Each player may choose an enemy in play and deal 2 damage to it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503011",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=10XlhNlPMD5_pzGJdz4Eu-vy6BLDPPTfO&export=download&confirm=t",
+        "sha256": "a31463a53d0875f6f0be474a23ceaa64a504592cb456b1cd91b110107ddef49f"
+      },
+      "lines": [
+        "Bilbo's Magic Ring enters play with 1 Per Player resources on it.",
+        "Response: Discard 1 resource token from Bilbo's Magic Ring to cancel up to 3 damage just dealt to Bilbo Baggins."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503012",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12F3lctluD1MHeKia6Oz_HxwqnWoDnVt4&export=download&confirm=t",
+        "sha256": "1f0811c95c111a4bcf0b4537ac6322fd2cb16c043b9ab2e41676c458f5518589"
+      },
+      "lines": [
+        "Action: Add He that Walks Unseen to the victory display to choose a non-unique enemy engaged with a player. That enemy cannot attack that player this phase. If there are 3 or more players, choose up to 2 non-unique enemies instead (they can be engaged with different players)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503013",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12A57Lh0fXPOs0nwho_2U0f3wLAUVAFyH&export=download&confirm=t",
+        "sha256": "6dbe9f80955f86a78751dd9d2946069725feb9915e1d9805a8d20069f881aee2"
+      },
+      "lines": [
+        "Action: If the main quest is The Battle of the Five Armies, add Guest of Eagles to the victory display to reveal the set-aside Great Eagles. Shuffle the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503014",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=123YhV5L3q2SggwjhTMzxTAIqlMeW1QDH&export=download&confirm=t",
+        "sha256": "a1f15514a82dcf9412d89c17a1292a740c145f23ac14c9d1adb0fc7a61bcb711"
+      },
+      "lines": [
+        "Action: If the main quest is The Battle of the Five Armies, add Friend of Bears to the victory display to reveal the set-aside Beorn or Giant-sized Wrath. If there are 3 or more players, you may reveal both."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503015",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=11uU4v_8yjbJm_5bqWjWBnOHn9O7MPL0B&export=download&confirm=t",
+        "sha256": "c8100f589e54c3f24fa553f258b2223be93665ddd419169b7ef0d3062840f338"
+      },
+      "lines": [
+        "Action: Add The Stinging Fly to the victory display. Each player may ready a character they control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503016",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=11tn3aIus9Vk168b4HpfEc3z4n-7iy8rr&export=download&confirm=t",
+        "sha256": "9923c26f20f7c99a6594109a1ae491fc829dfe3f95f9ca97db7dbf9ebef45499"
+      },
+      "lines": [
+        "Action: Add The Web-cutter to the victory display. Each player may return up to 5 cards from their discard pile to their deck. Each player may search their deck for a card, add it to their hand, and shuffle their deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503017",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=11jD8KH6qTDu0lNoiXwvW2NJnK1-AUARS&export=download&confirm=t",
+        "sha256": "936e82774f3dc1fabadf49fb5516d660a081e94b5c67fe9b542e5ff276849d04"
+      },
+      "lines": [
+        "Action: Add Drowner of Friends to the victory display. Each player may put an ally from their discard pile into play."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503018",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=11hoip_zNP1BrZXLvzAd6fk621r_S3zcW&export=download&confirm=t",
+        "sha256": "fed86bb34f3b1564c846fed4941686796b1e6348b3a536b1969829c664b418da"
+      },
+      "lines": [
+        "Action: If the main quest is The Battle of the Five Armies, add Barrel-rider to the victory display to reveal the set-aside Men of the Lake."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503019",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=11gUNZ0prxKbe-X-qsObIjOIbzSYZoXBc&export=download&confirm=t",
+        "sha256": "d48f24457f00b6ca0cd71db4d8f9296eabc9fc469fbcbe1a8945532d33e36466"
+      },
+      "lines": [
+        "Action: Add Thror's Golden Cup to the victory display. Each player adds 2 resources to the pool of a hero they control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503020",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=11UiOBS6jN_zyOZ-cUi1V8wM8bTDIVLQD&export=download&confirm=t",
+        "sha256": "9c3993f6663d3cdf15e2ec6fb46a29a5bfe1079526a5754387068ccbde4b3c79"
+      },
+      "lines": [
+        "Action: If the main quest is The Battle of the Five Armies, add The Arkenstone to the victory display to reveal the set-aside Dwarves of Dáin or Elves of Mirkwood. If there are 3 or more players, you may reveal both."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503021",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=11RNVQRocVFlbnG2sYUVnnBJKB_7y8C1s&export=download&confirm=t",
+        "sha256": "9e057336946ea367450caf40aa783663fd4e2425074738da9f7712898b550665"
+      },
+      "lines": [
+        "Players cannot play attachments.",
+        "Forced: At the end of the first round, remove Without a Hat from the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503022",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=11IHZ_gS3_lsa5GxwZaCdakfyF5hJfpA_&export=download&confirm=t",
+        "sha256": "e0e5057c05f18cde8f659290922cbc40878dfeb0e3d7711207ec26c17e61fd15"
+      },
+      "lines": [
+        "Each player cannot play or put into play more than 2 cards during each planning phase."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503023",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=138npeEjQ5gvPKMM3L4ENJnjYqJEMug6E&export=download&confirm=t",
+        "sha256": "d8e20d821d7c64495f9a7bf57f2c5dbd7aae1245b85e2e08dcee9040b3924ed8"
+      },
+      "lines": [
+        "Forced: After Longing for Home enters your hand or discard pile, attach it to the hero you control with the highest Willpower.",
+        "While attached to a hero, counts as a Condition attachment with the text: \"Attached hero gets –2 Willpower. Forced: After a Title boon is earned, shuffle Longing for Home into your deck.\""
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503024",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=132TxbAawRy2K4mdiNanIC6uDTirP1foj&export=download&confirm=t",
+        "sha256": "04ab49596a3f474ac6a7655b4c3429fa0f1d1b1e300b637a9e4361d417f18f6f"
+      },
+      "lines": [
+        "When Revealed: Return all Stage X cards that are in the encounter deck, discard pile, set aside, or in play to the Stage X pile, where X is the stage number of the main quest. Take the Stage X+1 pile, set the unique cards from that pile aside, and shuffle the non-unique cards from that pile into the encounter deck. Advance to the next stage.",
+        "Forced: At the end of the round, flip this card over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503024",
+      "side": "B",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12rq2AnYdyKXakQLUBE2DbJZJNagrhYS-&export=download&confirm=t",
+        "sha256": "dc11bb8f52423454056b826b9b81f3b257fbcfdb7bdefb7daf5256aaebf89917"
+      },
+      "lines": [
+        "Shadow cards are immune to player card effects.",
+        "When Revealed: Reveal the set-aside Plight objective.",
+        "Forced: At the end of the round, trigger all Resolution effects in play. Flip this card over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503025",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12lWpBOBVEeLYK1TWpw_w6uL4DNUsi5kP&export=download&confirm=t",
+        "sha256": "0061900025677319f06848a180623b839caec3002a8c5e72bdf5171d22360186"
+      },
+      "lines": [
+        "B is the number of boons in the boons area.",
+        "If the encounter deck is empty during the combat phase, reshuffle the discard pile into the encounter deck.",
+        "If no eligible card is found for a Guarded (X) player card, discard that Guarded (X) card from play."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503026",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12jAlMl3SzhmJZAgzeq4wK-4MrG7FBx7s&export=download&confirm=t",
+        "sha256": "23cade00103f64efda4745a956ac05989aff03ccfa28f3f48955b6ebbff40afd"
+      },
+      "lines": [
+        "When Revealed: Add Tom, Bert, and William to the staging area.",
+        "Resolution: If Tom, Bert, and William is in play, deal 1 damage to each character in play."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503027",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12V1tzs-Lh7CV6bI5QqsORZWGpzcFfhx6&export=download&confirm=t",
+        "sha256": "31b60ec625b21a0c84426a8092a6abdae016feb81c5d65729e690d1f72850925"
+      },
+      "lines": [
+        "X is 5 plus 4 Per Player. Cannot have attachments and cannot leave the staging area (except by being destroyed). Considered to be engaged with each player.",
+        "Excess damage dealt by Tom, Bert, and William must be dealt to other characters you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503028",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12TbEngAqH-w51hzoluwwODztENWtdmK5&export=download&confirm=t",
+        "sha256": "43680752000d751bf526f9109cc2b03da706047cf52b79d2eaa8a0b159562b0a"
+      },
+      "lines": [
+        "While Muck Adder is engaged with a player, it cannot be removed from play by We Must Away.",
+        "Forced: After Muck Adder damages a character, deal 2 additional damage to that character."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503029",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12NqEL4zEWGsaR2uzkeZv4Ks3Uz1796_H&export=download&confirm=t",
+        "sha256": "2ed89decce740d320e9a179bc4d22693ed701db09816ad83fab3aa7a22ebf4b0"
+      },
+      "lines": [
+        "While Hoarwell River is in the staging area, each enemy gets +1 Attack.",
+        "Travel: The first player must exhaust a hero they control.",
+        "Resolution: If Hoarwell River is in the staging area, raise each player's threat by 2.",
+        "Shadow: Attacking enemy gets +1 Attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503030",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12Mak64RRWW2RT_40PVm_nAne5Z-4i5dY&export=download&confirm=t",
+        "sha256": "eaeb3c72d3e8695b78ef9f7df44c8016518b0662a7b9ec368dff11080884e3c6"
+      },
+      "lines": [
+        "Response: When Lone-lands is explored, add 1 resource to Bilbo Baggins' pool.",
+        "Resolution: If Lone-lands is in the staging area, discard 1 resource from Bilbo Baggins' pool."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503031",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12LNB_VCcUeOW0DiZdjtq0BWK6bkSm9Uu&export=download&confirm=t",
+        "sha256": "ec0472c98153b0e4b13a63bdced0a7246c2aed21f5c8a976b3a97a3c81422c21"
+      },
+      "lines": [
+        "Doomed 1.",
+        "When Revealed: The first player must choose: either increase your threat by 4, or distribute 4 damage among characters you control.",
+        "Shadow: Raise your threat by 1."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503032",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13vKEv6MWnXGWhLDatvsKRLWfIX5V8VcH&export=download&confirm=t",
+        "sha256": "64e2e4c446fd8317efb311de1915db3883d1ce668feb7102e3b6894adb71f057"
+      },
+      "lines": [
+        "When Revealed: Each player that controls 2 or more allies must discard one of them from play. If no characters are discarded in this way, reveal an encounter card.",
+        "Shadow: Discard an attachment you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503033",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13qEm2ROpBqqHBPgS2hE_iKYgupKIyTRL&export=download&confirm=t",
+        "sha256": "dd26d6cce23ad6eaf7cdee3375199d87e3431fa9021f2843de6958280bc7fba9"
+      },
+      "lines": [
+        "Forced: At the end of the staging step, each player chooses: either choose and discard 2 cards from your hand, or reveal an encounter card. If B is 4 or more, one of the players must choose both."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503034",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13fsHw9htw25mSy0LCcC5ovEC4jZ70hbw&export=download&confirm=t",
+        "sha256": "eaea5f907ba2d3186fe7359422f02a612765fac9315e3b6a77d8d66f48aca819"
+      },
+      "lines": [],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503035",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13fIvenTtSKTiaLVJFpUAJrZUKRSzQUGl&export=download&confirm=t",
+        "sha256": "131e0316f88c0f6731762e283cab141bb7a7687fc2a5e43be617d92c91812ae1"
+      },
+      "lines": [],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503036",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13ZUJTvm-Fv8S3wRcRY9H3rSqaiXK4ylK&export=download&confirm=t",
+        "sha256": "850e1b62887af50029facc63d755605fd385127baa07da1581f365734d9f264f"
+      },
+      "lines": [],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503037",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13Z7y-kSYjiHse_JBkMRM2BaqQViD7_Bq&export=download&confirm=t",
+        "sha256": "cacc01fa18696a4c3979960340c668b9d9dcf55960b9e2980b8740f3f5c28128"
+      },
+      "lines": [],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503038",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13V7GYNIAHPhGRVH7mVmXV6WcYEY4tuRp&export=download&confirm=t",
+        "sha256": "8faff1f55e2761bc2b6336b55943383d345731aac518795e8d90575c1b874185"
+      },
+      "lines": [],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503039",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13SKdxGwcpzHpR3i2Kjg0ugCyDVvelKm3&export=download&confirm=t",
+        "sha256": "9909b47fb7a24111cae4d47a8097b0b414b0bef3520c07da73d45af9b31faedd"
+      },
+      "lines": [],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503040",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13R1LE1CI8l8npuyhpZ0NYsbykUbSXEPn&export=download&confirm=t",
+        "sha256": "6a24b08b588458206a2450f4023c0232df9b450ed2a6e301f18e79c23eb79c01"
+      },
+      "lines": [],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503041",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13DI1pRcpitPDlin6Fo1LYY6d9NKvl4xD&export=download&confirm=t",
+        "sha256": "4f659ab8c77ac3709fd99cc5fd84ba26c5d953a7f9de07e166a2e1619aada33e"
+      },
+      "lines": [
+        "Planning Action: Add the top card of the Riddle Deck to the victory display. Each player must independently attempt to spell the title of that card by exhausting characters and attachments they control and selecting letters from their titles. For each letter a player lacks, they raise their threat by 1.",
+        "See page 5 of the rules for examples on how to resolve this effect."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503042",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=14rmbWHgflYzoRom_faeR1Z9bjIrIkoGW&export=download&confirm=t",
+        "sha256": "c6d371810a6a7479d3a306b238a6fef7876a7d809d60994943ca80b7dbcc44e6"
+      },
+      "lines": [
+        "Immune to player card effects. X is 4 Per Player.",
+        "Response: When Treetops is explored, earn Guest of Eagles."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503043",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=14qcxnsaLk-4gBV1Db1QzVgv21LZ14HIL&export=download&confirm=t",
+        "sha256": "e2137d54e8613b3a89f079be89ff5de55f531b2fd31a14a9f24551127500be2b"
+      },
+      "lines": [
+        "Forced: After Battle Warg engages you, either remove 2 progress from the main quest, or it makes an immediate attack. If B is 4 or more, do both.",
+        "Shadow: Deal 1 damage to the defending character."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503044",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=14XCSxhDKUP6zwAjOA7IJ5rLEWgGzd8Gc&export=download&confirm=t",
+        "sha256": "38dce30accf46523a36b35d8a36bf1deb845a453ed36774d9f4173c59195d44a"
+      },
+      "lines": [
+        "Forced: If Mountain Warg is dealt a shadow card with no effect, either return it to the staging area after it attacks, or it gets +B Attack for that attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503045",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=14NJq88gEXpsaAk8L2HH3Ut3_dpSIr41C&export=download&confirm=t",
+        "sha256": "9dda5bf157a72f4b450a35257c787ac613426bc7f8c07340166cf38392b76215"
+      },
+      "lines": [
+        "If there is an active location, Angry Warg gets +1 Attack.",
+        "Forced: When Angry Warg attacks you, declare the character you control with the most damage as the defender (even if it is exhausted).",
+        "Shadow: Attacking enemy gets +1 Attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503046",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=14JRP4jvP90OwEn9vkMPTmHQJEvZhHrB6&export=download&confirm=t",
+        "sha256": "da1a6d05230f5ef982cb7e267ff725a6ff31501167c76722c6100bef9b1249f2"
+      },
+      "lines": [
+        "When Revealed: The first player must either exhaust a character they control, or remove 1 progress from the main quest.",
+        "Shadow: Exhaust a character you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503047",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=14IB23_6DurFok_Ihgq6OFxCb-zn7Qs3L&export=download&confirm=t",
+        "sha256": "795f822dec206f11dc0a11931198930958566555d63a170fab3f9ec7309b8df0"
+      },
+      "lines": [
+        "Action: The first player may exhaust Bilbo's Magic Ring and spend 1 Baggins resource to give Lower Gate Sentries's –2 Threat and –2 Attack until the end of the round."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503048",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=14CFroyIHh62GneXXSV7PGWGdD5DgGaH3&export=download&confirm=t",
+        "sha256": "c746253ced4c247ad1b20f74ea3795176d277b7c43ed3a32fea89c9e751cc638"
+      },
+      "lines": [
+        "Forced: At the beginning of the combat phase, Swarming Goblins makes an immediate attack. If B is 4 or more, it makes a second immediate attack after the first one.",
+        "Shadow: Engage Swarming Goblins and deal it a shadow card."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503049",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=146efeRimcPjLXbQHzsZ4WO7ln-aslXvW&export=download&confirm=t",
+        "sha256": "9133f1d13281bda0971288dd0d3489c8bed4e6c22bda0fe6a9ae871c89ecb0ef"
+      },
+      "lines": [
+        "Action: Spend 2 resources to discard 1 poison token from a character.",
+        "Action: Spend 1 Baggins resource to discard up to 2 poison tokens from a character.",
+        "Resolution: Each player raises their threat by 2 for each enemy they are engaged with."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503050",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1439Ucx-EgqNqCFz6ZqH3G_4GVNW5POBk&export=download&confirm=t",
+        "sha256": "00ba378939eea409141f78f725e62b2717b5b381ddaec67bf1ae603ec8e47e57"
+      },
+      "lines": [
+        "If He that Walks Unseen is in play, Old Fat Spider gets +2 Attack.",
+        "Only characters with at least 1 poison token can be declared as defenders against Old Fat Spider."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503051",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=142wS6C_cFnOWTY9CVin8FNhQztYHXgrB&export=download&confirm=t",
+        "sha256": "fbeec6246272d36d0962f13249a6c8558c581c192cb0af40907724beac48ef79"
+      },
+      "lines": [
+        "When Revealed: The first player chooses a questing character and places 1 poison token on it. If B is 6 or more, the first player distributes 2 additional poison tokens among any characters in play.",
+        "Shadow: Place 1 poison token on the defending character."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503052",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=15cQjEtl4Q59601vS1Js8thEQELU4pU1o&export=download&confirm=t",
+        "sha256": "136246e7cf4559e1ab3d4e778fb25d9c9f2d24f62f332e94c7ab1aff59c2d869"
+      },
+      "lines": [
+        "When Revealed: If the players control any ready characters, Crazy Cob makes an immediate attack. The ready character with the most poison tokens must be declared as the defender and exhausted."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503053",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=15TyYyJxNkrNyYs2VSfg0h99IfRsKQTln&export=download&confirm=t",
+        "sha256": "a048e0071f40f7c3052c430198c2de80b8f59bef1499b2f8401c5481997ee561"
+      },
+      "lines": [
+        "While Dark Dense Cobwebs is in the staging area, players cannot exhaust attachments.",
+        "While Dark Dense Cobwebs is in the staging area and B is 6 or more, treat the text box of each player card attachment in play as blank (except for Traits).",
+        "Resolution: Each player discards an attachment they control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503054",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=15N7V_24g_H6MxNOVRleCzW3JKrJGgrMq&export=download&confirm=t",
+        "sha256": "6ed8545681ea01e1a61b5ef2388101ef368639c7b934540755980aba078a45e4"
+      },
+      "lines": [
+        "While Enchanted Stream is in the staging area, players cannot draw cards from player card effects.",
+        "While Enchanted Stream is in the staging area and B is 6 or more, players skip the draw cards step during the resource phase.",
+        "Resolution: Each player discards a random card from their hand."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503055",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=15HkWqSzVxhr9XeUuYyhSZpJb1ONz0phg&export=download&confirm=t",
+        "sha256": "70ecc01fc78fa5e1680bf53f67ed5eb2b144608acebbb7be2f6216d85a4f29b8"
+      },
+      "lines": [
+        "When Revealed: Each player counts the number of cards in their hand, shuffles their hand into their deck, and draws that many cards minus 1. If this is the first time Merrymaking Elves has been revealed this phase, shuffle it into the encounter deck and reveal an encounter card."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503056",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=157NIWDRxBRF5G9vniDvdRHVZMSrmoSlQ&export=download&confirm=t",
+        "sha256": "4a10a9c421fcd03484ec3ef7b46629237ed1d9273f97b8b5f720068cd56bd5e6"
+      },
+      "lines": [
+        "When Revealed: The first player chooses a hero. Remove that hero from the quest and place 1 poison token on it. If no hero was removed from the quest this way, this card gains surge."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503057",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=155K6WcV5RIAMYeN9cjgpdsDlK-hi5thD&export=download&confirm=t",
+        "sha256": "ce66afc450c6942a5c62b0ef0c20f7dcb8722e1e540081439500644b3bde5f65"
+      },
+      "lines": [
+        "When Revealed: The first player must exhaust a Title boon and choose a player. That player names a card type, shuffles their deck, and discards the top card. If that card has the named type, place 1 resource here. If it doesn't, that player either deals 1 damage to Bilbo Baggins or triggers doomed 1. Repeat this effect until there are no ready Title boons. Trigger the Resolution effect on the main quest."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503058",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=153CRT9SYodB__C7inn6nt3hrBc12BYBQ&export=download&confirm=t",
+        "sha256": "9c80f0b7edd5317f3c6825fd66abcceb0815f0d11526d5e2b934d85de7819291"
+      },
+      "lines": [
+        "Ranged. Sentinel.",
+        "Other Dale and Esgaroth characters get +1 Attack and +1 Defense.",
+        "When Revealed: The first player chooses a player to take control of Men of the Lake.",
+        "Action: Ready Men of the Lake. (Limit 1 Per Player times per round.)"
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503059",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=151CeRXoy7HFrRIlvd77pFUfpKN7sINh7&export=download&confirm=t",
+        "sha256": "5a6b0b07a80996a2f8cd24a69deac111b8bb7a564ea51fc35718213458bc1253"
+      },
+      "lines": [
+        "Ranged.",
+        "Other Silvan characters get +1 Attack and +1 Defense.",
+        "When Revealed: The first player chooses a player to take control of Elves of Mirkwood. Reduce that player's threat by 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503060",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=14xNVrt5Ru4TqZHL0Vzf4df8Lu3ByGuDK&export=download&confirm=t",
+        "sha256": "0808e5ee45d6c6084012461e586cf0e3dfe971b5353762ab1e215dce89fe8f81"
+      },
+      "lines": [
+        "Sentinel.",
+        "Other Dwarf characters get +1 Attack and +1 Defense.",
+        "When Revealed: The first player chooses a player to take control of Dwarves of Dáin. That player adds 1 resource to the pool of a hero they control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503061",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=14v07DQNuObDRFteopVV5tCUpsa3XWS97&export=download&confirm=t",
+        "sha256": "3d17ca6d6e020684ad3f32547ed63ccfa8ff572535e126a63b7bedd67a39bd12"
+      },
+      "lines": [
+        "Sentinel.",
+        "Cannot have attachments.",
+        "When Revealed: The first player chooses a player to take control of Beorn."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503062",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=16MBd4Wu0Zaua3DC0LhitC_RPMTkiW6o9&export=download&confirm=t",
+        "sha256": "ed0836ebb3e342ea2be370de6df46d95e37e56a65989d5b4dfadb1fffc4b3edd"
+      },
+      "lines": [
+        "Action: Remove Giant-sized Wrath from the game to ready a character. Until the end of the round, that character gets +1 Attack for each damage token on it. Any player may trigger this effect."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503063",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=16JHbzASG87KEi-rAP5UPx9GqbmngAN4_&export=download&confirm=t",
+        "sha256": "ee9203376be78ad21843acf0c1d0c92a76ba96be0bc916a2200234233cb78758"
+      },
+      "lines": [
+        "Response: After Great Eagles enters play, deal 2 damage to each Army enemy. The first player chooses a player to take control of Great Eagles."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503064",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=167wu8tOYsgK7cpDbAZZFg-TWblGD7Md_&export=download&confirm=t",
+        "sha256": "4200bc7e4ec2cff67023558b02b62b8dd823fe7243b4960e03e158e693fe1cf0"
+      },
+      "lines": [
+        "Forced: After Goblins from the Mountains attacks, discard a random card from your hand. If B is 10 or more, discard a second random card from your hand.",
+        "Shadow: Exhaust a character you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503065",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=165aH9iKFASrWzK3YTnix0ss75c1jz5vL&export=download&confirm=t",
+        "sha256": "267c251ecb48bc22b34b6a4220017ec64e641d7e7f37050f6ba399dc6ce8ea06"
+      },
+      "lines": [
+        "Forced: After Wild Wolves attacks, raise your threat by 2. If B is 10 or more, raise your threat by 4 instead.",
+        "Shadow: Discard an attachment you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503066",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=164JOKvpUMlfwQ6NW7VjOtq0zFGA7TOiE&export=download&confirm=t",
+        "sha256": "79e2e8ed46fb51a9ac557c0e96fa73a0166116ce37eddc0456bea4b0440d64b3"
+      },
+      "lines": [
+        "Shadow: Deal 1 damage to the defending character. If Bilbo Baggins does not have a copy of Stone from Above attached, exhaust him and attach Stone from Above to him. Counts as a Condition attachment with the text: \"Bilbo Baggins cannot ready or trigger his Action.\""
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503067",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=164-sP828xZfPROO4HVOkiasu23mp30ZR&export=download&confirm=t",
+        "sha256": "972b0dcefee8f5941504fc7007b98378c5759d40bc7eab26c7e222ca88c51a74"
+      },
+      "lines": [
+        "Shadow: Either raise your threat by 2, or each enemy engaged with you gets +1 Attack until the end of the phase."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503068",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1600X-yH87_3-BFoQ2dNkX5iGkLw6q30j&export=download&confirm=t",
+        "sha256": "cc9303b26f9b51ebdea7af89926d0591826ee6ac1335051cb966599648eeda39"
+      },
+      "lines": [
+        "X is 6 Per Player.",
+        "While there is at least 1 Army enemy in play, Bolg gains indestructible.",
+        "Forced: At the beginning of the combat phase, each player that is not engaged with an Army enemy is considered to be engaged with Bolg until the end of the phase.",
+        "Forced: After Bolg attacks you, distribute B damage among characters you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "503071",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=15oaUPX5t8sXilxxeIjHYxikMcuElts1k&export=download&confirm=t",
+        "sha256": "cf53fa21353106560e4845ed864274763c4ca2fdf38af50d7ebf31b39ffac370"
+      },
+      "lines": [
+        "Limit 1 per deck. Attach to Bilbo Baggins. He gets +2 Willpower and –1 threat cost.",
+        "If you have won The Hobbit ALeP community scenario with 10 or more boons in play, you may attach this card from your collection to an eligible printed hero when you put your starting heroes into play."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Hobbit, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505005",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1LQVNCdJkAKvam0zdvaW5FY9oZiCA9m6R&export=download&confirm=t",
+        "sha256": "72130c2df75f9f513dac9dd91db4a411a39f7e50d24197ae56b7135f4fc2e4a9"
+      },
+      "lines": [
+        "Before Player Setup: Add Siege of Middle-earth and The One Ring to the staging area. From The Mirror of Galadriel encounter set, choose a Scenario and a Villain objective. Then choose a Wave 1 and a Wave 2 objective that reference products a player owns in their collection (random selection for the waves is encouraged, but not required). Remove any unchosen objectives from the game. Resolve the Setup effects on the 4 chosen objectives. Do not flip this card over until the end of Setup."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505005",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1krdZGClxbtSGZKnXtzWU189wm_ettYPB&export=download&confirm=t",
+        "sha256": "e243d66d7b2a1f68aaaadeca042adea8ee66b62b0ada5cc906bfae352b4cb96c"
+      },
+      "lines": [
+        "When Revealed: Set aside, out of play, each Tier 1 and Tier 2 boon, then each player may put any number of boons from their Mirror log into play. If you are playing easy mode, each player may now earn 1 random Tier 1 boon. Advance to stage 2A."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505006",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1y8TDZsrtjmIl97p5428DxQRSFnBIvSis&export=download&confirm=t",
+        "sha256": "7043ec6655f0c1bd90a9978667d2dec4993555cda36f739cb395756dea160987"
+      },
+      "lines": [
+        "When Revealed: Search the encounter deck for 1 Wall location and reveal it (2 Wall locations instead if there are 3 or more players in the game). Shuffle the encounter deck. Reveal the set-aside Wave 1 card and make the Wave 1 deck the current wave deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505006",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1WxD0mhVJ58CIK6VQDXPnS9fSHRm8RWyt&export=download&confirm=t",
+        "sha256": "8eb15a4c110c60f19dcb582ff3baf955391d07444eebaeddaa8186933d7e7922"
+      },
+      "lines": [
+        "Defense. Time 2.",
+        "Forced: After the last time token is removed from this stage, distribute X damage among characters in play. X is the amount of progress here. If X is less than 5 Per Player and the Commander enemy with the Wave 1 trait is not in play, each player may earn 1 random Tier 1 boon. Advance to the next stage."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505007",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1HVt4wl2qtyMBco7nzEGeTy06XecJr5C1&export=download&confirm=t",
+        "sha256": "f8be42b12c48e47368552340ec2c4e68cdd1338fe95477b684b9bee3ffb06592"
+      },
+      "lines": [
+        "When Revealed: Shuffle the Wave 1 deck and the encounter discard pile into the encounter deck. Reveal the set-aside Wave 2 card and make the Wave 2 deck the current wave deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505007",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1E6r8rWbRhbyPp5mb3ehyTsimg8aX-XJr&export=download&confirm=t",
+        "sha256": "81f96f224cd062a7179fd0df80959436f11323e40f719c958a278408691224bf"
+      },
+      "lines": [
+        "Defense. Time 2.",
+        "Commander enemies are immune to player card effects.",
+        "Forced: After the last time token is removed from this stage, distribute X damage among characters in play. X is the amount of progress here. If X is less than 5 Per Player and the Commander enemy with the Wave 2 trait is not in play, each player may choose and earn 1 Tier 1 or Tier 2 boon. Advance to the next stage."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505008",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1jgF6LK1TBAj6xZxrWJBhASFNnQmHjqGO&export=download&confirm=t",
+        "sha256": "2bd259950fdaadfa6dacec2520a36ed716089d91b48bf9d48e6d6ba4beac1f75"
+      },
+      "lines": [
+        "When Revealed: Shuffle the Wave 2 deck and the encounter discard pile into the encounter deck. Reveal the set-aside Villain card and make the Villain deck the current wave deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505008",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1sJA2mbRykRWjstqdCxUemeQ5lnfUTiyH&export=download&confirm=t",
+        "sha256": "3df46e712cee1a77383ca1ddfe41106ee2fbb538e8131abdbc236d39258aa138"
+      },
+      "lines": [
+        "Defense. Time 2.",
+        "X is 10 Per Player. While there are any Commander enemies in play, the Villain enemy cannot take damage.",
+        "When this stage is defeated, or when the last time token is removed from this stage, the players lose the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505009",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=10rSq_wcYBGWR2gG5IhvqIiy_kO-LhGW_&export=download&confirm=t",
+        "sha256": "95f80a92390d942613be92047ac75e988a3c74da17d0ad5a324cb9a555ec75e3"
+      },
+      "lines": [
+        "Sentinel.",
+        "Response: When you would trigger retreat X, the Ring-lord player may exhaust The One Ring to reduce the X value by 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505010",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13siat9OY0eS6sswKwOoSz2h7zyRM2HFg&export=download&confirm=t",
+        "sha256": "bd6a6688df862f4fb9c8b655f02089b6878f9e5da2906656f9cb46cd7fa771e3"
+      },
+      "lines": [
+        "Attach to a hero. Limit 1 per hero.",
+        "Action: Add Chance Meeting to the victory display to search your deck for a card and add it to your hand. Shuffle your deck. If you have earned at least 5 boons, you may play or put into play that card for no cost."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505011",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1lLONvGQHnYqiWlj_4jRRzSSvRJ3k8dKn&export=download&confirm=t",
+        "sha256": "47c8a26c3bf0cc7333d8fa22e4acb9abe928f24e1b64190af18328e162157dba"
+      },
+      "lines": [
+        "Attach to a hero.",
+        "Action: Add Drop of Miruvor to the victory display to (choose 1): ready attached hero, add 1 resource to the attached hero's pool, draw 2 cards, or reduce your threat by 3."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505012",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1FIMZY6jtp9xby39d_IEHRZgvvHnnK9dO&export=download&confirm=t",
+        "sha256": "315bf34995bd5e720bcffb5dfabe5124a5f94564f3cf5de99ff6288cdadd3cee"
+      },
+      "lines": [
+        "Attach to a hero. Restricted. Limit 1 per hero.",
+        "Attached hero gains ranged and gets +1 Attack (+2 Attack instead if you are the only player)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505013",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1njZzzqIRAzubUxQBO_rbZGp5NBjayOI9&export=download&confirm=t",
+        "sha256": "80d98a16a68662062b951c4acc4245574a32411d06accf9feda1f697ea7392e1"
+      },
+      "lines": [
+        "Attach to a hero. Limit 1 per hero.",
+        "Attached hero gets +1 Willpower, +1 Attack, and +1 Defense (+2 to each attribute instead if you have earned at least 5 boons)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505014",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1V_bbh5k_jCXrk-HUa3Ls11RPwtlk5oD7&export=download&confirm=t",
+        "sha256": "a4631541919ca2c24d23f594f02863770806e0684258a2b22818c5d53954218f"
+      },
+      "lines": [
+        "Attach to a hero. Limit 1 per player.",
+        "Each character you control gets +1 Defense. If you have earned at least 5 boons, each character you control gets +1 Attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505015",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZMos3dBRneCn4fAhOmSaNsSqlLZ6SPJz&export=download&confirm=t",
+        "sha256": "9ea4c99c0fc77aa085416e10a152a4d1db7d6518cfdb2466ba1ef441a484f623"
+      },
+      "lines": [
+        "Attach to a hero.",
+        "Action: Add Flask of Miruvor to the victory display to choose up to 3 copies of Drop of Miruvor in the victory display and attach them to heroes you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505016",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1KOtS98pKb2O87KiQcvXMuE53JQDiFiq8&export=download&confirm=t",
+        "sha256": "aef05d1f1475e4376eaa1bdea8af369e5374345f65f824509bbadcf312564115"
+      },
+      "lines": [
+        "Attach to a hero. Limit 1 per player.",
+        "Action: If it is the 6th round, add Eagles are Coming! to the victory display to search your collection for an Eagle ally and put it into play under any player's control. Repeat this effect an additional time for each hero in your discard pile."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505017",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=18s0E6NDUT6OWBA6KIBwJ0DUiYIc2M096&export=download&confirm=t",
+        "sha256": "b1110f6039eedf7f36b567f6a501224b4dc792c8e18bc6b36c3cce43666ce069"
+      },
+      "lines": [
+        "Attach to your play area. Limit 1 per player.",
+        "Response: When you declare an attack against a Villain enemy, it gets –X Defense for that attack. X is the number of boons you have earned. Villain enemies cannot be immune to this effect."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505018",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1RH5QSGTvBe0YdiMDoRO7fFU_0OeeyIab&export=download&confirm=t",
+        "sha256": "8472b36bd2d6da6359a154a714c3dda57584b7747cf1fdbf669f68a6d43c6abc"
+      },
+      "lines": [
+        "Attach to a hero.",
+        "Action: Add Word of Healing to the victory display to choose a hero in any player's discard pile and put it into play, under its owner's control (without turncoat if it had it when it left play). That hero's owner may attach up to 2 attachments from their discard pile to it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505019",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1YyGLQb_2Jvb04JL1_mQYLYrKqpE9U-FU&export=download&confirm=t",
+        "sha256": "fcc4e5bfda6e9f4d8f15875d8cd312f6eef9deeece4dcc23ec4d603a36ebf1e6"
+      },
+      "lines": [
+        "Each player can have an active location.",
+        "Forced: At the beginning of the staging step, each player in turn order reveals the top card of the current wave deck as if it was revealed from the encounter deck (surge will reveal cards from the encounter deck). If that card is an enemy, the player who revealed it can immediately optionally engage it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505020",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=14BgXwPpeYfQJdbULT7PYhro8xI4mwPtv&export=download&confirm=t",
+        "sha256": "cb82c3f243701b36e0b079a170bac832b5fb38198f37990fb500a30c0b62f953"
+      },
+      "lines": [
+        "Setup: Choose a starting hero (a Gondor hero, if able) and attach The One Ring to it, Tempting side faceup. Use The Mirror of Galadriel - Gondor encounter set to build the encounter deck. Flip this card over and add it to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505020",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1gnymdPS5_ARZXVj77O17oVuYZPhAKQxz&export=download&confirm=t",
+        "sha256": "b9c499daeba82d025a0729bf255490977ce5b24ce37c1adf8858008a0ee65b1d"
+      },
+      "lines": [
+        "Each character gains the Gondor trait. Each character with the printed Gondor trait gets +1 hit point.",
+        "Forced: After a Minas Tirith location is explored, place X Threat tokens here, where X is its printed Threat."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505021",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1gTzP4lIXIsjBpK8Z47GYimtWCnpqJ5_r&export=download&confirm=t",
+        "sha256": "d2c7fc9dd5eab912b317ef16cb87ebc4466a00932fcda329f79dd7b261e801e2"
+      },
+      "lines": [
+        "Setup: Search your collection for the 10 enemies in the Dol Guldur Orcs and Spiders of Mirkwood encounter sets (from the Core Set). Remove Ungoliant's Spawn from it. Set Chieftan Ufthak aside. Shuffle the remaining 8 cards together to create the Wave 1 deck. Set this card aside, then flip it over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505021",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1joP9D-1iSTPjSzaRLjw8gPrmn7le9253&export=download&confirm=t",
+        "sha256": "d9835fed3ead96c228dad2a3c3c7d56498dc3276070a6263f3d4c4883a31d75a"
+      },
+      "lines": [
+        "When Revealed: Add Chieftan Ufthak to the staging area and attach Commander of the Forest to him. Counts as a Title attachment with the text: \"Chieftan Ufthak is unique, gains the Wave 1 and Commander traits, and gets +2 Per Player hit points. Forced: After an enemy engages a player, that player either retreats 2 or places 1 resource on Chieftan Ufthak. Forced: When Chieftan Ufthak is destroyed, remove Commander of the Forest from the game.\""
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505022",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1JSJWo368vD5hMBKlEQ_GPQqVJ9qq9u7O&export=download&confirm=t",
+        "sha256": "0b2903049b2d940c7547eaac667836faa209ab49a964599b6cc7fa6a4d8d529c"
+      },
+      "lines": [
+        "Setup: Search your collection for the 8 enemies in the Plundering Goblins encounter set (from Khazad-dûm). Shuffle them together to create the Wave 1 deck. Set this card aside, then flip it over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505022",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1_0WtbD8PIJ7nhsg-xO9OZZCxXfYtnoMO&export=download&confirm=t",
+        "sha256": "9291f7d86424c37cc71f839edf9c96d224b0ef590714a664b89748c4ce691071"
+      },
+      "lines": [
+        "X is 3 plus 2 Per Player.",
+        "To declare a character as a defender against an Orc enemy, the defending player must either spend 1 resource or retreat 3."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505023",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1iriuoef_Q7kgajlTRXrMVq2oacSK87jG&export=download&confirm=t",
+        "sha256": "122f985f2d387a383a610db79e5a61ac913ae486f57e8f15fe1b7bc2bbdffd30"
+      },
+      "lines": [
+        "Setup: Search your collection for the Brigands encounter set (from Heirs of Númenor). Shuffle it to create the Wave 1 deck. Set this card aside, then flip it over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505023",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1uIYWVbUsNEn5DCd8YPVCULWlqRUvUaqZ&export=download&confirm=t",
+        "sha256": "f768e8b4a659e664aadde1b0091e2618b274113b19999e2a50de303b1e919bc9"
+      },
+      "lines": [
+        "X is 3 plus 2 Per Player.",
+        "Forced: After a player optionally engages an enemy, they must either raise their threat by 3 or retreat 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505024",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XXCNU-_f_ty33ku5-HuWJjRVPoRol3zy&export=download&confirm=t",
+        "sha256": "35f1e49587fab5cbed48d352c89f4880bd1ac4f51ae894a2ef2ecd4e6193ec8a"
+      },
+      "lines": [
+        "Setup: Search your collection for the Ravaging Orcs encounter set (from Heirs of Númenor). Shuffle it to create the Wave 1 deck. Set this card aside, then flip it over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505024",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1FNGpaKpgQqFpRGG1Cqa3ooBAi7A3q_aN&export=download&confirm=t",
+        "sha256": "adc5da49c5af509ba3f8e38aa0346fdbf9751e254c00f4dda2d6f4b1c1236d60"
+      },
+      "lines": [
+        "X is 3 plus 2 Per Player. Each Orc enemy cannot have more than 3 shadow cards dealt to it.",
+        "Forced: After a shadow card with no shadow effect is flipped during an attack, the defending player either deals the attacking enemy an additional shadow card or retreats 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505025",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1yttoL5C-aMLAsoOPshs4829DLzZQWScA&export=download&confirm=t",
+        "sha256": "290b429429481ac2612fde5a722c07d14a59db9cbc4ee3c9fb25d2f3cf8159c9"
+      },
+      "lines": [
+        "Setup: Search your collection for the Misty Mountain Orcs encounter set (from The Voice of Isengard). Remove 2x Orc Hunting Party from it. Shuffle the remaining cards together to create the Wave 1 deck. Set this card aside, then flip it over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505025",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1nABMHtDibQMVbhFPrG7sVge0PJ9AJteJ&export=download&confirm=t",
+        "sha256": "50f93afcf9df333967dbd6ca34f0bf45d440ddee7e3fbf4359749ad49848ead1"
+      },
+      "lines": [
+        "X is 3 plus 2 Per Player.",
+        "Forced: When a player would remove a time token from the quest due to an Orc card effect, that player retreats 2 instead. This ability triggers even while Zaca, Hunter of Whispers is in the victory display."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505026",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1YTGAmBJE-Wv8kTx86QLDw74Va2A3gELB&export=download&confirm=t",
+        "sha256": "0a2acce8ffb2c32cb2f64cacf9b5ad147e6254a0cad78b5b2f682cd1362a70cc"
+      },
+      "lines": [
+        "Setup: Search your collection for the Dunland Warriors encounter set (from The Voice of Isengard). Shuffle it to create the Wave 1 deck. Set this card aside, then flip it over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505026",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1u7ZTL9EhoGHcBv8aOjrXEoJEdwHhXdo4&export=download&confirm=t",
+        "sha256": "9be19b6969dd2fe8063dd27fe9b0db1299d6dc7f31961afb78d6fb6b66d75446"
+      },
+      "lines": [
+        "X is 3 plus 2 Per Player.",
+        "Forced: After a player draws any number of cards, that player retreats 1."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505027",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1FE6BXjDMjZx3IKSvXCzTmWDaZctoRUW8&export=download&confirm=t",
+        "sha256": "331e64296a0e8e4fbf53ac7775f11dd681b5e277562b1ef79bcda36e894bebdd"
+      },
+      "lines": [
+        "Setup: Search your collection for 3x Umbar Sentry, 3x Southron Soldier, and 3x Southron Archer (from The Sands of Harad). Shuffle them together to create the Wave 1 deck. Set this card aside, then flip it over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505027",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1cisvcPH5bBfjNwRYFI10hv5bIoSQgHOw&export=download&confirm=t",
+        "sha256": "d1ba59e44bc3993bf4e2770183349201d0792ce1616dd62fc461b1c61f53ff21"
+      },
+      "lines": [
+        "X is 3 plus 2 Per Player. When a player would remove any amount of progress from the main quest due to a Harad enemy's Forced effect, that player retreats by the same amount instead. This ability is active even while The Southron Champion is in the victory display."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505028",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1NyNWSsc3tZPHtfBZvvGaSgiQscuHa0uT&export=download&confirm=t",
+        "sha256": "9acf4a0da2b587eb2355f9191cbf423364bbb941e9e9b3e712f385e877bf856a"
+      },
+      "lines": [
+        "Setup: Search your collection for the Wild Creatures encounter set (from The Wilds of Rhovanion or Ered Mithrin Campaign Expansion). Shuffle it to create the Wave 1 deck. Set this card aside, then flip it over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505028",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1NB_TwaA944UZxFjKHZA6GWZIu0k81D_4&export=download&confirm=t",
+        "sha256": "095d6c816a2094497b53d0095085a5656a3305796cc7de7626b7d714ff5c70e1"
+      },
+      "lines": [
+        "X is 3 plus 2 Per Player. Each active location gains the Dark trait.",
+        "Forced: After a character takes combat damage from a Creature enemy, that character's controller retreats 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505029",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1shoOlHXXYUaxTFvdT8IzS_ZrzEUrN4nx&export=download&confirm=t",
+        "sha256": "485a89ae089bc6b8972756165f7560ba411b6bf20239973b29790cb31aa3265e"
+      },
+      "lines": [
+        "Setup: Search your collection for the 9 enemy cards in the Dunlending Warriors encounter set (from Children of Eorl). Set Dunland Chieftain aside. Shuffle the remaining 8 cards together to create the Wave 1 deck. Set this card aside, then flip it over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505029",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1E2LFnhOWN1X7HPDfYi-n7KkNFA-iQCoD&export=download&confirm=t",
+        "sha256": "601a3b43cebacb4834bbf3ccdd8aafc8befe1e8f61b684447dd6301fbf7383ab"
+      },
+      "lines": [
+        "When Revealed: Add Dunland Chieftain to the staging area and attach The Bird Mantle to it. Counts as an attachment with the text: \"Dunland Chieftain gains the Wave 1 and Commander traits and gets +1 Per Player hit points. Forced: When Dunland Chieftain is destroyed, remove The Bird Mantle from the game.\""
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505030",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1qaUZS_FPSDnQhnmWucM3F_VCYd37577U&export=download&confirm=t",
+        "sha256": "1f81ddc9b3d15deaa85df049d6c5dc0ee91efcccfab3edaeda83790025ece373"
+      },
+      "lines": [
+        "Setup: Search your collection for the Orcs of Mordor encounter set (from The Mountain of Fire or The Return of the King). Shuffle it to create the Wave 1 deck. Set this card aside, then flip it over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505030",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1mWz7eTqXPNEw9UTXRiE6MIKaLfS8o1JB&export=download&confirm=t",
+        "sha256": "7a1f38ac6749fe3f671a8c3672f54c2a767dddf852d7316daab0f9c6939dcf3e"
+      },
+      "lines": [
+        "X is 3 plus 2 Per Player.",
+        "If The One Ring is ready and attached to a hero, Orc enemies get –1 Attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505031",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1iPNY-VKMqwqeBhOn0Jtp-JD3plsvSFOG&export=download&confirm=t",
+        "sha256": "60afc66f5c10d9f61c92f84c82a85c4309a4314bf637b11cb75365a877999084"
+      },
+      "lines": [
+        "Setup: Search your collection for the Wolf-cult encounter set (from The Shire's Reckoning). Shuffle it to create the Wave 1 deck. Set this card aside, then flip it over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505031",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=14XGftLpy3fYkMdVCMFOWV05FsRJBgDW0&export=download&confirm=t",
+        "sha256": "0b254013486113f3a3b0dfcdb958381a9a71a75a97e78c3ae5770db5df159e83"
+      },
+      "lines": [
+        "X is 3 plus 2 Per Player. Each enemy gains the text: \"Last Gasp: Retreat 2.\" (If an enemy has multiple Last Gasp effects, each one is triggered when the enemy is destroyed, in an order chosen by the first player.)"
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505032",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1nhKkGfyDdRAqMtGmhTz25mRJxMsUQfdS&export=download&confirm=t",
+        "sha256": "c1e22e3ec63f3551c0a8ee1779da35ba9478c3d93c4e2cc46085d5a341ec0002"
+      },
+      "lines": [
+        "Setup: Search your collection for the Dunland Raiders encounter set (from The Voice of Isengard). Shuffle it to create the Wave 2 deck. Set this card aside, then flip it over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505032",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=103sGkq8X56Jx_0g61h-7Zh5dZ4EwQ2IH&export=download&confirm=t",
+        "sha256": "b98c27a6f69b25b48bc8b28c14c86088cbb95c2a16dcfa3ca8d6e7b15a43f424"
+      },
+      "lines": [
+        "X is 6 plus 4 Per Player.",
+        "Forced: After a player declares an attack against a Dunland enemy, they retreat X. X is half the number of cards in their hand (rounded up)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505033",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1UskQXsbHFpfZx28Qykjo1PgZ8qN8_ypZ&export=download&confirm=t",
+        "sha256": "5c67e12c23989ea7283df50cd406753a843265d60de1aa478d8c2b8f39eb091d"
+      },
+      "lines": [
+        "Setup: Search your collection for the Angmar Orcs encounter set (from The Lost Realm or Angmar Awakened Campaign Expansion). Remove Orc Ambush from it. Shuffle the remaining cards together to create the Wave 2 deck. Set this card aside, then flip it over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505033",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1P3765yTXtxxLYHuutXyGFwzk6nozcHfJ&export=download&confirm=t",
+        "sha256": "fb2949b3d236b76417813e1022c7b38a097d522ec75f696c505708e558943134"
+      },
+      "lines": [
+        "X is 6 plus 4 Per Player.",
+        "Forced: After a player declares a hero as a defender against an Orc enemy, that player must either retreat 2 or that enemy gets +2 Attack for that attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505034",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1E-Bw7rhuyYtq2a1fMwnG_ptd9HuGjKqA&export=download&confirm=t",
+        "sha256": "dce42110f91c6d7c8c66cc98f1bfa996916e216ee33e7f8dab62b7f70f5d97cf"
+      },
+      "lines": [
+        "Setup: Search your collection for the Cursed Dead encounter set (from The Lost Realm or Angmar Awakened Campaign Expansion). Remove Seal the Tomb from it. Shuffle the remaining cards together to create the Wave 2 deck. Set this card aside, then flip it over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505034",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1YTwWeTtz-8rbKtXivwKsf5cC-L0rzTrT&export=download&confirm=t",
+        "sha256": "cade8008e8eddbb3a94c03ee25b3e0c4e24cde07067a27cf8baea91da863a8a2"
+      },
+      "lines": [
+        "X is 6 plus 4 Per Player.",
+        "Forced: After an Undead enemy engages a player, that player must either exhaust a character with 2 or more Willpower or retreat 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505035",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Pi14MmDu6sFWJL6fSpHzN49JAkTlqkcf&export=download&confirm=t",
+        "sha256": "1781f08b67f48c28fe87ce22066602ae18041ebf9b58a7a5be58cc774b5390e0"
+      },
+      "lines": [
+        "Setup: Search your collection for the Corsair Raiders encounter set (from The Grey Havens or The Dream-chaser Campaign Expansion). Shuffle it to create the Wave 2 deck. Search your collection for Captain Sahír from The Stormcaller Elite encounter set and set him aside. Set this card aside, then flip it over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505035",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1aWwKZr_huWEwAqUQcQA3zPfySWMtOUrS&export=download&confirm=t",
+        "sha256": "06d6155e9d00c026e63ad532341bba0688b3dd19e40853ae8a6b795bd230785a"
+      },
+      "lines": [
+        "When Revealed: Put Captain Sahír into play, enemy side faceup, and attach Raider Commander to him. Counts as a Title attachment with the text: \"Captain Sahír gains the Wave 2 and Commander traits, and gets +4 Per Player hit points. Forced: After any amount of resources is placed on an enemy engaged with a player, that player retreats by the same amount. Forced: When Captain Sahír is destroyed, remove Raider Commander from the game.\""
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505036",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1AMZLhY3ImdhYSRmvft5U8fhqbFw1fJz3&export=download&confirm=t",
+        "sha256": "e76e348ee8f48a72d45c15dc26a16a633dd4ebf0dd98b7bff4e1006d35bb9d12"
+      },
+      "lines": [
+        "Setup: Search your collection for the Drowned Dead encounter set (from The Grey Havens or The Dream-chaser Campaign Expansion). Remove 1 copy of Curse of the Downfallen from it. Shuffle the remaining cards together to create the Wave 2 deck. Set this card aside, then flip it over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505036",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1IqRDVQFh2nH1cYlpeljR1G5sEZs49R3v&export=download&confirm=t",
+        "sha256": "7a1bbcfe25dc92a536104cec12da36c5295149ea0b8a4077cc0b32430f8ecf9e"
+      },
+      "lines": [
+        "X is 6 plus 4 Per Player.",
+        "Forced: After a player plays an ally with a printed cost of 2 or less, that player retreats 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505037",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1_hdlq5RqL0vxMbM-ora621G2Id3DVuwj&export=download&confirm=t",
+        "sha256": "fe74142026fe7b64886ac16b9cc33644497b784e768116b491d63bbd4e1783b3"
+      },
+      "lines": [
+        "Setup: Search your collection for the Easterling Raiders encounter set (from A Shadow in the East). Remove Warriors of the East from it. Shuffle the remaining cards together to create the Wave 2 deck. Set this card aside, then flip it over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505037",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1e0lPrexIBILWGMN_EMkDTf2Mu4vLtZrb&export=download&confirm=t",
+        "sha256": "7711da4a82c6fd51e26ce60f4a52c85f59ba1c1361e1ba2259b4c5da7668cad6"
+      },
+      "lines": [
+        "X is 6 plus 4 Per Player.",
+        "Archery 1 Per Player.",
+        "Forced: After assigning damage from the archery keyword, each player retreats X. X is the amount of damage that player assigned to characters they control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505038",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1phUXVJRzN_1-RILpbA7G6L3nxwLvZNTj&export=download&confirm=t",
+        "sha256": "2e92b32e7164e680024396410e28a7cbecef40554db385e6d6c5da96df6bed24"
+      },
+      "lines": [
+        "Setup: Search your collection for The Nazgûl encounter set (from The Black Riders or The Fellowship of the Ring). Remove 2x Power in their Terror from it. Set The Witch-king aside. Shuffle the remaining cards together to create the Wave 2 deck. Set this card aside, then flip it over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505038",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Nsom6nAPHK7FAfasYMuZyw_GfxXSqf1A&export=download&confirm=t",
+        "sha256": "4e7deb0b74610d1c870e64a261d1c1a74f1857104385b54f25227e30327602ab"
+      },
+      "lines": [
+        "When Revealed: Exhaust The One Ring. Add The Witch-king to the staging area and attach Steel Crown to it. Counts as an attachment with the text: \"The Witch-king gains the Wave 2 and Commander traits and gets +3 Per Player hit points. The One Ring cannot ready. Forced: When The Witch-king is destroyed, add it to the victory display and remove Steel Crown from the game.\""
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505039",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1zlTLlJcXMCgeP3MHiT0f077WweYr0ZLb&export=download&confirm=t",
+        "sha256": "f34008db4e165f91e65cbda5c79a244d05f17639d2e13c147bfd85dbe50c1488"
+      },
+      "lines": [
+        "Setup: Search your collection for 4x Soldier of Isengard, 3x Isengard Uruk, and 3x Uruk-hai Fighter (from The Treason of Saruman or The Two Towers). Shuffle them together to create the Wave 2 deck. Search your collection for Uglúk from The Uruk-hai encounter set and set him aside. Set this card aside, then flip it over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505039",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Q4K7H4lGcUsRhOQYxiI7dyVefZtE0qmx&export=download&confirm=t",
+        "sha256": "be06c1c4705f4cf238166a9beb20818444cc7684bd3d81974aa18c3f793d72f4"
+      },
+      "lines": [
+        "When Revealed: Put Uglúk into play engaged with the first player and attach Uruk-hai Commander to him. Counts as a Title attachment with the text: \"Uglúk gains the Wave 2 and Commander traits and gets +3 Per Player hit points. Action: Any player may retreat X to give an enemy engaged with them –X toughness until the end of the phase. Forced: When Uglúk is destroyed, remove Uruk-hai Commander from the game.\""
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505040",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1MK1n0zZfVerw8HSSJA-9JNgQNlsUtCdE&export=download&confirm=t",
+        "sha256": "dfff02cf9ad830a2419c0dcd9787f204abae3381c39da1f3ae0f57e03bd977e4"
+      },
+      "lines": [
+        "Setup: Search your collection for the 8 enemy cards in the Orc-host encounter set (from Children of Eorl). Set Orc Battalion aside. Shuffle the remaining 7 cards together to create the Wave 2 deck. Place Orc Battalion on the bottom of the Wave 2 deck (so that it will only be revealed in a 4 player game). Set this card aside, then flip it over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505040",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1fPRZnARQvhB8ry7s3uQssAEqvRWxjmb2&export=download&confirm=t",
+        "sha256": "bdf36e9713c7d8dd7a86c2e7e5b7b0083b1abc4d5447cef6059e33db9da7ef1e"
+      },
+      "lines": [
+        "X is 6 plus 4 Per Player.",
+        "Forced: After a player raises their threat by any amount, they retreat by the same amount."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505041",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1TBQD2tFLyUMrEsp1SMirR4m_F5D5nS23&export=download&confirm=t",
+        "sha256": "061e300582cd16229084d872415d19a55ce333b4dadafddb3afccaa37014a0e9"
+      },
+      "lines": [
+        "Setup: Search your collection for the Wolves encounter set (from The Shire's Reckoning). Set Great Wolf aside. Shuffle the remaining cards together to create the Wave 2 deck. Set this card aside, then flip it over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505041",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=19a_7wtklphEyMkkBK4iMc1QDRHafS172&export=download&confirm=t",
+        "sha256": "bdc3cc6b33964b7222a5222130759ad666fce782c149fde2729e687899ffda27"
+      },
+      "lines": [
+        "When Revealed: Put Great Wolf into play engaged with the first player and attach Darkling Dour-wolf to it. Counts as a Title attachment with the text: \"Great Wolf gains the Wave 2 and Commander traits and gets +4 Per Player hit points. Forced: When Great Wolf is destroyed, add it to the victory display and remove Darkling Dour-wolf from the game.\""
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505042",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZTFEi3VjI-qPCuk8swKx_lyia79POQz6&export=download&confirm=t",
+        "sha256": "304d07f722897f6269ceda70482e2959b70244d1d564f3c2f264705ce4d33e60"
+      },
+      "lines": [
+        "Setup: Search your collection for the Ruffians encounter set (from The Shire's Reckoning). Remove Ruffians on the Rise from it. Shuffle the remaining cards together to create the Wave 2 deck. Set this card aside, then flip it over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505042",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1AjcNW3erxxYsqxxtzyQUJ2IFo5JXnFyg&export=download&confirm=t",
+        "sha256": "577fd543a70cc24713864b274e8cfb633b1a959c946820788bfee72b894a08e4"
+      },
+      "lines": [
+        "X is 6 plus 4 Per Player. A player cannot optionally engage a Brigand enemy unless they have an active location.",
+        "Forced: After you engage a Brigand enemy, either retreat 2 or give your active location +2 Threat until the end of the round."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505043",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1R3NiL9u6piAOXvkh92BHclIGWBl-FRKH&export=download&confirm=t",
+        "sha256": "cd3cb8913c942e2ed90e7f791ad34d55d27a125eecbd94315e31d754ed562cb0"
+      },
+      "lines": [
+        "Setup: Set aside Sauron from The Mirror of Galadriel - Sauron encounter set. Shuffle the remaining cards of that encounter set together to create the Villain deck. Flip this card over and add it to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505043",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1TWBMzl0yCRn1R_5oitBuRACTYGd1MHTx&export=download&confirm=t",
+        "sha256": "cb5e5246f062892f929b47e21e3b0779875aad38f34f198d3f2bbc459ee7a693"
+      },
+      "lines": [
+        "Forced: After The One Ring exhausts, add 1 Threat token to The Dark Lord Beckons.",
+        "Give Me the Ring (trigger only when instructed): The Ring-lord gains turncoat until the end of the game. Attach The One Ring to Sauron, Claimed side faceup."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505044",
+      "side": "A",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1qK8D6S0ahRVLm31qiaNtd1OOz9MbHW8C&export=download&confirm=t",
+        "sha256": "caa12d8fff06dee1c1c7d670ec0e19333d371e601abb52df8240760606326dee"
+      },
+      "lines": [
+        "Immune to non-Master player card effects.",
+        "Attached hero is the Ring-lord, and its controller is the Ring-lord player.",
+        "Response: After The One Ring attaches to a hero, choose a numerical value in that hero's text box (not its attributes). It is considered to be double that value while The One Ring is attached.",
+        "If The One Ring leaves play, the players lose the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "505044",
+      "side": "B",
+      "printing": "The Mirror of Galadriel",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1SZTbqej9UPSRGTBBr4OhjD1HBjif9h9O&export=download&confirm=t",
+        "sha256": "42275cd45594725956917c0e6469b9ca7da628d4efe9590202bbdec18d9b8944"
+      },
+      "lines": [
+        "Attached enemy gains formidable.",
+        "Each character attacking the attached enemy cannot gain more than 5 Attack from a single card effect.",
+        "Forced: After attached enemy attacks you, retreat X. X is the amount of excess damage dealt by its attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506063",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=15rZplJa5uJfIdrbc83gZgiD-ExlhkMhn&export=download&confirm=t",
+        "sha256": "bd6ad6fbb96e8cb0a7ffa0accc445887e91e33ede0cbc03e0fe962336669d4db"
+      },
+      "lines": [
+        "Tookish Defenders gets +2 Attack and +2 Defense while you are engaged with an enemy with an engagement cost higher than your threat.",
+        "Response: After you exhaust Tookish Defenders, remove 1 progress from your active location."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506064",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=14GS242fPL9Q6t1CrnCvYn_L2OOEQtoPA&export=download&confirm=t",
+        "sha256": "996addcadb4d3c2a08d2f069d0803693d220ef5f5e17e4489698abc8739da23e"
+      },
+      "lines": [
+        "Attach to a hero.",
+        "Action: Add Fireworks to the victory display to choose a player. Discard all shadow cards dealt to all enemies engaged with that player."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506065",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1loZgXuoL-K2R-edN-PQcRMdSiBh5FZ5G&export=download&confirm=t",
+        "sha256": "e1dd625cef52a5357f1a615347059365312e3ad73dcd7c3f6382712e4113841b"
+      },
+      "lines": [
+        "Attach to your play area.",
+        "Response: When Supplies from Bree enters play, place 5 resource tokens on it.",
+        "Action: Remove 1 resource token from Supplies from Bree to heal 1 damage from a character. If there are no resource tokens on Supplies from Bree, add it to the victory display."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506066",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Nk7zYyp0AECbWo6DMtyr0T565Ur1rDKH&export=download&confirm=t",
+        "sha256": "99b50104f7d61bbd982edce7074aeeb82c9c25397a45db9b2056e945cd44a8f6"
+      },
+      "lines": [
+        "Each enemy in play gets +5 engagement cost.",
+        "Response: When you engage a non-unique enemy with an engagement cost higher than your threat, exhaust Paladin Took II. Then, that enemy cannot attack you this round."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506067",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Xr-fg1i-CGSfmGkIKCuwD3SL5coVYC2H&export=download&confirm=t",
+        "sha256": "3a67024f4f9167f4fcd238f10f46ca824a77b0a2168d874d422a66efeb3cf3a6"
+      },
+      "lines": [
+        "Attach to a hero. Limit 1 per player.",
+        "Response: Add Organized Defense to the victory display to cancel X progress just placed on the main quest. X is the number of boons you have earned."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
     }
   ]
 }
