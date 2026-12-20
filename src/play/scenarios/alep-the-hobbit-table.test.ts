@@ -1,0 +1,105 @@
+// Rules: alep.the-hobbit-boons-area, alep.the-hobbit-letter-b, alep.the-hobbit-stages, alep.faq-the-hobbit-riddles-examples (data/rules/entries.json); ledger lines 503001:A:1, 503003:A:1, 503004:A:1, 503005:A:1, 503006:B:3, 503024:A:1 (docs/scenarios/alep-standalone-scenarios/alep-the-hobbit.md, Table). The table of The Hobbit: the boons area at the staging row's end, the Boons, Piles and Riddles dials, the Riddle deck pile and the poison and barrel pill.
+import { beforeAll, describe, expect, it } from "vitest";
+
+import { hobbitStart, hobbitWorld } from "../../../test/scenarios/alep-the-hobbit/game.ts";
+import { fight, send, start, tableFromLayout } from "../../../test/harness/scene-kit.ts";
+import { startScenario } from "../../rules/engine/reduce.ts";
+import type { ScenarioState } from "../../rules/core/state.ts";
+import type { ReduceContext } from "../../rules/interpret/interpret.ts";
+import { stageNumber } from "../../rules/families/alep-standalone/hobbit/piles.ts";
+import { hobbitMark } from "../cards/alep/hobbit-mark.ts";
+import { hobbitDials } from "../readouts/standalone-scenarios/hobbit.ts";
+import { pileIds, secondPilesOf } from "../store/pile-ids.ts";
+import { zoneIds } from "../store/selectors.ts";
+
+let ctx: ReduceContext;
+let planned: ScenarioState;
+const nameOf = (code: string): string => ctx.cards.get(code)?.name ?? code;
+
+beforeAll(async () => {
+  const world = await hobbitWorld("strong");
+  ctx = world.ctx;
+  const kept = send(start(startScenario(hobbitStart(1, 1, "Normal"), ctx)), { type: "Keep" }, ctx).state;
+  planned = fight({ ctx }, { state: kept, steps: [] }, (state) => stageNumber(state) >= 2).state;
+});
+
+describe("The Hobbit's boons area (503001:A:1, 503001:B:1)", () => {
+  it("draws the boons at the staging row's end and reads B on the Boons dial against the 10 that unlock Master Burglar", () => {
+    const lucky = Object.values(planned.cards).find((card) => card.code === "503008")!;
+    expect(lucky.zone).toBe("boonsArea");
+    const staging = zoneIds(planned, "staging", 0);
+    expect(staging.at(-1)).toBe(lucky.id);
+    const dial = hobbitDials(planned, ctx, nameOf).find((one) => one.id === "hobbit-boons")!;
+    expect(dial).toMatchObject({ value: 1, limit: 10, goal: true, label: "Boons" });
+    expect(dial.lists?.[0]?.lines).toEqual(["Lucky Number"]);
+    expect(dial.note).toContain("B is 1");
+    expect(dial.note).toContain("Master Burglar");
+  });
+
+  it("says a boon is exhausted in its list", () => {
+    const lucky = Object.values(planned.cards).find((card) => card.code === "503008")!;
+    const spent = { ...planned, cards: { ...planned.cards, [lucky.id]: { ...lucky, exhausted: true } } };
+    expect(hobbitDials(spent, ctx, nameOf).find((one) => one.id === "hobbit-boons")?.lists?.[0]?.lines).toEqual(["Lucky Number (exhausted)"]);
+  });
+});
+
+describe("The Hobbit's stage piles (503001:A:1, 503024:A:1)", () => {
+  it("counts the cards left in each pile on the Piles dial and says which pile the players take next", () => {
+    const dial = hobbitDials(planned, ctx, nameOf).find((one) => one.id === "hobbit-piles")!;
+    const total = ["stage3Pile", "stage4Pile", "stage5Pile", "stage6Pile"].reduce((sum, zone) => sum + (planned.piles?.[zone as "stage3Pile"]?.length ?? 0), 0);
+    expect(dial.value).toBe(total);
+    expect(dial.lists?.[0]?.lines).toContain("Stage 5: 1 card");
+    expect(dial.note).toContain("Stage 3 pile");
+    expect(dial.said).toContain("Stage 5: 1 card");
+  });
+});
+
+describe("The Hobbit's Riddle deck and its dial (503003:A:1, 503003:A:2, 503041:A:1)", () => {
+  const withDeck = (): ScenarioState => {
+    const id = Object.values(planned.cards).find((card) => card.code === "503028")!.id;
+    return { ...planned, piles: { ...planned.piles, riddleDeck: [id] } };
+  };
+
+  it("draws the Riddle deck as the second slot's pile while the Riddle Deck exists and not otherwise", () => {
+    expect(secondPilesOf(planned)).toEqual([]);
+    const deck = withDeck();
+    expect(secondPilesOf(deck)).toEqual(["riddleDeck"]);
+    expect(pileIds(deck, "riddleDeck", 0)).toHaveLength(1);
+    expect(hobbitDials(planned, ctx, nameOf).some((one) => one.id === "hobbit-riddles")).toBe(false);
+  });
+
+  it("reads the Riddle cards won against the 5 that earn He that Walks Unseen, and says the letters a riddle still lacks", () => {
+    const deck = { ...withDeck(), hobbit: { ...planned.hobbit!, riddle: { title: "Mountain", letters: "mount" } } };
+    const dial = hobbitDials(deck, ctx, nameOf).find((one) => one.id === "hobbit-riddles")!;
+    expect(dial).toMatchObject({ value: 0, limit: 5, goal: true });
+    expect(dial.warn).toBeUndefined();
+    expect(dial.note).toContain("1 left in the Riddle Deck");
+    expect(dial.note).toContain('Spelling "Mountain"');
+    expect(dial.note).toContain("lack 3 letters");
+  });
+
+  it("warns critically when the deck is empty with 2 or fewer Riddle cards won", () => {
+    const empty = { ...planned, piles: { ...planned.piles, riddleDeck: [] } };
+    expect(hobbitDials(empty, ctx, nameOf).find((one) => one.id === "hobbit-riddles")?.warn).toMatchObject({ level: "critical" });
+  });
+});
+
+describe("The Hobbit's poison and barrel tokens (503004:A:1, 503005:A:1)", () => {
+  it("shows the tokens on a card as a pill, threat red when one more poison takes the last hit point", () => {
+    const hero = Object.values(planned.cards).find((card) => card.zone === "heroes" && card.code !== "503007")!;
+    const health = ctx.cards.get(hero.code)?.health ?? 0;
+    const poisoned = { ...planned, hobbit: { ...planned.hobbit!, poison: { [hero.id]: 1 }, barrels: { [hero.id]: 2 } } };
+    expect(hobbitMark(poisoned, ctx, hero.id)).toMatchObject({ text: "1 poison · 2 barrels", loses: health > 0 && 2 >= health });
+    const deadly = { ...planned, hobbit: { ...planned.hobbit!, poison: { [hero.id]: Math.max(1, health - 1) }, barrels: {} } };
+    expect(hobbitMark(deadly, ctx, hero.id)?.loses).toBe(true);
+    expect(hobbitMark(planned, ctx, hero.id)).toBeNull();
+  });
+});
+
+describe("The Hobbit's table in any other scenario", () => {
+  it("has no dial, no boon and no pill", () => {
+    const other = tableFromLayout("the-old-forest", { staging: ["f0"] });
+    expect(hobbitDials(other.state, other.ctx, (code) => code)).toEqual([]);
+    expect(zoneIds(other.state, "staging", 0)).toHaveLength(1);
+  });
+});
