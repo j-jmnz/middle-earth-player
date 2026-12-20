@@ -13,7 +13,7 @@ const cycle = loadCampaign("alep-standalone-scenarios");
 const hobbit = loadAnyScenario("alep-the-hobbit");
 
 // Test helper. A whole standalone game of The Hobbit played by the auto-player, true solo or two-handed. The heroes are big numbers (or too small to quest, or too brittle to survive an attack) and the decks free
-// events, so the outcome depends on the engine, the seed and the encounter deck, not on player card play. There is no campaign: no checklist, no log, no earlier part, no Resolution. TODO: say how the players travel, engage and answer the choices this scenario asks.
+// events, so the outcome depends on the engine, the seed and the encounter deck, not on player card play. There is no campaign: no checklist, no log, no earlier part, no Resolution. The policy: every character but the last hero quests (that hero and Bilbo Baggins stay ready for Crazy Cob and the attacks), the players travel to the location with the fewest quest points, engage one enemy, nobody defends unless forced, and Bilbo is never the defender, the archery target, an attacker or a barrel-less hero while another character can be.
 export const HOBBIT_POLICY: PolicyOptions = { scout: "", prefer: "", protect: "", play: true, act: false };
 // "strong": big-number heroes that win; "weak": heroes too small to quest, so the players lose on threat; "brittle": strong questers that die to an attack.
 export type HobbitDecks = "strong" | "weak" | "brittle";
@@ -25,15 +25,14 @@ export const hobbitLoadout = (seatCount: 1 | 2): LoadoutSeat[] => {
 };
 
 // The goldens' world and the start of a game: the seeded game's parts every scenario shares (test/harness/game-kit.ts).
-// The stand-in heroes carry a title that holds every Riddle title's letters, so one of them spells any riddle (Riddles in the Dark, 503041:A:1) and the players pay no threat for it.
+// The stand-in heroes have plain titles of their own ("Stand-in q1"), so a Riddle in the Dark (503041:A:1) is spelled with the letters the heroes' titles and the allies' share: a win comes from the engine's rules and the policy's answers, not from a hero titled to make every riddle free.
 // A free ally the decks hold: the players put it into play at once, so they have characters beside the heroes to attack with and to take the exhausting shadows.
 export const ALLY = "qa";
-export const SPELLER = "Mountain Wind Dark Fish Time Teeth Eggses";
 export async function hobbitWorld(decks: HobbitDecks = "strong") {
   const world = await game.world(decks);
   for (const code of ["q1", "q2", "q3", "q4", "q5", "q6"]) {
     const card = world.cards.get(code);
-    if (card) world.cards.set(code, { ...card, name: SPELLER });
+    if (card) world.cards.set(code, { ...card, name: "Stand-in " + code });
   }
   world.cards.set(ALLY, definePrinted({ code: ALLY, name: "Stand-in Ally", type: "ally", sphere: "neutral", cost: 0, willpower: 2, attack: 12, defense: 3, health: 100 }));
   return world;
@@ -98,7 +97,6 @@ const riddleSpelling = (): Rule => (state, ctx, memory) => {
 //   engageUpTo(most, options)  the optional engagement step: engage the enemy of the lowest `rank` (`allow` permits) while engaged with fewer than `most`
 //   triggerActions(effectIds, oncePerRound)  an Action or Response of the records named, each time (or once a round) the engine offers it and the seat can pay
 //   passCommitWhile(when)  the quest commit: pass without committing while `when` holds
-// TODO: the scenario's own answers (where the players travel, who defends, which locations they explore) go in the list, before the auto-player's.
 // The answers of the stages' Choose windows by option id: milling keeps every character in play, "skip" declines the optional objectives (Without a Hat, Two by Two).
 const WANTED = ["mill", "skip", "doomed", "attack", "damage"];
 
@@ -143,6 +141,14 @@ const exhaustBilbo = (): Rule => (state) => {
   return bilbo ? { type: "Choose", optionId: bilbo } : null;
 };
 
+// Crazy Cob's tie (503052:A:1, erratum): with no poison on anyone every ready character ties and the first player chooses; never Bilbo Baggins (he would leave play and the players lose) when another ties.
+const cobSparesBilbo = (): Rule => (state) => {
+  const top = state.stack.at(-1);
+  if (state.window?.kind !== "choose" || top == null || state.cards[top.cardId ?? ""]?.code !== "503052") return null;
+  const other = state.window.options.find((id) => state.cards[id] != null && !isBilbo(state, id));
+  return other ? { type: "Choose", optionId: other } : null;
+};
+
 // The end-of-round cost of the last stage (503006:B:2): a hero is given up while two stay (the players keep their threat down), then threat.
 const giveUpHero = (): Rule => (state) => {
   if (state.window?.kind !== "choose" || !state.window.options.includes("threat") || !state.window.options.includes("hero")) return null;
@@ -150,7 +156,7 @@ const giveUpHero = (): Rule => (state) => {
   return { type: "Choose", optionId: heroes.length > 2 ? "hero" : "threat" };
 };
 
-const rules = (policy: HobbitPolicy): Policy => [riddleAction(policy.riddles), riddleSpelling(), exhaustBilbo(), giveUpHero(), barrels(), chooseOption((_state, options) => WANTED.find((option) => options.includes(option)), policy.choose), commitAllBut(0, isBilbo), travelFewestQuestPoints(), engageUpTo(1, { rank: rankEnemy }), defend(), archeryLeastDamaged(isBilbo), attackEach({ once: true, may: (state, id) => !isBilbo(state, id), rank: (state, enemyId) => rankEnemy(state, enemyId) })];
+const rules = (policy: HobbitPolicy): Policy => [riddleAction(policy.riddles), riddleSpelling(), exhaustBilbo(), cobSparesBilbo(), giveUpHero(), barrels(), chooseOption((_state, options) => WANTED.find((option) => options.includes(option)), policy.choose), commitAllBut(1, isBilbo), travelFewestQuestPoints(), engageUpTo(1, { rank: rankEnemy }), defend(), archeryLeastDamaged(isBilbo), attackEach({ once: true, may: (state, id) => !isBilbo(state, id), rank: (state, enemyId) => rankEnemy(state, enemyId) })];
 
 // Every intent is one the reducer listed.
 export function hobbitIntent(state: ScenarioState, ctx: ReduceContext, memory: Set<string>, policy: HobbitPolicy = DEFAULT_POLICY): PlayerIntent {
@@ -162,14 +168,21 @@ export type HobbitGame = PlayedGame;
 // The goldens (src/campaign/scenarios/alep-the-hobbit/golden.test.ts). A standalone game has no earlier parts, Upgraded sides or Mode card.
 export type HobbitGolden = { name: string; seatCount: 1 | 2; seed: number; difficulty: Difficulty; decks: HobbitDecks; outcome: "won" | "lost"; policy?: Partial<HobbitPolicy>; lossReason?: string };
 
-// TODO: the games to pin (at most 3000 intents in all, .claude/rules/code-standards.md, Test cost), a few wins (true solo and two-handed, Normal and Nightmare) and a few losses (each way the scenario can be lost), each on a fixed seed.
-export const HOBBIT_GOLDENS: readonly HobbitGolden[] = [];
+// Wins: true solo and two-handed (the stand-in heroes win every stage on seeds 7 and 1). Losses, one for each way the game is lost that a fixed seed reaches cheaply: fewer than 3 Riddle cards at the end of the first planning phase
+// (the policy attempts no riddle), threat 50 (heroes too small to quest, true solo), every hero destroyed (brittle heroes) and Bilbo Baggins leaving play (small heroes, two-handed).
+export const HOBBIT_GOLDENS: readonly HobbitGolden[] = [
+  { name: "solo win", seatCount: 1, seed: 7, difficulty: "Normal", decks: "strong", outcome: "won" },
+  { name: "two-handed win", seatCount: 2, seed: 1, difficulty: "Normal", decks: "strong", outcome: "won" },
+  { name: "solo loss: Riddles", seatCount: 1, seed: 3, difficulty: "Normal", decks: "strong", outcome: "lost", policy: { riddles: 0 }, lossReason: "Fewer than 3 Riddle cards" },
+  { name: "solo loss: threat 50", seatCount: 1, seed: 1, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain" },
+  { name: "solo loss: every hero destroyed", seatCount: 1, seed: 1, difficulty: "Normal", decks: "brittle", outcome: "lost", lossReason: "No seats remain" },
+  { name: "two-handed loss: Bilbo Baggins left play", seatCount: 2, seed: 1, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "Bilbo Baggins left play" },
+];
 
 const game = standaloneGame<HobbitDecks, HobbitPolicy>({
   campaign: cycle,
   scenario: hobbit,
   stats: { ...HERO_STATS, strong: { ...HERO_STATS.strong, threat: 1, health: 1000 } },
-  // TODO: the cards a game loads besides the scenario's piles and its Nightmare deck.
   codes: [...hobbit.cards.map((card) => card.code)],
   intent: hobbitIntent,
   policy: DEFAULT_POLICY,
