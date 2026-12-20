@@ -7,6 +7,8 @@ import { startScenario } from "../../rules/engine/reduce.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
 import type { ReduceContext } from "../../rules/interpret/interpret.ts";
 import { stageNumber } from "../../rules/families/alep-standalone/hobbit/piles.ts";
+import { setPoison } from "../../rules/families/alep-standalone/hobbit/poison.ts";
+import { updateCard } from "../../rules/core/state.ts";
 import { hobbitMark } from "../cards/alep/hobbit-mark.ts";
 import { hobbitDials } from "../readouts/standalone-scenarios/hobbit.ts";
 import { pileIds, secondPilesOf } from "../store/pile-ids.ts";
@@ -88,10 +90,15 @@ describe("The Hobbit's poison and barrel tokens (503004:A:1, 503005:A:1)", () =>
   it("shows the tokens on a card as a pill, threat red when one more poison takes the last hit point", () => {
     const hero = Object.values(planned.cards).find((card) => card.zone === "heroes" && card.code !== "503007")!;
     const health = ctx.cards.get(hero.code)?.health ?? 0;
-    const poisoned = { ...planned, hobbit: { ...planned.hobbit!, poison: { [hero.id]: 1 }, barrels: { [hero.id]: 2 } } };
+    const withBarrels = (state: typeof planned) => ({ ...state, hobbit: { ...state.hobbit!, barrels: { [hero.id]: 2 } } });
+    const poisoned = withBarrels(setPoison(planned, hero.id, 1));
     expect(hobbitMark(poisoned, ctx, hero.id)).toMatchObject({ text: "1 poison · 2 barrels", loses: health > 0 && 2 >= health });
-    const deadly = { ...planned, hobbit: { ...planned.hobbit!, poison: { [hero.id]: Math.max(1, health - 1) }, barrels: {} } };
+    const deadly = setPoison(planned, hero.id, Math.max(1, health - 1));
     expect(hobbitMark(deadly, ctx, hero.id)?.loses).toBe(true);
+    // The damage counts: 1 poison on a hero with 2 hit points left leaves 1, so one more poison takes the last (needs a hero with more than 2 printed hit points).
+    expect(health).toBeGreaterThan(2);
+    const hurt = updateCard(setPoison(planned, hero.id, 1), hero.id, { damage: Math.max(0, health - 2) });
+    expect(hobbitMark(hurt, ctx, hero.id)?.loses).toBe(true);
     expect(hobbitMark(planned, ctx, hero.id)).toBeNull();
   });
 });
