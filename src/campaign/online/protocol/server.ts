@@ -85,6 +85,8 @@ export const RoomViewSchema = z.strictObject({
   after: z.strictObject({ pick: NextPickSchema.optional(), thanks: z.array(ThanksSchema.nullable()).max(2) }).optional(),
   /** True in a picture for a client that asked with `results=1`, and then always: its presence says the room reads `result`. Absent for any other client. */
   results: z.literal(true).optional(),
+  /** By seat, whether the seat's app reads a deck's `masterBurglar` (`burglar=1`): present only in a picture for a client that asked with `burglar=1`. A client sends the field only while both seats are seated and read it. */
+  burglar: z.array(z.boolean()).max(2).optional(),
 });
 export type RoomView = z.infer<typeof RoomViewSchema>;
 

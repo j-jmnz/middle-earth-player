@@ -12,17 +12,18 @@ export function dropSocket(room: RoomState, socket: string, reason: CloseReason)
   return result(forget(withConnection(room, socket, null), socket), sendTo(socket, { type: "refused", reason }), [{ type: "close", socket, reason }]);
 }
 
-/** What a client asked for on its address (`counts=1`, `phrases=1`, `results=1`; rooms/audience.ts): an old client asks for none. */
+/** What a client asked for on its address (`counts=1`, `phrases=1`, `results=1`, `burglar=1`; rooms/audience.ts): an old client asks for none. */
 export interface Asks {
   counts: boolean;
   phrases: boolean;
   results: boolean;
+  burglar: boolean;
 }
 
-const NO_ASKS: Asks = { counts: false, phrases: false, results: false };
+const NO_ASKS: Asks = { counts: false, phrases: false, results: false, burglar: false };
 
 /** The words a connection keeps from what its client asked, each only when true, so an attachment holds no false flag. */
-const asksOf = (asks: Partial<Asks>): Partial<Asks> => ({ ...(asks.counts ? { counts: true } : {}), ...(asks.phrases ? { phrases: true } : {}), ...(asks.results ? { results: true } : {}) });
+const asksOf = (asks: Partial<Asks>): Partial<Asks> => ({ ...(asks.counts ? { counts: true } : {}), ...(asks.phrases ? { phrases: true } : {}), ...(asks.results ? { results: true } : {}), ...(asks.burglar ? { burglar: true } : {}) });
 
 export function connect(room: RoomState, socket: string, ticket: string, code: string, seed: number | null, now: number, asks: Asks = NO_ASKS): Result {
   const waiting = Object.values(room.connections).filter((other) => other.stage !== "live").length;
@@ -52,14 +53,14 @@ export function onTicket(room: RoomState, socket: string, answer: Redeemed, now:
     return result(dropped.room, dropped.effects, head ? [] : [{ type: "wrongCode", publicId: answer.publicId }]);
   }
   if (answer.room !== head.code) return refuseTicket(room, socket);
-  return place(room, head, socket, answer, answer.purpose === "watch", now, { counts: asked.counts === true, phrases: asked.phrases === true, results: asked.results === true });
+  return place(room, head, socket, answer, answer.purpose === "watch", now, { counts: asked.counts === true, phrases: asked.phrases === true, results: asked.results === true, burglar: asked.burglar === true });
 }
 
 function openRoom(room: RoomState, socket: string, asked: Extract<Connection, { stage: "asked" }>, answer: Extract<Redeemed, { ok: true }>, now: number): Result {
   const spec = asked.open;
   if (!spec || asked.seed === null) return dropSocket(room, socket, "bad_message");
   if (room.head) return refuseTicket(room, socket);
-  const host: SeatRecord = { publicId: answer.publicId, displayName: answer.displayName, ready: false, face: null, world: null, report: null, chat: seatChatOf(answer.chat, null, now), ...(asked.phrases ? { phrases: true } : {}) };
+  const host: SeatRecord = { publicId: answer.publicId, displayName: answer.displayName, ready: false, face: null, world: null, report: null, chat: seatChatOf(answer.chat, null, now), ...(asked.phrases ? { phrases: true } : {}), ...(asked.burglar ? { burglar: true } : {}) };
   const head: Head = {
     code: asked.code,
     seed: asked.seed,
@@ -105,7 +106,7 @@ function joinedFor(room: RoomState, socket: string, connection: LiveConnection, 
 
 /** Gives a joining account its place by the seat list as it is now. A second connection of one account takes over the first. */
 function place(room: RoomState, head: Head, socket: string, answer: Extract<Redeemed, { ok: true }>, watchOnly: boolean, now: number, asks: Asks): Result {
-  const { phrases } = asks;
+  const { phrases, burglar } = asks;
   const known = head.seats.findIndex((record) => record.publicId === answer.publicId);
   // A player who gave the seat away does not sit down again: the seat is the other player's to take.
   if (known >= 0 && head.given === known) return dropSocket(room, socket, "gave");
@@ -123,10 +124,10 @@ function place(room: RoomState, head: Head, socket: string, answer: Extract<Rede
     seat = known as Seat;
     // A seat that comes back takes its chat as the account server says it now: the rules, the ban, the players it blocked.
     const chat = seatChatOf(answer.chat, seats[1 - known]?.publicId ?? null, now);
-    seats = seats.map((record, at) => (at === known ? { ...record, displayName: answer.displayName, chat, phrases } : record));
+    seats = seats.map((record, at) => (at === known ? { ...record, displayName: answer.displayName, chat, phrases, burglar } : record));
   } else if (!watchOnly && head.phase === "lobby" && head.seats.length < 2 && !head.unwatched?.includes(answer.publicId)) {
     seat = 1;
-    seats = [...seats, { publicId: answer.publicId, displayName: answer.displayName, ready: false, face: null, world: null, report: null, chat: seatChatOf(answer.chat, head.seats[0]?.publicId ?? null, now), ...(phrases ? { phrases: true } : {}) }];
+    seats = [...seats, { publicId: answer.publicId, displayName: answer.displayName, ready: false, face: null, world: null, report: null, chat: seatChatOf(answer.chat, head.seats[0]?.publicId ?? null, now), ...(phrases ? { phrases: true } : {}), ...(burglar ? { burglar: true } : {}) }];
   } else if (head.unwatched?.includes(answer.publicId)) {
     // A spectator a seat removed does not come back.
     const refused = dropSocket(state, socket, "unwatched");
@@ -141,8 +142,8 @@ function place(room: RoomState, head: Head, socket: string, answer: Extract<Rede
   const placed = state.head;
   if (!placed) return result(state, effects);
   // A seat that sat down and a spectator who came change the picture the seats read (the seat list, the list of spectators); a seat that came back changes only who is connected.
-  // A seat that came back with another reading of phrases than the seat list holds changes the picture too (`RoomView.talk`).
-  const structural = known < 0 || (head.seats[known]?.phrases === true) !== phrases;
+  // A seat that came back with another reading of phrases than the seat list holds changes the picture too (`RoomView.talk`, `RoomView.burglar`).
+  const structural = known < 0 || (head.seats[known]?.phrases === true) !== phrases || (head.seats[known]?.burglar === true) !== burglar;
   return result(
     state,
     effects,

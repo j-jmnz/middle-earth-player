@@ -49,6 +49,11 @@ export function seatFolded(stored: boolean, state: SeatState): boolean {
   return stored && !state.attention;
 }
 
+/** Whether a waiting room offers Master Burglar: both seats are seated and each one's app reads the deck's `masterBurglar` (`RoomView.burglar`, the `burglar=1` word; docs/architecture.md, Protocol). An older app refuses a deck that holds the field, so the table hides the control and sends none. */
+export function burglarOffered(reads: readonly boolean[] | undefined, seats: number): boolean {
+  return seats === 2 && reads?.length === 2 && reads.every(Boolean);
+}
+
 /** The hero the seat's Master Burglar stays on: the picked hero while the seat still plays it, else null (a hero swap or another deck can take it out of the seat, 503071:A:2). */
 export function keptBurglar(hero: string | null | undefined, heroes: readonly string[]): string | null {
   return hero != null && heroes.includes(hero) ? hero : null;

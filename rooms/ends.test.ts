@@ -121,3 +121,16 @@ describe("RoomView.results", () => {
     expect(h.last(bob, "room")?.room.results).toBeUndefined();
   });
 });
+
+describe("RoomView.burglar (503071:A:2)", () => {
+  it("goes only to a client that asked with `burglar=1`, and says which seats read a deck's masterBurglar", () => {
+    const h = new Harness();
+    const alice = h.client("alice");
+    const bob = h.client("bob");
+    h.connect(alice, { open: SPEC, burglar: true });
+    h.connect(bob);
+    h.say(alice, { type: "ready", ready: false });
+    expect(h.last(alice, "room")?.room.burglar).toEqual([true, false]);
+    expect(h.last(bob, "room")?.room.burglar).toBeUndefined();
+  });
+});

@@ -192,15 +192,15 @@ export class Harness {
     return ticket;
   }
 
-  /** A new socket of `client` is accepted and its first message sent. `open` makes it an open request. `counts: false` is a client built before the count (it asked without `counts=1`); `phrases: true` is a client that reads the fixed phrases (it asked with `phrases=1`); `results: true` one that tells the game's end (`results=1`). */
-  connect(client: Client, options: { open?: OpenSpec; ticket?: string; code?: string; protocol?: number; watch?: boolean; counts?: boolean; phrases?: boolean; results?: boolean } = {}): string {
+  /** A new socket of `client` is accepted and its first message sent. `open` makes it an open request. `counts: false` is a client built before the count (it asked without `counts=1`); `phrases: true` is a client that reads the fixed phrases (it asked with `phrases=1`); `results: true` one that tells the game's end (`results=1`); `burglar: true` one that reads `masterBurglar` (`burglar=1`). */
+  connect(client: Client, options: { open?: OpenSpec; ticket?: string; code?: string; protocol?: number; watch?: boolean; counts?: boolean; phrases?: boolean; results?: boolean; burglar?: boolean } = {}): string {
     this.socketCount += 1;
     const socket = `s${this.socketCount}`;
     client.socket = socket;
     client.closed = null;
     client.phrases = options.phrases === true;
     const ticket = options.ticket ?? this.ticketFor(client, options.open ? "open" : options.watch ? "watch" : "join", options.code ?? CODE);
-    this.feed({ type: "connect", socket, ticket, code: options.code ?? CODE, seed: options.open ? SEED : null, counts: options.counts !== false, phrases: options.phrases === true, results: options.results === true });
+    this.feed({ type: "connect", socket, ticket, code: options.code ?? CODE, seed: options.open ? SEED : null, counts: options.counts !== false, phrases: options.phrases === true, results: options.results === true, burglar: options.burglar === true });
     this.say(client, { type: "hello", protocol: options.protocol ?? PROTOCOL_VERSION, ...(options.open ? { open: options.open } : {}) });
     return socket;
   }

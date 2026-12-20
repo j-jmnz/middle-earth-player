@@ -17,7 +17,7 @@ import { useBriefingDecks } from "../briefing/briefing-decks";
 import { BriefingScreen, expand, ScenarioBanner } from "../briefing/parts";
 import { MasterBurglar } from "../briefing/master-burglar";
 import { SeatPicker } from "../briefing/seat-picker";
-import { keptBurglar } from "../briefing/seat-state";
+import { burglarOffered, keptBurglar } from "../briefing/seat-state";
 import { bookletOf, campaignOfScenario, scenarioName, scenarioOf } from "../data/campaign-data";
 import { useDatabases } from "../data/databases";
 import { fanMadeShown } from "../data/fan-made";
@@ -75,7 +75,9 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
   const savedRaw = decks.savedDecks.find((deck) => deck.id === deckId);
   // The hero this player attaches Master Burglar to (503071:A:2); the deck message carries it to the room.
   const [burglar, setBurglar] = useState<string | null>(null);
-  const burglarHero = keptBurglar(burglar, savedRaw?.heroes ?? []);
+  // Both seats' apps must read the deck field (`RoomView.burglar`); else the control is hidden and the deck carries none.
+  const burglarOn = fanMadeShown() && burglarOffered(room.burglar, room.seats.length);
+  const burglarHero = burglarOn ? keptBurglar(burglar, savedRaw?.heroes ?? []) : null;
   const mine: BriefingSeat = useMemo(() => ({ deckId: savedRaw?.id ?? null, heroes: savedRaw?.heroes ?? [], deck: expand(savedRaw?.cards), side: expand(savedRaw?.side), ...seatMinimum(savedRaw, casual), ...(burglarHero ? { masterBurglar: burglarHero } : {}) }), [savedRaw, casual, burglarHero]);
 
   // The world holds every card a name, a check or the fellowship panel can need: the Ring-bearers, this player's decks, and the heroes, one-player cards and (with Open hands on) listed cards of the faces at the table.
@@ -191,7 +193,7 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
           {rowShown && saved ? (
             <>
               <DeckRow name={saved.name} line={deckLine(spheres, mine.deck.length)} onChange={() => setChanging(true)} />
-              {fanMadeShown() ? <MasterBurglar index={0} choice={{ heroes: masterBurglarHeroes(mine.heroes, world.cards), value: burglarHero, onChange: setBurglar }} nameOf={nameOf} /> : null}
+              {burglarOn ? <MasterBurglar index={0} choice={{ heroes: masterBurglarHeroes(mine.heroes, world.cards), value: burglarHero, onChange: setBurglar }} nameOf={nameOf} /> : null}
               <Label tone="muted" testID="online-ready-note" className="mt-2">
                 {w.onReadyNote}
               </Label>
