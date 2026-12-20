@@ -51,8 +51,9 @@ export function hobbitDials(game: ScenarioState, ctx: ReduceContext, nameOf: (co
     const riddle = game.hobbit.riddle;
     const attempt = riddle ? ` ${attemptWords(riddle.title, missingLetters(riddle.title, riddle.letters))}` : "";
     const note = `${riddlesWords(won, left)}${attempt}`;
+    // A dial that warns is no goal dial: a goal dial never warms (play/chrome/threat-dial.tsx), and the loss at the end of the planning phase must show on the ring. The warning leads the panel too.
     // The Riddles dial leads: the two-handed top bar at 667 wide folds the last dials behind its overflow chevron, and this one decides the game.
-    dials.unshift({ id: "hobbit-riddles", testID: "hobbit-riddles", label: "Riddles", name: "Riddle cards in the victory display", value: won, limit: RIDDLES_WON, goal: true, ...(warn ? { warn } : {}), note, foot: note, lists: [{ heading: "Riddle cards", lines: riddlesLines(won, left) }] });
+    dials.unshift({ id: "hobbit-riddles", testID: "hobbit-riddles", label: "Riddles", name: "Riddle cards in the victory display", value: won, limit: RIDDLES_WON, ...(warn ? { warn } : { goal: true as const }), note, foot: warn ? `${warn.words} ${note}` : note, lists: [{ heading: "Riddle cards", lines: riddlesLines(won, left) }] });
   }
   return dials;
 }

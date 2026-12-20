@@ -13,7 +13,7 @@ export const FOOT_ROW = 4;
 export const STRIP = 15;
 
 /** What the pill's place depends on besides the card: see `underMarkBox`. */
-export type UnderOptions = { counted?: boolean; atEnd?: boolean; strip?: boolean; belowName?: boolean; nameRows?: number; stripRow?: boolean; stripRight?: number | null };
+export type UnderOptions = { counted?: boolean; atEnd?: boolean; strip?: boolean; belowName?: boolean; nameRows?: number; stripRow?: boolean; stripRight?: number | null; startAt?: boolean };
 
 /**
  * `wordWidth` and `countWidth` are the text's width in the badge font ("3 captured" and "3"), `s` the UI scale. A pill that counts captured cards (`counted`) stands one row above the foot row, as the open pick's number does, clear of the engagement cost, the combat number and the
@@ -21,10 +21,11 @@ export type UnderOptions = { counted?: boolean; atEnd?: boolean; strip?: boolean
  * `strip`: the card wears something at its foot, the progress strip (an active location, a quest stage) or the number of a committed character or a defender or attacker (the Willpower or combat pill): a pill with no count lifts one row too, so it never covers "0 / 2" or the number. A card with nothing there keeps its pill where it was.
  * `belowName`, `nameRows`: see `underMarkTop`.
  * `stripRow`, `stripRight`: the card wears the progress strip and a counted pill would stand over the name (`countInStrip`): the count stands in the strip's row instead (`stripCountBox`), left of x `stripRight` when a progress token stands at the right end.
+ * `startAt`: a pill with no count stands at the card's left edge, clear of the sphere glyph at the right of a hero's foot.
  * `atEnd`: the pill of an exhausted character (its sideways footprint) stands at the right end of the card, clear of the name and the stat chip at its left, and keeps to the glyph and count so it stays short.
  */
 export function underMarkBox(rect: Rect, wordWidth: number, countWidth: number, s: number, options: UnderOptions = {}): UnderBox {
-  const { counted = false, atEnd = false, strip = false, belowName = false, nameRows = 2, stripRow = false, stripRight = null } = options;
+  const { counted = false, atEnd = false, strip = false, belowName = false, nameRows = 2, stripRow = false, stripRight = null, startAt = false } = options;
   if (countInStrip(rect.h, s, counted, stripRow, belowName, nameRows)) return stripCountBox(rect, countWidth, s, stripRight);
   const token = TOKEN * s;
   const room = rect.w - 4 * s;
@@ -34,7 +35,7 @@ export function underMarkBox(rect: Rect, wordWidth: number, countWidth: number, 
   // A pill with no count (Havens Burn's "2/5", "1 held") keeps its short text inside the card at the foot, as it always did.
   if (!counted) {
     const width = Math.min(room, words);
-    return { kind: "words", inStrip: false, x: rect.x + (rect.w - width) / 2, y: top, width, height: token };
+    return { kind: "words", inStrip: false, x: startAt ? rect.x + 2 * s : rect.x + (rect.w - width) / 2, y: top, width, height: token };
   }
   const kind = !atEnd && words <= room ? "words" : glyph <= room ? "count" : "number";
   const width = kind === "words" ? words : kind === "count" ? glyph : Math.min(room, countWidth + 10 * s);

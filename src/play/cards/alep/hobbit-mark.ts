@@ -25,5 +25,5 @@ export function hobbitMark(game: ScenarioState, ctx: ReduceContext, cardId: stri
   const left = modifiedStat(game, card, "hitPoints", ctx.cards) - card.damage;
   const parts = [...(poison > 0 ? [`${poison} poison`] : []), ...(barrels > 0 || short ? [plural(barrels, "barrel", "barrels")] : [])];
   const speech = [...(poison > 0 ? [`${poison} poison tokens, each takes 1 hit point`] : []), ...(barrels > 0 || short ? [plural(barrels, "barrel token", "barrel tokens") + (short ? ", too few to stay" : "")] : [])].join(", ");
-  return { text: parts.join(" · "), loses: short || (poison > 0 && (printedOf(ctx.cards, card.code).health ?? 0) > 0 && left <= 1), speech, short: [...(poison > 0 ? [`P${poison}`] : []), ...(barrels > 0 || short ? [`B${barrels}`] : [])].join(" "), clearName: true };
+  return { text: parts.join(" · "), loses: short || (poison > 0 && (printedOf(ctx.cards, card.code).health ?? 0) > 0 && left <= 1), speech, short: [...(poison > 0 ? [`P${poison}`] : []), ...(barrels > 0 || short ? [`B${barrels}`] : [])].join(" "), clearName: true, startAt: true };
 }
