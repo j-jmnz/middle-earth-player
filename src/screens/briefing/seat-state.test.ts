@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { burglarChoice, burglarOffered, keptBurglar, seatFolded, seatState, type SeatStateInput } from "./seat-state";
+import { briefingBurglarOn, burglarChoice, burglarOffered, keptBurglar, seatFolded, seatState, type SeatStateInput } from "./seat-state";
 
 const deck = { id: "d1", heroes: ["h1", "h2", "h3"] };
 const base: SeatStateInput = { seeded: "ready", deck, fallen: [], nameOf: (code) => `Hero ${code}`, readiness: new Map([["d1", { ready: true, text: "" }]]), short: null, missingRingBearer: false };
@@ -52,5 +52,14 @@ describe("a seat's Master Burglar hero (503071:A:2)", () => {
     expect(keptBurglar("h1", ["h1", "h2"])).toBe("h1");
     expect(keptBurglar("h1", ["h9", "h2"])).toBeNull();
     expect(keptBurglar(null, ["h1"])).toBeNull();
+  });
+});
+
+describe("a briefing's Master Burglar at an Online table (503071:A:2)", () => {
+  it("is on only for a local table in a build with fan-made content, so the briefing never sends the field online", () => {
+    expect(briefingBurglarOn(true, false)).toBe(true);
+    expect(briefingBurglarOn(true, true)).toBe(false);
+    expect(briefingBurglarOn(false, false)).toBe(false);
+    expect(burglarChoice(briefingBurglarOn(true, true), ["h1"], "h1", () => {})).toBeUndefined();
   });
 });

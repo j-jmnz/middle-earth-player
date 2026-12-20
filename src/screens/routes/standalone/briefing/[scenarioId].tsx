@@ -21,7 +21,7 @@ import { wordsNow, useWords, type Words } from "../../../../ui/words";
 import { BodyText, Chip, Section, Segmented } from "../../../kit/chrome";
 import { useDatabases } from "../../../data/databases";
 import { fanMadeShown } from "../../../data/fan-made";
-import { burglarChoice } from "../../../briefing/seat-state";
+import { briefingBurglarOn, burglarChoice } from "../../../briefing/seat-state";
 import { dealSeed } from "../../../nav/e2e";
 import { goBack } from "../../../nav/go-back";
 import { routeCode } from "../../../nav/route-code";
@@ -71,14 +71,16 @@ export default function StandaloneBriefing() {
   const { savedDecks, candidates } = briefingDecks;
 
   const casual = useCasualDecks();
+  // Online, the waiting room offers Master Burglar once both apps read it: the briefing sends none.
+  const burglarOn = briefingBurglarOn(fanMadeShown(), online);
   const seats: BriefingSeat[] = useMemo(
     () =>
       Array.from({ length: seatCount }, (_, index) => {
         const deck = savedDecks.find((item) => item.id === picked[index]);
         // The side deck goes with every new deal, empty or not (BriefingSeat).
-        return { deckId: deck?.id ?? null, heroes: deck?.heroes ?? [], deck: expand(deck?.cards), side: expand(deck?.side), ...seatMinimum(deck, casual), ...(burglar[index] ? { masterBurglar: burglar[index] } : {}) };
+        return { deckId: deck?.id ?? null, heroes: deck?.heroes ?? [], deck: expand(deck?.cards), side: expand(deck?.side), ...seatMinimum(deck, casual), ...(burglarOn && burglar[index] ? { masterBurglar: burglar[index] } : {}) };
       }),
-    [seatCount, savedDecks, picked, casual, burglar],
+    [seatCount, savedDecks, picked, casual, burglar, burglarOn],
   );
 
   // The world is built from the scenario and these codes (the Ring-bearers, every saved deck's heroes, the picked decks' cards), as one
@@ -201,7 +203,7 @@ export default function StandaloneBriefing() {
           onPick={(deckId) => pick(index, deckId)}
           onRingBearer={setRingBearer}
           nameOf={nameOf}
-          burglar={burglarChoice(fanMadeShown(), masterBurglarHeroes(seat.heroes, ready.cards), seat.masterBurglar, (hero) => setBurglar((current) => current.map((item, at) => (at === index ? hero : item))))}
+          burglar={burglarChoice(burglarOn, masterBurglarHeroes(seat.heroes, ready.cards), seat.masterBurglar, (hero) => setBurglar((current) => current.map((item, at) => (at === index ? hero : item))))}
         />
       ))}
       {online ? <TableOptionsSection options={tableOptions} onChange={setTableOptions} /> : null}
