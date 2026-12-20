@@ -311,7 +311,7 @@ export type PendingAttack = {
   // The attack is a shadow card's own (Wolf Rider, 01081:A:2), made once the attack it was dealt to ended.
   shadowAttack?: boolean;
   // The defending player must declare the character with the most damage, an exhausted one too, and cannot leave the attack undefended while one can defend (Ravenous Warg, 132059:A:1; families/armies/defender.ts). "willpower": a ready character with the highest Willpower instead (301034:A:1; families/eorl/discard-attack.ts).
-  mustDefend?: true | "willpower";
+  mustDefend?: true | "willpower" | "poison";
   defenderId?: string;
   // The hero an undefended attack lands on.
   heroId?: string;

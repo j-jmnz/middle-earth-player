@@ -6,6 +6,7 @@ import type { Condition, Effect, Instruction, PickSpec } from "../../../catalog/
 const RESOLUTION = { timing: "resolution" } as const;
 export const BILBO = "503007";
 export const ADVENTURE = "503024";
+const LONGING = "503023";
 const PLANNING: Condition = { kind: "phase", is: "Planning" };
 // A revealed card runs every When Revealed record whatever side it shows, so each record of the Adventure objective names its side.
 const SIDE_A: Condition = { kind: "faceUp", side: "A" };
@@ -14,7 +15,133 @@ const RIDDLE_WON = { type: "card", control: "any", from: "victory", trait: "Ridd
 type PerPlayer = Extract<Instruction, { verb: "ForEachPlayer" }>["instructions"][number];
 const ATTEMPT = (type: "character" | "attachment"): PerPlayer => ({ verb: "Each", pick: { type, control: "you", state: "ready" }, upTo: 99, instructions: [{ verb: "Exhaust", target: { kind: "picked" } }, { verb: "NoteRiddled" }] });
 
+const SPIDER = { type: "enemy", control: "any", trait: "Spider" } as const satisfies PickSpec;
+const NOT_BAGGINS = { type: "character", control: "you", exceptSphere: ["baggins"] } as const satisfies PickSpec;
+const SMAUG = { type: "objective", control: "any", names: ["Smaug the Wealthy"] } as const satisfies PickSpec;
+const BOLG = { type: "enemy", control: "any", names: ["Bolg"] } as const satisfies PickSpec;
+const SPIDER_POISON = (trigger: "declaredDefender" | "declaredAttacker", id: string): Effect => ({ id, cardCode: "503004", lines: ["503004:B:2"], timing: "forced", trigger, subject: { type: "character", control: "any" }, condition: { kind: "matches", card: "other", pick: SPIDER }, instructions: [{ verb: "PlacePoison", target: "subject" }] });
+
+// Stages 4 to 6 and the three player-side objects (docs/scenarios/alep-standalone-scenarios/alep-the-hobbit.md, Readings 16 to 20).
+const LATE_STAGE_RECORDS: readonly Effect[] = [
+  // 503004 Leaving the Path. A:1 and B:1 are one constant: the poison tokens take hit points (hobbit/poison.ts). A:2 each player poisons 3 different non-Baggins characters, searches the deck for Old Fat Spider and engages it; a location joins the staging area. B:2 a character that defends against or
+  // attacks a Spider takes a poison token. B:3 Resolution: poison tokens become damage; B at the stage: The Web-cutter with 8 Per Player progress, The Stinging Fly with fewer enemies in play than players.
+  { id: "503004:constant:1", cardCode: "503004", lines: ["503004:A:1", "503004:B:1"], timing: "constant", instructions: [] },
+  {
+    id: "503004:whenRevealed:1",
+    cardCode: "503004",
+    lines: ["503004:A:2"],
+    timing: "whenRevealed",
+    instructions: [
+      { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "Each", pick: NOT_BAGGINS, upTo: 3, rest: [], instructions: [{ verb: "PlacePoison" }] }] },
+      { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "SearchMove", title: "Old Fat Spider", type: "enemy", to: "engaged", deckOnly: true }] },
+      { verb: "ShuffleEncounterDeck" },
+      { verb: "DiscardUntil", type: "location" },
+      { verb: "MoveEncounterCard", card: "picked", to: "staging" },
+    ],
+  },
+  SPIDER_POISON("declaredDefender", "503004:forced:1"),
+  SPIDER_POISON("declaredAttacker", "503004:forced:2"),
+  {
+    id: "503004:resolution:1",
+    cardCode: "503004",
+    lines: ["503004:B:3"],
+    ...RESOLUTION,
+    instructions: [
+      { verb: "ReplacePoisonWithDamage" },
+      { verb: "EarnBoon", code: "503016", when: { kind: "stageProgress", min: 8, perStartedPlayer: true } },
+      { verb: "EarnBoon", code: "503015", when: { kind: "not", condition: { kind: "count", pick: { type: "enemy", control: "any", staging: true }, min: 1, perPlayer: true } } },
+    ],
+  },
+  // 503005 Barrels out of Bond. A:1 each player puts 13 barrel tokens on their player cards; heroes (but Baggins heroes) with fewer than 2 and allies and player attachments with none are discarded; Drowner of Friends if all characters left are unique, Barrel-rider if no restricted attachment is
+  // left; the stage flips. B:1 the Adventure objective and the barrels leave the game and Smaug is revealed. B:2 Resolution: Thror's Golden Cup for 1 resource on Smaug, The Arkenstone too for 4; Smaug leaves the game and the quest advances.
+  {
+    id: "503005:whenRevealed:1",
+    cardCode: "503005",
+    lines: ["503005:A:1"],
+    timing: "whenRevealed",
+    instructions: [
+      { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "DistributeBarrels", amount: 13 }] },
+      { verb: "Each", pick: { type: "card", control: "any", hobbit: "needsBarrels" }, instructions: [{ verb: "Discard", target: { kind: "picked" } }] },
+      { verb: "EarnBoon", code: "503017", when: { kind: "hobbit", is: "allUnique" } },
+      { verb: "EarnBoon", code: "503018", when: { kind: "hobbit", is: "allUnrestricted" } },
+      { verb: "FlipToBack" },
+    ],
+  },
+  { id: "503005:whenRevealed:2", cardCode: "503005", lines: ["503005:B:1"], timing: "whenRevealed", instructions: [{ verb: "RemoveCodeFromGame", code: ADVENTURE }, { verb: "ClearBarrels" }, { verb: "RevealByCode", code: "503057" }] },
+  {
+    id: "503005:resolution:1",
+    cardCode: "503005",
+    lines: ["503005:B:2"],
+    ...RESOLUTION,
+    instructions: [
+      { verb: "Pick", pick: SMAUG },
+      { verb: "EarnBoon", code: "503019", when: { kind: "not", condition: { kind: "less", left: { stat: "resources", of: "picked" }, right: 1 } } },
+      { verb: "EarnBoon", code: "503020", when: { kind: "not", condition: { kind: "less", left: { stat: "resources", of: "picked" }, right: 4 } } },
+      { verb: "RemoveCodeFromGame", code: "503057" },
+      { verb: "AdvanceStage" },
+    ],
+  },
+  // 503006 The Battle of the Five Armies. A:1 resources leave the characters; Bolg and the Stage 3 enemies that went to the Stage 6 pile join the staging area; the Stage 6 objectives are set aside; each player engages 2 different Army enemies of the pile; the Stage 3 and
+  // Stage 6 piles make the encounter deck; the stage flips. B:1 no quest and no travel phase; Bolg is immune to player card effects and stays in the staging area. B:2 each player raises their threat by 5 or discards a hero. B:3 destroying Bolg wins.
+  {
+    id: "503006:whenRevealed:1",
+    cardCode: "503006",
+    lines: ["503006:A:1"],
+    timing: "whenRevealed",
+    instructions: [
+      { verb: "Each", pick: { type: "character", control: "any" }, instructions: [{ verb: "DiscardResources", all: true, target: "picked" }] },
+      { verb: "MoveFromStagePile", stage: 6, to: "staging", code: "503068" },
+      { verb: "MoveFromStagePile", stage: 6, to: "staging", type: "enemy", trait: "Stage 3" },
+      { verb: "MoveFromStagePile", stage: 6, to: "setAside", type: "objective" },
+      { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "SearchStagePile", stage: 6, count: 2, trait: "Army", type: "enemy" }] },
+      { verb: "BuildFinalDeck" },
+      { verb: "FlipToBack" },
+    ],
+  },
+  {
+    id: "503006:constant:1",
+    cardCode: "503006",
+    lines: ["503006:B:1"],
+    timing: "constant",
+    instructions: [
+      { verb: "ModifyStat", stat: "skipQuestPhase", amount: 1, until: "whileSourceInPlay", target: "table" },
+      { verb: "ModifyStat", stat: "skipTravel", amount: 1, until: "whileSourceInPlay", target: "table" },
+      { verb: "ModifyStat", stat: "immuneToPlayerCards", amount: 1, until: "whileSourceInPlay", holders: BOLG },
+      { verb: "ModifyStat", stat: "cannotLeaveStaging", amount: 1, until: "whileSourceInPlay", holders: BOLG },
+    ],
+  },
+  {
+    id: "503006:forced:1",
+    cardCode: "503006",
+    lines: ["503006:B:2"],
+    timing: "forced",
+    trigger: "endOfRound",
+    instructions: [{ verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "Choose", who: "actor", options: [{ id: "threat", instructions: [{ verb: "RaiseThreat", amount: 5, who: "actor" }] }, { id: "hero", requires: { kind: "canPick", pick: { type: "hero", control: "you" } }, instructions: [{ verb: "Pick", pick: { type: "hero", control: "you" } }, { verb: "Discard", target: { kind: "picked" } }] }] }] }],
+  },
+  { id: "503006:triggered:1", cardCode: "503006", lines: ["503006:B:3"], timing: "triggered", trigger: "enemyDestroyed", subject: BOLG, instructions: [{ verb: "WinGame" }] },
+  // 503007 Bilbo Baggins A:2: Action, spend 1 Baggins resource, then each player may draw 1 card.
+  {
+    id: "503007:action:1",
+    cardCode: BILBO,
+    lines: ["503007:A:2"],
+    timing: "action",
+    cost: { kind: "resources", amount: 1, sphere: "baggins" },
+    instructions: [{ verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "Choose", who: "actor", options: [{ id: "draw", instructions: [{ verb: "Draw", amount: 1 }] }, { id: "skip", instructions: [] }] }] }],
+  },
+  // 503021 Without a Hat: no player plays an attachment; at the end of the first round it leaves the game. 503022 Two by Two: no more than 2 cards played in a planning phase.
+  { id: "503021:constant:1", cardCode: "503021", lines: ["503021:A:1"], timing: "constant", instructions: [{ verb: "CannotPlay", pick: { type: "card", control: "you", cardType: "attachment" }, anyPlayer: true }] },
+  { id: "503021:forced:1", cardCode: "503021", lines: ["503021:A:2"], timing: "forced", trigger: "endOfRound", condition: { kind: "round", is: 1 }, instructions: [{ verb: "RemoveFromGame", self: true }] },
+  { id: "503022:constant:1", cardCode: "503022", lines: ["503022:A:1"], timing: "constant", condition: PLANNING, instructions: [{ verb: "LimitPlaysPerPhase", max: 2 }] },
+  // 503023 Longing for Home. A:1 is the settle sweep (hobbit/longing.ts: it attaches itself to the hero with the highest Willpower). A:2 while attached: its host gets -2 Willpower, and after a Title boon is earned it is shuffled into its owner's deck.
+  { id: "503023:constant:1", cardCode: LONGING, lines: ["503023:A:1"], timing: "constant", instructions: [] },
+  { id: "503023:constant:2", cardCode: LONGING, lines: ["503023:A:2"], timing: "constant", condition: { kind: "sourceIn", zone: "attached" }, instructions: [{ verb: "ModifyStat", stat: "willpower", amount: -2, until: "whileSourceInPlay", target: "host" }] },
+  { id: "503023:forced:1", cardCode: LONGING, lines: ["503023:A:2"], timing: "forced", trigger: "titleBoonEarned", condition: { kind: "sourceIn", zone: "attached" }, instructions: [{ verb: "PutOnDeck", position: "shuffle", target: "self" }] },
+  // 503025 Terms: exhausted boons ready at the beginning of each refresh phase (alep.the-hobbit-boons-area).
+  { id: "503025:forced:4", cardCode: "503025", lines: ["503025:A:1"], timing: "forced", trigger: "beginningOfPhase", condition: { kind: "phase", is: "Refresh" }, instructions: [{ verb: "Each", pick: { type: "card", control: "any", state: "exhausted", hobbit: "inBoons" }, instructions: [{ verb: "Ready", target: "picked" }] }] },
+];
+
 export const STAGE_RECORDS: readonly Effect[] = [
+  ...LATE_STAGE_RECORDS,
   // 503001 An Unexpected Party. A:1 the piles are created (the boons area is a zone of the table; Bilbo, the boons, the burdens and the Adventure objective are dealt set aside; Terms is dealt into the staging area). B:1 the first player may add Without a Hat to the staging area to earn
   // Lucky Number. B:2 at the end of the first planning phase the first player takes control of Bilbo and the Adventure objective is revealed (We Must Away advances to stage 2 in that window).
   { id: "503001:setup:1", cardCode: "503001", lines: ["503001:A:1"], timing: "setup", instructions: [{ verb: "CreateStagePiles" }] },

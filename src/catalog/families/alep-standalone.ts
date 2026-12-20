@@ -7,7 +7,7 @@ import type { CatalogFamily } from "../family-manifest.ts";
 import { when } from "../effect-schema-conditions.ts";
 import { verbFlags } from "../verb-flags.ts";
 import { REGION_FLAGS, REGION_TRIGGERS, REGION_VERBS } from "./alep-standalone/regions.ts";
-import { HOBBIT_TRIGGERS, HOBBIT_VERBS } from "./alep-standalone/hobbit.ts";
+import { HOBBIT_FLAGS, HOBBIT_TRIGGERS, HOBBIT_VERBS } from "./alep-standalone/hobbit.ts";
 import { SIEGE_TRIGGERS, SIEGE_VERBS } from "./alep-standalone/siege.ts";
 
 const VERBS = [
@@ -67,6 +67,7 @@ const FLAGS = [
   // On Roused Hobbits (500016:B:1): when it is discarded from the enemy it lies on, that enemy is removed from the game with it (families/alep-standalone/rouse.ts, removeHostWithIt).
   "removesHostWhenLeaves",
   ...REGION_FLAGS,
+  ...HOBBIT_FLAGS,
 ] as const;
 
 export const manifest = { name: "alep-standalone", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

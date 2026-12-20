@@ -11,7 +11,8 @@ export function mustDefendMostDamaged(state: ScenarioState): ScenarioState {
 }
 
 /** Why the attack in progress must be defended by the characters `requiredDefenders` names: the most damaged ones (Ravenous Warg), or the ready ones with the highest Willpower (Sudden Ambush). */
-export function mustDeclareReason(must: true | "willpower"): string {
+export function mustDeclareReason(must: true | "willpower" | "poison"): string {
+  if (must === "poison") return "The defending player must declare the ready character with the most poison tokens";
   return must === "willpower" ? "The defending player must declare a ready character with the highest Willpower" : "The defending player must declare the character with the most damage";
 }
 
@@ -26,6 +27,12 @@ function requiredDefenders(state: ScenarioState, cards: ReadonlyMap<string, Prin
     const ready = ids.filter((id) => state.cards[id]?.exhausted !== true);
     const top = Math.max(0, ...ready.map((id) => modifiedStat(state, state.cards[id]!, "willpower", cards)));
     return ready.filter((id) => modifiedStat(state, state.cards[id]!, "willpower", cards) === top);
+  }
+  // `poison` (Crazy Cob, 503052:A:1): the ready characters with the most poison tokens.
+  if (attack.mustDefend === "poison") {
+    const ready = ids.filter((id) => state.cards[id]?.exhausted !== true);
+    const top = Math.max(0, ...ready.map((id) => state.hobbit?.poison[id] ?? 0));
+    return ready.filter((id) => (state.hobbit?.poison[id] ?? 0) === top);
   }
   const most = Math.max(0, ...ids.map((id) => state.cards[id]?.damage ?? 0));
   return ids.filter((id) => (state.cards[id]?.damage ?? 0) === most);

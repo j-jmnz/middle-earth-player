@@ -46,9 +46,27 @@ export const HOBBIT_VERBS = [
   z.strictObject({ verb: z.literal("PlacePoison"), amount: z.number().int().positive().optional(), target: z.enum(["picked", "subject", "defender"]).optional(), ...when }),
   z.strictObject({ verb: z.literal("RemovePoison"), amount: z.number().int().positive().optional(), ...when }),
   z.strictObject({ verb: z.literal("ReplacePoisonWithDamage"), ...when }),
+  // "Each player distributes 13 barrel tokens among player cards they control" (503005:A:1): the acting player puts `amount` tokens one at a time on the player cards they control in play (`left` is engine use). `ClearBarrels` (503005:B:1): every barrel token leaves the game.
+  z.strictObject({ verb: z.literal("DistributeBarrels"), amount: z.number().int().positive(), left: z.number().int().optional(), ...when }),
+  z.strictObject({ verb: z.literal("ClearBarrels"), ...when }),
+  // Smaug the Wealthy (503057:A:1): `NameCardType` the acting player names a card type, `DiscardTopMatching` they discard the top card of their deck and the condition `hobbit: typeMatched` tells whether it has the type named.
+  z.strictObject({ verb: z.literal("NameCardType"), ...when }),
+  z.strictObject({ verb: z.literal("DiscardTopMatching"), ...when }),
+  // The Stage 6 pile (503006:A:1). `MoveFromStagePile`: the cards of the pile with the code, the Trait and the type go to the staging area or are set aside. `SearchStagePile`: the acting player chooses `count` cards of the pile with different titles and engages them (`left` and `taken` are engine use).
+  z.strictObject({ verb: z.literal("MoveFromStagePile"), stage, to: z.enum(["staging", "setAside"]), code: code.optional(), trait: z.string().min(1).optional(), type: z.string().min(1).optional(), exceptTrait: z.string().min(1).optional(), ...when }),
+  z.strictObject({ verb: z.literal("SearchStagePile"), stage, count: z.number().int().positive(), trait: z.string().min(1).optional(), type: z.string().min(1).optional(), left: z.number().int().optional(), taken: z.array(z.string()).optional(), ...when }),
+  // "Crazy Cob makes an immediate attack against the ready character with the most poison tokens" (503052:A:1, alep.errata.503052): the source enemy attacks the controller of the picked character, which must be declared as the defender.
+  z.strictObject({ verb: z.literal("AttackPickedCharacter"), ...when }),
+  // Merrymaking Elves (503055:A:1): the effect notes whether this is the first time it is revealed this phase (the condition `hobbit: firstMerry`).
+  z.strictObject({ verb: z.literal("NoteMerrymaking"), ...when }),
 ] as const;
 
 export const HOBBIT_TRIGGERS = [
   // A Title boon was added to the boons area (subject: the boon); heard by every card ("Forced: After a Title boon is earned", 503023:A:2).
   "titleBoonEarned",
+] as const;
+
+export const HOBBIT_FLAGS = [
+  // On Bolg (503068:A:3): during the combat phase each player with no Army enemy engaged is considered engaged with it (core/engaged.ts, hobbit/hooks.ts bolgEngages).
+  "engagedWithUnarmied",
 ] as const;

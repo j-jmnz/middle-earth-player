@@ -27,6 +27,7 @@ import { SIEGE_RUNS, runSiege } from "./siege/index.ts";
 import { askStages, siegeRevealSeats } from "./siege/choose.ts";
 import { placeByMark } from "./siege/mark.ts";
 import { HOBBIT_RUNS, runHobbit } from "./hobbit/index.ts";
+import { longingSweep } from "./hobbit/longing.ts";
 import { boonTriggerBar, hobbitAmount, hobbitCondition, hobbitPick, spiderDefenseReason } from "./hobbit/hooks.ts";
 
 export function run(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
@@ -60,12 +61,12 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
 
 function condition(state: ScenarioState, found: Condition, scope: Scope, ctx: ReduceContext): boolean | null {
   if (found.kind === "threatAboveEngagement") return threatAboveEngagement(state, found, scope, ctx);
-  return siegeCondition(state, found, scope, ctx) ?? regionCondition(state, found, scope, ctx) ?? hobbitCondition(state, found, ctx);
+  return siegeCondition(state, found, scope, ctx) ?? regionCondition(state, found, scope, ctx) ?? hobbitCondition(state, found, scope, ctx);
 }
 
 // The pick filters `printedAttack` (the character prints at least that much Attack, whatever modifies it now) and `hitPointsLeft` (its damage is below its hit points).
 function pick(state: ScenarioState, id: string, spec: PickSpec, ctx: ReduceContext): boolean {
-  if (regionPick(state, id, spec, ctx) === false || !hobbitPick(state, id, spec)) return false;
+  if (regionPick(state, id, spec, ctx) === false || !hobbitPick(state, id, spec, ctx)) return false;
   if (spec.hitPointsLeft === true) {
     const card = state.cards[id];
     if (!card || card.damage >= hitPointsOf(state, card, ctx)) return false;
@@ -86,7 +87,7 @@ export const manifest: RulesFamily = {
   travel: regionTravel,
   revealed: (state, id, ctx) => placeByMark(placeOnReveal(state, id, ctx), id, ctx),
   optionalEngage: (state, enemyId) => offRegionBar(state, enemyId),
-  settle: { sweep: (state, ctx) => siegeSweep(regionSweep(state, ctx), ctx) },
+  settle: { sweep: (state, ctx) => longingSweep(siegeSweep(regionSweep(state, ctx), ctx), ctx) },
   pick: (state, id, spec, _at, ctx) => pick(state, id, spec, ctx),
   combat: { attack: (state, _enemyId, _attacker, _target, attackerId) => fightBarred(state, attackerId), defense: (state, _defender, _cards, defenderId) => fightBarred(state, defenderId) ?? sentinelImmune(state, defenderId) ?? spiderDefenseReason(state, defenderId) },
 };

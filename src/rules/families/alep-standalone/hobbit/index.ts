@@ -5,14 +5,17 @@ import type { EngineStep } from "../../../core/intents.ts";
 import type { ScenarioState } from "../../../core/state.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import type { Focus } from "../../index.ts";
+import { attackPickedCharacter, moveFromStagePile, searchStagePile } from "./army.ts";
+import { clearBarrels, distributeBarrels } from "./barrels.ts";
 import { dealBurdens, earnBoon } from "./boons.ts";
+import { discardTopMatching, nameCardType, noteMerrymaking } from "./smaug.ts";
 import { flipHeldStage, flipToFront, revealByCode, triggerResolution } from "./flow.ts";
 import { placePoison, removePoison, replacePoisonWithDamage } from "./poison.ts";
 import { buildRiddleDeck, noteRiddled, removeRiddleDeck, revealRiddle, scoreRiddle } from "./riddles.ts";
 import { advanceStageFromPile, buildFinalDeck, createStagePiles, moveToStagePile } from "./piles.ts";
 
 /** The verbs of this folder, listed in the family manifest. */
-export const HOBBIT_RUNS = ["CreateStagePiles", "AdvanceStageFromPile", "MoveToStagePile", "BuildFinalDeck", "TriggerResolution", "FlipToFront", "HoldStageFaceup", "FlipHeldStage", "EarnBoon", "DealBurdens", "RevealByCode", "BuildRiddleDeck", "RevealRiddle", "NoteRiddled", "ScoreRiddle", "RemoveRiddleDeck", "PlacePoison", "RemovePoison", "ReplacePoisonWithDamage"] as const;
+export const HOBBIT_RUNS = ["CreateStagePiles", "AdvanceStageFromPile", "MoveToStagePile", "BuildFinalDeck", "TriggerResolution", "FlipToFront", "HoldStageFaceup", "FlipHeldStage", "EarnBoon", "DealBurdens", "RevealByCode", "BuildRiddleDeck", "RevealRiddle", "NoteRiddled", "ScoreRiddle", "RemoveRiddleDeck", "PlacePoison", "RemovePoison", "ReplacePoisonWithDamage", "DistributeBarrels", "ClearBarrels", "NameCardType", "DiscardTopMatching", "MoveFromStagePile", "SearchStagePile", "AttackPickedCharacter", "NoteMerrymaking"] as const;
 
 /** Runs a verb of The Hobbit, or returns null when the instruction is not one of them. */
 export function runHobbit(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
@@ -55,6 +58,22 @@ export function runHobbit(state: ScenarioState, instruction: Instruction, focus:
       return removePoison(state, instruction);
     case "ReplacePoisonWithDamage":
       return replacePoisonWithDamage(state);
+    case "DistributeBarrels":
+      return distributeBarrels(state, instruction, focus, ctx, steps);
+    case "ClearBarrels":
+      return clearBarrels(state);
+    case "NameCardType":
+      return nameCardType(state, instruction, focus, steps);
+    case "DiscardTopMatching":
+      return discardTopMatching(state, focus, ctx);
+    case "MoveFromStagePile":
+      return moveFromStagePile(state, instruction, ctx);
+    case "SearchStagePile":
+      return searchStagePile(state, instruction, focus, ctx, steps);
+    case "AttackPickedCharacter":
+      return attackPickedCharacter(state, focus, ctx, steps);
+    case "NoteMerrymaking":
+      return noteMerrymaking(state);
     default:
       return null;
   }

@@ -43,7 +43,7 @@ export const tableAtomSchema = z.discriminatedUnion("kind", [
   // The current region holds at least one resource token (the Dúnedain Tracker's action has something to move, 501015:A:3); the source enemy holds a shadow card with a shadow effect, dealt this attack (Pursuing Wargs, 501028:A:2).
   // The Hobbit (alep.the-hobbit-letter-b; families/alep-standalone/hobbit/hooks.ts): `riddleDeck` the Riddle Deck is still in the game, `riddleCards` and holds a card; `boonsAtLeast` B is `min` or more; `lowProgress` the main quest holds fewer progress than twice the characters in play (503003:B:2); `allUnique` every character in play is
   // unique and `allUnrestricted` no attachment in play is Restricted (503005:A:1).
-  z.strictObject({ kind: z.literal("hobbit"), is: z.enum(["riddleDeck", "riddleCards", "boonsAtLeast", "lowProgress", "allUnique", "allUnrestricted"]), min: z.number().int().min(0).optional() }),
+  z.strictObject({ kind: z.literal("hobbit"), is: z.enum(["riddleDeck", "riddleCards", "boonsAtLeast", "lowProgress", "allUnique", "allUnrestricted", "typeMatched", "firstMerry", "mustBoth", "mayChoose"]), min: z.number().int().min(0).optional() }),
   z.strictObject({ kind: z.literal("regionHasToken") }),
   z.strictObject({ kind: z.literal("shadowEffectDealt") }),
   // The Captives in play (the Uruk-hai's heroes under To Isengard! or held by an enemy; src/rules/families/captives): at least `min` and at most `max` of them, or with `of: "actor"` only the acting seat's ("a seat with no Captive chooses one", 143069:A:1; "if there are no Captives in play", 143022:A:1).

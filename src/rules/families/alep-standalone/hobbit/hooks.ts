@@ -3,9 +3,13 @@ import type { Amount, Condition, PickSpec } from "../../../../catalog/boundary.t
 import { pileDealt, pileOf } from "../../../core/piles.ts";
 import { printedOf } from "../../../core/printed.ts";
 import type { ScenarioState } from "../../../core/state.ts";
-import { inPlay } from "../../../core/state.ts";
+import { flagged, inPlay } from "../../../core/state.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
-import { boonCount } from "./boons.ts";
+import type { Scope } from "../../../interpret/conditions.ts";
+import { lastPickedSeat } from "../../play/refs.ts";
+import { needsBarrels } from "./barrels.ts";
+import { boonCount, boonsIn } from "./boons.ts";
+import { firstMerry, typeMatched } from "./smaug.ts";
 import { poisonOn } from "./poison.ts";
 import { riddledCards } from "./riddles.ts";
 
@@ -27,7 +31,7 @@ export function charactersInPlay(state: ScenarioState, ctx: ReduceContext): stri
 }
 
 /** The condition kind `hobbit`, or null for any other condition. */
-export function hobbitCondition(state: ScenarioState, condition: Condition, ctx: ReduceContext): boolean | null {
+export function hobbitCondition(state: ScenarioState, condition: Condition, scope: Scope, ctx: ReduceContext): boolean | null {
   if (condition.kind !== "hobbit") return null;
   switch (condition.is) {
     case "riddleDeck":
@@ -42,6 +46,14 @@ export function hobbitCondition(state: ScenarioState, condition: Condition, ctx:
       return charactersInPlay(state, ctx).every((id) => printedOf(ctx.cards, state.cards[id]?.code ?? "").isUnique);
     case "allUnrestricted":
       return !Object.values(state.cards).some((card) => card.zone === "attached" && printedOf(ctx.cards, card.code).type === "attachment" && printedOf(ctx.cards, card.code).keywords.restricted);
+    case "firstMerry":
+      return firstMerry(state);
+    case "typeMatched":
+      return typeMatched(state);
+    case "mustBoth":
+      return boonCount(state) >= 4 && lastPickedSeat(state) === scope.actor;
+    case "mayChoose":
+      return !(boonCount(state) >= 4 && lastPickedSeat(state) === scope.actor);
     default:
       return null;
   }
@@ -53,7 +65,9 @@ export function hobbitAmount(state: ScenarioState, amount: Exclude<Amount, numbe
 }
 
 /** The pick filter `hobbit`: false takes the card out of the pick, true leaves the other filters to decide. */
-export function hobbitPick(state: ScenarioState, id: string, spec: PickSpec): boolean {
+export function hobbitPick(state: ScenarioState, id: string, spec: PickSpec, ctx: ReduceContext): boolean {
+  if (spec.hobbit === "inBoons") return boonsIn(state).includes(id);
+  if (spec.hobbit === "needsBarrels") return needsBarrels(state, id, ctx);
   if (spec.hobbit === "riddled") return riddledCards(state).includes(id);
   if (spec.hobbit === "poisoned") return poisonOn(state, id) > 0;
   if (spec.hobbit === "mostPoisoned") return poisonOn(state, id) === Math.max(0, ...Object.keys(state.hobbit?.poison ?? {}).filter((other) => state.cards[other]?.exhausted !== true).map((other) => poisonOn(state, other))) && state.cards[id]?.exhausted !== true;
@@ -66,4 +80,11 @@ const OLD_FAT_SPIDER = "503050";
 export function spiderDefenseReason(state: ScenarioState, defenderId: string): string | null {
   const attacker = state.pendingAttack ? state.cards[state.pendingAttack.enemyId] : undefined;
   return attacker?.code === OLD_FAT_SPIDER && poisonOn(state, defenderId) === 0 ? "Only a character with a poison token defends against Old Fat Spider" : null;
+}
+
+const ARMY_ENEMIES: readonly string[] = ["503064", "503065"];
+
+/** The flag `engagedWithUnarmied` of Bolg (503068:A:3): in the combat phase it is considered engaged with each player who has no Army enemy engaged. */
+export function bolgEngages(state: ScenarioState, id: string, seat: number): boolean {
+  return state.phase === "Combat" && flagged(state, id, "engagedWithUnarmied") && state.seats[seat]?.eliminated !== true && !(state.seats[seat]?.engaged ?? []).some((enemy) => ARMY_ENEMIES.includes(state.cards[enemy]?.code ?? ""));
 }
