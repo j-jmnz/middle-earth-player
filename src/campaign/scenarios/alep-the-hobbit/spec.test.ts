@@ -170,6 +170,8 @@ const ROWS: readonly Row[] = [
   { line: "503049:A:3", name: "Resolution: each player raises their threat by 2 for each enemy engaged", layout: { engaged: ["503043", "503044"], threat: [30, 30] }, act: resolve("503049", "resolution"), expect: threat(34) },
   // 503068:A:4 printed: Forced: After Bolg attacks you, distribute B damage among characters you control.
   { line: "503068:A:4", name: "Forced: after Bolg attacks, B damage is distributed among the characters", layout: { engaged: ["503068"], piles: { boonsArea: ["503008", "503009"] } }, act: [attack("503068"), answer("dh1")], expect: damageOn("dh1", 6) },
+  // 503071:A:1 printed: Limit 1 per deck. Attach to Bilbo Baggins. He gets +2 Willpower and –1 threat cost.
+  { line: "503071:A:1", name: "Bilbo gets +2 Willpower", layout: { heroes: [{ code: "503007", seat: 0 }], attached: [{ code: "503071", to: "503007" }] }, act: [], expect: stat("503007", "willpower", 3) },
 ];
 
 if (ROWS.length > 0) cardSpecs("alep-the-hobbit", ROWS);
