@@ -1,5 +1,5 @@
-import type { Card } from "../../../src/catalog/card-facts.ts";
-import type { Pile } from "../../../src/catalog/scenario-data.ts";
+import type { Card } from "../../../../src/catalog/card-facts.ts";
+import type { Pile } from "../../../../src/catalog/scenario-data.ts";
 
 // Dragncards load groups -> our piles.
 export const GROUP_PILE: Readonly<Record<string, Pile>> = {

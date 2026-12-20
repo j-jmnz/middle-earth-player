@@ -1,4 +1,4 @@
-import type { AlepStandaloneStep } from "./fan-made/setup-steps-alep.ts";
+import type { AlepStandaloneStep } from "../fan-made/setup-steps-alep.ts";
 
 // Dream-chaser (docs/scenarios/dream-chaser.md, Dream-chaser): the Setup steps of its stage 1A and campaign cards. Every one is quoted from a
 // ledger line (data/printed/dream-chaser.json) and names the cards (and, for the deck steps, the encounter sets) it moves; the build checks

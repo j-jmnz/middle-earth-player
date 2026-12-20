@@ -5,7 +5,7 @@ import { readReturnOfTheKing } from "./setup-return-of-the-king.ts";
 import { readCycles } from "./setup-cycles.ts";
 import { readTwoTowers } from "./setup-two-towers.ts";
 import { isNameList, namedBy, setsOf, stepWith } from "./setup-names.ts";
-import type { SetupStep } from "./setup-steps.ts";
+import type { SetupStep } from "./scenario/setup-steps.ts";
 
 export type { SetupStep };
 

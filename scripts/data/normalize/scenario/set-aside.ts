@@ -1,8 +1,8 @@
-import type { Card } from "../../../src/catalog/card-facts.ts";
-import type { ScenarioDef } from "../campaign-defs.ts";
-import type { ProductDef } from "../product-defs.ts";
-import { clausesOf, type ParsedSetup } from "./setup-text.ts";
-import type { Loaded } from "./setup-piles.ts";
+import type { Card } from "../../../../src/catalog/card-facts.ts";
+import type { ScenarioDef } from "../../campaign-defs.ts";
+import type { ProductDef } from "../../product-defs.ts";
+import { clausesOf, type ParsedSetup } from "../setup-text.ts";
+import type { Loaded } from "../setup-piles.ts";
 
 // Cards a scenario's Setup sets aside that its DragnCards load list does not deal: they are added to both decks, set aside, so the pile checks see them.
 

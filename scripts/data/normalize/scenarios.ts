@@ -28,8 +28,8 @@ import { applyCountRule } from "./count-rules.ts";
 import { campaignsOf, indexCards, mentions } from "./scenario-indexes.ts";
 import { isNightmareCard } from "../nightmare-defs.ts";
 import { unlistedScenarios } from "./fan-made/alep-cards.ts";
-import { EXTRA_DECKS, GROUP_PILE, isHero } from "./scenario-groups.ts";
-import { addSetAsideExtras, isModuleSet } from "./scenario-set-aside.ts";
+import { EXTRA_DECKS, GROUP_PILE, isHero } from "./scenario/groups.ts";
+import { addSetAsideExtras, isModuleSet } from "./scenario/set-aside.ts";
 import type { RawData } from "./load-raw.ts";
 
 // A scenario is written only when every check passes. The rest are listed in problems and stay unbuilt
