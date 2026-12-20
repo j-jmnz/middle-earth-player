@@ -72,7 +72,9 @@ const NONE: ReadonlySet<string> = new Set();
 // search, the type chips, the grid or list and the filter sheet, with no Screen, bar, toast or preview of its own: `CardPool` below
 // wraps it for its own route, and the deck editor in an expanded window sets it beside the deck, both on the one draft store, so a +
 // shows on the other side at once. `startType` opens it on one type (an empty hero slot opens it on heroes); `onPreview` is the
-// screen's long-press preview.
+// screen's long-press preview. `short` is the deck editor on a short window (a phone on its side): the sphere toggles stay in the filter
+// sheet only and the type chips share a row with the count and Grid / List, so the cards get the height. `pileLead` and `pileEnd` are
+// the editor's controls on the Deck / Side deck row (Back, the deck list's button, Done).
 export function CardPoolBody({
   adding,
   startType = null,
@@ -80,6 +82,9 @@ export function CardPoolBody({
   onPreview,
   onOpen,
   selected = null,
+  short = false,
+  pileLead,
+  pileEnd,
 }: {
   adding: boolean;
   startType?: string | null;
@@ -89,6 +94,9 @@ export function CardPoolBody({
   onOpen?: (code: string) => void;
   // The card whose detail is open beside the pool: its cell carries the silver ring.
   selected?: string | null;
+  short?: boolean;
+  pileLead?: ReactNode;
+  pileEnd?: ReactNode;
 }) {
   // Only the heroes, the cards and the side deck: typing the deck's name in the editor does not render the pool. While adding, − and +
   // change the pile the editor chose (the deck, or the side deck), and the switch above the search moves between them.
@@ -261,18 +269,29 @@ export function CardPoolBody({
   }
 
   // The sphere toggles, the type chips and the count with Grid / List: in the page's flow, or over the top of the list while they fold.
-  const filterRows = (
+  // On a short window: one row of the type chips, the count and Grid / List; the spheres are in the filter sheet.
+  const typeChips = (
+    <TypeChips types={types} value={applied.typeCode} onChange={(typeCode) => setApplied({ ...applied, typeCode })} request={typeRequest} inline={short} />
+  );
+  const countLine = (
+    <Text testID="pool-shown" className="shrink text-label text-muted" numberOfLines={short ? 1 : undefined}>
+      {motkOn ? w.plBrowseOnly({ cards: cardsWord(visible.length, w) }) : poolCountLine(visible.length, applied.owned && !held, collectionSet, unownedShown, w)}
+    </Text>
+  );
+  const viewSwitch = <Segmented options={["Grid", "List"] as const} value={view} onChange={viewSetting.set} testIDPrefix="pool-view" compact accessibilityLabel={w.a11yCardView} words={{ Grid: w.plViewGrid, List: w.dlViewList }} />;
+  const filterRows = short ? (
+    <View className="mt-1 flex-row items-center gap-2">
+      <View className="min-w-0 flex-1">{typeChips}</View>
+      {countLine}
+      {viewSwitch}
+    </View>
+  ) : (
     <>
       <SphereToggles value={applied.spheres} onChange={(spheres) => setApplied({ ...applied, spheres })} />
-      <TypeChips
-        types={types}
-        value={applied.typeCode}
-        onChange={(typeCode) => setApplied({ ...applied, typeCode })}
-        request={typeRequest}
-      />
+      {typeChips}
       <View className="mt-1 flex-row items-center justify-between">
-        <Text testID="pool-shown" className="text-label text-muted">{motkOn ? w.plBrowseOnly({ cards: cardsWord(visible.length, w) }) : poolCountLine(visible.length, applied.owned && !held, collectionSet, unownedShown, w)}</Text>
-        <Segmented options={["Grid", "List"] as const} value={view} onChange={viewSetting.set} testIDPrefix="pool-view" compact accessibilityLabel={w.a11yCardView} words={{ Grid: w.plViewGrid, List: w.dlViewList }} />
+        {countLine}
+        {viewSwitch}
       </View>
     </>
   );
@@ -280,7 +299,8 @@ export function CardPoolBody({
   return (
     <View className="min-h-0 flex-1">
       {adding ? (
-        <View className="mt-3 flex-row items-center gap-2">
+        <View className={`${short ? "" : "mt-3 "}flex-row items-center gap-2`}>
+          {pileLead}
           <View className="flex-1">
             <Segmented options={PILE_WORDS} value={pileWord(target)} onChange={(word) => setDraftTarget(word === "Side deck" ? "side" : "deck")} testIDPrefix="pool-pile" stretch accessibilityLabel={w.a11yAddCardsTo} words={{ Deck: w.plPileDeck, "Side deck": w.plPileSide }} />
           </View>
@@ -288,9 +308,10 @@ export function CardPoolBody({
               setInDeck(!inDeck);
               setListed(null);
             }} asSwitch accessibilityLabel={target === "side" ? w.a11yOnlySideCards : w.a11yOnlyDeckCards} />
+          {pileEnd}
         </View>
       ) : null}
-      <View className="mt-3 flex-row items-center gap-2">
+      <View className={`${short ? "mt-2" : "mt-3"} flex-row items-center gap-2`}>
         <SearchField testID="pool-search" value={search} onChangeText={setSearch} placeholder={w.plSearchCards} accessibilityLabel={w.plSearchCards} accessibilityHint={w.a11yPoolSearchHint} />
         {/* Sort and Filter shrink to the width the search field leaves (one line each), so a longer word never runs off the screen. */}
         <View className="shrink">

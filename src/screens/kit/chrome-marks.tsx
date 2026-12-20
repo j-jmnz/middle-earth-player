@@ -93,6 +93,20 @@ export function GearMark({ color, size = 22 }: { color: string; size?: number })
   );
 }
 
+// Three bars, the list mark: the button that shows and hides the deck's card list beside the pool.
+export function ListMark({ color, size = 22 }: { color: string; size?: number }) {
+  const s = useUiScale();
+  const box = size * s;
+  const bar = { width: box * 0.78, height: Math.max(2, box * 0.1), borderRadius: 1, backgroundColor: color };
+  return (
+    <View importantForAccessibility="no" style={{ width: box, height: box, alignItems: "center", justifyContent: "center", gap: box * 0.16 }}>
+      <View style={bar} />
+      <View style={bar} />
+      <View style={bar} />
+    </View>
+  );
+}
+
 const chipTonesOf = (palette: Palette) => ({
   neutral: { fill: withAlphaHex(palette.bone, 0.07), text: palette.muted },
   accent: { fill: withAlphaHex(palette.accent, 0.14), text: palette.accentHigh },
