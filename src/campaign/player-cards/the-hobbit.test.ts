@@ -129,10 +129,12 @@ describe("Thorin's Company (503070:A:2)", () => {
 describe("Thorin's Company (503070:A:1)", () => {
   // "This contract cannot be chosen unless you are playing a scenario featuring [baggins] Bilbo Baggins." is checked at the briefing (src/campaign/briefing.ts): a scenario that deals no Baggins hero refuses it.
   it("503070:A:1 the briefing refuses the contract in a scenario with no Baggins hero and accepts it in The Hobbit", async () => {
-    const cards = await loadPrinted(["503007", ARAGORN]);
+    const cards = await loadPrinted(["503007", "131001", ARAGORN]);
     const worldOf = (scenarioId: string, campaignId: string) => ({ campaign: loadCampaign(campaignId), scenario: loadAnyScenario(scenarioId), effects: [], cards, sets: new Map() }) as never;
     const refused = (world: never) => loadoutProblems({ world, seatCount: 1, seats: [{ deckId: "d", heroes: [ARAGORN], deck: ["503070"] }], ringBearer: null } as never, []).problems.map((problem) => problem.rule);
     expect(refused(worldOf("alep-the-hobbit", "alep-standalone-scenarios"))).not.toContain("A scenario with Bilbo");
     expect(refused(worldOf("passage-through-mirkwood", "mirkwood-paths"))).toContain("A scenario with Bilbo");
+    // The official saga scenarios grant Bilbo through sagaStart.hero (131001), not through the scenario's cards.
+    expect(refused(worldOf("we-must-away-ere-break-of-day", "the-hobbit"))).not.toContain("A scenario with Bilbo");
   });
 });
