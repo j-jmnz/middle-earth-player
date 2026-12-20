@@ -12,6 +12,7 @@ import { finishTable } from "./table";
 import { roomOf, useStoreValue } from "./use-store-value";
 import { leaveAsk, removeAsk, removeLabel } from "./words";
 import { useWords } from "../../ui/words";
+import { leaveToTab } from "../nav/to-tab";
 
 /** Sends the intent that ends this player's place and, once the room's answer closes the socket, deletes the copy and stops the store. The screen leaves at once. */
 function endPlace(store: OnlineStore, user: Parameters<typeof finishTable>[0], code: string | null, intent: "leave" | "closeTable"): void {
@@ -69,13 +70,13 @@ export function TableControls({ store, host, hasGuest, guestName, seated }: { st
     setAsking(null);
     if (was === "remove") return store.dispatch({ type: "remove" });
     endPlace(store, user, code, was === "leave" ? "leave" : "closeTable");
-    router.replace("/scenarios");
+    leaveToTab(router, "/scenarios");
   }
   // A spectator has no place to give up: Stop watching stops the store and goes back to the list.
   if (!seated) {
     const stop = () => {
       if (code) finishTable(user, code);
-      router.replace("/scenarios");
+      leaveToTab(router, "/scenarios");
     };
     return (
       <View className="mt-6 items-center gap-1" testID="online-table-controls">

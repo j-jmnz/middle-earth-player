@@ -6,7 +6,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 msgid "languageTitle"
-msgstr "Idioma"
+msgstr "Idioma de los menús"
 
 #. js-lingui-explicit-id
 msgid "languageLine"

@@ -53,7 +53,7 @@ export async function italian(run: SettleRun, local: boolean): Promise<string> {
   }, bucket.files);
   try {
     await goOnline(run, "italian");
-    await open(page, base, "/settings/storage", "app-settings-storage");
+    await open(page, base, "/settings/language", "app-settings-page-language");
     await page.waitForSelector(`[data-testid="pictures-row-${ROW}"]`, { timeout: 20_000 });
     assert((await text(page, "pictures-state-english")) === "Included", `the English row says "${await text(page, "pictures-state-english")}"`);
     assert((await text(page, `pictures-state-${ROW}`)) === "Not downloaded", `the Italiano row says "${await text(page, `pictures-state-${ROW}`)}" before Download`);

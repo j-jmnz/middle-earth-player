@@ -52,7 +52,7 @@ export type SettingId =
   | "decisionHaptic"
   | "decisionNotify";
 
-export type CategoryId = "look" | "motion" | "sound" | "playing" | "accessibility" | "performance" | "saves" | "storage" | "online" | "community" | "updates" | "about";
+export type CategoryId = "look" | "language" | "motion" | "sound" | "playing" | "accessibility" | "performance" | "saves" | "storage" | "online" | "community" | "updates" | "about";
 
 // What a platform draws: the web and the desktop have a mouse (Show the full card); the phone has haptics and leaves Show the table as a list out of a web build that has no canvas; the sound effects and the
 // music show only in a bundle packed with their files (src/ui/sound/sound.ts, music.ts); Saves is where the app backs up its own saves; Storage is where the app downloads its
@@ -233,7 +233,9 @@ export type CategoryDef = { id: CategoryId; rows: readonly SettingId[] };
 
 // The categories in order. A setting is in one category, its home; Accessibility also lists the ones that help with sight, touch or motion.
 export const CATEGORIES: readonly CategoryDef[] = [
-  { id: "look", rows: ["language", "theme", "scale", "titleFace", "contrast", "sphereTally", "tableLook", "portraitSize", "fullCard"] },
+  { id: "look", rows: ["theme", "scale", "titleFace", "contrast", "sphereTally", "tableLook", "portraitSize", "fullCard"] },
+  // Language holds the menu language; its page adds the card pictures by language under it (src/screens/settings/page.tsx).
+  { id: "language", rows: ["language"] },
   { id: "motion", rows: ["speed", "revealSpeed", "revealWait", "reduceMotion", "spotlight", "haptics"] },
   { id: "sound", rows: ["sounds", "soundVolume", "music", "musicVolume", "menuShuffle", "stopOtherAudio"] },
   { id: "playing", rows: ["guide", "stops", "timingTips", "confirmTime", "awake", "casualDecks", "always", "feats", "featsProgress"] },
@@ -251,6 +253,7 @@ export const CATEGORIES: readonly CategoryDef[] = [
 function categoryWords(w: Words): Readonly<Record<CategoryId, { title: string; words: string; note?: string }>> {
   return {
     look: { title: w.catTitleLook, words: w.catWordsLook },
+    language: { title: w.catTitleLanguage, words: w.catWordsLanguage },
     motion: { title: w.catTitleMotion, words: w.catWordsMotion },
     sound: { title: w.catTitleSound, words: w.catWordsSound },
     playing: { title: w.catTitlePlaying, words: w.catWordsPlaying },
@@ -369,8 +372,10 @@ export function panelGroupsFor(platform: SettingsPlatform, hasAlways: boolean, o
 export function categorySummary(id: CategoryId, settings: TableSettings, platform: SettingsPlatform, w: Words = wordsNow()): string {
   switch (id) {
     case "look":
-      // The language only when it is not English, the one every other line is written in.
-      return w.summaryLook({ language: settings.language === "en" ? null : LANGUAGE_NAMES[settings.language], theme: themeWords(w)[settings.theme], scale: scaleWords(w)[settings.uiScale], carved: settings.titleFace === "carved", tableLook: tableLookWords(w)[settings.tableLook] });
+      return w.summaryLook({ theme: themeWords(w)[settings.theme], scale: scaleWords(w)[settings.uiScale], carved: settings.titleFace === "carved", tableLook: tableLookWords(w)[settings.tableLook] });
+    case "language":
+      // The menus' language; the screen adds the languages whose card pictures are on the device (src/screens/settings/language-summary.ts).
+      return w.summaryLanguage({ menus: LANGUAGE_NAMES[settings.language], pictures: null });
     case "motion": {
       // The reveals' own speed only when it is not the Animation speed, and whether they wait for a tap.
       const speeds = speedWords(w);

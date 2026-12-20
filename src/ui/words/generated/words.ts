@@ -1995,6 +1995,7 @@ export function makeWords(i18n: I18n) {
     settingsOpenCategory: (values: { category: string }): string => i18n._("settingsOpenCategory", values),
     settingsVersion: (values: { version: string }): string => i18n._("settingsVersion", values),
     catTitleLook: text("catTitleLook"),
+    catTitleLanguage: text("catTitleLanguage"),
     catTitleMotion: text("catTitleMotion"),
     catTitleSound: text("catTitleSound"),
     catTitlePlaying: text("catTitlePlaying"),
@@ -2007,6 +2008,7 @@ export function makeWords(i18n: I18n) {
     catTitleUpdates: text("catTitleUpdates"),
     catTitleAbout: text("catTitleAbout"),
     catWordsLook: text("catWordsLook"),
+    catWordsLanguage: text("catWordsLanguage"),
     catWordsMotion: text("catWordsMotion"),
     catWordsSound: text("catWordsSound"),
     catWordsPlaying: text("catWordsPlaying"),
@@ -2028,9 +2030,12 @@ export function makeWords(i18n: I18n) {
     panelDisplay: text("panelDisplay"),
     panelPerformance: text("panelPerformance"),
     panelOnline: text("panelOnline"),
-    summaryLook: (values: { language: string | null; theme: string; scale: string; carved: boolean; tableLook: string }): string => {
+    summaryLook: (values: { theme: string; scale: string; carved: boolean; tableLook: string }): string => {
       const { scale } = values;
-      return i18n._("summaryLook", { ...values, language: values.language ?? "null", scaleLower: scale.toLowerCase() });
+      return i18n._("summaryLook", { ...values, scaleLower: scale.toLowerCase() });
+    },
+    summaryLanguage: (values: { menus: string; pictures: string | null }): string => {
+      return i18n._("summaryLanguage", { ...values, pictures: values.pictures ?? "null" });
     },
     summarySpeed: (values: { speed: string }): string => {
       const { speed } = values;
@@ -2088,6 +2093,7 @@ export function makeWords(i18n: I18n) {
     italianCredits: text("italianCredits"),
     spanishCredits: text("spanishCredits"),
     germanCredits: text("germanCredits"),
+    languageCreditsTitle: text("languageCreditsTitle"),
     thisAppTitle: text("thisAppTitle"),
     unofficialNotice: text("unofficialNotice"),
     supportAppLabel: text("supportAppLabel"),

@@ -55,6 +55,7 @@ import { SignalLayer } from "./signals/signal-layer";
 import { usePrepared } from "./signals/use-prepared";
 import { preparedRequest } from "./signals/prepared-request";
 import { useWords } from "../../ui/words";
+import { leaveToTab } from "../nav/to-tab";
 
 // Where a move cannot go for a reason the dock says, the words of the session that are not "waiting for the table" (a move is on its way) or "catching up".
 const PASSING = new Set(["Waiting for the table"]);
@@ -106,7 +107,7 @@ function DealtTable({ store, table, opened, code }: { store: OnlineStore; table:
   // A spectator stops watching: the store stops and the table is forgotten as one to watch, then the list of scenarios shows.
   const stopWatching = () => {
     finishTable(user, code);
-    router.replace("/scenarios");
+    leaveToTab(router, "/scenarios");
   };
   const nav: TableNav = {
     backLabel: w.onTableBack,

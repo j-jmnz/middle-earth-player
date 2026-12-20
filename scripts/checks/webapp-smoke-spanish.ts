@@ -34,7 +34,7 @@ export async function spanish(run: SettleRun, local: boolean): Promise<string> {
   }, site.files);
   try {
     await goOnline(run, "spanish");
-    await open(page, base, "/settings/storage", "app-settings-storage");
+    await open(page, base, "/settings/language", "app-settings-page-language");
     await page.waitForSelector(`[data-testid="pictures-row-${ROW}"]`, { timeout: 20_000 });
     assert((await text(page, `pictures-state-${ROW}`)) === "Not downloaded", `the Español row says "${await text(page, `pictures-state-${ROW}`)}" before Download`);
     assert((await page.locator('[data-testid="pictures-row-language:de"]').count()) === 0, "a Deutsch row shows with no German list");

@@ -37,6 +37,10 @@ msgid "catTitleLook"
 msgstr "Apariencia"
 
 #. js-lingui-explicit-id
+msgid "catTitleLanguage"
+msgstr "Idioma"
+
+#. js-lingui-explicit-id
 msgid "catTitleMotion"
 msgstr "Animación y vibración"
 
@@ -83,6 +87,10 @@ msgstr "Acerca de"
 #. js-lingui-explicit-id
 msgid "catWordsLook"
 msgstr "aspecto apariencia pantalla visualización tema"
+
+#. js-lingui-explicit-id
+msgid "catWordsLanguage"
+msgstr "idioma idiomas traducción traducir menú menús italiano español alemán deutsch imágenes descargar"
 
 #. js-lingui-explicit-id
 msgid "catWordsMotion"
@@ -170,7 +178,11 @@ msgstr "Mesa online"
 
 #. js-lingui-explicit-id
 msgid "summaryLook"
-msgstr "{language, select, null {} other {{language} · }}{theme} · Texto {scaleLower} · Títulos {carved, select, true {tallados} other {sencillos}} · {tableLook}"
+msgstr "{theme} · Texto {scaleLower} · Títulos {carved, select, true {tallados} other {sencillos}} · {tableLook}"
+
+#. js-lingui-explicit-id
+msgid "summaryLanguage"
+msgstr "Menús: {menus}{pictures, select, null {} other { · Imágenes: {pictures}}}"
 
 #. js-lingui-explicit-id
 msgid "summarySpeed"
@@ -351,6 +363,10 @@ msgstr "Imágenes de cartas en español: escaneos de Susurros del Bosque Viejo (
 #. js-lingui-explicit-id
 msgid "germanCredits"
 msgstr "Imágenes de cartas en alemán: fotos del HdR-LCG Wiki (hdr-lcg.fandom.com/de), servidas desde ringsplayer.app."
+
+#. js-lingui-explicit-id
+msgid "languageCreditsTitle"
+msgstr "Créditos de las imágenes"
 
 #. js-lingui-explicit-id
 msgid "thisAppTitle"

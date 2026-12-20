@@ -1,5 +1,5 @@
 // The Storage page of Settings in the web app (docs/design-system.md, Pictures on this device): what the downloads weigh on this device by kind, how card pictures download, and a row for
-// every campaign, the deck cards, the music and the rules booklets, with Remove, and the language card pictures (language-storage.tsx). Settings only manages: no player has to come here to get pictures. Remove deletes the files no other kept
+// every campaign, the deck cards, the music and the rules booklets, with Remove. The card pictures by language are on the Language page (language-storage.tsx), though the totals and Remove all downloads count them. Settings only manages: no player has to come here to get pictures. Remove deletes the files no other kept
 // group uses and never a save or a deck (images/web/remove.ts); the backup is Saves' (backup-group.tsx).
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
@@ -13,14 +13,12 @@ import { campaignsToList, freedBy, freedByAll, removeEverything, removeFanMade, 
 import { useBusyNow, useEverything, useFanMade, useNoRoomNow, usePicturePrefs, useWhich } from "../../images/web/hooks";
 import { BOOKLETS_GROUP, campaignGroup, MUSIC_GROUP, sizeWords } from "../../images/storage/plan";
 import { DECKS_ROW, groupCampaigns, groupsOf, keepOf, OFFICIAL_GROUP, shareTotal, type RowCount } from "../../images/storage/rows";
-import { languageQueue } from "../../images/language/session";
 import { WHICH, type Mode } from "../../images/web/state";
 import { useCounted } from "../../images/web/storage-hooks";
 import { groupOffered, settingTakes } from "../../images/web/which";
 import { groupName, publisherNames, removeLabels, type Freed, type Removed } from "../../images/storage/words";
 import { modeNote, modeShort, noDownloadLine, removeAllLine, whichNote, whichShort } from "../../images/web/words";
 import { Label, ProgressBar, Section, TextButton } from "../../kit/chrome";
-import { LanguageStorage } from "../language-storage";
 import { StorageGroup } from "../storage-group";
 import { RemoveAsk, StorageRow } from "../storage-row";
 import { StorageTotal } from "./storage-total";
@@ -168,8 +166,6 @@ export function StoragePage() {
       ) : null}
       {split ? groupRows : campaignRows.length > 0 ? <Section title={w.storageCampaigns} className="mt-4" /> : null}
       {split ? null : campaignRows}
-      {/* Card pictures by language: English is included; the Italian pictures come from the community's own server, the Spanish and German ones from this site, and only when the player taps Download (no mode starts them, Download everything included). */}
-      {languageQueue ? <LanguageStorage queue={languageQueue} /> : null}
       {otherRows.length > 0 ? <Section title={w.storageOther} className="mt-4" /> : null}
       {otherRows}
       <View testID={`pictures-row-${ALL}`} className="min-h-touch" style={{ paddingVertical: 6 * s, marginTop: 12 * s, gap: 4 * s }}>

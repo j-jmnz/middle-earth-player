@@ -37,6 +37,7 @@ import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { Text } from "../../../ui/text";
 import { RingLoader } from "../../kit/ring-loader";
+import { leaveToTab } from "../../nav/to-tab";
 
 // The right column's width on a tablet in landscape: the completed scenarios and the next one's panel.
 const PATH_SIDE = 360;
@@ -244,7 +245,7 @@ export default function CampaignPath() {
               {w.carryWaits({ names: `${waiting.charAt(0).toUpperCase()}${waiting.slice(1)}`, many: carryVerb(kept) !== "is" })}
             </Text>
           ) : null}
-          <PrimaryButton label={w.pathNewCampaign} testID="path-new-campaign" onPress={() => router.navigate({ pathname: "/", params: { start: "1" } })} />
+          <PrimaryButton label={w.pathNewCampaign} testID="path-new-campaign" onPress={() => leaveToTab(router, { pathname: "/", params: { start: "1" } })} />
         </View>
       );
     }

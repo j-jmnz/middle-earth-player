@@ -51,15 +51,14 @@ async function load(options: { rows?: ItalianFile[]; backend: Backend | null; we
 }
 
 describe("the Italian session", () => {
-  it("is off with no rows and with no backend, and the web app downloads in the page without the phone's Settings entry", async () => {
+  it("is off with no rows and with no backend, and the web app downloads in the page", async () => {
     const files = backend();
     const empty = await load({ rows: [], backend: files });
-    expect(empty.languageDownloads()).toBe(false);
+    expect(empty.languagePictures()).toBe(false);
     expect(empty.languageQueue).toBeNull();
     empty.startLanguage();
-    expect((await load({ backend: null })).languageDownloads()).toBe(false);
+    expect((await load({ backend: null })).languagePictures()).toBe(false);
     const web = await load({ backend: backend(), webApp: true });
-    expect(web.languageDownloads()).toBe(false);
     expect(web.languagePictures()).toBe(true);
     expect(web.languageQueue).not.toBeNull();
     expect(files.fetches).toEqual([]);
