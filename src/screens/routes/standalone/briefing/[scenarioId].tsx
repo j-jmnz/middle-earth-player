@@ -20,6 +20,8 @@ import { bookletOf, campaignOfScenario, scenarioOf } from "../../../data/campaig
 import { wordsNow, useWords, type Words } from "../../../../ui/words";
 import { BodyText, Chip, Section, Segmented } from "../../../kit/chrome";
 import { useDatabases } from "../../../data/databases";
+import { fanMadeShown } from "../../../data/fan-made";
+import { burglarChoice } from "../../../briefing/seat-state";
 import { dealSeed } from "../../../nav/e2e";
 import { goBack } from "../../../nav/go-back";
 import { routeCode } from "../../../nav/route-code";
@@ -199,7 +201,7 @@ export default function StandaloneBriefing() {
           onPick={(deckId) => pick(index, deckId)}
           onRingBearer={setRingBearer}
           nameOf={nameOf}
-          burglar={{ heroes: masterBurglarHeroes(seat.heroes, ready.cards), value: seat.masterBurglar ?? null, onChange: (hero) => setBurglar((current) => current.map((item, at) => (at === index ? hero : item))) }}
+          burglar={burglarChoice(fanMadeShown(), masterBurglarHeroes(seat.heroes, ready.cards), seat.masterBurglar, (hero) => setBurglar((current) => current.map((item, at) => (at === index ? hero : item))))}
         />
       ))}
       {online ? <TableOptionsSection options={tableOptions} onChange={setTableOptions} /> : null}

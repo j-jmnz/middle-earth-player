@@ -54,6 +54,11 @@ export function burglarOffered(reads: readonly boolean[] | undefined, seats: num
   return seats === 2 && reads?.length === 2 && reads.every(Boolean);
 }
 
+/** Master Burglar's control for a seat's picker: none in a build that shows no fan-made content (docs/design-system.md, Fan-made content), else the heroes it may go on, the hero picked and the setter. */
+export function burglarChoice(shown: boolean, heroes: readonly string[], value: string | null | undefined, onChange: (hero: string | null) => void): { heroes: readonly string[]; value: string | null; onChange: (hero: string | null) => void } | undefined {
+  return shown ? { heroes, value: value ?? null, onChange } : undefined;
+}
+
 /** The hero the seat's Master Burglar stays on: the picked hero while the seat still plays it, else null (a hero swap or another deck can take it out of the seat, 503071:A:2). */
 export function keptBurglar(hero: string | null | undefined, heroes: readonly string[]): string | null {
   return hero != null && heroes.includes(hero) ? hero : null;

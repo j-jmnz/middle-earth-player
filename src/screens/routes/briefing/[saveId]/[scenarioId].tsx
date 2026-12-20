@@ -19,6 +19,7 @@ import { bookletParams, campaignOf, scenarioOf } from "../../../data/campaign-da
 import { goBack } from "../../../nav/go-back";
 import { writeDealt } from "../../../data/campaign-store";
 import { useDatabases } from "../../../data/databases";
+import { fanMadeShown } from "../../../data/fan-made";
 import { recordUnclosedRun } from "../../../session/table-session";
 import { dealSeed } from "../../../nav/e2e";
 import { needWords } from "../../../briefing/words";
@@ -26,7 +27,7 @@ import { NeedChoices } from "../../../briefing/need-choices";
 import { BriefingScreen, DealBar, DifficultyPicker, EncounterDetails, expand, ModePicker, ScenarioBanner } from "../../../briefing/parts";
 import { useBriefingDecks } from "../../../briefing/briefing-decks";
 import { SeatPicker } from "../../../briefing/seat-picker";
-import { keptBurglar } from "../../../briefing/seat-state";
+import { burglarChoice, keptBurglar } from "../../../briefing/seat-state";
 import { PoolBoons } from "../../../briefing/pool-boons";
 import { seatMinimum, useCasualDecks } from "../../../deck/minimum";
 import { heroFace } from "../../../art/hero-tile";
@@ -300,7 +301,7 @@ export default function Briefing() {
           onPick={(deckId) => pick(index, deckId)}
           onRingBearer={setRingBearer}
           nameOf={nameOf}
-          burglar={{ heroes: masterBurglarHeroes(seat.heroes, world.cards), value: seat.masterBurglar ?? null, onChange: (hero) => setBurglar((current) => current.map((item, at) => (at === index ? hero : item))) }}
+          burglar={burglarChoice(fanMadeShown(), masterBurglarHeroes(seat.heroes, world.cards), seat.masterBurglar, (hero) => setBurglar((current) => current.map((item, at) => (at === index ? hero : item))))}
         />
       ))}
 
