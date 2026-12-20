@@ -38,7 +38,7 @@ export const BOON_RECORDS: readonly Effect[] = [
     instructions: [EACH_PLAYER([{ verb: "Choose", who: "actor", options: [{ id: "damage", requires: { kind: "canPick", pick: ENEMY_IN_PLAY }, instructions: [{ verb: "Pick", pick: ENEMY_IN_PLAY }, { verb: "DamageCard", amount: 2, target: "picked" }] }, { id: "skip", instructions: [] }] }])],
   },
   // 503011 Bilbo's Magic Ring: it enters play with 1 Per Player resources; a Response cancels up to 3 damage just dealt to Bilbo.
-  { id: "503011:triggered:1", cardCode: "503011", lines: ["503011:A:1"], timing: "triggered", trigger: "enteredPlay", subject: "self", instructions: [{ verb: "AddResources", amount: { players: true }, to: "self" }] },
+  { id: "503011:triggered:1", cardCode: "503011", lines: ["503011:A:1"], timing: "triggered", trigger: "enteredPlay", subject: "self", instructions: [{ verb: "PlaceResourceTokens", amount: { players: true }, on: "self" }] },
   {
     id: "503011:response:1",
     cardCode: "503011",
@@ -58,8 +58,8 @@ export const BOON_RECORDS: readonly Effect[] = [
     condition: { kind: "canPick", pick: { type: "enemy", control: "any", nonUnique: true } },
     cost: VICTORY,
     instructions: [
-      { verb: "Each", pick: { type: "enemy", control: "any", nonUnique: true }, upTo: 1, when: FEWER_THAN_3, instructions: [{ verb: "BarAttack", until: "endOfPhase", target: "picked" }] },
-      { verb: "Each", pick: { type: "enemy", control: "any", nonUnique: true }, upTo: 2, when: THREE_PLAYERS, instructions: [{ verb: "BarAttack", until: "endOfPhase", target: "picked" }] },
+      { verb: "Each", pick: { type: "enemy", control: "any", nonUnique: true }, upTo: 1, when: FEWER_THAN_3, instructions: [{ verb: "BarAttack", scope: "any", until: "endOfPhase", target: "picked" }] },
+      { verb: "Each", pick: { type: "enemy", control: "any", nonUnique: true }, upTo: 2, when: THREE_PLAYERS, instructions: [{ verb: "BarAttack", scope: "any", until: "endOfPhase", target: "picked" }] },
     ],
   },
   { id: "503013:action:1", cardCode: "503013", lines: ["503013:A:1"], timing: "action", condition: FIVE_ARMIES, cost: VICTORY, instructions: [{ verb: "RevealByCode", code: "503063" }, { verb: "ShuffleEncounterDeck" }] },

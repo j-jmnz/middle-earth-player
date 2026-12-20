@@ -33,7 +33,7 @@ export const STAGE_TWO_RECORDS: readonly Effect[] = [
   { id: "503028:forced:1", cardCode: "503028", lines: ["503028:A:2"], timing: "forced", trigger: "attackDamagedCharacter", subject: "self", instructions: [{ verb: "DamageCard", amount: 2, target: "other" }] },
   // 503029 Hoarwell River: each enemy +1 Attack while it is in the staging area; Travel: the first player exhausts a hero; Resolution: in the staging area, each player raises their threat by 2.
   { id: "503029:constant:1", cardCode: "503029", lines: ["503029:A:1"], timing: "constant", condition: IN_STAGING, instructions: [{ verb: "ModifyStat", stat: "attack", amount: 1, ...WHILE, target: "enemies" }] },
-  { id: "503029:travel:1", cardCode: "503029", lines: ["503029:A:2"], timing: "travel", instructions: [{ verb: "Pick", pick: { type: "hero", control: "any", controlledBy: "firstPlayer", state: "ready" } }, { verb: "Exhaust", target: { kind: "picked" } }] },
+  { id: "503029:travel:1", cardCode: "503029", lines: ["503029:A:2"], timing: "travel", instructions: [{ verb: "Pick", pick: { type: "hero", control: "any", state: "ready" } }, { verb: "Exhaust", target: { kind: "picked" } }] },
   { id: "503029:resolution:1", cardCode: "503029", lines: ["503029:A:3"], ...RESOLUTION, condition: IN_STAGING, instructions: [{ verb: "RaiseThreat", amount: 2, who: "eachSeat" }] },
   // 503030 Lone-lands: Response when explored, 1 resource to Bilbo; Resolution: in the staging area, 1 resource leaves Bilbo's pool.
   { id: "503030:response:1", cardCode: "503030", lines: ["503030:A:1"], timing: "response", trigger: "locationExplored", subject: "self", instructions: [{ verb: "Pick", pick: BILBO_HERO }, { verb: "AddResources", amount: 1, to: "picked" }] },

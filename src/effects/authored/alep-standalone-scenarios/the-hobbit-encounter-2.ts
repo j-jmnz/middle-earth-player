@@ -111,7 +111,7 @@ export const STAGE_FIVE_SIX_RECORDS: readonly Effect[] = [
           { verb: "NameCardType" },
           { verb: "ShuffleDeck" },
           { verb: "DiscardTopMatching" },
-          { verb: "AddResources", amount: 1, to: "self", when: { kind: "hobbit", is: "typeMatched" } },
+          { verb: "PlaceResourceTokens", amount: 1, on: "self", when: { kind: "hobbit", is: "typeMatched" } },
           {
             verb: "Choose",
             who: "actor",
