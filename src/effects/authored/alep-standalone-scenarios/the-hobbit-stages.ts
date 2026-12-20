@@ -110,6 +110,7 @@ const LATE_STAGE_RECORDS: readonly Effect[] = [
       { verb: "ModifyStat", stat: "skipTravel", amount: 1, until: "whileSourceInPlay", target: "table" },
       { verb: "ModifyStat", stat: "immuneToPlayerCards", amount: 1, until: "whileSourceInPlay", holders: BOLG },
       { verb: "ModifyStat", stat: "cannotLeaveStaging", amount: 1, until: "whileSourceInPlay", holders: BOLG },
+      { verb: "ModifyStat", stat: "leavesStagingWhenDefeated", amount: 1, until: "whileSourceInPlay", holders: BOLG },
     ],
   },
   {

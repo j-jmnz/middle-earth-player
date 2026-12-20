@@ -179,6 +179,7 @@ Scenario piles that place cards with no record (quest: 503001 An Unexpected Part
     - the table: stat skipTravel 1, while this card is in play
     - each enemy (any player controls) or in the staging area, named "Bolg": stat immuneToPlayerCards 1, while this card is in play
     - each enemy (any player controls) or in the staging area, named "Bolg": stat cannotLeaveStaging (nothing moves it out of the staging area: not an engagement, a return, a discard or an effect) 1, while this card is in play
+    - each enemy (any player controls) or in the staging area, named "Bolg": stat leavesStagingWhenDefeated (it cannot leave the staging area, except that damage that destroys it discards it) 1, while this card is in play
 
 503006:B:2 (back): Forced: At the end of the round, each player must either raise their threat by 5, or discard a hero they control.
   503006:forced:1: Forced at the end of the round
@@ -473,6 +474,7 @@ Scenario piles that place cards with no record (quest: 503001 An Unexpected Part
     - this card: stat hitPoints the number of players x 4 + 5, while this card is in play
     - this card: stat cannotHaveAttachments 1, while this card is in play
     - this card: stat cannotLeaveStaging (nothing moves it out of the staging area: not an engagement, a return, a discard or an effect) 1, while this card is in play
+    - this card: stat leavesStagingWhenDefeated (it cannot leave the staging area, except that damage that destroys it discards it) 1, while this card is in play
     - this card: stat engagedWithAll (it stays in the staging area but is considered engaged with each player: it attacks each of them in turn in the combat phase, dealt a shadow card for each attack, and none engages it) 1, while this card is in play
     - this card: stat cannotBeEngaged (no player engages it: not optionally, not by an engagement check, not by an effect) 1, while this card is in play
     - this card: stat attackableByAny (any character may be declared as an attacker against it) 1, while this card is in play
@@ -1082,4 +1084,4 @@ Scenario piles that place cards with no record (quest: 503001 An Unexpected Part
     who acts: the acting player is the defending player (the player the attack is against)
     - the acting player assigns [json amount {"hobbitBoons":true}] damage among the character (you control), one at a time
 
-(rendered pieces: 618 by template, 102 as JSON)
+(rendered pieces: 621 by template, 102 as JSON)

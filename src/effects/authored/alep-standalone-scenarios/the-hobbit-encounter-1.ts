@@ -24,6 +24,7 @@ export const STAGE_TWO_RECORDS: readonly Effect[] = [
       { verb: "ModifyStat", stat: "hitPoints", amount: { players: true, times: 4, plus: 5 }, ...WHILE, target: "self" },
       { verb: "ModifyStat", stat: "cannotHaveAttachments", amount: 1, ...WHILE, target: "self" },
       { verb: "ModifyStat", stat: "cannotLeaveStaging", amount: 1, ...WHILE, target: "self" },
+      { verb: "ModifyStat", stat: "leavesStagingWhenDefeated", amount: 1, ...WHILE, target: "self" },
       ...ENGAGED_WITH_ALL,
     ],
   },

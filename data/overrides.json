@@ -1647,6 +1647,30 @@
     },
     {
       "match": {
+        "code": "503068"
+      },
+      "set": {
+        "keywords": {
+          "statsX": true
+        }
+      },
+      "reason": "Bolg prints \"X is 6 Per Player.\" for its hit points. The fan-made card has no hit points in its source, and a card with no printed hit points is never destroyed by damage; `statsX` gives it 0 printed hit points and its record adds the value.",
+      "source": "scan 503068.A (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "503027"
+      },
+      "set": {
+        "keywords": {
+          "statsX": true
+        }
+      },
+      "reason": "Tom, Bert, and William prints \"X is 5 plus 4 Per Player.\" for its hit points. The fan-made card has no hit points in its source, and a card with no printed hit points is never destroyed by damage; `statsX` gives it 0 printed hit points and its record adds the value.",
+      "source": "scan 503027.A (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
         "code": "500005"
       },
       "set": {

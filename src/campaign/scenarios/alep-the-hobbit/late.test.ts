@@ -95,3 +95,20 @@ describe("Bolg (503068:A:3)", () => {
     expect(bolgEngages(opened(made, { ...noted, modifiers: [] }).state, bolg, 0)).toBe(false);
   });
 });
+
+describe("X hit points (503027:A:1, 503068:A:1)", () => {
+  const settled = (made: ReturnType<typeof table>, code: string) => {
+    const done = settle(opened(made, made.state).state, made.ctx, []);
+    return done.cards[idOf(made.state, code)]?.zone;
+  };
+
+  it("503027:A:1 Tom, Bert, and William is destroyed at 9 damage alone, and leaves the staging area although it cannot leave it", () => {
+    expect(settled(table({ staging: [{ code: "503027", damage: 8 }] }), "503027")).toBe("staging");
+    expect(settled(table({ staging: [{ code: "503027", damage: 9 }] }), "503027")).toBe("victory");
+  });
+
+  it("503068:A:1 Bolg is destroyed at 6 damage alone, and leaves the staging area although it cannot leave it", () => {
+    expect(settled(table({ stage: "503006", staging: [{ code: "503068", damage: 5 }] }), "503068")).toBe("staging");
+    expect(settled(table({ stage: "503006", staging: [{ code: "503068", damage: 6 }] }), "503068")).toBe("encounterDiscard");
+  });
+});
