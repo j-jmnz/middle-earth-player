@@ -150,6 +150,26 @@ const ROWS: readonly Row[] = [
   { line: "503006:B:2", name: "Forced: at the end of the round the player may discard a hero instead", layout: { stage: "503006", threat: [30, 30] }, act: [announce("endOfRound", undefined, { seat: null }), answer("hero")], expect: zone("dh1", "discard") },
   // 503006:B:3 printed: When Bolg is destroyed, the players win the game. If B is 10 or more, each player earns the right to be able to put Master Burglar in play during the setup of future scenarios.
   { line: "503006:B:3", name: "when Bolg is destroyed in the staging area the players win the game", layout: { stage: "503006", staging: [{ code: "503068", damage: 6 }] }, act: announce("enemyDestroyed", "503068"), expect: won },
+  // 503002:A:1 printed: When Revealed: Distribute the 4 set aside copies of Longing for Home as equally as possible among the players. Shuffle the distributed copies in their respective player's deck.
+  { line: "503002:A:1", name: "When Revealed: the 4 set-aside Longing for Home copies are shuffled into the player's deck", layout: { stage: "503002", setAside: ["503023", "503023", "503023", "503023"] }, act: resolve("503002", "whenRevealed"), expect: count("503023", "deck", 4) },
+  // 503003:A:1 printed: When Revealed: Earn Bilbo's Magic Ring. Add Riddles in the Dark to the staging area. Shuffle the 7 Riddle cards together to create a Riddle Deck. Do not flip this card over.
+  { line: "503003:A:1", name: "When Revealed: Bilbo's Magic Ring is earned and Riddles in the Dark joins the staging area", layout: { stage: "503003", setAside: ["503011", "503041"] }, act: resolve("503003", "whenRevealed"), expect: [zone("503011", "boonsArea"), zone("503041", "staging")] },
+  // 503004:B:3 printed: Resolution: Replace each poison token on a character with a damage token. If there is at least 8 Per Player progress on this stage, earn The Web-cutter. If there are fewer than 1 Per Player enemies in play, earn The Stinging Fly.
+  { line: "503004:B:3", name: "Resolution: with 8 progress and no enemy The Web-cutter and The Stinging Fly are earned", layout: { stage: "503004", progress: 8, setAside: ["503016", "503015"] }, act: resolve("503004", "resolution"), expect: [zone("503016", "boonsArea"), zone("503015", "boonsArea")] },
+  // 503006:A:1 printed: When Revealed: Discard all resource tokens ... Add to the staging area Bolg and any Stage 3 enemies that were added to the Stage 6 pile.
+  { line: "503006:A:1", name: "When Revealed: Bolg joins the staging area from the Stage 6 pile", layout: { stage: "503006", piles: { stage6Pile: ["503068"] } }, act: resolve("503006", "whenRevealed"), expect: zone("503068", "staging") },
+  // 503007:A:1 printed: Cannot gain resources from player card effects. The first player gains control of Bilbo Baggins and can trigger Action and Response effects on cards in the boons area.
+  { line: "503007:A:1", name: "Bilbo gains no resources from player card effects", layout: { heroes: ["503007"] }, act: [], expect: stat("503007", "noPlayerCardResources", 1) },
+  // 503058:A:2 printed: Other Dale and Esgaroth characters get +1 Attack and +1 Defense.
+  { line: "503058:A:2", name: "Other Esgaroth characters get +1 Attack and +1 Defense", layout: { play: ["503058", "503058"] }, act: [], expect: [stat("503058", "attack", 3), stat("503058", "defense", 3)] },
+  // 503059:A:2 printed: Other Silvan characters get +1 Attack and +1 Defense.
+  { line: "503059:A:2", name: "Other Silvan characters get +1 Attack and +1 Defense", layout: { play: ["503059", "503059"] }, act: [], expect: [stat("503059", "attack", 4), stat("503059", "defense", 2)] },
+  // 503060:A:2 printed: Other Dwarf characters get +1 Attack and +1 Defense.
+  { line: "503060:A:2", name: "Other Dwarf characters get +1 Attack and +1 Defense", layout: { play: ["503060", "503060"] }, act: [], expect: [stat("503060", "attack", 2), stat("503060", "defense", 4)] },
+  // 503049:A:3 printed: Resolution: Each player raises their threat by 2 for each enemy they are engaged with.
+  { line: "503049:A:3", name: "Resolution: each player raises their threat by 2 for each enemy engaged", layout: { engaged: ["503043", "503044"], threat: [30, 30] }, act: resolve("503049", "resolution"), expect: threat(34) },
+  // 503068:A:4 printed: Forced: After Bolg attacks you, distribute B damage among characters you control.
+  { line: "503068:A:4", name: "Forced: after Bolg attacks, B damage is distributed among the characters", layout: { engaged: ["503068"], piles: { boonsArea: ["503008", "503009"] } }, act: [attack("503068"), answer("dh1")], expect: damageOn("dh1", 6) },
 ];
 
 if (ROWS.length > 0) cardSpecs("alep-the-hobbit", ROWS);

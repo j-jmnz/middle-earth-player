@@ -1,16 +1,16 @@
-// Rules: alep.the-hobbit-stages, alep.the-hobbit-boons-area (data/rules/entries.json); ledger lines 503004:A:1, 503004:B:3, 503005:A:1, 503005:B:1, 503023:A:1, 503023:A:2, 503068:A:3. The tokens of the late stages: poison, barrels, Longing for Home and Bolg.
+// Rules: alep.the-hobbit-stages, alep.the-hobbit-boons-area (data/rules/entries.json) . The tokens of the late stages: poison, barrels, Longing for Home and Bolg.
 import { describe, expect, it } from "vitest";
 
-import { settle } from "../../../engine/machine.ts";
-import { idOf, opened, send, start, statOf, tableFromLayout } from "../../../../../test/harness/scene-kit.ts";
-import { bolgEngages, noteBolgSeats } from "./hooks.ts";
-import { barrelHolders, barrelsOn, clearBarrels, needsBarrels } from "./barrels.ts";
-import { poisonOn, replacePoisonWithDamage, setPoison } from "./poison.ts";
+import { settle } from "../../../rules/engine/machine.ts";
+import { idOf, opened, send, start, statOf, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
+import { bolgEngages, noteBolgSeats } from "../../../rules/families/alep-standalone/hobbit/hooks.ts";
+import { barrelHolders, barrelsOn, clearBarrels, needsBarrels } from "../../../rules/families/alep-standalone/hobbit/barrels.ts";
+import { poisonOn, replacePoisonWithDamage, setPoison } from "../../../rules/families/alep-standalone/hobbit/poison.ts";
 
 const table = (layout: Record<string, unknown> = {}) => tableFromLayout("alep-the-hobbit", { stage: "503004", heroes: [{ code: "503007", seat: 0 }, { code: "dh1", seat: 0 }], ...layout } as never);
 
 describe("poison tokens (503004:A:1, 503004:B:3)", () => {
-  it("503004:A:1: each poison token takes 1 hit point from its character, and the tokens leave when they are replaced", () => {
+  it("503004:A:1 each poison token takes 1 hit point from its character, and the tokens leave when they are replaced", () => {
     const made = table();
     const hero = idOf(made.state, "dh1");
     const hitPoints = (state: typeof made.state) => statOf(state, made.ctx.cards, "dh1", "hitPoints");
@@ -26,7 +26,7 @@ describe("poison tokens (503004:A:1, 503004:B:3)", () => {
 });
 
 describe("barrel tokens (503005:A:1, 503005:B:1)", () => {
-  it("503005:A:1: a hero that is not a Baggins hero needs 2 tokens, and a Baggins hero none", () => {
+  it("503005:A:1 a hero that is not a Baggins hero needs 2 tokens, and a Baggins hero none", () => {
     const made = table({ stage: "503005" });
     const hero = idOf(made.state, "dh1");
     const bilbo = idOf(made.state, "503007");
@@ -39,7 +39,7 @@ describe("barrel tokens (503005:A:1, 503005:B:1)", () => {
     expect(needsBarrels(done, hero, made.ctx)).toBe(false);
   });
 
-  it("503005:B:1: every barrel token leaves the game", () => {
+  it("503005:B:1 every barrel token leaves the game", () => {
     const made = table({ stage: "503005" });
     const hero = idOf(made.state, "dh1");
     const held = { ...made.state, hobbit: { riddled: [], poison: {}, barrels: { [hero]: 2 } } };
@@ -48,7 +48,7 @@ describe("barrel tokens (503005:A:1, 503005:B:1)", () => {
 });
 
 describe("Longing for Home (503023:A:1, 503023:A:2)", () => {
-  it("503023:A:1 and 503023:A:2: it attaches to the hero with the highest Willpower and takes 2 Willpower from it", () => {
+  it("503023:A:1 it attaches to the hero with the highest Willpower (the owner chooses on a tie) and 503023:A:2 takes 2 Willpower from it", () => {
     const made = table({ hand: ["503023"] });
     const hero = idOf(made.state, "dh1");
     const withHobbit = { ...made.state, hobbit: { riddled: [], poison: {}, barrels: {} } };
@@ -65,8 +65,16 @@ describe("Longing for Home (503023:A:1, 503023:A:2)", () => {
   });
 });
 
+describe("Longing for Home on a hero (503023:A:2)", () => {
+  it("503023:A:2 takes 2 Willpower from the hero it is attached to", () => {
+    const made = table({ attached: [{ code: "503023", to: "dh1", encounter: true }] });
+    const bare = table();
+    expect(statOf(made.state, made.ctx.cards, "dh1", "willpower")).toBe(statOf(bare.state, bare.ctx.cards, "dh1", "willpower") - 2);
+  });
+});
+
 describe("Bolg (503068:A:3)", () => {
-  it("503068:A:3: in the combat phase Bolg is considered engaged with a player who has no Army enemy engaged", () => {
+  it("503068:A:3 in the combat phase Bolg is considered engaged with a player who has no Army enemy engaged", () => {
     const made = table({ stage: "503006", staging: ["503068"] });
     const bolg = idOf(made.state, "503068");
     const flag = { instanceId: bolg, sourceId: bolg, stat: "engagedWithUnarmied" as const, amount: 1, until: "endOfPhase" as const };
