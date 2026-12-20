@@ -29,6 +29,11 @@ const DECK = Array.from({ length: 30 }, () => "filler");
 let world: World;
 beforeAll(async () => {
   const made = await hobbitWorld("strong");
+  // The Games' stand-in heroes share one title (they spell any riddle); the briefing refuses two heroes of one title, so each takes its own here.
+  for (const code of HEROES) {
+    const card = made.cards.get(code);
+    if (card) made.cards.set(code, { ...card, name: `Stand-in ${code}` });
+  }
   world = { campaign: cycle, scenario: hobbit, effects: EFFECTS, cards: made.cards, sets: new Map() };
 });
 
