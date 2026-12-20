@@ -1,4 +1,4 @@
-// The Card pictures by language section of the Storage page of the phone, the desktop and the web app (docs/design-system.md, Pictures on this device): English, which is included and has no button, then a row for each
+// The Card pictures by language section of the Language page of Settings (page.tsx) on the phone, the desktop and the web app (docs/design-system.md, Pictures on this device): English, which is included and has no button, then a row for each
 // language the build offers (Italiano, Español, Deutsch) with Download, Pause, Resume, Remove, its size, a line "N of M pictures · From <source>" and the line a stopped download leaves. A held picture is drawn in place of the English one and
 // Remove brings the English back, so the row is the only control. Nothing downloads until the player taps Download; no mode and no other download starts it (images/language/session.ts). No count shows until the launch
 // scan has read the folder. The credit of each source is on the About page.
