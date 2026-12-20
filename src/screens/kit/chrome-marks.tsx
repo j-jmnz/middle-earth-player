@@ -93,16 +93,17 @@ export function GearMark({ color, size = 22 }: { color: string; size?: number })
   );
 }
 
-// Three bars, the list mark: the button that shows and hides the deck's card list beside the pool.
-export function ListMark({ color, size = 22 }: { color: string; size?: number }) {
+// Three bars, one over the other: the list mark (the deck list's button beside the pool, a feat family's List view). Hidden from a
+// reader: the control's label names it.
+export function ListMark({ color, size = 14 }: { color: string; size?: number }) {
   const s = useUiScale();
-  const box = size * s;
-  const bar = { width: box * 0.78, height: Math.max(2, box * 0.1), borderRadius: 1, backgroundColor: color };
+  const gap = size / 7;
+  const bar = (size - 2 * gap) / 3;
   return (
-    <View importantForAccessibility="no" style={{ width: box, height: box, alignItems: "center", justifyContent: "center", gap: box * 0.16 }}>
-      <View style={bar} />
-      <View style={bar} />
-      <View style={bar} />
+    <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ width: size * s, height: size * s, justifyContent: "space-between" }}>
+      {[0, 1, 2].map((at) => (
+        <View key={at} style={{ height: bar * s, borderRadius: 1.5 * s, backgroundColor: color }} />
+      ))}
     </View>
   );
 }

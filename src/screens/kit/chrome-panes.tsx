@@ -25,7 +25,7 @@ export function Column({ children, max = "readable", testID }: { children: React
  * screen's 0 keeps the measured width, so the panes stay mounted with their state. With `side` "end", a null `end` hides the fixed pane
  * and the start pane takes the whole width, still mounted in the same place (the deck editor's pool, its deck list closed).
  */
-export function TwoPane({ kind, start, end, side = "start", range, testID }: { kind: PaneKind; start: ReactNode; end: ReactNode | null; side?: "start" | "end"; range?: { min: number; max: number }; testID?: string }) {
+export function TwoPane({ kind, start, end, side = "start", range, testID }: { kind: PaneKind; start: ReactNode; end: ReactNode; side?: "start" | "end"; range?: { min: number; max: number }; testID?: string }) {
   const { s } = useSizeClass();
   const [width, setWidth] = useState(0);
   const panes = width > 0 ? paneWidths(kind, width, s, range) : null;

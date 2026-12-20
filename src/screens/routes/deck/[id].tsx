@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ActionBar, Chip, FloatingBarShade, IconButton, NavBar, PaperSheet, PrimaryButton, Screen, SecondaryButton, TextButton, TwoPane } from "../../kit/chrome";
 import type { PoolTypeRequest } from "../../pool/card-pool";
-import { AddingPanes } from "../../deck/adding-panes";
+import { AddingPanes, BACK_ROOM, DECK_SIDE_RANGE } from "../../deck/adding-panes";
 import { BANNER_HEIGHT, DeckGlance } from "../../deck/glance";
 import { DeckCardCell, DeckSectionHeader, gridRows, JumpChips, sideRows, typeNoun, type EditorRow, type Jump } from "../../deck/grid";
 import { refusedKey, type EditorCard } from "../../deck/editor-cards";
@@ -43,10 +43,6 @@ import { notOwnedNote } from "../../collection/view";
 import { poolOf } from "../../pool/cache";
 
 const viewabilityConfig = { itemVisiblePercentThreshold: 10 };
-// The deck's head in an expanded window, in Medium's points (docs/design-system.md, Deck builder); its cards take the rest.
-const DECK_SIDE_RANGE = { min: 360, max: 420 };
-// The room the floating Back takes at the top of the deck's pane, under the top inset, in points.
-const BACK_ROOM = 56 + 8;
 
 function onViewableItemsChanged({ viewableItems }: { viewableItems: { item: EditorRow | null }[] }): void {
   const jobs = [];
@@ -369,11 +365,15 @@ export default function DeckEditor() {
     </ActionBar>
   );
   // Back floats over the fan and stays in reach as the list scrolls; its shade and padding belong to its pane.
+  // Back to the deck list (the leave guard asks first while there are unsaved changes), and the chip that says there are some: floating
+  // in the NavBar, or on the pool's pile row on a short window.
+  const leave = () => goBack(router, "/decks");
+  const unsavedChip = dirty ? <Chip testID="deck-unsaved" label={w.dkUnsaved} onArt /> : null;
   const navBar = (sidePad: { paddingLeft: number; paddingRight: number }) => (
     <>
       <FloatingBarShade shown={past} top={top} />
       <View pointerEvents="box-none" className="absolute left-0 right-0" style={{ top, ...sidePad }}>
-        <NavBar backLabel={w.tabDecks} backTestID="deck-back" onBack={() => goBack(router, "/decks")} right={dirty ? <Chip testID="deck-unsaved" label={w.dkUnsaved} onArt /> : null} />
+        <NavBar backLabel={w.tabDecks} backTestID="deck-back" onBack={leave} right={unsavedChip} />
       </View>
     </>
   );
@@ -385,7 +385,8 @@ export default function DeckEditor() {
           typeRequest={typeRequest}
           onPreview={preview.open}
           onDone={() => setAdding(false)}
-          backButton={<IconButton chevron testID="deck-back" label={w.a11yBackTo({ name: w.tabDecks })} onPress={() => goBack(router, "/decks")} />}
+          backButton={<IconButton chevron testID="deck-back" label={w.a11yBackTo({ name: w.tabDecks })} onPress={leave} />}
+          unsaved={unsavedChip}
           navBar={navBar({ paddingLeft: 16 * s + insets.left, paddingRight: 0 })}
           actionBar={actionBar("fill")}
         />
