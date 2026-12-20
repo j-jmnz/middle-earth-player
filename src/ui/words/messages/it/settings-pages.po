@@ -37,6 +37,10 @@ msgid "catTitleLook"
 msgstr "Aspetto"
 
 #. js-lingui-explicit-id
+msgid "catTitleLanguage"
+msgstr "Lingua"
+
+#. js-lingui-explicit-id
 msgid "catTitleMotion"
 msgstr "Animazioni e feedback"
 
@@ -83,6 +87,10 @@ msgstr "Informazioni"
 #. js-lingui-explicit-id
 msgid "catWordsLook"
 msgstr "aspetto schermo visualizzazione"
+
+#. js-lingui-explicit-id
+msgid "catWordsLanguage"
+msgstr "lingua lingue traduzione tradurre menu italiano spagnolo tedesco español deutsch immagini scarica"
 
 #. js-lingui-explicit-id
 msgid "catWordsMotion"
@@ -170,7 +178,11 @@ msgstr "Tavolo online"
 
 #. js-lingui-explicit-id
 msgid "summaryLook"
-msgstr "{language, select, null {} other {{language} · }}{theme} · Testo {scaleLower} · Titoli {carved, select, true {intagliati} other {semplici}} · {tableLook}"
+msgstr "{theme} · Testo {scaleLower} · Titoli {carved, select, true {intagliati} other {semplici}} · {tableLook}"
+
+#. js-lingui-explicit-id
+msgid "summaryLanguage"
+msgstr "Menu: {menus}{pictures, select, null {} other { · Immagini: {pictures}}}"
 
 #. js-lingui-explicit-id
 msgid "summarySpeed"

@@ -90,8 +90,8 @@ describe("the Language setting", () => {
     expect(wordsNow()).toBe(TABLES.en);
     tableSettings.getState().update({ language: "it" });
     expect(wordsNow()).toBe(TABLES.it);
-    expect(wordsNow().languageTitle).toBe("Lingua");
+    expect(wordsNow().languageTitle).toBe("Lingua dei menu");
     tableSettings.getState().update({ language: "en" });
-    expect(wordsNow().languageTitle).toBe("Language");
+    expect(wordsNow().languageTitle).toBe("Menu language");
   });
 });

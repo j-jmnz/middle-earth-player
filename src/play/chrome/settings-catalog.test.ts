@@ -11,14 +11,18 @@ const COMPUTER: SettingsPlatform = { haptics: false, tableList: true, saves: tru
 const ids = (query: string, platform = PHONE) => searchSettings(query, platform).map((hit) => `${hit.kind}:${hit.id}`);
 
 describe("the Language setting", () => {
-  it("is found by each word a player may type, and lives in Appearance", () => {
+  it("is found by each word a player may type, and lives in its own Language category after Appearance", () => {
     for (const query of ["language", "lingua", "italiano", "english"]) expect(ids(query), query).toContain("setting:language");
-    expect(homeOf("language")).toBe("look");
+    expect(homeOf("language")).toBe("language");
+    expect(categoriesFor(PHONE).map((each) => each.id).slice(0, 2)).toEqual(["look", "language"]);
+    // The category is found by the words of its downloads too.
+    for (const query of ["translation", "spanish", "deutsch"]) expect(ids(query), query).toContain("category:language");
   });
 
-  it("is named in the summary of Appearance only when it is not English", () => {
-    expect(categorySummary("look", DEFAULT_SETTINGS, PHONE)).not.toContain("Italiano");
-    expect(categorySummary("look", { ...DEFAULT_SETTINGS, language: "it" }, PHONE)).toContain("Italiano");
+  it("is named in the Language summary, and no longer in Appearance's", () => {
+    expect(categorySummary("language", DEFAULT_SETTINGS, PHONE)).toBe("Menus: English");
+    expect(categorySummary("language", { ...DEFAULT_SETTINGS, language: "it" }, PHONE)).toBe("Menus: Italiano");
+    expect(categorySummary("look", { ...DEFAULT_SETTINGS, language: "it" }, PHONE)).not.toContain("Italiano");
   });
 });
 
@@ -274,9 +278,9 @@ describe("the search in Italian", () => {
   });
 
   it("names the categories, the presets and the summaries in Italian", () => {
-    expect(categoriesFor(PHONE, italian).map((each) => each.title)).toEqual(["Aspetto", "Animazioni e feedback", "Audio", "Gioco", "Accessibilità", "Prestazioni", "Salvataggi", "Aggiornamenti", "Informazioni"]);
+    expect(categoriesFor(PHONE, italian).map((each) => each.title)).toEqual(["Aspetto", "Lingua", "Animazioni e feedback", "Audio", "Gioco", "Accessibilità", "Prestazioni", "Salvataggi", "Aggiornamenti", "Informazioni"]);
     expect(quickSetups(PHONE, italian).map((each) => each.title)).toEqual(["Più facile da leggere", "Tavolo tranquillo", "Risparmia batteria"]);
-    expect(categorySummary("look", { ...DEFAULT_SETTINGS, language: "it" }, PHONE, italian)).toBe("Italiano · Ringwraith · Testo medio · Titoli intagliati · Carte intere");
+    expect(categorySummary("look", { ...DEFAULT_SETTINGS, language: "it" }, PHONE, italian)).toBe("Ringwraith · Testo medio · Titoli intagliati · Carte intere");
     expect(categorySummary("playing", DEFAULT_SETTINGS, PHONE, italian)).toBe("Suggerimenti: sì · Pause: no · Aiuto parole chiave: no");
     expect(panelGroupsFor(PHONE, false, false, italian).map((group) => group.title)).toEqual(["Schermo", "Ritmo", "Aiuto", "Audio e feedback", "Prestazioni"]);
   });

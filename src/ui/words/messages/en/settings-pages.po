@@ -45,6 +45,10 @@ msgid "catTitleLook"
 msgstr "Appearance"
 
 #. js-lingui-explicit-id
+msgid "catTitleLanguage"
+msgstr "Language"
+
+#. js-lingui-explicit-id
 msgid "catTitleMotion"
 msgstr "Animation and feedback"
 
@@ -91,6 +95,10 @@ msgstr "About"
 #. js-lingui-explicit-id
 msgid "catWordsLook"
 msgstr "look display"
+
+#. js-lingui-explicit-id
+msgid "catWordsLanguage"
+msgstr "language languages translate translation menu menus italian spanish german italiano español deutsch pictures download"
 
 #. js-lingui-explicit-id
 msgid "catWordsMotion"
@@ -179,11 +187,16 @@ msgid "panelOnline"
 msgstr "Online table"
 
 #. The line under each category in the list: what it is set to now.
-#. values: language: string | null, theme: string, scale: string, carved: boolean, tableLook: string
+#. values: theme: string, scale: string, carved: boolean, tableLook: string
 #. derived: scaleLower = scale.toLowerCase()
 #. js-lingui-explicit-id
 msgid "summaryLook"
-msgstr "{language, select, null {} other {{language} · }}{theme} · {scale} text · {carved, select, true {Carved} other {Plain}} titles · {tableLook}"
+msgstr "{theme} · {scale} text · {carved, select, true {Carved} other {Plain}} titles · {tableLook}"
+
+#. values: menus: string, pictures: string | null
+#. js-lingui-explicit-id
+msgid "summaryLanguage"
+msgstr "Menus: {menus}{pictures, select, null {} other { · Pictures: {pictures}}}"
 
 #. values: speed: string
 #. derived: speedLower = speed.toLowerCase()

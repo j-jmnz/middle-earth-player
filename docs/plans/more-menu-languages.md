@@ -11,7 +11,7 @@ The menus, settings, sheets and spoken labels gain Français and Português (Bra
 
 ## 1. The Language list row
 
-Six names do not fit the Language row's segmented switch, which holds two to four options, so the row becomes a list before a fifth language joins `LANGUAGE_OPTIONS`. It is a new pattern in the design system, so `designer` builds it and `docs/design-system.md` (Settings, Appearance) describes it.
+Six names do not fit the Language row's segmented switch, which holds two to four options, so the row becomes a list before a fifth language joins `LANGUAGE_OPTIONS`. It is a new pattern in the design system, so `designer` builds it and `docs/design-system.md` (Settings, Language) describes it.
 
 ## 2. A glossary for each language
 

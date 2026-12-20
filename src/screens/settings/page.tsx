@@ -1,5 +1,6 @@
 // One category's page of Settings (docs/design-system.md, Settings): its note when it has one, then its rows, the same rows the search and
-// the table's panel draw. About is its own page (about.tsx); Saves is the page it is handed (`saves`: phone-saves.native.tsx, or web/backup-group.tsx on the web and the desktop).
+// the table's panel draw. About is its own page (about.tsx); Saves is the page it is handed (`saves`: phone-saves.native.tsx, or web/backup-group.tsx on the web and the desktop). Language adds the
+// card pictures by language under its row, where the build offers them (language-storage.tsx), on every platform.
 import type { ComponentRef, ReactNode, RefObject } from "react";
 import { ScrollView, View } from "react-native";
 
@@ -14,6 +15,8 @@ import { useWords } from "../../ui/words";
 import { AboutPage } from "./about";
 import { UpdatesPage } from "./updates-page";
 import { FanMadeStoragePage } from "./fan-made-storage";
+import { languageQueue } from "../images/language/session";
+import { LanguageStorage } from "./language-storage";
 import { ScrollToEnd } from "./saves-scroll";
 import { OnlineSettingsPage } from "../online/block/settings-page";
 import { StatisticsPage } from "../stats/settings-page";
@@ -49,6 +52,7 @@ export function CategoryPage({
         </Label>
       ) : null}
       {id === "saves" ? <ScrollToEnd.Provider value={() => scrollRef.current?.scrollToEnd({ animated: false })}>{saves}</ScrollToEnd.Provider> : <SettingRows rows={rowsFor(category.rows, SETTINGS_PLATFORM)} settings={settings} onChange={onChange} always={always} testPrefix="app-settings" />}
+      {id === "language" && languageQueue ? <LanguageStorage queue={languageQueue} /> : null}
       {id === "playing" ? (
         <Label testID="app-settings-feats-note" className="pt-1">
           {w.featsNote}
