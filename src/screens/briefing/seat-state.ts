@@ -48,3 +48,8 @@ export function fallenWords(names: readonly string[], w: Words = wordsNow()): st
 export function seatFolded(stored: boolean, state: SeatState): boolean {
   return stored && !state.attention;
 }
+
+/** The hero the seat's Master Burglar stays on: the picked hero while the seat still plays it, else null (a hero swap or another deck can take it out of the seat, 503071:A:2). */
+export function keptBurglar(hero: string | null | undefined, heroes: readonly string[]): string | null {
+  return hero != null && heroes.includes(hero) ? hero : null;
+}

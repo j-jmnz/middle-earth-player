@@ -11,7 +11,7 @@ import { resumeStandalone } from "../standalone.ts";
 import { handOverGame } from "./hand-over.ts";
 import { freshActive } from "./session/base.ts";
 
-import { codesOfFace, countedCards, faceOf } from "./deck.ts";
+import { codesOfFace, countedCards, faceOf, onlineDeckOf, parseOnlineDeck } from "./deck.ts";
 import { ENGINE_VERSION } from "../../rules/engine/version.ts";
 import { ONLINE_DECK_ID, onlineConfig, onlineLoadout, openSpecOf } from "./config.ts";
 import type { RoomView } from "./protocol/index.ts";
@@ -98,5 +98,15 @@ describe("the configuration of an online table", () => {
     expect(faceOf(world, 0, { ...own, deck: [...cards].reverse() }, true)).toEqual(open);
     expect(codesOfFace(open)).toEqual(expect.arrayContaining(cards));
     expect(codesOfFace(closed)).not.toEqual(expect.arrayContaining(cards));
+  });
+});
+
+describe("Master Burglar in an online deck (503071:A:2)", () => {
+  it("503071:A:2 the hero it goes on is part of the deck message and of the dealt loadout", () => {
+    const sent = onlineDeckOf({ deckId: "saved", heroes: ["01001"], deck: ["01020"], masterBurglar: "01001" }, null);
+    expect(sent.masterBurglar).toBe("01001");
+    expect(parseOnlineDeck(JSON.parse(JSON.stringify(sent)))?.masterBurglar).toBe("01001");
+    expect(onlineDeckOf({ deckId: "saved", heroes: ["01001"], deck: [] }, null)).not.toHaveProperty("masterBurglar");
+    expect(onlineLoadout("the-hunt-for-gollum", "Normal", [sent, deck]).seats.map((seat) => seat.masterBurglar)).toEqual(["01001", undefined]);
   });
 });

@@ -26,6 +26,7 @@ import { NeedChoices } from "../../../briefing/need-choices";
 import { BriefingScreen, DealBar, DifficultyPicker, EncounterDetails, expand, ModePicker, ScenarioBanner } from "../../../briefing/parts";
 import { useBriefingDecks } from "../../../briefing/briefing-decks";
 import { SeatPicker } from "../../../briefing/seat-picker";
+import { keptBurglar } from "../../../briefing/seat-state";
 import { PoolBoons } from "../../../briefing/pool-boons";
 import { seatMinimum, useCasualDecks } from "../../../deck/minimum";
 import { heroFace } from "../../../art/hero-tile";
@@ -34,6 +35,12 @@ import { useSave } from "../../../data/use-save";
 import { RingLoader } from "../../../kit/ring-loader";
 
 // Runs a deal and returns what went wrong, or null. The try/catch lives here because the React Compiler cannot compile one in a component.
+// The seat's Master Burglar entry: the picked hero while the seat still plays it (a hero swap can take it out of the seat).
+function burglarOf(hero: string | null | undefined, heroes: readonly string[]): { masterBurglar?: string } {
+  const kept = keptBurglar(hero, heroes);
+  return kept == null ? {} : { masterBurglar: kept };
+}
+
 function attempt(run: () => string | null): string | null {
   try {
     return run();
@@ -104,7 +111,7 @@ export default function Briefing() {
       Array.from({ length: seatCount }, (_, index) => {
         const deck = savedDecks.find((item) => item.id === picked[index]);
         // The side deck goes with every new deal, empty or not (BriefingSeat).
-        return { deckId: deck?.id ?? null, heroes: swappedHeroes(deck?.heroes ?? [], swaps, index), deck: expand(deck?.cards), side: expand(deck?.side), ...seatMinimum(deck, casual), ...(burglar[index] ? { masterBurglar: burglar[index] } : {}) };
+        return { deckId: deck?.id ?? null, heroes: swappedHeroes(deck?.heroes ?? [], swaps, index), deck: expand(deck?.cards), side: expand(deck?.side), ...seatMinimum(deck, casual), ...burglarOf(burglar[index], swappedHeroes(deck?.heroes ?? [], swaps, index)) };
       }),
     [seatCount, savedDecks, picked, swaps, casual, burglar],
   );

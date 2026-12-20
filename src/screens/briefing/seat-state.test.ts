@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { seatFolded, seatState, type SeatStateInput } from "./seat-state";
+import { keptBurglar, seatFolded, seatState, type SeatStateInput } from "./seat-state";
 
 const deck = { id: "d1", heroes: ["h1", "h2", "h3"] };
 const base: SeatStateInput = { seeded: "ready", deck, fallen: [], nameOf: (code) => `Hero ${code}`, readiness: new Map([["d1", { ready: true, text: "" }]]), short: null, missingRingBearer: false };
@@ -28,5 +28,13 @@ describe("a briefing seat's folded state", () => {
     expect(seatFolded(true, seatState(base))).toBe(true);
     expect(seatFolded(true, seatState({ ...base, deck: null }))).toBe(false);
     expect(seatFolded(false, seatState(base))).toBe(false);
+  });
+});
+
+describe("a seat's Master Burglar hero (503071:A:2)", () => {
+  it("stays while the seat plays the hero and goes when a swap or another deck takes it out", () => {
+    expect(keptBurglar("h1", ["h1", "h2"])).toBe("h1");
+    expect(keptBurglar("h1", ["h9", "h2"])).toBeNull();
+    expect(keptBurglar(null, ["h1"])).toBeNull();
   });
 });

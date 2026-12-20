@@ -5,6 +5,7 @@ import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import { useWindowDimensions, View } from "react-native";
 
 import { scenarioFacts, type BriefingSeat } from "../../campaign/briefing";
+import { MASTER_BURGLAR, masterBurglarHeroes } from "../../campaign/loadout";
 import { codesOfFace, difficultyOfRoom, faceOf, fellowshipOf, jsonOf, lobbyOf, onlineDeckOf, type OnlineStore } from "../../campaign/online";
 import type { RoomView, Seat } from "../../campaign/online/protocol";
 import type { Difficulty } from "../../catalog/scenario-data";
@@ -14,9 +15,12 @@ import { EFFECTS } from "../../effects";
 import { heroFace } from "../art/hero-tile";
 import { useBriefingDecks } from "../briefing/briefing-decks";
 import { BriefingScreen, expand, ScenarioBanner } from "../briefing/parts";
+import { MasterBurglar } from "../briefing/master-burglar";
 import { SeatPicker } from "../briefing/seat-picker";
+import { keptBurglar } from "../briefing/seat-state";
 import { bookletOf, campaignOfScenario, scenarioName, scenarioOf } from "../data/campaign-data";
 import { useDatabases } from "../data/databases";
+import { fanMadeShown } from "../data/fan-made";
 import { seatMinimum, useCasualDecks } from "../deck/minimum";
 import { deckFaces } from "../deck/store";
 import { Label, Section } from "../kit/chrome";
@@ -69,10 +73,13 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
   const difficulty: Difficulty = difficultyOfRoom(room.difficulty);
 
   const savedRaw = decks.savedDecks.find((deck) => deck.id === deckId);
-  const mine: BriefingSeat = useMemo(() => ({ deckId: savedRaw?.id ?? null, heroes: savedRaw?.heroes ?? [], deck: expand(savedRaw?.cards), side: expand(savedRaw?.side), ...seatMinimum(savedRaw, casual) }), [savedRaw, casual]);
+  // The hero this player attaches Master Burglar to (503071:A:2); the deck message carries it to the room.
+  const [burglar, setBurglar] = useState<string | null>(null);
+  const burglarHero = keptBurglar(burglar, savedRaw?.heroes ?? []);
+  const mine: BriefingSeat = useMemo(() => ({ deckId: savedRaw?.id ?? null, heroes: savedRaw?.heroes ?? [], deck: expand(savedRaw?.cards), side: expand(savedRaw?.side), ...seatMinimum(savedRaw, casual), ...(burglarHero ? { masterBurglar: burglarHero } : {}) }), [savedRaw, casual, burglarHero]);
 
   // The world holds every card a name, a check or the fellowship panel can need: the Ring-bearers, this player's decks, and the heroes, one-player cards and (with Open hands on) listed cards of the faces at the table.
-  const codeKey = [...new Set([...decks.candidates.map((card) => card.code), ...decks.savedDecks.flatMap((deck) => deck.heroes), ...mine.deck, ...(mine.side ?? []), ...room.seats.flatMap((item) => (item.face ? codesOfFace(item.face) : []))])].sort().join("\0");
+  const codeKey = [...new Set([...decks.candidates.map((card) => card.code), ...decks.savedDecks.flatMap((deck) => deck.heroes), ...mine.deck, ...(mine.side ?? []), ...(burglarHero ? [MASTER_BURGLAR] : []), ...room.seats.flatMap((item) => (item.face ? codesOfFace(item.face) : []))])].sort().join("\0");
   const world = useMemo(() => (campaign && scenario ? loadWorld(catalog, campaign, scenario, EFFECTS, codeKey === "" ? [] : codeKey.split("\0")) : null), [catalog, campaign, scenario, codeKey]);
 
   const check = useMemo(() => {
@@ -184,6 +191,7 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
           {rowShown && saved ? (
             <>
               <DeckRow name={saved.name} line={deckLine(spheres, mine.deck.length)} onChange={() => setChanging(true)} />
+              {fanMadeShown() ? <MasterBurglar index={0} choice={{ heroes: masterBurglarHeroes(mine.heroes, world.cards), value: burglarHero, onChange: setBurglar }} nameOf={nameOf} /> : null}
               <Label tone="muted" testID="online-ready-note" className="mt-2">
                 {w.onReadyNote}
               </Label>
@@ -208,6 +216,7 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
               ringBearer={ringBearer}
               onPick={(id) => {
                 setKept(false);
+                setBurglar(null);
                 setDeckId(id);
               }}
               onRingBearer={(id) => {

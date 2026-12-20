@@ -74,7 +74,7 @@ export function SeatPicker({
   onPick: (deckId: string) => void;
   onRingBearer: (code: string | null) => void;
   nameOf: (code: string) => string;
-  // Master Burglar's switch and hero (master-burglar.tsx); left out where the deal does not take it (the online waiting room).
+  // Master Burglar's switch and hero (master-burglar.tsx); the online waiting room shows it under its deck row.
   burglar?: MasterBurglarChoice;
   // The online waiting room opens the list at once (`startChanging`) and takes it away again when a deck is picked or kept (`onClose`).
   startChanging?: boolean;
