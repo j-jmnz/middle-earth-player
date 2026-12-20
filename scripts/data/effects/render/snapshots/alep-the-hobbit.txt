@@ -46,7 +46,6 @@ Scenario piles that place cards with no record (quest: 503001 An Unexpected Part
     - [json EarnBoon {"verb":"EarnBoon","code":"503011"}]
     - one set-aside card with code 503041 joins the staging area (it is not revealed)
     - [json BuildRiddleDeck {"verb":"BuildRiddleDeck"}]
-  503003:constant:1: Constant
     - [json HoldStageFaceup {"verb":"HoldStageFaceup"}]
 
 503003:A:2 (front): Forced: At the end of the planning phase, if there are 2 or fewer Riddle cards in the victory display, the players lose the game. If there are 5 Riddle cards in the victory display, earn He that Walks Unseen. Each player may ready up to 5 cards they exhausted for Riddles in the Dark. Remove the Riddle Deck from the game and flip this card over.
@@ -178,8 +177,8 @@ Scenario piles that place cards with no record (quest: 503001 An Unexpected Part
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the table: stat skipQuestPhase 1, while this card is in play
     - the table: stat skipTravel 1, while this card is in play
-    - each enemy (any player controls) named "Bolg": stat immuneToPlayerCards 1, while this card is in play
-    - each enemy (any player controls) named "Bolg": stat cannotLeaveStaging (nothing moves it out of the staging area: not an engagement, a return, a discard or an effect) 1, while this card is in play
+    - each enemy (any player controls) or in the staging area, named "Bolg": stat immuneToPlayerCards 1, while this card is in play
+    - each enemy (any player controls) or in the staging area, named "Bolg": stat cannotLeaveStaging (nothing moves it out of the staging area: not an engagement, a return, a discard or an effect) 1, while this card is in play
 
 503006:B:2 (back): Forced: At the end of the round, each player must either raise their threat by 5, or discard a hero they control.
   503006:forced:1: Forced at the end of the round
@@ -193,7 +192,7 @@ Scenario piles that place cards with no record (quest: 503001 An Unexpected Part
           - discard the picked card
 
 503006:B:3 (back): When Bolg is destroyed, the players win the game. If B is 10 or more, each player earns the right to be able to put Master Burglar in play during the setup of future scenarios.
-  503006:triggered:1: Triggered (mandatory, not printed as Forced) after an enemy is destroyed (heard about enemy (any player controls) named "Bolg")
+  503006:triggered:1: Triggered (mandatory, not printed as Forced) after an enemy is destroyed (heard about enemy (any player controls) or in the staging area, named "Bolg")
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the players win the game
 
@@ -224,7 +223,7 @@ Scenario piles that place cards with no record (quest: 503001 An Unexpected Part
 503008:A:1 (front): Action: Add Lucky Number to the victory display to choose a character controlled by each player. Give those characters +2 Willpower, +2 Attack, and +2 Defense until the end of the round.
   503008:action:1: Action (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
     - for each player, first player first:
-      - choose character (you control)
+      - choose character (any player controls) chosen by the first player, controlled by the player this effect runs for
       - the picked card: stat willpower 2, until the end of the round
       - the picked card: stat attack 2, until the end of the round
       - the picked card: stat defense 2, until the end of the round
@@ -253,7 +252,7 @@ Scenario piles that place cards with no record (quest: 503001 An Unexpected Part
 
 503011:A:1 (front): Bilbo's Magic Ring enters play with 1 Per Player resources on it.
   503011:triggered:1: Triggered (mandatory, not printed as Forced) after a card enters play (heard about this card)
-    - add the number of players resources to this card
+    - place the number of players resource tokens on this card
 
 503011:A:2 (front): Response: Discard 1 resource token from Bilbo's Magic Ring to cancel up to 3 damage just dealt to Bilbo Baggins.
   503011:response:1: Response on the event damageDealt (heard about hero (any player controls) named "Bilbo Baggins"; cost: pay 1 resource(s) from this card's pool)
@@ -264,11 +263,12 @@ Scenario piles that place cards with no record (quest: 503001 An Unexpected Part
 
 503012:A:1 (front): Action: Add He that Walks Unseen to the victory display to choose a non-unique enemy engaged with a player. That enemy cannot attack that player this phase. If there are 3 or more players, choose up to 2 non-unique enemies instead (they can be engaged with different players).
   503012:action:1: Action (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
+    only if there is a non-unique enemy (any player controls) to choose
     (steps run in order; a step depends on an earlier one only through its own condition)
     - if not (the number of player (any player controls) is at least 3): for each non-unique enemy (any player controls) (up to 1 chosen):
-      - the acting player picks an enemy engaged with them; it cannot attack them until the end of the phase [also {"target":"picked"}]
+      - the acting player picks an enemy engaged with any player; it cannot attack that player until the end of the phase [also {"target":"picked"}]
     - then, if the number of player (any player controls) is at least 3 (checked when this step runs, after the steps above; not tied to whether they did anything): for each non-unique enemy (any player controls) (up to 2 chosen):
-      - the acting player picks an enemy engaged with them; it cannot attack them until the end of the phase [also {"target":"picked"}]
+      - the acting player picks an enemy engaged with any player; it cannot attack that player until the end of the phase [also {"target":"picked"}]
 
 ## 503013 Guest of Eagles
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -381,7 +381,7 @@ Scenario piles that place cards with no record (quest: 503001 An Unexpected Part
 503022:A:1 (front): Each player cannot play or put into play more than 2 cards during each planning phase.
   503022:constant:1: Constant
     only if it is the Planning phase
-    - (constant) a player who has played 2 card(s) in the phase may play no more; a card put into play is not played
+    (no instructions: the record only names the printed line, and the engine runs no step for it)
 
 ## 503023 Longing for Home
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -392,10 +392,10 @@ Scenario piles that place cards with no record (quest: 503001 An Unexpected Part
 
 503023:A:2 (front): While attached to a hero, counts as a Condition attachment with the text: "Attached hero gets –2 Willpower. Forced: After a Title boon is earned, shuffle Longing for Home into your deck."
   503023:constant:2: Constant
-    only if this card is attached to a card
+    only if its host is a hero (any player controls)
     - its host: stat willpower -2, while this card is in play
   503023:forced:1: Forced on the event titleBoonEarned
-    only if this card is attached to a card
+    only if its host is a hero (any player controls)
     - this card goes into its owner's deck, which is shuffled (a card leaving play this way leaves play)
 
 ## 503024 We Must Away
@@ -505,7 +505,7 @@ Scenario piles that place cards with no record (quest: 503001 An Unexpected Part
   503029:travel:1: Travel
     note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when the line's choose step finds fewer cards than it must exhaust
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - choose ready hero (any player controls) controlled by the first player
+    - choose ready hero (any player controls)
     - exhaust the picked card
 
 503029:A:3 (front): Resolution: If Hoarwell River is in the staging area, raise each player's threat by 2.
@@ -582,8 +582,8 @@ Scenario piles that place cards with no record (quest: 503001 An Unexpected Part
     - if [json condition {"kind":"hobbit","is":"boonsAtLeast","min":4}]: choose player (any player controls) chosen by the first player
     - for each player, first player first:
       - the acting player chooses one of:
-        * option "discard" (only if [json condition {"kind":"hobbit","is":"mayChoose"}]):
-          - if the actor has a card in hand: discard 2 cards from hand
+        * option "discard" (only if all of: ([json condition {"kind":"hobbit","is":"mayChoose"}]) and (the number of card (you control) in hand is at least 2)):
+          - discard 2 cards from hand
         * option "reveal" (only if [json condition {"kind":"hobbit","is":"mayChoose"}]):
           - the acting player reveals an encounter card
         * option "both" (only if [json condition {"kind":"hobbit","is":"mustBoth"}]):
@@ -631,7 +631,7 @@ Scenario piles that place cards with no record (quest: 503001 An Unexpected Part
   503043:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
     - the acting player chooses one of:
-      * option "progress" (only if not ([json condition {"kind":"hobbit","is":"boonsAtLeast","min":4}])):
+      * option "progress" (only if all of: ([json condition {"kind":"hobbit","is":"boonsBelow","min":4}]) and ([json condition {"kind":"hobbit","is":"progressAtLeast","min":2}])):
         - remove 2 progress from the main quest (all of it when it holds less)
       * option "attack" (only if not ([json condition {"kind":"hobbit","is":"boonsAtLeast","min":4}])):
         - this enemy attacks the player it is engaged with now (the acting player when it attacks from the staging area), dealt a new shadow card after its old ones are discarded
@@ -686,7 +686,7 @@ Scenario piles that place cards with no record (quest: 503001 An Unexpected Part
       * option "exhaust" (only if there is a ready character (any player controls) controlled by the first player to choose):
         - choose ready character (any player controls) controlled by the first player
         - exhaust the picked card
-      * option "progress":
+      * option "progress" (only if [json condition {"kind":"hobbit","is":"progressAtLeast","min":1}]):
         - remove 1 progress from the main quest (all of it when it holds less)
 
 503046:A:2 (shadow): Shadow: Exhaust a character you control.
@@ -730,6 +730,7 @@ Scenario piles that place cards with no record (quest: 503001 An Unexpected Part
 
 503049:A:1 (front): Action: Spend 2 resources to discard 1 poison token from a character.
   503049:action:1: Action (cost: pay 2 resource(s))
+    only if there is a character (any player controls) [also {"hobbit":"poisoned"}] to choose
     who acts: any player may trigger it; the acting player is the one who does
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose character (any player controls) [also {"hobbit":"poisoned"}]
@@ -737,6 +738,7 @@ Scenario piles that place cards with no record (quest: 503001 An Unexpected Part
 
 503049:A:2 (front): Action: Spend 1 Baggins resource to discard up to 2 poison tokens from a character.
   503049:action:2: Action (cost: pay 1 baggins resource(s))
+    only if there is a character (any player controls) [also {"hobbit":"poisoned"}] to choose
     who acts: any player may trigger it; the acting player is the one who does
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose character (any player controls) [also {"hobbit":"poisoned"}]
@@ -861,7 +863,7 @@ Scenario piles that place cards with no record (quest: 503001 An Unexpected Part
       - [json NameCardType {"verb":"NameCardType"}]
       - shuffle the acting player's deck
       - [json DiscardTopMatching {"verb":"DiscardTopMatching"}]
-      - then, if [json condition {"kind":"hobbit","is":"typeMatched"}] (checked when this step runs, after the steps above; not tied to whether they did anything): add 1 resources to this card
+      - then, if [json condition {"kind":"hobbit","is":"typeMatched"}] (checked when this step runs, after the steps above; not tied to whether they did anything): place 1 resource tokens on this card
       - the acting player chooses one of:
         * option "matched" (only if [json condition {"kind":"hobbit","is":"typeMatched"}]):
         * option "damage" (only if not ([json condition {"kind":"hobbit","is":"typeMatched"}])):
@@ -893,7 +895,20 @@ Scenario piles that place cards with no record (quest: 503001 An Unexpected Part
     - the acting player takes control of this card (it enters play under that player, ready; a shadow card stops being its enemy's shadow card)
 
 503058:A:4 (front): Action: Ready Men of the Lake. (Limit 1 Per Player times per round.)
-  503058:action:1: Action (limit once per round for each player)
+  503058:action:1: Action (limit once per round)
+    only if the number of player (any player controls) is at least 1 and at most 1
+    who acts: any player may trigger it; the acting player is the one who does
+    - ready this card
+  503058:action:2: Action (limit twice per round)
+    only if the number of player (any player controls) is at least 2 and at most 2
+    who acts: any player may trigger it; the acting player is the one who does
+    - ready this card
+  503058:action:3: Action (limit thricePerRound)
+    only if the number of player (any player controls) is at least 3 and at most 3
+    who acts: any player may trigger it; the acting player is the one who does
+    - ready this card
+  503058:action:4: Action (limit four times per round (any player's use counts))
+    only if the number of player (any player controls) is at least 4 and at most 4
     who acts: any player may trigger it; the acting player is the one who does
     - ready this card
 
@@ -963,9 +978,9 @@ Scenario piles that place cards with no record (quest: 503001 An Unexpected Part
     who acts: any player may trigger it; the acting player is the one who does
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card is removed from the game
-    - choose character (you control)
+    - choose character (any player controls)
     - ready the picked card
-    - the picked card: stat attack damage of the picked card (read once, when this step resolves: it does not follow the stat afterwards), until the end of the round
+    - the picked card: stat attackPerDamage 1, until the end of the round
 
 ## 503063 Great Eagles
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -1020,9 +1035,14 @@ Scenario piles that place cards with no record (quest: 503001 An Unexpected Part
     who acts: the acting player is the defending player (the player the attack is against)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - deal 1 damage to the defender
-    - choose hero (any player controls) named "Bilbo Baggins"
-    - exhaust the picked card
-    - this card attaches to the picked card (nowhere if that card carries one of its title already)
+    - then, if there is a hero (any player controls) named "Bilbo Baggins", with no attachment named "Stone from Above" to choose (checked when this step runs, after the steps above; not tied to whether they did anything): choose hero (any player controls) named "Bilbo Baggins", with no attachment named "Stone from Above"
+    - then, if there is a hero (any player controls) named "Bilbo Baggins", with no attachment named "Stone from Above" to choose (checked when this step runs, after the steps above; not tied to whether they did anything): exhaust the picked card
+    - then, if there is a hero (any player controls) named "Bilbo Baggins", with no attachment named "Stone from Above" to choose (checked when this step runs, after the steps above; not tied to whether they did anything): this card attaches to the picked card (nowhere if that card carries one of its title already)
+  503066:constant:1: Constant
+    only if this card is attached to a card
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - its host: stat cannotReady 1, while this card is in play
+    - its host: stat cannotTriggerEffects (the holder cannot start its own Action or Response abilities; held by a player, he triggers no Action or Response and plays no event; Constant and Forced effects still work) 1, while this card is in play
 
 ## 503067 Swarms of Bats
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -1050,12 +1070,16 @@ Scenario piles that place cards with no record (quest: 503001 An Unexpected Part
     - this card: stat indestructible 1, while this card is in play
 
 503068:A:3 (front): Forced: At the beginning of the combat phase, each player that is not engaged with an Army enemy is considered to be engaged with Bolg until the end of the phase.
-  503068:constant:3: Constant
-    - this card: stat engagedWithUnarmied 1, while this card is in play
+  503068:forced:2: Forced when a phase begins
+    only if it is the Combat phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json NoteBolgSeats {"verb":"NoteBolgSeats"}]
+    - this card: stat engagedWithUnarmied 1, until the end of the phase
 
 503068:A:4 (front): Forced: After Bolg attacks you, distribute B damage among characters you control.
   503068:forced:1: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)
     who acts: the acting player is the defending player (the player the attack is against)
     - the acting player assigns [json amount {"hobbitBoons":true}] damage among the character (you control), one at a time
 
-(rendered pieces: 588 by template, 97 as JSON)
+(rendered pieces: 618 by template, 102 as JSON)

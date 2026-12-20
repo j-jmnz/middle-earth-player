@@ -120,6 +120,7 @@ const LATE_STAGE_RECORDS: readonly Effect[] = [
     trigger: "endOfRound",
     instructions: [{ verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "Choose", who: "actor", options: [{ id: "threat", instructions: [{ verb: "RaiseThreat", amount: 5, who: "actor" }] }, { id: "hero", requires: { kind: "canPick", pick: { type: "hero", control: "you" } }, instructions: [{ verb: "Pick", pick: { type: "hero", control: "you" } }, { verb: "Discard", target: { kind: "picked" } }] }] }] }],
   },
+  // 503006:B:3, second sentence ("each player earns the right to be able to put Master Burglar in play during the setup of future scenarios"): no game effect. The right is the player's to state at the next briefing (src/campaign/briefing.ts, `masterBurglar`; user decision, 2026-12-20).
   { id: "503006:triggered:1", cardCode: "503006", lines: ["503006:B:3"], timing: "triggered", trigger: "enemyDestroyed", subject: BOLG, instructions: [{ verb: "WinGame" }] },
   // 503007 Bilbo Baggins A:2: Action, spend 1 Baggins resource, then each player may draw 1 card.
   {

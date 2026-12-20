@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import { dealtCodes } from "../../../groups/scenario-sets";
 import { scenarioFacts, storedSeat, type BriefingSeat } from "../../../../campaign/briefing";
 import { dealStandalone, standaloneBriefing, type StandaloneInput, type StandaloneLoadout } from "../../../../campaign/standalone";
+import { MASTER_BURGLAR, masterBurglarHeroes } from "../../../../campaign/loadout";
 import { isNightmarePlayable } from "../../../../campaign/playable";
 import { loadWorld } from "../../../../campaign/world";
 import type { Difficulty } from "../../../../catalog/scenario-data";
@@ -55,6 +56,8 @@ export default function StandaloneBriefing() {
   const [difficulty, setDifficulty] = useState<Difficulty>(from?.difficulty ?? "Normal");
   const [picked, setPicked] = useState<readonly (string | null)[]>(() => [from?.seats[0]?.deckId ?? null, from?.seats[1]?.deckId ?? null]);
   const [ringBearer, setRingBearer] = useState<string | null>(from?.ringBearer ?? null);
+  // The hero each seat attaches Master Burglar to when the player states the win it needs (503071:A:2); null for none. Play again keeps it.
+  const [burglar, setBurglar] = useState<readonly (string | null)[]>(() => [from?.seats[0]?.masterBurglar ?? null, from?.seats[1]?.masterBurglar ?? null]);
   const [dealError, setDealError] = useState<string | null>(null);
 
   const scenario = scenarioId ? scenarioOf(scenarioId) : null;
@@ -71,14 +74,14 @@ export default function StandaloneBriefing() {
       Array.from({ length: seatCount }, (_, index) => {
         const deck = savedDecks.find((item) => item.id === picked[index]);
         // The side deck goes with every new deal, empty or not (BriefingSeat).
-        return { deckId: deck?.id ?? null, heroes: deck?.heroes ?? [], deck: expand(deck?.cards), side: expand(deck?.side), ...seatMinimum(deck, casual) };
+        return { deckId: deck?.id ?? null, heroes: deck?.heroes ?? [], deck: expand(deck?.cards), side: expand(deck?.side), ...seatMinimum(deck, casual), ...(burglar[index] ? { masterBurglar: burglar[index] } : {}) };
       }),
-    [seatCount, savedDecks, picked, casual],
+    [seatCount, savedDecks, picked, casual, burglar],
   );
 
   // The world is built from the scenario and these codes (the Ring-bearers, every saved deck's heroes, the picked decks' cards), as one
   // string: a deck list read again on focus, or a pick of the same cards, keeps the world instead of loading it again.
-  const codeKey = [...new Set([...candidates.map((card) => card.code), ...savedDecks.flatMap((deck) => deck.heroes), ...seats.flatMap((seat) => [...seat.deck, ...(seat.side ?? [])])])].sort().join("\0");
+  const codeKey = [...new Set([...candidates.map((card) => card.code), ...savedDecks.flatMap((deck) => deck.heroes), ...seats.flatMap((seat) => [...seat.deck, ...(seat.side ?? []), ...(seat.masterBurglar ? [MASTER_BURGLAR] : [])])])].sort().join("\0");
   const world = useMemo(() => {
     if (!campaign || !scenario) return null;
     return loadWorld(catalog, campaign, scenario, EFFECTS, codeKey === "" ? [] : codeKey.split("\0"));
@@ -120,6 +123,8 @@ export default function StandaloneBriefing() {
 
   function pick(seat: number, deckId: string): void {
     setPicked((current) => current.map((item, index) => (index === seat ? deckId : item)));
+    // Another deck has other heroes: the player states the win and picks the hero again.
+    setBurglar((current) => current.map((item, index) => (index === seat ? null : item)));
   }
 
   function onDeal(): void {
@@ -194,6 +199,7 @@ export default function StandaloneBriefing() {
           onPick={(deckId) => pick(index, deckId)}
           onRingBearer={setRingBearer}
           nameOf={nameOf}
+          burglar={{ heroes: masterBurglarHeroes(seat.heroes, ready.cards), value: seat.masterBurglar ?? null, onChange: (hero) => setBurglar((current) => current.map((item, at) => (at === index ? hero : item))) }}
         />
       ))}
       {online ? <TableOptionsSection options={tableOptions} onChange={setTableOptions} /> : null}

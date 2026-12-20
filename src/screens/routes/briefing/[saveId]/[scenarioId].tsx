@@ -5,6 +5,7 @@ import { View } from "react-native";
 import { dealtCodes } from "../../../groups/scenario-sets";
 import { briefing, scenarioFacts, storedSeat, type BriefingInput, type BriefingSeat } from "../../../../campaign/briefing";
 import { swappedHeroes, withoutSwap } from "../../../../campaign/heroes/hero-swaps";
+import { MASTER_BURGLAR, masterBurglarHeroes } from "../../../../campaign/loadout";
 import { deal } from "../../../../campaign/session";
 import { isNightmarePlayable, isPlayable } from "../../../../campaign/playable";
 import { printedScenarioName } from "../../../../campaign/printed-name";
@@ -66,6 +67,8 @@ export default function Briefing() {
 
   const [difficulty, setDifficulty] = useState<Difficulty>("Normal");
   const [picked, setPicked] = useState<readonly (string | null)[]>([null, null]);
+  // The hero each seat attaches Master Burglar to when the player states the win it needs (503071:A:2); null for none.
+  const [burglar, setBurglar] = useState<readonly (string | null)[]>([null, null]);
   const [ringBearer, setRingBearer] = useState<string | null>(null);
   // The answers to the campaign card's Setup choices, in the order they were asked, each with its seat and what it is called (the line the
   // seat keeps, with Change). The checklist reads the options alone.
@@ -101,15 +104,15 @@ export default function Briefing() {
       Array.from({ length: seatCount }, (_, index) => {
         const deck = savedDecks.find((item) => item.id === picked[index]);
         // The side deck goes with every new deal, empty or not (BriefingSeat).
-        return { deckId: deck?.id ?? null, heroes: swappedHeroes(deck?.heroes ?? [], swaps, index), deck: expand(deck?.cards), side: expand(deck?.side), ...seatMinimum(deck, casual) };
+        return { deckId: deck?.id ?? null, heroes: swappedHeroes(deck?.heroes ?? [], swaps, index), deck: expand(deck?.cards), side: expand(deck?.side), ...seatMinimum(deck, casual), ...(burglar[index] ? { masterBurglar: burglar[index] } : {}) };
       }),
-    [seatCount, savedDecks, picked, swaps, casual],
+    [seatCount, savedDecks, picked, swaps, casual, burglar],
   );
 
   // The world is built from the scenario and these codes (the log's cards, the Ring-bearers, every saved deck's heroes, the picked decks'
   // cards), as one string: a deck list read again on focus, or a pick of the same cards, keeps the world instead of loading it again.
   const hasSave = save != null;
-  const codeKey = hasSave ? [...new Set([...logCodes(save.log), ...candidates.map((card) => card.code), ...savedDecks.flatMap((deck) => deck.heroes), ...seats.flatMap((seat) => [...seat.heroes, ...seat.deck, ...(seat.side ?? [])])])].sort().join("\0") : "";
+  const codeKey = hasSave ? [...new Set([...logCodes(save.log), ...candidates.map((card) => card.code), ...savedDecks.flatMap((deck) => deck.heroes), ...seats.flatMap((seat) => [...seat.heroes, ...seat.deck, ...(seat.side ?? []), ...(seat.masterBurglar ? [MASTER_BURGLAR] : [])])])].sort().join("\0") : "";
   const world = useMemo(() => {
     if (!hasSave || !campaign || !scenario) return null;
     return loadWorld(catalog, campaign, scenario, EFFECTS, codeKey === "" ? [] : codeKey.split("\0"));
@@ -167,6 +170,8 @@ export default function Briefing() {
 
   function pick(seat: number, deckId: string): void {
     setPicked((current) => current.map((item, index) => (index === seat ? deckId : item)));
+    // Another deck has other heroes: the player states the win and picks the hero again.
+    setBurglar((current) => current.map((item, index) => (index === seat ? null : item)));
     setAcceptedFor(null);
     setMade([]);
   }
@@ -288,6 +293,7 @@ export default function Briefing() {
           onPick={(deckId) => pick(index, deckId)}
           onRingBearer={setRingBearer}
           nameOf={nameOf}
+          burglar={{ heroes: masterBurglarHeroes(seat.heroes, world.cards), value: seat.masterBurglar ?? null, onChange: (hero) => setBurglar((current) => current.map((item, at) => (at === index ? hero : item))) }}
         />
       ))}
 

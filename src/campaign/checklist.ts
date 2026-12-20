@@ -29,7 +29,7 @@ export type Need = { seat: number; options: readonly string[]; note?: string; wo
 export type ChecklistInput = {
   log: CampaignLog;
   scenario: ScenarioData;
-  seats: readonly { heroes: readonly string[]; deck: readonly string[]; loot?: readonly string[]; traits?: readonly [string, string] }[];
+  seats: readonly { heroes: readonly string[]; deck: readonly string[]; loot?: readonly string[]; traits?: readonly [string, string]; attachments?: readonly { host: string; code: string }[] }[];
   effects: readonly Effect[];
   cards: ReadonlyMap<string, PrintedCard>;
   choices?: readonly string[];
@@ -372,7 +372,7 @@ export function checklist(input: ChecklistInput): ChecklistPlan {
   note(4, [`Each player's starting threat is the combined threat cost of their heroes ${modifier(threatPenalty)}.`, ...extra.flatMap((more, index) => (more > 0 ? [`Seat ${index + 1} takes a permanent +${more} starting threat penalty of its own: its starting threat is the combined threat cost of its heroes ${modifier(threatPenalty + more)}.`] : []))]);
 
   // A loot deck (The Burglar's Turn) goes to the start as the seat chose it.
-  const seats: Working[] = input.seats.map((seat, index) => ({ heroes: [...(dealtBySeat[index] ?? [])], deck: [...seat.deck], ...(seat.loot ? { loot: [...seat.loot] } : {}), ...(seat.traits ? { traits: seat.traits } : {}), attachments: [], hand: [], afterMulligan: [], ...((extra[index] ?? 0) > 0 ? { threatPenalty: extra[index] } : {}) }));
+  const seats: Working[] = input.seats.map((seat, index) => ({ heroes: [...(dealtBySeat[index] ?? [])], deck: [...seat.deck], ...(seat.loot ? { loot: [...seat.loot] } : {}), ...(seat.traits ? { traits: seat.traits } : {}), attachments: [...(seat.attachments ?? [])], hand: [], afterMulligan: [], ...((extra[index] ?? 0) > 0 ? { threatPenalty: extra[index] } : {}) }));
 
   // The cards with the Permanent keyword on a logged Aragorn move to ☺ Aragorn (mec112.campaign-mode-aragorn).
   pool = moveToGranted(pool, forgotten, saga);

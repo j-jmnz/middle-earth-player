@@ -12,7 +12,8 @@ import { sameTitle, type TitleBan } from "./saga.ts";
 // `loot`: the loot deck the seat's contract takes from its side deck (The Burglar's Turn, src/catalog/loot.ts). Absent for none.
 // `traits`: the two traits the seat's contract names (The Last Alliance, src/catalog/deck-rules.ts). Absent for none.
 // `heroLimit`: the most starting heroes the deck's rules allow (src/catalog/deck-rules.ts, `heroLimit`: four under Bond of Friendship). Absent for three.
-export type LoadoutSeat = { heroes: readonly string[]; deck: readonly string[]; loot?: readonly string[]; traits?: readonly [string, string]; heroLimit?: number };
+// `attachments`: the cards the seat attaches to a starting hero at the Setup from its collection, not from its deck (Master Burglar, 503071:A:2).
+export type LoadoutSeat = { heroes: readonly string[]; deck: readonly string[]; loot?: readonly string[]; traits?: readonly [string, string]; heroLimit?: number; attachments?: readonly { host: string; code: string }[] };
 
 // A hero a campaign refuses in a scenario, with the rule that says so. Campaign Mode only: a standalone game is not bound by it.
 export type HeroBan = { code: string; name: string; rule: string };
@@ -78,6 +79,17 @@ export function isFellowship(card: { type: string; sphere: string | null }): boo
 // The Baggins sphere (hob.bilbo-baggins-ohauh, hob.bilbo-baggins-otd): Bilbo Baggins, the hero of The Hobbit's two boxes.
 export function isBagginsHero(card: { type: string; sphere: string | null }): boolean {
   return card.type === "hero" && card.sphere === "baggins";
+}
+
+/** Master Burglar (503071): a player who has won The Hobbit with 10 or more boons attaches it from the collection when the starting heroes enter play (503071:A:2). */
+export const MASTER_BURGLAR = "503071";
+
+/** The starting heroes Master Burglar may go on at the Setup: a printed hero that is not [baggins] Bilbo Baggins (alep.faq-503071). A Messenger of the King hero is put into play after it, so it is never one of the seat's heroes here. */
+export function masterBurglarHeroes(heroes: readonly string[], cards: ReadonlyMap<string, Pick<PrintedCard, "type" | "sphere">>): string[] {
+  return heroes.filter((code) => {
+    const card = cards.get(code);
+    return card != null && card.type === "hero" && !isBagginsHero(card);
+  });
 }
 
 // "☺ Aragorn" for a Fellowship-sphere hero, the plain name for any other the scenario grants (Bilbo Baggins).

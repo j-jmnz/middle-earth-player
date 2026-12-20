@@ -492,3 +492,29 @@ msgstr "Choose a saved deck for seat {seat}."
 #. js-lingui-explicit-id
 msgid "briefingHowYouPlay"
 msgstr "How you play"
+
+#. Master Burglar, a player card the briefing attaches to a starting hero (docs/design-system.md, Briefing).
+#. js-lingui-explicit-id
+msgid "burglarTitle"
+msgstr "Master Burglar"
+
+#. js-lingui-explicit-id
+msgid "burglarWon"
+msgstr "I won ALeP's The Hobbit with 10 or more boons in play"
+
+#. js-lingui-explicit-id
+msgid "burglarNote"
+msgstr "Master Burglar goes on one of your starting heroes and lowers your starting threat by 1."
+
+#. js-lingui-explicit-id
+msgid "burglarPick"
+msgstr "Attach it to"
+
+#. js-lingui-explicit-id
+msgid "burglarNoHero"
+msgstr "No hero of this deck can take Master Burglar."
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yBurglarHero"
+msgstr "Attach Master Burglar to {name}"

@@ -235,6 +235,12 @@ export function makeWords(i18n: I18n) {
     setupCardsLaterCount: (values: { count: number }): string => i18n._("setupCardsLaterCount", values),
     dealNeedsDeck: (values: { seat: number }): string => i18n._("dealNeedsDeck", values),
     briefingHowYouPlay: text("briefingHowYouPlay"),
+    burglarTitle: text("burglarTitle"),
+    burglarWon: text("burglarWon"),
+    burglarNote: text("burglarNote"),
+    burglarPick: text("burglarPick"),
+    burglarNoHero: text("burglarNoHero"),
+    a11yBurglarHero: (values: { name: string }): string => i18n._("a11yBurglarHero", values),
     // browser
     browserYours: text("browserYours"),
     inAppTitleOther: text("inAppTitleOther"),
