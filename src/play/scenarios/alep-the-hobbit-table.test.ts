@@ -9,6 +9,8 @@ import type { ReduceContext } from "../../rules/interpret/interpret.ts";
 import { stageNumber } from "../../rules/families/alep-standalone/hobbit/piles.ts";
 import { setPoison } from "../../rules/families/alep-standalone/hobbit/poison.ts";
 import { updateCard } from "../../rules/core/state.ts";
+import { EFFECTS } from "../../effects/index.ts";
+import { asksPick } from "../words/asks.ts";
 import { hobbitMark } from "../cards/alep/hobbit-mark.ts";
 import { hobbitDials } from "../readouts/standalone-scenarios/hobbit.ts";
 import { pileIds, secondPilesOf } from "../store/pile-ids.ts";
@@ -106,6 +108,18 @@ describe("The Hobbit's Riddle deck and its dial (503003:A:1, 503003:A:2, 503041:
     expect(dials.map((one) => one.id)).toEqual(["hobbit-riddles", "hobbit-boons", "hobbit-piles"]);
     for (const dial of dials) expect(dial.foot, dial.id).toBe(dial.note);
     expect(riddles(withDeck()).lists?.[0]?.lines).toEqual(["In the victory display: 0 of 5", "Left in the Riddle Deck: 1"]);
+  });
+});
+
+describe("The Hobbit's riddle pick (503041:A:1)", () => {
+  it("names the riddle and the letters the exhausted cards still lack", () => {
+    const record = EFFECTS.find((effect) => effect.id === "503041:action:1")!;
+    const each = (record.instructions[1] as { instructions?: unknown[] } | undefined)?.instructions?.[0] ?? record.instructions[1]!;
+    const game = { ...planned, hobbit: { ...planned.hobbit!, riddle: { title: "Mountain", letters: "mount" } } };
+    const names = { card: (id: string) => ctx.cards.get(game.cards[id]?.code ?? id)?.name ?? id, code: nameOf };
+    const asked = asksPick({ game, ctx, names, instruction: each as never, source: Object.values(game.cards).find((card) => card.code === "503041")?.id ?? "503041" });
+    expect(asked?.prompt).toContain('spell "Mountain"');
+    expect(asked?.prompt).toContain("Letters still missing: 3.");
   });
 });
 

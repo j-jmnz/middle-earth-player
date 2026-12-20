@@ -25,7 +25,7 @@ import type { ChoiceNames, PickWords } from "./choice.ts";
 import { matchOf, repeatTimesOf, walk, type PathMatch } from "./record-path.ts";
 import { holdsProwl, prowlForced, prowlLeft } from "./group-steps.ts";
 import { askedSeat, seatSays } from "./seat.ts";
-import { discardValues, pickedValues } from "./asks-held.ts";
+import { discardValues, pickedValues, riddleValues } from "./asks-held.ts";
 
 /**
  * Words that change with the table: a template, or variants where the first whose `when` holds is said (one without `when` always holds, so it ends the list). A stage-two sentence says "in play" where stage one says
@@ -35,7 +35,7 @@ export type Text = string | readonly { when?: Condition; text: string }[];
 
 /**
  * One entry of an asks file. Templates hold `{card}` (the card the record is on), `{owner}` ("Player N", the seat asked), `{picked}` (the card an Each or an earlier Pick of the record chose, in a note too; in a caution, the card of the row it is about), `{host}` (the card the record's card lies on), `{subject}` (the card that triggered the record: the ally that entered play), `{attacker}` (the enemy making the attack a shadow effect answers), `{pair}` (the Embassy's pair being decided: the player card with its owner and the encounter card it is paired with) and `{ringBearer}` (the hero with the Ring-bearer trait), `{hero}` (the hero in the staging area the Orc chosen now will guard), `{n}` (what the instruction after a Pick deals or places, read now: a Pick's entry only, a Choose
- * has none), `{left}` (the damage an AssignDamage still has to place, the time counters a RemoveTimeCounters with `distribute` still has to take off, the resources a Prowl still has to discard, or the characters a CapRefresh still keeps exhausted, counting the step asked: its note only), `{ready}` (a CapRefresh's characters that would still ready), `{forced}` (a Prowl's hero Pick: the words that say no Stop row was offered because later players cannot discard the rest, or nothing), `{countdown}` (an entry with `countdown`: "2 of 4"), `{pursuitLimit}` (the value at which the players lose, in a scenario with a pursuit tracker) and a `{name}` for each key of `bind`. Every `Text` below is a template or variants.
+ * has none), `{left}` (the damage an AssignDamage still has to place, the time counters a RemoveTimeCounters with `distribute` still has to take off, the resources a Prowl still has to discard, or the characters a CapRefresh still keeps exhausted, counting the step asked: its note only), `{ready}` (a CapRefresh's characters that would still ready), `{forced}` (a Prowl's hero Pick: the words that say no Stop row was offered because later players cannot discard the rest, or nothing), `{countdown}` (an entry with `countdown`: "2 of 4"), `{pursuitLimit}` (the value at which the players lose, in a scenario with a pursuit tracker) `{riddle}` and `{lacking}` (The Hobbit's riddle in progress: its title, and the letters of it the cards exhausted so far lack) and a `{name}` for each key of `bind`. Every `Text` below is a template or variants.
  * - `note`: the sentence over a Pick or a Choose (the entry keyed with the instruction's verb).
  * - `why`: the reason the window opened. It is said after the card's title and before the note, "Card: why note" ("Player 1, Card: why note" when owned and two-handed).
  * - `bare`: the sheet says the entry's sentence alone, with no printed line of the record after it (a keyword line that holds other keywords, "Surge. Prowl 1.", is no use there).
@@ -121,7 +121,7 @@ export function templatesOf(entry: Ask): string[] {
 
 /** The placeholders of an entry that no value answers: none of `card`, `owner`, `picked`, `host`, `subject`, `ringBearer`, `n` (only where `withN`: a Pick has what its next instruction deals, a Choose has nothing), `pursuitLimit` and its `bind` and `named` names. */
 export function unknownPlaceholders(entry: Ask, withN = true): string[] {
-  const known = new Set(["card", "owner", "x", "picked", "whose", "pickedCost", "discarded", "threat", "eliminated", "host", "subject", "attacker", "ringBearer", "hero", "pair", "left", "ready", "forced", "dealt", "need", "pursuitLimit", ...(entry.countdown != null ? ["countdown"] : []), ...(withN ? ["n"] : []), ...Object.keys(entry.bind ?? {}), ...(entry.xRows?.less ? [entry.xRows.less.name] : []), ...Object.keys(entry.named ?? {}), ...Object.keys(entry.named ?? {}).flatMap((name) => [`${name}Cost`, `${name}Attack`, `${name}Defense`, `${name}Tied`])]);
+  const known = new Set(["card", "owner", "x", "picked", "whose", "pickedCost", "discarded", "threat", "eliminated", "host", "subject", "attacker", "ringBearer", "hero", "pair", "left", "ready", "forced", "dealt", "need", "pursuitLimit", "riddle", "lacking", ...(entry.countdown != null ? ["countdown"] : []), ...(withN ? ["n"] : []), ...Object.keys(entry.bind ?? {}), ...(entry.xRows?.less ? [entry.xRows.less.name] : []), ...Object.keys(entry.named ?? {}), ...Object.keys(entry.named ?? {}).flatMap((name) => [`${name}Cost`, `${name}Attack`, `${name}Defense`, `${name}Tied`])]);
   return [...new Set(templatesOf(entry).flatMap(placeholdersOf))].filter((name) => !known.has(name));
 }
 
@@ -236,6 +236,7 @@ export function askValues(a: AskFacts, entry: Ask): { values: Values; scope: Ret
   }
   // The Embassy's pair being decided ("Player 1's Gandalf with Hill-troll"), named only where an entry says it (146072:B:1).
   if (templatesOf(entry).some((template) => placeholdersOf(template).includes("pair"))) values.pair = embassyPairNow(a.game, (id) => a.names.card(id)) ?? "this pair";
+  if (templatesOf(entry).some((template) => placeholdersOf(template).some((name) => name === "riddle" || name === "lacking"))) Object.assign(values, riddleValues(a.game));
   for (const [name, amount] of Object.entries(entry.bind ?? {})) values[name] = resolveAmount(a.game, amount, scope, a.ctx);
   // The card just discarded and the players a raise would eliminate, named only where an entry says them (17124:A:2).
   // A name the entry binds always wins (Flight from Moria binds `threat` to The Nameless Fear's Threat).

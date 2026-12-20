@@ -14,8 +14,8 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "503056:whenRevealed:1 @0 Pick": { owned: true, note: "{card}: as first player, choose a hero. It leaves the quest and takes 1 poison token.", verb: "Poison" },
   // Riddles in the Dark.
   "503003:forced:1 @2.0 Each": { owned: true, note: "{card}: choose up to 5 cards you exhausted for Riddles in the Dark to ready, one at a time.", verb: "Ready" },
-  "503041:action:1 @1.0 Each": { owned: true, note: "{card}: choose the characters you control to exhaust for the riddle, one at a time. Their title letters spell the answer.", verb: "Exhaust" },
-  "503041:action:1 @1.1 Each": { owned: true, note: "{card}: choose the attachments you control to exhaust for the riddle, one at a time. Their title letters spell the answer.", verb: "Exhaust" },
+  "503041:action:1 @1.0 Each": { owned: true, note: "{card}: spell \"{riddle}\". Choose the characters you control to exhaust, one at a time. Letters still missing: {lacking}. Each one raises your threat by 1.", verb: "Exhaust" },
+  "503041:action:1 @1.1 Each": { owned: true, note: "{card}: spell \"{riddle}\". Choose the attachments you control to exhaust, one at a time. Letters still missing: {lacking}. Each one raises your threat by 1.", verb: "Exhaust" },
   // The stage choices.
   "503001:whenRevealed:1 @0 hat": { label: "Add Without a Hat to the staging area and earn Lucky Number" },
   "503001:whenRevealed:1 @0 skip": { label: "Do not add Without a Hat" },
