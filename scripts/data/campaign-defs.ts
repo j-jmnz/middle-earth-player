@@ -40,6 +40,8 @@ export type ScenarioDef = {
   // The piles of the DragnCards load groups this scenario's deck uses beyond the common ones (sharedQuestDeck, sharedEncounterDeck,
   // sharedStagingArea, sharedActiveLocation, sharedSetAside): `sharedEncounterDeck2` is a different deck in each Dream-chaser scenario. `campaign` is a group the scenario's rules deal, not its Setup (The Mirror of Galadriel's boons, earned and put into play by stage 1B).
   groups?: Readonly<Record<string, Pile | "campaign">>;
+  // The encounter sets of the product that a module objective's Setup searches for (The Mirror of Galadriel's Gondor and Sauron sets): the load list does not deal them, so the build sets every card of them aside.
+  moduleSets?: readonly string[];
   // A two-sided card the Setup has the first player take control of is dealt on the side the Setup names (Ered Mithrin's Haldan, loaded as
   // Woodmen Village and flipped by DragnCards' postLoadActionList), where the load list's side is not the one in play.
   takeControlFaceup?: boolean;

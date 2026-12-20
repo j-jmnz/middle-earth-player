@@ -249,7 +249,8 @@ describe("The Ruins of Belegost", () => {
 
   it("has every printed side read from its scan, the Setup and the stage lines as printed (Hall of Beorn has typos) and Lurker of the Depths with its three lines", () => {
     const ledger = loadLedger();
-    const sides = [...byCode.values()].filter((card) => card.code.startsWith("506")).flatMap((card) => (card.type === "quest" ? ["A", "B"] : ["A"]).map((side) => keyOf(card.code, side as "A" | "B")));
+    // The official pack has five-digit codes; ALeP's Mirror of Galadriel 2 (506) has six.
+    const sides = [...byCode.values()].filter((card) => card.code.startsWith("506") && card.code.length === 5).flatMap((card) => (card.type === "quest" ? ["A", "B"] : ["A"]).map((side) => keyOf(card.code, side as "A" | "B")));
     expect(sides).toHaveLength(37);
     for (const key of sides) expect(ledger.byKey.get(key)?.readBy, key).toBe("Claude Code, read from the scan image");
     expect(ledger.byKey.get(keyOf("50601", "B"))?.lines[0]).toBe("The players cannot advance unless they control at least 1 Loot objective.");

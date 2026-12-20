@@ -31,7 +31,8 @@ export function readAlepStandaloneScenarios(sentence: string, names: NameIndex):
   }
   // The Mirror of Galadriel: "From The Mirror of Galadriel encounter set, choose a Scenario and a Villain objective. Then choose a Wave 1 and a Wave 2 objective that reference products a player owns in their collection (...)": the objectives of the set.
   if (/^From The Mirror of Galadriel encounter set, choose a Scenario and a Villain objective$/i.test(sentence) || /^Then choose a Wave 1 and a Wave 2 objective that reference products a player owns in their collection(?: \(.*\))?$/i.test(sentence)) {
-    const modules = names.cards.filter((card) => card.type === "objective" && card.encounterSet === "The Mirror of Galadriel" && card.traits.some((trait) => /^(?:Scenario|Villain|Wave [12])$/.test(trait))).map((card) => card.code);
+    // The cards of the product's own module sets (Gondor, Sauron) are what the chosen Scenario and Villain objectives' Setup searches, so the step holds them with the objectives.
+    const modules = names.cards.filter((card) => (card.type === "objective" && card.encounterSet === "The Mirror of Galadriel" && card.traits.some((trait) => /^(?:Scenario|Villain|Wave [12])$/.test(trait))) || card.encounterSet?.startsWith("The Mirror of Galadriel - ")).map((card) => card.code);
     return modules.length === 0 ? null : [stepWith(modules)("chooseModuleObjectives")];
   }
   if (/^Remove any unchosen objectives from the game$/i.test(sentence)) return [stepWith([])("removeUnchosenObjectives")];

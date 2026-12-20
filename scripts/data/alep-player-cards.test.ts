@@ -9,15 +9,16 @@ const cards = loadCards();
 const inPack = (pack: string) => cards.filter((card) => card.printings.some((printing) => printing.pack === pack));
 
 const PACKS = {
-  // The three standalone scenarios are full products: every card their scenario deals is in the data and only the player cards are deck-legal.
+  // The five standalone scenarios are full products: every card their scenario deals is in the data and only the player cards are deck-legal.
   TSotS: { prefix: "500", total: 42, playable: [] },
   TNaA: { prefix: "501", total: 53, playable: ["501053"] },
   TSoEr: { prefix: "502", total: 34, playable: ["502993"] },
   TSR: { prefix: "307", total: 23, playable: Array.from({ length: 22 }, (_, i) => `3070${String(i + 1).padStart(2, "0")}`) },
-  THo: { prefix: "503", total: 20, playable: ["503069"] },
+  THo: { prefix: "503", total: 71, playable: ["503069"] },
   SNiB: { prefix: "308", total: 11, playable: Array.from({ length: 11 }, (_, i) => `3080${String(i + 1).padStart(2, "0")}`) },
   FitD: { prefix: "309", total: 14, playable: Array.from({ length: 14 }, (_, i) => `3090${String(i + 37)}`).filter((code) => code !== "309046" && code !== "309047") },
-  TMoG: { prefix: "505", total: 15, playable: ["505001", "505002", "505003", "505004", "505062"] },
+  TMoG: { prefix: "505", total: 62, playable: ["505001", "505002", "505003", "505004", "505062"] },
+  TMoG2: { prefix: "506", total: 29, playable: [] },
   TBP: { prefix: "310", total: 11, playable: Array.from({ length: 11 }, (_, i) => `3100${String(i + 74)}`) },
 } as const;
 

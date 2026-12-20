@@ -2,14 +2,7 @@ import { parse as parseJsonc } from "jsonc-parser";
 
 import { mergeDecks } from "./merge-decks.ts";
 import type { Card } from "../../../src/catalog/card-facts.ts";
-import {
-  parseAnyScenarioData,
-  PILES,
-  type CampaignData,
-  type Pile,
-  type Placement,
-  type AnyScenarioData,
-} from "../../../src/catalog/scenario-data.ts";
+import { parseAnyScenarioData, PILES, type CampaignData, type Pile, type Placement, type AnyScenarioData } from "../../../src/catalog/scenario-data.ts";
 import { CAMPAIGNS, CAMPAIGN_SUFFIX, scenarioDefs, scenarioSlug, type CampaignDef } from "../campaign-defs.ts";
 import { productOf } from "../product-defs.ts";
 import { PLAYER_TYPES, type Overrides } from "./cards.ts";
@@ -257,6 +250,11 @@ export function buildScenarios(raw: RawData, cards: readonly Card[], overrides: 
           easy.placements.set(keyOf(ship.code, "setAside"), 1);
         }
       }
+      // The encounter sets of the product that a module objective's Setup searches for (The Mirror of Galadriel's Gondor and Sauron sets): the load list does not deal them, so each card of them is set aside, as many copies as the card has.
+      for (const card of cards.filter((item) => (def.moduleSets ?? []).some((set) => canon(set) === canon(item.encounterSet ?? "")))) {
+        normal.placements.set(keyOf(card.code, "setAside"), card.quantity);
+        easy.placements.set(keyOf(card.code, "setAside"), card.easyQuantity ?? card.quantity);
+      }
       // A quest card dealt to a stormcaller deck or set aside is no stage of the players' deck.
       const setAsideQuest = (key: string): boolean => key.split("\u0000")[1] === "setAside" && byCode.get(key.split("\u0000")[0] ?? "")?.type === "quest";
       const notPlayersStages = new Set([...normal.placements.keys()].filter((key) => key.endsWith("\u0000stormcallerQuests") || setAsideQuest(key)).map((key) => key.split("\u0000")[0] ?? ""));
@@ -375,7 +373,7 @@ export function buildScenarios(raw: RawData, cards: readonly Card[], overrides: 
       const dealtSets = new Set<string>();
       for (const item of placed) {
         const card = byCode.get(item.code);
-        if (card && item.pile !== "quest" && !isCampaign(item.code) && card.encounterSet) dealtSets.add(canon(card.encounterSet));
+        if (card && item.pile !== "quest" && !isCampaign(item.code) && card.encounterSet && !(def.moduleSets ?? []).some((set) => canon(set) === canon(card.encounterSet ?? ""))) dealtSets.add(canon(card.encounterSet));
       }
       if (JSON.stringify([...dealtSets].sort()) !== JSON.stringify(hobSets.map(canon).sort())) local.push(`${id}: encounter sets: load list deals ${[...dealtSets].sort().join(", ")} / Hall of Beorn ${hobSets.join(", ")}`);
     } else if (booklet.length === 0) local.push(`${id}: the booklet's Setup paragraph ${def.setupSpan} lists no encounter sets`);
