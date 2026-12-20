@@ -66,6 +66,8 @@ export const hobScenarioSchema = z.object({
   ),
 });
 
+export type HobScenario = z.infer<typeof hobScenarioSchema>;
+
 async function snapshot(relative: string, endpoint: string, files: SourceFile[], log: Log): Promise<string> {
   const url = `${BASE}/${endpoint}`;
   const body = await fetchText(url, TIMEOUT_MS, log);

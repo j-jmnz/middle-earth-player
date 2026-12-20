@@ -5,6 +5,7 @@ import { PLAYABLE_SCENARIOS } from "../../../src/campaign/playable.ts";
 
 import { CAMPAIGNS, LORD_OF_THE_RINGS_SAGA, productListsScenario } from "../campaign-defs.ts";
 import type { Overrides } from "./cards.ts";
+import { UNLISTED_SCENARIOS } from "./fan-made/alep-cards.ts";
 import type { RawData } from "./load-raw.ts";
 
 // data/campaigns/index.json. A built campaign lists the scenario count Hall of Beorn gives its products and is playable when
@@ -27,7 +28,9 @@ export function buildCampaignIndex(
     const def = CAMPAIGNS.find((item) => item.id === campaign.id);
     if (!def) throw new Error(`campaign index: ${campaign.id} has no definition in scripts/data/campaign-defs.ts`);
     // Every scenario Hall of Beorn lists under the campaign's products is built, and no other.
-    const listed = raw.scenarioIndex.filter((entry) => def.products.some((name) => productListsScenario(name, entry))).length;
+    // The scenarios of a product Hall of Beorn lists none for (UNLISTED_SCENARIOS) are built and not listed.
+    const unlisted = def.scenarios.filter((scenario) => scenario.product in UNLISTED_SCENARIOS && campaign.scenarios.includes(scenario.id)).length;
+    const listed = raw.scenarioIndex.filter((entry) => def.products.some((name) => productListsScenario(name, entry))).length + unlisted;
     if (listed !== campaign.scenarios.length) throw new Error(`campaign index: ${campaign.id} builds ${campaign.scenarios.length} scenarios, Hall of Beorn lists ${listed}`);
     for (const product of def.products) claimed.set(product, campaign.id);
     index.push({ id: campaign.id, name: campaign.name, ...(def.publisher !== undefined ? { origin: { publisher: def.publisher } } : {}), scenarioCount: campaign.scenarios.length, playable: campaign.scenarios.some((id) => playable.includes(id)), kind: def.kind ?? "campaign", box: null, group: def.group, released: def.released });

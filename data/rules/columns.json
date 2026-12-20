@@ -83,5 +83,8 @@
   "alep-the-scouring-of-the-shire": {"default": [], "handRead": "by eye from the rendered pages of A Long-extended Party's The Scouring of the Shire rules sheet: the PDF is a picture with no text layer"},
   "alep-the-nine-are-abroad": {"default": [], "handRead": "by eye from the rendered pages of A Long-extended Party's The Nine are Abroad rules sheet: the PDF is a picture with no text layer"},
   "alep-the-siege-of-erebor": {"default": [], "handRead": "by eye from the rendered pages of A Long-extended Party's The Siege of Erebor rules sheet: the PDF is a picture with no text layer"},
+  "alep-the-hobbit": {"default": [], "handRead": "by eye from the rendered pages of A Long-extended Party's The Hobbit rules sheet: the PDF is a picture with no text layer"},
+  "alep-the-mirror-of-galadriel": {"default": [], "handRead": "by eye from the rendered pages of A Long-extended Party's The Mirror of Galadriel rules sheet: the PDF is a picture with no text layer"},
+  "alep-the-mirror-of-galadriel-2": {"default": [], "handRead": "by eye from the rendered pages of A Long-extended Party's The Mirror of Galadriel 2 rules sheet: the PDF is a picture with no text layer"},
   "alep-the-shire-s-reckoning": {"default": [], "handRead": "by eye from the rendered pages of A Long-extended Party's The Shire's Reckoning rules sheet: the PDF is a picture with no text layer"}
 }

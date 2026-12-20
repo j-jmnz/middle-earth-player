@@ -5,9 +5,9 @@
       "site": "https://alongextendedparty.com/printing-guides-and-downloads/",
       "pin": {
         "kind": "sha256",
-        "value": "8653b10ee2a732f9feba9442f063d0989ad451b91204c29153a6e274d3141c52"
+        "value": "52ab7e512cd6e52dcc112801e867c57e4e4652aea77e4d4c49155d2e832774bd"
       },
-      "fetchedAt": "2026-12-06T00:42:32.094Z",
+      "fetchedAt": "2026-12-20T14:57:35.039Z",
       "files": [
         {
           "path": "pdf/alep-blood-in-the-isen.pdf",
@@ -7956,19 +7956,19 @@
         {
           "path": "raw/alep/errata-faq.html",
           "url": "https://alongextendedparty.com/alep-errata-faq/",
-          "sha256": "dd0b780ab3c621fda1d577e06db0656d74bf62725d84bdf0d96335f9bdca6aa9",
-          "bytes": 208323
+          "sha256": "d38cb049a8421013fdecfb644df3526a6699fe5162e1d9338401cabcb4c6d65d",
+          "bytes": 219093
         },
         {
           "path": "raw/alep/pictures.json",
           "url": "https://alongextendedparty.com/printing-guides-and-downloads/",
-          "sha256": "bd0847bef3bc20e64bd520b039c531935143d248df50827e6c1e7b2ba5d85680",
+          "sha256": "823c09c57cb709a50c5d61af0489943ad8bf48b79f247ea1feed1f04b7d4db27",
           "bytes": 221126
         },
         {
           "path": "raw/alep/rules.json",
           "url": "https://alongextendedparty.com/printing-guides-and-downloads/",
-          "sha256": "c181d11865771b16aa1ab30a9439bf1c714bd7a2cadd833cf533405d74bfe70d",
+          "sha256": "6e5aaaa4315e4f0a5bc68cc05a2f65da47d08f276335151cbfe0de80e6c2fec7",
           "bytes": 2666
         }
       ],
@@ -7981,79 +7981,79 @@
       "site": "https://github.com/seastan/dragncards-lotrlcg-plugin",
       "pin": {
         "kind": "git",
-        "value": "629db897de0c5a82a72610ff76e22dc01f59a4ac"
+        "value": "8e9e6800c01b03553a5727fee9a56ca81ab91c3f"
       },
-      "fetchedAt": "2026-11-20T06:04:20.308Z",
+      "fetchedAt": "2026-12-20T15:00:16.358Z",
       "files": [
         {
           "path": "raw/dragncards/cardDb.tsv",
-          "url": "https://raw.githubusercontent.com/seastan/dragncards-lotrlcg-plugin/629db897de0c5a82a72610ff76e22dc01f59a4ac/tsvs/cardDb.tsv",
+          "url": "https://raw.githubusercontent.com/seastan/dragncards-lotrlcg-plugin/8e9e6800c01b03553a5727fee9a56ca81ab91c3f/tsvs/cardDb.tsv",
           "sha256": "c817857b6ff41ad5887a1c2cfb44ff806581143165b53062b155167c9248eabc",
           "bytes": 2170956
         },
         {
           "path": "raw/dragncards/preBuiltDecks.json",
-          "url": "https://raw.githubusercontent.com/seastan/dragncards-lotrlcg-plugin/629db897de0c5a82a72610ff76e22dc01f59a4ac/jsons/preBuiltDecks.json",
+          "url": "https://raw.githubusercontent.com/seastan/dragncards-lotrlcg-plugin/8e9e6800c01b03553a5727fee9a56ca81ab91c3f/jsons/preBuiltDecks.json",
           "sha256": "5b5a1dce21059d809baf80f35f0447c10f8435ff347951b1493d407d0e72a952",
           "bytes": 1089907
         },
         {
           "path": "raw/dragncards/steps.json",
-          "url": "https://raw.githubusercontent.com/seastan/dragncards-lotrlcg-plugin/629db897de0c5a82a72610ff76e22dc01f59a4ac/jsons/steps.json",
+          "url": "https://raw.githubusercontent.com/seastan/dragncards-lotrlcg-plugin/8e9e6800c01b03553a5727fee9a56ca81ab91c3f/jsons/steps.json",
           "sha256": "fe096d97bb4760c79a3b7efa8efe1c4cd88362a5c23a5e5c80203d93118ed651",
           "bytes": 2019
         },
         {
           "path": "raw/dragncards/phases.json",
-          "url": "https://raw.githubusercontent.com/seastan/dragncards-lotrlcg-plugin/629db897de0c5a82a72610ff76e22dc01f59a4ac/jsons/phases.json",
+          "url": "https://raw.githubusercontent.com/seastan/dragncards-lotrlcg-plugin/8e9e6800c01b03553a5727fee9a56ca81ab91c3f/jsons/phases.json",
           "sha256": "e5e34d7a8036378138c51277bddf290247a96e0b8d6a353184d2a39ee16e872d",
           "bytes": 997
         },
         {
           "path": "raw/dragncards/imageUrlPrefix.json",
-          "url": "https://raw.githubusercontent.com/seastan/dragncards-lotrlcg-plugin/629db897de0c5a82a72610ff76e22dc01f59a4ac/jsons/imageUrlPrefix.json",
+          "url": "https://raw.githubusercontent.com/seastan/dragncards-lotrlcg-plugin/8e9e6800c01b03553a5727fee9a56ca81ab91c3f/jsons/imageUrlPrefix.json",
           "sha256": "5ec27ef601ab7de6419fe1b1792bf1b8a4f3eda7d96b4fa85f0c587db65fcdf9",
           "bytes": 604
         },
         {
           "path": "raw/dragncards/playerCards.json",
-          "url": "https://raw.githubusercontent.com/seastan/dragncards-lotrlcg-plugin/629db897de0c5a82a72610ff76e22dc01f59a4ac/jsons/playerCards.json",
+          "url": "https://raw.githubusercontent.com/seastan/dragncards-lotrlcg-plugin/8e9e6800c01b03553a5727fee9a56ca81ab91c3f/jsons/playerCards.json",
           "sha256": "afadc8db166efb595209124cc23e80a6aafdfaf223dc8189eb86482c73634f36",
           "bytes": 140946
         },
         {
           "path": "raw/dragncards/encounterCards.json",
-          "url": "https://raw.githubusercontent.com/seastan/dragncards-lotrlcg-plugin/629db897de0c5a82a72610ff76e22dc01f59a4ac/jsons/encounterCards.json",
+          "url": "https://raw.githubusercontent.com/seastan/dragncards-lotrlcg-plugin/8e9e6800c01b03553a5727fee9a56ca81ab91c3f/jsons/encounterCards.json",
           "sha256": "d80a33e52f61380e5de53166d0db09648e403d75f3e76a0e073d38050bc7b945",
           "bytes": 2300
         },
         {
           "path": "raw/dragncards/basicAttachments-GENERATED.json",
-          "url": "https://raw.githubusercontent.com/seastan/dragncards-lotrlcg-plugin/629db897de0c5a82a72610ff76e22dc01f59a4ac/jsons/basicAttachments-GENERATED.json",
+          "url": "https://raw.githubusercontent.com/seastan/dragncards-lotrlcg-plugin/8e9e6800c01b03553a5727fee9a56ca81ab91c3f/jsons/basicAttachments-GENERATED.json",
           "sha256": "fc0845fc8ce1eaf532c306901864da62f004304bbc4255d6c911651f34282bdb",
           "bytes": 453381
         },
         {
           "path": "raw/dragncards/globalPassiveEffects-GENERATED.json",
-          "url": "https://raw.githubusercontent.com/seastan/dragncards-lotrlcg-plugin/629db897de0c5a82a72610ff76e22dc01f59a4ac/jsons/globalPassiveEffects-GENERATED.json",
+          "url": "https://raw.githubusercontent.com/seastan/dragncards-lotrlcg-plugin/8e9e6800c01b03553a5727fee9a56ca81ab91c3f/jsons/globalPassiveEffects-GENERATED.json",
           "sha256": "93b06d3b6ea547c6e4790f1eb6e72fd23be5b26377495009ac2a54aaf2fa6f5d",
           "bytes": 174829
         },
         {
           "path": "raw/dragncards/localPassiveEffects-GENERATED.json",
-          "url": "https://raw.githubusercontent.com/seastan/dragncards-lotrlcg-plugin/629db897de0c5a82a72610ff76e22dc01f59a4ac/jsons/localPassiveEffects-GENERATED.json",
+          "url": "https://raw.githubusercontent.com/seastan/dragncards-lotrlcg-plugin/8e9e6800c01b03553a5727fee9a56ca81ab91c3f/jsons/localPassiveEffects-GENERATED.json",
           "sha256": "a716f361ca8d9939c249f5436e9d7a10bcd127eb9728051c03c6830d355a863b",
           "bytes": 235045
         },
         {
           "path": "raw/dragncards/globalActionEffects-GENERATED.json",
-          "url": "https://raw.githubusercontent.com/seastan/dragncards-lotrlcg-plugin/629db897de0c5a82a72610ff76e22dc01f59a4ac/jsons/globalActionEffects-GENERATED.json",
+          "url": "https://raw.githubusercontent.com/seastan/dragncards-lotrlcg-plugin/8e9e6800c01b03553a5727fee9a56ca81ab91c3f/jsons/globalActionEffects-GENERATED.json",
           "sha256": "48eb641445cac3b971b33f1823824a004f9cf094a2694a4967da981b64cef704",
           "bytes": 87207
         },
         {
           "path": "raw/dragncards/questAutomation.json",
-          "url": "https://raw.githubusercontent.com/seastan/dragncards-lotrlcg-plugin/629db897de0c5a82a72610ff76e22dc01f59a4ac/jsons/questAutomation.json",
+          "url": "https://raw.githubusercontent.com/seastan/dragncards-lotrlcg-plugin/8e9e6800c01b03553a5727fee9a56ca81ab91c3f/jsons/questAutomation.json",
           "sha256": "28c33947a49a805881614e99161896aabdf946bb3b6f0411655c6e9b1a102659",
           "bytes": 10211
         },
@@ -11603,9 +11603,9 @@
       "site": "https://hallofbeorn.com",
       "pin": {
         "kind": "sha256",
-        "value": "840d0c89c6fa3dc4dcf03905e21c790222e1734b1ebbdb9a4407f2eab7393e99"
+        "value": "abc68051bcc908244d4ea39f1268647898c6afbb34c499c8bcc7b09f820c174b"
       },
-      "fetchedAt": "2026-12-13T01:16:50.509Z",
+      "fetchedAt": "2026-12-20T16:29:05.752Z",
       "files": [
         {
           "path": "raw/hallofbeorn/EncounterCards.json",
@@ -12184,6 +12184,60 @@
           "bytes": 11229
         },
         {
+          "path": "raw/hallofbeorn/Scenarios/The-River-Running.json",
+          "url": "https://hallofbeorn.com/Export/Scenarios/The-River-Running",
+          "sha256": "02bd612fb81ca454160738e1e3383cf820e2ccbe34db25fde0f7c07dcd20a183",
+          "bytes": 8621
+        },
+        {
+          "path": "raw/hallofbeorn/Scenarios/Danger-in-Dorwinion.json",
+          "url": "https://hallofbeorn.com/Export/Scenarios/Danger-in-Dorwinion",
+          "sha256": "adac7bba1499de986ed1dd5bfcff45f0ddd2396deedc3646488e65d42bcb8387",
+          "bytes": 11796
+        },
+        {
+          "path": "raw/hallofbeorn/Scenarios/The-Temple-of-Doom.json",
+          "url": "https://hallofbeorn.com/Export/Scenarios/The-Temple-of-Doom",
+          "sha256": "cc525a8a3e61f79d541625e4973c1260f083108619ecb66dcb49ac4b7cefef08",
+          "bytes": 16652
+        },
+        {
+          "path": "raw/hallofbeorn/Scenarios/Wrath-and-Ruin.json",
+          "url": "https://hallofbeorn.com/Export/Scenarios/Wrath-and-Ruin",
+          "sha256": "9c5c1027111c6263d99f4889e305950dd8dd3d3266ebcdcd1dc04bd0352187f4",
+          "bytes": 9599
+        },
+        {
+          "path": "raw/hallofbeorn/Scenarios/The-City-of-Ulfast.json",
+          "url": "https://hallofbeorn.com/Export/Scenarios/The-City-of-Ulfast",
+          "sha256": "782bb871630ff1c87af1f59cda2dad508393feb067a99ee579e5945ab7124b15",
+          "bytes": 12935
+        },
+        {
+          "path": "raw/hallofbeorn/Scenarios/Challenge-of-the-Wainriders.json",
+          "url": "https://hallofbeorn.com/Export/Scenarios/Challenge-of-the-Wainriders",
+          "sha256": "a8a3d285f970a2b594e2c626d0fecf1ff123775496a652dd451e68b71e15639d",
+          "bytes": 17260
+        },
+        {
+          "path": "raw/hallofbeorn/Scenarios/Under-the-Ash-Mountains.json",
+          "url": "https://hallofbeorn.com/Export/Scenarios/Under-the-Ash-Mountains",
+          "sha256": "f9634ce8b17b3a12d0b53f55ac487b55e18ef71c71e3e0501a913e0499a1601a",
+          "bytes": 9078
+        },
+        {
+          "path": "raw/hallofbeorn/Scenarios/The-Land-of-Sorrow.json",
+          "url": "https://hallofbeorn.com/Export/Scenarios/The-Land-of-Sorrow",
+          "sha256": "2d8d9ccfc155cc1126d1ac135d70d4f383c52809e6e5530aa1a7bc2afb442211",
+          "bytes": 10129
+        },
+        {
+          "path": "raw/hallofbeorn/Scenarios/The-Fortress-of-Nurn.json",
+          "url": "https://hallofbeorn.com/Export/Scenarios/The-Fortress-of-Nurn",
+          "sha256": "732b39cca0bec5f4c192dc8bfbfc098bad063e3dccb43a5eed4c90a831062d43",
+          "bytes": 11005
+        },
+        {
           "path": "raw/hallofbeorn/Scenarios/We-Must-Away,-Ere-Break-of-Day.json",
           "url": "https://hallofbeorn.com/Export/Scenarios/We-Must-Away,-Ere-Break-of-Day",
           "sha256": "173c03b89898818d1958979b849da0ed9a4f190377bb4e43e4a84b00777219bb",
@@ -12304,60 +12358,6 @@
           "bytes": 16108
         },
         {
-          "path": "raw/hallofbeorn/Scenarios/The-River-Running.json",
-          "url": "https://hallofbeorn.com/Export/Scenarios/The-River-Running",
-          "sha256": "02bd612fb81ca454160738e1e3383cf820e2ccbe34db25fde0f7c07dcd20a183",
-          "bytes": 8621
-        },
-        {
-          "path": "raw/hallofbeorn/Scenarios/Danger-in-Dorwinion.json",
-          "url": "https://hallofbeorn.com/Export/Scenarios/Danger-in-Dorwinion",
-          "sha256": "adac7bba1499de986ed1dd5bfcff45f0ddd2396deedc3646488e65d42bcb8387",
-          "bytes": 11796
-        },
-        {
-          "path": "raw/hallofbeorn/Scenarios/The-Temple-of-Doom.json",
-          "url": "https://hallofbeorn.com/Export/Scenarios/The-Temple-of-Doom",
-          "sha256": "cc525a8a3e61f79d541625e4973c1260f083108619ecb66dcb49ac4b7cefef08",
-          "bytes": 16652
-        },
-        {
-          "path": "raw/hallofbeorn/Scenarios/Wrath-and-Ruin.json",
-          "url": "https://hallofbeorn.com/Export/Scenarios/Wrath-and-Ruin",
-          "sha256": "9c5c1027111c6263d99f4889e305950dd8dd3d3266ebcdcd1dc04bd0352187f4",
-          "bytes": 9599
-        },
-        {
-          "path": "raw/hallofbeorn/Scenarios/The-City-of-Ulfast.json",
-          "url": "https://hallofbeorn.com/Export/Scenarios/The-City-of-Ulfast",
-          "sha256": "782bb871630ff1c87af1f59cda2dad508393feb067a99ee579e5945ab7124b15",
-          "bytes": 12935
-        },
-        {
-          "path": "raw/hallofbeorn/Scenarios/Challenge-of-the-Wainriders.json",
-          "url": "https://hallofbeorn.com/Export/Scenarios/Challenge-of-the-Wainriders",
-          "sha256": "a8a3d285f970a2b594e2c626d0fecf1ff123775496a652dd451e68b71e15639d",
-          "bytes": 17260
-        },
-        {
-          "path": "raw/hallofbeorn/Scenarios/Under-the-Ash-Mountains.json",
-          "url": "https://hallofbeorn.com/Export/Scenarios/Under-the-Ash-Mountains",
-          "sha256": "f9634ce8b17b3a12d0b53f55ac487b55e18ef71c71e3e0501a913e0499a1601a",
-          "bytes": 9078
-        },
-        {
-          "path": "raw/hallofbeorn/Scenarios/The-Land-of-Sorrow.json",
-          "url": "https://hallofbeorn.com/Export/Scenarios/The-Land-of-Sorrow",
-          "sha256": "2d8d9ccfc155cc1126d1ac135d70d4f383c52809e6e5530aa1a7bc2afb442211",
-          "bytes": 10129
-        },
-        {
-          "path": "raw/hallofbeorn/Scenarios/The-Fortress-of-Nurn.json",
-          "url": "https://hallofbeorn.com/Export/Scenarios/The-Fortress-of-Nurn",
-          "sha256": "732b39cca0bec5f4c192dc8bfbfc098bad063e3dccb43a5eed4c90a831062d43",
-          "bytes": 11005
-        },
-        {
           "path": "raw/hallofbeorn/Scenarios/Ambush-at-Erelas.json",
           "url": "https://hallofbeorn.com/Export/Scenarios/Ambush-at-Erelas",
           "sha256": "4eec5a2a68e17c8760ae4674a9b256332cf37031c3efb6e1cadef5b1569ea6be",
@@ -12428,6 +12428,12 @@
           "url": "https://hallofbeorn.com/Export/Scenarios/The-Siege-of-Erebor",
           "sha256": "ce401c1abaf97cbff42e40cb3e2949a44b51286d184fce788524c67be0be8354",
           "bytes": 16902
+        },
+        {
+          "path": "raw/hallofbeorn/Scenarios/The-Hobbit.json",
+          "url": "https://hallofbeorn.com/Export/Scenarios/The-Hobbit",
+          "sha256": "f3c71f0d05df8ee96c0ca93672677334445b69019c46ac90bbcce4b026b1e52b",
+          "bytes": 27299
         }
       ]
     },
@@ -42397,7 +42403,7 @@
         "kind": "sha256",
         "value": "519221ae8a326d8a1859d236a9fd64b5bb73b3056504888a55da07946c34e446"
       },
-      "fetchedAt": "2026-12-13T01:16:50.338Z",
+      "fetchedAt": "2026-12-20T15:00:34.461Z",
       "files": [
         {
           "path": "raw/ringsdb/packs.json",

@@ -216,9 +216,9 @@ export const CYCLE_DEFS: readonly CampaignDef[] = [
     ledger: "oaths-of-the-rohirrim",
   },
   // A Long-extended Party's standalone scenarios (RingsDB's cycle 50 packs "ALeP - ..."), built in release order: one box each, no Campaign Mode here (The Scouring of the Shire's saga campaign deck Q0C.19
-  // is not built, docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md). DragnCards' `alep` branch numbers the decks Q99.16 to Q99.18. released is RingsDB's date for the ALeP - The Scouring of
-  // the Shire pack. `later` names Hall of Beorn's titles of the ALeP standalone scenarios not built: The Hobbit (the scenario id `alep-the-hobbit` keeps the official saga's `the-hobbit` free);
-  // Hall of Beorn lists neither The Mirror of Galadriel nor its second set.
+  // is not built, docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md). DragnCards' `alep` branch numbers the decks Q99.16 to Q99.20. released is RingsDB's date for the ALeP - The Scouring of
+  // the Shire pack. The Hobbit's scenario id `alep-the-hobbit` keeps the official saga's `the-hobbit` free; Hall of Beorn lists it as "The Hobbit" (Product "The Hobbit"). Hall of Beorn lists neither The Mirror of
+  // Galadriel nor its second set (The Mirror of Galadriel 2: modules and boons for the same scenario, a product of its own).
   {
     id: "alep-standalone-scenarios",
     name: "ALeP standalone scenarios",
@@ -226,13 +226,18 @@ export const CYCLE_DEFS: readonly CampaignDef[] = [
     kind: "cycle",
     released: "2021-08-06",
     group: "standalone",
-    products: ["The Scouring of the Shire", "The Nine are Abroad", "The Siege of Erebor"],
+    products: ["The Scouring of the Shire", "The Nine are Abroad", "The Siege of Erebor", "The Hobbit", "The Mirror of Galadriel", "The Mirror of Galadriel 2"],
+    // The Mirror of Galadriel deals an objective named The One Ring, as the Fellowship box does: a record reads a card of its own cycle by name (CampaignDef.ownTitles).
+    ownTitles: true,
     scenarios: [
       alepStandalone(16, "the-scouring-of-the-shire", "The Scouring of the Shire", { encounterSets: ["The Scouring of the Shire"], groups: { sharedEncounterDeck2: "encounterDeck2" } }, true),
       alepStandalone(17, "the-nine-are-abroad", "The Nine are Abroad", { encounterSets: ["The Nine are Abroad", "Regions"], groups: { sharedExtra1: "setAside", sharedExtra2: "setAside", sharedExtra3: "setAside", sharedExtra4: "setAside" } }),
       alepStandalone(18, "the-siege-of-erebor", "The Siege of Erebor", { groups: { sharedMainQuest: "quest", sharedExtra1: "quest", sharedExtra2: "quest", sharedExtra3: "quest", sharedExtra4: "quest" } }),
+      // The Hobbit has no Easy deck: the Normal one loads for both (the Easy counts are Hall of Beorn's where it lists them).
+      alepStandalone(19, "alep-the-hobbit", "The Hobbit", { hobTitle: "The Hobbit", groups: { sharedExtra2: "setAside", sharedExtra3: "setAside", sharedExtra4: "setAside", sharedExtra5: "setAside", sharedExtra6: "setAside" } }),
+      alepStandalone(20, "the-mirror-of-galadriel", "The Mirror of Galadriel", { groups: { sharedBoons: "campaign" } }),
     ],
-    later: ["The Hobbit"],
+    later: [],
     saga: false,
     ledger: "alep-standalone-scenarios",
   },

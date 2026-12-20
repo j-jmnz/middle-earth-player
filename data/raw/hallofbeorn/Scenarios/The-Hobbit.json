@@ -1,0 +1,830 @@
+{
+  "Title": "The Hobbit",
+  "Slug": "The-Hobbit",
+  "Product": "The Hobbit",
+  "Number": 4,
+  "QuestCards": [
+    {
+      "Title": "An Unexpected Party",
+      "Slug": "An-Unexpected-Party-TH",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Hobbit/An-Unexpected-Party-1A.png",
+        "Stats": {
+          "StageNumber": "1A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Setup: Create the boons area (see rules). Set Baggins Bilbo Baggins, all boons and burdens, and the Adventure objective aside, out of play. Create 5 piles of faceup encounter cards: Stage 2, Stage 3, Stage 4, Stage 5, and Stage 6 by separating the encounter cards by their Stage X trait. Add Terms to the staging area. Remind the players that Thorin\u2019s Company is a valid contract to select for this scenario. Read the Master Burglar player card.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "In a hole in the ground there lived a Hobbit. \u2014The Hobbit"
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Hobbit/An-Unexpected-Party-1B.png",
+        "Stats": {
+          "StageNumber": "1B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: The first player may add Without a Hat to the staging area. If they do so, earn Lucky Number (see rules).\nAt the end of the planning phase, the first player takes control of the set-aside Bilbo Baggins. Reveal the set-aside Adventure objective, \u201CWe Must Away\u201D side faceup.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "\u201CGandalf, dwarves, and Mr. Baggins!\u2026 We are met to discuss our plans, our ways, means, policy and devices. We shall soon before the break of day start on our long journey\u2026\u201D \u2014Thorin Oakenshield, The Hobbit"
+      },
+      "CardSet": "The Hobbit",
+      "EncounterInfo": {
+        "EncounterSet": "The Hobbit",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [],
+        "StageNumber": 1,
+        "StageLetter": "A"
+      },
+      "Number": 1,
+      "Quantity": 1,
+      "Artist": "Midjourney",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "Roast Mutton",
+      "Slug": "Roast-Mutton-TH",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Hobbit/Roast-Mutton-2A.png",
+        "Stats": {
+          "StageNumber": "2A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Distribute the 4 set aside copies of Longing for Home as equally as possible among the players. Shuffle the distributed copies in their respective player\u2019s deck.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "\u201CTo think it will soon be June!\u201D grumbled Bilbo, as he splashed along behind the others in a very muddy track. It was after tea-time; it was pouring with rain, and had been all day; his hood was dripping into his eyes, his cloak was full of water; the pony was tired and stumbled on stones\u2026 \u2014The Hobbit"
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Hobbit/Roast-Mutton-2B.png",
+        "Stats": {
+          "StageNumber": "2B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Resolution: If there is at least 6Per Player progress on this stage, earn No Bag Went Over Me. If Tom, Bert, and William is in the victory display, earn Sting.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "Out of the dark mass of the trees they could see now a light shining, a reddish comfortable-looking light, as it might be a fire or torches twinkling\u2026 \u201CYou must go on and find out all about that light, and what it is for, and if all is perfectly safe and canny,\u201D said Thorin to the hobbit. \u2014The Hobbit"
+      },
+      "CardSet": "The Hobbit",
+      "EncounterInfo": {
+        "EncounterSet": "The Hobbit",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [],
+        "StageNumber": 2,
+        "StageLetter": "A"
+      },
+      "Number": 2,
+      "Quantity": 1,
+      "Artist": "Midjourney",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "Caverns Dim",
+      "Slug": "Caverns-Dim-TH",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Hobbit/Caverns-Dim-3A.png",
+        "Stats": {
+          "StageNumber": "3A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Earn Bilbo\u2019s Magic Ring. Add Riddles in the Dark to the staging area. Shuffle the 7 Riddle cards together to create a Riddle Deck. Do not flip this card over.\nForced: At the end of the planning phase, if there are 2 or fewer Riddle cards in the victory display, the players lose the game. If there are 5 Riddle cards in the victory display, earn He that Walks Unseen. Each player may ready up to 5 cards they exhausted for Riddles in the Dark. Remove the Riddle Deck from the game and flip this card over.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "Deep down here by the dark water lived old Gollum\u2026 \u2014The Hobbit"
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Hobbit/Caverns-Dim-3B.png",
+        "Stats": {
+          "StageNumber": "3B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Add Treetops to the staging area.\nResolution: If there is fewer than X progress on this stage, each player must choose: for each character you control, either discard it from play or discard the top 3 cards of your deck. X is twice the number of characters in play.\nResolution: Add all Goblin and Warg enemies in play to the Stage 6 pile. The first player may add Two by Two to the staging area to earn Friend of Bears.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "This glade in the ring of trees was evidently a meeting place of the wolves. \u2014The Hobbit"
+      },
+      "CardSet": "The Hobbit",
+      "EncounterInfo": {
+        "EncounterSet": "The Hobbit",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [],
+        "StageNumber": 3,
+        "StageLetter": "A"
+      },
+      "Number": 3,
+      "Quantity": 1,
+      "Artist": "Midjourney",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "Leaving the Path",
+      "Slug": "Leaving-the-Path-TH",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Hobbit/Leaving-the-Path-4A.png",
+        "Stats": {
+          "StageNumber": "4A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Characters get \u20131 hit point for each poison token on them.\nWhen Revealed: Each player places 1 poison token on 3 different non-Baggins characters they control (you may use progress tokens as poison tokens). Each player searches the encounter deck for 1 copy of Old Fat Spider and engages it. Shuffle the encounter deck. Discard cards from the encounter deck until a location is discarded and add it to the staging area.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "\u201CWell, here is Mirkwood!\u201D said Gandalf\u2026 \u201CI hope you like the look of it.\u201D\n\u2014The Hobbit"
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Hobbit/Leaving-the-Path-4B.png",
+        "Stats": {
+          "StageNumber": "4B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Characters get \u20131 hit point for each poison token on them.\nForced: After a character defends against or attacks a Spider enemy, place 1 poison token on that character.\nResolution: Replace each poison token on a character with a damage token. If there is at least 8Per Player progress on this stage, earn The Web-cutter. If there are fewer than 1Per Player enemies in play, earn The Stinging Fly.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "CardSet": "The Hobbit",
+      "EncounterInfo": {
+        "EncounterSet": "The Hobbit",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [],
+        "StageNumber": 4,
+        "StageLetter": "A"
+      },
+      "Number": 4,
+      "Quantity": 1,
+      "Artist": "Midjourney",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "Barrels out of Bond",
+      "Slug": "Barrels-out-of-Bond-TH",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Hobbit/Barrels-out-of-Bond-5A.png",
+        "Stats": {
+          "StageNumber": "5A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Each player distributes 13 barrel tokens among player cards they control (you may use progress tokens as barrel tokens). Discard each non-Baggins hero that does not have 2 barrel tokens on itself. Discard each ally and player attachment that does not have 1 barrel token on itself. If all characters remaining in play are unique, earn Drowner of Friends. If all attachments remaining in play are non-restricted, earn Barrel-rider. Flip this card over.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "\u2026Bilbo sat and thought about this water-gate, and wondered if it could be used for the escape of his friends, and at last he had the desperate beginnings of a plan. \u2014The Hobbit"
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Hobbit/Barrels-out-of-Bond-5B.png",
+        "Stats": {
+          "StageNumber": "5B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Remove the Adventure objective and all barrel tokens from the game. Reveal Smaug the Wealthy.\nResolution: If there is at least 1 resource on Smaug the Wealthy, earn Thror\u2019s Golden Cup. If there are at least 4 resources on Smaug the Wealthy, also earn The Arkenstone. Remove Smaug the Wealthy from the game and advance to the next stage.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "\u201CYou seem familiar with my name, but I don\u2019t seem to remember smelling you before. Who are you and where do you come from, may I ask?\u201D \u2014Smaug, The Hobbit"
+      },
+      "CardSet": "The Hobbit",
+      "EncounterInfo": {
+        "EncounterSet": "The Hobbit",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [],
+        "StageNumber": 5,
+        "StageLetter": "A"
+      },
+      "Number": 5,
+      "Quantity": 1,
+      "Artist": "Midjourney",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "The Battle of the Five Armies",
+      "Slug": "The-Battle-of-the-Five-Armies-TH",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Hobbit/The-Battle-of-the-Five-Armies-6A.png",
+        "Stats": {
+          "StageNumber": "6A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Discard all resource tokens from characters in play. Add to the staging area Bolg and any Stage 3 enemies that were added to the Stage 6 pile. Set the Stage 6 objectives aside. Each player searches the Stage 6 pile for 2 different Army enemies and engages them. Shuffle the non-unique cards from the Stage 3 and Stage 6 piles together to form the encounter deck. Flip this card over and begin a new round.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "\u201CThe Goblins are upon you! Bolg of the North is coming, O Dain! whose father you slew in Moria. Behold! the bats are above his army like a sea of locusts. They ride upon wolves and Wargs are in their train!\u201D\n\u2014Gandalf, The Hobbit"
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Hobbit/The-Battle-of-the-Five-Armies-6B.png",
+        "Stats": {
+          "StageNumber": "6B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Skip the quest and travel phase. Bolg is immune to player card effects and cannot leave the staging area (except by being destroyed).\nForced: At the end of the round, each player must either raise their threat by 5, or discard a hero they control.\nWhen Bolg is destroyed, the players win the game. If B is 10 or more, each player earns the right to be able to put Master Burglar in play during the setup of future scenarios.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "CardSet": "The Hobbit",
+      "EncounterInfo": {
+        "EncounterSet": "The Hobbit",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [],
+        "StageNumber": 6,
+        "StageLetter": "A"
+      },
+      "Number": 6,
+      "Quantity": 1,
+      "Artist": "Midjourney",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    }
+  ],
+  "ScenarioCards": [
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Angry Warg",
+      "Slug": "Angry-Warg-TH",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Barrel-rider (Boon)",
+      "Slug": "Barrel-rider-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Battle Warg",
+      "Slug": "Battle-Warg-TH",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Beorn (Objective-Ally)",
+      "Slug": "Beorn-Objective-Ally-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Bilbo\u2019s Magic Ring (Boon)",
+      "Slug": "Bilbo\u0027s-Magic-Ring-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Bolg",
+      "Slug": "Bolg-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Caught in Webs",
+      "Slug": "Caught-in-Webs-TH",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Crazy Cob",
+      "Slug": "Crazy-Cob-TH",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Dark",
+      "Slug": "Dark-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Dark Dense Cobwebs",
+      "Slug": "Dark-Dense-Cobwebs-TH",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Drowner of Friends (Boon)",
+      "Slug": "Drowner-of-Friends-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Dwarves of D\u00E1in",
+      "Slug": "Dwarves-of-Dain-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Eggses",
+      "Slug": "Eggses-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Elves of Mirkwood",
+      "Slug": "Elves-of-Mirkwood-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Enchanted Stream",
+      "Slug": "Enchanted-Stream-TH",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Fish",
+      "Slug": "Fish-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Friend of Bears (Boon)",
+      "Slug": "Friend-of-Bears-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Giant-sized Wrath",
+      "Slug": "Giant-sized-Wrath-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Goblin Driver",
+      "Slug": "Goblin-Driver-TH",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Goblins from the Mountains",
+      "Slug": "Goblins-from-the-Mountains-TH",
+      "NormalQuantity": 4,
+      "EasyQuantity": 4,
+      "NightmareQuantity": 4
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Great Eagles",
+      "Slug": "Great-Eagles-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Guest of Eagles (Boon)",
+      "Slug": "Guest-of-Eagles-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "He that Walks Unseen (Boon)",
+      "Slug": "He-that-Walks-Unseen-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Hoarwell River",
+      "Slug": "Hoarwell-River-TH",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Lazy Lob",
+      "Slug": "Lazy-Lob-TH",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Lone-lands",
+      "Slug": "Lone-lands-TH",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Longing for Home (Burden)",
+      "Slug": "Longing-for-Home-TH",
+      "NormalQuantity": 4,
+      "EasyQuantity": 4,
+      "NightmareQuantity": 4
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Lower Gate Sentries",
+      "Slug": "Lower-Gate-Sentries-TH",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Lucky Number (Boon)",
+      "Slug": "Lucky-Number-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Men of the Lake",
+      "Slug": "Men-of-the-Lake-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Merrymaking Elves",
+      "Slug": "Merrymaking-Elves-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Mince Them Fine",
+      "Slug": "Mince-Them-Fine-TH",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Mountain",
+      "Slug": "Mountain-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Mountain Warg",
+      "Slug": "Mountain-Warg-TH",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Muck Adder",
+      "Slug": "Muck-Adder-TH",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "No Bag Went Over Me (Boon)",
+      "Slug": "No-Bag-Went-Over-Me-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "No Campfire",
+      "Slug": "No-Campfire-TH",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Old Fat Spider",
+      "Slug": "Old-Fat-Spider-TH",
+      "NormalQuantity": 4,
+      "EasyQuantity": 4,
+      "NightmareQuantity": 4
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Riddles in the Dark",
+      "Slug": "Riddles-in-the-Dark-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Roaring Pines",
+      "Slug": "Roaring-Pines-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Smaug the Wealthy",
+      "Slug": "Smaug-the-Wealthy-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Spider-venom",
+      "Slug": "Spider-venom-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Sting (Boon)",
+      "Slug": "Sting-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Stone from Above",
+      "Slug": "Stone-from-Above-TH",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Swarming Goblins",
+      "Slug": "Swarming-Goblins-TH",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Swarms of Bats",
+      "Slug": "Swarms-of-Bats-TH",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Teeth",
+      "Slug": "Teeth-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Terms",
+      "Slug": "Terms-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "The Arkenstone (Boon)",
+      "Slug": "The-Arkenstone-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "The Stinging Fly (Boon)",
+      "Slug": "The-Stinging-Fly-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "The Web-cutter (Boon)",
+      "Slug": "The-Web-cutter-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Thror\u2019s Golden Cup (Boon)",
+      "Slug": "Thror\u0027s-Golden-Cup-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Time",
+      "Slug": "Time-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Tom, Bert, and William",
+      "Slug": "Tom-Bert-and-William-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Treetops",
+      "Slug": "Treetops-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Troll Sacks",
+      "Slug": "Troll-Sacks-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Two by Two (Burden)",
+      "Slug": "Two-by-Two-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Waylaid",
+      "Slug": "Waylaid-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "We Must Away",
+      "Slug": "We-Must-Away-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Wild Wolves",
+      "Slug": "Wild-Wolves-TH",
+      "NormalQuantity": 4,
+      "EasyQuantity": 4,
+      "NightmareQuantity": 4
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Wind",
+      "Slug": "Wind-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Hobbit",
+      "Title": "Without a Hat (Burden)",
+      "Slug": "Without-a-Hat-TH",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    }
+  ]
+}

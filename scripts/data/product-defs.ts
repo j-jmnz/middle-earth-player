@@ -187,13 +187,14 @@ export const PRODUCTS: readonly ProductDef[] = [
   { name: "The Scouring of the Shire", publisher: "alep", packs: ["TSotS"], home: "alep-standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, sagaStart: true },
   { name: "The Nine are Abroad", publisher: "alep", packs: ["TNaA"], home: "alep-standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
   { name: "The Siege of Erebor", publisher: "alep", packs: ["TSoEr"], home: "alep-standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
-  // The ALeP packs whose scenarios are not built (docs/scenarios/alep-player-cards.md): their player cards only, as RingsDB lists them. The Mirror of Galadriel Set 2 (TMoG2) is not here: its
-  // cards belong to a scenario not built.
+  { name: "The Hobbit", publisher: "alep", packs: ["THo"], home: "alep-standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
+  { name: "The Mirror of Galadriel", publisher: "alep", packs: ["TMoG"], home: "alep-standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
+  // The second Mirror of Galadriel set: more modules for the same scenario (docs/scenarios/alep-standalone-scenarios.md, Data), the boons of its deck among them.
+  { name: "The Mirror of Galadriel 2", publisher: "alep", packs: ["TMoG2"], home: "alep-standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
+  // The ALeP packs whose scenarios are not built (docs/scenarios/alep-player-cards.md): their player cards only, as RingsDB lists them.
   { name: "The Shire's Reckoning", publisher: "alep", packs: ["TSR"], home: null, load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, playerCardsOnly: true },
-  { name: "The Hobbit", publisher: "alep", packs: ["THo"], home: null, load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, playerCardsOnly: true },
   { name: "Strange News in Bree", publisher: "alep", packs: ["SNiB"], home: null, load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, playerCardsOnly: true },
   { name: "Fangs in the Dark", publisher: "alep", packs: ["FitD"], home: null, load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, playerCardsOnly: true },
-  { name: "The Mirror of Galadriel", publisher: "alep", packs: ["TMoG"], home: null, load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, playerCardsOnly: true },
   { name: "The Brandywine Pursuit", publisher: "alep", packs: ["TBP"], home: null, load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, playerCardsOnly: true },
 ];
 

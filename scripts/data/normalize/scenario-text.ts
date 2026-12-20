@@ -13,7 +13,8 @@ const LABELLED = /^[A-Z][A-Za-z' -]{2,28}:\s/;
 // as the campaign cards of Dream-chaser and The Two Towers print them), and the card's other lines.
 export function setupOf(text: string | null | undefined, continued: boolean): { setup: string | null; others: string[] } {
   const lines = textLines(text);
-  const at = lines.findIndex((line) => /^Setup:/.test(line));
+  // The Mirror of Galadriel's stage 1A prints "Before Player Setup:" for the same paragraph.
+  const at = lines.findIndex((line) => /^(?:Before Player )?Setup:/.test(line));
   if (at < 0) return { setup: null, others: lines };
   let end = at + 1;
   // Only a Dream-chaser or Two Towers campaign card continues its Setup on unlabelled lines; elsewhere the line after Setup is another ability.

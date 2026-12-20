@@ -6436,6 +6436,31 @@
       "code": "500042",
       "reason": "The Into the West contract of The Scouring of the Shire. The rules sheet says players cannot use it until they have earned it in campaign mode, and the saga campaign is not built, so no deck holds it. Built with the campaign.",
       "source": "docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md; ALeP rules sheet The Scouring of the Shire (Special Saga Rules, Campaign Rewards); agent recommendation"
+    },
+    {
+      "code": "506063",
+      "reason": "Belongs to the ALeP scenario The Mirror of Galadriel (a boon only that scenario deals): the second Mirror set prints it, and its deck loads it as a boon the players earn. Built with the scenario.",
+      "source": "dragncards alep deck Q99.20 (sharedBoons); RingsDB TMoG2"
+    },
+    {
+      "code": "506064",
+      "reason": "Belongs to the ALeP scenario The Mirror of Galadriel (a boon only that scenario deals): the second Mirror set prints it, and its deck loads it as a boon the players earn. Built with the scenario.",
+      "source": "dragncards alep deck Q99.20 (sharedBoons); RingsDB TMoG2"
+    },
+    {
+      "code": "506065",
+      "reason": "Belongs to the ALeP scenario The Mirror of Galadriel (a boon only that scenario deals): the second Mirror set prints it, and its deck loads it as a boon the players earn. Built with the scenario.",
+      "source": "dragncards alep deck Q99.20 (sharedBoons); RingsDB TMoG2"
+    },
+    {
+      "code": "506066",
+      "reason": "Belongs to the ALeP scenario The Mirror of Galadriel (a boon only that scenario deals): the second Mirror set prints it, and its deck loads it as a boon the players earn. Built with the scenario.",
+      "source": "dragncards alep deck Q99.20 (sharedBoons); RingsDB TMoG2"
+    },
+    {
+      "code": "506067",
+      "reason": "Belongs to the ALeP scenario The Mirror of Galadriel (a boon only that scenario deals): the second Mirror set prints it, and its deck loads it as a boon the players earn. Built with the scenario.",
+      "source": "dragncards alep deck Q99.20 (sharedBoons); RingsDB TMoG2"
     }
   ],
   "productCodes": [
@@ -6650,7 +6675,7 @@
       "set": "The Hobbit",
       "prefix": "503",
       "width": 3,
-      "reason": "A Long-extended Party's The Hobbit is a fan-made pack whose scenario is not built, so only its player cards are (ProductDef.playerCardsOnly); Hall of Beorn's card exports do not list it. RingsDB gives its player cards the code 503 and the collector number with three digits, the number RingsDB lists the card at (Beyond the Original Bargain (503069)), and the publisher's picture file names and DragnCards carry the same number. The code is that prefix and the number.",
+      "reason": "A Long-extended Party's The Hobbit is a fan-made standalone scenario that Hall of Beorn's card exports do not list, so its encounter and quest cards have no source code. RingsDB gives its player cards the code 503 (Hall of Beorn's scenario file lists the quest cards) and the collector number with three digits, the number RingsDB lists the card at (Beyond the Original Bargain (503069)); DragnCards' numberInPack gives the other cards (1 to 6 the quest cards, 8 to 68 the encounter cards, 7 and 71 Bilbo Baggins and Master Burglar) and the publisher's picture file names and DragnCards carry the same number. The code is that prefix and the number.",
       "source": "ringsdb.com packs (THo) and cards; DragnCards alep tables (packName ALeP - The Hobbit); the Drive file names 'ALeP - The Hobbit.English/<number>-<name>----<uuid>.png'"
     },
     {
@@ -6671,8 +6696,15 @@
       "set": "The Mirror of Galadriel",
       "prefix": "505",
       "width": 3,
-      "reason": "A Long-extended Party's The Mirror of Galadriel is a fan-made pack whose scenario is not built, so only its player cards are (ProductDef.playerCardsOnly); Hall of Beorn's card exports do not list it. RingsDB gives its player cards the code 505 and the collector number with three digits, the number RingsDB lists the card at (Silver Belt (505001) and The Gifts of Galadriel (505062)), and the publisher's picture file names and DragnCards carry the same number. The code is that prefix and the number.",
+      "reason": "A Long-extended Party's The Mirror of Galadriel is a fan-made standalone scenario that Hall of Beorn lists nowhere, so its encounter and quest cards have no source code. RingsDB gives its player cards the code 505 and the collector number with three digits, the number RingsDB lists the card at (Silver Belt (505001) and The Gifts of Galadriel (505062)); DragnCards' numberInPack gives the other cards (5 to 8 the quest cards, 9 to 61 the encounter cards) and the publisher's picture file names and DragnCards carry the same number. The code is that prefix and the number.",
       "source": "ringsdb.com packs (TMoG) and cards; DragnCards alep tables (packName ALeP - The Mirror of Galadriel); the Drive file names 'ALeP - The Mirror of Galadriel.English/<number>-<name>----<uuid>.png'"
+    },
+    {
+      "set": "The Mirror of Galadriel 2",
+      "prefix": "506",
+      "width": 3,
+      "reason": "A Long-extended Party's The Mirror of Galadriel 2 is a second set of modules for The Mirror of Galadriel, a fan-made pack that Hall of Beorn's card exports do not list. RingsDB gives its five boons the code 506 and the collector number with three digits (506063 Tookish Defenders to 506067 Organized Defense): 506 for the pack (cycle 50, position 96) and the number DragnCards' numberInPack and the file names of the publisher's pictures share (63 to 67 the boons, 68 to 91 the modules). The code is that prefix and the number; it has six digits, so it cannot meet The Ruins of Belegost's five-digit 50601 to 50630.",
+      "source": "ringsdb.com packs (TMoG2, cycle 50, position 96) and cards (506063 to 506067); DragnCards alep table 82d6a335-e773-4d22-9d91-f9aad0989467 (numberInPack); the Drive file names 'ALeP - The Mirror of Galadriel 2.English/<number>-<name>----<uuid>.png'"
     },
     {
       "set": "The Brandywine Pursuit",

@@ -16,6 +16,8 @@ export type ScenarioDef = {
   id: string;
   // The Hall of Beorn product whose Scenarios.json lists it, which is also the printing its cards come from.
   product: string;
+  // Hall of Beorn's title of the scenario where its slug is not the id (ALeP's The Hobbit, `alep-the-hobbit`, is Hall of Beorn's "The Hobbit": the official saga keeps `the-hobbit`).
+  hobTitle?: string;
   // The rules span (data/rules/index.json) that prints its encounter-deck paragraph. A campaign scenario names it; a cycle scenario's rules source is
   // the quest card's printed Setup (no booklet prints it) unless an Adventure Pack's rules insert is pinned (docs/brief.md, Data sources).
   setupSpan?: string;
@@ -36,8 +38,8 @@ export type ScenarioDef = {
   // reprints the nine scenarios of seven boxes and holds every campaign card).
   campaignProduct?: string;
   // The piles of the DragnCards load groups this scenario's deck uses beyond the common ones (sharedQuestDeck, sharedEncounterDeck,
-  // sharedStagingArea, sharedActiveLocation, sharedSetAside): `sharedEncounterDeck2` is a different deck in each Dream-chaser scenario.
-  groups?: Readonly<Record<string, Pile>>;
+  // sharedStagingArea, sharedActiveLocation, sharedSetAside): `sharedEncounterDeck2` is a different deck in each Dream-chaser scenario. `campaign` is a group the scenario's rules deal, not its Setup (The Mirror of Galadriel's boons, earned and put into play by stage 1B).
+  groups?: Readonly<Record<string, Pile | "campaign">>;
   // A two-sided card the Setup has the first player take control of is dealt on the side the Setup names (Ered Mithrin's Haldan, loaded as
   // Woodmen Village and flipped by DragnCards' postLoadActionList), where the load list's side is not the one in play.
   takeControlFaceup?: boolean;

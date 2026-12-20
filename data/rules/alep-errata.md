@@ -1,7 +1,7 @@
 # alep-errata
 
-sha256: dd0b780ab3c621fda1d577e06db0656d74bf62725d84bdf0d96335f9bdca6aa9
-readBy: transcribed by eye from the snapshot of A Long-extended Party's errata page (data/raw/alep/errata-faq.html, https://alongextendedparty.com/alep-errata-faq/): the Children of Eorl Expansion [CoE] and the Oaths of the Rohirrim Expansion [OotR] errata (the six Adventure Packs), and the errata of The Scouring of the Shire [TSotS], The Nine are Abroad [TNaA] and The Siege of Erebor [TSoEr], one paragraph a line. The page marks old text in red strikethrough and new text in green: each erratum here gives the new wording only; the old wording (Devoted: "an ally" and "that ally"; the four locations: "if the active location is not vast"; the struck words of the Oaths of the Rohirrim cards) is not transcribed. Column 2 holds the Children of Eorl Expansion [CoE] and Oaths of the Rohirrim Expansion [OotR] parts of the page's Rules Clarifications and FAQ, one paragraph a line (it has no struck text). Also transcribed in column 2: the page's answers on the player cards of A Long-extended Party's later packs (The Shire's Reckoning, The Fell Summer cycle, The Hobbit, The Mirror of Galadriel) and the Player Objectives answer, copied from the snapshot text. Also transcribed in column 2: the page's answers on the scenarios The Scouring of the Shire, The Nine are Abroad and The Siege of Erebor. The page's other answers (other encounter cards, scenario rules, Turncoat Rules) are not transcribed; an answer of another set that names an Oaths of the Rohirrim card is not copied here.
+sha256: d38cb049a8421013fdecfb644df3526a6699fe5162e1d9338401cabcb4c6d65d
+readBy: transcribed by eye from the snapshot of A Long-extended Party's errata page (data/raw/alep/errata-faq.html, https://alongextendedparty.com/alep-errata-faq/): the Children of Eorl Expansion [CoE] and the Oaths of the Rohirrim Expansion [OotR] errata (the six Adventure Packs), and the errata of The Scouring of the Shire [TSotS], The Nine are Abroad [TNaA] and The Siege of Erebor [TSoEr], and the errata of The Hobbit [THo] and The Mirror of Galadriel [TMoG], one paragraph a line. The page marks old text in red strikethrough and new text in green: each erratum here gives the new wording only; the old wording (Devoted: "an ally" and "that ally"; the four locations: "if the active location is not vast"; the struck words of the Oaths of the Rohirrim cards) is not transcribed. Column 2 holds the Children of Eorl Expansion [CoE] and Oaths of the Rohirrim Expansion [OotR] parts of the page's Rules Clarifications and FAQ, one paragraph a line (it has no struck text). Also transcribed in column 2: the page's answers on the player cards of A Long-extended Party's later packs (The Shire's Reckoning, The Fell Summer cycle, The Hobbit, The Mirror of Galadriel) and the Player Objectives answer, copied from the snapshot text. Also transcribed in column 2: the page's answers on the scenarios The Scouring of the Shire, The Nine are Abroad and The Siege of Erebor. Also transcribed in column 2: the page's answers on the scenarios The Hobbit and The Mirror of Galadriel. The page's other answers (other encounter cards, scenario rules, Turncoat Rules, and the entries it added on 16 December 2026 for Bree Pony, Descendants of Beorn, Secrets of the Old Forest, the Fell Summer cards and Edrik Ravenhelm) are not transcribed; an answer of another set that names an Oaths of the Rohirrim card is not copied here.
 
 ## p1
 
@@ -9,9 +9,10 @@ readBy: transcribed by eye from the snapshot of A Long-extended Party's errata p
 
 Children of Eorl Expansion [CoE]
 Children of Eorl Rules Sheet
-Devoted [updated 03 February 2022]
-The rules for the devoted keyword should read: “While each non-[baggins], non-[fellowship] hero you control shares at least one trait with a card with the devoted keyword, that card does not require a resource match.”
+Devoted [updated 16 December 2026]
+The rules for the devoted keyword should read: “While each non-[baggins], non-[fellowship], non-objective hero you control shares at least one trait with a card with the devoted keyword, that card does not require a resource match.”
 ALeP’s Note: The presence of Fellowship or Baggins heroes was not meant to impact the functionality of the Devoted keyword so clarified that part. Furthermore, non-ally cards with the Devoted keyword were introduced only along the Oaths of the Rohirrim expansion so the original rules only referred to allies.
+ALeP’s Note #2: In the same way as the above note, the rare presence of objective-heroes is also not meant to impact the functionality of the Devoted keyword either, so fixed that too.
 Loot Piles
 In Ambush at Erelas, the explanation of the Loot Piles should also include this part: “Cards in a loot pile are not in play and are under no player’s control.”
 ALeP’s Note: In the original text it wasn’t clear if the cards in a loot pile were or not in play and who, if anyone, controlled them. We added this phrase for clarification.
@@ -24,6 +25,9 @@ Should read: “Forced: At the end of the travel phase, if there is no vast acti
 Humpbacked Downs [CoE 24] [added 16 November 2023]
 Should read: “Forced: At the end of the travel phase, if there is no vast active location, each player raises their threat by 1.”
 ALeP’s Note: The intent for these vast locations was to add pressure for players who did not travel to them, so they were meant to trigger both when the active location was not vast and when there was no active location at all. The previous wording did not convey this intent correctly, so we changed it.
+Stolen Steeds [CoE 71] [added 16 December 2026]
+Should read: “Forced: At the end of the round, add 1 progress to the main quest (bypassing the active location) for each Mount objective the players control. Raise each player’s threat by 1 for each Mount objective in play the players do not control.”
+ALeP’s Note: The intent for this scenario was not to allow any turtling at all. The “then” allowed players not to raise threat until they claimed at least 1 Mount, while the lack of “bypassing the active location” allowed them to stall the quest advancement by taking advantage of locations. With this errata, we fixed both these things.
 Oaths of the Rohirrim Expansion [OotR]
 Lily Cotton [OotR 3]
 Should read: “Action: Exhaust Lily Cotton to ready a different Hobbit ally and add Lily Cotton’s [willpower], [attack], and [defense] to that ally’s [willpower], [attack], and [defense] respectively until the end of the phase. At the end of the phase, if that ally is still in play, return it to its owner’s hand. (Limit once per phase.)”
@@ -39,7 +43,7 @@ Should read: “When Revealed: Either each enemy in play captures its steeds, or
 ALeP’s Note: As initially written, you could select the second option of this treachery only if each damaged character in the game was still ready. If even a single damaged character was already exhausted you could not fully resolve the second option, so you had to choose the first one. This was not the intent of this card, so we updated the wording accordingly.
 Gálmód’s Escort [OotR 85] [added 03 February 2022]
 Should read: “Immune to player card effects. Cannot leave the staging area (except by being destroyed), but is considered to be engaged with each player.”
-ALeP’s Note: Previously the intent of how this enemy was supposed to work was not perfectly clear and we also wanted to bring it more in line with the changes we introduced on the XXXXX page to a few unique enemies and locations that cannot leave the staging area unless you satisfy certain conditions. So we propose this updated wording.
+ALeP’s Note: Previously the intent of how this enemy was supposed to work was not perfectly clear and we also wanted to bring it more in line with the changes we introduced on the Free to Choose List & Community Errata page to a few unique enemies and locations that cannot leave the staging area unless you satisfy certain conditions. So we propose this updated wording.
 Recapture the Traitor – Side B [OotR 100] [added 03 February 2022]
 Should read: “The players cannot defeat this stage while Gálmód is guarded by an enemy. When Gálmód is free of encounters, he is captured and the players win the game.”
 ALeP’s Note: We added this part to clarify that freeing Gálmód from his escort was a necessary condition for victory, since as it was before nothing stopped you from simply defeating the last stage and winning the game.
@@ -71,6 +75,14 @@ The Siege of Erebor Standalone Scenario [TSoEr]
 Eastern Assault – Normal Side [TSoEr 7a] [added 22 October 2023]
 Should read: “Forced: After a player card effect cancels an encounter card effect at any stage, deal 1 damage to the eastmost stage’s main quest.”
 ALeP’s Note: the previous wording had some unintended interactions with The Desolation of Smaug [TSoEr 23] and Gandalf [OHaUH 10], so we offer this new wording that is more in line with our intent for the card.
+The Hobbit Standalone Scenario [THo]
+Crazy Cob [THo 52] [added 31 January 2025]
+Should read: “When Revealed: If the players control any ready characters, Crazy Cob makes an immediate attack against the ready character with the most poison tokens. That character must be declared as the defender and exhausted.”
+ALeP’s Note: As originally written the intent for this card, that is to say, to have it attack a specific character (according to the rules introduced in FAQ item 1.41) was not conveyed properly. We introduced this wording update to better reflect that intent.
+The Mirror of Galadriel Standalone Scenario [TMoG]
+Perp Lewis, Ardent Thug [TMoG 42b] [added 18 December 2025]
+Should read: “Forced: After a player engages a [bi]Brigand[/bi] enemy, they either retreat 2 or give their active location +2 [threat] until the end of the round.
+ALeP’s Note: The original wording did not convey the correct intent, being a bit of a mess made by mixing concepts such as “you” as the defending player for shadow effects, as well as this scenario having separate active locations for each player and their effects speaking of “you” referring to that specific player. The intent was always for this Forced effect to apply table-wide.
 
 ### p1 c2
 
@@ -79,7 +91,6 @@ Children of Eorl Expansion [CoE]
 Stolen Steeds [CoE 71] [added 16 November 2023]
 Q: How do Stolen Steeds work when claiming multiple Mount objectives? Is the end of round Forced effect of Stolen Steeds meant to bypass the active location?
 A: At the moment when a card with multiple Mount objectives attached to it leaves play, those Mount objectives are detached all at once (since they would be discarded as they are also attachments in that moment, but the effect of Stolen Steeds keeps them in play) and then the players claim each detached Mount objective one by one. This also means that if there is a Pommel-pouncer [CoE 79] in the staging area when this happens, the Pommel-pouncer will snatch only one Mount objective from the players.
-The end of round Forced effect of Stolen Steed does not bypass the active location, since it doesn’t specifically tell the players to do so, so those progress tokens will go on the active location if there is one. If the active location is explored by this effect and there are still progress tokens left to place, those are placed directly on the quest card.
 The Last Alliance [CoE 85] [added 14 April 2023]
 Q: The whole A/B formatting is a bit hard to understand, could you clarify what it’s meant to express?
 A: Let’s make some examples, speaking about a Gondor (A) and Ranger (B) deck I might want to build.
@@ -297,6 +308,23 @@ Q: How do Guarded (X) cards interact with the locations and enemies of The Siege
 A: The specific rule of The Siege of Erebor that makes it so that enemies and locations are added to the staging area indicated in their bottom-right corner, applies only when an enemy or location is revealed. The process of resolving the Guarded (X) keyword includes discarding cards from the encounter deck until an eligible (X) card is discarded and then adding that card to the staging area. Thus, the enemy or location guarding the player card with Guarded (X) will be added to the staging area of the stage where the player who played the Guarded (X) card is currently at.
 Q: How do player cards like Wait no Longer [TH 5/RoR 26] that reduce the number of encounter cards revealed during the staging step work in The Siege of Erebor scenario? Do they only affect the number of encounter cards revealed when they are played by the first player?
 A: Since the effect on Eastern Assault [TSoEr 7] makes it so that the staging step is resolved by all the stages together, instead of each stage resolving it separately, it doesn’t matter at which stage the player who plays Wait no Longer (or a similar card) is or where they are placed in the turn order. The reduction of the number of encounter cards revealed during the staging step will still apply.
+The Hobbit Standalone Scenario [THo]
+Player Cards Shuffled in the Encounter Deck and Stage Changes [added 07 November 2024]
+Q: How do player cards with the encounter keyword as well as other cards that we should shuffle in the encounter deck like Stinker [ASitE 71] work in this scenario with its many changes of encounter deck?
+A: If a card like Ranger of the North [TLR 15/AAHE 22] or Stinker is shuffled by the players in the encounter deck it will stay in it (or in the encounter discard pile) even when other cards in the encounter deck are changed in between stages.
+Master Burglar [THo 71] [added 07 November 2024]
+Q: How does the -1 threat cost work if I play this normally during a game? 
+A: The -1 threat cost would not affect your starting threat, since it has already been calculated, but it could be still relevant for things like Helm of Secrecy [TVoM 90/DoG 33] or Inspiring Presence [TDC 143/TDCHE 51].
+Q: How does Master Burglar work with Messenger of the King Bilbo or [baggins] sphere Bilbo Baggins [OHaUH 1/OtD 1]?
+A: Messenger of the King Bilbo is not eligible for the Setup ability of Master Burglar because he’s not a printed hero. Furthermore, if you follow the official wording of Messenger of the King [TVoM 134], the Messenger of the King hero is put into play during Setup some time after you would have the chance to put Master Burglar into play.
+The above timing issue is also true for [baggins] sphere Bilbo Baggins and he would not benefit from the -1 threat cost anyway since he has 0 threat cost (and numbers cannot be negative in this game). On the other hand, he would be able to benefit from the [willpower] bonus if you play Master Burglar on him normally during the game.
+The Mirror of Galadriel Standalone Scenario [TMoG]
+Wave and Villain Decks [added 18 December 2025]
+Q: Do the Wave X deck and Villain deck have their own separate discard piles?
+A: No, when a card that was revealed from a Wave X deck or the Villain deck leaves play (or finishes resolving if it’s a treachery that does not enter play due to its own effect), it’s placed in the encounter discard pile, unless it’s to be added to the victory display (be it due to it having a printed victory points value or through the use of player card effects such as None Return [AA 62/AAHE 65]).
+Word of Healing [TMoG 18] [added 18 December 2025]
+Q: If I destroy the Ring-lord hero after it gained turncoat due to the Give Me The Ring ability on The Dark Lord Beckons [TMoG 43b] and then I play Fortune or Fate [CORE 54] to put it back into play, does that hero still retain turncoat since it’s gained “until the end of the game”?
+A: No, since according to the full rules about the turncoat keyword, when a card with turncoat leaves play, it loses that keyword. That “until the end of the game” is more of an indication of how long that keyword would last as long as the hero-turned-enemy remains in play, since the keyword is not gained through an attachment that remains on that hero, so it was best to give an indication of the duration of the effect. You could also read that part as “while it [the Ring-lord] remains in play”.
 Subscribed
 A Long-extended Party
 Join 424 other subscribers

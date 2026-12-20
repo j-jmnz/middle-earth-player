@@ -192,6 +192,14 @@ export type SetupStep =
   | "assignMainQuests" // The Siege of Erebor, "Assign the main quest cards 2A, 3A, 4A, and 5A to the stages from east to west": `codes` the four main quest cards
   | "resolveMainQuests" // The Siege of Erebor, "Resolve the \"when revealed\" effects on quest cards 2A, 3A, 4A, and 5A": `codes` the cards those effects place
   | "turnQuestOver" // The Siege of Erebor, "Then, turn this card over"
+  | "createBoonsArea" // The Hobbit, "Create the boons area (see rules)" (alep.the-hobbit-boons-area)
+  | "createStagePiles" // The Hobbit, "Create 5 piles of faceup encounter cards: Stage 2 ... Stage 6 by separating the encounter cards by their Stage X trait": `codes` the cards of those stages, `count` the piles
+  | "remindContract" // The Hobbit, "Remind the players that Thorin's Company is a valid contract to select for this scenario"
+  | "chooseModuleObjectives" // The Mirror of Galadriel, "From The Mirror of Galadriel encounter set, choose a Scenario and a Villain objective. Then choose a Wave 1 and a Wave 2 objective ...": `codes` the module objectives of the set (alep.the-mirror-of-galadriel-modules)
+  | "removeUnchosenObjectives" // The Mirror of Galadriel, "Remove any unchosen objectives from the game"
+  | "resolveChosenObjectives" // The Mirror of Galadriel, "Resolve the Setup effects on the 4 chosen objectives": `count` the objectives
+  | "holdQuestFaceup" // The Mirror of Galadriel, "Do not flip this card over until the end of Setup"
+  | "readPlayerCard" // The Hobbit, "Read the Master Burglar player card": `codes` the card
   // The Haradrim cycle (scripts/data/normalize/setup-haradrim.ts).
   | "putCopyEngagedEachPlayer" // Escape from Umbar, "Each player adds 1 different location ... and puts 1 copy of Umbar Sentry into play engaged with him": `codes` the enemy, `count` the copies
   | "setTemperature" // Desert Crossing, "Place the heat tracker next to the quest deck and set the temperature to 10": `count` the temperature (hrd.heat-tracker)
@@ -411,7 +419,7 @@ export function parseSetup(text: string, names: NameIndex, set: (name: string) =
   const clauses: SetupClause[] = [];
   const unread: string[] = [];
   const searches: { sentence: string; codes: string[] }[] = [];
-  const sentences = sentencesOf(text.replace(/^Setup:\s*/i, "")).map((raw) => raw.replace(/\.$/, ""));
+  const sentences = sentencesOf(text.replace(/^(?:Before Player )?Setup:\s*/i, "")).map((raw) => raw.replace(/\.$/, ""));
   for (const [index, sentence] of sentences.entries()) {
     let match: RegExpExecArray | null;
     const campaignStep = readDreamChaser(sentence, names) ?? readEredMithrin(sentence, names, clauses) ?? readAngmarAwakened(sentence, names, clauses) ?? readTwoTowers(sentence, names) ?? readReturnOfTheKing(sentence, names) ?? readCycles(sentence, names, clauses, sentences.slice(index + 1));

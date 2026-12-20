@@ -1,13 +1,42 @@
 import { stepWith } from "../setup-names.ts";
 import type { NameIndex, SetupClause } from "../setup-text.ts";
 
-// Rules: the Setup of the stage 1A cards of A Long-extended Party's standalone scenarios (docs/scenarios/alep-standalone-scenarios.md): The Scouring of the Shire, The Nine are Abroad and The Siege of Erebor.
+// Rules: the Setup of the stage 1A cards of A Long-extended Party's standalone scenarios (docs/scenarios/alep-standalone-scenarios.md): The Scouring of the Shire, The Nine are Abroad, The Siege of Erebor, The Hobbit and The Mirror of Galadriel.
 // Each pattern is quoted from a Setup line (data/printed/alep-standalone-scenarios.json), names the cards it moves, and returns null for a sentence it does not read (or whose card names find no card),
 // so the scenario stays unbuilt and a name is never dropped silently. The steps only record what the Setup says; the engine half of each scenario runs them.
 export function readAlepStandaloneScenarios(sentence: string, names: NameIndex): SetupClause[] | null {
   let match: RegExpExecArray | null;
   const named = (phrase: string | undefined): string[] => names.codesOf(phrase ?? "");
 
+  // The Hobbit: "Set Bilbo Baggins, all boons and burdens, and the Adventure objective aside, out of play": the named hero, every boon and burden (the treasure cards of the scenario) and the objective with the trait Adventure.
+  if ((match = /^Set (?:Baggins )?(.+?),? all boons and burdens,? and the (\w+) objective aside,? out of play$/i.exec(sentence))) {
+    const hero = named(match[1]);
+    const adventure = names.cards.filter((card) => card.type === "objective" && card.traits.includes(match?.[2] ?? "\u0000")).map((card) => card.code);
+    const treasure = names.cards.filter((card) => card.type === "treasure").map((card) => card.code);
+    return hero.length === 0 || adventure.length === 0 ? null : [{ kind: "aside", codes: [...hero, ...treasure, ...adventure], allCopies: false }];
+  }
+  // The Hobbit: "Create the boons area (see rules)" (alep.the-hobbit-boons-area).
+  if (/^Create the boons area \(see rules\)$/i.test(sentence)) return [stepWith([])("createBoonsArea")];
+  // The Hobbit: "Create 5 piles of faceup encounter cards: Stage 2, ... and Stage 6 by separating the encounter cards by their Stage X trait": the cards of the stage traits, set aside.
+  if ((match = /^Create (\d+) piles of faceup encounter cards: Stage 2, Stage 3, Stage 4, Stage 5,? and Stage 6 by separating the encounter cards by their Stage X trait$/i.exec(sentence))) {
+    const staged = names.cards.filter((card) => card.traits.some((trait) => /^Stage [2-6]$/.test(trait))).map((card) => card.code);
+    return staged.length === 0 || Number(match[1]) !== 5 ? null : [stepWith(staged)("createStagePiles", { count: 5 })];
+  }
+  // The Hobbit: "Remind the players that Thorin's Company is a valid contract to select for this scenario."
+  if (/^Remind the players that .+ is a valid contract to select for this scenario$/i.test(sentence)) return [stepWith([])("remindContract")];
+  // The Hobbit: "Read the Master Burglar player card."
+  if ((match = /^Read the (.+?) player card$/i.exec(sentence))) {
+    const codes = named(match[1]);
+    return codes.length === 0 ? null : [stepWith(codes)("readPlayerCard")];
+  }
+  // The Mirror of Galadriel: "From The Mirror of Galadriel encounter set, choose a Scenario and a Villain objective. Then choose a Wave 1 and a Wave 2 objective that reference products a player owns in their collection (...)": the objectives of the set.
+  if (/^From The Mirror of Galadriel encounter set, choose a Scenario and a Villain objective$/i.test(sentence) || /^Then choose a Wave 1 and a Wave 2 objective that reference products a player owns in their collection(?: \(.*\))?$/i.test(sentence)) {
+    const modules = names.cards.filter((card) => card.type === "objective" && card.encounterSet === "The Mirror of Galadriel" && card.traits.some((trait) => /^(?:Scenario|Villain|Wave [12])$/.test(trait))).map((card) => card.code);
+    return modules.length === 0 ? null : [stepWith(modules)("chooseModuleObjectives")];
+  }
+  if (/^Remove any unchosen objectives from the game$/i.test(sentence)) return [stepWith([])("removeUnchosenObjectives")];
+  if ((match = /^Resolve the Setup effects on the (\d+) chosen objectives$/i.exec(sentence))) return [stepWith([])("resolveChosenObjectives", { count: Number(match[1]) })];
+  if (/^Do not flip this card over until the end of Setup$/i.test(sentence)) return [stepWith([])("holdQuestFaceup")];
   // The Scouring of the Shire: "Create the Sharkey deck (see insert)": the five Sharkey treacheries are the second encounter deck (the rules sheet: the Sharkey deck is every Sharkey treachery of the encounter deck).
   if (/^Create the Sharkey deck \(see insert\)$/i.test(sentence)) {
     const sharkey = names.cards.filter((card) => card.type === "treachery" && card.traits.includes("Sharkey")).map((card) => card.code);

@@ -7,12 +7,11 @@
   "scenarios": [
     "the-scouring-of-the-shire",
     "the-nine-are-abroad",
-    "the-siege-of-erebor"
+    "the-siege-of-erebor",
+    "alep-the-hobbit",
+    "the-mirror-of-galadriel"
   ],
   "kind": "cycle",
-  "later": [
-    "The Hobbit"
-  ],
   "starterDecks": [],
   "saga": false
 }

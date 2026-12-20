@@ -27,6 +27,7 @@ import { dragnResolver } from "./dragn-resolve.ts";
 import { applyCountRule } from "./count-rules.ts";
 import { campaignsOf, indexCards, mentions } from "./scenario-indexes.ts";
 import { isNightmareCard } from "../nightmare-defs.ts";
+import { unlistedScenarios } from "./fan-made/alep-cards.ts";
 import type { RawData } from "./load-raw.ts";
 
 // Dragncards load groups -> our piles.
@@ -80,13 +81,13 @@ export function buildScenarios(raw: RawData, cards: readonly Card[], overrides: 
   const campaignCards: Record<string, string> = {};
   // The cards a campaign's scenarios start with in player 1's play area (the Fellowship's Ring-bearer attachments), by scenario.
   const preludes = new Map<string, { code: string }[]>();
-  const hobById = new Map(raw.scenarios.map((hob) => [scenarioSlug(hob.Title), hob]));
+  const hobById = new Map([...raw.scenarios, ...unlistedScenarios(raw)].map((hob) => [scenarioSlug(hob.Title), hob]));
 
   // A scenario of a cycle (Shadows of Mirkwood) has no campaign card: its piles are checked against the quest card's printed Setup (and the Adventure Pack's rules insert where one is pinned).
   const cycleIds = new Set(campaignDefs.flatMap((campaign) => (campaign.kind === "cycle" ? campaign.scenarios.map((scenario) => scenario.id) : [])));
   for (const def of scenarioDefs(campaignDefs)) {
     const cycle = cycleIds.has(def.id);
-    const hob = hobById.get(def.id);
+    const hob = hobById.get(def.hobTitle === undefined ? def.id : scenarioSlug(def.hobTitle));
     const id = def.id;
     if (!hob) {
       problems.push(`${id}: Hall of Beorn has no scenario file for it (data/raw/hallofbeorn/Scenarios)`);

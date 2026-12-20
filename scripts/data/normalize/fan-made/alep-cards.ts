@@ -1,5 +1,5 @@
 import { PRODUCTS, type ProductDef } from "../../product-defs.ts";
-import type { HobCard } from "../../sources/hallofbeorn.ts";
+import type { HobCard, HobScenario } from "../../sources/hallofbeorn.ts";
 import { titleKey } from "../names.ts";
 import type { RawData } from "../load-raw.ts";
 
@@ -27,6 +27,7 @@ const HOB_TYPE: Readonly<Record<string, string>> = {
   Treachery: "Treachery",
   Objective: "Objective",
   "Objective Ally": "Objective_Ally",
+  "Objective Hero": "Objective_Hero",
   Quest: "Quest",
   // DragnCards' "Side Quest" is the encounter deck's (the player side quests of a later set are typed in their own table, Player Side Quest).
   "Side Quest": "Encounter_Side_Quest",
@@ -73,6 +74,45 @@ function sideOf(row: DragnRow): HobCard["Front"] {
   };
 }
 
+// The products whose scenario Hall of Beorn does not list (docs/scenarios/alep-standalone-scenarios.md, Data), with the scenario's title and number in its product: the build gives each a scenario of
+// its own whose quest cards are its DragnCards rows and that lists no other card (the load list deals them all), so the cross-checks that need Hall of Beorn's counts have none to compare.
+export const UNLISTED_SCENARIOS: Readonly<Record<string, { title: string; number: number }>> = { "The Mirror of Galadriel": { title: "The Mirror of Galadriel", number: 1 } };
+
+/** The scenarios of the products Hall of Beorn lists none for, as Hall of Beorn's scenario file would give them: the quest cards (both sides) from the DragnCards rows, the stage number the rows' `cost` cell. */
+export function unlistedScenarios(raw: Pick<RawData, "dragnSides">): HobScenario[] {
+  return Object.entries(UNLISTED_SCENARIOS).map(([product, { title, number }]) => {
+    const def = PRODUCTS.find((item) => item.name === product);
+    if (!def) throw new Error(`${product}: no product (scripts/data/normalize/fan-made/alep-cards.ts, UNLISTED_SCENARIOS)`);
+    const quests: HobCard[] = [];
+    for (const [id, sides] of raw.dragnSides) {
+      const a = sides.a;
+      if (!a || straight(a.packName) !== `ALeP - ${product}` || a.type !== "Quest" || !sides.b) continue;
+      const stage = Number(a.cost);
+      const front = sideOf(a);
+      const back = sideOf(sides.b);
+      quests.push({
+        IsUnique: false,
+        CardSubType: null,
+        Sphere: null,
+        CardSet: product,
+        Number: Number(a.numberInPack),
+        Quantity: 1,
+        HasErrata: false,
+        OctgnGuid: id,
+        RingsDbCardId: null,
+        Title: a.name ?? id,
+        Slug: `${titleKey(a.name ?? id).replaceAll(" ", "-")}-${def.packs[0] ?? ""}`,
+        CardType: "Quest",
+        Front: { ...front, Stats: { ...front.Stats, StageNumber: `${stage}A` } },
+        Back: { ...back, Stats: { ...back.Stats, StageNumber: `${stage}B` } },
+        EncounterInfo: { EncounterSet: a.encounterSet ?? null, EasyModeQuantity: null, IncludedEncounterSets: [], StageNumber: stage, StageLetter: "A" },
+      });
+    }
+    quests.sort((x, y) => (x.EncounterInfo?.StageNumber ?? 0) - (y.EncounterInfo?.StageNumber ?? 0));
+    return { Title: title, Slug: title.replaceAll(" ", "-"), Product: product, Number: number, QuestCards: quests, ScenarioCards: [] };
+  });
+}
+
 // The slug Hall of Beorn gives a card in its scenario files (`Crossroads-CoE`), by title, where a scenario of the product lists it.
 function slugsOf(raw: Pick<RawData, "scenarios">, product: ProductDef): Map<string, { slug: string; set: string | null }> {
   const slugs = new Map<string, { slug: string; set: string | null }>();
@@ -97,7 +137,7 @@ export function alepCards(raw: Raw): HobCard[] {
     // builds them too, and skips a DragnCards row with no encounter set that RingsDB does not list, which is the pack's printing of an official card (the "0.n" promo heroes: Frodo Baggins, Dáin Ironfoot, Brand son of Bain).
     const inRingsDb = listedUuids(raw, product);
     const playerUuids = product.playerCardsOnly ? inRingsDb : null;
-    const quests = raw.scenarios.filter((scenario) => scenario.Product === product.name).flatMap((scenario) => scenario.QuestCards);
+    const quests = [...raw.scenarios, ...unlistedScenarios(raw)].filter((scenario) => scenario.Product === product.name).flatMap((scenario) => scenario.QuestCards);
     for (const [id, sides] of raw.dragnSides) {
       const front = sides.a;
       if (!front || straight(front.packName) !== `ALeP - ${product.name}` || front.type === "Rules") continue;
