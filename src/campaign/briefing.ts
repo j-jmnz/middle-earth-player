@@ -6,7 +6,7 @@ import { deckRulesOf, heroLimit, onePlayerCodes, traitPairOfDeck } from "../cata
 import { deckReadyRefusal } from "../catalog/deck-ready.ts";
 import { formatDeckRefusal } from "../catalog/deck-save.ts";
 import { lootCodes, lootRuleOf } from "../catalog/loot.ts";
-import { placementsAt, recordInstructions, type Difficulty, type ScenarioData } from "../catalog/scenario-data.ts";
+import { placementsAt, recordInstructions, type Placement, type Difficulty, type ScenarioData } from "../catalog/scenario-data.ts";
 import { printedOf } from "../rules/core/printed.ts";
 import { hasEncounterKeyword } from "../rules/families/sidequests/encounter.ts";
 import type { StartScenario } from "../rules/setup/setup.ts";
@@ -324,7 +324,9 @@ export type ScenarioFacts = {
 // campaign card, so its rules are not named there.
 export function scenarioFacts(world: World, difficulty: Difficulty, mode: PlayMode = "campaign"): ScenarioFacts {
   const { scenario } = world;
-  const encounter = placementsAt(scenario, difficulty).filter((card) => card.pile === "encounter");
+  // The Hobbit's Setup sets its encounter cards aside and deals each into the pile of its Stage X Trait (503001:A:1), so the booklet's encounter pile is empty: those cards count as the encounter deck here.
+  const inStagePile = (card: Placement) => card.pile === "setAside" && world.cards.has(card.code) && printedOf(world.cards, card.code).traits.some((trait) => /^Stage \d$/.test(trait));
+  const encounter = placementsAt(scenario, difficulty).filter((card) => card.pile === "encounter" || inStagePile(card));
   const countOf = (card: (typeof encounter)[number]) => (difficulty === "Easy" ? card.easy : card.normal);
   const bySet = new Map<string, number>();
   for (const card of encounter) {
