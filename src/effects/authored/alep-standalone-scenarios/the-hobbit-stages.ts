@@ -159,8 +159,7 @@ export const STAGE_RECORDS: readonly Effect[] = [
   // 503003 Caverns Dim. A:1 Bilbo's Magic Ring is earned, Riddles in the Dark joins the staging area, the Riddle Deck is built and the stage keeps its side A. A:2 at the end of the planning phase the Riddle cards in the victory display decide (fewer than 3 lose, 5 earn He that Walks Unseen),
   // each player may ready up to 5 cards they exhausted for the riddles, the deck leaves the game and the stage flips (its text stays: it fires once because it needs the Riddle Deck). B:1 Treetops joins the staging area. B:2 Resolution: below twice the characters in play, each character is discarded or its player mills 3.
   // B:3 Resolution: the Goblin and Warg enemies in play go to the Stage 6 pile; the first player may add Two by Two to earn Friend of Bears.
-  { id: "503003:whenRevealed:1", cardCode: "503003", lines: ["503003:A:1"], timing: "whenRevealed", instructions: [{ verb: "EarnBoon", code: "503011" }, { verb: "AddSetAsideToStaging", code: "503041" }, { verb: "BuildRiddleDeck" }] },
-  { id: "503003:constant:1", cardCode: "503003", lines: ["503003:A:1"], timing: "constant", instructions: [{ verb: "HoldStageFaceup" }] },
+  { id: "503003:whenRevealed:1", cardCode: "503003", lines: ["503003:A:1"], timing: "whenRevealed", instructions: [{ verb: "EarnBoon", code: "503011" }, { verb: "AddSetAsideToStaging", code: "503041" }, { verb: "BuildRiddleDeck" }, { verb: "HoldStageFaceup" }] },
   {
     id: "503003:forced:1",
     cardCode: "503003",

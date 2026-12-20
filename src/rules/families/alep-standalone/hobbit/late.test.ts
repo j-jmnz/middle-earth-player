@@ -66,8 +66,9 @@ describe("Bolg (503068:A:3)", () => {
   it("503068:A:3: in the combat phase Bolg is considered engaged with a player who has no Army enemy engaged", () => {
     const made = table({ stage: "503006", staging: ["503068"] });
     const bolg = idOf(made.state, "503068");
-    const combat = { ...made.state, phase: "Combat" as const };
+    const flag = { instanceId: bolg, sourceId: bolg, stat: "engagedWithUnarmied" as const, amount: 1, until: "endOfPhase" as const };
+    const combat = { ...made.state, phase: "Combat" as const, modifiers: [...made.state.modifiers, flag] };
     expect(bolgEngages(opened(made, combat).state, bolg, 0)).toBe(true);
-    expect(bolgEngages(opened(made, made.state).state, bolg, 0)).toBe(false);
+    expect(bolgEngages(opened(made, { ...combat, modifiers: [] }).state, bolg, 0)).toBe(false);
   });
 });

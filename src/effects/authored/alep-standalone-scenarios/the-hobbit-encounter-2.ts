@@ -182,6 +182,6 @@ export const STAGE_FIVE_SIX_RECORDS: readonly Effect[] = [
   // 503068 Bolg: X is 6 Per Player hit points; indestructible while an Army enemy is in play; in the combat phase each player with no Army enemy engaged is considered engaged with him; after he attacks you, B damage among your characters.
   { id: "503068:constant:1", cardCode: "503068", lines: ["503068:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "hitPoints", amount: { players: true, times: 6 }, ...WHILE, target: "self" }] },
   { id: "503068:constant:2", cardCode: "503068", lines: ["503068:A:2"], timing: "constant", condition: { kind: "enemyInPlay", trait: "Army", is: true }, instructions: [{ verb: "ModifyStat", stat: "indestructible", amount: 1, ...WHILE, target: "self" }] },
-  { id: "503068:constant:3", cardCode: "503068", lines: ["503068:A:3"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "engagedWithUnarmied", amount: 1, ...WHILE, target: "self" }] },
+  { id: "503068:forced:2", cardCode: "503068", lines: ["503068:A:3"], timing: "forced", trigger: "beginningOfPhase", condition: { kind: "phase", is: "Combat" }, instructions: [{ verb: "ModifyStat", stat: "engagedWithUnarmied", amount: 1, until: "endOfPhase", target: "self" }] },
   { id: "503068:forced:1", cardCode: "503068", lines: ["503068:A:4"], timing: "forced", trigger: "attackResolved", subject: "self", instructions: [{ verb: "AssignDamage", amount: { hobbitBoons: true }, pick: { type: "character", control: "you" } }] },
 ];

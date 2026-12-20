@@ -6368,6 +6368,11 @@
       "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
     },
     {
+      "code": "503071",
+      "reason": "Master Burglar's second line (503071:A:2) needs the player to hold the right of a win of The Hobbit with 10 or more boons. A standalone game keeps no Campaign Log, so the right needs a new stored fact of the run (PlayFacts) and a reader at the briefing: waits for the user's decision. Its first line has a record.",
+      "source": "agent recommendation 2026-12-20: no saved data kind may be added without the user (docs/architecture.md, Persistence)"
+    },
+    {
       "code": "505009",
       "reason": "Belongs to the ALeP scenario The Mirror of Galadriel (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
       "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
