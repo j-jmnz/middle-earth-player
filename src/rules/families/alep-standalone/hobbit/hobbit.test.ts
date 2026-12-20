@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { hobbitStart, hobbitWorld } from "../../../../../test/scenarios/alep-the-hobbit/game.ts";
-import { codesIn, drive, finish, idsOf, send, start, where } from "../../../../../test/harness/scene-kit.ts";
+import { codesIn, fight, finish, idsOf, send, start, where } from "../../../../../test/harness/scene-kit.ts";
 import type { ScenarioState } from "../../../core/state.ts";
 import { startScenario } from "../../../engine/reduce.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
@@ -33,7 +33,7 @@ describe("the Setup (503001:A:1)", () => {
 describe("the end of the first planning phase (503001:B:2, 503024:A:1)", () => {
   let planned: ScenarioState;
   beforeAll(() => {
-    planned = drive({ ctx }, { state: kept, steps: [] }, (state) => stageNumber(state) >= 2).state;
+    planned = fight({ ctx }, { state: kept, steps: [] }, (state) => stageNumber(state) >= 2).state;
   });
 
   it("gives Bilbo to the first player, reveals We Must Away and advances to stage 2 with the stage 2 cards in the encounter deck", () => {
@@ -47,9 +47,9 @@ describe("the end of the first planning phase (503001:B:2, 503024:A:1)", () => {
   });
 
   it("flips We Must Away at the end of the round, reveals the Plight, and two rounds later advances to stage 3", () => {
-    const flipped = drive({ ctx }, { state: planned, steps: [] }, (state) => state.cards[idsOf(state, "503024")[0] ?? ""]?.face === "B").state;
+    const flipped = fight({ ctx }, { state: planned, steps: [] }, (state) => state.cards[idsOf(state, "503024")[0] ?? ""]?.face === "B").state;
     expect(where(flipped, "503026")).toBe("staging");
-    const advanced = drive({ ctx }, { state: flipped, steps: [] }, (state) => stageNumber(state) >= 3).state;
+    const advanced = fight({ ctx }, { state: flipped, steps: [] }, (state) => stageNumber(state) >= 3).state;
     expect(stageNumber(advanced)).toBe(3);
     expect(where(advanced, "503026")).toBe("stage2Pile");
     expect(where(advanced, "503024")).toBe("staging");
@@ -59,7 +59,7 @@ describe("the end of the first planning phase (503001:B:2, 503024:A:1)", () => {
 
 describe("the boons (503007:A:1, 503008:A:1)", () => {
   it("lets the first player use Lucky Number once Bilbo is in play, and moves it to the victory display", () => {
-    const planned = drive({ ctx }, { state: kept, steps: [] }, (state) => stageNumber(state) >= 2);
+    const planned = fight({ ctx }, { state: kept, steps: [] }, (state) => stageNumber(state) >= 2);
     const lucky = idsOf(planned.state, "503008")[0] ?? "";
     expect(planned.state.cards[lucky]?.zone).toBe("boonsArea");
     const used = send(planned, { type: "Trigger", cardId: lucky, effectId: "503008:action:1" } as never, ctx);
@@ -69,7 +69,7 @@ describe("the boons (503007:A:1, 503008:A:1)", () => {
 });
 
 describe("Riddles in the Dark (503003:A:1, 503003:A:2, 503041:A:1)", () => {
-  const atStageThree = () => drive({ ctx }, { state: kept, steps: [] }, (state) => stageNumber(state) >= 3 && state.phase === "Planning");
+  const atStageThree = () => fight({ ctx }, { state: kept, steps: [] }, (state) => stageNumber(state) >= 3 && state.phase === "Planning");
 
   it("builds the Riddle Deck of 7 cards, keeps the stage on side A and turns the top card over with the Planning Action", () => {
     const stage = atStageThree();
@@ -83,7 +83,7 @@ describe("Riddles in the Dark (503003:A:1, 503003:A:2, 503041:A:1)", () => {
 
   it("loses the game at the end of the planning phase with 2 or fewer Riddle cards won", () => {
     const stage = atStageThree();
-    const ended = drive({ ctx }, stage, (state) => state.lost || state.phase !== "Planning");
+    const ended = fight({ ctx }, stage, (state) => state.lost || state.phase !== "Planning");
     expect(ended.state.lost).toBe(true);
   });
 });

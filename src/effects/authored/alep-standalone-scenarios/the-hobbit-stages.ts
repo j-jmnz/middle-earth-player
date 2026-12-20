@@ -21,7 +21,7 @@ const SMAUG = { type: "objective", control: "any", names: ["Smaug the Wealthy"] 
 const BOLG = { type: "enemy", control: "any", names: ["Bolg"] } as const satisfies PickSpec;
 const SPIDER_POISON = (trigger: "declaredDefender" | "declaredAttacker", id: string): Effect => ({ id, cardCode: "503004", lines: ["503004:B:2"], timing: "forced", trigger, subject: { type: "character", control: "any" }, condition: { kind: "matches", card: "other", pick: SPIDER }, instructions: [{ verb: "PlacePoison", target: "subject" }] });
 
-// Stages 4 to 6 and the three player-side objects (docs/scenarios/alep-standalone-scenarios/alep-the-hobbit.md, Readings 16 to 20).
+// Stages 4 to 6 and the three player-side objects (docs/scenarios/alep-standalone-scenarios/alep-the-hobbit.md, Readings).
 const LATE_STAGE_RECORDS: readonly Effect[] = [
   // 503004 Leaving the Path. A:1 and B:1 are one constant: the poison tokens take hit points (hobbit/poison.ts). A:2 each player poisons 3 different non-Baggins characters, searches the deck for Old Fat Spider and engages it; a location joins the staging area. B:2 a character that defends against or
   // attacks a Spider takes a poison token. B:3 Resolution: poison tokens become damage; B at the stage: The Web-cutter with 8 Per Player progress, The Stinging Fly with fewer enemies in play than players.
@@ -133,7 +133,7 @@ const LATE_STAGE_RECORDS: readonly Effect[] = [
   { id: "503021:forced:1", cardCode: "503021", lines: ["503021:A:2"], timing: "forced", trigger: "endOfRound", condition: { kind: "round", is: 1 }, instructions: [{ verb: "RemoveFromGame", self: true }] },
   { id: "503022:constant:1", cardCode: "503022", lines: ["503022:A:1"], timing: "constant", condition: PLANNING, instructions: [{ verb: "LimitPlaysPerPhase", max: 2 }] },
   // 503023 Longing for Home. A:1 is the settle sweep (hobbit/longing.ts: it attaches itself to the hero with the highest Willpower). A:2 while attached: its host gets -2 Willpower, and after a Title boon is earned it is shuffled into its owner's deck.
-  { id: "503023:constant:1", cardCode: LONGING, lines: ["503023:A:1"], timing: "constant", instructions: [] },
+  { id: "503023:forced:2", cardCode: LONGING, lines: ["503023:A:1"], timing: "forced", trigger: "discardedFromHand", subject: "self", instructions: [] },
   { id: "503023:constant:2", cardCode: LONGING, lines: ["503023:A:2"], timing: "constant", condition: { kind: "sourceIn", zone: "attached" }, instructions: [{ verb: "ModifyStat", stat: "willpower", amount: -2, until: "whileSourceInPlay", target: "host" }] },
   { id: "503023:forced:1", cardCode: LONGING, lines: ["503023:A:2"], timing: "forced", trigger: "titleBoonEarned", condition: { kind: "sourceIn", zone: "attached" }, instructions: [{ verb: "PutOnDeck", position: "shuffle", target: "self" }] },
   // 503025 Terms: exhausted boons ready at the beginning of each refresh phase (alep.the-hobbit-boons-area).
@@ -176,7 +176,6 @@ export const STAGE_RECORDS: readonly Effect[] = [
       { verb: "FlipHeldStage" },
     ],
   },
-  { id: "503003:whenRevealed:2", cardCode: "503003", lines: ["503003:B:1"], timing: "whenRevealed", instructions: [{ verb: "AddSetAsideToStaging", code: "503042" }] },
   {
     id: "503003:resolution:1",
     cardCode: "503003",

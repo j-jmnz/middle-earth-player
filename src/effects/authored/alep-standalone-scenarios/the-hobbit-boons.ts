@@ -1,6 +1,6 @@
 import type { Condition, Effect, Instruction, PickSpec } from "../../../catalog/boundary.ts";
 
-// The boons of The Hobbit (docs/scenarios/alep-standalone-scenarios/alep-the-hobbit.md, Readings 9 to 11): cards that lie in the boons area once earned, and whose Actions and Responses the first player triggers through Bilbo (families/alep-standalone/hobbit/hooks.ts, the trigger bar).
+// The boons of The Hobbit (docs/scenarios/alep-standalone-scenarios/alep-the-hobbit.md, Readings): cards that lie in the boons area once earned, and whose Actions and Responses the first player triggers through Bilbo (families/alep-standalone/hobbit/hooks.ts, the trigger bar).
 // An Action that adds the boon to the victory display pays it as a cost (`addSelfToVictory`), which also takes it out of the boons area, so B falls.
 const VICTORY = { kind: "addSelfToVictory" } as const;
 const FIVE_ARMIES: Condition = { kind: "stageIsCurrent", code: "503006" };
