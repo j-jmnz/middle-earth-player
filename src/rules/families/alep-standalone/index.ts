@@ -27,7 +27,7 @@ import { SIEGE_RUNS, runSiege } from "./siege/index.ts";
 import { askStages, siegeRevealSeats } from "./siege/choose.ts";
 import { placeByMark } from "./siege/mark.ts";
 import { HOBBIT_RUNS, runHobbit } from "./hobbit/index.ts";
-import { boonTriggerBar, hobbitAmount, hobbitCondition, hobbitPick } from "./hobbit/hooks.ts";
+import { boonTriggerBar, hobbitAmount, hobbitCondition, hobbitPick, spiderDefenseReason } from "./hobbit/hooks.ts";
 
 export function run(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
   switch (instruction.verb) {
@@ -88,5 +88,5 @@ export const manifest: RulesFamily = {
   optionalEngage: (state, enemyId) => offRegionBar(state, enemyId),
   settle: { sweep: (state, ctx) => siegeSweep(regionSweep(state, ctx), ctx) },
   pick: (state, id, spec, _at, ctx) => pick(state, id, spec, ctx),
-  combat: { attack: (state, _enemyId, _attacker, _target, attackerId) => fightBarred(state, attackerId), defense: (state, _defender, _cards, defenderId) => fightBarred(state, defenderId) ?? sentinelImmune(state, defenderId) },
+  combat: { attack: (state, _enemyId, _attacker, _target, attackerId) => fightBarred(state, attackerId), defense: (state, _defender, _cards, defenderId) => fightBarred(state, defenderId) ?? sentinelImmune(state, defenderId) ?? spiderDefenseReason(state, defenderId) },
 };

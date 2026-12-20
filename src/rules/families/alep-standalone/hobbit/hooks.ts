@@ -6,6 +6,7 @@ import type { ScenarioState } from "../../../core/state.ts";
 import { inPlay } from "../../../core/state.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { boonCount } from "./boons.ts";
+import { poisonOn } from "./poison.ts";
 import { riddledCards } from "./riddles.ts";
 
 const BILBO = "503007";
@@ -54,5 +55,15 @@ export function hobbitAmount(state: ScenarioState, amount: Exclude<Amount, numbe
 /** The pick filter `hobbit`: false takes the card out of the pick, true leaves the other filters to decide. */
 export function hobbitPick(state: ScenarioState, id: string, spec: PickSpec): boolean {
   if (spec.hobbit === "riddled") return riddledCards(state).includes(id);
+  if (spec.hobbit === "poisoned") return poisonOn(state, id) > 0;
+  if (spec.hobbit === "mostPoisoned") return poisonOn(state, id) === Math.max(0, ...Object.keys(state.hobbit?.poison ?? {}).filter((other) => state.cards[other]?.exhausted !== true).map((other) => poisonOn(state, other))) && state.cards[id]?.exhausted !== true;
   return true;
+}
+
+const OLD_FAT_SPIDER = "503050";
+
+/** The combat.defense hook (503050:A:2): only a character with at least 1 poison token defends against Old Fat Spider. Null for any other attack. */
+export function spiderDefenseReason(state: ScenarioState, defenderId: string): string | null {
+  const attacker = state.pendingAttack ? state.cards[state.pendingAttack.enemyId] : undefined;
+  return attacker?.code === OLD_FAT_SPIDER && poisonOn(state, defenderId) === 0 ? "Only a character with a poison token defends against Old Fat Spider" : null;
 }

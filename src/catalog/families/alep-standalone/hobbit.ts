@@ -41,6 +41,11 @@ export const HOBBIT_VERBS = [
   z.strictObject({ verb: z.literal("NoteRiddled"), ...when }),
   z.strictObject({ verb: z.literal("ScoreRiddle"), ...when }),
   z.strictObject({ verb: z.literal("RemoveRiddleDeck"), ...when }),
+  // Poison tokens (503004:A:1; the official poison family is another rule): "place 1 poison token on it" puts `amount` tokens (1 by default) on the picked card, the card the answered event is about (`subject`) or the defending character (`defender`); each token takes 1 hit point from the character.
+  // `RemovePoison`: up to `amount` tokens (all with none) leave the picked character; `ReplacePoisonWithDamage` (503004:B:3): each token on a character becomes a damage token on it.
+  z.strictObject({ verb: z.literal("PlacePoison"), amount: z.number().int().positive().optional(), target: z.enum(["picked", "subject", "defender"]).optional(), ...when }),
+  z.strictObject({ verb: z.literal("RemovePoison"), amount: z.number().int().positive().optional(), ...when }),
+  z.strictObject({ verb: z.literal("ReplacePoisonWithDamage"), ...when }),
 ] as const;
 
 export const HOBBIT_TRIGGERS = [
