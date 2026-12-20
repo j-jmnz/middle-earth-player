@@ -3,7 +3,9 @@
 import { printedOf } from "../../../core/printed.ts";
 import type { ScenarioState } from "../../../core/state.ts";
 import { inPlay } from "../../../core/state.ts";
+import type { EngineStep } from "../../../core/intents.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
+import { reshuffleDiscard } from "../../../interpret/verbs.ts";
 import { LONGING } from "./boons.ts";
 
 const TWO_BY_TWO = "503022";
@@ -42,4 +44,13 @@ export function twoByTwoBars(state: ScenarioState, cardId: string, seat: number)
 /** The words for a refused play (the playReason hook). */
 export function twoByTwoRefusal(state: ScenarioState, cardId: string): string | null {
   return twoByTwoBars(state, cardId, state.activeSeat) ? "Two by Two: each player can play or put into play only 2 cards per planning phase." : null;
+}
+
+const TERMS = "503025";
+
+/** The settle sweep (503025:A:2): while Terms is in play and the encounter deck is empty during the combat phase, the encounter discard pile is shuffled into it (the running-out rule of the quest phase, rr.running-out-of-cards, held in the combat phase too). */
+export function termsReshuffle(state: ScenarioState, steps: EngineStep[]): ScenarioState {
+  if (state.hobbit == null || state.phase !== "Combat" || state.encounterDeck.length > 0 || state.encounterDiscard.length === 0) return state;
+  if (!Object.values(state.cards).some((card) => card.code === TERMS && inPlay(card.zone))) return state;
+  return reshuffleDiscard(state, steps, "rr.running-out-of-cards");
 }

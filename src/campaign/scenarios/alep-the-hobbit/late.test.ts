@@ -25,6 +25,16 @@ describe("poison tokens (503004:A:1, 503004:B:3)", () => {
   });
 });
 
+describe("the poisoned stage (503004:B:1)", () => {
+  it("503004:B:1 takes 1 hit point from a character for each poison token on it", () => {
+    const made = table();
+    const hero = idOf(made.state, "dh1");
+    const before = statOf(made.state, made.ctx.cards, "dh1", "hitPoints");
+    const poisoned = opened(made, setPoison(made.state, hero, 3)).state;
+    expect(statOf(poisoned, made.ctx.cards, "dh1", "hitPoints")).toBe(before - 3);
+  });
+});
+
 describe("barrel tokens (503005:A:1, 503005:B:1)", () => {
   it("503005:A:1 a hero that is not a Baggins hero needs 2 tokens, and a Baggins hero none", () => {
     const made = table({ stage: "503005" });

@@ -59,6 +59,12 @@ describe("the end of the first planning phase (503001:B:2, 503024:A:1)", () => {
       flipped = fight({ ctx }, { state: planned, steps: [] }, (state) => state.cards[idsOf(state, "503024")[0] ?? ""]?.face === "B").state;
     });
 
+    it("503024:A:2 flips at the end of the round, and the side B Forced does not fire in the same window", () => {
+      const adventure = idsOf(planned, "503024")[0] ?? "";
+      expect(planned.cards[adventure]?.face).not.toBe("B");
+      expect(flipped.cards[adventure]?.face).toBe("B");
+    });
+
     it("503024:B:1 makes the shadow cards immune to player card effects", () => {
       const held = syncConstants(flipped, ctx).modifiers.some((modifier) => modifier.stat === "shadowCardsImmune");
       expect(held).toBe(true);
@@ -113,7 +119,7 @@ describe("Riddles in the Dark (503003:A:1, 503003:A:2, 503041:A:1)", () => {
 });
 
 describe("the letters of a riddle (alep.faq-the-hobbit-riddles-examples, Example 2)", () => {
-  it("counts a letter as often as the title holds it, ignoring case, accents and spaces", () => {
+  it("503041:A:2 counts a letter as often as the title holds it, ignoring case, accents and spaces", () => {
     expect(missingLetters("Mountain", "Nori")).toBe(5);
     expect(missingLetters("Mountain", "Mountain")).toBe(0);
     expect(missingLetters("Eggses", "Dáin of Éo")).toBe(missingLetters("Eggses", "dain of eo"));
