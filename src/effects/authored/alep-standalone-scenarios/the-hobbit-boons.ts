@@ -55,10 +55,11 @@ export const BOON_RECORDS: readonly Effect[] = [
     cardCode: "503012",
     lines: ["503012:A:1"],
     timing: "action",
+    condition: { kind: "canPick", pick: { type: "enemy", control: "any", nonUnique: true, engaged: "you" } },
     cost: VICTORY,
     instructions: [
-      { verb: "Each", pick: { type: "enemy", control: "any", nonUnique: true }, upTo: 1, when: FEWER_THAN_3, instructions: [{ verb: "BarAttack", until: "endOfPhase", target: "picked" }] },
-      { verb: "Each", pick: { type: "enemy", control: "any", nonUnique: true }, upTo: 2, when: THREE_PLAYERS, instructions: [{ verb: "BarAttack", until: "endOfPhase", target: "picked" }] },
+      { verb: "Each", pick: { type: "enemy", control: "any", nonUnique: true, engaged: "you" }, upTo: 1, when: FEWER_THAN_3, instructions: [{ verb: "BarAttack", until: "endOfPhase", target: "picked" }] },
+      { verb: "Each", pick: { type: "enemy", control: "any", nonUnique: true, engaged: "you" }, upTo: 2, when: THREE_PLAYERS, instructions: [{ verb: "BarAttack", until: "endOfPhase", target: "picked" }] },
     ],
   },
   { id: "503013:action:1", cardCode: "503013", lines: ["503013:A:1"], timing: "action", condition: FIVE_ARMIES, cost: VICTORY, instructions: [{ verb: "RevealByCode", code: "503063" }, { verb: "ShuffleEncounterDeck" }] },
