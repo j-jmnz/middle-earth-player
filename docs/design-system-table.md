@@ -275,6 +275,14 @@ Code: `src/screens/table/top-bar.tsx`, `src/play/chrome/top-bar-layout.ts`.
 - **The Foes dial.** The Traitors and the Assassins in play, as a plain number, drawn alone (solo, and at stage 1). Its panel has two lists: each Assassin (set aside, in the staging area, engaged with a named player) and each Traitor in play.
 - **Rows with a token.** An either/or that offers a damage token on Massing at the Isen says the count the token reaches on its row and, in the second line, what the 5th token does; with no Massing card left the 5th token's row arms the two-tap warning that the players lose (Two taps).
 
+### The Hobbit's table pieces
+
+`docs/scenarios/alep-standalone-scenarios/alep-the-hobbit.md` (Table); code `readouts/standalone-scenarios/hobbit.ts`, `hobbit-words.ts`, `cards/alep/hobbit-mark.ts`, `layout/row-fold.ts`; test `scenarios/alep-the-hobbit-table.test.ts`
+
+- **The dials** (`hobbit-riddles`, `hobbit-boons`, `hobbit-piles`, in that order, so the Riddles dial that can lose the game is never the one the overflow chevron hides at 667 x 375 two-handed). Each panel's foot says the dial's note. The Riddles dial is a goal dial until it warns: from the Riddle Deck's first card it is warm while 2 or fewer Riddle cards are won, and critical in the planning phase (the loss fires at its end), with "Ending planning now loses the game" in its panel; a goal dial never warms, so a warning drops the goal look.
+- **The boons area** ends the staging row and folds before any staging card (`STAGING_RANK.boons`), into the fold stack's count.
+- **The poison and barrel pill** (`hobbitMark`) stands at the card's left edge (`startAt`), clear of the sphere glyph at a hero's foot. While Barrels out of Bond's handout is open, a character or attachment below the barrels it needs shows its pill in threat red, "0 barrels" included.
+
 ### Standalone scenario dials
 
 - **The Lake-town dials** (`readouts/standalone-scenarios/lake-town.ts`; The Battle of Lake-town, `docs/scenarios/standalone-scenarios/the-battle-of-lake-town.md`, The Battle of Lake-town; test ids `town-damage`, `town-score`, `town-smaug`): three scenario dials after the seat dials. "Lake-town" counts the damage on Lake-town toward the 50 that loses the game (a warming dial: near within 10, critical within 3, its note "Lake-town holds 12 of 50 damage. At 50 the players lose the game."). On stage 3 "Points" counts the Victory points in the victory display toward one more than that damage (a goal dial that never warms: more points wins, a tie loses). "Smaug" counts the damage on the Smaug in play toward the cap his stage gives him (6, 12) or, on stage 3, toward his hit points (a goal dial). A Burn question names the player on each row and arms the share that destroys a character, and Done when Lake-town would reach 50 (`words/scenarios/standalone-scenarios/smaug.ts`).
