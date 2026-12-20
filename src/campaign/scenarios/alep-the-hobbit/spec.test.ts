@@ -1,7 +1,7 @@
 // Rules: rr.then, rr.lasting-effects, rr.forced, rr.response, rr.shadow-effects, rr.cancel, rr.travel, rr.explored, rr.engaged, rr.first-player, rr.ownership-and-control, alep.the-hobbit-quest-structure, alep.the-hobbit-stages, alep.the-hobbit-boons-area, alep.the-hobbit-resolution-effects, alep.the-hobbit-letter-b (data/rules/entries.json); docs/scenarios/alep-standalone-scenarios/alep-the-hobbit.md (Readings).
 import { describe, it } from "vitest";
 
-import { announce, answer, attack, cardSpecs, committed, count, damageOn, defend, deckCount, exhausted, flag, handCount, progressOn, quest, resolve, respond, resourcesOn, reveal, stat, threat, won, zone, type Row } from "../../../../test/harness/card-spec.ts";
+import { announce, answer, attack, cardSpecs, committed, count, damageOn, defend, defender, deckCount, exhausted, flag, handCount, progressOn, quest, resolve, respond, resourcesOn, reveal, stat, threat, won, zone, type Row } from "../../../../test/harness/card-spec.ts";
 
 // Card specs for The Hobbit (alep-standalone-scenarios part 4): one row for each record whose behaviour needs a game moment (a line id, the table by zone, one action, what must hold afterwards).
 // `cardSpecs` runs each row again with the records of its line removed and fails a row that still passes (docs/agents/agent-brief.md, Scenario procedure, Tests). The lines that need the boons area, the tokens of the scenario or a whole round are tested in stages.test.ts, boons.test.ts and lines.test.ts.

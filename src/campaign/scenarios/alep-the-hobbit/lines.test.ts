@@ -5,7 +5,9 @@ import { describe, expect, it } from "vitest";
 import type { Effect } from "../../../catalog/boundary.ts";
 import { EFFECTS } from "../../../effects/index.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
-import { fight, idOf, legalIntents, resolveRecords, send, start, tableFromLayout, where, type Layout } from "../../../../test/harness/scene-kit.ts";
+import { fightEnemy, fight, idOf, legalIntents, resolveRecords, send, start, tableFromLayout, where, type Layout } from "../../../../test/harness/scene-kit.ts";
+import { IntentRefused } from "../../../../test/harness/scene.ts";
+import { poisonOn, setPoison } from "../../../rules/families/alep-standalone/hobbit/poison.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import { advanceStageFromPile } from "../../../rules/families/alep-standalone/hobbit/piles.ts";
 
@@ -54,3 +56,39 @@ describe("Muck Adder (503028:A:1)", () => {
     expect(where(advanced, "503028")).toBe("engaged");
   });
 });
+
+// A table with the first hero and a second stand-in for the fight kit (the layout holds no Bilbo).
+const fightTable = (effects: readonly Effect[]) => (layout: Layout) => {
+  const made = make({ heroes: [], ...layout }, effects);
+  return { ...made, hero: idOf(made.state, "dh1"), hero2: idOf(made.state, "dh1") };
+};
+
+lineSpec("503045:A:2", "Angry Warg must be defended by the character with the most damage", (effects) => {
+  const layout = { play: [{ code: "ally", damage: 1 }] } as Layout;
+  expect(() => fightEnemy(fightTable(effects), "treachery", "503045", layout)).toThrow(IntentRefused);
+  const defended = fightEnemy(fightTable(effects), "treachery", "503045", layout, { defender: (made) => idOf(made.state, "ally") });
+  expect(defended.run.state.cards[idOf(defended.run.state, "ally")]?.damage).toBeGreaterThanOrEqual(1);
+});
+
+describe("Old Fat Spider (503050:A:2)", () => {
+  it("503050:A:2 refuses a character without a poison token as the defender and accepts one with a poison token", () => {
+    const layout = { play: ["ally"] } as Layout;
+    const plain = fightTable(EFFECTS);
+    expect(() => fightEnemy(plain, "treachery", "503050", layout)).toThrow(IntentRefused);
+    const poisoned = fightEnemy(plain, "treachery", "503050", layout, { tweak: (state) => setPoison(withHobbit(state), idOf(state, "dh1"), 1) as never });
+    expect(poisoned.run.state.pendingAttack ?? null).toBeDefined();
+  });
+});
+
+const withHobbit = (state: ScenarioState): ScenarioState => ({ ...state, hobbit: { riddled: [], poison: {}, barrels: {}, ...state.hobbit } }) as never;
+
+const poisonAction = (line: string, other: string, left: number) =>
+  lineSpec(line, `the Action discards poison tokens from a character (${left} left of 2)`, (effects) => {
+    const made = make({ staging: ["503049"] }, effects.filter((effect) => effect.id !== other));
+    const hero = idOf(made.state, "dh1");
+    const state = setPoison(withHobbit(made.state), hero, 2);
+    const done = resolveRecords(state, made.ctx, "503049", "action", idOf(state, "503049"));
+    expect(poisonOn(done.state, hero)).toBe(left);
+  });
+poisonAction("503049:A:1", "503049:action:2", 1);
+poisonAction("503049:A:2", "503049:action:1", 0);
