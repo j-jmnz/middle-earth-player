@@ -74,15 +74,38 @@ describe("The Hobbit's Riddle deck and its dial (503003:A:1, 503003:A:2, 503041:
     const deck = { ...withDeck(), hobbit: { ...planned.hobbit!, riddle: { title: "Mountain", letters: "mount" } } };
     const dial = hobbitDials(deck, ctx, nameOf).find((one) => one.id === "hobbit-riddles")!;
     expect(dial).toMatchObject({ value: 0, limit: 5, goal: true });
-    expect(dial.warn).toBeUndefined();
     expect(dial.note).toContain("1 left in the Riddle Deck");
     expect(dial.note).toContain('Spelling "Mountain"');
     expect(dial.note).toContain("lack 3 letters");
   });
 
-  it("warns critically when the deck is empty with 2 or fewer Riddle cards won", () => {
+  const riddles = (state: ScenarioState) => hobbitDials(state, ctx, nameOf).find((one) => one.id === "hobbit-riddles")!;
+
+  it("is warm while the Riddle Deck exists and 2 or fewer Riddle cards are won, before the planning phase", () => {
+    const deck = { ...withDeck(), phase: "Quest" as const };
+    expect(riddles(deck).warn).toMatchObject({ level: "near" });
+    expect(riddles(deck).warn?.words).toContain("Win 3 more Riddle cards");
+  });
+
+  it("is critical in the planning phase, with words that say ending planning loses the game", () => {
+    const deck = { ...withDeck(), phase: "Planning" as const };
+    expect(riddles(deck).warn).toMatchObject({ level: "critical", words: "Ending planning now loses the game: 2 or fewer Riddle cards are won." });
+  });
+
+  it("warns critically when the deck is empty with 2 or fewer Riddle cards won, and not at all with 3 won", () => {
     const empty = { ...planned, piles: { ...planned.piles, riddleDeck: [] } };
-    expect(hobbitDials(empty, ctx, nameOf).find((one) => one.id === "hobbit-riddles")?.warn).toMatchObject({ level: "critical" });
+    expect(riddles(empty).warn).toMatchObject({ level: "critical" });
+    const wonThree = Object.values(planned.cards).filter((card) => card.code === "503035" || card.code === "503036" || card.code === "503037").map((card) => card.id);
+    const safe = { ...withDeck(), phase: "Planning" as const, victory: wonThree };
+    expect(riddles(safe).value).toBe(3);
+    expect(riddles(safe).warn).toBeUndefined();
+  });
+
+  it("leads the dials, then the boons and the piles, and every panel shows its note at its foot", () => {
+    const dials = hobbitDials(withDeck(), ctx, nameOf);
+    expect(dials.map((one) => one.id)).toEqual(["hobbit-riddles", "hobbit-boons", "hobbit-piles"]);
+    for (const dial of dials) expect(dial.foot, dial.id).toBe(dial.note);
+    expect(riddles(withDeck()).lists?.[0]?.lines).toEqual(["In the victory display: 0 of 5", "Left in the Riddle Deck: 1"]);
   });
 });
 

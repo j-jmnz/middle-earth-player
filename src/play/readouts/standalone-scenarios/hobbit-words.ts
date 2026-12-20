@@ -23,8 +23,14 @@ export const pileLine = (stage: number, cards: number): string => `Stage ${stage
 export const riddlesWords = (won: number, left: number): string =>
   `${plural(won, "Riddle card", "Riddle cards")} in the victory display and ${left} left in the Riddle Deck. At the end of the planning phase, 2 or fewer lose the game and 5 earn He that Walks Unseen.`;
 
-/** The warning of the Riddles dial: the deck is empty and the players hold 2 or fewer. */
-export const riddlesLostWords = (): string => "The Riddle Deck is empty with 2 or fewer Riddle cards won: the players lose the game at the end of the planning phase.";
+/** The warning of the Riddles dial in the planning phase: ending it now loses the game (the Riddle Deck exists and 2 or fewer Riddle cards are won, 503003:A:2). */
+export const riddlesLostWords = (): string => "Ending planning now loses the game: 2 or fewer Riddle cards are won.";
+
+/** The caution of the Riddles dial before the planning phase: the players need 3 Riddle cards by its end. */
+export const riddlesNearWords = (won: number): string => `Win ${3 - won} more Riddle ${3 - won === 1 ? "card" : "cards"} before the end of the planning phase, or the players lose.`;
+
+/** The lines of the Riddles panel: the Riddle Deck's size and the Riddle cards won. */
+export const riddlesLines = (won: number, left: number): readonly string[] => [`In the victory display: ${won} of 5`, `Left in the Riddle Deck: ${left}`];
 
 /** The letters of a riddle in progress: the title, and how many letters the exhausted cards still lack. */
 export const attemptWords = (title: string, missing: number): string =>

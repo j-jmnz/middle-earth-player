@@ -24,8 +24,8 @@ export const screens: ScreenMoment[] = [
   },
   {
     name: "riddles-near-loss",
-    layout: { stage: "503003", staging: ["503043"], phase: "Planning", hobbit: { riddleDeck: [], won: [] } },
-    note: "503003:A:2: the end of planning with no Riddle card won (fewer than 3 loses): the Riddles dial warns and the Riddle Deck is gone from the table.",
+    layout: { stage: "503003", staging: ["503043"], phase: "Planning", hobbit: { riddleDeck: RIDDLES, won: [] } },
+    note: "503003:A:2: the planning phase with the Riddle Deck out and no Riddle card won (fewer than 3 loses at its end): the Riddles dial, first in the top bar, is critical and says ending planning now loses the game.",
   },
   {
     name: "poison-and-barrels",

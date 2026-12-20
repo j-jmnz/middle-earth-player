@@ -11,7 +11,7 @@ import { missingLetters } from "../../../rules/families/alep-standalone/hobbit/r
 import { STAGE_PILES, type StageNumber } from "../../../rules/families/alep-standalone/hobbit/types.ts";
 import { stageNumber } from "../../../rules/families/alep-standalone/hobbit/piles.ts";
 
-import { attemptWords, boonLine, boonsLimitWords, boonsWords, pileLine, pilesSaid, pilesWords, riddlesLostWords, riddlesWords } from "./hobbit-words.ts";
+import { attemptWords, boonLine, boonsLimitWords, boonsWords, pileLine, pilesSaid, pilesWords, riddlesLines, riddlesLostWords, riddlesNearWords, riddlesWords } from "./hobbit-words.ts";
 import type { TableDial } from "../dials.ts";
 
 const SCENARIO = "alep-the-hobbit";
@@ -33,20 +33,26 @@ const riddlesWon = (game: ScenarioState, ctx: ReduceContext): number => game.vic
 export function hobbitDials(game: ScenarioState, ctx: ReduceContext, nameOf: (code: string) => string): readonly TableDial[] {
   if (game.scenarioId !== SCENARIO || game.hobbit == null) return [];
   const boons = boonsIn(game);
-  const dials: TableDial[] = [{ id: "hobbit-boons", testID: "hobbit-boons", label: "Boons", name: "Boons in the boons area (B)", value: boons.length, limit: BOONS_LIMIT, goal: true, limitWords: boonsLimitWords(), note: boonsWords(boons.length), lists: [{ heading: "Boons area", lines: boons.length === 0 ? ["No boon yet"] : boons.map((id) => boonLine(nameOf(game.cards[id]?.code ?? ""), game.cards[id]?.exhausted === true)) }] }];
+  const dials: TableDial[] = [{ id: "hobbit-boons", testID: "hobbit-boons", label: "Boons", name: "Boons in the boons area (B)", value: boons.length, limit: BOONS_LIMIT, goal: true, limitWords: boonsLimitWords(), note: boonsWords(boons.length), foot: boonsWords(boons.length), lists: [{ heading: "Boons area", lines: boons.length === 0 ? ["No boon yet"] : boons.map((id) => boonLine(nameOf(game.cards[id]?.code ?? ""), game.cards[id]?.exhausted === true)) }] }];
   const counts = stages.map((stage) => ({ stage, cards: (game.piles?.[STAGE_PILES[stage]] ?? NONE).length }));
   const total = counts.reduce((sum, one) => sum + one.cards, 0);
   const now = stageNumber(game);
   const next = now < 6 ? now + 1 : null;
   const lines = counts.filter((one) => one.cards > 0).map((one) => pileLine(one.stage, one.cards));
-  if (total > 0) dials.push({ id: "hobbit-piles", testID: "hobbit-piles", label: "Piles", name: "Cards in the stage piles", value: total, note: pilesWords(total, next), lists: [{ heading: "Stage piles", lines }], said: pilesSaid(lines) });
+  if (total > 0) dials.push({ id: "hobbit-piles", testID: "hobbit-piles", label: "Piles", name: "Cards in the stage piles", value: total, note: pilesWords(total, next), foot: pilesWords(total, next), lists: [{ heading: "Stage piles", lines }], said: pilesSaid(lines) });
   const left = (game.piles?.riddleDeck ?? NONE).length;
   const won = riddlesWon(game, ctx);
   if (game.piles?.riddleDeck !== undefined || (won > 0 && game.questStage != null && game.cards[game.questStage]?.code === "503003")) {
-    const lost = left === 0 && won <= RIDDLES_LOST;
+    // The loss fires at the end of the planning phase while the Riddle Deck exists (503003:A:2): critical in that phase, and when the deck is out of cards, warm from the start of the stage.
+    const exists = game.piles?.riddleDeck !== undefined;
+    const behind = won <= RIDDLES_LOST;
+    const critical = behind && (left === 0 || (exists && game.phase === "Planning"));
+    const warn = critical ? { level: "critical" as const, words: riddlesLostWords() } : exists && behind ? { level: "near" as const, words: riddlesNearWords(won) } : null;
     const riddle = game.hobbit.riddle;
     const attempt = riddle ? ` ${attemptWords(riddle.title, missingLetters(riddle.title, riddle.letters))}` : "";
-    dials.push({ id: "hobbit-riddles", testID: "hobbit-riddles", label: "Riddles", name: "Riddle cards in the victory display", value: won, limit: RIDDLES_WON, goal: true, ...(lost ? { warn: { level: "critical" as const, words: riddlesLostWords() } } : {}), note: `${riddlesWords(won, left)}${attempt}` });
+    const note = `${riddlesWords(won, left)}${attempt}`;
+    // The Riddles dial leads: the two-handed top bar at 667 wide folds the last dials behind its overflow chevron, and this one decides the game.
+    dials.unshift({ id: "hobbit-riddles", testID: "hobbit-riddles", label: "Riddles", name: "Riddle cards in the victory display", value: won, limit: RIDDLES_WON, goal: true, ...(warn ? { warn } : {}), note, foot: note, lists: [{ heading: "Riddle cards", lines: riddlesLines(won, left) }] });
   }
   return dials;
 }
