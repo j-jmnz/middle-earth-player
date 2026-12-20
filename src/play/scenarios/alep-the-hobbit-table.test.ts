@@ -138,6 +138,29 @@ describe("The Hobbit's poison and barrel tokens (503004:A:1, 503005:A:1)", () =>
     expect(hobbitMark(hurt, ctx, hero.id)?.loses).toBe(true);
     expect(hobbitMark(planned, ctx, hero.id)).toBeNull();
   });
+
+  it("shows a card below its need in threat red while the handout of Barrels out of Bond is open (503005:A:1)", () => {
+    const hero = Object.values(planned.cards).find((card) => card.zone === "heroes" && card.code !== "503007")!;
+    const stage = Object.values(planned.cards).find((card) => card.code === "503005")!;
+    const open = { ...planned, questStage: stage.id, cards: { ...planned.cards, [stage.id]: { ...stage, face: "A" as const } } };
+    const handed = (state: ScenarioState, held: number) => ({ ...state, hobbit: { ...state.hobbit!, barrels: { [hero.id]: held } } });
+    expect(hobbitMark(handed(open, 0), ctx, hero.id)).toMatchObject({ text: "0 barrels", loses: true });
+    expect(hobbitMark(handed(open, 1), ctx, hero.id)).toMatchObject({ text: "1 barrel", loses: true });
+    expect(hobbitMark(handed(open, 2), ctx, hero.id)).toMatchObject({ text: "2 barrels", loses: false });
+    // The handout is over once the stage shows side B: no pill on a card with none, and nothing red.
+    const over = { ...open, cards: { ...open.cards, [stage.id]: { ...stage, face: "B" as const } } };
+    expect(hobbitMark(handed(over, 0), ctx, hero.id)).toBeNull();
+    expect(hobbitMark(handed(over, 1), ctx, hero.id)?.loses).toBe(false);
+  });
+
+  it("puts the need in the handout sentence", () => {
+    const record = EFFECTS.find((effect) => effect.id === "503005:whenRevealed:1")!;
+    const give = (record.instructions[0] as { instructions?: unknown[] }).instructions![0];
+    const names = { card: (id: string) => ctx.cards.get(planned.cards[id]?.code ?? id)?.name ?? id, code: nameOf };
+    const asked = asksPick({ game: planned, ctx, names, instruction: { ...(give as object), left: 4 } as never, source: Object.values(planned.cards).find((card) => card.code === "503005")?.id ?? "503005" });
+    expect(asked?.prompt).toContain("4 left to place");
+    expect(asked?.prompt).toContain("fewer than 2 barrel tokens");
+  });
 });
 
 describe("The Hobbit's table in any other scenario", () => {

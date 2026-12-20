@@ -3,6 +3,7 @@
 import type { UnderMark } from "../card-effects.ts";
 import { modifiedStat } from "../../../rules/core/keywords.ts";
 import { printedOf } from "../../../rules/core/printed.ts";
+import { needsBarrels } from "../../../rules/families/alep-standalone/hobbit/barrels.ts";
 import { poisonOn } from "../../../rules/families/alep-standalone/hobbit/poison.ts";
 import { plural } from "../../words/list.ts";
 import type { ReduceContext } from "../../../rules/engine/reduce.ts";
@@ -15,10 +16,14 @@ export function hobbitMark(game: ScenarioState, ctx: ReduceContext, cardId: stri
   if (!state || !card) return null;
   const poison = poisonOn(game, cardId);
   const barrels = state.barrels[cardId] ?? 0;
-  if (poison === 0 && barrels === 0) return null;
+  // The handout of Barrels out of Bond (503005:A:1) is open while its stage 5A is the main quest on side A: a card below the number it needs to stay shows its barrels in threat red, a card with none too.
+  const quest = game.questStage == null ? undefined : game.cards[game.questStage];
+  const handout = quest?.code === "503005" && quest.face === "A";
+  const short = handout && needsBarrels(game, cardId, ctx);
+  if (poison === 0 && barrels === 0 && !short) return null;
   // The hit points left after the modifiers (the poison already takes its share) and the damage: one more poison token takes the last one when 1 is left.
   const left = modifiedStat(game, card, "hitPoints", ctx.cards) - card.damage;
-  const parts = [...(poison > 0 ? [`${poison} poison`] : []), ...(barrels > 0 ? [plural(barrels, "barrel", "barrels")] : [])];
-  const speech = [...(poison > 0 ? [`${poison} poison tokens, each takes 1 hit point`] : []), ...(barrels > 0 ? [plural(barrels, "barrel token", "barrel tokens")] : [])].join(", ");
-  return { text: parts.join(" · "), loses: poison > 0 && (printedOf(ctx.cards, card.code).health ?? 0) > 0 && left <= 1, speech, short: [...(poison > 0 ? [`P${poison}`] : []), ...(barrels > 0 ? [`B${barrels}`] : [])].join(" "), clearName: true };
+  const parts = [...(poison > 0 ? [`${poison} poison`] : []), ...(barrels > 0 || short ? [plural(barrels, "barrel", "barrels")] : [])];
+  const speech = [...(poison > 0 ? [`${poison} poison tokens, each takes 1 hit point`] : []), ...(barrels > 0 || short ? [plural(barrels, "barrel token", "barrel tokens") + (short ? ", too few to stay" : "")] : [])].join(", ");
+  return { text: parts.join(" · "), loses: short || (poison > 0 && (printedOf(ctx.cards, card.code).health ?? 0) > 0 && left <= 1), speech, short: [...(poison > 0 ? [`P${poison}`] : []), ...(barrels > 0 || short ? [`B${barrels}`] : [])].join(" "), clearName: true };
 }
