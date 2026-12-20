@@ -69,6 +69,11 @@ export function hobbitAmount(state: ScenarioState, amount: Exclude<Amount, numbe
   return amount.hobbitBoons ? boonCount(state) : null;
 }
 
+/** The pool of a pick that names the boons area (`hobbit: "inBoons"`): the boons are no player's card, so no zone of a seat holds them. Null for any other pick. */
+export function hobbitPool(state: ScenarioState, spec: PickSpec): string[] | null {
+  return spec.hobbit === "inBoons" ? boonsIn(state) : null;
+}
+
 /** The pick filter `hobbit`: false takes the card out of the pick, true leaves the other filters to decide. */
 export function hobbitPick(state: ScenarioState, id: string, spec: PickSpec, ctx: ReduceContext, seat?: number): boolean {
   if (spec.hobbit === "topWillpower") return seat != null && topWillpowerHeroes(state, seat, ctx).includes(id);

@@ -29,7 +29,7 @@ import { placeByMark } from "./siege/mark.ts";
 import { HOBBIT_RUNS, runHobbit } from "./hobbit/index.ts";
 import { longingSweep } from "./hobbit/longing.ts";
 import { notePuts, twoByTwoBars, twoByTwoRefusal } from "./hobbit/limits.ts";
-import { boonTriggerBar, hobbitAmount, hobbitCondition, hobbitPick, spiderDefenseReason } from "./hobbit/hooks.ts";
+import { boonTriggerBar, hobbitAmount, hobbitCondition, hobbitPick, hobbitPool, spiderDefenseReason } from "./hobbit/hooks.ts";
 
 export function run(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
   switch (instruction.verb) {
@@ -83,7 +83,7 @@ export const manifest: RulesFamily = {
   round: { start: askStages, reveals: siegeRevealSeats },
   condition,
   amount: (state, amount, scope) => siegeAmount(state, amount, scope) ?? handMostAmount(state, amount) ?? hobbitAmount(state, amount),
-  pool: (state, spec, _asking, sourceId) => siegePool(state, spec, sourceId),
+  pool: (state, spec, _asking, sourceId) => siegePool(state, spec, sourceId) ?? hobbitPool(state, spec),
   triggerBar: (state, effect, sourceId, seat) => boonTriggerBar(state, sourceId, seat) ?? siegeTriggerBar(state, effect, sourceId, seat),
   travel: regionTravel,
   revealed: (state, id, ctx) => placeByMark(placeOnReveal(state, id, ctx), id, ctx),

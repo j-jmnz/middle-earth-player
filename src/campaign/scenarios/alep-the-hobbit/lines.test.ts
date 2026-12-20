@@ -92,3 +92,47 @@ const poisonAction = (line: string, other: string, left: number) =>
   });
 poisonAction("503049:A:1", "503049:action:2", 1);
 poisonAction("503049:A:2", "503049:action:1", 0);
+
+// The options of the first Choose window the records of a card open, answered with the first option.
+const optionsOf = (state: ScenarioState, ctx: Parameters<typeof resolveRecords>[1], code: string, timing: Effect["timing"], boons = 0): readonly string[] => {
+  const seen: string[][] = [];
+  const held = withHobbit(state);
+  const source = idOf(held, code);
+  resolveRecords(held, ctx, code, timing, source, (current) => {
+    if (current.window?.kind !== "choose") return "";
+    seen.push([...current.window.options]);
+    return current.window.options[0] ?? "";
+  });
+  return boons >= 0 ? seen.flat() : [];
+};
+
+lineSpec("503033:A:1", "each player chooses to discard 2 cards or reveal an encounter card, and an option that cannot be done is not offered", (effects) => {
+  const full = make({ staging: ["503033"], hand: ["filler", "filler"] }, effects);
+  expect(optionsOf(full.state, full.ctx, "503033", "forced")).toEqual(["discard", "reveal"]);
+  const thin = make({ staging: ["503033"], hand: ["filler"] }, effects);
+  expect(optionsOf(thin.state, thin.ctx, "503033", "forced")).not.toContain("discard");
+});
+
+lineSpec("503033:A:1", "with 4 or more boons the only player must do both: discard 2 cards and reveal an encounter card", (effects) => {
+  const made = make({ staging: ["503033"], hand: ["filler", "filler"], deck: ["f0", "f0"], piles: { boonsArea: ["503008", "503009", "503010", "503012"] } }, effects);
+  const done = resolveRecords(withHobbit(made.state), made.ctx, "503033", "forced", idOf(made.state, "503033"));
+  expect(done.state.seats[0]?.hand ?? []).toHaveLength(0);
+  expect(done.state.encounterDeck.length).toBeLessThan(2);
+});
+
+lineSpec("503052:A:1", "Crazy Cob attacks at once and the ready character with the most poison tokens must defend and is exhausted", (effects) => {
+  const made = make({ staging: ["503052"], heroes: [], play: ["ally"] }, effects);
+  const hero = idOf(made.state, "dh1");
+  const state = setPoison(setPoison(withHobbit(made.state), idOf(made.state, "ally"), 1), hero, 2);
+  const done = resolveRecords(state, made.ctx, "503052", "whenRevealed", idOf(state, "503052"));
+  expect(() => send(done, { type: "DeclareDefender", defenderId: idOf(state, "ally") }, made.ctx)).toThrow(IntentRefused);
+  const defended = send(done, { type: "DeclareDefender", defenderId: hero }, made.ctx);
+  expect(defended.state.cards[hero]?.exhausted).toBe(true);
+});
+
+lineSpec("503057:A:1", "Smaug exhausts a ready Title boon and the chosen player discards the top card of their deck", (effects) => {
+  const made = make({ staging: ["503057"], piles: { boonsArea: ["503009"] }, deckOf: ["filler", "filler", "filler"] }, effects);
+  const done = resolveRecords(withHobbit(made.state), made.ctx, "503057", "whenRevealed", idOf(made.state, "503057"));
+  expect(done.state.cards[idOf(done.state, "503009")]?.exhausted).toBe(true);
+  expect(done.state.seats[0]?.deck ?? []).toHaveLength(2);
+});
