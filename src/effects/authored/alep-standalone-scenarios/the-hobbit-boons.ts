@@ -27,7 +27,7 @@ const ATTRIBUTES: PerPlayer = [
 ];
 
 export const BOON_RECORDS: readonly Effect[] = [
-  { id: "503008:action:1", cardCode: "503008", lines: ["503008:A:1"], timing: "action", cost: VICTORY, instructions: [EACH_PLAYER([{ verb: "Pick", pick: MY_CHARACTER }, ...ATTRIBUTES])] },
+  { id: "503008:action:1", cardCode: "503008", lines: ["503008:A:1"], timing: "action", cost: VICTORY, instructions: [EACH_PLAYER([{ verb: "Pick", pick: { type: "character", control: "any", controlledBy: "actor", who: "firstPlayer" } }, ...ATTRIBUTES])] },
   { id: "503009:action:1", cardCode: "503009", lines: ["503009:A:1"], timing: "action", cost: VICTORY, instructions: [{ verb: "LowerThreat", amount: 3, who: "eachSeat" }] },
   {
     id: "503010:action:1",
@@ -55,11 +55,11 @@ export const BOON_RECORDS: readonly Effect[] = [
     cardCode: "503012",
     lines: ["503012:A:1"],
     timing: "action",
-    condition: { kind: "canPick", pick: { type: "enemy", control: "any", nonUnique: true, engaged: "you" } },
+    condition: { kind: "canPick", pick: { type: "enemy", control: "any", nonUnique: true } },
     cost: VICTORY,
     instructions: [
-      { verb: "Each", pick: { type: "enemy", control: "any", nonUnique: true, engaged: "you" }, upTo: 1, when: FEWER_THAN_3, instructions: [{ verb: "BarAttack", until: "endOfPhase", target: "picked" }] },
-      { verb: "Each", pick: { type: "enemy", control: "any", nonUnique: true, engaged: "you" }, upTo: 2, when: THREE_PLAYERS, instructions: [{ verb: "BarAttack", until: "endOfPhase", target: "picked" }] },
+      { verb: "Each", pick: { type: "enemy", control: "any", nonUnique: true }, upTo: 1, when: FEWER_THAN_3, instructions: [{ verb: "BarAttack", until: "endOfPhase", target: "picked" }] },
+      { verb: "Each", pick: { type: "enemy", control: "any", nonUnique: true }, upTo: 2, when: THREE_PLAYERS, instructions: [{ verb: "BarAttack", until: "endOfPhase", target: "picked" }] },
     ],
   },
   { id: "503013:action:1", cardCode: "503013", lines: ["503013:A:1"], timing: "action", condition: FIVE_ARMIES, cost: VICTORY, instructions: [{ verb: "RevealByCode", code: "503063" }, { verb: "ShuffleEncounterDeck" }] },

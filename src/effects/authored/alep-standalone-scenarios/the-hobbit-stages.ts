@@ -7,6 +7,8 @@ const RESOLUTION = { timing: "resolution" } as const;
 export const BILBO = "503007";
 export const ADVENTURE = "503024";
 const LONGING = "503023";
+// "While attached to a hero": the card it is attached to is a hero.
+const ON_HERO: Condition = { kind: "matches", card: "host", pick: { type: "hero", control: "any" } };
 const PLANNING: Condition = { kind: "phase", is: "Planning" };
 // A revealed card runs every When Revealed record whatever side it shows, so each record of the Adventure objective names its side.
 const SIDE_A: Condition = { kind: "faceUp", side: "A" };
@@ -18,7 +20,7 @@ const ATTEMPT = (type: "character" | "attachment"): PerPlayer => ({ verb: "Each"
 const SPIDER = { type: "enemy", control: "any", trait: "Spider" } as const satisfies PickSpec;
 const NOT_BAGGINS = { type: "character", control: "you", exceptSphere: ["baggins"] } as const satisfies PickSpec;
 const SMAUG = { type: "objective", control: "any", names: ["Smaug the Wealthy"] } as const satisfies PickSpec;
-const BOLG = { type: "enemy", control: "any", names: ["Bolg"] } as const satisfies PickSpec;
+const BOLG = { type: "enemy", control: "any", staging: true, names: ["Bolg"] } as const satisfies PickSpec;
 const SPIDER_POISON = (trigger: "declaredDefender" | "declaredAttacker", id: string): Effect => ({ id, cardCode: "503004", lines: ["503004:B:2"], timing: "forced", trigger, subject: { type: "character", control: "any" }, condition: { kind: "matches", card: "other", pick: SPIDER }, instructions: [{ verb: "PlacePoison", target: "subject" }] });
 
 // Stages 4 to 6 and the three player-side objects (docs/scenarios/alep-standalone-scenarios/alep-the-hobbit.md, Readings).
@@ -131,11 +133,11 @@ const LATE_STAGE_RECORDS: readonly Effect[] = [
   // 503021 Without a Hat: no player plays an attachment; at the end of the first round it leaves the game. 503022 Two by Two: no more than 2 cards played in a planning phase.
   { id: "503021:constant:1", cardCode: "503021", lines: ["503021:A:1"], timing: "constant", instructions: [{ verb: "CannotPlay", pick: { type: "card", control: "you", cardType: "attachment" }, anyPlayer: true }] },
   { id: "503021:forced:1", cardCode: "503021", lines: ["503021:A:2"], timing: "forced", trigger: "endOfRound", condition: { kind: "round", is: 1 }, instructions: [{ verb: "RemoveFromGame", self: true }] },
-  { id: "503022:constant:1", cardCode: "503022", lines: ["503022:A:1"], timing: "constant", condition: PLANNING, instructions: [{ verb: "LimitPlaysPerPhase", max: 2 }] },
+  { id: "503022:constant:1", cardCode: "503022", lines: ["503022:A:1"], timing: "constant", condition: PLANNING, instructions: [] },
   // 503023 Longing for Home. A:1 is the settle sweep (hobbit/longing.ts: it attaches itself to the hero with the highest Willpower). A:2 while attached: its host gets -2 Willpower, and after a Title boon is earned it is shuffled into its owner's deck.
   { id: "503023:forced:2", cardCode: LONGING, lines: ["503023:A:1"], timing: "forced", trigger: "discardedFromHand", subject: "self", instructions: [] },
-  { id: "503023:constant:2", cardCode: LONGING, lines: ["503023:A:2"], timing: "constant", condition: { kind: "sourceIn", zone: "attached" }, instructions: [{ verb: "ModifyStat", stat: "willpower", amount: -2, until: "whileSourceInPlay", target: "host" }] },
-  { id: "503023:forced:1", cardCode: LONGING, lines: ["503023:A:2"], timing: "forced", trigger: "titleBoonEarned", condition: { kind: "sourceIn", zone: "attached" }, instructions: [{ verb: "PutOnDeck", position: "shuffle", target: "self" }] },
+  { id: "503023:constant:2", cardCode: LONGING, lines: ["503023:A:2"], timing: "constant", condition: ON_HERO, instructions: [{ verb: "ModifyStat", stat: "willpower", amount: -2, until: "whileSourceInPlay", target: "host" }] },
+  { id: "503023:forced:1", cardCode: LONGING, lines: ["503023:A:2"], timing: "forced", trigger: "titleBoonEarned", condition: ON_HERO, instructions: [{ verb: "PutOnDeck", position: "shuffle", target: "self" }] },
   // 503025 Terms: exhausted boons ready at the beginning of each refresh phase (alep.the-hobbit-boons-area).
   { id: "503025:forced:4", cardCode: "503025", lines: ["503025:A:1"], timing: "forced", trigger: "beginningOfPhase", condition: { kind: "phase", is: "Refresh" }, instructions: [{ verb: "Each", pick: { type: "card", control: "any", state: "exhausted", hobbit: "inBoons" }, instructions: [{ verb: "Ready", target: "picked" }] }] },
 ];

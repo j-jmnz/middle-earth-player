@@ -1,10 +1,14 @@
-import type { Effect } from "../../../catalog/boundary.ts";
+import type { Condition, Effect } from "../../../catalog/boundary.ts";
 import { B_AT_LEAST_4, B_BELOW_4, BILBO_HERO, FIRST_READY_CHARACTER, IN_STAGING, MY_READY_CHARACTER, WHILE, eachPlayer } from "./the-hobbit-shared.ts";
 
 // The encounter cards of the stages 2 and 3 of The Hobbit (503026 to 503033, 503042 to 503048; docs/scenarios/alep-standalone-scenarios/alep-the-hobbit.md, Readings). A Resolution line is a record of the timing `resolution`. The encounter cards a template writes
 // (When Revealed that adds a card, keywords) need no record here.
 const TOM = "503027";
 const RESOLUTION = { timing: "resolution" } as const;
+// An option that cannot be resolved in full cannot be chosen (alep.errata.302066).
+const TWO_IN_HAND: Condition = { kind: "count", pick: { type: "card", control: "you", from: "hand" }, min: 2 };
+// An option that removes progress can be chosen only when the main quest holds that much (and, for Battle Warg, while B is below 4).
+const CAN_REMOVE = (progress: number, belowFour: boolean): Condition => (belowFour ? { kind: "all", conditions: [{ kind: "hobbit", is: "boonsBelow", min: 4 }, { kind: "hobbit", is: "progressAtLeast", min: progress }] } : { kind: "hobbit", is: "progressAtLeast", min: progress });
 const ENGAGED_WITH_ALL = (["engagedWithAll", "cannotBeEngaged", "attackableByAny"] as const).map((stat) => ({ verb: "ModifyStat" as const, stat, amount: 1, ...WHILE, target: "self" as const }));
 
 export const STAGE_TWO_RECORDS: readonly Effect[] = [
@@ -69,7 +73,7 @@ export const STAGE_TWO_RECORDS: readonly Effect[] = [
           verb: "Choose",
           who: "actor",
           options: [
-            { id: "discard", requires: { kind: "hobbit", is: "mayChoose" }, instructions: [{ verb: "DiscardFromHand", amount: 2, when: { kind: "handHasCard" } }] },
+            { id: "discard", requires: { kind: "all", conditions: [{ kind: "hobbit", is: "mayChoose" }, TWO_IN_HAND] }, instructions: [{ verb: "DiscardFromHand", amount: 2 }] },
             { id: "reveal", requires: { kind: "hobbit", is: "mayChoose" }, instructions: [{ verb: "RevealEncounter" }] },
             { id: "both", requires: { kind: "hobbit", is: "mustBoth" }, instructions: [{ verb: "DiscardFromHand", amount: 2 }, { verb: "RevealEncounter" }] },
           ],
@@ -96,7 +100,7 @@ export const STAGE_THREE_RECORDS: readonly Effect[] = [
         verb: "Choose",
         who: "actor",
         options: [
-          { id: "progress", requires: B_BELOW_4, instructions: [{ verb: "RemoveProgressFromQuest", amount: 2 }] },
+          { id: "progress", requires: CAN_REMOVE(2, true), instructions: [{ verb: "RemoveProgressFromQuest", amount: 2 }] },
           { id: "attack", requires: B_BELOW_4, instructions: [{ verb: "ImmediateAttack" }] },
           { id: "both", requires: B_AT_LEAST_4, instructions: [{ verb: "RemoveProgressFromQuest", amount: 2 }, { verb: "ImmediateAttack" }] },
         ],
@@ -133,7 +137,7 @@ export const STAGE_THREE_RECORDS: readonly Effect[] = [
     cardCode: "503046",
     lines: ["503046:A:1"],
     timing: "whenRevealed",
-    instructions: [{ verb: "Choose", who: "firstPlayer", options: [{ id: "exhaust", requires: { kind: "canPick", pick: FIRST_READY_CHARACTER }, instructions: [{ verb: "Pick", pick: FIRST_READY_CHARACTER }, { verb: "Exhaust", target: { kind: "picked" } }] }, { id: "progress", instructions: [{ verb: "RemoveProgressFromQuest", amount: 1 }] }] }],
+    instructions: [{ verb: "Choose", who: "firstPlayer", options: [{ id: "exhaust", requires: { kind: "canPick", pick: FIRST_READY_CHARACTER }, instructions: [{ verb: "Pick", pick: FIRST_READY_CHARACTER }, { verb: "Exhaust", target: { kind: "picked" } }] }, { id: "progress", requires: CAN_REMOVE(1, false), instructions: [{ verb: "RemoveProgressFromQuest", amount: 1 }] }] }],
   },
   { id: "503046:shadow:1", cardCode: "503046", lines: ["503046:A:2"], timing: "shadow", instructions: [{ verb: "Pick", pick: MY_READY_CHARACTER }, { verb: "Exhaust", target: { kind: "picked" } }] },
   // 503047 Lower Gate Sentries: the first player exhausts Bilbo's Magic Ring and spends 1 Baggins resource to give it -2 Threat and -2 Attack until the end of the round.
@@ -143,6 +147,7 @@ export const STAGE_THREE_RECORDS: readonly Effect[] = [
     lines: ["503047:A:1"],
     timing: "action",
     condition: { kind: "all", conditions: [{ kind: "firstPlayer" }, { kind: "bagginsAtLeast", amount: 1 }] },
+    // Bilbo's Magic Ring lies in the boons area, controlled by nobody: the cost reads the acting player as its controller (core exhaustCode).
     cost: { kind: "exhaustCode", code: "503011" },
     instructions: [{ verb: "SpendBaggins", amount: 1 }, { verb: "ModifyStat", stat: "threat", amount: -2, until: "endOfRound", target: "self" }, { verb: "ModifyStat", stat: "attack", amount: -2, until: "endOfRound", target: "self" }],
   },

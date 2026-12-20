@@ -7,31 +7,55 @@ import { inPlay, updateCard } from "../../../core/state.ts";
 import { attachTo, moveCard } from "../../../core/zones.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { LONGING } from "./boons.ts";
+import { ruleCause } from "../../../core/cause.ts";
+import type { EngineStep } from "../../../core/intents.ts";
+import { pushEffectFrame } from "../../../interpret/effect-frames.ts";
+import { lastPickedCard } from "../../play/refs.ts";
 
-/** The hero the owner controls with the highest Willpower now (the first of those tied, in play order), or null with no hero. */
-function bestHero(state: ScenarioState, seat: number, ctx: ReduceContext): string | null {
-  let best: string | null = null;
-  let top = -1;
-  for (const card of Object.values(state.cards)) {
-    if (card.controller !== seat || !inPlay(card.zone) || card.asAttachment != null || printedOf(ctx.cards, card.code).type !== "hero") continue;
-    const power = modifiedStat(state, card, "willpower", ctx.cards);
-    if (power > top) {
-      best = card.id;
-      top = power;
-    }
-  }
-  return best;
+/** The effect id of the owner's choice of host when two heroes tie for the highest Willpower (the table words its sheet by it). */
+export const LONGING_FRAME = "hobbit:longing";
+
+/** The heroes the seat controls with the highest Willpower now, in play order. */
+export function topWillpowerHeroes(state: ScenarioState, seat: number, ctx: ReduceContext): string[] {
+  const heroes = Object.values(state.cards).filter((card) => card.controller === seat && inPlay(card.zone) && card.asAttachment == null && printedOf(ctx.cards, card.code).type === "hero");
+  const power = (id: string): number => modifiedStat(state, state.cards[id] as NonNullable<ScenarioState["cards"][string]>, "willpower", ctx.cards);
+  const top = Math.max(-1, ...heroes.map((card) => power(card.id)));
+  return heroes.filter((card) => power(card.id) === top).map((card) => card.id);
 }
 
-/** The settle sweep: each Longing for Home in a hand or a discard pile attaches to the hero its owner controls with the highest Willpower. */
-export function longingSweep(state: ScenarioState, ctx: ReduceContext): ScenarioState {
+// Longing for Home goes to the host as a Condition attachment under its owner's control.
+function attachLonging(state: ScenarioState, id: string, host: string, seat: number): ScenarioState {
+  return updateCard(attachTo(moveCard(state, id, { zone: "attached" }), id, host), id, { face: "up", asAttachment: true, controller: seat });
+}
+
+/** AttachLongingToPicked (503023:A:1): the source, in a hand or a discard pile, attaches to the picked hero. */
+export function attachLongingToPicked(state: ScenarioState, sourceId: string | null): ScenarioState {
+  const host = lastPickedCard(state);
+  const card = sourceId == null ? undefined : state.cards[sourceId];
+  const seat = card?.owner ?? card?.controller;
+  if (!card || host == null || seat == null || (card.zone !== "hand" && card.zone !== "discard")) return state;
+  const rest = (state.hobbit?.asked ?? []).filter((id) => id !== card.id);
+  const attached = attachLonging(state, card.id, host, seat);
+  return state.hobbit == null ? attached : { ...attached, hobbit: { ...state.hobbit, asked: rest } };
+}
+
+/** The settle sweep: each Longing for Home in a hand or a discard pile attaches to the hero its owner controls with the highest Willpower; when heroes tie, its owner chooses among them (reading 12 of docs/scenarios/alep-standalone-scenarios/alep-the-hobbit.md). */
+export function longingSweep(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   if (state.hobbit == null) return state;
   let next = state;
   for (const card of Object.values(state.cards)) {
     const seat = card.owner ?? card.controller;
     if (card.code !== LONGING || (card.zone !== "hand" && card.zone !== "discard") || seat == null) continue;
-    const host = bestHero(next, seat, ctx);
-    if (host != null) next = updateCard(attachTo(moveCard(next, card.id, { zone: "attached" }), card.id, host), card.id, { face: "up", asAttachment: true, controller: seat });
+    const tied = topWillpowerHeroes(next, seat, ctx);
+    const host = tied[0];
+    if (host == null) continue;
+    if (tied.length === 1) {
+      next = attachLonging(next, card.id, host, seat);
+      continue;
+    }
+    if ((next.hobbit?.asked ?? []).includes(card.id) || next.hobbit == null) continue;
+    next = { ...next, hobbit: { ...next.hobbit, asked: [...(next.hobbit.asked ?? []), card.id] } };
+    next = pushEffectFrame(next, { frame: "forced", sourceId: card.id, actor: seat, peril: false, effectId: LONGING_FRAME, instructions: [{ verb: "Pick", pick: { type: "hero", control: "you", hobbit: "topWillpower" } }, { verb: "AttachLongingToPicked" }], cancel: null, blockCancel: null, cause: ruleCause("alep.the-hobbit-boons-area") }, steps);
   }
   return next;
 }

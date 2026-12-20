@@ -59,6 +59,10 @@ export const HOBBIT_VERBS = [
   z.strictObject({ verb: z.literal("AttackPickedCharacter"), ...when }),
   // Merrymaking Elves (503055:A:1): the effect notes whether this is the first time it is revealed this phase (the condition `hobbit: firstMerry`).
   z.strictObject({ verb: z.literal("NoteMerrymaking"), ...when }),
+  // Longing for Home (503023:A:1): the source, in a hand or a discard pile, attaches to the picked hero as a Condition attachment under its owner's control.
+  z.strictObject({ verb: z.literal("AttachLongingToPicked"), ...when }),
+  // Bolg (503068:A:3): the players with no Army enemy engaged now are the ones it is considered engaged with until the end of the combat phase.
+  z.strictObject({ verb: z.literal("NoteBolgSeats"), ...when }),
 ] as const;
 
 export const HOBBIT_TRIGGERS = [

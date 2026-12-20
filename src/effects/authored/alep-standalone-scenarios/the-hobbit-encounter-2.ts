@@ -8,6 +8,10 @@ const B_AT_LEAST_10 = boonsAtLeast(10);
 const STAGING_AND_B6: Condition = { kind: "all", conditions: [IN_STAGING, B_AT_LEAST_6] };
 const POISONED: PickSpec = { type: "character", control: "any", hobbit: "poisoned" };
 const FIRST_CHARACTER: PickSpec = { type: "character", control: "any", who: "firstPlayer" };
+// Exactly this many players (1 to 4).
+const AT_PLAYERS = (players: number): Condition => ({ kind: "count", pick: { type: "player", control: "any" }, min: players, max: players });
+const BILBO_NO_STONE: PickSpec = { ...BILBO_HERO, hasAttachment: { names: ["Stone from Above"], none: true } };
+const NO_STONE: Condition = { kind: "canPick", pick: BILBO_NO_STONE };
 const ARMY_ENEMY: PickSpec = { type: "enemy", control: "any", trait: "Army", staging: true };
 const ATTACHMENT_OF_MINE: PickSpec = { type: "attachment", control: "you" };
 const TRAIT_CHARACTERS = (trait: string): PickSpec => ({ type: "character", control: "any", trait, other: true });
@@ -20,8 +24,8 @@ const TAKE_CONTROL = [{ verb: "Pick", pick: { type: "player", control: "any", wh
 
 export const STAGE_FOUR_RECORDS: readonly Effect[] = [
   // 503049 Spider-venom (Plight): 2 resources, or 1 Baggins resource, discard poison tokens from a character; Resolution: each player raises their threat by 2 for each enemy engaged with them.
-  { id: "503049:action:1", cardCode: "503049", lines: ["503049:A:1"], timing: "action", cost: { kind: "resources", amount: 2 }, instructions: [{ verb: "Pick", pick: POISONED }, { verb: "RemovePoison", amount: 1 }] },
-  { id: "503049:action:2", cardCode: "503049", lines: ["503049:A:2"], timing: "action", cost: { kind: "resources", amount: 1, sphere: "baggins" }, instructions: [{ verb: "Pick", pick: POISONED }, { verb: "RemovePoison", amount: 2 }] },
+  { id: "503049:action:1", cardCode: "503049", lines: ["503049:A:1"], timing: "action", condition: { kind: "canPick", pick: POISONED }, cost: { kind: "resources", amount: 2 }, instructions: [{ verb: "Pick", pick: POISONED }, { verb: "RemovePoison", amount: 1 }] },
+  { id: "503049:action:2", cardCode: "503049", lines: ["503049:A:2"], timing: "action", condition: { kind: "canPick", pick: POISONED }, cost: { kind: "resources", amount: 1, sphere: "baggins" }, instructions: [{ verb: "Pick", pick: POISONED }, { verb: "RemovePoison", amount: 2 }] },
   { id: "503049:resolution:1", cardCode: "503049", lines: ["503049:A:3"], ...RESOLUTION, instructions: [eachPlayer([{ verb: "RaiseThreat", amount: { count: { type: "enemy", control: "any", engaged: "you" }, times: 2 }, who: "actor" }])] },
   // 503050 Old Fat Spider: +2 Attack while He that Walks Unseen is in play; only a character with a poison token defends against it (the family's combat.defense hook).
   { id: "503050:constant:1", cardCode: "503050", lines: ["503050:A:1"], timing: "constant", condition: { kind: "inPlay", code: "503012", is: true }, instructions: [{ verb: "ModifyStat", stat: "attack", amount: 2, ...WHILE, target: "self" }] },
@@ -125,7 +129,16 @@ export const STAGE_FIVE_SIX_RECORDS: readonly Effect[] = [
   // 503058 Men of the Lake, 503059 Elves of Mirkwood, 503060 Dwarves of Dáin, 503061 Beorn: Army objective allies; the first player chooses the player who controls each when it is revealed.
   { id: "503058:constant:1", cardCode: "503058", lines: ["503058:A:2"], timing: "constant", instructions: [...ALL_ARMY_STAT("Esgaroth"), ...ALL_ARMY_STAT("Dale")] },
   { id: "503058:whenRevealed:1", cardCode: "503058", lines: ["503058:A:3"], timing: "whenRevealed", instructions: [...TAKE_CONTROL] },
-  { id: "503058:action:1", cardCode: "503058", lines: ["503058:A:4"], timing: "action", instructions: [{ verb: "Ready", target: "self" }], limit: "oncePerRoundEachPlayer" },
+  ...[1, 2, 3, 4].map((players): Effect => ({
+    id: `503058:action:${players}`,
+    cardCode: "503058",
+    lines: ["503058:A:4"],
+    timing: "action",
+    // "Limit 1 Per Player times per round": the controller readies it as many times a round as there are players.
+    limit: (["oncePerRound", "twicePerRound", "thricePerRound", "fourPerRound"] as const)[players - 1] ?? "oncePerRound",
+    condition: AT_PLAYERS(players),
+    instructions: [{ verb: "Ready", target: "self" }],
+  })),
   { id: "503059:constant:1", cardCode: "503059", lines: ["503059:A:2"], timing: "constant", instructions: ALL_ARMY_STAT("Silvan") },
   { id: "503059:whenRevealed:1", cardCode: "503059", lines: ["503059:A:3"], timing: "whenRevealed", instructions: [...TAKE_CONTROL, { verb: "LowerThreat", amount: 2, who: "actor" }] },
   { id: "503060:constant:1", cardCode: "503060", lines: ["503060:A:2"], timing: "constant", instructions: ALL_ARMY_STAT("Dwarf") },
@@ -137,7 +150,7 @@ export const STAGE_FIVE_SIX_RECORDS: readonly Effect[] = [
     cardCode: "503062",
     lines: ["503062:A:1"],
     timing: "action",
-    instructions: [{ verb: "RemoveFromGame", self: true }, { verb: "Pick", pick: { type: "character", control: "you" } }, { verb: "Ready", target: "picked" }, { verb: "ModifyStat", stat: "attack", amount: { stat: "damage", of: "picked" }, until: "endOfRound", target: "picked" }],
+    instructions: [{ verb: "RemoveFromGame", self: true }, { verb: "Pick", pick: { type: "character", control: "any" } }, { verb: "Ready", target: "picked" }, { verb: "ModifyStat", stat: "attackPerDamage", amount: 1, until: "endOfRound", target: "picked" }],
   },
   // 503063 Great Eagles: after it enters play, 2 damage to each Army enemy; the first player chooses the player who controls it.
   { id: "503063:response:1", cardCode: "503063", lines: ["503063:A:1"], timing: "response", trigger: "enteredPlay", subject: "self", instructions: [{ verb: "DamageEach", amount: 2, pick: ARMY_ENEMY }, ...TAKE_CONTROL] },
@@ -169,7 +182,21 @@ export const STAGE_FIVE_SIX_RECORDS: readonly Effect[] = [
     cardCode: "503066",
     lines: ["503066:A:1"],
     timing: "shadow",
-    instructions: [{ verb: "DamageCard", amount: 1, target: "defender" }, { verb: "Pick", pick: BILBO_HERO }, { verb: "Exhaust", target: { kind: "picked" } }, { verb: "AttachSelfToPicked" }],
+    instructions: [
+      { verb: "DamageCard", amount: 1, target: "defender" },
+      { verb: "Pick", pick: BILBO_NO_STONE, when: NO_STONE },
+      { verb: "Exhaust", target: { kind: "picked" }, when: NO_STONE },
+      { verb: "AttachSelfToPicked", when: NO_STONE },
+    ],
+  },
+  // The text of the Condition: the attached hero cannot ready or trigger his Action.
+  {
+    id: "503066:constant:1",
+    cardCode: "503066",
+    lines: ["503066:A:1"],
+    timing: "constant",
+    condition: { kind: "sourceIn", zone: "attached" },
+    instructions: [{ verb: "ModifyStat", stat: "cannotReady", amount: 1, ...WHILE, target: "host" }, { verb: "ModifyStat", stat: "cannotTriggerEffects", amount: 1, ...WHILE, target: "host" }],
   },
   // 503067 Swarms of Bats: raise your threat by 2, or each enemy engaged with you gets +1 Attack until the end of the phase.
   {
@@ -182,6 +209,6 @@ export const STAGE_FIVE_SIX_RECORDS: readonly Effect[] = [
   // 503068 Bolg: X is 6 Per Player hit points; indestructible while an Army enemy is in play; in the combat phase each player with no Army enemy engaged is considered engaged with him; after he attacks you, B damage among your characters.
   { id: "503068:constant:1", cardCode: "503068", lines: ["503068:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "hitPoints", amount: { players: true, times: 6 }, ...WHILE, target: "self" }] },
   { id: "503068:constant:2", cardCode: "503068", lines: ["503068:A:2"], timing: "constant", condition: { kind: "enemyInPlay", trait: "Army", is: true }, instructions: [{ verb: "ModifyStat", stat: "indestructible", amount: 1, ...WHILE, target: "self" }] },
-  { id: "503068:forced:2", cardCode: "503068", lines: ["503068:A:3"], timing: "forced", trigger: "beginningOfPhase", condition: { kind: "phase", is: "Combat" }, instructions: [{ verb: "ModifyStat", stat: "engagedWithUnarmied", amount: 1, until: "endOfPhase", target: "self" }] },
+  { id: "503068:forced:2", cardCode: "503068", lines: ["503068:A:3"], timing: "forced", trigger: "beginningOfPhase", condition: { kind: "phase", is: "Combat" }, instructions: [{ verb: "NoteBolgSeats" }, { verb: "ModifyStat", stat: "engagedWithUnarmied", amount: 1, until: "endOfPhase", target: "self" }] },
   { id: "503068:forced:1", cardCode: "503068", lines: ["503068:A:4"], timing: "forced", trigger: "attackResolved", subject: "self", instructions: [{ verb: "AssignDamage", amount: { hobbitBoons: true }, pick: { type: "character", control: "you" } }] },
 ];

@@ -10,6 +10,7 @@ import { lastPickedSeat } from "../../play/refs.ts";
 import { needsBarrels } from "./barrels.ts";
 import { boonCount, boonsIn } from "./boons.ts";
 import { firstMerry, typeMatched } from "./smaug.ts";
+import { topWillpowerHeroes } from "./longing.ts";
 import { poisonOn } from "./poison.ts";
 import { riddledCards } from "./riddles.ts";
 
@@ -42,6 +43,10 @@ export function hobbitCondition(state: ScenarioState, condition: Condition, scop
       return boonCount(state) >= (condition.min ?? 0);
     case "lowProgress":
       return (state.questStage == null ? 0 : (state.cards[state.questStage]?.progress ?? 0)) < 2 * charactersInPlay(state, ctx).length;
+    case "progressAtLeast":
+      return (state.questStage == null ? 0 : (state.cards[state.questStage]?.progress ?? 0)) >= (condition.min ?? 0);
+    case "boonsBelow":
+      return boonCount(state) < (condition.min ?? 0);
     case "allUnique":
       return charactersInPlay(state, ctx).every((id) => printedOf(ctx.cards, state.cards[id]?.code ?? "").isUnique);
     case "allUnrestricted":
@@ -65,7 +70,8 @@ export function hobbitAmount(state: ScenarioState, amount: Exclude<Amount, numbe
 }
 
 /** The pick filter `hobbit`: false takes the card out of the pick, true leaves the other filters to decide. */
-export function hobbitPick(state: ScenarioState, id: string, spec: PickSpec, ctx: ReduceContext): boolean {
+export function hobbitPick(state: ScenarioState, id: string, spec: PickSpec, ctx: ReduceContext, seat?: number): boolean {
+  if (spec.hobbit === "topWillpower") return seat != null && topWillpowerHeroes(state, seat, ctx).includes(id);
   if (spec.hobbit === "inBoons") return boonsIn(state).includes(id);
   if (spec.hobbit === "needsBarrels") return needsBarrels(state, id, ctx);
   if (spec.hobbit === "riddled") return riddledCards(state).includes(id);
@@ -84,7 +90,14 @@ export function spiderDefenseReason(state: ScenarioState, defenderId: string): s
 
 const ARMY_ENEMIES: readonly string[] = ["503064", "503065"];
 
-/** The flag `engagedWithUnarmied` of Bolg (503068:A:3): in the combat phase it is considered engaged with each player who has no Army enemy engaged. */
+/** NoteBolgSeats (503068:A:3): at the beginning of the combat phase, the players with no Army enemy engaged are the ones Bolg is considered engaged with until the end of the phase. The set is fixed here. */
+export function noteBolgSeats(state: ScenarioState): ScenarioState {
+  const seats = state.seats.flatMap((seat, index) => (seat.eliminated === true || (seat.engaged ?? []).some((enemy) => ARMY_ENEMIES.includes(state.cards[enemy]?.code ?? "")) ? [] : [index]));
+  return state.hobbit == null ? state : { ...state, hobbit: { ...state.hobbit, bolg: { round: state.round, seats } } };
+}
+
+/** The flag `engagedWithUnarmied` of Bolg (503068:A:3): in the combat phase it is considered engaged with each player noted at the beginning of the phase. */
 export function bolgEngages(state: ScenarioState, id: string, seat: number): boolean {
-  return state.phase === "Combat" && flagged(state, id, "engagedWithUnarmied") && state.seats[seat]?.eliminated !== true && !(state.seats[seat]?.engaged ?? []).some((enemy) => ARMY_ENEMIES.includes(state.cards[enemy]?.code ?? ""));
+  const noted = state.hobbit?.bolg;
+  return state.phase === "Combat" && flagged(state, id, "engagedWithUnarmied") && noted?.round === state.round && noted.seats.includes(seat) && state.seats[seat]?.eliminated !== true;
 }

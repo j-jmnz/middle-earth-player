@@ -10,12 +10,14 @@ import { clearBarrels, distributeBarrels } from "./barrels.ts";
 import { dealBurdens, earnBoon } from "./boons.ts";
 import { discardTopMatching, nameCardType, noteMerrymaking } from "./smaug.ts";
 import { flipHeldStage, flipToFront, revealByCode, triggerResolution } from "./flow.ts";
+import { noteBolgSeats } from "./hooks.ts";
+import { attachLongingToPicked } from "./longing.ts";
 import { placePoison, removePoison, replacePoisonWithDamage } from "./poison.ts";
 import { buildRiddleDeck, noteRiddled, removeRiddleDeck, revealRiddle, scoreRiddle } from "./riddles.ts";
 import { advanceStageFromPile, buildFinalDeck, createStagePiles, moveToStagePile } from "./piles.ts";
 
 /** The verbs of this folder, listed in the family manifest. */
-export const HOBBIT_RUNS = ["CreateStagePiles", "AdvanceStageFromPile", "MoveToStagePile", "BuildFinalDeck", "TriggerResolution", "FlipToFront", "HoldStageFaceup", "FlipHeldStage", "EarnBoon", "DealBurdens", "RevealByCode", "BuildRiddleDeck", "RevealRiddle", "NoteRiddled", "ScoreRiddle", "RemoveRiddleDeck", "PlacePoison", "RemovePoison", "ReplacePoisonWithDamage", "DistributeBarrels", "ClearBarrels", "NameCardType", "DiscardTopMatching", "MoveFromStagePile", "SearchStagePile", "AttackPickedCharacter", "NoteMerrymaking"] as const;
+export const HOBBIT_RUNS = ["CreateStagePiles", "AdvanceStageFromPile", "MoveToStagePile", "BuildFinalDeck", "TriggerResolution", "FlipToFront", "HoldStageFaceup", "FlipHeldStage", "EarnBoon", "DealBurdens", "RevealByCode", "BuildRiddleDeck", "RevealRiddle", "NoteRiddled", "ScoreRiddle", "RemoveRiddleDeck", "PlacePoison", "RemovePoison", "ReplacePoisonWithDamage", "DistributeBarrels", "ClearBarrels", "NameCardType", "DiscardTopMatching", "MoveFromStagePile", "SearchStagePile", "AttackPickedCharacter", "NoteMerrymaking", "AttachLongingToPicked", "NoteBolgSeats"] as const;
 
 /** Runs a verb of The Hobbit, or returns null when the instruction is not one of them. */
 export function runHobbit(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
@@ -74,6 +76,10 @@ export function runHobbit(state: ScenarioState, instruction: Instruction, focus:
       return attackPickedCharacter(state, focus, ctx, steps);
     case "NoteMerrymaking":
       return noteMerrymaking(state);
+    case "NoteBolgSeats":
+      return noteBolgSeats(state);
+    case "AttachLongingToPicked":
+      return attachLongingToPicked(state, focus.sourceId);
     default:
       return null;
   }

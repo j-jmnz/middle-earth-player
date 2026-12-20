@@ -1,10 +1,10 @@
 // Rules: alep.the-hobbit-stages, alep.the-hobbit-boons-area (data/rules/entries.json); ledger lines 503004:A:1, 503004:B:3, 503005:A:1, 503005:B:1, 503023:A:1, 503023:A:2, 503068:A:3. The tokens of the late stages: poison, barrels, Longing for Home and Bolg.
 import { describe, expect, it } from "vitest";
 
-import { idOf, opened, statOf, tableFromLayout } from "../../../../../test/harness/scene-kit.ts";
-import { bolgEngages } from "./hooks.ts";
+import { settle } from "../../../engine/machine.ts";
+import { idOf, opened, send, start, statOf, tableFromLayout } from "../../../../../test/harness/scene-kit.ts";
+import { bolgEngages, noteBolgSeats } from "./hooks.ts";
 import { barrelHolders, barrelsOn, clearBarrels, needsBarrels } from "./barrels.ts";
-import { longingSweep } from "./longing.ts";
 import { poisonOn, replacePoisonWithDamage, setPoison } from "./poison.ts";
 
 const table = (layout: Record<string, unknown> = {}) => tableFromLayout("alep-the-hobbit", { stage: "503004", heroes: [{ code: "503007", seat: 0 }, { code: "dh1", seat: 0 }], ...layout } as never);
@@ -53,12 +53,15 @@ describe("Longing for Home (503023:A:1, 503023:A:2)", () => {
     const hero = idOf(made.state, "dh1");
     const withHobbit = { ...made.state, hobbit: { riddled: [], poison: {}, barrels: {} } };
     const before = statOf(withHobbit, made.ctx.cards, "dh1", "willpower");
-    const swept = opened(made, longingSweep(withHobbit, made.ctx)).state;
+    // Bilbo and the hero hold the same Willpower: the owner chooses (reading 12), so the settled table asks and attaches nothing yet.
+    const asked = settle({ ...withHobbit, window: null, mode: "stopped" }, made.ctx, []);
+    expect(asked.cards[idOf(asked, "503023")]?.zone).toBe("hand");
+    expect(asked.window).toMatchObject({ kind: "choose", seat: 0, options: expect.arrayContaining([hero]) });
+    const swept = send(start(asked), { type: "Choose", optionId: hero }, made.ctx).state;
     const longing = idOf(swept, "503023");
     expect(swept.cards[longing]?.zone).toBe("attached");
-    expect(swept.cards[longing]?.host).toBeDefined();
-    const host = swept.cards[longing]?.host === hero ? "dh1" : "503007";
-    expect(statOf(swept, made.ctx.cards, host, "willpower")).toBeLessThan(host === "dh1" ? before : 99);
+    expect(swept.cards[longing]?.host).toBe(hero);
+    expect(statOf(swept, made.ctx.cards, "dh1", "willpower")).toBe(before - 2);
   });
 });
 
@@ -68,7 +71,9 @@ describe("Bolg (503068:A:3)", () => {
     const bolg = idOf(made.state, "503068");
     const flag = { instanceId: bolg, sourceId: bolg, stat: "engagedWithUnarmied" as const, amount: 1, until: "endOfPhase" as const };
     const combat = { ...made.state, phase: "Combat" as const, modifiers: [...made.state.modifiers, flag] };
-    expect(bolgEngages(opened(made, combat).state, bolg, 0)).toBe(true);
-    expect(bolgEngages(opened(made, { ...combat, modifiers: [] }).state, bolg, 0)).toBe(false);
+    expect(bolgEngages(opened(made, combat).state, bolg, 0)).toBe(false);
+    const noted = noteBolgSeats({ ...combat, hobbit: { riddled: [], poison: {}, barrels: {} } });
+    expect(bolgEngages(opened(made, noted).state, bolg, 0)).toBe(true);
+    expect(bolgEngages(opened(made, { ...noted, modifiers: [] }).state, bolg, 0)).toBe(false);
   });
 });

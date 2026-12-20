@@ -11,6 +11,14 @@ export type HobbitState = {
   readonly poison: Readonly<Record<string, number>>;
   readonly barrels: Readonly<Record<string, number>>;
   readonly merry?: string;
+  // The players Bolg is considered engaged with in the combat phase of this round (503068:A:3), noted at its beginning.
+  readonly bolg?: { readonly round: number; readonly seats: readonly number[] };
+  // The Longing for Home copies whose owner was asked which tied hero takes them (503023:A:1), until they attach.
+  readonly asked?: readonly string[];
+  // The cards that entered play in the Planning phase without being played, kept while Two by Two is in play (503022:A:1): the round, the seat and the card.
+  readonly puts?: readonly { readonly round: number; readonly seat: number; readonly id: string }[];
+  // The clock reading of the last sweep that noted the cards put into play.
+  readonly putMark?: number;
   // The Riddles in the Dark attempt in progress: the title of the card just revealed and the letters of the titles of the cards the acting player exhausted so far, accents and case folded away (503041:A:1).
   readonly riddle?: { readonly title: string; readonly letters: string };
 };

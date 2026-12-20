@@ -5,7 +5,7 @@ export const WHILE = { until: "whileSourceInPlay" } as const;
 export const IN_STAGING = { kind: "sourceIn", zone: "staging" } as const;
 export const boonsAtLeast = (min: number): Extract<Condition, { kind: "hobbit" }> => ({ kind: "hobbit", is: "boonsAtLeast", min });
 export const B_AT_LEAST_4 = boonsAtLeast(4);
-export const B_BELOW_4 = { kind: "not", condition: B_AT_LEAST_4 } as const;
+export const B_BELOW_4: Condition = { kind: "not", condition: B_AT_LEAST_4 };
 export const MY_CHARACTER: PickSpec = { type: "character", control: "you" };
 export const MY_READY_CHARACTER: PickSpec = { type: "character", control: "you", state: "ready" };
 export const FIRST_READY_CHARACTER: PickSpec = { type: "character", control: "any", controlledBy: "firstPlayer", state: "ready" };
