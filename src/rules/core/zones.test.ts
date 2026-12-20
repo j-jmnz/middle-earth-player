@@ -100,9 +100,20 @@ describe("a card that goes back to a hand or a deck", () => {
     const attached = spawn(heroCard.state, "attachment", { zone: "attached" });
     const hosted = updateCard(attachTo(attached.state, attached.id, heroCard.id), attached.id, { exhausted: true, resources: 1 });
     const discarded = moveCard(hosted, attached.id, { zone: "discard", seat: 0 });
+    expect(discarded.cards[attached.id]).toMatchObject({ zone: "discard", exhausted: true });
     for (const zone of ["hand", "deck"] as const) {
       const back = moveCard(discarded, attached.id, { zone, seat: 0 });
       expect(back.cards[attached.id]).toMatchObject({ zone, exhausted: false, committed: false, damage: 0, resources: 0, progress: 0 });
     }
+  });
+
+  // An enemy destroyed with damage keeps no damage when the encounter discard pile is shuffled back into the encounter deck.
+  it("holds no damage when it is shuffled back from the encounter discard pile", () => {
+    const start = blankScenario({ seatCount: 1, seed: 1, definition: fixtureDefinition(["stage"]) });
+    const enemy = spawn(start, "enemy", { zone: "staging" });
+    const discarded = moveCard(updateCard(enemy.state, enemy.id, { damage: 8 }), enemy.id, { zone: "encounterDiscard" });
+    expect(discarded.cards[enemy.id]).toMatchObject({ zone: "encounterDiscard", damage: 8 });
+    const back = moveCard(discarded, enemy.id, { zone: "encounterDeck" });
+    expect(back.cards[enemy.id]).toMatchObject({ zone: "encounterDeck", damage: 0 });
   });
 });
