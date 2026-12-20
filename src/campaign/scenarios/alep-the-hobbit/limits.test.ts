@@ -3,12 +3,11 @@ import { describe, expect, it } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";
 import { EFFECTS } from "../../../effects/index.ts";
-import { announce, answer, endPhase, endRound, respond, withoutLine } from "../../../../test/harness/card-spec.ts";
+import { answer, endPhase, endRound, resolve, respond, withoutLine } from "../../../../test/harness/card-spec.ts";
 import { playedLayout } from "../../../../test/harness/card-spec-play.ts";
 import { drive, fight, tableFromLayout, legalIntents, send, start, statOf, idOf, where, type Layout } from "../../../../test/harness/scene-kit.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import { updateCard } from "../../../rules/core/state.ts";
-import { resolve } from "../../../../test/harness/card-spec.ts";
 
 const ID = "alep-the-hobbit";
 const play = (layout: Layout, act: Parameters<typeof playedLayout>[2], effects: readonly Effect[] = EFFECTS) => playedLayout(ID, { heroes: [{ code: "503007", seat: 0 }], ...layout } as never, act, effects);

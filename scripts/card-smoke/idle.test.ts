@@ -5,6 +5,8 @@ import { EFFECTS } from "../../src/effects/index.ts";
 
 import { formatIdle } from "./idle.ts";
 import { KNOWN_IDLE, staleKnownIdle } from "./idle-known.ts";
+import { playGame } from "./encounter-games.ts";
+import { encounterWorld } from "./encounter-world.ts";
 import { smokeCard, smokeWorld, type SmokeWorld } from "./run.ts";
 
 // The idle check of the card smoke (scripts/card-smoke/idle.ts): an Action that is offered, used and changes nothing is reported, one that changes the table is not. Sam Gamgee (141002) is
@@ -46,4 +48,12 @@ describe("the idle check of the card smoke", () => {
   it("holds no known idle entry that the list did not hold before", () => {
     expect(Object.keys(KNOWN_IDLE).filter((id) => !HELD_KNOWN_IDLE.includes(id)), "fix the record instead of listing it").toEqual([]);
   });
+
+  // Bilbo's Magic Ring (503011:A:2) cancels the 1 damage Tom, Bert, and William's excess point dealt to Bilbo; the next excess point deals it again in the same intent, so the table after the Response equals the table after its cost.
+  // Game 970832 of the Hobbit soak reaches that moment (Bilbo the only other character, two excess points).
+  it("does not report a Response whose spared damage the next excess point of the attack deals again", async () => {
+    const summary = playGame(await encounterWorld("alep-the-hobbit"), 970832);
+    expect(summary.problem).toBeNull();
+    expect(summary.idle.map((hit) => hit.recordId)).not.toContain("503011:response:1");
+  }, 60_000);
 });
