@@ -12,6 +12,7 @@ import { patchTop } from "../../../windows/windows.ts";
 import { discardTopCard } from "../../deck/one-at-a-time.ts";
 import { effectData } from "../../encounter/moves.ts";
 import type { Focus } from "../../index.ts";
+import { hobbitOf } from "./types.ts";
 
 const NAMED = "hobbit:type:";
 const MATCHED = "hobbit:matched";
@@ -44,7 +45,7 @@ const FIRST_MERRY = "hobbit:firstMerry";
 /** NoteMerrymaking (503055:A:1): the effect notes whether this is the first time Merrymaking Elves is revealed in this phase of this round, and the game keeps the phase it was revealed in. */
 export function noteMerrymaking(state: ScenarioState): ScenarioState {
   const key = `${state.round}:${state.phase}`;
-  const held = state.hobbit ?? { riddled: [], poison: {}, barrels: {} };
+  const held = hobbitOf(state);
   const next: ScenarioState = { ...state, hobbit: { ...held, merry: key } };
   return withNamed(next, (entry) => entry !== FIRST_MERRY, held.merry === key ? [] : [FIRST_MERRY]);
 }

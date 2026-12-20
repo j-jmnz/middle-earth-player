@@ -28,6 +28,7 @@ import { askStages, siegeRevealSeats } from "./siege/choose.ts";
 import { placeByMark } from "./siege/mark.ts";
 import { HOBBIT_RUNS, runHobbit } from "./hobbit/index.ts";
 import { longingSweep } from "./hobbit/longing.ts";
+import { clearLeft } from "./hobbit/poison.ts";
 import { notePuts, twoByTwoBars, twoByTwoRefusal, termsReshuffle } from "./hobbit/limits.ts";
 import { boonTriggerBar, hobbitAmount, hobbitCondition, hobbitPick, hobbitPool, spiderDefenseReason } from "./hobbit/hooks.ts";
 
@@ -88,7 +89,7 @@ export const manifest: RulesFamily = {
   travel: regionTravel,
   revealed: (state, id, ctx) => placeByMark(placeOnReveal(state, id, ctx), id, ctx),
   optionalEngage: (state, enemyId) => offRegionBar(state, enemyId),
-  settle: { sweep: (state, ctx, steps) => termsReshuffle(notePuts(longingSweep(siegeSweep(regionSweep(state, ctx), ctx), ctx, steps), ctx), steps) },
+  settle: { sweep: (state, ctx, steps) => termsReshuffle(notePuts(longingSweep(clearLeft(siegeSweep(regionSweep(state, ctx), ctx)), ctx, steps), ctx), steps) },
   play: (state, cardId, _ctx, how) => twoByTwoBars(state, cardId, how.seat ?? state.activeSeat),
   playReason: (state, cardId) => twoByTwoRefusal(state, cardId),
   pick: (state, id, spec, at, ctx) => pick(state, id, spec, ctx, at.seat),

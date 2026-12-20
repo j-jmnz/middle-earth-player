@@ -1,6 +1,7 @@
 // Rules: alep.the-hobbit-stages, alep.the-hobbit-boons-area (data/rules/entries.json) . The tokens of the late stages: poison, barrels, Longing for Home and Bolg.
 import { describe, expect, it } from "vitest";
 
+import { moveCard } from "../../../rules/core/zones.ts";
 import { settle } from "../../../rules/engine/machine.ts";
 import { idOf, opened, send, start, statOf, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
 import { bolgEngages, noteBolgSeats } from "../../../rules/families/alep-standalone/hobbit/hooks.ts";
@@ -22,6 +23,21 @@ describe("poison tokens (503004:A:1, 503004:B:3)", () => {
     expect(poisonOn(replaced, hero)).toBe(0);
     expect(replaced.cards[hero]?.damage).toBe(2);
     expect(hitPoints(replaced)).toBe(before);
+  });
+});
+
+describe("tokens leave with their card (503004:A:1, 503005:A:1)", () => {
+  it("503004:A:1 a character that leaves play and returns (same id) holds no poison or barrel token", () => {
+    const made = table({ stage: "503005" });
+    const hero = idOf(made.state, "dh1");
+    const marked = opened(made, setPoison(made.state, hero, 2)).state;
+    const withBarrel = { ...marked, hobbit: { ...marked.hobbit!, barrels: { [hero]: 1 } } };
+    const left = settle(opened(made, moveCard(withBarrel, hero, { zone: "hand", seat: 0 })).state, made.ctx, []);
+    expect(left.hobbit?.poison[hero]).toBeUndefined();
+    expect(left.hobbit?.barrels[hero]).toBeUndefined();
+    const back = settle(opened(made, moveCard(left, hero, { zone: "heroes", seat: 0 })).state, made.ctx, []);
+    expect(poisonOn(back, hero)).toBe(0);
+    expect(barrelsOn(back, hero)).toBe(0);
   });
 });
 

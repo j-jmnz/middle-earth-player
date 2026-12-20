@@ -9,7 +9,7 @@ import { updateCard } from "../../../core/state.ts";
 import { moveCard, moveToEncounterDeckDown } from "../../../core/zones.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { shuffleEncounterDeck } from "../../../interpret/verbs.ts";
-import { STAGE_PILES, type StageNumber } from "./types.ts";
+import { hobbitOf, STAGE_PILES, type StageNumber } from "./types.ts";
 
 const STAGES = [2, 3, 4, 5, 6] as const satisfies readonly StageNumber[];
 // The places an encounter card of a stage lies in when We Must Away returns it: the encounter deck and its discard pile, set aside and in play (not the victory display, a hand or a player's deck).
@@ -26,7 +26,7 @@ const traitOf = (ctx: ReduceContext, code: string, trait: string): boolean => pr
 
 /** CreateStagePiles (503001:A:1): every set-aside encounter card with a Stage X Trait joins the pile of its stage, faceup. The game's `hobbit` state starts here. */
 export function createStagePiles(state: ScenarioState, ctx: ReduceContext): ScenarioState {
-  let next: ScenarioState = { ...state, hobbit: state.hobbit ?? { riddled: [], poison: {}, barrels: {} } };
+  let next: ScenarioState = { ...state, hobbit: hobbitOf(state) };
   for (const stage of STAGES) next = withPile(next, STAGE_PILES[stage], pileOf(next, STAGE_PILES[stage]));
   for (const card of Object.values(state.cards)) {
     if (card.zone !== "setAside") continue;

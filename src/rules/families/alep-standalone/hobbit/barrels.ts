@@ -10,6 +10,7 @@ import { inPlay } from "../../../core/state.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { askTarget } from "../../../windows/choices.ts";
 import type { Focus } from "../../index.ts";
+import { hobbitOf } from "./types.ts";
 
 /** The barrel tokens on a card. */
 export const barrelsOn = (state: ScenarioState, id: string): number => state.hobbit?.barrels[id] ?? 0;
@@ -38,7 +39,7 @@ export function distributeBarrels(state: ScenarioState, instruction: Instruction
   const options = barrelHolders(state, focus.seat, ctx);
   if (left <= 0 || options.length === 0) return state;
   if (focus.chosen == null || !options.includes(focus.chosen)) return askTarget(state, { instruction: { ...instruction, left }, seat: focus.seat, chosen: null, cause: currentCause(steps, UNATTRIBUTED) }, options);
-  const held = state.hobbit ?? { riddled: [], poison: {}, barrels: {} };
+  const held = hobbitOf(state);
   const next: ScenarioState = { ...state, hobbit: { ...held, barrels: { ...held.barrels, [focus.chosen]: barrelsOn(state, focus.chosen) + 1 } } };
   return left > 1 ? distributeBarrels(next, { ...instruction, left: left - 1 }, { ...focus, chosen: undefined }, ctx, steps) : next;
 }

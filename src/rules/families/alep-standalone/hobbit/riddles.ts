@@ -11,11 +11,9 @@ import { moveCard } from "../../../core/zones.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { lastPickedCard } from "../../play/refs.ts";
 import type { Focus } from "../../index.ts";
-import type { HobbitState } from "./types.ts";
+import { hobbitOf } from "./types.ts";
 
 const RIDDLE_ZONES: ReadonlySet<string> = new Set(["setAside", "encounterDeck", "encounterDiscard", "staging", "stage3Pile"]);
-
-const hobbit = (state: ScenarioState): HobbitState => state.hobbit ?? { riddled: [], poison: {}, barrels: {} };
 
 /** The letters of a title: lower case, accents folded away, nothing but a to z. */
 export const lettersOf = (title: string): string => title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]/g, "");
@@ -48,14 +46,14 @@ export function revealRiddle(state: ScenarioState, ctx: ReduceContext): Scenario
   const card = top == null ? undefined : state.cards[top];
   if (!card) return state;
   const moved = updateCard(moveCard(state, card.id, { zone: "victory" }), card.id, { face: "up" });
-  return { ...moved, hobbit: { ...hobbit(moved), riddle: { title: printedOf(ctx.cards, card.code).name, letters: "" } } };
+  return { ...moved, hobbit: { ...hobbitOf(moved), riddle: { title: printedOf(ctx.cards, card.code).name, letters: "" } } };
 }
 
 /** NoteRiddled: the picked card was exhausted for the riddle; its title's letters join the attempt, and the card is remembered for 503003:A:2. */
 export function noteRiddled(state: ScenarioState, ctx: ReduceContext): ScenarioState {
   const id = lastPickedCard(state);
   const card = id == null ? undefined : state.cards[id];
-  const held = hobbit(state);
+  const held = hobbitOf(state);
   if (!card || !held.riddle) return state;
   const letters = held.riddle.letters + lettersOf(printedOf(ctx.cards, card.code).name);
   return { ...state, hobbit: { ...held, riddle: { ...held.riddle, letters }, riddled: held.riddled.includes(card.id) ? held.riddled : [...held.riddled, card.id] } };
@@ -63,10 +61,10 @@ export function noteRiddled(state: ScenarioState, ctx: ReduceContext): ScenarioS
 
 /** ScoreRiddle: the acting player raises their threat by 1 for each letter of the title they lack, and the attempt starts again for the next player. */
 export function scoreRiddle(state: ScenarioState, focus: Focus, steps: EngineStep[]): ScenarioState {
-  const held = hobbit(state);
+  const held = hobbitOf(state);
   if (!held.riddle) return state;
   const raised = raiseThreat(state, focus.seat, missingLetters(held.riddle.title, held.riddle.letters), steps, currentCause(steps, UNATTRIBUTED));
-  return { ...raised, hobbit: { ...hobbit(raised), ...(held.riddle ? { riddle: { title: held.riddle.title, letters: "" } } : {}) } };
+  return { ...raised, hobbit: { ...hobbitOf(raised), ...(held.riddle ? { riddle: { title: held.riddle.title, letters: "" } } : {}) } };
 }
 
 /** RemoveRiddleDeck (503003:A:2): the Riddle Deck and what is left of it leave the game, and the cards exhausted for the riddles are forgotten. */
@@ -74,7 +72,7 @@ export function removeRiddleDeck(state: ScenarioState): ScenarioState {
   let next = state;
   for (const id of pileOf(state, "riddleDeck")) next = moveCard(next, id, { zone: "removed" });
   const { riddleDeck: _gone, ...piles } = next.piles ?? {};
-  return { ...next, piles, hobbit: { ...hobbit(next), riddled: [] } };
+  return { ...next, piles, hobbit: { ...hobbitOf(next), riddled: [] } };
 }
 
 /** The cards exhausted for the riddles that are still exhausted (the pick filter `riddled`). */

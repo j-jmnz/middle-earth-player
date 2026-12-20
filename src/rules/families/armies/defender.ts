@@ -4,6 +4,7 @@
 import { isAllyLike, printedOf, type PrintedCard } from "../../core/printed.ts";
 import { modifiedStat } from "../../core/keywords.ts";
 import type { ScenarioState } from "../../core/state.ts";
+import { poisonOn, topPoison } from "../alep-standalone/hobbit/poison.ts";
 
 /** MustDefendMostDamaged: the attack in progress must be defended by the most damaged character of the defending seat. */
 export function mustDefendMostDamaged(state: ScenarioState): ScenarioState {
@@ -31,8 +32,8 @@ function requiredDefenders(state: ScenarioState, cards: ReadonlyMap<string, Prin
   // `poison` (Crazy Cob, 503052:A:1): the ready characters with the most poison tokens.
   if (attack.mustDefend === "poison") {
     const ready = ids.filter((id) => state.cards[id]?.exhausted !== true);
-    const top = Math.max(0, ...ready.map((id) => state.hobbit?.poison[id] ?? 0));
-    return ready.filter((id) => (state.hobbit?.poison[id] ?? 0) === top);
+    const top = topPoison(state, ready);
+    return ready.filter((id) => poisonOn(state, id) === top);
   }
   const most = Math.max(0, ...ids.map((id) => state.cards[id]?.damage ?? 0));
   return ids.filter((id) => (state.cards[id]?.damage ?? 0) === most);

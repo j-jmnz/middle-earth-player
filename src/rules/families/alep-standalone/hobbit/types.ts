@@ -1,4 +1,5 @@
 // Rules: alep.the-hobbit-quest-structure, alep.the-hobbit-boons-area, alep.faq-the-hobbit-riddles-examples (data/rules/entries.json). What The Hobbit keeps beside the cards; state-types.ts holds it as `hobbit`.
+import type { ScenarioState } from "../../../core/state.ts";
 
 /** The five stage piles of the Setup (503001:A:1) in play order: the zone of the pile for stage 2 to 6. */
 export const STAGE_PILES = { 2: "stage2Pile", 3: "stage3Pile", 4: "stage4Pile", 5: "stage5Pile", 6: "stage6Pile" } as const;
@@ -22,3 +23,6 @@ export type HobbitState = {
   // The Riddles in the Dark attempt in progress: the title of the card just revealed and the letters of the titles of the cards the acting player exhausted so far, accents and case folded away (503041:A:1).
   readonly riddle?: { readonly title: string; readonly letters: string };
 };
+
+/** The Hobbit's state of a game: the one it holds, or an empty one before the Setup creates the piles. */
+export const hobbitOf = (state: ScenarioState): HobbitState => state.hobbit ?? { riddled: [], poison: {}, barrels: {} };

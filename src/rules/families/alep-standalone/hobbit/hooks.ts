@@ -3,7 +3,7 @@ import type { Amount, Condition, PickSpec } from "../../../../catalog/boundary.t
 import { pileDealt, pileOf } from "../../../core/piles.ts";
 import { printedOf } from "../../../core/printed.ts";
 import type { ScenarioState } from "../../../core/state.ts";
-import { flagged, inPlay } from "../../../core/state.ts";
+import { flagged, hostOf, inPlay } from "../../../core/state.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import type { Scope } from "../../../interpret/conditions.ts";
 import { lastPickedSeat } from "../../play/refs.ts";
@@ -11,7 +11,7 @@ import { needsBarrels } from "./barrels.ts";
 import { boonCount, boonsIn } from "./boons.ts";
 import { firstMerry, typeMatched } from "./smaug.ts";
 import { topWillpowerHeroes } from "./longing.ts";
-import { poisonOn } from "./poison.ts";
+import { poisonOn, topPoison } from "./poison.ts";
 import { riddledCards } from "./riddles.ts";
 
 const BILBO = "503007";
@@ -20,8 +20,7 @@ const BILBO = "503007";
 export function boonTriggerBar(state: ScenarioState, sourceId: string, seat: number): string | null {
   if (state.cards[sourceId]?.zone !== "boonsArea") return null;
   if (seat !== state.firstPlayer) return "Only the first player triggers the boons";
-  const bilbo = Object.values(state.cards).find((card) => card.code === BILBO && inPlay(card.zone));
-  return bilbo == null ? "Bilbo Baggins is not in play" : null;
+  return hostOf(state, BILBO) == null ? "Bilbo Baggins is not in play" : null;
 }
 
 /** The characters in play: the heroes and the allies, whoever controls them. */
@@ -81,7 +80,7 @@ export function hobbitPick(state: ScenarioState, id: string, spec: PickSpec, ctx
   if (spec.hobbit === "needsBarrels") return needsBarrels(state, id, ctx);
   if (spec.hobbit === "riddled") return riddledCards(state).includes(id);
   if (spec.hobbit === "poisoned") return poisonOn(state, id) > 0;
-  if (spec.hobbit === "mostPoisoned") return poisonOn(state, id) === Math.max(0, ...Object.keys(state.hobbit?.poison ?? {}).filter((other) => state.cards[other]?.exhausted !== true).map((other) => poisonOn(state, other))) && state.cards[id]?.exhausted !== true;
+  if (spec.hobbit === "mostPoisoned") return state.cards[id]?.exhausted !== true && poisonOn(state, id) === topPoison(state, Object.keys(state.hobbit?.poison ?? {}));
   return true;
 }
 
