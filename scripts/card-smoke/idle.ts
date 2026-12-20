@@ -42,6 +42,8 @@ type Watch = {
   baseline: ScenarioState;
   baselineSteps: readonly string[];
   frameId: string | null;
+  // The cards whose damage just dealt the effect answers (a Response to `damageDealt`).
+  answered: readonly string[];
   // Set when the effect looked at cards, made a choice it declined, or shared the table with another ability.
   changed: boolean;
   intents: number;
@@ -64,10 +66,15 @@ function branches(state: ScenarioState): boolean {
   return state.window?.kind === "choose" && data?.kind === "effect" && data.wait?.kind === "branch";
 }
 
-// Damage placed in the intents that closed the effect's frame, after the frame: a later part of the game (the next excess point of an attack) dealt it, so the table cannot be compared with the table after the cost.
+// Damage placed in the intents that closed the effect's frame, after the frame, on a card whose just-dealt damage the effect answered: a later part of the game (the next excess point of an attack) dealt it again, so the table cannot be compared with the table after the cost.
 function damagedAfterPop(watch: Watch): boolean {
   const popped = watch.steps.findLastIndex((step) => step.kind === "pop" && "frame" in step && step.frame === "ResolveEffect" && "cardId" in step && step.cardId === watch.cardId);
-  return popped >= 0 && watch.steps.slice(popped + 1).some((step) => step.kind === "damage");
+  return popped >= 0 && watch.steps.slice(popped + 1).some((step) => step.kind === "damage" && watch.answered.includes(step.targetId));
+}
+
+// The cards whose `damageDealt` event the open Responses answer.
+function answeredDamage(state: ScenarioState): string[] {
+  return state.stack.flatMap((frame) => (frame.data.kind === "responses" && frame.data.event.trigger === "damageDealt" && frame.data.event.cardId != null ? [frame.data.event.cardId] : []));
 }
 
 const lineOf = (step: EngineStep): string => JSON.stringify(step);
@@ -103,7 +110,7 @@ function openWatch(before: ScenarioState, after: ScenarioState, intent: PlayerIn
   }
   const known = new Set(before.stack.map((frame) => frame.id));
   const frame = after.stack.find((entry) => !known.has(entry.id) && entry.frame === "ResolveEffect");
-  return { recordId: record, cardId: intent.cardId, code: source.code, step: index, intent, before, baseline, baselineSteps: costSteps.map(lineOf), frameId: frame?.id ?? null, changed: false, intents: 0, steps: [] };
+  return { recordId: record, cardId: intent.cardId, code: source.code, step: index, intent, before, baseline, baselineSteps: costSteps.map(lineOf), frameId: frame?.id ?? null, answered: answeredDamage(before), changed: false, intents: 0, steps: [] };
 }
 
 /** What the card smoke and the encounter games ask of a game's accepted intents. */
