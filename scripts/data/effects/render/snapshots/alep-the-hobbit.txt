@@ -1,0 +1,1061 @@
+Scenario piles that place cards with no record (quest: 503001 An Unexpected Party; quest: 503002 Roast Mutton; quest: 503003 Caverns Dim; quest: 503004 Leaving the Path; quest: 503005 Barrels out of Bond; quest: 503006 The Battle of the Five Armies; staging: 503025 Terms; setAside: 503021 Without a Hat; setAside: 503022 Two by Two; setAside: 503023 Longing for Home; setAside: 503024 We Must Away; setAside: 503026 Troll Sacks; setAside: 503027 Tom, Bert, and William; setAside: 503028 Muck Adder; setAside: 503029 Hoarwell River; setAside: 503030 Lone-lands; setAside: 503031 No Campfire; setAside: 503032 Mince Them Fine; setAside: 503033 Roaring Pines; setAside: 503034 Mountain; setAside: 503035 Wind; setAside: 503036 Dark; setAside: 503037 Fish; setAside: 503038 Time; setAside: 503039 Teeth; setAside: 503040 Eggses; setAside: 503041 Riddles in the Dark; setAside: 503042 Treetops; setAside: 503043 Battle Warg; setAside: 503044 Mountain Warg; setAside: 503045 Angry Warg; setAside: 503046 Goblin Driver; setAside: 503047 Lower Gate Sentries; setAside: 503048 Swarming Goblins; setAside: 503049 Spider-venom; setAside: 503050 Old Fat Spider; setAside: 503051 Lazy Lob; setAside: 503052 Crazy Cob; setAside: 503053 Dark Dense Cobwebs; setAside: 503054 Enchanted Stream; setAside: 503055 Merrymaking Elves; setAside: 503056 Caught in Webs; setAside: 503057 Smaug the Wealthy; setAside: 503058 Men of the Lake; setAside: 503059 Elves of Mirkwood; setAside: 503060 Dwarves of Dáin; setAside: 503061 Beorn; setAside: 503062 Giant-sized Wrath; setAside: 503063 Great Eagles; setAside: 503064 Goblins from the Mountains; setAside: 503065 Wild Wolves; setAside: 503066 Stone from Above; setAside: 503067 Swarms of Bats; setAside: 503068 Bolg; setAside: 503007 Bilbo Baggins; setAside: 503008 Lucky Number; setAside: 503009 No Bag Went Over Me; setAside: 503010 Sting; setAside: 503011 Bilbo's Magic Ring; setAside: 503012 He that Walks Unseen; setAside: 503013 Guest of Eagles; setAside: 503014 Friend of Bears; setAside: 503015 The Stinging Fly; setAside: 503016 The Web-cutter; setAside: 503017 Drowner of Friends; setAside: 503018 Barrel-rider; setAside: 503019 Thror's Golden Cup; setAside: 503020 The Arkenstone; setAside: 503071 Master Burglar)
+
+## 503001 An Unexpected Party
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+503001:A:1 (front): Setup: Create the boons area (see rules). Set Baggins Bilbo Baggins, all boons and burdens, and the Adventure objective aside, out of play. Create 5 piles of faceup encounter cards: Stage 2, Stage 3, Stage 4, Stage 5, and Stage 6 by separating the encounter cards by their Stage X trait. Add Terms to the staging area. Remind the players that Thorin's Company is a valid contract to select for this scenario. Read the Master Burglar player card.
+  503001:setup:1: Setup
+    - [json CreateStagePiles {"verb":"CreateStagePiles"}]
+
+503001:B:1 (back): When Revealed: The first player may add Without a Hat to the staging area. If they do so, earn Lucky Number (see rules).
+  503001:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    - the first player chooses one of:
+      * option "hat":
+        - one set-aside card with code 503021 joins the staging area (it is not revealed)
+        - [json EarnBoon {"verb":"EarnBoon","code":"503008"}]
+      * option "skip":
+
+503001:B:2 (back): At the end of the planning phase, the first player takes control of the set-aside Bilbo Baggins. Reveal the set-aside Adventure objective, "We Must Away" side faceup.
+  503001:triggered:1: Triggered (mandatory, not printed as Forced) at the end of the phase
+    only if it is the Planning phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the first player takes control of the set-aside hero with code 503007, with the cards attached to him: he enters play ready under the first player (nothing with no such hero set aside)
+    - the set-aside card with the Trait Adventure is revealed by the actor as an encounter card (its Doomed, When Revealed effects, Surge and the effects that hear a reveal resolve) and so added to the staging area; with none set aside nothing happens
+
+## 503002 Roast Mutton
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+503002:A:1 (front): When Revealed: Distribute the 4 set aside copies of Longing for Home as equally as possible among the players. Shuffle the distributed copies in their respective player's deck.
+  503002:whenRevealed:1: When revealed
+    - [json DealBurdens {"verb":"DealBurdens"}]
+
+503002:B:1 (back): Resolution: If there is at least 6 Per Player progress on this stage, earn No Bag Went Over Me. If Tom, Bert, and William is in the victory display, earn Sting.
+  503002:resolution:1: Resolution
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json EarnBoon {"verb":"EarnBoon","code":"503009","when":{"kind":"stageProgress","min":6,"perStartedPlayer":true}}]
+    - [json EarnBoon {"verb":"EarnBoon","code":"503010","when":{"kind":"inVictory","code":"503027","is":true}}]
+
+## 503003 Caverns Dim
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+503003:A:1 (front): When Revealed: Earn Bilbo's Magic Ring. Add Riddles in the Dark to the staging area. Shuffle the 7 Riddle cards together to create a Riddle Deck. Do not flip this card over.
+  503003:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json EarnBoon {"verb":"EarnBoon","code":"503011"}]
+    - one set-aside card with code 503041 joins the staging area (it is not revealed)
+    - [json BuildRiddleDeck {"verb":"BuildRiddleDeck"}]
+  503003:constant:1: Constant
+    - [json HoldStageFaceup {"verb":"HoldStageFaceup"}]
+
+503003:A:2 (front): Forced: At the end of the planning phase, if there are 2 or fewer Riddle cards in the victory display, the players lose the game. If there are 5 Riddle cards in the victory display, earn He that Walks Unseen. Each player may ready up to 5 cards they exhausted for Riddles in the Dark. Remove the Riddle Deck from the game and flip this card over.
+  503003:forced:1: Forced at the end of the phase
+    only if all of: (it is the Planning phase) and ([json condition {"kind":"hobbit","is":"riddleDeck"}])
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if the number of Riddle card (any player controls) in the victory display is at most 2: the players lose the game (Fewer than 3 Riddle cards in the victory display)
+    - [json EarnBoon {"verb":"EarnBoon","code":"503012","when":{"kind":"count","pick":{"type":"card","control":"any","from":"victory","trait":"Riddle"},"min":5}}]
+    - for each player, first player first:
+      - for each card (you control) [also {"hobbit":"riddled"}] (up to 5 chosen):
+        - ready the picked card
+    - [json RemoveRiddleDeck {"verb":"RemoveRiddleDeck"}]
+    - [json FlipHeldStage {"verb":"FlipHeldStage"}]
+
+503003:B:1 (back): When Revealed: Add Treetops to the staging area.
+  503003:whenRevealed:2: When revealed
+    - one set-aside card with code 503042 joins the staging area (it is not revealed)
+
+503003:B:2 (back): Resolution: If there is fewer than X progress on this stage, each player must choose: for each character you control, either discard it from play or discard the top 3 cards of your deck. X is twice the number of characters in play.
+  503003:resolution:1: Resolution
+    only if [json condition {"kind":"hobbit","is":"lowProgress"}]
+    - for each player, first player first:
+      - for each character (you control):
+        - the acting player chooses one of:
+          * option "discard":
+            - discard the picked card
+          * option "mill":
+            - the top 3 card(s) of the acting player's deck go to their discard pile
+
+503003:B:3 (back): Resolution: Add all Goblin and Warg enemies in play to the Stage 6 pile. The first player may add Two by Two to the staging area to earn Friend of Bears.
+  503003:resolution:2: Resolution
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json MoveToStagePile {"verb":"MoveToStagePile","stage":6,"traits":["Goblin","Warg"]}]
+    - the first player chooses one of:
+      * option "bears":
+        - one set-aside card with code 503022 joins the staging area (it is not revealed)
+        - [json EarnBoon {"verb":"EarnBoon","code":"503014"}]
+      * option "skip":
+
+## 503004 Leaving the Path
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+503004:A:1 (front): Characters get –1 hit point for each poison token on them.
+  503004:constant:1: Constant (record also names 503004:B:1)
+    (no instructions: the record only names the printed line, and the engine runs no step for it)
+
+503004:A:2 (front): When Revealed: Each player places 1 poison token on 3 different non-Baggins characters they control (you may use progress tokens as poison tokens). Each player searches the encounter deck for 1 copy of Old Fat Spider and engages it. Shuffle the encounter deck. Discard cards from the encounter deck until a location is discarded and add it to the staging area.
+  503004:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the actor must choose 3 of the character (you control) that is not a baggins card (all of them when no more match; nothing is asked then); for each chosen one:
+        - [json PlacePoison {"verb":"PlacePoison"}]
+    - for each player, first player first:
+      - the acting player finds one enemy titled "Old Fat Spider" in the encounter deck and puts it into play engaged with them (it is not revealed)
+    - shuffle the encounter deck
+    - cards are discarded from the top of the encounter deck until a location is discarded, or the deck is empty; that card becomes the picked card
+    - the picked card goes to the staging area (it is not revealed)
+
+503004:B:1 (back): Characters get –1 hit point for each poison token on them.
+  503004:constant:1: Constant (record also names 503004:A:1)
+    (no instructions: the record only names the printed line, and the engine runs no step for it)
+
+503004:B:2 (back): Forced: After a character defends against or attacks a Spider enemy, place 1 poison token on that character.
+  503004:forced:1: Forced after a character is declared as a defender (heard about character (any player controls))
+    only if the event's other card is a Spider enemy (any player controls)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json PlacePoison {"verb":"PlacePoison","target":"subject"}]
+  503004:forced:2: Forced after a character is declared as an attacker (heard about character (any player controls))
+    only if the event's other card is a Spider enemy (any player controls)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json PlacePoison {"verb":"PlacePoison","target":"subject"}]
+
+503004:B:3 (back): Resolution: Replace each poison token on a character with a damage token. If there is at least 8 Per Player progress on this stage, earn The Web-cutter. If there are fewer than 1 Per Player enemies in play, earn The Stinging Fly.
+  503004:resolution:1: Resolution
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json ReplacePoisonWithDamage {"verb":"ReplacePoisonWithDamage"}]
+    - [json EarnBoon {"verb":"EarnBoon","code":"503016","when":{"kind":"stageProgress","min":8,"perStartedPlayer":true}}]
+    - [json EarnBoon {"verb":"EarnBoon","code":"503015","when":{"kind":"not","condition":{"kind":"count","pick":{"type":"enemy","control":"any","staging":true},"min":1,"perPlayer":true}}}]
+
+## 503005 Barrels out of Bond
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+503005:A:1 (front): When Revealed: Each player distributes 13 barrel tokens among player cards they control (you may use progress tokens as barrel tokens). Discard each non-Baggins hero that does not have 2 barrel tokens on itself. Discard each ally and player attachment that does not have 1 barrel token on itself. If all characters remaining in play are unique, earn Drowner of Friends. If all attachments remaining in play are non-restricted, earn Barrel-rider. Flip this card over.
+  503005:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - [json DistributeBarrels {"verb":"DistributeBarrels","amount":13}]
+    - for each card (any player controls) or in the staging area or the active location [also {"hobbit":"needsBarrels"}]:
+      - discard the picked card
+    - [json EarnBoon {"verb":"EarnBoon","code":"503017","when":{"kind":"hobbit","is":"allUnique"}}]
+    - [json EarnBoon {"verb":"EarnBoon","code":"503018","when":{"kind":"hobbit","is":"allUnrestricted"}}]
+    - this card flips over: it shows side B in the staging area (no progress, no longer the current quest) and the When Revealed effects of side B resolve in the first player's name
+
+503005:B:1 (back): When Revealed: Remove the Adventure objective and all barrel tokens from the game. Reveal Smaug the Wealthy.
+  503005:whenRevealed:2: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the card in play with code 503024 is removed from the game, wherever it is (in the staging area or attached)
+    - [json ClearBarrels {"verb":"ClearBarrels"}]
+    - [json RevealByCode {"verb":"RevealByCode","code":"503057"}]
+
+503005:B:2 (back): Resolution: If there is at least 1 resource on Smaug the Wealthy, earn Thror's Golden Cup. If there are at least 4 resources on Smaug the Wealthy, also earn The Arkenstone. Remove Smaug the Wealthy from the game and advance to the next stage.
+  503005:resolution:1: Resolution
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose objective (any player controls) named "Smaug the Wealthy"
+    - [json EarnBoon {"verb":"EarnBoon","code":"503019","when":{"kind":"not","condition":{"kind":"less","left":{"stat":"resources","of":"picked"},"right":1}}}]
+    - [json EarnBoon {"verb":"EarnBoon","code":"503020","when":{"kind":"not","condition":{"kind":"less","left":{"stat":"resources","of":"picked"},"right":4}}}]
+    - the card in play with code 503057 is removed from the game, wherever it is (in the staging area or attached)
+    - advance to the next quest stage
+
+## 503006 The Battle of the Five Armies
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+503006:A:1 (front): When Revealed: Discard all resource tokens from characters in play. Add to the staging area Bolg and any Stage 3 enemies that were added to the Stage 6 pile. Set the Stage 6 objectives aside. Each player searches the Stage 6 pile for 2 different Army enemies and engages them. Shuffle the non-unique cards from the Stage 3 and Stage 6 piles together to form the encounter deck. Flip this card over and begin a new round.
+  503006:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each character (any player controls):
+      - all the resources come off the resource pool of the picked card (discarded, not spent)
+    - [json MoveFromStagePile {"verb":"MoveFromStagePile","stage":6,"to":"staging","code":"503068"}]
+    - [json MoveFromStagePile {"verb":"MoveFromStagePile","stage":6,"to":"staging","type":"enemy","trait":"Stage 3"}]
+    - [json MoveFromStagePile {"verb":"MoveFromStagePile","stage":6,"to":"setAside","type":"objective"}]
+    - for each player, first player first:
+      - [json SearchStagePile {"verb":"SearchStagePile","stage":6,"count":2,"trait":"Army","type":"enemy"}]
+    - [json BuildFinalDeck {"verb":"BuildFinalDeck"}]
+    - this card flips over: it shows side B in the staging area (no progress, no longer the current quest) and the When Revealed effects of side B resolve in the first player's name
+
+503006:B:1 (back): Skip the quest and travel phase. Bolg is immune to player card effects and cannot leave the staging area (except by being destroyed).
+  503006:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the table: stat skipQuestPhase 1, while this card is in play
+    - the table: stat skipTravel 1, while this card is in play
+    - each enemy (any player controls) named "Bolg": stat immuneToPlayerCards 1, while this card is in play
+    - each enemy (any player controls) named "Bolg": stat cannotLeaveStaging (nothing moves it out of the staging area: not an engagement, a return, a discard or an effect) 1, while this card is in play
+
+503006:B:2 (back): Forced: At the end of the round, each player must either raise their threat by 5, or discard a hero they control.
+  503006:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "threat":
+          - raise threat by 5 (the acting player)
+        * option "hero" (only if there is a hero (you control) to choose):
+          - choose hero (you control)
+          - discard the picked card
+
+503006:B:3 (back): When Bolg is destroyed, the players win the game. If B is 10 or more, each player earns the right to be able to put Master Burglar in play during the setup of future scenarios.
+  503006:triggered:1: Triggered (mandatory, not printed as Forced) after an enemy is destroyed (heard about enemy (any player controls) named "Bolg")
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players win the game
+
+## 503007 Bilbo Baggins
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503007:A:1 (front): Cannot gain resources from player card effects. The first player gains control of Bilbo Baggins and can trigger Action and Response effects on cards in the boons area.
+  503007:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat noPlayerCardResources (the hero gains no resources from a player card's effect; the resource phase still collects) 1, while this card is in play
+    - this card is controlled by the first player while this holds
+
+503007:A:2 (front): Action: Spend 1 Baggins resource. Then, each player may draw 1 card.
+  503007:action:1: Action (cost: pay 1 baggins resource(s))
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "draw":
+          - the acting player draws 1 card(s)
+        * option "skip":
+
+503007:A:3 (front): If Bilbo Baggins leaves play, the players lose the game.
+  503007:triggered:1: Triggered (mandatory, not printed as Forced) after a card leaves play (heard about this card)
+    - the players lose the game
+
+## 503008 Lucky Number
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503008:A:1 (front): Action: Add Lucky Number to the victory display to choose a character controlled by each player. Give those characters +2 Willpower, +2 Attack, and +2 Defense until the end of the round.
+  503008:action:1: Action (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
+    - for each player, first player first:
+      - choose character (you control)
+      - the picked card: stat willpower 2, until the end of the round
+      - the picked card: stat attack 2, until the end of the round
+      - the picked card: stat defense 2, until the end of the round
+
+## 503009 No Bag Went Over Me
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503009:A:1 (front): Action: Add No Bag Went Over Me to the victory display to reduce each player's threat by 3.
+  503009:action:1: Action (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
+    - lower threat by 3 (each player)
+
+## 503010 Sting
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503010:A:1 (front): Action: Add Sting to the victory display. Each player may choose an enemy in play and deal 2 damage to it.
+  503010:action:1: Action (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "damage" (only if there is a enemy (any player controls) or in the staging area to choose):
+          - choose enemy (any player controls) or in the staging area
+          - deal 2 damage to the picked card
+        * option "skip":
+
+## 503011 Bilbo's Magic Ring
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503011:A:1 (front): Bilbo's Magic Ring enters play with 1 Per Player resources on it.
+  503011:triggered:1: Triggered (mandatory, not printed as Forced) after a card enters play (heard about this card)
+    - add the number of players resources to this card
+
+503011:A:2 (front): Response: Discard 1 resource token from Bilbo's Magic Ring to cancel up to 3 damage just dealt to Bilbo Baggins.
+  503011:response:1: Response on the event damageDealt (heard about hero (any player controls) named "Bilbo Baggins"; cost: pay 1 resource(s) from this card's pool)
+    - cancel up to 3 point(s) of the damage just dealt
+
+## 503012 He that Walks Unseen
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503012:A:1 (front): Action: Add He that Walks Unseen to the victory display to choose a non-unique enemy engaged with a player. That enemy cannot attack that player this phase. If there are 3 or more players, choose up to 2 non-unique enemies instead (they can be engaged with different players).
+  503012:action:1: Action (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if not (the number of player (any player controls) is at least 3): for each non-unique enemy (any player controls) (up to 1 chosen):
+      - the acting player picks an enemy engaged with them; it cannot attack them until the end of the phase [also {"target":"picked"}]
+    - then, if the number of player (any player controls) is at least 3 (checked when this step runs, after the steps above; not tied to whether they did anything): for each non-unique enemy (any player controls) (up to 2 chosen):
+      - the acting player picks an enemy engaged with them; it cannot attack them until the end of the phase [also {"target":"picked"}]
+
+## 503013 Guest of Eagles
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503013:A:1 (front): Action: If the main quest is The Battle of the Five Armies, add Guest of Eagles to the victory display to reveal the set-aside Great Eagles. Shuffle the encounter deck.
+  503013:action:1: Action (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
+    only if the quest stage 503006 is the current quest stage
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json RevealByCode {"verb":"RevealByCode","code":"503063"}]
+    - shuffle the encounter deck
+
+## 503014 Friend of Bears
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503014:A:1 (front): Action: If the main quest is The Battle of the Five Armies, add Friend of Bears to the victory display to reveal the set-aside Beorn or Giant-sized Wrath. If there are 3 or more players, you may reveal both.
+  503014:action:1: Action (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
+    only if the quest stage 503006 is the current quest stage
+    - the acting player chooses one of:
+      * option "503061":
+        - [json RevealByCode {"verb":"RevealByCode","code":"503061"}]
+      * option "503062":
+        - [json RevealByCode {"verb":"RevealByCode","code":"503062"}]
+      * option "both" (only if the number of player (any player controls) is at least 3):
+        - [json RevealByCode {"verb":"RevealByCode","code":"503061"}]
+        - [json RevealByCode {"verb":"RevealByCode","code":"503062"}]
+
+## 503015 The Stinging Fly
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503015:A:1 (front): Action: Add The Stinging Fly to the victory display. Each player may ready a character they control.
+  503015:action:1: Action (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "ready" (only if there is a exhausted character (you control) to choose):
+          - choose exhausted character (you control)
+          - ready the picked card
+        * option "skip":
+
+## 503016 The Web-cutter
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503016:A:1 (front): Action: Add The Web-cutter to the victory display. Each player may return up to 5 cards from their discard pile to their deck. Each player may search their deck for a card, add it to their hand, and shuffle their deck.
+  503016:action:1: Action (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
+    - for each player, first player first:
+      - for each card (you control) in the discard pile (up to 5 chosen):
+        - the picked card goes into its owner's deck, which is shuffled (a card leaving play this way leaves play)
+      - choose card (you control) in the deck
+      - move the picked card to hand
+      - shuffle the acting player's deck
+
+## 503017 Drowner of Friends
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503017:A:1 (front): Action: Add Drowner of Friends to the victory display. Each player may put an ally from their discard pile into play.
+  503017:action:1: Action (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "return" (only if there is a ally (you control) in the discard pile to choose):
+          - choose ally (you control) in the discard pile
+          - the picked card is put into play from wherever it is out of play (hand, discard pile, deck): it is not played, so no cost is paid and no play restriction applies, and a unique card with a copy in play stays where it is; a hero goes among its controller's heroes, any other card into the play area, ready, under the acting player's control
+        * option "skip":
+
+## 503018 Barrel-rider
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503018:A:1 (front): Action: If the main quest is The Battle of the Five Armies, add Barrel-rider to the victory display to reveal the set-aside Men of the Lake.
+  503018:action:1: Action (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
+    only if the quest stage 503006 is the current quest stage
+    - [json RevealByCode {"verb":"RevealByCode","code":"503058"}]
+
+## 503019 Thror's Golden Cup
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503019:A:1 (front): Action: Add Thror's Golden Cup to the victory display. Each player adds 2 resources to the pool of a hero they control.
+  503019:action:1: Action (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
+    - for each player, first player first:
+      - choose hero (you control)
+      - add 2 resources to the picked card
+
+## 503020 The Arkenstone
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503020:A:1 (front): Action: If the main quest is The Battle of the Five Armies, add The Arkenstone to the victory display to reveal the set-aside Dwarves of Dáin or Elves of Mirkwood. If there are 3 or more players, you may reveal both.
+  503020:action:1: Action (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
+    only if the quest stage 503006 is the current quest stage
+    - the acting player chooses one of:
+      * option "503060":
+        - [json RevealByCode {"verb":"RevealByCode","code":"503060"}]
+      * option "503059":
+        - [json RevealByCode {"verb":"RevealByCode","code":"503059"}]
+      * option "both" (only if the number of player (any player controls) is at least 3):
+        - [json RevealByCode {"verb":"RevealByCode","code":"503060"}]
+        - [json RevealByCode {"verb":"RevealByCode","code":"503059"}]
+
+## 503021 Without a Hat
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503021:A:1 (front): Players cannot play attachments.
+  503021:constant:1: Constant
+    - no player can play a card (you control) of card type attachment from their hand (a card put into play is not played, rr.play-and-put-into-play)
+
+503021:A:2 (front): Forced: At the end of the first round, remove Without a Hat from the game.
+  503021:forced:1: Forced at the end of the round
+    only if it is round 1 of the game
+    - this card is removed from the game
+
+## 503022 Two by Two
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503022:A:1 (front): Each player cannot play or put into play more than 2 cards during each planning phase.
+  503022:constant:1: Constant
+    only if it is the Planning phase
+    - (constant) a player who has played 2 card(s) in the phase may play no more; a card put into play is not played
+
+## 503023 Longing for Home
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503023:A:1 (front): Forced: After Longing for Home enters your hand or discard pile, attach it to the hero you control with the highest Willpower.
+  503023:forced:2: Forced on the event discardedFromHand (heard about this card)
+    (no instructions: the record only names the printed line, and the engine runs no step for it)
+
+503023:A:2 (front): While attached to a hero, counts as a Condition attachment with the text: "Attached hero gets –2 Willpower. Forced: After a Title boon is earned, shuffle Longing for Home into your deck."
+  503023:constant:2: Constant
+    only if this card is attached to a card
+    - its host: stat willpower -2, while this card is in play
+  503023:forced:1: Forced on the event titleBoonEarned
+    only if this card is attached to a card
+    - this card goes into its owner's deck, which is shuffled (a card leaving play this way leaves play)
+
+## 503024 We Must Away
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503024:A:1 (front): When Revealed: Return all Stage X cards that are in the encounter deck, discard pile, set aside, or in play to the Stage X pile, where X is the stage number of the main quest. Take the Stage X+1 pile, set the unique cards from that pile aside, and shuffle the non-unique cards from that pile into the encounter deck. Advance to the next stage.
+  503024:whenRevealed:1: When revealed
+    only if this card shows side A
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json AdvanceStageFromPile {"verb":"AdvanceStageFromPile"}]
+    - advance to the next quest stage
+
+503024:A:2 (front): Forced: At the end of the round, flip this card over.
+  503024:forced:1: Forced at the end of the round
+    only if this card shows side A
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - this card flips over: it shows side B in the staging area (no progress, no longer the current quest) and the When Revealed effects of side B resolve in the first player's name
+
+503024:B:1 (back): Shadow cards are immune to player card effects.
+  503024:constant:1: Constant
+    only if this card shows side B
+    - the table: stat shadowCardsImmune (a player card effect cannot choose an enemy for the shadow card it holds or discard that shadow card; a Cancel of the shadow effect still works) 1, while this card is in play
+
+503024:B:2 (back): When Revealed: Reveal the set-aside Plight objective.
+  503024:whenRevealed:2: When revealed
+    only if this card shows side B
+    - the set-aside card with the Trait Plight is revealed by the actor as an encounter card (its Doomed, When Revealed effects, Surge and the effects that hear a reveal resolve) and so added to the staging area; with none set aside nothing happens
+
+503024:B:3 (back): Forced: At the end of the round, trigger all Resolution effects in play. Flip this card over.
+  503024:forced:2: Forced at the end of the round
+    only if this card shows side B
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json TriggerResolution {"verb":"TriggerResolution","scope":"inPlay"}]
+    - [json FlipToFront {"verb":"FlipToFront"}]
+
+## 503025 Terms
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+503025:A:1 (front): B is the number of boons in the boons area.
+  503025:forced:4: Forced when a phase begins
+    only if it is the Refresh phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each exhausted card (any player controls) or in the staging area or the active location [also {"hobbit":"inBoons"}]:
+      - ready the picked card
+  503025:constant:1: Constant
+    (no instructions: the record only names the printed line, and the engine runs no step for it)
+
+503025:A:2 (front): If the encounter deck is empty during the combat phase, reshuffle the discard pile into the encounter deck.
+  503025:constant:2: Constant
+    (no instructions: the record only names the printed line, and the engine runs no step for it)
+
+503025:A:3 (front): If no eligible card is found for a Guarded (X) player card, discard that Guarded (X) card from play.
+  503025:constant:3: Constant
+    (no instructions: the record only names the printed line, and the engine runs no step for it)
+
+## 503026 Troll Sacks
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503026:A:1 (front): When Revealed: Add Tom, Bert, and William to the staging area.
+  503026:whenRevealed:1: When revealed
+    - one set-aside card with code 503027 joins the staging area (it is not revealed)
+
+503026:A:2 (front): Resolution: If Tom, Bert, and William is in play, deal 1 damage to each character in play.
+  503026:resolution:1: Resolution
+    only if the card with code 503027 is in play
+    - deal 1 damage to each character (any player controls)
+
+## 503027 Tom, Bert, and William
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503027:A:1 (front): X is 5 plus 4 Per Player. Cannot have attachments and cannot leave the staging area (except by being destroyed). Considered to be engaged with each player.
+  503027:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat hitPoints the number of players x 4 + 5, while this card is in play
+    - this card: stat cannotHaveAttachments 1, while this card is in play
+    - this card: stat cannotLeaveStaging (nothing moves it out of the staging area: not an engagement, a return, a discard or an effect) 1, while this card is in play
+    - this card: stat engagedWithAll (it stays in the staging area but is considered engaged with each player: it attacks each of them in turn in the combat phase, dealt a shadow card for each attack, and none engages it) 1, while this card is in play
+    - this card: stat cannotBeEngaged (no player engages it: not optionally, not by an engagement check, not by an effect) 1, while this card is in play
+    - this card: stat attackableByAny (any character may be declared as an attacker against it) 1, while this card is in play
+
+503027:A:2 (front): Excess damage dealt by Tom, Bert, and William must be dealt to other characters you control.
+  503027:constant:2: Constant
+    - this card: stat excessToDamage (for each point of damage its attack deals beyond the hit points the character had left, the defending player assigns 1 damage to another character he controls once the attack ends) 1, while this card is in play
+
+## 503028 Muck Adder
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503028:A:1 (front): While Muck Adder is engaged with a player, it cannot be removed from play by We Must Away.
+  503028:constant:1: Constant
+    (no instructions: the record only names the printed line, and the engine runs no step for it)
+
+503028:A:2 (front): Forced: After Muck Adder damages a character, deal 2 additional damage to that character.
+  503028:forced:1: Forced on the event attackDamagedCharacter (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - deal 2 damage to the event's other card
+
+## 503029 Hoarwell River
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503029:A:1 (front): While Hoarwell River is in the staging area, each enemy gets +1 Attack.
+  503029:constant:1: Constant
+    only if this card is in the staging area
+    - every enemy in play, staged or engaged, now and entering later while the effect lasts: stat attack 1, while this card is in play
+
+503029:A:2 (front): Travel: The first player must exhaust a hero they control.
+  503029:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when the line's choose step finds fewer cards than it must exhaust
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose ready hero (any player controls) controlled by the first player
+    - exhaust the picked card
+
+503029:A:3 (front): Resolution: If Hoarwell River is in the staging area, raise each player's threat by 2.
+  503029:resolution:1: Resolution
+    only if this card is in the staging area
+    - raise threat by 2 (each player)
+
+503029:A:4 (shadow): Shadow: Attacking enemy gets +1 Attack.
+  503029:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack 1, until the end of the attack
+
+## 503030 Lone-lands
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503030:A:1 (front): Response: When Lone-lands is explored, add 1 resource to Bilbo Baggins' pool.
+  503030:response:1: Response on the event locationExplored (heard about this card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose hero (any player controls) named "Bilbo Baggins"
+    - add 1 resources to the picked card
+
+503030:A:2 (front): Resolution: If Lone-lands is in the staging area, discard 1 resource from Bilbo Baggins' pool.
+  503030:resolution:1: Resolution
+    only if this card is in the staging area
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose hero (any player controls) named "Bilbo Baggins"
+    - 1 resource(s) come off the resource pool of the picked card (discarded, not spent)
+
+## 503031 No Campfire
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503031:A:1: Doomed 1.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+503031:A:2 (front): When Revealed: The first player must choose: either increase your threat by 4, or distribute 4 damage among characters you control.
+  503031:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    - the first player chooses one of:
+      * option "threat":
+        - raise threat by 4 (the first player)
+      * option "damage":
+        - the acting player assigns 4 damage among the character (any player controls) controlled by the first player, one at a time
+
+503031:A:3 (shadow): Shadow: Raise your threat by 1.
+  503031:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - raise threat by 1 (the acting player)
+
+## 503032 Mince Them Fine
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503032:A:1 (front): When Revealed: Each player that controls 2 or more allies must discard one of them from play. If no characters are discarded in this way, reveal an encounter card.
+  503032:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - if the number of ally (you control) is at least 2: choose ally (you control)
+      - then, if the number of ally (you control) is at least 2 (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card
+    - then, if the running effect has discarded no card (with DiscardEach) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player reveals an encounter card
+
+503032:A:2 (shadow): Shadow: Discard an attachment you control.
+  503032:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose attachment (you control)
+    - discard the picked card
+
+## 503033 Roaring Pines
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503033:A:1 (front): Forced: At the end of the staging step, each player chooses: either choose and discard 2 cards from your hand, or reveal an encounter card. If B is 4 or more, one of the players must choose both.
+  503033:forced:1: Forced on the event stagingStepEnds
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if [json condition {"kind":"hobbit","is":"boonsAtLeast","min":4}]: choose player (any player controls) chosen by the first player
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "discard" (only if [json condition {"kind":"hobbit","is":"mayChoose"}]):
+          - if the actor has a card in hand: discard 2 cards from hand
+        * option "reveal" (only if [json condition {"kind":"hobbit","is":"mayChoose"}]):
+          - the acting player reveals an encounter card
+        * option "both" (only if [json condition {"kind":"hobbit","is":"mustBoth"}]):
+          - discard 2 cards from hand
+          - the acting player reveals an encounter card
+
+## 503041 Riddles in the Dark
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503041:A:1 (front): Planning Action: Add the top card of the Riddle Deck to the victory display. Each player must independently attempt to spell the title of that card by exhausting characters and attachments they control and selecting letters from their titles. For each letter a player lacks, they raise their threat by 1.
+  503041:action:1: Action
+    only if all of: (it is the Planning phase) and ([json condition {"kind":"hobbit","is":"riddleCards"}])
+    who acts: any player may trigger it; the acting player is the one who does
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json RevealRiddle {"verb":"RevealRiddle"}]
+    - for each player, first player first:
+      - for each ready character (you control) (up to 99 chosen):
+        - exhaust the picked card
+        - [json NoteRiddled {"verb":"NoteRiddled"}]
+      - for each ready attachment (you control) (up to 99 chosen):
+        - exhaust the picked card
+        - [json NoteRiddled {"verb":"NoteRiddled"}]
+      - [json ScoreRiddle {"verb":"ScoreRiddle"}]
+
+503041:A:2 (front): See page 5 of the rules for examples on how to resolve this effect.
+  503041:constant:1: Constant
+    (no instructions: the record only names the printed line, and the engine runs no step for it)
+
+## 503042 Treetops
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503042:A:1 (front): Immune to player card effects. X is 4 Per Player.
+  (the keyword part is owned by the card's keywords; the records cover: X is 4 Per Player.)
+  503042:constant:1: Constant
+    - this card: stat questPoints the number of players x 4, while this card is in play
+
+503042:A:2 (front): Response: When Treetops is explored, earn Guest of Eagles.
+  503042:response:1: Response on the event locationExplored (heard about this card)
+    - [json EarnBoon {"verb":"EarnBoon","code":"503013"}]
+
+## 503043 Battle Warg
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503043:A:1 (front): Forced: After Battle Warg engages you, either remove 2 progress from the main quest, or it makes an immediate attack. If B is 4 or more, do both.
+  503043:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+    who acts: the acting player is the player the enemy engaged
+    - the acting player chooses one of:
+      * option "progress" (only if not ([json condition {"kind":"hobbit","is":"boonsAtLeast","min":4}])):
+        - remove 2 progress from the main quest (all of it when it holds less)
+      * option "attack" (only if not ([json condition {"kind":"hobbit","is":"boonsAtLeast","min":4}])):
+        - this enemy attacks the player it is engaged with now (the acting player when it attacks from the staging area), dealt a new shadow card after its old ones are discarded
+      * option "both" (only if [json condition {"kind":"hobbit","is":"boonsAtLeast","min":4}]):
+        - remove 2 progress from the main quest (all of it when it holds less)
+        - this enemy attacks the player it is engaged with now (the acting player when it attacks from the staging area), dealt a new shadow card after its old ones are discarded
+
+503043:A:2 (shadow): Shadow: Deal 1 damage to the defending character.
+  503043:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - deal 1 damage to the defender
+
+## 503044 Mountain Warg
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503044:A:1 (front): Forced: If Mountain Warg is dealt a shadow card with no effect, either return it to the staging area after it attacks, or it gets +B Attack for that attack.
+  503044:forced:1: Forced on the event shadowsResolved (heard about this card)
+    only if the enemy held a shadow card with no shadow effect (read when the attack ends, as the card the event is about; X is how many such cards it held)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player chooses one of:
+      * option "staging":
+        - when the attack in progress ends:
+          - return the attacking enemy (the card whose shadow this is the attacker of) to the staging area
+      * option "attack":
+        - this card: stat attack [json amount {"hobbitBoons":true}] (read once, when this step resolves: it does not follow the stat afterwards), until the end of the attack
+
+## 503045 Angry Warg
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503045:A:1 (front): If there is an active location, Angry Warg gets +1 Attack.
+  503045:constant:1: Constant
+    only if the number of location (any player controls) that is the active location is at least 1
+    - this card: stat attack 1, while this card is in play
+
+503045:A:2 (front): Forced: When Angry Warg attacks you, declare the character you control with the most damage as the defender (even if it is exhausted).
+  503045:forced:1: Forced when this enemy attacks, before the defender is declared
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attack in progress must be defended by the character the defending player controls with the most damage (one of those tied), exhausted or not, and cannot be left undefended while a character can defend
+
+503045:A:3 (shadow): Shadow: Attacking enemy gets +1 Attack.
+  503045:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack 1, until the end of the attack
+
+## 503046 Goblin Driver
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503046:A:1 (front): When Revealed: The first player must either exhaust a character they control, or remove 1 progress from the main quest.
+  503046:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    - the first player chooses one of:
+      * option "exhaust" (only if there is a ready character (any player controls) controlled by the first player to choose):
+        - choose ready character (any player controls) controlled by the first player
+        - exhaust the picked card
+      * option "progress":
+        - remove 1 progress from the main quest (all of it when it holds less)
+
+503046:A:2 (shadow): Shadow: Exhaust a character you control.
+  503046:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose ready character (you control)
+    - exhaust the picked card
+
+## 503047 Lower Gate Sentries
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503047:A:1 (front): Action: The first player may exhaust Bilbo's Magic Ring and spend 1 Baggins resource to give Lower Gate Sentries's –2 Threat and –2 Attack until the end of the round.
+  503047:action:1: Action (cost: exhaust the card in play with code 503011 that the acting player controls)
+    only if all of: (the actor holds the first player token) and (the acting player's heroes with a Baggins icon hold at least 1 resources in all)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player spends 1 resources from the pools of his heroes with a Baggins icon (nothing is spent when they hold fewer)
+    - this card: stat threat -2, until the end of the round
+    - this card: stat attack -2, until the end of the round
+
+## 503048 Swarming Goblins
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503048:A:1 (front): Forced: At the beginning of the combat phase, Swarming Goblins makes an immediate attack. If B is 4 or more, it makes a second immediate attack after the first one.
+  503048:forced:1: Forced when a phase begins
+    only if it is the Combat phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this enemy attacks the player it is engaged with now (the acting player when it attacks from the staging area), dealt a new shadow card after its old ones are discarded
+    - then, if [json condition {"kind":"hobbit","is":"boonsAtLeast","min":4}] (checked when this step runs, after the steps above; not tied to whether they did anything): this enemy attacks the player it is engaged with now (the acting player when it attacks from the staging area), dealt a new shadow card after its old ones are discarded
+
+503048:A:2 (shadow): Shadow: Engage Swarming Goblins and deal it a shadow card.
+  503048:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the shadow card this is, an enemy, leaves its attacker and engages the player the attack is against; it enters play there
+    - then, if this card is engaged with a player (that player is who "you" means in this record) (checked when this step runs, after the steps above; not tied to whether they did anything): this card is dealt a shadow card
+
+## 503049 Spider-venom
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503049:A:1 (front): Action: Spend 2 resources to discard 1 poison token from a character.
+  503049:action:1: Action (cost: pay 2 resource(s))
+    who acts: any player may trigger it; the acting player is the one who does
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose character (any player controls) [also {"hobbit":"poisoned"}]
+    - [json RemovePoison {"verb":"RemovePoison","amount":1}]
+
+503049:A:2 (front): Action: Spend 1 Baggins resource to discard up to 2 poison tokens from a character.
+  503049:action:2: Action (cost: pay 1 baggins resource(s))
+    who acts: any player may trigger it; the acting player is the one who does
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose character (any player controls) [also {"hobbit":"poisoned"}]
+    - [json RemovePoison {"verb":"RemovePoison","amount":2}]
+
+503049:A:3 (front): Resolution: Each player raises their threat by 2 for each enemy they are engaged with.
+  503049:resolution:1: Resolution
+    - for each player, first player first:
+      - raise threat by the number of enemy (any player controls) engaged with you x 2 (the acting player)
+
+## 503050 Old Fat Spider
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503050:A:1 (front): If He that Walks Unseen is in play, Old Fat Spider gets +2 Attack.
+  503050:constant:1: Constant
+    only if the card with code 503012 is in play
+    - this card: stat attack 2, while this card is in play
+
+503050:A:2 (front): Only characters with at least 1 poison token can be declared as defenders against Old Fat Spider.
+  503050:constant:2: Constant
+    (no instructions: the record only names the printed line, and the engine runs no step for it)
+
+## 503051 Lazy Lob
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503051:A:1 (front): When Revealed: The first player chooses a questing character and places 1 poison token on it. If B is 6 or more, the first player distributes 2 additional poison tokens among any characters in play.
+  503051:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose character (any player controls) committed to the quest, chosen by the first player
+    - [json PlacePoison {"verb":"PlacePoison"}]
+    - then, if [json condition {"kind":"hobbit","is":"boonsAtLeast","min":6}] (checked when this step runs, after the steps above; not tied to whether they did anything): choose character (any player controls) chosen by the first player
+    - [json PlacePoison {"verb":"PlacePoison","when":{"kind":"hobbit","is":"boonsAtLeast","min":6}}]
+    - then, if [json condition {"kind":"hobbit","is":"boonsAtLeast","min":6}] (checked when this step runs, after the steps above; not tied to whether they did anything): choose character (any player controls) chosen by the first player
+    - [json PlacePoison {"verb":"PlacePoison","when":{"kind":"hobbit","is":"boonsAtLeast","min":6}}]
+
+503051:A:2 (shadow): Shadow: Place 1 poison token on the defending character.
+  503051:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - [json PlacePoison {"verb":"PlacePoison","target":"defender"}]
+
+## 503052 Crazy Cob
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503052:A:1 (front): When Revealed: If the players control any ready characters, Crazy Cob makes an immediate attack. The ready character with the most poison tokens must be declared as the defender and exhausted.
+  503052:whenRevealed:1: When revealed
+    only if the number of ready character (any player controls) is at least 1
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose ready character (any player controls) chosen by the first player [also {"hobbit":"mostPoisoned"}]
+    - [json AttackPickedCharacter {"verb":"AttackPickedCharacter"}]
+
+## 503053 Dark Dense Cobwebs
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503053:A:1 (front): While Dark Dense Cobwebs is in the staging area, players cannot exhaust attachments.
+  503053:constant:1: Constant
+    only if this card is in the staging area
+    - each attachment (any player controls): stat cannotExhaust 1, while this card is in play
+
+503053:A:2 (front): While Dark Dense Cobwebs is in the staging area and B is 6 or more, treat the text box of each player card attachment in play as blank (except for Traits).
+  503053:constant:2: Constant
+    only if all of: (this card is in the staging area) and ([json condition {"kind":"hobbit","is":"boonsAtLeast","min":6}])
+    - each attachment (any player controls): stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, while this card is in play
+
+503053:A:3 (front): Resolution: Each player discards an attachment they control.
+  503053:resolution:1: Resolution
+    - for each player, first player first:
+      - choose attachment (you control)
+      - discard the picked card
+
+## 503054 Enchanted Stream
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503054:A:1 (front): While Enchanted Stream is in the staging area, players cannot draw cards from player card effects.
+  503054:constant:1: Constant
+    only if this card is in the staging area
+    - the table: stat cannotDrawByPlayerCard (a player card's effect draws no cards; the draw phase still draws) 1, while this card is in play
+
+503054:A:2 (front): While Enchanted Stream is in the staging area and B is 6 or more, players skip the draw cards step during the resource phase.
+  503054:constant:2: Constant
+    only if all of: (this card is in the staging area) and ([json condition {"kind":"hobbit","is":"boonsAtLeast","min":6}])
+    - the table: stat skipDraw (no player draws in the draw cards step of the resource phase, extra draws included; a card effect that draws still works) 1, while this card is in play
+
+503054:A:3 (front): Resolution: Each player discards a random card from their hand.
+  503054:resolution:1: Resolution
+    - each player discards 1 random card(s) from hand
+
+## 503055 Merrymaking Elves
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503055:A:1 (front): When Revealed: Each player counts the number of cards in their hand, shuffles their hand into their deck, and draws that many cards minus 1. If this is the first time Merrymaking Elves has been revealed this phase, shuffle it into the encounter deck and reveal an encounter card.
+  503055:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json NoteMerrymaking {"verb":"NoteMerrymaking"}]
+    - for each player, first player first:
+      - the acting player's hand (but this card) is shuffled into their deck; the effect's X becomes how many cards that was
+      - the acting player draws X - 1 card(s)
+    - then, if [json condition {"kind":"hobbit","is":"firstMerry"}] (checked when this step runs, after the steps above; not tied to whether they did anything): this card is shuffled into the encounter deck
+    - then, if [json condition {"kind":"hobbit","is":"firstMerry"}] (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player reveals an encounter card
+
+## 503056 Caught in Webs
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503056:A:1 (front): When Revealed: The first player chooses a hero. Remove that hero from the quest and place 1 poison token on it. If no hero was removed from the quest this way, this card gains surge.
+  503056:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose hero (any player controls) chosen by the first player
+    - then, if not (the picked card is a hero (any player controls) committed to the quest) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
+    - the last picked character is removed from the quest (it stays exhausted)
+    - [json PlacePoison {"verb":"PlacePoison"}]
+
+## 503057 Smaug the Wealthy
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503057:A:1 (front): When Revealed: The first player must exhaust a Title boon and choose a player. That player names a card type, shuffles their deck, and discards the top card. If that card has the named type, place 1 resource here. If it doesn't, that player either deals 1 damage to Bilbo Baggins or triggers doomed 1. Repeat this effect until there are no ready Title boons. Trigger the Resolution effect on the main quest.
+  503057:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - repeat the number of ready Title card (any player controls) or in the staging area or the active location [also {"hobbit":"inBoons"}] times:
+      - choose ready Title card (any player controls) or in the staging area or the active location, chosen by the first player [also {"hobbit":"inBoons"}]
+      - exhaust the picked card
+      - choose player (any player controls) chosen by the first player
+      - the effect goes on with the picked player as the acting player
+      - [json NameCardType {"verb":"NameCardType"}]
+      - shuffle the acting player's deck
+      - [json DiscardTopMatching {"verb":"DiscardTopMatching"}]
+      - then, if [json condition {"kind":"hobbit","is":"typeMatched"}] (checked when this step runs, after the steps above; not tied to whether they did anything): add 1 resources to this card
+      - the acting player chooses one of:
+        * option "matched" (only if [json condition {"kind":"hobbit","is":"typeMatched"}]):
+        * option "damage" (only if not ([json condition {"kind":"hobbit","is":"typeMatched"}])):
+          - choose hero (any player controls) named "Bilbo Baggins"
+          - deal 1 damage to the picked card
+        * option "doomed" (only if not ([json condition {"kind":"hobbit","is":"typeMatched"}])):
+          - each player raises their threat by 1 from the doomed keyword this card gains (doomedRaised is announced for each)
+    - [json TriggerResolution {"verb":"TriggerResolution","scope":"mainQuest"}]
+
+## 503058 Men of the Lake
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503058:A:1: Ranged. Sentinel.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+503058:A:2 (front): Other Dale and Esgaroth characters get +1 Attack and +1 Defense.
+  503058:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each Esgaroth character (any player controls) other than this card: stat attack 1, while this card is in play
+    - each Esgaroth character (any player controls) other than this card: stat defense 1, while this card is in play
+    - each Dale character (any player controls) other than this card: stat attack 1, while this card is in play
+    - each Dale character (any player controls) other than this card: stat defense 1, while this card is in play
+
+503058:A:3 (front): When Revealed: The first player chooses a player to take control of Men of the Lake.
+  503058:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose player (any player controls) chosen by the first player
+    - the effect goes on with the picked player as the acting player
+    - the acting player takes control of this card (it enters play under that player, ready; a shadow card stops being its enemy's shadow card)
+
+503058:A:4 (front): Action: Ready Men of the Lake. (Limit 1 Per Player times per round.)
+  503058:action:1: Action (limit once per round for each player)
+    who acts: any player may trigger it; the acting player is the one who does
+    - ready this card
+
+## 503059 Elves of Mirkwood
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503059:A:1: Ranged.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+503059:A:2 (front): Other Silvan characters get +1 Attack and +1 Defense.
+  503059:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each Silvan character (any player controls) other than this card: stat attack 1, while this card is in play
+    - each Silvan character (any player controls) other than this card: stat defense 1, while this card is in play
+
+503059:A:3 (front): When Revealed: The first player chooses a player to take control of Elves of Mirkwood. Reduce that player's threat by 2.
+  503059:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose player (any player controls) chosen by the first player
+    - the effect goes on with the picked player as the acting player
+    - the acting player takes control of this card (it enters play under that player, ready; a shadow card stops being its enemy's shadow card)
+    - lower threat by 2 (the acting player)
+
+## 503060 Dwarves of Dáin
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503060:A:1: Sentinel.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+503060:A:2 (front): Other Dwarf characters get +1 Attack and +1 Defense.
+  503060:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each Dwarf character (any player controls) other than this card: stat attack 1, while this card is in play
+    - each Dwarf character (any player controls) other than this card: stat defense 1, while this card is in play
+
+503060:A:3 (front): When Revealed: The first player chooses a player to take control of Dwarves of Dáin. That player adds 1 resource to the pool of a hero they control.
+  503060:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose player (any player controls) chosen by the first player
+    - the effect goes on with the picked player as the acting player
+    - the acting player takes control of this card (it enters play under that player, ready; a shadow card stops being its enemy's shadow card)
+    - choose hero (you control)
+    - add 1 resources to the picked card
+
+## 503061 Beorn
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503061:A:1: Sentinel.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+503061:A:2 (front): Cannot have attachments.
+  503061:constant:1: Constant
+    - this card: stat cannotHaveAttachments 1, while this card is in play
+
+503061:A:3 (front): When Revealed: The first player chooses a player to take control of Beorn.
+  503061:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose player (any player controls) chosen by the first player
+    - the effect goes on with the picked player as the acting player
+    - the acting player takes control of this card (it enters play under that player, ready; a shadow card stops being its enemy's shadow card)
+
+## 503062 Giant-sized Wrath
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503062:A:1 (front): Action: Remove Giant-sized Wrath from the game to ready a character. Until the end of the round, that character gets +1 Attack for each damage token on it. Any player may trigger this effect.
+  503062:action:1: Action
+    who acts: any player may trigger it; the acting player is the one who does
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card is removed from the game
+    - choose character (you control)
+    - ready the picked card
+    - the picked card: stat attack damage of the picked card (read once, when this step resolves: it does not follow the stat afterwards), until the end of the round
+
+## 503063 Great Eagles
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503063:A:1 (front): Response: After Great Eagles enters play, deal 2 damage to each Army enemy. The first player chooses a player to take control of Great Eagles.
+  503063:response:1: Response after a card enters play (heard about this card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - deal 2 damage to each Army enemy (any player controls) or in the staging area
+    - choose player (any player controls) chosen by the first player
+    - the effect goes on with the picked player as the acting player
+    - the acting player takes control of this card (it enters play under that player, ready; a shadow card stops being its enemy's shadow card)
+
+## 503064 Goblins from the Mountains
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503064:A:1 (front): Forced: After Goblins from the Mountains attacks, discard a random card from your hand. If B is 10 or more, discard a second random card from your hand.
+  503064:forced:1: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player discards 1 random card(s) from hand
+    - then, if [json condition {"kind":"hobbit","is":"boonsAtLeast","min":10}] (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player discards 1 random card(s) from hand
+
+503064:A:2 (shadow): Shadow: Exhaust a character you control.
+  503064:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose ready character (you control)
+    - exhaust the picked card
+
+## 503065 Wild Wolves
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503065:A:1 (front): Forced: After Wild Wolves attacks, raise your threat by 2. If B is 10 or more, raise your threat by 4 instead.
+  503065:forced:1: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if not ([json condition {"kind":"hobbit","is":"boonsAtLeast","min":10}]): raise threat by 2 (the acting player)
+    - then, if [json condition {"kind":"hobbit","is":"boonsAtLeast","min":10}] (checked when this step runs, after the steps above; not tied to whether they did anything): raise threat by 4 (the acting player)
+
+503065:A:2 (shadow): Shadow: Discard an attachment you control.
+  503065:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose attachment (you control)
+    - discard the picked card
+
+## 503066 Stone from Above
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503066:A:1 (shadow): Shadow: Deal 1 damage to the defending character. If Bilbo Baggins does not have a copy of Stone from Above attached, exhaust him and attach Stone from Above to him. Counts as a Condition attachment with the text: "Bilbo Baggins cannot ready or trigger his Action."
+  503066:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - deal 1 damage to the defender
+    - choose hero (any player controls) named "Bilbo Baggins"
+    - exhaust the picked card
+    - this card attaches to the picked card (nowhere if that card carries one of its title already)
+
+## 503067 Swarms of Bats
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503067:A:1 (shadow): Shadow: Either raise your threat by 2, or each enemy engaged with you gets +1 Attack until the end of the phase.
+  503067:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "threat":
+        - raise threat by 2 (the acting player)
+      * option "attack":
+        - for each enemy (any player controls) engaged with you:
+          - the picked card: stat attack 1, until the end of the phase
+
+## 503068 Bolg
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+503068:A:1 (front): X is 6 Per Player.
+  503068:constant:1: Constant
+    - this card: stat hitPoints the number of players x 6, while this card is in play
+
+503068:A:2 (front): While there is at least 1 Army enemy in play, Bolg gains indestructible.
+  503068:constant:2: Constant
+    only if there is Army enemy in play (in the staging area or engaged)
+    - this card: stat indestructible 1, while this card is in play
+
+503068:A:3 (front): Forced: At the beginning of the combat phase, each player that is not engaged with an Army enemy is considered to be engaged with Bolg until the end of the phase.
+  503068:constant:3: Constant
+    - this card: stat engagedWithUnarmied 1, while this card is in play
+
+503068:A:4 (front): Forced: After Bolg attacks you, distribute B damage among characters you control.
+  503068:forced:1: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player assigns [json amount {"hobbitBoons":true}] damage among the character (you control), one at a time
+
+(rendered pieces: 588 by template, 97 as JSON)

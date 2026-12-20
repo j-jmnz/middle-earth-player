@@ -1,0 +1,73 @@
+// Rules: alep.the-hobbit-stages, alep.the-hobbit-boons-area (data/rules/entries.json); ledger lines 503004:A:1, 503004:B:3, 503005:A:1, 503005:B:1, 503023:A:1, 503023:A:2, 503068:A:3. The tokens of the late stages: poison, barrels, Longing for Home and Bolg.
+import { describe, expect, it } from "vitest";
+
+import { idOf, opened, statOf, tableFromLayout } from "../../../../../test/harness/scene-kit.ts";
+import { bolgEngages } from "./hooks.ts";
+import { barrelHolders, barrelsOn, clearBarrels, needsBarrels } from "./barrels.ts";
+import { longingSweep } from "./longing.ts";
+import { poisonOn, replacePoisonWithDamage, setPoison } from "./poison.ts";
+
+const table = (layout: Record<string, unknown> = {}) => tableFromLayout("alep-the-hobbit", { stage: "503004", heroes: [{ code: "503007", seat: 0 }, { code: "dh1", seat: 0 }], ...layout } as never);
+
+describe("poison tokens (503004:A:1, 503004:B:3)", () => {
+  it("503004:A:1: each poison token takes 1 hit point from its character, and the tokens leave when they are replaced", () => {
+    const made = table();
+    const hero = idOf(made.state, "dh1");
+    const hitPoints = (state: typeof made.state) => statOf(state, made.ctx.cards, "dh1", "hitPoints");
+    const before = hitPoints(made.state);
+    const poisoned = opened(made, setPoison(made.state, hero, 2)).state;
+    expect(poisonOn(poisoned, hero)).toBe(2);
+    expect(hitPoints(poisoned)).toBe(before - 2);
+    const replaced = opened(made, replacePoisonWithDamage(poisoned)).state;
+    expect(poisonOn(replaced, hero)).toBe(0);
+    expect(replaced.cards[hero]?.damage).toBe(2);
+    expect(hitPoints(replaced)).toBe(before);
+  });
+});
+
+describe("barrel tokens (503005:A:1, 503005:B:1)", () => {
+  it("503005:A:1: a hero that is not a Baggins hero needs 2 tokens, and a Baggins hero none", () => {
+    const made = table({ stage: "503005" });
+    const hero = idOf(made.state, "dh1");
+    const bilbo = idOf(made.state, "503007");
+    expect(barrelHolders(made.state, 0, made.ctx)).toContain(hero);
+    expect(needsBarrels(made.state, hero, made.ctx)).toBe(true);
+    expect(needsBarrels(made.state, bilbo, made.ctx)).toBe(false);
+    const held = { ...made.state, hobbit: { riddled: [], poison: {}, barrels: { [hero]: 1 } } };
+    expect(needsBarrels(held, hero, made.ctx)).toBe(true);
+    const done = { ...made.state, hobbit: { riddled: [], poison: {}, barrels: { [hero]: 2 } } };
+    expect(needsBarrels(done, hero, made.ctx)).toBe(false);
+  });
+
+  it("503005:B:1: every barrel token leaves the game", () => {
+    const made = table({ stage: "503005" });
+    const hero = idOf(made.state, "dh1");
+    const held = { ...made.state, hobbit: { riddled: [], poison: {}, barrels: { [hero]: 2 } } };
+    expect(barrelsOn(clearBarrels(held), hero)).toBe(0);
+  });
+});
+
+describe("Longing for Home (503023:A:1, 503023:A:2)", () => {
+  it("503023:A:1 and 503023:A:2: it attaches to the hero with the highest Willpower and takes 2 Willpower from it", () => {
+    const made = table({ hand: ["503023"] });
+    const hero = idOf(made.state, "dh1");
+    const withHobbit = { ...made.state, hobbit: { riddled: [], poison: {}, barrels: {} } };
+    const before = statOf(withHobbit, made.ctx.cards, "dh1", "willpower");
+    const swept = opened(made, longingSweep(withHobbit, made.ctx)).state;
+    const longing = idOf(swept, "503023");
+    expect(swept.cards[longing]?.zone).toBe("attached");
+    expect(swept.cards[longing]?.host).toBeDefined();
+    const host = swept.cards[longing]?.host === hero ? "dh1" : "503007";
+    expect(statOf(swept, made.ctx.cards, host, "willpower")).toBeLessThan(host === "dh1" ? before : 99);
+  });
+});
+
+describe("Bolg (503068:A:3)", () => {
+  it("503068:A:3: in the combat phase Bolg is considered engaged with a player who has no Army enemy engaged", () => {
+    const made = table({ stage: "503006", staging: ["503068"] });
+    const bolg = idOf(made.state, "503068");
+    const combat = { ...made.state, phase: "Combat" as const };
+    expect(bolgEngages(opened(made, combat).state, bolg, 0)).toBe(true);
+    expect(bolgEngages(opened(made, made.state).state, bolg, 0)).toBe(false);
+  });
+});

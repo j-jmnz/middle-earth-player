@@ -28,9 +28,10 @@ export function longingSweep(state: ScenarioState, ctx: ReduceContext): Scenario
   if (state.hobbit == null) return state;
   let next = state;
   for (const card of Object.values(state.cards)) {
-    if (card.code !== LONGING || (card.zone !== "hand" && card.zone !== "discard") || card.owner == null) continue;
-    const host = bestHero(next, card.owner, ctx);
-    if (host != null) next = updateCard(attachTo(moveCard(next, card.id, { zone: "attached" }), card.id, host), card.id, { face: "up", asAttachment: true, controller: card.owner });
+    const seat = card.owner ?? card.controller;
+    if (card.code !== LONGING || (card.zone !== "hand" && card.zone !== "discard") || seat == null) continue;
+    const host = bestHero(next, seat, ctx);
+    if (host != null) next = updateCard(attachTo(moveCard(next, card.id, { zone: "attached" }), card.id, host), card.id, { face: "up", asAttachment: true, controller: seat });
   }
   return next;
 }
