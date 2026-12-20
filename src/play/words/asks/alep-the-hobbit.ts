@@ -13,7 +13,7 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "503052:whenRevealed:1 @0 Pick": { owned: true, note: "{card}: choose a ready character with the most poison tokens. It defends against Crazy Cob and exhausts.", verb: "Defend" },
   "503056:whenRevealed:1 @0 Pick": { owned: true, note: "{card}: as first player, choose a hero. It leaves the quest and takes 1 poison token.", verb: "Poison" },
   // Barrels out of Bond: the tokens left to place and the need each card must meet, since a card below it is discarded when the handout ends.
-  "503005:whenRevealed:1 @0.0 DistributeBarrels": { owned: true, note: "{card}: put 1 barrel token on a player card you control. {left} left to place. Then a hero that is not a Baggins hero with fewer than 2 barrel tokens, and an ally or a player attachment with none, is discarded.", title: "{card}: place {left}", verb: "Barrel" },
+  "503005:whenRevealed:1 @0.0 DistributeBarrels": { owned: true, note: "{card}: put 1 barrel token on a player card you control. {left} left to place. A hero needs 2 tokens to stay, unless it is a Baggins hero. An ally or a player attachment needs 1. A card with fewer is discarded.", title: "{card}: place {left}", verb: "Barrel" },
   // Riddles in the Dark.
   "503003:forced:1 @2.0 Each": { owned: true, note: "{card}: choose up to 5 cards you exhausted for Riddles in the Dark to ready, one at a time.", verb: "Ready" },
   "503041:action:1 @1.0 Each": { owned: true, note: "{card}: spell \"{riddle}\". Choose the characters you control to exhaust, one at a time. Letters still missing: {lacking}. Each one raises your threat by 1.", verb: "Exhaust" },

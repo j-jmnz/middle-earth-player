@@ -163,7 +163,7 @@ describe("The Hobbit's poison and barrel tokens (503004:A:1, 503005:A:1)", () =>
     const names = { card: (id: string) => ctx.cards.get(planned.cards[id]?.code ?? id)?.name ?? id, code: nameOf };
     const asked = asksPick({ game: planned, ctx, names, instruction: { ...(give as object), left: 4 } as never, source: Object.values(planned.cards).find((card) => card.code === "503005")?.id ?? "503005" });
     expect(asked?.prompt).toContain("4 left to place");
-    expect(asked?.prompt).toContain("fewer than 2 barrel tokens");
+    expect(asked?.prompt).toContain("A hero needs 2 tokens to stay");
   });
 });
 
