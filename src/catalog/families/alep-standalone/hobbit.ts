@@ -31,6 +31,8 @@ export const HOBBIT_VERBS = [
   z.strictObject({ verb: z.literal("EarnBoon"), code, ...when }),
   // "Distribute the 4 set aside copies of Longing for Home as equally as possible among the players. Shuffle the distributed copies in their respective player's deck" (503002:A:1): one copy at a time from the first player, round the table.
   z.strictObject({ verb: z.literal("DealBurdens"), ...when }),
+  // "Reveal the set-aside Great Eagles" (503013:A:1) and its kin: the set-aside card with the code is revealed by the first player as an encounter card; nothing with none set aside.
+  z.strictObject({ verb: z.literal("RevealByCode"), code, ...when }),
 ] as const;
 
 export const HOBBIT_TRIGGERS = [

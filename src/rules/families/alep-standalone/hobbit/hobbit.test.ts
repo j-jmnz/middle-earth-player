@@ -55,3 +55,14 @@ describe("the end of the first planning phase (503001:B:2, 503024:A:1)", () => {
     expect(finish).toBeDefined();
   });
 });
+
+describe("the boons (503007:A:1, 503008:A:1)", () => {
+  it("lets the first player use Lucky Number once Bilbo is in play, and moves it to the victory display", () => {
+    const planned = drive({ ctx }, { state: kept, steps: [] }, (state) => stageNumber(state) >= 2);
+    const lucky = idsOf(planned.state, "503008")[0] ?? "";
+    expect(planned.state.cards[lucky]?.zone).toBe("boonsArea");
+    const used = send(planned, { type: "Trigger", cardId: lucky, effectId: "503008:action:1" } as never, ctx);
+    const done = finish(used, ctx).state;
+    expect(done.cards[lucky]?.zone).toBe("victory");
+  });
+});

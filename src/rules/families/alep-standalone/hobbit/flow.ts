@@ -10,6 +10,7 @@ import { compareIds } from "../../../core/compare.ts";
 import { pushCardEffects, pushEffectFrame } from "../../../interpret/effect-frames.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { askTarget } from "../../../windows/choices.ts";
+import { startReveal } from "../../../windows/frames.ts";
 import { effectsOf } from "../../../windows/listen.ts";
 import { effectData } from "../../encounter/moves.ts";
 import { recordSide, recordsOfFace } from "../../dreamchaser/faces.ts";
@@ -73,4 +74,10 @@ export function flipHeldStage(state: ScenarioState, sourceId: string | null, ctx
   const flipped = updateCard(state, card.id, { face: "B" });
   const revealed = effectsOf(ctx, card.code).filter((effect) => effect.timing === "whenRevealed" && recordSide(effect) === "B");
   return revealed.length > 0 ? pushCardEffects(flipped, "whenRevealed", card.id, state.firstPlayer, false, revealed, ctx, steps) : flipped;
+}
+
+/** RevealByCode (503013:A:1): the set-aside card with the code is revealed by the first player as an encounter card (its objective, Great Eagles, goes where its type puts it). Nothing with none set aside. */
+export function revealByCode(state: ScenarioState, instruction: InstructionOf<"RevealByCode">, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  const id = state.setAside.find((aside) => state.cards[aside]?.code === instruction.code);
+  return id == null ? state : startReveal(state, state.firstPlayer, ctx, steps, id);
 }
