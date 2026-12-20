@@ -9,6 +9,8 @@ import { deckSaveRefusal, type DeckSaveCard } from "../../catalog/deck-save.ts";
 import { EFFECTS } from "../../effects/index.ts";
 import { fixtureDefinition } from "../../rules/core/test-fixture.ts";
 import { reduce, startScenario } from "../../rules/engine/reduce.ts";
+import { loadAnyScenario, loadCampaign } from "../../../scripts/data/load-scenarios.ts";
+import { loadoutProblems } from "../briefing.ts";
 import { loadPrinted } from "../../../test/harness/catalog.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { definePrinted } from "../../rules/core/printed.ts";
@@ -104,5 +106,33 @@ describe("Beyond the Original Bargain (503069:A:2)", () => {
       if (kept.ok) state = kept.state;
     }
     expect(state.seats[0]?.threat).toBe(12 + 4);
+  });
+});
+
+describe("Thorin's Company (503070:A:2)", () => {
+  // "Setup: Search the top 13 cards of your deck, choose 2 allies among those cards and put them into play under your control. The total printed cost of cards you put into play in this way cannot exceed 6.": three allies of cost 3 are on top, so two enter play.
+  lineSpec("503070:A:2", "Thorin's Company: 2 allies of the top 13 cards enter play, 6 cost in all", async (effects: readonly Effect[]) => {
+    const cards = new Map([...base.cards, ...(await loadPrinted(["503070"]))]);
+    for (const code of ["ally1", "ally2", "ally3"]) cards.set(code, definePrinted({ code, name: code, type: "ally", sphere: "neutral", cost: 3, willpower: 1, attack: 1, defense: 1, health: 1 }));
+    const ctx = { effects, cards };
+    let state = startScenario({ seatCount: 1, seed: 4, threatModifier: 0, definition: fixtureDefinition(["stage"]), seats: [{ heroes: [ARAGORN], deck: ["503070", "ally1", "ally2", "ally3", ...Array.from({ length: 30 }, () => "01002")] }], encounterDeck: [], questDeck: ["stage"] }, ctx);
+    for (let guard = 0; guard < 12 && (state.window?.kind === "mulligan" || state.window?.kind === "choose"); guard += 1) {
+      const step = state.window?.kind === "choose" ? reduce(state, { type: "Choose", optionId: state.window.options[0] ?? "" }, ctx) : reduce(state, { type: "Keep" }, ctx);
+      if (step.ok) state = step.state;
+      else break;
+    }
+    const allies = Object.values(state.cards).filter((card) => card.code.startsWith("ally") && card.zone === "play");
+    expect(allies).toHaveLength(2);
+  });
+});
+
+describe("Thorin's Company (503070:A:1)", () => {
+  // "This contract cannot be chosen unless you are playing a scenario featuring [baggins] Bilbo Baggins." is checked at the briefing (src/campaign/briefing.ts): a scenario that deals no Baggins hero refuses it.
+  it("503070:A:1 the briefing refuses the contract in a scenario with no Baggins hero and accepts it in The Hobbit", async () => {
+    const cards = await loadPrinted(["503007", ARAGORN]);
+    const worldOf = (scenarioId: string, campaignId: string) => ({ campaign: loadCampaign(campaignId), scenario: loadAnyScenario(scenarioId), effects: [], cards, sets: new Map() }) as never;
+    const refused = (world: never) => loadoutProblems({ world, seatCount: 1, seats: [{ deckId: "d", heroes: [ARAGORN], deck: ["503070"] }], ringBearer: null } as never, []).problems.map((problem) => problem.rule);
+    expect(refused(worldOf("alep-the-hobbit", "alep-standalone-scenarios"))).not.toContain("A scenario with Bilbo");
+    expect(refused(worldOf("passage-through-mirkwood", "mirkwood-paths"))).toContain("A scenario with Bilbo");
   });
 });
