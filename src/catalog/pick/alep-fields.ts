@@ -32,4 +32,6 @@ export const alepPickFields = {
   atAnyStage: z.literal(true).optional(),
   // The cards at the stage of the card whose effect it is, whoever acts: its staging area, its active location and the enemies engaged with its players ("a location at this stage" of Iron Hills Reinforcements, 502008:A:2, which any player at any stage may trigger). Read like `atAnyStage`.
   atSourceStage: z.literal(true).optional(),
+  // The Hobbit (families/alep-standalone/hobbit/hooks.ts): `riddled` a card exhausted for Riddles in the Dark that is still exhausted (503003:A:2), `poisoned` a character with at least 1 poison token, `mostPoisoned` a card with the most poison tokens among the cards the pick leaves.
+  hobbit: z.enum(["riddled", "poisoned", "mostPoisoned"]).optional(),
 } as const;

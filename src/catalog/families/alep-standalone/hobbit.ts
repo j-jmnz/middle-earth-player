@@ -33,6 +33,14 @@ export const HOBBIT_VERBS = [
   z.strictObject({ verb: z.literal("DealBurdens"), ...when }),
   // "Reveal the set-aside Great Eagles" (503013:A:1) and its kin: the set-aside card with the code is revealed by the first player as an encounter card; nothing with none set aside.
   z.strictObject({ verb: z.literal("RevealByCode"), code, ...when }),
+  // Riddles in the Dark (503003:A:1, 503041:A:1; alep.faq-the-hobbit-riddles-examples). `BuildRiddleDeck`: the Riddle cards wherever they lie out of play are shuffled into the Riddle Deck. `RevealRiddle`: the top card goes to the victory display and its title is what the players spell.
+  // `NoteRiddled`: the last picked card was exhausted for the riddle, so its title's letters join the acting player's attempt. `ScoreRiddle`: the acting player raises their threat by 1 for each letter of the title they lack (a letter counted as often as the title holds it), and the next player starts again.
+  // `RemoveRiddleDeck`: the deck leaves the game and the cards exhausted for the riddles are forgotten.
+  z.strictObject({ verb: z.literal("BuildRiddleDeck"), ...when }),
+  z.strictObject({ verb: z.literal("RevealRiddle"), ...when }),
+  z.strictObject({ verb: z.literal("NoteRiddled"), ...when }),
+  z.strictObject({ verb: z.literal("ScoreRiddle"), ...when }),
+  z.strictObject({ verb: z.literal("RemoveRiddleDeck"), ...when }),
 ] as const;
 
 export const HOBBIT_TRIGGERS = [

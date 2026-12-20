@@ -1,6 +1,12 @@
 // Rules: alep.the-hobbit-boons-area, alep.the-hobbit-letter-b (data/rules/entries.json); ledger lines 503007:A:1, 503025:A:1. The hooks of The Hobbit the family manifest (../index.ts) calls: who triggers the boons. Each stops at a card of the boons area, so a game of another scenario never reads past it.
+import type { Amount, Condition, PickSpec } from "../../../../catalog/boundary.ts";
+import { pileDealt, pileOf } from "../../../core/piles.ts";
+import { printedOf } from "../../../core/printed.ts";
 import type { ScenarioState } from "../../../core/state.ts";
 import { inPlay } from "../../../core/state.ts";
+import type { ReduceContext } from "../../../interpret/interpret.ts";
+import { boonCount } from "./boons.ts";
+import { riddledCards } from "./riddles.ts";
 
 const BILBO = "503007";
 
@@ -10,4 +16,43 @@ export function boonTriggerBar(state: ScenarioState, sourceId: string, seat: num
   if (seat !== state.firstPlayer) return "Only the first player triggers the boons";
   const bilbo = Object.values(state.cards).find((card) => card.code === BILBO && inPlay(card.zone));
   return bilbo == null ? "Bilbo Baggins is not in play" : null;
+}
+
+/** The characters in play: the heroes and the allies, whoever controls them. */
+export function charactersInPlay(state: ScenarioState, ctx: ReduceContext): string[] {
+  return Object.values(state.cards)
+    .filter((card) => inPlay(card.zone) && card.asAttachment == null && ["hero", "ally"].includes(printedOf(ctx.cards, card.code).type))
+    .map((card) => card.id);
+}
+
+/** The condition kind `hobbit`, or null for any other condition. */
+export function hobbitCondition(state: ScenarioState, condition: Condition, ctx: ReduceContext): boolean | null {
+  if (condition.kind !== "hobbit") return null;
+  switch (condition.is) {
+    case "riddleDeck":
+      return pileDealt(state, "riddleDeck");
+    case "riddleCards":
+      return pileOf(state, "riddleDeck").length > 0;
+    case "boonsAtLeast":
+      return boonCount(state) >= (condition.min ?? 0);
+    case "lowProgress":
+      return (state.questStage == null ? 0 : (state.cards[state.questStage]?.progress ?? 0)) < 2 * charactersInPlay(state, ctx).length;
+    case "allUnique":
+      return charactersInPlay(state, ctx).every((id) => printedOf(ctx.cards, state.cards[id]?.code ?? "").isUnique);
+    case "allUnrestricted":
+      return !Object.values(state.cards).some((card) => card.zone === "attached" && printedOf(ctx.cards, card.code).type === "attachment" && printedOf(ctx.cards, card.code).keywords.restricted);
+    default:
+      return null;
+  }
+}
+
+/** The amount `hobbitBoons`, B, or null for any other amount. */
+export function hobbitAmount(state: ScenarioState, amount: Exclude<Amount, number>): number | null {
+  return amount.hobbitBoons ? boonCount(state) : null;
+}
+
+/** The pick filter `hobbit`: false takes the card out of the pick, true leaves the other filters to decide. */
+export function hobbitPick(state: ScenarioState, id: string, spec: PickSpec): boolean {
+  if (spec.hobbit === "riddled") return riddledCards(state).includes(id);
+  return true;
 }

@@ -1,10 +1,6 @@
 // Written by pnpm effects open from data/ and src/effects. Do not edit.
 // Printed lines that no effect record owns yet ("<code>:<side>:<n>"). A card with one here shows its text as inactive.
 export const OPEN_LINES: readonly string[] = [
-  "503003:A:1",
-  "503003:A:2",
-  "503003:B:2",
-  "503003:B:3",
   "503004:A:1",
   "503004:A:2",
   "503004:B:1",
@@ -38,8 +34,6 @@ export const OPEN_LINES: readonly string[] = [
   "503032:A:1",
   "503032:A:2",
   "503033:A:1",
-  "503041:A:1",
-  "503041:A:2",
   "503042:A:1",
   "503042:A:2",
   "503043:A:1",

@@ -11,4 +11,6 @@ export type HobbitState = {
   readonly poison: Readonly<Record<string, number>>;
   readonly barrels: Readonly<Record<string, number>>;
   readonly merry?: string;
+  // The Riddles in the Dark attempt in progress: the title of the card just revealed and the letters of the titles of the cards the acting player exhausted so far, accents and case folded away (503041:A:1).
+  readonly riddle?: { readonly title: string; readonly letters: string };
 };

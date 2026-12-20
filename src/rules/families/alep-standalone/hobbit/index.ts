@@ -7,10 +7,11 @@ import type { ReduceContext } from "../../../interpret/interpret.ts";
 import type { Focus } from "../../index.ts";
 import { dealBurdens, earnBoon } from "./boons.ts";
 import { flipHeldStage, flipToFront, revealByCode, triggerResolution } from "./flow.ts";
+import { buildRiddleDeck, noteRiddled, removeRiddleDeck, revealRiddle, scoreRiddle } from "./riddles.ts";
 import { advanceStageFromPile, buildFinalDeck, createStagePiles, moveToStagePile } from "./piles.ts";
 
 /** The verbs of this folder, listed in the family manifest. */
-export const HOBBIT_RUNS = ["CreateStagePiles", "AdvanceStageFromPile", "MoveToStagePile", "BuildFinalDeck", "TriggerResolution", "FlipToFront", "HoldStageFaceup", "FlipHeldStage", "EarnBoon", "DealBurdens", "RevealByCode"] as const;
+export const HOBBIT_RUNS = ["CreateStagePiles", "AdvanceStageFromPile", "MoveToStagePile", "BuildFinalDeck", "TriggerResolution", "FlipToFront", "HoldStageFaceup", "FlipHeldStage", "EarnBoon", "DealBurdens", "RevealByCode", "BuildRiddleDeck", "RevealRiddle", "NoteRiddled", "ScoreRiddle", "RemoveRiddleDeck"] as const;
 
 /** Runs a verb of The Hobbit, or returns null when the instruction is not one of them. */
 export function runHobbit(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
@@ -37,6 +38,16 @@ export function runHobbit(state: ScenarioState, instruction: Instruction, focus:
       return dealBurdens(state);
     case "RevealByCode":
       return revealByCode(state, instruction, ctx, steps);
+    case "BuildRiddleDeck":
+      return buildRiddleDeck(state, ctx);
+    case "RevealRiddle":
+      return revealRiddle(state, ctx);
+    case "NoteRiddled":
+      return noteRiddled(state, ctx);
+    case "ScoreRiddle":
+      return scoreRiddle(state, focus, steps);
+    case "RemoveRiddleDeck":
+      return removeRiddleDeck(state);
     default:
       return null;
   }

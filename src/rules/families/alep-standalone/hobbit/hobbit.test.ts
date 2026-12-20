@@ -7,6 +7,7 @@ import type { ScenarioState } from "../../../core/state.ts";
 import { startScenario } from "../../../engine/reduce.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { stageNumber } from "./piles.ts";
+import { lettersOf, missingLetters } from "./riddles.ts";
 
 let ctx: ReduceContext;
 let kept: ScenarioState;
@@ -64,5 +65,34 @@ describe("the boons (503007:A:1, 503008:A:1)", () => {
     const used = send(planned, { type: "Trigger", cardId: lucky, effectId: "503008:action:1" } as never, ctx);
     const done = finish(used, ctx).state;
     expect(done.cards[lucky]?.zone).toBe("victory");
+  });
+});
+
+describe("Riddles in the Dark (503003:A:1, 503003:A:2, 503041:A:1)", () => {
+  const atStageThree = () => drive({ ctx }, { state: kept, steps: [] }, (state) => stageNumber(state) >= 3 && state.phase === "Planning");
+
+  it("builds the Riddle Deck of 7 cards, keeps the stage on side A and turns the top card over with the Planning Action", () => {
+    const stage = atStageThree();
+    expect(stage.state.piles?.riddleDeck).toHaveLength(7);
+    expect(stage.state.cards[stage.state.questStage ?? ""]?.face).toBe("A");
+    const action = idsOf(stage.state, "503041")[0] ?? "";
+    const used = finish(send(stage, { type: "Trigger", cardId: action, effectId: "503041:action:1" } as never, ctx), ctx).state;
+    expect(used.piles?.riddleDeck).toHaveLength(6);
+    expect(used.victory.filter((id) => used.cards[id]?.code.startsWith("5030") && used.cards[id]?.zone === "victory")).toHaveLength(1);
+  });
+
+  it("loses the game at the end of the planning phase with 2 or fewer Riddle cards won", () => {
+    const stage = atStageThree();
+    const ended = drive({ ctx }, stage, (state) => state.lost || state.phase !== "Planning");
+    expect(ended.state.lost).toBe(true);
+  });
+});
+
+describe("the letters of a riddle (alep.faq-the-hobbit-riddles-examples, Example 2)", () => {
+  it("counts a letter as often as the title holds it, ignoring case, accents and spaces", () => {
+    expect(missingLetters("Mountain", "Nori")).toBe(5);
+    expect(missingLetters("Mountain", "Mountain")).toBe(0);
+    expect(missingLetters("Eggses", "Dáin of Éo")).toBe(missingLetters("Eggses", "dain of eo"));
+    expect(lettersOf("Dáin of Éo")).toBe("dainofeo");
   });
 });
