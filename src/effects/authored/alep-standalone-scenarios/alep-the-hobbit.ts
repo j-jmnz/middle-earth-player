@@ -1,9 +1,9 @@
 import type { Effect } from "../../../catalog/boundary.ts";
 
-// Records for The Hobbit (alep-standalone-scenarios cycle part 4, no campaign card). Every line is read from the scan ledger (data/printed/); a line a template already writes (pnpm data build) or another card prints
-// word for word needs no record here. `pnpm effects draft alep-the-hobbit` writes the bundle of open lines and the effect-author agent turns it into records.
-// Rules: TODO name the rule ids the records implement (data/rules/entries.json).
-// TODO: wrap the list in withCopies(...) from ../reprint.ts when a card takes the records of another card's identical line.
-export const AUTHORED_EFFECTS: readonly Effect[] = [];
+import { STAGE_RECORDS } from "./the-hobbit-stages.ts";
+
+// Records for The Hobbit (alep-standalone-scenarios cycle part 4, no campaign card). Every line is read from the scan ledger (data/printed/); a line a template already writes (pnpm data build) needs no record here. Rules: alep.the-hobbit-quest-structure, alep.the-hobbit-stages,
+// alep.the-hobbit-boons-area, alep.the-hobbit-resolution-effects, alep.the-hobbit-letter-b (data/rules/entries.json).
+export const AUTHORED_EFFECTS: readonly Effect[] = [...STAGE_RECORDS];
 
 export const AUTHORED_REPLACES: readonly string[] = [];

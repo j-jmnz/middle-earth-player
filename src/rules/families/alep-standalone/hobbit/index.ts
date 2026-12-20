@@ -1,0 +1,41 @@
+// Rules: alep.the-hobbit-quest-structure, alep.the-hobbit-boons-area, alep.the-hobbit-resolution-effects (data/rules/entries.json). The verbs and hooks of The Hobbit (src/catalog/families/alep-standalone/hobbit.ts), run by the alep-standalone family (../index.ts): one dispatch,
+// the files of this folder hold the rest. Every function stops at `state.hobbit` or at a card only this scenario deals, so a game of another scenario never reads past it.
+import type { Instruction } from "../../../../catalog/boundary.ts";
+import type { EngineStep } from "../../../core/intents.ts";
+import type { ScenarioState } from "../../../core/state.ts";
+import type { ReduceContext } from "../../../interpret/interpret.ts";
+import type { Focus } from "../../index.ts";
+import { dealBurdens, earnBoon } from "./boons.ts";
+import { flipHeldStage, flipToFront, triggerResolution } from "./flow.ts";
+import { advanceStageFromPile, buildFinalDeck, createStagePiles, moveToStagePile } from "./piles.ts";
+
+/** The verbs of this folder, listed in the family manifest. */
+export const HOBBIT_RUNS = ["CreateStagePiles", "AdvanceStageFromPile", "MoveToStagePile", "BuildFinalDeck", "TriggerResolution", "FlipToFront", "HoldStageFaceup", "FlipHeldStage", "EarnBoon", "DealBurdens"] as const;
+
+/** Runs a verb of The Hobbit, or returns null when the instruction is not one of them. */
+export function runHobbit(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
+  switch (instruction.verb) {
+    case "CreateStagePiles":
+      return createStagePiles(state, ctx);
+    case "AdvanceStageFromPile":
+      return advanceStageFromPile(state, ctx);
+    case "MoveToStagePile":
+      return moveToStagePile(state, instruction, ctx);
+    case "BuildFinalDeck":
+      return buildFinalDeck(state, ctx);
+    case "TriggerResolution":
+      return triggerResolution(state, instruction, focus, ctx, steps);
+    case "FlipToFront":
+      return flipToFront(state, focus.sourceId, ctx, steps);
+    case "HoldStageFaceup":
+      return state;
+    case "FlipHeldStage":
+      return flipHeldStage(state, focus.sourceId, ctx, steps);
+    case "EarnBoon":
+      return earnBoon(state, instruction, ctx);
+    case "DealBurdens":
+      return dealBurdens(state);
+    default:
+      return null;
+  }
+}

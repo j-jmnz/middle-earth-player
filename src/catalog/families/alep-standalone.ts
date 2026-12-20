@@ -7,6 +7,7 @@ import type { CatalogFamily } from "../family-manifest.ts";
 import { when } from "../effect-schema-conditions.ts";
 import { verbFlags } from "../verb-flags.ts";
 import { REGION_FLAGS, REGION_TRIGGERS, REGION_VERBS } from "./alep-standalone/regions.ts";
+import { HOBBIT_TRIGGERS, HOBBIT_VERBS } from "./alep-standalone/hobbit.ts";
 import { SIEGE_TRIGGERS, SIEGE_VERBS } from "./alep-standalone/siege.ts";
 
 const VERBS = [
@@ -38,6 +39,7 @@ const VERBS = [
   z.strictObject({ verb: z.literal("ReturnCapturedAlly"), ...when }),
   ...REGION_VERBS,
   ...SIEGE_VERBS,
+  ...HOBBIT_VERBS,
 ] as const;
 
 const TRIGGERS = [
@@ -45,6 +47,7 @@ const TRIGGERS = [
   "wouldDealDamage",
   ...REGION_TRIGGERS,
   ...SIEGE_TRIGGERS,
+  ...HOBBIT_TRIGGERS,
 ] as const;
 
 const FLAGS = [

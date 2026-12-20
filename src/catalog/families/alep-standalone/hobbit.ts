@@ -1,0 +1,39 @@
+// The vocabulary of The Hobbit (docs/scenarios/alep-standalone-scenarios/alep-the-hobbit.md, Readings): the stage piles, the Adventure objective, the boons area and the Resolution effects a card triggers. Rules: alep.the-hobbit-quest-structure,
+// alep.the-hobbit-stages, alep.the-hobbit-boons-area, alep.the-hobbit-resolution-effects. The alep-standalone family spreads these lists into its own; src/rules/families/alep-standalone/hobbit/ runs and reads them.
+import { z } from "zod";
+
+import { when } from "../../effect-schema-conditions.ts";
+import { verbFlags } from "../../verb-flags.ts";
+
+const code = z.string().min(1);
+const stage = z.union([z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6)]);
+
+export const HOBBIT_VERBS = [
+  // Setup: "Create 5 piles of faceup encounter cards: Stage 2, Stage 3, Stage 4, Stage 5, and Stage 6 by separating the encounter cards by their Stage X trait" (503001:A:1): each set-aside card with a Stage X Trait joins the pile of its stage; the game keeps the state of The Hobbit from here.
+  verbFlags(z.strictObject({ verb: z.literal("CreateStagePiles"), ...when }), { setupRuns: "top" }),
+  // "Return all Stage X cards that are in the encounter deck, discard pile, set aside, or in play to the Stage X pile, where X is the stage number of the main quest. Take the Stage X+1 pile, set the unique cards from that pile aside, and shuffle the non-unique cards from that pile into the encounter deck" (503024:A:1).
+  // The step to the next stage is the verb AdvanceStage after it.
+  z.strictObject({ verb: z.literal("AdvanceStageFromPile"), ...when }),
+  // "Add all Goblin and Warg enemies in play to the Stage 6 pile" (503003:B:3): each enemy in play with one of the Traits goes to the pile of the stage.
+  z.strictObject({ verb: z.literal("MoveToStagePile"), stage, traits: z.array(code).min(1), ...when }),
+  // "Shuffle the non-unique cards from the Stage 3 and Stage 6 piles together to form the encounter deck" (503006:A:1).
+  z.strictObject({ verb: z.literal("BuildFinalDeck"), ...when }),
+  // "Trigger all Resolution effects in play" (503024:B:3) and "Trigger the Resolution effect on the main quest" (503057:A:1): each card in the scope with a Resolution record (the timing `resolution`) resolves it, the first player choosing the order (alep.the-hobbit-resolution-effects).
+  // `remaining` is engine use.
+  z.strictObject({ verb: z.literal("TriggerResolution"), scope: z.enum(["inPlay", "mainQuest"]), remaining: z.array(z.string()).optional(), ...when }),
+  // "Flip this card over" on the Adventure objective's side B (503024:B:3): the source shows side A again and its When Revealed effects resolve.
+  z.strictObject({ verb: z.literal("FlipToFront"), ...when }),
+  // A constant marker on a quest stage ("Do not flip this card over", 503003:A:1): the stage shows side A, and works with the text printed on side A only, until FlipHeldStage.
+  z.strictObject({ verb: z.literal("HoldStageFaceup"), ...when }),
+  // "Flip this card over" on a stage that holds its face (503003:A:2): the stage shows side B and the When Revealed effects printed on side B resolve.
+  z.strictObject({ verb: z.literal("FlipHeldStage"), ...when }),
+  // "Earn Lucky Number" (alep.the-hobbit-boons-area): the set-aside boon with the code is added to the boons area; a Title boon announces `titleBoonEarned`.
+  z.strictObject({ verb: z.literal("EarnBoon"), code, ...when }),
+  // "Distribute the 4 set aside copies of Longing for Home as equally as possible among the players. Shuffle the distributed copies in their respective player's deck" (503002:A:1): one copy at a time from the first player, round the table.
+  z.strictObject({ verb: z.literal("DealBurdens"), ...when }),
+] as const;
+
+export const HOBBIT_TRIGGERS = [
+  // A Title boon was added to the boons area (subject: the boon); heard by every card ("Forced: After a Title boon is earned", 503023:A:2).
+  "titleBoonEarned",
+] as const;

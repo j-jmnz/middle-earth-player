@@ -11,6 +11,7 @@ import type { UnchartedState } from "../families/uncharted/types.ts";
 import type { CavesState } from "../families/eorl/caves/types.ts";
 import type { RegionState } from "../families/alep-standalone/regions/types.ts";
 import type { SiegeState } from "../families/alep-standalone/siege/types.ts";
+import type { HobbitState } from "../families/alep-standalone/hobbit/types.ts";
 import type { PileZone } from "./piles.ts";
 import type { Discount } from "./discount-types.ts";
 import type { ModeName, Phase } from "./mode-types.ts";
@@ -63,7 +64,7 @@ export type ZoneName =
   | "corsairDeck"
   | "corsairDiscard"
   // The Uncharted deck (dcce.uncharted-deck), out of play, every card Lost Island side up; the Stormcaller's area (dcce.stormcallers-area) and the Island Map (dcce.island-map), in play, outside the staging area.
-  | "unchartedDeck" | "stormcallerArea" | "islandMap" | "orcsArea" | "cavesMap" | "regionMap"
+  | "unchartedDeck" | "stormcallerArea" | "islandMap" | "orcsArea" | "cavesMap" | "regionMap" | "boonsArea"
   // The decks beside the encounter deck in Ered Mithrin (emce.caves-deck, emce.evil-creatures-deck), out of play (core/piles.ts): the Caves deck, the Evil Creatures deck and its own discard pile, and the two encounter sets Lost in Mirkwood sets aside.
   | PileZone
   | "victory"
@@ -251,6 +252,8 @@ export type ScenarioState = {
   regions?: RegionState;
   // The stages of The Siege of Erebor (alep.multiple-stages): the line of main quests with their staging areas and active locations, and the stage each seat is at. Absent in every other game; with it `separate` is true (families/alep-standalone/siege/).
   siege?: SiegeState;
+  // The Hobbit (alep.the-hobbit-quest-structure): the cards exhausted for the riddles and the poison and barrel tokens. Absent in every other game (families/alep-standalone/hobbit/).
+  hobbit?: HobbitState;
   // What the sea family keeps for a game with ships or the Stormcaller Elite: the heading, the cards that leave play by a route of their own, a Sailing test in progress. Absent in every other game (families/sea/types.ts).
   sea?: SeaState;
   // The Orcs' area of Race Across Harad: the Orcs' quest stage, its deck and the cards of the area (hrd.orcs-area). Absent in every other game (families/haradrim/orcs-types.ts).
