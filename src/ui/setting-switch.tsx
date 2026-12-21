@@ -105,28 +105,34 @@ export function SettingSwitch({
         onChange(!value);
         if (!silent) playSound(value ? "ui.toggle-off" : "ui.toggle-on");
       }}
-      style={({ pressed }) => ({
-        minHeight: touch(s, ROW),
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: roomy ? 20 * s : 12 * s,
-        paddingVertical: roomy ? 10 * s : 0,
-        backgroundColor: pressed ? (paper ? t.paperPressed : withAlphaHex(t.pressed, 0.6)) : "transparent",
-        opacity: dim ? 0.75 : 1,
-      })}
     >
-      <View className={roomy ? "min-w-0 flex-1" : "shrink"} importantForAccessibility="no-hide-descendants">
-        <Text className={roomy ? "text-body font-semibold" : "text-label font-semibold"} style={{ color: paper ? t.ink : t.bone }}>
-          {label}
-        </Text>
-        {detail ? (
-          <Text className="text-label" style={{ color: paper ? t.inkMuted : t.muted, marginTop: roomy ? 2 * s : 0 }}>
-            {detail}
-          </Text>
-        ) : null}
-      </View>
-      <SwitchMark value={value} paper={paper} />
+      {/* The row is a view inside: NativeWind replaces a style function on a Pressable with an empty style on the phone, and the row then has no layout. */}
+      {({ pressed }) => (
+        <View
+          style={{
+            minHeight: touch(s, ROW),
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: roomy ? 20 * s : 12 * s,
+            paddingVertical: roomy ? 10 * s : 0,
+            backgroundColor: pressed ? (paper ? t.paperPressed : withAlphaHex(t.pressed, 0.6)) : "transparent",
+            opacity: dim ? 0.75 : 1,
+          }}
+        >
+          <View className={roomy ? "min-w-0 flex-1" : "shrink"} importantForAccessibility="no-hide-descendants">
+            <Text className={roomy ? "text-body font-semibold" : "text-label font-semibold"} style={{ color: paper ? t.ink : t.bone }}>
+              {label}
+            </Text>
+            {detail ? (
+              <Text className="text-label" style={{ color: paper ? t.inkMuted : t.muted, marginTop: roomy ? 2 * s : 0 }}>
+                {detail}
+              </Text>
+            ) : null}
+          </View>
+          <SwitchMark value={value} paper={paper} />
+        </View>
+      )}
     </Pressable>
   );
 }
