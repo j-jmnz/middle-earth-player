@@ -81,6 +81,8 @@ export const cardSchema = z.strictObject({
       typeName: z.string().optional(),
       traits: z.array(z.string().min(1)).optional(),
       isUnique: z.boolean().optional(),
+      // Side B prints X for its hit points ("X is 3 plus 2 Per Player.") and a record sets them: the front's `statsX` keyword, for the back (the Commander enemy a Wave objective of The Mirror of Galadriel flips to).
+      statsX: z.boolean().optional(),
     })
     .nullable(),
   printings: z.array(printingSchema).min(1),

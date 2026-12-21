@@ -14,6 +14,7 @@ import { travelTo } from "./quest.ts";
 import { offerResponses } from "../windows/responses.ts";
 import { travelBlocked } from "../interpret/restrictions.ts";
 import type { ScenarioState } from "../core/state.ts";
+import { mirrorTravelPending } from "../families/alep-standalone/mirror/active.ts";
 import { areaSeats, withView } from "../families/breaking/areas.ts";
 import { inPlay, markReached } from "../core/state.ts";
 import { fireForced } from "../windows/triggers.ts";
@@ -25,6 +26,8 @@ import { pushDiscover } from "../families/wilderland/discover.ts";
 // over only when the last has had its own (mec109.multiple-staging-areas); with one staging area it is over at once.
 export function travelTaken(state: ScenarioState): ScenarioState {
   if (state.separate && areaSeats(state).some((seat) => !(state.travelDone ?? []).includes(seat))) return state;
+  // Shared engine: The Mirror of Galadriel gives each player without an active location an opportunity (alep-standalone/mirror/active.ts).
+  if (mirrorTravelPending(state)) return state;
   const { travelDone: _done, ...rest } = state;
   return markReached(rest, "traveled");
 }
@@ -112,7 +115,7 @@ export function travelIntent(state: ScenarioState, locationId: string, ctx: Redu
       frame: "travel",
       sourceId: locationId,
       // The seat that travels, once stages are separate; the first player otherwise (rr.first-player).
-      actor: state.separate ? state.activeSeat : state.firstPlayer,
+      actor: state.separate || state.mirror ? state.activeSeat : state.firstPlayer,
       peril: false,
       effectId: first?.id ?? `${location.code}:travel`,
       ...(state.activeLocation != null ? { activeAtStart: state.activeLocation } : {}),

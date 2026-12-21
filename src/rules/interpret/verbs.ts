@@ -43,10 +43,14 @@ import { moveEncounter, pushPicked } from "../families/encounter/moves.ts";
 import { isGollum } from "../families/gollum/index.ts";
 import { guardianSeat } from "../families/guardian/seats.ts";
 
+import { ringLordSeat } from "../families/alep-standalone/mirror/ring.ts";
+
 export type VerbFocus = { seat: number; sourceId: string | null };
 
 // "otherPlayer" is the next seat in the game after the actor; with no other player it is the actor.
-export function seatFor(state: ScenarioState, who: "actor" | "firstPlayer" | "otherPlayer" | "guardian" | undefined, actor: number): number {
+export function seatFor(state: ScenarioState, who: "actor" | "firstPlayer" | "otherPlayer" | "guardian" | "ringLord" | undefined, actor: number): number {
+  // Shared engine: "the Ring-lord player" of The Mirror of Galadriel (alep-standalone/mirror/ring.ts).
+  if (who === "ringLord") return ringLordSeat(state) ?? actor;
   if (who === "otherPlayer") return otherSeat(state, actor) ?? actor;
   // "guardian": the player guarding Gollum (sotm.guarding-gollum), the actor when nobody does.
   if (who === "guardian") return guardianSeat(state) ?? actor;
@@ -129,7 +133,10 @@ export function runExtraVerb(
       const pool = instruction.outOfPlay === true && instruction.code != null ? outOfPlayCopies(state, instruction.code) : state.setAside;
       const copies = pool.filter((candidate) => (instruction.code != null ? state.cards[candidate]?.code === instruction.code : instruction.trait != null && hasTrait(state, candidate, instruction.trait, ctx)));
       // The card is out of play, so putting it in the staging area is entering play: moveEncounter (into the acting seat's own staging area once stages are separate, mec109.multiple-staging-areas) announces it to the cards that hear it.
-      return (instruction.all === true ? copies : copies.slice(0, 1)).reduce((next, id) => updateCard(moveEncounter(next, id, "staging", focus.seat, ctx, steps), id, { face: turnedUp(next, id) }), state);
+      // `random`: the game's seed chooses among the copies (506071:B:1), as PickRandom does.
+      const rolled = instruction.random === true && copies.length > 1 ? shuffleIds(copies, state.seed, state.seedCursor) : null;
+      const base = rolled ? { ...state, seedCursor: rolled.cursor } : state;
+      return (instruction.all === true ? copies : (rolled?.ids ?? copies).slice(0, 1)).reduce((next, id) => updateCard(moveEncounter(next, id, "staging", focus.seat, ctx, steps), id, { face: turnedUp(next, id) }), base);
     }
     case "ShuffleOutOfPlayIntoEncounterDeck": {
       // Outside an effect frame nobody can be asked, so the first choice goes (effect-frames.ts asks the first player when

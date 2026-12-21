@@ -28,6 +28,9 @@ function parseRow(row: typeof standaloneGames.$inferSelect): ReadStandalone {
   };
 }
 
+// The result without the game's details: a list row never shows them, so they are left in the row.
+export const resultColumn = sql<unknown>`json_remove(${standaloneGames.result}, '$.report')`.mapWith(standaloneGames.result);
+
 // The columns a list row reads. The open game is read as its engine version, data hash and world stamp (what tells a stale one without a world: the table compares the world when it opens) and the lengths of its intents and checks (whether a checked replay is possible), never its intents.
 const listed = {
   id: standaloneGames.id,
@@ -35,8 +38,7 @@ const listed = {
   scenarioId: standaloneGames.scenarioId,
   seatCount: standaloneGames.seatCount,
   loadout: standaloneGames.loadout,
-  // A list row never shows the game's details: they are left in the row.
-  result: sql<unknown>`json_remove(${standaloneGames.result}, '$.report')`.mapWith(standaloneGames.result),
+  result: resultColumn,
   engineVersion: sql<number | null>`json_extract(${standaloneGames.activeScenario}, '$.engineVersion')`,
   dataHash: sql<number | null>`json_extract(${standaloneGames.activeScenario}, '$.dataHash')`,
   world: sql<number | null>`json_extract(${standaloneGames.activeScenario}, '$.world')`,

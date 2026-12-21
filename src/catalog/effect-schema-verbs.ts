@@ -6,6 +6,7 @@ import { conditionSchema, when } from "./effect-schema-conditions.ts";
 import { targetSchema } from "./effect-schema-targets.ts";
 import { pickSchema, whoSchema } from "./effect-schema-pick.ts";
 import { modifyStatSchema } from "./effect-schema-stats.ts";
+import { searchSelector } from "./pick/search-fields.ts";
 import { FAMILY_VERBS } from "./families/index.ts";
 import { verbFlags } from "./verb-flags.ts";
 
@@ -16,23 +17,6 @@ function verb<const Verb extends string>(name: Verb) {
 function codeVerb<const Verb extends string>(name: Verb) {
   return z.strictObject({ verb: z.literal(name), code: z.string().min(1), ...when });
 }
-
-// A card in the encounter deck or discard pile: by code, by printed title (any code: a Nightmare deck's copy is another card of the title, "a copy of Cursed Dead", 903919:A:3), by trait, and by printed type ("each Nazgûl enemy", 141027:A:1).
-const searchSelector = {
-  code: z.string().min(1).optional(), title: z.string().min(1).optional(),
-  trait: z.string().min(1).optional(),
-  // A card with any one of these traits ("an Orc, Troll, or Nazgûl enemy", 146073:A:1).
-  traits: z.array(z.string().min(1)).min(2).optional(),
-  // A non-unique card ("searches the encounter deck and discard pile for a non-unique Undead enemy", 19111:A:1).
-  nonUnique: z.boolean().optional(), unique: z.literal(true).optional(), // `unique`: a unique card ("a different unique location", 904801:A:3)
-  // `encounter-side-quest`: "search the encounter deck and discard pile for an encounter side quest" (09049:A:2).
-  type: z.enum(["enemy", "location", "treachery", "objective", "encounter-side-quest"]).optional(),
-  // A card with the Safe keyword (Across the Ettenmoors, mec108.safe): "search the encounter deck and discard pile for a location with the safe keyword" (10077:A:2). With `type: "objective"` the pool's other objectives stay out.
-  safe: z.literal(true).optional(),
-  // The Wizard's Quest (51001:A:1, 51003:B:1): a printed cost at most `maxCost` (`maxCostMulti` with two or more players), any of the printed `types`, only the top `top` cards of the encounter deck. `byChallenge`: "the opposing team" finds it, so nobody is asked:
-  // the card that gives the players the greatest challenge (docs/scenarios/standalone-scenarios/the-wizards-quest.md, The Wizard's Quest, reading 3): of enemies and locations the highest Threat (enemies: then the highest Attack), then the one nearest the top; of any other card the one nearest the top.
-  maxCost: z.number().int().min(0).optional(), maxCostMulti: z.number().int().min(0).optional(), types: z.array(z.enum(["enemy", "location", "treachery"])).min(2).optional(), top: z.number().int().positive().optional(), byChallenge: z.literal(true).optional(),
-};
 
 export const simpleVerbs = [
   // Draws `amount` cards (one by default), or that many for each Hobbit hero. `who`: the actor, the picked player, or the
@@ -160,8 +144,8 @@ export const simpleVerbs = [
   verbFlags(codeVerb("SetAside"), { setupRole: "dealt" }),
   verbFlags(codeVerb("AttachToRingBearer"), { setupRole: "dealt" }),
   // Moves a card that was set aside, out of play, into the staging area. It is not a reveal. `all`: every set aside copy of the code joins it ("each set aside Soldier of Isengard", 143073:A:1), not one.
-  // Exactly one of `code` and `trait` (the effect schema refuses neither and both). `trait` instead of `code`: the set aside cards with that trait ("add each set aside Harad enemy to the staging area", 145078:B:1; with `all`). `outOfPlay` (with `code`): the copy comes from any out-of-play zone, not only the set-aside cards (the victory display and the encounter discard pile too, `outOfPlayCopies`; "from out of play", 08098:A:1). The card is put into the staging area from out of play, so it is added to the staging area and enters play, and the cards that hear it are told (Thaurdir, 10166:A:3, 09074:A:1; Anborn, 144004:A:1).
-  z.strictObject({ verb: z.literal("AddSetAsideToStaging"), code: z.string().min(1).optional(), trait: z.string().min(1).optional(), all: z.literal(true).optional(), outOfPlay: z.literal(true).optional(), ...when }),
+  // Exactly one of `code` and `trait` (the effect schema refuses neither and both). `trait` instead of `code`: the set aside cards with that trait ("add each set aside Harad enemy to the staging area", 145078:B:1; with `all`). `outOfPlay` (with `code`): the copy comes from any out-of-play zone, not only the set-aside cards (the victory display and the encounter discard pile too, `outOfPlayCopies`; "from out of play", 08098:A:1). The card is put into the staging area from out of play, so it is added to the staging area and enters play, and the cards that hear it are told (Thaurdir, 10166:A:3, 09074:A:1; Anborn, 144004:A:1). `random`: the seed chooses one of the matching cards (506071:B:1).
+  z.strictObject({ verb: z.literal("AddSetAsideToStaging"), code: z.string().min(1).optional(), trait: z.string().min(1).optional(), all: z.literal(true).optional(), outOfPlay: z.literal(true).optional(), random: z.literal(true).optional(), ...when }),
   // During play: one out-of-play copy of the card (the `outOfPlay` condition's zones) joins the encounter deck, which is
   // shuffled ("shuffle 1 out of play Ringwraith into the encounter deck", 141026:B:2, 141051:A:2, 141053:A:1, 141054:A:2).
   // When copies are out of play in more than one zone, the first player chooses which (rr.first-player). Nothing happens
@@ -342,7 +326,7 @@ export const simpleVerbs = [
     ...when,
   }),
   // Constants on an attachment. Where it may be attached: `host` names the card, and `limitPerHost` allows one copy
-  // of the attachment on each (Limit 1 per hero). `hosts` is a list of filters, any of which a host may match ("Attach to a
+  // of the attachment on each (Limit 1 per hero); `limitPerPlayer`: not while the player already has a copy in play (Limit 1 per player, read for every way the card enters play). `hosts` is a list of filters, any of which a host may match ("Attach to a
   // Dale or Dwarf character", "Attach to a hero or Gandalf", "Attach to a location", "Attach to an enemy engaged with a
   // player"); with it, `host.kind` is ignored. A card with no such record may go on any character.
   z.strictObject({
@@ -357,6 +341,7 @@ export const simpleVerbs = [
       sphere: z.enum(["leadership", "tactics", "spirit", "lore", "neutral", "fellowship", "baggins"]).optional(),
     }).optional(),
     limitPerHost: z.boolean().optional(),
+    limitPerPlayer: z.boolean().optional(),
     ...when,
   }),
   // Constant on a card in hand: it costs this much less to play while `when` holds ("by 1 for each Hobbit hero you control").

@@ -6,6 +6,7 @@ import { useWindowDimensions, View } from "react-native";
 
 import { scenarioFacts, type BriefingSeat } from "../../campaign/briefing";
 import { MASTER_BURGLAR, masterBurglarHeroes } from "../../campaign/loadout";
+import { MIRROR_SCENARIO, prefillMirrorLogs, type MirrorLogs } from "../../campaign/alep-standalone/mirror-log";
 import { codesOfFace, difficultyOfRoom, faceOf, fellowshipOf, jsonOf, lobbyOf, onlineDeckOf, type OnlineStore } from "../../campaign/online";
 import type { RoomView, Seat } from "../../campaign/online/protocol";
 import type { Difficulty } from "../../catalog/scenario-data";
@@ -16,13 +17,16 @@ import { heroFace } from "../art/hero-tile";
 import { useBriefingDecks } from "../briefing/briefing-decks";
 import { BriefingScreen, expand, ScenarioBanner } from "../briefing/parts";
 import { MasterBurglar } from "../briefing/master-burglar";
+import { MirrorLog } from "../briefing/mirror-log";
 import { SeatPicker } from "../briefing/seat-picker";
-import { burglarOffered, keptBurglar } from "../briefing/seat-state";
+import { burglarOffered, keptBurglar, mirrorOffered } from "../briefing/seat-state";
 import { bookletOf, campaignOfScenario, scenarioName, scenarioOf } from "../data/campaign-data";
 import { useDatabases } from "../data/databases";
 import { fanMadeShown } from "../data/fan-made";
 import { seatMinimum, useCasualDecks } from "../deck/minimum";
 import { deckFaces } from "../deck/store";
+import { useOpenedAfterPaint } from "../nav/after-paint";
+import { listMirrorResults } from "../data/mirror-results";
 import { Label, Section } from "../kit/chrome";
 import { notAppliedWords } from "../../play/cards/not-applied";
 import { notAppliedCards } from "../deck/status";
@@ -46,13 +50,14 @@ import { deckLine } from "./waiting/words";
 import { useWords } from "../../ui/words";
 
 const NO_FACES = new Map();
+const NO_LOG: MirrorLogs = {};
 
 type Props = { store: OnlineStore; code: string; room: RoomView; seat: Seat | null; dropped: boolean };
 
 export function LobbyView({ store, code, room, seat, dropped }: Props) {
   const w = useWords();
   const router = useRouter();
-  const { catalog } = useDatabases();
+  const { catalog, user } = useDatabases();
   const scenario = scenarioOf(room.scenarioId);
   const campaign = campaignOfScenario(room.scenarioId);
   const booklet = campaign ? bookletOf(campaign.id, room.scenarioId) : null;
@@ -78,7 +83,13 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
   // Both seats' apps must read the deck field (`RoomView.burglar`); else the control is hidden and the deck carries none.
   const burglarOn = fanMadeShown() && burglarOffered(room.burglar, room.seats.length);
   const burglarHero = burglarOn ? keptBurglar(burglar, savedRaw?.heroes ?? []) : null;
-  const mine: BriefingSeat = useMemo(() => ({ deckId: savedRaw?.id ?? null, heroes: savedRaw?.heroes ?? [], deck: expand(savedRaw?.cards), side: expand(savedRaw?.side), ...seatMinimum(savedRaw, casual), ...(burglarHero ? { masterBurglar: burglarHero } : {}) }), [savedRaw, casual, burglarHero]);
+  // This player's Mirror log (The Mirror of Galadriel), started from the newest finished game of the app; both apps must read the deck field (`RoomView.mirror`), else the control is hidden and the deck carries none.
+  // Read after the first paint (the read writes the queued runs first), so a render reads no database.
+  const earlier = useOpenedAfterPaint(room.scenarioId === MIRROR_SCENARIO ? room.scenarioId : null, () => null, () => prefillMirrorLogs(listMirrorResults(user), 1)[0] ?? {}) ?? NO_LOG;
+  const [mirrorLog, setMirrorLog] = useState<MirrorLogs | null>(null);
+  const mirrorOn = fanMadeShown() && room.scenarioId === MIRROR_SCENARIO && mirrorOffered(room.mirror, room.seats.length);
+  const mirrorLogs = mirrorOn ? (mirrorLog ?? earlier) : null;
+  const mine: BriefingSeat = useMemo(() => ({ deckId: savedRaw?.id ?? null, heroes: savedRaw?.heroes ?? [], deck: expand(savedRaw?.cards), side: expand(savedRaw?.side), ...seatMinimum(savedRaw, casual), ...(burglarHero ? { masterBurglar: burglarHero } : {}), ...(mirrorLogs ? { mirrorLog: mirrorLogs } : {}) }), [savedRaw, casual, burglarHero, mirrorLogs]);
 
   // The world holds every card a name, a check or the fellowship panel can need: the Ring-bearers, this player's decks, and the heroes, one-player cards and (with Open hands on) listed cards of the faces at the table.
   const codeKey = [...new Set([...decks.candidates.map((card) => card.code), ...decks.savedDecks.flatMap((deck) => deck.heroes), ...mine.deck, ...(mine.side ?? []), ...(burglarHero ? [MASTER_BURGLAR] : []), ...room.seats.flatMap((item) => (item.face ? codesOfFace(item.face) : []))])].sort().join("\0");
@@ -194,6 +205,7 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
             <>
               <DeckRow name={saved.name} line={deckLine(spheres, mine.deck.length)} onChange={() => setChanging(true)} />
               {burglarOn ? <MasterBurglar index={0} choice={{ heroes: masterBurglarHeroes(mine.heroes, world.cards), value: burglarHero, onChange: setBurglar }} nameOf={nameOf} /> : null}
+              {mirrorLogs ? <MirrorLog index={0} choice={{ logs: mirrorLogs, prefilled: mirrorLog == null && Object.keys(earlier).length > 0, onChange: setMirrorLog }} nameOf={nameOf} /> : null}
               <Label tone="muted" testID="online-ready-note" className="mt-2">
                 {w.onReadyNote}
               </Label>

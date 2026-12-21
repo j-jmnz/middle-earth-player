@@ -137,6 +137,7 @@ import shireFixtures from "./fixtures/the-scouring-of-the-shire.json";
 import abroadFixtures from "./fixtures/the-nine-are-abroad.json";
 import ereborFixtures from "./fixtures/the-siege-of-erebor.json";
 import hobbitFixtures from "./fixtures/alep-the-hobbit.json";
+import galadrielFixtures from "./fixtures/the-mirror-of-galadriel.json";
 
 import type { PlayerIntent } from "../rules/core/intents.ts";
 import { ENGINE_VERSION } from "../rules/engine/version.ts";
@@ -292,6 +293,7 @@ const FILES: Readonly<Record<FixtureScenarioId, unknown>> = {
   "the-nine-are-abroad": abroadFixtures,
   "the-siege-of-erebor": ereborFixtures,
   "alep-the-hobbit": hobbitFixtures,
+  "the-mirror-of-galadriel": galadrielFixtures,
 };
 
 const STORED: Readonly<Partial<Record<FixtureName, StoredFixture>>> = Object.fromEntries(

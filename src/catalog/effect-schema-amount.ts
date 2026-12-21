@@ -52,6 +52,9 @@ export const amountExprSchema = z.strictObject({
   // ("for each other copy of The River Running in The Riverlands' staging area", 502021:A:1). Read by the alep-standalone family (siege/hooks.ts).
   // The Hobbit's letter B: the number of boons in the boons area ("B is the number of boons in the boons area", 503025:A:1). Read by the alep-standalone family (hobbit/hooks.ts).
   hobbitBoons: z.literal(true).optional(),
+  // The Mirror of Galadriel: the boons the actor has earned (the size of the actor's Mirror log; "the number of boons you have earned", 505017:A:2). Read by the alep-standalone family (mirror/boons.ts).
+  // `cappedByX`: at most the X the event carried (the progress just placed on the main quest: Organized Defense, 506067:A:2).
+  mirrorBoons: z.union([z.literal(true), z.literal("cappedByX")]).optional(),
   siegeStage: z.literal(true).optional(),
   siegeCopies: z.literal(true).optional(),
   // The damage the answered event dealt ("cancel that damage", "place that damage on ~ instead").
@@ -80,7 +83,7 @@ export const amountExprSchema = z.strictObject({
   remainingQuestPoints: z.literal("activeLocation").optional(),
   // The amount comes out negative ("gets -1 Willpower for each damaged hero you control"): the value read, below 0.
   negative: z.literal(true).optional(),
-  // A scalable card's level, read from the Campaign Log (dcce.scalable-upgradable): the level of the source card. `halved`: half of the value read, rounded up ("half the level of Galdor's
+  // A scalable card's level, read from the Campaign Log (dcce.scalable-upgradable): the level of the source card. `halved`: half of the value read, rounded up (also the cards in hand, 505032:B:2; "half the level of Galdor's
   // Counsel, rounded up", 11184:A:1). Read by the aflame family (src/rules/families/aflame/values.ts).
   level: z.literal(true).optional(),
   halved: z.literal(true).optional(),

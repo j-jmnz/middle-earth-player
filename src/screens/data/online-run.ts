@@ -5,7 +5,8 @@ import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import { dealtHeroes, runOf, standaloneRunId, type RunRecord } from "../../campaign/runs";
 import { isContinued, ENGINE_VERSION, type ActiveScenario } from "../../campaign/replay";
-import type { StandaloneLoadout } from "../../campaign/standalone";
+import type { RunSetup } from "../../campaign/run-facts/run-setup";
+import { mirrorLogOf, type StandaloneLoadout } from "../../campaign/standalone";
 import type { World } from "../../campaign/world";
 import type { ScenarioState } from "../../play/store/store";
 import { boxOf } from "./campaign-data";
@@ -25,6 +26,12 @@ export type OnlineRunInput = {
   active: ActiveScenario | null;
   endedAt: number;
 };
+
+// The setup with the Mirror logs the game ended with, when it has any.
+function withMirror(setup: RunSetup | null, state: ScenarioState): RunSetup | null {
+  const { mirror } = mirrorLogOf(state);
+  return setup && mirror ? { ...setup, mirror } : setup;
+}
 
 /** The id of the run of a room's game. */
 export const onlineRunId = (code: string): string => standaloneRunId(code);
@@ -49,7 +56,8 @@ export function onlineRunOf(input: OnlineRunInput): RunRecord | null {
     engineVersion: ENGINE_VERSION,
     rebased: active != null && isContinued(active),
     // The deck ids of an online table are the deal's placeholder: no saved deck of this device stands behind the other seat, and the own seat's is not kept across a relaunch, so a feat that counts saved decks counts none here.
-    setup: setupOfLoadout({ ...loadout, seats: loadout.seats.map((one) => ({ ...one, deckId: null })) }, world, seat),
+    // The Mirror logs the game ended with, for the next briefing (src/campaign/alep-standalone/mirror-log.ts, mirrorResultsOf).
+    setup: withMirror(setupOfLoadout({ ...loadout, seats: loadout.seats.map((one) => ({ ...one, deckId: null })) }, world, seat), state),
     play: factsOfRun(id),
   });
 }

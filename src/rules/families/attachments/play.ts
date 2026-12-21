@@ -56,9 +56,14 @@ export function guardedRule(ctx: ReduceContext, code: string): { effect: Effect;
   return found ? { effect: found.effect, types: found.instruction.types } : undefined;
 }
 
-// Some card in play with this code is controlled by the seat (a threat dial's "Limit 1 per player").
-function controlsCopy(state: ScenarioState, seat: number, code: string): boolean {
-  return Object.values(state.cards).some((card) => card.code === code && card.controller === seat && inPlay(card.zone));
+// Some card in play with this code is controlled by the seat ("Limit 1 per player" on a threat dial counts the copies the seat controls).
+export function controlsCopy(state: ScenarioState, seat: number, code: string): boolean {
+  return Object.values(state.cards).some((card) => card.code === code && inPlay(card.zone) && card.controller === seat);
+}
+
+// Some card in play with this code is controlled or owned by the seat ("Limit 1 per player" in a play area and on an attachment's host).
+export function holdsCopy(state: ScenarioState, seat: number, code: string): boolean {
+  return Object.values(state.cards).some((card) => card.code === code && inPlay(card.zone) && (card.controller === seat || card.owner === seat));
 }
 
 // Where a card that does not go on a card's host may be played: "staging", or "seat:N" for a play area or a threat dial.
@@ -66,7 +71,7 @@ function controlsCopy(state: ScenarioState, seat: number, code: string): boolean
 export function playTargets(state: ScenarioState, seat: number, code: string, ctx: ReduceContext): string[] | null {
   const into = playIntoRule(ctx, code);
   if (into?.into === "staging") return [STAGING_HOST];
-  if (into?.into === "playArea") return [`seat:${seat}`];
+  if (into?.into === "playArea") return into.limitPerPlayer && holdsCopy(state, seat, code) ? [] : [`seat:${seat}`];
   if (into?.into === "threatDial") return livingSeats(state).filter((index) => !into.limitPerPlayer || !controlsCopy(state, index, code)).map((index) => `seat:${index}`);
   return guardedRule(ctx, code) ? [STAGING_HOST] : null;
 }
@@ -157,7 +162,7 @@ export function putUnattached(state: ScenarioState, id: string, hostId: string, 
 }
 
 // Attaches a card in its owner's play area to a card, or places it on a pseudo host, and announces it.
-function putOn(state: ScenarioState, id: string, hostId: string, seat: number, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+export function putOn(state: ScenarioState, id: string, hostId: string, seat: number, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   if (!state.cards[hostId]) return putUnattached(state, id, hostId, seat);
   const placed = updateCard(moveCard(state, id, { zone: "play", seat }), id, { exhausted: false, host: null });
   const attached = hostTakesControl(attachTo(placed, id, hostId), id, ctx);

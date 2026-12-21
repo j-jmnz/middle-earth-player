@@ -10,7 +10,7 @@ import { hasTrait, holds } from "../interpret/conditions.ts";
 import { pushEffectFrame } from "../interpret/effect-frames.ts";
 import { widenedPair, widenTrait, widenSpec } from "../families/alliance/widen.ts";
 import { giftedHosts, withoutTraitsAndIcons } from "../families/fellsummer/gifts.ts";
-import { playIntoRule } from "../families/attachments/play.ts";
+import { holdsCopy, playIntoRule } from "../families/attachments/play.ts";
 import { activeOf } from "../families/breaking/areas.ts";
 import { questHosts } from "../families/attachments/quest.ts";
 import { seatThreat } from "../families/play/hooks.ts";
@@ -66,6 +66,8 @@ function hostsPassing(state: ScenarioState, seat: number, code: string, ctx: Red
   // A card played unattached or onto a threat dial goes on no card (families/attachments/play.ts).
   if (playIntoRule(ctx, code)) return [];
   const rule = attachRule(ctx, code);
+  // "Limit 1 per player": the seat that owns or controls a copy in play takes no other.
+  if (rule?.limitPerPlayer && holdsCopy(state, seat, code)) return [];
   const named = rule?.host ?? { kind: "character" as const };
   const candidates: string[] = [];
   if (rule?.hosts) {

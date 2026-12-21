@@ -6,7 +6,7 @@
 //      with its own bucket; production is `--env production`, the permanent origin.
 //   3. It waits until the site's home page names the export's scripts and every script of the export loads (deployed.ts): the edge can answer the old version for a while after
 //      Wrangler returns.
-// The fan-made bucket's binding is added to the configuration only when the build lists a fan-made picture (deploy-config.ts), and the deploy stops first when the bucket lacks one.
+// The fan-made bucket's binding is added to the configuration only when the build lists a fan-made picture (deploy-config.ts), and the deploy stops first when the bucket lacks any of them.
 // The bucket comes before the Worker, so a Worker never runs for a file the bucket lacks. `--dry-run` reads the list and runs Wrangler's own dry run (it builds the Worker and checks
 // `wrangler.toml`), and stores and deploys nothing. `--dir` names the export (webapp/build/web). The address of the deployed Worker goes to GITHUB_OUTPUT as `url`. Wrangler reads
 // CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID from the environment; no other command here takes a credential.
@@ -18,13 +18,13 @@ import path from "node:path";
 import { OFFLINE_LIST_FILE } from "../../src/ui/web/offline-cache.ts";
 import { flagValue } from "../args.ts";
 import { bytes, runScript, type Log } from "../log.ts";
+import { hasKey, listKeys } from "./bucket-api.ts";
 import { exportScripts, pageScripts, waitForBuild } from "./deployed.ts";
 import { filesIn } from "./export-files.ts";
 import { standInFilesIn } from "./stand-in-audio.ts";
 import { LANGUAGE_FILES_FILE } from "../../webapp/sw/kinds.ts";
 import { BIG_FILES_PATH, bigKey, parseBigFileList } from "../../webapp/big-files.ts";
-import { deployConfig, fanMadeHashes, fanMadeMissing, FAN_MADE_BUCKETS, languageHashes, languageMissing, languageSpotKeys, LANGUAGE_BUCKETS } from "./deploy-config.ts";
-import { hasKey, listKeys } from "./bucket-api.ts";
+import { deployConfig, fanMadeAbsent, fanMadeHashes, fanMadeShort, FAN_MADE_BUCKETS, languageHashes, languageMissing, languageSpotKeys, LANGUAGE_BUCKETS } from "./deploy-config.ts";
 import { bucketOf, deployArgs, deployedUrl, putArgs } from "./wrangler.ts";
 import { wrangler } from "./wrangler-run.ts";
 
@@ -78,7 +78,11 @@ async function main(log: Log): Promise<void> {
   const first = hashes[0];
   if (first !== undefined) {
     log.notice(`the build lists ${hashes.length} fan-made pictures: binding ${FAN_MADE_BUCKETS[target]}`);
-    if (!dryRun && !(await hasKey(FAN_MADE_BUCKETS[target], first, account))) throw new Error(fanMadeMissing(target, first));
+    // The whole listing is compared with the build's list: pictures pinned after the last push leave the first one held.
+    if (!dryRun) {
+      const absent = fanMadeAbsent(hashes, await listKeys(FAN_MADE_BUCKETS[target], "", account));
+      if (absent.length > 0) throw new Error(fanMadeShort(target, absent));
+    }
   }
   // Likewise for the language pictures: the build writes the lists it holds beside the export (build.ts), and the bucket is bound only when one is listed.
   const languageFile = path.join(dir, LANGUAGE_FILES_FILE);

@@ -474,3 +474,47 @@ msgstr "Nessun eroe di questo mazzo può portare Master Burglar."
 #. js-lingui-explicit-id
 msgid "a11yBurglarHero"
 msgstr "Aggiungi Master Burglar a {name}"
+
+#. js-lingui-explicit-id
+msgid "mirrorLogTitle"
+msgstr "Mirror log"
+
+#. js-lingui-explicit-id
+msgid "mirrorLogNote"
+msgstr "I boon che hai guadagnato nelle partite precedenti contro questo cattivo. La fase 1B ti lascia metterli in gioco. Una partita finita aggiunge i boon guadagnati."
+
+#. js-lingui-explicit-id
+msgid "mirrorLogPrefilled"
+msgstr "Compilato dalla tua ultima partita finita."
+
+#. js-lingui-explicit-id
+msgid "mirrorLogEmpty"
+msgstr "Ancora nessun boon."
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "mirrorLogCount"
+msgstr "{count} {count, plural, one {boon} other {boon}}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yMirrorAdd"
+msgstr "Aggiungi una copia di {name} al Mirror log"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yMirrorRemove"
+msgstr "Rimuovi una copia di {name} dal Mirror log"
+
+#. js-lingui-explicit-id
+msgid "mirrorLogAdd"
+msgstr "Aggiungi un boon"
+
+#. js-lingui-explicit-id
+msgid "mirrorLogDone"
+msgstr "Fatto"
+
+#. values: count: number, copies: number
+#. js-lingui-explicit-id
+msgid "a11yMirrorCount"
+msgstr "{count} di {copies}"

@@ -36,4 +36,13 @@ export function addSetAsideExtras({ def, product, quest, cards, byCode, canon, k
     normal.placements.set(keyOf(card.code, "setAside"), card.quantity);
     easy.placements.set(keyOf(card.code, "setAside"), card.easyQuantity ?? card.quantity);
   }
+  // Cards of another product that the scenario's rules deal (`addedCards`), in the pile each list names.
+  for (const [pile, codes] of Object.entries(def.addedCards ?? {})) {
+    for (const code of codes) {
+      const card = byCode.get(code);
+      if (!card) continue;
+      normal.placements.set(keyOf(code, pile), card.quantity);
+      easy.placements.set(keyOf(code, pile), card.easyQuantity ?? card.quantity);
+    }
+  }
 }

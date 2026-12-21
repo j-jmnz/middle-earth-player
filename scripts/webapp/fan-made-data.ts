@@ -4,11 +4,11 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { fillCache, siteStore, type FanMadeStore, type GetFetch, type HeadFetch } from "../build/pack-fan-made.ts";
+import { fillCache, reportAbsent, siteStore, type FanMadeStore, type GetFetch, type HeadFetch } from "../build/pack-fan-made.ts";
 import { DATA_DIR, PICTURE_CACHE_DIR } from "../data/paths.ts";
 import { fetchAtPin, fetchBytesRetrying, sha256 } from "../data/sources/fetch.ts";
 import type { Log } from "../log.ts";
-import { objectBody, type ApiFetch } from "./bucket-api.ts";
+import { listKeys, objectBody, type ApiFetch } from "./bucket-api.ts";
 import { FAN_MADE_BUCKETS } from "./deploy-config.ts";
 import { fanMadePins, planFanMade, type FanMadeCard, type FanMadePin, type FanMadePlan, type KnownFile } from "./fan-made-pictures.ts";
 import { knownFiles, MANIFEST_KEY, parseManifest } from "./fan-made-push.ts";
@@ -72,7 +72,7 @@ const fileOf = (pins: readonly FanMadePin[]) => pins.map((each) => ({ sha256: ea
  * The store a release's pack reads: the production fan-made bucket when the environment has the Cloudflare secrets, so a release lists every pushed picture before its own web deploy makes the site
  * serve them (the release's web app job deploys after the builds); else the site. The bucket is read from Cloudflare's API in this process (bucket-api.ts). A file taken from the bucket is held, so
  * `holds` asks the bucket again only for a file the cache had. `known` reads the bucket's manifest once (fan-made-push.ts, `MANIFEST_KEY`): a file it names is held and is never read, so a
- * release reads one small object in place of every picture. A bucket with no manifest (no push since the manifest was added) has none known, and each file is read as before.
+ * release reads one small object and one listing in place of every picture. A bucket with no manifest (no push since the manifest was added) has none known, and each file is read as before.
  */
 export function releaseStore(
   env: Readonly<Record<string, string | undefined>> = process.env,
@@ -90,14 +90,21 @@ export function releaseStore(
     if (body) taken.add(hash);
     return body;
   };
+  // The manifest names a file as known only while the bucket's listing holds it: a file deleted since the push is asked for like any other, and stops the pack (`complete`).
   let manifest: Promise<ReadonlyMap<string, KnownFile>> | undefined;
-  const known = (): Promise<ReadonlyMap<string, KnownFile>> =>
-    (manifest ??= objectBody(bucket, MANIFEST_KEY, { id, token }, apiFetch).then((body) => knownFiles(body === null ? [] : parseManifest(new TextDecoder().decode(body), `${bucket}/${MANIFEST_KEY}`))));
-  return { name: bucket, get, holds: async (hash) => (await known()).has(hash) || taken.has(hash) || (await get(hash)) !== null, known };
+  const read = async (): Promise<ReadonlyMap<string, KnownFile>> => {
+    const body = await objectBody(bucket, MANIFEST_KEY, { id, token }, apiFetch);
+    if (body === null) return new Map();
+    const rows = parseManifest(new TextDecoder().decode(body), `${bucket}/${MANIFEST_KEY}`);
+    const held = await listKeys(bucket, "", { id, token }, apiFetch);
+    return knownFiles(rows.filter((row) => held.has(row.sha256)));
+  };
+  const known = (): Promise<ReadonlyMap<string, KnownFile>> => (manifest ??= read());
+  return { name: bucket, complete: true, get, holds: async (hash) => (await known()).has(hash) || taken.has(hash) || (await get(hash)) !== null, known };
 }
 
 /**
- * A release pack's plan, on a runner whose cache is empty (the asset mirror holds no fan-made file): each pinned file the cache lacks is first taken from the store, and a file neither holds is left
+ * A release pack's plan, on a runner whose cache is empty (the asset mirror holds no fan-made file): each pinned file the cache lacks is first taken from the store, and a file neither holds stops the pack when the store is the bucket (the push was not run), else it is left
  * out with one warning. The pack then keeps only the rows the store holds, so a phone or desktop build never offers a Download that fails. A file the store's manifest names is not taken: the
  * plan has its size and pixels from the manifest.
  */
@@ -107,7 +114,7 @@ export async function loadHeldFanMade(store: FanMadeStore, log: Pick<Log, "info"
   const named = new Set(pins.filter((pin) => known.has(pin.sha256)).map((pin) => pin.sha256)).size;
   if (named > 0) log.info(`${named} fan-made picture file${named === 1 ? "" : "s"} listed from the manifest of ${store.name}, not read`);
   const absent = await fillCache({ pins: pins.filter((pin) => !known.has(pin.sha256)), cached: cachedAtPin, write: writeCached, store, log });
-  if (absent.length > 0) log.warn(`${absent.length} fan-made picture file${absent.length === 1 ? " is" : "s are"} neither in .cache/pictures nor in ${store.name}, so ${absent.length === 1 ? "it is" : "they are"} not offered: run pnpm webapp fan-made push first`);
+  reportAbsent(absent, store, log);
   return loadFanMade({ skipMissing: true, known });
 }
 

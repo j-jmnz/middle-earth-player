@@ -283,6 +283,9 @@ export const GOLDEN_PINS: Readonly<Record<string, readonly string[]>> = {
     "Nightmare solo win",
     "solo win",
   ],
+  "the-mirror-of-galadriel": [
+    "two-handed win: Sauron",
+  ],
   "the-morgul-vale": [
     "Easy solo win",
     "two-handed win",

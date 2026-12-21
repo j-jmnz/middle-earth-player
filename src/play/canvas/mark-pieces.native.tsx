@@ -352,6 +352,17 @@ export function StagingTag({ rect, text, font, t, s }: { rect: Rect; text: strin
   );
 }
 
+/** Whose active location the slot holds (The Mirror of Galadriel, between two players): a small caps tag centred under the slot, in the room the half-width slot leaves in the engagement row. */
+export function SlotTag({ rect, text, font, t, s }: { rect: Rect; text: string; font: SkFont; t: TableTokens; s: number }) {
+  const scale = 0.7;
+  const width = font.getTextWidth(text) * scale;
+  return (
+    <Group transform={[{ translateX: rect.x + (rect.w - width) / 2 }, { translateY: rect.y + rect.h + 9 * s }, { scale }]}>
+      <Text x={0} y={0} text={text} font={font} color={t.faint} />
+    </Group>
+  );
+}
+
 /**
  * A quest area's stage marks, upright in the part of the stage its area's cards leave uncovered (`rect`, shownBounds): the stage's pill at the lower corner, just above the progress strip ("2", "Orcs 2", threat red
  * "4/4" where filling the stage loses the game), and, while the players are at another stage, an "Apart" plate under the title band that the veil on the area's cards does not say. Neither stands over the title

@@ -29,6 +29,7 @@ import { sharing } from "../breaking/areas.ts";
 import { addDiscount } from "./discounts.ts";
 import { noteSpent, spentThisRound, spheresOf } from "./pay.ts";
 import { chooseXCap } from "../nightmare/hobbit.ts";
+import { mirrorGroupChooser } from "../alep-standalone/mirror/active.ts";
 
 type Focus = { seat: number; sourceId: string | null; chosen?: string };
 
@@ -143,7 +144,9 @@ export function spendResources(state: ScenarioState, instruction: Extract<Instru
       paid = [...paid, open[0] ?? ""];
       continue;
     }
-    return askTarget(state, { instruction: { ...instruction, paid }, seat: focus.seat, chosen: null }, open);
+    // Shared engine: a group spend whose actor was eliminated on the way (Doomed on Clouds Over Pelennor, The Mirror of Galadriel only) is chosen by the first player: the eliminated seat has no one to answer.
+    const chooser = instruction.group ? mirrorGroupChooser(state, focus.seat) : focus.seat;
+    return askTarget(state, { instruction: { ...instruction, paid }, seat: chooser, chosen: null }, open);
   }
   let next = state;
   const payments: { heroId: string; amount: number }[] = [];

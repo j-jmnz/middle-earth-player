@@ -45,7 +45,14 @@ export function writeFanMadeList(listPath: string, pictures: readonly Row[]): vo
  * both throw on any other answer. `known` gives the files the store's manifest names, by SHA-256 (the bucket's `files.json`, which `pnpm webapp fan-made push` writes last): the pack reads none
  * of them and counts each as held. The site has no manifest.
  */
-export type FanMadeStore = { name: string; get: (hash: string) => Promise<Uint8Array | null>; holds: (hash: string) => Promise<boolean>; known?: () => Promise<ReadonlyMap<string, KnownFile>> };
+export type FanMadeStore = {
+  name: string;
+  get: (hash: string) => Promise<Uint8Array | null>;
+  holds: (hash: string) => Promise<boolean>;
+  /** True for the production bucket itself: a file it lacks was never pushed, so a release must not go on without it. The site is not complete (it may lag a deploy). */
+  complete?: boolean;
+  known?: () => Promise<ReadonlyMap<string, KnownFile>>;
+};
 
 const unanswered = (hash: string, error: unknown) =>
   new Error(`The site could not be asked for ${hash} (${error instanceof Error ? error.message : "no answer"}). A release must not ship without its fan-made pictures by accident: run the pack again when ${SITE} answers`);
@@ -83,7 +90,7 @@ export function siteStore(getFetch: GetFetch, headFetch: HeadFetch): FanMadeStor
 
 /**
  * Takes each pinned file the cache lacks at its pin from the store, which keeps a file under its SHA-256, checks it against its pin and writes it to the cache, so the plan can read its size and
- * pixels. Each file is asked once. Returns the hashes the store lacks: the pack's plan leaves them out (`skipMissing`), the web build takes them from their source (scripts/webapp/fan-made-data.ts).
+ * pixels. Each file is asked once. Returns the hashes the store lacks: the pack's plan leaves them out (`skipMissing`) and `reportAbsent` then fails the pack when the store is the bucket, or warns when it is the site, the web build takes them from their source (scripts/webapp/fan-made-data.ts).
  */
 export async function fillCache(options: {
   pins: readonly { sha256: string; file: string }[];
@@ -115,10 +122,10 @@ export async function fillCache(options: {
 }
 
 /**
- * The rows the pack writes. Not asked: none, and `load` and the store are not touched. Asked: the plan's pictures that the store holds, each file asked once; the ones it lacks are left out with one
- * warning that counts them. A network failure throws.
+ * The rows the pack writes. Not asked: none, and `load` and the store are not touched. Asked: the plan's pictures that the store holds, each file asked once; the ones it lacks fail the pack when the store is the bucket and are left out with one
+ * warning that counts them when it is the site (`reportAbsent`). A network failure throws.
  */
-export async function fanMadeRows(options: { asked: boolean; load: () => readonly Row[] | Promise<readonly Row[]>; store: Pick<FanMadeStore, "name" | "holds">; log: Pick<Log, "info" | "warn"> }): Promise<Row[]> {
+export async function fanMadeRows(options: { asked: boolean; load: () => readonly Row[] | Promise<readonly Row[]>; store: Pick<FanMadeStore, "name" | "holds" | "complete">; log: Pick<Log, "info" | "warn"> }): Promise<Row[]> {
   if (!options.asked) return [];
   const pictures = await options.load();
   const hashes = [...new Set(pictures.map((picture) => picture.sha256))];
@@ -131,8 +138,18 @@ export async function fanMadeRows(options: { asked: boolean; load: () => readonl
     });
   }
   const rows = pictures.filter((picture) => held.has(picture.sha256));
-  const left = hashes.length - held.size;
-  if (left > 0) options.log.warn(`${left} of ${hashes.length} fan-made picture file${hashes.length === 1 ? " is" : "s are"} not in ${options.store.name}, so ${left === 1 ? "it is" : "they are"} not offered: run pnpm webapp fan-made push first`);
+  reportAbsent(hashes.filter((hash) => !held.has(hash)), options.store, options.log);
   options.log.info(`${rows.length} fan-made picture row${rows.length === 1 ? "" : "s"} written to the download list`);
   return [...rows];
+}
+
+/**
+ * What a release's pack does with the pinned files neither the cache nor the store holds. From the bucket itself (`complete`) it stops: the push was not run for them, and a release that goes on would
+ * list no Download for those pictures (the Hobbit's pictures shipped like that). From the site it leaves them out with one warning, as the site may lag its own deploy.
+ */
+export function reportAbsent(absent: readonly string[], store: Pick<FanMadeStore, "name" | "complete">, log: Pick<Log, "warn">): void {
+  if (absent.length === 0) return;
+  const count = `${absent.length} fan-made picture file${absent.length === 1 ? " is" : "s are"} neither in .cache/pictures nor in ${store.name}`;
+  if (store.complete) throw new Error(`${count}: run pnpm webapp fan-made push --target production before this release, or its apps list no Download for ${absent.length === 1 ? "that picture" : "those pictures"}`);
+  log.warn(`${count}, so ${absent.length === 1 ? "it is" : "they are"} not offered: run pnpm webapp fan-made push first`);
 }

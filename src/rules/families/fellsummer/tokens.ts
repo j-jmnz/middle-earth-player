@@ -5,6 +5,7 @@ import { addModifier } from "../../core/modified-stat.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { heldAmount } from "../../core/state.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
+import { frameScope, resolveAmount } from "../../interpret/amounts.ts";
 import { lastPicked } from "../../interpret/player-verbs.ts";
 import { effectsOf } from "../../windows/listen.ts";
 import type { Focus } from "../index.ts";
@@ -32,7 +33,11 @@ export function tokenRoom(state: ScenarioState, id: string, stat: Stat, ctx: Red
 export function placeAttributeToken(state: ScenarioState, instruction: Extract<Instruction, { verb: "PlaceAttributeToken" }>, focus: Focus, ctx: ReduceContext): ScenarioState {
   const id = instruction.target === "picked" ? lastPicked(state) : focus.sourceId;
   if (!id || !state.cards[id]) return state;
-  if (instruction.stat === "threat") return addModifier(state, id, id, "threat", 1, "whileSourceInPlay");
-  if (!tokenRoom(state, id, instruction.stat, ctx)) return state;
-  return addModifier(addModifier(state, id, id, instruction.stat, 1, "whileSourceInPlay"), id, id, MARKS[instruction.stat], 1, "whileSourceInPlay");
+  const count = instruction.amount == null ? 1 : resolveAmount(state, instruction.amount, frameScope(state, focus.seat, focus.sourceId), ctx);
+  if (instruction.stat === "threat") return count > 0 ? addModifier(state, id, id, "threat", count, "whileSourceInPlay") : state;
+  let next = state;
+  for (let placed = 0; placed < count && tokenRoom(next, id, instruction.stat, ctx); placed++) {
+    next = addModifier(addModifier(next, id, id, instruction.stat, 1, "whileSourceInPlay"), id, id, MARKS[instruction.stat], 1, "whileSourceInPlay");
+  }
+  return next;
 }
