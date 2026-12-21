@@ -3,8 +3,8 @@
 // opens its table. `from` names a finished game whose seats, decks and difficulty are picked again (Play again). `progression` names a progression the quest is played for (the Release order screen
 // and the outcome pass it): the briefing then lists only the progression's deck list, refuses a deck with a card outside the pool of its step, offers Nightmare only on a quest already won, and writes the progression's tag
 // into the game. `deck` is the deck the first seat starts with (Begin on the setup screen). With no `progression` the briefing is as it always was and writes no tag.
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { useMemo, useState } from "react";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useMemo, useState } from "react";
 import { View } from "react-native";
 
 import { dealtCodes } from "../../../groups/scenario-sets";
@@ -14,6 +14,7 @@ import { MASTER_BURGLAR, masterBurglarHeroes } from "../../../../campaign/loadou
 import { MIRROR_SCENARIO, prefillMirrorLogs, type MirrorLogs } from "../../../../campaign/alep-standalone/mirror-log";
 import { isNightmarePlayable } from "../../../../campaign/playable";
 import { laterCards } from "../../../progression/briefing";
+import { takeDeck } from "../../../progression/deck-handoff";
 import { playParams } from "../../../progression/play-link";
 import { leaveToTab } from "../../../nav/to-tab";
 import { QuestNote } from "../../../progression/quest-note";
@@ -51,6 +52,11 @@ function seatWords(w: Words): Record<string, string> {
 
 const NO_LOGS: readonly MirrorLogs[] = [];
 
+// The decks the other seats hold, each with its seat's number: a progression's seat does not offer them.
+function takenBy(seats: readonly BriefingSeat[], seat: number): ReadonlyMap<string, number> {
+  return new Map(seats.flatMap((item, index) => (index !== seat && item.deckId ? [[item.deckId, index + 1] as const] : [])));
+}
+
 export default function StandaloneBriefing() {
   const router = useRouter();
   const w = useWords();
@@ -85,6 +91,13 @@ export default function StandaloneBriefing() {
   const [typedLogs, setTypedLogs] = useState<readonly (MirrorLogs | null)[]>([null, null]);
   const mirrorLogs: readonly MirrorLogs[] = [0, 1].map((at) => typedLogs[at] ?? from?.seats[at]?.mirrorLog ?? (from ? {} : (earlier[at] ?? {})));
   const [dealError, setDealError] = useState<string | null>(null);
+  // A deck built from a seat's Build a new deck comes back to that seat when the briefing shows again (src/screens/progression/deck-handoff.ts).
+  useFocusEffect(
+    useCallback(() => {
+      const built = progressionId === "" ? null : takeDeck(progressionId);
+      if (built) setPicked((current) => current.map((item, index) => (index === built.seat ? built.deckId : item)));
+    }, [progressionId]),
+  );
 
   const scenario = scenarioId ? scenarioOf(scenarioId) : null;
   // The box the scenario is printed in decides the campaign flags (saga, booklet) a standalone game follows.
@@ -106,7 +119,7 @@ export default function StandaloneBriefing() {
     setDifficulty(next);
     resources.reset();
   }
-  const briefingDecks = useBriefingDecks(campaign?.saga ?? false, undefined, held && deal ? { list: held.progression.deckList, through: held.poolStepName } : undefined);
+  const briefingDecks = useBriefingDecks(campaign?.saga ?? false, undefined, held && deal ? { id: held.progression.id, list: held.progression.deckList, through: held.poolStepName } : undefined);
   const { savedDecks, candidates } = briefingDecks;
 
   const casual = useCasualDecks();
@@ -284,6 +297,7 @@ export default function StandaloneBriefing() {
           onPick={(deckId) => pick(index, deckId)}
           onRingBearer={setRingBearer}
           nameOf={nameOf}
+          taken={deal ? takenBy(seats, index) : undefined}
           mirror={mirrorOn ? { logs: mirrorLogs[index] ?? {}, prefilled: from == null && typedLogs[index] == null && Object.keys(earlier[index] ?? {}).length > 0, onChange: (logs) => setTypedLogs((current) => current.map((item, at) => (at === index ? logs : item))) } : undefined}
           burglar={burglarChoice(burglarOn, masterBurglarHeroes(seat.heroes, ready.cards), seat.masterBurglar, (hero) => setBurglar((current) => current.map((item, at) => (at === index ? hero : item))))}
         />

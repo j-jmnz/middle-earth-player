@@ -42,6 +42,7 @@ import { collectionStore, useCollections, useFanMadePacksOn, useNotOwned } from 
 import { placeNewDeck, useDeckCollection } from "../../deck/deck-lists-store";
 import { laterPackNote, notOwnedNote } from "../../collection/view";
 import { isProgressionCollection } from "../../../campaign/progression/pool";
+import { answerWithDeck } from "../../progression/deck-handoff";
 import { poolOf } from "../../pool/cache";
 
 const viewabilityConfig = { itemVisiblePercentThreshold: 10 };
@@ -187,6 +188,8 @@ export default function DeckEditor() {
     if (!dirty) return;
     const isNew = getDeckDraft().id === NEW_DECK_ID;
     const savedId = save();
+    // A deck a progression's briefing asked for goes back to its seat.
+    if (isNew) answerWithDeck(savedId);
     release();
     // The first deck a progression's "Build my own" saves is the deck its first quest is played with: the briefing replaces the editor, with the deck chosen.
     const quest = routeCode(params.quest);

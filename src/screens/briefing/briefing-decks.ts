@@ -4,6 +4,7 @@ import { and, eq, like } from "drizzle-orm";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 
+import type { PrebuiltDeck } from "../../catalog/prebuilt-deck";
 import { cards, packs } from "../../catalog/schema";
 import { deckListHasFanMade, deckListSpheres, deckListThreats, deckListTraits, emptyDeckListFilter, filterDecks, type DeckListFilter } from "../deck/list";
 import { useOpenListDecks } from "../deck/deck-lists-store";
@@ -12,6 +13,7 @@ import { deckReadiness, type DeckFace, type DeckReadiness } from "../deck/status
 import { deckFaces, listDecks, notAppliedIn, type SavedDeck } from "../deck/store";
 import { starterSeedReason, starterSeedStatus, subscribeStarterSeed, type StarterSeed } from "../deck/starter-decks";
 import { useDatabases } from "../data/databases";
+import { addCoreDeck, coreDeckOffers, coreDecks } from "../progression/core-decks";
 import { useWords } from "../../ui/words";
 
 export type BriefingDecks = {
@@ -43,13 +45,14 @@ export type BriefingDecks = {
   typeOf: (code: string) => string | null;
   // Set while the briefing is a progression's (docs/design-system.md, Briefing): the one list the picker shows, the line that says up to which step its cards go, and for each deck the count of its
   // cards outside the pool (a deck with some is not ready: its row says so and offers Edit deck). Null on every other briefing.
-  progression: { list: string; note: string; later: ReadonlyMap<string, number> } | null;
+  // `offers` are the Core Set decks the list does not hold yet, and `add` copies one into the list and returns the copy's id (src/screens/progression/core-decks.ts).
+  progression: { id: string; list: string; note: string; later: ReadonlyMap<string, number>; offers: readonly PrebuiltDeck[]; add: (deck: PrebuiltDeck) => string } | null;
 };
 
 const NONE_LATER: ReadonlyMap<string, number> = new Map();
 
-/** The deck list a progression's briefing is held to: its id and the name of the step its cards go up to. */
-export type BriefingProgression = { list: string; through: string };
+/** The deck list a progression's briefing is held to: the progression's id, the list's id and the name of the step its cards go up to. */
+export type BriefingProgression = { id: string; list: string; through: string };
 
 /**
  * The saved decks in the Decks tab's order (read again on focus, so a deck finished through Open in Decks comes back
@@ -83,7 +86,8 @@ export function useBriefingDecks(saga: boolean, extraHeroes?: readonly string[],
     [catalog, saga],
   );
   // One string, so a new array of the same heroes keeps the faces.
-  const extraKey = (extraHeroes ?? []).join(",");
+  // A progression's picker also shows the heroes of the Core Set decks it offers.
+  const extraKey = [...(extraHeroes ?? []), ...(held ? coreDecks().flatMap((deck) => deck.heroes) : [])].join(",");
   const faces = useMemo(
     () =>
       deckFaces(catalog, [
@@ -106,7 +110,18 @@ export function useBriefingDecks(saga: boolean, extraHeroes?: readonly string[],
   const shown = useMemo(() => filterDecks(inList, filter, faces, (deck) => readiness.get(deck.id)?.ready ?? false, inactive), [inList, filter, faces, readiness, inactive]);
   const typeOf = useCallback((code: string) => faces.get(code)?.typeCode ?? null, [faces]);
   // The decks the gate refuses are known once the scenario's world is (the briefing route, `withLaterCards`); until then none is.
-  const progression = held ? { list: held.list, note: w.progOnlyUpTo({ step: held.through }), later: NONE_LATER } : null;
+  const heldId = held?.id;
+  const heldList = held?.list;
+  const offers = useMemo(() => (heldList === undefined ? [] : coreDeckOffers(inList)), [heldList, inList]);
+  const add = useCallback(
+    (deck: PrebuiltDeck) => {
+      const id = addCoreDeck(user, deck, heldList ?? "");
+      setSavedDecks(listDecks(user));
+      return id;
+    },
+    [user, heldList],
+  );
+  const progression = held && heldId !== undefined && heldList !== undefined ? { id: heldId, list: heldList, note: w.progOnlyUpTo({ step: held.through }), later: NONE_LATER, offers, add } : null;
   return { savedDecks, seeded, seedReason, candidates, faces, readiness, inList, openList, savedIds, filter, setFilter, spheres, threats, traits, shown, fanMade, inactive, typeOf, progression };
 }
 

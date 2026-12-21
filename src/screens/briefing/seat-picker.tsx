@@ -9,7 +9,7 @@ import { notAppliedWords } from "../../play/cards/not-applied";
 import type { BriefingDecks } from "./briefing-decks";
 import { OpenCardContext } from "./parts";
 import { BodyText, Label, Section, TextButton } from "../kit/chrome";
-import { editSavedDeck } from "../deck/draft";
+import { editSavedDeck, startNewDeck } from "../deck/draft";
 import { emptyDeckListFilter, useDeckListView } from "../deck/list";
 import { FoldHeader, FoldSection, useFolds } from "../kit/fold-section";
 import { DeckListBar } from "../deck/list-bar";
@@ -17,7 +17,9 @@ import { DeckListChips } from "../deck/list-chips";
 import { deckListsStore } from "../deck/deck-lists-store";
 import { CasualHint } from "../deck/casual-hint";
 import { casualWouldHelp, deckMinimum, useCasualDecks } from "../deck/minimum";
-import { deckCountLine, deckNote, deckReadiness, deckShortLine, deckSizeLine, notAppliedCards } from "../deck/status";
+import { deckCountLine, deckNote, deckReadiness, deckShortLine, deckSizeLine, newDeckName, notAppliedCards } from "../deck/status";
+import { DeckOffers } from "../progression/deck-offers";
+import { askForDeck } from "../progression/deck-handoff";
 import type { SavedDeck } from "../deck/store";
 import { DeckCover, DeckRow, heroFace, type HeroFace } from "../art/hero-tile";
 import { HeroRow } from "./hero-row";
@@ -33,6 +35,8 @@ import { RingLoader } from "../kit/ring-loader";
 import { useWords } from "../../ui/words";
 
 const COVER_HEIGHT = 112;
+// A progression's list up to this many decks shows no search, filter or view switch.
+const SIMPLE_LIST = 6;
 
 /**
  * One seat's fellowship. Until a deck is picked, and while it is being changed, the seat lists the saved decks with the Decks
@@ -59,6 +63,7 @@ export function SeatPicker({
   mirror,
   startChanging = false,
   onClose,
+  taken,
 }: {
   index: number;
   seatCount: number;
@@ -83,6 +88,8 @@ export function SeatPicker({
   // The online waiting room opens the list at once (`startChanging`) and takes it away again when a deck is picked or kept (`onClose`).
   startChanging?: boolean;
   onClose?: () => void;
+  // A progression's briefing: the decks another seat holds, each with that seat's number. Such a deck says so and cannot be picked here.
+  taken?: ReadonlyMap<string, number>;
 }) {
   const s = useUiScale();
   const w = useWords();
@@ -166,7 +173,7 @@ export function SeatPicker({
         ) : null}
         {seeded === "pending" ? (
           <RingLoader size={40} label={w.briefingLoading} />
-        ) : savedDecks.length === 0 ? (
+        ) : savedDecks.length === 0 && !progression ? (
           <View className="gap-2">
             <BodyText tone={seeded === "missing" ? "danger" : "muted"} testID="briefing-no-deck">
               {seeded === "missing" ? w.seatStartersMissing : w.seatNoDeck}
@@ -190,7 +197,16 @@ export function SeatPicker({
             ) : (
               <DeckListChips saved={savedIds} testIDPrefix={`briefing-decks-${index}`} />
             )}
+            {/* A progression's few decks need no search or filter: the bar shows once the list is long. */}
+            {progression && inList.length <= SIMPLE_LIST ? (
+              inList.length > 0 && progression.offers.length > 0 ? (
+                <Label tone="muted" className="mt-2">
+                  {w.progYourDecks}
+                </Label>
+              ) : null
+            ) : (
             <DeckListBar filter={filter} onFilter={setFilter} spheres={spheres} threats={threats} traits={traits} shown={shown.length} total={inList.length} fanMade={fanMade} testIDPrefix={`briefing-decks-${index}`} />
+            )}
             <View
               className={wide ? "mt-3 flex-row flex-wrap" : "mt-3"}
               style={wide ? { columnGap: COVER_GAP * s } : undefined}
@@ -201,6 +217,7 @@ export function SeatPicker({
                 const fell = played.filter((code) => fallen.includes(code));
                 const ready = readyOf(deck);
                 const minimum = deckMinimum(deck, casual);
+                const elsewhere = taken?.get(deck.id);
                 // A fallen hero does not keep the deck from being picked: the party then asks for a hero in its place.
                 const summary = {
                   testID: `deck-pick-${index}-${deck.id}`,
@@ -208,16 +225,16 @@ export function SeatPicker({
                   heroes: played.map(faceOf),
                   detail: deckCountLine(deck, faces, minimum, w),
                   short: deckSizeLine(deck, faces, minimum, w),
-                  status: fell.length > 0 && ready.ready ? { ready: false, text: fallenWords(fell.map(nameOf), w) } : ready,
+                  status: elsewhere !== undefined ? { ready: false, text: w.progInSeat({ seat: elsewhere }) } : fell.length > 0 && ready.ready ? { ready: false, text: fallenWords(fell.map(nameOf), w) } : ready,
                   note: deckNote(deck, faces, inactive, w),
                   onPress: () => choose(deck.id),
                   selected: picked === deck.id,
-                  disabled: !ready.ready,
+                  disabled: !ready.ready || elsewhere !== undefined,
                 };
                 // A deck that is not ready to play cannot be picked; this opens it to be finished.
                 const refused = progression?.later.has(deck.id) === true;
                 const open =
-                  !ready.ready ? (
+                  !ready.ready && elsewhere === undefined ? (
                     <View className="items-start px-1">
                       <TextButton
                         label={refused ? w.progEditDeck : w.seatOpenInDecks}
@@ -245,25 +262,7 @@ export function SeatPicker({
                   </View>
                 );
               })}
-              {listed.length === 0 && progression != null && inList.length === 0 ? (
-                // A progression's list with no deck (Build my own): the way out is a new deck, which goes into the list.
-                <View className="items-start">
-                  <BodyText tone="muted" testID={`briefing-list-empty-${index}`}>
-                    {w.dlsNoDecksHere}
-                  </BodyText>
-                  <View className="-mx-3">
-                    <TextButton
-                      testID={`briefing-build-deck-${index}`}
-                      label={w.progBuildDeck}
-                      tone="accent"
-                      onPress={() => {
-                        deckListsStore.getState().setOpen(progression.list);
-                        router.push({ pathname: "/deck/[id]", params: { id: "new" } });
-                      }}
-                    />
-                  </View>
-                </View>
-              ) : listed.length === 0 && openList != null && inList.length === 0 ? (
+              {progression != null && inList.length === 0 ? null : listed.length === 0 && openList != null && inList.length === 0 ? (
                 // An open deck list with no deck: no filter hides anything, so the way out is every deck.
                 <View className="items-start">
                   <BodyText tone="muted" testID={`briefing-list-empty-${index}`}>
@@ -284,6 +283,22 @@ export function SeatPicker({
                 </View>
               ) : null}
             </View>
+            {progression ? (
+              <DeckOffers
+                offers={progression.offers}
+                faces={faces}
+                testIDPrefix={`briefing-decks-${index}`}
+                picker
+                onAdd={(deck) => choose(progression.add(deck))}
+                onBuild={() => {
+                  // The new deck goes into the progression's list, and its first Save brings it back to this seat (src/screens/progression/deck-handoff.ts).
+                  deckListsStore.getState().setOpen(progression.list);
+                  askForDeck(progression.id, index);
+                  startNewDeck({ name: newDeckName(savedDecks.map((deck) => deck.name), w) });
+                  router.push({ pathname: "/deck/[id]", params: { id: "new" } });
+                }}
+              />
+            ) : null}
           </FoldSection>
         ) : (
           <View testID={`briefing-party-${index}`}>

@@ -351,10 +351,6 @@ msgstr "Edit deck {name}"
 msgid "progOnlyUpTo"
 msgstr "Only cards up to {step}"
 
-#. js-lingui-explicit-id
-msgid "progBuildDeck"
-msgstr "Build a deck"
-
 #. values: name: string, step: string
 #. js-lingui-explicit-id
 msgid "progOutcomeWon"
@@ -498,3 +494,19 @@ msgstr "{cards} up to {step}"
 msgid "progOutcomeNotWon"
 msgstr "Not won for {name}"
 
+#. js-lingui-explicit-id
+msgid "progYourDecks"
+msgstr "Your decks"
+
+#. js-lingui-explicit-id
+msgid "progCoreDecks"
+msgstr "Core Set decks"
+
+#. js-lingui-explicit-id
+msgid "progBuildNewDeck"
+msgstr "Build a new deck"
+
+#. values: seat: number
+#. js-lingui-explicit-id
+msgid "progInSeat"
+msgstr "In seat {seat}"

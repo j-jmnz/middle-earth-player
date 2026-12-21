@@ -1809,7 +1809,6 @@ export function makeWords(i18n: I18n) {
     progEditDeck: text("progEditDeck"),
     progEditDeckLabel: (values: { name: string }): string => i18n._("progEditDeckLabel", values),
     progOnlyUpTo: (values: { step: string }): string => i18n._("progOnlyUpTo", values),
-    progBuildDeck: text("progBuildDeck"),
     progOutcomeWon: (values: { name: string; step: string }): string => i18n._("progOutcomeWon", values),
     progOutcomeNext: (values: { quest: string }): string => i18n._("progOutcomeNext", values),
     progOutcomeStepDone: (values: { step: string }): string => i18n._("progOutcomeStepDone", values),
@@ -1841,6 +1840,10 @@ export function makeWords(i18n: I18n) {
     progNotCounted: (values: { name: string }): string => i18n._("progNotCounted", values),
     progInPoolStep: (values: { cards: string; step: string }): string => i18n._("progInPoolStep", values),
     progOutcomeNotWon: (values: { name: string }): string => i18n._("progOutcomeNotWon", values),
+    progYourDecks: text("progYourDecks"),
+    progCoreDecks: text("progCoreDecks"),
+    progBuildNewDeck: text("progBuildNewDeck"),
+    progInSeat: (values: { seat: number }): string => i18n._("progInSeat", values),
     // reader
     rdPrevious: text("rdPrevious"),
     rdNext: text("rdNext"),

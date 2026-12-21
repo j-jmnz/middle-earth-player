@@ -350,10 +350,6 @@ msgstr "Editar el mazo {name}"
 msgid "progOnlyUpTo"
 msgstr "Solo cartas hasta {step}"
 
-#. js-lingui-explicit-id
-msgid "progBuildDeck"
-msgstr "Crear un mazo"
-
 #. values: name: string, step: string
 #. js-lingui-explicit-id
 msgid "progOutcomeWon"
@@ -497,3 +493,19 @@ msgstr "{cards} hasta {step}"
 msgid "progOutcomeNotWon"
 msgstr "No ganada para {name}"
 
+#. js-lingui-explicit-id
+msgid "progYourDecks"
+msgstr "Tus mazos"
+
+#. js-lingui-explicit-id
+msgid "progCoreDecks"
+msgstr "Mazos del Core Set"
+
+#. js-lingui-explicit-id
+msgid "progBuildNewDeck"
+msgstr "Crear un mazo nuevo"
+
+#. values: seat: number
+#. js-lingui-explicit-id
+msgid "progInSeat"
+msgstr "Con el jugador {seat}"
