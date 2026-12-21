@@ -13,6 +13,9 @@ describe("the sidebar", () => {
     expect(sidebarCurrent("/rule/some-id")).toBe("rules");
     expect(sidebarCurrent("/glossary")).toBe("rules");
     expect(sidebarCurrent("/path/s1")).toBe("campaigns");
+    // Progression starts from the Campaigns hub.
+    expect(sidebarCurrent("/progression/new")).toBe("campaigns");
+    expect(sidebarCurrent("/progression/progression-abc")).toBe("campaigns");
     expect(sidebarCurrent("/briefing/s1/passage-through-mirkwood")).toBe("campaigns");
     expect(sidebarCurrent("/standalone/briefing/passage-through-mirkwood")).toBe("scenarios");
     expect(sidebarCurrent("/standalone/outcome/g1")).toBe("scenarios");

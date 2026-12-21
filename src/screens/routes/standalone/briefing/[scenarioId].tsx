@@ -23,6 +23,7 @@ import { loadWorld } from "../../../../campaign/world";
 import type { Difficulty } from "../../../../catalog/scenario-data";
 import { EFFECTS } from "../../../../effects";
 import { ChoiceLine } from "../../../briefing/choice-line";
+import { DealLayout } from "../../../briefing/deal-layout";
 import { BriefingScreen, DealBar, DifficultyPicker, EncounterDetails, expand, ScenarioBanner } from "../../../briefing/parts";
 import { useBriefingDecks, withLaterCards } from "../../../briefing/briefing-decks";
 import { SeatPicker } from "../../../briefing/seat-picker";
@@ -62,7 +63,8 @@ function takenBy(seats: readonly BriefingSeat[], seat: number): ReadonlyMap<stri
 export default function StandaloneBriefing() {
   const router = useRouter();
   const w = useWords();
-  const wide = useSizeClass().size !== "compact";
+  const { size } = useSizeClass();
+  const wide = size !== "compact";
   const params = useLocalSearchParams<{ scenarioId: string; from?: string; table?: string; progression?: string; deck?: string }>();
   const scenarioId = routeCode(params.scenarioId);
   const fromId = routeCode(params.from);
@@ -195,17 +197,24 @@ export default function StandaloneBriefing() {
   if (progressionId && (!held || !deal)) {
     const quest = scenarioName(world.scenario.id);
     const earlier = held?.opensAfter ?? null;
+    const primary = earlier ? (
+      <PrimaryButton testID="briefing-progression-play" label={w.progPlay({ quest: scenarioName(earlier) })} onPress={() => held && router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, held.progression, earlier) })} />
+    ) : held ? null : (
+      <PrimaryButton testID="briefing-progression-campaigns" label={w.progToCampaigns} onPress={() => leaveToTab(router, "/")} />
+    );
+    const release = held ? <TextButton testID="briefing-progression-release" label={w.progReleaseOrder} tone="accent" onPress={() => router.replace({ pathname: "/progression/[progressionId]", params: { progressionId } })} /> : null;
     return (
       <BriefingScreen {...frame} banner={<ScenarioBanner facts={facts} eyebrow={held ? w.progBriefingEyebrow({ name: held.progression.name, step: held.stepName }) : w.briefingEyebrowStandalone({ number: facts.number })} scenarioId={world.scenario.id} />}
         bar={
-          <View className="gap-1">
-            {earlier ? <PrimaryButton testID="briefing-progression-play" label={w.progPlay({ quest: scenarioName(earlier) })} onPress={() => held && router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, held.progression, earlier) })} /> : null}
-            {held ? (
-              <TextButton testID="briefing-progression-release" label={w.progReleaseOrder} tone="accent" onPress={() => router.replace({ pathname: "/progression/[progressionId]", params: { progressionId } })} />
-            ) : (
-              <PrimaryButton testID="briefing-progression-campaigns" label={w.progToCampaigns} onPress={() => leaveToTab(router, "/")} />
-            )}
-          </View>
+          // In the expanded right pane the button is capped and starts the bar, as Deal's is (DealLayout).
+          size === "expanded" && primary ? (
+            <DealLayout notes={<View className="items-start">{release}</View>} action={primary} />
+          ) : (
+            <View className="gap-1">
+              {primary}
+              {release}
+            </View>
+          )
         }
       >
         <BodyText tone={held ? "muted" : "danger"} className="mt-4" testID="briefing-progression-closed">

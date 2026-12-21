@@ -55,7 +55,7 @@ export function showsSidebar(pathname: string): boolean {
 // Each screen under the item that owns it; the first that matches.
 const OWNERS: readonly (readonly [RegExp, SidebarKey])[] = [
   [/^\/$/, "campaigns"],
-  [/^\/(path|briefing|campaign|campaign-cards|log|resolution|xp|hero-swap)(\/|$)/, "campaigns"],
+  [/^\/(path|briefing|campaign|campaign-cards|log|resolution|xp|hero-swap|progression)(\/|$)/, "campaigns"],
   [/^\/(scenarios$|standalone\/)/, "scenarios"],
   [/^\/online(\/|$)/, "online"],
   [/^\/(decks$|deck\/|deck-import$|pool$)/, "decks"],

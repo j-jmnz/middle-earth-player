@@ -37,7 +37,7 @@ type ListItem = ReleaseItem | typeof DECKS_ITEM;
 export default function ReleaseOrder() {
   const router = useRouter();
   const w = useWords();
-  const { size, s, width, height, short } = useSizeClass();
+  const { size, s, width, height, short, rail } = useSizeClass();
   const { catalog, user } = useDatabases();
   const id = routeCode(useLocalSearchParams<{ progressionId: string }>().progressionId);
   const progression = useProgressions().find((item) => item.id === id);
@@ -50,7 +50,7 @@ export default function ReleaseOrder() {
   const closeMenu = menu.close;
   const rows = poolOf(catalog).rows;
   const fanMade = useFanMadeOn();
-  // A window wider than it is tall has two panes: the current step and the decks stay in view, the steps scroll beside them.
+  // A window with room (wide.ts) has two panes: the current step and the decks stay in view, the steps scroll beside them.
   const panes = twoColumns({ width, height, s });
   const cap = capWidth(size, panes ? "wide" : "readable", s);
 
@@ -111,7 +111,7 @@ export default function ReleaseOrder() {
 
   return (
     <Screen scene="calm" testID="progression-release" inset={false}>
-      <View className="min-h-0 flex-1" style={cap == null ? undefined : { width: "100%", maxWidth: cap, alignSelf: "center" }}>
+      <View className="min-h-0 flex-1" style={cap == null ? undefined : { width: "100%", maxWidth: cap, alignSelf: rail ? "flex-start" : "center" }}>
         <View className="px-6">
           <NavBar
             backLabel={w.tabCampaigns}

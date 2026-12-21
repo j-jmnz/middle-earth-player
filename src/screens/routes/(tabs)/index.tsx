@@ -206,7 +206,7 @@ export default function CampaignList() {
     </View>
   ) : null;
   // The Progression tile leads New playthrough on the Official side (docs/design-system.md, Progression).
-  const progressionTile = source === "Official" ? <ProgressionTile has={hasProgression} posters={posters} tone={palette.muted} onPress={() => router.push("/progression/new")} /> : null;
+  const progressionTile = source === "Official" ? <ProgressionTile has={hasProgression} posters={posters} {...(rail ? { posterHeight: 176 } : {})} tone={palette.muted} onPress={() => router.push("/progression/new")} /> : null;
   const newBlock =
     startable.length > 0 || sourceBlock || progressionTile ? (
       <View testID="new-playthrough-tiles">

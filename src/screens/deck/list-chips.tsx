@@ -9,12 +9,14 @@ import { useRouter } from "expo-router";
 import { isProgressionCollection, progressionOfCollection } from "../../campaign/progression/pool";
 import { Label, RingMark, TextButton, ToggleChip } from "../kit/chrome";
 import { collectionStore } from "../collection/store";
+import { useSizeClass } from "../../ui/use-size-class";
 import { useWords } from "../../ui/words";
 import { deckListsStore, useDeckLists, useOpenDeckList } from "./deck-lists-store";
 
 export function DeckListChips({ saved, onEdit, testIDPrefix, wrap }: { saved: ReadonlySet<string>; onEdit?: () => void; testIDPrefix: string; wrap?: boolean }) {
   const w = useWords();
   const router = useRouter();
+  const compact = useSizeClass().size === "compact";
   const lists = useDeckLists();
   const open = useOpenDeckList();
   const computed = useStore(collectionStore, (state) => state.computed);
@@ -60,8 +62,9 @@ export function DeckListChips({ saved, onEdit, testIDPrefix, wrap }: { saved: Re
   return (
     <View>
       {row}
+      {/* Outside compact the way back stands beside the words, not at the far edge. */}
       {through && openList?.collection ? (
-        <View className="mt-1 flex-row flex-wrap items-center justify-between gap-x-3">
+        <View className={compact ? "mt-1 flex-row flex-wrap items-center justify-between gap-x-3" : "mt-1 flex-row flex-wrap items-center gap-x-6"}>
           <Label tone="muted" testID={`${testIDPrefix}-only-up-to`}>
             {w.progOnlyUpTo({ step: through })}
           </Label>

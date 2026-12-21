@@ -1,6 +1,6 @@
 // The progression setup screen the Progression tile on the Campaigns hub opens (docs/design-system.md, Progression): the three rules, With the Saga Expansions, the step to start at and Begin.
 // The Start at row opens the list of steps to begin at. Begin makes the progression (src/screens/progression/begin.ts) and replaces this screen with the briefing of its first quest, where the deck is chosen.
-// A window wider than it is tall has two columns, the rules and the choices, and the list of steps takes the second.
+// A window with room (wide.ts) has two columns, the rules and the choices, and the list of steps takes the second. Outside compact the list of steps on its own screen keeps the reading column.
 import { FlashList } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
 import { useMemo, useRef, useState } from "react";
@@ -13,6 +13,7 @@ import { groupName } from "../../progression/names";
 import { startItems, stepKind, type StartItem } from "../../progression/release-rows";
 import { kindWord } from "../../progression/step-words";
 import { twoColumns } from "../../progression/wide";
+import { capWidth } from "../../../ui/size-class";
 import { ActionBar, BodyText, Label, ListRow, NavBar, PrimaryButton, Screen, ScreenScroll, Section, SettingSwitch, TextButton } from "../../kit/chrome";
 import { goBack } from "../../nav/go-back";
 import { Text } from "../../../ui/text";
@@ -35,7 +36,7 @@ function Rule({ number, text }: { number: number; text: string }) {
 export default function ProgressionSetup() {
   const router = useRouter();
   const w = useWords();
-  const { width, height, s } = useSizeClass();
+  const { size, width, height, s } = useSizeClass();
   const [sagas, setSagas] = useState(true);
   const [start, setStart] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
@@ -53,6 +54,9 @@ export default function ProgressionSetup() {
   const first = path.steps[0] ?? null;
   const chosen = startStep ?? first;
   const columns = twoColumns({ width, height, s });
+  // Never with a rail: an expanded window that keeps one column is narrower than the reading column allows for two.
+  const cap = capWidth(size, "readable", s);
+  const column = cap == null ? undefined : ({ width: "100%", maxWidth: cap, alignSelf: "center" } as const);
 
   const renderStep = (item: StartItem) =>
     item.kind === "group" ? (
@@ -75,10 +79,10 @@ export default function ProgressionSetup() {
   if (picking && !columns) {
     return (
       <Screen scene="calm" testID="progression-start" inset={false}>
-        <View className="px-6">
+        <View className="px-6" style={column}>
           <NavBar backLabel={w.progTileName} backTestID="progression-start-back" onBack={() => setPicking(false)} title={w.progPickStart} subtitle={w.progPickStartNote} wrap />
         </View>
-        <View className="min-h-0 flex-1">
+        <View className="min-h-0 flex-1" style={column}>
           <FlashList
             data={steps}
             keyExtractor={(item) => item.key}

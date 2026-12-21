@@ -2,6 +2,8 @@
 import { useMemo } from "react";
 import { View } from "react-native";
 
+import { capWidth } from "../../ui/size-class";
+import { useSizeClass } from "../../ui/use-size-class";
 import { useWords } from "../../ui/words";
 import { useDatabases } from "../data/databases";
 import { useProgressions } from "../data/progression-store";
@@ -20,10 +22,13 @@ export function useListProgression(list: string | null): { id: string; name: str
 export function ProgressionListEmpty({ list, name, onAdded, onBuild }: { list: string; name: string; onAdded: () => void; onBuild: () => void }) {
   const w = useWords();
   const { catalog, user } = useDatabases();
+  const { size, s } = useSizeClass();
+  // A row keeps the reading column: its words and its chevron are not a window apart.
+  const cap = capWidth(size, "readable", s);
   const offers = coreDecks();
   const faces = useMemo(() => deckFaces(catalog, coreDecks().flatMap((deck) => deck.heroes)), [catalog]);
   return (
-    <View className="mt-4" testID="decks-list-empty">
+    <View className="mt-4" testID="decks-list-empty" style={cap == null ? undefined : { width: "100%", maxWidth: cap }}>
       <BodyText tone="muted" className="mb-2">
         {w.progNoDeckYet({ name })}
       </BodyText>
