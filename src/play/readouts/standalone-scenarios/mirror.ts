@@ -30,7 +30,7 @@ export function mirrorDials(game: ScenarioState, ctx: ReduceContext, nameOf: (co
     const villains = Object.values(game.cards).filter((card) => inPlay(card.zone) && printedOf(ctx.cards, card.code).traits.includes("Villain"));
     const commanders = Object.values(game.cards).filter((card) => inPlay(card.zone) && printedOf(ctx.cards, card.code).traits.includes("Commander")).map((card) => nameOf(card.code));
     for (const villain of villains) lines.push(`Villain: ${nameOf(villain.code)}, ${villain.damage} damage${commanders.length > 0 ? `. Commanders in play: ${commanders.join(", ")}` : ""}`);
-    dials.push({ id: "mirror-ring", testID: "mirror-ring", label: "Ring", name: "The One Ring and the Ring-lord", value: 1, word: tempting ? "Lure" : "Held", note, foot: note, lists: [{ heading: "The One Ring", lines }] });
+    dials.push({ id: "mirror-ring", testID: "mirror-ring", label: "Ring", name: "The One Ring and the Ring-lord", value: 1, word: tempting ? "Free" : "Held", note, foot: note, lists: [{ heading: "The One Ring", lines }] });
   }
   const held = DECKS.filter((deck) => game.piles?.[WAVE_ZONES[deck]] !== undefined);
   if (held.length > 0) {

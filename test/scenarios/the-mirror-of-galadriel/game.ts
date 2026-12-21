@@ -1,5 +1,5 @@
 import type { Difficulty } from "../../../src/catalog/scenario-data.ts";
-import { legalTargets, type PlayerIntent, type ReduceContext, type ScenarioState } from "../../../src/rules/engine/reduce.ts";
+import { type PlayerIntent, type ReduceContext, type ScenarioState } from "../../../src/rules/engine/reduce.ts";
 
 import { collectionTaken } from "../../../src/campaign/world.ts";
 import { EFFECTS } from "../../../src/effects/index.ts";
@@ -7,7 +7,7 @@ import { loadAnyScenario, loadCampaign } from "../../../scripts/data/load-scenar
 import type { PolicyOptions } from "../../harness/auto-player.ts";
 import { fillerLoadout, HERO_STATS, standaloneGame, type PlayedGame } from "../../harness/game-kit.ts";
 import { hasTrait } from "../../../src/rules/interpret/conditions.ts";
-import { archeryLeastDamaged, attackAllTogether, chooseFirstOrLast, commitAllBut, declineAttack, engageUpTo, policyIntent, undefendedLeastDamaged, travelFewestQuestPoints, type Policy, type Rule } from "../../harness/policy-kit.ts";
+import { archeryLeastDamaged, attackAllTogether, chooseFirstOrLast, commitAllBut, commitUpTo, declineAttack, engageUpTo, policyIntent, undefendedLeastDamaged, travelFewestQuestPoints, type Policy, type Rule } from "../../harness/policy-kit.ts";
 
 const cycle = loadCampaign("alep-standalone-scenarios");
 const galadriel = loadAnyScenario("the-mirror-of-galadriel");
@@ -52,6 +52,7 @@ const chooseModules = (modules: GaladrielModules): Rule => (state) => {
 //   chooseFirstOrLast(which)  a Choose window takes the first or the last option
 //   chooseOption(wanted, otherwise)  a Choose window takes the option `wanted` names for the options offered, else the first or last
 //   commitAllBut(reserve, keepHome)  the quest commit: every character but the last `reserve` heroes (and those `keepHome` names)
+//   commitUpTo(most, when)  the quest commit, while `when` holds: the first `most` characters the engine lists for the seat (a hero or an ally)
 //   travelFewestQuestPoints(allow)  a travel window: the location with the fewest quest points (one `allow` permits), else decline
 //   declineTravel()  a travel window: decline
 //   defendFirst(perRound)  a defense window: the first character who may defends (the first `perRound` attacks of a seat's round), else the first hero is undefended
@@ -66,12 +67,8 @@ const chooseModules = (modules: GaladrielModules): Rule => (state) => {
 // The enemy attacked and engaged first: the Commanders (the Villain cannot take damage while one is in play, 505008:B:2), then the Villain, then the others.
 const rankEnemy = (state: ScenarioState, enemyId: string, ctx: ReduceContext): number => (hasTrait(state, enemyId, "Commander", ctx) ? 0 : hasTrait(state, enemyId, "Villain", ctx) ? 1 : 2);
 // At stage 4B any progress counts: the stage is defeated at X (10 Per Player) and the players lose (505008:B:3), and a failed quest puts Retreat progress on it, so one hero quests (willpower 20 against the staging area's threat) and the rest stay ready to attack.
-const commitAtVillain: Rule = (state, ctx) => {
-  if (state.cards[state.questStage ?? ""]?.code !== "505008" || state.mode !== "questCommit" || state.window?.kind !== "pass") return null;
-  if (Object.values(state.cards).some((card) => card.committed && card.controller === state.activeSeat)) return null;
-  const first = legalTargets(state, { type: "Commit" }, ctx)[0];
-  return first ? { type: "Commit", cardIds: [first] } : null;
-};
+// It commits the first character the engine lists for the seat (a hero or an ally), one for each seat.
+const commitAtVillain: Rule = commitUpTo(1, (state) => state.cards[state.questStage ?? ""]?.code === "505008");
 const rules = (policy: GaladrielPolicy): Policy => [
   chooseModules(policy.modules),
   chooseFirstOrLast(policy.choose),

@@ -56,9 +56,14 @@ export function guardedRule(ctx: ReduceContext, code: string): { effect: Effect;
   return found ? { effect: found.effect, types: found.instruction.types } : undefined;
 }
 
-// Some card in play with this code is controlled by the seat, or owned by it unless `controlledOnly` ("Limit 1 per player": a threat dial counts the copies the seat controls, a play area and an attachment's host those it owns too).
-export function holdsCopy(state: ScenarioState, seat: number, code: string, controlledOnly = false): boolean {
-  return Object.values(state.cards).some((card) => card.code === code && inPlay(card.zone) && (card.controller === seat || (!controlledOnly && card.owner === seat)));
+// Some card in play with this code is controlled by the seat ("Limit 1 per player" on a threat dial counts the copies the seat controls).
+export function controlsCopy(state: ScenarioState, seat: number, code: string): boolean {
+  return Object.values(state.cards).some((card) => card.code === code && inPlay(card.zone) && card.controller === seat);
+}
+
+// Some card in play with this code is controlled or owned by the seat ("Limit 1 per player" in a play area and on an attachment's host).
+export function holdsCopy(state: ScenarioState, seat: number, code: string): boolean {
+  return Object.values(state.cards).some((card) => card.code === code && inPlay(card.zone) && (card.controller === seat || card.owner === seat));
 }
 
 // Where a card that does not go on a card's host may be played: "staging", or "seat:N" for a play area or a threat dial.
@@ -67,7 +72,7 @@ export function playTargets(state: ScenarioState, seat: number, code: string, ct
   const into = playIntoRule(ctx, code);
   if (into?.into === "staging") return [STAGING_HOST];
   if (into?.into === "playArea") return into.limitPerPlayer && holdsCopy(state, seat, code) ? [] : [`seat:${seat}`];
-  if (into?.into === "threatDial") return livingSeats(state).filter((index) => !into.limitPerPlayer || !holdsCopy(state, index, code, true)).map((index) => `seat:${index}`);
+  if (into?.into === "threatDial") return livingSeats(state).filter((index) => !into.limitPerPlayer || !controlsCopy(state, index, code)).map((index) => `seat:${index}`);
   return guardedRule(ctx, code) ? [STAGING_HOST] : null;
 }
 

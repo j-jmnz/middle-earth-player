@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
-import { MIRROR_BOONS, MIRROR_VILLAIN_NAMES, MIRROR_VILLAINS, mirrorCount, mirrorTotal, stepMirrorLog, type MirrorLogs } from "../../campaign/alep-standalone/mirror-log";
+import { MIRROR_VILLAIN_NAMES, MIRROR_VILLAINS, mirrorCount, mirrorTotal, shownBoons, stepMirrorLog, type MirrorLogs } from "../../campaign/alep-standalone/mirror-log";
 import { Text } from "../../ui/text";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { useWords } from "../../ui/words";
@@ -31,12 +31,23 @@ function Step({ id, label, glyph, off, onPress }: { id: string; label: string; g
   );
 }
 
-function BoonRow({ index, boon, logs, villain, nameOf, onChange }: { index: number; boon: readonly [string, number]; logs: MirrorLogs; villain: string; nameOf: (code: string) => string; onChange: (logs: MirrorLogs) => void }) {
+function BoonRow({ index, boon, logs, villain, nameOf, onChange, onStep }: { index: number; boon: readonly [string, number]; logs: MirrorLogs; villain: string; nameOf: (code: string) => string; onChange: (logs: MirrorLogs) => void; onStep: (code: string) => void }) {
   const w = useWords();
   const [code, copies] = boon;
   const count = mirrorCount(logs, villain, code);
-  const less = () => onChange(stepMirrorLog(logs, villain, code, -1));
-  const more = () => onChange(stepMirrorLog(logs, villain, code, 1));
+  // A row stays where it is once the player has touched it, even at 0, so a second tap lands on the same boon.
+  const less = () => {
+    onStep(code);
+    onChange(stepMirrorLog(logs, villain, code, -1));
+  };
+  const more = () => {
+    onStep(code);
+    onChange(stepMirrorLog(logs, villain, code, 1));
+  };
+  const onAction = (actionName: string) => {
+    if (actionName === "increment" && count < copies) more();
+    if (actionName === "decrement" && count > 0) less();
+  };
   // One adjustable row for a screen reader: it hears the boon and its count, and raises or lowers it (the buttons are for a finger).
   return (
     <View
@@ -46,7 +57,7 @@ function BoonRow({ index, boon, logs, villain, nameOf, onChange }: { index: numb
       accessibilityLabel={nameOf(code)}
       accessibilityValue={{ min: 0, max: copies, now: count, text: w.a11yMirrorCount({ count, copies }) }}
       accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
-      onAccessibilityAction={(event) => (event.nativeEvent.actionName === "increment" ? (count < copies ? more() : undefined) : count > 0 ? less() : undefined)}
+      onAccessibilityAction={(event) => onAction(event.nativeEvent.actionName)}
       className="flex-row items-center justify-between"
     >
       <Text className={`flex-1 text-body ${count > 0 ? "text-accentHigh" : "text-muted"}`}>{nameOf(code)}</Text>
@@ -64,6 +75,17 @@ export function MirrorLog({ index, choice, nameOf }: { index: number; choice: Mi
   const { logs, prefilled, onChange } = choice;
   const [villain, setVillain] = useState<string>(MIRROR_VILLAINS[0] ?? "");
   const [adding, setAdding] = useState(false);
+  // The boons the player has stepped: they keep their row at 0 until the panel closes or the Villain changes.
+  const [touched, setTouched] = useState<ReadonlySet<string>>(new Set());
+  const touch = (code: string) => setTouched((now) => (now.has(code) ? now : new Set(now).add(code)));
+  const pickVillain = (code: string) => {
+    setVillain(code);
+    setTouched(new Set());
+  };
+  const toggleAdding = () => {
+    setAdding(!adding);
+    setTouched(new Set());
+  };
   const total = mirrorTotal(logs, villain);
   return (
     <View testID={`briefing-mirror-${index}`} className="mt-4">
@@ -81,7 +103,7 @@ export function MirrorLog({ index, choice, nameOf }: { index: number; choice: Mi
       ) : null}
       <View className="mt-2 flex-row flex-wrap gap-2">
         {MIRROR_VILLAINS.map((code) => (
-          <ToggleChip key={code} testID={`briefing-mirror-villain-${index}-${code}`} label={`${MIRROR_VILLAIN_NAMES[code] ?? nameOf(code)} · ${w.mirrorLogCount({ count: mirrorTotal(logs, code) })}`} accessibilityLabel={`${MIRROR_VILLAIN_NAMES[code] ?? ""}, ${nameOf(code)}, ${w.mirrorLogCount({ count: mirrorTotal(logs, code) })}`} selected={villain === code} onPress={() => setVillain(code)} />
+          <ToggleChip key={code} testID={`briefing-mirror-villain-${index}-${code}`} label={`${MIRROR_VILLAIN_NAMES[code] ?? nameOf(code)} · ${w.mirrorLogCount({ count: mirrorTotal(logs, code) })}`} accessibilityLabel={`${MIRROR_VILLAIN_NAMES[code] ?? nameOf(code)}, ${nameOf(code)}, ${w.mirrorLogCount({ count: mirrorTotal(logs, code) })}`} selected={villain === code} onPress={() => pickVillain(code)} />
         ))}
       </View>
       {total === 0 ? (
@@ -89,14 +111,11 @@ export function MirrorLog({ index, choice, nameOf }: { index: number; choice: Mi
           {w.mirrorLogEmpty}
         </Label>
       ) : null}
-      {MIRROR_BOONS.filter(([code]) => mirrorCount(logs, villain, code) > 0).map((boon) => (
-        <BoonRow key={boon[0]} index={index} boon={boon} logs={logs} villain={villain} nameOf={nameOf} onChange={onChange} />
+      {shownBoons(logs, villain, adding, touched).map((boon) => (
+        <BoonRow key={boon[0]} index={index} boon={boon} logs={logs} villain={villain} nameOf={nameOf} onChange={onChange} onStep={touch} />
       ))}
-      {adding
-        ? MIRROR_BOONS.filter(([code]) => mirrorCount(logs, villain, code) === 0).map((boon) => <BoonRow key={boon[0]} index={index} boon={boon} logs={logs} villain={villain} nameOf={nameOf} onChange={onChange} />)
-        : null}
       <View className="mt-2 flex-row">
-        <ToggleChip testID={`briefing-mirror-add-${index}`} label={adding ? w.mirrorLogDone : w.mirrorLogAdd} selected={adding} onPress={() => setAdding(!adding)} />
+        <ToggleChip testID={`briefing-mirror-add-${index}`} label={adding ? w.mirrorLogDone : w.mirrorLogAdd} selected={adding} onPress={toggleAdding} />
       </View>
     </View>
   );

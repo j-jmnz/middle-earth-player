@@ -43,6 +43,14 @@ export function stepMirrorLog(logs: MirrorLogs, villain: string, code: string, d
 /** How many copies of the boon the log of the Villain holds. */
 export const mirrorCount = (logs: MirrorLogs, villain: string, code: string): number => (logs[villain] ?? []).filter((one) => one === code).length;
 
+/**
+ * The boons the briefing lists for a Villain, in print order: every boon while the player adds, else those the log holds and those the player touched (a row that reaches 0 or rises from 0 stays where it is,
+ * so a second tap lands on the same boon).
+ */
+export function shownBoons(logs: MirrorLogs, villain: string, adding: boolean, touched: ReadonlySet<string>): readonly (readonly [string, number])[] {
+  return MIRROR_BOONS.filter(([code]) => adding || touched.has(code) || mirrorCount(logs, villain, code) > 0);
+}
+
 /** The logs of the Villain the player has earned in all, for the line under a Villain's name. */
 export const mirrorTotal = (logs: MirrorLogs, villain: string): number => logs[villain]?.length ?? 0;
 

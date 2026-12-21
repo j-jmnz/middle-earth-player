@@ -103,7 +103,7 @@ export function refCard(state: ScenarioState, ref: CardRef, scope: AmountScope):
     // With two active locations (The Ring Goes South stage 4) "the active location" is the one that is not Doors of Durin, which
     // is immune to player card effects and always the first (mec109.stage-4).
     case "activeLocation":
-      // Shared engine: in The Mirror of Galadriel "the active location" of a player card effect is the active location of the player that controls the card, and none when that player has none (alep.the-mirror-of-galadriel-active-location; alep-standalone/mirror/active.ts).
+      // Shared engine: in The Mirror of Galadriel "the active location" of any effect is the active location of the player that controls the card, and none when that player has none (alep.the-mirror-of-galadriel-active-location; alep-standalone/mirror/active.ts).
       if (state.mirror) return mirrorActiveOf(state, scope.actor);
       return state.separate ? activeOf(state, scope.actor) : (state.secondActiveLocation ?? state.activeLocation);
     case "previous":

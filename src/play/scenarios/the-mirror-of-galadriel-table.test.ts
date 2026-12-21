@@ -73,7 +73,7 @@ describe("The Mirror of Galadriel's Ring dial and pills (505044:A:2, 505057:A:1,
 
   it("names the bearer, the Ring-lord player, the Ring's side and the Villain with the Commanders that shield it", () => {
     const dial = dialsOf(made).find((one) => one.id === "mirror-ring")!;
-    expect(dial.word).toBe("Lure");
+    expect(dial.word).toBe("Free");
     expect(dial.note).toContain("dh1");
     expect(dial.lists?.[0]?.lines).toEqual(["Bearer: dh1", "Ring-lord player: Player 1", "The One Ring: ready, Tempting side", expect.stringMatching(/^Villain: Sauron, 0 damage\. Commanders in play: Arûk Rhaín/)]);
   });

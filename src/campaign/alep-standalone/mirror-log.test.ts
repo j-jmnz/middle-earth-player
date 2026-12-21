@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { storedSeat } from "../briefing.ts";
-import { MIRROR_BOONS, mirrorCount, mirrorResultsOf, prefillMirrorLogs, stepMirrorLog } from "./mirror-log.ts";
+import { MIRROR_BOONS, mirrorCount, mirrorResultsOf, prefillMirrorLogs, shownBoons, stepMirrorLog } from "./mirror-log.ts";
 import { readRunSetup } from "../run-facts/run-setup.ts";
 import { dealtLoadoutSchema } from "../save.ts";
 import { blankScenario } from "../../rules/core/state.ts";
@@ -13,6 +13,30 @@ import type { World } from "../world.ts";
 
 const SAURON = "505043";
 const GANDALF = "506072";
+
+describe("the boons the briefing lists", () => {
+  const codes = (logs: Parameters<typeof shownBoons>[0], adding: boolean, touched: ReadonlySet<string>) => shownBoons(logs, SAURON, adding, touched).map(([code]) => code);
+  const [first, second, third] = MIRROR_BOONS.map(([code]) => code);
+
+  it("shows every boon in print order while the player adds, and a boon at 0 keeps its row after a tap", () => {
+    expect(codes({}, true, new Set())).toEqual(MIRROR_BOONS.map(([code]) => code));
+    // + twice on a zero row: the list is the same between the two taps, so the second tap lands on the same boon.
+    let logs = stepMirrorLog({}, SAURON, second ?? "", 1);
+    expect(codes(logs, true, new Set([second ?? ""]))).toEqual(MIRROR_BOONS.map(([code]) => code));
+    logs = stepMirrorLog(logs, SAURON, second ?? "", 1);
+    expect(mirrorCount(logs, SAURON, second ?? "")).toBe(Math.min(2, MIRROR_BOONS[1]?.[1] ?? 0));
+  });
+
+  it("keeps a row that falls to 0 until the panel closes (the touched set is cleared)", () => {
+    const logs = stepMirrorLog(stepMirrorLog({}, SAURON, first ?? "", 1), SAURON, third ?? "", 1);
+    expect(codes(logs, false, new Set())).toEqual([first, third]);
+    const emptied = stepMirrorLog(logs, SAURON, first ?? "", -1);
+    // Without the touched set the row would go and the one below would move under the finger.
+    expect(codes(emptied, false, new Set())).toEqual([third]);
+    expect(codes(emptied, false, new Set([first ?? ""]))).toEqual([first, third]);
+    expect(codes(emptied, false, new Set())).toEqual([third]);
+  });
+});
 
 describe("the Mirror log of a seat", () => {
   it("adds and removes copies, up to the copies the box prints", () => {

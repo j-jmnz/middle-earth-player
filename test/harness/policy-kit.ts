@@ -16,6 +16,7 @@ export const POLICY_KIT_RULES: readonly (readonly [name: string, says: string])[
   ["chooseFirstOrLast(which)", "a Choose window takes the first or the last option"],
   ["chooseOption(wanted, otherwise)", "a Choose window takes the option `wanted` names for the options offered, else the first or last"],
   ["commitAllBut(reserve, keepHome)", "the quest commit: every character but the last `reserve` heroes (and those `keepHome` names)"],
+  ["commitUpTo(most, when)", "the quest commit, while `when` holds: the first `most` characters the engine lists for the seat (a hero or an ally)"],
   ["travelFewestQuestPoints(allow)", "a travel window: the location with the fewest quest points (one `allow` permits), else decline"],
   ["declineTravel()", "a travel window: decline"],
   ["defendFirst(perRound)", "a defense window: the first character who may defends (the first `perRound` attacks of a seat's round), else the first hero is undefended"],
@@ -64,6 +65,16 @@ export function commitAllBut(reserve: number, keepHome: (state: ScenarioState, i
     if (Object.values(state.cards).some((card) => card.committed && card.controller === state.activeSeat)) return null;
     const home = new Set(reserve > 0 ? (state.seats[state.activeSeat]?.heroes ?? []).slice(-reserve) : []);
     const ids = legalTargets(state, { type: "Commit" }, ctx).filter((id) => !home.has(id) && !keepHome(state, id));
+    return ids.length > 0 ? { type: "Commit", cardIds: ids } : null;
+  };
+}
+
+/** The quest commit while `when` holds: the first `most` characters the engine lists for the seat. Null outside the commit, or once the seat has committed. */
+export function commitUpTo(most: number, when: (state: ScenarioState) => boolean = () => true): Rule {
+  return (state, ctx) => {
+    if (state.mode !== "questCommit" || state.window?.kind !== "pass" || !when(state)) return null;
+    if (Object.values(state.cards).some((card) => card.committed && card.controller === state.activeSeat)) return null;
+    const ids = legalTargets(state, { type: "Commit" }, ctx).slice(0, most);
     return ids.length > 0 ? { type: "Commit", cardIds: ids } : null;
   };
 }
