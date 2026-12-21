@@ -25,6 +25,7 @@ import { readyNamedCard, seatBarred, travelBlocked } from "./restrictions.ts";
 import { withFrame } from "../windows/windows.ts";
 import { moveCard, shadowCards, turnedUp } from "../core/zones.ts";
 import { mirrorReplace } from "../families/alep-standalone/mirror/replace.ts";
+import { exhaustedBy } from "../families/alep-standalone/mirror/events.ts";
 import { refillDeck } from "../core/decks.ts";
 import { DECKS } from "../core/piles.ts";
 import { shadowFace } from "../families/defense/shadow.ts";
@@ -166,7 +167,7 @@ function runTwinned(state: ScenarioState, instruction: Instruction, focus: Focus
     case "Exhaust": {
       const target = instruction.target;
       const id = target?.kind === "byCode" || target?.kind === "byName" ? readyNamedCard(state, ctx, target, instruction.who === "firstPlayer" ? state.firstPlayer : null, focus.seat)?.id : focus.sourceId;
-      return id ? exhaustCard(state, id, playerSource(state, focus.sourceId, ctx)) : state;
+      return id ? exhaustCard(state, id, playerSource(state, focus.sourceId, ctx), exhaustedBy(state, focus.sourceId, ctx)) : state;
     }
     case "Ready":
       return focus.sourceId ? readyWithThen(state, focus.sourceId, ctx, playerSource(state, focus.sourceId, ctx)) : state;

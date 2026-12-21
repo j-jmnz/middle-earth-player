@@ -58,6 +58,10 @@ export const MIRROR_VERBS = [
   // `DiscardAttachment` (`id`) is engine use: the discard option of one of those choices.
   z.strictObject({ verb: z.literal("DiscardOrRetreat"), of: z.enum(["mostAttachments", "defender"]), amount: z.number().int().positive(), ...when }),
   z.strictObject({ verb: z.literal("DiscardAttachment"), id: z.string().min(1), ...when }),
+  // "That hero's owner may attach up to 2 attachments from their discard pile to it" (505018:A:2): the last picked hero is the host; its owner chooses up to `upTo` attachments of their discard pile that may go on it. `host` is engine use (the host once chosen).
+  // "Deal 1 damage to each character you control, then retreat 1 for each deserter character damaged in this way" (505060:A:2): the acting player's characters each take `amount` damage; the retreat is for the deserters the damage reached.
+  z.strictObject({ verb: z.literal("DamageDeserters"), amount: z.number().int().positive(), ...when }),
+  z.strictObject({ verb: z.literal("AttachDiscarded"), upTo: z.number().int().positive(), host: z.string().min(1).optional(), ...when }),
   // "Until the end of the round, that enemy does not make engagement checks, but will attack you from the staging area during the combat phase as if it was engaged with you" (506073:A:1): the last picked enemy, now in the staging area, cannot be engaged and is considered engaged with the acting player until the end of the round.
   z.strictObject({ verb: z.literal("KeepEngagedWith"), ...when }),
   // Take It Gandalf! (506072:B:1) replaces the reveal of the set-aside Villain at stage 4A: `TriggerGandalfFlip` runs its `gandalfFlip` effect; `FlipGandalf` turns The One Ring to its Corrupted side (it stays on Gandalf), clears Gandalf's tokens, turns him to his Villain side and adds him to the staging area;
@@ -99,8 +103,8 @@ export const MIRROR_VERBS = [
 
 // `ringAttached`: the Response of The One Ring (505044:A:3), run by TriggerRingAttached.
 // `giveMeTheRing`: the line "Give Me the Ring (trigger only when instructed)" of The Dark Lord Beckons (505043:B:2); the verb TriggerGiveMeTheRing runs it.
-// `resourcesPlacedOnEnemy` (seat: the engaged player, amount: the resources) and `archeryAssigned` (seat and amount of the damage that player assigned to their characters) are announced by the engine while `state.mirror` is set (mirror/events.ts).
-export const MIRROR_TRIGGERS = ["giveMeTheRing", "ringAttached", "gandalfFlip", "resourcesPlacedOnEnemy", "archeryAssigned", "retreatTriggered"] as const;
+// `resourcesPlacedOnEnemy` (seat: the engaged player, amount: the resources) and `archeryAssigned` (seat and amount of the damage that player assigned to their characters) are announced by the engine while `state.mirror` is set (mirror/events.ts), and so is `threatRaisedByEffect` (a card effect raised the seat's threat: not the refresh phase or a failed quest).
+export const MIRROR_TRIGGERS = ["giveMeTheRing", "ringAttached", "gandalfFlip", "resourcesPlacedOnEnemy", "archeryAssigned", "retreatTriggered", "threatRaisedByEffect"] as const;
 
 // Flags the records hold. `staysInStaging`: the revealed treachery lies in the staging area after its When Revealed effect (505054:A:2, 505055:A:2). `shadowCap3`: the enemy is dealt no shadow card while it holds 3 (505024:B:1).
 // `retreatForOrcTime` and `retreatForHaradProgress`: held by Zaca and The Southron Champion, in play or in the victory display: an Orc card's removal of a time counter, or a Harad enemy's removal of progress from the main quest, is a Retreat instead (505025:B:2, 505027:B:1). `mustEngageWave`: the active location of the player makes them engage the enemy Siege reveals, if able (505045:A:1).
@@ -108,4 +112,4 @@ export const MIRROR_TRIGGERS = ["giveMeTheRing", "ringAttached", "gandalfFlip", 
 // `treacheryNote`, on a treachery for the rest of the phase: the effect met its own condition while it resolved (506085:A:1 a player raised their threat by 3 or more, 506086:A:1 a resource was moved), so "if none did" gains surge.
 // `engagedWithSeat`, on a staging enemy: it is considered engaged with the player of that seat (the amount is the seat number plus 1), so it attacks them from the staging area in the combat phase (506073:A:1; core/engaged.ts).
 // `easyMode`, on the table: the Easy Mode objective is attached to Siege of Middle-earth (506068:A:2).
-export const MIRROR_FLAGS = ["staysInStaging", "shadowCap3", "retreatForOrcTime", "retreatForHaradProgress", "mustEngageWave", "fellBackUsed", "easyMode", "treacheryNote", "engagedWithSeat"] as const;
+export const MIRROR_FLAGS = ["staysInStaging", "shadowCap3", "retreatForOrcTime", "retreatForHaradProgress", "mustEngageWave", "fellBackUsed", "easyMode", "treacheryNote", "engagedWithSeat", "grantedUnique"] as const;

@@ -12,7 +12,7 @@ const RING_ATTACHMENT = { type: "objective" as const, control: "any" as const, n
 
 // A Commander and its title: the title treachery adds the enemy and attaches to it (When Revealed); as a Title attachment it gives the enemy its traits and hit points; when the enemy leaves play the title leaves the game.
 // `before` runs first in the When Revealed; `engage` puts the enemy into play engaged with the first player (505039) in place of the staging area; `also` joins the constants of the attachment; `leave` replaces what the Forced effect does and when it hears the Commander go.
-type TitleOptions = { readonly before?: readonly Instruction[]; readonly engage?: boolean; readonly also?: readonly Instruction[]; readonly leave?: { readonly trigger: "enemyDestroyed"; readonly instructions: Instruction[] }; readonly extra?: readonly Effect[] };
+type TitleOptions = { readonly plain?: boolean; readonly unique?: boolean; readonly before?: readonly Instruction[]; readonly engage?: boolean; readonly also?: readonly Instruction[]; readonly leave?: { readonly trigger: "enemyDestroyed"; readonly instructions: Instruction[] }; readonly extra?: readonly Effect[] };
 function title(code: string, enemy: string, name: string, wave: "Wave 1" | "Wave 2", perPlayer: number, line: string, options: TitleOptions = {}): readonly Effect[] {
   const add: Instruction[] = options.engage ? [{ verb: "ForEachPlayer", order: "firstFirst", limit: 1, instructions: [{ verb: "EngageSetAside", code: enemy }] }] : [{ verb: "AddSetAsideToStaging", code: enemy }];
   const attach: Instruction[] = [...(options.before ?? []), ...add, { verb: "AttachSelfToNamed", name }];
@@ -27,7 +27,8 @@ function title(code: string, enemy: string, name: string, wave: "Wave 1" | "Wave
       lines: [line],
       timing: "constant",
       instructions: [
-        { verb: "CountsAs", cardType: "attachment", trait: "Title" },
+        options.plain ? { verb: "CountsAs", cardType: "attachment" } : { verb: "CountsAs", cardType: "attachment", trait: "Title" },
+        ...(options.unique ? [{ verb: "ModifyStat" as const, stat: "grantedUnique" as const, amount: 1, ...WHILE, target: "host" as const }] : []),
         { verb: "GrantTrait", trait: wave },
         { verb: "GrantTrait", trait: "Commander" },
         { verb: "ModifyStat", stat: "hitPoints", amount: { players: true, times: perPlayer }, ...WHILE, target: "host" },
@@ -64,7 +65,7 @@ export const TITLE_RECORDS: readonly Effect[] = [
     timing: "setup",
     instructions: [{ verb: "BuildVillainDeck", set: "The Mirror of Galadriel - Sauron", except: "505057" }, { verb: "FlipIntoStaging" }],
   },
-  ...title("505021", "01090", "Chieftan Ufthak", "Wave 1", 2, "505021:B:1"),
+  ...title("505021", "01090", "Chieftan Ufthak", "Wave 1", 2, "505021:B:1", { unique: true }),
   // 505021:B:1 too: Forced: after an enemy engages a player, that player either retreats 2 or places 1 resource on Chieftan Ufthak.
   {
     id: "505021:forced:2",
@@ -74,11 +75,12 @@ export const TITLE_RECORDS: readonly Effect[] = [
     trigger: "engaged",
     instructions: [{ verb: "Choose", who: "actor", options: [{ id: "retreat", instructions: [{ verb: "Retreat", amount: 2 }] }, { id: "resource", instructions: [{ verb: "PlaceResourceTokens", amount: 1, on: "host" }] }] }],
   },
-  ...title("505029", "300033", "Dunland Chieftain", "Wave 1", 1, "505029:B:1"),
+  ...title("505029", "300033", "Dunland Chieftain", "Wave 1", 1, "505029:B:1", { plain: true }),
   // 505035 Raider Commander. B:1 (its Forced effect is in the Commanders' records) a Title on Captain Sahír.
   ...title("505035", "11076", "Captain Sahír", "Wave 2", 4, "505035:B:1"),
   // 505038 Steel Crown. B:1 When Revealed: Exhaust The One Ring; add The Witch-king to the staging area and attach this to him. The One Ring cannot ready. Forced: When The Witch-king is destroyed, add it to the victory display and remove this from the game.
   ...title("505038", "141068", "The Witch-king", "Wave 2", 3, "505038:B:1", {
+    plain: true,
     before: [{ verb: "Pick", pick: RING_ATTACHMENT }, { verb: "Exhaust", target: { kind: "picked" } }],
     also: [{ verb: "ModifyStat", stat: "cannotReady", amount: 1, ...WHILE, holders: RING_ATTACHMENT }],
     leave: { trigger: "enemyDestroyed", instructions: [{ verb: "AddToVictory", target: "host" }, { verb: "RemoveSourceFromGame" }] },

@@ -2,11 +2,13 @@
 // The verbs the Minas Tirith locations and treacheries of The Mirror of Galadriel need beyond what the families hold: progress on every location in play, an ally attached to Guard Tower out of play, the Threat tokens Walls of Rammas ignores
 // and the half of the characters sharing the most common printed Trait that Their Deserters discards.
 import type { Instruction } from "../../../../catalog/boundary.ts";
+import { currentCause, UNATTRIBUTED } from "../../../core/cause.ts";
+import { placeDamage } from "../../../core/damage.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import { addModifier } from "../../../core/modified-stat.ts";
 import { printedOf } from "../../../core/printed.ts";
 import type { ScenarioState } from "../../../core/state.ts";
-import { flagged, livingSeats, updateCard } from "../../../core/state.ts";
+import { flagged, inPlay, livingSeats, updateCard } from "../../../core/state.ts";
 import { cardsUnder, moveCard } from "../../../core/zones.ts";
 import { frameScope, refCard, resolveAmount } from "../../../interpret/amounts.ts";
 import { placeProgress } from "../../../interpret/effect-verbs.ts";
@@ -14,6 +16,7 @@ import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { lastPicked } from "../../../interpret/player-verbs.ts";
 import { characters } from "../../../combat/combat.ts";
 import type { Focus } from "../../index.ts";
+import { queueFront } from "../../play/refs.ts";
 import { mirrorActiveOf } from "./active.ts";
 
 type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
@@ -91,4 +94,19 @@ export function keepEngagedWith(state: ScenarioState, focus: Focus): ScenarioSta
   const enemy = state.cards[id];
   if (!enemy || enemy.zone !== "staging" || !focus.sourceId) return state;
   return addModifier(addModifier(state, id, focus.sourceId, "cannotBeEngaged", 1, "endOfRound"), id, focus.sourceId, "engagedWithSeat", focus.seat + 1, "endOfRound");
+}
+
+/** DamageDeserters: the acting player's characters each take `amount` damage, one at a time; the player then retreats 1 for each deserter character the damage reached (505060:A:2). A deserter whose damage was prevented gives none; one the damage destroyed gives one. */
+export function damageDeserters(state: ScenarioState, instruction: Verb<"DamageDeserters">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  let next = state;
+  let reached = 0;
+  for (const id of characters(state, focus.seat, ctx.cards)) {
+    const before = next.cards[id];
+    if (!before) continue;
+    const deserter = flagged(next, id, "blanksTraits");
+    next = placeDamage(next, id, instruction.amount, ctx.cards, steps, "framework", currentCause(steps, UNATTRIBUTED));
+    const after = next.cards[id];
+    if (deserter && (!after || !inPlay(after.zone) || after.damage > before.damage)) reached += 1;
+  }
+  return reached > 0 ? queueFront(next, [{ instruction: { verb: "Retreat", amount: reached }, seat: focus.seat, chosen: null, cause: currentCause(steps, UNATTRIBUTED) }]) : next;
 }

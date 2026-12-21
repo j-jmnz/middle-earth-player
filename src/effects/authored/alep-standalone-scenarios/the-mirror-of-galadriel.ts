@@ -49,8 +49,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     lines: ["505006:A:1"],
     timing: "whenRevealed",
     instructions: [
-      { verb: "SearchReveal", type: "location", trait: "Wall", who: "actor" },
-      { verb: "SearchReveal", type: "location", trait: "Wall", who: "actor", when: { kind: "less", left: 2, right: { players: true } } },
+      { verb: "SearchReveal", type: "location", trait: "Wall", who: "actor", deckOnly: true },
+      { verb: "SearchReveal", type: "location", trait: "Wall", who: "actor", deckOnly: true, when: { kind: "less", left: 2, right: { players: true } } },
       { verb: "ShuffleEncounterDeck" },
       { verb: "RevealWaveObjective", wave: "wave1" },
       { verb: "SetCurrentWave", wave: "wave1" },

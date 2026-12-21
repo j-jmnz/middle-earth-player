@@ -98,15 +98,21 @@ export const SHIRE_RECORDS: readonly Effect[] = [
     cardCode: "506071",
     lines: ["506071:B:1"],
     timing: "constant",
-    instructions: [
-      { verb: "CountsAs", cardType: "attachment", trait: "Title" },
-      { verb: "GrantTrait", trait: "Wave 2" },
-      { verb: "GrantTrait", trait: "Commander" },
-      { verb: "ModifyStat", stat: "hitPoints", amount: { players: true, times: 3 }, ...WHILE, target: "host" },
-    ],
+    instructions: [{ verb: "CountsAs", cardType: "attachment", trait: "Title" }],
   },
-  { id: "506071:forced:1", cardCode: "506071", lines: ["506071:B:1"], timing: "forced", trigger: "threatRaised", instructions: [retreat(2)] },
-  { id: "506071:forced:2", cardCode: "506071", lines: ["506071:B:1"], timing: "forced", trigger: "hostLeftPlay", instructions: [{ verb: "RemoveSourceFromGame" }] },
+  // "Attached enemy gains the Wave 2 and Commander traits, and gets +3 Per Player hit points": only while the host is an enemy.
+  {
+    id: "506071:constant:2",
+    cardCode: "506071",
+    lines: ["506071:B:1"],
+    timing: "constant",
+    condition: { kind: "matches", card: "host", pick: { type: "enemy", control: "any", staging: true } },
+    instructions: [{ verb: "GrantTrait", trait: "Wave 2" }, { verb: "GrantTrait", trait: "Commander" }, { verb: "ModifyStat", stat: "hitPoints", amount: { players: true, times: 3 }, ...WHILE, target: "host" }],
+  },
+  // "Forced: After a player raises their threat from a card effect, they retreat 2": not the refresh raise nor a failed quest's.
+  { id: "506071:forced:1", cardCode: "506071", lines: ["506071:B:1"], timing: "forced", trigger: "threatRaisedByEffect", instructions: [retreat(2)] },
+  // "Forced: When attached enemy is destroyed, remove The Boss from the game."
+  { id: "506071:forced:2", cardCode: "506071", lines: ["506071:B:1"], timing: "forced", trigger: "enemyDestroyed", subject: "host", instructions: [{ verb: "RemoveSourceFromGame" }] },
 
   // 506073 Oatbarton Gate. A:1 Travel: return an enemy engaged with you to the staging area; until the end of the round it makes no engagement checks and is considered engaged with you, so it attacks you from the staging area (the Pick is the Travel cost: with no enemy engaged with the traveler the players cannot travel here, mirrorTravelUnpayable).
   { id: "506073:travel:1", cardCode: "506073", lines: ["506073:A:1"], timing: "travel", instructions: [{ verb: "Pick", pick: { type: "enemy", control: "any", engaged: "you" } }, { verb: "ReturnToStaging", target: { kind: "picked" } }, { verb: "KeepEngagedWith" }] },

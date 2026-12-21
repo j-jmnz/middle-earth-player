@@ -7,7 +7,7 @@ const RING = "505044";
 // A pick of an active location reads the active location of the player (alep.the-mirror-of-galadriel-active-location), so "you have an active location" is one the player can pick.
 const ACTIVE = { kind: "canPick", pick: { type: "location", control: "you", active: true } } as const;
 const ANY_CHARACTER = { type: "character", control: "any" } as const;
-const FORMIDABLE = (["immuneToPlayerCards", "engagedWithAll", "cannotBeEngaged", "attackableByAny", "cannotLeaveStaging"] as const).map((stat) => ({ verb: "ModifyStat" as const, stat, amount: 1, ...WHILE, target: "host" as const }));
+const FORMIDABLE = (["immuneToPlayerCards", "engagedWithAll", "cannotBeEngaged", "attackableByAny", "cannotLeaveStaging", "shadowsImmune"] as const).map((stat) => ({ verb: "ModifyStat" as const, stat, amount: 1, ...WHILE, target: "host" as const }));
 
 export const GONDOR_RECORDS: readonly Effect[] = [
   // 505020 The Ring Comes to Gondor. B:1 Each character gains the Gondor trait and each character with the printed Gondor trait gets +1 hit point. B:2 Forced: After a Minas Tirith location is explored, place X Threat tokens here, X its printed Threat.
@@ -32,7 +32,7 @@ export const GONDOR_RECORDS: readonly Effect[] = [
   },
   // 505043 The Dark Lord Beckons. B:1 Forced: After The One Ring exhausts, add 1 Threat token to this card.
   { id: "505043:forced:1", cardCode: "505043", lines: ["505043:B:1"], timing: "forced", trigger: "exhausted", condition: { kind: "matches", card: "subject", pick: { type: "objective", control: "any", names: ["The One Ring"] } }, instructions: [{ verb: "PlaceAttributeToken", stat: "threat" }] },
-  // 505044 The One Ring, Corrupted side. B:1 Attached enemy gains formidable: immune to player card effects, cannot leave the staging area, considered engaged with each player.
+  // 505044 The One Ring, Corrupted side. B:1 Attached enemy gains formidable: immune to player card effects, cannot leave the staging area unless destroyed, considered engaged with each player, its shadow cards immune to player card effects.
   { id: "505044:constant:1", cardCode: RING, lines: ["505044:B:1"], timing: "constant", instructions: FORMIDABLE },
   // 505057 Sauron. A:1 X is 10 plus 6 Per Player. Ring attachments cannot exhaust. Characters with 0 or 1 printed Willpower gain deserter (they lose their Traits).
   {

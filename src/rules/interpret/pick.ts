@@ -259,8 +259,10 @@ export function matchesPick(state: ScenarioState, id: string, plain: PickSpec, a
   if (spec.participating && !(at.participants ?? []).includes(id)) return false;
   // No card is at another stage in a game with one stage (50805:B:2).
   if (spec.atOtherStage) return false;
-  if (spec.nonUnique && printed.isUnique) return false;
-  if (spec.unique && !printed.isUnique) return false;
+  // Shared engine, The Mirror of Galadriel: a title that says "is unique" (Commander of the Forest, 505021:B:1) sets the flag grantedUnique, read by no other card.
+  const unique = printed.isUnique || flagged(state, id, "grantedUnique");
+  if (spec.nonUnique && unique) return false;
+  if (spec.unique && !unique) return false;
   if (spec.hasShadow && !instance.shadowId) return false;
   const keywordHeld = spec.keyword === "restricted" ? isRestricted(state, id, ctx) : spec.keyword == null || hasKeyword(state, id, spec.keyword, ctx.cards);
   if (!keywordHeld) return false;

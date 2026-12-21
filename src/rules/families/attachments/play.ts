@@ -66,7 +66,7 @@ function controlsCopy(state: ScenarioState, seat: number, code: string): boolean
 export function playTargets(state: ScenarioState, seat: number, code: string, ctx: ReduceContext): string[] | null {
   const into = playIntoRule(ctx, code);
   if (into?.into === "staging") return [STAGING_HOST];
-  if (into?.into === "playArea") return [`seat:${seat}`];
+  if (into?.into === "playArea") return into.limitPerPlayer && Object.values(state.cards).some((card) => card.code === code && inPlay(card.zone) && (card.controller === seat || card.owner === seat)) ? [] : [`seat:${seat}`];
   if (into?.into === "threatDial") return livingSeats(state).filter((index) => !into.limitPerPlayer || !controlsCopy(state, index, code)).map((index) => `seat:${index}`);
   return guardedRule(ctx, code) ? [STAGING_HOST] : null;
 }

@@ -8,8 +8,8 @@ const ONLY_PLAYER: Condition = { kind: "not", condition: { kind: "count", pick: 
 const MY_HERO = { type: "hero", control: "you" } as const satisfies PickSpec;
 const MY_CHARACTERS = { type: "character", control: "you" } as const satisfies PickSpec;
 const IN_MY_DECK = { type: "card", control: "you", from: "deck" } as const satisfies PickSpec;
-// "Attach to a hero. Limit 1 per player": a copy of the title among the player's attachments bars another.
-const ONE_PER_PLAYER = (name: string): Instruction => ({ verb: "PlayOnlyIf", condition: { kind: "not", condition: { kind: "count", pick: { type: "card", control: "you", names: [name] }, min: 1 } } });
+// "Attached hero ...": the bonus holds only while the host is a hero (a turncoat host is an enemy: alep.turncoat-characters).
+const HOST_HERO: Condition = { kind: "matches", card: "host", pick: { type: "hero", control: "any" } };
 const stat = (code: string, statName: "willpower" | "attack" | "defense", amount: number, when?: Condition): Instruction => ({ verb: "ModifyStat", stat: statName, amount, until: "whileSourceInPlay", target: "host", ...(when ? { when } : {}) });
 const RING_LORD_MAY: Instruction = {
   verb: "Choose",
@@ -69,6 +69,7 @@ export const BOON_RECORDS: readonly Effect[] = [
     cardCode: "505012",
     lines: ["505012:A:2"],
     timing: "constant",
+    condition: HOST_HERO,
     instructions: [{ verb: "ModifyStat", stat: "ranged", amount: 1, until: "whileSourceInPlay", target: "host" }, stat("505012", "attack", 1), stat("505012", "attack", 1, ONLY_PLAYER)],
   },
   // 505013 The Lady's Favor. A:2 The attached hero gets +1 Willpower, +1 Attack and +1 Defense (+2 each with 5 or more boons).
@@ -77,10 +78,11 @@ export const BOON_RECORDS: readonly Effect[] = [
     cardCode: "505013",
     lines: ["505013:A:2"],
     timing: "constant",
+    condition: HOST_HERO,
     instructions: [stat("505013", "willpower", 1), stat("505013", "attack", 1), stat("505013", "defense", 1), stat("505013", "willpower", 1, FIVE_BOONS), stat("505013", "attack", 1, FIVE_BOONS), stat("505013", "defense", 1, FIVE_BOONS)],
   },
   // 505014 A New Alliance. A:1 Attach to a hero, Limit 1 per player. A:2 Each character you control gets +1 Defense (and +1 Attack with 5 or more boons).
-  { id: "505014:constant:1", cardCode: "505014", lines: ["505014:A:1"], timing: "constant", instructions: [{ verb: "AttachesTo", hosts: [MY_HERO] }, ONE_PER_PLAYER("A New Alliance")] },
+  { id: "505014:constant:1", cardCode: "505014", lines: ["505014:A:1"], timing: "constant", instructions: [{ verb: "AttachesTo", host: { kind: "hero" }, limitPerPlayer: true }] },
   {
     id: "505014:constant:2",
     cardCode: "505014",
@@ -101,7 +103,7 @@ export const BOON_RECORDS: readonly Effect[] = [
     instructions: [{ verb: "Each", pick: { type: "card", control: "any", from: "victory", names: ["Drop of Miruvor"] }, upTo: 3, instructions: [{ verb: "Pick", pick: { ...MY_HERO, hostForPicked: true } }, { verb: "AttachPicked" }] }],
   },
   // 505016 Eagles are Coming!. A:1 Attach to a hero, Limit 1 per player. A:2 Action: in the 6th round, add it to the victory display to search your collection for an Eagle ally and put it into play under any player's control, once more for each hero in your discard pile.
-  { id: "505016:constant:1", cardCode: "505016", lines: ["505016:A:1"], timing: "constant", instructions: [{ verb: "AttachesTo", hosts: [MY_HERO] }, ONE_PER_PLAYER("Eagles are Coming!")] },
+  { id: "505016:constant:1", cardCode: "505016", lines: ["505016:A:1"], timing: "constant", instructions: [{ verb: "AttachesTo", host: { kind: "hero" }, limitPerPlayer: true }] },
   {
     id: "505016:action:1",
     cardCode: "505016",
@@ -112,7 +114,7 @@ export const BOON_RECORDS: readonly Effect[] = [
     instructions: [{ verb: "Repeat", times: { count: { type: "hero", control: "you", from: "discard" }, plus: 1 }, instructions: [{ verb: "TakeAllyFromCollection", trait: "Eagle", picked: true }, { verb: "PutIntoPlay", card: "picked", who: "choose" }] }],
   },
   // 505017 The Will of Ilúvatar. A:1 Attach to your play area, Limit 1 per player. A:2 Response: when you declare an attack against a Villain enemy, it gets -X Defense for that attack, X the boons you have earned; Villain enemies cannot be immune to this effect (mirror/boons.ts).
-  { id: "505017:constant:1", cardCode: "505017", lines: ["505017:A:1"], timing: "constant", instructions: [{ verb: "PlayInto", into: "playArea" }, ONE_PER_PLAYER("The Will of Ilúvatar")] },
+  { id: "505017:constant:1", cardCode: "505017", lines: ["505017:A:1"], timing: "constant", instructions: [{ verb: "PlayInto", into: "playArea", limitPerPlayer: true }] },
   {
     id: "505017:response:1",
     cardCode: "505017",
@@ -134,7 +136,7 @@ export const BOON_RECORDS: readonly Effect[] = [
     instructions: [
       { verb: "Pick", pick: { type: "hero", control: "any", from: "discard" } },
       { verb: "PutIntoPlay", card: "picked", who: "owner" },
-      { verb: "Each", pick: { type: "attachment", control: "any", from: "discard", controlledBy: "picked" }, upTo: 2, instructions: [{ verb: "AttachPicked" }] },
+      { verb: "AttachDiscarded", upTo: 2 },
     ],
   },
   // 506063 Tookish Defenders. A:1 +2 Attack and +2 Defense while you are engaged with an enemy whose engagement cost is higher than your threat. A:2 Response: after you exhaust it, remove 1 progress from your active location.
@@ -153,7 +155,8 @@ export const BOON_RECORDS: readonly Effect[] = [
     timing: "response",
     trigger: "exhausted",
     subject: "self",
-    condition: { kind: "canPick", pick: { type: "location", control: "you", active: true, progress: true } },
+    // "After you exhaust": an exhaust that an encounter card's effect makes notes that card as `other` (mirror/events.ts exhaustedBy), which `byYou` leaves out.
+    condition: { kind: "all", conditions: [{ kind: "canPick", pick: { type: "location", control: "you", active: true, progress: true } }, { kind: "mirror", is: "byYou" }] },
     instructions: [{ verb: "Pick", pick: { type: "location", control: "you", active: true, progress: true } }, { verb: "RemoveProgressFrom", amount: 1, target: "picked" }],
   },
   // 506064 Fireworks. A:2 Action: add it to the victory display to choose a player and discard all shadow cards dealt to all enemies engaged with that player.
@@ -179,7 +182,7 @@ export const BOON_RECORDS: readonly Effect[] = [
     instructions: [
       { verb: "Pick", pick: { type: "character", control: "any", damaged: true } },
       { verb: "Heal", amount: 1, target: "picked" },
-      { verb: "AddToVictory", target: "self", when: { kind: "not", condition: { kind: "tokens", code: "506065", min: 1 } } },
+      { verb: "AddToVictory", target: "self", when: { kind: "less", left: { stat: "resources", of: "self" }, right: 1 } },
     ],
   },
   // 506066 Paladin Took II. A:1 Each enemy in play gets +5 engagement cost. A:2 Response: when you engage a non-unique enemy with an engagement cost higher than your threat, exhaust it; then that enemy cannot attack you this round.
@@ -196,6 +199,6 @@ export const BOON_RECORDS: readonly Effect[] = [
     instructions: [{ verb: "ModifyStat", stat: "cannotAttack", amount: 1, until: "endOfRound", target: "subject" }],
   },
   // 506067 Organized Defense. A:1 Attach to a hero, Limit 1 per player. A:2 Response: add it to the victory display to cancel X progress just placed on the main quest, X the boons you have earned.
-  { id: "506067:constant:1", cardCode: "506067", lines: ["506067:A:1"], timing: "constant", instructions: [{ verb: "AttachesTo", hosts: [MY_HERO] }, ONE_PER_PLAYER("Organized Defense")] },
+  { id: "506067:constant:1", cardCode: "506067", lines: ["506067:A:1"], timing: "constant", instructions: [{ verb: "AttachesTo", host: { kind: "hero" }, limitPerPlayer: true }] },
   { id: "506067:response:1", cardCode: "506067", lines: ["506067:A:2"], timing: "response", trigger: "questProgressPlacedOnStage", cost: VICTORY, instructions: [{ verb: "RemoveProgressFromQuest", amount: { mirrorBoons: true }, current: true }] },
 ];

@@ -12,18 +12,18 @@ import { boonsEarned } from "./boons.ts";
 import { searchForAlly } from "./search.ts";
 import { playDeckTop } from "./deck-top.ts";
 import { earnMirrorBoon, putBoonIntoPlay, putLogBoonsIntoPlay, setAsideBoons } from "./earn.ts";
-import { discardAttachment, discardOrRetreat, fewAttachments } from "./attachments.ts";
+import { attachDiscarded, discardAttachment, discardOrRetreat, fewAttachments } from "./attachments.ts";
 import { doubleHeroValue } from "./double.ts";
 import { attachRingToSauron, flipGandalf, triggerGandalfFlip, triggerGiveMeTheRing, triggerRingAttached, turnCharacter, turnEveryFifth } from "./ring.ts";
 import type { Focus } from "../../index.ts";
 import { printedOf } from "../../../core/printed.ts";
 import { waveOf } from "./faces.ts";
-import { attachAllyUnder, discardAllyUnder, discardCommonTrait, keepEngagedWith, markSubject, placeProgressOnLocations, undoThreatTokens } from "./locations.ts";
+import { attachAllyUnder, damageDeserters, discardAllyUnder, discardCommonTrait, keepEngagedWith, markSubject, placeProgressOnLocations, undoThreatTokens } from "./locations.ts";
 import { chooseModules, removeUnchosen, resolveChosen } from "./setup.ts";
 import { buildVillainDeck, buildWaveDeck, engageWaveCard, offerWaveEngage, revealFromWaveDeck, revealWaveObjective, setCurrentWave, shuffleWaveIntoEncounter } from "./waves.ts";
 
 /** The verbs of this folder, listed in the family manifest. */
-export const MIRROR_RUNS = ["ChooseModuleObjectives", "RemoveUnchosenObjectives", "ResolveChosenObjectives", "BuildWaveDeck", "RevealWaveObjective", "SetCurrentWave", "ShuffleWaveIntoEncounter", "RevealFromWaveDeck", "OfferWaveEngage", "EngageWaveCard", "FlipIntoStaging", "Retreat", "BuildVillainDeck", "TurnCharacter", "AttachRingToSauron", "TriggerGiveMeTheRing", "PlaceProgressOnLocations", "AttachAllyUnder", "DiscardAllyUnder", "UndoThreatTokens", "DiscardCommonTrait", "MarkSubject", "TriggerRingAttached", "DoubleHeroValue", "DiscardOrRetreat", "DiscardAttachment", "KeepEngagedWith", "TriggerGandalfFlip", "FlipGandalf", "TurnEveryFifth", "CutRetreat", "SetAsideBoons", "EarnMirrorBoon", "PutBoonIntoPlay", "PutLogBoonsIntoPlay", "SearchForAlly", "DeckTopsPlay", "PlayDeckTop"] as const;
+export const MIRROR_RUNS = ["ChooseModuleObjectives", "RemoveUnchosenObjectives", "ResolveChosenObjectives", "BuildWaveDeck", "RevealWaveObjective", "SetCurrentWave", "ShuffleWaveIntoEncounter", "RevealFromWaveDeck", "OfferWaveEngage", "EngageWaveCard", "FlipIntoStaging", "Retreat", "BuildVillainDeck", "TurnCharacter", "AttachRingToSauron", "TriggerGiveMeTheRing", "PlaceProgressOnLocations", "AttachAllyUnder", "DiscardAllyUnder", "UndoThreatTokens", "DiscardCommonTrait", "MarkSubject", "TriggerRingAttached", "DoubleHeroValue", "DiscardOrRetreat", "DiscardAttachment", "AttachDiscarded", "DamageDeserters", "KeepEngagedWith", "TriggerGandalfFlip", "FlipGandalf", "TurnEveryFifth", "CutRetreat", "SetAsideBoons", "EarnMirrorBoon", "PutBoonIntoPlay", "PutLogBoonsIntoPlay", "SearchForAlly", "DeckTopsPlay", "PlayDeckTop"] as const;
 
 /** Runs a verb of The Mirror of Galadriel, or returns null when the instruction is not one of them. */
 export function runMirror(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
@@ -92,6 +92,10 @@ export function runMirror(state: ScenarioState, instruction: Instruction, focus:
       return doubleHeroValue(state, instruction, focus, ctx);
     case "DiscardOrRetreat":
       return discardOrRetreat(state, instruction, focus, ctx);
+    case "DamageDeserters":
+      return damageDeserters(state, instruction, focus, ctx, steps);
+    case "AttachDiscarded":
+      return attachDiscarded(state, instruction, focus, ctx, steps);
     case "DiscardAttachment":
       return discardAttachment(state, instruction, ctx, steps);
     case "KeepEngagedWith":
@@ -123,6 +127,8 @@ export function mirrorCondition(state: ScenarioState, condition: Condition, scop
   if (condition.is === "easy") return flagged(state, "table", "easyMode");
   // `siegeForced` (505019:A:2, 506068:A:2): the Forced of Siege of Middle-earth is ignored in even-numbered rounds when playing easy mode.
   if (condition.is === "siegeForced") return state.round % 2 === 1 || !mirrorCondition(state, { ...condition, is: "easy" }, scope, ctx);
+  // `byYou`: the `exhausted` event was not made by an encounter card's effect (`exhaustedBy` notes that card as `other`): "After you exhaust" (506063:A:2).
+  if (condition.is === "byYou") return scope.other == null;
   if (condition.is === "handAtLeastThree") return (state.seats[scope.actor]?.hand.length ?? 0) >= 3;
   if (condition.is === "fewAttachments") return fewAttachments(state, scope.actor, ctx);
   if (condition.is === "subjectUnmarked") return scope.subject == null || heldAmount(state, scope.subject, "fellBackUsed") === 0;

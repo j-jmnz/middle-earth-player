@@ -342,7 +342,7 @@ export const simpleVerbs = [
     ...when,
   }),
   // Constants on an attachment. Where it may be attached: `host` names the card, and `limitPerHost` allows one copy
-  // of the attachment on each (Limit 1 per hero). `hosts` is a list of filters, any of which a host may match ("Attach to a
+  // of the attachment on each (Limit 1 per hero); `limitPerPlayer`: not while the player already has a copy in play (Limit 1 per player, read for every way the card enters play). `hosts` is a list of filters, any of which a host may match ("Attach to a
   // Dale or Dwarf character", "Attach to a hero or Gandalf", "Attach to a location", "Attach to an enemy engaged with a
   // player"); with it, `host.kind` is ignored. A card with no such record may go on any character.
   z.strictObject({
@@ -356,7 +356,7 @@ export const simpleVerbs = [
       // The host's printed sphere ("Attach to a Lore character").
       sphere: z.enum(["leadership", "tactics", "spirit", "lore", "neutral", "fellowship", "baggins"]).optional(),
     }).optional(),
-    limitPerHost: z.boolean().optional(),
+    limitPerHost: z.boolean().optional(), limitPerPlayer: z.boolean().optional(),
     ...when,
   }),
   // Constant on a card in hand: it costs this much less to play while `when` holds ("by 1 for each Hobbit hero you control").

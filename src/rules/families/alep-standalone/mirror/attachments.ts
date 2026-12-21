@@ -1,14 +1,20 @@
-// Rules: alep.the-mirror-of-galadriel-retreat (data/rules/entries.json); ledger lines 506082:A:1, 506082:A:2.
+// Rules: alep.the-mirror-of-galadriel-retreat (data/rules/entries.json); ledger lines 506082:A:1, 506082:A:2, 505018:A:2.
 // Shoddy Defenses: "for each attachment, either discard it or retreat". The attachments are read when the effect starts; the player chooses for each in turn.
 import type { Instruction, InstructionOf } from "../../../../catalog/boundary.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import { destroyCard } from "../../../core/keywords.ts";
 import { printedOf } from "../../../core/printed.ts";
 import type { ScenarioState } from "../../../core/state.ts";
-import { inPlay, livingSeats } from "../../../core/state.ts";
+import { inPlay, livingSeats, updateCard } from "../../../core/state.ts";
+import { attachTo, moveCard } from "../../../core/zones.ts";
+import { currentCause, UNATTRIBUTED } from "../../../core/cause.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
+import { lastPicked } from "../../../interpret/player-verbs.ts";
+import { attachmentHostIds, enforceRestricted, hostTakesControl } from "../../../player/attach.ts";
+import { askTarget } from "../../../windows/choices.ts";
 import type { Focus } from "../../index.ts";
 import { queueFront } from "../../play/refs.ts";
+import { queueEvent } from "../../../windows/queue.ts";
 
 // The attachments in play a seat controls.
 function controlledBy(state: ScenarioState, seat: number, ctx: ReduceContext): string[] {
@@ -50,4 +56,27 @@ export function discardOrRetreat(state: ScenarioState, instruction: InstructionO
 export function discardAttachment(state: ScenarioState, instruction: InstructionOf<"DiscardAttachment">, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const card = state.cards[instruction.id];
   return card && inPlay(card.zone) ? destroyCard(state, instruction.id, ctx.cards, steps) : state;
+}
+
+/**
+ * AttachDiscarded: "That hero's owner may attach up to 2 attachments from their discard pile to it" (505018:A:2). The host is the last picked card (`host` after the first run);
+ * its owner, not the acting player, chooses each attachment of their discard pile that may go on it, or stops with "none". Each chosen card attaches to the host.
+ */
+export function attachDiscarded(state: ScenarioState, instruction: InstructionOf<"AttachDiscarded">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  const hostId = instruction.host ?? lastPicked(state);
+  const host = state.cards[hostId];
+  if (!host || !inPlay(host.zone) || instruction.upTo < 1) return state;
+  const owner = host.owner ?? host.controller;
+  if (owner == null) return state;
+  const options = (state.seats[owner]?.discard ?? []).filter((id) => {
+    const card = state.cards[id];
+    return card != null && printedOf(ctx.cards, card.code).type === "attachment" && attachmentHostIds(state, owner, card.code, ctx, { byEffect: true, cardId: id }).includes(hostId);
+  });
+  if (options.length === 0 || focus.chosen === "none") return state;
+  const next = { ...instruction, host: hostId };
+  const chosen = focus.chosen != null && options.includes(focus.chosen) ? focus.chosen : undefined;
+  if (chosen == null) return askTarget(state, { instruction: next, seat: owner, chosen: null, cause: currentCause(steps, UNATTRIBUTED) }, [...options, "none"]);
+  const placed = updateCard(moveCard(state, chosen, { zone: "play", seat: owner }), chosen, { exhausted: false });
+  const attached = queueEvent(hostTakesControl(attachTo(placed, chosen, hostId), chosen, ctx), { trigger: "enteredPlay", seat: owner, cardId: chosen });
+  return queueFront(enforceRestricted(attached, hostId, ctx, steps), [{ instruction: { ...next, upTo: instruction.upTo - 1 }, seat: owner, chosen: null, cause: currentCause(steps, UNATTRIBUTED) }]);
 }
