@@ -4,21 +4,21 @@ import { ClientMessageSchema, HelloProbeSchema, MAX_MESSAGE_BYTES, PING_TEXT, PR
 import { banChecked, onChat, onChatAccept, onChatBlock, onChatReport, onFreeText, onPhrase } from "./chat.ts";
 import { onDigest } from "./digests.ts";
 import { onAnswers, onIntent, onUndo } from "./entries.ts";
-import { askTicket, dropSocket } from "./join.ts";
+import { askTicket, dropSocket, refuseProtocol } from "./join.ts";
 import { onAgain } from "./again.ts";
 import { onThank } from "./thanks.ts";
 import { onResult } from "./ends.ts";
 import { onCloseTable, onDeal, onDeck, onLeave, onReady, onRemove } from "./lobby.ts";
-import { refuse, result, unchanged, type Ctx } from "./out.ts";
+import { refuse, unchanged, type Ctx } from "./out.ts";
 import { onOption, onReply, onResign } from "./proposals.ts";
-import { forget, messageLimit, rateKindOf, spend } from "./rates.ts";
+import { messageLimit, rateKindOf, spend } from "./rates.ts";
 import { onRepairDigest, onStampReport, onStateCheck, onStateCopy } from "./repair.ts";
 import { onReport } from "./reports.ts";
 import { onContinueAlone, onEndTable, onGiveSeat, onTakeSeat } from "./seats.ts";
 import { onResume, onSignal } from "./resume.ts";
 import { onRemoveSpectator } from "./spectators.ts";
 import type { Connection, Result, RoomState } from "./types.ts";
-import { byteLength, isLive, sendTo, withConnection } from "./view.ts";
+import { byteLength, isLive } from "./view.ts";
 
 /** The id a refusal names: the message's own, or the first of a run of answers (the one the session's pending batch holds). */
 const idOf = (message: ClientMessage): string | undefined => (message.type === "answers" ? message.items[0]?.id : "id" in message ? message.id : undefined);
@@ -104,7 +104,7 @@ function onHello(room: RoomState, socket: string, connection: Extract<Connection
   if (!probe.success) return dropSocket(room, socket, "bad_message");
   if (probe.data.protocol !== PROTOCOL_VERSION) {
     const update = probe.data.protocol < PROTOCOL_VERSION ? "app" : "room";
-    return result(forget(withConnection(room, socket, null), socket), sendTo(socket, { type: "refused", reason: "protocol", update }), [{ type: "close", socket, reason: "protocol" }]);
+    return refuseProtocol(room, socket, update);
   }
   const hello = ClientMessageSchema.safeParse(value);
   if (!hello.success || hello.data.type !== "hello") return dropSocket(room, socket, "bad_message");

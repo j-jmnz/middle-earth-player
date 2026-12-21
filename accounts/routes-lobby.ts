@@ -9,8 +9,7 @@ import { isRoomCode } from "./room-code.ts";
 import { banHash } from "./store-chat.ts";
 import { listPublic, previewOf } from "./store-lobby.ts";
 
-/**
- * `{ now, tables: [{ code, state, scenarioId, difficulty, startingResources?, host: { publicId, displayName }, guest, heroes, threat, options, engine, createdAt, updatedAt }] }`: `now` is the server's clock, so "waits 4 min" does not depend on the device's. */
+/** `{ now, tables: [{ code, state, scenarioId, difficulty, startingResources?, host: { publicId, displayName }, guest, heroes, threat, options, engine, createdAt, updatedAt }] }`: `now` is the server's clock, so "waits 4 min" does not depend on the device's. */
 export const getPublic = signedIn(async (call) => {
   const refused = await limited(call, "lobby");
   if (refused) return refused;

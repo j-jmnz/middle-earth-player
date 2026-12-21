@@ -1,5 +1,5 @@
 // A difficulty by its stored word ("Easy", "Normal", "Nightmare") as the table of words says it: the briefing's switch and the lines that name the difficulty of a game. Pure.
-import { DIFFICULTIES, isHouseRule, startingResourceChoices, startingResourcesSchema, type Difficulty, type StartingResources } from "../../catalog/scenario-data";
+import { DIFFICULTIES, houseRuleNumber, isHouseRule, type Difficulty, type StartingResources } from "../../catalog/scenario-data";
 import { wordsNow, type Words } from "../../ui/words";
 
 export function difficultyWord(difficulty: Difficulty, w: Words = wordsNow()): string {
@@ -25,7 +25,7 @@ export function difficultyParts(difficulty: Difficulty, startingResources: Start
 /** The parts that name the difficulty of an online table as a list or an invite says it: the room's own word as it is, and, when the table deals a house rule number the difficulty allows, the difficulty line with the number and the "House rule" mark (`difficultyParts`). A number the difficulty prints, or does not allow, is read as none. */
 export function tableDifficultyParts(difficulty: string | null, count: number | undefined, w: Words = wordsNow()): string[] {
   if (difficulty === null) return [];
-  const read = startingResourcesSchema.safeParse(count);
-  if ((DIFFICULTIES as readonly string[]).includes(difficulty) && read.success && isHouseRule(difficulty as Difficulty, read.data) && startingResourceChoices(difficulty as Difficulty).includes(read.data)) return difficultyParts(difficulty as Difficulty, read.data, w);
-  return [difficulty];
+  const known = (DIFFICULTIES as readonly string[]).includes(difficulty) ? (difficulty as Difficulty) : undefined;
+  const number = known === undefined ? undefined : houseRuleNumber(known, count);
+  return known !== undefined && number !== undefined ? difficultyParts(known, number, w) : [difficulty];
 }

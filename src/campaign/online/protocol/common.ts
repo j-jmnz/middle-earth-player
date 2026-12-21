@@ -20,7 +20,7 @@ export const RoomCodeSchema = z.string().regex(/^[A-Za-z0-9_-]{22}$/);
 export const ScenarioIdSchema = z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/);
 export const DifficultySchema = z.string().regex(/^[A-Za-z0-9 _-]{1,24}$/).nullable();
 
-/** The resources each hero starts with at a house rule table (docs/brief.md, Core round): 1 to 3, never the number the difficulty prints (`startingResourcesSchema` in `src/catalog/scenario-data.ts` holds the app's own list; `protocol.test.ts` keeps the two equal). */
+/** The resources each hero starts with at a house rule table (docs/brief.md, Core round): 1 to 3, never the number the difficulty prints (the app's own schema, `startingResourcesSchema` in `src/catalog/scenario-data.ts`, is 0 to 3 because it includes the printed number; `src/campaign/online/config.test.ts` compares the numbers `houseRuleAllowed` allows with the app's house rule). */
 export const StartingResourcesSchema = z.int().min(1).max(3);
 
 /** Whether `count` is a house rule number for `difficulty`: 2 or 3 on Easy (it prints 1), 1 to 3 on Normal (it prints 0), none on Nightmare or on a difficulty the room does not know. */

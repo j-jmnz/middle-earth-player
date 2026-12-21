@@ -184,6 +184,12 @@ export function isHouseRule(difficulty: Difficulty, startingResources: StartingR
   return startingResources !== undefined && startingResources !== printedStartingResources(difficulty);
 }
 
+/** The house rule number `count` is for `difficulty`: a valid starting resources number the difficulty allows and does not print, else undefined. */
+export function houseRuleNumber(difficulty: Difficulty, count: unknown): StartingResources | undefined {
+  const read = startingResourcesSchema.safeParse(count);
+  return read.success && isHouseRule(difficulty, read.data) && startingResourceChoices(difficulty).includes(read.data) ? read.data : undefined;
+}
+
 /** The numbers a difficulty allows, the printed one first: 1 to 3 on Easy, 0 to 3 on Normal, none but the printed 0 on Nightmare. */
 export function startingResourceChoices(difficulty: Difficulty): readonly StartingResources[] {
   if (difficulty === "Easy") return [1, 2, 3];

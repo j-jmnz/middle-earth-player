@@ -1,4 +1,4 @@
-// The Starting resources house rule at a table (docs/architecture.md, Room server, Protocol; docs/brief.md, Core round): the number rides with `OpenSpec`, the room's picture and the account server's row behind the
+// The Starting resources house rule at a table (docs/architecture.md, Room server, House rule number; docs/brief.md, Core round): the number rides with `OpenSpec`, the room's picture and the account server's row behind the
 // word `resources=1`; a client without the word never takes a place at a table that deals one, and a table as printed is the table it always was.
 import { describe, expect, it } from "vitest";
 
@@ -37,6 +37,18 @@ describe("a table that deals a house rule number", () => {
     // The same guest with the word sits down.
     h.connect(bob, { resources: true });
     expect(h.room.head?.seats).toHaveLength(2);
+  });
+
+  it("refuses a second device of a seated account without the word and leaves the first device live", () => {
+    const h = new Harness();
+    const alice = h.client("alice");
+    const first = h.connect(alice, { open: HOUSE, resources: true });
+    const second = h.connect(alice);
+    expect(h.got(alice, "refused")).toEqual([{ type: "refused", reason: "protocol", update: "app" }]);
+    expect(alice.closed).toBe("protocol");
+    expect(h.room.connections[second]).toBeUndefined();
+    expect(h.room.connections[first]?.stage).toBe("live");
+    expect(h.room.head?.seats).toHaveLength(1);
   });
 
   it("refuses a spectator and a returning seat without the word too", () => {

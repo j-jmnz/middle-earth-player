@@ -19,8 +19,11 @@ describe("levelOf", () => {
     expect(levelOf("Normal", 1)).toBe(" Normal difficulty, 1 resource each (house rule).");
   });
 
-  it("leaves out a number that is not a whole number from 1 to 3", () => {
+  it("leaves out a number that is not a whole number from 1 to 3, or the difficulty does not allow", () => {
     for (const bad of [0, 4, 1.5, Number.NaN, "2" as unknown as number]) expect(levelOf("Normal", bad), String(bad)).toBe(" Normal difficulty.");
+    expect(levelOf("Easy", 1)).toBe(" Easy difficulty.");
+    expect(levelOf("Easy", 2)).toBe(" Easy difficulty, 2 resources each (house rule).");
+    expect(levelOf("Nightmare", 2)).toBe(" Nightmare difficulty.");
   });
 });
 

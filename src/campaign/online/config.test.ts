@@ -14,7 +14,7 @@ import { freshActive } from "./session/base.ts";
 import { codesOfFace, countedCards, faceOf, onlineDeckOf, parseOnlineDeck } from "./deck.ts";
 import { ENGINE_VERSION } from "../../rules/engine/version.ts";
 import { DIFFICULTIES, isHouseRule, startingResourceChoices } from "../../catalog/scenario-data.ts";
-import { ONLINE_DECK_ID, onlineConfig, onlineLoadout, openSpecOf, resourcesOfRoom } from "./config.ts";
+import { carriedResources, ONLINE_DECK_ID, onlineConfig, onlineLoadout, openSpecOf, resourcesOfRoom } from "./config.ts";
 import { houseRuleAllowed, OpenSpecSchema, type RoomView } from "./protocol/index.ts";
 
 const deck = { heroes: ["01001"], deck: ["01020"], side: [], ringBearer: null };
@@ -141,6 +141,12 @@ describe("the house rule number of starting resources at an online table (docs/b
     expect(resourcesOfRoom("Nightmare", 3)).toBeUndefined();
   });
 
+  it("carries the dealt number to a Play again table only at the same difficulty", () => {
+    expect(carriedResources({ difficulty: "Normal", startingResources: 2 }, "Normal")).toBe(2);
+    expect(carriedResources({ difficulty: "Normal", startingResources: 2 }, "Easy")).toBeUndefined();
+    expect(carriedResources({ difficulty: "Normal" }, "Normal")).toBeUndefined();
+  });
+
   it("makes the loadout of both seats with the number, and none for a table as printed", () => {
     expect(onlineLoadout("a-shadow-of-the-past", "Normal", [deck, deck], 3).startingResources).toBe(3);
     expect(onlineLoadout("a-shadow-of-the-past", "Normal", [deck, deck])).not.toHaveProperty("startingResources");
@@ -161,7 +167,7 @@ describe("the house rule number of starting resources at an online table (docs/b
     const codes = decks.flatMap((one) => [...one.heroes, ...one.deck, ...(one.ringBearer ? [one.ringBearer] : [])]);
     const worldFor = (id: string) => loadWorld(catalog, campaign, loadScenario(id), EFFECTS, codes);
     const room = { scenarioId: "a-shadow-of-the-past", difficulty: "Normal", startingResources: 3 } as RoomView;
-    const host = onlineConfig({ worldFor, nonce: "h", difficulty: "Normal", startingResources: 3, openSpec: openSpecOf("a-shadow-of-the-past", "Normal", options, false, false, 3) });
+    const host = onlineConfig({ worldFor, nonce: "h", difficulty: "Normal", openSpec: openSpecOf("a-shadow-of-the-past", "Normal", options, false, false, 3) });
     const guest = onlineConfig({ worldFor, nonce: "g" });
     const fromHost = host.open({ decks, seed: 7 }, room);
     const fromGuest = guest.open({ decks, seed: 7 }, room);
