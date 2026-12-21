@@ -88,7 +88,7 @@ export function siteStore(getFetch: GetFetch, headFetch: HeadFetch): FanMadeStor
 
 /**
  * Takes each pinned file the cache lacks at its pin from the store, which keeps a file under its SHA-256, checks it against its pin and writes it to the cache, so the plan can read its size and
- * pixels. Each file is asked once. Returns the hashes the store lacks: the pack's plan leaves them out (`skipMissing`), the web build takes them from their source (scripts/webapp/fan-made-data.ts).
+ * pixels. Each file is asked once. Returns the hashes the store lacks: the pack's plan leaves them out (`skipMissing`) and `reportAbsent` then fails the pack when the store is the bucket, or warns when it is the site, the web build takes them from their source (scripts/webapp/fan-made-data.ts).
  */
 export async function fillCache(options: {
   pins: readonly { sha256: string; file: string }[];
@@ -120,10 +120,10 @@ export async function fillCache(options: {
 }
 
 /**
- * The rows the pack writes. Not asked: none, and `load` and the store are not touched. Asked: the plan's pictures that the store holds, each file asked once; the ones it lacks are left out with one
- * warning that counts them. A network failure throws.
+ * The rows the pack writes. Not asked: none, and `load` and the store are not touched. Asked: the plan's pictures that the store holds, each file asked once; the ones it lacks fail the pack when the store is the bucket and are left out with one
+ * warning that counts them when it is the site (`reportAbsent`). A network failure throws.
  */
-export async function fanMadeRows(options: { asked: boolean; load: () => readonly Row[] | Promise<readonly Row[]>; store: Pick<FanMadeStore, "name" | "holds">; log: Pick<Log, "info" | "warn"> }): Promise<Row[]> {
+export async function fanMadeRows(options: { asked: boolean; load: () => readonly Row[] | Promise<readonly Row[]>; store: Pick<FanMadeStore, "name" | "holds" | "complete">; log: Pick<Log, "info" | "warn"> }): Promise<Row[]> {
   if (!options.asked) return [];
   const pictures = await options.load();
   const hashes = [...new Set(pictures.map((picture) => picture.sha256))];
@@ -136,8 +136,7 @@ export async function fanMadeRows(options: { asked: boolean; load: () => readonl
     });
   }
   const rows = pictures.filter((picture) => held.has(picture.sha256));
-  const left = hashes.length - held.size;
-  if (left > 0) options.log.warn(`${left} of ${hashes.length} fan-made picture file${hashes.length === 1 ? " is" : "s are"} not in ${options.store.name}, so ${left === 1 ? "it is" : "they are"} not offered: run pnpm webapp fan-made push first`);
+  reportAbsent(hashes.filter((hash) => !held.has(hash)), options.store, options.log);
   options.log.info(`${rows.length} fan-made picture row${rows.length === 1 ? "" : "s"} written to the download list`);
   return [...rows];
 }

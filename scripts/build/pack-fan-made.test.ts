@@ -88,7 +88,14 @@ describe("the rows a pack writes", () => {
     const rows = await fanMadeRows({ asked: true, load: () => [A, B, C], store: site.store, log });
     expect(rows).toEqual([B]);
     expect(lines.warn).toHaveLength(1);
-    expect(lines.warn[0]).toContain(`2 of 3 fan-made picture files are not in ${SITE}`);
+    expect(lines.warn[0]).toContain(`2 fan-made picture files are neither in .cache/pictures nor in ${SITE}`);
+  });
+
+  it("fails the pack for a pinned file the bucket lacks, though the cache holds it", async () => {
+    const { log, lines } = logOf();
+    const bucket = { name: "ringsplayer-fan-made", complete: true, holds: (hash: string) => Promise.resolve(hash === "b".repeat(64)) };
+    await expect(fanMadeRows({ asked: true, load: () => [A, B], store: bucket, log })).rejects.toThrow(/1 fan-made picture file is neither in .cache\/pictures nor in ringsplayer-fan-made: run pnpm webapp fan-made push/);
+    expect(lines.warn).toEqual([]);
   });
 
   it("writes an empty list when the site holds none", async () => {

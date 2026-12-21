@@ -75,13 +75,15 @@ async function main(log: Log): Promise<void> {
   const first = hashes[0];
   if (first !== undefined) {
     log.notice(`the build lists ${hashes.length} fan-made pictures: binding ${FAN_MADE_BUCKETS[target]}`);
-    if (!dryRun && !objectExists(FAN_MADE_BUCKETS[target], first, env)) throw new Error(fanMadeMissing(target, first));
-    // Every listed picture, not the first alone: pictures pinned after the last push (a new set) leave the first one held.
+    // With the Cloudflare variables the whole listing is compared with the build's list (pictures pinned after the last push leave the first one held); without them only the first is asked.
     const id = env["CLOUDFLARE_ACCOUNT_ID"];
     const token = env["CLOUDFLARE_API_TOKEN"];
     if (!dryRun && id && token) {
       const absent = fanMadeAbsent(hashes, await listKeys(FAN_MADE_BUCKETS[target], "", { id, token }));
       if (absent.length > 0) throw new Error(fanMadeShort(target, absent));
+    } else if (!dryRun) {
+      log.notice("no Cloudflare variables: the bucket's listing is not compared with the build's list, so only the first picture is checked");
+      if (!objectExists(FAN_MADE_BUCKETS[target], first, env)) throw new Error(fanMadeMissing(target, first));
     }
   }
   // Likewise for the language pictures: the build writes the lists it holds beside the export (build.ts), and the bucket is bound only when one is listed.
