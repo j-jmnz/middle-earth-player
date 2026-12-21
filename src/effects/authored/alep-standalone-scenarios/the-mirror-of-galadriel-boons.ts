@@ -1,7 +1,7 @@
 import type { Condition, Effect, Instruction, PickSpec } from "../../../catalog/boundary.ts";
 
 // The player boons of The Mirror of Galadriel (505009 to 505018, 506063 to 506067): player cards earned in a game and put into play from the Mirror log (docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md, The Mirror of Galadriel).
-// Rules: alep.the-mirror-of-galadriel-mirror-log, alep.the-mirror-of-galadriel-boons (data/rules/entries.json). B, "the number of boons you have earned", is the size of the actor's Mirror log (`mirrorBoons`, `fiveBoons`).
+// Rules: alep.the-mirror-of-galadriel-mirror-log (data/rules/entries.json). B, "the number of boons you have earned", is the size of the actor's Mirror log (`mirrorBoons`, `fiveBoons`).
 const VICTORY = { kind: "addSelfToVictory" } as const;
 const FIVE_BOONS: Condition = { kind: "mirror", is: "fiveBoons" };
 const ONLY_PLAYER: Condition = { kind: "not", condition: { kind: "count", pick: { type: "player", control: "any" }, min: 2 } };

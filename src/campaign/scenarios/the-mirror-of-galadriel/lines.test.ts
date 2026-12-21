@@ -10,7 +10,7 @@ import { attachBlocked, travelCostUnpayable } from "../../../rules/interpret/res
 import { printedOf } from "../../../rules/core/printed.ts";
 import { flagged } from "../../../rules/core/state.ts";
 import { consideredEngagedSeats } from "../../../rules/core/engaged.ts";
-import { finish, idOf, idsOf, resolveRecords, run, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
+import { finish, idOf, idsOf, opened, resolveRecords, run, statOf, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
 
 const made = () => tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", staging: ["505045", "505046", "505054", "505054"], deck: ["505047", "505048", "505049"] });
 // The state after the location is explored and the Forced effects that hear it have resolved.
@@ -193,6 +193,8 @@ describe("506072:B:1 Take It Gandalf!", () => {
     const gandalf = idOf(after.state, "506087~villain");
     expect(after.state.cards[gandalf]).toMatchObject({ code: "506087~villain", zone: "staging", damage: 0, face: "B" });
     expect(after.state.cards[idOf(after.state, "505044")]?.face).toBe("B");
+    // The Villain side holds the B records of his card: X hit points, 8 plus 4 Per Player.
+    expect(statOf(opened(table, after.state).state, table.ctx.cards, "506087~villain", "hitPoints")).toBe(12);
     expect(Object.values(after.state.cards).filter((card) => card.code.endsWith("~turned"))).toHaveLength(1);
   });
 });

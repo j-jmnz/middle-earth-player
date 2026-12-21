@@ -69,9 +69,12 @@ export function effectsByCode(effects: readonly Effect[]): ReadonlyMap<string, r
 // The records of a card the list has none for: one list, so a caller that keys a cache by a records list sees one key, not a new array each time.
 const NO_RECORDS: readonly Effect[] = [];
 
+const VILLAIN_SUFFIX = "~villain";
+
 /** A card's records in list order, found by card code, not by a scan of the list. */
 export function recordsOf(effects: readonly Effect[], code: string): readonly Effect[] {
-  return effectsByCode(effects).get(code) ?? NO_RECORDS;
+  // Shared engine: Gandalf's Villain side (code `506087~villain`, core/derived-card.ts) holds the records of his card, whose side B lines are the ones that show.
+  return effectsByCode(effects).get(code.endsWith(VILLAIN_SUFFIX) ? code.slice(0, -VILLAIN_SUFFIX.length) : code) ?? NO_RECORDS;
 }
 
 // The records by id, with whether every id is held by one record: the first record of an id wins (as `find` did), and a list with a repeated id is
