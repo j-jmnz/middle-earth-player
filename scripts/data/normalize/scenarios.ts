@@ -125,7 +125,9 @@ export function buildScenarios(raw: RawData, cards: readonly Card[], overrides: 
     const sagaNamed = product.sagaStart ? cards.filter((card) => !scope.includes(card) && !isReprint(card) && inCampaignText(card)) : [];
     // A hero of the scenario's own box that its campaign card names (The Battle of Carn Dûm: "Amarthiúl may be included among a player's heroes").
     const heroNamed = (card: Card) => card.type === "hero" && card.printings.some((p) => ownBox.includes(p.pack)) && mentions(mentioned, card.name, campaignText);
-    const extras = def.deck === undefined ? [...poolCards, ...sagaNamed] : cards.filter((card) => !scope.includes(card) && !isReprint(card) && (card.printings.some((p) => cardPacks.includes(p.pack)) || reprintOf.has(card.code) || inCampaignText(card) || heroNamed(card)));
+    // The cards of another product that the scenario's rules deal (`addedCards`) are names its text may use.
+    const addedByRules = new Set(Object.values(def.addedCards ?? {}).flat());
+    const extras = def.deck === undefined ? [...poolCards, ...sagaNamed] : cards.filter((card) => !scope.includes(card) && !isReprint(card) && (card.printings.some((p) => cardPacks.includes(p.pack)) || addedByRules.has(card.code) || isModuleSet(def, card.encounterSet ?? "", canon) || reprintOf.has(card.code) || inCampaignText(card) || heroNamed(card)));
     const names = nameIndex([...scope, ...extras], new Set(scope.filter((card) => card.type !== "quest").map((card) => card.code)));
 
     // Stages in printed order: the Hall of Beorn quest cards give it, the Dragncards deck must agree.

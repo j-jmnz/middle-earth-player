@@ -129,6 +129,7 @@ import { shireFixtures } from "./alep-standalone-scenarios/the-scouring-of-the-s
 import { abroadFixtures } from "./alep-standalone-scenarios/the-nine-are-abroad.ts";
 import { ereborFixtures } from "./alep-standalone-scenarios/the-siege-of-erebor.ts";
 import { hobbitFixtures } from "./alep-standalone-scenarios/alep-the-hobbit.ts";
+import { galadrielFixtures } from "./alep-standalone-scenarios/the-mirror-of-galadriel.ts";
 
 // The scenarios scenario 1's block writes by hand (`won` is the one fixture not committed that the registry names, `knife-lost` starts from its log).
 export const SCENARIO_ONE = ["a-shadow-of-the-past", "a-knife-in-the-dark"] as const;
@@ -269,4 +270,5 @@ export const WRITERS: Record<Chained, (written: Written) => Promise<object> | ob
   "the-nine-are-abroad": () => abroadFixtures(),
   "the-siege-of-erebor": () => ereborFixtures(),
   "alep-the-hobbit": () => hobbitFixtures(),
+  "the-mirror-of-galadriel": () => galadrielFixtures(),
 };

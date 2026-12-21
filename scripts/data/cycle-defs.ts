@@ -235,7 +235,7 @@ export const CYCLE_DEFS: readonly CampaignDef[] = [
       alepStandalone(18, "the-siege-of-erebor", "The Siege of Erebor", { groups: { sharedMainQuest: "quest", sharedExtra1: "quest", sharedExtra2: "quest", sharedExtra3: "quest", sharedExtra4: "quest" } }),
       // The Hobbit has no Easy deck: the Normal one loads for both (the Easy counts are Hall of Beorn's where it lists them).
       alepStandalone(19, "alep-the-hobbit", "The Hobbit", { hobTitle: "The Hobbit", groups: { sharedExtra2: "setAside", sharedExtra3: "setAside", sharedExtra4: "setAside", sharedExtra5: "setAside", sharedExtra6: "setAside" } }),
-      alepStandalone(20, "the-mirror-of-galadriel", "The Mirror of Galadriel", { groups: { sharedBoons: "campaign" }, moduleSets: ["The Mirror of Galadriel - Gondor", "The Mirror of Galadriel - Sauron"] }),
+      alepStandalone(20, "the-mirror-of-galadriel", "The Mirror of Galadriel", { groups: { sharedBoons: "campaign" }, moduleSets: ["The Mirror of Galadriel - Gondor", "The Mirror of Galadriel - Sauron", "The Mirror of Galadriel - Shire", "The Mirror of Galadriel - Gandalf"], addedCards: { encounter: ["506068", "506070", "506071"], setAside: ["506069", "506072"] } }),
     ],
     later: [],
     saga: false,

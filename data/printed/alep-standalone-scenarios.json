@@ -5999,6 +5999,552 @@
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel, Drive listing 2026-12-20)",
       "confirmedBy": null
+    },
+    {
+      "code": "506068",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZlAnNr1M27rCGpE58CIMorTD9wTx4mp8&export=download&confirm=t",
+        "sha256": "7356c0a6e63bf56824e998df84a8b553d376fb19e8f79256af23d74c935cd657"
+      },
+      "lines": [
+        "Setup: To play easy mode, attach this card to Siege of Middle-earth.",
+        "You are playing easy mode. Ignore the Forced effect on Siege of Middle-earth during even-numbered rounds."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506069",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1o8I7UgoyWYnw_ZOK9yU_yIvaZwZugo9n&export=download&confirm=t",
+        "sha256": "2f861434990e5b5598ac72fb3bee2ba310dc1f9bc7fee382a77c844d43546b9d"
+      },
+      "lines": [
+        "Setup: Choose a starting hero (a Hobbit hero, if able) and attach The One Ring to it, Tempting side faceup. Use The Mirror of Galadriel - Shire encounter set to build the encounter deck. Flip this card over and add it to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506069",
+      "side": "B",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1jrKwTB-HFl4JqWGUP84xLscLWBrnyQZj&export=download&confirm=t",
+        "sha256": "213ef437812c7b7c199479dfc7c2f9b9f7b21a05cfcbab0cd525339034086135"
+      },
+      "lines": [
+        "Forced: After your active location is explored, place 2 Threat tokens here and retreat 2. The Ring-lord player may exhaust The One Ring to cancel the retreat 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506070",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1mGTop2LRlvBxqu4I1KhvywTZMYfZjvdF&export=download&confirm=t",
+        "sha256": "c7e24fd8d61e2c08548fdf9a67c7064d61c146b159eb99045bac21913299f0fc"
+      },
+      "lines": [
+        "Setup: Search your collection for 2x Barrow-wight, 3x Dark-wight, and 3x Cold-wight (from Fog on the Barrow-downs). Shuffle them together to create the Wave 1 deck. Set this card aside, then flip it over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506070",
+      "side": "B",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1HlVXrMF1x6_AXSsFIBN899PjPgJXiTHP&export=download&confirm=t",
+        "sha256": "66304786c769cdb09ff9b41fa98a47ecd0e2131c77b5b8b2b627897edf456ebd"
+      },
+      "lines": [
+        "X is 6 plus 2 Per Player.",
+        "Forced: After a Wight enemy attacks and does not destroy a character, either the defending player retreats 2 or that enemy cannot take damage until the end of the round."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506071",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1tNA3jldSaFdeskc_6CQxIIa6fShWZzB7&export=download&confirm=t",
+        "sha256": "dc4bf537c4a6589f92e4b3121c8ed01e780ee49dae006a33cb93edbf98cc972a"
+      },
+      "lines": [
+        "Setup: Search your collection for 3x Lawless Ruffian, 2x Greenway Footpad, and 3x Chetwood Outlaw (from Murder at the Prancing Pony). Shuffle them together to create the Wave 2 deck. Set aside the 5 Suspect enemies from the same set. Set this card aside, then flip it over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506071",
+      "side": "B",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1SmMajZRP6Z231ELWtCHO7SS-ffZUZm6X&export=download&confirm=t",
+        "sha256": "232733d59096bfc96e41866ec28f10b0a7ad6a9ced563d26d1a213be3c33bc58"
+      },
+      "lines": [
+        "When Revealed: Add 1 random set-aside Suspect to the staging area. It loses \"Cannot have attachments\" while The Boss is in play. Attach The Boss to it. Counts as a Title attachment with the text: \"Attached enemy gains the Wave 2 and Commander traits, and gets +3 Per Player hit points. Forced: After a player raises their threat from a card effect, they retreat 2. Forced: When attached enemy is destroyed, remove The Boss from the game.\""
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506072",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ikk9G_oBhbognYE1vOX3BpKZHZtPLH9b&export=download&confirm=t",
+        "sha256": "16ebb4e9a0ef67e885356267d262e03801fe762bee5f14f2c8af13f05a89e511"
+      },
+      "lines": [
+        "Setup: Resolve after the Setup effect of the Scenario objective. Unattach The One Ring and attach it, Tempting side faceup, to Gandalf from The Mirror of Galadriel - Gandalf encounter set, objective-hero side faceup, and put him into play. Shuffle the remaining cards of that encounter set together to create the Villain deck. Flip this card over and add it to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506072",
+      "side": "B",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1WmORadQj3sh7ljtxivVRblNW4HExJpGi&export=download&confirm=t",
+        "sha256": "dc4a4c424cf9b283ec92bf58520446f6295d033632f84f27fb7bd2f71bec9113"
+      },
+      "lines": [
+        "Forced: When stage 4A instructs you to reveal the set-aside Villain card, instead flip The One Ring over, remove all tokens from Gandalf, flip him over, and add him to the staging area. Each player chooses 1 character for every 5 characters they control (rounded up). Those characters gain turncoat."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506073",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1gup6X2FI1KXPIbZ8VlewOn6TTZ8ny7gz&export=download&confirm=t",
+        "sha256": "e72c2719dc159658be498e89741259fe542c0e4f863747554313dce060a863e1"
+      },
+      "lines": [
+        "Travel: Return an enemy engaged with you to the staging area. Until the end of the round, that enemy does not make engagement checks, but will attack you from the staging area during the combat phase as if it was engaged with you.",
+        "Shadow: Place 1 Threat token on The Ring Stays in the Shire (place 3 tokens instead if you do not have an active location)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506074",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Sggu2gyqVC1FnTP4cg5ATWcShJlB1yUP&export=download&confirm=t",
+        "sha256": "f0097f0476bfe249fa468083d7dc366d7da9d37e6254a054354adb17c780e9e5"
+      },
+      "lines": [
+        "If the round number is 5 or 6, the next player with an opportunity to travel must travel here, if able.",
+        "Travel: Shuffle the encounter discard pile into the encounter deck and discard the top X cards. X is the number of Threat tokens on The Ring Stays in the Shire. Each player chooses a different treachery discarded in this way and reveals it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506075",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Is-lm9mKfmz6jtvBq5-8lPwb26mHZWhA&export=download&confirm=t",
+        "sha256": "217a4f260b887f2bc2f37a8eddc48d3c31c44880e21950e2d5ca5c70f8fe7c6b"
+      },
+      "lines": [
+        "Travel: Retreat 5. You may exhaust any number of characters to reduce this retreat value by their combined Defense.",
+        "Shadow: Either the Ring-lord player exhausts The One Ring, or the attacking enemy gets +3 Attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506076",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=138fVFwSB18mkuRsYmbwnWAoG3S3CR8_J&export=download&confirm=t",
+        "sha256": "aab19a39b57895728ddf2f40cca09796ad9174941996021703e0c143a79866aa"
+      },
+      "lines": [
+        "Travel: Deal 1 shadow card to an enemy engaged with you.",
+        "Shadow: Retreat 2 (retreat 4 instead if you do not have an active location)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506077",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1H3D86s6x4Pwp-vnNw6WQp0v335IDmA13&export=download&confirm=t",
+        "sha256": "8c0559dcdb36973121533b30d90e9934fabc670e5a312202a079b042cc9ecdca"
+      },
+      "lines": [
+        "Forced: After North Farthing becomes your active location, either exhaust a Ranger character you control, or search the encounter deck and discard pile for a copy of Wraiths from the North and reveal it. Shuffle the encounter deck if searched.",
+        "Shadow: Either deal 1 damage to the defending character or retreat 2 (if you do not have an active location, do both instead)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506078",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1yeDUtXoKYoNIJcbJkGPoCEwyHmXt8LWr&export=download&confirm=t",
+        "sha256": "3296d43eb363298a2f844c3c117637c2e4dabf3e6beb897bc8c999e93763d54a"
+      },
+      "lines": [
+        "Travel: Discard 2 random cards from your hand. You may search your deck or collection for an ally named Farmer Maggot or a Creature ally with a printed cost of 2 or less and put it into play under your control. Shuffle your deck if searched.",
+        "Shadow: Either deal 1 damage to the defending character or retreat 2 (if you do not have an active location, do both instead)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506079",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1G2LdUY3Y5I03UuWbMEjwK0ipJWdNmaT8&export=download&confirm=t",
+        "sha256": "8aea3419bbf6852f45fbd76f96735df5cd5041d8327b0cab5dbd710a3811a177"
+      },
+      "lines": [
+        "Travel: Exhaust all ready attachments you control. If you exhausted at least 3 attachments, you may search your deck for an Item attachment and add it to your hand. If it has the Pipe trait, put it into play instead. Shuffle your deck if searched.",
+        "Shadow: Either deal 1 damage to the defending character or retreat 2 (if you do not have an active location, do both instead)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506080",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1g0hDsCp_hm5EWJcAX3-t0ueDeNG_Lu48&export=download&confirm=t",
+        "sha256": "33efd5bd9219ad84dbc87084729b1626d280d47f07ebd979f10bd4fc9cfa06da"
+      },
+      "lines": [
+        "Travel: Raise your threat by 5. You may search your deck, collection, or unearned The Mirror of Galadriel boons for a unique Hobbit ally and put it into play under your control (you do not earn the boon). Shuffle your deck if searched.",
+        "Shadow: Either deal 1 damage to the defending character or retreat 2 (if you do not have an active location, do both instead)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506081",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=17O51LvI1LbjMEFRWQwa15l11qfqQ7Cmm&export=download&confirm=t",
+        "sha256": "279157b04f97b72acc99a7b29b5412cd582fe10e781c565abcf8991b36f3010e"
+      },
+      "lines": [
+        "When Revealed: Exhaust the ready character with the highest Defense. If there are 3 or more players, repeat the previous effect. Until the end of the combat phase, characters exhausted in this way cannot ready.",
+        "Shadow: The defending character is no longer defending this attack. You may exhaust a different character to declare it as the defender."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506082",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1_UfR8Uf_w2t4uFRXxiVVJ2vW52RHICas&export=download&confirm=t",
+        "sha256": "9d52116fea95cb93293ee1128bf1e91efa0df81a7ae21c426823ed70e4106432"
+      },
+      "lines": [
+        "When Revealed: The player that controls the most attachments chooses: for each attachment they control, either discard it or retreat 1. If they controlled 3 or fewer attachments before resolving this effect, Shoddy Defenses gains surge.",
+        "Shadow: For each attachment on the defending character, either discard it or retreat 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506083",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1uiKupGc79rdUVBuQSCDB0MqAiiBVXUQ1&export=download&confirm=t",
+        "sha256": "84b9e202708922a0ec5d8e94fc5cfc3ed5f99173e7710625db07dd5890c832ba"
+      },
+      "lines": [
+        "When Revealed: Each player with a Northwest, North, or Northeast active location places the top 2 cards of their deck facedown in their play area. They count as Undead enemies with 1 Threat, 1 Attack, 1 Defense, and 1 hit point. If no cards are placed this way, Wraiths from the North gains surge.",
+        "Shadow: Attacking enemy gets +1 Attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506084",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1h1_29cGzNROgBEPlHqz27wJ__g5XU830&export=download&confirm=t",
+        "sha256": "4eb0c1d7d4527e91c50d236c96b48b5943ed15860358f2885d88475a6a4e1fff"
+      },
+      "lines": [
+        "When Revealed: Each player with a Northeast, East, or Southeast active location must resolve the following effect 3 times: Either deal a shadow card to an enemy with no shadow cards, or deal 1 damage to a hero you control.",
+        "Shadow: Attacking enemy gets +1 Attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506085",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12Sp81dD4B4MmtH31OYhqHqUi5piMOfxL&export=download&confirm=t",
+        "sha256": "aaf5bcf0cd9f613d309acd9a4b5631432fd21c6c1539a88031ffcc75bc3e2bb9"
+      },
+      "lines": [
+        "When Revealed: Each player with a Southwest, South, or Southeast active location draws 1 card, then raises their threat by the number of cards in their hand. If no player raised their threat by 3 or more this way, Dunlendings from the South gains surge.",
+        "Shadow: Attacking enemy gets +1 Attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506086",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1f4vGpyxzDZabwoJ2XCPaCeh9e3cxHsRT&export=download&confirm=t",
+        "sha256": "671e37a105354a027f70b12717ccc7ec6f1c88be9573117e1fdc2e0e4eb4626b"
+      },
+      "lines": [
+        "When Revealed: Each player with a Northwest, West, or Southwest active location moves 1 resource token from each hero they control to an enemy in play. Until the end of the round, enemies get +1 Attack for each resource token on them. If no resources were moved this way, Corsairs from the West gains surge.",
+        "Shadow: Attacking enemy gets +1 Attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506087",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1VaRgsSid--0pBwZgb_OYIUl6NuaEVaKa&export=download&confirm=t",
+        "sha256": "f0a772f71f2edc51f9bfe13bc2a484831ea45a1aec7dcdde717131fe4584dc4e"
+      },
+      "lines": [
+        "The first player gains control of Gandalf. He is considered to have the printed Leadership, Lore, Spirit, and Tactics icons.",
+        "Action: Exhaust The One Ring to (choose 1): Reduce your threat by 1, deal 1 damage to an enemy in play, or draw 1 card."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506087",
+      "side": "B",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1F079hCOtIVZye5HmKAKsp6cgmjp26iIu&export=download&confirm=t",
+        "sha256": "32e3a4e75971f1755aaeff84ff29ca8f8a512cf0cc3cde1068ae99cf96c060f7"
+      },
+      "lines": [
+        "X is 8 plus 4 Per Player.",
+        "Each player plays with the top card of their deck faceup. They must play or discard this card in some cases (see rules). Allies played this way gain turncoat.",
+        "While there are any printed allies with turncoat in play, Gandalf gains indestructible.",
+        "When Gandalf is destroyed, the players win the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506088",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ryA_tejrkZpjzDYxl3kRK3bBJfmJqJ0z&export=download&confirm=t",
+        "sha256": "d40e6279898fa63f776edb9302e1a58a95062e6bbb228b2b103a813cc7f956a5"
+      },
+      "lines": [
+        "Cannot be canceled.",
+        "When Revealed: The player that revealed this card discards the top card of their deck. Gandalf makes an immediate attack against that player and gets +X Attack for this attack. X is the printed cost of the discarded card."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506089",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=166OuVAIjjsn-HqSTt6APxGBJsm9IYneV&export=download&confirm=t",
+        "sha256": "2be617aabdb1b0e0ed8047848864db81539f0b8c376e606d7302ec266d651ae6"
+      },
+      "lines": [
+        "Cannot be canceled.",
+        "When Revealed: The player that revealed this card chooses 2 enemies engaged with them. Those enemies get +3 Attack until the end of the phase and they each make an immediate attack. If no attacks were made in this way, that player chooses 2 characters they control. They gain turncoat."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506090",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1T-bymuucWYuNL9Vj67_EITRRVbj3hHV0&export=download&confirm=t",
+        "sha256": "5ad28902ebf7c101a3b4826712663e2c30c34312f0619bd7967a9ec7dffd7f29"
+      },
+      "lines": [
+        "Cannot be canceled.",
+        "When Revealed: The player that revealed this card must deal 4 damage to a hero they control, discard 3 random cards from their hand, and raise their threat by 5."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "506091",
+      "side": "A",
+      "printing": "The Mirror of Galadriel 2",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1SiqE1bA6wFs4mxminMzdsXJRgEfVK9u7&export=download&confirm=t",
+        "sha256": "4f109ede50219deebddff15a5e38df54cd9fbc12c8fc719e1f20b67f77cb24df"
+      },
+      "lines": [
+        "Cannot be canceled.",
+        "When Revealed: If you are playing alongside other groups, ask a player from another group to search the encounter deck for any card and reveal it. Otherwise, the player that revealed this card searches the encounter deck for the enemy with the highest Attack and reveals it. Shuffle the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (The Mirror of Galadriel 2, Drive listing 2026-12-20)",
+      "confirmedBy": null
     }
   ]
 }
