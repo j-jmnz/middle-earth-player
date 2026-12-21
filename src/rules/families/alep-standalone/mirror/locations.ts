@@ -1,0 +1,80 @@
+// Rules: alep.the-mirror-of-galadriel-active-location, alep.the-mirror-of-galadriel-retreat (data/rules/entries.json); ledger lines 505045:A:1, 505050:A:1, 505055:A:2, 505061:A:2.
+// The verbs the Minas Tirith locations and treacheries of The Mirror of Galadriel need beyond what the families hold: progress on every location in play, an ally attached to Guard Tower out of play, the Threat tokens Walls of Rammas ignores
+// and the half of the characters sharing the most common printed Trait that Their Deserters discards.
+import type { Instruction } from "../../../../catalog/boundary.ts";
+import type { EngineStep } from "../../../core/intents.ts";
+import { addModifier } from "../../../core/modified-stat.ts";
+import { printedOf } from "../../../core/printed.ts";
+import type { ScenarioState } from "../../../core/state.ts";
+import { flagged, livingSeats, updateCard } from "../../../core/state.ts";
+import { cardsUnder, moveCard } from "../../../core/zones.ts";
+import { frameScope, resolveAmount } from "../../../interpret/amounts.ts";
+import { placeProgress } from "../../../interpret/effect-verbs.ts";
+import type { ReduceContext } from "../../../interpret/interpret.ts";
+import { lastPicked } from "../../../interpret/player-verbs.ts";
+import { characters } from "../../../combat/combat.ts";
+import type { Focus } from "../../index.ts";
+import { mirrorActiveOf } from "./active.ts";
+
+type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+
+/** PlaceProgressOnLocations: `amount` progress on each location in play (every player's active location and every location in the staging area); with a player that has no active location, `stagingExtra` more on each location in the staging area. */
+export function placeProgressOnLocations(state: ScenarioState, instruction: Verb<"PlaceProgressOnLocations">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  const amount = resolveAmount(state, instruction.amount, frameScope(state, focus.seat, focus.sourceId), ctx);
+  const staged = Object.values(state.cards).filter((card) => card.zone === "staging" && printedOf(ctx.cards, card.code).type === "location").map((card) => card.id);
+  const active = [state.activeLocation, state.secondActiveLocation].filter((id): id is string => id != null && state.cards[id] != null);
+  const lacking = livingSeats(state).some((seat) => mirrorActiveOf(state, seat) == null);
+  const extra = lacking ? (instruction.stagingExtra ?? 0) : 0;
+  let next = state;
+  for (const id of active) if (next.cards[id] && amount > 0) next = placeProgress(next, id, amount, ctx, steps, undefined, false, false);
+  for (const id of staged) if (next.cards[id] && amount + extra > 0) next = placeProgress(next, id, amount + extra, ctx, steps, undefined, false, false);
+  return next;
+}
+
+/** AttachAllyUnder: the last picked ally, from a hand, lies faceup under the source, out of play (505050:A:1); the source gets quest points equal to the ally's Defense while it lies there. */
+export function attachAllyUnder(state: ScenarioState, focus: Focus, ctx: ReduceContext): ScenarioState {
+  const id = lastPicked(state);
+  const card = state.cards[id];
+  const host = focus.sourceId && state.cards[focus.sourceId] ? focus.sourceId : null;
+  if (!card || !host || card.zone !== "hand") return state;
+  const owner = card.owner ?? card.controller ?? focus.seat;
+  const held = updateCard(moveCard(state, id, { zone: "under", locationId: host }), id, { face: "up", owner, controller: null });
+  const defense = printedOf(ctx.cards, card.code).defense ?? 0;
+  return defense > 0 ? addModifier(held, host, host, "questPoints", defense, "whileSourceInPlay") : held;
+}
+
+/** DiscardAllyUnder: each card that lies under the source goes to its owner's discard pile (505050:A:1). */
+export function discardAllyUnder(state: ScenarioState, focus: Focus): ScenarioState {
+  let next = state;
+  for (const id of focus.sourceId ? cardsUnder(state, focus.sourceId) : []) {
+    const card = next.cards[id];
+    const owner = card?.owner ?? card?.controller;
+    if (card && owner != null) next = moveCard(next, id, { zone: "discard", seat: owner });
+  }
+  return next;
+}
+
+/** UndoThreatTokens: the Threat tokens a card of this code holds shrink by `amount` (the Forced effect of The Ring Comes to Gondor is ignored for the location, 505045:A:1). */
+export function undoThreatTokens(state: ScenarioState, instruction: Verb<"UndoThreatTokens">, focus: Focus, ctx: ReduceContext): ScenarioState {
+  const holder = Object.values(state.cards).find((card) => card.code === instruction.code && card.zone !== "setAside" && card.zone !== "removed");
+  const amount = resolveAmount(state, instruction.amount, frameScope(state, focus.seat, focus.sourceId), ctx);
+  return holder && amount > 0 ? addModifier(state, holder.id, holder.id, "threat", -amount, "whileSourceInPlay") : state;
+}
+
+/** DiscardCommonTrait: the acting player discards half (rounded up) of the characters they control that share the printed Trait most of them print, deserters first (505061:A:2). A tie goes to the Trait with the most deserters, then the first in print order. */
+export function discardCommonTrait(state: ScenarioState, focus: Focus, ctx: ReduceContext): ScenarioState {
+  const mine = characters(state, focus.seat, ctx.cards).filter((id) => state.cards[id]);
+  const count = new Map<string, string[]>();
+  for (const id of mine) for (const trait of printedOf(ctx.cards, state.cards[id]?.code ?? "").traits ?? []) count.set(trait, [...(count.get(trait) ?? []), id]);
+  const deserters = (ids: string[]) => ids.filter((id) => flagged(state, id, "blanksTraits")).length;
+  const best = [...count.entries()].sort((left, right) => right[1].length - left[1].length || deserters(right[1]) - deserters(left[1]))[0];
+  if (!best) return state;
+  const sharing = [...best[1]].sort((left, right) => Number(flagged(state, right, "blanksTraits")) - Number(flagged(state, left, "blanksTraits")));
+  let next = state;
+  for (const id of sharing.slice(0, Math.ceil(sharing.length / 2))) {
+    const card = next.cards[id];
+    const owner = card?.owner ?? card?.controller;
+    if (card && owner != null) next = moveCard(next, id, { zone: "discard", seat: owner });
+  }
+  return next;
+}

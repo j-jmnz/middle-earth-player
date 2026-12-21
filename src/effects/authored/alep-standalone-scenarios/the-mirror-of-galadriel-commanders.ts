@@ -79,6 +79,24 @@ export const COMMANDER_RECORDS: readonly Effect[] = [
   // 505040 Anzu. B:2 After a player raises their threat by any amount, they retreat by the same amount.
   { id: "505040:forced:1", cardCode: "505040", lines: ["505040:B:2"], timing: "forced", trigger: "threatRaised", instructions: [{ verb: "Retreat", amount: { x: true } }] },
 
+  // 505022 Arûk Rhaín. B:2 To declare a character as a defender against an Orc enemy, the defending player must either spend 1 resource or retreat 3. The cost is paid as the defender is declared (the player can always pay it by retreating, so the declaration is never refused).
+  {
+    id: "505022:forced:1",
+    cardCode: "505022",
+    lines: ["505022:B:2"],
+    timing: "forced",
+    trigger: "declaredDefender",
+    condition: { kind: "matches", card: "other", pick: { type: "enemy", control: "any", trait: "Orc" } },
+    instructions: [{ verb: "Choose", who: "actor", options: [{ id: "spend", requires: { kind: "canPick", pick: { type: "hero", control: "you", hasResources: true } }, instructions: [{ verb: "SpendResources", amount: 1, anyPool: true }] }, { id: "retreat", instructions: [retreat(3)] }] }],
+  },
+  // 505024 Saltod. B:1 X is 3 plus 2 Per Player. Each Orc enemy cannot have more than 3 shadow cards dealt to it.
+  { id: "505024:constant:1", cardCode: "505024", lines: ["505024:B:1"], timing: "constant", instructions: [hitPoints(3, 2), { verb: "ModifyStat", stat: "shadowCap3", amount: 1, ...WHILE, holders: { type: "enemy", control: "any", trait: "Orc", staging: true } }] },
+  // 505025 Zaca. B:2 Forced: When a player would remove a time token from the quest due to an Orc card effect, that player retreats 2 instead. This ability triggers even while Zaca is in the victory display.
+  { id: "505025:constant:2", cardCode: "505025", lines: ["505025:B:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "retreatForOrcTime", amount: 1, ...WHILE, target: "self" }] },
+  { id: "505025:constant:3", cardCode: "505025", lines: ["505025:B:2"], timing: "constant", condition: { kind: "sourceIn", zone: "victory" }, instructions: [{ verb: "ModifyStat", stat: "retreatForOrcTime", amount: 1, until: "whileSourceInVictory", target: "self" }] },
+  // 505027 The Southron Champion. B:1 X is 3 plus 2 Per Player. When a player would remove any amount of progress from the main quest due to a Harad enemy's Forced effect, that player retreats by the same amount instead; active even in the victory display.
+  { id: "505027:constant:1", cardCode: "505027", lines: ["505027:B:1"], timing: "constant", instructions: [hitPoints(3, 2), { verb: "ModifyStat", stat: "retreatForHaradProgress", amount: 1, ...WHILE, target: "self" }] },
+  { id: "505027:constant:2", cardCode: "505027", lines: ["505027:B:1"], timing: "constant", condition: { kind: "sourceIn", zone: "victory" }, instructions: [{ verb: "ModifyStat", stat: "retreatForHaradProgress", amount: 1, until: "whileSourceInVictory", target: "self" }] },
   // 505028 Shelob's Spawn. B:1 X is 3 plus 2 Per Player. Each active location gains the Dark trait.
   { id: "505028:constant:1", cardCode: "505028", lines: ["505028:B:1"], timing: "constant", instructions: [hitPoints(3, 2), { verb: "ModifyStat", stat: "traitDark", amount: 1, ...WHILE, holders: { type: "location", control: "any", active: true } }] },
   // 505030 Chieftain Shellûn. B:2 While The One Ring is ready and attached to a hero, Orc enemies get -1 Attack.

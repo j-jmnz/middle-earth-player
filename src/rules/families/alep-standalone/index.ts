@@ -26,7 +26,7 @@ import { regionTravel } from "./regions/move.ts";
 import { SIEGE_RUNS, runSiege } from "./siege/index.ts";
 import { askStages, siegeRevealSeats } from "./siege/choose.ts";
 import { placeByMark } from "./siege/mark.ts";
-import { MIRROR_RUNS, faceOnReveal, runMirror } from "./mirror/index.ts";
+import { MIRROR_RUNS, faceOnReveal, mirrorCondition, runMirror } from "./mirror/index.ts";
 import { mirrorPick } from "./mirror/pick.ts";
 import { HOBBIT_RUNS, runHobbit } from "./hobbit/index.ts";
 import { longingSweep } from "./hobbit/longing.ts";
@@ -65,7 +65,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
 
 function condition(state: ScenarioState, found: Condition, scope: Scope, ctx: ReduceContext): boolean | null {
   if (found.kind === "threatAboveEngagement") return threatAboveEngagement(state, found, scope, ctx);
-  return siegeCondition(state, found, scope, ctx) ?? regionCondition(state, found, scope, ctx) ?? hobbitCondition(state, found, scope, ctx);
+  return siegeCondition(state, found, scope, ctx) ?? regionCondition(state, found, scope, ctx) ?? hobbitCondition(state, found, scope, ctx) ?? mirrorCondition(state, found);
 }
 
 // The pick filters `printedAttack` (the character prints at least that much Attack, whatever modifies it now) and `hitPointsLeft` (its damage is below its hit points).

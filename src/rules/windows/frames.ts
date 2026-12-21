@@ -219,7 +219,8 @@ function revealStep(state: ScenarioState, frame: Frame, ctx: ReduceContext, step
       // left the staging area and stays where its text put it. A canceled treachery is discarded too (rr.cancel). Peril
       // covers that card's staging only, so the lock ends before surge (mec109.peril, rr.surge).
       // A treachery that holds progressRedirect (Blinding Blizzard, 901307:A:2: "Add Blinding Blizzard to the staging area") stays in the staging area.
-      const stays = printed.type === "treachery" && flagged(state, id, "progressRedirect");
+      // A treachery of The Mirror of Galadriel that holds staysInStaging (505054:A:2, 505055:A:2) does too (Shared engine: one flag read, set only by that scenario's records).
+      const stays = printed.type === "treachery" && (flagged(state, id, "progressRedirect") || flagged(state, id, "staysInStaging"));
       const resolved = (printed.type === "treachery" || discardsAfterReveal(printed)) && state.cards[id]?.zone === "staging" && !stays ? moveCard(state, id, { zone: "encounterDiscard" }) : state;
       const unlocked = frame.peril && resolved.perilSeat === seat ? { ...resolved, perilSeat: null } : resolved;
       // A card still in play has entered play (rr.staging, step 3): "After a location enters play" (04060:A:1).

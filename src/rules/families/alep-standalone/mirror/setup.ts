@@ -18,11 +18,10 @@ import { MODULES, mirrorOf, type Module } from "./types.ts";
 export const FIRST_STAGE = "505005";
 
 // The Scenario and Villain objectives of the box. The Wave objectives are the cards that print a Wave trait (their side B, faces.ts).
-// The Set 2 Scenario and Villain (506069, 506072) join the lists with their records (Set 2 is built apart).
-const SCENARIOS: ReadonlySet<string> = new Set(["505020"]);
-const VILLAINS: ReadonlySet<string> = new Set(["505043"]);
+const SCENARIOS: ReadonlySet<string> = new Set(["505020", "506069"]);
+const VILLAINS: ReadonlySet<string> = new Set(["505043", "506072"]);
 // The Wave objectives of encounter sets the app does not hold (The Shire's Reckoning): never offered (docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md, The Mirror of Galadriel).
-const UNOFFERED: ReadonlySet<string> = new Set(["505031", "505041", "505042", "506070", "506071"]);
+const UNOFFERED: ReadonlySet<string> = new Set(["505031", "505041", "505042"]);
 
 const waveCode = (ctx: ReduceContext, code: string, wave: string): boolean => waveOf(printedOf(ctx.cards, code).traits) === wave && !UNOFFERED.has(code);
 const OF: Readonly<Record<Module, (ctx: ReduceContext, code: string) => boolean>> = {
@@ -31,7 +30,6 @@ const OF: Readonly<Record<Module, (ctx: ReduceContext, code: string) => boolean>
   wave1: (ctx, code) => waveCode(ctx, code, "Wave 1"),
   wave2: (ctx, code) => waveCode(ctx, code, "Wave 2"),
 };
-// The Set 2 Wave objectives (506070, 506071) leave the game with the others until their records are written.
 const ANY = (ctx: ReduceContext, code: string): boolean => SCENARIOS.has(code) || VILLAINS.has(code) || waveOf(printedOf(ctx.cards, code).traits) != null;
 const OUT = new Set(["encounterDeck", "setAside"]);
 

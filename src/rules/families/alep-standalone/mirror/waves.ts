@@ -5,7 +5,7 @@ import type { EngineStep } from "../../../core/intents.ts";
 import { pileOf, shufflePile, topOf, withPile } from "../../../core/piles.ts";
 import { printedOf } from "../../../core/printed.ts";
 import type { ScenarioState } from "../../../core/state.ts";
-import { updateCard } from "../../../core/state.ts";
+import { flagged, updateCard } from "../../../core/state.ts";
 import { moveCard, moveToEncounterDeckDown, spawn } from "../../../core/zones.ts";
 import { engageWith } from "../../../quest/quest.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
@@ -13,6 +13,7 @@ import { shuffleEncounterDeck } from "../../../interpret/verbs.ts";
 import { startReveal } from "../../../windows/frames.ts";
 import { queueFront } from "../../play/refs.ts";
 import type { Focus } from "../../index.ts";
+import { mirrorActiveOf } from "./active.ts";
 import { mirrorOf, WAVE_ZONES, type Module, type WaveName } from "./types.ts";
 
 const MODULE_OF: Readonly<Record<WaveName, Module>> = { wave1: "wave1", wave2: "wave2", villain: "villain" };
@@ -67,6 +68,9 @@ export function revealFromWaveDeck(state: ScenarioState, focus: Focus, ctx: Redu
 export function offerWaveEngage(state: ScenarioState, instruction: InstructionOf<"OfferWaveEngage">, focus: Focus, ctx: ReduceContext): ScenarioState {
   const card = state.cards[instruction.id];
   if (!card || card.zone !== "staging" || printedOf(ctx.cards, card.code).type !== "enemy") return state;
+  // "While Walls of Rammas is your active location, you must choose to optionally engage enemies you reveal through Siege of Middle-earth's Forced effect, if able" (505045:A:1).
+  const active = mirrorActiveOf(state, focus.seat);
+  if (active && flagged(state, active, "mustEngageWave")) return flagged(state, instruction.id, "cannotBeEngaged") ? state : queueFront(state, [{ instruction: { verb: "EngageWaveCard", id: instruction.id }, seat: focus.seat, chosen: null }]);
   const choose: Instruction = { verb: "Choose", who: "actor", options: [{ id: "engage", instructions: [{ verb: "EngageWaveCard", id: instruction.id }] }, { id: "stay", instructions: [] }] };
   return queueFront(state, [{ instruction: choose, seat: focus.seat, chosen: null }]);
 }

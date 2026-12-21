@@ -1,6 +1,6 @@
 // Rules: alep.the-mirror-of-galadriel-modular, alep.faq-the-mirror-of-galadriel-decks (data/rules/entries.json). The verbs and hooks of The Mirror of Galadriel (src/catalog/families/alep-standalone/mirror.ts), run by the alep-standalone family (../index.ts).
 // Every function stops at `state.mirror` or at a card only this scenario deals, so a game of another scenario never reads past it.
-import type { Instruction } from "../../../../catalog/boundary.ts";
+import type { Condition, Instruction } from "../../../../catalog/boundary.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import type { ScenarioState } from "../../../core/state.ts";
 import { updateCard } from "../../../core/state.ts";
@@ -11,11 +11,12 @@ import { attachRingToSauron, triggerGiveMeTheRing, turnCharacter } from "./ring.
 import type { Focus } from "../../index.ts";
 import { printedOf } from "../../../core/printed.ts";
 import { waveOf } from "./faces.ts";
+import { attachAllyUnder, discardAllyUnder, discardCommonTrait, placeProgressOnLocations, undoThreatTokens } from "./locations.ts";
 import { chooseModules, removeUnchosen, resolveChosen } from "./setup.ts";
 import { buildVillainDeck, buildWaveDeck, engageWaveCard, offerWaveEngage, revealFromWaveDeck, revealWaveObjective, setCurrentWave, shuffleWaveIntoEncounter } from "./waves.ts";
 
 /** The verbs of this folder, listed in the family manifest. */
-export const MIRROR_RUNS = ["ChooseModuleObjectives", "RemoveUnchosenObjectives", "ResolveChosenObjectives", "BuildWaveDeck", "RevealWaveObjective", "SetCurrentWave", "ShuffleWaveIntoEncounter", "RevealFromWaveDeck", "OfferWaveEngage", "EngageWaveCard", "FlipIntoStaging", "Retreat", "BuildVillainDeck", "TurnCharacter", "AttachRingToSauron", "TriggerGiveMeTheRing"] as const;
+export const MIRROR_RUNS = ["ChooseModuleObjectives", "RemoveUnchosenObjectives", "ResolveChosenObjectives", "BuildWaveDeck", "RevealWaveObjective", "SetCurrentWave", "ShuffleWaveIntoEncounter", "RevealFromWaveDeck", "OfferWaveEngage", "EngageWaveCard", "FlipIntoStaging", "Retreat", "BuildVillainDeck", "TurnCharacter", "AttachRingToSauron", "TriggerGiveMeTheRing", "PlaceProgressOnLocations", "AttachAllyUnder", "DiscardAllyUnder", "UndoThreatTokens", "DiscardCommonTrait"] as const;
 
 /** Runs a verb of The Mirror of Galadriel, or returns null when the instruction is not one of them. */
 export function runMirror(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
@@ -52,6 +53,16 @@ export function runMirror(state: ScenarioState, instruction: Instruction, focus:
       return attachRingToSauron(state);
     case "TriggerGiveMeTheRing":
       return triggerGiveMeTheRing(state, focus, ctx, steps);
+    case "PlaceProgressOnLocations":
+      return placeProgressOnLocations(state, instruction, focus, ctx, steps);
+    case "AttachAllyUnder":
+      return attachAllyUnder(state, focus, ctx);
+    case "DiscardAllyUnder":
+      return discardAllyUnder(state, focus);
+    case "UndoThreatTokens":
+      return undoThreatTokens(state, instruction, focus, ctx);
+    case "DiscardCommonTrait":
+      return discardCommonTrait(state, focus, ctx);
     default:
       return null;
   }
@@ -61,4 +72,10 @@ export function runMirror(state: ScenarioState, instruction: Instruction, focus:
 export function faceOnReveal(state: ScenarioState, id: string, ctx: ReduceContext): ScenarioState {
   const card = state.cards[id];
   return state.mirror && card && card.face !== "B" && waveOf(printedOf(ctx.cards, card.code).traits) != null ? updateCard(state, id, { face: "B" }) : state;
+}
+
+/** The condition `mirror`: null for any other kind. */
+export function mirrorCondition(state: ScenarioState, condition: Condition): boolean | null {
+  if (condition.kind !== "mirror") return null;
+  return state.round % 2 === 1;
 }

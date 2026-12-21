@@ -24,6 +24,7 @@ import { flagged, inPlay, livingSeats, type CardInstance, type ScenarioState } f
 import { effectSeat, mastersIgnores, type By } from "../families/player-objectives/immunity.ts";
 import { areaHeadOf, headOf, isolatedAreas, sideOf } from "../families/breaking/areas.ts";
 import { frameScope, resolveAmount } from "./amounts.ts";
+import { mirrorActiveOf } from "../families/alep-standalone/mirror/active.ts";
 
 type Restrict = Extract<Instruction, { verb: "Restrict" }>;
 // The `exceptTrait` the template "Cannot have non-<X> attachments" reads from the printed phrase "non-objective player card attachments" (51012:A:1): a card kind, not a Trait.
@@ -141,7 +142,8 @@ export function travelProgressReason(state: ScenarioState, ctx: ReduceContext, l
 // locations in the staging area whose constant says travelOnly, while no location is active and the players can travel to them. They must
 // travel to one of these and may not decline or go elsewhere.
 export function forcedTravel(state: ScenarioState, ctx: ReduceContext): string[] {
-  if (state.activeLocation || state.secondActiveLocation) return [];
+  // With a player's own active location (The Mirror of Galadriel) only the acting player's counts.
+  if (state.mirror ? mirrorActiveOf(state, state.activeSeat) != null : state.activeLocation || state.secondActiveLocation) return [];
   const only = restricted(state, ctx, "travelOnly")
     .map((rule) => rule.sourceId)
     .filter((id) => state.cards[id]?.zone === "staging" && !travelBlocked(state, ctx, id) && !travelCostUnpayable(state, ctx, id));

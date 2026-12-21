@@ -1,4 +1,7 @@
 import type { Effect, Instruction } from "../../../catalog/boundary.ts";
+import { GANDALF_RECORDS } from "./the-mirror-of-galadriel-gandalf.ts";
+import { SHIRE_RECORDS } from "./the-mirror-of-galadriel-shire.ts";
+import { MINAS_RECORDS } from "./the-mirror-of-galadriel-minas.ts";
 import { LOCATION_RECORDS } from "./the-mirror-of-galadriel-locations.ts";
 import { RING_RECORDS } from "./the-mirror-of-galadriel-ring.ts";
 import { GONDOR_RECORDS } from "./the-mirror-of-galadriel-gondor.ts";
@@ -70,7 +73,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
 
   // 505019 Siege of Middle-earth. A:1 each player can have an active location (the rule: families/alep-standalone/mirror, per-player active locations). A:2 Forced: at the beginning of the staging step each player in turn order reveals the top card of the current wave deck, and may engage it if it is an enemy.
   { id: "505019:constant:1", cardCode: "505019", lines: ["505019:A:1"], timing: "constant", instructions: [] },
-  { id: "505019:forced:1", cardCode: "505019", lines: ["505019:A:2"], timing: "forced", trigger: "stagingStepBegins", instructions: [{ verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "RevealFromWaveDeck" }] }] },
+  { id: "505019:forced:1", cardCode: "505019", lines: ["505019:A:2"], timing: "forced", trigger: "stagingStepBegins", condition: { kind: "any", conditions: [{ kind: "flag", stat: "easyMode", holder: "table", is: false }, { kind: "mirror", is: "oddRound" }] }, instructions: [{ verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "RevealFromWaveDeck" }] }] },
 
   ...TITLE_RECORDS,
   ...WAVE_RECORDS,
@@ -78,6 +81,9 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   ...GONDOR_RECORDS,
   ...RING_RECORDS,
   ...LOCATION_RECORDS,
+  ...MINAS_RECORDS,
+  ...SHIRE_RECORDS,
+  ...GANDALF_RECORDS,
 ];
 
 export const AUTHORED_REPLACES: readonly string[] = [];
