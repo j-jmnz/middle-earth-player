@@ -17,6 +17,7 @@ import { patchTop } from "../../windows/windows.ts";
 import { moveCard } from "../../core/zones.ts";
 import { effectData, moveEncounter } from "../encounter/moves.ts";
 import type { Focus } from "../index.ts";
+import { resourcesPlaced } from "../alep-standalone/mirror/events.ts";
 import { twinCode } from "./guards.ts";
 import { campaignTurnsDown, heroesOf, prisonerHeroes, prisonersOfSeat } from "../prisoner/index.ts";
 import { captureHero } from "../south/captive.ts";
@@ -94,7 +95,10 @@ export function placeResourceTokens(state: ScenarioState, on: CardRef | undefine
 /** `count` resource tokens on the card with this id, while it is in play and nothing bars them (`noResourcesPlaced`, 19161:A:2). */
 export function addResourceTokens(state: ScenarioState, id: string | null | undefined, count: number): ScenarioState {
   const card = id ? state.cards[id] : undefined;
-  return card && inPlay(card.zone) && count > 0 && !flagged(state, card.id, "noResourcesPlaced") ? updateCard(state, card.id, { resources: card.resources + count }) : state;
+  if (!card || !inPlay(card.zone) || count <= 0 || flagged(state, card.id, "noResourcesPlaced")) return state;
+  const placed = updateCard(state, card.id, { resources: card.resources + count });
+  // Shared engine: an enemy engaged with a player that takes resources tells The Mirror of Galadriel's Raider Commander (alep-standalone/mirror/events.ts).
+  return state.mirror ? resourcesPlaced(placed, card.id, count) : placed;
 }
 
 // MoveResourceFromHeroes: each hero the actor controls with a resource gives 1 to the card named (900308:A:3).

@@ -86,4 +86,10 @@ export const COMMANDER_RECORDS: readonly Effect[] = [
   // 505037 Demitrik Osmar. B:1 X is 6 plus 4 Per Player. B:2 Archery 1 Per Player.
   { id: "505037:constant:1", cardCode: "505037", lines: ["505037:B:1"], timing: "constant", instructions: [hitPoints(6, 4)] },
   { id: "505037:constant:2", cardCode: "505037", lines: ["505037:B:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "archeryBonus", amount: { players: true }, ...WHILE, target: "self" }] },
+  // 505037 B:3 Forced: After assigning damage from the archery keyword, each player retreats X, X the amount of damage that player assigned to characters they control.
+  { id: "505037:forced:1", cardCode: "505037", lines: ["505037:B:3"], timing: "forced", trigger: "archeryAssigned", instructions: [{ verb: "Retreat", amount: { x: true } }] },
+  // 505036 B:2 Forced: After a player plays an ally with a printed cost of 2 or less, that player retreats 2.
+  { id: "505036:forced:1", cardCode: "505036", lines: ["505036:B:2"], timing: "forced", trigger: "played", subject: { type: "ally", control: "any", maxCost: 2 }, instructions: [{ verb: "Retreat", amount: 2 }] },
+  // 505035 B:1 (Raider Commander, a Title attachment on Captain Sahír) Forced: After any amount of resources is placed on an enemy engaged with a player, that player retreats by the same amount.
+  { id: "505035:forced:2", cardCode: "505035", lines: ["505035:B:1"], timing: "forced", trigger: "resourcesPlacedOnEnemy", instructions: [{ verb: "Retreat", amount: { x: true } }] },
 ];

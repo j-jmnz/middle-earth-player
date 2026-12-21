@@ -44,6 +44,7 @@ export const MIRROR_VERBS = [
 ] as const;
 
 // `giveMeTheRing`: the line "Give Me the Ring (trigger only when instructed)" of The Dark Lord Beckons (505043:B:2); the verb TriggerGiveMeTheRing runs it.
-export const MIRROR_TRIGGERS = ["giveMeTheRing"] as const;
+// `resourcesPlacedOnEnemy` (seat: the engaged player, amount: the resources) and `archeryAssigned` (seat and amount of the damage that player assigned to their characters) are announced by the engine while `state.mirror` is set (mirror/events.ts).
+export const MIRROR_TRIGGERS = ["giveMeTheRing", "resourcesPlacedOnEnemy", "archeryAssigned"] as const;
 
 export const MIRROR_FLAGS = [] as const;
