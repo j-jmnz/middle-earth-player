@@ -8,7 +8,7 @@ import type { FamilyFields, GameFields } from "../../../campaign/feats/share/car
 import type { ShareDay, ShareFields, ShareGame, ShareName } from "../../../campaign/feats/share/fields.ts";
 import type { PostGame, SharePost } from "../../../campaign/feats/share/post.ts";
 import type { RunRecord } from "../../../campaign/runs.ts";
-import { isHouseRule } from "../../data/difficulty-words.ts";
+import { isHouseRule } from "../../../catalog/scenario-data.ts";
 import { seatWord } from "../../data/seats.ts";
 
 import { spokenText, type PrintedRow } from "../printed-words.ts";
@@ -33,12 +33,13 @@ function houseResources(run: RunRecord): 1 | 2 | 3 | undefined {
 
 /** The game of a run in the card's words. */
 export function shareGame(run: RunRecord, scenario: ShareName, hero: (code: string) => ShareName): ShareGame {
+  const startingResources = houseResources(run);
   return {
     scenario,
     seats: run.heroes.filter((seat) => seat.length > 0).map((seat) => ({ heroes: seat.map(hero) })),
     mode: seatWord(run.seatCount),
     difficulty: run.setup?.difficulty ?? null,
-    ...(houseResources(run) === undefined ? {} : { startingResources: houseResources(run) }),
+    ...(startingResources === undefined ? {} : { startingResources }),
     rounds: run.rounds,
   };
 }

@@ -71,6 +71,7 @@ export function SettingSwitch({
   testID,
   dim = false,
   roomy = false,
+  silent = false,
   surface = "night",
 }: {
   label: string;
@@ -84,6 +85,8 @@ export function SettingSwitch({
   // The Settings page's row: a title in semibold body type, the same room above and below as a choice row (setting-row.tsx), and the
   // text held clear of the switch. Without it the row is dense.
   roomy?: boolean;
+  // The press plays no switch sound: the row only asks, and the caller plays its own sound when the change is made.
+  silent?: boolean;
   surface?: "night" | "paper";
 }) {
   const t = useTableTokens();
@@ -100,7 +103,7 @@ export function SettingSwitch({
       onPress={() => {
         // After the change, so turning Sound effects on is heard.
         onChange(!value);
-        playSound(value ? "ui.toggle-off" : "ui.toggle-on");
+        if (!silent) playSound(value ? "ui.toggle-off" : "ui.toggle-on");
       }}
       style={({ pressed }) => ({
         minHeight: touch(s, ROW),

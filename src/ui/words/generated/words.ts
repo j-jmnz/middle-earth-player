@@ -246,6 +246,8 @@ export function makeWords(i18n: I18n) {
     difficultyNoteEasyHouse: (values: { count: number }): string => i18n._("difficultyNoteEasyHouse", values),
     difficultyNoteNormalHouse: (values: { count: number }): string => i18n._("difficultyNoteNormalHouse", values),
     houseRuleMark: text("houseRuleMark"),
+    startingResourcesPrinted: text("startingResourcesPrinted"),
+    startingResourcesOptionPrinted: (values: { count: number }): string => i18n._("startingResourcesOptionPrinted", values),
     // browser
     browserYours: text("browserYours"),
     inAppTitleOther: text("inAppTitleOther"),
@@ -1999,6 +2001,8 @@ export function makeWords(i18n: I18n) {
     setStartingResourcesAsk: text("setStartingResourcesAsk"),
     setStartingResourcesOn: text("setStartingResourcesOn"),
     setStartingResourcesKeepOff: text("setStartingResourcesKeepOff"),
+    a11yStartingResourcesOn: text("a11yStartingResourcesOn"),
+    a11yStartingResourcesKeepOff: text("a11yStartingResourcesKeepOff"),
     // settings-pages
     settingsTitle: text("settingsTitle"),
     settingsFound: text("settingsFound"),

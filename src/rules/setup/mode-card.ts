@@ -42,7 +42,7 @@ function gainsResources(steps: readonly Instruction[]): boolean {
   return steps.some((step) => step.verb === "HeroesGainResources" || (step.verb === "ForEachPlayer" && gainsResources(step.instructions)));
 }
 
-// Easy's one resource for each hero is the mode card's own Setup line where the card prints it (The Hunt for the Dreadnaught's Easy Mode, "Add 1 resource to each hero's resource pool"): the generic step 2 of Setup then adds none
+// Easy's one resource for each hero is the mode card's own Setup line where the card prints it (The Hunt for the Dreadnaught's Easy Mode, "Add 1 resource to each hero's resource pool"): the generic step 2 of Setup then adds only what a chosen number puts over the card's 1
 // (docs/scenarios/standalone-scenarios/the-hunt-for-the-dreadnaught.md, The Hunt for the Dreadnaught, reading 2).
 export function modeAddsEasyResource(definition: Pick<ScenarioDefinition, "modeCard">, ctx: ReduceContext): boolean {
   const mode = definition.modeCard;

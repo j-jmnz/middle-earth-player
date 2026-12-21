@@ -770,3 +770,11 @@ msgstr "Turn on"
 #. js-lingui-explicit-id
 msgid "setStartingResourcesKeepOff"
 msgstr "Keep off"
+
+#. js-lingui-explicit-id
+msgid "a11yStartingResourcesOn"
+msgstr "Turn on Starting resources"
+
+#. js-lingui-explicit-id
+msgid "a11yStartingResourcesKeepOff"
+msgstr "Keep Starting resources off"

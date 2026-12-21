@@ -170,12 +170,18 @@ export function normalCopiesByCode(data: AnyScenarioData): Map<string, number> {
 export const DIFFICULTIES = ["Easy", "Normal", "Nightmare"] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
-// The resources Setup step 2 puts on each hero (the house rule of docs/plans/starting-resources.md): the printed number of a difficulty is 1 on Easy (easy-mode.easy-mode) and 0 on Normal and Nightmare.
-export type StartingResources = 0 | 1 | 2 | 3;
+// The resources Setup step 2 puts on each hero (the house rule of docs/brief.md, Core round): the printed number of a difficulty is 1 on Easy (easy-mode.easy-mode) and 0 on Normal and Nightmare.
+export const startingResourcesSchema = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]);
+export type StartingResources = z.infer<typeof startingResourcesSchema>;
 
 /** The number of resources each hero starts with as the difficulty prints it. */
 export function printedStartingResources(difficulty: Difficulty): StartingResources {
   return difficulty === "Easy" ? 1 : 0;
+}
+
+/** Whether a game was dealt with a number of starting resources the difficulty does not print (a loadout and a run keep the number only then). */
+export function isHouseRule(difficulty: Difficulty, startingResources: StartingResources | undefined): boolean {
+  return startingResources !== undefined && startingResources !== printedStartingResources(difficulty);
 }
 
 /** The numbers a difficulty allows, the printed one first: 1 to 3 on Easy, 0 to 3 on Normal, none but the printed 0 on Nightmare. */

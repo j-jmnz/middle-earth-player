@@ -73,7 +73,7 @@ describe("Easy mode (easy-mode.easy-mode, ltp.easy-mode)", () => {
   });
 });
 
-describe("Starting resources, a house rule (docs/plans/starting-resources.md)", () => {
+describe("Starting resources, a house rule (docs/brief.md, Core round)", () => {
   const pools = (state: ReturnType<typeof opening>["started"]) => state.seats.flatMap((seat) => seat.heroes.map((id) => state.cards[id]?.resources));
 
   it("puts the chosen number on each hero on Easy and on Normal (easy-mode.easy-mode, rr.setup)", () => {

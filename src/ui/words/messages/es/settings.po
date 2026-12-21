@@ -751,3 +751,11 @@ msgstr "Activar"
 #. js-lingui-explicit-id
 msgid "setStartingResourcesKeepOff"
 msgstr "Dejar desactivada"
+
+#. js-lingui-explicit-id
+msgid "a11yStartingResourcesOn"
+msgstr "Activar Recursos iniciales"
+
+#. js-lingui-explicit-id
+msgid "a11yStartingResourcesKeepOff"
+msgstr "Dejar desactivados los Recursos iniciales"

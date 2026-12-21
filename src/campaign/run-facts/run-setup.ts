@@ -3,7 +3,7 @@
 // pre-built deck unchanged and the products its player cards come from. Read from the dealt loadout, never from a save's later decks; nothing is typed. Pure.
 import { z } from "zod";
 
-import { DIFFICULTIES, type Difficulty, type StartingResources } from "../../catalog/scenario-data.ts";
+import { DIFFICULTIES, startingResourcesSchema, type Difficulty, type StartingResources } from "../../catalog/scenario-data.ts";
 
 import { MODE_CARDS, type ModeCard } from "../xp.ts";
 
@@ -20,7 +20,7 @@ export type RunSetup = { difficulty: Difficulty; startingResources?: StartingRes
 /** What a run's `setup` column must read as (`readRunSetup`). */
 export const runSetupSchema = z.strictObject({
   difficulty: z.enum(DIFFICULTIES),
-  startingResources: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]).optional(),
+  startingResources: startingResourcesSchema.optional(),
   modeCard: z.enum(MODE_CARDS).nullable(),
   seats: z.array(z.strictObject({ deckId: z.string().nullable(), prebuilt: z.boolean().nullable(), packs: z.array(z.array(z.string())).nullable() })),
   own: z.union([z.literal(0), z.literal(1)]).optional(),

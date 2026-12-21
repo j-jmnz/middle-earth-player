@@ -89,9 +89,9 @@ export function eyebrowOf(f: ShareFields): string {
 export function modeLine(g: ShareGame): string {
   const parts = [g.mode];
   if (g.difficulty !== null) {
-    const house = g.startingResources !== undefined;
-    parts.push(house ? `${g.difficulty}, ${resourcesEach(g.startingResources ?? 0)}` : g.difficulty);
-    if (house) parts.push(SHARE_WORDS.houseRule);
+    const house = g.startingResources;
+    parts.push(house === undefined ? g.difficulty : `${g.difficulty}, ${resourcesEach(house)}`);
+    if (house !== undefined) parts.push(SHARE_WORDS.houseRule);
   }
   if (g.rounds !== null) parts.push(`${g.rounds} ${g.rounds === 1 ? "round" : "rounds"}`);
   return parts.join(SHARE_WORDS.separator);

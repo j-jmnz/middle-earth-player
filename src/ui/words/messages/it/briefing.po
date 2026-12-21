@@ -497,3 +497,12 @@ msgstr "Mazzo incontri completo. Ogni eroe parte con {count} {count, plural, one
 #. js-lingui-explicit-id
 msgid "houseRuleMark"
 msgstr "Regola della casa"
+
+#. js-lingui-explicit-id
+msgid "startingResourcesPrinted"
+msgstr "Stampato"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "startingResourcesOptionPrinted"
+msgstr "{count} {count, plural, one {risorsa} other {risorse}} ciascuno, come stampato"

@@ -11,7 +11,7 @@ import { isNightmarePlayable, isPlayable } from "../../../../campaign/playable";
 import { printedScenarioName } from "../../../../campaign/printed-name";
 import { logCodes, loadWorld } from "../../../../campaign/world";
 import { xpUnspentOf, type ModeCard } from "../../../../campaign/xp";
-import type { Difficulty, StartingResources } from "../../../../catalog/scenario-data";
+import type { Difficulty } from "../../../../catalog/scenario-data";
 import { EFFECTS } from "../../../../effects";
 import { useWords, wordsNow, type Words } from "../../../../ui/words";
 import { BodyText, Label, Section, TextButton } from "../../../kit/chrome";
@@ -30,7 +30,7 @@ import { SeatPicker } from "../../../briefing/seat-picker";
 import { burglarChoice, keptBurglar } from "../../../briefing/seat-state";
 import { PoolBoons } from "../../../briefing/pool-boons";
 import { seatMinimum, useCasualDecks } from "../../../deck/minimum";
-import { dealtStartingResources, shownStartingResources, useStartingResourcesOn } from "../../../briefing/starting-resources";
+import { useStartingResources } from "../../../briefing/starting-resources";
 import { heroFace } from "../../../art/hero-tile";
 import { routeCode } from "../../../nav/route-code";
 import { useSave } from "../../../data/use-save";
@@ -76,12 +76,11 @@ export default function Briefing() {
 
   const [difficulty, setDifficulty] = useState<Difficulty>("Normal");
   // The house rule's number (starting-resources.ts): a change of difficulty puts it back to the printed one.
-  const [pickedResources, setPickedResources] = useState<StartingResources | null>(null);
-  const resourcesShown = shownStartingResources(useStartingResourcesOn(), difficulty, pickedResources);
-  const startingResources = dealtStartingResources(resourcesShown, difficulty);
+  const resources = useStartingResources(difficulty, null);
+  const startingResources = resources.dealt;
   function changeDifficulty(next: Difficulty): void {
     setDifficulty(next);
-    setPickedResources(null);
+    resources.reset();
   }
   const [picked, setPicked] = useState<readonly (string | null)[]>([null, null]);
   // The hero each seat attaches Master Burglar to when the player states the win it needs (503071:A:2); null for none.
@@ -285,7 +284,7 @@ export default function Briefing() {
       ) : null}
 
       {/* The difficulty first: it is decided before the deck, and it must be seen before Deal (it is named over Deal too). */}
-      <DifficultyPicker facts={facts} difficulty={difficulty} onDifficulty={changeDifficulty} nightmare={nightmare} startingResources={resourcesShown} onStartingResources={setPickedResources} />
+      <DifficultyPicker facts={facts} difficulty={difficulty} onDifficulty={changeDifficulty} nightmare={nightmare} startingResources={resources.shown} onStartingResources={resources.pick} />
       {campaign.xp ? <ModePicker mode={modeCard} onMode={setPickedMode} testIDPrefix="mode" campaignName={campaign.name} /> : null}
 
       {seats.map((seat, index) => (

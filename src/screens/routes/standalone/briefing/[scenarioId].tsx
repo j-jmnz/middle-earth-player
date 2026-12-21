@@ -10,13 +10,13 @@ import { dealStandalone, standaloneBriefing, type StandaloneInput, type Standalo
 import { MASTER_BURGLAR, masterBurglarHeroes } from "../../../../campaign/loadout";
 import { isNightmarePlayable } from "../../../../campaign/playable";
 import { loadWorld } from "../../../../campaign/world";
-import type { Difficulty, StartingResources } from "../../../../catalog/scenario-data";
+import type { Difficulty } from "../../../../catalog/scenario-data";
 import { EFFECTS } from "../../../../effects";
 import { BriefingScreen, DealBar, DifficultyPicker, EncounterDetails, expand, ScenarioBanner } from "../../../briefing/parts";
 import { useBriefingDecks } from "../../../briefing/briefing-decks";
 import { SeatPicker } from "../../../briefing/seat-picker";
 import { seatMinimum, useCasualDecks } from "../../../deck/minimum";
-import { dealtStartingResources, shownStartingResources, useStartingResourcesOn } from "../../../briefing/starting-resources";
+import { useStartingResources } from "../../../briefing/starting-resources";
 import { bookletOf, campaignOfScenario, scenarioOf } from "../../../data/campaign-data";
 import { wordsNow, useWords, type Words } from "../../../../ui/words";
 import { BodyText, Chip, Section, Segmented } from "../../../kit/chrome";
@@ -58,12 +58,12 @@ export default function StandaloneBriefing() {
   const seatCount = online ? 1 : chosenSeats;
   const [difficulty, setDifficulty] = useState<Difficulty>(from?.difficulty ?? "Normal");
   // The house rule's number (starting-resources.ts): Play again picks the earlier game's again, and a change of difficulty puts it back to the printed one.
-  const [pickedResources, setPickedResources] = useState<StartingResources | null>(from?.startingResources ?? null);
-  const resourcesShown = shownStartingResources(useStartingResourcesOn(), difficulty, pickedResources);
-  const startingResources = dealtStartingResources(resourcesShown, difficulty);
+  // Online, the room deals the printed number, so the switch is hidden and none is dealt.
+  const resources = useStartingResources(difficulty, from?.startingResources ?? null, online);
+  const startingResources = resources.dealt;
   function changeDifficulty(next: Difficulty): void {
     setDifficulty(next);
-    setPickedResources(null);
+    resources.reset();
   }
   const [picked, setPicked] = useState<readonly (string | null)[]>(() => [from?.seats[0]?.deckId ?? null, from?.seats[1]?.deckId ?? null]);
   const [ringBearer, setRingBearer] = useState<string | null>(from?.ringBearer ?? null);
@@ -197,7 +197,7 @@ export default function StandaloneBriefing() {
       ) : (
         <Segmented options={SEAT_WORDS} value={seatWord(seatCount)} onChange={(next) => setSeatCount(seatCountOf(next))} testIDPrefix="seats" stretch words={seatWords(w)} accessibilityLabel={w.briefingPlayersLabel} />
       )}
-      <DifficultyPicker facts={facts} difficulty={difficulty} onDifficulty={changeDifficulty} nightmare={isNightmarePlayable(world.scenario.id)} startingResources={resourcesShown} onStartingResources={setPickedResources} />
+      <DifficultyPicker facts={facts} difficulty={difficulty} onDifficulty={changeDifficulty} nightmare={isNightmarePlayable(world.scenario.id)} startingResources={resources.shown} onStartingResources={resources.pick} />
       {seats.map((seat, index) => (
         <SeatPicker
           key={index}

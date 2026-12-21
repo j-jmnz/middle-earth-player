@@ -43,7 +43,7 @@ export type BriefingInput = {
   // The Ring-bearer slot: a Fellowship hero with the Ring-bearer trait, for the first seat. Used only when the deck has none.
   ringBearer: string | null;
   difficulty: Difficulty;
-  // The resources each hero starts with, a house rule (docs/plans/starting-resources.md); the difficulty's printed number when absent.
+  // The resources each hero starts with, a house rule (docs/brief.md, Core round); the difficulty's printed number when absent.
   startingResources?: StartingResources | undefined;
   // Answers to the campaign card's own Setup choices, in the order the card asks them.
   choices?: readonly string[];

@@ -751,3 +751,11 @@ msgstr "Einschalten"
 #. js-lingui-explicit-id
 msgid "setStartingResourcesKeepOff"
 msgstr "Aus lassen"
+
+#. js-lingui-explicit-id
+msgid "a11yStartingResourcesOn"
+msgstr "Startressourcen einschalten"
+
+#. js-lingui-explicit-id
+msgid "a11yStartingResourcesKeepOff"
+msgstr "Startressourcen aus lassen"

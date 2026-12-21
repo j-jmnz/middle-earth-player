@@ -1,4 +1,4 @@
-// Rules: easy-mode.easy-mode, rr.setup (data/rules/entries.json). The starting resources house rule (docs/plans/starting-resources.md): the loadout keeps the number, the start deals it, the briefing refuses a number the difficulty does not allow, and the run's setup carries it.
+// Rules: easy-mode.easy-mode, rr.setup (data/rules/entries.json). The starting resources house rule (docs/brief.md, Core round): the loadout keeps the number, the start deals it, the briefing refuses a number the difficulty does not allow, and the run's setup carries it.
 import { describe, expect, it } from "vitest";
 
 import { dreadnaughtLoadout, dreadnaughtStart, dreadnaughtWorld } from "../../test/scenarios/the-hunt-for-the-dreadnaught/game.ts";
@@ -6,7 +6,7 @@ import { loadWorld } from "../../test/scenarios/a-shadow-of-the-past/scene.ts";
 import { loadAnyScenario, loadCampaign, loadScenario } from "../../scripts/data/load-scenarios.ts";
 import { EFFECTS } from "../effects/index.ts";
 import { printedStartingResources, startingResourceChoices } from "../catalog/scenario-data.ts";
-import { startScenario } from "../rules/engine/reduce.ts";
+import { reduce, startScenario, type PlayerIntent } from "../rules/engine/reduce.ts";
 
 import { difficultyProblems, storedSeat } from "./briefing.ts";
 import { setupOf, readRunSetup } from "./run-facts/run-setup.ts";
@@ -59,6 +59,22 @@ describe("The number of starting resources", () => {
     const printed = pools();
     expect(printed.length).toBeGreaterThan(0);
     for (const number of [1, 2, 3] as const) expect(pools(number)).toEqual(printed.map((one) => (one ?? 0) + number - 1));
+  });
+
+  it("on The Hunt for the Dreadnaught, holds 3 on each hero once the fleet choice has resolved the Easy Mode card's Setup", async () => {
+    const { ctx } = await dreadnaughtWorld();
+    let state = startScenario({ ...dreadnaughtStart(1, 1, "Easy"), startingResources: 3 }, ctx);
+    // Step 2 put 2 on each hero and the card adds its 1 with the last fleet choice; the round's resource phase opens at once and adds 1 more, so 4 stand at the first resource action (3 + the phase's 1).
+    for (let step = 0; step < 8 && state.mode !== "resourceActions"; step += 1) {
+      const intent: PlayerIntent = state.window?.kind === "choose" ? { type: "Choose", optionId: state.window.options[0] ?? "" } : { type: "Keep" };
+      const result = reduce(state, intent, ctx);
+      if (!result.ok) throw new Error(`${intent.type} refused`);
+      state = result.state;
+    }
+    expect(state.mode).toBe("resourceActions");
+    const pools = (state.seats[0]?.heroes ?? []).map((id) => state.cards[id]?.resources);
+    expect(pools.length).toBeGreaterThan(0);
+    expect(pools).toEqual(pools.map(() => 3 + 1));
   });
 });
 

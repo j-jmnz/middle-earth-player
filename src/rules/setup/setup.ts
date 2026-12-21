@@ -1,6 +1,6 @@
 // Rules: mec109.setting-up-the-game, rr.setup, rr.mulligan, ltp.easy-mode, easy-mode.easy-mode (data/rules/entries.json).
 import type { ScenarioDefinition } from "../../catalog/boundary.ts";
-import type { Difficulty } from "../../catalog/scenario-data.ts";
+import { printedStartingResources, type Difficulty, type StartingResources } from "../../catalog/scenario-data.ts";
 
 import { ruleCause } from "../core/cause.ts";
 import { threatCostCut } from "../families/costs/stats.ts";
@@ -96,8 +96,8 @@ export type StartScenario = {
   // Easy adds one resource to each hero's resource pool in Setup step 2 (easy-mode.easy-mode). Nightmare adds nothing here: its
   // deck and setup card are in the definition and the encounter deck. Normal when absent.
   difficulty?: Difficulty;
-  // The resources step 2 of Setup puts on each hero (a house rule, docs/plans/starting-resources.md). Absent is the difficulty's printed number: 1 on Easy, 0 on Normal and Nightmare.
-  startingResources?: 0 | 1 | 2 | 3;
+  // The resources step 2 of Setup puts on each hero (a house rule, docs/brief.md, Core round). Absent is the difficulty's printed number: 1 on Easy, 0 on Normal and Nightmare.
+  startingResources?: StartingResources;
   // The campaign log's structured facts (prisoner, once-per-campaign uses, counters), in Campaign Mode.
   facts?: CampaignFacts;
 };
@@ -173,7 +173,7 @@ export function dealScenario(input: StartScenario, ctx: ReduceContext): Scenario
       // Easy mode: "During step 2 of Setup, 'Place Heroes and Set Initial Threat Levels', add one resource to each hero's
       // resource pool" (easy-mode.easy-mode; ltp.easy-mode step 1, which says only "during setup").
       // A number chosen over the printed one (`startingResources`) is put on here too; the Easy mode card that prints its own resource adds that one, and this step adds the rest.
-      const wanted = input.startingResources ?? (input.difficulty === "Easy" ? 1 : 0);
+      const wanted = input.startingResources ?? printedStartingResources(input.difficulty ?? "Normal");
       const byCard = input.difficulty === "Easy" && modeAddsEasyResource(input.definition, ctx) ? 1 : 0;
       const starting = Math.max(0, wanted - byCard) + (seat.resources ?? 0);
       state = starting > 0 ? updateCard(placed.state, placed.id, { resources: starting }) : placed.state;

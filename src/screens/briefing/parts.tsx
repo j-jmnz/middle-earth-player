@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { Problem, ScenarioFacts } from "../../campaign/briefing";
 import { difficultyWords } from "../data/difficulty-words";
-import { DIFFICULTIES, printedStartingResources, startingResourceChoices, type Difficulty, type StartingResources } from "../../catalog/scenario-data";
+import { DIFFICULTIES, isHouseRule, startingResourceChoices, type Difficulty, type StartingResources } from "../../catalog/scenario-data";
 import { GroundedScene } from "../art/art";
 import { dealSentence, problemWords } from "./words";
 import { StartingResourcesSwitch } from "./starting-resources-switch";
@@ -36,7 +36,7 @@ export { ModePicker } from "./mode-picker";
 // What each difficulty changes (ltp.easy-mode, easy-mode.easy-mode, and the Nightmare setup card), in the briefing under the switch.
 // With the Starting resources house rule on and a number that is not the printed one, the note names it and says "House rule".
 function difficultyNote(difficulty: Difficulty, w: Words, startingResources?: StartingResources): string {
-  if (startingResources !== undefined && startingResources !== printedStartingResources(difficulty)) {
+  if (startingResources !== undefined && isHouseRule(difficulty, startingResources)) {
     if (difficulty === "Easy") return w.difficultyNoteEasyHouse({ count: startingResources });
     if (difficulty === "Normal") return w.difficultyNoteNormalHouse({ count: startingResources });
   }
@@ -343,7 +343,7 @@ export function DifficultyPicker({
     <>
       <Section title={w.difficultyTitle} className="mt-4" right={<Chip label={w.difficultyEncounterCards({ count: facts.deckSize })} />} />
       <Segmented options={options} value={difficulty} onChange={onDifficulty} testIDPrefix="difficulty" stretch icons={DIFFICULTY_ICONS} words={difficultyWords(w)} accessibilityLabel={w.difficultyTitle} />
-      {startingResources !== undefined && onStartingResources ? <StartingResourcesSwitch choices={startingResourceChoices(difficulty)} value={startingResources} onChange={onStartingResources} /> : null}
+      {startingResources !== undefined && onStartingResources ? <StartingResourcesSwitch difficulty={difficulty} choices={startingResourceChoices(difficulty)} value={startingResources} onChange={onStartingResources} /> : null}
       {/* What the difficulty changes, for a first game (ltp.easy-mode, easy-mode.easy-mode). */}
       <Label testID="briefing-difficulty-note" tone="muted" className="mt-2">
         {difficultyNote(difficulty, w, startingResources)}

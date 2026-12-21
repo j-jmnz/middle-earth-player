@@ -541,3 +541,12 @@ msgstr "Full encounter deck. Each hero starts with {count} {count, plural, one {
 #. js-lingui-explicit-id
 msgid "houseRuleMark"
 msgstr "House rule"
+
+#. js-lingui-explicit-id
+msgid "startingResourcesPrinted"
+msgstr "Printed"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "startingResourcesOptionPrinted"
+msgstr "{count} {count, plural, one {resource} other {resources}} each, as printed"

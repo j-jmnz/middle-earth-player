@@ -1,7 +1,8 @@
 // The difficulty of a game as the lists say it: the word as printed, the number with the "House rule" mark for a house rule game (docs/brief.md, Core round).
 import { describe, expect, it } from "vitest";
 
-import { difficultyLine, difficultyParts, isHouseRule } from "./difficulty-words";
+import { isHouseRule } from "../../catalog/scenario-data";
+import { difficultyLine, difficultyParts } from "./difficulty-words";
 
 describe("difficulty words", () => {
   it("says a game as printed with the difficulty alone", () => {

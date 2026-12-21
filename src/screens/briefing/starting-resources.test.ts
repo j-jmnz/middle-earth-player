@@ -8,6 +8,12 @@ describe("the briefing's starting resources choice", () => {
     expect(shownStartingResources(true, "Nightmare", 3)).toBeUndefined();
   });
 
+  it("shows nothing at an online table, which deals the printed number", () => {
+    expect(shownStartingResources(true, "Easy", 3, true)).toBeUndefined();
+    expect(shownStartingResources(true, "Normal", 2, true)).toBeUndefined();
+    expect(shownStartingResources(true, "Normal", 2, false)).toBe(2);
+  });
+
   it("starts at the printed number and keeps a pick the difficulty allows", () => {
     expect(shownStartingResources(true, "Easy", null)).toBe(1);
     expect(shownStartingResources(true, "Normal", null)).toBe(0);
