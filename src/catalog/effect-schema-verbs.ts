@@ -27,10 +27,8 @@ const searchSelector = {
   nonUnique: z.boolean().optional(), unique: z.literal(true).optional(), // `unique`: a unique card ("a different unique location", 904801:A:3)
   // `encounter-side-quest`: "search the encounter deck and discard pile for an encounter side quest" (09049:A:2).
   type: z.enum(["enemy", "location", "treachery", "objective", "encounter-side-quest"]).optional(),
-  // A card with the Safe keyword (Across the Ettenmoors, mec108.safe): "search the encounter deck and discard pile for a location with the safe keyword" (10077:A:2). With `type: "objective"` the pool's other objectives stay out.
-  safe: z.literal(true).optional(),
-  // `highestAttack`: of the cards found only the enemies with the highest printed Attack ("searches the encounter deck for the enemy with the highest Attack", 506091:A:2).
-  highestAttack: z.literal(true).optional(),
+  // A card with the Safe keyword (Across the Ettenmoors, mec108.safe): "search the encounter deck and discard pile for a location with the safe keyword" (10077:A:2). With `type: "objective"` the pool's other objectives stay out. `highestAttack`: only the enemies found with the highest printed Attack (506091:A:2).
+  safe: z.literal(true).optional(), highestAttack: z.literal(true).optional(),
   // The Wizard's Quest (51001:A:1, 51003:B:1): a printed cost at most `maxCost` (`maxCostMulti` with two or more players), any of the printed `types`, only the top `top` cards of the encounter deck. `byChallenge`: "the opposing team" finds it, so nobody is asked:
   // the card that gives the players the greatest challenge (docs/scenarios/standalone-scenarios/the-wizards-quest.md, The Wizard's Quest, reading 3): of enemies and locations the highest Threat (enemies: then the highest Attack), then the one nearest the top; of any other card the one nearest the top.
   maxCost: z.number().int().min(0).optional(), maxCostMulti: z.number().int().min(0).optional(), types: z.array(z.enum(["enemy", "location", "treachery"])).min(2).optional(), top: z.number().int().positive().optional(), byChallenge: z.literal(true).optional(),
@@ -162,8 +160,7 @@ export const simpleVerbs = [
   verbFlags(codeVerb("SetAside"), { setupRole: "dealt" }),
   verbFlags(codeVerb("AttachToRingBearer"), { setupRole: "dealt" }),
   // Moves a card that was set aside, out of play, into the staging area. It is not a reveal. `all`: every set aside copy of the code joins it ("each set aside Soldier of Isengard", 143073:A:1), not one.
-  // Exactly one of `code` and `trait` (the effect schema refuses neither and both). `trait` instead of `code`: the set aside cards with that trait ("add each set aside Harad enemy to the staging area", 145078:B:1; with `all`). `outOfPlay` (with `code`): the copy comes from any out-of-play zone, not only the set-aside cards (the victory display and the encounter discard pile too, `outOfPlayCopies`; "from out of play", 08098:A:1). The card is put into the staging area from out of play, so it is added to the staging area and enters play, and the cards that hear it are told (Thaurdir, 10166:A:3, 09074:A:1; Anborn, 144004:A:1).
-  // `random`: of the matching set-aside cards the seed chooses one ("Add 1 random set-aside Suspect to the staging area", 506071:B:1).
+  // Exactly one of `code` and `trait` (the effect schema refuses neither and both). `trait` instead of `code`: the set aside cards with that trait ("add each set aside Harad enemy to the staging area", 145078:B:1; with `all`). `outOfPlay` (with `code`): the copy comes from any out-of-play zone, not only the set-aside cards (the victory display and the encounter discard pile too, `outOfPlayCopies`; "from out of play", 08098:A:1). The card is put into the staging area from out of play, so it is added to the staging area and enters play, and the cards that hear it are told (Thaurdir, 10166:A:3, 09074:A:1; Anborn, 144004:A:1). `random`: the seed chooses one of the matching cards (506071:B:1).
   z.strictObject({ verb: z.literal("AddSetAsideToStaging"), code: z.string().min(1).optional(), trait: z.string().min(1).optional(), all: z.literal(true).optional(), outOfPlay: z.literal(true).optional(), random: z.literal(true).optional(), ...when }),
   // During play: one out-of-play copy of the card (the `outOfPlay` condition's zones) joins the encounter deck, which is
   // shuffled ("shuffle 1 out of play Ringwraith into the encounter deck", 141026:B:2, 141051:A:2, 141053:A:1, 141054:A:2).
