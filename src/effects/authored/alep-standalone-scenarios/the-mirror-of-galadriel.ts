@@ -1,4 +1,4 @@
-import type { Effect, Instruction } from "../../../catalog/boundary.ts";
+import type { Condition, Effect, Instruction } from "../../../catalog/boundary.ts";
 import { GANDALF_RECORDS } from "./the-mirror-of-galadriel-gandalf.ts";
 import { TREACHERY_RECORDS } from "./the-mirror-of-galadriel-treacheries.ts";
 import { SHIRE_RECORDS } from "./the-mirror-of-galadriel-shire.ts";
@@ -15,6 +15,8 @@ import { WAVE_RECORDS } from "./the-mirror-of-galadriel-waves.ts";
 // Rules: alep.the-mirror-of-galadriel-modular, alep.faq-the-mirror-of-galadriel-decks, alep.the-mirror-of-galadriel-defense, alep.faq-the-mirror-of-galadriel-before-player-setup (data/rules/entries.json).
 const WHILE = { until: "whileSourceInPlay" } as const;
 const FIRST_STAGE = "505005";
+// Take It Gandalf! is the chosen Villain objective (it lies in the staging area after its Setup).
+const GANDALF_PLAYED: Condition = { kind: "canPick", pick: { type: "objective", control: "any", names: ["Take It Gandalf!"] } };
 const LAST_TIME = { trigger: "lastTimeCounterRemoved", subject: "self" } as const;
 const DEFENSE_AND_TIME: Instruction[] = [{ verb: "ModifyStat", stat: "defenseKeyword", amount: 1, ...WHILE, target: "self" }, { verb: "Time", amount: 2 }];
 // "Distribute X damage among characters in play. X is the amount of progress here": the first player (the stage's actor) splits it.
@@ -63,7 +65,13 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     cardCode: "505008",
     lines: ["505008:A:1"],
     timing: "whenRevealed",
-    instructions: [{ verb: "ShuffleWaveIntoEncounter", wave: "wave2" }, { verb: "RevealWaveObjective", wave: "villain" }, { verb: "SetCurrentWave", wave: "villain" }],
+    instructions: [
+      { verb: "ShuffleWaveIntoEncounter", wave: "wave2" },
+      // Take It Gandalf! (506072:B:1) replaces the reveal of the set-aside Villain with its own flip.
+      { verb: "RevealWaveObjective", wave: "villain", when: { kind: "not", condition: GANDALF_PLAYED } },
+      { verb: "TriggerGandalfFlip", when: GANDALF_PLAYED },
+      { verb: "SetCurrentWave", wave: "villain" },
+    ],
   },
   { id: "505008:constant:1", cardCode: "505008", lines: ["505008:B:1"], timing: "constant", instructions: DEFENSE_AND_TIME },
   { id: "505008:constant:2", cardCode: "505008", lines: ["505008:B:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "questPoints", amount: { players: true, times: 10 }, ...WHILE, target: "self" }] },

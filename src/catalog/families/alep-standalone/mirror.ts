@@ -58,6 +58,11 @@ export const MIRROR_VERBS = [
   z.strictObject({ verb: z.literal("DiscardAttachment"), id: z.string().min(1), ...when }),
   // "Until the end of the round, that enemy does not make engagement checks, but will attack you from the staging area during the combat phase as if it was engaged with you" (506073:A:1): the last picked enemy, now in the staging area, cannot be engaged and is considered engaged with the acting player until the end of the round.
   z.strictObject({ verb: z.literal("KeepEngagedWith"), ...when }),
+  // Take It Gandalf! (506072:B:1) replaces the reveal of the set-aside Villain at stage 4A: `TriggerGandalfFlip` runs its `gandalfFlip` effect; `FlipGandalf` turns The One Ring to its Corrupted side (it stays on Gandalf), clears Gandalf's tokens, turns him to his Villain side and adds him to the staging area;
+  // `TurnEveryFifth`: the acting player chooses 1 character for every 5 characters they control (rounded up), and each gains turncoat.
+  z.strictObject({ verb: z.literal("TriggerGandalfFlip"), ...when }),
+  z.strictObject({ verb: z.literal("FlipGandalf"), ...when }),
+  z.strictObject({ verb: z.literal("TurnEveryFifth"), ...when }),
   // "Chooses the most common printed Trait among characters they control. That player discards half (rounded up) of the characters they control with the chosen printed Trait. Deserter characters must be discarded first" (505061:A:2).
   z.strictObject({ verb: z.literal("DiscardCommonTrait"), ...when }),
   // "Only 1 copy of Fall Back! can trigger per explored location" (505054:A:2): the card the event is about (the explored location, out of play by now) is marked until the end of the phase; the condition `mirror` `subjectMarked` reads the mark.
@@ -67,7 +72,7 @@ export const MIRROR_VERBS = [
 // `ringAttached`: the Response of The One Ring (505044:A:3), run by TriggerRingAttached.
 // `giveMeTheRing`: the line "Give Me the Ring (trigger only when instructed)" of The Dark Lord Beckons (505043:B:2); the verb TriggerGiveMeTheRing runs it.
 // `resourcesPlacedOnEnemy` (seat: the engaged player, amount: the resources) and `archeryAssigned` (seat and amount of the damage that player assigned to their characters) are announced by the engine while `state.mirror` is set (mirror/events.ts).
-export const MIRROR_TRIGGERS = ["giveMeTheRing", "ringAttached", "resourcesPlacedOnEnemy", "archeryAssigned"] as const;
+export const MIRROR_TRIGGERS = ["giveMeTheRing", "ringAttached", "gandalfFlip", "resourcesPlacedOnEnemy", "archeryAssigned"] as const;
 
 // Flags the records hold. `staysInStaging`: the revealed treachery lies in the staging area after its When Revealed effect (505054:A:2, 505055:A:2). `shadowCap3`: the enemy is dealt no shadow card while it holds 3 (505024:B:1).
 // `retreatForOrcTime` and `retreatForHaradProgress`: held by Zaca and The Southron Champion, in play or in the victory display: an Orc card's removal of a time counter, or a Harad enemy's removal of progress from the main quest, is a Retreat instead (505025:B:2, 505027:B:1). `mustEngageWave`: the active location of the player makes them engage the enemy Siege reveals, if able (505045:A:1).

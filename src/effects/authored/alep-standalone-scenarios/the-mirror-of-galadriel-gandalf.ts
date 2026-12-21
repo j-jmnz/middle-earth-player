@@ -25,6 +25,8 @@ export const GANDALF_RECORDS: readonly Effect[] = [
       { verb: "FlipIntoStaging" },
     ],
   },
+  // B:1 Forced: when stage 4A instructs the players to reveal the set-aside Villain, instead flip The One Ring over, remove all tokens from Gandalf, flip him over and add him to the staging area; each player chooses 1 character for every 5 they control (rounded up) and those characters gain turncoat.
+  { id: "506072:forced:1", cardCode: "506072", lines: ["506072:B:1"], timing: "forced", trigger: "gandalfFlip", instructions: [{ verb: "FlipGandalf" }, { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "TurnEveryFifth" }] }] },
   // 506087 Gandalf. A:1 The first player gains control of Gandalf; he is considered to have the printed Leadership, Lore, Spirit and Tactics icons.
   {
     id: "506087:constant:1",
@@ -61,6 +63,8 @@ export const GANDALF_RECORDS: readonly Effect[] = [
   },
   // B:1 X is 8 plus 4 Per Player. B:4 When Gandalf is destroyed, the players win the game.
   { id: "506087:constant:2", cardCode: "506087", lines: ["506087:B:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "hitPoints", amount: { players: true, times: 4, plus: 8 }, ...WHILE, target: "self" }] },
+  // B:3 While there are any printed allies with turncoat in play, Gandalf gains indestructible.
+  { id: "506087:constant:3", cardCode: "506087", lines: ["506087:B:3"], timing: "constant", condition: { kind: "count", pick: { type: "enemy", control: "any", staging: true, turnedAlly: true }, min: 1 }, instructions: [{ verb: "ModifyStat", stat: "indestructible", amount: 1, ...WHILE, target: "self" }] },
   { id: "506087:forced:1", cardCode: "506087", lines: ["506087:B:4"], timing: "forced", trigger: "enemyDestroyed", subject: "self", instructions: [{ verb: "WinGame" }] },
   // 506088 Flame of Anor. A:2 When Revealed: the player who revealed it discards the top card of their deck; Gandalf makes an immediate attack against that player and gets +X Attack for it, X the printed cost of the discarded card.
   {

@@ -8,12 +8,14 @@ import { eliminateEmpties } from "../../../core/eliminate.ts";
 import { isCharacterType, isTurnedCode, printedOf } from "../../../core/printed.ts";
 import type { ScenarioState } from "../../../core/state.ts";
 import { flagged, inPlay, updateCard } from "../../../core/state.ts";
-import { attachTo } from "../../../core/zones.ts";
+import { attachTo, moveCard } from "../../../core/zones.ts";
+import { characters } from "../../../combat/combat.ts";
+import type { QueueItem } from "../../../windows/frame-types.ts";
 import { pushEffectFrame } from "../../../interpret/effect-frames.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { engageWith } from "../../../quest/quest.ts";
 import type { Focus } from "../../index.ts";
-import { lastPickedCard } from "../../play/refs.ts";
+import { lastPickedCard, queueFront } from "../../play/refs.ts";
 
 /** The seat of the Ring-lord player, or null: the Ring is on no hero (it lies with Sauron, or is not in play). */
 export function ringLordSeat(state: ScenarioState): number | null {
@@ -64,4 +66,32 @@ function triggerOf(state: ScenarioState, focus: Focus, ctx: ReduceContext, steps
   const effect = card ? ctx.effects.find((candidate) => candidate.cardCode === code && candidate.trigger === trigger) : undefined;
   if (!card || !effect) return state;
   return pushEffectFrame(state, { frame: "forced", sourceId: card.id, actor: focus.seat, peril: false, effectId: effect.id, instructions: effect.instructions, causes: effect.instructions.map(() => effectCause(effect)), cancel: null, blockCancel: null }, steps);
+}
+
+const GANDALF = "506087";
+const TAKE_IT_GANDALF = "506072";
+
+/** TriggerGandalfFlip: the Villain objective Take It Gandalf! resolves its own `gandalfFlip` effect in a frame of its own, in place of the reveal of the set-aside Villain (506072:B:1). */
+export function triggerGandalfFlip(state: ScenarioState, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  return triggerOf(state, focus, ctx, steps, TAKE_IT_GANDALF, "gandalfFlip");
+}
+
+/** FlipGandalf: The One Ring turns to its Corrupted side (it stays on Gandalf), Gandalf loses all his tokens, shows his Villain side and lies in the staging area (506072:B:1). */
+export function flipGandalf(state: ScenarioState): ScenarioState {
+  const gandalf = Object.values(state.cards).find((card) => card.code === GANDALF && inPlay(card.zone));
+  if (!gandalf) return state;
+  const ring = Object.values(state.cards).find((card) => card.code === RING && inPlay(card.zone));
+  const flipped = ring ? updateCard(state, ring.id, { face: "B", controller: null }) : state;
+  const cleared = updateCard(flipped, gandalf.id, { damage: 0, progress: 0, resources: 0 });
+  return updateCard(moveCard(cleared, gandalf.id, { zone: "staging" }), gandalf.id, { face: "B", controller: null, exhausted: false });
+}
+
+/** TurnEveryFifth: the acting player chooses 1 character for every 5 characters they control (rounded up), and each gains turncoat (506072:B:1). */
+export function turnEveryFifth(state: ScenarioState, focus: Focus, ctx: ReduceContext): ScenarioState {
+  const count = characters(state, focus.seat, ctx.cards).length;
+  const items = Array.from({ length: Math.ceil(count / 5) }, (): QueueItem[] => [
+    { instruction: { verb: "Pick", pick: { type: "character", control: "you", different: true } }, seat: focus.seat, chosen: null },
+    { instruction: { verb: "TurnCharacter", target: "picked" }, seat: focus.seat, chosen: null },
+  ]).flat();
+  return items.length > 0 ? queueFront(state, items) : state;
 }

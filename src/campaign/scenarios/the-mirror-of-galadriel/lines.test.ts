@@ -169,3 +169,14 @@ describe("506074:A:2 The Hill", () => {
     expect(after.state.encounterDeck).toHaveLength(2);
   });
 });
+
+describe("506072:B:1 Take It Gandalf!", () => {
+  it("flips the Ring, clears and flips Gandalf into the staging area, and turns 1 character for every 5", () => {
+    const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", heroes: [{ code: "506087", resources: 2 }], attached: [{ code: "505044", to: "506087" }] });
+    const after = resolveRecords(table.state, table.ctx, "506072", "forced");
+    const gandalf = idOf(after.state, "506087");
+    expect(after.state.cards[gandalf]).toMatchObject({ zone: "staging", resources: 0, face: "B" });
+    expect(after.state.cards[idOf(after.state, "505044")]?.face).toBe("B");
+    expect(Object.values(after.state.cards).filter((card) => card.code.endsWith("~turned"))).toHaveLength(1);
+  });
+});
