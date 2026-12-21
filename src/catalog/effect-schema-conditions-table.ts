@@ -45,7 +45,7 @@ export const tableAtomSchema = z.discriminatedUnion("kind", [
   // unique and `allUnrestricted` no attachment in play is Restricted (503005:A:1).
   z.strictObject({ kind: z.literal("hobbit"), is: z.enum(["riddleDeck", "riddleCards", "boonsAtLeast", "lowProgress", "allUnique", "allUnrestricted", "typeMatched", "firstMerry", "mustBoth", "mayChoose", "progressAtLeast", "boonsBelow"]), min: z.number().int().min(0).optional() }),
   // The Mirror of Galadriel (families/alep-standalone/mirror/index.ts): `subjectUnmarked` the card the event is about holds no `fellBackUsed` mark, set by MarkSubject (Fall Back!, 505054:A:2: one copy for each explored location); `handAtLeastThree` the acting player holds 3 or more cards in hand (506085:A:1); `fewAttachments` the player who controls the most attachments controls 3 or fewer (506082:A:1); `oddRound` the round number is odd ("Ignore the Forced effect on Siege of Middle-earth during even-numbered rounds", 506068:A:2).
-  z.strictObject({ kind: z.literal("mirror"), is: z.enum(["oddRound", "subjectUnmarked", "fewAttachments", "handAtLeastThree", "fiveBoons"]) }),
+  z.strictObject({ kind: z.literal("mirror"), is: z.enum(["oddRound", "subjectUnmarked", "fewAttachments", "handAtLeastThree", "fiveBoons", "easy", "siegeForced"]) }),
   z.strictObject({ kind: z.literal("regionHasToken") }),
   z.strictObject({ kind: z.literal("shadowEffectDealt") }),
   // The Captives in play (the Uruk-hai's heroes under To Isengard! or held by an enemy; src/rules/families/captives): at least `min` and at most `max` of them, or with `of: "actor"` only the acting seat's ("a seat with no Captive chooses one", 143069:A:1; "if there are no Captives in play", 143022:A:1).

@@ -143,7 +143,9 @@ export function spendResources(state: ScenarioState, instruction: Extract<Instru
       paid = [...paid, open[0] ?? ""];
       continue;
     }
-    return askTarget(state, { instruction: { ...instruction, paid }, seat: focus.seat, chosen: null }, open);
+    // A group spend whose actor was eliminated on the way (Doomed on Clouds Over Pelennor) is chosen by the first player: the eliminated seat has no one to answer.
+    const chooser = instruction.group && state.seats[focus.seat]?.eliminated ? state.firstPlayer : focus.seat;
+    return askTarget(state, { instruction: { ...instruction, paid }, seat: chooser, chosen: null }, open);
   }
   let next = state;
   const payments: { heroId: string; amount: number }[] = [];

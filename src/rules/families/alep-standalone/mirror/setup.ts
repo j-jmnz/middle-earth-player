@@ -13,6 +13,7 @@ import type { Focus } from "../../index.ts";
 import { printedOf } from "../../../core/printed.ts";
 import { waveOf } from "./faces.ts";
 import { MODULES, mirrorOf, type Module } from "./types.ts";
+import type { StartScenario } from "../../../setup/setup.ts";
 
 /** The stage 1A of the box: its Setup is the module choice. */
 export const FIRST_STAGE = "505005";
@@ -68,6 +69,7 @@ export function chooseModules(state: ScenarioState, instruction: InstructionOf<"
     }
     if (pick === chosen) chosen = undefined;
     next = { ...next, mirror: { ...mirrorOf(next), modules: { ...held, [module]: pick } } };
+    if (module === "villain") next = logsOfVillain(next, pick);
   }
   return next;
 }
@@ -92,4 +94,22 @@ export function resolveChosen(state: ScenarioState, ctx: ReduceContext, steps: E
     next = pushCardEffects(next, "setup", id, state.firstPlayer, false, effectsOf(ctx, code).filter((effect) => effect.timing === "setup"), ctx, steps);
   }
   return next;
+}
+
+/** The deal's part of the Mirror: each seat's logs by Villain objective, and the app's Easy difficulty (the easy mode of 506068). A deal of any other scenario is returned as it is. */
+export function dealMirror(state: ScenarioState, input: StartScenario): ScenarioState {
+  if (!input.questDeck.includes(FIRST_STAGE)) return state;
+  const logs = input.seats.slice(0, input.seatCount).map((seat) => seat.mirrorLog ?? {});
+  const held = logs.some((log) => Object.keys(log).length > 0);
+  const easy = input.difficulty === "Easy";
+  if (!held && !easy) return state;
+  return { ...state, mirror: { ...mirrorOf(state), ...(held ? { logs } : {}), ...(easy ? { easy: true as const } : {}) } };
+}
+
+/** The log each seat keeps for the Villain objective chosen: the Mirror log is tied to the Villain (alep.the-mirror-of-galadriel-mirror-log). A game with no logs keeps the log it has. */
+function logsOfVillain(state: ScenarioState, villain: string): ScenarioState {
+  const logs = state.mirror?.logs;
+  const code = state.cards[villain]?.code;
+  if (!logs || !code) return state;
+  return { ...state, mirror: { ...mirrorOf(state), log: logs.map((log) => [...(log[code] ?? [])]) } };
 }

@@ -157,7 +157,7 @@ export function putUnattached(state: ScenarioState, id: string, hostId: string, 
 }
 
 // Attaches a card in its owner's play area to a card, or places it on a pseudo host, and announces it.
-function putOn(state: ScenarioState, id: string, hostId: string, seat: number, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+export function putOn(state: ScenarioState, id: string, hostId: string, seat: number, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   if (!state.cards[hostId]) return putUnattached(state, id, hostId, seat);
   const placed = updateCard(moveCard(state, id, { zone: "play", seat }), id, { exhausted: false, host: null });
   const attached = hostTakesControl(attachTo(placed, id, hostId), id, ctx);

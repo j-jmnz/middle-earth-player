@@ -28,7 +28,7 @@ export const MIRROR_VERBS = [
   // "Flip this card over and add it to the staging area" (505020:A:1, 505043:A:1): the source Scenario or Villain objective shows side B and lies in the staging area.
   z.strictObject({ verb: z.literal("FlipIntoStaging"), ...when }),
   // Retreat X (alep.the-mirror-of-galadriel-retreat): the acting player places X progress on their active location, and what it cannot take on the main quest. X is the final value (0 does nothing). 
-  z.strictObject({ verb: z.literal("Retreat"), amount: positiveAmountSchema, offered: z.literal(true).optional(), ...when }),
+  verbFlags(z.strictObject({ verb: z.literal("Retreat"), amount: positiveAmountSchema, offered: z.literal(true).optional(), ...when }), { runsInFrame: true }),
   // Engine use on `Retreat`: the Response to the retreat (`retreatTriggered`, Ring-bound Soldiers 505009:A:2) has been offered, so the retreat places X less the cut it left. `CutRetreat`: the Response's cost of the retreat X that waits (505009:A:2), taken off before the progress is placed.
   z.strictObject({ verb: z.literal("CutRetreat"), amount: z.number().int().positive(), ...when }),
   // Siege of Middle-earth (505019:A:2): the acting player reveals the top card of the current wave deck as if from the encounter deck, and may then engage it if it is an enemy. A card of the deck that is not an enemy stays where it was revealed.
@@ -69,6 +69,28 @@ export const MIRROR_VERBS = [
   z.strictObject({ verb: z.literal("DiscardCommonTrait"), ...when }),
   // "Only 1 copy of Fall Back! can trigger per explored location" (505054:A:2): the card the event is about (the explored location, out of play by now) is marked until the end of the phase; the condition `mirror` `subjectMarked` reads the mark.
   z.strictObject({ verb: z.literal("MarkSubject"), ...when }),
+  // "Search your deck or collection for an ally named Farmer Maggot or a Creature ally with a printed cost of 2 or less and put it into play under your control" (506078:A:1), and "your deck, collection, or unearned The Mirror of Galadriel boons for a unique Hobbit ally" (506080:A:1):
+  // the acting player chooses an ally of the deck, of the collection (every deck-legal ally of the card table, the app tracks none) or of the unearned boons (the set-aside copies the player's Mirror log does not hold; the boon is not earned) that fits one of `matches`
+  // (a title, or a Trait and a most printed cost, and `unique`), and puts it into play. The deck is shuffled once it was searched.
+  verbFlags(
+    z.strictObject({
+      verb: z.literal("SearchForAlly"),
+      matches: z.array(z.strictObject({ name: z.string().min(1).optional(), trait: z.string().min(1).optional(), maxCost: z.number().int().min(0).optional(), unique: z.literal(true).optional() })).min(1),
+      deck: z.literal(true).optional(),
+      collection: z.literal(true).optional(),
+      boons: z.literal(true).optional(),
+      ...when,
+    }),
+    { collection: "ally" },
+  ),
+  // "Set aside, out of play, each Tier 1 and Tier 2 boon" (505005:B:1): every copy of every boon of the box and of Set 2 lies set aside, facedown (mirror/earn.ts).
+  z.strictObject({ verb: z.literal("SetAsideBoons"), ...when }),
+  // "Each player may earn 1 random Tier 1 boon" (505006:B:2) and "may choose and earn 1 Tier 1 or Tier 2 boon" (505007:B:3): the acting player takes one set-aside boon of the `tiers` (`random`, or one they choose), records it in their Mirror log and puts it into play.
+  // `PutBoonIntoPlay` (`id`) is engine use: the boon enters play, asking its host when it has several.
+  z.strictObject({ verb: z.literal("EarnMirrorBoon"), tiers: z.array(z.enum(["Tier 1", "Tier 2"])).min(1), random: z.literal(true).optional(), ...when }),
+  z.strictObject({ verb: z.literal("PutBoonIntoPlay"), id: z.string().min(1), ...when }),
+  // "Each player may put any number of boons from their Mirror log into play" (505005:B:1): the acting player is asked for a boon of their log, again after each, until they answer none.
+  z.strictObject({ verb: z.literal("PutLogBoonsIntoPlay"), ...when }),
 ] as const;
 
 // `ringAttached`: the Response of The One Ring (505044:A:3), run by TriggerRingAttached.

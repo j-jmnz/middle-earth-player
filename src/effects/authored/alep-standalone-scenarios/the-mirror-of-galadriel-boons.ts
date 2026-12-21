@@ -153,8 +153,8 @@ export const BOON_RECORDS: readonly Effect[] = [
     timing: "response",
     trigger: "exhausted",
     subject: "self",
-    condition: { kind: "canPick", pick: { type: "location", control: "you", active: true } },
-    instructions: [{ verb: "Pick", pick: { type: "location", control: "you", active: true } }, { verb: "RemoveProgressFrom", amount: 1, target: "picked" }],
+    condition: { kind: "canPick", pick: { type: "location", control: "you", active: true, progress: true } },
+    instructions: [{ verb: "Pick", pick: { type: "location", control: "you", active: true, progress: true } }, { verb: "RemoveProgressFrom", amount: 1, target: "picked" }],
   },
   // 506064 Fireworks. A:2 Action: add it to the victory display to choose a player and discard all shadow cards dealt to all enemies engaged with that player.
   {
@@ -164,7 +164,7 @@ export const BOON_RECORDS: readonly Effect[] = [
     timing: "action",
     cost: VICTORY,
     condition: { kind: "canPick", pick: { type: "enemy", control: "any", hasShadow: true } },
-    instructions: [{ verb: "Pick", pick: { type: "player", control: "any" } }, { verb: "Each", pick: { type: "enemy", control: "any", engagedWith: "picked" }, instructions: [{ verb: "DiscardShadowOf", target: "picked", all: true }] }],
+    instructions: [{ verb: "Pick", pick: { type: "player", control: "any", hasShadow: true } }, { verb: "Each", pick: { type: "enemy", control: "any", engagedWith: "picked" }, instructions: [{ verb: "DiscardShadowOf", target: "picked", all: true }] }],
   },
   // 506065 Supplies from Bree. A:1 Attach to your play area. A:2 Response: when it enters play, place 5 resource tokens on it. A:3 Action: remove 1 resource token from it to heal 1 damage from a character; with none left, add it to the victory display.
   { id: "506065:constant:1", cardCode: "506065", lines: ["506065:A:1"], timing: "constant", instructions: [{ verb: "PlayInto", into: "playArea" }] },

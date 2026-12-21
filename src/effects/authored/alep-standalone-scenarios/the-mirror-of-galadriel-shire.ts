@@ -1,4 +1,4 @@
-import type { Condition, Effect } from "../../../catalog/boundary.ts";
+import type { Condition, Effect, Instruction } from "../../../catalog/boundary.ts";
 import { ALWAYS } from "../conditions.ts";
 
 // Set 2 of The Mirror of Galadriel, the encounter side: Easy Mode, The Ring Stays in the Shire, the Wave 1 and Wave 2 objectives, the Shire locations and treacheries (docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md, The Mirror of Galadriel).
@@ -11,6 +11,17 @@ const ACTIVE: Condition = { kind: "canPick", pick: HERE };
 const NO_ACTIVE: Condition = { kind: "not", condition: ACTIVE };
 const RING_READY = { type: "objective" as const, control: "any" as const, names: ["The One Ring"], state: "ready" as const };
 const SHIRE = { type: "objective" as const, control: "any" as const, names: ["The Ring Stays in the Shire"] };
+// "You may search ..." (506078 to 506080): the player takes the search or declines it.
+type Branch = Extract<Instruction, { verb: "Choose" }>["options"][number]["instructions"];
+const MAY_SEARCH = (...search: Branch): Instruction => ({ verb: "Choose", who: "actor", options: [{ id: "search", instructions: search }, { id: "decline", instructions: [] }] });
+const READY_ATTACHMENTS = { type: "attachment", control: "you", state: "ready" } as const;
+const ITEM_IN_DECK = { type: "card", control: "you", from: "deck", cardType: "attachment", trait: "Item" } as const;
+const ITEM_SEARCH: Branch = [
+  { verb: "Pick", pick: ITEM_IN_DECK },
+  { verb: "MovePicked", to: "hand", when: { kind: "not", condition: { kind: "matches", card: "picked", pick: { type: "card", control: "you", trait: "Pipe" } } } },
+  { verb: "PutIntoPlay", card: "picked", who: "actor", when: { kind: "matches", card: "picked", pick: { type: "card", control: "you", trait: "Pipe" } } },
+  { verb: "ShuffleDeck" },
+];
 const MINE = { type: "character", control: "you" } as const;
 // The direction traits of the Shire locations: an active location with one of them sends the treachery to its player.
 const directions = (...traits: string[]): Condition => ({ kind: "canPick", pick: { ...HERE, traits: traits as [string, string, ...string[]] } });
@@ -168,6 +179,44 @@ export const SHIRE_RECORDS: readonly Effect[] = [
     ],
   },
   { id: "506077:shadow:1", cardCode: "506077", lines: ["506077:A:2"], timing: "shadow", instructions: FARTHING_SHADOW },
+  // 506078 Farthing. A:1 Travel: discard 2 random cards from your hand; you may search your deck or collection for Farmer Maggot or a Creature ally of printed cost 2 or less and put it into play under your control; shuffle your deck if searched.
+  {
+    id: "506078:travel:1",
+    cardCode: "506078",
+    lines: ["506078:A:1"],
+    timing: "travel",
+    instructions: [
+      { verb: "DiscardRandomFromHand", amount: 2 },
+      MAY_SEARCH({ verb: "SearchForAlly", matches: [{ name: "Farmer Maggot" }, { trait: "Creature", maxCost: 2 }], deck: true, collection: true }),
+    ],
+  },
+  // 506079 Farthing. A:1 Travel: exhaust all ready attachments you control; if you exhausted at least 3, you may search your deck for an Item attachment and add it to your hand (put it into play instead if it has the Pipe trait), shuffle if searched.
+  // The number of ready attachments is read before they are exhausted: it is the number the effect exhausts.
+  {
+    id: "506079:travel:1",
+    cardCode: "506079",
+    lines: ["506079:A:1"],
+    timing: "travel",
+    instructions: [
+      {
+        verb: "Choose",
+        who: "actor",
+        options: [
+          { id: "search", requires: { kind: "count", pick: READY_ATTACHMENTS, min: 3 }, instructions: [{ verb: "ExhaustEach", pick: READY_ATTACHMENTS }, ...ITEM_SEARCH] },
+          { id: "decline", requires: { kind: "count", pick: READY_ATTACHMENTS, min: 3 }, instructions: [{ verb: "ExhaustEach", pick: READY_ATTACHMENTS }] },
+          { id: "fewer", requires: { kind: "count", pick: READY_ATTACHMENTS, max: 2 }, instructions: [{ verb: "ExhaustEach", pick: READY_ATTACHMENTS }] },
+        ],
+      },
+    ],
+  },
+  // 506080 Farthing. A:1 Travel: raise your threat by 5; you may search your deck, collection or unearned boons for a unique Hobbit ally and put it into play under your control (the boon is not earned); shuffle if searched.
+  {
+    id: "506080:travel:1",
+    cardCode: "506080",
+    lines: ["506080:A:1"],
+    timing: "travel",
+    instructions: [{ verb: "RaiseThreat", amount: 5, who: "actor" }, MAY_SEARCH({ verb: "SearchForAlly", matches: [{ trait: "Hobbit", unique: true }], deck: true, collection: true, boons: true })],
+  },
   { id: "506078:shadow:1", cardCode: "506078", lines: ["506078:A:2"], timing: "shadow", instructions: FARTHING_SHADOW },
   { id: "506079:shadow:1", cardCode: "506079", lines: ["506079:A:2"], timing: "shadow", instructions: FARTHING_SHADOW },
   { id: "506080:shadow:1", cardCode: "506080", lines: ["506080:A:2"], timing: "shadow", instructions: FARTHING_SHADOW },

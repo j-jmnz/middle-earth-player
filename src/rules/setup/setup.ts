@@ -15,7 +15,7 @@ import { markStartingHeroes } from "../families/sidequests/starting.ts";
 import { dealObjectives } from "../families/player-objectives/place.ts";
 import { setAsideEncounterCards } from "../families/sidequests/encounter.ts";
 import { pushPlayerSetup } from "../families/sidequests/setup.ts";
-import { pushModules } from "../families/alep-standalone/mirror/setup.ts";
+import { dealMirror, pushModules } from "../families/alep-standalone/mirror/setup.ts";
 import { drawOpeningHand, runInstruction, type ReduceContext } from "../interpret/interpret.ts";
 import type { PileZone } from "../core/piles.ts";
 import { printedOf } from "../core/printed.ts";
@@ -69,6 +69,8 @@ export type StartSeat = {
   loot?: readonly string[];
   // The two traits a Last Alliance player named (families/alliance/): the pair the deck holds (src/catalog/deck-rules.ts).
   traits?: readonly [string, string];
+  // The seat's Mirror logs of The Mirror of Galadriel, the boon codes earned for each Villain objective code (families/alep-standalone/mirror/setup.ts).
+  mirrorLog?: Readonly<Record<string, readonly string[]>>;
 };
 
 // The zones a scenario deals: every pile but the Evil Creatures discard pile, which starts empty.
@@ -203,6 +205,7 @@ export function dealScenario(input: StartScenario, ctx: ReduceContext): Scenario
   }
   if (input.seats.some((seat) => (seat.loot?.length ?? 0) > 0)) state = { ...state, lootPlan: input.seats.slice(0, input.seatCount).map((seat) => seat.loot ?? []) };
   if (input.seats.some((seat) => seat.traits != null)) state = { ...state, traitPairs: input.seats.slice(0, input.seatCount).map((seat) => seat.traits ?? null) };
+  state = dealMirror(state, input);
   // The sea family's routes for the cards that do not go to the encounter discard pile (families/sea/routes.ts): only in a game with ships.
   state = stampRoutes(state, ctx.cards, corsairTrait(ctx.effects, input.definition.modeCard?.code));
   // The starting threat level, for a card that reduces threat back to it (04053:A:2).
