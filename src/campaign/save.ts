@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { ALLY_LINES, BELDIS_BOXES } from "../catalog/ally-lines.ts";
 import { CAMPAIGN_ENDS } from "../catalog/campaign-record.ts";
-import { DIFFICULTIES, type Difficulty } from "../catalog/scenario-data.ts";
+import { DIFFICULTIES, type Difficulty, type StartingResources } from "../catalog/scenario-data.ts";
 import type { PlayerIntent } from "../rules/core/intents.ts";
 
 import { continuedLog } from "./continue.ts";
@@ -111,6 +111,8 @@ export type StoredLoadout = {
   // The boons each seat left out of its deck (pool-cards/boon-choices.ts keys). A new deal always carries it; a loadout stored before boons could be
   // left out has none, and replays as it was dealt (ChecklistInput `legacyPool`).
   pool?: { leftOut: string[] } | undefined;
+  // The resources each hero was dealt with (the starting resources house rule); absent is the difficulty's printed number, and on a save written before it.
+  startingResources?: StartingResources | undefined;
 };
 
 // What any deal keeps, campaign or standalone: the scenario, the difficulty, each seat's deck and the Ring-bearer slot.
@@ -119,6 +121,7 @@ export const dealtLoadoutSchema = z.strictObject({
   difficulty: z.enum(DIFFICULTIES),
   seats: z.array(z.strictObject({ deckId: z.string().nullable(), heroes: z.array(z.string()), deck: z.array(z.string()), side: z.array(z.string()).optional(), minimum: z.number().int().nonnegative().optional(), masterBurglar: z.string().optional() })),
   ringBearer: z.string().nullable(),
+  startingResources: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]).optional(),
 });
 
 // A campaign deal adds the answers to the campaign card's Setup choices and the accepted penalty.

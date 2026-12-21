@@ -3,7 +3,7 @@
 // pre-built deck unchanged and the products its player cards come from. Read from the dealt loadout, never from a save's later decks; nothing is typed. Pure.
 import { z } from "zod";
 
-import { DIFFICULTIES, type Difficulty } from "../../catalog/scenario-data.ts";
+import { DIFFICULTIES, type Difficulty, type StartingResources } from "../../catalog/scenario-data.ts";
 
 import { MODE_CARDS, type ModeCard } from "../xp.ts";
 
@@ -15,11 +15,12 @@ import { MODE_CARDS, type ModeCard } from "../xp.ts";
 export type SeatSetup = { deckId: string | null; prebuilt: boolean | null; packs: string[][] | null };
 
 // - `own`: the seat this device played, set on an online table's run (two players, one seat each); absent when the player played every seat. A feat that reads a deck or the heroes a player chose reads that seat only (docs/architecture.md, Run facts).
-export type RunSetup = { difficulty: Difficulty; modeCard: ModeCard | null; seats: SeatSetup[]; own?: 0 | 1 };
+export type RunSetup = { difficulty: Difficulty; startingResources?: StartingResources; modeCard: ModeCard | null; seats: SeatSetup[]; own?: 0 | 1 };
 
 /** What a run's `setup` column must read as (`readRunSetup`). */
 export const runSetupSchema = z.strictObject({
   difficulty: z.enum(DIFFICULTIES),
+  startingResources: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]).optional(),
   modeCard: z.enum(MODE_CARDS).nullable(),
   seats: z.array(z.strictObject({ deckId: z.string().nullable(), prebuilt: z.boolean().nullable(), packs: z.array(z.array(z.string())).nullable() })),
   own: z.union([z.literal(0), z.literal(1)]).optional(),
@@ -75,6 +76,8 @@ export type SetupInput = {
   seats: readonly DealtSeat[];
   // Null when the known decks could not be read: no seat is then said to be changed or unchanged.
   known: readonly KnownDeck[] | null;
+  /** The resources each hero was dealt with when the game used a number the loadout kept; absent is the difficulty's printed number. */
+  startingResources?: StartingResources | undefined;
   packs?: ReadonlyMap<string, readonly string[]> | undefined;
   /** The seat this device played, on an online table. */
   own?: 0 | 1 | undefined;
@@ -84,6 +87,7 @@ export type SetupInput = {
 export function setupOf(input: SetupInput): RunSetup {
   return {
     difficulty: input.difficulty,
+    ...(input.startingResources === undefined ? {} : { startingResources: input.startingResources }),
     modeCard: input.modeCard ?? null,
     ...(input.own === undefined ? {} : { own: input.own }),
     seats: input.seats.map((seat) => ({ deckId: seat.deckId, prebuilt: input.known == null ? null : unchangedPrebuilt(seat, input.known), packs: packSetsOf([...seat.heroes, ...seat.deck], input.packs) })),

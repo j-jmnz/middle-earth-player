@@ -110,7 +110,7 @@ export function parseStandaloneActive(value: unknown): ActiveScenario | null {
   }
 }
 
-export type StandaloneInput = LoadoutInput & { difficulty: StandaloneLoadout["difficulty"] };
+export type StandaloneInput = LoadoutInput & { difficulty: StandaloneLoadout["difficulty"]; startingResources?: StandaloneLoadout["startingResources"] };
 
 export type StandaloneBriefing = { problems: Problem[]; needsRingBearer: boolean; dealable: boolean };
 
@@ -118,7 +118,7 @@ export type StandaloneBriefing = { problems: Problem[]; needsRingBearer: boolean
 function plan(input: StandaloneInput): { briefing: StandaloneBriefing; seats: LoadoutSeat[] } {
   const needsRingBearer = needsRingBearerSlot(input.world, input.seats[0]);
   const { problems, loadout } = loadoutProblems(input, []);
-  const all = [...comingSoonProblems(input.world), ...difficultyProblems(input.world, input.difficulty), ...problems];
+  const all = [...comingSoonProblems(input.world), ...difficultyProblems(input.world, input.difficulty, input.startingResources), ...problems];
   return { briefing: { problems: all, needsRingBearer, dealable: all.length === 0 }, seats: loadout };
 }
 
@@ -129,11 +129,11 @@ export function standaloneBriefing(input: StandaloneInput): StandaloneBriefing {
 }
 
 function inputOf(world: World, seatCount: 1 | 2, loadout: StandaloneLoadout): StandaloneInput {
-  return { world, seatCount, seats: loadout.seats, ringBearer: loadout.ringBearer, difficulty: loadout.difficulty };
+  return { world, seatCount, seats: loadout.seats, ringBearer: loadout.ringBearer, difficulty: loadout.difficulty, ...(loadout.startingResources !== undefined ? { startingResources: loadout.startingResources } : {}) };
 }
 
 function startOf(world: World, seatCount: 1 | 2, loadout: StandaloneLoadout, seats: readonly LoadoutSeat[], seed: number): StartScenario {
-  return buildStart({ campaign: world.campaign, scenario: world.scenario, seatCount, seed, threatModifier: 0, seats, difficulty: loadout.difficulty, effects: world.effects, mode: "standalone" });
+  return buildStart({ campaign: world.campaign, scenario: world.scenario, seatCount, seed, threatModifier: 0, seats, difficulty: loadout.difficulty, ...(loadout.startingResources !== undefined ? { startingResources: loadout.startingResources } : {}), effects: world.effects, mode: "standalone" });
 }
 
 // The opening state of a standalone game: the scenario's piles and the quest card's Setup, The One Ring on the

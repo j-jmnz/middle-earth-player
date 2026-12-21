@@ -6,7 +6,7 @@ import { deckRulesOf, heroLimit, onePlayerCodes, traitPairOfDeck } from "../cata
 import { deckReadyRefusal } from "../catalog/deck-ready.ts";
 import { formatDeckRefusal } from "../catalog/deck-save.ts";
 import { lootCodes, lootRuleOf } from "../catalog/loot.ts";
-import { placementsAt, recordInstructions, type Placement, type Difficulty, type ScenarioData } from "../catalog/scenario-data.ts";
+import { placementsAt, recordInstructions, startingResourceChoices, type Placement, type Difficulty, type ScenarioData, type StartingResources } from "../catalog/scenario-data.ts";
 import { printedOf } from "../rules/core/printed.ts";
 import { hasEncounterKeyword } from "../rules/families/sidequests/encounter.ts";
 import type { StartScenario } from "../rules/setup/setup.ts";
@@ -43,6 +43,8 @@ export type BriefingInput = {
   // The Ring-bearer slot: a Fellowship hero with the Ring-bearer trait, for the first seat. Used only when the deck has none.
   ringBearer: string | null;
   difficulty: Difficulty;
+  // The resources each hero starts with, a house rule (docs/plans/starting-resources.md); the difficulty's printed number when absent.
+  startingResources?: StartingResources | undefined;
   // Answers to the campaign card's own Setup choices, in the order the card asks them.
   choices?: readonly string[];
   // The player has read the threat penalty a hero change adds and accepts it.
@@ -212,11 +214,15 @@ export function comingSoonProblems(world: World): Problem[] {
 
 function check(input: BriefingInput): { problems: Problem[]; loadout: LoadoutSeat[] } {
   const { problems, loadout } = loadoutProblems(input, input.log.fallenHeroesBySeat.flat(), heroBansOf(input.world.campaign, input.world.scenario.id), input.log.treasures, input.log.stolenCards);
-  return { problems: [...comingSoonProblems(input.world), ...difficultyProblems(input.world, input.difficulty), ...problems], loadout };
+  return { problems: [...comingSoonProblems(input.world), ...difficultyProblems(input.world, input.difficulty, input.startingResources), ...problems], loadout };
 }
 
 // Nightmare deals only where the scenario's Nightmare deck has an effect record for every printed line (NIGHTMARE_PLAYABLE).
-export function difficultyProblems(world: World, difficulty: Difficulty): Problem[] {
+// A number of starting resources the difficulty does not allow is refused: 0 on Easy, any number but the printed 0 on Nightmare.
+export function difficultyProblems(world: World, difficulty: Difficulty, startingResources?: StartingResources): Problem[] {
+  if (startingResources !== undefined && !startingResourceChoices(difficulty).includes(startingResources)) {
+    return [{ rule: "Starting resources", message: `${difficulty} does not start a hero with ${startingResources} resources. It starts with ${startingResourceChoices(difficulty).join(", ")}${difficulty === "Nightmare" ? "" : " (house rule)"}.` }];
+  }
   if (difficulty !== "Nightmare" || isNightmarePlayable(world.scenario.id)) return [];
   const name = printedScenarioName(world.scenario.name);
   return [{ rule: "Nightmare not playable yet", message: world.scenario.nightmare ? `${name} on Nightmare is not playable yet: some of its Nightmare cards have no effect record.` : `${name} has no Nightmare deck.` }];
@@ -298,6 +304,7 @@ export function startFor(input: BriefingInput, seed: number): StartScenario {
     threatModifier: plan.threatModifier,
     seats: plan.seats,
     difficulty: input.difficulty,
+    ...(input.startingResources !== undefined ? { startingResources: input.startingResources } : {}),
     effects: world.effects,
     poolEncounterCards: plan.poolEncounterCards,
     poolEncounterOwners: plan.poolEncounterOwners,

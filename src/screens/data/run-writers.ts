@@ -23,8 +23,8 @@ import { standaloneGames } from "./user-schema";
 type UserDb<TRun> = BaseSQLiteDatabase<"sync", TRun>;
 
 // How the game was dealt, from the loadout it kept (null when the game has none: a loadout that no longer reads).
-export function setupOfLoadout(loadout: Pick<NonNullable<Save["loadout"]>, "difficulty" | "seats" | "modeCard"> | null, world: World, own?: 0 | 1): RunSetup | null {
-  return loadout ? setupOf({ difficulty: loadout.difficulty, modeCard: loadout.modeCard, seats: loadout.seats, known: knownDecks(), packs: world.packs, own }) : null;
+export function setupOfLoadout(loadout: Pick<NonNullable<Save["loadout"]>, "difficulty" | "seats" | "modeCard" | "startingResources"> | null, world: World, own?: 0 | 1): RunSetup | null {
+  return loadout ? setupOf({ difficulty: loadout.difficulty, startingResources: loadout.startingResources, modeCard: loadout.modeCard, seats: loadout.seats, known: knownDecks(), packs: world.packs, own }) : null;
 }
 
 /** The id of the run of a save's open scenario (`state.scenarioId` is its scenario), or null with none open: the one place it is built, so a write and a take-back name the same run. */

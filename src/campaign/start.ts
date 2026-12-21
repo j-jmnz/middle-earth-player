@@ -1,5 +1,5 @@
 import { setupRoleVerbs, type Effect, type ScenarioDefinition } from "../catalog/boundary.ts";
-import { burdenCodes, campaignScenario, corsairCodes, dealtPiles, doubleSidedCards, encounterCodes, questDeckCodes, recordInstructions, scenarioDefinition, setupInstructions, sideInstructions, stageOf, unchartedCodes, type AnyScenarioData, type CampaignData, type Difficulty } from "../catalog/scenario-data.ts";
+import { burdenCodes, campaignScenario, corsairCodes, dealtPiles, doubleSidedCards, encounterCodes, questDeckCodes, recordInstructions, scenarioDefinition, setupInstructions, sideInstructions, stageOf, unchartedCodes, type AnyScenarioData, type CampaignData, type Difficulty, type StartingResources } from "../catalog/scenario-data.ts";
 import type { CampaignFacts } from "../rules/core/campaign-state.ts";
 import type { StartScenario, StartSeat } from "../rules/setup/setup.ts";
 
@@ -22,6 +22,8 @@ export type StartInput = {
   // The encounter deck size the booklet prints for the difficulty, and on Easy one resource on each hero in Setup step 2
   // (easy-mode.easy-mode); Nightmare deals the Nightmare deck and places its setup card. Normal when absent.
   difficulty?: Difficulty;
+  // The resources Setup step 2 puts on each hero (house rule); the difficulty's printed number when absent (StartScenario.startingResources).
+  startingResources?: StartingResources;
   // The effect records. The campaign card's Setup and Resolution records are read from them.
   effects?: readonly Effect[];
   // Cards the campaign pool shuffles into the encounter deck (Campaign Setup Checklist step 8).
@@ -174,6 +176,7 @@ export function buildStart(start: StartInput): StartScenario {
     ...(doubleSided.length > 0 ? { doubleSided } : {}),
     ...(Object.keys(piles).length > 0 ? { piles } : {}),
     ...(input.difficulty ? { difficulty: input.difficulty } : {}),
+    ...(input.startingResources !== undefined ? { startingResources: input.startingResources } : {}),
     ...(!standalone && factsOf(input) ? { facts: factsOf(input) } : {}),
   };
 }

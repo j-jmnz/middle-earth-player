@@ -35,6 +35,7 @@ function inputOf(save: Save, world: World, loadout: StoredLoadout): BriefingInpu
     seats,
     ringBearer: loadout.ringBearer,
     difficulty: loadout.difficulty,
+    startingResources: loadout.startingResources,
     choices: loadout.choices,
     acceptPenalty: loadout.acceptPenalty,
     modeCard: loadout.modeCard,

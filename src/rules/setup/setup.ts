@@ -96,6 +96,8 @@ export type StartScenario = {
   // Easy adds one resource to each hero's resource pool in Setup step 2 (easy-mode.easy-mode). Nightmare adds nothing here: its
   // deck and setup card are in the definition and the encounter deck. Normal when absent.
   difficulty?: Difficulty;
+  // The resources step 2 of Setup puts on each hero (a house rule, docs/plans/starting-resources.md). Absent is the difficulty's printed number: 1 on Easy, 0 on Normal and Nightmare.
+  startingResources?: 0 | 1 | 2 | 3;
   // The campaign log's structured facts (prisoner, once-per-campaign uses, counters), in Campaign Mode.
   facts?: CampaignFacts;
 };
@@ -170,7 +172,10 @@ export function dealScenario(input: StartScenario, ctx: ReduceContext): Scenario
       const placed = spawn(state, code, { zone: "heroes", seat: index });
       // Easy mode: "During step 2 of Setup, 'Place Heroes and Set Initial Threat Levels', add one resource to each hero's
       // resource pool" (easy-mode.easy-mode; ltp.easy-mode step 1, which says only "during setup").
-      const starting = (input.difficulty === "Easy" && !modeAddsEasyResource(input.definition, ctx) ? 1 : 0) + (seat.resources ?? 0);
+      // A number chosen over the printed one (`startingResources`) is put on here too; the Easy mode card that prints its own resource adds that one, and this step adds the rest.
+      const wanted = input.startingResources ?? (input.difficulty === "Easy" ? 1 : 0);
+      const byCard = input.difficulty === "Easy" && modeAddsEasyResource(input.definition, ctx) ? 1 : 0;
+      const starting = Math.max(0, wanted - byCard) + (seat.resources ?? 0);
       state = starting > 0 ? updateCard(placed.state, placed.id, { resources: starting }) : placed.state;
       threat += printedOf(ctx.cards, code).threat ?? 0;
     }
