@@ -9,7 +9,7 @@ const hitPoints = (base: number, each: number) => ({ verb: "ModifyStat" as const
 const HERE = { type: "location" as const, control: "you" as const, active: true as const };
 const ACTIVE: Condition = { kind: "canPick", pick: HERE };
 const NO_ACTIVE: Condition = { kind: "not", condition: ACTIVE };
-const RING_READY = { type: "attachment" as const, control: "any" as const, names: ["The One Ring"], state: "ready" as const };
+const RING_READY = { type: "objective" as const, control: "any" as const, names: ["The One Ring"], state: "ready" as const };
 const SHIRE = { type: "objective" as const, control: "any" as const, names: ["The Ring Stays in the Shire"] };
 const MINE = { type: "character", control: "you" } as const;
 // The direction traits of the Shire locations: an active location with one of them sends the treachery to its player.

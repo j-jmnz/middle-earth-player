@@ -52,6 +52,8 @@ export const amountExprSchema = z.strictObject({
   // ("for each other copy of The River Running in The Riverlands' staging area", 502021:A:1). Read by the alep-standalone family (siege/hooks.ts).
   // The Hobbit's letter B: the number of boons in the boons area ("B is the number of boons in the boons area", 503025:A:1). Read by the alep-standalone family (hobbit/hooks.ts).
   hobbitBoons: z.literal(true).optional(),
+  // The Mirror of Galadriel: the boons the actor has earned (the size of the actor's Mirror log; "the number of boons you have earned", 505017:A:2). Read by the alep-standalone family (mirror/boons.ts).
+  mirrorBoons: z.literal(true).optional(),
   siegeStage: z.literal(true).optional(),
   siegeCopies: z.literal(true).optional(),
   // The damage the answered event dealt ("cancel that damage", "place that damage on ~ instead").

@@ -1,6 +1,6 @@
 // Rules: alep.the-mirror-of-galadriel-modular, alep.faq-the-mirror-of-galadriel-decks (data/rules/entries.json). The verbs and hooks of The Mirror of Galadriel (src/catalog/families/alep-standalone/mirror.ts), run by the alep-standalone family (../index.ts).
 // Every function stops at `state.mirror` or at a card only this scenario deals, so a game of another scenario never reads past it.
-import type { Condition, Instruction } from "../../../../catalog/boundary.ts";
+import type { Amount, Condition, Instruction } from "../../../../catalog/boundary.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import type { ScenarioState } from "../../../core/state.ts";
 import { heldAmount, updateCard } from "../../../core/state.ts";
@@ -8,6 +8,7 @@ import type { Scope } from "../../../interpret/conditions.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { moveCard } from "../../../core/zones.ts";
 import { retreat } from "./active.ts";
+import { boonsEarned } from "./boons.ts";
 import { discardAttachment, discardOrRetreat, fewAttachments } from "./attachments.ts";
 import { doubleHeroValue } from "./double.ts";
 import { attachRingToSauron, flipGandalf, triggerGandalfFlip, triggerGiveMeTheRing, triggerRingAttached, turnCharacter, turnEveryFifth } from "./ring.ts";
@@ -19,7 +20,7 @@ import { chooseModules, removeUnchosen, resolveChosen } from "./setup.ts";
 import { buildVillainDeck, buildWaveDeck, engageWaveCard, offerWaveEngage, revealFromWaveDeck, revealWaveObjective, setCurrentWave, shuffleWaveIntoEncounter } from "./waves.ts";
 
 /** The verbs of this folder, listed in the family manifest. */
-export const MIRROR_RUNS = ["ChooseModuleObjectives", "RemoveUnchosenObjectives", "ResolveChosenObjectives", "BuildWaveDeck", "RevealWaveObjective", "SetCurrentWave", "ShuffleWaveIntoEncounter", "RevealFromWaveDeck", "OfferWaveEngage", "EngageWaveCard", "FlipIntoStaging", "Retreat", "BuildVillainDeck", "TurnCharacter", "AttachRingToSauron", "TriggerGiveMeTheRing", "PlaceProgressOnLocations", "AttachAllyUnder", "DiscardAllyUnder", "UndoThreatTokens", "DiscardCommonTrait", "MarkSubject", "TriggerRingAttached", "DoubleHeroValue", "DiscardOrRetreat", "DiscardAttachment", "KeepEngagedWith", "TriggerGandalfFlip", "FlipGandalf", "TurnEveryFifth"] as const;
+export const MIRROR_RUNS = ["ChooseModuleObjectives", "RemoveUnchosenObjectives", "ResolveChosenObjectives", "BuildWaveDeck", "RevealWaveObjective", "SetCurrentWave", "ShuffleWaveIntoEncounter", "RevealFromWaveDeck", "OfferWaveEngage", "EngageWaveCard", "FlipIntoStaging", "Retreat", "BuildVillainDeck", "TurnCharacter", "AttachRingToSauron", "TriggerGiveMeTheRing", "PlaceProgressOnLocations", "AttachAllyUnder", "DiscardAllyUnder", "UndoThreatTokens", "DiscardCommonTrait", "MarkSubject", "TriggerRingAttached", "DoubleHeroValue", "DiscardOrRetreat", "DiscardAttachment", "KeepEngagedWith", "TriggerGandalfFlip", "FlipGandalf", "TurnEveryFifth", "CutRetreat"] as const;
 
 /** Runs a verb of The Mirror of Galadriel, or returns null when the instruction is not one of them. */
 export function runMirror(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
@@ -48,6 +49,8 @@ export function runMirror(state: ScenarioState, instruction: Instruction, focus:
       return engageWaveCard(state, instruction, focus, steps);
     case "FlipIntoStaging":
       return focus.sourceId && state.cards[focus.sourceId] ? updateCard(moveCard(state, focus.sourceId, { zone: "staging" }), focus.sourceId, { face: "B", controller: null }) : state;
+    case "CutRetreat":
+      return state.mirror ? { ...state, mirror: { ...state.mirror, retreatCut: (state.mirror.retreatCut ?? 0) + instruction.amount } } : state;
     case "Retreat":
       return retreat(state, instruction, focus, ctx, steps);
     case "TurnCharacter":
@@ -99,8 +102,14 @@ export function faceOnReveal(state: ScenarioState, id: string, ctx: ReduceContex
 export function mirrorCondition(state: ScenarioState, condition: Condition, scope: Scope, ctx: ReduceContext): boolean | null {
   if (condition.kind !== "mirror") return null;
   // `subjectUnmarked`: the card the event is about holds no `fellBackUsed` mark (no copy of Fall Back! resolved for this location yet).
+  if (condition.is === "fiveBoons") return boonsEarned(state, scope.actor) >= 5;
   if (condition.is === "handAtLeastThree") return (state.seats[scope.actor]?.hand.length ?? 0) >= 3;
   if (condition.is === "fewAttachments") return fewAttachments(state, scope.actor, ctx);
   if (condition.is === "subjectUnmarked") return scope.subject == null || heldAmount(state, scope.subject, "fellBackUsed") === 0;
   return state.round % 2 === 1;
+}
+
+/** The amount `mirrorBoons`, the boons the actor has earned, or null for any other amount. */
+export function mirrorAmount(state: ScenarioState, amount: Exclude<Amount, number>, scope: { readonly actor: number }): number | null {
+  return amount.mirrorBoons ? boonsEarned(state, scope.actor) : null;
 }

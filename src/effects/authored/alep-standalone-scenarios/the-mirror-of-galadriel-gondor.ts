@@ -31,7 +31,7 @@ export const GONDOR_RECORDS: readonly Effect[] = [
     instructions: [{ verb: "PlaceAttributeToken", stat: "threat", amount: { stat: "threat", of: "subject", printed: true } }],
   },
   // 505043 The Dark Lord Beckons. B:1 Forced: After The One Ring exhausts, add 1 Threat token to this card.
-  { id: "505043:forced:1", cardCode: "505043", lines: ["505043:B:1"], timing: "forced", trigger: "exhausted", condition: { kind: "matches", card: "subject", pick: { type: "attachment", control: "any", names: ["The One Ring"] } }, instructions: [{ verb: "PlaceAttributeToken", stat: "threat" }] },
+  { id: "505043:forced:1", cardCode: "505043", lines: ["505043:B:1"], timing: "forced", trigger: "exhausted", condition: { kind: "matches", card: "subject", pick: { type: "objective", control: "any", names: ["The One Ring"] } }, instructions: [{ verb: "PlaceAttributeToken", stat: "threat" }] },
   // 505044 The One Ring, Corrupted side. B:1 Attached enemy gains formidable: immune to player card effects, cannot leave the staging area, considered engaged with each player.
   { id: "505044:constant:1", cardCode: RING, lines: ["505044:B:1"], timing: "constant", instructions: FORMIDABLE },
   // 505057 Sauron. A:1 X is 10 plus 6 Per Player. Ring attachments cannot exhaust. Characters with 0 or 1 printed Willpower gain deserter (they lose their Traits).

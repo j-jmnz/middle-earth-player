@@ -8,6 +8,7 @@ import { RING_RECORDS } from "./the-mirror-of-galadriel-ring.ts";
 import { GONDOR_RECORDS } from "./the-mirror-of-galadriel-gondor.ts";
 import { COMMANDER_RECORDS } from "./the-mirror-of-galadriel-commanders.ts";
 import { TITLE_RECORDS } from "./the-mirror-of-galadriel-titles.ts";
+import { BOON_RECORDS } from "./the-mirror-of-galadriel-boons.ts";
 import { WAVE_RECORDS } from "./the-mirror-of-galadriel-waves.ts";
 
 // Records for The Mirror of Galadriel, Set 1 (alep-standalone-scenarios cycle part 5, no campaign card), read from the scan ledger (data/printed/). The stages, Siege of Middle-earth and the Scenario and Villain objectives are here, the Wave objectives in
@@ -94,6 +95,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   ...SHIRE_RECORDS,
   ...TREACHERY_RECORDS,
   ...GANDALF_RECORDS,
+  ...BOON_RECORDS,
 ];
 
 export const AUTHORED_REPLACES: readonly string[] = [];

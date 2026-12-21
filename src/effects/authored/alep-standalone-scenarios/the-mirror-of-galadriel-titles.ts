@@ -8,7 +8,7 @@ const GONDOR_HERO = { type: "hero", control: "any", trait: "Gondor" } as const;
 const ANY_HERO = { type: "hero", control: "any" } as const;
 const CAN_PICK_GONDOR = { kind: "canPick", pick: GONDOR_HERO } as const;
 const ONE_RING = "505044";
-const RING_ATTACHMENT = { type: "attachment" as const, control: "any" as const, names: ["The One Ring"] };
+const RING_ATTACHMENT = { type: "objective" as const, control: "any" as const, names: ["The One Ring"] };
 
 // A Commander and its title: the title treachery adds the enemy and attaches to it (When Revealed); as a Title attachment it gives the enemy its traits and hit points; when the enemy leaves play the title leaves the game.
 // `before` runs first in the When Revealed; `engage` puts the enemy into play engaged with the first player (505039) in place of the staging area; `also` joins the constants of the attachment; `leave` replaces what the Forced effect does and when it hears the Commander go.

@@ -2,7 +2,7 @@ import type { Effect, Instruction } from "../../../catalog/boundary.ts";
 
 // The Minas Tirith locations and Clouds Over Pelennor of The Mirror of Galadriel (docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md, The Mirror of Galadriel).
 // Rules: alep.the-mirror-of-galadriel-active-location, alep.the-mirror-of-galadriel-retreat, alep.faq-the-mirror-of-galadriel-the-one-ring (data/rules/entries.json).
-const RING_READY = { type: "attachment" as const, control: "any" as const, names: ["The One Ring"], state: "ready" as const };
+const RING_READY = { type: "objective" as const, control: "any" as const, names: ["The One Ring"], state: "ready" as const };
 type Step = Extract<Instruction, { verb: "Choose" }>["options"][number]["instructions"][number];
 const STAGED_LOCATION = { type: "location" as const, control: "any" as const, stagingOnly: true as const };
 const HERE = { type: "location", control: "you", active: true } as const;

@@ -11,6 +11,7 @@ import { moveCard } from "../../core/zones.ts";
 import { addDiscount, stackingDiscount } from "../costs/discounts.ts";
 import type { Focus } from "../index.ts";
 import { choose } from "../misc/collection.ts";
+import { markPicked } from "../play/refs.ts";
 
 const MOST_COPIES = 3;
 
@@ -37,6 +38,7 @@ export function takeAllyFromCollection(state: ScenarioState, instruction: TakeAl
   if (!state.seats[seat] || state.seats[seat]?.eliminated) return state;
   const picked = choose(state, allyCodes(state, seat, instruction.trait, ctx), instruction, focus);
   if (picked.asked || !picked.chosen) return picked.state;
+  if (instruction.picked === true) return markPicked(moveCard(picked.state, picked.chosen, { zone: "setAside" }), picked.chosen);
   const next = moveCard(picked.state, picked.chosen, { zone: "hand", seat });
   if (instruction.reduceCost == null) return next;
   return addDiscount(next, stackingDiscount(seat, focus.sourceId, { amount: instruction.reduceCost, until: "used", round: next.round, cardId: picked.chosen }));

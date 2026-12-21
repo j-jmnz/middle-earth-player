@@ -62,7 +62,7 @@ export function triggerRingAttached(state: ScenarioState, focus: Focus, ctx: Red
   return triggerOf(state, focus, ctx, steps, RING, "ringAttached");
 }
 
-function triggerOf(state: ScenarioState, focus: Focus, ctx: ReduceContext, steps: EngineStep[], code: string, trigger: string): ScenarioState {
+export function triggerOf(state: ScenarioState, focus: Focus, ctx: ReduceContext, steps: EngineStep[], code: string, trigger: string): ScenarioState {
   const card = Object.values(state.cards).find((candidate) => candidate.code === code && candidate.zone !== "setAside" && candidate.zone !== "removed");
   const effect = card ? ctx.effects.find((candidate) => candidate.cardCode === code && candidate.trigger === trigger) : undefined;
   if (!card || !effect) return state;

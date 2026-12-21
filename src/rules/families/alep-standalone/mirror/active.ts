@@ -5,7 +5,9 @@
 import { ruleCause } from "../../../core/cause.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import type { ScenarioState } from "../../../core/state.ts";
-import { livingSeats } from "../../../core/state.ts";
+import { inPlay, livingSeats } from "../../../core/state.ts";
+import { queueFront } from "../../play/refs.ts";
+import { triggerOf } from "./ring.ts";
 import { frameScope, resolveAmount } from "../../../interpret/amounts.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { putOnStage, questPointsOf } from "../../../quest/quest.ts";
@@ -16,6 +18,8 @@ import { placeOn, progressRoom, type Slot } from "../../south/locations.ts";
 import type { Instruction } from "../../../../catalog/boundary.ts";
 import { pickCandidates } from "../../../interpret/pick.ts";
 
+
+const SOLDIERS = "505009";
 
 /** The slot that holds the active location of the seat: the first for seat 0, the second for seat 1. */
 export const slotOfSeat = (seat: number): Slot => (seat === 0 ? "activeLocation" : "secondActiveLocation");
@@ -56,8 +60,18 @@ export function mirrorTravelNext(state: ScenarioState): number | "done" | null {
 
 /** Retreat X: the retreating player's active location takes X progress, the excess (all of it with no active location) goes on the main quest and passes the other players' active locations (the rule, 505053:A:3). */
 export function retreat(state: ScenarioState, instruction: Extract<Instruction, { verb: "Retreat" }>, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  const amount = resolveAmount(state, instruction.amount, frameScope(state, focus.seat, focus.sourceId), ctx);
+  let amount = resolveAmount(state, instruction.amount, frameScope(state, focus.seat, focus.sourceId), ctx);
   if (amount <= 0) return state;
+  // "When you would trigger retreat X" (505009:A:2): the Response is offered first, in a frame of its own, and this retreat waits behind it as `offered`.
+  if (instruction.offered !== true && state.mirror && Object.values(state.cards).some((card) => card.code === SOLDIERS && card.controller === focus.seat && inPlay(card.zone))) {
+    const waiting = queueFront(state, [{ instruction: { ...instruction, offered: true }, seat: focus.seat, chosen: null }]);
+    return triggerOf(waiting, focus, ctx, steps, SOLDIERS, "retreatTriggered");
+  }
+  if (instruction.offered === true && state.mirror) {
+    amount = Math.max(0, amount - (state.mirror.retreatCut ?? 0));
+    state = { ...state, mirror: { ...state.mirror, retreatCut: 0 } };
+    if (amount <= 0) return state;
+  }
   const before = steps.length;
   let next = state;
   let rest = amount;

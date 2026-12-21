@@ -26,7 +26,7 @@ import { regionTravel } from "./regions/move.ts";
 import { SIEGE_RUNS, runSiege } from "./siege/index.ts";
 import { askStages, siegeRevealSeats } from "./siege/choose.ts";
 import { placeByMark } from "./siege/mark.ts";
-import { MIRROR_RUNS, faceOnReveal, mirrorCondition, runMirror } from "./mirror/index.ts";
+import { MIRROR_RUNS, faceOnReveal, mirrorAmount, mirrorCondition, runMirror } from "./mirror/index.ts";
 import { mirrorTravelUnpayable } from "./mirror/active.ts";
 import { mirrorPick } from "./mirror/pick.ts";
 import { HOBBIT_RUNS, runHobbit } from "./hobbit/index.ts";
@@ -86,7 +86,7 @@ export const manifest: RulesFamily = {
   wholeState: SIEGE_RUNS,
   round: { start: askStages, reveals: siegeRevealSeats },
   condition,
-  amount: (state, amount, scope) => siegeAmount(state, amount, scope) ?? handMostAmount(state, amount) ?? hobbitAmount(state, amount),
+  amount: (state, amount, scope) => siegeAmount(state, amount, scope) ?? handMostAmount(state, amount) ?? hobbitAmount(state, amount) ?? mirrorAmount(state, amount, scope),
   pool: (state, spec, _asking, sourceId) => siegePool(state, spec, sourceId) ?? hobbitPool(state, spec),
   triggerBar: (state, effect, sourceId, seat) => boonTriggerBar(state, sourceId, seat) ?? siegeTriggerBar(state, effect, sourceId, seat),
   travel: { ...regionTravel, unpayable: mirrorTravelUnpayable },

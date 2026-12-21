@@ -7,6 +7,7 @@ import { isPlayerCardEffect, playerCardEffectCanChoose, sourcePrinted } from "..
 import { hasQuestPoints, printedOf } from "../core/printed.ts";
 import type { ScenarioState } from "../core/state.ts";
 import { inPlay } from "../core/zones.ts";
+import { villainIgnoresImmunity } from "../families/alep-standalone/mirror/boons.ts";
 import { immuneToSource } from "../families/misc/guards.ts";
 import { stagingLocations } from "../quest/quest.ts";
 import { activeLocations, progressRoom } from "../families/south/locations.ts";
@@ -26,6 +27,8 @@ const PERIPHERAL = new Set(["DealShadowTo", "DiscardShadowOf", "LookAtShadow"]);
 export function immuneTo(state: ScenarioState, id: string, sourceId: string | null, ctx: ReduceContext): boolean {
   const card = state.cards[id];
   if (!card || !sourceId || id === sourceId || !inPlay(card.zone)) return false;
+  // Shared engine: The Will of Ilúvatar's effect reaches every Villain (505017:A:2, alep-standalone/mirror/boons.ts).
+  if (villainIgnoresImmunity(state, id, sourceId, ctx)) return false;
   if (isPlayerCardEffect(state, ctx.cards, sourceId) && !playerCardEffectCanChoose(printedOf(ctx.cards, card.code), state, id, sourcePrinted(state, ctx.cards, sourceId), sourceId)) return true;
   return immuneToSource(state, id, sourceId, ctx);
 }

@@ -3,7 +3,7 @@ import type { Condition, Effect, Instruction } from "../../../catalog/boundary.t
 // The Minas Tirith locations and the treacheries of Gondor that need a rule of their own in The Mirror of Galadriel (docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md, The Mirror of Galadriel).
 // Rules: alep.the-mirror-of-galadriel-active-location, alep.the-mirror-of-galadriel-retreat (data/rules/entries.json).
 const WHILE = { until: "whileSourceInPlay" } as const;
-const RING_READY = { type: "attachment" as const, control: "any" as const, names: ["The One Ring"], state: "ready" as const };
+const RING_READY = { type: "objective" as const, control: "any" as const, names: ["The One Ring"], state: "ready" as const };
 const MINE = { type: "character", control: "you" } as const;
 const ENGAGED = { type: "enemy", control: "any", engaged: "you" } as const;
 const retreat = (amount: Extract<Instruction, { verb: "Retreat" }>["amount"]) => ({ verb: "Retreat" as const, amount });

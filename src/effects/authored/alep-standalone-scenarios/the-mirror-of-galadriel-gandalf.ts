@@ -5,7 +5,7 @@ import { ALWAYS } from "../conditions.ts";
 // Rules: alep.the-mirror-of-galadriel-2-villain-gandalf, alep.the-mirror-of-galadriel-turncoat (data/rules/entries.json).
 const WHILE = { until: "whileSourceInPlay" } as const;
 const GANDALF = { type: "enemy" as const, control: "any" as const, names: ["Gandalf"], staging: true as const };
-const RING_READY = { type: "attachment" as const, control: "any" as const, names: ["The One Ring"], state: "ready" as const };
+const RING_READY = { type: "objective" as const, control: "any" as const, names: ["The One Ring"], state: "ready" as const };
 const ENGAGED = { type: "enemy" as const, control: "any" as const, engaged: "you" as const };
 const MINE = { type: "character" as const, control: "you" as const };
 
