@@ -35,10 +35,11 @@ export type TableOptions = { openHands: boolean; spectators: boolean; isPublic: 
 /** The Table section: Private or Public, what a public table makes visible, the Discord announcement (a public table only) and the room's two options. */
 export function TableOptionsSection({ options, onChange }: { options: TableOptions; onChange: (next: TableOptions) => void }) {
   const w = useWords();
+  const { size } = useSizeClass();
   return (
     <View testID="online-table-options" className="mt-5">
       <Section title={w.onTableTitle} />
-      <Segmented options={VISIBILITY} value={options.isPublic ? w.onPublicWord : w.onPrivateWord} onChange={(next) => onChange({ ...options, isPublic: next === w.onPublicWord, announce: next === w.onPublicWord && options.announce })} testIDPrefix="online-visibility" accessibilityLabel={w.onTableTitle} stretch />
+      <Segmented options={VISIBILITY} value={options.isPublic ? w.onPublicWord : w.onPrivateWord} onChange={(next) => onChange({ ...options, isPublic: next === w.onPublicWord, announce: next === w.onPublicWord && options.announce })} testIDPrefix="online-visibility" accessibilityLabel={w.onTableTitle} stretch={size === "compact"} />
       <Label tone="muted" testID={options.isPublic ? "online-public-line" : "online-private-line"} className="mb-1 mt-3">
         {options.isPublic ? w.onPublicLine : w.onPrivateLine}
       </Label>
