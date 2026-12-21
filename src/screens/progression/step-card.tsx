@@ -58,7 +58,8 @@ function StepActionsRow({ row, actions }: { row: StepRow; actions: StepActions }
   );
 }
 
-export function StepCard({ row, actions }: { row: StepRow; actions: StepActions }) {
+// `compact` (the side pane of a short window): the quests that are locked or coming later fold into one line, so Play stays in view.
+export function StepCard({ row, actions, compact = false }: { row: StepRow; actions: StepActions; compact?: boolean }) {
   const w = useWords();
   const t = useTableTokens();
   const s = useUiScale();
@@ -85,6 +86,8 @@ export function StepCard({ row, actions }: { row: StepRow; actions: StepActions 
     );
   }
   const playable = row.quests.find((quest) => quest.scenarioId === row.playable);
+  const shown = compact ? row.quests.filter((quest) => quest.mark !== "locked" && quest.mark !== "coming") : row.quests;
+  const folded = row.quests.length - shown.length;
   return (
     <View testID={`progression-step-${step.id}`} className="rounded-container" style={{ ...surface, ...space }}>
       <View accessible accessibilityRole="header" accessibilityLabel={w.progStepSpoken({ name: step.name, state: row.current ? w.progStateCurrent : stateWord, year: row.year, line: [line, tag].filter((part) => part !== null).join(". ") })}>
@@ -95,9 +98,14 @@ export function StepCard({ row, actions }: { row: StepRow; actions: StepActions 
         </View>
       </View>
       <View style={{ gap: 4 * s }}>
-        {row.quests.map((quest) => (
+        {shown.map((quest) => (
           <Quest key={quest.scenarioId} quest={quest} row={row} actions={actions} />
         ))}
+        {folded > 0 ? (
+          <Text className="text-label text-faint" testID={`progression-folded-${step.id}`}>
+            {w.progLockedQuests({ count: folded })}
+          </Text>
+        ) : null}
       </View>
       {playable ? <PrimaryButton testID="progression-play" label={w.progPlay({ quest: playable.name })} onPress={() => actions.onPlay(playable.scenarioId)} /> : null}
       <StepActionsRow row={row} actions={actions} />

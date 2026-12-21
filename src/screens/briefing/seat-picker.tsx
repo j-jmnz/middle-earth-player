@@ -37,6 +37,8 @@ import { useWords } from "../../ui/words";
 const COVER_HEIGHT = 112;
 // A progression's list up to this many decks shows no search, filter or view switch.
 const SIMPLE_LIST = 6;
+// The Core Set decks go two across in a list at least this wide.
+const TWO_OFFERS_MIN = 440;
 
 /**
  * One seat's fellowship. Until a deck is picked, and while it is being changed, the seat lists the saved decks with the Decks
@@ -289,6 +291,7 @@ export function SeatPicker({
                 faces={faces}
                 testIDPrefix={`briefing-decks-${index}`}
                 picker
+                two={size === "expanded" && listWidth >= TWO_OFFERS_MIN * s}
                 onAdd={(deck) => choose(progression.add(deck))}
                 onBuild={() => {
                   // The new deck goes into the progression's list, and its first Save brings it back to this seat (src/screens/progression/deck-handoff.ts).

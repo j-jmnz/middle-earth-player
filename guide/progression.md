@@ -15,6 +15,7 @@ The Release order screen lists every step in the order of its release. A step is
 - The next quest is open. A later quest is locked and names the quest that opens it.
 - A later step shows only its name, until you reach it.
 - **New cards** shows the player cards a step adds.
+- **Decks** lists the decks of the progression, under the step you are at. Tap a deck to change it. **Add a Core Set deck** copies one of the four Core Set decks into the progression, and **Build a new deck** starts an empty one. A deck with a card from a later pack says so here.
 - A print-on-demand scenario is an optional step. You can skip it, and you can return to it while it is still ahead of you.
 - A step you have passed never holds you back. Once you win a quest in a later step, an earlier quest you did not win stays open to play, and the quests after it do not wait for it.
 

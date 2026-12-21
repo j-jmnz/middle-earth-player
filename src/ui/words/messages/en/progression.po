@@ -499,3 +499,17 @@ msgstr "You choose your deck next: one of the four Core Set decks, or your own."
 #. js-lingui-explicit-id
 msgid "progOutcomeAddCards"
 msgstr "Add new cards to {deck}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "progLockedQuests"
+msgstr "{count, plural, one {# locked quest} other {# locked quests}}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "progNoDeckYet"
+msgstr "{name} has no deck yet."
+
+#. js-lingui-explicit-id
+msgid "progAddCoreDeck"
+msgstr "Add a Core Set deck"

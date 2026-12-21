@@ -12,14 +12,12 @@ import { tryBegin } from "../../progression/begin";
 import { groupName } from "../../progression/names";
 import { startItems, stepKind, type StartItem } from "../../progression/release-rows";
 import { kindWord } from "../../progression/step-words";
+import { twoColumns } from "../../progression/wide";
 import { ActionBar, BodyText, Label, ListRow, NavBar, PrimaryButton, Screen, ScreenScroll, Section, SettingSwitch, TextButton } from "../../kit/chrome";
 import { goBack } from "../../nav/go-back";
 import { Text } from "../../../ui/text";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { useWords } from "../../../ui/words";
-
-// Two columns from this width, in a window wider than it is tall (a phone in landscape, a tablet in landscape).
-const TWO_COLUMNS_MIN = 640;
 
 function Rule({ number, text }: { number: number; text: string }) {
   return (
@@ -54,7 +52,7 @@ export default function ProgressionSetup() {
   if (!path) return null;
   const first = path.steps[0] ?? null;
   const chosen = startStep ?? first;
-  const columns = width > height && width >= TWO_COLUMNS_MIN * s;
+  const columns = twoColumns({ width, height, s });
 
   const renderStep = (item: StartItem) =>
     item.kind === "group" ? (

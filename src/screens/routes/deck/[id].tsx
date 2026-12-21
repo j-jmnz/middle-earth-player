@@ -43,6 +43,7 @@ import { placeNewDeck, useDeckCollection } from "../../deck/deck-lists-store";
 import { laterPackNote, notOwnedNote } from "../../collection/view";
 import { isProgressionCollection } from "../../../campaign/progression/pool";
 import { answerWithDeck } from "../../progression/deck-handoff";
+import { useAddOnOpen } from "../../deck/use-add-on-open";
 import { poolOf } from "../../pool/cache";
 
 const viewabilityConfig = { itemVisiblePercentThreshold: 10 };
@@ -90,16 +91,7 @@ export default function DeckEditor() {
     else startNewDeck();
   }, [id, user]);
 
-  // `add` names a pack (a progression's result, Add new cards): the editor opens on Add cards, on that pack where the pool is its own screen. Once, also when the screen is shown again.
-  const addPack = routeCode(params.add);
-  const addOpened = useRef(false);
-  useEffect(() => {
-    if (!addPack || addOpened.current || !id || getDeckDraft().id !== id) return;
-    addOpened.current = true;
-    setDraftTarget("deck");
-    // Expanded, the pool is beside the deck already (`adding` starts on).
-    if (!expanded) router.push({ pathname: "/pool", params: { adding: "1", pack: addPack } });
-  }, [addPack, id, expanded, router]);
+  useAddOnOpen(id, routeCode(params.add), expanded);
 
   // The draft's faces, its cards of each pile and which + and move marks are refused, shared with the deck's card list beside the pool.
   const { codeKey, faces, lookup, editorCards, sideCards, refused, moveRefused } = useDraftCards();

@@ -498,3 +498,17 @@ msgstr "Poi scegli il tuo mazzo: uno dei quattro mazzi del Set Base o il tuo."
 #. js-lingui-explicit-id
 msgid "progOutcomeAddCards"
 msgstr "Aggiungi le nuove carte a {deck}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "progLockedQuests"
+msgstr "{count, plural, one {# missione bloccata} other {# missioni bloccate}}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "progNoDeckYet"
+msgstr "{name} non ha ancora un mazzo."
+
+#. js-lingui-explicit-id
+msgid "progAddCoreDeck"
+msgstr "Aggiungi un mazzo del Set Base"

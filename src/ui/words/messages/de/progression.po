@@ -498,3 +498,17 @@ msgstr "Dein Deck wählst du als Nächstes: eines der vier Decks des Grundspiels
 #. js-lingui-explicit-id
 msgid "progOutcomeAddCards"
 msgstr "Neue Karten zu {deck} hinzufügen"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "progLockedQuests"
+msgstr "{count, plural, one {# gesperrtes Abenteuer} other {# gesperrte Abenteuer}}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "progNoDeckYet"
+msgstr "{name} hat noch kein Deck."
+
+#. js-lingui-explicit-id
+msgid "progAddCoreDeck"
+msgstr "Ein Deck des Grundspiels hinzufügen"

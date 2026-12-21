@@ -1841,6 +1841,9 @@ export function makeWords(i18n: I18n) {
     progStartFirstNote: text("progStartFirstNote"),
     progDeckNext: text("progDeckNext"),
     progOutcomeAddCards: (values: { deck: string }): string => i18n._("progOutcomeAddCards", values),
+    progLockedQuests: (values: { count: number }): string => i18n._("progLockedQuests", values),
+    progNoDeckYet: (values: { name: string }): string => i18n._("progNoDeckYet", values),
+    progAddCoreDeck: text("progAddCoreDeck"),
     // reader
     rdPrevious: text("rdPrevious"),
     rdNext: text("rdNext"),

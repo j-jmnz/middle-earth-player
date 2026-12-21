@@ -498,3 +498,17 @@ msgstr "Después eliges tu mazo: uno de los cuatro mazos del Core Set o el tuyo.
 #. js-lingui-explicit-id
 msgid "progOutcomeAddCards"
 msgstr "Añadir cartas nuevas a {deck}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "progLockedQuests"
+msgstr "{count, plural, one {# misión bloqueada} other {# misiones bloqueadas}}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "progNoDeckYet"
+msgstr "{name} aún no tiene mazo."
+
+#. js-lingui-explicit-id
+msgid "progAddCoreDeck"
+msgstr "Añadir un mazo del Core Set"

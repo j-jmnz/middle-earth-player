@@ -3,7 +3,7 @@
 import { FlashList } from "@shopify/flash-list";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
-import { View } from "react-native";
+import { ScrollView, View } from "react-native";
 
 import { findProgressionPath } from "../../../campaign/progression/paths";
 import { campaignOf } from "../../data/campaign-data";
@@ -15,9 +15,11 @@ import { useFanMadeOn } from "../../progression/computed";
 import { groupName, newCardCount, scenarioName } from "../../progression/names";
 import { playParams } from "../../progression/play-link";
 import { progressionProgress } from "../../progression/progress";
-import { releaseItems, type StepRow } from "../../progression/release-rows";
+import { releaseItems, type ReleaseItem, type StepRow } from "../../progression/release-rows";
 import { RenameSheet } from "../../progression/release-sheets";
+import { ProgressionDecksBlock } from "../../progression/decks-block";
 import { StepCard, type StepActions } from "../../progression/step-card";
+import { twoColumns } from "../../progression/wide";
 import { useWonRuns } from "../../progression/use-wins";
 import { poolOf } from "../../pool/cache";
 import { AskInPlace } from "../../kit/ask-in-place";
@@ -28,10 +30,14 @@ import { capWidth } from "../../../ui/size-class";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { useWords } from "../../../ui/words";
 
+// The Decks block as a row of the one-column list.
+const DECKS_ITEM = { kind: "decks", key: "decks" } as const;
+type ListItem = ReleaseItem | typeof DECKS_ITEM;
+
 export default function ReleaseOrder() {
   const router = useRouter();
   const w = useWords();
-  const { size, s } = useSizeClass();
+  const { size, s, width, height, short } = useSizeClass();
   const { catalog, user } = useDatabases();
   const id = routeCode(useLocalSearchParams<{ progressionId: string }>().progressionId);
   const progression = useProgressions().find((item) => item.id === id);
@@ -44,7 +50,9 @@ export default function ReleaseOrder() {
   const closeMenu = menu.close;
   const rows = poolOf(catalog).rows;
   const fanMade = useFanMadeOn();
-  const cap = capWidth(size, "readable", s);
+  // A window wider than it is tall has two panes: the current step and the decks stay in view, the steps scroll beside them.
+  const panes = twoColumns({ width, height, s });
+  const cap = capWidth(size, panes ? "wide" : "readable", s);
 
   useFocusEffect(useCallback(() => closeMenu, [closeMenu]));
 
@@ -76,9 +84,16 @@ export default function ReleaseOrder() {
     onSkip: (row: StepRow, skip: boolean) => progressionStore.getState().skip(path, pid, row.step.id, skip),
     placeName: (place) => (place.kind === "campaign" ? (campaignOf(place.campaignId)?.name ?? place.campaignId) : w.tabScenarios),
   };
-  const { items, currentAt } = listed;
-  // The list opens on the current step, with its group's heading above it.
-  const first = currentAt <= 0 ? 0 : items[currentAt - 1]?.kind === "group" ? currentAt - 1 : currentAt;
+  const { items: steps, currentAt } = listed;
+  const current = currentAt >= 0 ? steps[currentAt] : undefined;
+  const through = path.steps.find((step) => step.id === progress.poolStep)?.name ?? "";
+  const decksBlock = <ProgressionDecksBlock progression={progression} path={path} poolStep={progress.poolStep} through={through} />;
+  // One column: the decks follow the current step in the list (they lead it once every step is won). Two panes: the list holds every other step.
+  // In two panes the current step leaves the list, and so does its group's heading when no other step is under it.
+  const alone = currentAt > 0 && steps[currentAt - 1]?.kind === "group" && steps[currentAt + 1]?.kind !== "step";
+  const items: ListItem[] = panes ? steps.filter((_, at) => at !== currentAt && !(alone && at === currentAt - 1)) : currentAt >= 0 ? [...steps.slice(0, currentAt + 1), DECKS_ITEM, ...steps.slice(currentAt + 1)] : [DECKS_ITEM, ...steps];
+  // The list opens on the current step, with its group's heading above it; in two panes, on the step after it.
+  const first = currentAt <= 0 ? 0 : Math.min(steps[currentAt - 1]?.kind === "group" ? currentAt - 1 : currentAt, items.length - 1);
   const openMenu = menu.open;
 
   function rename(name: string): void {
@@ -136,18 +151,27 @@ export default function ReleaseOrder() {
             />
           ) : null}
         </View>
-        <View className="min-h-0 flex-1" accessibilityRole="list" accessibilityLabel={w.progStepsLabel}>
-          <FlashList
-            data={items}
-            keyExtractor={(item) => item.key}
-            getItemType={(item) => (item.kind === "group" ? "group" : item.row.current ? "current" : item.row.quests === null ? "bare" : "step")}
-            initialScrollIndex={first}
-            style={{ flex: 1 }}
-            contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 8, paddingBottom: 32 }}
-            ListFooterComponent={progress.current === null ? <BodyText tone="muted" className="mt-4">{w.progDone}</BodyText> : <View className="pb-safe" />}
-            ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
-            renderItem={({ item }) => (item.kind === "group" ? <Section title={w.progGroupTitle({ name: item.title, year: item.year })} className="mt-3" /> : <StepCard row={item.row} actions={actions} />)}
-          />
+        <View className="min-h-0 flex-1 flex-row" style={{ gap: 24 * s }}>
+          {panes ? (
+            <ScrollView testID="progression-side" className="min-h-0 flex-1" contentContainerStyle={{ paddingLeft: 24, paddingRight: 2, paddingTop: 8, paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
+              {current?.kind === "step" ? <StepCard row={current.row} actions={actions} compact={short} /> : null}
+              {decksBlock}
+              <View className="pb-safe" />
+            </ScrollView>
+          ) : null}
+          <View className="min-h-0 flex-1" accessibilityRole="list" accessibilityLabel={w.progStepsLabel}>
+            <FlashList
+              data={items}
+              keyExtractor={(item) => item.key}
+              getItemType={(item) => (item.kind !== "step" ? item.kind : item.row.current ? "current" : item.row.quests === null ? "bare" : "step")}
+              initialScrollIndex={first}
+              style={{ flex: 1 }}
+              contentContainerStyle={{ paddingLeft: panes ? 0 : 24, paddingRight: 24, paddingTop: 8, paddingBottom: 32 }}
+              ListFooterComponent={progress.current === null ? <BodyText tone="muted" className="mt-4">{w.progDone}</BodyText> : <View className="pb-safe" />}
+              ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
+              renderItem={({ item }) => (item.kind === "group" ? <Section title={w.progGroupTitle({ name: item.title, year: item.year })} className="mt-3" /> : item.kind === "decks" ? decksBlock : <StepCard row={item.row} actions={actions} />)}
+            />
+          </View>
         </View>
       </View>
       <RunMenu menu={menu} idPrefix="progression-release" />
