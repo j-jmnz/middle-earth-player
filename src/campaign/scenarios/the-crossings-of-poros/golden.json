@@ -7,8 +7,8 @@
 "decks":"strong",
 "outcome":"won",
 "intents":[{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i23","i24"]},{"type":"Pass"},{"type":"Choose","optionId":"place"},{"type":"Travel","locationId":"i67"},{"type":"Engage","enemyId":"i12"},{"type":"Undefended","heroId":"i23"},{"type":"Undefended","heroId":"i24"},{"type":"DeclareAttackers","enemyId":"i12","attackerIds":["i25"]},{"type":"DeclineAttack"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i23","i24"]},{"type":"Pass"},{"type":"Travel","locationId":"i20"},{"type":"Engage","enemyId":"i79"},{"type":"Undefended","heroId":"i25"},{"type":"Undefended","heroId":"i24"},{"type":"Choose","optionId":"i25"},{"type":"DeclareAttackers","enemyId":"i79","attackerIds":["i56"]},{"type":"DeclineAttack"},{"type":"Pass"},{"type":"Pass"},{"type":"Choose","optionId":"main"},{"type":"Commit","cardIds":["i23","i24","i56"]},{"type":"Pass"},{"type":"Travel","locationId":"i18"},{"type":"Choose","optionId":"progress"},{"type":"Undefended","heroId":"i23"},{"type":"Undefended","heroId":"i24"}],
-"checks":[3745909121,4144087844,3550325054,2508410614,1092272762,422742581,4248500066,929251682,1010627392,382216269,4222959786,233441029,1468912296,4194088374,1711689544,1821873091,4044027624,1918274723,3783040531,1014662894,24946613,3441755703,1621526260,761700446,2279467007,1565142486,3449078593,84635962,678167035,783836792,467049711],
-"end":{"round":3,"lost":false,"cleared":true,"hash":"2b26367b616a9d3a8264f657"}
+"checks":[3745909121,4144087844,3550325054,2508410614,1092272762,422742581,4248500066,929251682,1010627392,382216269,4222959786,233441029,1468912296,4194088374,1711689544,1019408313,1224275022,1959026945,1036616557,295283400,1234675187,1020460505,551803162,1269234328,2093314365,3702643776,2299703903,3592198905,2783914998,2472936041,453684322],
+"end":{"round":3,"lost":false,"cleared":true,"hash":"49e22139f88c1e50544002ee"}
 },
 {
 "name":"true solo, won, Normal, Ephel Duath then Deadly Creatures",

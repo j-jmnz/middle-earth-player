@@ -278,9 +278,10 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 102, scenarios: "all", note: "A location with Thrór's Key attached stays blank as it is explored, so its own effects for being explored, like Tree-crowned Hill's and Warg Lair's, no longer resolve, also when the quest stage is completed at the same time." },
   { version: 102, scenarios: ["the-drowned-ruins"], note: "An attachment that leaves play while Sunken Temple is the active location has a blank text box as it leaves, so Black Key goes to the discard pile and is not removed from the game." },
   { version: 102, scenarios: ["raid-on-the-grey-havens"], note: "A location with Thrór's Key attached loses its Aflame keyword, so its damage no longer places it underneath The Havens Burn." },
+  { version: 103, scenarios: "all", note: "A card that goes to a hand or a deck from a discard pile, like an attachment Erebor Hammersmith returns, is ready and holds no damage, progress or resources." },
 ];
 
-export const ENGINE_VERSION = 102;
+export const ENGINE_VERSION = 103;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

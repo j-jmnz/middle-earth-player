@@ -4,7 +4,7 @@ import { cardMap, expectOk, fixtureDefinition, hero } from "./test-fixture.ts";
 import { definePrinted } from "./printed.ts";
 import { reduce } from "../engine/reduce.ts";
 import { blankScenario, updateCard, withThreat } from "./state.ts";
-import { moveCard, spawn } from "./zones.ts";
+import { attachTo, moveCard, spawn } from "./zones.ts";
 
 describe("zone identity", () => {
   it("keeps the hand array when threat changes", () => {
@@ -91,5 +91,29 @@ describe("a card that goes back to a hand or a deck", () => {
       const away = moveCard(worn, spawned.id, { zone, seat: 0 });
       expect(away.cards[spawned.id]).toMatchObject({ zone, committed: false, exhausted: false, damage: 0, resources: 0, progress: 0 });
     }
+  });
+
+  // An exhausted Steward of Gondor discarded by a shadow effect and returned from the discard pile by Erebor Hammersmith (01059) is ready in the hand.
+  it("is ready when it comes back from the discard pile, though it was discarded exhausted", () => {
+    const start = blankScenario({ seatCount: 1, seed: 1, definition: fixtureDefinition(["stage"]) });
+    const heroCard = spawn(start, "hero", { zone: "heroes", seat: 0 });
+    const attached = spawn(heroCard.state, "attachment", { zone: "attached" });
+    const hosted = updateCard(attachTo(attached.state, attached.id, heroCard.id), attached.id, { exhausted: true, resources: 1 });
+    const discarded = moveCard(hosted, attached.id, { zone: "discard", seat: 0 });
+    expect(discarded.cards[attached.id]).toMatchObject({ zone: "discard", exhausted: true });
+    for (const zone of ["hand", "deck"] as const) {
+      const back = moveCard(discarded, attached.id, { zone, seat: 0 });
+      expect(back.cards[attached.id]).toMatchObject({ zone, exhausted: false, committed: false, damage: 0, resources: 0, progress: 0 });
+    }
+  });
+
+  // An enemy destroyed with damage keeps no damage when the encounter discard pile is shuffled back into the encounter deck.
+  it("holds no damage when it is shuffled back from the encounter discard pile", () => {
+    const start = blankScenario({ seatCount: 1, seed: 1, definition: fixtureDefinition(["stage"]) });
+    const enemy = spawn(start, "enemy", { zone: "staging" });
+    const discarded = moveCard(updateCard(enemy.state, enemy.id, { damage: 8 }), enemy.id, { zone: "encounterDiscard" });
+    expect(discarded.cards[enemy.id]).toMatchObject({ zone: "encounterDiscard", damage: 8 });
+    const back = moveCard(discarded, enemy.id, { zone: "encounterDeck" });
+    expect(back.cards[enemy.id]).toMatchObject({ zone: "encounterDeck", damage: 0 });
   });
 });
