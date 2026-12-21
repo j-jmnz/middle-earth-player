@@ -28,9 +28,10 @@ const OVERLAP = 10;
  * The words over the current run's scene: the run's name large, with no overline (user request, 2026-11-08), an optional muted line under it, and
  * the fellowship as their paintings (`HeroTile`: the card's painting with its name and sphere, no ring), one row per seat, each
  * lapping a little over the right edge of the one before it and shadowing it. Hero titles carry a dark shadow on Dark; on Light the
- * words sit in a soft glow of the ground, so they read over a dark scene. `testID` is the title's.
+ * words sit in a soft glow of the ground, so they read over a dark scene. `testID` is the title's. `overline` is the kind of journey ("Progression", "Campaign"), over the title only while the
+ * player has journeys of both kinds.
  */
-export function RunHero({ title, detail, seats, testID }: { title: string; detail?: string; seats: readonly (readonly HeroFace[])[]; testID: string }) {
+export function RunHero({ title, detail, overline, seats, testID }: { title: string; detail?: string; overline?: string; seats: readonly (readonly HeroFace[])[]; testID: string }) {
   const t = useTableTokens();
   const palette = usePalette();
   const theme = useTheme();
@@ -57,6 +58,7 @@ export function RunHero({ title, detail, seats, testID }: { title: string; detai
             style={{ position: "absolute", left: -8 * s, right: -8 * s, top: -28 * s, bottom: -24 * s, backgroundImage: `radial-gradient(50% 50% at 50% 50%, ${withAlphaHex(palette.night, 0.78)} 0%, ${withAlphaHex(palette.night, 0.5)} 55%, ${withAlphaHex(palette.night, 0)} 100%)` }}
           />
         ) : null}
+        {overline ? <Eyebrow onArt>{overline}</Eyebrow> : null}
         <Text testID={testID} accessibilityRole="header" className="font-display text-bone" style={{ fontSize: big * s, lineHeight: big * 1.06 * s, ...shadow }}>
           {title}
         </Text>
@@ -96,6 +98,7 @@ export function RunHero({ title, detail, seats, testID }: { title: string; detai
 export function RunRow({
   testID,
   title,
+  overline,
   line,
   heroes,
   accessibilityLabel,
@@ -105,6 +108,8 @@ export function RunRow({
 }: {
   testID: string;
   title: string;
+  // The kind of journey over the title ("Progression", "Campaign"), only while the player has both kinds.
+  overline?: string;
   line: string;
   heroes: readonly HeroFace[];
   accessibilityLabel: string;
@@ -133,6 +138,7 @@ export function RunRow({
       <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className="min-w-0 flex-1 flex-row items-center gap-3">
         <HeroTrio heroes={heroes} />
         <View className="min-w-0 flex-1">
+          {overline ? <Eyebrow>{overline}</Eyebrow> : null}
           <Text className="font-display text-heading text-bone" numberOfLines={1}>
             {title}
           </Text>

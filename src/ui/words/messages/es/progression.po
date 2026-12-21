@@ -1,0 +1,349 @@
+# Las palabras de la Progresión en español (docs/design-system.md, Progression): el recuadro de Campañas, la pantalla de inicio, el Orden de lanzamiento y las filas de viajes.
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "progTileName"
+msgstr "Progresión"
+
+#. js-lingui-explicit-id
+msgid "progTileLine"
+msgstr "Cada misión en el orden de su lanzamiento, con las cartas de su época"
+
+#. js-lingui-explicit-id
+msgid "progTileLabel"
+msgstr "Nueva progresión. Cada misión en el orden de su lanzamiento, con las cartas de su época"
+
+#. js-lingui-explicit-id
+msgid "progKindProgression"
+msgstr "Progresión"
+
+#. js-lingui-explicit-id
+msgid "progKindCampaign"
+msgstr "Campaña"
+
+#. values: seats: string, step: number, quest: string
+#. js-lingui-explicit-id
+msgid "progRowLine"
+msgstr "{seats} · Paso {step} · Siguiente: {quest}"
+
+#. values: step: number, quest: string
+#. js-lingui-explicit-id
+msgid "progRowLineNoSeats"
+msgstr "Paso {step} · Siguiente: {quest}"
+
+#. values: name: string, step: number, done: number, total: number
+#. js-lingui-explicit-id
+msgid "progDescribe"
+msgstr "{name}, paso {step}, {done} de {total} pasos ganados"
+
+#. values: quest: string, name: string, kind: boolean
+#. js-lingui-explicit-id
+msgid "progResumeLabel"
+msgstr "Reanudar {quest}, {kind, select, true {progresión } other {}}{name}"
+
+#. values: name: string, described: string
+#. js-lingui-explicit-id
+msgid "progResumeCampaignLabel"
+msgstr "Reanudar {name}, campaña, {described}"
+
+#. js-lingui-explicit-id
+msgid "progOpensHint"
+msgstr "Abre el orden de lanzamiento"
+
+#. js-lingui-explicit-id
+msgid "progReleaseOrder"
+msgstr "Orden de lanzamiento"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "progReleaseOrderLabel"
+msgstr "Orden de lanzamiento, {name}"
+
+#. js-lingui-explicit-id
+msgid "progSetupBack"
+msgstr "Volver a Campañas"
+
+#. js-lingui-explicit-id
+msgid "progRule1"
+msgstr "Juegas cada misión en el orden de su lanzamiento, desde el Core Set de 2011."
+
+#. js-lingui-explicit-id
+msgid "progRule2"
+msgstr "Cada producto que alcanzas añade sus cartas de jugador a tu reserva."
+
+#. js-lingui-explicit-id
+msgid "progRule3"
+msgstr "Un mazo con una carta de un producto posterior no se puede jugar."
+
+#. values: number: number, text: string
+#. js-lingui-explicit-id
+msgid "progRuleNumber"
+msgstr "{number}. {text}"
+
+#. js-lingui-explicit-id
+msgid "progSagas"
+msgstr "Con las Expansiones de Saga"
+
+#. js-lingui-explicit-id
+msgid "progSagasDetail"
+msgstr "El Hobbit y El Señor de los Anillos, en sus fechas de lanzamiento"
+
+#. js-lingui-explicit-id
+msgid "progFirstDeck"
+msgstr "Tu primer mazo"
+
+#. js-lingui-explicit-id
+msgid "progFirstDeckGroup"
+msgstr "Primer mazo"
+
+#. js-lingui-explicit-id
+msgid "progBuildOwn"
+msgstr "Crear el mío"
+
+#. js-lingui-explicit-id
+msgid "progBuildOwnDetail"
+msgstr "Con las cartas del Core Set"
+
+#. js-lingui-explicit-id
+msgid "progBegin"
+msgstr "Empezar"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "progBeginLabel"
+msgstr "Empezar {name}"
+
+#. js-lingui-explicit-id
+msgid "progPlayedSome"
+msgstr "Ya he jugado algunas"
+
+#. values: step: string
+#. js-lingui-explicit-id
+msgid "progStartAt"
+msgstr "Empieza en {step}"
+
+#. js-lingui-explicit-id
+msgid "progStartNote"
+msgstr "Los pasos anteriores cuentan como saltados, no como ganados."
+
+#. js-lingui-explicit-id
+msgid "progChangeStart"
+msgstr "Cambiar"
+
+#. js-lingui-explicit-id
+msgid "progPickStart"
+msgstr "Primer paso"
+
+#. js-lingui-explicit-id
+msgid "progPickStartNote"
+msgstr "Elige el paso en el que empiezas."
+
+#. values: step: string, year: string, cards: string
+#. js-lingui-explicit-id
+msgid "progStartRowLabel"
+msgstr "{step}, {year}, {cards}"
+
+#. js-lingui-explicit-id
+msgid "progRoLine"
+msgstr "Una misión cuenta para la progresión cuando la inicias desde esta pantalla."
+
+#. values: product: string, year: string
+#. js-lingui-explicit-id
+msgid "progCurrentStep"
+msgstr "Paso actual · {product} · {year}"
+
+#. values: name: string, year: string
+#. js-lingui-explicit-id
+msgid "progGroupTitle"
+msgstr "{name} · {year}"
+
+#. values: difficulty: string, seats: string
+#. js-lingui-explicit-id
+msgid "progWon"
+msgstr "Ganada · {difficulty} · {seats}"
+
+#. js-lingui-explicit-id
+msgid "progOpenQuest"
+msgstr "Abierta"
+
+#. values: quest: string
+#. js-lingui-explicit-id
+msgid "progOpensAfter"
+msgstr "Se abre después de {quest}"
+
+#. values: place: string
+#. js-lingui-explicit-id
+msgid "progAlsoWonIn"
+msgstr "Ganada también en {place} · No ganada aquí"
+
+#. values: quest: string
+#. js-lingui-explicit-id
+msgid "progPlay"
+msgstr "Jugar {quest}"
+
+#. js-lingui-explicit-id
+msgid "progPlayAgain"
+msgstr "Jugar otra vez"
+
+#. values: quest: string
+#. js-lingui-explicit-id
+msgid "progPlayAgainLabel"
+msgstr "Jugar {quest} otra vez"
+
+#. js-lingui-explicit-id
+msgid "progNewCards"
+msgstr "Cartas nuevas"
+
+#. values: step: string
+#. js-lingui-explicit-id
+msgid "progNewCardsLabel"
+msgstr "Cartas nuevas de {step}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "progCardCount"
+msgstr "{count, plural, one {# carta de jugador nueva} other {# cartas de jugador nuevas}}"
+
+#. js-lingui-explicit-id
+msgid "progNoNewCards"
+msgstr "Sin cartas de jugador nuevas"
+
+#. values: kind: string, cards: string
+#. js-lingui-explicit-id
+msgid "progKindLine"
+msgstr "{kind} · {cards}"
+
+#. js-lingui-explicit-id
+msgid "progKindCore"
+msgstr "Core Set"
+
+#. js-lingui-explicit-id
+msgid "progKindSaga"
+msgstr "Expansión de Saga"
+
+#. js-lingui-explicit-id
+msgid "progKindDeluxe"
+msgstr "Expansión de lujo"
+
+#. js-lingui-explicit-id
+msgid "progKindAdventure"
+msgstr "Pack de Aventura"
+
+#. js-lingui-explicit-id
+msgid "progKindPrint"
+msgstr "Escenario de impresión bajo demanda"
+
+#. js-lingui-explicit-id
+msgid "progOptional"
+msgstr "Opcional"
+
+#. js-lingui-explicit-id
+msgid "progSkip"
+msgstr "Saltar"
+
+#. values: step: string
+#. js-lingui-explicit-id
+msgid "progSkipLabel"
+msgstr "Saltar {step}"
+
+#. js-lingui-explicit-id
+msgid "progReturn"
+msgstr "Volver a este"
+
+#. values: step: string
+#. js-lingui-explicit-id
+msgid "progReturnLabel"
+msgstr "Volver a {step}"
+
+#. js-lingui-explicit-id
+msgid "progSkipped"
+msgstr "Saltado"
+
+#. js-lingui-explicit-id
+msgid "progStepWon"
+msgstr "Ganado"
+
+#. js-lingui-explicit-id
+msgid "progStepLocked"
+msgstr "Bloqueado"
+
+#. js-lingui-explicit-id
+msgid "progStepsLabel"
+msgstr "Pasos"
+
+#. values: name: string, state: string, year: string, line: string
+#. js-lingui-explicit-id
+msgid "progStepSpoken"
+msgstr "{name}, {state}, {year}. {line}"
+
+#. values: quest: string, line: string
+#. js-lingui-explicit-id
+msgid "progQuestWon"
+msgstr "{quest}, ganada. {line}"
+
+#. values: quest: string
+#. js-lingui-explicit-id
+msgid "progQuestOpen"
+msgstr "{quest}, abierta"
+
+#. values: quest: string, line: string
+#. js-lingui-explicit-id
+msgid "progQuestLocked"
+msgstr "{quest}, bloqueada. {line}"
+
+#. js-lingui-explicit-id
+msgid "progDone"
+msgstr "Todos los pasos están ganados."
+
+#. js-lingui-explicit-id
+msgid "progMissing"
+msgstr "Esta progresión no está en este dispositivo."
+
+#. js-lingui-explicit-id
+msgid "progMore"
+msgstr "Más"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "progMoreLabel"
+msgstr "Más para {name}"
+
+#. js-lingui-explicit-id
+msgid "progMenuRename"
+msgstr "Renombrar"
+
+#. js-lingui-explicit-id
+msgid "progMenuDelete"
+msgstr "Eliminar progresión"
+
+#. js-lingui-explicit-id
+msgid "progNameLabel"
+msgstr "Nombre"
+
+#. js-lingui-explicit-id
+msgid "progRenameTitle"
+msgstr "Renombrar progresión"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "progDeleteTitle"
+msgstr "¿Eliminar {name}?"
+
+#. js-lingui-explicit-id
+msgid "progDeleteNote"
+msgstr "Sus mazos y tus partidas registradas se quedan."
+
+#. js-lingui-explicit-id
+msgid "progDeleteConfirm"
+msgstr "Eliminar"
+
+#. js-lingui-explicit-id
+msgid "progDeleteKeep"
+msgstr "Conservarla"
+
+#. js-lingui-explicit-id
+msgid "progClose"
+msgstr "Cerrar"

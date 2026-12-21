@@ -15,9 +15,9 @@ import { useWords } from "../../ui/words";
  * The stop the next tap plays, under the hero words: the scenario's name at 24, Resume as the screen's one primary whether the scenario
  * is on the table or not yet dealt (user request, 2026-11-08: it goes straight to the table, or to the briefing of one not dealt; a 320 pt
  * plate outside a phone), then Full path and Campaign log as words under it. Nothing for a playthrough with no scenario left to play; a
- * scenario coming soon says so over its name and has no Resume.
+ * scenario coming soon says so over its name and has no Resume. `kindNamed` is set while the player also has a progression: Resume's spoken words then say the journey is a campaign.
  */
-export function NextStop({ id, line, onNext, onPath, onLog }: { id: string; line: SaveLine; onNext: () => void; onPath: () => void; onLog: () => void }) {
+export function NextStop({ id, line, kindNamed = false, onNext, onPath, onLog }: { id: string; line: SaveLine; kindNamed?: boolean; onNext: () => void; onPath: () => void; onLog: () => void }) {
   const { s } = useSizeClass();
   const w = useWords();
   const { next } = line;
@@ -26,7 +26,7 @@ export function NextStop({ id, line, onNext, onPath, onLog }: { id: string; line
   const soon = next.kind === "soon";
   // The eyebrow says what a tap does where it is not the plain "next": a scenario coming soon, or an open one that asks to be continued or restarted.
   const eyebrow = soon || (next.kind === "resume" && next.needsChoice === true);
-  const go = soon ? null : <PrimaryButton label={w.actionResume} testID="continue" accessibilityLabel={w.hubResumeLabel({ name: next.node.name, described: describe(line, w) })} onPress={onNext} />;
+  const go = soon ? null : <PrimaryButton label={w.actionResume} testID="continue" accessibilityLabel={kindNamed ? w.progResumeCampaignLabel({ name: next.node.name, described: describe(line, w) }) : w.hubResumeLabel({ name: next.node.name, described: describe(line, w) })} onPress={onNext} />;
   return (
     <View testID={`save-${id}`} style={{ gap: 14 * s }}>
       <View testID="continue-next" accessible accessibilityRole="header" accessibilityLabel={nextSummary(next, w)}>

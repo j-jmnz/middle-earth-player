@@ -15,6 +15,8 @@ import { DatabaseProvider } from "../data/databases";
 import { bindTableSettings, readTableSettings } from "../settings/store";
 import { bindCollection } from "../collection/store";
 import { bindDeckLists } from "../deck/deck-lists-store";
+import { bindProgressions } from "../data/progression-store";
+import { startProgressionCollections } from "../progression/computed";
 import { startFanMade } from "../images/fan-made/session";
 import { startLanguage } from "../images/language/session";
 import { startOfficial } from "../images/official/session";
@@ -201,6 +203,17 @@ export default function RootLayout() {
   useEffect(() => {
     if (!databases) return;
     return bindDeckLists(databases.user, (message) => console.warn(message));
+  }, [databases]);
+
+  // The player's progressions (docs/brief.md, Progression): loaded once, every change written back; each one's pool is computed into the collection store and follows the progressions, the runs and the fan-made switch.
+  useEffect(() => {
+    if (!databases) return;
+    const stopRow = bindProgressions(databases.user, (message) => console.warn(message));
+    const stopPools = startProgressionCollections(databases.user);
+    return () => {
+      stopPools();
+      stopRow();
+    };
   }, [databases]);
 
   // The update check (src/screens/update/check.ts): the stored offer at once, then a request only when one is due, a few seconds after opening.

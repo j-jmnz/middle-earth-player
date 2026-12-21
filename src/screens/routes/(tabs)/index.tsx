@@ -22,6 +22,13 @@ import { HubPage } from "../../campaign/hub-page";
 import { RunMenu, runMenuItems, useRunMenu } from "../../campaign/run-menu";
 import { actWithUndo } from "../../history/put-away";
 import { splitRuns } from "../../campaign/hub-runs";
+import { progressionPaths } from "../../../campaign/progression/paths";
+import { saveWrittenAt } from "../../data/progression-data";
+import { useProgressions } from "../../data/progression-store";
+import { readJourneys, type Journey } from "../../progression/hub";
+import { ProgressionStop } from "../../progression/journey-parts";
+import { bothKinds, journeyLine, journeySpoken, mergeJourneys } from "../../progression/journeys";
+import { scenarioName } from "../../progression/names";
 import { nextStepHref, pathHref } from "../../campaign/scenario-links";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { useWords } from "../../../ui/words";
@@ -37,6 +44,10 @@ export default function CampaignList() {
   const { start: startParam } = useLocalSearchParams<{ start?: string }>();
   const { catalog, user } = useDatabases();
   const [saves, setSaves] = useState<ListedSave[]>([]);
+  // The progressions are journeys beside the campaign saves: where each stands, and when each save was written, read on focus with the saves.
+  const progressions = useProgressions();
+  const [journeys, setJourneys] = useState<Journey[]>([]);
+  const [writtenAt, setWrittenAt] = useState<Record<string, number>>({});
   const folds = useFolds();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const startAt = useRef(0);
@@ -55,10 +66,19 @@ export default function CampaignList() {
   const nameOf = (id: string) => everyCampaign.find((campaign) => campaign.id === id)?.name ?? id;
   // Each save's progress line reads its own campaign.
   const lineOf = (save: ListedSave): SaveLine => saveLine(save, nameOf(save.campaignId), w);
-  const { hero, others } = splitRuns(saves, (save) => lineOf(save).next.kind !== "finished");
-  const faces = deckFaces(catalog, saves.flatMap(partyCodes));
+  // The journey played last is the hero, the others follow in the order they were played; a progression with every step won is no journey. With no progression this is the saves' own order.
+  const entries = mergeJourneys(
+    saves.filter((save) => lineOf(save).next.kind !== "finished"),
+    (save) => writtenAt[save.id] ?? 0,
+    journeys.filter((journey) => journey.standing !== null),
+  );
+  const { hero: heroEntry, others: otherEntries } = splitRuns(entries, () => true);
+  // Each carries its kind over its name only while the player has journeys of both kinds.
+  const kinds = bothKinds(entries);
+  const faces = deckFaces(catalog, [...saves.flatMap(partyCodes), ...journeys.flatMap((journey) => journey.heroes.flat())]);
   // The fellowship as the hero words show it, seat by seat: each hero's painting, name and sphere.
   const fellowshipOf = (save: ListedSave) => partySeats(save).map((seat) => seat.map((code) => heroFace(faces, code)));
+  const journeyHeroes = (journey: Journey) => journey.heroes.map((seat) => seat.map((code) => heroFace(faces, code)));
 
   // Scrolls New playthrough into view once, then spends the param so coming back to Campaigns does not scroll again.
   const scrollToNew = useCallback(() => {
@@ -70,7 +90,10 @@ export default function CampaignList() {
   const refresh = useCallback(() => {
     const listed = listSaves(user);
     setSaves((held) => keepSame(held, listed));
-  }, [user]);
+    // Only a player with a progression pays for reading the runs.
+    setJourneys((held) => keepSame(held, readJourneys(user, progressions)));
+    setWrittenAt((held) => keepSame(held, progressions.length === 0 ? {} : Object.fromEntries(saveWrittenAt(user))));
+  }, [user, progressions]);
 
   useFocusEffect(
     useCallback(() => {
@@ -95,33 +118,100 @@ export default function CampaignList() {
     actWithUndo(`Archived ${name}`, () => archiveSave(user, save.id), () => restoreSave(user, save.id), refresh);
   }
 
+  const hero = heroEntry?.kind === "campaign" ? heroEntry.save : null;
+  const heroJourney = heroEntry?.kind === "progression" ? heroEntry.journey : null;
+  function openReleaseOrder(id: string): void {
+    router.push({ pathname: "/progression/[progressionId]", params: { progressionId: id } });
+  }
+
+  // Resume opens the progression's open game on its table, else the briefing of the quest it is at, which deals from the progression.
+  function resumeProgression(journey: Journey): void {
+    const { open } = journey.games;
+    if (open) {
+      router.push({ pathname: "/standalone/table/[gameId]", params: { gameId: open.id } });
+      return;
+    }
+    const scenarioId = journey.standing?.scenarioId;
+    if (scenarioId) router.push({ pathname: "/standalone/briefing/[scenarioId]", params: { scenarioId, progression: journey.progression.id } });
+  }
+
   const heroLine = hero ? lineOf(hero) : null;
-  const heroBlock = hero && heroLine ? <RunHero title={heroLine.name} seats={fellowshipOf(hero)} testID="continue-campaign" /> : null;
+  const heroStanding = heroJourney?.standing ?? null;
+  const heroQuest = heroStanding ? scenarioName(heroStanding.scenarioId) : null;
+  const campaignScene = heroLine && heroLine.next.kind !== "finished" ? heroLine.next.node.id : null;
+  const heroScene = heroStanding ? heroStanding.scenarioId : campaignScene;
+  const heroBlock = hero && heroLine ? (
+    <RunHero title={heroLine.name} {...(kinds ? { overline: w.progKindCampaign } : {})} seats={fellowshipOf(hero)} testID="continue-campaign" />
+  ) : heroJourney && heroQuest ? (
+    <RunHero title={heroJourney.progression.name} {...(kinds ? { overline: w.progKindProgression } : {})} seats={journeyHeroes(heroJourney)} testID="continue-campaign" />
+  ) : null;
   // Under its words the hero holds the screen's one primary, Resume.
   const heroAction =
     hero && heroLine ? (
       <NextStop
         id={hero.id}
         line={heroLine}
+        kindNamed={kinds}
         onNext={() => router.push(nextStepHref(hero.id, heroLine.next))}
         onPath={() => openPath(hero)}
         onLog={() => router.push({ pathname: "/log/[saveId]", params: { saveId: hero.id } })}
       />
+    ) : heroJourney && heroQuest ? (
+      <ProgressionStop
+        id={heroJourney.progression.id}
+        name={heroJourney.progression.name}
+        quest={heroQuest}
+        kindNamed={kinds}
+        onResume={() => resumeProgression(heroJourney)}
+        onReleaseOrder={() => openReleaseOrder(heroJourney.progression.id)}
+      />
     ) : null;
 
   const othersBlock =
-    others.length > 0 ? (
+    otherEntries.length > 0 ? (
       <OtherRuns testID="other-journeys" title={w.hubOtherJourneys} fold={{ id: "other-journeys", folded: folds.folded("other-journeys", false), onFold: (next) => folds.setFolded("other-journeys", next, false) }}>
-        {others.map((save) => {
+        {otherEntries.map((entry) => {
+          if (entry.kind === "progression") {
+            const { journey } = entry;
+            const standing = journey.standing;
+            const { progression } = journey;
+            if (!standing) return null;
+            const spoken = journeySpoken(progression.name, standing, w);
+            return (
+              <RunRow
+                key={progression.id}
+                testID={`progression-${progression.id}`}
+                title={progression.name}
+                {...(kinds ? { overline: w.progKindProgression } : {})}
+                line={journeyLine(standing, scenarioName(standing.scenarioId), journey.games.last?.seats ?? null, w)}
+                heroes={journeyHeroes(journey)[0] ?? []}
+                accessibilityLabel={kinds ? `${w.progKindProgression}, ${spoken}` : spoken}
+                accessibilityHint={w.progOpensHint}
+                more={{
+                  label: w.runMoreFor({ name: spoken }),
+                  expanded: menu.open?.id === progression.id,
+                  onOpen: (anchor) =>
+                    menu.show({
+                      id: progression.id,
+                      anchor,
+                      items: [{ testID: `progression-${progression.id}-open`, label: w.progReleaseOrder, accessibilityLabel: `${w.progReleaseOrder}, ${spoken}`, onPress: () => openReleaseOrder(progression.id) }],
+                    }),
+                }}
+                onPress={() => openReleaseOrder(progression.id)}
+              />
+            );
+          }
+          const { save } = entry;
           const line = lineOf(save);
           return (
             <RunRow
               key={save.id}
               testID={`save-${save.id}`}
               title={line.name}
+              {...(kinds ? { overline: w.progKindCampaign } : {})}
               line={`${line.seats} · ${nextSummary(line.next, w)}`}
               heroes={fellowshipOf(save)[0] ?? []}
-              accessibilityLabel={describe(line, w)}
+              accessibilityLabel={kinds ? `${w.progKindCampaign}, ${describe(line, w)}` : describe(line, w)}
               accessibilityHint={w.hubOpensCampaign}
               more={{
                 label: w.runMoreFor({ name: describe(line, w) }),
@@ -157,13 +247,29 @@ export default function CampaignList() {
       ))}
     </View>
   ) : null;
+  // The Progression tile leads New playthrough on the Official side: its scene is the first quest's (docs/design-system.md, Progression).
+  const progressionScene = progressionPaths()[0]?.steps[0]?.scenarios[0] ?? null;
+  const progressionTile =
+    source === "Official" && progressionScene ? (
+      <CatalogTile
+        testID="new-progression"
+        sceneId={progressionScene}
+        name={w.progTileName}
+        line={w.progTileLine}
+        tone={palette.muted}
+        accessibilityLabel={w.progTileLabel}
+        posters={posters}
+        onPress={() => router.push("/progression/new")}
+      />
+    ) : null;
   const newBlock =
-    startable.length > 0 || sourceBlock ? (
+    startable.length > 0 || sourceBlock || progressionTile ? (
       <View testID="new-playthrough-tiles">
         {sourceBlock}
-        {startable.length > 0 ? (
+        {startable.length > 0 || progressionTile ? (
           <FoldSection id="new-playthrough" title={w.hubNewPlaythrough} count={startable.length} unit={(count) => w.unitCampaign({ count })} folded={folds.folded("new-playthrough", false)} onFold={(next) => folds.setFolded("new-playthrough", next, false)}>
             <CatalogGrid posters={posters}>
+              {progressionTile}
               {startable.map(({ id, name, data }) => {
                 const words = scenarioWords(data.scenarios.length, w);
                 return (
@@ -179,7 +285,7 @@ export default function CampaignList() {
                     onPress={() => router.push({ pathname: "/campaign/[campaignId]", params: { campaignId: id } })}
                   />
                 );
-            })}
+              })}
             </CatalogGrid>
           </FoldSection>
         ) : null}
@@ -206,7 +312,7 @@ export default function CampaignList() {
       hero={heroBlock}
       heroAction={heroAction}
       heroTestID="current-playthrough"
-      sceneId={heroLine?.next.kind === "finished" || !heroLine ? null : heroLine.next.node.id}
+      sceneId={heroScene}
       others={othersBlock}
       catalog={newBlock}
       coming={coming}

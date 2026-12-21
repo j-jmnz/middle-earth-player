@@ -75,6 +75,7 @@ const NONE: ReadonlySet<string> = new Set();
 export function CardPoolBody({
   adding,
   startType = null,
+  startPack = null,
   typeRequest = null,
   onPreview,
   onOpen,
@@ -85,6 +86,8 @@ export function CardPoolBody({
 }: {
   adding: boolean;
   startType?: string | null;
+  // Opens the pool on one pack (a step's New cards): with My collection off, so a pack the collection does not hold still shows.
+  startPack?: string | null;
   typeRequest?: PoolTypeRequest | null;
   onPreview: (code: string, name: string, source: PictureSource | null) => void;
   // A tap on a card; the card screen is pushed without it. The Cards hub on a tablet in landscape fills its detail pane instead.
@@ -148,7 +151,7 @@ export function CardPoolBody({
   const [search, setSearch] = useState("");
   // The field shows each keystroke at once; the list catches up when React has time, so typing never waits on the grid.
   const query = useDeferredValue(search);
-  const [applied, setApplied] = useState<PoolFilter>(() => ({ ...emptyPoolFilter, source: start, typeCode: startType }));
+  const [applied, setApplied] = useState<PoolFilter>(() => ({ ...emptyPoolFilter, source: start, typeCode: startType, ...(startPack ? { pack: { kind: "pack" as const, code: startPack }, owned: false } : {}) }));
   // The pool opens on Both once a fan-made set is on; the source follows a set switched on or off in the Collection while the player has left it where it opened.
   const [seenStart, setSeenStart] = useState(start);
   if (start !== seenStart) {
