@@ -422,6 +422,8 @@ export const pickSchema = z.strictObject({
   highestWillpower: z.literal(true).optional(),
   // Of the cards that match, only those with the highest current Defense, as the table shows it ("Exhaust the ready character with the highest Defense", 506081:A:1); every one of them when tied, and then the chooser decides. Read by src/rules/interpret/pick.ts.
   highestDefense: z.literal(true).optional(),
+  // The mirror family's filter (src/rules/families/alep-standalone/mirror/pick.ts): only a card the running effect's DiscardEncounterTop discarded ("a different treachery discarded in this way", 506074:A:2).
+  discardedHere: z.literal(true).optional(),
   // Of the cards that match, only those with the highest current engagement cost ("The enemy in the staging area with the highest engagement cost", 50926:A:2); every one of them when tied, and then the chooser decides.
   highestEngagementCost: z.literal(true).optional(),
   // Of the cards that match, only those with the highest Toughness, printed and gained ("the highest toughness enemy in the staging area", 906605:A:2); every one of them when tied, and then the chooser decides. Read by src/rules/interpret/pick.ts.

@@ -158,3 +158,14 @@ describe("506073:A:1 Oatbarton Gate", () => {
     expect(consideredEngagedSeats(after.state, enemy, [0])).toEqual([0]);
   });
 });
+
+describe("506074:A:2 The Hill", () => {
+  it("discards as many cards from the encounter deck as the Ring Stays in the Shire holds Threat tokens", () => {
+    const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Travel", staging: ["506069"], deck: ["treachery", "treachery", "f0", "f3"] });
+    const shire = idOf(table.state, "506069");
+    const state = { ...table.state, modifiers: [...table.state.modifiers, { instanceId: shire, sourceId: shire, stat: "threat" as const, amount: 2, until: "endOfGame" as const }] };
+    const after = resolveRecords(state, table.ctx, "506074", "travel");
+    expect(Object.values(after.state.cards).filter((card) => card.code === "treachery" && card.zone === "encounterDiscard")).toHaveLength(2);
+    expect(after.state.encounterDeck).toHaveLength(2);
+  });
+});

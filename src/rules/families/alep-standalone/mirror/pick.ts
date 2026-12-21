@@ -5,10 +5,13 @@ import { printedOf } from "../../../core/printed.ts";
 import type { ScenarioState } from "../../../core/state.ts";
 import { flagged } from "../../../core/state.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
+import { effectData } from "../../encounter/moves.ts";
 
 /** False takes the card out of the pick; a pick that names none of the filters is left to the core. */
 export function mirrorPick(state: ScenarioState, id: string, spec: PickSpec, ctx: ReduceContext): boolean {
-  if (spec.zeroAttackOrDefense == null && spec.printedMaxWillpower == null && spec.deserter == null) return true;
+  if (spec.zeroAttackOrDefense == null && spec.printedMaxWillpower == null && spec.deserter == null && spec.discardedHere == null) return true;
+  // "Each player chooses a different treachery discarded in this way" (506074:A:2): only a card the running effect discarded from the top of the encounter deck (the cards it looked at).
+  if (spec.discardedHere === true && !(effectData(state)?.looked ?? []).includes(id)) return false;
   const printed = printedOf(ctx.cards, state.cards[id]?.code ?? "");
   if (spec.zeroAttackOrDefense === true && printed.attack !== 0 && printed.defense !== 0) return false;
   if (spec.printedMaxWillpower != null && (printed.willpower ?? Infinity) > spec.printedMaxWillpower) return false;

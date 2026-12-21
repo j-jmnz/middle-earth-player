@@ -108,8 +108,20 @@ export const SHIRE_RECORDS: readonly Effect[] = [
     timing: "shadow",
     instructions: [{ verb: "Pick", pick: SHIRE }, { verb: "PlaceAttributeToken", stat: "threat", target: "picked", amount: 1, when: ACTIVE }, { verb: "PlaceAttributeToken", stat: "threat", target: "picked", amount: 3, when: NO_ACTIVE }],
   },
-  // 506074 The Hill. A:1 From round 5 the next player with an opportunity to travel must travel here, if able. A:2 Travel stays open.
+  // 506074 The Hill. A:1 From round 5 the next player with an opportunity to travel must travel here, if able. A:2 Travel: shuffle the encounter discard pile into the encounter deck and discard the top X cards, X the Threat tokens on The Ring Stays in the Shire; each player chooses a different treachery discarded in this way and reveals it.
   { id: "506074:constant:1", cardCode: "506074", lines: ["506074:A:1"], timing: "constant", condition: { kind: "any", conditions: [{ kind: "round", is: 5 }, { kind: "round", is: 6 }] }, instructions: [{ verb: "Restrict", what: "travelOnly" }] },
+  {
+    id: "506074:travel:1",
+    cardCode: "506074",
+    lines: ["506074:A:2"],
+    timing: "travel",
+    instructions: [
+      { verb: "ShuffleEncounterDiscard" },
+      { verb: "Pick", pick: SHIRE },
+      { verb: "DiscardEncounterTop", count: { stat: "threat", of: "picked" } },
+      { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "Pick", pick: { type: "treachery", control: "any", from: "encounterDiscard", discardedHere: true, different: true } }, { verb: "RevealCard" }] },
+    ],
+  },
   // 506075 Green Hill Country. A:1 Travel: Retreat 5; you may exhaust any number of characters to reduce this retreat value by their combined Defense. A:2 Shadow: Either the Ring-lord player exhausts The One Ring, or the attacking enemy gets +3 Attack.
   {
     id: "506075:travel:1",
