@@ -19,4 +19,8 @@ export const GENERATED_EFFECTS: readonly Effect[] = [
   {"id":"505018:constant:1","cardCode":"505018","lines":["505018:A:1"],"timing":"constant","instructions":[{"verb":"AttachesTo","host":{"kind":"hero"}}]},
   {"id":"505044:triggered:1","cardCode":"505044","lines":["505044:A:4"],"timing":"triggered","trigger":"leftPlay","subject":"self","instructions":[{"verb":"LoseGame"}]},
   {"id":"506064:constant:1","cardCode":"506064","lines":["506064:A:1"],"timing":"constant","instructions":[{"verb":"AttachesTo","host":{"kind":"hero"}}]},
+  {"id":"506083:shadow:1","cardCode":"506083","lines":["506083:A:2"],"timing":"shadow","instructions":[{"verb":"ModifyStat","stat":"attack","amount":1,"until":"endOfAttack","target":"attacker"}]},
+  {"id":"506084:shadow:1","cardCode":"506084","lines":["506084:A:2"],"timing":"shadow","instructions":[{"verb":"ModifyStat","stat":"attack","amount":1,"until":"endOfAttack","target":"attacker"}]},
+  {"id":"506085:shadow:1","cardCode":"506085","lines":["506085:A:2"],"timing":"shadow","instructions":[{"verb":"ModifyStat","stat":"attack","amount":1,"until":"endOfAttack","target":"attacker"}]},
+  {"id":"506086:shadow:1","cardCode":"506086","lines":["506086:A:2"],"timing":"shadow","instructions":[{"verb":"ModifyStat","stat":"attack","amount":1,"until":"endOfAttack","target":"attacker"}]},
 ];
