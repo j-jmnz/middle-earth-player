@@ -37,7 +37,9 @@ const byCode = new Map(cards.map((card) => [card.code, card]));
 // 141044's Resolution attaches) included. Scenarios 1 to 3 are. Scenarios 4 to 6 are built (data/scenarios, with their
 // campaign cards) and not yet playable: phases 14 to 16 write their records. The campaign cards' Setup and Resolution
 // lines are owned for all six, which is the 8d exit. The list is src/campaign/playable.ts, which also gates standalone play.
-const PENDING_LINES: Readonly<Record<string, string>> = {};
+// The lines of the three Wave objectives of The Mirror of Galadriel that name The Shire's Reckoning: the scenario never offers them (mirror/setup.ts, UNOFFERED), so no record is written until that box is built.
+const SHIRES_RECKONING = "The Mirror of Galadriel never offers this Wave objective: its encounter set is from The Shire's Reckoning, which data/cards does not hold (mirror/setup.ts, UNOFFERED)";
+const PENDING_LINES: Readonly<Record<string, string>> = Object.fromEntries(["505031:A:1", "505031:B:1", "505041:A:1", "505041:B:1", "505042:A:1", "505042:B:1", "505042:B:2"].map((id) => [id, SHIRES_RECKONING]));
 const campaignCards = new Set(Object.values(campaign.campaignCards));
 // The player's requests (scripts/data/printed/scope.ts: The Shirefolk and the four core-set Learn to Play decks) are held to the
 // same rule as the starter cards: every printed line owned.
