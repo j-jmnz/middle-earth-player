@@ -260,6 +260,8 @@ type DeckSummary = {
   testID: string;
   // The Decks tab's star (deck/favourite.tsx): on the cover's paintings, at the end of a row. Left out in the briefing's picker.
   favourite?: { on: boolean; onToggle: () => void };
+  // "Threat 29" at a row's end (the briefing's picker in a large window). The cover leaves it out.
+  threat?: string | null;
   // The row of actions under the deck while the list is managed, or Open in Decks in the briefing.
   children?: ReactNode;
   // Set in the briefing's picker: the deck is a radio, accent-edged with the word Selected when picked, dimmed when it
@@ -416,7 +418,7 @@ export function Readiness({ testID, status, lines = 1 }: { testID: string; statu
 export function DeckRow(props: DeckSummary) {
   const palette = usePalette();
   const t = useTableTokens();
-  const { name, heroes, short, status, note, testID, children, selected, disabled, favourite } = props;
+  const { name, heroes, short, status, note, testID, children, selected, disabled, favourite, threat } = props;
   return (
     <View className="mb-1.5 overflow-hidden rounded-item" style={selected ? { boxShadow: selectedRingOf(t) } : undefined}>
       <View>
@@ -431,6 +433,7 @@ export function DeckRow(props: DeckSummary) {
                 </Text>
                 <StatusLine testID={testID} short={short} status={status} note={note} />
               </View>
+              {threat ? <Text className="text-label text-muted">{threat}</Text> : null}
               {favourite ? null : selected === undefined ? <Chevron direction="right" color={palette.faint} size={8} /> : <SelectedMark selected={selected} />}
             </View>
           )}

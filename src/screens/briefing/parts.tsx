@@ -13,6 +13,8 @@ import { GroundedScene } from "../art/art";
 import { dealSentence, problemWords } from "./words";
 import { StartingResourcesSwitch } from "./starting-resources-switch";
 import { CampaignSetupCards, type CampaignSetupCardsProps } from "./campaign-cards";
+import { ChoiceLine } from "./choice-line";
+import { DealLayout } from "./deal-layout";
 import { ScenarioCards } from "./scenario-cards";
 import { groupDataOf } from "../groups/cache";
 import { setKeyFor } from "../groups/scenario-sets";
@@ -338,16 +340,33 @@ export function DifficultyPicker({
   onStartingResources?: (next: StartingResources) => void;
 }) {
   const w = useWords();
+  const { size } = useSizeClass();
+  const wide = size !== "compact";
   const options = nightmare ? DIFFICULTIES : DIFFICULTIES.filter((option) => option !== "Nightmare");
+  const count = <Chip label={w.difficultyEncounterCards({ count: facts.deckSize })} />;
+  const picker = <Segmented options={options} value={difficulty} onChange={onDifficulty} testIDPrefix="difficulty" stretch={!wide} icons={DIFFICULTY_ICONS} words={difficultyWords(w)} accessibilityLabel={w.difficultyTitle} />;
+  const resources = startingResources !== undefined && onStartingResources ? <StartingResourcesSwitch difficulty={difficulty} choices={startingResourceChoices(difficulty)} value={startingResources} onChange={onStartingResources} /> : null;
+  // What the difficulty changes, for a first game (ltp.easy-mode, easy-mode.easy-mode).
+  const note = (
+    <Label testID="briefing-difficulty-note" tone="muted" className={wide ? "" : "mt-2"}>
+      {difficultyNote(difficulty, w, startingResources)}
+    </Label>
+  );
+  // Outside compact the title, the switch and the note are one line, and the starting resources a line under it.
+  if (wide) {
+    return (
+      <>
+        <ChoiceLine title={<Section title={w.difficultyTitle} />} control={picker} help={note} aside={count} />
+        {resources}
+      </>
+    );
+  }
   return (
     <>
-      <Section title={w.difficultyTitle} className="mt-4" right={<Chip label={w.difficultyEncounterCards({ count: facts.deckSize })} />} />
-      <Segmented options={options} value={difficulty} onChange={onDifficulty} testIDPrefix="difficulty" stretch icons={DIFFICULTY_ICONS} words={difficultyWords(w)} accessibilityLabel={w.difficultyTitle} />
-      {startingResources !== undefined && onStartingResources ? <StartingResourcesSwitch difficulty={difficulty} choices={startingResourceChoices(difficulty)} value={startingResources} onChange={onStartingResources} /> : null}
-      {/* What the difficulty changes, for a first game (ltp.easy-mode, easy-mode.easy-mode). */}
-      <Label testID="briefing-difficulty-note" tone="muted" className="mt-2">
-        {difficultyNote(difficulty, w, startingResources)}
-      </Label>
+      <Section title={w.difficultyTitle} className="mt-4" right={count} />
+      {picker}
+      {resources}
+      {note}
     </>
   );
 }
@@ -416,8 +435,11 @@ export function DealBar({
 }) {
   const w = useWords();
   const note = waiting ?? dealSentence(dropsOpen, w);
-  return (
-    <View className="gap-2">
+  const { size } = useSizeClass();
+  // Beside the button the lines start at their own edge; stacked over it they are centred.
+  const noteClass = size === "expanded" ? "" : "text-center";
+  const notes = (
+    <>
       {problems.map((problem, index) => (
         <Label key={`${index}-${problem.message}`} tone="danger" testID={`briefing-error-${index}`}>
           {problemWords(problem, w)}
@@ -430,11 +452,11 @@ export function DealBar({
       ) : null}
       {children}
       {note ? (
-        <Label tone="muted" testID="briefing-deal-note" className="text-center">
+        <Label tone="muted" testID="briefing-deal-note" className={noteClass}>
           {note}
         </Label>
       ) : null}
-      <PrimaryButton label={w.dealButton} testID="deal" disabled={!dealable} onPress={onDeal} />
-    </View>
+    </>
   );
+  return <DealLayout notes={notes} action={<PrimaryButton label={w.dealButton} testID="deal" disabled={!dealable} onPress={onDeal} />} />;
 }

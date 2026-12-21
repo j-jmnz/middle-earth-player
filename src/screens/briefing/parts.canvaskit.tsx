@@ -6,6 +6,7 @@ import { useEffect, type ComponentProps } from "react";
 
 import { webAppBuild } from "../nav/webapp";
 import { Label } from "../kit/chrome";
+import { useSizeClass } from "../../ui/use-size-class";
 import { requestCampaignStart, requestScenario } from "../images/web/controller";
 import { useOfflineLine } from "../images/web/hooks";
 import { SetupPictures } from "../images/web/setup-pictures";
@@ -19,6 +20,7 @@ type Props = ComponentProps<typeof PhoneBriefingScreen>;
 
 function PicturedBriefingScreen(props: Props) {
   const { scenarioId, campaignSetup } = props;
+  const { size } = useSizeClass();
   const setupId = campaignSetup?.id ?? null;
   const setupScenarios = campaignSetup?.scenarios;
   // Queued once the screen is open; asking again for what is queued or kept costs nothing, so the effect may run again.
@@ -29,7 +31,7 @@ function PicturedBriefingScreen(props: Props) {
   const line = useOfflineLine(setupId ? null : scenarioId);
   const bar = props.bar != null && line ? (
     <>
-      <Label tone="muted" testID="briefing-offline-line" className="mb-2 text-center">
+      <Label tone="muted" testID="briefing-offline-line" className={size === "expanded" ? "mb-2" : "mb-2 text-center"}>
         {line}
       </Label>
       {props.bar}

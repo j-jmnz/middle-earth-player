@@ -8,6 +8,8 @@ import { FELLOWSHIP_ID } from "../../../campaign/save";
 import { RETURN_OF_THE_KING_CAMPAIGN } from "../../../campaign/saga";
 import type { ModeCard } from "../../../campaign/xp";
 import { BriefingScreen, CampaignBanner, ModePicker } from "../../briefing/parts";
+import { ChoiceLine } from "../../briefing/choice-line";
+import { DealLayout } from "../../briefing/deal-layout";
 import { campaignListQueries } from "../../campaign/list";
 import { campaignOf } from "../../data/campaign-data";
 import { createSave } from "../../data/campaign-store";
@@ -22,10 +24,13 @@ import { SEAT_WORDS, seatCountOf, seatLabel, seatWord } from "../../data/seats";
 import { fanMadeShown } from "../../data/fan-made";
 import { Text } from "../../../ui/text";
 import { useWords } from "../../../ui/words";
+import { useSizeClass } from "../../../ui/use-size-class";
 
 export default function CampaignSetup() {
   const router = useRouter();
   const w = useWords();
+  const { size } = useSizeClass();
+  const wide = size !== "compact";
   const campaignId = routeCode(useLocalSearchParams<{ campaignId: string }>().campaignId);
   const { catalog, user } = useDatabases();
   const [seats, setSeats] = useState<1 | 2>(1);
@@ -73,6 +78,22 @@ export default function CampaignSetup() {
     router.replace(pathHref(save.id));
   }
 
+  const players = continued ? (
+    <Text testID="continue-seats" className="text-body text-muted">{w.setupContinueSeats({ seats: seatLabel(continued.seatCount, w) })}</Text>
+  ) : (
+    <Segmented
+      options={SEAT_WORDS}
+      value={seatWord(seats)}
+      onChange={(next) => setSeats(seatCountOf(next))}
+      testIDPrefix="seats"
+      testIDs={{ "True solo": seatId(1), "Two-handed": seatId(2) }}
+      words={{ "True solo": w.seatSolo, "Two-handed": w.seatTwo }}
+      labels={{ "True solo": w.setupSeatLabel({ seats: w.seatSolo, name }), "Two-handed": w.setupSeatLabel({ seats: w.seatTwo, name }) }}
+      accessibilityLabel={w.setupPlayersLabel({ name })}
+      stretch={!wide}
+    />
+  );
+
   return (
     <BriefingScreen
       {...frame}
@@ -80,12 +101,14 @@ export default function CampaignSetup() {
       campaignSetup={{ id, scenarios: data.scenarios, campaignCards: data.campaignCards }}
       banner={<CampaignBanner eyebrow={w.setupEyebrow({ scenarios: words })} name={name} />}
       bar={
-        <View className="gap-2">
-          <Label tone="muted" className="text-center">
-            {w.setupLock}
-          </Label>
-          <PrimaryButton label={w.setupStart} accessibilityLabel={w.setupStartLabel({ name, scenarios: words, seats: seatLabel(seatsNow, w) })} testID={fellowship ? "start-fellowship" : `start-${id}`} onPress={start} />
-        </View>
+        <DealLayout
+          notes={
+            <Label tone="muted" className={size === "expanded" ? "" : "text-center"}>
+              {w.setupLock}
+            </Label>
+          }
+          action={<PrimaryButton label={w.setupStart} accessibilityLabel={w.setupStartLabel({ name, scenarios: words, seats: seatLabel(seatsNow, w) })} testID={fellowship ? "start-fellowship" : `start-${id}`} onPress={start} />}
+        />
       }
     >
       {continues.length > 0 ? (
@@ -117,21 +140,13 @@ export default function CampaignSetup() {
           </View>
         </View>
       ) : null}
-      <Section title={w.setupPlayers} className="mt-4" />
-      {continued ? (
-        <Text testID="continue-seats" className="text-body text-muted">{w.setupContinueSeats({ seats: seatLabel(continued.seatCount, w) })}</Text>
+      {wide ? (
+        <ChoiceLine title={<Section title={w.setupPlayers} />} control={players} />
       ) : (
-        <Segmented
-          options={SEAT_WORDS}
-          value={seatWord(seats)}
-          onChange={(next) => setSeats(seatCountOf(next))}
-          testIDPrefix="seats"
-          testIDs={{ "True solo": seatId(1), "Two-handed": seatId(2) }}
-          words={{ "True solo": w.seatSolo, "Two-handed": w.seatTwo }}
-          labels={{ "True solo": w.setupSeatLabel({ seats: w.seatSolo, name }), "Two-handed": w.setupSeatLabel({ seats: w.seatTwo, name }) }}
-          accessibilityLabel={w.setupPlayersLabel({ name })}
-          stretch
-        />
+        <>
+          <Section title={w.setupPlayers} className="mt-4" />
+          {players}
+        </>
       )}
       {hasXp ? <ModePicker mode={mode} onMode={setMode} testIDPrefix={`mode-${id}`} campaignName={name} setup /> : null}
       {carry.length > 0 ? (

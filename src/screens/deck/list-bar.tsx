@@ -5,7 +5,7 @@ import { SearchField, Segmented, SphereMark, ToggleChip, markedSphere } from "..
 import { FilterButton } from "../pool/sheet-parts";
 import { DeckFilterSheet } from "./filter-sheet";
 import { StarGlyph } from "./favourite";
-import { deckFilterCount, deckListFiltered, setDeckListView, useDeckListView, type DeckListFilter, type DeckListSource, type DeckListStatus } from "./list";
+import { deckFilterCount, deckListFiltered, setDeckListView, useDeckListView, type DeckListFilter, type DeckListSource, type DeckListStatus, type DeckListView } from "./list";
 import { Text } from "../../ui/text";
 import { sphereLabel } from "../kit/sphere-mark";
 import { useWords, type Words } from "../../ui/words";
@@ -44,6 +44,8 @@ export function DeckListBar({
   total,
   fanMade,
   testIDPrefix = "decks",
+  wrap,
+  defaultView,
 }: {
   filter: DeckListFilter;
   onFilter: (next: DeckListFilter) => void;
@@ -57,11 +59,50 @@ export function DeckListBar({
   // A deck in the list holds a fan-made card (deckListHasFanMade): the chips Official only and With fan-made follow the sphere chips, so none of the others moves.
   fanMade: boolean;
   testIDPrefix?: string;
+  // The filter chips on as many lines as they need, not one row that scrolls sideways.
+  wrap?: boolean;
+  // The view shown until the player picks one.
+  defaultView?: DeckListView;
 }) {
-  const view = useDeckListView();
+  const view = useDeckListView(defaultView);
   const s = useUiScale();
   const w = useWords();
   const [open, setOpen] = useState(false);
+  const chips = (
+    <>
+      <FilterChip testID={`${testIDPrefix}-favourites`} label={w.dlFavourites} star selected={filter.favourites} onPress={() => onFilter({ ...filter, favourites: !filter.favourites })} />
+      {statuses(w).map((status) => (
+        <FilterChip
+          key={status.key}
+          testID={`${testIDPrefix}-status-${status.key}`}
+          label={status.label}
+          selected={filter.status === status.key}
+          onPress={() => onFilter({ ...filter, status: status.key })}
+        />
+      ))}
+      {spheres.map((sphere) => (
+        <FilterChip
+          key={sphere.code}
+          testID={`${testIDPrefix}-sphere-${sphere.code}`}
+          label={sphereLabel(sphere.name, w)}
+          sphere={sphere.code}
+          selected={filter.sphere === sphere.code}
+          onPress={() => onFilter({ ...filter, sphere: filter.sphere === sphere.code ? null : sphere.code })}
+        />
+      ))}
+      {fanMade
+        ? sources(w).map((source) => (
+            <FilterChip
+              key={source.key}
+              testID={`${testIDPrefix}-source-${source.key}`}
+              label={source.label}
+              selected={filter.source === source.key}
+              onPress={() => onFilter({ ...filter, source: filter.source === source.key ? "any" : source.key })}
+            />
+          ))
+        : null}
+    </>
+  );
   return (
     <View className="mt-2">
       <View className="flex-row flex-wrap items-center gap-2">
@@ -69,39 +110,13 @@ export function DeckListBar({
         <FilterButton testID={`${testIDPrefix}-filter`} count={deckFilterCount(filter)} onPress={() => setOpen(true)} />
         <Segmented options={VIEWS} value={view} onChange={setDeckListView} testIDPrefix={`${testIDPrefix}-view`} accessibilityLabel={w.a11yDeckView} words={{ Cards: w.dlViewCards, List: w.dlViewList }} />
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" className="-mx-6 mt-2 grow-0" contentContainerClassName="gap-1.5 px-6">
-        <FilterChip testID={`${testIDPrefix}-favourites`} label={w.dlFavourites} star selected={filter.favourites} onPress={() => onFilter({ ...filter, favourites: !filter.favourites })} />
-        {statuses(w).map((status) => (
-          <FilterChip
-            key={status.key}
-            testID={`${testIDPrefix}-status-${status.key}`}
-            label={status.label}
-            selected={filter.status === status.key}
-            onPress={() => onFilter({ ...filter, status: status.key })}
-          />
-        ))}
-        {spheres.map((sphere) => (
-          <FilterChip
-            key={sphere.code}
-            testID={`${testIDPrefix}-sphere-${sphere.code}`}
-            label={sphereLabel(sphere.name, w)}
-            sphere={sphere.code}
-            selected={filter.sphere === sphere.code}
-            onPress={() => onFilter({ ...filter, sphere: filter.sphere === sphere.code ? null : sphere.code })}
-          />
-        ))}
-        {fanMade
-          ? sources(w).map((source) => (
-              <FilterChip
-                key={source.key}
-                testID={`${testIDPrefix}-source-${source.key}`}
-                label={source.label}
-                selected={filter.source === source.key}
-                onPress={() => onFilter({ ...filter, source: filter.source === source.key ? "any" : source.key })}
-              />
-            ))
-          : null}
-      </ScrollView>
+      {wrap ? (
+        <View className="mt-2 flex-row flex-wrap gap-1.5">{chips}</View>
+      ) : (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" className="-mx-6 mt-2 grow-0" contentContainerClassName="gap-1.5 px-6">
+          {chips}
+        </ScrollView>
+      )}
       <DeckFilterSheet open={open} filter={filter} threats={threats} traits={traits} onFilter={onFilter} onDismiss={() => setOpen(false)} testIDPrefix={testIDPrefix} />
       {deckListFiltered(filter) ? <Text testID={`${testIDPrefix}-count`} className="mt-2 text-label text-muted">{w.dlShownOf({ shown, total })}</Text> : null}
     </View>

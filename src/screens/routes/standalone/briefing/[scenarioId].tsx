@@ -13,6 +13,7 @@ import { isNightmarePlayable } from "../../../../campaign/playable";
 import { loadWorld } from "../../../../campaign/world";
 import type { Difficulty } from "../../../../catalog/scenario-data";
 import { EFFECTS } from "../../../../effects";
+import { ChoiceLine } from "../../../briefing/choice-line";
 import { BriefingScreen, DealBar, DifficultyPicker, EncounterDetails, expand, ScenarioBanner } from "../../../briefing/parts";
 import { useBriefingDecks } from "../../../briefing/briefing-decks";
 import { SeatPicker } from "../../../briefing/seat-picker";
@@ -20,6 +21,7 @@ import { seatMinimum, useCasualDecks } from "../../../deck/minimum";
 import { useStartingResources } from "../../../briefing/starting-resources";
 import { bookletOf, campaignOfScenario, scenarioOf } from "../../../data/campaign-data";
 import { wordsNow, useWords, type Words } from "../../../../ui/words";
+import { useSizeClass } from "../../../../ui/use-size-class";
 import { BodyText, Chip, Section, Segmented } from "../../../kit/chrome";
 import { useDatabases } from "../../../data/databases";
 import { fanMadeShown } from "../../../data/fan-made";
@@ -45,6 +47,7 @@ const NO_LOGS: readonly MirrorLogs[] = [];
 export default function StandaloneBriefing() {
   const router = useRouter();
   const w = useWords();
+  const wide = useSizeClass().size !== "compact";
   const params = useLocalSearchParams<{ scenarioId: string; from?: string; table?: string }>();
   const scenarioId = routeCode(params.scenarioId);
   const fromId = routeCode(params.from);
@@ -174,6 +177,24 @@ export default function StandaloneBriefing() {
     }
   }
 
+  const beta = live ? <Chip testID="online-beta" label={w.onBetaOnline} tone="accent" /> : undefined;
+  const players = live ? (
+    <Segmented
+      options={[...SEAT_WORDS, w.onOnlineWord]}
+      value={online ? w.onOnlineWord : seatWord(chosenSeats)}
+      onChange={(next) => {
+        setOnline(next === w.onOnlineWord);
+        if (next !== w.onOnlineWord) setSeatCount(seatCountOf(next as (typeof SEAT_WORDS)[number]));
+      }}
+      testIDPrefix="seats"
+      stretch={!wide}
+      words={seatWords(w)}
+      accessibilityLabel={w.briefingHowYouPlay}
+    />
+  ) : (
+    <Segmented options={SEAT_WORDS} value={seatWord(seatCount)} onChange={(next) => setSeatCount(seatCountOf(next))} testIDPrefix="seats" stretch={!wide} words={seatWords(w)} accessibilityLabel={w.briefingPlayersLabel} />
+  );
+
   return (
     <BriefingScreen
       {...frame}
@@ -189,26 +210,15 @@ export default function StandaloneBriefing() {
       }
       aside={<EncounterDetails facts={facts} codes={codes} />}
     >
-      <Section title={w.briefingPlayers} className="mt-4" right={live ? <Chip testID="online-beta" label={w.onBetaOnline} tone="accent" /> : undefined} />
-      {live ? (
-        <>
-          <Segmented
-            options={[...SEAT_WORDS, w.onOnlineWord]}
-            value={online ? w.onOnlineWord : seatWord(chosenSeats)}
-            onChange={(next) => {
-              setOnline(next === w.onOnlineWord);
-              if (next !== w.onOnlineWord) setSeatCount(seatCountOf(next as (typeof SEAT_WORDS)[number]));
-            }}
-            testIDPrefix="seats"
-            stretch
-            words={seatWords(w)}
-            accessibilityLabel={w.briefingHowYouPlay}
-          />
-          <OnlineReturn scenarioId={world.scenario.id} restore={restoreOnline} />
-        </>
+      {wide ? (
+        <ChoiceLine title={<Section title={w.briefingPlayers} />} control={players} aside={beta} />
       ) : (
-        <Segmented options={SEAT_WORDS} value={seatWord(seatCount)} onChange={(next) => setSeatCount(seatCountOf(next))} testIDPrefix="seats" stretch words={seatWords(w)} accessibilityLabel={w.briefingPlayersLabel} />
+        <>
+          <Section title={w.briefingPlayers} className="mt-4" right={beta} />
+          {players}
+        </>
       )}
+      {live ? <OnlineReturn scenarioId={world.scenario.id} restore={restoreOnline} /> : null}
       <DifficultyPicker facts={facts} difficulty={difficulty} onDifficulty={changeDifficulty} nightmare={isNightmarePlayable(world.scenario.id)} startingResources={resources.shown} onStartingResources={resources.pick} />
       {seats.map((seat, index) => (
         <SeatPicker

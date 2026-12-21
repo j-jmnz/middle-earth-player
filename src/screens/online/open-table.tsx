@@ -12,6 +12,7 @@ import type { Difficulty, StartingResources } from "../../catalog/scenario-data"
 import { useDatabases } from "../data/databases";
 import { BodyText, Label, PrimaryButton, SecondaryButton, Section, Segmented, SettingSwitch } from "../kit/chrome";
 import { problemWords } from "../briefing/words";
+import { DealLayout } from "../briefing/deal-layout";
 import { keptChoices, readChoices, type BriefingChoices } from "./choices";
 import { startHosting, type Hosting } from "./host-run";
 import { standingOf } from "./open-run";
@@ -22,6 +23,7 @@ import { finishBriefingReturn } from "./return";
 import { blockedWords } from "./words";
 import { worldForCatalog } from "./world-for";
 import { useWords, wordsNow } from "../../ui/words";
+import { useSizeClass } from "../../ui/use-size-class";
 
 /** A random text for the session: a message id is never the same as one an earlier session of this seat sent. */
 export const nonceOf = (bytes: Uint8Array): string => [...bytes].map((byte) => byte.toString(36)).join("");
@@ -92,6 +94,7 @@ type BarProps = {
 /** The Open table bar: the briefing's problems in danger, the line about what comes next, and Open table. While the table opens, the line says so and Cancel stops it. */
 export function OnlineBar({ scenarioId, world, difficulty, startingResources, seat, ringBearer, options, problems, dealable }: BarProps) {
   const w = useWords();
+  const { size } = useSizeClass();
   const router = useRouter();
   const { user, catalog } = useDatabases();
   const { io } = useOnlineAccount();
@@ -125,8 +128,8 @@ export function OnlineBar({ scenarioId, world, difficulty, startingResources, se
     setSaid(blockedWords(done.reason));
   }
 
-  return (
-    <View className="gap-2">
+  const notes = (
+    <>
       {problems.map((problem, index) => {
         const hint = problem.rule === w.onNoDeckRule && !tried;
         return (
@@ -140,10 +143,13 @@ export function OnlineBar({ scenarioId, world, difficulty, startingResources, se
           {said}
         </Label>
       ) : null}
-      <Label tone="muted" testID="online-open-note" className="text-center">
+      <Label tone="muted" testID="online-open-note" className={size === "expanded" ? "" : "text-center"}>
         {opening ? w.onOpeningLine : options.isPublic ? w.onOpenPublicNote : w.onOpenNote}
       </Label>
-      {opening ? <SecondaryButton testID="online-open-cancel" label={w.onCancelOpen} tone="bone" onPress={() => opening.cancel()} /> : <PrimaryButton testID="online-open" label={w.onOpenTable} onPress={() => void open()} />}
+    </>
+  );
+  const sheets = (
+    <>
       <SignInSheet
         visible={sheet === "sign-in"}
         onClose={() => setSheet(null)}
@@ -163,7 +169,8 @@ export function OnlineBar({ scenarioId, world, difficulty, startingResources, se
           void open();
         }}
       />
-    </View>
+    </>
   );
+  return <DealLayout notes={notes} action={opening ? <SecondaryButton testID="online-open-cancel" label={w.onCancelOpen} tone="bone" onPress={() => opening.cancel()} /> : <PrimaryButton testID="online-open" label={w.onOpenTable} onPress={() => void open()} />} extra={sheets} />;
 }
 
