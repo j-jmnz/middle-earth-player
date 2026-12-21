@@ -83,11 +83,13 @@ export function tabItem(props: TabBarProps, route: TabBarProps["state"]["routes"
 }
 
 /**
- * The tabs: a dock at the foot of the screen, or in an expanded window (a tablet in landscape) a rail down the left edge
- * (docs/design-system.md, Navigation). The tabs/_layout.tsx puts the bar where this draws it. Same tabs, testIDs and `tablist` role.
+ * The tabs: a dock at the foot of the screen, or in an expanded window (a tablet in landscape) a rail down the left edge, and nothing
+ * in a large one (docs/design-system.md, Navigation). The tabs/_layout.tsx puts the bar where this draws it. Same tabs, testIDs and `tablist` role.
  */
 export function AppTabBar(props: TabBarProps) {
-  const { rail } = useSizeClass();
+  const { rail, large } = useSizeClass();
+  // A large window draws none: the sidebar beside the root stack holds the tabs (sidebar.tsx).
+  if (large) return null;
   return rail ? <RailTabBar {...props} /> : <DockTabBar {...props} />;
 }
 
@@ -229,7 +231,7 @@ export function pressSettings(router: ReturnType<typeof useRouter>): () => void 
   return withSound(() => router.push("/settings"), "ui.open");
 }
 
-/** The round gear at the top right of a hub: it pushes Settings. Beside the rail it is not drawn, since the rail holds Settings. */
+/** The round gear at the top right of a hub: it pushes Settings. Beside the rail or the sidebar it is not drawn, since they hold Settings. */
 export function GearButton() {
   const router = useRouter();
   const { rail } = useSizeClass();

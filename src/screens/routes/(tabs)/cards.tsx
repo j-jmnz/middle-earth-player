@@ -30,7 +30,7 @@ const DETAIL = 360;
 export default function Cards() {
   const router = useRouter();
   const w = useWords();
-  const { size, s } = useSizeClass();
+  const { size, s, large } = useSizeClass();
   const [picked, setPicked] = useState<string | null>(null);
   // The group open in the pane (tablet).
   const [open, setOpen] = useState<Pick<EncounterRow, "group" | "key"> | null>(null);
@@ -46,7 +46,8 @@ export default function Cards() {
   const header = (
     <>
       <HubHeader title={w.tabCards}>
-        <PillButton label={w.coTitle} testID="collection-open" accessibilityHint={w.a11yChooseCycles} onPress={() => router.push("/collection")} />
+        {/* In a large window the sidebar holds the Collection. */}
+        {large ? null : <PillButton label={w.coTitle} testID="collection-open" accessibilityHint={w.a11yChooseCycles} onPress={() => router.push("/collection")} />}
       </HubHeader>
       <View className="mb-1 mt-2">
         <Segmented options={CARDS_VIEWS} value={view} onChange={choose} testIDPrefix="cards-view" testIDs={{ "Player cards": "cards-view-player", "Encounter cards": "cards-view-encounter" }} stretch accessibilityLabel={w.a11yCardsParts} words={{ "Player cards": w.plViewPlayer, "Encounter cards": w.plViewEncounter }} />

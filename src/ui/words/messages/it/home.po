@@ -25,6 +25,22 @@ msgid "tabRules"
 msgstr "Regole"
 
 #. js-lingui-explicit-id
+msgid "navGroupPlay"
+msgstr "Gioca"
+
+#. js-lingui-explicit-id
+msgid "navGroupBuild"
+msgstr "Costruisci"
+
+#. js-lingui-explicit-id
+msgid "navGroupReference"
+msgstr "Consulta"
+
+#. js-lingui-explicit-id
+msgid "navOnlineTables"
+msgstr "Tavoli online"
+
+#. js-lingui-explicit-id
 msgid "clearSearch"
 msgstr "Cancella la ricerca"
 

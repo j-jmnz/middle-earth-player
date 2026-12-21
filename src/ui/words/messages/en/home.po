@@ -27,6 +27,23 @@ msgstr "Cards"
 msgid "tabRules"
 msgstr "Rules"
 
+#. The sidebar of a large window: its group headings and the online tables item.
+#. js-lingui-explicit-id
+msgid "navGroupPlay"
+msgstr "Play"
+
+#. js-lingui-explicit-id
+msgid "navGroupBuild"
+msgstr "Build"
+
+#. js-lingui-explicit-id
+msgid "navGroupReference"
+msgstr "Reference"
+
+#. js-lingui-explicit-id
+msgid "navOnlineTables"
+msgstr "Online tables"
+
 #. js-lingui-explicit-id
 msgid "clearSearch"
 msgstr "Clear search"

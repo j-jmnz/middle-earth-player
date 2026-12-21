@@ -46,7 +46,7 @@ export default function Scenarios() {
   const palette = usePalette();
   const w = useWords();
   const s = useUiScale();
-  const { size } = useSizeClass();
+  const { size, large } = useSizeClass();
   const router = useRouter();
   const { catalog, user } = useDatabases();
   const [games, setGames] = useState<ListedStandalone[]>([]);
@@ -307,7 +307,8 @@ export default function Scenarios() {
       title={w.tabScenarios}
       actions={
         <>
-          <PillButton label={w.hubHistory} testID="history-open" accessibilityLabel={w.hubHistoryGames} onPress={() => router.push({ pathname: "/history", params: { kind: "standalone" } })} />
+          {/* In a large window the sidebar holds History and Feats. */}
+          {large ? null : <PillButton label={w.hubHistory} testID="history-open" accessibilityLabel={w.hubHistoryGames} onPress={() => router.push({ pathname: "/history", params: { kind: "standalone" } })} />}
           <FeatsCapsule />
         </>
       }

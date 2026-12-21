@@ -31,7 +31,7 @@ import { useWords } from "../../../ui/words";
 export default function CampaignList() {
   const palette = usePalette();
   const w = useWords();
-  const { size } = useSizeClass();
+  const { size, large } = useSizeClass();
   const router = useRouter();
   // `start=1`: a finished campaign's path sends the player here to start another, so the list scrolls to New playthrough.
   const { start: startParam } = useLocalSearchParams<{ start?: string }>();
@@ -199,7 +199,8 @@ export default function CampaignList() {
       title={w.tabCampaigns}
       actions={
         <>
-          <PillButton label={w.hubHistory} testID="history-open" accessibilityLabel={w.hubHistoryCampaigns} onPress={() => router.push({ pathname: "/history", params: { kind: "campaign" } })} />
+          {/* In a large window the sidebar holds History and Feats. */}
+          {large ? null : <PillButton label={w.hubHistory} testID="history-open" accessibilityLabel={w.hubHistoryCampaigns} onPress={() => router.push({ pathname: "/history", params: { kind: "campaign" } })} />}
           <FeatsCapsule />
         </>
       }

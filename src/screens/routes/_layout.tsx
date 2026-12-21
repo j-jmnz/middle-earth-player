@@ -43,6 +43,7 @@ import { SCREEN_SOUNDS } from "../../ui/sound/slots";
 import { watchOtherAudio } from "../../ui/sound/other-apps";
 import { primeSounds } from "../../ui/sound/sound";
 import { keepsTableMusic } from "../nav/route-music";
+import { SidebarFrame } from "../nav/sidebar";
 import { hubsWarm, opensOnHubs, subscribeHubsWarm, WARM_CAP_MS } from "../nav/tabs-warm";
 import { APP_VERSION } from "../update/offer";
 import { UpdateFrame } from "../update/ribbon";
@@ -297,26 +298,29 @@ export default function RootLayout() {
                 {/* The update ribbon stands above the stack, on every screen but the table (src/screens/update/ribbon.tsx). */}
                 <UpdateFrame>
                 <SatDownFrame>
-                <Stack
-                  activityEnabled
-                  screenOptions={{
-                    headerShown: false,
-                    contentStyle: { backgroundColor: palette.night },
-                    orientation: tablet ? "all" : "portrait",
-                    statusBarHidden: true,
-                  }}
-                >
-                  {/* The table turns off the edge swipe back: a drag from the hand's edge
-                      must not leave the table. ‹ Path (‹ Scenarios for a standalone game) leaves it. */}
-                  <Stack.Screen name="table/[saveId]" options={{ orientation: "landscape", gestureEnabled: false }} />
-                  <Stack.Screen name="standalone/table/[gameId]" options={{ orientation: "landscape", gestureEnabled: false }} />
-                  <Stack.Screen name="online/table/[code]" options={{ orientation: "landscape", gestureEnabled: false }} />
-                  <Stack.Screen name="card/[code]" options={{ orientation: "all" }} />
-                  <Stack.Screen name="booklet/[id]" options={{ orientation: "all" }} />
-                  {/* The table's Rules opens the glossary, so it and a rule are "all" too. */}
-                  <Stack.Screen name="glossary" options={{ orientation: "all" }} />
-                  <Stack.Screen name="rule/[id]" options={{ orientation: "all" }} />
-                </Stack>
+                {/* A large window's sidebar stands beside the stack, so it stays on pushed screens (src/screens/nav/sidebar.tsx). */}
+                <SidebarFrame>
+                  <Stack
+                    activityEnabled
+                    screenOptions={{
+                      headerShown: false,
+                      contentStyle: { backgroundColor: palette.night },
+                      orientation: tablet ? "all" : "portrait",
+                      statusBarHidden: true,
+                    }}
+                  >
+                    {/* The table turns off the edge swipe back: a drag from the hand's edge
+                        must not leave the table. ‹ Path (‹ Scenarios for a standalone game) leaves it. */}
+                    <Stack.Screen name="table/[saveId]" options={{ orientation: "landscape", gestureEnabled: false }} />
+                    <Stack.Screen name="standalone/table/[gameId]" options={{ orientation: "landscape", gestureEnabled: false }} />
+                    <Stack.Screen name="online/table/[code]" options={{ orientation: "landscape", gestureEnabled: false }} />
+                    <Stack.Screen name="card/[code]" options={{ orientation: "all" }} />
+                    <Stack.Screen name="booklet/[id]" options={{ orientation: "all" }} />
+                    {/* The table's Rules opens the glossary, so it and a rule are "all" too. */}
+                    <Stack.Screen name="glossary" options={{ orientation: "all" }} />
+                    <Stack.Screen name="rule/[id]" options={{ orientation: "all" }} />
+                  </Stack>
+                </SidebarFrame>
                 </SatDownFrame>
                 </UpdateFrame>
                 <UpdateReturn />
