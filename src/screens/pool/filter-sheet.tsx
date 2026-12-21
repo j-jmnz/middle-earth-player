@@ -5,7 +5,8 @@ import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 import { traitTokens } from "../../catalog/deck-save";
 import { useReduceMotion } from "../../ui/motion-run";
 import { PaperSheet, PrimaryButton, SettingSwitch, TextButton } from "../kit/chrome";
-import { sphereLabel, typeLabel } from "../kit/sphere-mark";
+import { sphereLabel } from "../kit/sphere-mark";
+import { typeOptions } from "./filter-rows";
 import { useWords, type Words } from "../../ui/words";
 import { SheetModal } from "../kit/sheet-modal";
 import {
@@ -69,8 +70,9 @@ export function PoolFilterSheet({
   const { height } = useWindowDimensions();
   const { size, s, short } = useSizeClass();
   // A sheet floating centred outside compact leaves 280 pt for its title, buttons and margins, so it never passes the window. On a short
-  // window (a phone on its side) 62% of the height is too little to choose from: it leaves the 210 pt those need and no more.
-  const listHeight = size === "compact" ? height * 0.62 : short ? height - 210 * s : Math.min(height * 0.62, height - 280 * s);
+  // window (a phone on its side, of any width) 62% of the height is too little to choose from, or too much to fit: it leaves the 160 pt
+  // the title and the one row of Close and Apply need, and no more.
+  const listHeight = short ? height - 160 * s : size === "compact" ? height * 0.62 : Math.min(height * 0.62, height - 280 * s);
   const [chooser, setChooser] = useState<Chooser>(null);
   const reduceMotion = useReduceMotion();
   const w = useWords();
@@ -136,12 +138,22 @@ export function PoolFilterSheet({
           </ScrollView>
         )}
         {chooser === null ? (
-          <View className="mt-4">
-            <TextButton testID="pool-filter-close" label={w.plClose} tone="ink" onPress={dismiss} />
-            <View className="mt-2">
-              <PrimaryButton testID="pool-apply" label={w.plApply} surface="paper" onPress={apply} />
+          // On a short window Close and Apply share one row, so the list keeps the height.
+          short ? (
+            <View className="mt-3 flex-row items-center gap-3">
+              <TextButton testID="pool-filter-close" label={w.plClose} tone="ink" onPress={dismiss} />
+              <View className="flex-1">
+                <PrimaryButton testID="pool-apply" label={w.plApply} surface="paper" onPress={apply} />
+              </View>
             </View>
-          </View>
+          ) : (
+            <View className="mt-4">
+              <TextButton testID="pool-filter-close" label={w.plClose} tone="ink" onPress={dismiss} />
+              <View className="mt-2">
+                <PrimaryButton testID="pool-apply" label={w.plApply} surface="paper" onPress={apply} />
+              </View>
+            </View>
+          )
         ) : null}
       </PaperSheet>
     </SheetModal>
@@ -207,7 +219,7 @@ function FilterBody({
             {w.plCardType}
           </Text>
           <View className="mb-3 flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel={w.plCardType}>
-            {[{ code: null, name: w.dlStatusAll }, ...types.map((type) => ({ code: type.code, name: typeLabel(type.code, type.name, w) }))].map((type) => (
+            {typeOptions(types, w).map((type) => (
               <PaperChip key={type.code ?? "all"} testID={`pool-sheet-type-${type.code ?? "all"}`} label={type.name} selected={filter.typeCode === type.code} onPress={() => onChange({ ...filter, typeCode: type.code })} />
             ))}
           </View>

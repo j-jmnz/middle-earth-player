@@ -117,6 +117,10 @@ msgid "plCardType"
 msgstr "Tipo di carta"
 
 #. js-lingui-explicit-id
+msgid "plAddTo"
+msgstr "Aggiungi a: {pile}"
+
+#. js-lingui-explicit-id
 msgid "plUnique"
 msgstr "Unica"
 

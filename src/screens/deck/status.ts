@@ -109,6 +109,19 @@ export function deckCountLine(deck: Pick<DeckContent, "heroes" | "cards">, faces
   return `${w.dkHeroes({ count: deck.heroes.length })} · ${cards}${mark}`;
 }
 
+/** The deck button's count beside the pool: "12 / 50" against the deck's minimum, or "47" alone for a printed list, which has none. */
+export function deckButtonCount(total: number, minimum: number): string {
+  return minimum > 0 ? `${total} / ${minimum}` : String(total);
+}
+
+/** The side deck's count: "12 cards", or "9 of 14 loot" while the deck's contract builds a loot deck from it ("16 loot, 14 kept" past the
+ * size: the player leaves the rest out at Setup). */
+export function sideDeckLine(count: number, loot: { found: number; size: number } | null, w: Words = wordsNow()): string {
+  if (loot && loot.found > loot.size) return w.plLootKept({ found: loot.found, size: loot.size });
+  if (loot) return w.plLootOf({ found: loot.found, size: loot.size });
+  return w.cardsCount({ count });
+}
+
 /** "48 of 50 cards" while the deck is short of its minimum, else null. */
 export function deckShortLine(deck: Pick<DeckContent, "cards">, faces: CountFaces, minimum: number = DECK_MINIMUM, w: Words = wordsNow()): string | null {
   const total = deckCardCount(deck.cards, faces);

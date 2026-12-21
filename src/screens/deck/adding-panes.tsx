@@ -1,24 +1,19 @@
 // The deck editor's Add cards in an expanded window (docs/design-system.md, Deck builder): the pool at the left and the deck's card list
-// at the right with Done and Save, so the deck stays in view while the player adds. The deck's button (the list mark and the deck's
-// count against its size) at the end of the pool's pile row shows and hides the list; hidden, the pool takes the whole width and Done
-// moves beside the button. On a short window (a phone on its side) the list opens hidden, and the pool's controls are one toolbar that
+// at the right with Done and Save, so the deck stays in view while the player adds. The deck's button (deck/deck-list-button.tsx) at
+// the end of the pool's pile row shows and hides the list; hidden, the pool takes the whole width and Done moves beside the button. On a short window (a phone on its side) the list opens hidden, and the pool's controls are one toolbar that
 // Back starts and the Unsaved chip, the deck's button and Done end, over a line with the count and Grid / List.
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SecondaryButton, TwoPane } from "../kit/chrome";
-import { ListMark } from "../kit/chrome-marks";
 import { usePalette } from "../kit/palette-hook";
 import { ToastView } from "../kit/toast-view";
 import { CardPoolBody, type PoolTypeRequest } from "../pool/card-pool";
 import type { PictureSource } from "../../play/canvas/table-canvas-types";
 import { DeckCardList, HoveredCard } from "./card-list";
+import { DeckListButton } from "./deck-list-button";
 import { useDeckDraft } from "./draft";
-import { deckMinimum, useCasualDecks } from "./minimum";
-import { deckCardCount } from "./status";
-import { useDatabases } from "../data/databases";
-import { poolOf } from "../pool/cache";
 import { useTopInset } from "../nav/use-top-inset";
 import { useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
@@ -62,23 +57,7 @@ export function AddingPanes({
   const name = useDeckDraft((current) => current.name);
   // Hidden at first on a short window, where the pool needs the width; shown at first elsewhere.
   const [listOpen, setListOpen] = useState(!short);
-  // The deck's count against its size (50, or the casual size), as the bar on a phone shows it.
-  const heroes = useDeckDraft((current) => current.heroes);
-  const cards = useDeckDraft((current) => current.cards);
-  const { catalog } = useDatabases();
-  const count = deckCardCount(cards, poolOf(catalog).everyByCode);
-  const minimum = deckMinimum({ heroes, cards }, useCasualDecks());
-  const listButton = (
-    <SecondaryButton
-      testID="deck-list-toggle"
-      label={`${count} / ${minimum}`}
-      accessibilityLabel={w.a11yDeckCount({ action: listOpen ? w.dkHideDeck : w.dkShowDeck, count, minimum })}
-      expanded={listOpen}
-      lit={listOpen}
-      leading={(color) => <ListMark color={color} size={14} />}
-      onPress={() => setListOpen((open) => !open)}
-    />
-  );
+  const listButton = <DeckListButton testID="deck-list-toggle" open={listOpen} onPress={() => setListOpen((open) => !open)} />;
   const pileEnd = (
     <>
       {/* With the list open, Save in it says whether there is anything to save. */}

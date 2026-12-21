@@ -128,6 +128,11 @@ msgstr "Sphere"
 msgid "plCardType"
 msgstr "Card type"
 
+#. values: pile: string
+#. js-lingui-explicit-id
+msgid "plAddTo"
+msgstr "Add to: {pile}"
+
 #. js-lingui-explicit-id
 msgid "plUnique"
 msgstr "Unique"

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { DeckSaveCard } from "../../catalog/deck-save";
-import { deckNote, fanMadeLine, copyDeckName, costCurve, deckCardCount, deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, sideDeckNote, deckShortLine, deckSizeLine, deckSections, newDeckName, savedDeckName, shortToShow, sphereSplit, startingThreat } from "./status.ts";
+import { deckButtonCount, deckNote, fanMadeLine, copyDeckName, costCurve, deckCardCount, deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, sideDeckNote, deckShortLine, deckSizeLine, deckSections, newDeckName, savedDeckName, shortToShow, sphereSplit, startingThreat } from "./status.ts";
 
 function fact(name: string, typeCode: string, deckLimit: number | null = 3): DeckSaveCard {
   return { name, typeCode, sphereCode: "lore", deckLimit, deckLegal: true, traits: null };
@@ -261,5 +261,12 @@ describe("fan-made cards in a deck", () => {
     vi.stubEnv("EXPO_PUBLIC_WEBAPP", "");
     expect(deckNote(deck, faces, new Set())).toBeNull();
     vi.unstubAllEnvs();
+  });
+});
+
+describe("deckButtonCount", () => {
+  it("counts against the deck's minimum, and alone for a printed list, which has none", () => {
+    expect(deckButtonCount(12, 50)).toBe("12 / 50");
+    expect(deckButtonCount(47, 0)).toBe("47");
   });
 });

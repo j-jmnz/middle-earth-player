@@ -1,6 +1,7 @@
 // The pile the pool adds to, on a short window (the deck editor with a phone on its side), where the pool's controls are one toolbar
-// (docs/design-system.md, Deck builder): a capsule naming the pile with a down chevron, which opens a paper sheet with Deck / Side deck
-// and the In deck switch. A taller window shows the same two controls on a row of their own (pool/card-pool.tsx).
+// (docs/design-system.md, Deck builder): a capsule saying where cards go ("Add to: Deck") with a down chevron, edged in the accent
+// while In deck is on, which opens a paper sheet with Deck / Side deck and the In deck switch. A taller window shows the same two
+// controls on a row of their own (pool/card-pool.tsx).
 import { useState } from "react";
 import { View } from "react-native";
 
@@ -20,8 +21,9 @@ export function PileMenu({ target, inDeck, onInDeck }: { target: DraftPile; inDe
     <>
       <SecondaryButton
         testID="pool-pile-menu"
-        label={pile}
-        accessibilityLabel={w.a11yPileMenu({ pile })}
+        label={w.plAddTo({ pile })}
+        accessibilityLabel={w.a11yPileMenu({ pile, held: inDeck ? "yes" : "no" })}
+        edged={inDeck}
         expanded={open}
         trailing={<Chevron direction="down" size={8} />}
         onPress={() => setOpen(true)}

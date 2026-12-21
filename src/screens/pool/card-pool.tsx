@@ -3,8 +3,10 @@ import { useRouter } from "expo-router";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { View } from "react-native";
 
-import { BodyText, Chip, SearchField, Segmented, TextButton, ToggleChip, typeLabel } from "../kit/chrome";
+import { BodyText, SearchField, Segmented, TextButton, ToggleChip, typeLabel } from "../kit/chrome";
 import { PileMenu } from "./pile-menu";
+import { usePalette } from "../kit/palette-hook";
+import { CrossMark } from "../../ui/buttons";
 import { draftAddRefused, draftCopyCount, setDraftTarget, targetPicks, useDeckDraft, type DraftPile, type TitleLookup } from "../deck/draft";
 import { sideRefusedType } from "../../catalog/deck-save";
 import { useDatabases } from "../data/databases";
@@ -96,6 +98,7 @@ export function CardPoolBody({
   // Only the heroes, the cards and the side deck: typing the deck's name in the editor does not render the pool. While adding, − and +
   // change the pile the editor chose (the deck, or the side deck), and the switch above the search moves between them.
   const w = useWords();
+  const palette = usePalette();
   const heroes = useDeckDraft((current) => current.heroes);
   const deckCards = useDeckDraft((current) => current.cards);
   const sideCards = useDeckDraft((current) => current.side);
@@ -207,7 +210,7 @@ export function CardPoolBody({
   const lookup = useMemo<TitleLookup>(() => (code) => byCode.get(code), [byCode]);
   // With the heroes picked, the badge counts only what narrows them.
   // On a short window the sheet also holds the type, so the badge counts it.
-  const filters = filterBadge(applied, start, motkOn) + (short && applied.typeCode != null ? 1 : 0);
+  const filters = filterBadge(applied, start, motkOn, short);
   const openCard = useCallback((code: string) => (onOpen ? onOpen(code) : router.push({ pathname: "/card/[code]", params: { code } })), [router, onOpen]);
   const previewCard = onPreview;
   // One function while nothing it reads changes, so FlashList and the memoized cards skip the cards a render did not touch.
@@ -265,7 +268,7 @@ export function CardPoolBody({
   }
 
   // The sphere toggles, the type chips and the count with Grid / List: in the page's flow, or over the top of the list while they fold.
-  // On a short window: the picked type, the count and Grid / List, under the toolbar.
+  // On a short window: In deck while it is on, the picked type, the count and Grid / List, under the toolbar.
   const typeChips = (
     <TypeChips types={types} value={applied.typeCode} onChange={(typeCode) => setApplied({ ...applied, typeCode })} request={typeRequest} />
   );
@@ -275,10 +278,17 @@ export function CardPoolBody({
     </Text>
   );
   const viewSwitch = <Segmented options={["Grid", "List"] as const} value={view} onChange={viewSetting.set} testIDPrefix="pool-view" compact accessibilityLabel={w.a11yCardView} words={{ Grid: w.plViewGrid, List: w.dlViewList }} />;
-  const typeName = types.find((type) => type.code === applied.typeCode);
+  const toggleInDeck = (next: boolean) => {
+    setInDeck(next);
+    setListed(null);
+  };
+  const pickedType = types.find((type) => type.code === applied.typeCode);
+  const pickedName = pickedType ? typeLabel(pickedType.code, pickedType.name, w) : null;
+  // Each chip on the short window's line is a control: In deck turns its switch off, the type's ✕ clears the type.
   const filterRows = short ? (
-    <View className="mt-1 flex-row items-center gap-2">
-      {typeName ? <Chip testID="pool-type-picked" label={typeLabel(typeName.code, typeName.name, w)} /> : null}
+    <View className="flex-row items-center gap-2">
+      {inDeck ? <ToggleChip testID="pool-in-deck-on" label={w.plInDeck} selected asSwitch accessibilityLabel={target === "side" ? w.a11yOnlySideCards : w.a11yOnlyDeckCards} onPress={() => toggleInDeck(false)} /> : null}
+      {pickedName ? <ToggleChip testID="pool-type-picked" label={pickedName} selected leading={<CrossMark color={palette.accentHigh} />} accessibilityLabel={w.a11yClearType({ type: pickedName })} onPress={() => setApplied({ ...applied, typeCode: null })} /> : null}
       <View className="min-w-0 flex-1">{countLine}</View>
       {viewSwitch}
     </View>
@@ -293,10 +303,6 @@ export function CardPoolBody({
     </>
   );
 
-  const toggleInDeck = (next: boolean) => {
-    setInDeck(next);
-    setListed(null);
-  };
   const searchField = <SearchField testID="pool-search" value={search} onChangeText={setSearch} placeholder={w.plSearchCards} accessibilityLabel={w.plSearchCards} accessibilityHint={w.a11yPoolSearchHint} />;
   // Sort and Filter shrink to the width the search field leaves (one line each), so a longer word never runs off the screen.
   const sortAndFilter = (

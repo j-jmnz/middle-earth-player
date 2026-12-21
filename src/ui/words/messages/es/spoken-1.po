@@ -470,8 +470,16 @@ msgstr "Filtro, {count} activados"
 
 #. js-lingui-explicit-id
 msgid "a11yPileMenu"
-msgstr "Añadir cartas a: {pile}"
+msgstr "Añadir cartas a: {pile}{held, select, yes {, solo se ven sus cartas} other {}}"
 
 #. js-lingui-explicit-id
 msgid "a11yDeckCount"
-msgstr "{action}: {count} de {minimum} cartas"
+msgstr "{action}: {minimum, plural, =0 {{count, plural, one {# carta} other {# cartas}}} other {{count} de {minimum} cartas}}"
+
+#. js-lingui-explicit-id
+msgid "a11ySideDeckCount"
+msgstr "{action}: mazo auxiliar, {line}"
+
+#. js-lingui-explicit-id
+msgid "a11yClearType"
+msgstr "Quitar el tipo de carta: {type}"

@@ -12,7 +12,7 @@ import { useTableTokens } from "../../ui/use-table-tokens";
 import { touch, useUiScale } from "../../ui/ui-scale";
 import { toggleSphere } from "./filter";
 import { withSound } from "../../ui/sound/sound";
-import { useWords } from "../../ui/words";
+import { useWords, type Words } from "../../ui/words";
 
 // Night chips for the type, one tap from the search field: only types, one picked at a time. The filter sheet leaves the type to them and
 // holds the switches (Applied only, My collection).
@@ -36,7 +36,7 @@ export function TypeChips({
     if (x != null) row.current?.scrollTo({ x: Math.max(0, x - 24), animated: true });
   }, [request]);
   const w = useWords();
-  const options = [{ code: null, name: w.dlStatusAll }, ...types.map((type) => ({ code: type.code, name: typeLabel(type.code, type.name, w) }))];
+  const options = typeOptions(types, w);
   return (
     <ScrollView ref={row} horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" className="-mx-6 mt-1 grow-0" contentContainerClassName="gap-1.5 px-6">
       {options.map((option) => (
@@ -51,6 +51,11 @@ export function TypeChips({
       ))}
     </ScrollView>
   );
+}
+
+/** The type choices in order, All first, each named in the menu's language: the chip row's and the filter sheet's. */
+export function typeOptions(types: readonly { code: string; name: string }[], w: Words): { code: string | null; name: string }[] {
+  return [{ code: null, name: w.dlStatusAll }, ...types.map((type) => ({ code: type.code, name: typeLabel(type.code, type.name, w) }))];
 }
 
 // The five sphere toggles under the search: a 44 pt capsule each, the sphere's printed icon in its colour with a glow on a wash of that

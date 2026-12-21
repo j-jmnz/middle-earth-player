@@ -469,8 +469,16 @@ msgstr "Filtro, {count} attivi"
 
 #. js-lingui-explicit-id
 msgid "a11yPileMenu"
-msgstr "Aggiungi le carte a: {pile}"
+msgstr "Aggiungi le carte a: {pile}{held, select, yes {, solo le sue carte visibili} other {}}"
 
 #. js-lingui-explicit-id
 msgid "a11yDeckCount"
-msgstr "{action}: {count} di {minimum} carte"
+msgstr "{action}: {minimum, plural, =0 {{count, plural, one {# carta} other {# carte}}} other {{count} di {minimum} carte}}"
+
+#. js-lingui-explicit-id
+msgid "a11ySideDeckCount"
+msgstr "{action}: scorta, {line}"
+
+#. js-lingui-explicit-id
+msgid "a11yClearType"
+msgstr "Togli il tipo di carta: {type}"
