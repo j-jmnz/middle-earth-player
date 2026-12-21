@@ -10,33 +10,34 @@ import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { askTarget } from "../../../windows/choices.ts";
 import { effectsOf } from "../../../windows/listen.ts";
 import type { Focus } from "../../index.ts";
-import { MIRROR_FACES } from "./faces.ts";
+import { printedOf } from "../../../core/printed.ts";
+import { waveOf } from "./faces.ts";
 import { MODULES, mirrorOf, type Module } from "./types.ts";
 
 /** The stage 1A of the box: its Setup is the module choice. */
 export const FIRST_STAGE = "505005";
 
-// The Scenario and Villain objectives of the box. The Wave objectives are the ones of the table of faces whose first Trait says the wave.
+// The Scenario and Villain objectives of the box. The Wave objectives are the cards that print a Wave trait (their side B, faces.ts).
 // The Set 2 Scenario and Villain (506069, 506072) join the lists with their records (Set 2 is built apart).
 const SCENARIOS: ReadonlySet<string> = new Set(["505020"]);
 const VILLAINS: ReadonlySet<string> = new Set(["505043"]);
 // The Wave objectives of encounter sets the app does not hold (The Shire's Reckoning): never offered (docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md, The Mirror of Galadriel).
-const UNOFFERED: ReadonlySet<string> = new Set(["505031", "505041", "505042"]);
+const UNOFFERED: ReadonlySet<string> = new Set(["505031", "505041", "505042", "506070", "506071"]);
 
-const waveCode = (code: string, wave: string): boolean => MIRROR_FACES[code]?.traits[0] === wave && !UNOFFERED.has(code);
-const OF: Readonly<Record<Module, (code: string) => boolean>> = {
-  scenario: (code) => SCENARIOS.has(code),
-  villain: (code) => VILLAINS.has(code),
-  wave1: (code) => waveCode(code, "Wave 1"),
-  wave2: (code) => waveCode(code, "Wave 2"),
+const waveCode = (ctx: ReduceContext, code: string, wave: string): boolean => waveOf(printedOf(ctx.cards, code).traits) === wave && !UNOFFERED.has(code);
+const OF: Readonly<Record<Module, (ctx: ReduceContext, code: string) => boolean>> = {
+  scenario: (_ctx, code) => SCENARIOS.has(code),
+  villain: (_ctx, code) => VILLAINS.has(code),
+  wave1: (ctx, code) => waveCode(ctx, code, "Wave 1"),
+  wave2: (ctx, code) => waveCode(ctx, code, "Wave 2"),
 };
 // The Set 2 Wave objectives (506070, 506071) leave the game with the others until their records are written.
-const ANY = (code: string): boolean => SCENARIOS.has(code) || VILLAINS.has(code) || MIRROR_FACES[code] != null || code === "506070" || code === "506071";
+const ANY = (ctx: ReduceContext, code: string): boolean => SCENARIOS.has(code) || VILLAINS.has(code) || waveOf(printedOf(ctx.cards, code).traits) != null;
 const OUT = new Set(["encounterDeck", "setAside"]);
 
-const offered = (state: ScenarioState, module: Module): string[] =>
+const offered = (state: ScenarioState, ctx: ReduceContext, module: Module): string[] =>
   Object.values(state.cards)
-    .filter((card) => OUT.has(card.zone) && OF[module](card.code))
+    .filter((card) => OUT.has(card.zone) && OF[module](ctx, card.code))
     .map((card) => card.id);
 
 /** Before Player Setup: the box's own question, pushed once before the heroes' Setup lines (rr.setup). The state is returned as it is for any other game and once it has been pushed. */
@@ -55,13 +56,13 @@ export function pushModules(state: ScenarioState, ctx: ReduceContext, steps: Eng
 }
 
 /** ChooseModuleObjectives: the first player picks each module in turn; a module with one objective is taken, one with none stays empty. The instruction runs again with each answer. */
-export function chooseModules(state: ScenarioState, instruction: InstructionOf<"ChooseModuleObjectives">, focus: Focus): ScenarioState {
+export function chooseModules(state: ScenarioState, instruction: InstructionOf<"ChooseModuleObjectives">, focus: Focus, ctx: ReduceContext): ScenarioState {
   let next = state;
   let chosen: string | undefined = focus.chosen ?? undefined;
   for (const module of MODULES) {
     const held = mirrorOf(next).modules;
     if (held[module] != null) continue;
-    const options = offered(next, module);
+    const options = offered(next, ctx, module);
     const pick = chosen != null && options.includes(chosen) ? chosen : options.length === 1 ? options[0] : undefined;
     if (pick == null) {
       if (options.length === 0) continue;
@@ -74,10 +75,10 @@ export function chooseModules(state: ScenarioState, instruction: InstructionOf<"
 }
 
 /** RemoveUnchosenObjectives: every Scenario, Villain and Wave objective that is not chosen leaves the game. */
-export function removeUnchosen(state: ScenarioState): ScenarioState {
+export function removeUnchosen(state: ScenarioState, ctx: ReduceContext): ScenarioState {
   const keep = new Set(Object.values(mirrorOf(state).modules));
   return Object.values(state.cards)
-    .filter((card) => OUT.has(card.zone) && ANY(card.code) && !keep.has(card.id))
+    .filter((card) => OUT.has(card.zone) && ANY(ctx, card.code) && !keep.has(card.id))
     .reduce((next, card) => moveCard(next, card.id, { zone: "removed" }), state);
 }
 

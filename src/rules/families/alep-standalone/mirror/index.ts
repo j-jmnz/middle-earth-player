@@ -8,7 +8,8 @@ import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { moveCard } from "../../../core/zones.ts";
 import { placeProgressActiveFirst } from "../../pelennor/assault.ts";
 import type { Focus } from "../../index.ts";
-import { MIRROR_FACES } from "./faces.ts";
+import { printedOf } from "../../../core/printed.ts";
+import { waveOf } from "./faces.ts";
 import { chooseModules, removeUnchosen, resolveChosen } from "./setup.ts";
 import { buildVillainDeck, buildWaveDeck, engageWaveCard, offerWaveEngage, revealFromWaveDeck, revealWaveObjective, setCurrentWave, shuffleWaveIntoEncounter } from "./waves.ts";
 
@@ -19,9 +20,9 @@ export const MIRROR_RUNS = ["ChooseModuleObjectives", "RemoveUnchosenObjectives"
 export function runMirror(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
   switch (instruction.verb) {
     case "ChooseModuleObjectives":
-      return chooseModules(state, instruction, focus);
+      return chooseModules(state, instruction, focus, ctx);
     case "RemoveUnchosenObjectives":
-      return removeUnchosen(state);
+      return removeUnchosen(state, ctx);
     case "ResolveChosenObjectives":
       return resolveChosen(state, ctx, steps);
     case "BuildVillainDeck":
@@ -50,7 +51,7 @@ export function runMirror(state: ScenarioState, instruction: Instruction, focus:
 }
 
 /** A Wave or Villain objective revealed shows side B, whatever the reveal turned it to (faces.ts). */
-export function faceOnReveal(state: ScenarioState, id: string): ScenarioState {
+export function faceOnReveal(state: ScenarioState, id: string, ctx: ReduceContext): ScenarioState {
   const card = state.cards[id];
-  return card && MIRROR_FACES[card.code] != null && card.face !== "B" ? updateCard(state, id, { face: "B" }) : state;
+  return state.mirror && card && card.face !== "B" && waveOf(printedOf(ctx.cards, card.code).traits) != null ? updateCard(state, id, { face: "B" }) : state;
 }

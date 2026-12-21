@@ -143,6 +143,13 @@ function upgradedOf(card: Card): string | null {
   return JSON.stringify({ ...(back.willpower != null ? { willpower: back.willpower } : {}), ...(back.threat != null ? { threat: back.threat } : {}), ...(back.engagementCost != null ? { engagementCost: back.engagementCost } : {}), attack: back.attack, defense: back.defense, health: back.health, ...(back.victory != null ? { victory: back.victory } : {}) });
 }
 
+// The card a double-sided objective flips to when side B is an enemy or a treachery (BackFace).
+function backFaceOf(card: Card): string | null {
+  const back = card.back;
+  if (!back || (back.typeName !== "Enemy" && back.typeName !== "Treachery")) return null;
+  return JSON.stringify({ typeName: back.typeName, traits: back.traits ?? [], isUnique: back.isUnique === true, ...(back.threat != null ? { threat: back.threat } : {}), ...(back.engagementCost != null ? { engagementCost: back.engagementCost } : {}), ...(back.attack != null ? { attack: back.attack } : {}), ...(back.defense != null ? { defense: back.defense } : {}), ...(back.victory != null ? { victory: back.victory } : {}), ...(back.statsX === true ? { statsX: true } : {}) });
+}
+
 function cardRow(card: Card, knownPacks: ReadonlySet<string>, scans: { fronts: ReadonlyMap<string, string>; backs: ReadonlyMap<string, string> }): Row {
   const primary = card.printings[0];
   if (!primary) throw new Error(`Card ${card.code} has no printing`);
@@ -185,6 +192,7 @@ function cardRow(card: Card, knownPacks: ReadonlySet<string>, scans: { fronts: R
     imagesrc: pictureOf(card, scans.fronts),
     back_imagesrc: backPictureOf(card, scans.backs),
     back_name: card.back?.name ?? null,
+    back_face: backFaceOf(card),
     deck_legal: bit(card.deckLegal),
     campaign_id: campaignOfPacks(packCodes),
     origin: card.origin?.publisher ?? null,

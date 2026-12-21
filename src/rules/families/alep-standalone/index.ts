@@ -88,7 +88,7 @@ export const manifest: RulesFamily = {
   pool: (state, spec, _asking, sourceId) => siegePool(state, spec, sourceId) ?? hobbitPool(state, spec),
   triggerBar: (state, effect, sourceId, seat) => boonTriggerBar(state, sourceId, seat) ?? siegeTriggerBar(state, effect, sourceId, seat),
   travel: regionTravel,
-  revealed: (state, id, ctx) => placeByMark(placeOnReveal(faceOnReveal(state, id), id, ctx), id, ctx),
+  revealed: (state, id, ctx) => placeByMark(placeOnReveal(faceOnReveal(state, id, ctx), id, ctx), id, ctx),
   optionalEngage: (state, enemyId) => offRegionBar(state, enemyId),
   settle: { sweep: (state, ctx, steps) => termsReshuffle(notePuts(longingSweep(clearLeft(siegeSweep(regionSweep(state, ctx), ctx)), ctx, steps), ctx), steps) },
   play: (state, cardId, _ctx, how) => twoByTwoBars(state, cardId, how.seat ?? state.activeSeat),
