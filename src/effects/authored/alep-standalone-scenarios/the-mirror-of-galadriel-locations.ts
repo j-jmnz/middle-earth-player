@@ -63,7 +63,7 @@ export const LOCATION_RECORDS: readonly Effect[] = [
     ],
   },
   // 505053 Clouds Over Pelennor. A:2 When Revealed: The players as a group must discard X resources, X the number of locations in the staging area. If no resources were discarded this way, Clouds Over Pelennor gains surge.
-  // The surge is read before the discard: no resources were discarded when X is 0 or the group holds none.
+  // The group discards X resources "or as many as they can" (the Prowl discard, ats.prowl): fewer in all discards them all. No resources are discarded only when X is 0 or no hero holds one, which the surge reads before the discard.
   {
     id: "505053:whenRevealed:1",
     cardCode: "505053",
@@ -71,7 +71,7 @@ export const LOCATION_RECORDS: readonly Effect[] = [
     timing: "whenRevealed",
     instructions: [
       { verb: "GainSurge", when: { kind: "any", conditions: [{ kind: "count", pick: STAGED_LOCATION, max: 0 }, { kind: "count", pick: { type: "hero", control: "any", hasResources: true }, max: 0 }] } },
-      { verb: "SpendResources", amount: { count: STAGED_LOCATION }, group: true, anyPool: true },
+      { verb: "GroupDiscardResources", amount: { count: STAGED_LOCATION } },
     ],
   },
 ];

@@ -10,7 +10,7 @@ import { attachTo, moveCard } from "../../../core/zones.ts";
 import { currentCause, UNATTRIBUTED } from "../../../core/cause.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { lastPicked } from "../../../interpret/player-verbs.ts";
-import { attachmentHostIds, enforceRestricted, hostTakesControl } from "../../../player/attach.ts";
+import { attachRule, attachmentHostIds, enforceRestricted, hostTakesControl } from "../../../player/attach.ts";
 import { askTarget } from "../../../windows/choices.ts";
 import type { Focus } from "../../index.ts";
 import { queueFront } from "../../play/refs.ts";
@@ -70,7 +70,8 @@ export function attachDiscarded(state: ScenarioState, instruction: InstructionOf
   if (owner == null) return state;
   const options = (state.seats[owner]?.discard ?? []).filter((id) => {
     const card = state.cards[id];
-    return card != null && printedOf(ctx.cards, card.code).type === "attachment" && attachmentHostIds(state, owner, card.code, ctx, { byEffect: true, cardId: id }).includes(hostId);
+    // An attachment is an attachment card or a boon that prints "Attach to ..." (a treasure in the data).
+    return card != null && (printedOf(ctx.cards, card.code).type === "attachment" || attachRule(ctx, card.code) != null) && attachmentHostIds(state, owner, card.code, ctx, { byEffect: true, cardId: id }).includes(hostId);
   });
   if (options.length === 0 || focus.chosen === "none") return state;
   const next = { ...instruction, host: hostId };

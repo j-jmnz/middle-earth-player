@@ -34,10 +34,10 @@ export const GANDALF_RECORDS: readonly Effect[] = [
     lines: ["506087:A:1"],
     timing: "constant",
     instructions: [
-      { verb: "ModifyStat", stat: "spendAsLeadership", amount: 1, ...WHILE, target: "self" },
-      { verb: "ModifyStat", stat: "spendAsLore", amount: 1, ...WHILE, target: "self" },
-      { verb: "ModifyStat", stat: "spendAsSpirit", amount: 1, ...WHILE, target: "self" },
-      { verb: "ModifyStat", stat: "spendAsTactics", amount: 1, ...WHILE, target: "self" },
+      { verb: "ModifyStat", stat: "leadershipIcon", amount: 1, ...WHILE, target: "self" },
+      { verb: "ModifyStat", stat: "loreIcon", amount: 1, ...WHILE, target: "self" },
+      { verb: "ModifyStat", stat: "spiritIcon", amount: 1, ...WHILE, target: "self" },
+      { verb: "ModifyStat", stat: "tacticsIcon", amount: 1, ...WHILE, target: "self" },
     ],
   },
   // A:2 Action: Exhaust The One Ring to (choose 1): reduce your threat by 1, deal 1 damage to an enemy in play, or draw 1 card.
@@ -46,7 +46,8 @@ export const GANDALF_RECORDS: readonly Effect[] = [
     cardCode: "506087",
     lines: ["506087:A:2"],
     timing: "action",
-    condition: { kind: "canPick", pick: RING_READY },
+    // Gandalf is a hero under the first player's control: only his controller triggers his Action.
+    condition: { kind: "all", conditions: [{ kind: "canPick", pick: RING_READY }, { kind: "canPick", pick: { type: "hero", control: "you", isSource: true } }] },
     instructions: [
       { verb: "Pick", pick: RING_READY },
       { verb: "Exhaust", target: { kind: "picked" } },
@@ -85,8 +86,8 @@ export const GANDALF_RECORDS: readonly Effect[] = [
     timing: "whenRevealed",
     uncancelable: ALWAYS,
     instructions: [
-      { verb: "Each", pick: ENGAGED, upTo: 2, instructions: [{ verb: "ModifyStat", stat: "attack", amount: 3, until: "endOfPhase", target: "picked" }, { verb: "ImmediateAttackBy", target: "picked" }] },
-      { verb: "Each", pick: MINE, upTo: 2, when: { kind: "not", condition: { kind: "x", min: 1 } }, instructions: [{ verb: "TurnCharacter", target: "picked" }] },
+      { verb: "Each", pick: ENGAGED, upTo: 2, rest: [], instructions: [{ verb: "ModifyStat", stat: "attack", amount: 3, until: "endOfPhase", target: "picked" }, { verb: "ImmediateAttackBy", target: "picked" }] },
+      { verb: "Each", pick: MINE, upTo: 2, rest: [], when: { kind: "not", condition: { kind: "x", min: 1 } }, instructions: [{ verb: "TurnCharacter", target: "picked" }] },
     ],
   },
 ];

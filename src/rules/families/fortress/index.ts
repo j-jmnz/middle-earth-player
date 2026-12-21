@@ -14,6 +14,7 @@ import { flagged, inPlay, livingSeats, updateCard } from "../../core/state.ts";
 import type { PickContext } from "../../interpret/pick.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import type { Focus } from "../index.ts";
+import { placedOnMain } from "../alep-standalone/mirror/events.ts";
 
 type Cards = ReadonlyMap<string, PrintedCard>;
 
@@ -25,7 +26,8 @@ function questResult(state: ScenarioState, totals: QuestTotals, cards: Cards, st
   const before = state.cards[stageId]?.progress ?? 0;
   const placed = totals.threat > totals.willpower ? placeQuestProgress(state, totals.threat - totals.willpower, cards, steps, canAdvance, false) : state;
   const onStage = placed.questStage !== stageId || (placed.cards[stageId]?.progress ?? 0) > before;
-  return queueEvent({ ...placed, defensePlaced: onStage }, { trigger: "defenseQuestResolved", seat: null, subject: stageId });
+  // Shared engine, The Mirror of Galadriel: `placedOnMain` announces the progress the stage kept (Organized Defense, 506067:A:2); it does nothing in another scenario.
+  return queueEvent({ ...(state.mirror ? placedOnMain(placed, stageId, before) : placed), defensePlaced: onStage }, { trigger: "defenseQuestResolved", seat: null, subject: stageId });
 }
 
 // RemoveResourceTokens: up to `amount` tokens come off the card in play with this code, or off the card the record picked (`on`).

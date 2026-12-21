@@ -24,13 +24,13 @@ const searchHigher = (level: number): Instruction => {
 export const MINAS_RECORDS: readonly Effect[] = [
   // 505045 Walls of Rammas. A:1 While it is your active location, you must choose to optionally engage enemies you reveal through Siege of Middle-earth's Forced effect, if able (mirror/waves.ts reads the flag).
   { id: "505045:constant:1", cardCode: "505045", lines: ["505045:A:1"], timing: "constant", condition: { kind: "sourceIn", zone: "activeLocation" }, instructions: [{ verb: "ModifyStat", stat: "mustEngageWave", amount: 1, ...WHILE, target: "self" }] },
-  // Response: When Walls of Rammas is explored, the Ring-lord player may exhaust The One Ring to ignore the Forced effect on The Ring Comes to Gondor for this location (its Threat tokens go; the Forced effect has resolved when the Response is offered).
+  // Response: When Walls of Rammas is explored (in the staging area too: `locationExplored`, as the Forced effect of The Ring Comes to Gondor hears it), the Ring-lord player may exhaust The One Ring to ignore the Forced effect on The Ring Comes to Gondor for this location (its Threat tokens go; the Forced effect has resolved when the Response is offered).
   {
     id: "505045:response:1",
     cardCode: "505045",
     lines: ["505045:A:1"],
     timing: "response",
-    trigger: "activeExplored",
+    trigger: "locationExplored",
     subject: "self",
     instructions: [
       {

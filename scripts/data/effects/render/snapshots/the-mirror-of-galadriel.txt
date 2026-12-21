@@ -29,8 +29,8 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 505006:A:1 (front): When Revealed: Search the encounter deck for 1 Wall location and reveal it (2 Wall locations instead if there are 3 or more players in the game). Shuffle the encounter deck. Reveal the set-aside Wave 1 card and make the Wave 1 deck the current wave deck.
   505006:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - the acting player searches the encounter deck and discard pile for a Wall location, reveals it and adds it to the staging area
-    - then, if 2 is less than the number of players (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player searches the encounter deck and discard pile for a Wall location, reveals it and adds it to the staging area
+    - the acting player searches the encounter deck (not its discard pile) for a Wall location, reveals it and adds it to the staging area
+    - then, if 2 is less than the number of players (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player searches the encounter deck (not its discard pile) for a Wall location, reveals it and adds it to the staging area
     - shuffle the encounter deck
     - [json RevealWaveObjective {"verb":"RevealWaveObjective","wave":"wave1"}]
     - [json SetCurrentWave {"verb":"SetCurrentWave","wave":"wave1"}]
@@ -177,6 +177,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505012:A:2 (front): Attached hero gains ranged and gets +1 Attack (+2 Attack instead if you are the only player).
   505012:constant:2: Constant
+    only if its host is a hero (any player controls)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - its host: stat ranged 1, while this card is in play
     - its host: stat attack 1, while this card is in play
@@ -190,6 +191,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505013:A:2 (front): Attached hero gets +1 Willpower, +1 Attack, and +1 Defense (+2 to each attribute instead if you have earned at least 5 boons).
   505013:constant:2: Constant
+    only if its host is a hero (any player controls)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - its host: stat willpower 1, while this card is in play
     - its host: stat attack 1, while this card is in play
@@ -202,9 +204,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505014:A:1 (front): Attach to a hero. Limit 1 per player.
   505014:constant:1: Constant
-    (steps run in order; a step depends on an earlier one only through its own condition)
-    - this attachment may be attached to a card that is a hero (you control)
-    - (constant on a card in hand, read when it would be played) it can only be played while not (the number of card (you control) named "A New Alliance" is at least 1)
+    - this attachment may be attached to a hero [also {"limitPerPlayer":true}]
 
 505014:A:2 (front): Each character you control gets +1 Defense. If you have earned at least 5 boons, each character you control gets +1 Attack.
   505014:constant:2: Constant
@@ -228,9 +228,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505016:A:1 (front): Attach to a hero. Limit 1 per player.
   505016:constant:1: Constant
-    (steps run in order; a step depends on an earlier one only through its own condition)
-    - this attachment may be attached to a card that is a hero (you control)
-    - (constant on a card in hand, read when it would be played) it can only be played while not (the number of card (you control) named "Eagles are Coming!" is at least 1)
+    - this attachment may be attached to a hero [also {"limitPerPlayer":true}]
 
 505016:A:2 (front): Action: If it is the 6th round, add Eagles are Coming! to the victory display to search your collection for an Eagle ally and put it into play under any player's control. Repeat this effect an additional time for each hero in your discard pile.
   505016:action:1: Action (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
@@ -243,9 +241,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505017:A:1 (front): Attach to your play area. Limit 1 per player.
   505017:constant:1: Constant
-    (steps run in order; a step depends on an earlier one only through its own condition)
-    - [json PlayInto {"verb":"PlayInto","into":"playArea"}]
-    - (constant on a card in hand, read when it would be played) it can only be played while not (the number of card (you control) named "The Will of Ilúvatar" is at least 1)
+    - [json PlayInto {"verb":"PlayInto","into":"playArea","limitPerPlayer":true}]
 
 505017:A:2 (front): Response: When you declare an attack against a Villain enemy, it gets –X Defense for that attack. X is the number of boons you have earned. Villain enemies cannot be immune to this effect.
   505017:response:1: Response after a character is declared as an attacker (heard about character (you control))
@@ -264,8 +260,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose hero (any player controls) in the discard pile
     - the picked card is put into play from wherever it is out of play (hand, discard pile, deck): it is not played, so no cost is paid and no play restriction applies, and a unique card with a copy in play stays where it is; a hero goes among its controller's heroes, any other card into the play area, ready, under its owner's control
-    - for each attachment (any player controls) in the discard pile, controlled by the player picked last (up to 2 chosen):
-      - the card picked before the last pick (an attachment) is attached to the last picked card
+    - [json AttachDiscarded {"verb":"AttachDiscarded","upTo":2}]
 
 ## 505019 Siege of Middle-earth
 (the scenario deals it into the staging pile; the piles place it, no record does)
@@ -322,6 +317,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
   505021:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card counts as a Title attachment while it is attached
+    - its host: stat grantedUnique 1, while this card is in play
     - (constant on an attachment) the attached card gains the trait Wave 1
     - (constant on an attachment) the attached card gains the trait Commander
     - its host: stat hitPoints the number of players x 2, while this card is in play
@@ -482,7 +478,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
     - this card is attached to the card in play titled "Dunland Chieftain"; with none it is removed from the game
   505029:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - this card counts as a Title attachment while it is attached
+    - this card counts as an attachment while it is attached
     - (constant on an attachment) the attached card gains the trait Wave 1
     - (constant on an attachment) the attached card gains the trait Commander
     - its host: stat hitPoints the number of players x 1, while this card is in play
@@ -632,7 +628,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505038:A:1 (front): Setup: Search your collection for The Nazgûl encounter set (from The Black Riders or The Fellowship of the Ring). Remove 2x Power in their Terror from it. Set The Witch-king aside. Shuffle the remaining cards together to create the Wave 2 deck. Set this card aside, then flip it over.
   505038:setup:1: Setup
-    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave2","codes":["141069","141069","141069","141069","141070","141070","141070","141071","141071","141071"],"aside":["141068"]}]
+    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave2","codes":["141069","141069","141069","141069","141070","141070","141070","141071"],"aside":["141068"]}]
 
 505038:B:1 (back): When Revealed: Exhaust The One Ring. Add The Witch-king to the staging area and attach Steel Crown to it. Counts as an attachment with the text: "The Witch-king gains the Wave 2 and Commander traits and gets +3 Per Player hit points. The One Ring cannot ready. Forced: When The Witch-king is destroyed, add it to the victory display and remove Steel Crown from the game."
   505038:whenRevealed:1: When revealed
@@ -643,7 +639,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
     - this card is attached to the card in play titled "The Witch-king"; with none it is removed from the game
   505038:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - this card counts as a Title attachment while it is attached
+    - this card counts as an attachment while it is attached
     - (constant on an attachment) the attached card gains the trait Wave 2
     - (constant on an attachment) the attached card gains the trait Commander
     - its host: stat hitPoints the number of players x 3, while this card is in play
@@ -733,6 +729,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505044:A:2 (front): Attached hero is the Ring-lord, and its controller is the Ring-lord player.
   505044:constant:3: Constant
+    only if its host is a hero (any player controls)
     - its host: stat ringLord 1, while this card is in play
 
 505044:A:3 (front): Response: After The One Ring attaches to a hero, choose a numerical value in that hero's text box (not its attributes). It is considered to be double that value while The One Ring is attached.
@@ -752,6 +749,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
     - its host: stat cannotBeEngaged (no player engages it: not optionally, not by an engagement check, not by an effect) 1, while this card is in play
     - its host: stat attackableByAny (any character may be declared as an attacker against it) 1, while this card is in play
     - its host: stat cannotLeaveStaging (nothing moves it out of the staging area: not an engagement, a return, a discard or an effect) 1, while this card is in play
+    - its host: stat shadowsImmune (the shadow cards dealt to it are immune to player card effects, so no Response cancels their effects) 1, while this card is in play
 
 505044:B:2 (back): Each character attacking the attached enemy cannot gain more than 5 Attack from a single card effect.
   505044:constant:4: Constant
@@ -769,7 +767,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
   505045:constant:1: Constant
     only if this card is the active location
     - this card: stat mustEngageWave 1, while this card is in play
-  505045:response:1: Response on the event activeExplored (heard about this card)
+  505045:response:1: Response on the event locationExplored (heard about this card)
     - ringLord chooses one of:
       * option "exhaust" (only if there is a ready objective (any player controls) named "The One Ring" to choose):
         - choose ready objective (any player controls) named "The One Ring"
@@ -924,7 +922,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
   505053:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
     - if any of: (the number of location (any player controls) in the staging area only is at most 0) or (the number of hero (any player controls) with resources on it is at most 0): this card gains surge (one more encounter card is revealed when it has been resolved)
-    - the players as a group spend the number of location (any player controls) in the staging area only resource(s) from any hero they control or any card of theirs in play that holds resources (no resource icon is matched), choosing a hero for each resource (any player's) (with fewer resources than that, nothing is spent)
+    - the players as a group discard the number of location (any player controls) in the staging area only resource(s) from their heroes' pools, or as many as they can: each player in turn decides for his own heroes, one resource at a time, and may stop unless the players after him cannot discard the rest (a discard, not a spend)
 
 505053:A:3 (shadow): Shadow: Attacking enemy gets +1 Attack (+3 Attack instead if you do not have an active location).
   505053:shadow:1: Shadow
@@ -1030,7 +1028,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
   505058:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
     - if there is a character (you control) with the highest Attack of those, as the table shows it (ties: the chooser decides) [also {"deserter":true}] to choose: choose character (you control) with the highest Attack of those, as the table shows it (ties: the chooser decides) [also {"deserter":true}]
-    - then, if not (there is a character (you control) with the highest Attack of those, as the table shows it (ties: the chooser decides) [also {"deserter":true}] to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): choose character (you control) with the highest Attack of those, as the table shows it (ties: the chooser decides)
+    - then, if not (there is a character (you control) with the highest Attack of those, as the table shows it (ties: the chooser decides) [also {"deserter":true}] to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): choose character (you control)
     - [json TurnCharacter {"verb":"TurnCharacter","target":"picked"}]
     - the picked card (an enemy engaged with the actor) makes an immediate attack against the actor, dealt a shadow card of its own
 
@@ -1059,9 +1057,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505060:A:2 (front): When Revealed: The player who revealed this card deals 1 damage to each character they control, then they retreat 1 for each deserter character damaged in this way.
   505060:whenRevealed:1: When revealed
-    - for each character (you control):
-      - deal 1 damage to the picked card
-      - [json Retreat {"verb":"Retreat","amount":1,"when":{"kind":"matches","card":"picked","pick":{"type":"character","control":"you","deserter":true}}}]
+    - [json DamageDeserters {"verb":"DamageDeserters","amount":1}]
 
 ## 505061 Tribute to the Dark Lord
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -1086,7 +1082,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 506063:A:2 (front): Response: After you exhaust Tookish Defenders, remove 1 progress from your active location.
   506063:response:1: Response on the event exhausted (heard about this card)
-    only if there is a location (you control) with progress on it, that is the active location to choose
+    only if all of: (there is a location (you control) with progress on it, that is the active location to choose) and ([json condition {"kind":"mirror","is":"byYou"}])
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose location (you control) with progress on it, that is the active location
     - remove 1 progress from the picked card
@@ -1121,7 +1117,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose damaged character (any player controls)
     - heal 1 damage from the picked card
-    - then, if not (the card with code 506065 in play holds at least 1 resource token(s)) (checked when this step runs, after the steps above; not tied to whether they did anything): this card is added to the victory display
+    - then, if resources of this card is less than 1 (checked when this step runs, after the steps above; not tied to whether they did anything): this card is added to the victory display
 
 ## 506066 Paladin Took II
 
@@ -1138,13 +1134,11 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 506067:A:1 (front): Attach to a hero. Limit 1 per player.
   506067:constant:1: Constant
-    (steps run in order; a step depends on an earlier one only through its own condition)
-    - this attachment may be attached to a card that is a hero (you control)
-    - (constant on a card in hand, read when it would be played) it can only be played while not (the number of card (you control) named "Organized Defense" is at least 1)
+    - this attachment may be attached to a hero [also {"limitPerPlayer":true}]
 
 506067:A:2 (front): Response: Add Organized Defense to the victory display to cancel X progress just placed on the main quest. X is the number of boons you have earned.
-  506067:response:1: Response once, after a quest that succeeded has placed progress on the stage itself (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
-    - remove [json amount {"mirrorBoons":true}] progress from the current quest (a side quest when one is the current quest, else the main quest card) (all of it when it holds less)
+  506067:response:1: Response on the event progressPlacedOnMain (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
+    - remove [json amount {"mirrorBoons":"cappedByX"}] progress from the current quest (a side quest when one is the current quest, else the main quest card) (all of it when it holds less)
 
 ## 506068 Easy Mode
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -1219,15 +1213,17 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
     - the picked card: stat cannotHaveAttachments -1, while this card is in play
     - this card attaches to the picked card (any number of copies may be attached to one card)
   506071:constant:1: Constant
-    (steps run in order; a step depends on an earlier one only through its own condition)
     - this card counts as a Title attachment while it is attached
+  506071:constant:2: Constant
+    only if its host is a enemy (any player controls) or in the staging area
+    (steps run in order; a step depends on an earlier one only through its own condition)
     - (constant on an attachment) the attached card gains the trait Wave 2
     - (constant on an attachment) the attached card gains the trait Commander
     - its host: stat hitPoints the number of players x 3, while this card is in play
-  506071:forced:1: Forced after a player's threat is raised
+  506071:forced:1: Forced on the event threatRaisedByEffect
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - [json Retreat {"verb":"Retreat","amount":2}]
-  506071:forced:2: Forced on the event hostLeftPlay
+  506071:forced:2: Forced after an enemy is destroyed (heard about the host)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - this card is removed from the game
 
@@ -1440,11 +1436,11 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
   506081:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
     - if there is a ready character (any player controls) [also {"highestDefense":true}] to choose: choose ready character (any player controls) [also {"highestDefense":true}]
-    - then, if there is a ready character (any player controls) [also {"highestDefense":true}] to choose (checked when this step runs, after the steps above; not tied to whether they did anything): exhaust the picked card
-    - then, if there is a ready character (any player controls) [also {"highestDefense":true}] to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card: stat cannotReady 1, until the combat phase ends, that is until the refresh phase begins
+    - then, if the picked card is a character (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): exhaust the picked card
+    - then, if the picked card is a character (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card: stat cannotReady 1, until the combat phase ends, that is until the refresh phase begins
     - then, if all of: (the number of player (any player controls) is at least 3) and (there is a ready character (any player controls) [also {"highestDefense":true}] to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): choose ready character (any player controls) [also {"highestDefense":true}]
-    - then, if all of: (the number of player (any player controls) is at least 3) and (there is a ready character (any player controls) [also {"highestDefense":true}] to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): exhaust the picked card
-    - then, if all of: (the number of player (any player controls) is at least 3) and (there is a ready character (any player controls) [also {"highestDefense":true}] to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card: stat cannotReady 1, until the combat phase ends, that is until the refresh phase begins
+    - then, if all of: (the number of player (any player controls) is at least 3) and (the picked card is a character (any player controls)) (checked when this step runs, after the steps above; not tied to whether they did anything): exhaust the picked card
+    - then, if all of: (the number of player (any player controls) is at least 3) and (the picked card is a character (any player controls)) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card: stat cannotReady 1, until the combat phase ends, that is until the refresh phase begins
 
 506081:A:2 (shadow): Shadow: The defending character is no longer defending this attack. You may exhaust a different character to declare it as the defender.
   506081:shadow:1: Shadow
@@ -1473,7 +1469,8 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
     (steps run in order; a step depends on an earlier one only through its own condition)
     - for each player, first player first:
       - if there is a Northwest or North or Northeast location (you control) that is the active location to choose: the acting player reanimates the top 2 card(s) of their deck: each is placed facedown in front of them as if it had just engaged them (their engaged Responses hear it) and acts as an Undead enemy (0 engagement cost, 2 Threat, 2 Attack, 2 Defense, 2 hit points, no text) until it leaves play for its owner's discard pile; each is the picked card afterward [also {"weak":true}]
-    - then, if the number of Northwest or North or Northeast location (any player controls) that is the active location is at most 0 (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
+      - then, if the picked card is a enemy (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): this card: stat treacheryNote 1, until the end of the phase
+    - then, if this card does not hold the flag treacheryNote (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
 
 506083:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack.
   506083:shadow:1: Shadow
@@ -1487,22 +1484,22 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
   506084:whenRevealed:1: When revealed
     - for each player, first player first:
       - the acting player chooses one of:
-        * option "shadow" (only if there is a Northeast or East or Southeast location (you control) that is the active location to choose):
-          - choose enemy (any player controls) [also {"hasShadow":false}]
+        * option "shadow" (only if all of: (there is a Northeast or East or Southeast location (you control) that is the active location to choose) and (there is a enemy (any player controls) or in the staging area [also {"hasShadow":false}] to choose)):
+          - choose enemy (any player controls) or in the staging area [also {"hasShadow":false}]
           - the picked card is dealt a shadow card
         * option "damage" (only if there is a Northeast or East or Southeast location (you control) that is the active location to choose):
           - choose hero (you control)
           - deal 1 damage to the picked card
       - the acting player chooses one of:
-        * option "shadow" (only if there is a Northeast or East or Southeast location (you control) that is the active location to choose):
-          - choose enemy (any player controls) [also {"hasShadow":false}]
+        * option "shadow" (only if all of: (there is a Northeast or East or Southeast location (you control) that is the active location to choose) and (there is a enemy (any player controls) or in the staging area [also {"hasShadow":false}] to choose)):
+          - choose enemy (any player controls) or in the staging area [also {"hasShadow":false}]
           - the picked card is dealt a shadow card
         * option "damage" (only if there is a Northeast or East or Southeast location (you control) that is the active location to choose):
           - choose hero (you control)
           - deal 1 damage to the picked card
       - the acting player chooses one of:
-        * option "shadow" (only if there is a Northeast or East or Southeast location (you control) that is the active location to choose):
-          - choose enemy (any player controls) [also {"hasShadow":false}]
+        * option "shadow" (only if all of: (there is a Northeast or East or Southeast location (you control) that is the active location to choose) and (there is a enemy (any player controls) or in the staging area [also {"hasShadow":false}] to choose)):
+          - choose enemy (any player controls) or in the staging area [also {"hasShadow":false}]
           - the picked card is dealt a shadow card
         * option "damage" (only if there is a Northeast or East or Southeast location (you control) that is the active location to choose):
           - choose hero (you control)
@@ -1521,8 +1518,8 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
     (steps run in order; a step depends on an earlier one only through its own condition)
     - for each player, first player first:
       - if there is a Southwest or South or Southeast location (you control) that is the active location to choose: the acting player draws 1 card(s)
-      - then, if there is a Southwest or South or Southeast location (you control) that is the active location to choose (checked when this step runs, after the steps above; not tied to whether they did anything): raise threat by the cards in your hand (the acting player)
-      - then, if all of: (there is a Southwest or South or Southeast location (you control) that is the active location to choose) and ([json condition {"kind":"mirror","is":"handAtLeastThree"}]) (checked when this step runs, after the steps above; not tied to whether they did anything): this card: stat treacheryNote 1, until the end of the phase
+      - then, if all of: (there is a Southwest or South or Southeast location (you control) that is the active location to choose) and (a Draw this effect ran drew at least 1 card (what follows "then" resolves only when it did)) (checked when this step runs, after the steps above; not tied to whether they did anything): raise threat by the cards in your hand (the acting player)
+      - then, if all of: (there is a Southwest or South or Southeast location (you control) that is the active location to choose) and (a Draw this effect ran drew at least 1 card (what follows "then" resolves only when it did)) and ([json condition {"kind":"mirror","is":"handAtLeastThree"}]) (checked when this step runs, after the steps above; not tied to whether they did anything): this card: stat treacheryNote 1, until the end of the phase
     - then, if this card does not hold the flag treacheryNote (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
 
 506085:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack.
@@ -1555,14 +1552,14 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 506087:A:1 (front): The first player gains control of Gandalf. He is considered to have the printed Leadership, Lore, Spirit, and Tactics icons.
   506087:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - this card: stat spendAsLeadership 1, while this card is in play
-    - this card: stat spendAsLore 1, while this card is in play
-    - this card: stat spendAsSpirit 1, while this card is in play
-    - this card: stat spendAsTactics 1, while this card is in play
+    - this card: stat leadershipIcon (the card counts as having the printed Leadership icon) 1, while this card is in play
+    - this card: stat loreIcon (the card counts as having the printed Lore icon) 1, while this card is in play
+    - this card: stat spiritIcon (the card counts as having the printed Spirit icon) 1, while this card is in play
+    - this card: stat tacticsIcon (the card counts as having the printed Tactics icon) 1, while this card is in play
 
 506087:A:2 (front): Action: Exhaust The One Ring to (choose 1): Reduce your threat by 1, deal 1 damage to an enemy in play, or draw 1 card.
   506087:action:1: Action
-    only if there is a ready objective (any player controls) named "The One Ring" to choose
+    only if all of: (there is a ready objective (any player controls) named "The One Ring" to choose) and (there is a hero (you control) that is this card itself to choose)
     who acts: any player may trigger it; the acting player is the one who does
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose ready objective (any player controls) named "The One Ring"
@@ -1619,19 +1616,19 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 506089:A:1 (front): Cannot be canceled.
   506089:whenRevealed:1: When revealed (cannot be canceled while the number of hero (any player controls) is at least 0) (record also names 506089:A:2)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - for each enemy (any player controls) engaged with you (up to 2 chosen):
+    - the actor must choose 2 of the enemy (any player controls) engaged with you (all of them when no more match; nothing is asked then); for each chosen one:
       - the picked card: stat attack 3, until the end of the phase
       - the picked card (an enemy engaged with the actor) makes an immediate attack against the actor, dealt a shadow card of its own
-    - then, if not (X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed)) (checked when this step runs, after the steps above; not tied to whether they did anything): for each character (you control) (up to 2 chosen):
+    - then, if not (X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed)) (checked when this step runs, after the steps above; not tied to whether they did anything): the actor must choose 2 of the character (you control) (all of them when no more match; nothing is asked then); for each chosen one:
       - [json TurnCharacter {"verb":"TurnCharacter","target":"picked"}]
 
 506089:A:2 (front): When Revealed: The player that revealed this card chooses 2 enemies engaged with them. Those enemies get +3 Attack until the end of the phase and they each make an immediate attack. If no attacks were made in this way, that player chooses 2 characters they control. They gain turncoat.
   506089:whenRevealed:1: When revealed (cannot be canceled while the number of hero (any player controls) is at least 0) (record also names 506089:A:1)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - for each enemy (any player controls) engaged with you (up to 2 chosen):
+    - the actor must choose 2 of the enemy (any player controls) engaged with you (all of them when no more match; nothing is asked then); for each chosen one:
       - the picked card: stat attack 3, until the end of the phase
       - the picked card (an enemy engaged with the actor) makes an immediate attack against the actor, dealt a shadow card of its own
-    - then, if not (X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed)) (checked when this step runs, after the steps above; not tied to whether they did anything): for each character (you control) (up to 2 chosen):
+    - then, if not (X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed)) (checked when this step runs, after the steps above; not tied to whether they did anything): the actor must choose 2 of the character (you control) (all of them when no more match; nothing is asked then); for each chosen one:
       - [json TurnCharacter {"verb":"TurnCharacter","target":"picked"}]
 
 ## 506090 Sneak Attack
@@ -1668,4 +1665,4 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
     - the acting player searches the encounter deck (not its discard pile) for a enemy, reveals it and adds it to the staging area [also {"highestAttack":true}]
     - shuffle the encounter deck
 
-(rendered pieces: 1126 by template, 164 as JSON)
+(rendered pieces: 1128 by template, 168 as JSON)

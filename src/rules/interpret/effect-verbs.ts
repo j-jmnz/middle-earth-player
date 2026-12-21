@@ -60,7 +60,8 @@ export function drawVerb(
   const gained = (state.seats[target]?.deck.length ?? 0) - (drawn.seats[target]?.deck.length ?? 0);
   if (data?.kind !== "effect" || !readsThen(ctx)) return drawn;
   // A draw that found fewer cards than it named is not resolved in full, so what follows "then" is not attempted (the `thenResolves` condition).
-  const noted = gained > 0 ? patchTop(drawn, { data: { ...data, drew: true } }) : drawn;
+  // The mark follows the last Draw: a player whose draw found no card does not read an earlier player's (the Mirror's Dunlendings from the South, 506085:A:1).
+  const noted = patchTop(drawn, { data: { ...data, drew: gained > 0 } });
   return count > gained ? markShort(noted, ctx) : noted;
 }
 

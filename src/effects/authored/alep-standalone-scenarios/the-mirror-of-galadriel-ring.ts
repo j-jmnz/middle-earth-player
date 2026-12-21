@@ -23,7 +23,7 @@ export const RING_RECORDS: readonly Effect[] = [
   { id: "505043:forced:2", cardCode: "505043", lines: ["505043:B:2"], timing: "forced", trigger: "giveMeTheRing", instructions: [{ verb: "TurnCharacter", target: "ringLord" }, { verb: "AttachRingToSauron" }] },
   // 505057 Sauron. A:2 When Revealed: Trigger Give Me the Ring on The Dark Lord Beckons.
   { id: "505057:whenRevealed:1", cardCode: "505057", lines: ["505057:A:2"], timing: "whenRevealed", instructions: [{ verb: "TriggerGiveMeTheRing" }] },
-  // 505058 Turncoat. When Revealed: the revealer chooses the deserter character they control with the highest Attack (any character they control with no deserter); it gains turncoat and makes an immediate attack.
+  // 505058 Turncoat. When Revealed: the revealer chooses the deserter character they control with the highest Attack (any character they control, whatever its Attack, with no deserter); it gains turncoat and makes an immediate attack.
   IF_CANCELED("505058"),
   {
     id: "505058:whenRevealed:1",
@@ -32,7 +32,7 @@ export const RING_RECORDS: readonly Effect[] = [
     timing: "whenRevealed",
     instructions: [
       { verb: "Pick", pick: DESERTER, when: { kind: "canPick", pick: DESERTER } },
-      { verb: "Pick", pick: { ...MINE, highestAttack: true }, when: { kind: "not", condition: { kind: "canPick", pick: DESERTER } } },
+      { verb: "Pick", pick: MINE, when: { kind: "not", condition: { kind: "canPick", pick: DESERTER } } },
       { verb: "TurnCharacter", target: "picked" },
       { verb: "ImmediateAttackBy", target: "picked" },
     ],

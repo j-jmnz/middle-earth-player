@@ -200,5 +200,6 @@ export const BOON_RECORDS: readonly Effect[] = [
   },
   // 506067 Organized Defense. A:1 Attach to a hero, Limit 1 per player. A:2 Response: add it to the victory display to cancel X progress just placed on the main quest, X the boons you have earned.
   { id: "506067:constant:1", cardCode: "506067", lines: ["506067:A:1"], timing: "constant", instructions: [{ verb: "AttachesTo", host: { kind: "hero" }, limitPerPlayer: true }] },
-  { id: "506067:response:1", cardCode: "506067", lines: ["506067:A:2"], timing: "response", trigger: "questProgressPlacedOnStage", cost: VICTORY, instructions: [{ verb: "RemoveProgressFromQuest", amount: { mirrorBoons: true }, current: true }] },
+  // "Progress just placed on the main quest": every stage here has Defense, so progress reaches the main quest as a Defense stage's excess Threat or as a retreat's excess (`progressPlacedOnMain`, its amount the progress the stage kept); X is capped by it.
+  { id: "506067:response:1", cardCode: "506067", lines: ["506067:A:2"], timing: "response", trigger: "progressPlacedOnMain", cost: VICTORY, instructions: [{ verb: "RemoveProgressFromQuest", amount: { mirrorBoons: "cappedByX" }, current: true }] },
 ];

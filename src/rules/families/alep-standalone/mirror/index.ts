@@ -136,6 +136,8 @@ export function mirrorCondition(state: ScenarioState, condition: Condition, scop
 }
 
 /** The amount `mirrorBoons`, the boons the actor has earned, or null for any other amount. */
-export function mirrorAmount(state: ScenarioState, amount: Exclude<Amount, number>, scope: { readonly actor: number }): number | null {
-  return amount.mirrorBoons ? boonsEarned(state, scope.actor) : null;
+export function mirrorAmount(state: ScenarioState, amount: Exclude<Amount, number>, scope: { readonly actor: number; readonly x?: number }): number | null {
+  if (!amount.mirrorBoons) return null;
+  const earned = boonsEarned(state, scope.actor);
+  return amount.mirrorBoons === "cappedByX" ? Math.min(earned, scope.x ?? 0) : earned;
 }

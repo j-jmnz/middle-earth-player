@@ -30,3 +30,10 @@ export function archeryAssigned(state: ScenarioState, bySeat: ReadonlyMap<number
 export function raisedByEffect(state: ScenarioState, seat: number, cause: Cause): ScenarioState {
   return state.mirror && "effect" in cause ? queueEvent(state, { trigger: "threatRaisedByEffect", seat }) : state;
 }
+
+/** Progress went on the main quest (a Defense stage's excess Threat, or a retreat's excess): `progressPlacedOnMain` carries the amount that stayed on the stage (0 when the stage advanced), heard by Organized Defense (506067:A:2). */
+export function placedOnMain(state: ScenarioState, stageId: string, before: number): ScenarioState {
+  const stage = state.cards[stageId];
+  const placed = state.questStage === stageId && stage ? stage.progress - before : 0;
+  return placed > 0 ? queueEvent(state, { trigger: "progressPlacedOnMain", seat: null, amount: placed }) : state;
+}

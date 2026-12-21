@@ -23,8 +23,10 @@ const ITEM_SEARCH: Branch = [
   { verb: "ShuffleDeck" },
 ];
 const MINE = { type: "character", control: "you" } as const;
+// "An enemy with no shadow cards": any enemy in play, the staging area's too.
+const NO_SHADOW_ENEMY = { type: "enemy" as const, control: "any" as const, staging: true as const, hasShadow: false as const };
 // The direction traits of the Shire locations: an active location with one of them sends the treachery to its player.
-const directions = (...traits: string[]): Condition => ({ kind: "canPick", pick: { ...HERE, traits: traits as [string, string, ...string[]] } });
+const directions = (...traits: string[]): Extract<Condition, { kind: "canPick" }> => ({ kind: "canPick", pick: { ...HERE, traits: traits as [string, string, ...string[]] } });
 
 // "Either deal 1 damage to the defending character or retreat 2 (if you do not have an active location, do both instead)" (506077 to 506080, A:2).
 const FARTHING_SHADOW: Effect["instructions"] = [
@@ -240,7 +242,7 @@ export const SHIRE_RECORDS: readonly Effect[] = [
           verb: "Choose" as const,
           who: "actor" as const,
           options: [
-            { id: "shadow", requires: directions("Northeast", "East", "Southeast"), instructions: [{ verb: "Pick" as const, pick: { type: "enemy" as const, control: "any" as const, hasShadow: false } }, { verb: "DealShadowTo" as const, target: "picked" as const }] },
+            { id: "shadow", requires: { kind: "all" as const, conditions: [directions("Northeast", "East", "Southeast"), { kind: "canPick" as const, pick: NO_SHADOW_ENEMY }] }, instructions: [{ verb: "Pick" as const, pick: NO_SHADOW_ENEMY }, { verb: "DealShadowTo" as const, target: "picked" as const }] },
             { id: "damage", requires: directions("Northeast", "East", "Southeast"), instructions: [{ verb: "Pick" as const, pick: { type: "hero" as const, control: "you" as const } }, { verb: "DamageCard" as const, amount: 1, target: "picked" as const }] },
           ],
         })),

@@ -104,7 +104,7 @@ export const MIRROR_VERBS = [
 // `ringAttached`: the Response of The One Ring (505044:A:3), run by TriggerRingAttached.
 // `giveMeTheRing`: the line "Give Me the Ring (trigger only when instructed)" of The Dark Lord Beckons (505043:B:2); the verb TriggerGiveMeTheRing runs it.
 // `resourcesPlacedOnEnemy` (seat: the engaged player, amount: the resources) and `archeryAssigned` (seat and amount of the damage that player assigned to their characters) are announced by the engine while `state.mirror` is set (mirror/events.ts), and so is `threatRaisedByEffect` (a card effect raised the seat's threat: not the refresh phase or a failed quest).
-export const MIRROR_TRIGGERS = ["giveMeTheRing", "ringAttached", "gandalfFlip", "resourcesPlacedOnEnemy", "archeryAssigned", "retreatTriggered", "threatRaisedByEffect"] as const;
+export const MIRROR_TRIGGERS = ["giveMeTheRing", "ringAttached", "gandalfFlip", "resourcesPlacedOnEnemy", "archeryAssigned", "retreatTriggered", "threatRaisedByEffect", "progressPlacedOnMain"] as const;
 
 // Flags the records hold. `staysInStaging`: the revealed treachery lies in the staging area after its When Revealed effect (505054:A:2, 505055:A:2). `shadowCap3`: the enemy is dealt no shadow card while it holds 3 (505024:B:1).
 // `retreatForOrcTime` and `retreatForHaradProgress`: held by Zaca and The Southron Champion, in play or in the victory display: an Orc card's removal of a time counter, or a Harad enemy's removal of progress from the main quest, is a Retreat instead (505025:B:2, 505027:B:1). `mustEngageWave`: the active location of the player makes them engage the enemy Siege reveals, if able (505045:A:1).

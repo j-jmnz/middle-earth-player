@@ -8,6 +8,7 @@ import type { ScenarioState } from "../../../core/state.ts";
 import { inPlay, livingSeats } from "../../../core/state.ts";
 import { queueFront } from "../../play/refs.ts";
 import { triggerOf } from "./ring.ts";
+import { placedOnMain } from "./events.ts";
 import { frameScope, resolveAmount } from "../../../interpret/amounts.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { putOnStage, questPointsOf } from "../../../quest/quest.ts";
@@ -84,14 +85,18 @@ export function retreat(state: ScenarioState, instruction: Extract<Instruction, 
   const stageId = next.questStage;
   const stage = stageId ? next.cards[stageId] : undefined;
   if (rest > 0 && stageId && stage && !next.stageCleared) {
+    const kept = next.cards[stageId]?.progress ?? 0;
     const canAdvance = (current: ScenarioState): boolean => restricted(current, ctx, "advance").length === 0;
     next = putOnStage(next, stageId, rest, questPointsOf(next, stage, ctx.cards), ctx.cards, steps, canAdvance, ruleCause("alep.the-mirror-of-galadriel-retreat"), { counted: false });
+    next = placedOnMain(next, stageId, kept);
   }
   return afterProgress(next, before, ctx, steps);
 }
 
-/** A Travel cost the players cannot pay (rr.travel): Oatbarton Gate's "Return an enemy engaged with you to the staging area" (506073:A:1) needs an enemy engaged with the traveler, so a traveler with none cannot travel there. */
+/** A Travel cost the players cannot pay (rr.travel): East Farthing's discard of 2 random cards needs a hand of 2, and Oatbarton Gate's "Return an enemy engaged with you to the staging area" (506073:A:1) needs an enemy engaged with the traveler, so a traveler with none cannot travel there. */
 export function mirrorTravelUnpayable(state: ScenarioState, instruction: Instruction, ctx: ReduceContext, locationId: string): boolean {
+  // East Farthing's "Discard 2 random cards from your hand" (506078:A:1): a traveler with fewer cannot pay it (the cost is paid in full, rr.cost; the same reading as the first player's discard of The East Bight, 01094:A:1).
+  if (state.mirror && instruction.verb === "DiscardRandomFromHand" && instruction.who == null && typeof instruction.amount === "number") return (state.seats[state.activeSeat]?.hand.length ?? 0) < instruction.amount;
   if (!state.mirror || instruction.verb !== "Pick" || instruction.pick.type !== "enemy") return false;
   const code = state.cards[locationId]?.code;
   const returns = ctx.effects.some((effect) => effect.cardCode === code && effect.timing === "travel" && effect.instructions.some((other) => other.verb === "ReturnToStaging"));

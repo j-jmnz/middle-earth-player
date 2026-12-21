@@ -11,10 +11,12 @@ const NOTED = (is: boolean): Condition => ({ kind: "flag", stat: "treacheryNote"
 const THREE_PLAYERS: Condition = { kind: "count", pick: { type: "player", control: "any" }, min: 3 };
 const HIGHEST_DEFENSE: PickSpec = { type: "character", control: "any", state: "ready", highestDefense: true };
 // Exhausts the ready character with the highest Defense; it cannot ready until the end of the combat phase.
+// The exhaust and the "cannot ready" depend on the Pick's own result (a card was picked), not on the table after the exhaust (it holds no ready character when that was the last one).
+const PICKED: Condition = { kind: "matches", card: "picked", pick: { type: "character", control: "any" } };
 const EXHAUST_HIGHEST = [
   { verb: "Pick" as const, pick: HIGHEST_DEFENSE },
-  { verb: "Exhaust" as const, target: { kind: "picked" as const } },
-  { verb: "ModifyStat" as const, stat: "cannotReady" as const, amount: 1, until: "endOfCombat" as const, target: "picked" as const },
+  { verb: "Exhaust" as const, target: { kind: "picked" as const }, when: PICKED },
+  { verb: "ModifyStat" as const, stat: "cannotReady" as const, amount: 1, until: "endOfCombat" as const, target: "picked" as const, when: PICKED },
 ];
 
 export const TREACHERY_RECORDS: readonly Effect[] = [
@@ -24,7 +26,11 @@ export const TREACHERY_RECORDS: readonly Effect[] = [
     cardCode: "506081",
     lines: ["506081:A:1"],
     timing: "whenRevealed",
-    instructions: [...EXHAUST_HIGHEST.map((instruction) => ({ ...instruction, when: { kind: "canPick", pick: HIGHEST_DEFENSE } as Condition })), ...EXHAUST_HIGHEST.map((instruction) => ({ ...instruction, when: { kind: "all", conditions: [THREE_PLAYERS, { kind: "canPick", pick: HIGHEST_DEFENSE }] } as Condition }))],
+    instructions: [
+      ...EXHAUST_HIGHEST.map((instruction) => (instruction.verb === "Pick" ? { ...instruction, when: { kind: "canPick", pick: HIGHEST_DEFENSE } as Condition } : instruction)),
+      // The second round runs with 3 or more players only: its exhaust and mark read that count too, not the first round's pick.
+      ...EXHAUST_HIGHEST.map((instruction) => ({ ...instruction, when: (instruction.verb === "Pick" ? { kind: "all", conditions: [THREE_PLAYERS, { kind: "canPick", pick: HIGHEST_DEFENSE }] } : { kind: "all", conditions: [THREE_PLAYERS, PICKED] }) as Condition })),
+    ],
   },
   { id: "506081:shadow:1", cardCode: "506081", lines: ["506081:A:2"], timing: "shadow", instructions: [{ verb: "RemoveDefender" }] },
   // 506082 Shoddy Defenses. A:1 When Revealed: the player who controls the most attachments chooses, for each, to discard it or retreat 1; it gains surge when they controlled 3 or fewer (read first). A:2 Shadow: for each attachment on the defending character, discard it or retreat 2.
@@ -37,8 +43,9 @@ export const TREACHERY_RECORDS: readonly Effect[] = [
     lines: ["506083:A:1"],
     timing: "whenRevealed",
     instructions: [
-      { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "Reanimate", from: "deckTop", count: 2, weak: true, when: directions("Northwest", "North", "Northeast") }] },
-      { verb: "GainSurge", when: { kind: "count", pick: { type: "location", control: "any", active: true, traits: ["Northwest", "North", "Northeast"] }, max: 0 } },
+      // The surge follows whether any card was placed: a player with such a location and an empty deck places none. Each card placed is the last picked card of the Reanimate.
+      { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "Reanimate", from: "deckTop", count: 2, weak: true, when: directions("Northwest", "North", "Northeast") }, NOTE({ kind: "matches", card: "picked", pick: { type: "enemy", control: "any" } })] },
+      { verb: "GainSurge", when: NOTED(false) },
     ],
   },
   // 506085 Dunlendings from the South. A:1 When Revealed: each player with a Southwest, South or Southeast active location draws 1 card, then raises their threat by the cards in their hand; when none raised it by 3 or more, the card gains surge. A:2 Shadow: +1 Attack.
@@ -53,8 +60,9 @@ export const TREACHERY_RECORDS: readonly Effect[] = [
         order: "firstFirst",
         instructions: [
           { verb: "Draw", when: directions("Southwest", "South", "Southeast") },
-          { verb: "RaiseThreat", amount: { hand: true }, when: directions("Southwest", "South", "Southeast") },
-          NOTE({ kind: "all", conditions: [directions("Southwest", "South", "Southeast"), { kind: "mirror", is: "handAtLeastThree" }] }),
+          // "Then": the raise waits for the draw (rr.then); the `drew` condition reads the last Draw of the effect.
+          { verb: "RaiseThreat", amount: { hand: true }, when: { kind: "all", conditions: [directions("Southwest", "South", "Southeast"), { kind: "drew" }] } },
+          NOTE({ kind: "all", conditions: [directions("Southwest", "South", "Southeast"), { kind: "drew" }, { kind: "mirror", is: "handAtLeastThree" }] }),
         ],
       },
       { verb: "GainSurge", when: NOTED(false) },
