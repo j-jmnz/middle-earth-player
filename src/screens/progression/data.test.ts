@@ -1,4 +1,4 @@
-// What the progression screens read from user.db (progression-data.ts): the won runs, a progression's games, and when each save was written.
+// What the progression screens read from user.db (progression/data.ts): the won runs, a progression's games, and when each save was written.
 import Database from "better-sqlite3";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/better-sqlite3";
@@ -7,12 +7,12 @@ import { describe, expect, it } from "vitest";
 import migrations from "../../../drizzle/migrations";
 import type { RunRecord } from "../../campaign/runs";
 import type { StandaloneGame, StandaloneLoadout } from "../../campaign/standalone";
-import { createSave } from "./campaign-store";
-import { listWonRuns, progressionGames, saveWrittenAt } from "./progression-data";
-import { deleteRun, writeRun } from "./run-store";
+import { createSave } from "../data/campaign-store";
+import { listWonRuns, progressionGames, saveWrittenAt } from "./data";
+import { deleteRun, writeRun } from "../data/run-store";
 import { PATH, progression } from "../../campaign/progression/test-kit";
 import { progressOf } from "../../campaign/progression/judge";
-import { writeStandalone } from "./standalone-store";
+import { writeStandalone } from "../data/standalone-store";
 
 function openUser() {
   const sqlite = new Database(":memory:");

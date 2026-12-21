@@ -4,7 +4,7 @@ import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import { findProgressionPath } from "../../campaign/progression/paths";
 import type { Progression } from "../../campaign/progression/row";
-import { listWonRuns, progressionGames, type ProgressionGames } from "../data/progression-data";
+import { listWonRuns, progressionGames, type ProgressionGames } from "./data";
 import { deckListsStore } from "../deck/deck-lists-store";
 import { readDeck } from "../deck/store";
 import { fanMadeOn } from "./computed";

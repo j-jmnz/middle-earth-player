@@ -7,8 +7,8 @@ import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import { judgedRun, type JudgedRun } from "../../campaign/progression/judge";
 import { parseSeatCount } from "../../campaign/save";
 import { parseStandaloneLoadout } from "../../campaign/standalone";
-import { flushRuns } from "./pending-runs";
-import { runs, saves, standaloneGames } from "./user-schema";
+import { flushRuns } from "../data/pending-runs";
+import { runs, saves, standaloneGames } from "../data/user-schema";
 
 type UserDb<TRun> = BaseSQLiteDatabase<"sync", TRun>;
 

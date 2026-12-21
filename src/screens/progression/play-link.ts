@@ -3,7 +3,7 @@
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import type { Progression } from "../../campaign/progression/row";
-import { progressionGames } from "../data/progression-data";
+import { progressionGames } from "./data";
 import { deckListsStore } from "../deck/deck-lists-store";
 
 export type PlayParams = { scenarioId: string; progression: string; from?: string; deck?: string };

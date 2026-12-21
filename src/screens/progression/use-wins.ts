@@ -6,7 +6,7 @@ import { useCallback, useState } from "react";
 
 import type { JudgedRun } from "../../campaign/progression/judge";
 import { keepSame } from "../data/keep-same";
-import { listWonRuns } from "../data/progression-data";
+import { listWonRuns } from "./data";
 
 /** The won runs, as the judge reads them; `enabled` false reads none (a screen with no progression to judge pays nothing). */
 export function useWonRuns<TRun>(user: BaseSQLiteDatabase<"sync", TRun>, enabled: boolean = true): JudgedRun[] {

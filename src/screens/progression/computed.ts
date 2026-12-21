@@ -11,7 +11,7 @@ import { collectionPacks } from "../collection/sets";
 import { collectionStore } from "../collection/store";
 import type { SavedCollection } from "../collection/collections";
 import { fanMadeShown } from "../data/fan-made";
-import { listWonRuns } from "../data/progression-data";
+import { listWonRuns } from "./data";
 import { progressionStore } from "../data/progression-store";
 import { onRunsChanged } from "../data/runs-changed";
 import { progressionProgress } from "./progress";

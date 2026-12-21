@@ -8,7 +8,7 @@ import type { Progression } from "../../campaign/progression/row";
 import type { ProgressionTag } from "../../campaign/run-facts/run-setup";
 import { campaignOfScenario } from "../data/campaign-data";
 import { useDatabases } from "../data/databases";
-import { openCampaignIds } from "../data/progression-data";
+import { openCampaignIds } from "./data";
 import { useProgressions } from "../data/progression-store";
 import { poolOf } from "../pool/cache";
 import { useFanMadeOn } from "./computed";

@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 
 import { useDatabases } from "../data/databases";
 import { keepSame } from "../data/keep-same";
-import { saveWrittenAt } from "../data/progression-data";
+import { saveWrittenAt } from "./data";
 import { useProgressions } from "../data/progression-store";
 import { readJourneys, type Journey } from "./hub";
 

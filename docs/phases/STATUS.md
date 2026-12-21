@@ -25,7 +25,6 @@ Open work that users filed is tracked as GitHub issues. Read the one for your ta
 - More undo opportunity: #165.
 
 ## Standing decisions
-- Progression: a progression's deck holds only cards released up to its step, and a quest opens only after the one before it is won; both rules apply only inside a progression (user, 2026-12-21; `docs/brief.md`, Progression).
 - Online play (`docs/plans/online-multiplayer.md`): on as a beta; four points wait for the user; open: the owner's contact address, the legal question, the update keys, the first release's setup. A relay orders a room's intents and runs no rule; hidden cards are not protected; only the asked seat moves; the room's log is the truth; every platform plays from the first step (user decision, 2026-12-13). Section 5 waits for the `expo-updates` check (user instruction, 2026-12-15).
 - A gone table's Discord post is updated, never deleted (user, 2026-12-16; `docs/architecture.md`, Tables on Discord).
 - A new room field or message needs a capability word (`docs/architecture.md`, Protocol).
