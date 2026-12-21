@@ -4,10 +4,11 @@ import { describe, expect, it } from "vitest";
 
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import { spawn } from "../../../rules/core/zones.ts";
+import { playPlaces } from "../../../rules/families/attachments/play.ts";
 import { frameScope, resolveAmount } from "../../../rules/interpret/amounts.ts";
 import { immuneTo } from "../../../rules/interpret/immune-targets.ts";
 import type { Effect } from "../../../catalog/boundary.ts";
-import { idOf, opened, resolveRecords, sceneEffects, statOf, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
+import { idOf, legalIntents, opened, resolveRecords, sceneEffects, statOf, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
 
 const earned = (state: ScenarioState, count: number): ScenarioState => ({ ...state, mirror: { ...(state.mirror ?? { modules: {} }), log: [Array.from({ length: count }, () => "505010")] } });
 const onHero = (code: string, extra: Partial<Layout> = {}) => tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", attached: [{ code, to: "dh1" }], ...extra });
@@ -188,5 +189,41 @@ describe("506065 Supplies from Bree (A:2, A:3)", () => {
     const after = resolveRecords(hurt, table.ctx, "506065", "action", idOf(table.state, "506065"));
     expect(after.state.cards[hero]?.damage).toBe(1);
     expect(after.state.cards[idOf(after.state, "506065")]?.zone).toBe("victory");
+  });
+});
+
+// "Limit 1 per hero" and "Limit 1 per player": a second copy cannot be played onto the same hero, or by the same player.
+describe("the boons' limits", () => {
+  const playable = (code: string, layout: Partial<Layout>): boolean => {
+    const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Planning", hand: [code], ...layout });
+    const card = idOf(table.state, code);
+    return legalIntents(opened(table).state, table.ctx).some((intent) => intent.type === "PlayCard" && intent.cardId === card);
+  };
+
+  it("505012:A:1 a second Mallorn Bow does not go on a hero that has one", () => {
+    const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Planning", hand: ["505012"], attached: [{ code: "505012", to: "dh1" }] });
+    const hosts = playPlaces(opened(table).state, 0, "505012", table.ctx);
+    expect(hosts).not.toContain(idOf(table.state, "dh1"));
+    expect(hosts).toContain(idOf(table.state, "dh2"));
+  });
+
+  it("505014:A:1 a second A New Alliance is not played by a player who has one", () => {
+    expect(playable("505014", {})).toBe(true);
+    expect(playable("505014", { attached: [{ code: "505014", to: "dh1" }] })).toBe(false);
+  });
+
+  it("505016:A:1 a second Eagles are Coming! is not played by a player who has one", () => {
+    expect(playable("505016", {})).toBe(true);
+    expect(playable("505016", { attached: [{ code: "505016", to: "dh1" }] })).toBe(false);
+  });
+
+  it("505017:A:1 a second The Will of Ilúvatar is not played by a player who has one", () => {
+    expect(playable("505017", {})).toBe(true);
+    expect(playable("505017", { play: ["505017"] })).toBe(false);
+  });
+
+  it("506067:A:1 a second Organized Defense is not played by a player who has one", () => {
+    expect(playable("506067", {})).toBe(true);
+    expect(playable("506067", { attached: [{ code: "506067", to: "dh1" }] })).toBe(false);
   });
 });

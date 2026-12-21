@@ -9,7 +9,7 @@ const MY_HERO = { type: "hero", control: "you" } as const satisfies PickSpec;
 const MY_CHARACTERS = { type: "character", control: "you" } as const satisfies PickSpec;
 const IN_MY_DECK = { type: "card", control: "you", from: "deck" } as const satisfies PickSpec;
 // "Attach to a hero. Limit 1 per player": a copy of the title among the player's attachments bars another.
-const ONE_PER_PLAYER = (name: string): Instruction => ({ verb: "PlayOnlyIf", condition: { kind: "not", condition: { kind: "count", pick: { type: "attachment", control: "you", names: [name] }, min: 1 } } });
+const ONE_PER_PLAYER = (name: string): Instruction => ({ verb: "PlayOnlyIf", condition: { kind: "not", condition: { kind: "count", pick: { type: "card", control: "you", names: [name] }, min: 1 } } });
 const stat = (code: string, statName: "willpower" | "attack" | "defense", amount: number, when?: Condition): Instruction => ({ verb: "ModifyStat", stat: statName, amount, until: "whileSourceInPlay", target: "host", ...(when ? { when } : {}) });
 const RING_LORD_MAY: Instruction = {
   verb: "Choose",
@@ -112,7 +112,7 @@ export const BOON_RECORDS: readonly Effect[] = [
     instructions: [{ verb: "Repeat", times: { count: { type: "hero", control: "you", from: "discard" }, plus: 1 }, instructions: [{ verb: "TakeAllyFromCollection", trait: "Eagle", picked: true }, { verb: "PutIntoPlay", card: "picked", who: "choose" }] }],
   },
   // 505017 The Will of Ilúvatar. A:1 Attach to your play area, Limit 1 per player. A:2 Response: when you declare an attack against a Villain enemy, it gets -X Defense for that attack, X the boons you have earned; Villain enemies cannot be immune to this effect (mirror/boons.ts).
-  { id: "505017:constant:1", cardCode: "505017", lines: ["505017:A:1"], timing: "constant", instructions: [{ verb: "PlayInto", into: "playArea", limitPerPlayer: true }] },
+  { id: "505017:constant:1", cardCode: "505017", lines: ["505017:A:1"], timing: "constant", instructions: [{ verb: "PlayInto", into: "playArea" }, ONE_PER_PLAYER("The Will of Ilúvatar")] },
   {
     id: "505017:response:1",
     cardCode: "505017",
