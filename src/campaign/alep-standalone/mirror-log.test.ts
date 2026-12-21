@@ -1,14 +1,14 @@
 // Rules: alep.the-mirror-of-galadriel-earning-a-boon, alep.the-mirror-of-galadriel-mirror-log (data/rules/entries.json). The Mirror log the briefing keeps, its save round trip and the load of a save written before it.
 import { describe, expect, it } from "vitest";
 
-import { storedSeat } from "./briefing.ts";
+import { storedSeat } from "../briefing.ts";
 import { MIRROR_BOONS, mirrorCount, prefillMirrorLogs, stepMirrorLog } from "./mirror-log.ts";
-import { dealtLoadoutSchema } from "./save.ts";
-import { blankScenario } from "../rules/core/state.ts";
-import { fixtureDefinition } from "../rules/core/test-fixture.ts";
-import { spawn } from "../rules/core/zones.ts";
-import { parseStandaloneResult, standaloneResultOf } from "./standalone.ts";
-import type { World } from "./world.ts";
+import { dealtLoadoutSchema } from "../save.ts";
+import { blankScenario } from "../../rules/core/state.ts";
+import { fixtureDefinition } from "../../rules/core/test-fixture.ts";
+import { spawn } from "../../rules/core/zones.ts";
+import { parseStandaloneResult, standaloneResultOf } from "../standalone.ts";
+import type { World } from "../world.ts";
 
 const SAURON = "505043";
 const GANDALF = "506072";

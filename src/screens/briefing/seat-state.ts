@@ -1,6 +1,6 @@
 // What a briefing seat's folded header says (docs/design-system.md, Briefing): the picked deck's state in words, and whether the seat
 // needs the player before the deal, in which case it opens whatever its stored fold. Pure, so a test reads it.
-import { MIRROR_SCENARIO } from "../../campaign/mirror-log";
+import { MIRROR_SCENARIO } from "../../campaign/alep-standalone/mirror-log";
 import { wordsNow, type Words } from "../../ui/words";
 import type { StarterSeed } from "../deck/starter-decks";
 

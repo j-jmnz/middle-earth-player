@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
-import { MIRROR_BOONS, MIRROR_VILLAINS, mirrorCount, mirrorTotal, stepMirrorLog, type MirrorLogs } from "../../campaign/mirror-log";
+import { MIRROR_BOONS, MIRROR_VILLAINS, mirrorCount, mirrorTotal, stepMirrorLog, type MirrorLogs } from "../../campaign/alep-standalone/mirror-log";
 import { Text } from "../../ui/text";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { useWords } from "../../ui/words";

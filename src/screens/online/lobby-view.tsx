@@ -6,7 +6,7 @@ import { useWindowDimensions, View } from "react-native";
 
 import { scenarioFacts, type BriefingSeat } from "../../campaign/briefing";
 import { MASTER_BURGLAR, masterBurglarHeroes } from "../../campaign/loadout";
-import { MIRROR_SCENARIO, prefillMirrorLogs, type MirrorLogs } from "../../campaign/mirror-log";
+import { MIRROR_SCENARIO, prefillMirrorLogs, type MirrorLogs } from "../../campaign/alep-standalone/mirror-log";
 import { codesOfFace, difficultyOfRoom, faceOf, fellowshipOf, jsonOf, lobbyOf, onlineDeckOf, type OnlineStore } from "../../campaign/online";
 import type { RoomView, Seat } from "../../campaign/online/protocol";
 import type { Difficulty } from "../../catalog/scenario-data";

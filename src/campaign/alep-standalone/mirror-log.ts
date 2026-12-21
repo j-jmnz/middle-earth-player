@@ -1,8 +1,8 @@
 // Rules: alep.the-mirror-of-galadriel-earning-a-boon, alep.the-mirror-of-galadriel-mirror-log (data/rules/entries.json). The Mirror log of The Mirror of Galadriel as the briefing keeps it (docs/architecture.md, Persistence):
 // the boon codes a player has earned, one code for each copy, for each Villain objective, one log for each player. The app cannot see a game played elsewhere, so the player edits the log; a finished game of the app adds its own boons.
-import { BOON_COPIES } from "../rules/families/alep-standalone/mirror/earn.ts";
+import { BOON_COPIES } from "../../rules/families/alep-standalone/mirror/earn.ts";
 
-import type { MirrorResult } from "./standalone.ts";
+import type { MirrorResult } from "../standalone.ts";
 
 /** The scenario whose briefing keeps a Mirror log. */
 export const MIRROR_SCENARIO = "the-mirror-of-galadriel";
