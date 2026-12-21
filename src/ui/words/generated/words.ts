@@ -245,6 +245,7 @@ export function makeWords(i18n: I18n) {
     startingResourcesOption: (values: { count: number }): string => i18n._("startingResourcesOption", values),
     difficultyNoteEasyHouse: (values: { count: number }): string => i18n._("difficultyNoteEasyHouse", values),
     difficultyNoteNormalHouse: (values: { count: number }): string => i18n._("difficultyNoteNormalHouse", values),
+    houseRuleMark: text("houseRuleMark"),
     // browser
     browserYours: text("browserYours"),
     inAppTitleOther: text("inAppTitleOther"),

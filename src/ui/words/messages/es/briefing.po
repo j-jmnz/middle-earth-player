@@ -492,3 +492,7 @@ msgstr "Cada Héroe empieza con {count} {count, plural, one {recurso} other {rec
 #. js-lingui-explicit-id
 msgid "difficultyNoteNormalHouse"
 msgstr "Mazo de Encuentros completo. Cada Héroe empieza con {count} {count, plural, one {recurso} other {recursos}}. Regla de la casa."
+
+#. js-lingui-explicit-id
+msgid "houseRuleMark"
+msgstr "Regla de la casa"

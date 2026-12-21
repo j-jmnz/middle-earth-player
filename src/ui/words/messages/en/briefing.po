@@ -537,3 +537,7 @@ msgstr "Each hero starts with {count} {count, plural, one {resource} other {reso
 #. js-lingui-explicit-id
 msgid "difficultyNoteNormalHouse"
 msgstr "Full encounter deck. Each hero starts with {count} {count, plural, one {resource} other {resources}}. House rule."
+
+#. js-lingui-explicit-id
+msgid "houseRuleMark"
+msgstr "House rule"

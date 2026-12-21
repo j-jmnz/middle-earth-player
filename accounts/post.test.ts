@@ -59,6 +59,15 @@ describe("POST /feats/post", () => {
     expect(rows().map((row) => row.item_id)).toEqual(["ered-mithrin.see-no-evil", "spider-slayer"]);
   });
 
+  it("passes the house rule number of a game to the bot, and refuses one the difficulty cannot have", async () => {
+    await post({ ...hunters, game: { ...game, difficulty: "Easy", startingResources: 3 } });
+    expect(kit.bot.posts[0]?.request.game).toEqual({ ...game, difficulty: "Easy", startingResources: 3 });
+    for (const bad of [{ difficulty: "Nightmare", startingResources: 2 }, { difficulty: "Normal", startingResources: 4 }, { difficulty: "Normal", startingResources: "2" }, { difficulty: null, startingResources: 1 }]) {
+      expect((await post({ ...hunters, game: { ...game, ...bad } })).status).toBe(400);
+    }
+    expect(kit.bot.posts).toHaveLength(1);
+  });
+
   it("posts a feat of one game with no game, and keeps a fan-made hero's code", async () => {
     await post({ kind: "feat", id: "the-three-hunters", earnedOn });
     expect(kit.bot.posts[0]?.request.game).toBeNull();

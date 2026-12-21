@@ -1,14 +1,14 @@
 // The words the standalone screens show for a game: its status on the list and the lines of its outcome. Pure.
 import { causeWords } from "../../campaign/runs";
 import { standaloneStatus, unsettledOutcome, type ListedStandalone, type StandaloneResult } from "../../campaign/standalone";
-import { difficultyWord } from "../data/difficulty-words";
+import { difficultyParts } from "../data/difficulty-words";
 import { seatLabel } from "../data/seats";
 import { wordsNow, type Words } from "../../ui/words";
 
 
 /** The game's line under its scenario name on the list: seats, difficulty, and how it stands. */
 export function gameCaption(game: ListedStandalone, w: Words = wordsNow()): string {
-  const parts = [seatLabel(game.seatCount, w), ...(game.loadout ? [difficultyWord(game.loadout.difficulty, w)] : [])];
+  const parts = [seatLabel(game.seatCount, w), ...(game.loadout ? difficultyParts(game.loadout.difficulty, game.loadout.startingResources, w) : [])];
   return `${parts.join(" · ")} · ${statusWord(game, w)}`;
 }
 

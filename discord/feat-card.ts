@@ -13,7 +13,7 @@ export type PostRequest = {
   /** The look of the card the player chose in the share sheet. Missing (an account server from before the choice) means Dark. */
   look?: Look;
   /** The game that earned a feat of one game; null for any other. The heroes are card codes, a list for each seat. */
-  game: { scenarioId: string; seats: string[][]; difficulty: string | null; rounds: number | null } | null;
+  game: { scenarioId: string; seats: string[][]; difficulty: string | null; rounds: number | null; startingResources?: number } | null;
 };
 
 const named = ([name, fanMade]: readonly [string, boolean]): ShareName => ({ name, fanMade });
@@ -24,7 +24,7 @@ function gameOf(game: NonNullable<PostRequest["game"]>): ShareGame | null {
   if (!scenario || game.seats.length < 1) return null;
   const seats = game.seats.map((codes) => codes.map((code) => HERO_NAMES[code]));
   if (seats.some((heroes) => heroes.length < 1 || heroes.some((hero) => hero === undefined))) return null;
-  return { scenario: named(scenario), seats: seats.map((heroes) => ({ heroes: heroes.map((hero) => named(hero!)) })), mode: modeWord(game.seats.length), difficulty: game.difficulty, rounds: game.rounds };
+  return { scenario: named(scenario), seats: seats.map((heroes) => ({ heroes: heroes.map((hero) => named(hero!)) })), mode: modeWord(game.seats.length), difficulty: game.difficulty, ...(game.startingResources === undefined ? {} : { startingResources: game.startingResources }), rounds: game.rounds };
 }
 
 /**

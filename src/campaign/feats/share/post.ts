@@ -3,8 +3,8 @@
 import type { ShareDay } from "./fields.ts";
 import type { Look } from "./ops.ts";
 
-/** The game a feat of one game was earned in, by ids: the scenario, the heroes' card codes for each seat, the difficulty and the rounds. */
-export type PostGame = { scenarioId: string; seats: string[][]; difficulty: "Easy" | "Normal" | "Nightmare" | null; rounds: number | null };
+/** The game a feat of one game was earned in, by ids: the scenario, the heroes' card codes for each seat, the difficulty, the rounds and, only for a game that used a house rule number, the resources each hero started with (a server from before it ignores the field). */
+export type PostGame = { scenarioId: string; seats: string[][]; difficulty: "Easy" | "Normal" | "Nightmare" | null; rounds: number | null; startingResources?: 1 | 2 | 3 };
 
 /** What identifies the shared item: the feat's id or the printed achievement's id, the day, and the game when the card has one. */
 export type SharePost = { kind: "feat" | "printed"; id: string; earnedOn: ShareDay; game: PostGame | null };

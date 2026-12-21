@@ -492,3 +492,7 @@ msgstr "Jeder Held startet mit {count} {count, plural, one {Ressource} other {Re
 #. js-lingui-explicit-id
 msgid "difficultyNoteNormalHouse"
 msgstr "Volles Begegnungsdeck. Jeder Held startet mit {count} {count, plural, one {Ressource} other {Ressourcen}}. Hausregel."
+
+#. js-lingui-explicit-id
+msgid "houseRuleMark"
+msgstr "Hausregel"

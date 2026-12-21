@@ -493,3 +493,7 @@ msgstr "Ogni eroe parte con {count} {count, plural, one {risorsa} other {risorse
 #. js-lingui-explicit-id
 msgid "difficultyNoteNormalHouse"
 msgstr "Mazzo incontri completo. Ogni eroe parte con {count} {count, plural, one {risorsa} other {risorse}}. Regola della casa."
+
+#. js-lingui-explicit-id
+msgid "houseRuleMark"
+msgstr "Regola della casa"

@@ -36,7 +36,7 @@ export interface BotShare {
   earnedOn: { year: number; month: number; day: number };
   /** The look of the card: the app's choice, Dark when the app sent none. */
   look?: "light" | "dark";
-  game: { scenarioId: string; seats: string[][]; difficulty: string | null; rounds: number | null } | null;
+  game: { scenarioId: string; seats: string[][]; difficulty: string | null; rounds: number | null; startingResources?: number } | null;
 }
 
 export type BotPostOutcome =

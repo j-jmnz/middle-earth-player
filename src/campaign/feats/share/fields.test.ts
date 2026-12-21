@@ -41,4 +41,10 @@ describe("share fields", () => {
     expect(modeLine({ ...GAME, rounds: null })).toBe("True solo · Normal");
     expect(modeLine({ ...GAME, rounds: 1 })).toBe("True solo · Normal · 1 round");
   });
+
+  it("names a house rule number and marks it, in the singular for one", () => {
+    expect(modeLine({ ...GAME, difficulty: "Easy", startingResources: 3 })).toBe("True solo · Easy, 3 resources each · House rule · 9 rounds");
+    expect(modeLine({ ...GAME, startingResources: 1 })).toBe("True solo · Normal, 1 resource each · House rule · 9 rounds");
+    expect(modeLine(GAME)).toBe("True solo · Normal · 9 rounds");
+  });
 });

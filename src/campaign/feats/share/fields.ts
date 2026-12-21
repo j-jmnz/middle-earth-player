@@ -11,6 +11,8 @@ export type ShareGame = {
   mode: string;
   /** The difficulty in words ("Normal"); null for a game that did not keep its setup, which the card then leaves out. */
   difficulty: string | null;
+  /** The resources each hero started with, only when the game used a house rule number (docs/brief.md, Core round); absent for a game as printed. */
+  startingResources?: number | undefined;
   rounds: number | null;
 };
 
@@ -48,7 +50,12 @@ export const SHARE_WORDS = {
   trueSolo: "True solo",
   twoHanded: "Two-handed",
   brand: "Middle-Earth Player · ringsplayer.app",
+  /** The mark of a game that did not use the printed starting resources. */
+  houseRule: "House rule",
 } as const;
+
+/** "1 resource each", "3 resources each". */
+export const resourcesEach = (count: number): string => `${count} ${count === 1 ? "resource" : "resources"} each`;
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -78,10 +85,14 @@ export function eyebrowOf(f: ShareFields): string {
   return parts.join(SHARE_WORDS.separator);
 }
 
-/** "True solo · Normal · 9 rounds"; the difficulty and the rounds are left out when null. */
+/** "True solo · Normal · 9 rounds"; the difficulty and the rounds are left out when null. A house rule number says so: "True solo · Easy, 3 resources each · House rule · 9 rounds". */
 export function modeLine(g: ShareGame): string {
   const parts = [g.mode];
-  if (g.difficulty !== null) parts.push(g.difficulty);
+  if (g.difficulty !== null) {
+    const house = g.startingResources !== undefined;
+    parts.push(house ? `${g.difficulty}, ${resourcesEach(g.startingResources ?? 0)}` : g.difficulty);
+    if (house) parts.push(SHARE_WORDS.houseRule);
+  }
   if (g.rounds !== null) parts.push(`${g.rounds} ${g.rounds === 1 ? "round" : "rounds"}`);
   return parts.join(SHARE_WORDS.separator);
 }

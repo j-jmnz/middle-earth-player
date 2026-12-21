@@ -20,6 +20,10 @@ describe("standalone list words", () => {
     expect(statusWord({ ...game, active: null, result: { outcome: "lost", reason: null, rounds: 2 } })).toBe("Lost");
     expect(gameCaption({ ...game, needsChoice: true })).toBe("True solo · Easy · Needs a choice");
     expect(gameCaption({ ...game, seatCount: 2, active: null, loadout: null })).toBe("Two-handed · Dropped");
+    // A house rule number is named and marked; the number Easy prints is not.
+    const house = (startingResources: 1 | 2 | 3) => ({ ...game, loadout: { ...game.loadout!, startingResources } });
+    expect(gameCaption(house(3))).toBe("True solo · Easy, 3 resources each · House rule · In progress");
+    expect(gameCaption(house(1))).toBe("True solo · Easy · In progress");
   });
 
   it("words the outcome: the score and its parts on a win, the reason on a loss", () => {
