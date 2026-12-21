@@ -1,4 +1,4 @@
-// Rules: alep.the-mirror-of-galadriel-wave-objectives (data/rules/entries.json); ledger lines 505022:B:1 and the B sides of 505021 to 505042. A Wave or Villain objective is dealt out of play and flips to its side B when it is revealed: a Commander enemy
+// Rules: alep.the-mirror-of-galadriel-modular (data/rules/entries.json); ledger lines 505022:B:1 and the B sides of 505021 to 505042. A Wave or Villain objective is dealt out of play and flips to its side B when it is revealed: a Commander enemy
 // or a Title treachery. data/cards keeps the front as an objective and the back's facts in `back` (the catalog row holds only its title), so the engine reads the side B the objective flips to from this table, which a test compares with data/cards.
 // The card is that type for the whole game: the objective's front matters only to its Setup, which resolves while the card lies out of play.
 import type { PrintedSource } from "../../../core/printed.ts";

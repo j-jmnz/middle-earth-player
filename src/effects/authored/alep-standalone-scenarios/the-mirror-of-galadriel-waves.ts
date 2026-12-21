@@ -1,8 +1,8 @@
 import type { Effect } from "../../../catalog/boundary.ts";
 
-// The Wave 1 and Wave 2 objectives of The Mirror of Galadriel (docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md, Readings). Setup: the cards of the wave come from the collection (the app tracks none, so each record lists them, a code once for each copy,
+// The Wave 1 and Wave 2 objectives of The Mirror of Galadriel (docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md, The Mirror of Galadriel). Setup: the cards of the wave come from the collection (the app tracks none, so each record lists them, a code once for each copy,
 // as the encounter sets of data/cards print them; the world loads every code named), shuffle into the wave deck, and the objective is set aside showing its side B. Side B is the Commander enemy or the Title treachery the objective flips to (src/rules/families/alep-standalone/mirror/faces.ts).
-// Rules: alep.the-mirror-of-galadriel-modules, alep.the-mirror-of-galadriel-decks, alep.faq-the-mirror-of-galadriel-decks (data/rules/entries.json).
+// Rules: alep.the-mirror-of-galadriel-modular, alep.faq-the-mirror-of-galadriel-decks, alep.faq-the-mirror-of-galadriel-decks (data/rules/entries.json).
 const WHILE = { until: "whileSourceInPlay" } as const;
 const hitPoints = (base: number, each: number) => ({ verb: "ModifyStat" as const, stat: "hitPoints" as const, amount: { players: true as const, times: each, plus: base }, ...WHILE, target: "self" as const });
 

@@ -1,4 +1,4 @@
-// Rules: alep.the-mirror-of-galadriel-modules, alep.faq-the-mirror-of-galadriel-before-player-setup (data/rules/entries.json); ledger line 505005:A:1. Before Player Setup (after the opening hands, before the Setup lines of the heroes) the first player chooses the Scenario, the Villain,
+// Rules: alep.the-mirror-of-galadriel-modular, alep.faq-the-mirror-of-galadriel-before-player-setup (data/rules/entries.json); ledger line 505005:A:1. Before Player Setup (after the opening hands, before the Setup lines of the heroes) the first player chooses the Scenario, the Villain,
 // the Wave 1 and the Wave 2 objective, the others leave the game, and the Setup effects of the four chosen objectives resolve in that order.
 import type { InstructionOf } from "../../../../catalog/boundary.ts";
 import type { EngineStep } from "../../../core/intents.ts";
@@ -18,7 +18,7 @@ export const FIRST_STAGE = "505005";
 // The Scenario and Villain objectives of the box. The Wave objectives are the ones of the table of faces whose first Trait says the wave.
 const SCENARIOS: ReadonlySet<string> = new Set(["505020", "506069"]);
 const VILLAINS: ReadonlySet<string> = new Set(["505043", "506072"]);
-// The Wave objectives of encounter sets the app does not hold (The Shire's Reckoning): never offered (docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md, Readings).
+// The Wave objectives of encounter sets the app does not hold (The Shire's Reckoning): never offered (docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md, The Mirror of Galadriel).
 const UNOFFERED: ReadonlySet<string> = new Set(["505031", "505041", "505042"]);
 
 const waveCode = (code: string, wave: string): boolean => MIRROR_FACES[code]?.traits[0] === wave && !UNOFFERED.has(code);
@@ -74,7 +74,9 @@ export function removeUnchosen(state: ScenarioState): ScenarioState {
 
 /** ResolveChosenObjectives: the Setup effects of the chosen objectives, Scenario first, each one a frame. */
 export function resolveChosen(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  let next = state;
+  // The quest card's Setup record runs again at the start of the game (families/quest/setup.ts revealsPerPlayer): the chosen objectives resolve once.
+  if (state.mirror?.resolved) return state;
+  let next: ScenarioState = { ...state, mirror: { ...mirrorOf(state), resolved: true } };
   const ids = MODULES.flatMap((module) => mirrorOf(state).modules[module] ?? []);
   for (const id of [...ids].reverse()) {
     const code = state.cards[id]?.code;

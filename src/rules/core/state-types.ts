@@ -252,7 +252,7 @@ export type ScenarioState = {
   siege?: SiegeState;
   // The Hobbit (alep.the-hobbit-quest-structure): the cards exhausted for the riddles and the poison and barrel tokens. Absent in every other game (families/alep-standalone/hobbit/).
   hobbit?: HobbitState;
-  // The Mirror of Galadriel (alep.the-mirror-of-galadriel-decks): the four chosen objectives and the current wave deck. Absent in every other game (families/alep-standalone/mirror/).
+  // The Mirror of Galadriel (alep.faq-the-mirror-of-galadriel-decks): the four chosen objectives and the current wave deck. Absent in every other game (families/alep-standalone/mirror/).
   mirror?: MirrorState;
   // What the sea family keeps for a game with ships or the Stormcaller Elite: the heading, the cards that leave play by a route of their own, a Sailing test in progress. Absent in every other game (families/sea/types.ts).
   sea?: SeaState;

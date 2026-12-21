@@ -1,17 +1,19 @@
-// Rules: alep.the-mirror-of-galadriel-modules, alep.the-mirror-of-galadriel-decks (data/rules/entries.json). The verbs and hooks of The Mirror of Galadriel (src/catalog/families/alep-standalone/mirror.ts), run by the alep-standalone family (../index.ts).
+// Rules: alep.the-mirror-of-galadriel-modular, alep.faq-the-mirror-of-galadriel-decks (data/rules/entries.json). The verbs and hooks of The Mirror of Galadriel (src/catalog/families/alep-standalone/mirror.ts), run by the alep-standalone family (../index.ts).
 // Every function stops at `state.mirror` or at a card only this scenario deals, so a game of another scenario never reads past it.
 import type { Instruction } from "../../../../catalog/boundary.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import type { ScenarioState } from "../../../core/state.ts";
 import { updateCard } from "../../../core/state.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
+import { moveCard } from "../../../core/zones.ts";
+import { placeProgressActiveFirst } from "../../pelennor/assault.ts";
 import type { Focus } from "../../index.ts";
 import { MIRROR_FACES } from "./faces.ts";
 import { chooseModules, removeUnchosen, resolveChosen } from "./setup.ts";
-import { buildWaveDeck, engageWaveCard, offerWaveEngage, revealFromWaveDeck, revealWaveObjective, setCurrentWave, shuffleWaveIntoEncounter } from "./waves.ts";
+import { buildVillainDeck, buildWaveDeck, engageWaveCard, offerWaveEngage, revealFromWaveDeck, revealWaveObjective, setCurrentWave, shuffleWaveIntoEncounter } from "./waves.ts";
 
 /** The verbs of this folder, listed in the family manifest. */
-export const MIRROR_RUNS = ["ChooseModuleObjectives", "RemoveUnchosenObjectives", "ResolveChosenObjectives", "BuildWaveDeck", "RevealWaveObjective", "SetCurrentWave", "ShuffleWaveIntoEncounter", "RevealFromWaveDeck", "OfferWaveEngage", "EngageWaveCard"] as const;
+export const MIRROR_RUNS = ["ChooseModuleObjectives", "RemoveUnchosenObjectives", "ResolveChosenObjectives", "BuildWaveDeck", "RevealWaveObjective", "SetCurrentWave", "ShuffleWaveIntoEncounter", "RevealFromWaveDeck", "OfferWaveEngage", "EngageWaveCard", "FlipIntoStaging", "Retreat", "BuildVillainDeck"] as const;
 
 /** Runs a verb of The Mirror of Galadriel, or returns null when the instruction is not one of them. */
 export function runMirror(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
@@ -22,6 +24,8 @@ export function runMirror(state: ScenarioState, instruction: Instruction, focus:
       return removeUnchosen(state);
     case "ResolveChosenObjectives":
       return resolveChosen(state, ctx, steps);
+    case "BuildVillainDeck":
+      return buildVillainDeck(state, instruction, ctx);
     case "BuildWaveDeck":
       return buildWaveDeck(state, instruction, focus);
     case "RevealWaveObjective":
@@ -36,6 +40,10 @@ export function runMirror(state: ScenarioState, instruction: Instruction, focus:
       return offerWaveEngage(state, instruction, focus, ctx);
     case "EngageWaveCard":
       return engageWaveCard(state, instruction, focus, steps);
+    case "FlipIntoStaging":
+      return focus.sourceId && state.cards[focus.sourceId] ? updateCard(moveCard(state, focus.sourceId, { zone: "staging" }), focus.sourceId, { face: "B", controller: null }) : state;
+    case "Retreat":
+      return placeProgressActiveFirst(state, { verb: "PlaceProgressActiveFirst", amount: instruction.amount }, focus, ctx, steps);
     default:
       return null;
   }

@@ -1,9 +1,10 @@
 import type { Effect, Instruction } from "../../../catalog/boundary.ts";
+import { TITLE_RECORDS } from "./the-mirror-of-galadriel-titles.ts";
 import { WAVE_RECORDS } from "./the-mirror-of-galadriel-waves.ts";
 
 // Records for The Mirror of Galadriel, Set 1 (alep-standalone-scenarios cycle part 5, no campaign card), read from the scan ledger (data/printed/). The stages, Siege of Middle-earth and the Scenario and Villain objectives are here, the Wave objectives in
 // the-mirror-of-galadriel-waves.ts. The module choice, the wave decks and the Defense and Time keywords are run by src/rules/families/alep-standalone/mirror/ (the catalog is src/catalog/families/alep-standalone/mirror.ts).
-// Rules: alep.the-mirror-of-galadriel-modules, alep.the-mirror-of-galadriel-decks, alep.the-mirror-of-galadriel-defense, alep.faq-the-mirror-of-galadriel-before-player-setup (data/rules/entries.json).
+// Rules: alep.the-mirror-of-galadriel-modular, alep.faq-the-mirror-of-galadriel-decks, alep.the-mirror-of-galadriel-defense, alep.faq-the-mirror-of-galadriel-before-player-setup (data/rules/entries.json).
 const WHILE = { until: "whileSourceInPlay" } as const;
 const FIRST_STAGE = "505005";
 const LAST_TIME = { trigger: "lastTimeCounterRemoved", subject: "self" } as const;
@@ -65,6 +66,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "505019:constant:1", cardCode: "505019", lines: ["505019:A:1"], timing: "constant", instructions: [] },
   { id: "505019:forced:1", cardCode: "505019", lines: ["505019:A:2"], timing: "forced", trigger: "stagingStepBegins", instructions: [{ verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "RevealFromWaveDeck" }] }] },
 
+  ...TITLE_RECORDS,
   ...WAVE_RECORDS,
 ];
 

@@ -1,4 +1,4 @@
-// Rules: alep.the-mirror-of-galadriel-decks, alep.faq-the-mirror-of-galadriel-decks (data/rules/entries.json); ledger lines 505021:A:1, 505006:A:1, 505007:A:1, 505019:A:2. The Wave 1, Wave 2 and Villain decks: built from the collection by a Wave objective's Setup,
+// Rules: alep.faq-the-mirror-of-galadriel-decks, alep.faq-the-mirror-of-galadriel-decks (data/rules/entries.json); ledger lines 505021:A:1, 505006:A:1, 505007:A:1, 505019:A:2. The Wave 1, Wave 2 and Villain decks: built from the collection by a Wave objective's Setup,
 // made the current deck by the stage that reveals the wave, revealed from at the beginning of the staging step and shuffled into the encounter deck at the next stage. A card of a wave deck that leaves play goes to the encounter discard pile.
 import type { Instruction, InstructionOf } from "../../../../catalog/boundary.ts";
 import type { EngineStep } from "../../../core/intents.ts";
@@ -74,4 +74,12 @@ export function offerWaveEngage(state: ScenarioState, instruction: InstructionOf
 /** EngageWaveCard: the acting player engages the enemy (an engagement they chose, so "after a player optionally engages an enemy" hears it). */
 export function engageWaveCard(state: ScenarioState, instruction: InstructionOf<"EngageWaveCard">, focus: Focus, steps: EngineStep[]): ScenarioState {
   return state.cards[instruction.id]?.zone === "staging" ? engageWith(state, focus.seat, instruction.id, steps) : state;
+}
+
+/** BuildVillainDeck: the set-aside cards of the encounter set but the card with the code `except` are shuffled into the Villain deck, facedown. */
+export function buildVillainDeck(state: ScenarioState, instruction: InstructionOf<"BuildVillainDeck">, ctx: ReduceContext): ScenarioState {
+  const zone = WAVE_ZONES.villain;
+  const ids = Object.values(state.cards).filter((card) => card.zone === "setAside" && card.code !== instruction.except && printedOf(ctx.cards, card.code).encounterSet === instruction.set).map((card) => card.id);
+  const dealt = ids.reduce((next, id) => updateCard(moveCard(next, id, { zone }), id, { face: "down", controller: null }), withPile(state, zone, pileOf(state, zone)));
+  return shufflePile(dealt, zone);
 }
