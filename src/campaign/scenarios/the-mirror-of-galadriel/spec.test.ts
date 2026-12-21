@@ -260,6 +260,14 @@ const ROWS: readonly Row[] = [
   { line: "506075:A:1", name: "Travel: retreat 5", layout: { stage: "505007", side: "A", staging: ["506075"], exhaustedCards: ["dh1", "dh2", "dh3"] }, act: resolve("506075", "travel"), expect: progressOn("505007", 5) },
   // 506082:A:2 printed: Shadow: For each attachment on the defending character, discard it or retreat 2.
   { line: "506082:A:2", name: "Shadow: for each attachment on the defender, the player may discard it", layout: { engaged: ["505022"], attached: [{ code: "attachment", to: "dh1" }] }, act: [attack("505022", { shadow: "506082" }), answer("discard")], expect: zone("attachment", "discard") },
+  // 506083:A:2 printed: Shadow: +1 Attack.
+  { line: "506083:A:2", name: "Shadow: the attacker gets +1 Attack", layout: { engaged: ["505022"] }, act: attack("505022", { shadow: "506083" }), expect: damageOn("dh1", 3) },
+  // 506084:A:2 printed: Shadow: +1 Attack.
+  { line: "506084:A:2", name: "Shadow: the attacker gets +1 Attack", layout: { engaged: ["505022"] }, act: attack("505022", { shadow: "506084" }), expect: damageOn("dh1", 3) },
+  // 506085:A:2 printed: Shadow: +1 Attack.
+  { line: "506085:A:2", name: "Shadow: the attacker gets +1 Attack", layout: { engaged: ["505022"] }, act: attack("505022", { shadow: "506085" }), expect: damageOn("dh1", 3) },
+  // 506086:A:2 printed: Shadow: +1 Attack.
+  { line: "506086:A:2", name: "Shadow: the attacker gets +1 Attack", layout: { engaged: ["505022"] }, act: attack("505022", { shadow: "506086" }), expect: damageOn("dh1", 3) },
 ];
 
 if (ROWS.length > 0) cardSpecs("the-mirror-of-galadriel", ROWS);
