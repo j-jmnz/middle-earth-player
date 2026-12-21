@@ -5,6 +5,7 @@ import type { EngineStep } from "../../../core/intents.ts";
 import type { ScenarioState } from "../../../core/state.ts";
 import { moveCard } from "../../../core/zones.ts";
 import { pushCardEffects } from "../../../interpret/effect-frames.ts";
+import { runInstruction } from "../../../interpret/interpret.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { askTarget } from "../../../windows/choices.ts";
 import { effectsOf } from "../../../windows/listen.ts";
@@ -16,8 +17,9 @@ import { MODULES, mirrorOf, type Module } from "./types.ts";
 export const FIRST_STAGE = "505005";
 
 // The Scenario and Villain objectives of the box. The Wave objectives are the ones of the table of faces whose first Trait says the wave.
-const SCENARIOS: ReadonlySet<string> = new Set(["505020", "506069"]);
-const VILLAINS: ReadonlySet<string> = new Set(["505043", "506072"]);
+// The Set 2 Scenario and Villain (506069, 506072) join the lists with their records (Set 2 is built apart).
+const SCENARIOS: ReadonlySet<string> = new Set(["505020"]);
+const VILLAINS: ReadonlySet<string> = new Set(["505043"]);
 // The Wave objectives of encounter sets the app does not hold (The Shire's Reckoning): never offered (docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md, The Mirror of Galadriel).
 const UNOFFERED: ReadonlySet<string> = new Set(["505031", "505041", "505042"]);
 
@@ -28,7 +30,8 @@ const OF: Readonly<Record<Module, (code: string) => boolean>> = {
   wave1: (code) => waveCode(code, "Wave 1"),
   wave2: (code) => waveCode(code, "Wave 2"),
 };
-const ANY = (code: string): boolean => SCENARIOS.has(code) || VILLAINS.has(code) || MIRROR_FACES[code] != null;
+// The Set 2 Wave objectives (506070, 506071) leave the game with the others until their records are written.
+const ANY = (code: string): boolean => SCENARIOS.has(code) || VILLAINS.has(code) || MIRROR_FACES[code] != null || code === "506070" || code === "506071";
 const OUT = new Set(["encounterDeck", "setAside"]);
 
 const offered = (state: ScenarioState, module: Module): string[] =>
@@ -41,7 +44,13 @@ export function pushModules(state: ScenarioState, ctx: ReduceContext, steps: Eng
   const stage = state.questStage ? state.cards[state.questStage] : undefined;
   if (stage?.code !== FIRST_STAGE || state.mirror?.begun) return state;
   const own = effectsOf(ctx, FIRST_STAGE).filter((effect) => effect.timing === "setup");
-  const marked: ScenarioState = { ...state, mirror: { ...mirrorOf(state), begun: true } };
+  // The cards the scenario sets aside (the objectives to choose among, the encounter sets they build the deck from) are dealt before the choice, ahead of the heroes' Setup lines.
+  let dealt = state;
+  for (const instruction of state.setup) {
+    dealt = runInstruction(dealt, instruction, { seat: dealt.firstPlayer, sourceId: dealt.questStage }, ctx, steps);
+    if (dealt.failure || dealt.lost) return dealt;
+  }
+  const marked: ScenarioState = { ...dealt, setup: [], mirror: { ...mirrorOf(dealt), begun: true } };
   return pushCardEffects(marked, "setup", stage.id, marked.firstPlayer, false, own, ctx, steps);
 }
 
