@@ -36,9 +36,16 @@ export function buildWaveDeck(state: ScenarioState, instruction: InstructionOf<"
 
 /** RevealWaveObjective: the first player reveals the set-aside objective of the wave, side B up. Nothing when none was chosen. */
 export function revealWaveObjective(state: ScenarioState, instruction: InstructionOf<"RevealWaveObjective">, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  const id = mirrorOf(state).modules[MODULE_OF[instruction.wave]];
+  const module = mirrorOf(state).modules[MODULE_OF[instruction.wave]];
+  // The Villain objective lies in the staging area (its Setup flipped it there): "the set-aside Villain card" is the enemy it set aside (Sauron), which shows its own face.
+  const id = instruction.wave === "villain" && module && state.cards[module]?.zone !== "setAside" ? setAsideVillain(state, ctx) : module;
   if (!id || state.cards[id]?.zone !== "setAside") return state;
-  return startReveal(updateCard(state, id, { face: "B" }), state.firstPlayer, ctx, steps, id);
+  return startReveal(instruction.wave === "villain" && id !== module ? updateCard(state, id, { face: "A" }) : updateCard(state, id, { face: "B" }), state.firstPlayer, ctx, steps, id);
+}
+
+/** The enemy with the Villain trait that the Villain objective's Setup set aside (Sauron), if any. */
+function setAsideVillain(state: ScenarioState, ctx: ReduceContext): string | undefined {
+  return Object.values(state.cards).find((card) => card.zone === "setAside" && printedOf(ctx.cards, card.code).type === "enemy" && printedOf(ctx.cards, card.code).traits.includes("Villain"))?.id;
 }
 
 /** SetCurrentWave: "make the Wave 1 deck the current wave deck". */

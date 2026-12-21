@@ -6,13 +6,14 @@ import { EFFECTS } from "../../../src/effects/index.ts";
 import { loadAnyScenario, loadCampaign } from "../../../scripts/data/load-scenarios.ts";
 import type { PolicyOptions } from "../../harness/auto-player.ts";
 import { fillerLoadout, HERO_STATS, standaloneGame, type PlayedGame } from "../../harness/game-kit.ts";
-import { chooseFirstOrLast, policyIntent, type Policy } from "../../harness/policy-kit.ts";
+import { hasTrait } from "../../../src/rules/interpret/conditions.ts";
+import { archeryLeastDamaged, attackAllTogether, chooseFirstOrLast, commitAllBut, declineAttack, engageUpTo, passCommitWhile, policyIntent, undefendedLeastDamaged, travelFewestQuestPoints, type Policy, type Rule } from "../../harness/policy-kit.ts";
 
 const cycle = loadCampaign("alep-standalone-scenarios");
 const galadriel = loadAnyScenario("the-mirror-of-galadriel");
 
 // Test helper. A whole standalone game of The Mirror of Galadriel played by the auto-player, true solo or two-handed. The heroes are big numbers (or too small to quest, or too brittle to survive an attack) and the decks free
-// events, so the outcome depends on the engine, the seed and the encounter deck, not on player card play. There is no campaign: no checklist, no log, no earlier part, no Resolution. TODO: say how the players travel, engage and answer the choices this scenario asks.
+// events, so the outcome depends on the engine, the seed and the encounter deck, not on player card play. There is no campaign: no checklist, no log, no earlier part, no Resolution. The policy: the first player chooses the four modules the golden names (the first option of any other choice), every character but the last hero quests until stage 4B (where nobody quests, so the Villain stage takes no progress), the players travel to the location with the fewest quest points, engage the Commanders and the other enemy the Villain's rules leave open, nobody defends, and every ready character attacks the Commanders first, then the Villain.
 export const GALADRIEL_POLICY: PolicyOptions = { scout: "", prefer: "", protect: "", play: false, act: false };
 // "strong": big-number heroes that win; "weak": heroes too small to quest, so the players lose on threat; "brittle": strong questers that die to an attack.
 export type GaladrielDecks = "strong" | "weak" | "brittle";
@@ -23,11 +24,29 @@ export const galadrielLoadout = fillerLoadout;
 export const galadrielWorld = (decks: GaladrielDecks = "strong") => game.world(decks);
 export const galadrielStart = (seatCount: 1 | 2, seed: number, difficulty: Difficulty) => game.start(seatCount, seed, difficulty);
 
+// The four modules the first player chooses before the heroes' Setup (505005:A:1): the code of the objective taken in each. Set 1: The Ring Comes to Gondor and The Dark Lord Beckons (Sauron); Set 2: The Ring Stays in the Shire and Take It, Gandalf!.
+export type GaladrielModules = { scenario: string; villain: string; wave1: string; wave2: string };
+export const SET_1: GaladrielModules = { scenario: "505020", villain: "505043", wave1: "505021", wave2: "505032" };
+export const SET_2: GaladrielModules = { scenario: "506069", villain: "506072", wave1: "506070", wave2: "506071" };
+
 export type GaladrielPolicy = {
   // The option a Choose window with these answers takes: the first or the last.
   choose: "first" | "last";
+  // The objectives the first player chooses at the module choice.
+  modules: GaladrielModules;
+  // Whether the players attack: false leaves the Villain alone, so the last stage runs out of time.
+  fight: boolean;
 };
-export const DEFAULT_POLICY: GaladrielPolicy = { choose: "first" };
+export const DEFAULT_POLICY: GaladrielPolicy = { choose: "first", modules: SET_1, fight: true };
+
+// The module choice: the Choose window whose options are objective cards takes the one the policy names for it.
+const MODULE_CODES = (modules: GaladrielModules): string[] => [modules.scenario, modules.villain, modules.wave1, modules.wave2];
+const chooseModules = (modules: GaladrielModules): Rule => (state) => {
+  if (state.window?.kind !== "choose") return null;
+  const wanted = MODULE_CODES(modules);
+  const taken = state.window.options.find((id) => wanted.includes(state.cards[id]?.code ?? ""));
+  return taken ? { type: "Choose", optionId: taken } : null;
+};
 
 // The policy (test/harness/policy-kit.ts): a list of rules tried in order, then the auto-player's answer with GALADRIEL_POLICY. A rule answers its own window and returns null for any other. The kit's rules:
 //   chooseFirstOrLast(which)  a Choose window takes the first or the last option
@@ -44,8 +63,19 @@ export const DEFAULT_POLICY: GaladrielPolicy = { choose: "first" };
 //   engageUpTo(most, options)  the optional engagement step: engage the enemy of the lowest `rank` (`allow` permits) while engaged with fewer than `most`
 //   triggerActions(effectIds, oncePerRound)  an Action or Response of the records named, each time (or once a round) the engine offers it and the seat can pay
 //   passCommitWhile(when)  the quest commit: pass without committing while `when` holds
-// TODO: the scenario's own answers (where the players travel, who defends, which locations they explore) go in the list, before the auto-player's.
-const rules = (policy: GaladrielPolicy): Policy => [chooseFirstOrLast(policy.choose)];
+// The enemy attacked and engaged first: the Commanders (the Villain cannot take damage while one is in play, 505008:B:2), then the Villain, then the others.
+const rankEnemy = (state: ScenarioState, enemyId: string, ctx: ReduceContext): number => (hasTrait(state, enemyId, "Commander", ctx) ? 0 : hasTrait(state, enemyId, "Villain", ctx) ? 1 : 2);
+const rules = (policy: GaladrielPolicy): Policy => [
+  chooseModules(policy.modules),
+  chooseFirstOrLast(policy.choose),
+  passCommitWhile((state) => state.cards[state.questStage ?? ""]?.code === "505008"),
+  commitAllBut(1),
+  travelFewestQuestPoints(),
+  (state, ctx, memory) => engageUpTo(8, { allow: (_state, id) => rankEnemy(state, id, ctx) < 1 || hasTrait(state, id, "Villain", ctx), rank: (_state, id) => rankEnemy(state, id, ctx) })(state, ctx, memory),
+  undefendedLeastDamaged(),
+  archeryLeastDamaged(),
+  policy.fight ? (state, ctx, memory) => attackAllTogether((_state, id) => rankEnemy(state, id, ctx))(state, ctx, memory) : declineAttack(),
+];
 
 // Every intent is one the reducer listed.
 export function galadrielIntent(state: ScenarioState, ctx: ReduceContext, memory: Set<string>, policy: GaladrielPolicy = DEFAULT_POLICY): PlayerIntent {
@@ -57,13 +87,23 @@ export type GaladrielGame = PlayedGame;
 // The goldens (src/campaign/scenarios/the-mirror-of-galadriel/golden.test.ts). A standalone game has no earlier parts, Upgraded sides or Mode card.
 export type GaladrielGolden = { name: string; seatCount: 1 | 2; seed: number; difficulty: Difficulty; decks: GaladrielDecks; outcome: "won" | "lost"; policy?: Partial<GaladrielPolicy>; lossReason?: string };
 
-// TODO: the games to pin (at most 3000 intents in all, .claude/rules/code-standards.md, Test cost), a few wins (true solo and two-handed, Normal and Nightmare) and a few losses (each way the scenario can be lost), each on a fixed seed.
-export const GALADRIEL_GOLDENS: readonly GaladrielGolden[] = [];
+// The module choice decides which cards are in play, so the wins between them take both sets' Scenario and Villain (Sauron; Gandalf, so 506087:B:2's deck tops play) and Wave objectives of both sets: a Wave 1 treachery title (505021), Commander enemies
+// (505025, 505040, 505022, 506070) and Set 2's The Boss (506071). Each win kills the Villain before stage 4B runs out of time; the two-handed games use both active locations and earn boons. Losses: the last time counter leaves The Villain (the players
+// never attack), The One Ring leaves play (the hero that holds it dies) and no seat remains (heroes too small to quest). The Villain stage's own "defeated" loss has no game: 505008 has no quest points in the data, so no progress defeats it.
+export const GALADRIEL_GOLDENS: readonly GaladrielGolden[] = [
+  { name: "solo win: Sauron", seatCount: 1, seed: 3, difficulty: "Normal", decks: "strong", outcome: "won", policy: { modules: { ...SET_1, wave1: "505021", wave2: "505032" } } },
+  { name: "two-handed win: Sauron", seatCount: 2, seed: 3, difficulty: "Normal", decks: "strong", outcome: "won", policy: { modules: { ...SET_1, wave1: "505025", wave2: "505040" } } },
+  { name: "solo win: Gandalf", seatCount: 1, seed: 1, difficulty: "Normal", decks: "strong", outcome: "won", policy: { modules: SET_2 } },
+  { name: "two-handed win: Gandalf", seatCount: 2, seed: 2, difficulty: "Normal", decks: "strong", outcome: "won", policy: { modules: { ...SET_2, wave1: "505022" } } },
+  { name: "solo loss: time ran out on The Villain", seatCount: 1, seed: 2, difficulty: "Normal", decks: "strong", outcome: "lost", policy: { fight: false }, lossReason: "The last time counter left The Villain" },
+  { name: "solo loss: The One Ring left play", seatCount: 1, seed: 1, difficulty: "Normal", decks: "brittle", outcome: "lost", lossReason: "The One Ring left play" },
+  { name: "solo loss: no seats remain", seatCount: 1, seed: 1, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain" },
+];
 
 const game = standaloneGame<GaladrielDecks, GaladrielPolicy>({
   campaign: cycle,
   scenario: galadriel,
-  stats: HERO_STATS,
+  stats: { ...HERO_STATS, strong: { ...HERO_STATS.strong, attack: 30, health: 1000 } },
   // The cards the Wave objectives take from the collection (BuildWaveDeck), as the app's world loads them.
   codes: [...galadriel.cards.map((card) => card.code), ...collectionTaken(EFFECTS, new Set(galadriel.cards.map((card) => card.code)))],
   intent: galadrielIntent,
@@ -71,4 +111,4 @@ const game = standaloneGame<GaladrielDecks, GaladrielPolicy>({
   limit: 6000,
 });
 
-export const playGolden = (golden: GaladrielGolden, ctx: ReduceContext): GaladrielGame => game.playGolden(golden, ctx);
+export const playGolden = (golden: GaladrielGolden, ctx: ReduceContext): GaladrielGame => game.playGolden(golden, ctx, { trail: true });

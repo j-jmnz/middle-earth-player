@@ -4,7 +4,7 @@
 // besides the ones it has. The card the attachment lends sits set aside (misc/collection.ts); only an attachment still on the hero
 // lends, so the text goes with Thorongil.
 import type { Effect } from "../../../catalog/boundary.ts";
-import { codesWhere } from "../../../catalog/effect-index.ts";
+import { codesWhere, recordCode } from "../../../catalog/effect-index.ts";
 
 import { effectsOf } from "../../windows/listen.ts";
 import { recordsOfFace } from "../dreamchaser/faces.ts";
@@ -49,5 +49,6 @@ export function timingCodes(ctx: { effects: readonly Effect[] }, timing: Effect[
  * one's records.
  */
 export function mayHaveTiming(codes: ReadonlySet<string>, instance: Pick<CardInstance, "code" | "attachments">): boolean {
-  return instance.attachments.length > 0 || codes.has(instance.code);
+  // Shared engine: Gandalf's Villain side (`506087~villain`) is asked by the code its records are kept under (catalog/effect-index.ts, recordCode).
+  return instance.attachments.length > 0 || codes.has(recordCode(instance.code));
 }
