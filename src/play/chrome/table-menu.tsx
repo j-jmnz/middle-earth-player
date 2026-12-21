@@ -62,7 +62,7 @@ export function TableMenu({ open, nav, without, update, setAside, top, right, bo
       onClose={onClose}
     >
       {nav.heading ? (
-        <Text testID="table-menu-heading" className="text-label text-muted" style={{ paddingHorizontal: 10 * s, paddingTop: 6 * s, paddingBottom: 4 * s }}>
+        <Text testID="table-menu-heading" accessibilityRole="header" className="text-label text-muted" style={{ paddingHorizontal: 10 * s, paddingTop: 6 * s, paddingBottom: 4 * s }}>
           {nav.heading}
         </Text>
       ) : null}

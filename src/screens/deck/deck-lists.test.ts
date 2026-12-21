@@ -1,7 +1,7 @@
 // The deck lists (src/screens/deck/deck-lists.ts): a deck is in one list at most, a bad row is no lists, and a deleted list shows every deck.
 import { describe, expect, it } from "vitest";
 
-import { forgetCollection, addDeckList, decksInList, listOfDeck, moveDeckToList, NO_DECK_LISTS, openDeckList, parseDeckLists, removeDeckList, deckListsRow } from "./deck-lists";
+import { forgetCollection, addDeckList, decksInList, listControls, listOfDeck, moveDeckToList, NO_DECK_LISTS, openDeckList, parseDeckLists, removeDeckList, deckListsRow } from "./deck-lists";
 
 const decks = [{ id: "d1" }, { id: "d2" }, { id: "d3" }];
 
@@ -56,5 +56,16 @@ describe("deck lists", () => {
     expect(state.open).toBe("l1");
     expect(forgetCollection(state, "c2").lists.map((list) => list.collection)).toEqual([null, null]);
     expect(forgetCollection(state, "c9")).toBe(state);
+  });
+});
+
+describe("what the Lists sheet offers for a list", () => {
+  it("leaves a progression's list its name, its cards and its life to the progression", () => {
+    expect(listControls({ collection: "progression:p1" })).toEqual({ own: true, rename: false, collection: false, remove: false });
+  });
+
+  it("offers every control for any other list", () => {
+    expect(listControls({ collection: null })).toEqual({ own: false, rename: true, collection: true, remove: true });
+    expect(listControls({ collection: "c1" })).toEqual({ own: false, rename: true, collection: true, remove: true });
   });
 });

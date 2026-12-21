@@ -22,13 +22,11 @@ import { HubPage } from "../../campaign/hub-page";
 import { RunMenu, runMenuItems, useRunMenu } from "../../campaign/run-menu";
 import { actWithUndo } from "../../history/put-away";
 import { splitRuns } from "../../campaign/hub-runs";
-import { progressionPaths } from "../../../campaign/progression/paths";
-import { saveWrittenAt } from "../../data/progression-data";
-import { useProgressions } from "../../data/progression-store";
-import { readJourneys, type Journey } from "../../progression/hub";
-import { ProgressionStop } from "../../progression/journey-parts";
-import { bothKinds, journeyLine, journeySpoken, mergeJourneys } from "../../progression/journeys";
+import type { Journey } from "../../progression/hub";
+import { ProgressionRunRow, ProgressionStop, ProgressionTile, useProgressionWays } from "../../progression/journey-parts";
+import { bothKinds, mergeJourneys } from "../../progression/journeys";
 import { scenarioName } from "../../progression/names";
+import { useJourneys } from "../../progression/use-journeys";
 import { nextStepHref, pathHref } from "../../campaign/scenario-links";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { useWords } from "../../../ui/words";
@@ -45,9 +43,7 @@ export default function CampaignList() {
   const { catalog, user } = useDatabases();
   const [saves, setSaves] = useState<ListedSave[]>([]);
   // The progressions are journeys beside the campaign saves: where each stands, and when each save was written, read on focus with the saves.
-  const progressions = useProgressions();
-  const [journeys, setJourneys] = useState<Journey[]>([]);
-  const [writtenAt, setWrittenAt] = useState<Record<string, number>>({});
+  const { journeys, writtenAt, hasProgression, read: readJourneyList } = useJourneys();
   const folds = useFolds();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const startAt = useRef(0);
@@ -90,10 +86,8 @@ export default function CampaignList() {
   const refresh = useCallback(() => {
     const listed = listSaves(user);
     setSaves((held) => keepSame(held, listed));
-    // Only a player with a progression pays for reading the runs.
-    setJourneys((held) => keepSame(held, readJourneys(user, progressions)));
-    setWrittenAt((held) => keepSame(held, progressions.length === 0 ? {} : Object.fromEntries(saveWrittenAt(user))));
-  }, [user, progressions]);
+    readJourneyList();
+  }, [user, readJourneyList]);
 
   useFocusEffect(
     useCallback(() => {
@@ -120,20 +114,7 @@ export default function CampaignList() {
 
   const hero = heroEntry?.kind === "campaign" ? heroEntry.save : null;
   const heroJourney = heroEntry?.kind === "progression" ? heroEntry.journey : null;
-  function openReleaseOrder(id: string): void {
-    router.push({ pathname: "/progression/[progressionId]", params: { progressionId: id } });
-  }
-
-  // Resume opens the progression's open game on its table, else the briefing of the quest it is at, which deals from the progression.
-  function resumeProgression(journey: Journey): void {
-    const { open } = journey.games;
-    if (open) {
-      router.push({ pathname: "/standalone/table/[gameId]", params: { gameId: open.id } });
-      return;
-    }
-    const scenarioId = journey.standing?.scenarioId;
-    if (scenarioId) router.push({ pathname: "/standalone/briefing/[scenarioId]", params: { scenarioId, progression: journey.progression.id } });
-  }
+  const ways = useProgressionWays();
 
   const heroLine = hero ? lineOf(hero) : null;
   const heroStanding = heroJourney?.standing ?? null;
@@ -162,8 +143,8 @@ export default function CampaignList() {
         name={heroJourney.progression.name}
         quest={heroQuest}
         kindNamed={kinds}
-        onResume={() => resumeProgression(heroJourney)}
-        onReleaseOrder={() => openReleaseOrder(heroJourney.progression.id)}
+        onResume={() => ways.resume(heroJourney)}
+        onReleaseOrder={() => ways.openReleaseOrder(heroJourney.progression.id)}
       />
     ) : null;
 
@@ -171,36 +152,7 @@ export default function CampaignList() {
     otherEntries.length > 0 ? (
       <OtherRuns testID="other-journeys" title={w.hubOtherJourneys} fold={{ id: "other-journeys", folded: folds.folded("other-journeys", false), onFold: (next) => folds.setFolded("other-journeys", next, false) }}>
         {otherEntries.map((entry) => {
-          if (entry.kind === "progression") {
-            const { journey } = entry;
-            const standing = journey.standing;
-            const { progression } = journey;
-            if (!standing) return null;
-            const spoken = journeySpoken(progression.name, standing, w);
-            return (
-              <RunRow
-                key={progression.id}
-                testID={`progression-${progression.id}`}
-                title={progression.name}
-                {...(kinds ? { overline: w.progKindProgression } : {})}
-                line={journeyLine(standing, scenarioName(standing.scenarioId), journey.games.last?.seats ?? null, w)}
-                heroes={journeyHeroes(journey)[0] ?? []}
-                accessibilityLabel={kinds ? `${w.progKindProgression}, ${spoken}` : spoken}
-                accessibilityHint={w.progOpensHint}
-                more={{
-                  label: w.runMoreFor({ name: spoken }),
-                  expanded: menu.open?.id === progression.id,
-                  onOpen: (anchor) =>
-                    menu.show({
-                      id: progression.id,
-                      anchor,
-                      items: [{ testID: `progression-${progression.id}-open`, label: w.progReleaseOrder, accessibilityLabel: `${w.progReleaseOrder}, ${spoken}`, onPress: () => openReleaseOrder(progression.id) }],
-                    }),
-                }}
-                onPress={() => openReleaseOrder(progression.id)}
-              />
-            );
-          }
+          if (entry.kind === "progression") return <ProgressionRunRow key={entry.journey.progression.id} journey={entry.journey} kinds={kinds} heroes={journeyHeroes(entry.journey)[0] ?? []} menu={menu} onReleaseOrder={ways.openReleaseOrder} />;
           const { save } = entry;
           const line = lineOf(save);
           return (
@@ -247,21 +199,8 @@ export default function CampaignList() {
       ))}
     </View>
   ) : null;
-  // The Progression tile leads New playthrough on the Official side: its scene is the first quest's (docs/design-system.md, Progression).
-  const progressionScene = progressionPaths()[0]?.steps[0]?.scenarios[0] ?? null;
-  const progressionTile =
-    source === "Official" && progressionScene ? (
-      <CatalogTile
-        testID="new-progression"
-        sceneId={progressionScene}
-        name={w.progTileName}
-        line={w.progTileLine}
-        tone={palette.muted}
-        accessibilityLabel={w.progTileLabel}
-        posters={posters}
-        onPress={() => router.push("/progression/new")}
-      />
-    ) : null;
+  // The Progression tile leads New playthrough on the Official side (docs/design-system.md, Progression).
+  const progressionTile = source === "Official" ? <ProgressionTile has={hasProgression} posters={posters} tone={palette.muted} onPress={() => router.push("/progression/new")} /> : null;
   const newBlock =
     startable.length > 0 || sourceBlock || progressionTile ? (
       <View testID="new-playthrough-tiles">

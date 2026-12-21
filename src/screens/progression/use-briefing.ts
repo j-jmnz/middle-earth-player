@@ -1,29 +1,26 @@
-// The progression a standalone briefing is opened for (the route's `progression` parameter): read once when the briefing opens, from the saved row and the run records.
-import { useMemo, useState } from "react";
+// The progression a standalone briefing is opened for (the route's `progression` parameter): read from the saved row and the run records.
+import { useMemo } from "react";
 
-import { progressionPath } from "../../campaign/progression/paths";
+import { findProgressionPath } from "../../campaign/progression/paths";
 import { useDatabases } from "../data/databases";
-import { listWonRuns } from "../data/progression-data";
 import { useProgressions } from "../data/progression-store";
 import { progressionBriefing, type ProgressionBriefing } from "./briefing";
-import { fanMadeOn } from "./computed";
+import { useFanMadeOn } from "./computed";
+import { useWonRuns } from "./use-wins";
 
-/** A path the data does not hold reads as no progression. */
-function briefingOrNull(input: Omit<Parameters<typeof progressionBriefing>[0], "path"> & { pathId: string }): ProgressionBriefing | null {
-  try {
-    return progressionBriefing({ ...input, path: progressionPath(input.pathId) });
-  } catch {
-    return null;
-  }
-}
+/** What a briefing says of its progression: the deal, or why there is none. `missing`: the id names no progression this device holds (deleted, or never made here). */
+export type BriefingRead = { kind: "missing" } | { kind: "found"; briefing: ProgressionBriefing };
 
-/** The briefing's progression, or null while `progressionId` names none the device holds (or is empty). */
-export function useProgressionBriefing(progressionId: string, scenarioId: string): ProgressionBriefing | null {
+/** The briefing's progression: null while `progressionId` is empty (a briefing from the Scenarios tab); `missing` for an id the device does not hold or whose path this build does not know. */
+export function useProgressionBriefing(progressionId: string, scenarioId: string): BriefingRead | null {
   const { user } = useDatabases();
   const progressions = useProgressions();
-  // Read once, as the screen opens: a win written meanwhile cannot happen on this screen.
-  const [wins] = useState(() => (progressionId === "" ? [] : listWonRuns(user)));
-  const [fanMade] = useState(fanMadeOn);
+  const wins = useWonRuns(user, progressionId !== "");
+  const fanMade = useFanMadeOn();
   const progression = progressions.find((item) => item.id === progressionId);
-  return useMemo(() => (progression ? briefingOrNull({ progression, pathId: progression.path, wins, fanMade, scenarioId }) : null), [progression, wins, fanMade, scenarioId]);
+  return useMemo(() => {
+    if (progressionId === "") return null;
+    const path = progression ? findProgressionPath(progression.path) : undefined;
+    return progression && path ? { kind: "found", briefing: progressionBriefing({ progression, path, wins, fanMade, scenarioId }) } : { kind: "missing" };
+  }, [progressionId, progression, wins, fanMade, scenarioId]);
 }

@@ -4,7 +4,6 @@ import { and, eq, like } from "drizzle-orm";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 
-import { printedIn } from "../../catalog/collection";
 import { cards, packs } from "../../catalog/schema";
 import { deckListHasFanMade, deckListSpheres, deckListThreats, deckListTraits, emptyDeckListFilter, filterDecks, type DeckListFilter } from "../deck/list";
 import { useOpenListDecks } from "../deck/deck-lists-store";
@@ -13,8 +12,6 @@ import { deckReadiness, type DeckFace, type DeckReadiness } from "../deck/status
 import { deckFaces, listDecks, notAppliedIn, type SavedDeck } from "../deck/store";
 import { starterSeedReason, starterSeedStatus, subscribeStarterSeed, type StarterSeed } from "../deck/starter-decks";
 import { useDatabases } from "../data/databases";
-import { poolOf } from "../pool/cache";
-import { laterCards } from "../progression/briefing";
 import { useWords } from "../../ui/words";
 
 export type BriefingDecks = {
@@ -49,8 +46,10 @@ export type BriefingDecks = {
   progression: { list: string; note: string; later: ReadonlyMap<string, number> } | null;
 };
 
-/** The deck list and pool a progression's briefing is held to: its deck list's id, the packs of its step and the step's name. */
-export type BriefingProgression = { list: string; pool: ReadonlySet<string>; through: string };
+const NONE_LATER: ReadonlyMap<string, number> = new Map();
+
+/** The deck list a progression's briefing is held to: its id and the name of the step its cards go up to. */
+export type BriefingProgression = { list: string; through: string };
 
 /**
  * The saved decks in the Decks tab's order (read again on focus, so a deck finished through Open in Decks comes back
@@ -95,25 +94,7 @@ export function useBriefingDecks(saga: boolean, extraHeroes?: readonly string[],
     [catalog, candidates, savedDecks, extraKey],
   );
   const casual = useCasualDecks();
-  // A progression's briefing counts, for each deck, the cards no pack of the pool prints (the gate of the deal, src/campaign/progression/pool.ts); such a deck is not ready to play.
-  const later = useMemo(() => {
-    if (!held) return null;
-    const printed = poolOf(catalog).everyByCode;
-    return laterCards(savedDecks, held.pool, (code) => {
-      const row = printed.get(code);
-      return row ? printedIn(row) : undefined;
-    });
-  }, [catalog, savedDecks, held]);
-  const readiness = useMemo(
-    () =>
-      new Map(
-        savedDecks.map((deck) => {
-          const outside = later?.get(deck.id);
-          return [deck.id, outside ? { ready: false, text: w.progDeckRefused({ count: outside }) } : deckReadiness(deck, faces, saga, deckMinimum(deck, casual), w)];
-        }),
-      ),
-    [savedDecks, faces, saga, casual, w, later],
-  );
+  const readiness = useMemo(() => new Map(savedDecks.map((deck) => [deck.id, deckReadiness(deck, faces, saga, deckMinimum(deck, casual), w)] as const)), [savedDecks, faces, saga, casual, w]);
   const [filter, setFilter] = useState<DeckListFilter>(emptyDeckListFilter);
   // The picker opens on the deck list the player had open last (docs/brief.md, Deckbuilding).
   const { listed: inList, savedIds, open: openList } = useOpenListDecks(savedDecks, held?.list ?? null);
@@ -124,6 +105,18 @@ export function useBriefingDecks(saga: boolean, extraHeroes?: readonly string[],
   const fanMade = useMemo(() => deckListHasFanMade(inList, faces), [inList, faces]);
   const shown = useMemo(() => filterDecks(inList, filter, faces, (deck) => readiness.get(deck.id)?.ready ?? false, inactive), [inList, filter, faces, readiness, inactive]);
   const typeOf = useCallback((code: string) => faces.get(code)?.typeCode ?? null, [faces]);
-  const progression = held && later ? { list: held.list, note: w.progOnlyUpTo({ step: held.through }), later } : null;
+  // The decks the gate refuses are known once the scenario's world is (the briefing route, `withLaterCards`); until then none is.
+  const progression = held ? { list: held.list, note: w.progOnlyUpTo({ step: held.through }), later: NONE_LATER } : null;
   return { savedDecks, seeded, seedReason, candidates, faces, readiness, inList, openList, savedIds, filter, setFilter, spheres, threats, traits, shown, fanMade, inactive, typeOf, progression };
+}
+
+/**
+ * The decks with the ones the deal's gate refuses marked: each has its count of cards outside the pool (`laterCards`), is not ready, and says so in its row. `words` says the row's reason. A deck list the gate leaves alone is returned as it is.
+ */
+export function withLaterCards(decks: BriefingDecks, later: ReadonlyMap<string, number>, words: (count: number) => string): BriefingDecks {
+  if (!decks.progression || later.size === 0) return decks;
+  const readiness = new Map(decks.readiness);
+  for (const [id, count] of later) readiness.set(id, { ready: false, text: words(count) });
+  const shown = filterDecks(decks.inList, decks.filter, decks.faces, (deck) => readiness.get(deck.id)?.ready ?? false, decks.inactive);
+  return { ...decks, readiness, shown, progression: { ...decks.progression, later } };
 }

@@ -9,7 +9,7 @@ import { progressionStore } from "../data/progression-store";
 import { deckListsStore } from "../deck/deck-lists-store";
 import { NO_DECK_LISTS } from "../deck/deck-lists";
 import { listDecks } from "../deck/store";
-import { begin, firstDecks } from "./begin";
+import { begin, firstDecks, tryBegin } from "./begin";
 
 function openUser() {
   const sqlite = new Database(":memory:");
@@ -64,5 +64,18 @@ describe("Begin", () => {
     const made = begin(openUser(), { sagas: false, start: "khazad-dum", deck: null });
     expect(made.progression.start).toBe("khazad-dum");
     expect(made.scenarioId).not.toBe("passage-through-mirkwood");
+  });
+
+  it("saves nothing for a start the path cannot play (a fan-made step while fan-made content is off), and a later try works", () => {
+    const user = openUser();
+    const deck = firstDecks()[0] ?? null;
+    expect(() => begin(user, { sagas: true, start: "children-of-eorl", deck })).toThrow("no quest to play");
+    expect(tryBegin(user, { sagas: true, start: "children-of-eorl", deck })).toBeNull();
+    expect(progressionStore.getState().progressions).toEqual([]);
+    expect(deckListsStore.getState().lists).toEqual([]);
+    expect(listDecks(user)).toEqual([]);
+    const again = tryBegin(user, { sagas: true, start: null, deck });
+    expect(again?.scenarioId).toBe("passage-through-mirkwood");
+    expect(progressionStore.getState().progressions).toHaveLength(1);
   });
 });

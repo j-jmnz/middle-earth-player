@@ -22,7 +22,9 @@ import { FeatsEarned } from "../../../feats/earned-group";
 import { GameShare } from "../../../feats/share/game-share";
 import { scenarioName } from "../../../data/campaign-data";
 import { judgedRun } from "../../../../campaign/progression/judge";
+import { useGameProgression } from "../../../progression/heading";
 import { ProgressionOutcomePanel } from "../../../progression/outcome-panel";
+import { playParams } from "../../../progression/play-link";
 import { useProgressionOutcome, type GameOfProgression } from "../../../progression/use-outcome";
 import { useDatabases } from "../../../data/databases";
 import { featsOfRun, heroOfWorld } from "../../../data/feat-store";
@@ -76,7 +78,12 @@ export default function StandaloneOutcome() {
     return run ? judgedRun(run) : null;
   }, [ended, session, user]);
   const progressed = useProgressionOutcome(progressionGame, pendingJudged);
-  const progressionHref = tag ? ({ pathname: "/progression/[progressionId]", params: { progressionId: tag.id } } as const) : null;
+  // The progression the game was dealt for, while the device holds it: a deleted one leaves an ordinary standalone game (no Release order to go to, no tag to keep).
+  const tagId = tag ? tag.id : null;
+  const scenarioOfGame = finished ? finished.scenarioId : "";
+  const gameProgression = useGameProgression(tagId, scenarioOfGame, w);
+  const held = gameProgression ? gameProgression.progression : null;
+  const progressionHref = held ? ({ pathname: "/progression/[progressionId]", params: { progressionId: held.id } } as const) : null;
   // The details of the game: read from its final state while it is at hand, else the ones kept with its result.
   const report = useMemo(() => (session?.ok && finished?.result ? gameReport(session.game, session.world.cards, session.destroyedHeroes) : (kept?.report ?? null)), [session, finished, kept]);
   const played = kept?.run ? playedLine(kept.run, w) : null;
@@ -137,14 +144,15 @@ export default function StandaloneOutcome() {
   };
   const playAgain = () => {
     settle();
-    router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: tag ? { scenarioId: finished.scenarioId, from: finished.id, progression: tag.id } : { scenarioId: finished.scenarioId, from: finished.id } });
+    router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: held ? { scenarioId: finished.scenarioId, from: finished.id, progression: held.id } : { scenarioId: finished.scenarioId, from: finished.id } });
   };
   // A win that counts offers the next quest of the progression as the one primary; the Release order screen is the text button under it.
   const next = progressed?.outcome.next ?? null;
   const playNext = () => {
-    if (!next || !tag) return;
+    if (!next || !held) return;
     settle();
-    router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: { scenarioId: next.scenarioId, progression: tag.id } });
+    // The briefing opens with the seats, decks and difficulty of the game just played.
+    router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, held, next.scenarioId, finished.id) });
   };
 
   const titleBlock = (
@@ -157,7 +165,7 @@ export default function StandaloneOutcome() {
       ) : null}
     </>
   );
-  const panel = progressed ? <ProgressionOutcomePanel outcome={progressed.outcome} name={progressed.progression.name} nextName={next ? scenarioName(next.scenarioId) : null} /> : null;
+  const panel = progressed ? <ProgressionOutcomePanel outcome={progressed.outcome} name={progressed.progression.name} nextName={next ? scenarioName(next.scenarioId) : null} campaignName={progressed.campaignName} /> : null;
   const linesBlock =
     result.outcome === "won" ? (
       // The score as the numbers the player watches: score, completed rounds, victory points (ltp.scoring).

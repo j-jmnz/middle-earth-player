@@ -136,10 +136,10 @@ msgstr "Wähle den Schritt, bei dem du beginnst."
 msgid "progRoLine"
 msgstr "Ein Abenteuer zählt für die Progression, wenn du es von diesem Bildschirm aus startest."
 
-#. values: product: string, year: string
+#. values: year: string
 #. js-lingui-explicit-id
 msgid "progCurrentStep"
-msgstr "Aktueller Schritt · {product} · {year}"
+msgstr "Aktueller Schritt · {year}"
 
 #. values: name: string, year: string
 #. js-lingui-explicit-id
@@ -305,22 +305,9 @@ msgstr "Name"
 msgid "progRenameTitle"
 msgstr "Progression umbenennen"
 
-#. values: name: string
-#. js-lingui-explicit-id
-msgid "progDeleteTitle"
-msgstr "{name} löschen?"
-
-#. js-lingui-explicit-id
-msgid "progDeleteNote"
-msgstr "Seine Decks und deine gespeicherten Spiele bleiben."
-
 #. js-lingui-explicit-id
 msgid "progDeleteConfirm"
 msgstr "Löschen"
-
-#. js-lingui-explicit-id
-msgid "progDeleteKeep"
-msgstr "Behalten"
 
 #. js-lingui-explicit-id
 msgid "progClose"
@@ -399,7 +386,7 @@ msgstr "Neue Karten: {cards} und {count} weitere"
 
 #. js-lingui-explicit-id
 msgid "progOutcomeCampaign"
-msgstr "Deine Kampagne ändert sich nicht."
+msgstr "Dieser Sieg zählt nicht in {campaign}."
 
 #. js-lingui-explicit-id
 msgid "progOutcomeLoss"
@@ -455,3 +442,43 @@ msgstr "{count, plural, one {# Karte} other {# Karten}} aus späteren Paketen en
 #. js-lingui-explicit-id
 msgid "progInPool"
 msgstr "{cards} bis zu diesem Schritt"
+
+#. js-lingui-explicit-id
+msgid "progToCampaigns"
+msgstr "Zu den Kampagnen"
+
+#. values: quest: string, earlier: string
+#. js-lingui-explicit-id
+msgid "progQuestOpensAfter"
+msgstr "{quest} öffnet sich nach {earlier}."
+
+#. js-lingui-explicit-id
+msgid "progBeginFailed"
+msgstr "Diese Progression konnte nicht beginnen. Wähle einen anderen ersten Schritt."
+
+#. js-lingui-explicit-id
+msgid "progBackToRelease"
+msgstr "Zurück zur Erscheinungsfolge"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "progDeleteAsk"
+msgstr "{name} löschen? Dein Platz in der Erscheinungsfolge und die übersprungenen Schritte gehen verloren. Die Decks und deine gespeicherten Spiele bleiben."
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "progDeleteConfirmLabel"
+msgstr "{name} löschen"
+
+#. js-lingui-explicit-id
+msgid "progTileNameNew"
+msgstr "Neue Progression"
+
+#. js-lingui-explicit-id
+msgid "progFollowsMenu"
+msgstr "Folgt seiner Progression. Umbenennen und Löschen im Menü der Progression."
+
+#. js-lingui-explicit-id
+msgid "progStateCurrent"
+msgstr "Aktueller Schritt"
+

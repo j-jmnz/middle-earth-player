@@ -1,12 +1,22 @@
-// The hero's words for a progression on the Campaigns hub (docs/design-system.md, Campaigns (campaign list)): the quest it is at, Resume, and Release order. The same shape as a campaign's next stop
-// (src/screens/campaign/save-panels.tsx), with no Campaign log, since a progression writes none.
+// A progression on the Campaigns hub (docs/design-system.md, Campaigns (campaign list)): the hero's words (the quest it is at, Resume, and Release order), its row among the other journeys with its menu,
+// the tile that starts one, and the two ways in (Resume and Release order). The hero is the same shape as a campaign's next stop (src/screens/campaign/save-panels.tsx), with no Campaign log, since a
+// progression writes none.
+import { useRouter } from "expo-router";
 import { View } from "react-native";
 
+import { progressionPaths } from "../../campaign/progression/paths";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
 import { useWords } from "../../ui/words";
-import { PrimaryPlate } from "../campaign/hub-parts";
+import type { HeroFace } from "../art/hero-tile";
+import { CatalogTile, PrimaryPlate, RunRow } from "../campaign/hub-parts";
+import type { RunMenuState } from "../campaign/run-menu";
+import { useDatabases } from "../data/databases";
 import { PrimaryButton, TextButton } from "../kit/chrome";
+import type { Journey } from "./hub";
+import { journeyLine, journeySpoken } from "./journeys";
+import { scenarioName } from "./names";
+import { playParams } from "./play-link";
 
 export function ProgressionStop({ id, name, quest, kindNamed, onResume, onReleaseOrder }: { id: string; name: string; quest: string; kindNamed: boolean; onResume: () => void; onReleaseOrder: () => void }) {
   const s = useUiScale();
@@ -26,4 +36,60 @@ export function ProgressionStop({ id, name, quest, kindNamed, onResume, onReleas
       </View>
     </View>
   );
+}
+
+/** The two ways into a progression from the hub: its Release order, and Resume (its open game's table, else the briefing of the quest it is at, opened with the seats and deck of its last game). */
+export function useProgressionWays(): { openReleaseOrder: (id: string) => void; resume: (journey: Journey) => void } {
+  const router = useRouter();
+  const { user } = useDatabases();
+  return {
+    openReleaseOrder: (id) => router.push({ pathname: "/progression/[progressionId]", params: { progressionId: id } }),
+    resume: (journey) => {
+      const { open } = journey.games;
+      if (open) {
+        router.push({ pathname: "/standalone/table/[gameId]", params: { gameId: open.id } });
+        return;
+      }
+      const scenarioId = journey.standing?.scenarioId;
+      if (scenarioId) router.push({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, journey.progression, scenarioId) });
+    },
+  };
+}
+
+/** A progression's row among Other journeys, with its menu (one item, Release order). `kinds` is set while the player has journeys of both kinds. A journey with every step won has no row. */
+export function ProgressionRunRow({ journey, kinds, heroes, menu, onReleaseOrder }: { journey: Journey; kinds: boolean; heroes: readonly HeroFace[]; menu: RunMenuState; onReleaseOrder: (id: string) => void }) {
+  const w = useWords();
+  const { progression, standing } = journey;
+  if (!standing) return null;
+  const spoken = journeySpoken(progression.name, standing, w);
+  return (
+    <RunRow
+      testID={`progression-${progression.id}`}
+      title={progression.name}
+      {...(kinds ? { overline: w.progKindProgression } : {})}
+      line={journeyLine(standing, scenarioName(standing.scenarioId), journey.games.last?.seats ?? null, w)}
+      heroes={heroes}
+      accessibilityLabel={kinds ? `${w.progKindProgression}, ${spoken}` : spoken}
+      accessibilityHint={w.progOpensHint}
+      more={{
+        label: w.runMoreFor({ name: spoken }),
+        expanded: menu.open?.id === progression.id,
+        onOpen: (anchor) =>
+          menu.show({
+            id: progression.id,
+            anchor,
+            items: [{ testID: `progression-${progression.id}-open`, label: w.progReleaseOrder, accessibilityLabel: `${w.progReleaseOrder}, ${spoken}`, onPress: () => onReleaseOrder(progression.id) }],
+          }),
+      }}
+      onPress={() => onReleaseOrder(progression.id)}
+    />
+  );
+}
+
+/** The tile that leads New playthrough: its scene is the first quest's. Once the player has a progression it reads "New progression", so it is not taken for the one in play. Null where the path has no first quest. */
+export function ProgressionTile({ has, posters, tone, onPress }: { has: boolean; posters: number; tone: string; onPress: () => void }) {
+  const w = useWords();
+  const scene = progressionPaths()[0]?.steps[0]?.scenarios[0] ?? null;
+  if (!scene) return null;
+  return <CatalogTile testID="new-progression" sceneId={scene} name={has ? w.progTileNameNew : w.progTileName} line={w.progTileLine} tone={tone} accessibilityLabel={w.progTileLabel} posters={posters} onPress={onPress} />;
 }

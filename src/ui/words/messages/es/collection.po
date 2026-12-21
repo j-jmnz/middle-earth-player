@@ -158,7 +158,7 @@ msgstr "Colecciones"
 
 #. js-lingui-explicit-id
 msgid "ccIntro"
-msgstr "Ten una colección con todo lo que posees y otras para una partida de progresión. Una lista de mazo puede tomar sus cartas de cualquiera de ellas."
+msgstr "Ten una colección con todo lo que posees y otras para cualquier conjunto menor de cartas. Una lista de mazo puede tomar sus cartas de cualquiera de ellas. Una progresión guarda la suya."
 
 #. js-lingui-explicit-id
 msgid "ccActive"

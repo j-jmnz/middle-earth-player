@@ -137,10 +137,10 @@ msgstr "Choose the step you begin at."
 msgid "progRoLine"
 msgstr "A quest counts for the progression when you start it from this screen."
 
-#. values: product: string, year: string
+#. values: year: string
 #. js-lingui-explicit-id
 msgid "progCurrentStep"
-msgstr "Current step · {product} · {year}"
+msgstr "Current step · {year}"
 
 #. values: name: string, year: string
 #. js-lingui-explicit-id
@@ -306,22 +306,9 @@ msgstr "Name"
 msgid "progRenameTitle"
 msgstr "Rename progression"
 
-#. values: name: string
-#. js-lingui-explicit-id
-msgid "progDeleteTitle"
-msgstr "Delete {name}?"
-
-#. js-lingui-explicit-id
-msgid "progDeleteNote"
-msgstr "Its decks and your run records stay."
-
 #. js-lingui-explicit-id
 msgid "progDeleteConfirm"
 msgstr "Delete"
-
-#. js-lingui-explicit-id
-msgid "progDeleteKeep"
-msgstr "Keep it"
 
 #. js-lingui-explicit-id
 msgid "progClose"
@@ -400,7 +387,7 @@ msgstr "New cards: {cards} and {count} more"
 
 #. js-lingui-explicit-id
 msgid "progOutcomeCampaign"
-msgstr "Your campaign does not change."
+msgstr "This win does not count in {campaign}."
 
 #. js-lingui-explicit-id
 msgid "progOutcomeLoss"
@@ -456,3 +443,43 @@ msgstr "Removed {count, plural, one {# card} other {# cards}} from later packs"
 #. js-lingui-explicit-id
 msgid "progInPool"
 msgstr "{cards} up to this step"
+
+#. js-lingui-explicit-id
+msgid "progToCampaigns"
+msgstr "Go to Campaigns"
+
+#. values: quest: string, earlier: string
+#. js-lingui-explicit-id
+msgid "progQuestOpensAfter"
+msgstr "{quest} opens after {earlier}."
+
+#. js-lingui-explicit-id
+msgid "progBeginFailed"
+msgstr "This progression could not begin. Choose another first step."
+
+#. js-lingui-explicit-id
+msgid "progBackToRelease"
+msgstr "Back to Release order"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "progDeleteAsk"
+msgstr "Delete {name}? Your place in the release order and the steps you skipped are lost. Its decks and your run records stay."
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "progDeleteConfirmLabel"
+msgstr "Delete {name}"
+
+#. js-lingui-explicit-id
+msgid "progTileNameNew"
+msgstr "New progression"
+
+#. js-lingui-explicit-id
+msgid "progFollowsMenu"
+msgstr "Follows its progression. Rename or delete it from the progression's menu."
+
+#. js-lingui-explicit-id
+msgid "progStateCurrent"
+msgstr "Current step"
+

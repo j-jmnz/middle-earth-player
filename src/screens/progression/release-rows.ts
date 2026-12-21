@@ -2,6 +2,7 @@
 // state, its quests and its actions. Pure: the screen draws them. The judge (src/campaign/progression/judge.ts) says what is won and locked; this file only words and groups it.
 import type { Difficulty } from "../../catalog/scenario-data";
 import { alsoWonIn, type JudgedRun, type ProgressionProgress, type StepProgress, type WonPlace } from "../../campaign/progression/judge";
+import { stepsOf } from "../../campaign/progression/pool";
 import type { Progression } from "../../campaign/progression/row";
 import type { ProgressionPath, ProgressionStep } from "../../campaign/progression/schema";
 
@@ -67,6 +68,23 @@ export type ReleaseInput = {
 /** The heading of the run of steps a step starts: its cycle's or box's name; the Core Set is its own group (its campaign is the Revised Core Set's). */
 const groupTitle = (step: ProgressionStep, groupName: (campaignId: string) => string): string => (step.product === "Core Set" ? step.name : groupName(step.campaign));
 
+/**
+ * The campaign a step is filed under in the list. An optional step (a print-on-demand scenario) between two products of one cycle or box is filed under that cycle, so its heading shows once;
+ * a run of such steps is looked at as one. Any other step is filed under its own campaign.
+ */
+export function groupKeyOf(steps: readonly ProgressionStep[], at: number): string {
+  const step = steps[at];
+  if (!step) return "";
+  if (!step.optional) return step.campaign;
+  let from = at;
+  while (from > 0 && steps[from - 1]?.campaign === step.campaign) from -= 1;
+  let to = at;
+  while (to < steps.length - 1 && steps[to + 1]?.campaign === step.campaign) to += 1;
+  const before = steps[from - 1];
+  const after = steps[to + 1];
+  return before && after && before.campaign === after.campaign && before.campaign !== step.campaign ? before.campaign : step.campaign;
+}
+
 export const yearOf = (released: string): string => released.slice(0, 4);
 
 function questRows(input: ReleaseInput, progress: StepProgress): QuestRow[] {
@@ -114,10 +132,12 @@ export function releaseItems(input: ReleaseInput): { items: ReleaseItem[]; curre
   let currentAt = -1;
   let group: string | null = null;
   const currentStep = input.progress.steps.findIndex((one) => one.step.id === input.progress.current);
+  const walked = input.progress.steps.map((one) => one.step);
   for (const [at, progress] of input.progress.steps.entries()) {
     const { step } = progress;
-    if (step.campaign !== group) {
-      group = step.campaign;
+    const key = groupKeyOf(walked, at);
+    if (key !== group) {
+      group = key;
       items.push({ kind: "group", key: `group:${step.id}`, title: groupTitle(step, input.groupName), year: yearOf(step.released) });
     }
     const current = step.id === input.progress.current;
@@ -131,10 +151,11 @@ export function releaseItems(input: ReleaseInput): { items: ReleaseItem[]; curre
 export function startItems(path: ProgressionPath, sagas: boolean, fanMade: boolean, groupName: (campaignId: string) => string): ({ kind: "group"; key: string; title: string; year: string } | { kind: "start"; key: string; step: ProgressionStep; year: string })[] {
   const out: ({ kind: "group"; key: string; title: string; year: string } | { kind: "start"; key: string; step: ProgressionStep; year: string })[] = [];
   let group: string | null = null;
-  for (const step of path.steps) {
-    if ((step.saga && !sagas) || (step.origin !== undefined && !fanMade)) continue;
-    if (step.campaign !== group) {
-      group = step.campaign;
+  const walked = stepsOf(path, { sagas, fanMade });
+  for (const [at, step] of walked.entries()) {
+    const key = groupKeyOf(walked, at);
+    if (key !== group) {
+      group = key;
       out.push({ kind: "group", key: `group:${step.id}`, title: groupTitle(step, groupName), year: yearOf(step.released) });
     }
     out.push({ kind: "start", key: `start:${step.id}`, step, year: yearOf(step.released) });

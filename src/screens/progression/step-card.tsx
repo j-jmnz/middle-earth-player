@@ -72,7 +72,7 @@ export function StepCard({ row, actions }: { row: StepRow; actions: StepActions 
   if (row.quests === null) {
     // A step shown by its name alone: faint, with a lock; an optional one says so and can be skipped.
     return (
-      <View testID={`progression-step-${step.id}`} className="rounded-item" style={{ ...surface, ...space, opacity: 0.82 }}>
+      <View testID={`progression-step-${step.id}`} className="rounded-item" style={{ ...surface, ...space }}>
         <View className="flex-row items-center" style={{ gap: 12 * s }} accessible accessibilityLabel={w.progStepSpoken({ name: step.name, state: stateWord || w.progStepLocked, year: row.year, line: [line, tag].filter((part) => part !== null).join(". ") })}>
           <RingMark size={14} state="locked" />
           <View className="min-w-0 flex-1" importantForAccessibility="no-hide-descendants">
@@ -87,9 +87,9 @@ export function StepCard({ row, actions }: { row: StepRow; actions: StepActions 
   const playable = row.quests.find((quest) => quest.scenarioId === row.playable);
   return (
     <View testID={`progression-step-${step.id}`} className="rounded-container" style={{ ...surface, ...space }}>
-      <View accessible accessibilityRole="header" accessibilityLabel={w.progStepSpoken({ name: step.name, state: row.current ? w.progCurrentStep({ product: step.name, year: row.year }) : stateWord, year: row.year, line: [line, tag].filter((part) => part !== null).join(". ") })}>
+      <View accessible accessibilityRole="header" accessibilityLabel={w.progStepSpoken({ name: step.name, state: row.current ? w.progStateCurrent : stateWord, year: row.year, line: [line, tag].filter((part) => part !== null).join(". ") })}>
         <View importantForAccessibility="no-hide-descendants">
-          {row.current ? <Eyebrow tone="accent">{w.progCurrentStep({ product: step.name, year: row.year })}</Eyebrow> : null}
+          {row.current ? <Eyebrow tone="accent">{w.progCurrentStep({ year: row.year })}</Eyebrow> : null}
           <Text className={`font-display text-heading text-bone${row.current ? " mt-1" : ""}`}>{step.name}</Text>
           <Text className="text-label text-muted">{[row.current ? null : row.year, line, tag].filter((part) => part !== null).join(" · ")}</Text>
         </View>

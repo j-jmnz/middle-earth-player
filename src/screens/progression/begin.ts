@@ -5,11 +5,12 @@ import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import type { PrebuiltDeck } from "../../catalog/prebuilt-deck";
 import { progressionPaths } from "../../campaign/progression/paths";
 import { progressionCollectionId } from "../../campaign/progression/pool";
-import { nextProgressionName, type Progression } from "../../campaign/progression/row";
+import { addProgression, nextProgressionName, type Progression } from "../../campaign/progression/row";
 import { newId } from "../collection/collections";
 import { writeDeck } from "../deck/store";
 import { deckListsStore } from "../deck/deck-lists-store";
 import { prebuiltDecks } from "../deck/import";
+import { fanMadeOn } from "./computed";
 import { progressionProgress } from "./progress";
 import { progressionStore } from "../data/progression-store";
 
@@ -34,19 +35,41 @@ export type Begun = {
   scenarioId: string;
 };
 
-/** Makes the progression, its deck list and the copy of the chosen deck. The progression gets its first name ("Progression", then "Progression 2"). */
+/**
+ * Makes the progression, its deck list and the copy of the chosen deck. The progression gets its first name ("Progression", then "Progression 2").
+ * The first quest is found before anything is saved, with the fan-made switch as it is now, so a start the path cannot play leaves nothing behind; a failure after that takes back what was made.
+ */
 export function begin<TRun>(user: BaseSQLiteDatabase<"sync", TRun>, choice: BeginChoice): Begun {
   const path = progressionPaths()[0];
   if (!path) throw new Error("data/progression.json holds no path");
   const id = newId("progression");
   const listId = newId("list");
-  deckListsStore.getState().add(listId, nextProgressionName(progressionStore.getState().progressions), progressionCollectionId(id), false);
-  progressionStore.getState().add({ id, path, sagas: choice.sagas, ...(choice.start === null ? {} : { start: choice.start }), deckList: listId });
-  const progression = progressionStore.getState().progressions.find((item) => item.id === id);
-  if (!progression) throw new Error("the progression was not added");
-  const deckId = choice.deck ? writeDeck(user, { id: null, name: choice.deck.name, heroes: choice.deck.heroes, cards: choice.deck.cards, side: choice.deck.sideboard }) : null;
-  if (deckId) deckListsStore.getState().move(deckId, listId);
-  const scenarioId = progressionProgress(progression, path, [], false).currentQuest;
-  if (!scenarioId) throw new Error("the new progression has no quest to play");
-  return { progression, deckId, scenarioId };
+  const fanMade = fanMadeOn();
+  const [planned] = addProgression([], { id, path, sagas: choice.sagas, ...(choice.start === null ? {} : { start: choice.start }), deckList: listId });
+  const scenarioId = planned ? progressionProgress(planned, path, [], fanMade).currentQuest : null;
+  if (!planned || !scenarioId) throw new Error("the new progression has no quest to play");
+  const lists = deckListsStore.getState();
+  const progressions = progressionStore.getState();
+  lists.add(listId, nextProgressionName(progressions.progressions), progressionCollectionId(id), false);
+  progressions.add({ id, path, sagas: choice.sagas, ...(choice.start === null ? {} : { start: choice.start }), deckList: listId });
+  try {
+    const progression = progressionStore.getState().progressions.find((item) => item.id === id);
+    if (!progression) throw new Error("the progression was not added");
+    const deckId = choice.deck ? writeDeck(user, { id: null, name: choice.deck.name, heroes: choice.deck.heroes, cards: choice.deck.cards, side: choice.deck.sideboard }) : null;
+    if (deckId) deckListsStore.getState().move(deckId, listId);
+    return { progression, deckId, scenarioId };
+  } catch (error) {
+    progressionStore.getState().remove(id);
+    deckListsStore.getState().remove(listId);
+    throw error;
+  }
+}
+
+/** `begin`, or null when it cannot (the screen says so and stays open, ready for another try). */
+export function tryBegin<TRun>(user: BaseSQLiteDatabase<"sync", TRun>, choice: BeginChoice): Begun | null {
+  try {
+    return begin(user, choice);
+  } catch {
+    return null;
+  }
 }

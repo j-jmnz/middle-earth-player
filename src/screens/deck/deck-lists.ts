@@ -3,6 +3,7 @@
 // is the list the deck list and the briefing's deck picker show; null shows every deck.
 import { z } from "zod";
 
+import { isProgressionCollection } from "../../campaign/progression/pool";
 import { cleanName } from "../collection/collections";
 
 export type DeckList = { id: string; name: string; collection: string | null; decks: readonly string[] };
@@ -89,6 +90,15 @@ export function moveDeckToList(state: DeckLists, deck: string, list: string | nu
     return holds ? { ...item, decks: item.decks.filter((code) => code !== deck) } : item;
   });
   return { ...state, lists };
+}
+
+/**
+ * What the Lists sheet lets the player do with a list. A progression's list (it reads the progression's computed collection) is the progression's own: it keeps its name and its cards, and is removed only by
+ * the progression's Delete (src/screens/routes/progression/[progressionId].tsx), so the sheet offers it no rename, no Cards from and no Delete.
+ */
+export function listControls(list: Pick<DeckList, "collection">): { own: boolean; rename: boolean; collection: boolean; remove: boolean } {
+  const own = list.collection !== null && isProgressionCollection(list.collection);
+  return { own, rename: !own, collection: !own, remove: !own };
 }
 
 export function openDeckList(state: DeckLists, list: string | null): DeckLists {

@@ -5,23 +5,27 @@
 // into the game. `deck` is the deck the first seat starts with (Begin on the setup screen). With no `progression` the briefing is as it always was and writes no tag.
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
+import { View } from "react-native";
 
 import { dealtCodes } from "../../../groups/scenario-sets";
-import { scenarioFacts, storedSeat, type BriefingSeat } from "../../../../campaign/briefing";
+import { loadoutOf, scenarioFacts, storedSeat, type BriefingSeat } from "../../../../campaign/briefing";
 import { dealStandalone, standaloneBriefing, type StandaloneInput, type StandaloneLoadout } from "../../../../campaign/standalone";
 import { MASTER_BURGLAR, masterBurglarHeroes } from "../../../../campaign/loadout";
 import { isNightmarePlayable } from "../../../../campaign/playable";
+import { laterCards } from "../../../progression/briefing";
+import { playParams } from "../../../progression/play-link";
 import { useProgressionBriefing } from "../../../progression/use-briefing";
 import { loadWorld } from "../../../../campaign/world";
 import type { Difficulty } from "../../../../catalog/scenario-data";
 import { EFFECTS } from "../../../../effects";
 import { BriefingScreen, DealBar, DifficultyPicker, EncounterDetails, expand, ScenarioBanner } from "../../../briefing/parts";
-import { useBriefingDecks } from "../../../briefing/briefing-decks";
+import { useBriefingDecks, withLaterCards } from "../../../briefing/briefing-decks";
 import { SeatPicker } from "../../../briefing/seat-picker";
 import { seatMinimum, useCasualDecks } from "../../../deck/minimum";
-import { bookletOf, campaignOfScenario, scenarioOf } from "../../../data/campaign-data";
+import { bookletOf, campaignOfScenario, scenarioName, scenarioOf } from "../../../data/campaign-data";
+import type { SavedDeck } from "../../../deck/store";
 import { wordsNow, useWords, type Words } from "../../../../ui/words";
-import { BodyText, Chip, Section, Segmented } from "../../../kit/chrome";
+import { BodyText, Chip, PrimaryButton, Section, Segmented, TextButton } from "../../../kit/chrome";
 import { useDatabases } from "../../../data/databases";
 import { fanMadeShown } from "../../../data/fan-made";
 import { briefingBurglarOn, burglarChoice } from "../../../briefing/seat-state";
@@ -74,12 +78,13 @@ export default function StandaloneBriefing() {
   // A cycle's scenario has no booklet to open.
   const booklet = campaign ? bookletOf(campaign.id, scenarioId) : null;
   // The progression the quest is played for: its deal (tag and pool), the difficulties it offers and its step. Null for a briefing opened from the Scenarios tab, and for a progression the device does not hold.
-  const held = useProgressionBriefing(progressionId, scenarioId ?? "");
+  const read = useProgressionBriefing(progressionId, scenarioId ?? "");
+  const held = read?.kind === "found" ? read.briefing : null;
   const deal = held?.deal ?? null;
   // A difficulty the progression does not offer (Nightmare on a quest not won) is Normal.
   const offered = held ? held.difficulties.filter((option) => option !== "Nightmare" || isNightmarePlayable(scenarioId ?? "")) : null;
   const difficulty: Difficulty = offered && !offered.includes(chosenDifficulty) ? "Normal" : chosenDifficulty;
-  const briefingDecks = useBriefingDecks(campaign?.saga ?? false, undefined, held && deal ? { list: held.progression.deckList, pool: deal.pool, through: held.poolStepName } : undefined);
+  const briefingDecks = useBriefingDecks(campaign?.saga ?? false, undefined, held && deal ? { list: held.progression.deckList, through: held.poolStepName } : undefined);
   const { savedDecks, candidates } = briefingDecks;
 
   const casual = useCasualDecks();
@@ -97,11 +102,22 @@ export default function StandaloneBriefing() {
 
   // The world is built from the scenario and these codes (the Ring-bearers, every saved deck's heroes, the picked decks' cards), as one
   // string: a deck list read again on focus, or a pick of the same cards, keeps the world instead of loading it again.
-  const codeKey = [...new Set([...candidates.map((card) => card.code), ...savedDecks.flatMap((deck) => deck.heroes), ...seats.flatMap((seat) => [...seat.deck, ...(seat.side ?? []), ...(seat.masterBurglar ? [MASTER_BURGLAR] : [])])])].sort().join("\0");
+  // A progression's briefing also loads the cards of every deck of its list, so each row says what the gate would refuse (loot and the cards set aside included).
+  const listed = deal ? briefingDecks.inList : [];
+  const codeKey = [...new Set([...candidates.map((card) => card.code), ...savedDecks.flatMap((deck) => deck.heroes), ...listed.flatMap((deck) => [...deck.cards, ...deck.side].map((card) => card.code)), ...seats.flatMap((seat) => [...seat.deck, ...(seat.side ?? []), ...(seat.masterBurglar ? [MASTER_BURGLAR] : [])])])].sort().join("\0");
   const world = useMemo(() => {
     if (!campaign || !scenario) return null;
     return loadWorld(catalog, campaign, scenario, EFFECTS, codeKey === "" ? [] : codeKey.split("\0"));
   }, [catalog, campaign, scenario, codeKey]);
+
+  // The decks the deal's gate refuses, read with the gate's own helpers: the seat a deck would deal (heroes, deck, set aside, loot) against the pool of the step.
+  const later = useMemo(() => {
+    if (!world || !deal) return null;
+    const packsOf = (code: string) => world.packs?.get(code);
+    const seatOf = (deck: SavedDeck) => loadoutOf({ world, seatCount: 1, seats: [{ deckId: deck.id, heroes: deck.heroes, deck: expand(deck.cards), side: expand(deck.side), ...seatMinimum(deck, casual) }], ringBearer })[0] ?? { heroes: deck.heroes, deck: [] };
+    return laterCards(briefingDecks.inList, seatOf, deal.pool, packsOf);
+  }, [world, deal, briefingDecks.inList, casual, ringBearer]);
+  const decks = later ? withLaterCards(briefingDecks, later, (count) => w.progDeckRefused({ count })) : briefingDecks;
 
   const input: StandaloneInput | null = useMemo(() => (world ? { world, seatCount, seats, ringBearer, difficulty, pool: deal?.pool } : null), [world, seatCount, seats, ringBearer, difficulty, deal]);
   const result = useMemo(() => (input ? standaloneBriefing(input) : null), [input]);
@@ -117,11 +133,13 @@ export default function StandaloneBriefing() {
     setTableOptions({ openHands: choices.openHands, spectators: choices.spectators, isPublic: choices.isPublic, announce: choices.announce });
   }
 
+  // A progression the device does not hold has no Release order to go back to: Back goes to Campaigns.
+  const toRelease = progressionId !== "" && read?.kind !== "missing";
   const frame = {
     testID: "standalone-briefing",
     scenarioId,
-    backLabel: progressionId ? w.progReleaseOrder : w.tabScenarios,
-    onBack: () => goBack(router, progressionId ? { pathname: "/progression/[progressionId]", params: { progressionId } } : "/scenarios"),
+    backLabel: toRelease ? w.progReleaseOrder : progressionId ? w.tabCampaigns : w.tabScenarios,
+    onBack: () => goBack(router, toRelease ? { pathname: "/progression/[progressionId]", params: { progressionId } } : progressionId ? "/" : "/scenarios"),
     ...(booklet ? { onBooklet: () => router.push({ pathname: "/booklet/[id]", params: booklet }) } : {}),
   } as const;
   if (!campaign || !scenario || !world || !input || !result || !facts) {
@@ -133,12 +151,25 @@ export default function StandaloneBriefing() {
       </BriefingScreen>
     );
   }
-  // A progression the device does not hold, or a quest it does not offer now (locked, or coming later): no deal, and the way back is the Release order screen.
+  // A progression the device does not hold, or a quest it does not offer now (locked, or coming later): no deal. The quest and the way on are named.
   if (progressionId && (!held || !deal)) {
+    const quest = scenarioName(world.scenario.id);
+    const earlier = held?.opensAfter ?? null;
     return (
-      <BriefingScreen {...frame} banner={null}>
-        <BodyText tone="danger" className="mt-4" testID="briefing-progression-closed">
-          {held ? w.progQuestNotOpen : w.progMissing}
+      <BriefingScreen {...frame} banner={<ScenarioBanner facts={facts} eyebrow={held ? w.progBriefingEyebrow({ name: held.progression.name, step: held.stepName }) : w.briefingEyebrowStandalone({ number: facts.number })} scenarioId={world.scenario.id} />}
+        bar={
+          <View className="gap-1">
+            {earlier ? <PrimaryButton testID="briefing-progression-play" label={w.progPlay({ quest: scenarioName(earlier) })} onPress={() => held && router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, held.progression, earlier) })} /> : null}
+            {held ? (
+              <TextButton testID="briefing-progression-release" label={w.progReleaseOrder} tone="accent" onPress={() => router.replace({ pathname: "/progression/[progressionId]", params: { progressionId } })} />
+            ) : (
+              <PrimaryButton testID="briefing-progression-campaigns" label={w.progToCampaigns} onPress={() => router.replace("/")} />
+            )}
+          </View>
+        }
+      >
+        <BodyText tone={held ? "muted" : "danger"} className="mt-4" testID="briefing-progression-closed">
+          {held ? (earlier ? w.progQuestOpensAfter({ quest, earlier: scenarioName(earlier) }) : w.progQuestNotOpen) : w.progMissing}
         </BodyText>
       </BriefingScreen>
     );
@@ -217,7 +248,7 @@ export default function StandaloneBriefing() {
           key={index}
           index={index}
           seatCount={seatCount}
-          decks={briefingDecks}
+          decks={decks}
           picked={seat.deckId}
           heroes={seat.heroes}
           fallen={[]}

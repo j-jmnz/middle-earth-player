@@ -13,8 +13,8 @@ import { deckListsStore } from "../../deck/deck-lists-store";
 import { newDeckName } from "../../deck/status";
 import { heroFace } from "../../art/hero-tile";
 import { useDatabases } from "../../data/databases";
-import { fanMadeOn } from "../../progression/computed";
-import { begin, firstDecks } from "../../progression/begin";
+import { useFanMadeOn } from "../../progression/computed";
+import { firstDecks, tryBegin } from "../../progression/begin";
 import { groupName } from "../../progression/names";
 import { startItems, stepKind } from "../../progression/release-rows";
 import { kindWord } from "../../progression/step-words";
@@ -47,15 +47,17 @@ export default function ProgressionSetup() {
   const [deckChoice, setDeckChoice] = useState<string>(() => firstDecks()[0]?.id ?? OWN);
   const [start, setStart] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const fanMade = useFanMadeOn();
   // Set by the first press, so a second tap before the screen is replaced cannot make another progression.
   const begun = useRef(false);
   const path = progressionPaths()[0];
   const decks = firstDecks();
   const faces = deckFaces(catalog, decks.flatMap((deck) => deck.heroes));
   const back = () => goBack(router, "/");
-  const steps = useMemo(() => (path ? startItems(path, sagas, fanMadeOn(), groupName) : []), [path, sagas]);
+  const steps = useMemo(() => (path ? startItems(path, sagas, fanMade, groupName) : []), [path, sagas, fanMade]);
   // A step the sagas switch took away is no start any more.
-  const startStep = path?.steps.find((step) => step.id === start && (sagas || !step.saga));
+  const startStep = path?.steps.find((step) => step.id === start && (sagas || !step.saga) && (fanMade || step.origin === undefined));
 
   if (!path) return null;
 
@@ -99,13 +101,20 @@ export default function ProgressionSetup() {
   function onBegin(): void {
     if (begun.current) return;
     begun.current = true;
+    setFailed(false);
     const deck = decks.find((item) => item.id === deckChoice) ?? null;
-    const made = begin(user, { sagas, start: startStep?.id ?? null, deck });
+    const made = tryBegin(user, { sagas, start: startStep?.id ?? null, deck });
+    if (!made) {
+      // Nothing was saved: the screen stays, and a second tap tries again.
+      begun.current = false;
+      setFailed(true);
+      return;
+    }
     if (made.deckId === null) {
       // Build my own: the editor opens on a new deck of the progression's list, which the new deck is saved into.
       deckListsStore.getState().setOpen(made.progression.deckList);
       startNewDeck({ name: newDeckName(listDecks(user).map((item) => item.name), w) });
-      router.replace({ pathname: "/deck/[id]", params: { id: "new" } });
+      router.replace({ pathname: "/deck/[id]", params: { id: "new", progression: made.progression.id, quest: made.scenarioId } });
       return;
     }
     // The briefing of the first quest reads `progression` (the progression's id) and `deck` (the deck to choose).
@@ -142,6 +151,11 @@ export default function ProgressionSetup() {
             <Text className="text-label text-muted">{w.progBuildOwnDetail}</Text>
           </RadioTile>
         </View>
+        {failed ? (
+          <BodyText tone="danger" className="mt-4" testID="progression-begin-failed">
+            {w.progBeginFailed}
+          </BodyText>
+        ) : null}
         {startStep ? (
           <View className="mt-4" testID="progression-start-line">
             <BodyText tone="muted">{w.progStartAt({ step: startStep.name })}</BodyText>

@@ -27,6 +27,8 @@ export function listWonRuns<TRun>(user: UserDb<TRun>, flush: boolean = true): Ju
 export type ProgressionGames = {
   /** The game Resume opens: dealt from the progression, not archived, not given a result. The newest when there are several. */
   open: { id: string; scenarioId: string } | null;
+  /** The id of the newest game: the briefing picks its seats, decks and difficulty again (`from`). Null before the first deal. */
+  newest: string | null;
   /** The seat count and the heroes of each seat of the newest game, or null before the first deal. */
   last: { seats: 1 | 2; heroes: readonly (readonly string[])[] } | null;
   /** When the newest game was dealt (ms), or 0 before the first. */
@@ -48,6 +50,7 @@ export function progressionGames<TRun>(user: UserDb<TRun>, id: string): Progress
   const loadout = newest ? parseStandaloneLoadout(newest.loadout) : null;
   return {
     open: open ? { id: open.id, scenarioId: open.scenarioId } : null,
+    newest: newest?.id ?? null,
     last: newest && loadout ? { seats: parseSeatCount(newest.seatCount), heroes: loadout.seats.map((seat) => seat.heroes) } : null,
     at: newest?.createdAt ?? 0,
   };

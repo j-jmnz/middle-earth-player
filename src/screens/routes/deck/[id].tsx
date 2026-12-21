@@ -1,4 +1,5 @@
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
+import { useStore } from "zustand";
 import { useLocalSearchParams, usePreventRemove, useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
@@ -58,7 +59,7 @@ function onViewableItemsChanged({ viewableItems }: { viewableItems: { item: Edit
 export default function DeckEditor() {
   const router = useRouter();
   const w = useWords();
-  const params = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams<{ id: string; progression?: string; quest?: string }>();
   const id = routeCode(params.id);
   const { size, width: windowWidth } = useSizeClass();
   const expanded = size === "expanded";
@@ -108,6 +109,8 @@ export default function DeckEditor() {
   }, [catalog, codeKey, notOwnedList, fanOnList]);
   // A deck of a progression's list reads the pool of its step: a card outside it is "Later pack", named in a note that offers Remove them (docs/design-system.md, Deck builder).
   const limited = isProgressionCollection(collection);
+  // The name of the step the progression's cards go up to, from the computed collection the list reads.
+  const through = useStore(collectionStore, (state) => (limited ? (state.computed.find((item) => item.id === collection)?.through ?? null) : null));
   const outside = useMemo(() => (codeKey.length === 0 ? [] : codeKey.split("\0").filter((code) => unowned.has(code))), [codeKey, unowned]);
   const outsideNames = useMemo(() => outside.map((code) => faces.get(code)?.name ?? code), [outside, faces]);
   const notOwnedWords = useMemo(() => (limited ? null : notOwnedNote(outsideNames, collectionName, w)), [limited, outsideNames, collectionName, w]);
@@ -158,7 +161,7 @@ export default function DeckEditor() {
   }
 
   // Writes the deck as it stands, ready to play or not, and says so.
-  function save(): void {
+  function save(): string {
     const current = getDeckDraft();
     const others = listDecks(user).filter((deck) => deck.id !== current.id).map((deck) => deck.name);
     const name = savedDeckName(current.name, others, w);
@@ -167,6 +170,7 @@ export default function DeckEditor() {
     if (current.id === NEW_DECK_ID) placeNewDeck(savedId);
     markDraftSaved(savedId, name);
     showToast(w.dkSaved({ name }), { carry: true });
+    return savedId;
   }
 
   // The deck as it stands, saved or not, as RingsDB's text export: through the share sheet, or onto the clipboard.
@@ -181,9 +185,14 @@ export default function DeckEditor() {
   // Save is disabled while there is nothing to save: a saved deck as user.db has it, or a new deck with no hero or card.
   function onSave(): void {
     if (!dirty) return;
-    save();
+    const isNew = getDeckDraft().id === NEW_DECK_ID;
+    const savedId = save();
     release();
-    goBack(router, "/decks");
+    // The first deck a progression's "Build my own" saves is the deck its first quest is played with: the briefing replaces the editor, with the deck chosen.
+    const quest = routeCode(params.quest);
+    const progression = routeCode(params.progression);
+    if (isNew && quest && progression) router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: { scenarioId: quest, progression, deck: savedId } });
+    else goBack(router, "/decks");
   }
 
   function finishLeaving(keep: "save" | "discard"): void {
@@ -256,6 +265,7 @@ export default function DeckEditor() {
       starterNote={isStarterDeck(draft.id) ? w.dkStarterNote : null}
       notOwnedNote={notOwnedWords}
       later={laterWords ? { note: laterWords, count: outside.length, onRemove: removeLater } : null}
+      onlyUpTo={through ? w.progOnlyUpTo({ step: through }) : null}
       // The Collection shows the collection this deck reads, made active, so a switch there changes what the editor marks.
       onEditCollection={() => {
         if (collectionStore.getState().active !== collection) {

@@ -136,10 +136,10 @@ msgstr "Scegli la tappa da cui cominci."
 msgid "progRoLine"
 msgstr "Una missione conta per la progressione quando la avvii da questa schermata."
 
-#. values: product: string, year: string
+#. values: year: string
 #. js-lingui-explicit-id
 msgid "progCurrentStep"
-msgstr "Tappa attuale · {product} · {year}"
+msgstr "Tappa attuale · {year}"
 
 #. values: name: string, year: string
 #. js-lingui-explicit-id
@@ -305,22 +305,9 @@ msgstr "Nome"
 msgid "progRenameTitle"
 msgstr "Rinomina progressione"
 
-#. values: name: string
-#. js-lingui-explicit-id
-msgid "progDeleteTitle"
-msgstr "Eliminare {name}?"
-
-#. js-lingui-explicit-id
-msgid "progDeleteNote"
-msgstr "I suoi mazzi e le tue partite registrate restano."
-
 #. js-lingui-explicit-id
 msgid "progDeleteConfirm"
 msgstr "Elimina"
-
-#. js-lingui-explicit-id
-msgid "progDeleteKeep"
-msgstr "Tienila"
 
 #. js-lingui-explicit-id
 msgid "progClose"
@@ -399,7 +386,7 @@ msgstr "Nuove carte: {cards} e altre {count}"
 
 #. js-lingui-explicit-id
 msgid "progOutcomeCampaign"
-msgstr "La tua campagna non cambia."
+msgstr "Questa vittoria non vale in {campaign}."
 
 #. js-lingui-explicit-id
 msgid "progOutcomeLoss"
@@ -455,3 +442,43 @@ msgstr "Carte di pacchetti successivi rimosse: {count}"
 #. js-lingui-explicit-id
 msgid "progInPool"
 msgstr "{cards} fino a questa tappa"
+
+#. js-lingui-explicit-id
+msgid "progToCampaigns"
+msgstr "Vai a Campagne"
+
+#. values: quest: string, earlier: string
+#. js-lingui-explicit-id
+msgid "progQuestOpensAfter"
+msgstr "{quest} si apre dopo {earlier}."
+
+#. js-lingui-explicit-id
+msgid "progBeginFailed"
+msgstr "Non è stato possibile iniziare questa progressione. Scegli un'altra prima tappa."
+
+#. js-lingui-explicit-id
+msgid "progBackToRelease"
+msgstr "Torna all'ordine di uscita"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "progDeleteAsk"
+msgstr "Eliminare {name}? Perdi il tuo posto nell'ordine di uscita e le tappe saltate. I suoi mazzi e le tue partite registrate restano."
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "progDeleteConfirmLabel"
+msgstr "Elimina {name}"
+
+#. js-lingui-explicit-id
+msgid "progTileNameNew"
+msgstr "Nuova progressione"
+
+#. js-lingui-explicit-id
+msgid "progFollowsMenu"
+msgstr "Segue la sua progressione. Si rinomina o si elimina dal menu della progressione."
+
+#. js-lingui-explicit-id
+msgid "progStateCurrent"
+msgstr "Tappa attuale"
+

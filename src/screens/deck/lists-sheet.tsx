@@ -16,7 +16,7 @@ import { SheetModal } from "../kit/sheet-modal";
 import { filterSheetAnimation } from "../pool/filter";
 import { PaperChip } from "../pool/sheet-parts";
 import { deckListsStore, useDeckLists } from "./deck-lists-store";
-import type { DeckList } from "./deck-lists";
+import { listControls, type DeckList } from "./deck-lists";
 
 function ListEditor({ list, deleting, onDelete }: { list: DeckList; deleting: boolean; onDelete: () => void }) {
   const w = useWords();
@@ -24,14 +24,21 @@ function ListEditor({ list, deleting, onDelete }: { list: DeckList; deleting: bo
   const collections = useCollections();
   // A collection the list names that is gone reads as the active one (collectionOf), so its chip is on.
   const named = collections.some((item) => item.id === list.collection) ? list.collection : null;
+  const controls = listControls(list);
   return (
     // A rule and the list's name over each list, so one list's Delete never sits against the next one's field.
     <View testID={`deck-list-${list.id}`} className="mb-2 pt-3" style={{ borderTopWidth: 1, borderTopColor: withAlphaHex(palette.inkLine, 0.4) }}>
       <Text accessibilityRole="header" className="mb-2 text-body font-semibold text-ink">
         {list.name}
       </Text>
-      <NameField label={w.dlsName} start={list.name} button={w.dlsRename} testID={`deck-list-name-${list.id}`} onName={(name) => deckListsStore.getState().rename(list.id, name)} />
-      {collections.length > 1 ? (
+      {controls.own ? (
+        // A progression's list is the progression's own: it follows it, and the progression's menu renames and deletes it.
+        <Text className="mb-2 text-label text-inkLabel" testID={`deck-list-follows-${list.id}`}>
+          {w.progFollowsMenu}
+        </Text>
+      ) : null}
+      {controls.rename ? <NameField label={w.dlsName} start={list.name} button={w.dlsRename} testID={`deck-list-name-${list.id}`} onName={(name) => deckListsStore.getState().rename(list.id, name)} /> : null}
+      {controls.collection && collections.length > 1 ? (
         <View className="mb-1">
           <Text className="mb-2 text-label text-inkLabel">{w.dlsCardsFrom}</Text>
           <View className="flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel={w.dlsCollectionOf({ name: list.name })}>
@@ -42,15 +49,17 @@ function ListEditor({ list, deleting, onDelete }: { list: DeckList; deleting: bo
           </View>
         </View>
       ) : null}
-      <View className="-mx-3 flex-row">
-        <TextButton
-          testID={`deck-list-delete-${list.id}`}
-          label={deleting ? w.dlsDeleteForGood : w.dlsDeleteList}
-          tone="danger"
-          accessibilityLabel={deleting ? w.dlsDeleteNameForGood({ name: list.name }) : w.dlsDeleteName({ name: list.name })}
-          onPress={onDelete}
-        />
-      </View>
+      {controls.remove ? (
+        <View className="-mx-3 flex-row">
+          <TextButton
+            testID={`deck-list-delete-${list.id}`}
+            label={deleting ? w.dlsDeleteForGood : w.dlsDeleteList}
+            tone="danger"
+            accessibilityLabel={deleting ? w.dlsDeleteNameForGood({ name: list.name }) : w.dlsDeleteName({ name: list.name })}
+            onPress={onDelete}
+          />
+        </View>
+      ) : null}
     </View>
   );
 }

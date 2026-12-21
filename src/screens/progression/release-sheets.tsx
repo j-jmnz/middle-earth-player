@@ -1,9 +1,9 @@
-// The two sheets of the Release order menu (docs/design-system.md, Progression): Rename, on a paper sheet with the name field, and Delete, a notice that says what stays.
+// The sheet of the Release order menu's Rename (docs/design-system.md, Progression): a paper sheet with the name field. Delete asks in place on the screen (AskInPlace).
 import { useWindowDimensions } from "react-native";
 
 import { useReduceMotion } from "../../ui/motion-run";
 import { useWords } from "../../ui/words";
-import { NoticeSheet, PaperSheet } from "../kit/chrome";
+import { PaperSheet } from "../kit/chrome";
 import { NameField } from "../kit/name-field";
 import { SheetModal } from "../kit/sheet-modal";
 import { filterSheetAnimation } from "../pool/filter";
@@ -27,22 +27,5 @@ export function RenameSheet({ open, name, onName, onClose }: { open: boolean; na
         />
       </PaperSheet>
     </SheetModal>
-  );
-}
-
-export function DeleteSheet({ open, name, onDelete, onClose }: { open: boolean; name: string; onDelete: () => void; onClose: () => void }) {
-  const w = useWords();
-  return (
-    <NoticeSheet
-      open={open}
-      onClose={onClose}
-      closeLabel={w.progClose}
-      testID="progression-delete"
-      parts={[{ title: w.progDeleteTitle({ name }), sentences: [w.progDeleteNote] }]}
-      answers={[
-        { testID: "progression-delete-keep", label: w.progDeleteKeep, onPress: onClose },
-        { testID: "progression-delete-confirm", label: w.progDeleteConfirm, onPress: onDelete },
-      ]}
-    />
   );
 }

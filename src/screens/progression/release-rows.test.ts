@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { progressOf } from "../../campaign/progression/judge";
 import { PATH, progression, run } from "../../campaign/progression/test-kit";
-import { releaseItems, startItems, stepKind, type ReleaseItem, type StepRow } from "./release-rows";
+import { groupKeyOf, releaseItems, startItems, stepKind, type ReleaseItem, type StepRow } from "./release-rows";
 
 const names = (id: string) => `Quest ${id}`;
 const groups = (id: string) => `Group ${id}`;
@@ -117,5 +117,23 @@ describe("the step picker", () => {
     const coming = rows.find((row) => row.step.id === "b") as StepRow;
     expect(coming).toMatchObject({ state: "coming", quests: null, playable: null, current: false });
     expect(rows.find((row) => row.current)?.step.id).toBe("o");
+  });
+});
+
+describe("the group of a step", () => {
+  const at = (campaign: string, optional = false) => ({ id: `${campaign}-${optional ? "o" : "m"}`, campaign, optional }) as unknown as Parameters<typeof groupKeyOf>[0][number];
+
+  it("keeps an optional step between two steps of one cycle in that cycle", () => {
+    const list = [at("x"), at("y", true), at("x")];
+    expect(groupKeyOf(list, 1)).toBe("x");
+    expect(groupKeyOf(list, 0)).toBe("x");
+  });
+
+  it("keeps a run of optional steps in the cycle around it and leaves a lone one in its own", () => {
+    const run2 = [at("x"), at("y", true), at("y", true), at("x")];
+    expect(groupKeyOf(run2, 2)).toBe("x");
+    const alone = [at("x"), at("y", true), at("z")];
+    expect(groupKeyOf(alone, 1)).toBe("y");
+    expect(groupKeyOf(alone, 5)).toBe("");
   });
 });

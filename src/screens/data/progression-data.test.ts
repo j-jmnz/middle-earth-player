@@ -55,8 +55,8 @@ describe("a progression's games", () => {
     writeStandalone(user, game("g-other", { id: "p2", step: "core-set" }, ["01007"]), 500);
     writeStandalone(user, game("g-plain", null, ["01010"]), 900);
     user.run(sql`UPDATE standalone_games SET active_scenario = '{"engineVersion":1,"dataHash":1}' WHERE id IN ('g-new', 'g-other')`);
-    expect(progressionGames(user, "p1")).toEqual({ open: { id: "g-new", scenarioId: "passage-through-mirkwood" }, last: { seats: 2, heroes: [["01004", "01005"]] }, at: 300 });
-    expect(progressionGames(user, "p3")).toEqual({ open: null, last: null, at: 0 });
+    expect(progressionGames(user, "p1")).toEqual({ open: { id: "g-new", scenarioId: "passage-through-mirkwood" }, last: { seats: 2, heroes: [["01004", "01005"]] }, newest: "g-new", at: 300 });
+    expect(progressionGames(user, "p3")).toEqual({ open: null, last: null, newest: null, at: 0 });
   });
 
   it("leaves an archived game and a game with a result out of the open one", () => {

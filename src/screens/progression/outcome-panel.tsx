@@ -10,7 +10,7 @@ import { useWords } from "../../ui/words";
 import { Eyebrow } from "../kit/chrome";
 import type { ProgressionOutcome } from "./outcome";
 
-export function ProgressionOutcomePanel({ outcome, name, nextName }: { outcome: ProgressionOutcome; name: string; nextName: string | null }) {
+export function ProgressionOutcomePanel({ outcome, name, nextName, campaignName }: { outcome: ProgressionOutcome; name: string; nextName: string | null; campaignName: string | null }) {
   const w = useWords();
   const t = useTableTokens();
   const s = useUiScale();
@@ -21,7 +21,7 @@ export function ProgressionOutcomePanel({ outcome, name, nextName }: { outcome: 
     stepDone ? w.progOutcomeStepDone({ step: stepDone.stepName }) : counted && nextName ? w.progOutcomeNext({ quest: nextName }) : null,
     following ? w.progOutcomeNextStep({ step: following.name }) : null,
     cards,
-    campaign ? w.progOutcomeCampaign : null,
+    campaign && campaignName ? w.progOutcomeCampaign({ campaign: campaignName }) : null,
     easyCounts ? w.progOutcomeLoss : null,
   ].filter((line) => line !== null);
   if (!counted && lines.length === 0) return null;

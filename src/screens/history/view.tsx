@@ -31,6 +31,7 @@ import { pathHref } from "../campaign/scenario-links";
 import { deleteSentence, describe, partyCodes } from "./save-line";
 import { archiveStandalone, deleteStandalone, restoreStandalone } from "../data/standalone-store";
 import { useProgressions } from "../data/progression-store";
+import { gameLink } from "./game-link";
 import { gameCaption } from "./standalone-words";
 import { recordUnclosedRun } from "../session/table-session";
 import { recordUnsettledGame } from "../session/standalone-open";
@@ -214,12 +215,7 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
   });
 
   // The route of where a game's card leads (gameDestination).
-  const gameHref = (game: ListedStandalone, to: GameDestination["to"]): Href => {
-    if (to === "table") return { pathname: "/standalone/table/[gameId]", params: { gameId: game.id } };
-    if (to === "outcome") return { pathname: "/standalone/outcome/[gameId]", params: { gameId: game.id } };
-    const tag = game.loadout?.progression;
-    return { pathname: "/standalone/briefing/[scenarioId]", params: tag ? { scenarioId: game.scenarioId, from: game.id, progression: tag.id } : { scenarioId: game.scenarioId, from: game.id } };
-  };
+  const gameHref = (game: ListedStandalone, to: GameDestination["to"]): Href => gameLink(game, to, (id) => progressionName(id) !== null);
 
   // The Share button of a run: the card of that game with the feats it earned, built when the button is pressed. With Feats Off there is none.
   const share = featsOff ? null : (run: RunRecord) => setShared(runGameCard(catalog, user, run, [], Date.now()));
