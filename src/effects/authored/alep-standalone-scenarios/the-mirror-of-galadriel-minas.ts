@@ -10,13 +10,14 @@ const retreat = (amount: Extract<Instruction, { verb: "Retreat" }>["amount"]) =>
 const STAYS = { verb: "ModifyStat" as const, stat: "staysInStaging" as const, amount: 1, ...WHILE, target: "self" as const };
 const SELF_DISCARD = { verb: "Discard" as const, target: { kind: "self" as const } };
 const NOT_TOWER = { kind: "matches" as const, card: "subject" as const, pick: { type: "location" as const, control: "any" as const, exceptNames: ["Tower of Ecthelion"] } };
-const FALL_BACK_USED = { kind: "flag" as const, stat: "fellBackUsed", holder: "table" as const, is: false };
+// One copy of Fall Back! for each explored location: the first marks the location, the others see the mark.
+const FALL_BACK_FREE = { kind: "mirror" as const, is: "subjectUnmarked" as const };
 
 // Fall Back!: the explored location's Level, and the Levels above it (Level 0 to 7 print on the Minas Tirith locations).
 const levelsAbove = (level: number): string[] => Array.from({ length: 7 - level }, (_, index) => `Level ${level + 1 + index}`);
 const searchHigher = (level: number): Instruction => {
   const above = levelsAbove(level);
-  const when: Condition = { kind: "matches", card: "subject", pick: { type: "location", control: "any", trait: `Level ${level}` } };
+  const when: Condition = { kind: "all", conditions: [{ kind: "matches", card: "subject", pick: { type: "location", control: "any", trait: `Level ${level}` } }, FALL_BACK_FREE] };
   return above.length > 1 ? { verb: "SearchReveal", type: "location", traits: above, who: "actor", when } : { verb: "SearchReveal", type: "location", trait: above[0] ?? "Level 7", who: "actor", when };
 };
 
@@ -67,12 +68,13 @@ export const MINAS_RECORDS: readonly Effect[] = [
     lines: ["505054:A:2"],
     timing: "forced",
     trigger: "locationExplored",
-    condition: { kind: "all", conditions: [NOT_TOWER, FALL_BACK_USED] },
+    condition: { kind: "all", conditions: [NOT_TOWER, FALL_BACK_FREE] },
     instructions: [
-      { verb: "ModifyStat", stat: "fellBackUsed", amount: 1, until: "endOfPhase", target: "table" },
-      SELF_DISCARD,
+      // Every copy hears the event before the first one resolves, so each step asks again whether a copy has resolved for this location; the mark is set last.
+      { ...SELF_DISCARD, when: FALL_BACK_FREE },
       ...Array.from({ length: 7 }, (_, level) => searchHigher(level)),
-      { verb: "ShuffleEncounterDeck" },
+      { verb: "ShuffleEncounterDeck", when: FALL_BACK_FREE },
+      { verb: "MarkSubject" },
     ],
   },
   // 505055 Man Every Wall!. A:2 When Revealed: add it to the staging area. At the end of the travel phase, discard it and place 1 progress on each location in play; with a player that has no active location, 1 more on each location in the staging area. A:3 Shadow: Either retreat 2, or the attacking enemy makes an additional attack against you after this one.

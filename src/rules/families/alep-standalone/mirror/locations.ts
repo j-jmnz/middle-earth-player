@@ -8,7 +8,7 @@ import { printedOf } from "../../../core/printed.ts";
 import type { ScenarioState } from "../../../core/state.ts";
 import { flagged, livingSeats, updateCard } from "../../../core/state.ts";
 import { cardsUnder, moveCard } from "../../../core/zones.ts";
-import { frameScope, resolveAmount } from "../../../interpret/amounts.ts";
+import { frameScope, refCard, resolveAmount } from "../../../interpret/amounts.ts";
 import { placeProgress } from "../../../interpret/effect-verbs.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { lastPicked } from "../../../interpret/player-verbs.ts";
@@ -77,4 +77,10 @@ export function discardCommonTrait(state: ScenarioState, focus: Focus, ctx: Redu
     if (card && owner != null) next = moveCard(next, id, { zone: "discard", seat: owner });
   }
   return next;
+}
+
+/** MarkSubject: the card the event is about holds the `fellBackUsed` mark until the end of the phase, out of play or not (505054:A:2). */
+export function markSubject(state: ScenarioState, focus: Focus): ScenarioState {
+  const subject = refCard(state, "subject", frameScope(state, focus.seat, focus.sourceId));
+  return subject && focus.sourceId && state.cards[subject] ? addModifier(state, subject, focus.sourceId, "fellBackUsed", 1, "endOfPhase") : state;
 }

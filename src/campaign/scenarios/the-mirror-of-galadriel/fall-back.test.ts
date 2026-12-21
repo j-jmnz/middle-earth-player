@@ -1,0 +1,32 @@
+// Rules: rr.forced, rr.lasting-effects (data/rules/entries.json); docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md (The Mirror of Galadriel); ledger line 505054:A:2.
+// Fall Back!: "Only 1 copy of Fall Back! can trigger per explored location" is a limit of each location, not of the phase.
+import { describe, expect, it } from "vitest";
+
+import { settle } from "../../../rules/engine/machine.ts";
+import { fireForced } from "../../../rules/windows/triggers.ts";
+import type { EngineStep } from "../../../rules/core/intents.ts";
+import type { ScenarioState } from "../../../rules/core/state.ts";
+import { finish, idOf, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
+
+const made = () => tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", staging: ["505045", "505046", "505054", "505054"], deck: ["505047", "505048", "505049"] });
+// The state after the location is explored and the Forced effects that hear it have resolved.
+function explore(table: ReturnType<typeof made>, state: ScenarioState, subject: string): ScenarioState {
+  const steps: EngineStep[] = [];
+  return finish({ state: settle(fireForced({ ...state, window: null }, { trigger: "locationExplored", seat: 0, subject }, table.ctx, steps), table.ctx, steps), steps }, table.ctx).state;
+}
+const copiesLeft = (state: ScenarioState): number => Object.values(state.cards).filter((card) => card.code === "505054" && card.zone === "staging").length;
+
+describe("Fall Back! (505054:A:2)", () => {
+  it("only one copy triggers for a location explored", () => {
+    const table = made();
+    expect(copiesLeft(explore(table, table.state, idOf(table.state, "505045")))).toBe(1);
+  });
+
+  it("two locations explored in one phase are searched for by two copies", () => {
+    const table = made();
+    const first = explore(table, table.state, idOf(table.state, "505045"));
+    const second = explore(table, first, idOf(table.state, "505046"));
+    expect(copiesLeft(first)).toBe(1);
+    expect(copiesLeft(second)).toBe(0);
+  });
+});

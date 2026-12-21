@@ -3,7 +3,8 @@
 import type { Condition, Instruction } from "../../../../catalog/boundary.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import type { ScenarioState } from "../../../core/state.ts";
-import { updateCard } from "../../../core/state.ts";
+import { heldAmount, updateCard } from "../../../core/state.ts";
+import type { Scope } from "../../../interpret/conditions.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { moveCard } from "../../../core/zones.ts";
 import { retreat } from "./active.ts";
@@ -11,12 +12,12 @@ import { attachRingToSauron, triggerGiveMeTheRing, turnCharacter } from "./ring.
 import type { Focus } from "../../index.ts";
 import { printedOf } from "../../../core/printed.ts";
 import { waveOf } from "./faces.ts";
-import { attachAllyUnder, discardAllyUnder, discardCommonTrait, placeProgressOnLocations, undoThreatTokens } from "./locations.ts";
+import { attachAllyUnder, discardAllyUnder, discardCommonTrait, markSubject, placeProgressOnLocations, undoThreatTokens } from "./locations.ts";
 import { chooseModules, removeUnchosen, resolveChosen } from "./setup.ts";
 import { buildVillainDeck, buildWaveDeck, engageWaveCard, offerWaveEngage, revealFromWaveDeck, revealWaveObjective, setCurrentWave, shuffleWaveIntoEncounter } from "./waves.ts";
 
 /** The verbs of this folder, listed in the family manifest. */
-export const MIRROR_RUNS = ["ChooseModuleObjectives", "RemoveUnchosenObjectives", "ResolveChosenObjectives", "BuildWaveDeck", "RevealWaveObjective", "SetCurrentWave", "ShuffleWaveIntoEncounter", "RevealFromWaveDeck", "OfferWaveEngage", "EngageWaveCard", "FlipIntoStaging", "Retreat", "BuildVillainDeck", "TurnCharacter", "AttachRingToSauron", "TriggerGiveMeTheRing", "PlaceProgressOnLocations", "AttachAllyUnder", "DiscardAllyUnder", "UndoThreatTokens", "DiscardCommonTrait"] as const;
+export const MIRROR_RUNS = ["ChooseModuleObjectives", "RemoveUnchosenObjectives", "ResolveChosenObjectives", "BuildWaveDeck", "RevealWaveObjective", "SetCurrentWave", "ShuffleWaveIntoEncounter", "RevealFromWaveDeck", "OfferWaveEngage", "EngageWaveCard", "FlipIntoStaging", "Retreat", "BuildVillainDeck", "TurnCharacter", "AttachRingToSauron", "TriggerGiveMeTheRing", "PlaceProgressOnLocations", "AttachAllyUnder", "DiscardAllyUnder", "UndoThreatTokens", "DiscardCommonTrait", "MarkSubject"] as const;
 
 /** Runs a verb of The Mirror of Galadriel, or returns null when the instruction is not one of them. */
 export function runMirror(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
@@ -63,6 +64,8 @@ export function runMirror(state: ScenarioState, instruction: Instruction, focus:
       return undoThreatTokens(state, instruction, focus, ctx);
     case "DiscardCommonTrait":
       return discardCommonTrait(state, focus, ctx);
+    case "MarkSubject":
+      return markSubject(state, focus);
     default:
       return null;
   }
@@ -75,7 +78,9 @@ export function faceOnReveal(state: ScenarioState, id: string, ctx: ReduceContex
 }
 
 /** The condition `mirror`: null for any other kind. */
-export function mirrorCondition(state: ScenarioState, condition: Condition): boolean | null {
+export function mirrorCondition(state: ScenarioState, condition: Condition, scope: Scope): boolean | null {
   if (condition.kind !== "mirror") return null;
+  // `subjectUnmarked`: the card the event is about holds no `fellBackUsed` mark (no copy of Fall Back! resolved for this location yet).
+  if (condition.is === "subjectUnmarked") return scope.subject == null || heldAmount(state, scope.subject, "fellBackUsed") === 0;
   return state.round % 2 === 1;
 }

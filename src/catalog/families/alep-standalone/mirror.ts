@@ -50,6 +50,8 @@ export const MIRROR_VERBS = [
   z.strictObject({ verb: z.literal("UndoThreatTokens"), code, amount: positiveAmountSchema, ...when }),
   // "Chooses the most common printed Trait among characters they control. That player discards half (rounded up) of the characters they control with the chosen printed Trait. Deserter characters must be discarded first" (505061:A:2).
   z.strictObject({ verb: z.literal("DiscardCommonTrait"), ...when }),
+  // "Only 1 copy of Fall Back! can trigger per explored location" (505054:A:2): the card the event is about (the explored location, out of play by now) is marked until the end of the phase; the condition `mirror` `subjectMarked` reads the mark.
+  z.strictObject({ verb: z.literal("MarkSubject"), ...when }),
 ] as const;
 
 // `giveMeTheRing`: the line "Give Me the Ring (trigger only when instructed)" of The Dark Lord Beckons (505043:B:2); the verb TriggerGiveMeTheRing runs it.
