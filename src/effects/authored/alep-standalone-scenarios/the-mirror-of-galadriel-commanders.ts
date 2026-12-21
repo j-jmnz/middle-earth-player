@@ -24,7 +24,7 @@ export const COMMANDER_RECORDS: readonly Effect[] = [
     cardCode: "505024",
     lines: ["505024:B:2"],
     timing: "forced",
-    trigger: "blankShadowRevealed",
+    trigger: "blankShadowRevealed", subject: { type: "enemy", control: "any" },
     instructions: [{ verb: "Choose", who: "actor", options: [{ id: "shadow", instructions: [{ verb: "DealShadowTo", target: "subject" }] }, { id: "retreat", instructions: [retreat(2)] }] }],
   },
   // 505026 Tharu. B:2 After a player draws any number of cards, that player retreats 1.
@@ -35,7 +35,7 @@ export const COMMANDER_RECORDS: readonly Effect[] = [
     cardCode: "505028",
     lines: ["505028:B:2"],
     timing: "forced",
-    trigger: "damagedByAttack",
+    trigger: "damagedByAttack", subject: { type: "character", control: "any" },
     condition: { kind: "matches", card: "other", pick: { type: "enemy", control: "any", trait: "Creature" } },
     instructions: [retreat(2)],
   },
@@ -45,7 +45,7 @@ export const COMMANDER_RECORDS: readonly Effect[] = [
     cardCode: "505032",
     lines: ["505032:B:2"],
     timing: "forced",
-    trigger: "declaredAttacker",
+    trigger: "declaredAttacker", subject: { type: "character", control: "any" },
     limit: "oncePerAttack",
     condition: { kind: "matches", card: "other", pick: { type: "enemy", control: "any", trait: "Dunland" } },
     instructions: [{ verb: "Retreat", amount: { hand: true, halved: true } }],
@@ -56,7 +56,7 @@ export const COMMANDER_RECORDS: readonly Effect[] = [
     cardCode: "505033",
     lines: ["505033:B:2"],
     timing: "forced",
-    trigger: "declaredDefender",
+    trigger: "declaredDefender", subject: { type: "hero", control: "any" },
     condition: { kind: "all", conditions: [{ kind: "matches", card: "subject", pick: { type: "hero", control: "any" } }, { kind: "matches", card: "other", pick: { type: "enemy", control: "any", trait: "Orc" } }] },
     instructions: [{ verb: "Choose", who: "actor", options: [{ id: "retreat", instructions: [retreat(2)] }, { id: "attack", instructions: [{ verb: "ModifyStat", stat: "attack", amount: 2, until: "endOfAttack", target: "other" }] }] }],
   },
@@ -85,7 +85,7 @@ export const COMMANDER_RECORDS: readonly Effect[] = [
     cardCode: "505022",
     lines: ["505022:B:2"],
     timing: "forced",
-    trigger: "declaredDefender",
+    trigger: "declaredDefender", subject: { type: "character", control: "any" },
     condition: { kind: "matches", card: "other", pick: { type: "enemy", control: "any", trait: "Orc" } },
     instructions: [{ verb: "Choose", who: "actor", options: [{ id: "spend", requires: { kind: "canPick", pick: { type: "hero", control: "you", hasResources: true } }, instructions: [{ verb: "SpendResources", amount: 1, anyPool: true }] }, { id: "retreat", instructions: [retreat(3)] }] }],
   },
@@ -109,5 +109,5 @@ export const COMMANDER_RECORDS: readonly Effect[] = [
   // 505036 B:2 Forced: After a player plays an ally with a printed cost of 2 or less, that player retreats 2.
   { id: "505036:forced:1", cardCode: "505036", lines: ["505036:B:2"], timing: "forced", trigger: "played", subject: { type: "ally", control: "any", maxCost: 2 }, instructions: [{ verb: "Retreat", amount: 2 }] },
   // 505035 B:1 (Raider Commander, a Title attachment on Captain Sahír) Forced: After any amount of resources is placed on an enemy engaged with a player, that player retreats by the same amount.
-  { id: "505035:forced:2", cardCode: "505035", lines: ["505035:B:1"], timing: "forced", trigger: "resourcesPlacedOnEnemy", instructions: [{ verb: "Retreat", amount: { x: true } }] },
+  { id: "505035:forced:2", cardCode: "505035", lines: ["505035:B:1"], timing: "forced", trigger: "resourcesPlacedOnEnemy", subject: { type: "enemy", control: "any" }, instructions: [{ verb: "Retreat", amount: { x: true } }] },
 ];

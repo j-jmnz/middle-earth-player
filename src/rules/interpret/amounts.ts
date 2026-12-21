@@ -191,8 +191,11 @@ export function resolveAmount(state: ScenarioState, amount: Amount, scope: Amoun
   else if (amount.threat) {
     const threat = seatThreat(state, scope.actor);
     value = amount.threat === "tens" ? Math.floor(threat / 10) : threat;
-  } else if (amount.hand) value = (state.seats[scope.actor]?.hand ?? []).length;
-  else if (amount.dealt) value = scope.dealt ?? 0;
+  } else if (amount.hand) {
+    const held = (state.seats[scope.actor]?.hand ?? []).length;
+    // `halved`: half the cards in hand, rounded up (the Mirror's Chief Turch, 505032:B:2).
+    value = amount.halved === true ? Math.ceil(held / 2) : held;
+  } else if (amount.dealt) value = scope.dealt ?? 0;
   else if (amount.excess) value = scope.excess ?? 0;
   else if (amount.stagingThreat) value = stagingThreat(state, ctx.cards, scope.actor);
   else if (amount.facedown || amount.facedownUnder || amount.resourcesAboveCopies || amount.victoryPoints || amount.remainingQuestPoints) value = miscAmount(state, amount, scope.sourceId, ctx.cards);

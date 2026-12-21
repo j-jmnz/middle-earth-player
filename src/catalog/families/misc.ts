@@ -92,6 +92,8 @@ const FLAGS = [
   // The holder is immune to effects of cards that lack this Trait ("Immune to non-Master card effects"): no such card's effect
   // chooses or affects it.
   "immuneToNonMaster",
+  // The holder is immune to the effects of player cards that lack the Trait Master ("Immune to non-Master player card effects", The One Ring, 505044:A:1): an encounter card's effect passes.
+  "immuneToNonMasterPlayer",
   // The hero The One Ring of The Mirror of Galadriel is attached to (505044:A:2): its controller is the Ring-lord player (families/alep-standalone/mirror/ring.ts).
   "ringLord",
   // The holder is an enemy whose attackers cannot gain more than 5 Attack from a single card effect (505044:B:2, rules/core/modified-stat.ts).

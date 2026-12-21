@@ -12,7 +12,7 @@ const IF_CANCELED = (code: string): Effect => ({ id: `${code}:forced:1`, cardCod
 
 export const RING_RECORDS: readonly Effect[] = [
   // 505044 The One Ring. A:1 Immune to non-Master player card effects. A:2 The attached hero is the Ring-lord, and its controller the Ring-lord player (the flag `ringLord` on the host).
-  { id: "505044:constant:2", cardCode: "505044", lines: ["505044:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "immuneToNonMaster", amount: 1, ...WHILE, target: "self" }] },
+  { id: "505044:constant:2", cardCode: "505044", lines: ["505044:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "immuneToNonMasterPlayer", amount: 1, ...WHILE, target: "self" }] },
   { id: "505044:constant:3", cardCode: "505044", lines: ["505044:A:2"], timing: "constant", condition: { kind: "matches", card: "host", pick: { type: "hero", control: "any" } }, instructions: [{ verb: "ModifyStat", stat: "ringLord", amount: 1, ...WHILE, target: "host" }] },
   // A:3 Response: After The One Ring attaches to a hero, choose a numerical value in that hero's text box; it is considered to be double that value while The One Ring is attached. Every Setup that attaches the Ring to a hero runs it (TriggerRingAttached); the value is chosen among the numbers the hero's own records print.
   { id: "505044:response:1", cardCode: "505044", lines: ["505044:A:3"], timing: "response", trigger: "ringAttached", instructions: [{ verb: "DoubleHeroValue" }] },

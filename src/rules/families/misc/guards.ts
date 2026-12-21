@@ -19,8 +19,9 @@ const RIDDLE_GAME = "307022";
 export function immuneToSource(state: ScenarioState, targetId: string, sourceId: string | null, ctx: ReduceContext): boolean {
   if (!sourceId || sourceId === targetId || state.modifiers.length === 0 || !state.cards[sourceId]) return false;
   if (flagged(state, targetId, "immuneToCardEffects") || (flagged(state, targetId, "immuneExceptRiddleGame") && state.cards[sourceId]?.code !== RIDDLE_GAME)) return true;
-  // Shared engine: Ring-bound Soldiers' Response is paid by exhausting The One Ring, which is immune to non-Master player card effects (alep-standalone/mirror/boons.ts, soldiersExhaustRing).
-  if (flagged(state, targetId, "immuneToNonMaster") && !hasTrait(state, sourceId, "Master", ctx) && !soldiersExhaustRing(state, sourceId)) return true;
+  if (flagged(state, targetId, "immuneToNonMaster") && !hasTrait(state, sourceId, "Master", ctx)) return true;
+  // The One Ring (505044:A:1) is immune to non-Master player card effects only: an encounter card's effect (Steel Crown's exhaust, 505038:B:1) passes. Ring-bound Soldiers' Response exhausts it too (alep-standalone/mirror/boons.ts, soldiersExhaustRing).
+  if (flagged(state, targetId, "immuneToNonMasterPlayer") && !hasTrait(state, sourceId, "Master", ctx) && !soldiersExhaustRing(state, sourceId) && isPlayerCard(printedOf(ctx.cards, state.cards[sourceId]!.code))) return true;
   if (flagged(state, targetId, "immuneToNonWall") && !hasTrait(state, sourceId, "Wall", ctx)) return true;
   if (flagged(state, targetId, "immuneToNonGollum") && !hasTrait(state, sourceId, "Gollum", ctx)) return true;
   return false;
