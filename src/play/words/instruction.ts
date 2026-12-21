@@ -302,6 +302,8 @@ export function instructionWords(instruction: Instruction, game: ScenarioState, 
       return `place ${amountWords(instruction.amount)} progress on ${instruction.target === "eachStagingLocation" ? "each location in the staging area" : instruction.target === "activeLocation" ? "the active location" : "it"}`;
     case "Retreat":
       return `retreat ${amountWords(instruction.amount)}`;
+    case "SearchReveal":
+      return `search the encounter deck and discard pile for ${instruction.title ? `a copy of ${instruction.title}` : instruction.trait ? `a ${instruction.trait} ${instruction.type ?? "card"}` : `a ${instruction.type ?? "card"}`} and reveal it`;
     case "ReduceNextCost":
       return `reduce the cost of the next ${nextCardWords(instruction.pick)} you play by ${amountWords(instruction.amount)}`;
     // The costs family's verbs (src/catalog/families/costs.ts).

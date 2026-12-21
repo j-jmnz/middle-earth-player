@@ -82,7 +82,7 @@ export const MINAS_RECORDS: readonly Effect[] = [
     cardCode: "505055",
     lines: ["505055:A:3"],
     timing: "shadow",
-    instructions: [{ verb: "Choose", who: "actor", options: [{ id: "retreat", instructions: [retreat(2)] }, { id: "attack", instructions: [{ verb: "AfterAttack", instructions: [{ verb: "ImmediateAttack" }] }] }] }],
+    instructions: [{ verb: "Choose", who: "actor", options: [{ id: "retreat", instructions: [retreat(2)] }, { id: "attack", instructions: [{ verb: "ImmediateAttack", afterThis: true }] }] }],
   },
   // 505056 Weak Spot. A:1 When Revealed: the last player retreats 5; they may raise their threat by X and distribute X damage among characters they control to reduce that retreat value by X. A:2 Shadow: Attacking enemy gets +3 Attack; you may retreat by X to reduce this value by X.
   {
