@@ -63,10 +63,6 @@ msgid "progReleaseOrderLabel"
 msgstr "Erscheinungsfolge, {name}"
 
 #. js-lingui-explicit-id
-msgid "progSetupBack"
-msgstr "Zurück zu Kampagnen"
-
-#. js-lingui-explicit-id
 msgid "progRule1"
 msgstr "Du spielst jedes Abenteuer in der Reihenfolge seiner Veröffentlichung, ab dem Grundspiel von 2011."
 
@@ -77,11 +73,6 @@ msgstr "Jedes Produkt, das du erreichst, fügt seine Spielerkarten deinem Vorrat
 #. js-lingui-explicit-id
 msgid "progRule3"
 msgstr "Ein Deck mit einer Karte aus einem späteren Produkt kann nicht gespielt werden."
-
-#. values: number: number, text: string
-#. js-lingui-explicit-id
-msgid "progRuleNumber"
-msgstr "{number}. {text}"
 
 #. js-lingui-explicit-id
 msgid "progSagas"
@@ -141,11 +132,6 @@ msgstr "Erster Schritt"
 msgid "progPickStartNote"
 msgstr "Wähle den Schritt, bei dem du beginnst."
 
-#. values: step: string, year: string, cards: string
-#. js-lingui-explicit-id
-msgid "progStartRowLabel"
-msgstr "{step}, {year}, {cards}"
-
 #. js-lingui-explicit-id
 msgid "progRoLine"
 msgstr "Ein Abenteuer zählt für die Progression, wenn du es von diesem Bildschirm aus startest."
@@ -164,10 +150,6 @@ msgstr "{name} · {year}"
 #. js-lingui-explicit-id
 msgid "progWon"
 msgstr "Gewonnen · {difficulty} · {seats}"
-
-#. js-lingui-explicit-id
-msgid "progOpenQuest"
-msgstr "Offen"
 
 #. values: quest: string
 #. js-lingui-explicit-id
@@ -301,10 +283,6 @@ msgstr "Jeder Schritt ist gewonnen."
 #. js-lingui-explicit-id
 msgid "progMissing"
 msgstr "Diese Progression ist nicht auf diesem Gerät."
-
-#. js-lingui-explicit-id
-msgid "progMore"
-msgstr "Mehr"
 
 #. values: name: string
 #. js-lingui-explicit-id

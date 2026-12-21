@@ -64,10 +64,6 @@ msgid "progReleaseOrderLabel"
 msgstr "Release order, {name}"
 
 #. js-lingui-explicit-id
-msgid "progSetupBack"
-msgstr "Back to Campaigns"
-
-#. js-lingui-explicit-id
 msgid "progRule1"
 msgstr "You play every quest in the order of its release, from the 2011 Core Set."
 
@@ -78,11 +74,6 @@ msgstr "Each product you reach adds its player cards to your pool."
 #. js-lingui-explicit-id
 msgid "progRule3"
 msgstr "A deck with a card from a later product cannot be played."
-
-#. values: number: number, text: string
-#. js-lingui-explicit-id
-msgid "progRuleNumber"
-msgstr "{number}. {text}"
 
 #. js-lingui-explicit-id
 msgid "progSagas"
@@ -142,11 +133,6 @@ msgstr "First step"
 msgid "progPickStartNote"
 msgstr "Choose the step you begin at."
 
-#. values: step: string, year: string, cards: string
-#. js-lingui-explicit-id
-msgid "progStartRowLabel"
-msgstr "{step}, {year}, {cards}"
-
 #. js-lingui-explicit-id
 msgid "progRoLine"
 msgstr "A quest counts for the progression when you start it from this screen."
@@ -165,10 +151,6 @@ msgstr "{name} · {year}"
 #. js-lingui-explicit-id
 msgid "progWon"
 msgstr "Won · {difficulty} · {seats}"
-
-#. js-lingui-explicit-id
-msgid "progOpenQuest"
-msgstr "Open"
 
 #. values: quest: string
 #. js-lingui-explicit-id
@@ -302,10 +284,6 @@ msgstr "Every step is won."
 #. js-lingui-explicit-id
 msgid "progMissing"
 msgstr "This progression is not on this device."
-
-#. js-lingui-explicit-id
-msgid "progMore"
-msgstr "More"
 
 #. values: name: string
 #. js-lingui-explicit-id

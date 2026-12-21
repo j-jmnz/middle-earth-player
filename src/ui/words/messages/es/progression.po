@@ -63,10 +63,6 @@ msgid "progReleaseOrderLabel"
 msgstr "Orden de lanzamiento, {name}"
 
 #. js-lingui-explicit-id
-msgid "progSetupBack"
-msgstr "Volver a Campañas"
-
-#. js-lingui-explicit-id
 msgid "progRule1"
 msgstr "Juegas cada misión en el orden de su lanzamiento, desde el Core Set de 2011."
 
@@ -77,11 +73,6 @@ msgstr "Cada producto que alcanzas añade sus cartas de jugador a tu reserva."
 #. js-lingui-explicit-id
 msgid "progRule3"
 msgstr "Un mazo con una carta de un producto posterior no se puede jugar."
-
-#. values: number: number, text: string
-#. js-lingui-explicit-id
-msgid "progRuleNumber"
-msgstr "{number}. {text}"
 
 #. js-lingui-explicit-id
 msgid "progSagas"
@@ -141,11 +132,6 @@ msgstr "Primer paso"
 msgid "progPickStartNote"
 msgstr "Elige el paso en el que empiezas."
 
-#. values: step: string, year: string, cards: string
-#. js-lingui-explicit-id
-msgid "progStartRowLabel"
-msgstr "{step}, {year}, {cards}"
-
 #. js-lingui-explicit-id
 msgid "progRoLine"
 msgstr "Una misión cuenta para la progresión cuando la inicias desde esta pantalla."
@@ -164,10 +150,6 @@ msgstr "{name} · {year}"
 #. js-lingui-explicit-id
 msgid "progWon"
 msgstr "Ganada · {difficulty} · {seats}"
-
-#. js-lingui-explicit-id
-msgid "progOpenQuest"
-msgstr "Abierta"
 
 #. values: quest: string
 #. js-lingui-explicit-id
@@ -301,10 +283,6 @@ msgstr "Todos los pasos están ganados."
 #. js-lingui-explicit-id
 msgid "progMissing"
 msgstr "Esta progresión no está en este dispositivo."
-
-#. js-lingui-explicit-id
-msgid "progMore"
-msgstr "Más"
 
 #. values: name: string
 #. js-lingui-explicit-id

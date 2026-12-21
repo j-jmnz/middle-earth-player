@@ -116,7 +116,7 @@ export default function ProgressionSetup() {
   return (
     <Screen scene="calm" testID="progression-setup">
       <NavBar backLabel={w.tabCampaigns} backTestID="progression-setup-back" onBack={back} title={w.progTileName} />
-      <ScreenScroll top={4} max="readable">
+      <ScreenScroll top={14} max="readable">
         <View className="gap-3" testID="progression-rules">
           {rules.map((text, at) => (
             <Rule key={text} number={at + 1} text={text} />
