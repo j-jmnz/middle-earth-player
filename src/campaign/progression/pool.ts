@@ -52,13 +52,15 @@ export function poolProblems(seats: readonly Pick<LoadoutSeat, "heroes" | "deck"
 /** The id of a progression's computed collection, the one its deck list names (`collectionOf`, src/screens/collection/collections.ts). */
 export const PROGRESSION_COLLECTION_PREFIX = "progression:";
 export const progressionCollectionId = (progressionId: string): string => `${PROGRESSION_COLLECTION_PREFIX}${progressionId}`;
+/** Whether a collection id is a progression's computed collection: the deck editor and the pool then list only the cards of the pool. */
+export const isProgressionCollection = (collectionId: string): boolean => collectionId.startsWith(PROGRESSION_COLLECTION_PREFIX);
 
 /** A collection as the screens keep it (the switches of src/catalog/collection.ts). */
-export type ComputedCollection = { id: string; name: string; notOwned: readonly string[]; fanMadeOn: readonly string[] };
+export type ComputedCollection = { id: string; name: string; notOwned: readonly string[]; fanMadeOn: readonly string[]; through: string };
 
 /**
  * The collection of a progression at a step: every official pack of `universe` (the packs the Collection screen lists) that is not in the pool is switched off,
- * and a fan-made step's packs in the pool are on. It is computed, never saved.
+ * and a fan-made step's packs in the pool are on. `through` is the step's name. It is computed, never saved.
  */
 export function progressionCollection(progression: { id: string; name: string }, path: ProgressionPath, stepId: string, sagas: boolean, fanMade: boolean, universe: Iterable<string>): ComputedCollection {
   const pool = new Set(poolOf(path, stepId, sagas, fanMade));
@@ -68,5 +70,6 @@ export function progressionCollection(progression: { id: string; name: string },
     name: progression.name,
     notOwned: [...new Set(universe)].filter((pack) => !pool.has(pack) && !fanPacks.has(pack)).sort(),
     fanMadeOn: [...pool].filter((pack) => fanPacks.has(pack)).sort(),
+    through: path.steps.find((step) => step.id === stepId)?.name ?? "",
   };
 }

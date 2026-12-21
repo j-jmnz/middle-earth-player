@@ -9,6 +9,7 @@ import { useStore } from "zustand";
 import { GlassIconButton } from "../../ui/buttons.tsx";
 import { PopoverFrame, PopoverRow, type PressableRef } from "../../ui/popover-frame.tsx";
 import { tableSettings } from "../../ui/table-settings.ts";
+import { Text } from "../../ui/text.tsx";
 import { useUiScale } from "../../ui/ui-scale.ts";
 import { useWords } from "../../ui/words/index.ts";
 import { presetOf, presetWord } from "../phases/stop-presets.ts";
@@ -60,6 +61,11 @@ export function TableMenu({ open, nav, without, update, setAside, top, right, bo
       maxHeight={height - top - bottom}
       onClose={onClose}
     >
+      {nav.heading ? (
+        <Text testID="table-menu-heading" className="text-label text-muted" style={{ paddingHorizontal: 10 * s, paddingTop: 6 * s, paddingBottom: 4 * s }}>
+          {nav.heading}
+        </Text>
+      ) : null}
       {menuItems(nav, without, update, setAside ?? 0, pauses, w).map((item, index) => (
         // Leaving stands apart from the rows that open something over the table: 8 pt of space, and its word in danger.
         <View key={item.id} style={item.id === "leave" ? { marginTop: 8 * s } : undefined}>

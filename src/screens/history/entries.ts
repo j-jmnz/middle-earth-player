@@ -41,7 +41,8 @@ export function deleteGameSentence(described: string, w: Words = wordsNow()): st
   return w.histDeleteGame({ described });
 }
 
-export type CardWords = { title: string; lines: CardLine[]; chip: CardChip | null; fanMade: boolean; spoken: string; firstSeat: readonly string[] };
+// `progression`: the name of the progression a game was dealt for (its mark and name beside the status), when the player still has it.
+export type CardWords = { title: string; lines: CardLine[]; chip: CardChip | null; fanMade: boolean; spoken: string; firstSeat: readonly string[]; progression?: string };
 
 function statusChip(status: StandaloneStatus, w: Words): CardChip {
   switch (status) {
@@ -99,9 +100,10 @@ export function saveWords(ref: LibrarySave, runs: readonly RunRecord[], started:
 
 /**
  * A standalone game: its scenario and how it stands, the seats, difficulty and box, the fellowship, how its run went (left out with
- * `run` null) and `opens`, the word for where its card leads ("Resume", "See the outcome", "Play again").
+ * `run` null) and `opens`, the word for where its card leads ("Resume", "See the outcome", "Play again"). `progressionName` says the name of the progression a tagged game belongs to, or null (the player no longer has it, or the game has no tag).
  */
-export function gameWords(game: ListedStandalone, run: RunRecord | null, opens: string | null, archived: boolean, nameOf: NameOf, w: Words = wordsNow()): CardWords {
+export function gameWords(game: ListedStandalone, run: RunRecord | null, opens: string | null, archived: boolean, nameOf: NameOf, w: Words = wordsNow(), progressionName: ((id: string) => string | null) | null = null): CardWords {
+  const tagged = game.loadout?.progression ? (progressionName?.(game.loadout.progression.id) ?? null) : null;
   const seats = game.loadout?.seats.map((seat) => seat.heroes) ?? [];
   const box = boxOf(game.scenarioId);
   const setup = [seatLabel(game.seatCount, w), game.loadout ? difficultyWord(game.loadout.difficulty, w) : null, box ? boxName(box.id) : null].filter((part) => part != null).join(" · ");
@@ -110,7 +112,8 @@ export function gameWords(game: ListedStandalone, run: RunRecord | null, opens: 
     lines: [...line(setup, "muted"), ...line(heroesWords(seats, nameOf), "muted"), ...runLines(run, nameOf, w), ...line(opens, nextTone(archived))],
     chip: statusChip(unsettledOutcome(game) ?? standaloneStatus(game), w),
     fanMade: scenarioOf(game.scenarioId)?.origin != null,
-    spoken: [`${scenarioName(game.scenarioId)}, ${gameCaption(game, w)}`, ...(run ? [runLabel(run, scenarioName(run.scenarioId), nameOf, w)] : [])].join(". "),
+    spoken: [`${scenarioName(game.scenarioId)}, ${gameCaption(game, w)}`, ...(tagged !== null ? [w.progHistorySpoken({ name: tagged })] : []), ...(run ? [runLabel(run, scenarioName(run.scenarioId), nameOf, w)] : [])].join(". "),
     firstSeat: seats[0] ?? [],
+    ...(tagged !== null ? { progression: tagged } : {}),
   };
 }

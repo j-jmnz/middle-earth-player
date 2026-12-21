@@ -98,4 +98,14 @@ describe("the step picker", () => {
     expect(ids(false, false)).toEqual(["a", "b", "o", "c"]);
     expect(ids(false, true)).toEqual(["a", "b", "o", "c", "f"]);
   });
+
+  it("shows a step of quests the app does not deal yet as Coming later, with no quest rows, and the optional step after it as the current one", () => {
+    const p = progression();
+    const wins = [run("a1"), run("a2"), run("a3")];
+    const progress = progressOf(p, PATH, wins, false, (id) => id !== "b1");
+    const rows = steps(releaseItems({ progression: p, path: PATH, progress, wins, scenarioName: names, groupName: groups, newCards: () => 10 }).items);
+    const coming = rows.find((row) => row.step.id === "b") as StepRow;
+    expect(coming).toMatchObject({ state: "coming", quests: null, playable: null, current: false });
+    expect(rows.find((row) => row.current)?.step.id).toBe("o");
+  });
 });

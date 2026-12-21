@@ -14,7 +14,7 @@ describe("the judge of a progression", () => {
     expect(progress.currentQuest).toBe("a1");
     expect(state(progress, "a")).toBe("open");
     expect(state(progress, "b")).toBe("locked");
-    expect(quest(progress, "a1")).toEqual({ scenarioId: "a1", won: false, locked: false });
+    expect(quest(progress, "a1")).toEqual({ scenarioId: "a1", won: false, locked: false, coming: false });
     expect(quest(progress, "a2")?.locked).toBe(true);
     expect(quest(progress, "b1")?.locked).toBe(true);
   });
@@ -36,7 +36,7 @@ describe("the judge of a progression", () => {
 
   it("does not count a tagged run of a locked quest", () => {
     const progress = progressOf(progression(), PATH, [run("a2"), run("b1", { tag: { id: "p1", step: "b" } })]);
-    expect(quest(progress, "a2")).toEqual({ scenarioId: "a2", won: false, locked: true });
+    expect(quest(progress, "a2")).toEqual({ scenarioId: "a2", won: false, locked: true, coming: false });
     expect(quest(progress, "b1")?.won).toBe(false);
     expect(progress.currentQuest).toBe("a1");
   });
@@ -96,7 +96,7 @@ describe("the judge of a progression", () => {
   it("lets a skipped step be played later: its win counts and the step reads won", () => {
     const wonTo = [run("a1"), run("a2"), run("a3"), run("b1")];
     const back = progressOf(progression({ skipped: ["o"] }), PATH, [...wonTo, run("o1", { tag: { id: "p1", step: "c" }, packs: [["P1"]] })]);
-    expect(quest(back, "o1")).toEqual({ scenarioId: "o1", won: true, locked: false });
+    expect(quest(back, "o1")).toEqual({ scenarioId: "o1", won: true, locked: false, coming: false });
     expect(state(back, "o")).toBe("won");
     expect(back.current).toBe("c");
   });
@@ -129,7 +129,7 @@ describe("the judge of a progression", () => {
     const late = progression({ start: "b" });
     const progress = progressOf(late, PATH, [run("a1"), run("a2"), run("a3")]);
     expect(state(progress, "a")).toBe("skipped");
-    expect(quest(progress, "a1")).toEqual({ scenarioId: "a1", won: false, locked: true });
+    expect(quest(progress, "a1")).toEqual({ scenarioId: "a1", won: false, locked: true, coming: false });
     expect(progress.current).toBe("b");
     expect(quest(progress, "b1")?.locked).toBe(false);
     expect(summaryOf(progress)).toMatchObject({ done: 0, total: 3 });
@@ -179,5 +179,30 @@ describe("the judge of a progression", () => {
   it("reads an older run as before: no progression field", () => {
     const old = judgedRun({ scenarioId: "a1", result: "won", kind: "standalone", campaignId: null, setup: { difficulty: "Normal", modeCard: null, seats: [{ deckId: null, prebuilt: false, packs: null }] } });
     expect(old.setup?.progression).toBeUndefined();
+  });
+
+  describe("a scenario the app does not deal yet", () => {
+    const dealt = (id: string) => id !== "o1" && id !== "b1";
+
+    it("shows as Coming later and holds no later quest", () => {
+      const progress = progressOf(progression(), PATH, [run("a1"), run("a2"), run("a3")], false, dealt);
+      expect(quest(progress, "b1")).toEqual({ scenarioId: "b1", won: false, locked: false, coming: true });
+      expect(state(progress, "b")).toBe("coming");
+      expect(state(progress, "o")).toBe("coming");
+      expect(progress.current).toBe("c");
+      expect(progress.currentQuest).toBe("c1");
+      expect(quest(progress, "c1")?.locked).toBe(false);
+    });
+
+    it("offers no difficulty and no deal, and is counted in no summary", () => {
+      const progress = progressOf(progression(), PATH, [run("a1"), run("a2"), run("a3")], false, dealt);
+      expect(difficultiesOf(progress, "b1")).toEqual([]);
+      expect(dealOf(progression(), PATH, progress, "b1")).toBeNull();
+      expect(summaryOf(progress)).toMatchObject({ done: 1, total: 2 });
+    });
+
+    it("leaves a path with every quest dealt as it was", () => {
+      expect(progressOf(progression(), PATH, [run("a1")], false, () => true)).toEqual(progressOf(progression(), PATH, [run("a1")]));
+    });
   });
 });

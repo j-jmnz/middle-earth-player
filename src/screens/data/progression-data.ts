@@ -58,3 +58,8 @@ export function saveWrittenAt<TRun>(user: UserDb<TRun>): Map<string, number> {
   const rows = user.select({ id: saves.id, at: saves.updatedAt }).from(saves).where(isNull(saves.archivedAt)).all();
   return new Map(rows.map((row) => [row.id, row.at ?? 0]));
 }
+
+/** The campaigns the player has open (not archived), each once: a progression's outcome says a campaign that holds the quest does not change. */
+export function openCampaignIds<TRun>(user: UserDb<TRun>): ReadonlySet<string> {
+  return new Set(user.select({ campaignId: saves.campaignId }).from(saves).where(isNull(saves.archivedAt)).all().map((row) => row.campaignId));
+}

@@ -2,13 +2,13 @@
 // `keepSame` can hold it between reads.
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
-import { progressOf } from "../../campaign/progression/judge";
 import { progressionPath } from "../../campaign/progression/paths";
 import type { Progression } from "../../campaign/progression/row";
 import { listWonRuns, progressionGames, type ProgressionGames } from "../data/progression-data";
 import { deckListsStore } from "../deck/deck-lists-store";
 import { readDeck } from "../deck/store";
 import { fanMadeOn } from "./computed";
+import { progressionProgress } from "./progress";
 import { standingOf, type Standing } from "./journeys";
 
 export type Journey = {
@@ -29,7 +29,7 @@ export function readJourneys<TRun>(user: BaseSQLiteDatabase<"sync", TRun>, progr
   const fanMade = fanMadeOn();
   return progressions.flatMap((progression) => {
     try {
-      const progress = progressOf(progression, progressionPath(progression.path), wins, fanMade);
+      const progress = progressionProgress(progression, progressionPath(progression.path), wins, fanMade);
       const games = progressionGames(user, progression.id);
       const first = deckListsStore.getState().lists.find((list) => list.id === progression.deckList)?.decks[0];
       const deck = first ? readDeck(user, first) : null;

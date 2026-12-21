@@ -90,13 +90,15 @@ export function useDeckCollection(deck: string): string {
 
 /**
  * The saved decks of the open deck list (every deck while none is open), the ids of every saved deck for the list chips' counts, and the
- * open list's id. The Decks tab and the briefing's deck picker read the decks through it.
+ * open list's id. The Decks tab and the briefing's deck picker read the decks through it. `only` names one list to show in place of the open one.
  */
-export function useOpenListDecks<T extends { id: string }>(saved: readonly T[]): { listed: readonly T[]; savedIds: ReadonlySet<string>; open: string | null } {
+export function useOpenListDecks<T extends { id: string }>(saved: readonly T[], only: string | null = null): { listed: readonly T[]; savedIds: ReadonlySet<string>; open: string | null } {
   const lists = useDeckLists();
-  const open = useOpenDeckList();
+  const stored = useOpenDeckList();
+  // `only`: the briefing of a progression lists the progression's deck list and no other, and leaves the open list as it is; a list that is gone holds no deck.
+  const open = only ?? stored;
   // The React Compiler keeps both while their inputs are the same objects.
-  const listed = decksInList(saved, lists, open);
+  const listed = only !== null && !lists.some((list) => list.id === only) ? [] : decksInList(saved, lists, open);
   const savedIds = new Set(saved.map((deck) => deck.id));
   return { listed, savedIds, open };
 }

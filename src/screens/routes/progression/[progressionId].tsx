@@ -5,7 +5,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { View } from "react-native";
 
-import { progressOf, type JudgedRun } from "../../../campaign/progression/judge";
+import { type JudgedRun } from "../../../campaign/progression/judge";
 import { progressionPath } from "../../../campaign/progression/paths";
 import { campaignOf } from "../../data/campaign-data";
 import { useDatabases } from "../../data/databases";
@@ -16,6 +16,7 @@ import { deckListsStore } from "../../deck/deck-lists-store";
 import { RunMenu, RunMoreButton, useRunMenu } from "../../campaign/run-menu";
 import { fanMadeOn } from "../../progression/computed";
 import { groupName, newCardCount, scenarioName } from "../../progression/names";
+import { progressionProgress } from "../../progression/progress";
 import { releaseItems, type StepRow } from "../../progression/release-rows";
 import { DeleteSheet, RenameSheet } from "../../progression/release-sheets";
 import { StepCard, type StepActions } from "../../progression/step-card";
@@ -48,7 +49,7 @@ export default function ReleaseOrder() {
 
   const path = progression ? progressionPath(progression.path) : null;
   const fanMade = fanMadeOn();
-  const progress = useMemo(() => (progression && path ? progressOf(progression, path, wins, fanMade) : null), [progression, path, wins, fanMade]);
+  const progress = useMemo(() => (progression && path ? progressionProgress(progression, path, wins, fanMade) : null), [progression, path, wins, fanMade]);
   const listed = useMemo(
     () => (progression && path && progress ? releaseItems({ progression, path, progress, wins, scenarioName, groupName, newCards: (packs) => newCardCount(rows, packs) }) : null),
     [progression, path, progress, wins, rows],

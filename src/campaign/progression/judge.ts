@@ -16,9 +16,10 @@ export function judgedRun(row: Pick<RunRecord, "scenarioId" | "result" | "kind" 
   return { run: { scenarioId: row.scenarioId, result: row.result, kind: row.kind, campaignId: row.campaignId }, setup: readRunSetup(row.setup ?? null) };
 }
 
-export type StepState = "locked" | "open" | "won" | "skipped";
+export type StepState = "locked" | "open" | "won" | "skipped" | "coming";
 
-export type QuestProgress = { scenarioId: string; won: boolean; locked: boolean };
+/** `coming`: the scenario is not playable yet (src/campaign/playable.ts). Such a quest is neither won nor locked, and it holds no quest after it. */
+export type QuestProgress = { scenarioId: string; won: boolean; locked: boolean; coming: boolean };
 
 export type StepProgress = { step: ProgressionStep; state: StepState; quests: QuestProgress[] };
 
@@ -53,9 +54,10 @@ function winStepOf(read: JudgedRun, progression: Progression, steps: readonly Pr
  * Where a progression stands, from its runs. A quest is open when every quest before it that is not skipped is won (and the ones before it in
  * its own step); a quest of a skipped step is open on the same rule. A win counts when the run has the progression's tag, a win, Easy or
  * Normal, a deck of the pool and a quest that was open. A step before the progression's start and an optional step the player skipped are
- * skipped. `fanMade` says whether fan-made content is on: only then do the path's fan-made steps count.
+ * skipped. `fanMade` says whether fan-made content is on: only then do the path's fan-made steps count. `playable` says which scenarios the app deals: a quest it does not deal
+ * is Coming later (`coming`) and holds no quest after it; a step of such quests alone is Coming later too. The screens pass `isPlayable` (src/screens/progression/progress.ts).
  */
-export function progressOf(progression: Progression, path: ProgressionPath, runs: readonly JudgedRun[], fanMade: boolean = false): ProgressionProgress {
+export function progressOf(progression: Progression, path: ProgressionPath, runs: readonly JudgedRun[], fanMade: boolean = false, playable: (scenarioId: string) => boolean = () => true): ProgressionProgress {
   const steps = stepsOf(path, { sagas: progression.sagas, fanMade });
   const pools = steps.map((step) => new Set(poolOf(path, step.id, progression.sagas, fanMade)));
   const startAt = Math.max(0, path.steps.findIndex((step) => step.id === progression.start));
@@ -67,6 +69,7 @@ export function progressOf(progression: Progression, path: ProgressionPath, runs
     const at = winStepOf(read, progression, steps, pools);
     if (at !== null) dealtFrom.set(read.run.scenarioId, Math.min(at, dealtFrom.get(read.run.scenarioId) ?? at));
   }
+  const coming = steps.map((step) => step.scenarios.map((scenarioId) => !playable(scenarioId)));
   const won = steps.map((step) => step.scenarios.map(() => false));
   const locked = steps.map((step) => step.scenarios.map(() => true));
   // The first pass: the steps in play, whose quests are open one after the other. A win was dealt from the step of its quest (the pool of the current step).
@@ -74,6 +77,11 @@ export function progressOf(progression: Progression, path: ProgressionPath, runs
   steps.forEach((step, at) => {
     if (before[at] || optionalSkip[at]) return;
     step.scenarios.forEach((scenarioId, quest) => {
+      // A quest that is Coming later is open to no one and holds no one.
+      if (coming[at]![quest]) {
+        locked[at]![quest] = false;
+        return;
+      }
       locked[at]![quest] = blocked;
       const from = dealtFrom.get(scenarioId);
       won[at]![quest] = !blocked && from !== undefined && from <= at;
@@ -81,15 +89,20 @@ export function progressOf(progression: Progression, path: ProgressionPath, runs
     });
   });
   const inPlay = steps.map((_, at) => !before[at] && !optionalSkip[at]);
-  const unwonAt = steps.findIndex((step, at) => inPlay[at] && won[at]!.some((one) => !one));
+  const undone = (at: number): boolean => won[at]!.some((one, quest) => !one && !coming[at]![quest]);
+  const unwonAt = steps.findIndex((_, at) => inPlay[at] && undone(at));
   const lastAt = steps.length - 1;
   const currentAt = unwonAt < 0 ? lastAt : unwonAt;
   // The second pass: a quest of a skipped step is open when every quest before it in play is won, and its own step's earlier quests too. A win was dealt from a step the player had reached.
   steps.forEach((step, at) => {
     if (!optionalSkip[at]) return;
-    const required = steps.some((_, other) => other < at && inPlay[other] && won[other]!.some((one) => !one));
+    const required = steps.some((_, other) => other < at && inPlay[other] && undone(other));
     let behind = required;
     step.scenarios.forEach((scenarioId, quest) => {
+      if (coming[at]![quest]) {
+        locked[at]![quest] = false;
+        return;
+      }
       locked[at]![quest] = behind;
       const from = dealtFrom.get(scenarioId);
       won[at]![quest] = !behind && from !== undefined && from <= currentAt;
@@ -97,19 +110,19 @@ export function progressOf(progression: Progression, path: ProgressionPath, runs
     });
   });
   const progress: StepProgress[] = steps.map((step, at) => {
-    const all = won[at]!.every((one) => one);
-    const state: StepState = before[at] ? "skipped" : all ? "won" : optionalSkip[at] ? "skipped" : at === currentAt && unwonAt >= 0 ? "open" : "locked";
-    return { step, state, quests: step.scenarios.map((scenarioId, quest) => ({ scenarioId, won: won[at]![quest] === true, locked: locked[at]![quest] === true })) };
+    const all = !undone(at);
+    const state: StepState = before[at] ? "skipped" : coming[at]!.every((one) => one) ? "coming" : all ? "won" : optionalSkip[at] ? "skipped" : at === currentAt && unwonAt >= 0 ? "open" : "locked";
+    return { step, state, quests: step.scenarios.map((scenarioId, quest) => ({ scenarioId, won: won[at]![quest] === true, locked: locked[at]![quest] === true, coming: coming[at]![quest] === true })) };
   });
   const current = unwonAt < 0 ? null : (steps[unwonAt]?.id ?? null);
-  const currentQuest = unwonAt < 0 ? null : (progress[unwonAt]?.quests.find((quest) => !quest.won)?.scenarioId ?? null);
+  const currentQuest = unwonAt < 0 ? null : (progress[unwonAt]?.quests.find((quest) => !quest.won && !quest.coming)?.scenarioId ?? null);
   return { steps: progress, current, currentQuest, poolStep: steps[currentAt]?.id ?? "" };
 }
 
 /** The difficulties a quest offers: none for a quest that is locked or not in the progression; Easy and Normal for an open quest; Nightmare too on a quest already won, since a Nightmare deck came out years after its quest. The caller drops Nightmare where the scenario has no playable deck. */
 export function difficultiesOf(progress: ProgressionProgress, scenarioId: string): Difficulty[] {
   const quest = progress.steps.flatMap((step) => step.quests).find((one) => one.scenarioId === scenarioId);
-  if (!quest || quest.locked) return [];
+  if (!quest || quest.locked || quest.coming) return [];
   return DIFFICULTIES.filter((difficulty) => difficulty !== "Nightmare" || quest.won);
 }
 
@@ -137,7 +150,7 @@ export function alsoWonIn(runs: readonly JudgedRun[], scenarioId: string, progre
 export type JourneySummary = { step: ProgressionStep | null; scenarioId: string | null; done: number; total: number };
 
 export function summaryOf(progress: ProgressionProgress): JourneySummary {
-  const counted = progress.steps.filter((one) => one.state !== "skipped");
+  const counted = progress.steps.filter((one) => one.state !== "skipped" && one.state !== "coming");
   const step = progress.steps.find((one) => one.step.id === progress.current)?.step ?? null;
   return { step, scenarioId: progress.currentQuest, done: counted.filter((one) => one.state === "won").length, total: counted.length };
 }

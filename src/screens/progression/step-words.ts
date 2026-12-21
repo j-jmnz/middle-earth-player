@@ -27,6 +27,7 @@ export function wonLine(won: NonNullable<QuestRow["won"]>, w: Words): string {
 /** The words under a quest that is not won: "Opens after ...", with "Also won in ... · Not won here" where a campaign or the Scenarios tab holds a win. */
 export function questNote(quest: QuestRow, w: Words, placeName: (place: QuestRow["alsoWon"][number]) => string): string | null {
   if (quest.mark === "won") return quest.won ? wonLine(quest.won, w) : w.progStepWon;
+  if (quest.mark === "coming") return w.progComingLater;
   const also = quest.alsoWon.length > 0 ? w.progAlsoWonIn({ place: quest.alsoWon.map(placeName).join(", ") }) : null;
   const after = quest.mark === "locked" && quest.opensAfter ? w.progOpensAfter({ quest: quest.opensAfter }) : null;
   return [after, also].filter((part) => part !== null).join(" · ") || null;
@@ -36,6 +37,7 @@ export function questNote(quest: QuestRow, w: Words, placeName: (place: QuestRow
 export function questSpoken(quest: QuestRow, w: Words, placeName: (place: QuestRow["alsoWon"][number]) => string): string {
   const note = questNote(quest, w, placeName) ?? "";
   if (quest.mark === "won") return w.progQuestWon({ quest: quest.name, line: note });
+  if (quest.mark === "coming") return w.progQuestComing({ quest: quest.name });
   if (quest.mark === "open") return note ? `${w.progQuestOpen({ quest: quest.name })}. ${note}` : w.progQuestOpen({ quest: quest.name });
   return w.progQuestLocked({ quest: quest.name, line: note });
 }

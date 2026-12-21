@@ -11,7 +11,7 @@ import { BANNER_HEIGHT, DeckGlance } from "../../deck/glance";
 import { DeckCardCell, DeckSectionHeader, gridRows, JumpChips, sideRows, typeNoun, type EditorRow, type Jump } from "../../deck/grid";
 import { refusedKey, type EditorCard } from "../../deck/editor-cards";
 import { useDraftCards } from "../../deck/draft-cards";
-import { announceDraftChange, discardDraftChanges, draftHeroLimit, draftIsDirty, editSavedDeck, getDeckDraft, markDraftSaved, NEW_DECK_ID, removeDraftHero, setDeckName, setDraftTarget, startNewDeck, useDeckDraft } from "../../deck/draft";
+import { announceDraftChange, discardDraftChanges, draftHeroLimit, draftIsDirty, editSavedDeck, getDeckDraft, markDraftSaved, NEW_DECK_ID, removeDraftCodes, removeDraftHero, setDeckName, setDraftTarget, startNewDeck, useDeckDraft } from "../../deck/draft";
 import { CasualLink } from "../../deck/casual-hint";
 import { casualWouldHelp, deckMinimum, useCasualDecks } from "../../deck/minimum";
 import { deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, deckSections, notAppliedLine, savedDeckName, sideDeckNote, startingThreat } from "../../deck/status";
@@ -39,7 +39,8 @@ import { fanMadeShown } from "../../data/fan-made";
 import { collectionPacks } from "../../collection/sets";
 import { collectionStore, useCollections, useFanMadePacksOn, useNotOwned } from "../../collection/store";
 import { placeNewDeck, useDeckCollection } from "../../deck/deck-lists-store";
-import { notOwnedNote } from "../../collection/view";
+import { laterPackNote, notOwnedNote } from "../../collection/view";
+import { isProgressionCollection } from "../../../campaign/progression/pool";
 import { poolOf } from "../../pool/cache";
 
 const viewabilityConfig = { itemVisiblePercentThreshold: 10 };
@@ -105,10 +106,12 @@ export default function DeckEditor() {
     const fanMade = codes.flatMap((code) => pool.fanMade.byCode.get(code) ?? []);
     return fanMade.length === 0 ? official : new Set([...official, ...unownedFanMade(fanMade, new Set(fanOnList))]);
   }, [catalog, codeKey, notOwnedList, fanOnList]);
-  const notOwnedWords = useMemo(
-    () => notOwnedNote(codeKey.length === 0 ? [] : codeKey.split("\0").flatMap((code) => (unowned.has(code) ? [faces.get(code)?.name ?? code] : [])), collectionName, w),
-    [codeKey, unowned, faces, collectionName, w],
-  );
+  // A deck of a progression's list reads the pool of its step: a card outside it is "Later pack", named in a note that offers Remove them (docs/design-system.md, Deck builder).
+  const limited = isProgressionCollection(collection);
+  const outside = useMemo(() => (codeKey.length === 0 ? [] : codeKey.split("\0").filter((code) => unowned.has(code))), [codeKey, unowned]);
+  const outsideNames = useMemo(() => outside.map((code) => faces.get(code)?.name ?? code), [outside, faces]);
+  const notOwnedWords = useMemo(() => (limited ? null : notOwnedNote(outsideNames, collectionName, w)), [limited, outsideNames, collectionName, w]);
+  const laterWords = useMemo(() => (limited ? laterPackNote(outsideNames, w) : null), [limited, outsideNames, w]);
 
   // A fan-made card stays in its type's section (the headings count it) and wears the Fan-made mark.
   const sections = deckSections<EditorCard>(editorCards, w);
@@ -147,6 +150,11 @@ export default function DeckEditor() {
       setTypeRequest({ type });
     }
     else router.push({ pathname: "/pool", params: type ? { adding: "1", type } : { adding: "1" } });
+  }
+
+  // Remove them: every card of a later pack leaves the deck in one change, which Undo in the toast puts back.
+  function removeLater(): void {
+    announceDraftChange(removeDraftCodes(new Set(outside), w.progLaterRemoved({ count: outside.length })));
   }
 
   // Writes the deck as it stands, ready to play or not, and says so.
@@ -206,7 +214,7 @@ export default function DeckEditor() {
             onPress={() => router.push({ pathname: "/card/[code]", params: { code: hero.code } })}
             onLongPress={(source) => preview.open(hero.code, hero.name, source)}
             onRemove={() => announceDraftChange(removeDraftHero(hero.code, hero.name))}
-            loss={unowned.has(hero.code) ? (fanMadeHero(hero.code) ? w.coSetOff : w.coNotOwned) : inactive.has(hero.code) ? notAppliedWords(hero.code, "hero", undefined, w) : null}
+            loss={unowned.has(hero.code) ? (limited ? w.progLaterPack : fanMadeHero(hero.code) ? w.coSetOff : w.coNotOwned) : inactive.has(hero.code) ? notAppliedWords(hero.code, "hero", undefined, w) : null}
             fanMade={fanMadeHero(hero.code)}
           />
         </View>
@@ -247,6 +255,7 @@ export default function DeckEditor() {
       droppedNote={draft.droppedNote ?? null}
       starterNote={isStarterDeck(draft.id) ? w.dkStarterNote : null}
       notOwnedNote={notOwnedWords}
+      later={laterWords ? { note: laterWords, count: outside.length, onRemove: removeLater } : null}
       // The Collection shows the collection this deck reads, made active, so a switch there changes what the editor marks.
       onEditCollection={() => {
         if (collectionStore.getState().active !== collection) {
@@ -296,7 +305,8 @@ export default function DeckEditor() {
             lookup={lookup}
             onPreview={preview.open}
             loss={inactive.has(card.code) ? notAppliedWords(card.code, card.typeCode, undefined, w) : null}
-            unowned={unowned.has(card.code)}
+            unowned={!limited && unowned.has(card.code)}
+            later={limited && unowned.has(card.code)}
           />
         ))}
       </View>
@@ -314,7 +324,7 @@ export default function DeckEditor() {
       getItemType={(item) => item.kind}
       style={{ flex: 1 }}
       contentContainerStyle={{ paddingBottom: 24 * s }}
-      extraData={{ cards: draft.cards, heroes: draft.heroes, side: draft.side, refused, moveRefused, cellWidth, unowned }}
+      extraData={{ cards: draft.cards, heroes: draft.heroes, side: draft.side, refused, moveRefused, cellWidth, unowned, limited }}
       onViewableItemsChanged={onViewableItemsChanged}
       viewabilityConfig={viewabilityConfig}
       keyboardShouldPersistTaps="handled"

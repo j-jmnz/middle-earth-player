@@ -23,7 +23,7 @@ function Quest({ quest, row, actions }: { quest: QuestRow; row: StepRow; actions
   const w = useWords();
   const s = useUiScale();
   const note = questNote(quest, w, actions.placeName);
-  const faint = quest.mark === "locked";
+  const faint = quest.mark === "locked" || quest.mark === "coming";
   // The one open quest of the current step has the step's primary under the list; any other open quest has a text button.
   const primary = row.playable === quest.scenarioId;
   return (
@@ -44,13 +44,14 @@ function Quest({ quest, row, actions }: { quest: QuestRow; row: StepRow; actions
   );
 }
 
+// A step shown by its name alone (locked, before the start, coming later) has no New cards: its cards are not the player's yet.
 function StepActionsRow({ row, actions }: { row: StepRow; actions: StepActions }) {
   const w = useWords();
   const s = useUiScale();
   const { step } = row;
   return (
     <View className="flex-row flex-wrap items-center" style={{ gap: 8 * s }}>
-      {row.newCards > 0 ? <TextButton small tone="accent" testID={`progression-cards-${step.id}`} label={w.progNewCards} accessibilityLabel={w.progNewCardsLabel({ step: step.name })} onPress={() => actions.onNewCards(row)} /> : null}
+      {row.newCards > 0 && row.quests !== null ? <TextButton small tone="accent" testID={`progression-cards-${step.id}`} label={w.progNewCards} accessibilityLabel={w.progNewCardsLabel({ step: step.name })} onPress={() => actions.onNewCards(row)} /> : null}
       {row.skippable ? <TextButton small testID={`progression-skip-${step.id}`} label={w.progSkip} accessibilityLabel={w.progSkipLabel({ step: step.name })} onPress={() => actions.onSkip(row, true)} /> : null}
       {row.returnable ? <TextButton small tone="accent" testID={`progression-return-${step.id}`} label={w.progReturn} accessibilityLabel={w.progReturnLabel({ step: step.name })} onPress={() => actions.onSkip(row, false)} /> : null}
     </View>
@@ -64,7 +65,8 @@ export function StepCard({ row, actions }: { row: StepRow; actions: StepActions 
   const { step } = row;
   const line = stepLine(row, w);
   const tag = row.step.optional ? w.progOptional : null;
-  const stateWord = row.state === "won" ? w.progStepWon : row.state === "skipped" ? w.progSkipped : row.state === "locked" ? w.progStepLocked : "";
+  const soon = row.state === "coming" ? w.progComingLater : null;
+  const stateWord = row.state === "won" ? w.progStepWon : row.state === "skipped" ? w.progSkipped : row.state === "locked" ? w.progStepLocked : row.state === "coming" ? w.progComingLater : "";
   const surface = row.current ? { ...panelSurface(false, t), boxShadow: selectedRingOf(t, 1.5) } : rowSurface(false, t);
   const space = { gap: 10 * s, paddingHorizontal: 16 * s, paddingVertical: 14 * s };
   if (row.quests === null) {
@@ -75,7 +77,7 @@ export function StepCard({ row, actions }: { row: StepRow; actions: StepActions 
           <RingMark size={14} state="locked" />
           <View className="min-w-0 flex-1" importantForAccessibility="no-hide-descendants">
             <Text className="font-display text-heading text-faint">{step.name}</Text>
-            <Text className="text-label text-faint">{[row.year, line, tag].filter((part) => part !== null).join(" · ")}</Text>
+            <Text className="text-label text-faint">{[row.year, line, tag, soon].filter((part) => part !== null).join(" · ")}</Text>
           </View>
         </View>
         <StepActionsRow row={row} actions={actions} />

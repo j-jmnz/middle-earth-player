@@ -5,7 +5,8 @@ import { z } from "zod";
 
 import { parseCollection, parseFanMadeOn } from "../../catalog/collection";
 
-export type SavedCollection = { id: string; name: string; notOwned: readonly string[]; fanMadeOn: readonly string[] };
+// `through`: on a progression's computed collection, the name of the step whose pool it is ("Only cards up to ..."); never saved.
+export type SavedCollection = { id: string; name: string; notOwned: readonly string[]; fanMadeOn: readonly string[]; through?: string };
 
 // `computed`: the collections a progression computes (src/campaign/progression/pool.ts, progressionCollection). They are never saved, never listed among `collections`
 // and never active; `collectionOf` answers their ids, so a deck list that names one reads its packs like any other.

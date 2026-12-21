@@ -64,7 +64,7 @@ describe("the computed collection", () => {
 
   it("switches off every pack of the universe that is not in the pool", () => {
     const collection = progressionCollection({ id: "p1", name: "My run" }, PATH, "b", false, false, universe);
-    expect(collection).toEqual({ id: progressionCollectionId("p1"), name: "My run", notOwned: ["Other", "P3", "PS"], fanMadeOn: [] });
+    expect(collection).toEqual({ id: progressionCollectionId("p1"), name: "My run", notOwned: ["Other", "P3", "PS"], fanMadeOn: [], through: "B" });
   });
 
   it("owns a Saga Expansion's pack only with the sagas on", () => {
@@ -74,6 +74,7 @@ describe("the computed collection", () => {
   it("turns a fan-made pack of the pool on, and never lists it as switched off", () => {
     const collection = progressionCollection({ id: "p1", name: "x" }, PATH, "f", false, true, [...universe, "PF"]);
     expect(collection.fanMadeOn).toEqual(["PF"]);
+    expect(collection.through).toBe("F");
     expect(collection.notOwned).not.toContain("PF");
     expect(progressionCollection({ id: "p1", name: "x" }, PATH, "c", false, false, [...universe, "PF"]).notOwned).not.toContain("PF");
   });

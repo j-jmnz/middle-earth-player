@@ -15,6 +15,7 @@ import { StaleSheet } from "../../../table/stale-sheet";
 import { TableLoading } from "../../../table/loading";
 import { TableView, type TableNav } from "../../../table/view";
 import { TableMusic } from "../../../../play/chrome/table-music";
+import { useProgressionHeading } from "../../../progression/heading";
 
 // What a choice answers when the route has no game id: nothing to continue.
 const missing = () => ({ ok: false, message: missingGame() }) as const;
@@ -35,6 +36,8 @@ export default function StandaloneTableScreen() {
   useEffect(() => {
     if (params.landing != null) router.setParams({ landing: undefined });
   }, [params.landing, router]);
+  // A game dealt for a progression: the menu's first line names the progression and the step (the saved game's tag; the progression may be gone).
+  const heading = useProgressionHeading(session?.ok ? (session.stored.loadout?.progression?.id ?? null) : null, session?.ok ? session.stored.scenarioId : "", w);
   const table = useMemo(() => (session?.ok ? standaloneStore({ ...session, landed }, user) : null), [session, user, landed]);
 
   if (gameId && (!session || choice.running)) {
@@ -74,6 +77,7 @@ export default function StandaloneTableScreen() {
     back: "/scenarios",
     outcome: { pathname: "/standalone/outcome/[gameId]", params: { gameId } },
     booklet: bookletOf(session.stored.campaignId, session.stored.scenarioId),
+    ...(heading ? { heading } : {}),
   };
   return (
     <>

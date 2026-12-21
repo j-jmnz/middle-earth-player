@@ -1,6 +1,8 @@
 // The briefing of a standalone game (src/campaign/standalone.ts): the scenario, the seats, the difficulty, one saved deck
 // per seat and the Ring-bearer slot. No log, no checklist, no penalty, no boon or burden. Deal writes a new game and
-// opens its table. `from` names a finished game whose seats, decks and difficulty are picked again (Play again).
+// opens its table. `from` names a finished game whose seats, decks and difficulty are picked again (Play again). `progression` names a progression the quest is played for (the Release order screen
+// and the outcome pass it): the briefing then lists only the progression's deck list, refuses a deck with a card outside the pool of its step, offers Nightmare only on a quest already won, and writes the progression's tag
+// into the game. `deck` is the deck the first seat starts with (Begin on the setup screen). With no `progression` the briefing is as it always was and writes no tag.
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 
@@ -9,6 +11,7 @@ import { scenarioFacts, storedSeat, type BriefingSeat } from "../../../../campai
 import { dealStandalone, standaloneBriefing, type StandaloneInput, type StandaloneLoadout } from "../../../../campaign/standalone";
 import { MASTER_BURGLAR, masterBurglarHeroes } from "../../../../campaign/loadout";
 import { isNightmarePlayable } from "../../../../campaign/playable";
+import { useProgressionBriefing } from "../../../progression/use-briefing";
 import { loadWorld } from "../../../../campaign/world";
 import type { Difficulty } from "../../../../catalog/scenario-data";
 import { EFFECTS } from "../../../../effects";
@@ -39,9 +42,11 @@ function seatWords(w: Words): Record<string, string> {
 export default function StandaloneBriefing() {
   const router = useRouter();
   const w = useWords();
-  const params = useLocalSearchParams<{ scenarioId: string; from?: string; table?: string }>();
+  const params = useLocalSearchParams<{ scenarioId: string; from?: string; table?: string; progression?: string; deck?: string }>();
   const scenarioId = routeCode(params.scenarioId);
   const fromId = routeCode(params.from);
+  const progressionId = routeCode(params.progression) ?? "";
+  const startDeck = routeCode(params.deck) ?? "";
   const { catalog, user } = useDatabases();
 
   // Play again: the finished game's choices, read once. A deck deleted since is simply not picked.
@@ -49,14 +54,15 @@ export default function StandaloneBriefing() {
   const from = previous?.loadout ?? null;
   const [chosenSeats, setSeatCount] = useState<1 | 2>(previous?.seatCount ?? 1);
   // Online (docs/brief.md, Screens): one local seat, the other is at another device. Offered only where online play is live.
-  const live = onlinePlayLive();
+  // A progression's game is played on this device: it has no online table.
+  const live = onlinePlayLive() && progressionId === "";
   // The public tables' Open a table links here with `table=public`: the Online choice with a public table. The Play online card's Open a table links with `table=private`: the Online choice with a private one.
   const wantsPublic = params.table === "public";
   const [online, setOnline] = useState(live && (wantsPublic || params.table === "private"));
   const [tableOptions, setTableOptions] = useState<TableOptions>({ openHands: false, spectators: false, isPublic: wantsPublic, announce: false });
   const seatCount = online ? 1 : chosenSeats;
-  const [difficulty, setDifficulty] = useState<Difficulty>(from?.difficulty ?? "Normal");
-  const [picked, setPicked] = useState<readonly (string | null)[]>(() => [from?.seats[0]?.deckId ?? null, from?.seats[1]?.deckId ?? null]);
+  const [chosenDifficulty, setDifficulty] = useState<Difficulty>(from?.difficulty ?? "Normal");
+  const [picked, setPicked] = useState<readonly (string | null)[]>(() => [from?.seats[0]?.deckId ?? (startDeck || null), from?.seats[1]?.deckId ?? null]);
   const [ringBearer, setRingBearer] = useState<string | null>(from?.ringBearer ?? null);
   // The hero each seat attaches Master Burglar to when the player states the win it needs (503071:A:2); null for none. Play again keeps it.
   const [burglar, setBurglar] = useState<readonly (string | null)[]>(() => [from?.seats[0]?.masterBurglar ?? null, from?.seats[1]?.masterBurglar ?? null]);
@@ -67,7 +73,13 @@ export default function StandaloneBriefing() {
   const campaign = scenarioId ? campaignOfScenario(scenarioId) : null;
   // A cycle's scenario has no booklet to open.
   const booklet = campaign ? bookletOf(campaign.id, scenarioId) : null;
-  const briefingDecks = useBriefingDecks(campaign?.saga ?? false);
+  // The progression the quest is played for: its deal (tag and pool), the difficulties it offers and its step. Null for a briefing opened from the Scenarios tab, and for a progression the device does not hold.
+  const held = useProgressionBriefing(progressionId, scenarioId ?? "");
+  const deal = held?.deal ?? null;
+  // A difficulty the progression does not offer (Nightmare on a quest not won) is Normal.
+  const offered = held ? held.difficulties.filter((option) => option !== "Nightmare" || isNightmarePlayable(scenarioId ?? "")) : null;
+  const difficulty: Difficulty = offered && !offered.includes(chosenDifficulty) ? "Normal" : chosenDifficulty;
+  const briefingDecks = useBriefingDecks(campaign?.saga ?? false, undefined, held && deal ? { list: held.progression.deckList, pool: deal.pool, through: held.poolStepName } : undefined);
   const { savedDecks, candidates } = briefingDecks;
 
   const casual = useCasualDecks();
@@ -91,7 +103,7 @@ export default function StandaloneBriefing() {
     return loadWorld(catalog, campaign, scenario, EFFECTS, codeKey === "" ? [] : codeKey.split("\0"));
   }, [catalog, campaign, scenario, codeKey]);
 
-  const input: StandaloneInput | null = useMemo(() => (world ? { world, seatCount, seats, ringBearer, difficulty } : null), [world, seatCount, seats, ringBearer, difficulty]);
+  const input: StandaloneInput | null = useMemo(() => (world ? { world, seatCount, seats, ringBearer, difficulty, pool: deal?.pool } : null), [world, seatCount, seats, ringBearer, difficulty, deal]);
   const result = useMemo(() => (input ? standaloneBriefing(input) : null), [input]);
   const facts = useMemo(() => (world ? scenarioFacts(world, difficulty, "standalone") : null), [world, difficulty]);
   const codes = useMemo(() => (world ? dealtCodes(world.scenario) : new Set<string>()), [world]);
@@ -108,8 +120,8 @@ export default function StandaloneBriefing() {
   const frame = {
     testID: "standalone-briefing",
     scenarioId,
-    backLabel: w.tabScenarios,
-    onBack: () => goBack(router, "/scenarios"),
+    backLabel: progressionId ? w.progReleaseOrder : w.tabScenarios,
+    onBack: () => goBack(router, progressionId ? { pathname: "/progression/[progressionId]", params: { progressionId } } : "/scenarios"),
     ...(booklet ? { onBooklet: () => router.push({ pathname: "/booklet/[id]", params: booklet }) } : {}),
   } as const;
   if (!campaign || !scenario || !world || !input || !result || !facts) {
@@ -117,6 +129,16 @@ export default function StandaloneBriefing() {
       <BriefingScreen {...frame} banner={null}>
         <BodyText tone="danger" className="mt-4">
           {w.briefingNotHere}
+        </BodyText>
+      </BriefingScreen>
+    );
+  }
+  // A progression the device does not hold, or a quest it does not offer now (locked, or coming later): no deal, and the way back is the Release order screen.
+  if (progressionId && (!held || !deal)) {
+    return (
+      <BriefingScreen {...frame} banner={null}>
+        <BodyText tone="danger" className="mt-4" testID="briefing-progression-closed">
+          {held ? w.progQuestNotOpen : w.progMissing}
         </BodyText>
       </BriefingScreen>
     );
@@ -138,9 +160,11 @@ export default function StandaloneBriefing() {
       difficulty,
       seats: seats.map(storedSeat),
       ringBearer,
+      ...(deal ? { progression: deal.tag } : {}),
     };
+    const pool = deal?.pool;
     try {
-      const dealt = dealStandalone(newStandaloneId(), ready, seatCount, loadout, dealSeed(), Date.now());
+      const dealt = dealStandalone(newStandaloneId(), ready, seatCount, loadout, dealSeed(), Date.now(), pool);
       if (!dealt.ok) {
         setDealError(dealt.briefing.problems.map((problem) => problem.message).join(" "));
         return;
@@ -157,7 +181,7 @@ export default function StandaloneBriefing() {
       {...frame}
       campaignCard={world.scenario.campaignCard}
       stages={world.scenario.stages}
-      banner={<ScenarioBanner facts={facts} eyebrow={w.briefingEyebrowStandalone({ number: facts.number })} scenarioId={world.scenario.id} />}
+      banner={<ScenarioBanner facts={facts} eyebrow={held ? w.progBriefingEyebrow({ name: held.progression.name, step: held.stepName }) : w.briefingEyebrowStandalone({ number: facts.number })} scenarioId={world.scenario.id} />}
       bar={
         online && seats[0] ? (
           <OnlineBar scenarioId={world.scenario.id} world={ready} difficulty={difficulty} seat={seats[0]} ringBearer={ringBearer} options={tableOptions} problems={result.problems} dealable={result.dealable} />
@@ -187,7 +211,7 @@ export default function StandaloneBriefing() {
       ) : (
         <Segmented options={SEAT_WORDS} value={seatWord(seatCount)} onChange={(next) => setSeatCount(seatCountOf(next))} testIDPrefix="seats" stretch words={seatWords(w)} accessibilityLabel={w.briefingPlayersLabel} />
       )}
-      <DifficultyPicker facts={facts} difficulty={difficulty} onDifficulty={setDifficulty} nightmare={isNightmarePlayable(world.scenario.id)} />
+      <DifficultyPicker facts={facts} difficulty={difficulty} onDifficulty={setDifficulty} nightmare={isNightmarePlayable(world.scenario.id) && (offered ? offered.includes("Nightmare") : true)} />
       {seats.map((seat, index) => (
         <SeatPicker
           key={index}

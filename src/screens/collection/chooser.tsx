@@ -2,6 +2,7 @@
 // Collections sheet. The sheet picks the active collection, renames it, makes a new one (with everything or nothing owned) and deletes
 // one after a second tap while there is another. Every change saves at once.
 import { useState } from "react";
+import { useStore } from "zustand";
 import { ScrollView, useWindowDimensions, View } from "react-native";
 
 import { newId } from "./collections";
@@ -31,6 +32,8 @@ function CollectionsSheet({ open, every, onDismiss }: { open: boolean; every: re
   const [deleting, setDeleting] = useState(false);
   // The deck lists that take their cards from the active collection: a delete names them, and they go back to the active one.
   const readers = useDeckLists().filter((list) => list.collection === active.id);
+  // The progressions' computed collections: listed, never picked or changed (docs/brief.md, Progression).
+  const computed = useStore(collectionStore, (state) => state.computed);
   function add(name: string): void {
     collectionStore.getState().add(newId("collection"), name, start === "nothing" ? every : []);
     setDeleting(false);
@@ -70,6 +73,19 @@ function CollectionsSheet({ open, every, onDismiss }: { open: boolean; every: re
               />
             ))}
           </View>
+          {computed.length > 0 ? (
+            <View testID="collection-progressions">
+              <Text className="mb-1 mt-3 text-label text-inkLabel">{w.progCollectionsHead}</Text>
+              {computed.map((item) => (
+                <View key={item.id} testID={`collection-locked-${item.id}`} accessible accessibilityLabel={w.progLockedLabel({ name: item.name })} className="mb-1">
+                  <Text className="text-body text-ink" numberOfLines={1}>
+                    {item.name}
+                  </Text>
+                  <Text className="text-label text-inkMuted">{w.progFollows}</Text>
+                </View>
+              ))}
+            </View>
+          ) : null}
           {/* Keyed on the collection, so the field opens on the name of the one just picked. */}
           <View className="mt-2">
             <NameField key={active.id} label={w.ccNameOf({ name: active.name })} start={active.name} button={w.ccRename} testID="collection-rename" onName={(name) => collectionStore.getState().rename(active.id, name)} />

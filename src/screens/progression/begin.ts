@@ -3,7 +3,6 @@
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import type { PrebuiltDeck } from "../../catalog/prebuilt-deck";
-import { progressOf } from "../../campaign/progression/judge";
 import { progressionPaths } from "../../campaign/progression/paths";
 import { progressionCollectionId } from "../../campaign/progression/pool";
 import { nextProgressionName, type Progression } from "../../campaign/progression/row";
@@ -11,6 +10,7 @@ import { newId } from "../collection/collections";
 import { writeDeck } from "../deck/store";
 import { deckListsStore } from "../deck/deck-lists-store";
 import { prebuiltDecks } from "../deck/import";
+import { progressionProgress } from "./progress";
 import { progressionStore } from "../data/progression-store";
 
 /** The Core Set's four decks, as the Learn to Play prints them: the choices of the first deck. */
@@ -46,7 +46,7 @@ export function begin<TRun>(user: BaseSQLiteDatabase<"sync", TRun>, choice: Begi
   if (!progression) throw new Error("the progression was not added");
   const deckId = choice.deck ? writeDeck(user, { id: null, name: choice.deck.name, heroes: choice.deck.heroes, cards: choice.deck.cards, side: choice.deck.sideboard }) : null;
   if (deckId) deckListsStore.getState().move(deckId, listId);
-  const scenarioId = progressOf(progression, path, []).currentQuest;
+  const scenarioId = progressionProgress(progression, path, [], false).currentQuest;
   if (!scenarioId) throw new Error("the new progression has no quest to play");
   return { progression, deckId, scenarioId };
 }

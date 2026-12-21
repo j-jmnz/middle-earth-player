@@ -217,6 +217,7 @@ export function DeckGlance({
   starterNote,
   notOwnedNote,
   onEditCollection,
+  later,
   casualHint,
   onShare,
   onCopy,
@@ -243,6 +244,8 @@ export function DeckGlance({
   // The cards outside the player's collection, named (notOwnedNote in src/screens/collection/view.ts), and Edit collection's tap.
   notOwnedNote: string | null;
   onEditCollection: () => void;
+  // A deck of a progression's list that holds cards from later packs: the note names them, and Remove them takes them out. It stands in place of the Not owned note.
+  later: { note: string; count: number; onRemove: () => void } | null;
   // The Casual deck size setting would make the deck ready (deck/minimum.ts, casualWouldHelp): the editor points to it (casual-hint.tsx).
   casualHint: boolean;
   // Share as text and Copy text: the deck as RingsDB's text export (export-text.ts, send-text.ts).
@@ -324,7 +327,14 @@ export function DeckGlance({
           </Label>
         ) : null}
         {/* A note, not a rule: the deck stays ready and keeps every card. */}
-        {notOwnedNote ? (
+        {later ? (
+          <View className="mt-2 items-start">
+            <Label testID="deck-later-note" tone="danger">
+              {later.note}
+            </Label>
+            <TextButton testID="deck-remove-later" label={t.progLaterRemove} tone="accent" small accessibilityLabel={t.progLaterRemoveLabel({ count: later.count })} onPress={later.onRemove} />
+          </View>
+        ) : notOwnedNote ? (
           <View className="mt-2 items-start">
             <Label testID="deck-not-owned" tone="muted">
               {notOwnedNote}

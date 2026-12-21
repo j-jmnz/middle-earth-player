@@ -3,7 +3,8 @@
 // leaving the screen any way (Done, Play again, Back, the phone's back gesture) writes it (the game's result and its run, settleStandalone), so a relaunch before that opens the same result again. Undo takes back
 // the move that ended the game and returns to the table, with nothing written. Done returns to the scenarios, and Play again opens a new briefing with the same
 // seats, decks and difficulty. A game already finished (opened from History) shows its stored result and the same details, written with it (history/kept-report.ts),
-// with when it was played, its Share button and the feats its run earned.
+// with when it was played, its Share button and the feats its run earned. A game dealt for a progression (its loadout's tag) says whether the win counts and what comes next
+// (progression/outcome-panel.tsx): its Done is the next quest of the progression, or the Release order screen, and Play again keeps the progression.
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useEffectEvent, useMemo, useRef } from "react";
 import { View } from "react-native";
@@ -20,6 +21,9 @@ import { GameReportView } from "../../../campaign/game-report";
 import { FeatsEarned } from "../../../feats/earned-group";
 import { GameShare } from "../../../feats/share/game-share";
 import { scenarioName } from "../../../data/campaign-data";
+import { judgedRun } from "../../../../campaign/progression/judge";
+import { ProgressionOutcomePanel } from "../../../progression/outcome-panel";
+import { useProgressionOutcome, type GameOfProgression } from "../../../progression/use-outcome";
 import { useDatabases } from "../../../data/databases";
 import { featsOfRun, heroOfWorld } from "../../../data/feat-store";
 import { readRun } from "../../../data/run-store";
@@ -64,6 +68,15 @@ export default function StandaloneOutcome() {
     const faces = deckFaces(catalog, run?.heroes.flat() ?? []);
     return { run, feats: run ? featsOfRun(user, run.id) : [], report: keptReport(finished.result, run, (code) => faces.get(code)?.name ?? code, w) };
   }, [ended, finished, user, catalog, w]);
+  // A game dealt for a progression: its tag, and its own run (not written until the screen is left), which the judge reads as one more win.
+  const tag = finished?.loadout?.progression ?? null;
+  const progressionGame: GameOfProgression | null = useMemo(() => (tag && finished?.result && finished.loadout ? { tag, scenarioId: finished.scenarioId, result: finished.result.outcome, difficulty: finished.loadout.difficulty } : null), [tag, finished]);
+  const pendingJudged = useMemo(() => {
+    const run = ended && session?.ok ? unsettledRunOf(user, session) : null;
+    return run ? judgedRun(run) : null;
+  }, [ended, session, user]);
+  const progressed = useProgressionOutcome(progressionGame, pendingJudged);
+  const progressionHref = tag ? ({ pathname: "/progression/[progressionId]", params: { progressionId: tag.id } } as const) : null;
   // The details of the game: read from its final state while it is at hand, else the ones kept with its result.
   const report = useMemo(() => (session?.ok && finished?.result ? gameReport(session.game, session.world.cards, session.destroyedHeroes) : (kept?.report ?? null)), [session, finished, kept]);
   const played = kept?.run ? playedLine(kept.run, w) : null;
@@ -93,7 +106,7 @@ export default function StandaloneOutcome() {
   };
   // Encounter at Amon Dîn's comparison loss says the two counts, and Mustering of the Rohirrim's loss the empty Massing deck, as the Defeat sheet did (null for any other loss).
   const counts = session?.ok ? (comparisonLossNote(session.game) ?? massingLoss(session.game)) : null;
-  const back = <NavBar onBack={() => { settle(); goBack(router, "/scenarios"); }} backTestID="outcome-back" backLabel={w.tabScenarios} />;
+  const back = <NavBar onBack={() => { settle(); goBack(router, progressionHref ?? "/scenarios"); }} backTestID="outcome-back" backLabel={progressionHref ? w.progReleaseOrder : w.tabScenarios} />;
 
   if (!gameId || !finished || (!session?.ok && !finished.result)) {
     return (
@@ -119,11 +132,19 @@ export default function StandaloneOutcome() {
   const won = result.outcome === "won";
   const done = () => {
     settle();
-    leaveToTab(router, "/scenarios");
+    if (progressionHref) router.replace(progressionHref);
+    else leaveToTab(router, "/scenarios");
   };
   const playAgain = () => {
     settle();
-    router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: { scenarioId: finished.scenarioId, from: finished.id } });
+    router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: tag ? { scenarioId: finished.scenarioId, from: finished.id, progression: tag.id } : { scenarioId: finished.scenarioId, from: finished.id } });
+  };
+  // A win that counts offers the next quest of the progression as the one primary; the Release order screen is the text button under it.
+  const next = progressed?.outcome.next ?? null;
+  const playNext = () => {
+    if (!next || !tag) return;
+    settle();
+    router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: { scenarioId: next.scenarioId, progression: tag.id } });
   };
 
   const titleBlock = (
@@ -136,6 +157,7 @@ export default function StandaloneOutcome() {
       ) : null}
     </>
   );
+  const panel = progressed ? <ProgressionOutcomePanel outcome={progressed.outcome} name={progressed.progression.name} nextName={next ? scenarioName(next.scenarioId) : null} /> : null;
   const linesBlock =
     result.outcome === "won" ? (
       // The score as the numbers the player watches: score, completed rounds, victory points (ltp.scoring).
@@ -162,7 +184,12 @@ export default function StandaloneOutcome() {
   // A short window (a phone on its side) puts Play again and Undo side by side under Done: stacked, the three buttons fill half the screen.
   const actions = (
     <>
-      <PrimaryButton label={w.doneButton} testID="outcome-done" onPress={done} />
+      {next ? <PrimaryButton label={w.progPlay({ quest: scenarioName(next.scenarioId) })} testID="outcome-next" onPress={playNext} /> : <PrimaryButton label={w.doneButton} testID="outcome-done" onPress={done} />}
+      {next ? (
+        <View className="mt-1 items-center">
+          <TextButton label={w.progReleaseOrder} testID="outcome-release" tone="accent" onPress={done} />
+        </View>
+      ) : null}
       {short ? (
         <View className="mt-1 flex-row items-center justify-center gap-4">
           {again}
@@ -198,6 +225,7 @@ export default function StandaloneOutcome() {
             <ScreenScroll top={16} bottom={24} keepPosition>
               {titleBlock}
               {linesBlock}
+              {panel}
               {feats}
             </ScreenScroll>
           }
@@ -215,6 +243,7 @@ export default function StandaloneOutcome() {
         <ScreenScroll top={16} bottom={24} max="readable" keepPosition>
           {titleBlock}
           {linesBlock}
+          {panel}
           {feats}
           {report ? (
             <View className="mt-8">

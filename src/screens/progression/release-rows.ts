@@ -15,8 +15,8 @@ export function stepKind(step: ProgressionStep): StepKind {
   return step.scenarios.length > 1 ? "deluxe" : "adventure";
 }
 
-/** How a quest stands: won here, the one the player can start, or locked behind the quest before it. */
-export type QuestMark = "won" | "open" | "locked";
+/** How a quest stands: won here, the one the player can start, locked behind the quest before it, or not dealt by the app yet. */
+export type QuestMark = "won" | "open" | "locked" | "coming";
 
 export type QuestRow = {
   scenarioId: string;
@@ -82,7 +82,7 @@ function winOf(wins: readonly JudgedRun[], progressionId: string, scenarioId: st
 
 function questRows(input: ReleaseInput, progress: StepProgress): QuestRow[] {
   return progress.quests.map((quest, at) => {
-    const mark: QuestMark = quest.won ? "won" : quest.locked ? "locked" : "open";
+    const mark: QuestMark = quest.coming ? "coming" : quest.won ? "won" : quest.locked ? "locked" : "open";
     const before = at > 0 ? progress.quests[at - 1] : undefined;
     return {
       scenarioId: quest.scenarioId,
@@ -99,7 +99,7 @@ function questRows(input: ReleaseInput, progress: StepProgress): QuestRow[] {
 function stepRow(input: ReleaseInput, progress: StepProgress, current: boolean): StepRow {
   const { step, state } = progress;
   const skippedByPlayer = step.optional && state === "skipped" && input.progression.skipped.includes(step.id);
-  // A step the progression began after is shown by its name; a step in play, won, or skipped by the player shows its quests.
+  // A step the progression began after, or one the app does not deal yet, is shown by its name; a step in play, won, or skipped by the player shows its quests.
   const inPlay = state === "open" || state === "won" || skippedByPlayer;
   const quests = inPlay ? questRows(input, progress) : null;
   const open = quests?.find((quest) => quest.mark === "open");

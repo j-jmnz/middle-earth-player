@@ -2,7 +2,7 @@
 // the fan-made switch change. Never saved. A deck list that names `progressionCollectionId(id)` reads it through `collectionOf` (src/screens/collection/collections.ts).
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
-import { progressOf, type JudgedRun } from "../../campaign/progression/judge";
+import { type JudgedRun } from "../../campaign/progression/judge";
 import { progressionPath } from "../../campaign/progression/paths";
 import { progressionCollection } from "../../campaign/progression/pool";
 import type { Progression } from "../../campaign/progression/row";
@@ -13,6 +13,7 @@ import { fanMadeShown } from "../data/fan-made";
 import { listWonRuns } from "../data/progression-data";
 import { progressionStore } from "../data/progression-store";
 import { onRunsChanged } from "../data/runs-changed";
+import { progressionProgress } from "./progress";
 
 /** Whether fan-made content is on for the progressions: the build offers it and the active collection has a fan-made set on (docs/brief.md, Fan-made content). */
 export function fanMadeOn(): boolean {
@@ -26,7 +27,7 @@ export function computedCollections(progressions: readonly Progression[], wins: 
   return progressions.flatMap((progression) => {
     try {
       const path = progressionPath(progression.path);
-      const progress = progressOf(progression, path, wins, fanMade);
+      const progress = progressionProgress(progression, path, wins, fanMade);
       return [progressionCollection(progression, path, progress.poolStep, progression.sagas, fanMade, packs)];
     } catch {
       return [];

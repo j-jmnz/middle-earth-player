@@ -325,3 +325,133 @@ msgstr "Behalten"
 #. js-lingui-explicit-id
 msgid "progClose"
 msgstr "Schließen"
+
+#. js-lingui-explicit-id
+msgid "progComingLater"
+msgstr "Bald verfügbar"
+
+#. values: quest: string
+#. js-lingui-explicit-id
+msgid "progQuestComing"
+msgstr "{quest}, bald verfügbar"
+
+#. values: name: string, step: string
+#. js-lingui-explicit-id
+msgid "progBriefingEyebrow"
+msgstr "{name} · {step}"
+
+#. js-lingui-explicit-id
+msgid "progQuestNotOpen"
+msgstr "Dieses Abenteuer ist in der Progression gesperrt. Gewinne zuerst das Abenteuer davor."
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "progDeckRefused"
+msgstr "In der Progression nicht spielbar: {count, plural, one {# Karte stammt} other {# Karten stammen}} aus späteren Paketen"
+
+#. js-lingui-explicit-id
+msgid "progEditDeck"
+msgstr "Deck bearbeiten"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "progEditDeckLabel"
+msgstr "Deck {name} bearbeiten"
+
+#. values: step: string
+#. js-lingui-explicit-id
+msgid "progOnlyUpTo"
+msgstr "Nur Karten bis {step}"
+
+#. js-lingui-explicit-id
+msgid "progBuildDeck"
+msgstr "Ein Deck bauen"
+
+#. values: name: string, step: string
+#. js-lingui-explicit-id
+msgid "progOutcomeWon"
+msgstr "Gewonnen für {name} · {step}"
+
+#. values: quest: string
+#. js-lingui-explicit-id
+msgid "progOutcomeNext"
+msgstr "Nächstes Abenteuer: {quest}"
+
+#. values: step: string
+#. js-lingui-explicit-id
+msgid "progOutcomeStepDone"
+msgstr "{step} ist abgeschlossen."
+
+#. values: step: string
+#. js-lingui-explicit-id
+msgid "progOutcomeNextStep"
+msgstr "Nächster Schritt: {step}"
+
+#. values: cards: string
+#. js-lingui-explicit-id
+msgid "progOutcomeCards"
+msgstr "Neue Karten: {cards}"
+
+#. values: cards: string, count: number
+#. js-lingui-explicit-id
+msgid "progOutcomeCardsMore"
+msgstr "Neue Karten: {cards} und {count} weitere"
+
+#. js-lingui-explicit-id
+msgid "progOutcomeCampaign"
+msgstr "Deine Kampagne ändert sich nicht."
+
+#. js-lingui-explicit-id
+msgid "progOutcomeLoss"
+msgstr "Ein Sieg auf Einfach zählt auch für die Progression."
+
+#. js-lingui-explicit-id
+msgid "progLaterPack"
+msgstr "Späteres Paket"
+
+#. values: count: number, list: string
+#. js-lingui-explicit-id
+msgid "progLaterNote"
+msgstr "{count, plural, one {# Karte stammt aus einem späteren Paket} other {# Karten stammen aus späteren Paketen}}: {list}."
+
+#. js-lingui-explicit-id
+msgid "progLaterRemove"
+msgstr "Entfernen"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "progLaterRemoveLabel"
+msgstr "{count, plural, one {# Karte} other {# Karten}} aus späteren Paketen entfernen"
+
+#. js-lingui-explicit-id
+msgid "progFollows"
+msgstr "Folgt der Progression"
+
+#. js-lingui-explicit-id
+msgid "progCollectionsHead"
+msgstr "Progressionen"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "progLockedLabel"
+msgstr "{name}, folgt der Progression"
+
+#. values: name: string, count: string
+#. js-lingui-explicit-id
+msgid "progListChipLabel"
+msgstr "{name} · {count}. Deckliste der Progression"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "progHistorySpoken"
+msgstr "Progression: {name}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "progLaterRemoved"
+msgstr "{count, plural, one {# Karte} other {# Karten}} aus späteren Paketen entfernt"
+
+#. values: cards: string
+#. js-lingui-explicit-id
+msgid "progInPool"
+msgstr "{cards} bis zu diesem Schritt"

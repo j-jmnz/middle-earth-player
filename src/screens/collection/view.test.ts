@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { CollectionSet } from "../../catalog/collection";
-import { collectionRows, collectionTally, fanMadeRows, fanMadeTally, entryLine, notOwnedNote, packCardCounts, setCardCounts } from "./view";
+import { collectionRows, collectionTally, fanMadeRows, fanMadeTally, entryLine, laterPackNote, notOwnedNote, packCardCounts, setCardCounts } from "./view";
 
 const cycle: CollectionSet = { id: "angmar", heading: "Cycles", name: "Angmar Awakened", title: "Angmar Awakened", detail: "Or the Hero Expansion", packs: ["TLR", "WoE"] };
 const campaign: CollectionSet = { id: "aace", heading: "Cycles", name: "Angmar Awakened Campaign Expansion", title: "Angmar Awakened Campaign Expansion", detail: null, packs: ["AACE"] };
@@ -74,6 +74,13 @@ describe("Collection words", () => {
     expect(notOwnedNote(["Bow of the Galadhrim", "Elven Light", "A Light in the Dark"])).toBe("3 cards are not in your collection: Bow of the Galadhrim, Elven Light and A Light in the Dark.");
     expect(notOwnedNote(["A", "B", "C", "D", "E", "F", "G"])).toBe("7 cards are not in your collection: A, B, C, D, E and 2 more.");
     expect(notOwnedNote(["Elven Light"], "Progression")).toBe("1 card is not in Progression: Elven Light.");
+  });
+
+  it("names the cards of later packs in a progression's deck, once each, with the same count past five", () => {
+    expect(laterPackNote([])).toBeNull();
+    expect(laterPackNote(["Elven Light", "Elven Light"])).toBe("1 card is from a later pack: Elven Light.");
+    expect(laterPackNote(["A", "B", "C"])).toBe("3 cards are from later packs: A, B and C.");
+    expect(laterPackNote(["A", "B", "C", "D", "E", "F", "G"])).toBe("7 cards are from later packs: A, B, C, D, E and 2 more.");
   });
 });
 

@@ -9,7 +9,9 @@ import type { RunRecord } from "../../campaign/runs";
 import type { StandaloneGame, StandaloneLoadout } from "../../campaign/standalone";
 import { createSave } from "./campaign-store";
 import { listWonRuns, progressionGames, saveWrittenAt } from "./progression-data";
-import { writeRun } from "./run-store";
+import { deleteRun, writeRun } from "./run-store";
+import { PATH, progression } from "../../campaign/progression/test-kit";
+import { progressOf } from "../../campaign/progression/judge";
 import { writeStandalone } from "./standalone-store";
 
 function openUser() {
@@ -76,5 +78,21 @@ describe("when each save was written", () => {
     const save = createSave(user, "fellowship-of-the-ring", 1);
     expect(saveWrittenAt(user).has(save.id)).toBe(true);
     expect(typeof saveWrittenAt(user).get(save.id)).toBe("number");
+  });
+});
+
+describe("an Undo that takes a finished game back", () => {
+  it("removes the win from the judge's reading: the progression reads the run records and nothing else", () => {
+    const user = openUser();
+    const setup = { difficulty: "Normal" as const, modeCard: null, seats: [{ deckId: "d", prebuilt: false, packs: [["P1"]] }], progression: { id: "p1", step: "a" } };
+    writeRun(user, run("r1", { scenarioId: "a1", setup }));
+    const quest = () => progressOf(progression(), PATH, listWonRuns(user)).steps.flatMap((step) => step.quests).find((one) => one.scenarioId === "a1");
+    expect(quest()?.won).toBe(true);
+    // The table's Undo on the outcome takes the run back (deleteRun, src/screens/data/run-store.ts): the quest reads as not won again.
+    deleteRun(user, "r1");
+    expect(quest()?.won).toBe(false);
+    // A run written again for the same game counts once more.
+    writeRun(user, run("r1", { scenarioId: "a1", setup }));
+    expect(quest()?.won).toBe(true);
   });
 });

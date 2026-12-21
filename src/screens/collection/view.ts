@@ -119,6 +119,12 @@ export function collectionTally(ownedCards: number, cards: number, w: Words = wo
   return w.coOfCards({ owned: ownedCards.toLocaleString(w.coLocale), cards: cardWords(cards, w) });
 }
 
+/** Card titles as a sentence's list: "A, B and C", the first five and "and N more" past them. `titles` has no repeat. */
+export function titleList(titles: readonly string[], w: Words = wordsNow()): string {
+  const shown = titles.length > 5 ? [...titles.slice(0, 5), w.coMoreTitles({ count: titles.length - 5 })] : titles;
+  return shown.length === 1 ? (shown[0] ?? "") : `${shown.slice(0, -1).join(", ")} ${w.listAnd} ${shown.at(-1)}`;
+}
+
 /**
  * The deck editor's note on the cards outside the collection, by title, in deck order: "3 cards are not in your collection: Bow of the
  * Galadhrim, Elven Light and A Light in the Dark." Past five titles the rest are counted. Null when every card is owned.
@@ -126,10 +132,15 @@ export function collectionTally(ownedCards: number, cards: number, w: Words = wo
 export function notOwnedNote(names: readonly string[], collection: string | null = null, w: Words = wordsNow()): string | null {
   const titles = [...new Set(names)];
   if (titles.length === 0) return null;
-  const shown = titles.length > 5 ? [...titles.slice(0, 5), w.coMoreTitles({ count: titles.length - 5 })] : titles;
-  const list = shown.length === 1 ? shown[0] : `${shown.slice(0, -1).join(", ")} ${w.listAnd} ${shown.at(-1)}`;
+  const list = titleList(titles, w);
   // `collection`: the name of the collection the deck reads, while the player keeps several; "your collection" while there is one.
   return w.coNotOwnedNote({ count: titles.length, list, collection });
+}
+
+/** The deck editor's note on the cards of later packs in a deck of a progression's list: "2 cards are from later packs: A and B." Null when there are none. */
+export function laterPackNote(names: readonly string[], w: Words = wordsNow()): string | null {
+  const titles = [...new Set(names)];
+  return titles.length === 0 ? null : w.progLaterNote({ count: titles.length, list: titleList(titles, w) });
 }
 
 /** A fan-made pack with its publisher, and a deck-legal card printed in one (the rows the Collection counts a set's cards from). */

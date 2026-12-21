@@ -30,6 +30,7 @@ import { useListGutter } from "../nav/list-gutter";
 import { pathHref } from "../campaign/scenario-links";
 import { deleteSentence, describe, partyCodes } from "./save-line";
 import { archiveStandalone, deleteStandalone, restoreStandalone } from "../data/standalone-store";
+import { useProgressions } from "../data/progression-store";
 import { gameCaption } from "./standalone-words";
 import { recordUnclosedRun } from "../session/table-session";
 import { recordUnsettledGame } from "../session/standalone-open";
@@ -118,6 +119,9 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
     ...[...library.games, ...library.archivedGames].flatMap((game) => game.loadout?.seats.flatMap((seat) => seat.heroes) ?? []),
   ]);
   const nameOf = (code: string) => faces.get(code)?.name ?? code;
+  // The name of the progression a game was dealt for, while the player has it: its card wears the mark and the name.
+  const progressions = useProgressions();
+  const progressionName = (id: string) => progressions.find((item) => item.id === id)?.name ?? null;
   // A fold is stored per kind, folded until the player opens it.
   const foldId = (section: FoldedSection) => `history-${kind}-${section}`;
   const items = libraryItems({
@@ -213,7 +217,8 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
   const gameHref = (game: ListedStandalone, to: GameDestination["to"]): Href => {
     if (to === "table") return { pathname: "/standalone/table/[gameId]", params: { gameId: game.id } };
     if (to === "outcome") return { pathname: "/standalone/outcome/[gameId]", params: { gameId: game.id } };
-    return { pathname: "/standalone/briefing/[scenarioId]", params: { scenarioId: game.scenarioId, from: game.id } };
+    const tag = game.loadout?.progression;
+    return { pathname: "/standalone/briefing/[scenarioId]", params: tag ? { scenarioId: game.scenarioId, from: game.id, progression: tag.id } : { scenarioId: game.scenarioId, from: game.id } };
   };
 
   // The Share button of a run: the card of that game with the feats it earned, built when the button is pressed. With Feats Off there is none.
@@ -229,6 +234,7 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
       lines={words.lines}
       chip={words.chip}
       fanMade={words.fanMade && fanMadeShown()}
+      progression={words.progression}
       lead={words.firstSeat.map((code) => heroFace(faces, code))}
       runs={managing ? [] : listed}
       nameOf={nameOf}
@@ -304,7 +310,7 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
             {card(
               `entry-${item.game.id}`,
               item.archived ? "archived" : "live",
-              gameWords(item.game, managing ? null : item.run, open?.word ?? null, item.archived, nameOf, w),
+              gameWords(item.game, managing ? null : item.run, open?.word ?? null, item.archived, nameOf, w, progressionName),
               [],
               open ? { onPress: go(gameHref(item.game, open.to)), verb: open.verb, hint: w.a11yOpensGame } : null,
               actions(entry, item.archived),
@@ -329,7 +335,7 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
         <FlashList
           ref={listRef}
           data={items}
-          extraData={{ library, managing, asking, nameOf, faces }}
+          extraData={{ library, managing, asking, nameOf, faces, progressions }}
           keyExtractor={(item) => item.id}
           getItemType={(item) => item.type}
           style={{ flex: 1 }}

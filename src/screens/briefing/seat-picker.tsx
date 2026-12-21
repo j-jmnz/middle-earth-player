@@ -89,7 +89,7 @@ export function SeatPicker({
   // Expanded, the deck list is in the briefing's right pane: from 600 pt wide the covers go two to a row (briefing/layout.ts).
   const { size } = useSizeClass();
   const [listWidth, setListWidth] = useState(0);
-  const { savedDecks, seeded, seedReason, candidates, faces, readiness, inList, openList, savedIds, filter, setFilter, spheres, threats, traits, shown, fanMade, inactive, typeOf } = briefingDecks;
+  const { savedDecks, seeded, seedReason, candidates, faces, readiness, inList, openList, savedIds, filter, setFilter, spheres, threats, traits, shown, fanMade, inactive, typeOf, progression } = briefingDecks;
   const kept = savedDecks.find((deck) => deck.id === picked);
   const pickedDeck = kept ?? null;
   const listed = kept && !shown.includes(kept) ? [kept, ...shown] : shown;
@@ -178,7 +178,14 @@ export function SeatPicker({
           <FoldSection id={decksFoldId} title={w.tabDecks} folded={decksFolded} onFold={(next) => folds.setFolded(decksFoldId, next)} count={listed.length} unit={(count) => w.unitDeck({ count })}>
             {pickedDeck ? <Label>{w.seatPickAnother}</Label> : null}
 
-            <DeckListChips saved={savedIds} testIDPrefix={`briefing-decks-${index}`} />
+            {/* A progression's briefing lists its own deck list and no other: no chips, and a line that says up to which step its cards go. */}
+            {progression ? (
+              <Label tone="muted" className="mt-2" testID={`briefing-only-up-to-${index}`}>
+                {progression.note}
+              </Label>
+            ) : (
+              <DeckListChips saved={savedIds} testIDPrefix={`briefing-decks-${index}`} />
+            )}
             <DeckListBar filter={filter} onFilter={setFilter} spheres={spheres} threats={threats} traits={traits} shown={shown.length} total={inList.length} fanMade={fanMade} testIDPrefix={`briefing-decks-${index}`} />
             <View
               className={wide ? "mt-3 flex-row flex-wrap" : "mt-3"}
@@ -204,14 +211,15 @@ export function SeatPicker({
                   disabled: !ready.ready,
                 };
                 // A deck that is not ready to play cannot be picked; this opens it to be finished.
+                const refused = progression?.later.has(deck.id) === true;
                 const open =
                   !ready.ready ? (
                     <View className="items-start px-1">
                       <TextButton
-                        label={w.seatOpenInDecks}
+                        label={refused ? w.progEditDeck : w.seatOpenInDecks}
                         testID={`deck-open-${index}-${deck.id}`}
                         tone="accent"
-                        accessibilityLabel={w.a11yOpenInDecks({ name: deck.name })}
+                        accessibilityLabel={refused ? w.progEditDeckLabel({ name: deck.name }) : w.a11yOpenInDecks({ name: deck.name })}
                         onPress={() => {
                           editSavedDeck(deck);
                           router.push({ pathname: "/deck/[id]", params: { id: deck.id } });
@@ -233,7 +241,25 @@ export function SeatPicker({
                   </View>
                 );
               })}
-              {listed.length === 0 && openList != null && inList.length === 0 ? (
+              {listed.length === 0 && progression != null && inList.length === 0 ? (
+                // A progression's list with no deck (Build my own): the way out is a new deck, which goes into the list.
+                <View className="items-start">
+                  <BodyText tone="muted" testID={`briefing-list-empty-${index}`}>
+                    {w.dlsNoDecksHere}
+                  </BodyText>
+                  <View className="-mx-3">
+                    <TextButton
+                      testID={`briefing-build-deck-${index}`}
+                      label={w.progBuildDeck}
+                      tone="accent"
+                      onPress={() => {
+                        deckListsStore.getState().setOpen(progression.list);
+                        router.push({ pathname: "/deck/[id]", params: { id: "new" } });
+                      }}
+                    />
+                  </View>
+                </View>
+              ) : listed.length === 0 && openList != null && inList.length === 0 ? (
                 // An open deck list with no deck: no filter hides anything, so the way out is every deck.
                 <View className="items-start">
                   <BodyText tone="muted" testID={`briefing-list-empty-${index}`}>
