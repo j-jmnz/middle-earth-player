@@ -6,7 +6,7 @@ Progression is a way to play the whole game in the order it came out. You play e
 
 ## Start one
 
-On the Campaigns tab, tap **Progression**. Choose one of the four Core Set decks, or build your own. Choose whether to include the Saga Expansions, The Hobbit and The Lord of the Rings boxes. Then tap **Begin**. If you have already played some of the early quests, tap **I played some of these** and choose the step you start at.
+On the Campaigns tab, tap **Progression** (it reads **New progression** once you have one). Choose one of the four Core Set decks, or build your own. Choose whether to include the Saga Expansions, The Hobbit and The Lord of the Rings boxes. Then tap **Begin**. If you have already played some of the early quests, tap **I played some of these** and choose the step you start at.
 
 ## The Release order screen
 
@@ -15,11 +15,12 @@ The Release order screen lists every step in the order of its release. A step is
 - The next quest is open. A quest after it is locked, with the quest that opens it.
 - A later step shows only its name, until you reach it.
 - **New cards** shows the player cards a step adds.
-- A print-on-demand scenario is an optional step. You can skip it and come back to it later.
+- A print-on-demand scenario is an optional step. You can skip it, and you can return to it while it is still ahead of you.
+- A step you have passed never holds you back. Once you win a quest in a later step, an earlier quest you did not win stays open to play, and the quests after it do not wait for it.
 
 ## What counts as a win
 
-A quest counts for the progression when you start it from the Release order screen and win it on Easy or Normal, with one hand or two. A game you start from the Scenarios tab, or from a campaign, does not count. A win in a progression does not change a campaign, and a win in a campaign does not change a progression.
+A quest counts for the progression when you start it from the Release order screen and win it on Easy or Normal, with one hand or two. A game you start from the Scenarios tab, or from a campaign, does not count; the Scenarios briefing of the quest you are at says so. A win in a progression does not change a campaign, and a win in a campaign does not change a progression.
 
 Nightmare is for a quest you have already won. It does not count again.
 

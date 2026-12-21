@@ -330,7 +330,7 @@ msgstr "{name} · {step}"
 
 #. js-lingui-explicit-id
 msgid "progQuestNotOpen"
-msgstr "This quest is locked in the progression. Win the quest before it first."
+msgstr "This quest is locked in the progression. Win the quest before it to open this one."
 
 #. values: count: number
 #. js-lingui-explicit-id

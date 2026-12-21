@@ -394,7 +394,7 @@ msgstr "Anche una vittoria in Facile vale per la progressione."
 
 #. js-lingui-explicit-id
 msgid "progLaterPack"
-msgstr "Pacchetto successivo"
+msgstr "Pacchetto futuro"
 
 #. values: count: number, list: string
 #. js-lingui-explicit-id
