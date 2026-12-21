@@ -19,6 +19,7 @@ const EXEMPT: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   },
   "the-mirror-of-galadriel": {
     "505019:A:1": "tested in src/rules/families/alep-standalone/mirror/active.test.ts (a per-player active location needs the Mirror state a layout does not hold)",
+    "505005:B:1": "tested in src/rules/families/alep-standalone/mirror/earn.test.ts (the earn choice reads the Mirror log a layout does not hold)",
     "506087:B:2": "tested in src/rules/families/alep-standalone/mirror/deck-top.test.ts (the deck-top rule needs the Mirror state a layout does not hold)",
   },
   "the-massing-at-osgiliath": {

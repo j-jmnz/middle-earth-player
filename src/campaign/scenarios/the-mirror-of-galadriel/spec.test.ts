@@ -1,4 +1,4 @@
-// Rules: rr.forced, rr.response, rr.shadow-effects, rr.travel, rr.explored, alep.the-mirror-of-galadriel-modular, alep.the-mirror-of-galadriel-defense, alep.the-mirror-of-galadriel-retreat, alep.the-mirror-of-galadriel-formidable, alep.the-mirror-of-galadriel-deserter-traits (data/rules/entries.json); docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md (The Mirror of Galadriel).
+// Rules: rr.forced, rr.response, rr.shadow-effects, rr.travel, rr.explored, alep.the-mirror-of-galadriel-modular, alep.the-mirror-of-galadriel-defense, alep.the-mirror-of-galadriel-retreat, alep.the-mirror-of-galadriel-formidable, alep.the-mirror-of-galadriel-deserter (data/rules/entries.json); docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md (The Mirror of Galadriel).
 import { describe, it } from "vitest";
 
 import { announce, answer, attack, attachedTo, cardSpecs, count, damageOn, deckCount, defender, exhausted, flag, handCount, lost, progressOn, resolve, revealedBy, resourcesOn, reveal, stat, window, threat, travel, won, zone, type Row } from "../../../../test/harness/card-spec.ts";

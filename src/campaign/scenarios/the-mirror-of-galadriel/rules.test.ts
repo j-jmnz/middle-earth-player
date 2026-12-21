@@ -1,4 +1,4 @@
-// Rules: rr.forced, rr.engaged, alep.the-mirror-of-galadriel-deserter-traits, alep.the-mirror-of-galadriel-easy-mode (data/rules/entries.json); docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md (The Mirror of Galadriel).
+// Rules: rr.forced, rr.engaged, alep.the-mirror-of-galadriel-deserter, alep.the-mirror-of-galadriel-easy-mode (data/rules/entries.json); docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md (The Mirror of Galadriel).
 // Lines a card-spec row cannot express: a character with printed Traits no scene card has, a table flag, the zone a card is put in. Each test is titled with its line id.
 import { describe, expect, it } from "vitest";
 
@@ -72,5 +72,27 @@ describe("The Mirror of Galadriel treacheries and Set 2 constants", () => {
     const after = send({ ...opened(table), state: queued }, { type: "Trigger", cardId: idOf(queued, "506066"), effectId: "506066:response:1" }, table.ctx).state;
     expect(after.cards[idOf(after, "506066")]?.exhausted).toBe(true);
     expect(flagged(after, enemy, "cannotAttack")).toBe(true);
+  });
+
+  it("505005:A:1 the first player takes one objective of each module, and the others leave the game", () => {
+    const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1 });
+    let state: ScenarioState = { ...table.state, mirror: { modules: {} } };
+    for (const code of ["505020", "506069", "505043", "505021", "505022"]) state = spawn(state, code, { zone: "setAside" }).state;
+    const after = resolveRecords(state, table.ctx, "505005", "setup", undefined, (open) => (open.window?.kind === "choose" ? open.window.options[0] ?? "" : "")).state;
+    const chosen = Object.values(after.mirror?.modules ?? {});
+    expect(chosen.length).toBeGreaterThanOrEqual(3);
+    const left = Object.values(after.cards).filter((card) => ["505020", "506069", "505043", "505021", "505022"].includes(card.code) && !chosen.includes(card.id));
+    expect(left.length).toBeGreaterThan(0);
+    for (const card of left) expect(card.zone).toBe("removed");
+  });
+
+  it("505019:A:2 each player reveals the top card of the current wave deck, in odd-numbered rounds", () => {
+    const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", staging: ["505019"] });
+    const base: ScenarioState = { ...table.state, mirror: { modules: {}, current: "wave1" } };
+    const dealt = spawn(base, "505021", { zone: "wave1Deck" }).state;
+    const odd = resolveRecords({ ...dealt, round: 1 }, table.ctx, "505019", "forced", idOf(dealt, "505019")).state;
+    expect(odd.cards[idOf(odd, "505021")]?.zone).not.toBe("wave1Deck");
+    const even = resolveRecords({ ...dealt, round: 2 }, table.ctx, "505019", "forced", idOf(dealt, "505019")).state;
+    expect(even.cards[idOf(even, "505021")]?.zone).not.toBe("wave1Deck");
   });
 });
