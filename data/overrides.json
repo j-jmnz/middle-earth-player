@@ -1671,6 +1671,575 @@
     },
     {
       "match": {
+        "code": "505021"
+      },
+      "set": {
+        "back": {
+          "name": "Commander of the Forest",
+          "typeName": "Treachery",
+          "traits": [
+            "Wave 1"
+          ],
+          "isUnique": true
+        }
+      },
+      "reason": "The B side of 505021 is a printed treachery (the title attachment of a Commander), and the source gives its back text only. The picture prints its title, the trait \"Wave 1.\" and the unique mark.",
+      "source": "scan 505021.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "505022"
+      },
+      "set": {
+        "back": {
+          "name": "Arûk Rhaín",
+          "typeName": "Enemy",
+          "traits": [
+            "Wave 1",
+            "Orc",
+            "Commander"
+          ],
+          "isUnique": true,
+          "threat": 2,
+          "engagementCost": 50,
+          "attack": 4,
+          "defense": 4,
+          "victory": 5,
+          "statsX": true
+        }
+      },
+      "reason": "The B side of 505022 is a printed enemy card, and the source gives its back text only. The picture prints its title, traits (\"Wave 1. Orc. Commander.\"), the unique mark, engagement cost 50, Threat 2, Attack 4, Defense 4, Victory 5 and X for hit points (\"X is ...\"): the face is a Commander the Wave objective flips to. `statsX` gives it 0 printed hit points and its record adds the value.",
+      "source": "scan 505022.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "505023"
+      },
+      "set": {
+        "back": {
+          "name": "Torsea Stanomir",
+          "typeName": "Enemy",
+          "traits": [
+            "Wave 1",
+            "Brigand",
+            "Commander"
+          ],
+          "isUnique": true,
+          "threat": 2,
+          "engagementCost": 50,
+          "attack": 4,
+          "defense": 4,
+          "victory": 5,
+          "statsX": true
+        }
+      },
+      "reason": "The B side of 505023 is a printed enemy card, and the source gives its back text only. The picture prints its title, traits (\"Wave 1. Brigand. Commander.\"), the unique mark, engagement cost 50, Threat 2, Attack 4, Defense 4, Victory 5 and X for hit points (\"X is ...\"): the face is a Commander the Wave objective flips to. `statsX` gives it 0 printed hit points and its record adds the value.",
+      "source": "scan 505023.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "505024"
+      },
+      "set": {
+        "back": {
+          "name": "Saltod, Orc Captain",
+          "typeName": "Enemy",
+          "traits": [
+            "Wave 1",
+            "Orc",
+            "Commander"
+          ],
+          "isUnique": true,
+          "threat": 2,
+          "engagementCost": 50,
+          "attack": 4,
+          "defense": 4,
+          "victory": 5,
+          "statsX": true
+        }
+      },
+      "reason": "The B side of 505024 is a printed enemy card, and the source gives its back text only. The picture prints its title, traits (\"Wave 1. Orc. Commander.\"), the unique mark, engagement cost 50, Threat 2, Attack 4, Defense 4, Victory 5 and X for hit points (\"X is ...\"): the face is a Commander the Wave objective flips to. `statsX` gives it 0 printed hit points and its record adds the value.",
+      "source": "scan 505024.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "505025"
+      },
+      "set": {
+        "back": {
+          "name": "Zaca, Hunter of Whispers",
+          "typeName": "Enemy",
+          "traits": [
+            "Wave 1",
+            "Orc",
+            "Commander"
+          ],
+          "isUnique": true,
+          "threat": 2,
+          "engagementCost": 50,
+          "attack": 4,
+          "defense": 4,
+          "victory": 5,
+          "statsX": true
+        }
+      },
+      "reason": "The B side of 505025 is a printed enemy card, and the source gives its back text only. The picture prints its title, traits (\"Wave 1. Orc. Commander.\"), the unique mark, engagement cost 50, Threat 2, Attack 4, Defense 4, Victory 5 and X for hit points (\"X is ...\"): the face is a Commander the Wave objective flips to. `statsX` gives it 0 printed hit points and its record adds the value.",
+      "source": "scan 505025.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "505026"
+      },
+      "set": {
+        "back": {
+          "name": "Tharu, Deer Clan Founder",
+          "typeName": "Enemy",
+          "traits": [
+            "Wave 1",
+            "Dunland",
+            "Commander"
+          ],
+          "isUnique": true,
+          "threat": 2,
+          "engagementCost": 50,
+          "attack": 4,
+          "defense": 4,
+          "victory": 5,
+          "statsX": true
+        }
+      },
+      "reason": "The B side of 505026 is a printed enemy card, and the source gives its back text only. The picture prints its title, traits (\"Wave 1. Dunland. Commander.\"), the unique mark, engagement cost 50, Threat 2, Attack 4, Defense 4, Victory 5 and X for hit points (\"X is ...\"): the face is a Commander the Wave objective flips to. `statsX` gives it 0 printed hit points and its record adds the value.",
+      "source": "scan 505026.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "505027"
+      },
+      "set": {
+        "back": {
+          "name": "The Southron Champion",
+          "typeName": "Enemy",
+          "traits": [
+            "Wave 1",
+            "Harad",
+            "Commander"
+          ],
+          "isUnique": true,
+          "threat": 2,
+          "engagementCost": 50,
+          "attack": 4,
+          "defense": 4,
+          "victory": 5,
+          "statsX": true
+        }
+      },
+      "reason": "The B side of 505027 is a printed enemy card, and the source gives its back text only. The picture prints its title, traits (\"Wave 1. Harad. Commander.\"), the unique mark, engagement cost 50, Threat 2, Attack 4, Defense 4, Victory 5 and X for hit points (\"X is ...\"): the face is a Commander the Wave objective flips to. `statsX` gives it 0 printed hit points and its record adds the value.",
+      "source": "scan 505027.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "505028"
+      },
+      "set": {
+        "back": {
+          "name": "Shelob's Spawn",
+          "typeName": "Enemy",
+          "traits": [
+            "Wave 1",
+            "Creature",
+            "Commander"
+          ],
+          "isUnique": true,
+          "threat": 2,
+          "engagementCost": 50,
+          "attack": 4,
+          "defense": 4,
+          "victory": 5,
+          "statsX": true
+        }
+      },
+      "reason": "The B side of 505028 is a printed enemy card, and the source gives its back text only. The picture prints its title, traits (\"Wave 1. Creature. Commander.\"), the unique mark, engagement cost 50, Threat 2, Attack 4, Defense 4, Victory 5 and X for hit points (\"X is ...\"): the face is a Commander the Wave objective flips to. `statsX` gives it 0 printed hit points and its record adds the value.",
+      "source": "scan 505028.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "505029"
+      },
+      "set": {
+        "back": {
+          "name": "The Bird Mantle",
+          "typeName": "Treachery",
+          "traits": [
+            "Wave 1"
+          ],
+          "isUnique": true
+        }
+      },
+      "reason": "The B side of 505029 is a printed treachery (the title attachment of a Commander), and the source gives its back text only. The picture prints its title, the trait \"Wave 1.\" and the unique mark.",
+      "source": "scan 505029.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "505030"
+      },
+      "set": {
+        "back": {
+          "name": "Chieftain Shellûn",
+          "typeName": "Enemy",
+          "traits": [
+            "Wave 1",
+            "Orc",
+            "Commander"
+          ],
+          "isUnique": true,
+          "threat": 2,
+          "engagementCost": 50,
+          "attack": 4,
+          "defense": 4,
+          "victory": 5,
+          "statsX": true
+        }
+      },
+      "reason": "The B side of 505030 is a printed enemy card, and the source gives its back text only. The picture prints its title, traits (\"Wave 1. Orc. Commander.\"), the unique mark, engagement cost 50, Threat 2, Attack 4, Defense 4, Victory 5 and X for hit points (\"X is ...\"): the face is a Commander the Wave objective flips to. `statsX` gives it 0 printed hit points and its record adds the value.",
+      "source": "scan 505030.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "505031"
+      },
+      "set": {
+        "back": {
+          "name": "Salone Wolf-claw",
+          "typeName": "Enemy",
+          "traits": [
+            "Wave 1",
+            "Wolf-cult",
+            "Commander"
+          ],
+          "isUnique": true,
+          "threat": 2,
+          "engagementCost": 50,
+          "attack": 4,
+          "defense": 4,
+          "victory": 5,
+          "statsX": true
+        }
+      },
+      "reason": "The B side of 505031 is a printed enemy card, and the source gives its back text only. The picture prints its title, traits (\"Wave 1. Wolf-cult. Commander.\"), the unique mark, engagement cost 50, Threat 2, Attack 4, Defense 4, Victory 5 and X for hit points (\"X is ...\"): the face is a Commander the Wave objective flips to. `statsX` gives it 0 printed hit points and its record adds the value.",
+      "source": "scan 505031.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "505032"
+      },
+      "set": {
+        "back": {
+          "name": "Chief Turch",
+          "typeName": "Enemy",
+          "traits": [
+            "Wave 2",
+            "Dunland",
+            "Commander"
+          ],
+          "isUnique": true,
+          "threat": 3,
+          "engagementCost": 50,
+          "attack": 6,
+          "defense": 4,
+          "victory": 10,
+          "statsX": true
+        }
+      },
+      "reason": "The B side of 505032 is a printed enemy card, and the source gives its back text only. The picture prints its title, traits (\"Wave 2. Dunland. Commander.\"), the unique mark, engagement cost 50, Threat 3, Attack 6, Defense 4, Victory 10 and X for hit points (\"X is ...\"): the face is a Commander the Wave objective flips to. `statsX` gives it 0 printed hit points and its record adds the value.",
+      "source": "scan 505032.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "505033"
+      },
+      "set": {
+        "back": {
+          "name": "Grípswatch the Flayer",
+          "typeName": "Enemy",
+          "traits": [
+            "Wave 2",
+            "Orc",
+            "Commander"
+          ],
+          "isUnique": true,
+          "threat": 4,
+          "engagementCost": 50,
+          "attack": 6,
+          "defense": 4,
+          "victory": 10,
+          "statsX": true
+        }
+      },
+      "reason": "The B side of 505033 is a printed enemy card, and the source gives its back text only. The picture prints its title, traits (\"Wave 2. Orc. Commander.\"), the unique mark, engagement cost 50, Threat 4, Attack 6, Defense 4, Victory 10 and X for hit points (\"X is ...\"): the face is a Commander the Wave objective flips to. `statsX` gives it 0 printed hit points and its record adds the value.",
+      "source": "scan 505033.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "505034"
+      },
+      "set": {
+        "back": {
+          "name": "Dreaded Gravelord",
+          "typeName": "Enemy",
+          "traits": [
+            "Wave 2",
+            "Undead",
+            "Commander"
+          ],
+          "isUnique": true,
+          "threat": 4,
+          "engagementCost": 50,
+          "attack": 6,
+          "defense": 4,
+          "victory": 10,
+          "statsX": true
+        }
+      },
+      "reason": "The B side of 505034 is a printed enemy card, and the source gives its back text only. The picture prints its title, traits (\"Wave 2. Undead. Commander.\"), the unique mark, engagement cost 50, Threat 4, Attack 6, Defense 4, Victory 10 and X for hit points (\"X is ...\"): the face is a Commander the Wave objective flips to. `statsX` gives it 0 printed hit points and its record adds the value.",
+      "source": "scan 505034.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "505035"
+      },
+      "set": {
+        "back": {
+          "name": "Raider Commander",
+          "typeName": "Treachery",
+          "traits": [
+            "Wave 2"
+          ],
+          "isUnique": true
+        }
+      },
+      "reason": "The B side of 505035 is a printed treachery (the title attachment of a Commander), and the source gives its back text only. The picture prints its title, the trait \"Wave 2.\" and the unique mark.",
+      "source": "scan 505035.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "505036"
+      },
+      "set": {
+        "back": {
+          "name": "The Drowned King",
+          "typeName": "Enemy",
+          "traits": [
+            "Wave 2",
+            "Undead",
+            "Commander"
+          ],
+          "isUnique": true,
+          "threat": 4,
+          "engagementCost": 50,
+          "attack": 6,
+          "defense": 4,
+          "victory": 10,
+          "statsX": true
+        }
+      },
+      "reason": "The B side of 505036 is a printed enemy card, and the source gives its back text only. The picture prints its title, traits (\"Wave 2. Undead. Commander.\"), the unique mark, engagement cost 50, Threat 4, Attack 6, Defense 4, Victory 10 and X for hit points (\"X is ...\"): the face is a Commander the Wave objective flips to. `statsX` gives it 0 printed hit points and its record adds the value.",
+      "source": "scan 505036.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "505037"
+      },
+      "set": {
+        "back": {
+          "name": "Demitrik Osmar",
+          "typeName": "Enemy",
+          "traits": [
+            "Wave 2",
+            "Easterling",
+            "Commander"
+          ],
+          "isUnique": true,
+          "threat": 4,
+          "engagementCost": 50,
+          "attack": 6,
+          "defense": 4,
+          "victory": 10,
+          "statsX": true
+        }
+      },
+      "reason": "The B side of 505037 is a printed enemy card, and the source gives its back text only. The picture prints its title, traits (\"Wave 2. Easterling. Commander.\"), the unique mark, engagement cost 50, Threat 4, Attack 6, Defense 4, Victory 10 and X for hit points (\"X is ...\"): the face is a Commander the Wave objective flips to. `statsX` gives it 0 printed hit points and its record adds the value.",
+      "source": "scan 505037.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "505038"
+      },
+      "set": {
+        "back": {
+          "name": "Steel Crown",
+          "typeName": "Treachery",
+          "traits": [
+            "Wave 2"
+          ],
+          "isUnique": true
+        }
+      },
+      "reason": "The B side of 505038 is a printed treachery (the title attachment of a Commander), and the source gives its back text only. The picture prints its title, the trait \"Wave 2.\" and the unique mark.",
+      "source": "scan 505038.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "505039"
+      },
+      "set": {
+        "back": {
+          "name": "Uruk-hai Commander",
+          "typeName": "Treachery",
+          "traits": [
+            "Wave 2"
+          ],
+          "isUnique": true
+        }
+      },
+      "reason": "The B side of 505039 is a printed treachery (the title attachment of a Commander), and the source gives its back text only. The picture prints its title, the trait \"Wave 2.\" and the unique mark.",
+      "source": "scan 505039.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "505040"
+      },
+      "set": {
+        "back": {
+          "name": "Anzu, Horse-blood Drinker",
+          "typeName": "Enemy",
+          "traits": [
+            "Wave 2",
+            "Orc",
+            "Commander"
+          ],
+          "isUnique": true,
+          "threat": 4,
+          "engagementCost": 50,
+          "attack": 6,
+          "defense": 4,
+          "victory": 10,
+          "statsX": true
+        }
+      },
+      "reason": "The B side of 505040 is a printed enemy card, and the source gives its back text only. The picture prints its title, traits (\"Wave 2. Orc. Commander.\"), the unique mark, engagement cost 50, Threat 4, Attack 6, Defense 4, Victory 10 and X for hit points (\"X is ...\"): the face is a Commander the Wave objective flips to. `statsX` gives it 0 printed hit points and its record adds the value.",
+      "source": "scan 505040.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "505041"
+      },
+      "set": {
+        "back": {
+          "name": "Darkling Dour-wolf",
+          "typeName": "Treachery",
+          "traits": [
+            "Wave 2"
+          ],
+          "isUnique": true
+        }
+      },
+      "reason": "The B side of 505041 is a printed treachery (the title attachment of a Commander), and the source gives its back text only. The picture prints its title, the trait \"Wave 2.\" and the unique mark.",
+      "source": "scan 505041.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "505042"
+      },
+      "set": {
+        "back": {
+          "name": "Perp Lewis, Ardent Thug",
+          "typeName": "Enemy",
+          "traits": [
+            "Wave 2",
+            "Brigand",
+            "Commander"
+          ],
+          "isUnique": true,
+          "threat": 4,
+          "engagementCost": 50,
+          "attack": 6,
+          "defense": 4,
+          "victory": 10,
+          "statsX": true
+        }
+      },
+      "reason": "The B side of 505042 is a printed enemy card, and the source gives its back text only. The picture prints its title, traits (\"Wave 2. Brigand. Commander.\"), the unique mark, engagement cost 50, Threat 4, Attack 6, Defense 4, Victory 10 and X for hit points (\"X is ...\"): the face is a Commander the Wave objective flips to. `statsX` gives it 0 printed hit points and its record adds the value.",
+      "source": "scan 505042.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "506070"
+      },
+      "set": {
+        "back": {
+          "name": "Ancient Wight",
+          "typeName": "Enemy",
+          "traits": [
+            "Wave 1",
+            "Wight",
+            "Commander"
+          ],
+          "isUnique": true,
+          "threat": 2,
+          "engagementCost": 50,
+          "attack": 4,
+          "defense": 1,
+          "victory": 5,
+          "statsX": true
+        }
+      },
+      "reason": "The B side of 506070 is a printed enemy card, and the source gives its back text only. The picture prints its title, traits (\"Wave 1. Wight. Commander.\"), the unique mark, engagement cost 50, Threat 2, Attack 4, Defense 1, Victory 5 and X for hit points (\"X is ...\"): the face is a Commander the Wave objective flips to. `statsX` gives it 0 printed hit points and its record adds the value.",
+      "source": "scan 506070.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "506071"
+      },
+      "set": {
+        "back": {
+          "name": "The Boss",
+          "typeName": "Treachery",
+          "traits": [
+            "Wave 2"
+          ],
+          "isUnique": true
+        }
+      },
+      "reason": "The B side of 506071 is a printed treachery (the title attachment of a Commander), and the source gives its back text only. The picture prints its title, the trait \"Wave 2.\" and the unique mark.",
+      "source": "scan 506071.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "506087"
+      },
+      "set": {
+        "back": {
+          "name": "Gandalf",
+          "typeName": "Enemy",
+          "traits": [
+            "Istari",
+            "Black",
+            "Villain"
+          ],
+          "isUnique": true,
+          "threat": 8,
+          "engagementCost": 50,
+          "attack": 8,
+          "defense": 8,
+          "victory": 100,
+          "statsX": true
+        }
+      },
+      "reason": "The B side of 506087 is a printed enemy card, and the source gives its back text only. The picture prints its title, traits (\"Istari. Black. Villain.\"), the unique mark, engagement cost 50, Threat 8, Attack 8, Defense 8, Victory 100 and X for hit points (\"X is ...\"): the face is a Commander the Wave objective flips to. `statsX` gives it 0 printed hit points and its record adds the value.",
+      "source": "scan 506087.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
         "code": "500005"
       },
       "set": {
