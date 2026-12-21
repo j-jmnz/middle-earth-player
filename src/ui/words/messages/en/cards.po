@@ -125,6 +125,10 @@ msgid "plSphere"
 msgstr "Sphere"
 
 #. js-lingui-explicit-id
+msgid "plCardType"
+msgstr "Card type"
+
+#. js-lingui-explicit-id
 msgid "plUnique"
 msgstr "Unique"
 

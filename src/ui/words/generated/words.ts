@@ -334,6 +334,7 @@ export function makeWords(i18n: I18n) {
     plTrait: text("plTrait"),
     plSourceBoth: text("plSourceBoth"),
     plSphere: text("plSphere"),
+    plCardType: text("plCardType"),
     plUnique: text("plUnique"),
     plAppliedOnlyDetail: text("plAppliedOnlyDetail"),
     plMyCollection: text("plMyCollection"),
@@ -2437,6 +2438,8 @@ export function makeWords(i18n: I18n) {
     a11yFoldsEvery: text("a11yFoldsEvery"),
     a11yOpensEvery: text("a11yOpensEvery"),
     a11yFilterOn: (values: { count: number }): string => i18n._("a11yFilterOn", values),
+    a11yPileMenu: (values: { pile: string }): string => i18n._("a11yPileMenu", values),
+    a11yDeckCount: (values: { action: string; count: number; minimum: number }): string => i18n._("a11yDeckCount", values),
     // spoken-2
     a11ySearchEncounterHint: text("a11ySearchEncounterHint"),
     a11yCardsParts: text("a11yCardsParts"),

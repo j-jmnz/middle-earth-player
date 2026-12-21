@@ -467,3 +467,11 @@ msgstr "Klappt jedes Produkt aus"
 #. js-lingui-explicit-id
 msgid "a11yFilterOn"
 msgstr "Filter, {count} an"
+
+#. js-lingui-explicit-id
+msgid "a11yPileMenu"
+msgstr "Karten hinzufügen zu: {pile}"
+
+#. js-lingui-explicit-id
+msgid "a11yDeckCount"
+msgstr "{action}: {count} von {minimum} Karten"

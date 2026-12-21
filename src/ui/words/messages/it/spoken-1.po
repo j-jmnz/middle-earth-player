@@ -466,3 +466,11 @@ msgstr "Apre ogni prodotto"
 #. js-lingui-explicit-id
 msgid "a11yFilterOn"
 msgstr "Filtro, {count} attivi"
+
+#. js-lingui-explicit-id
+msgid "a11yPileMenu"
+msgstr "Aggiungi le carte a: {pile}"
+
+#. js-lingui-explicit-id
+msgid "a11yDeckCount"
+msgstr "{action}: {count} di {minimum} carte"

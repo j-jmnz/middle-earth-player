@@ -5,7 +5,7 @@ import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 import { traitTokens } from "../../catalog/deck-save";
 import { useReduceMotion } from "../../ui/motion-run";
 import { PaperSheet, PrimaryButton, SettingSwitch, TextButton } from "../kit/chrome";
-import { sphereLabel } from "../kit/sphere-mark";
+import { sphereLabel, typeLabel } from "../kit/sphere-mark";
 import { useWords, type Words } from "../../ui/words";
 import { SheetModal } from "../kit/sheet-modal";
 import {
@@ -31,7 +31,8 @@ type FilterRow = PoolCard & { typeName: string; sphereName: string | null };
 type Chooser = "pack" | "trait" | PoolStat | null;
 
 // The pool's filter as a paper sheet over the list: sphere chips, then pack and trait choosers, a range chooser for each printed
-// stat (pool/stats.ts), and the switches (Unique, Applied only, and My collection while the collection leaves something out). It
+// stat (pool/stats.ts), and the switches (Unique, Applied only, and My collection while the collection leaves something out). With
+// `types` (the deck editor on a short window, where the pool has no type chips) it opens with the card types, one picked at a time. It
 // edits `filter` (the draft); Apply hands it back, Close and the scrim drop it.
 export function PoolFilterSheet({
   open,
@@ -41,6 +42,7 @@ export function PoolFilterSheet({
   collection,
   heroes,
   sources,
+  types = null,
   filter,
   onChange,
   onDismiss,
@@ -57,15 +59,18 @@ export function PoolFilterSheet({
   heroes: boolean;
   // Whether the sheet offers the Source choice: the build holds a fan-made card and the app offers it (fanMadeShown).
   sources: boolean;
+  // The card types to choose from in the sheet, or null where the pool's type chips choose them.
+  types?: readonly { code: string; name: string }[] | null;
   filter: PoolFilter;
   onChange: (next: PoolFilter) => void;
   onDismiss: () => void;
   onApply: () => void;
 }) {
   const { height } = useWindowDimensions();
-  const { size, s } = useSizeClass();
-  // A sheet floating centred outside compact leaves 280 pt for its title, buttons and margins, so it never passes the window.
-  const listHeight = size === "compact" ? height * 0.62 : Math.min(height * 0.62, height - 280 * s);
+  const { size, s, short } = useSizeClass();
+  // A sheet floating centred outside compact leaves 280 pt for its title, buttons and margins, so it never passes the window. On a short
+  // window (a phone on its side) 62% of the height is too little to choose from: it leaves the 210 pt those need and no more.
+  const listHeight = size === "compact" ? height * 0.62 : short ? height - 210 * s : Math.min(height * 0.62, height - 280 * s);
   const [chooser, setChooser] = useState<Chooser>(null);
   const reduceMotion = useReduceMotion();
   const w = useWords();
@@ -115,6 +120,7 @@ export function PoolFilterSheet({
                 collection={collection}
                 heroes={heroes}
                 sources={sources}
+                types={types}
                 onChange={onChange}
                 onChoose={setChooser}
               />
@@ -178,6 +184,7 @@ function FilterBody({
   collection,
   heroes,
   sources,
+  types,
   onChange,
   onChoose,
 }: {
@@ -187,12 +194,25 @@ function FilterBody({
   collection: boolean;
   heroes: boolean;
   sources: boolean;
+  types: readonly { code: string; name: string }[] | null;
   onChange: (next: PoolFilter) => void;
   onChoose: (chooser: Exclude<Chooser, null>) => void;
 }) {
   const w = useWords();
   return (
     <View>
+      {types ? (
+        <>
+          <Text accessibilityRole="header" className="mb-2 text-label text-inkLabel">
+            {w.plCardType}
+          </Text>
+          <View className="mb-3 flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel={w.plCardType}>
+            {[{ code: null, name: w.dlStatusAll }, ...types.map((type) => ({ code: type.code, name: typeLabel(type.code, type.name, w) }))].map((type) => (
+              <PaperChip key={type.code ?? "all"} testID={`pool-sheet-type-${type.code ?? "all"}`} label={type.name} selected={filter.typeCode === type.code} onPress={() => onChange({ ...filter, typeCode: type.code })} />
+            ))}
+          </View>
+        </>
+      ) : null}
       {sources && !heroes ? (
         <>
           <Text accessibilityRole="header" className="mb-2 text-label text-inkLabel">

@@ -21,15 +21,12 @@ export function TypeChips({
   value,
   onChange,
   request,
-  inline = false,
 }: {
   types: { code: string; name: string }[];
   value: string | null;
   onChange: (next: string | null) => void;
   // A request from outside the pool: the row scrolls to the chip it chose.
   request: { type: string | null } | null;
-  // On a short window the chips share a row with the count and Grid / List: they bleed to the screen's left edge only.
-  inline?: boolean;
 }) {
   const row = useRef<ComponentRef<typeof ScrollView>>(null);
   const chipX = useRef(new Map<string, number>());
@@ -41,7 +38,7 @@ export function TypeChips({
   const w = useWords();
   const options = [{ code: null, name: w.dlStatusAll }, ...types.map((type) => ({ code: type.code, name: typeLabel(type.code, type.name, w) }))];
   return (
-    <ScrollView ref={row} horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" className={inline ? "-ml-6 grow-0" : "-mx-6 mt-1 grow-0"} contentContainerClassName={inline ? "gap-1.5 pl-6" : "gap-1.5 px-6"}>
+    <ScrollView ref={row} horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" className="-mx-6 mt-1 grow-0" contentContainerClassName="gap-1.5 px-6">
       {options.map((option) => (
         <ToggleChip
           key={option.code ?? "all"}

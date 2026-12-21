@@ -1,13 +1,13 @@
 // The deck editor's Add cards in an expanded window (docs/design-system.md, Deck builder): the pool at the left and the deck's card list
-// at the right with Done and Save, so the deck stays in view while the player adds. The list's button on the pool's Deck / Side deck row
-// shows and hides the list; hidden, the pool takes the whole width and Done moves to that row. On a short window (a phone on its side)
-// the list opens hidden, Back and the Unsaved chip sit on the same row in place of floating above it, and the pool's controls take
-// three rows.
+// at the right with Done and Save, so the deck stays in view while the player adds. The deck's button (the list mark and the deck's
+// count against its size) at the end of the pool's pile row shows and hides the list; hidden, the pool takes the whole width and Done
+// moves beside the button. On a short window (a phone on its side) the list opens hidden, and the pool's controls are one toolbar that
+// Back starts and the Unsaved chip, the deck's button and Done end, over a line with the count and Grid / List.
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { IconButton, SecondaryButton, TwoPane } from "../kit/chrome";
+import { SecondaryButton, TwoPane } from "../kit/chrome";
 import { ListMark } from "../kit/chrome-marks";
 import { usePalette } from "../kit/palette-hook";
 import { ToastView } from "../kit/toast-view";
@@ -15,6 +15,10 @@ import { CardPoolBody, type PoolTypeRequest } from "../pool/card-pool";
 import type { PictureSource } from "../../play/canvas/table-canvas-types";
 import { DeckCardList, HoveredCard } from "./card-list";
 import { useDeckDraft } from "./draft";
+import { deckMinimum, useCasualDecks } from "./minimum";
+import { deckCardCount } from "./status";
+import { useDatabases } from "../data/databases";
+import { poolOf } from "../pool/cache";
 import { useTopInset } from "../nav/use-top-inset";
 import { useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
@@ -22,6 +26,8 @@ import { useWords } from "../../ui/words";
 
 // The deck's side pane, in Medium's points, in the editor and while adding: the other pane takes the rest.
 export const DECK_SIDE_RANGE = { min: 360, max: 420 };
+// On a short window the list may be narrower, so the toolbar beside it keeps room for the search.
+const SHORT_SIDE_RANGE = { min: 300, max: 420 };
 // The room the floating Back takes at the top of a pane, under the top inset, in points.
 export const BACK_ROOM = 56 + 8;
 // The picture a hover on the deck list shows over the pool, in points.
@@ -56,12 +62,27 @@ export function AddingPanes({
   const name = useDeckDraft((current) => current.name);
   // Hidden at first on a short window, where the pool needs the width; shown at first elsewhere.
   const [listOpen, setListOpen] = useState(!short);
+  // The deck's count against its size (50, or the casual size), as the bar on a phone shows it.
+  const heroes = useDeckDraft((current) => current.heroes);
+  const cards = useDeckDraft((current) => current.cards);
+  const { catalog } = useDatabases();
+  const count = deckCardCount(cards, poolOf(catalog).everyByCode);
+  const minimum = deckMinimum({ heroes, cards }, useCasualDecks());
   const listButton = (
-    <IconButton testID="deck-list-toggle" label={listOpen ? w.dkHideDeck : w.dkShowDeck} expanded={listOpen} mark={({ color }) => <ListMark color={color} size={16} />} onPress={() => setListOpen((open) => !open)} />
+    <SecondaryButton
+      testID="deck-list-toggle"
+      label={`${count} / ${minimum}`}
+      accessibilityLabel={w.a11yDeckCount({ action: listOpen ? w.dkHideDeck : w.dkShowDeck, count, minimum })}
+      expanded={listOpen}
+      lit={listOpen}
+      leading={(color) => <ListMark color={color} size={14} />}
+      onPress={() => setListOpen((open) => !open)}
+    />
   );
   const pileEnd = (
     <>
-      {short ? unsaved : null}
+      {/* With the list open, Save in it says whether there is anything to save. */}
+      {short && !listOpen ? unsaved : null}
       {listButton}
       {listOpen ? null : <SecondaryButton testID="deck-add" label={w.doneButton} onPress={onDone} />}
     </>
@@ -70,7 +91,7 @@ export function AddingPanes({
   return (
     <TwoPane
       kind="list-detail"
-      range={DECK_SIDE_RANGE}
+      range={short ? SHORT_SIDE_RANGE : DECK_SIDE_RANGE}
       side="end"
       start={
         <>
