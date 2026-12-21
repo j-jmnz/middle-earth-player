@@ -1,10 +1,10 @@
 // What the page gets from the shell: whether the platform's screen reader (or any assistive technology) is on, and when that changes; and the window's full screen, which
 // the page can read, set and be told of. The page cannot ask a browser the first, and "Auto" (Settings) turns the table into a list for it
-// (src/ui/web/accessibility.canvaskit.ts reads this object). Settings, Appearance draws the second as a switch (src/ui/web/full-screen.ts). Nothing else is exposed: no Node, no file,
+// (src/ui/web/accessibility.canvaskit.ts reads this object). Settings, Appearance draws the second as a switch (src/ui/web/full-screen.ts). `handheld` says which handheld PC this is. Nothing else is exposed: no Node, no file,
 // no IPC channel but the four of the fan-made pictures (fanMade), the four of the official pictures (pictures) the four of the Italian pictures (languagePictures) and the four of the Spanish and German pictures (sitePictures). The preload runs sandboxed, so it imports only Electron's renderer modules and ./identity.ts (bundled in).
 import { contextBridge, ipcRenderer } from "electron";
 
-import { CHANNEL_UPDATE_APPLY, CHANNEL_UPDATE_CHANGED, CHANNEL_UPDATE_CHECK, CHANNEL_UPDATE_STATE, CHANNEL_CHANGED, CHANNEL_FAN_MADE_FETCH, CHANNEL_FAN_MADE_FREE, CHANNEL_FAN_MADE_HELD, CHANNEL_FAN_MADE_REMOVE, CHANNEL_FULL_SCREEN_CHANGED, CHANNEL_FULL_SCREEN_GET, CHANNEL_FULL_SCREEN_SET, CHANNEL_GET, CHANNEL_LANGUAGE_FETCH, CHANNEL_LANGUAGE_FREE, CHANNEL_LANGUAGE_HELD, CHANNEL_LANGUAGE_REMOVE, CHANNEL_PICTURES_FETCH, CHANNEL_PICTURES_FREE, CHANNEL_PICTURES_HELD, CHANNEL_PICTURES_REMOVE, CHANNEL_SITE_FETCH, CHANNEL_SITE_FREE, CHANNEL_SITE_HELD, CHANNEL_SITE_REMOVE, DESKTOP_API } from "./identity.ts";
+import { CHANNEL_UPDATE_APPLY, CHANNEL_UPDATE_CHANGED, CHANNEL_UPDATE_CHECK, CHANNEL_UPDATE_STATE, CHANNEL_CHANGED, CHANNEL_FAN_MADE_FETCH, CHANNEL_FAN_MADE_FREE, CHANNEL_FAN_MADE_HELD, CHANNEL_FAN_MADE_REMOVE, CHANNEL_FULL_SCREEN_CHANGED, CHANNEL_FULL_SCREEN_GET, CHANNEL_FULL_SCREEN_SET, CHANNEL_GET, CHANNEL_HANDHELD, CHANNEL_LANGUAGE_FETCH, CHANNEL_LANGUAGE_FREE, CHANNEL_LANGUAGE_HELD, CHANNEL_LANGUAGE_REMOVE, CHANNEL_PICTURES_FETCH, CHANNEL_PICTURES_FREE, CHANNEL_PICTURES_HELD, CHANNEL_PICTURES_REMOVE, CHANNEL_SITE_FETCH, CHANNEL_SITE_FREE, CHANNEL_SITE_HELD, CHANNEL_SITE_REMOVE, DESKTOP_API } from "./identity.ts";
 
 let enabled = ipcRenderer.sendSync(CHANNEL_GET) === true;
 const listeners = new Set<(value: boolean) => void>();
@@ -20,6 +20,9 @@ ipcRenderer.on(CHANNEL_FULL_SCREEN_CHANGED, (_event, value: unknown) => {
   for (const listener of [...fullScreenListeners]) listener(fullScreen);
 });
 
+// The computer does not change under a page, so it is asked once.
+const handheld: unknown = ipcRenderer.sendSync(CHANNEL_HANDHELD);
+
 const updateListeners = new Set<(value: unknown) => void>();
 ipcRenderer.on(CHANNEL_UPDATE_CHANGED, (_event, value: unknown) => {
   for (const listener of [...updateListeners]) listener(value);
@@ -34,6 +37,8 @@ contextBridge.exposeInMainWorld(DESKTOP_API, {
       listeners.delete(listener);
     };
   },
+  /** Which handheld PC this is, "steam" or "windows", or "none" (desktop/handheld.ts). */
+  handheld: (): string => (typeof handheld === "string" ? handheld : "none"),
   fullScreen: (): boolean => fullScreen,
   /** Asks the window to enter or leave full screen; `onFullScreenChanged` says when it has. */
   setFullScreen: (on: boolean): void => {

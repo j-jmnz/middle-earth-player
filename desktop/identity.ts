@@ -24,6 +24,8 @@ export const CHANNEL_CHANGED = "desktop:accessibility-support-changed";
 export const CHANNEL_FULL_SCREEN_GET = "desktop:full-screen";
 export const CHANNEL_FULL_SCREEN_SET = "desktop:full-screen-set";
 export const CHANNEL_FULL_SCREEN_CHANGED = "desktop:full-screen-changed";
+/** The channel of the handheld this computer is (desktop/handheld.ts). */
+export const CHANNEL_HANDHELD = "desktop:handheld";
 /** The channels of the fan-made pictures (desktop/fan-made.ts): the files held, one picture's download, its removal and the free space. */
 export const CHANNEL_FAN_MADE_HELD = "desktop:fan-made-held";
 export const CHANNEL_FAN_MADE_FETCH = "desktop:fan-made-fetch";
