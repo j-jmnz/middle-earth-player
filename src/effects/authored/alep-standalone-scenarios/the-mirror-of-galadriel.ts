@@ -61,6 +61,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   },
   { id: "505008:constant:1", cardCode: "505008", lines: ["505008:B:1"], timing: "constant", instructions: DEFENSE_AND_TIME },
   { id: "505008:constant:2", cardCode: "505008", lines: ["505008:B:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "questPoints", amount: { players: true, times: 10 }, ...WHILE, target: "self" }] },
+  // B:2 too: While any Commander enemy is in play the Villain enemy cannot take damage.
+  { id: "505008:constant:3", cardCode: "505008", lines: ["505008:B:2"], timing: "constant", condition: { kind: "enemyInPlay", trait: "Commander", is: true }, instructions: [{ verb: "ModifyStat", stat: "cannotTakeDamage", amount: 1, ...WHILE, holders: { type: "enemy", control: "any", trait: "Villain", staging: true } }] },
   { id: "505008:forced:1", cardCode: "505008", lines: ["505008:B:3"], timing: "forced", ...LAST_TIME, instructions: [{ verb: "LoseGame", reason: "The last time counter left The Villain" }] },
   { id: "505008:triggered:1", cardCode: "505008", lines: ["505008:B:3"], timing: "triggered", trigger: "questDefeated", subject: "self", instructions: [{ verb: "LoseGame", reason: "The Villain stage was defeated" }] },
 
