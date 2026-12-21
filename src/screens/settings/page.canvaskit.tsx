@@ -9,7 +9,9 @@ import { useStore } from "zustand";
 import { Section } from "../kit/chrome";
 import { SETTINGS_PLATFORM } from "../../play/chrome/settings-platform";
 import { SCREEN_PLATFORM } from "./platform";
+import { PadList } from "../../play/chrome/web/pad-list";
 import { ShortcutList } from "../../play/chrome/web/shortcut-list";
+import { tableSettings } from "../../ui/table-settings";
 import { keyPrefs, type KeyPrefs } from "../../ui/web/key-prefs";
 import { SettingSwitch } from "../../ui/setting-switch";
 import { useUiScale } from "../../ui/ui-scale";
@@ -23,6 +25,8 @@ import { StoragePage } from "./web/storage-page";
 // A change from a row: the store's own update, read when the row is pressed, not during the render.
 const setKeyPrefs = (change: Partial<KeyPrefs>) => keyPrefs.getState().update(change);
 
+const setHaptics = (haptics: boolean) => tableSettings.getState().update({ haptics });
+
 function KeyboardSection() {
   const s = useUiScale();
   const w = useWords();
@@ -34,6 +38,26 @@ function KeyboardSection() {
       <SettingSwitch roomy label={w.keyLabelsTitle} detail={w.keyLabelsLine} dim={!prefs.shortcuts} value={prefs.hints} onChange={(hints) => setKeyPrefs({ hints })} testID="app-settings-key-labels" />
       <View style={{ marginTop: 8 * s }}>
         <ShortcutList testID="app-settings-shortcut-list" />
+      </View>
+    </View>
+  );
+}
+
+// The gamepad's rows (src/ui/web/gamepad): Vibration is the phone's setting, which only a gamepad has on a computer.
+function PadSection() {
+  const s = useUiScale();
+  const w = useWords();
+  const pad = useStore(keyPrefs, (state) => state.prefs.pad);
+  const swap = useStore(keyPrefs, (state) => state.prefs.padSwap);
+  const haptics = useStore(tableSettings, (state) => state.settings.haptics);
+  return (
+    <View testID="app-settings-pad" style={{ gap: 4 * s, marginTop: 16 * s }}>
+      <Section title={w.padTitle} />
+      <SettingSwitch roomy label={w.padTitle} detail={w.padLine} value={pad} onChange={(next) => setKeyPrefs({ pad: next })} testID="app-settings-pad-on" />
+      <SettingSwitch roomy label={w.padSwapTitle} detail={w.padSwapLine} dim={!pad} value={swap} onChange={(padSwap) => setKeyPrefs({ padSwap })} testID="app-settings-pad-swap" />
+      <SettingSwitch roomy label={w.setTitleHaptics} detail={w.padRumbleLine} dim={!pad} value={haptics} onChange={setHaptics} testID="app-settings-pad-rumble" />
+      <View style={{ marginTop: 8 * s }}>
+        <PadList testID="app-settings-pad-list" />
       </View>
     </View>
   );
@@ -64,6 +88,7 @@ export function CategoryPage(props: ComponentProps<typeof PhoneCategoryPage>) {
       <PhoneCategoryPage {...props} />
       {extra === "fit" && FULL_SCREEN ? <FullScreenRow /> : null}
       {extra === "fit" ? <FitRow /> : <KeyboardSection />}
+      {extra === "keyboard" ? <PadSection /> : null}
     </View>
   );
 }

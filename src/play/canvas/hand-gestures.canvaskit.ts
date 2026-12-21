@@ -19,6 +19,7 @@
 // point on that card's resting place (web/hand-drag.ts, a pointer press the gesture reads as its own), so a drag plays what a drag from the hand plays. A press outside the
 // risen hand closes it and goes to the phone's gesture as it is. A touch never opens the hover, nor does the mouse move Windows sends at a finger's point
 // (web/touch-press.ts). Nothing here sends an intent but the tap the press is.
+// A gamepad's cursor reads the same slots and runs the same click and right click (web/pad-table.ts).
 // Holding Alt (Option) over a card a right click would open shows it large beside it, across the middle of the table (web/alt-look-events.ts); it is its own layer and sends no intent.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cancelAnimation, useAnimatedReaction, useDerivedValue, useSharedValue, withTiming } from "react-native-reanimated";
@@ -34,6 +35,7 @@ import { bindAltLookEvents, endAltLook, newAltLookState } from "./web/alt-look-e
 import { altLookStore, type AltLookRequest } from "./web/alt-look-store.ts";
 import { afterTap, GRACE_MS, liftAfter } from "./web/hand-pointer.ts";
 import { createRig } from "./web/hand-rig.ts";
+import { registerPadCanvas } from "./web/pad-table.ts";
 import { setScrubUnder } from "./web/scrub-under.ts";
 import type { TouchMark } from "./web/touch-press.ts";
 import type { CardSlot } from "../layout/layout.ts";
@@ -238,6 +240,9 @@ function useMouse({ layout, canvas, k, live, draggable, onTap, onPreview, onHold
   useEffect(() => close, [close]);
   // The grace timer is cleared and the cursor goes back to the browser's own when the table goes.
   useEffect(() => rig.dispose, [rig]);
+
+  // The table as a gamepad's cursor finds it (web/pad-table.ts): the same slots, and the same click and right click.
+  useEffect(() => registerPadCanvas({ slots: layout.slots, width: canvasWidth, height: canvasHeight, shut: () => live.get(), onTap, onPreview, ...(onHoldAt ? { onHoldAt } : {}) }), [layout, canvasWidth, canvasHeight, live, onTap, onPreview, onHoldAt]);
 
   // The page's own events. Removed when the table goes, and bound again when it shows (an Activity) and when the layout changes.
   useEffect(() => {

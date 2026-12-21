@@ -1,4 +1,4 @@
-// The sheet the ? key opens over the table on the web and the desktop (docs/design-system-table.md, Pointer and keys): the shortcut list on paper, floating centred over
+// The sheet the ? key opens over the table on the web and the desktop (docs/design-system-table.md, Pointer and keys): the shortcut list (or a gamepad's buttons while it is in use) on paper, floating centred over
 // a scrim, no taller than the window (the list scrolls under the title and Close). The scrim, which is not a tab stop (Close is the one), its Close button, Escape, ? and Space close it (play/canvas/table-keys.ts stops every key but Tab and Enter while it is open, so none reaches
 // the table). Mounted by
 // the web table gate (play/canvas/table-canvas.tsx); the phone has no such sheet.
@@ -13,6 +13,8 @@ import { useUiScale } from "../../../ui/ui-scale.ts";
 import { useTableTokens } from "../../../ui/use-table-tokens.ts";
 import { Text } from "../../../ui/text.tsx";
 import { useWords } from "../../../ui/words/index.ts";
+import { usePadActive } from "../../../ui/web/gamepad/pad-store.ts";
+import { PadList } from "./pad-list.tsx";
 import { ShortcutList } from "./shortcut-list.tsx";
 
 const close = () => shortcutSheet.getState().set(false);
@@ -23,6 +25,8 @@ export function ShortcutSheet() {
   const s = useUiScale();
   const w = useWords();
   const { height } = useWindowDimensions();
+  // The list of the input in use.
+  const pad = usePadActive();
   if (!open) return null;
   return (
     <Modal visible transparent animationType="fade" onRequestClose={close}>
@@ -32,13 +36,13 @@ export function ShortcutSheet() {
           <SheetFrame testID="shortcut-sheet" corners="all" animated={false} paddingTop={16} maxHeight={height - 32 * s}>
             <View className="flex-row items-center justify-between" style={{ marginBottom: 12 * s }}>
               <Text accessibilityRole="header" className="font-display text-title text-ink">
-                {w.menuKeys}
+                {pad ? w.padButtons : w.menuKeys}
               </Text>
               <CloseButton paper testID="shortcut-sheet-close" onPress={close} />
             </View>
             {/* The title and Close stay; the list scrolls under them in a short window. */}
             <ScrollView style={{ flexShrink: 1 }} showsVerticalScrollIndicator>
-              <ShortcutList surface="paper" where="table" testID="shortcut-sheet-list" />
+              {pad ? <PadList surface="paper" testID="shortcut-sheet-pad" /> : <ShortcutList surface="paper" where="table" testID="shortcut-sheet-list" />}
             </ScrollView>
           </SheetFrame>
         </View>

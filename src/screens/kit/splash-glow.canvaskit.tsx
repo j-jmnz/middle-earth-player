@@ -6,7 +6,7 @@
 // script has taken the page over and read it, as the phone's still splash gives way to the breathing one.
 // After the first paint (or when the splash goes, if no frame came first) it also starts loading CanvasKit (ui/skia/skia-web.ts), so the table's Skia files are imported once it has. The splash mounts with the
 // root layout and stays through the first screen, so the frame it waits for is the first one. The phone has Skia built in and loads nothing. It also starts the
-// page stylesheet (the focus ring, the dock "i" hit area: ui/web/page-styles.ts) and the watch that makes the table inert behind a full-screen layer (ui/web/modal-layers.ts).
+// page stylesheet (the focus ring, the dock "i" hit area: ui/web/page-styles.ts) and the watch that makes the table inert behind a full-screen layer (ui/web/modal-layers.ts), and the gamepad (web/start-gamepad.ts).
 import { useEffect, useEffectEvent, useSyncExternalStore } from "react";
 import { Image, StyleSheet, View, type ViewStyle } from "react-native";
 
@@ -16,6 +16,7 @@ import { useWords } from "../../ui/words";
 import { startCanvasKitOnFrame } from "../../ui/skia/skia-web";
 import { startModalLayers } from "../../ui/web/modal-layers";
 import { startPageStyles } from "../../ui/web/page-styles";
+import { startGamepad } from "./web/start-gamepad";
 import { FLARE_GROW, HALO_BLUR, HALO_GROW, HALO_HIGH, HALO_LOW, RING, RING_WIDTH, SPLASH_BLACK, type SplashProps } from "./splash-glow";
 
 // The curves the splash tokens name, as CSS (the same cubic and sine curves Reanimated's Easing draws).
@@ -58,6 +59,7 @@ export function SplashGlow({ loading, onShown, onDone }: SplashProps) {
   useEffect(() => {
     startPageStyles();
     startModalLayers();
+    startGamepad();
     return startCanvasKitOnFrame();
   }, []);
 

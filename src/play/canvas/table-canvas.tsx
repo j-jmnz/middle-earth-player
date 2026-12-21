@@ -11,11 +11,13 @@ import type { TableCanvasProps } from "./table-canvas-types.ts";
 import { relayKeys } from "./table-keys.ts";
 import { AltLookLayer } from "./web/alt-look-layer.tsx";
 import { altLookStore } from "./web/alt-look-store.ts";
+import { PadCursorLayer } from "./web/pad-cursor-layer.tsx";
+import { padTable, setPadGlow } from "./web/pad-table.ts";
 import { ShortcutSheet } from "../chrome/web/shortcut-sheet.tsx";
 import { StopsAsk } from "../chrome/web/stops-ask.tsx";
 import { shortcutSheet } from "../../ui/web/shortcut-sheet-store.ts";
+import { registerTable } from "../../ui/web/gamepad/table-port.ts";
 import { onStopsLayerOpen, stopsAsk } from "../../ui/web/stops-store.ts";
-import type { TableStore } from "../store/store.ts";
 
 const Drawn = lazy(() => import("./table-canvas.native.tsx").then((module) => ({ default: module.TableCanvas })));
 
@@ -30,15 +32,20 @@ function ListTable(props: TableCanvasProps) {
   );
 }
 
-// The keys the table maps, wherever the focus is (table-keys.ts), while the table is on screen, the shortcut list the ? key opens (shortcut-sheet.tsx) and the first game's question about
+// The keys the table maps, wherever the focus is (table-keys.ts), and a gamepad's buttons (web/pad-table.ts), while the table is on screen, the shortcut list the ? key opens (shortcut-sheet.tsx) and the first game's question about
 // Pauses (stops-ask.tsx). The Pauses panel the S key opens is the table screen's (chrome/pauses-panel.tsx).
-function TableKeys({ store }: { store: TableStore }) {
+function TableKeys({ store, highlight }: Pick<TableCanvasProps, "store" | "highlight">) {
+  // The cards the open moment asks about, which the pad's cursor goes to first.
+  const { tappable } = highlight;
+  useEffect(() => setPadGlow(tappable), [tappable]);
   useEffect(() => {
     const unbind = relayKeys();
+    const unregister = registerTable(padTable);
     // A Pauses layer opening over the table puts the Alt look back: an open cover shows no look.
     const unwatch = onStopsLayerOpen(() => altLookStore.getState().set(null));
     return () => {
       unbind();
+      unregister();
       unwatch();
       // A list left open does not open again over the next table.
       shortcutSheet.getState().set(false);
@@ -61,8 +68,9 @@ function TableOrList(props: TableCanvasProps) {
   }, []);
   return (
     <>
-      <TableKeys store={props.store} />
+      <TableKeys store={props.store} highlight={props.highlight} />
       <AltLookLayer picture={props.picture} nameOf={props.nameOf} revision={props.pictureRevision} />
+      <PadCursorLayer />
       {status !== "ready" ? (
         <ListTable {...props} />
       ) : (

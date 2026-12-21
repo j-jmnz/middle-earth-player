@@ -60,7 +60,7 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
     from: "// Bold Text (the phone's",
     edits: [
       ["export function Text({ className, ...props }:", "export function Text({ className, children, ...props }:"],
-      ["  return <NativeText className={face} {...props} />;\n", "  const language = useStore(tableSettings, (state) => state.settings.language);\n  return (\n    <NativeText className={face} {...props}>\n      {clickChildren(children, language)}\n    </NativeText>\n  );\n"],
+      ["  return <NativeText className={face} {...props} />;\n", "  const language = useStore(tableSettings, (state) => state.settings.language);\n  const pad = usePadActive();\n  return (\n    <NativeText className={face} {...props}>\n      {clickChildren(children, language, pad)}\n    </NativeText>\n  );\n"],
     ],
   },
   {

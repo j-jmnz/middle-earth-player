@@ -2,7 +2,7 @@
 // the phone's without the file extension, so the phone's bundle never sees it). It adds one rule (docs/design-system.md, Tablets): in a window shorter than 480 pt,
 // which only a desktop window can be, the rail's items are compacted to the height the window has (rail-fit.ts), so every tab and Settings are on screen with no scroll.
 // Otherwise it is the phone's bar.
-import { type ComponentProps, type ReactElement } from "react";
+import { useEffect, type ComponentProps, type ReactElement } from "react";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter, type Tabs } from "expo-router";
@@ -15,6 +15,7 @@ import { usePalette } from "../kit/palette-hook";
 import { RAIL } from "../../ui/size-class";
 import { Text } from "../../ui/text";
 import { useWords } from "../../ui/words";
+import { setHubTab } from "../../ui/web/gamepad/hub-tab";
 import { useSizeClass } from "../../ui/use-size-class";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { withAlphaHex } from "../../ui/tokens";
@@ -26,6 +27,9 @@ type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>
 /** The tabs: the phone's bar, and in a short window beside a rail the compact rail. */
 export function AppTabBar(props: TabBarProps) {
   const { rail, short } = useSizeClass();
+  // A gamepad's LB and RB turn from the tab in front.
+  const { index } = props.state;
+  useEffect(() => setHubTab(index), [index]);
   return rail && short ? <CompactRail {...props} /> : <PhoneTabBar {...props} />;
 }
 

@@ -75,7 +75,7 @@ The desktop apps aren't signed by Microsoft or Apple, so the first launch shows 
   1. Switch to Desktop Mode and download `middle-earth-player-linux-x64.AppImage` to a folder where it can stay.
   2. Right-click the file, choose Properties, Permissions, and allow it to run as a program.
   3. In Steam, choose Games, Add a Non-Steam Game to My Library, and pick the file.
-  4. Go back to Gaming Mode and start the app from your library, under Non-Steam. It opens in full screen. Keep Steam's Gamepad layout for it.
+  4. Go back to Gaming Mode and start the app from your library, under Non-Steam. It opens in full screen. Keep Steam's Gamepad layout for it, so the built-in controls work.
   - To write in a text field, press Steam + X.
 - **Windows handhelds (ROG Ally, Legion Go, MSI Claw):** install the `.exe` as on any Windows computer, then add the app to Armoury Crate, Legion Space or MSI Center to start it from there. Set the built-in controls to gamepad mode. To write in a text field, tap it to open the touch keyboard.
 

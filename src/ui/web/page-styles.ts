@@ -3,6 +3,7 @@
 //     (focus-ring.canvaskit.ts); a Pressable that does not (the rail's items, History, the table's phase rail, the booklet's page region) showed the browser's own 1 px
 //     outline. The design ring is 2 pt wide, 2 pt off, in accentHigh, for a keyboard's focus only (`:focus-visible`). A control that wears the ring itself puts the
 //     browser's outline out inline while it shows, which wins over this rule, so a focused control wears one ring.
+//   - A gamepad's focus, which the browser does not call visible, and the line under a text field a gamepad entered on a handheld PC (docs/design-system-table.md, Gamepad).
 //   - The dock's "i" (`dock-more`) hit area. The phone pads the 26 pt pill to a 44 pt target with `hitSlop`, which react-native-web ignores, so a pseudo-element reaches
 //     the same slop (top and bottom to 44 pt, 6 pt left, 12 pt right: table-dock.tsx) without moving the pill or the line's words.
 //   - The fold headers (`section-<id>`, kit/fold-section.tsx): their Pressable is a plain box around a rounded face, so the ring follows the face's 12 pt radius, and it
@@ -20,6 +21,9 @@
 // and no rule is rewritten when it changes.
 import { RING_OFFSET, RING_WIDTH } from "../focus-ring-style.ts";
 import { REM_BASE, TOUCH_FLOOR } from "../ui-scale.ts";
+import { FIELD_HINT_ID } from "./gamepad/field-hint.ts";
+import { FIELD_ATTRIBUTE } from "./gamepad/controls.ts";
+import { PAD_ATTRIBUTE } from "./gamepad/pad-store.ts";
 import { startTouchGuards, TABLE } from "./touch-guards.ts";
 
 const STYLE_ID = "page-styles";
@@ -32,6 +36,10 @@ export const HIDDEN_HUB = '[style*="z-index: -1"] > [inert]';
 
 // A stack screen under the one in front: the stack navigator writes `display: none` inline on it, and `inert`.
 export const UNDER_SCREEN = '[inert][style*="display: none"]';
+
+// What a gamepad is on (gamepad/controls.ts): the browser does not count a pad as a keyboard, so the ring is drawn on `:focus` while the pad is in use. It lies inside the control, since a list clips what stands
+// outside its rows, and on a pseudo-element, since a tile's face covers an outline drawn inside it. A control that wears its own ring has put its outline out inline (focus-ring.canvaskit.ts) and gets no second one.
+const PAD_FOCUS = `html[${PAD_ATTRIBUTE}] ${FOCUSED.replace(":focus-visible", ":focus")}:not([data-testid$="-scrim"], [data-testid="dock-more"])`;
 
 // The dock's "i" pill is 26 pt at Medium (table-dock.tsx, PILL).
 const PILL = 26;
@@ -64,6 +72,11 @@ export function pageCss(touch = false): string {
   const tall = `max(0px, calc((max(${TOUCH_FLOOR}px, ${rem(TOUCH_FLOOR)}) - ${rem(PILL)}) / 2))`;
   return [
     `${FOCUSED} { outline: ${rem(RING_WIDTH)} solid rgb(var(--accentHigh)); outline-offset: ${rem(RING_OFFSET)}; }`,
+    `${PAD_FOCUS} { outline-style: none; }`,
+    `${PAD_FOCUS}:not([style*="outline-style: none"])::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; border: ${rem(RING_WIDTH)} solid rgb(var(--accentHigh)); pointer-events: none; }`,
+    // A text field the pad has marked and not entered: an input has no pseudo-element.
+    `html[${PAD_ATTRIBUTE}] [${FIELD_ATTRIBUTE}] { outline: ${rem(RING_WIDTH)} solid rgb(var(--accentHigh)); outline-offset: -${rem(RING_WIDTH)}; border-radius: ${rem(12)}; }`,
+    `#${FIELD_HINT_ID} { position: fixed; z-index: 2147483647; pointer-events: none; padding: ${rem(4)} ${rem(10)}; border-radius: ${rem(12)}; border: 1px solid rgb(var(--bone) / 0.3); background: rgb(var(--raised)); color: rgb(var(--bone)); font-family: system-ui, sans-serif; font-size: ${rem(13)}; line-height: ${rem(18)}; }`,
     `[role="button"][data-testid^="section-"]:focus-visible { position: relative; z-index: 1; border-radius: ${rem(12)}; }`,
     `:has(> [data-testid="booklet-close"]) { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + ${rem(RING_WIDTH + RING_OFFSET)}); }`,
     `${HIDDEN_HUB} { visibility: hidden; }`,

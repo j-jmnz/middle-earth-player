@@ -1,0 +1,114 @@
+# A gamepad's words in Italian (docs/design-system-table.md, Gamepad): each button's name and what it does, by the id src/ui/web/gamepad/pad-words.ts
+# gives it, the Controller settings, and the line under a text field on a handheld PC.
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "padKeys.move"
+msgstr "Croce o levetta sinistra"
+
+#. js-lingui-explicit-id
+msgid "padKeys.a"
+msgstr "A"
+
+#. js-lingui-explicit-id
+msgid "padKeys.b"
+msgstr "B"
+
+#. js-lingui-explicit-id
+msgid "padKeys.x"
+msgstr "X"
+
+#. js-lingui-explicit-id
+msgid "padKeys.y"
+msgstr "Y"
+
+#. js-lingui-explicit-id
+msgid "padKeys.shoulders"
+msgstr "LB / RB"
+
+#. js-lingui-explicit-id
+msgid "padKeys.scroll"
+msgstr "Levetta destra"
+
+#. js-lingui-explicit-id
+msgid "padKeys.view"
+msgstr "View"
+
+#. js-lingui-explicit-id
+msgid "padKeys.menu"
+msgstr "Menu"
+
+#. js-lingui-explicit-id
+msgid "padDoes.move"
+msgstr "Va alla carta o al pulsante più vicino in quella direzione."
+
+#. js-lingui-explicit-id
+msgid "padDoes.a"
+msgstr "Preme ciò che è segnato. Su una carta alzata della mano, la apre; premi di nuovo per giocarla."
+
+#. js-lingui-explicit-id
+msgid "padDoes.b"
+msgstr "Torna indietro: chiude il pannello, il menu o la carta in cima, o abbassa la mano."
+
+#. js-lingui-explicit-id
+msgid "padDoes.x"
+msgstr "Al tavolo, preme il pulsante principale della barra. Premi di nuovo se chiede due volte."
+
+#. js-lingui-explicit-id
+msgid "padDoes.y"
+msgstr "Al tavolo, mostra in grande la carta segnata."
+
+#. js-lingui-explicit-id
+msgid "padDoes.shoulders"
+msgstr "Al tavolo, alza la mano e scorre le sue carte. Nelle schermate principali, cambia scheda."
+
+#. js-lingui-explicit-id
+msgid "padDoes.scroll"
+msgstr "Scorre la pagina o il pannello aperto."
+
+#. js-lingui-explicit-id
+msgid "padDoes.view"
+msgstr "Al tavolo, annulla l'ultima mossa."
+
+#. js-lingui-explicit-id
+msgid "padDoes.menu"
+msgstr "Apre il menu del tavolo al tavolo, e le Impostazioni nelle schermate principali."
+
+#. js-lingui-explicit-id
+msgid "padNote"
+msgstr "In un libretto, LB e RB voltano pagina, X rimpicciolisce e Y ingrandisce."
+
+#. js-lingui-explicit-id
+msgid "padButtons"
+msgstr "Pulsanti del controller"
+
+#. js-lingui-explicit-id
+msgid "padTitle"
+msgstr "Controller"
+
+#. js-lingui-explicit-id
+msgid "padLine"
+msgstr "Gioca con un gamepad, come i comandi integrati di una console portatile. Se è spento viene ignorato."
+
+#. js-lingui-explicit-id
+msgid "padSwapTitle"
+msgstr "Scambia A e B"
+
+#. js-lingui-explicit-id
+msgid "padSwapLine"
+msgstr "B preme e A torna indietro."
+
+#. js-lingui-explicit-id
+msgid "padRumbleLine"
+msgstr "Una breve vibrazione del controller quando succede qualcosa di importante."
+
+#. js-lingui-explicit-id
+msgid "padFieldSteam"
+msgstr "Premi Steam + X per aprire la tastiera."
+
+#. js-lingui-explicit-id
+msgid "padFieldTouch"
+msgstr "Tocca il campo per aprire la tastiera."

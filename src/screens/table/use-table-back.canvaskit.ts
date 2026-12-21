@@ -2,7 +2,7 @@
 // phone's by its own name) with the computer's shortcuts (src/ui/web/table-shortcuts.ts; docs/design-system-table.md, Pointer and keys). Where each key goes is
 // web/table-key-route.ts: Escape and Undo run the phone's handler as they are (Z only while Keyboard shortcuts is on), Space and 1 to 9 press a dock's buttons
 // (play/choice/dock/web/dock-slots.ts) or the quest advance screen's Progress, ? opens the shortcut list, S the Pauses panel, and the arrows, Enter and the others act on the drawn hand
-// (play/canvas/web/hand-keys.ts); the Enter after the hand's Enter presses the sheet it opened. It also gives the web a working Alert.alert (src/ui/web/alert.ts), which the table menu's Resign asks through.
+// (play/canvas/web/hand-keys.ts); a gamepad's buttons come through the same route (play/canvas/web/pad-table.ts); the Enter after the hand's Enter presses the sheet it opened. It also gives the web a working Alert.alert (src/ui/web/alert.ts), which the table menu's Resign asks through.
 import { useEffect, useEffectEvent } from "react";
 import { useStore } from "zustand";
 import { Alert } from "react-native";
@@ -12,11 +12,12 @@ import { webAlert } from "../../ui/web/alert";
 import { keyPrefs } from "../../ui/web/key-prefs";
 import { shortcutSheet } from "../../ui/web/shortcut-sheet-store";
 import { stopsAskOpen, stopsPanel, tableAdvance } from "../../ui/web/stops-store";
-import { tableKey } from "../../ui/web/table-shortcuts";
+import { tableKey, type TableKey } from "../../ui/web/table-shortcuts";
 import { playLayers } from "../../play/chrome/back-steps";
 import { coverDocks, pressDock } from "../../play/choice/dock/web/dock-slots";
 import { relayed } from "../../play/canvas/table-keys";
 import { endConfirm, handState, registerHandGate, runHand } from "../../play/canvas/web/hand-keys";
+import { registerPadRoute, type PadFront } from "../../play/canvas/web/pad-table";
 import type { BackLayers } from "../../play/chrome/back";
 import { routeKey, tableOpen } from "./web/table-key-route";
 import { revealWaitStore } from "../../play/motion/reveal-wait-store";
@@ -35,20 +36,38 @@ function momentOf(a: TableBackArgs): { advance: { shown: boolean; asks: boolean 
   return { advance: { shown: a.advance.shown != null, asks: a.advance.asks }, layers };
 }
 
-function onKey(a: TableBackArgs, event: { nativeEvent: KeyInput }, phone: (event: { nativeEvent: KeyInput }) => void): void {
+type Phone = (event: { nativeEvent: KeyInput }) => void;
+
+function onKey(a: TableBackArgs, event: { nativeEvent: KeyInput }, phone: Phone): void {
   const hand = handState();
-  const key = tableKey(event.nativeEvent, keyPrefs.getState().prefs.shortcuts, hand.keyed, hand.confirms, hand.open);
+  run(a, tableKey(event.nativeEvent, keyPrefs.getState().prefs.shortcuts, hand.keyed, hand.confirms, hand.open), relayed(event.nativeEvent), () => phone(event), phone);
+}
+
+// A gamepad's button (play/canvas/web/pad-table.ts), which runs with Keyboard shortcuts off too. The phone's handler takes Undo as Ctrl+Z.
+function onPad(a: TableBackArgs, key: TableKey, phone: Phone): void {
+  run(a, key, true, () => phone({ nativeEvent: key.kind === "undo" ? { key: "z", ctrlKey: true } : { key: "Escape" } }), phone);
+}
+
+// What stands in front of the table and takes the pad's A.
+function frontOf(a: TableBackArgs): PadFront {
+  const { advance, layers } = momentOf(a);
+  if (layers.spotlightOpen) return "skip";
+  if (advance.shown) return advance.asks ? null : "advance";
+  return revealWaitStore.getState().next != null ? "reveal" : null;
+}
+
+function run(a: TableBackArgs, key: TableKey | null, isRelayed: boolean, itself: () => void, phone: Phone): void {
   // Enter's confirm is used once, whether it pressed the primary or found the sheet gone.
   if (key?.kind === "confirm") endConfirm();
   const route = routeKey(key, {
-    relayed: relayed(event.nativeEvent),
+    relayed: isRelayed,
     sheetOpen: shortcutSheet.getState().open || stopsAskOpen(),
     pausesOpen: stopsPanel.getState().open,
     revealWaits: revealWaitStore.getState().next != null,
     ...momentOf(a),
   });
   if (route == null) return;
-  if (route.kind === "phone") phone(event);
+  if (route.kind === "phone") itself();
   else if (route.kind === "back") phone({ nativeEvent: { key: "Escape" } });
   else if (route.kind === "help") shortcutSheet.getState().set(true);
   else if (route.kind === "stops") stopsPanel.getState().set(!stopsPanel.getState().open);
@@ -65,6 +84,10 @@ export function useTableBack(a: TableBackArgs): (event: { nativeEvent: KeyInput 
   // The hand's gate (play/canvas/web/hand-keys.ts) reads the table as it is when a key comes, through an effect event, so it registers once.
   const open = useEffectEvent(() => tableOpen(momentOf(a)));
   useEffect(() => registerHandGate(() => open()), []);
+  // A gamepad's buttons run the same route, read as the table is when one comes.
+  const pad = useEffectEvent((key: TableKey) => onPad(a, key, phone));
+  const front = useEffectEvent(() => frontOf(a));
+  useEffect(() => registerPadRoute({ run: (key) => pad(key), front: () => front() }), []);
   // The quest advance screen takes Space for its Continue while its stage asks nothing, so the table's dock under it wears no key labels (dock-slots.ts).
   // A sheet the hand's Enter opened and the player closed another way (Cancel, a click) leaves no confirm for the next Enter.
   const overlay = a.open.overlay;
