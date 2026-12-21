@@ -12,6 +12,7 @@ import { countMatching, pickCandidates } from "./pick.ts";
 import { printedOf } from "../core/printed.ts";
 import type { ScenarioState } from "../core/state.ts";
 import { livingSeats } from "../core/state.ts";
+import { mirrorActiveOf } from "../families/alep-standalone/mirror/active.ts";
 import { activeOf } from "../families/breaking/areas.ts";
 import { lakeTownId, smaugInPlay } from "../families/smaug/cards.ts";
 import { stageNumber } from "../families/caves/progress.ts";
@@ -101,6 +102,8 @@ export function refCard(state: ScenarioState, ref: CardRef, scope: AmountScope):
     // With two active locations (The Ring Goes South stage 4) "the active location" is the one that is not Doors of Durin, which
     // is immune to player card effects and always the first (mec109.stage-4).
     case "activeLocation":
+      // Shared engine: in The Mirror of Galadriel "the active location" is the active location of the player the effect reads (alep-standalone/mirror/active.ts).
+      if (state.mirror) return mirrorActiveOf(state, scope.actor) ?? (state.activeLocation ?? state.secondActiveLocation);
       return state.separate ? activeOf(state, scope.actor) : (state.secondActiveLocation ?? state.activeLocation);
     case "previous":
       return scope.picked?.at(-2) || null;

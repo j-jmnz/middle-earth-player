@@ -27,7 +27,7 @@ export const MIRROR_VERBS = [
   z.strictObject({ verb: z.literal("ShuffleWaveIntoEncounter"), wave, ...when }),
   // "Flip this card over and add it to the staging area" (505020:A:1, 505043:A:1): the source Scenario or Villain objective shows side B and lies in the staging area.
   z.strictObject({ verb: z.literal("FlipIntoStaging"), ...when }),
-  // Retreat X (alep.the-mirror-of-galadriel-retreat): the acting player places X progress on their active location, and what it cannot take on the main quest. X is the final value (0 does nothing). The game holds one shared active location until the per-player ones are built.
+  // Retreat X (alep.the-mirror-of-galadriel-retreat): the acting player places X progress on their active location, and what it cannot take on the main quest. X is the final value (0 does nothing). 
   z.strictObject({ verb: z.literal("Retreat"), amount: positiveAmountSchema, ...when }),
   // Siege of Middle-earth (505019:A:2): the acting player reveals the top card of the current wave deck as if from the encounter deck, and may then engage it if it is an enemy. A card of the deck that is not an enemy stays where it was revealed.
   // `OfferWaveEngage` and `EngageWaveCard` are engine use (`id` the revealed card): the question and its answer.

@@ -300,6 +300,8 @@ export function instructionWords(instruction: Instruction, game: ScenarioState, 
       return instruction.target.kind === "self" ? "discard this card" : "discard it";
     case "PlaceProgressOn":
       return `place ${amountWords(instruction.amount)} progress on ${instruction.target === "eachStagingLocation" ? "each location in the staging area" : instruction.target === "activeLocation" ? "the active location" : "it"}`;
+    case "Retreat":
+      return `retreat ${amountWords(instruction.amount)}`;
     case "ReduceNextCost":
       return `reduce the cost of the next ${nextCardWords(instruction.pick)} you play by ${amountWords(instruction.amount)}`;
     // The costs family's verbs (src/catalog/families/costs.ts).

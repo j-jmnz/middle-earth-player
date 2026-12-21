@@ -182,7 +182,8 @@ function pool(state: ScenarioState, spec: PickSpec, asking: number, ctx: ReduceC
     for (const index of seats) raw.push(...(state.seats[index]?.play ?? []).filter((id) => printedOf(ctx.cards, state.cards[id]?.code ?? "").type === "location"));
   } else if (spec.type === "location") {
     if (!spec.active) raw.push(...stagingFor(state, spec, asking).filter((id) => printedOf(ctx.cards, state.cards[id]?.code ?? "").type === "location"));
-    if (!spec.stagingOnly) raw.push(...activeFor(state, asking, spec.stagingArea === "any"));
+    // Shared engine: in The Mirror of Galadriel a pick reads the active location of the asking player, and every player's with `control: "any"` (alep-standalone/mirror/active.ts).
+    if (!spec.stagingOnly) raw.push(...activeFor(state, asking, spec.stagingArea === "any" || (state.mirror != null && spec.control === "any")));
     // The locations of the Island Map outside the staging area are in play too (families/island/pick.ts).
     if (!spec.stagingOnly && !spec.active) raw.push(...outsideCells(state));
     // A location a player controls lies in his play area and is a location in play: "a location" names it too (06091:B:2, researched reading; families/pelargir/location-control.ts). Only a game that holds a controlled location reads it.

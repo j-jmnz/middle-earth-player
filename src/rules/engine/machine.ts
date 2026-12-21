@@ -35,6 +35,7 @@ import { constantWin, heldStat, NO_COUNTS } from "../interpret/constants.ts";
 import { finishMulliganChoice, finishSetup, mulliganSeat, openMulligan } from "../setup/setup.ts";
 import { attackResumes, discardShadows, resolveAttack, resumeAttack } from "../combat/shadow.ts";
 import { stepWindow, stepWindowResumes } from "./step-window.ts";
+import { mirrorTravelNext } from "../families/alep-standalone/mirror/active.ts";
 import { areaSeats } from "../families/breaking/areas.ts";
 import { flagged, inPlay, livingSeats, reached, updateCard, withMode, type ModeName, type ScenarioState } from "../core/state.ts";
 import { familyRoundStart, runSettle } from "../interpret/family-hooks.ts";
@@ -251,6 +252,10 @@ function automatic(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]
       if (flagged(state, "table", "skipTravel")) return withMode(state, nextAfterTravel(state));
       // The travel opportunity was taken or declined: the window after it (4.2), still in the Travel phase.
       if (reached(state, "traveled")) return stepWindow(state, ctx, "4.2") ?? withMode(state, nextAfterTravel(state));
+      // Shared engine: The Mirror of Galadriel gives each player without an active location an opportunity, in turn order (alep-standalone/mirror/active.ts).
+      const mirrorSeat = mirrorTravelNext(state);
+      if (mirrorSeat === "done") return travelTaken({ ...state, travelDone: livingSeats(state) });
+      if (mirrorSeat != null) return { ...state, travelDone: [...(state.travelDone ?? []), mirrorSeat], window: { kind: "travel" }, activeSeat: mirrorSeat };
       const seat = state.separate ? areaSeats(state).find((index) => !(state.travelDone ?? []).includes(index)) : livingSeats(state)[0];
       if (seat == null) {
         // Stages are separate and every seat has had its opportunity (families/breaking/areas.ts).

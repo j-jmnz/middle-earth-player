@@ -20,6 +20,7 @@ import type { CardInstance, ScenarioState } from "../../core/state.ts";
 import { livingSeats, updateCard, withSeat } from "../../core/state.ts";
 import type { Destination } from "../../core/zones.ts";
 import { moveCard } from "../../core/zones.ts";
+import { mirrorActiveOf } from "../alep-standalone/mirror/active.ts";
 import { siegeArcheryCards, siegeArcheryRecipient } from "../alep-standalone/siege/archery.ts";
 import { siegeActiveOf, siegeAreaHeadOf, siegeAreaOf, siegeActives, siegeAreaSeats, siegeHeadOf, siegeIsolated, siegeMergeView, siegeSharedStaging, siegeStageOf, siegeStageSeat, siegeStagingDest, siegeStagingOf, siegeViewOf, stageHeads } from "../alep-standalone/siege/areas.ts";
 
@@ -199,6 +200,8 @@ export function activeOf(state: ScenarioState, seat: number): string | null {
 // The active locations a seat's effect sees: its own once stages are separate, unless it reads every area (`all`); the shared slots otherwise.
 export function activeFor(state: ScenarioState, seat: number, all = false): string[] {
   if (state.siege && all) return siegeActives(state);
+  // Shared engine: in The Mirror of Galadriel a seat sees its own active location (alep-standalone/mirror/active.ts).
+  if (state.mirror && !all) return [mirrorActiveOf(state, seat)].filter((id): id is string => id != null);
   if (!state.separate || all) return [state.activeLocation, state.secondActiveLocation].filter((id): id is string => id != null);
   const own = activeOf(state, seat);
   return own ? [own] : [];

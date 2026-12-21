@@ -6,7 +6,7 @@ import type { ScenarioState } from "../../../core/state.ts";
 import { updateCard } from "../../../core/state.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { moveCard } from "../../../core/zones.ts";
-import { placeProgressActiveFirst } from "../../pelennor/assault.ts";
+import { retreat } from "./active.ts";
 import type { Focus } from "../../index.ts";
 import { printedOf } from "../../../core/printed.ts";
 import { waveOf } from "./faces.ts";
@@ -44,7 +44,7 @@ export function runMirror(state: ScenarioState, instruction: Instruction, focus:
     case "FlipIntoStaging":
       return focus.sourceId && state.cards[focus.sourceId] ? updateCard(moveCard(state, focus.sourceId, { zone: "staging" }), focus.sourceId, { face: "B", controller: null }) : state;
     case "Retreat":
-      return placeProgressActiveFirst(state, { verb: "PlaceProgressActiveFirst", amount: instruction.amount }, focus, ctx, steps);
+      return retreat(state, instruction, focus, ctx, steps);
     default:
       return null;
   }

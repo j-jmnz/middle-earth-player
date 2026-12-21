@@ -16,6 +16,7 @@ import { moveCard } from "../../core/zones.ts";
 import { exploring } from "../island/map.ts";
 import { redirectProgress } from "../quest/blizzard.ts";
 import { holdPlacement, holdsProgress } from "../long-dark/hold.ts";
+import { mirrorFreeSlot } from "../alep-standalone/mirror/active.ts";
 import { familyTravelSecond } from "../../interpret/family-hooks.ts";
 
 type Cards = ReadonlyMap<string, PrintedCard>;
@@ -23,6 +24,8 @@ export type Slot = "activeLocation" | "secondActiveLocation";
 
 // The slot a location traveled to, or made active by an effect, goes in; null when both are taken (or the one is, with no second). `locationId`: the location traveled to, which a family may let take the second slot (Fisherman's Dock, 50223:A:2).
 export function freeSlot(state: ScenarioState, locationId?: string): Slot | null {
+  // Shared engine: The Mirror of Galadriel gives each player an active location of their own (alep-standalone/mirror/active.ts).
+  if (state.mirror) return mirrorFreeSlot(state);
   if (!state.activeLocation) return "activeLocation";
   if (heldAmount(state, "table", "extraActiveLocation") > 0 && !state.secondActiveLocation) return "secondActiveLocation";
   return locationId != null && familyTravelSecond(state, locationId) ? "secondActiveLocation" : null;

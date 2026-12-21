@@ -4,8 +4,8 @@ import type { Effect } from "../../../catalog/boundary.ts";
 // Rules: alep.the-mirror-of-galadriel-retreat, alep.the-mirror-of-galadriel-formidable, alep.the-mirror-of-galadriel-deserter, alep.faq-the-mirror-of-galadriel-deserter-traits (data/rules/entries.json).
 const WHILE = { until: "whileSourceInPlay" } as const;
 const RING = "505044";
-// The game holds one active location for every player (per-player active locations are not built), so "you have an active location" reads as "a location is active".
-const ACTIVE = { kind: "canPick", pick: { type: "location", control: "any", active: true } } as const;
+// A pick of an active location reads the active location of the player (alep.the-mirror-of-galadriel-active-location), so "you have an active location" is one the player can pick.
+const ACTIVE = { kind: "canPick", pick: { type: "location", control: "you", active: true } } as const;
 const ANY_CHARACTER = { type: "character", control: "any" } as const;
 const FORMIDABLE = (["immuneToPlayerCards", "engagedWithAll", "cannotBeEngaged", "attackableByAny", "cannotLeaveStaging"] as const).map((stat) => ({ verb: "ModifyStat" as const, stat, amount: 1, ...WHILE, target: "host" as const }));
 
