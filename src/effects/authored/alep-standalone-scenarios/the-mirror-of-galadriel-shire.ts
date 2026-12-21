@@ -199,20 +199,21 @@ export const SHIRE_RECORDS: readonly Effect[] = [
     ],
   },
   // 506079 Farthing. A:1 Travel: exhaust all ready attachments you control; if you exhausted at least 3, you may search your deck for an Item attachment and add it to your hand (put it into play instead if it has the Pipe trait), shuffle if searched.
-  // The number of ready attachments is read before they are exhausted: it is the number the effect exhausts.
   {
     id: "506079:travel:1",
     cardCode: "506079",
     lines: ["506079:A:1"],
     timing: "travel",
     instructions: [
+      // X holds the number of ready attachments before they are exhausted: the number the effect exhausts.
+      { verb: "AddToX", amount: { count: READY_ATTACHMENTS } },
+      { verb: "ExhaustEach", pick: READY_ATTACHMENTS },
       {
         verb: "Choose",
         who: "actor",
         options: [
-          { id: "search", requires: { kind: "count", pick: READY_ATTACHMENTS, min: 3 }, instructions: [{ verb: "ExhaustEach", pick: READY_ATTACHMENTS }, ...ITEM_SEARCH] },
-          { id: "decline", requires: { kind: "count", pick: READY_ATTACHMENTS, min: 3 }, instructions: [{ verb: "ExhaustEach", pick: READY_ATTACHMENTS }] },
-          { id: "fewer", requires: { kind: "count", pick: READY_ATTACHMENTS, max: 2 }, instructions: [{ verb: "ExhaustEach", pick: READY_ATTACHMENTS }] },
+          { id: "search", requires: { kind: "x", min: 3 }, instructions: ITEM_SEARCH },
+          { id: "decline", requires: { kind: "x", min: 3 }, instructions: [] },
         ],
       },
     ],
