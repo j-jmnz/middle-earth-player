@@ -84,3 +84,11 @@ export function markSubject(state: ScenarioState, focus: Focus): ScenarioState {
   const subject = refCard(state, "subject", frameScope(state, focus.seat, focus.sourceId));
   return subject && focus.sourceId && state.cards[subject] ? addModifier(state, subject, focus.sourceId, "fellBackUsed", 1, "endOfPhase") : state;
 }
+
+/** KeepEngagedWith: the last picked enemy lies in the staging area; until the end of the round it cannot be engaged and is considered engaged with the acting player (506073:A:1). */
+export function keepEngagedWith(state: ScenarioState, focus: Focus): ScenarioState {
+  const id = lastPicked(state);
+  const enemy = state.cards[id];
+  if (!enemy || enemy.zone !== "staging" || !focus.sourceId) return state;
+  return addModifier(addModifier(state, id, focus.sourceId, "cannotBeEngaged", 1, "endOfRound"), id, focus.sourceId, "engagedWithSeat", focus.seat + 1, "endOfRound");
+}

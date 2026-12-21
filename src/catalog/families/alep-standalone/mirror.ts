@@ -56,6 +56,8 @@ export const MIRROR_VERBS = [
   // `DiscardAttachment` (`id`) is engine use: the discard option of one of those choices.
   z.strictObject({ verb: z.literal("DiscardOrRetreat"), of: z.enum(["mostAttachments", "defender"]), amount: z.number().int().positive(), ...when }),
   z.strictObject({ verb: z.literal("DiscardAttachment"), id: z.string().min(1), ...when }),
+  // "Until the end of the round, that enemy does not make engagement checks, but will attack you from the staging area during the combat phase as if it was engaged with you" (506073:A:1): the last picked enemy, now in the staging area, cannot be engaged and is considered engaged with the acting player until the end of the round.
+  z.strictObject({ verb: z.literal("KeepEngagedWith"), ...when }),
   // "Chooses the most common printed Trait among characters they control. That player discards half (rounded up) of the characters they control with the chosen printed Trait. Deserter characters must be discarded first" (505061:A:2).
   z.strictObject({ verb: z.literal("DiscardCommonTrait"), ...when }),
   // "Only 1 copy of Fall Back! can trigger per explored location" (505054:A:2): the card the event is about (the explored location, out of play by now) is marked until the end of the phase; the condition `mirror` `subjectMarked` reads the mark.
@@ -71,5 +73,6 @@ export const MIRROR_TRIGGERS = ["giveMeTheRing", "ringAttached", "resourcesPlace
 // `retreatForOrcTime` and `retreatForHaradProgress`: held by Zaca and The Southron Champion, in play or in the victory display: an Orc card's removal of a time counter, or a Harad enemy's removal of progress from the main quest, is a Retreat instead (505025:B:2, 505027:B:1). `mustEngageWave`: the active location of the player makes them engage the enemy Siege reveals, if able (505045:A:1).
 // `mustEngageWave`, on an active location: its player engages the enemy Siege of Middle-earth makes them reveal, if able (505045:A:1).
 // `treacheryNote`, on a treachery for the rest of the phase: the effect met its own condition while it resolved (506085:A:1 a player raised their threat by 3 or more, 506086:A:1 a resource was moved), so "if none did" gains surge.
+// `engagedWithSeat`, on a staging enemy: it is considered engaged with the player of that seat (the amount is the seat number plus 1), so it attacks them from the staging area in the combat phase (506073:A:1; core/engaged.ts).
 // `easyMode`, on the table: the Easy Mode objective is attached to Siege of Middle-earth (506068:A:2).
-export const MIRROR_FLAGS = ["staysInStaging", "shadowCap3", "retreatForOrcTime", "retreatForHaradProgress", "mustEngageWave", "fellBackUsed", "easyMode", "treacheryNote"] as const;
+export const MIRROR_FLAGS = ["staysInStaging", "shadowCap3", "retreatForOrcTime", "retreatForHaradProgress", "mustEngageWave", "fellBackUsed", "easyMode", "treacheryNote", "engagedWithSeat"] as const;

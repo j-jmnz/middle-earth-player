@@ -9,6 +9,7 @@ import type { ScenarioState } from "../../../rules/core/state.ts";
 import { attachBlocked } from "../../../rules/interpret/restrictions.ts";
 import { printedOf } from "../../../rules/core/printed.ts";
 import { flagged } from "../../../rules/core/state.ts";
+import { consideredEngagedSeats } from "../../../rules/core/engaged.ts";
 import { finish, idOf, idsOf, resolveRecords, run, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
 
 const made = () => tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", staging: ["505045", "505046", "505054", "505054"], deck: ["505047", "505048", "505049"] });
@@ -144,5 +145,16 @@ describe("506091:A:2 searches for the highest Attack", () => {
     expect(after.state.cards[idOf(after.state, "505028")]?.zone).toBe("staging");
     expect(after.state.cards[idOf(after.state, "f0")]?.zone).toBe("encounterDeck");
     expect(after.state.cards[idOf(after.state, "f3")]?.zone).toBe("encounterDeck");
+  });
+});
+
+describe("506073:A:1 Oatbarton Gate", () => {
+  it("returns the engaged enemy to the staging area, where it cannot be engaged but is considered engaged with the traveler", () => {
+    const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Travel", engaged: ["f0"] });
+    const after = resolveRecords(table.state, table.ctx, "506073", "travel");
+    const enemy = idOf(after.state, "f0");
+    expect(after.state.cards[enemy]?.zone).toBe("staging");
+    expect(flagged(after.state, enemy, "cannotBeEngaged")).toBe(true);
+    expect(consideredEngagedSeats(after.state, enemy, [0])).toEqual([0]);
   });
 });

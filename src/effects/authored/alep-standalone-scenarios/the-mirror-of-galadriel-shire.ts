@@ -97,7 +97,10 @@ export const SHIRE_RECORDS: readonly Effect[] = [
   { id: "506071:forced:1", cardCode: "506071", lines: ["506071:B:1"], timing: "forced", trigger: "threatRaised", instructions: [retreat(2)] },
   { id: "506071:forced:2", cardCode: "506071", lines: ["506071:B:1"], timing: "forced", trigger: "hostLeftPlay", instructions: [{ verb: "RemoveSourceFromGame" }] },
 
-  // 506073 Oatbarton Gate. A:2 Shadow: Place 1 Threat token on The Ring Stays in the Shire (3 tokens if you do not have an active location). A:1 Travel stays open.
+  // 506073 Oatbarton Gate. A:1 Travel: return an enemy engaged with you to the staging area; until the end of the round it makes no engagement checks and is considered engaged with you, so it attacks you from the staging area (the cost needs an engaged enemy: no travel without one).
+  { id: "506073:constant:1", cardCode: "506073", lines: ["506073:A:1"], timing: "constant", condition: { kind: "not", condition: { kind: "canPick", pick: { type: "enemy", control: "any", engaged: "you" } } }, instructions: [{ verb: "Restrict", what: "travel" }] },
+  { id: "506073:travel:1", cardCode: "506073", lines: ["506073:A:1"], timing: "travel", instructions: [{ verb: "Pick", pick: { type: "enemy", control: "any", engaged: "you" } }, { verb: "ReturnToStaging", target: { kind: "picked" } }, { verb: "KeepEngagedWith" }] },
+  // A:2 Shadow: Place 1 Threat token on The Ring Stays in the Shire (3 tokens if you do not have an active location). 
   {
     id: "506073:shadow:1",
     cardCode: "506073",
