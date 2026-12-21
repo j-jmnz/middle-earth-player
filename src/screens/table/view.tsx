@@ -7,7 +7,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { useWindowDimensions, View, type LayoutChangeEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useStore } from "zustand";
-import { ParentWidth } from "../../ui/control-slot";
+import { ParentWidth } from "../../ui/use-size-class";
 
 import { createBeats } from "../../play/store/beat-store";
 import { useCanvasReads } from "./use-canvas-reads";
@@ -296,7 +296,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
 
   return (
     // Bleed: the view below insets itself (barTop), so the top inset is not added twice (user report, 2026-10-30).
-    // The table's columns set its controls' widths (ParentWidth, control-slot.tsx).
+    // The table's columns set its controls' widths (ParentWidth, use-size-class.ts).
     <ParentWidth><Screen testID="table" scene="table" bleed onKeyDown={onKeyDown}>
       {/* Never flattened: with "auto" alone this view is layout-only and the renderer drops it, so the menu or a popover turning
           it to "no-hide-descendants" would add a native view and move the canvas into it, and the canvas would flash. */}

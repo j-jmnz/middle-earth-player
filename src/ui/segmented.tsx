@@ -4,7 +4,6 @@
 import { useContext, useState, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
-import { ControlSlotContext } from "./control-slot.tsx";
 import { useFocusRing } from "./focus-ring.ts";
 import { GameIcon } from "./game-icon.tsx";
 import { playSound } from "./sound/sound.ts";
@@ -12,7 +11,7 @@ import type { IconName } from "./icon-map.ts";
 import { segmentRestSurface, segmentSurface, sunkSurface } from "./surfaces.ts";
 import { ACTION_GROUP, fillsWidth } from "./size-class.ts";
 import { touchSlop, useUiScale } from "./ui-scale.ts";
-import { useSizeClass } from "./use-size-class.ts";
+import { ControlSlotContext, useSizeClass } from "./use-size-class.ts";
 import { useTableTokens } from "./use-table-tokens.ts";
 import { Text } from "./text.tsx";
 
@@ -39,7 +38,7 @@ export function Segmented<T extends string>({
   // The group's name to a screen reader ("Theme"); the rows that hold a title pass it.
   accessibilityLabel?: string;
   // Fill the width, each word an equal share (Easy / Normal on the briefing). Outside compact only where the parent sets the width
-  // (control-slot.tsx); else the track is as wide as its options, at most ACTION_GROUP.
+  // (use-size-class.ts); else the track is as wide as its options, at most ACTION_GROUP.
   stretch?: boolean;
   // A 36 pt track in label type: a view switch beside a count.
   compact?: boolean;

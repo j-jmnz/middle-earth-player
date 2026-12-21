@@ -3,9 +3,8 @@
 import { View } from "react-native";
 import type { ReactNode } from "react";
 
-import { ParentWidth } from "../../ui/control-slot";
 import { ACTION_GROUP } from "../../ui/size-class";
-import { useSizeClass } from "../../ui/use-size-class";
+import { ParentWidth, useSizeClass } from "../../ui/use-size-class";
 
 // The button gives up this much of its cap before the lines go under it, and the lines are never narrower than NOTES_MIN.
 const BUTTON_BASIS = 320;

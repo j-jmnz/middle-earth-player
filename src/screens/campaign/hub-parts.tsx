@@ -3,13 +3,12 @@
 import { Children, type ReactNode } from "react";
 import { Pressable, StyleSheet, View, type LayoutChangeEvent } from "react-native";
 
-import { ParentWidth } from "../../ui/control-slot";
 import { dropShadowOf, lapShadowOf, rowSurface, tileSurface } from "../../ui/surfaces";
 import { withAlphaHex } from "../../ui/tokens";
 import { useTheme } from "../../ui/theme";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { useUiScale } from "../../ui/ui-scale";
-import { useSizeClass } from "../../ui/use-size-class";
+import { ParentWidth, useSizeClass } from "../../ui/use-size-class";
 import { columnsFor } from "../../ui/size-class";
 import { useWords } from "../../ui/words";
 import { withSound } from "../../ui/sound/sound";

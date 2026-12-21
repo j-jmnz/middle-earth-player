@@ -1,9 +1,11 @@
 // The size class of the window, live (docs/design-system.md, Standard 8 and Tablets). The math is size-class.ts; this reads the window
 // and the UI scale. Read it once per screen and branch on `size`, never on the device.
-import { useEffect, useState } from "react";
+// Also where a control stands (docs/design-system.md, Tablets): outside compact a button or a filling Segmented is as wide as its words,
+// unless a parent that sets its width (an action bar, a primary plate, the briefing's bar, the table) says to fill it.
+import { createContext, createElement, useEffect, useState, type ReactNode } from "react";
 import { Dimensions, useWindowDimensions, type ScaledSize } from "react-native";
 
-import { isLargeWindow, isShortWindow, isTabletScreen, showsRail, sizeClass, type SizeClass } from "./size-class.ts";
+import { isLargeWindow, isShortWindow, isTabletScreen, showsRail, sizeClass, type ControlSlot, type SizeClass } from "./size-class.ts";
 import { useUiScale } from "./ui-scale.ts";
 
 export type SizeInfo = { size: SizeClass; width: number; height: number; s: number; rail: boolean; large: boolean; short: boolean };
@@ -27,4 +29,11 @@ export function useIsTablet(): boolean {
     return () => subscription.remove();
   }, []);
   return tablet;
+}
+
+export const ControlSlotContext = createContext<ControlSlot>("page");
+
+/** Everything inside keeps the width its parent gives it, at every window size. */
+export function ParentWidth({ children }: { children: ReactNode }) {
+  return createElement(ControlSlotContext.Provider, { value: "parent" }, children);
 }

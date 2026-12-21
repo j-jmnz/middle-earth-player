@@ -8,7 +8,6 @@
 import { Pressable, useWindowDimensions, View, type ViewStyle } from "react-native";
 import { useContext, type ComponentRef, type ReactNode, type Ref } from "react";
 
-import { ControlSlotContext } from "./control-slot.tsx";
 import { useFocusRing } from "./focus-ring.ts";
 import { GameIcon } from "./game-icon.tsx";
 import type { IconName } from "./icon-map.ts";
@@ -18,7 +17,7 @@ import { accentPlate, DISABLED_OPACITY, glassSurface, phaseSurface, PRESSED_FILT
 import { withAlphaHex } from "./tokens.ts";
 import { capLines, touch, touchSlop, useUiScale } from "./ui-scale.ts";
 import { ACTION_GROUP, BUTTON_MIN, fillsWidth } from "./size-class.ts";
-import { useSizeClass } from "./use-size-class.ts";
+import { ControlSlotContext, useSizeClass } from "./use-size-class.ts";
 import { useTableTokens } from "./use-table-tokens.ts";
 import { useWords } from "./words/index.ts";
 import { Text } from "./text.tsx";
@@ -26,7 +25,7 @@ import { withSound } from "./sound/sound.ts";
 import type { SoundSlot } from "./sound/slots.ts";
 
 // Outside compact a button in a column is as wide as its words, at most ACTION_GROUP, at the start of a page and centred in a sheet
-// (control-slot.tsx). The outer row takes whatever width the parent gives, so the parent's layout does not change. `floored` gives it
+// (use-size-class.ts). The outer row takes whatever width the parent gives, so the parent's layout does not change. `floored` gives it
 // BUTTON_MIN: the primary has it; a secondary often stands in a row (a toolbar, a field's button) and keeps its words' width.
 function ButtonFrame({ fill, floored = false, children }: { fill: boolean; floored?: boolean; children: ReactNode }) {
   const { size, s } = useSizeClass();

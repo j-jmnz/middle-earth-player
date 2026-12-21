@@ -3,14 +3,13 @@
 import { useContext } from "react";
 import { Pressable, View } from "react-native";
 
-import { ControlSlotContext } from "../../ui/control-slot";
 import { GameIcon } from "../../ui/game-icon";
 import { fillsWidth } from "../../ui/size-class";
 import { withSound } from "../../ui/sound/sound";
 import { Text } from "../../ui/text";
 import { withAlphaHex } from "../../ui/tokens";
 import { useUiScale } from "../../ui/ui-scale";
-import { useSizeClass } from "../../ui/use-size-class";
+import { ControlSlotContext, useSizeClass } from "../../ui/use-size-class";
 import { useWords } from "../../ui/words";
 import { SecondaryButton, SphereMark, markedSphere } from "../kit/chrome";
 import { usePalette } from "../kit/palette-hook";
