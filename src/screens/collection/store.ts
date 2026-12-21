@@ -35,7 +35,10 @@ type CollectionState = {
   // The publisher of each fan-made pack the catalog holds (`bind` sets it), and the publishers with a set on in the active collection: the same Set until it changes.
   packPublishers: ReadonlyMap<string, string>;
   publishersOn: ReadonlySet<string>;
+  // The collections the progressions compute (collectionOf answers them): set by whoever reads the progressions, never saved.
+  computed: readonly SavedCollection[];
   hydrate: (saved: Collections) => void;
+  setComputed: (computed: readonly SavedCollection[]) => void;
   setPackPublishers: (publishers: ReadonlyMap<string, string>) => void;
   switchFanMade: (packs: readonly string[], on: boolean) => void;
   switchPacks: (packs: readonly string[], owned: boolean) => void;
@@ -62,13 +65,15 @@ export const collectionStore = createStore<CollectionState>()((set, get) => {
     const { packPublishers, publishersOn } = get();
     return { collections: next.collections, active: next.active, publishersOn: publishersOf(active.fanMadeOn, packPublishers, publishersOn) };
   }
-  const now = (): Collections => ({ active: get().active, collections: get().collections });
+  const now = (): Collections => ({ active: get().active, collections: get().collections, computed: get().computed });
   const first = parseCollections(null);
   return {
     collections: first.collections,
     active: first.active,
     packPublishers: new Map(),
     publishersOn: NO_PUBLISHERS,
+    computed: [],
+    setComputed: (computed) => set({ computed }),
     hydrate: (saved) => set(apply(saved)),
     setPackPublishers: (packPublishers) => set({ packPublishers, publishersOn: publishersOf(collectionOf(get(), null).fanMadeOn, packPublishers, get().publishersOn) }),
     switchFanMade: (packs, on) => set(apply(changeActive(now(), (item) => ({ ...item, fanMadeOn: switchFanMade(item.fanMadeOn, packs, on) })))),

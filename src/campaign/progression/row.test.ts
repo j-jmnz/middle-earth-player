@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+
+import { addProgression, nextProgressionName, parseProgressions, progressionOf, progressionsRow, removeProgression, renameProgression, skipStep, PROGRESSION_NAME_MAX } from "./row.ts";
+import { PATH, progression } from "./test-kit.ts";
+
+describe("the saved row", () => {
+  it("is no progression when there is no row or it does not read", () => {
+    expect(parseProgressions(null)).toEqual([]);
+    expect(parseProgressions({ progressions: "x" })).toEqual([]);
+    expect(parseProgressions({ nope: 1 })).toEqual([]);
+  });
+
+  it("reads back what it wrote, a duplicate id once and a blank name as Progression", () => {
+    const list = [progression({ id: "a", name: "First" }), progression({ id: "b", name: "Second", skipped: ["o"], sagas: true, start: "b" })];
+    expect(parseProgressions(progressionsRow(list))).toEqual(list);
+    const read = parseProgressions({ progressions: [{ ...list[0], name: "  " }, { ...list[0], name: "Again" }] });
+    expect(read).toHaveLength(1);
+    expect(read[0]?.name).toBe("Progression");
+  });
+
+  it("cuts a long name", () => {
+    const [one] = parseProgressions({ progressions: [{ ...progression(), name: "x".repeat(100) }] });
+    expect(one?.name).toHaveLength(PROGRESSION_NAME_MAX);
+  });
+});
+
+describe("the changes a screen makes", () => {
+  it("names the first Progression and the next Progression 2, the first name not in use", () => {
+    expect(nextProgressionName([])).toBe("Progression");
+    const one = addProgression([], { id: "a", path: PATH, sagas: false, deckList: "l1" });
+    expect(one[0]?.name).toBe("Progression");
+    const two = addProgression(one, { id: "b", path: PATH, sagas: true, deckList: "l2" });
+    expect(two[1]?.name).toBe("Progression 2");
+    expect(removeProgression(two, "a").length).toBe(1);
+    expect(nextProgressionName(removeProgression(two, "a"))).toBe("Progression");
+  });
+
+  it("starts at the first step, or at a step of the path, and keeps the choices", () => {
+    expect(addProgression([], { id: "a", path: PATH, sagas: true, deckList: "l" })[0]).toEqual({ id: "a", name: "Progression", path: "test", sagas: true, start: "a", skipped: [], deckList: "l" });
+    expect(addProgression([], { id: "a", path: PATH, sagas: false, start: "c", deckList: "l" })[0]?.start).toBe("c");
+    expect(addProgression([], { id: "a", path: PATH, sagas: false, start: "nowhere", deckList: "l" })[0]?.start).toBe("a");
+  });
+
+  it("leaves the list as it was for an id already in use", () => {
+    const list = addProgression([], { id: "a", path: PATH, sagas: false, deckList: "l" });
+    expect(addProgression(list, { id: "a", path: PATH, sagas: false, deckList: "l" })).toBe(list);
+  });
+
+  it("renames, trimmed, and leaves the list as it was for a blank name or an unknown id", () => {
+    const list = [progression({ id: "a" })];
+    expect(renameProgression(list, "a", "  My   run ")[0]?.name).toBe("My run");
+    expect(renameProgression(list, "a", "   ")).toBe(list);
+    expect(renameProgression(list, "zzz", "x")).toBe(list);
+  });
+
+  it("deletes one progression and leaves the others", () => {
+    const list = [progression({ id: "a" }), progression({ id: "b" })];
+    expect(removeProgression(list, "a").map((item) => item.id)).toEqual(["b"]);
+    expect(removeProgression(list, "zzz")).toBe(list);
+    expect(progressionOf(list, "b")?.id).toBe("b");
+  });
+
+  it("skips an optional step and brings it back, and refuses any other step", () => {
+    const list = [progression({ id: "a" })];
+    const skipped = skipStep(list, PATH, "a", "o", true);
+    expect(skipped[0]?.skipped).toEqual(["o"]);
+    expect(skipStep(skipped, PATH, "a", "o", true)).toBe(skipped);
+    expect(skipStep(skipped, PATH, "a", "o", false)[0]?.skipped).toEqual([]);
+    expect(skipStep(list, PATH, "a", "b", true)).toBe(list);
+    expect(skipStep(list, PATH, "a", "nowhere", true)).toBe(list);
+    expect(skipStep(list, PATH, "zzz", "o", true)).toBe(list);
+  });
+
+  it("cannot skip a step before the progression's start", () => {
+    const list = [progression({ id: "a", start: "c" })];
+    expect(skipStep(list, PATH, "a", "o", true)).toBe(list);
+  });
+
+  it("never changes the list it was given", () => {
+    const list = Object.freeze([progression({ id: "a" })]);
+    expect(() => skipStep(list, PATH, "a", "o", true)).not.toThrow();
+    expect(list[0]?.skipped).toEqual([]);
+  });
+});

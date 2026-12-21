@@ -65,3 +65,30 @@ describe("readRunSetup", () => {
     expect(readRunSetup({ ...setup, extra: 1 })).toBeNull();
   });
 });
+
+describe("the progression tag", () => {
+  const seats = [{ deckId: null, prebuilt: false, packs: [["Core"]] }];
+  const base = { difficulty: "Normal", modeCard: null, seats };
+
+  it("is optional: a setup stored before progressions reads as it did, and one with a tag reads back", () => {
+    expect(readRunSetup(base)).toEqual(base);
+    const tagged = { ...base, progression: { id: "p1", step: "core-set" } };
+    expect(readRunSetup(tagged)).toEqual(tagged);
+  });
+
+  it("does not read a tag with an empty id or an extra field", () => {
+    expect(readRunSetup({ ...base, progression: { id: "", step: "x" } })).toBeNull();
+    expect(readRunSetup({ ...base, progression: { id: "p", step: "x", more: 1 } })).toBeNull();
+  });
+
+  it("is written by setupOf for a game dealt from a progression, with the packs of every card it brought, and not otherwise", () => {
+    const packs = new Map<string, readonly string[]>([["hero", ["Core"]], ["card", ["Core"]], ["loot", ["HfG"]]]);
+    const seat = { deckId: null, heroes: ["hero"], deck: ["card"], brought: ["hero", "card", "loot"] };
+    const tagged = setupOf({ difficulty: "Normal", seats: [seat], known: null, packs, progression: { id: "p1", step: "s" } });
+    expect(tagged.progression).toEqual({ id: "p1", step: "s" });
+    expect(tagged.seats[0]?.packs).toEqual([["Core"], ["HfG"]]);
+    const plain = setupOf({ difficulty: "Normal", seats: [{ deckId: null, heroes: ["hero"], deck: ["card"] }], known: null, packs });
+    expect("progression" in plain).toBe(false);
+    expect(plain.seats[0]?.packs).toEqual([["Core"]]);
+  });
+});

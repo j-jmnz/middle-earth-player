@@ -286,7 +286,7 @@ A standalone game is one deal of one scenario, outside any campaign (`src/campai
 
 ### Progression
 
-A progression is how many players play the card game: every quest in the order it was released, with a deck built only from the player cards released up to that quest Built: the path data (`data/progression.json`). Not built: the saved progression, the gate, the judge and the screens.
+A progression is how many players play the card game: every quest in the order it was released, with a deck built only from the player cards released up to that quest. Built: the path data (`data/progression.json`), the saved progression, the gate and the judge (`src/campaign/progression/`). Not built: the screens.
 
 - **The pool and the gate** (user decision, 2026-12-21). A game dealt from a progression refuses a deck that holds a hero or a card outside the step's pool, and the deck editor adds no such card to a deck of the progression's list. This is the one exception to the full player pool (Decisions) and to the rule that owning a card is never required (Deckbuilding).
 - **The lock** (user decision, 2026-12-21). A quest is locked until the quest before it is won. The order is one line of quests: the steps in release order, and inside a box its quests in their printed order. The progression deals only the first quest that is not won, and a quest already won, which the player can play again.

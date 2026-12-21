@@ -4,6 +4,7 @@
 import { eq } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
+import { broughtCodes } from "../../campaign/progression/deal";
 import { setupOf, type RunSetup } from "../../campaign/run-facts/run-setup";
 import { campaignRunId, dealtHeroes, runOf, standaloneRunId, type RunRecord } from "../../campaign/runs";
 import type { Save } from "../../campaign/save";
@@ -25,6 +26,17 @@ type UserDb<TRun> = BaseSQLiteDatabase<"sync", TRun>;
 // How the game was dealt, from the loadout it kept (null when the game has none: a loadout that no longer reads).
 export function setupOfLoadout(loadout: Pick<NonNullable<Save["loadout"]>, "difficulty" | "seats" | "modeCard"> | null, world: World, own?: 0 | 1): RunSetup | null {
   return loadout ? setupOf({ difficulty: loadout.difficulty, modeCard: loadout.modeCard, seats: loadout.seats, known: knownDecks(), packs: world.packs, own }) : null;
+}
+
+/**
+ * How a standalone game was dealt. A game dealt from a progression keeps its tag, and the packs of every card it brought (heroes, deck, loot, cards set
+ * aside), which the judge holds to the pool again (src/campaign/progression/judge.ts); any other game is set up as `setupOfLoadout` says.
+ */
+export function setupOfStandalone(game: Pick<StandaloneGame, "loadout" | "seatCount">, world: World): RunSetup | null {
+  const { loadout } = game;
+  if (!loadout?.progression) return setupOfLoadout(loadout, world);
+  const brought = broughtCodes({ world, seatCount: game.seatCount, seats: loadout.seats, ringBearer: loadout.ringBearer });
+  return setupOf({ difficulty: loadout.difficulty, seats: loadout.seats.map((seat, index) => ({ ...seat, brought: brought[index] ?? [] })), known: knownDecks(), packs: world.packs, progression: loadout.progression });
 }
 
 /** The id of the run of a save's open scenario (`state.scenarioId` is its scenario), or null with none open: the one place it is built, so a write and a take-back name the same run. */
@@ -130,7 +142,7 @@ export function standaloneRunOf<TRun>(user: UserDb<TRun>, game: StandaloneGame, 
     activeMs,
     engineVersion: ENGINE_VERSION,
     rebased,
-    setup: setupOfLoadout(game.loadout, world),
+    setup: setupOfStandalone(game, world),
     play: factsOfRun(standaloneRunId(game.id)),
   });
 }

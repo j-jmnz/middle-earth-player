@@ -19,6 +19,7 @@ import { comingSoonProblems, difficultyProblems, loadoutProblems, needsRingBeare
 import type { LoadoutSeat } from "./loadout.ts";
 import type { Checkpoint } from "./checkpoint.ts";
 import { beginActive, type ActiveScenario, type ReplayObserver } from "./replay.ts";
+import { poolProblems, type PacksOf } from "./progression/pool.ts";
 import { dealtLoadoutSchema, parseActive } from "./save.ts";
 import type { GameReport } from "./report.ts";
 import { completedRounds, scoreOf, type ScenarioScore } from "./score.ts";
@@ -28,7 +29,9 @@ import { dealtCodes, worldHash, type World } from "./world.ts";
 
 // What the standalone briefing chose: the scenario, the difficulty, each seat's deck as it was dealt (so editing a deck
 // later does not move a game in progress) and the Ring-bearer slot. Play again picks the same decks by id, as they are now.
-export type StandaloneLoadout = z.infer<typeof dealtLoadoutSchema>;
+// `progression` is set on a game dealt from a progression (docs/brief.md, Progression): the progression and the step whose pool held the decks. It is the run's tag.
+const standaloneLoadoutSchema = dealtLoadoutSchema.extend({ progression: z.strictObject({ id: z.string().min(1), step: z.string().min(1) }).optional() });
+export type StandaloneLoadout = z.infer<typeof standaloneLoadoutSchema>;
 
 // How a finished game ended. A win carries its score (lower is better); a loss carries the engine's reason. `report` is the game's
 // details (report.ts), written when the outcome is left: the open game is dropped then, so History reopens the game with them. A game
@@ -86,7 +89,7 @@ export function isOpenStatus(status: StandaloneStatus): boolean {
 }
 
 export function parseStandaloneLoadout(value: unknown): StandaloneLoadout | null {
-  const parsed = dealtLoadoutSchema.safeParse(value);
+  const parsed = standaloneLoadoutSchema.safeParse(value);
   return parsed.success ? parsed.data : null;
 }
 
@@ -110,7 +113,9 @@ export function parseStandaloneActive(value: unknown): ActiveScenario | null {
   }
 }
 
-export type StandaloneInput = LoadoutInput & { difficulty: StandaloneLoadout["difficulty"] };
+// `pool`: the packs of a progression's step. With it the briefing refuses a deck that brings a card no pack of the pool prints (src/campaign/progression/pool.ts);
+// without it the deal is as it always was. A game that is resumed or restarted is not held to a pool again: its decks were checked when it was dealt.
+export type StandaloneInput = LoadoutInput & { difficulty: StandaloneLoadout["difficulty"]; pool?: ReadonlySet<string> | undefined };
 
 export type StandaloneBriefing = { problems: Problem[]; needsRingBearer: boolean; dealable: boolean };
 
@@ -118,7 +123,10 @@ export type StandaloneBriefing = { problems: Problem[]; needsRingBearer: boolean
 function plan(input: StandaloneInput): { briefing: StandaloneBriefing; seats: LoadoutSeat[] } {
   const needsRingBearer = needsRingBearerSlot(input.world, input.seats[0]);
   const { problems, loadout } = loadoutProblems(input, []);
-  const all = [...comingSoonProblems(input.world), ...difficultyProblems(input.world, input.difficulty), ...problems];
+  const { world } = input;
+  const packsOf: PacksOf = (code) => world.packs?.get(code);
+  const gate = input.pool ? poolProblems(loadout, input.pool, packsOf, (code) => world.cards.get(code)?.name ?? code) : [];
+  const all = [...comingSoonProblems(input.world), ...difficultyProblems(input.world, input.difficulty), ...problems, ...gate];
   return { briefing: { problems: all, needsRingBearer, dealable: all.length === 0 }, seats: loadout };
 }
 
@@ -148,8 +156,10 @@ export function standaloneStart(world: World, seatCount: 1 | 2, loadout: Standal
 export type StandaloneDeal = { ok: true; game: StandaloneGame } | { ok: false; briefing: StandaloneBriefing };
 
 // Deals a new standalone game with its own id. `startedAt` is when it was dealt, which a run reads as its start. The caller writes it.
-export function dealStandalone(id: string, world: World, seatCount: 1 | 2, loadout: StandaloneLoadout, seed: number, startedAt?: number): StandaloneDeal {
-  const { briefing, seats } = plan(inputOf(world, seatCount, loadout));
+// A loadout with a `progression` tag is dealt only with the `pool` of its step: without one every card is outside it, so the deal is refused.
+export function dealStandalone(id: string, world: World, seatCount: 1 | 2, loadout: StandaloneLoadout, seed: number, startedAt?: number, pool?: ReadonlySet<string>): StandaloneDeal {
+  const gate = pool ?? (loadout.progression ? new Set<string>() : undefined);
+  const { briefing, seats } = plan({ ...inputOf(world, seatCount, loadout), pool: gate });
   if (!briefing.dealable) return { ok: false, briefing };
   const start = startOf(world, seatCount, loadout, seats, seed);
   return { ok: true, game: { id, campaignId: world.campaign.id, scenarioId: loadout.scenarioId, seatCount, loadout, active: beginActive(start, worldHash(world, dealtCodes(loadout)), startedAt), result: null } };

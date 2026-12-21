@@ -15,7 +15,10 @@ import { MODE_CARDS, type ModeCard } from "../xp.ts";
 export type SeatSetup = { deckId: string | null; prebuilt: boolean | null; packs: string[][] | null };
 
 // - `own`: the seat this device played, set on an online table's run (two players, one seat each); absent when the player played every seat. A feat that reads a deck or the heroes a player chose reads that seat only (docs/architecture.md, Run facts).
-export type RunSetup = { difficulty: Difficulty; modeCard: ModeCard | null; seats: SeatSetup[]; own?: 0 | 1 };
+// - `progression`: the progression the game was dealt from and the step whose pool held its decks (src/campaign/progression); absent on every other game, and on a run written before it.
+//   For such a run `packs` covers every card the game brought: the heroes, the deck, the loot and the cards set aside from the side deck.
+export type ProgressionTag = { id: string; step: string };
+export type RunSetup = { difficulty: Difficulty; modeCard: ModeCard | null; seats: SeatSetup[]; own?: 0 | 1; progression?: ProgressionTag };
 
 /** What a run's `setup` column must read as (`readRunSetup`). */
 export const runSetupSchema = z.strictObject({
@@ -23,6 +26,7 @@ export const runSetupSchema = z.strictObject({
   modeCard: z.enum(MODE_CARDS).nullable(),
   seats: z.array(z.strictObject({ deckId: z.string().nullable(), prebuilt: z.boolean().nullable(), packs: z.array(z.array(z.string())).nullable() })),
   own: z.union([z.literal(0), z.literal(1)]).optional(),
+  progression: z.strictObject({ id: z.string().min(1), step: z.string().min(1) }).optional(),
 });
 
 /** The setup a run's `setup` column holds, or null for none or for one that does not read. */
@@ -42,7 +46,8 @@ export function ownSeats<T>(seats: readonly T[], setup: Pick<RunSetup, "own"> | 
 export type KnownDeck = { heroes: readonly string[]; cards: readonly { code: string; count: number }[] };
 
 /** What the deal kept of one seat. */
-export type DealtSeat = { deckId: string | null; heroes: readonly string[]; deck: readonly string[] };
+// `brought`, set for a game dealt from a progression: every code the game brought (heroes, deck, loot and the side deck's cards set aside), whose packs the run keeps in place of the heroes' and the deck's.
+export type DealtSeat = { deckId: string | null; heroes: readonly string[]; deck: readonly string[]; brought?: readonly string[] };
 
 const sorted = (codes: Iterable<string>): string[] => [...codes].sort();
 
@@ -78,6 +83,8 @@ export type SetupInput = {
   packs?: ReadonlyMap<string, readonly string[]> | undefined;
   /** The seat this device played, on an online table. */
   own?: 0 | 1 | undefined;
+  /** The progression the game was dealt from (docs/brief.md, Progression); absent on every other game. */
+  progression?: ProgressionTag | undefined;
 };
 
 /** The setup facts of a deal. */
@@ -86,6 +93,7 @@ export function setupOf(input: SetupInput): RunSetup {
     difficulty: input.difficulty,
     modeCard: input.modeCard ?? null,
     ...(input.own === undefined ? {} : { own: input.own }),
-    seats: input.seats.map((seat) => ({ deckId: seat.deckId, prebuilt: input.known == null ? null : unchangedPrebuilt(seat, input.known), packs: packSetsOf([...seat.heroes, ...seat.deck], input.packs) })),
+    ...(input.progression === undefined ? {} : { progression: { id: input.progression.id, step: input.progression.step } }),
+    seats: input.seats.map((seat) => ({ deckId: seat.deckId, prebuilt: input.known == null ? null : unchangedPrebuilt(seat, input.known), packs: packSetsOf(seat.brought ?? [...seat.heroes, ...seat.deck], input.packs) })),
   };
 }
