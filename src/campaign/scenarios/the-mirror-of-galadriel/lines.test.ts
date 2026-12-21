@@ -6,7 +6,7 @@ import { settle } from "../../../rules/engine/machine.ts";
 import { fireForced } from "../../../rules/windows/triggers.ts";
 import type { EngineStep } from "../../../rules/core/intents.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
-import { attachBlocked } from "../../../rules/interpret/restrictions.ts";
+import { attachBlocked, travelCostUnpayable } from "../../../rules/interpret/restrictions.ts";
 import { printedOf } from "../../../rules/core/printed.ts";
 import { flagged } from "../../../rules/core/state.ts";
 import { consideredEngagedSeats } from "../../../rules/core/engaged.ts";
@@ -202,5 +202,14 @@ describe("506087 Gandalf's two sides", () => {
     const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", heroes: ["506087"] });
     expect(printedOf(table.ctx.cards, "506087")).toMatchObject({ type: "objective", typeName: "Objective Hero", willpower: 4, attack: 4, defense: 4, health: 4 });
     expect(printedOf(table.ctx.cards, "506087~villain")).toMatchObject({ type: "enemy", attack: 8, defense: 8, threat: 8, engagementCost: 50, traits: ["Istari", "Black", "Villain"] });
+  });
+});
+
+describe("506073:A:1 Oatbarton Gate", () => {
+  it("cannot be traveled to without an enemy engaged with the traveler", () => {
+    const none = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Travel", staging: ["506073"] });
+    expect(travelCostUnpayable(none.state, none.ctx, idOf(none.state, "506073"))).toBe(true);
+    const engaged = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Travel", staging: ["506073"], engaged: ["f0"] });
+    expect(travelCostUnpayable(engaged.state, engaged.ctx, idOf(engaged.state, "506073"))).toBe(false);
   });
 });

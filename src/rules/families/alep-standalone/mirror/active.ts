@@ -14,6 +14,7 @@ import { afterProgress } from "../../../quest/stage-reveal.ts";
 import type { Focus } from "../../index.ts";
 import { placeOn, progressRoom, type Slot } from "../../south/locations.ts";
 import type { Instruction } from "../../../../catalog/boundary.ts";
+import { pickCandidates } from "../../../interpret/pick.ts";
 
 
 /** The slot that holds the active location of the seat: the first for seat 0, the second for seat 1. */
@@ -73,4 +74,12 @@ export function retreat(state: ScenarioState, instruction: Extract<Instruction, 
     next = putOnStage(next, stageId, rest, questPointsOf(next, stage, ctx.cards), ctx.cards, steps, canAdvance, ruleCause("alep.the-mirror-of-galadriel-retreat"), { counted: false });
   }
   return afterProgress(next, before, ctx, steps);
+}
+
+/** A Travel cost the players cannot pay (rr.travel): Oatbarton Gate's "Return an enemy engaged with you to the staging area" (506073:A:1) needs an enemy engaged with the traveler, so a traveler with none cannot travel there. */
+export function mirrorTravelUnpayable(state: ScenarioState, instruction: Instruction, ctx: ReduceContext, locationId: string): boolean {
+  if (!state.mirror || instruction.verb !== "Pick" || instruction.pick.type !== "enemy") return false;
+  const code = state.cards[locationId]?.code;
+  const returns = ctx.effects.some((effect) => effect.cardCode === code && effect.timing === "travel" && effect.instructions.some((other) => other.verb === "ReturnToStaging"));
+  return returns && pickCandidates(state, instruction.pick, state.activeSeat, [], locationId, ctx).length === 0;
 }

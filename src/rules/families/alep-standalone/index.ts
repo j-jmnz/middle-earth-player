@@ -27,6 +27,7 @@ import { SIEGE_RUNS, runSiege } from "./siege/index.ts";
 import { askStages, siegeRevealSeats } from "./siege/choose.ts";
 import { placeByMark } from "./siege/mark.ts";
 import { MIRROR_RUNS, faceOnReveal, mirrorCondition, runMirror } from "./mirror/index.ts";
+import { mirrorTravelUnpayable } from "./mirror/active.ts";
 import { mirrorPick } from "./mirror/pick.ts";
 import { HOBBIT_RUNS, runHobbit } from "./hobbit/index.ts";
 import { longingSweep } from "./hobbit/longing.ts";
@@ -88,7 +89,7 @@ export const manifest: RulesFamily = {
   amount: (state, amount, scope) => siegeAmount(state, amount, scope) ?? handMostAmount(state, amount) ?? hobbitAmount(state, amount),
   pool: (state, spec, _asking, sourceId) => siegePool(state, spec, sourceId) ?? hobbitPool(state, spec),
   triggerBar: (state, effect, sourceId, seat) => boonTriggerBar(state, sourceId, seat) ?? siegeTriggerBar(state, effect, sourceId, seat),
-  travel: regionTravel,
+  travel: { ...regionTravel, unpayable: mirrorTravelUnpayable },
   revealed: (state, id, ctx) => placeByMark(placeOnReveal(faceOnReveal(state, id, ctx), id, ctx), id, ctx),
   optionalEngage: (state, enemyId) => offRegionBar(state, enemyId),
   settle: { sweep: (state, ctx, steps) => termsReshuffle(notePuts(longingSweep(clearLeft(siegeSweep(regionSweep(state, ctx), ctx)), ctx, steps), ctx), steps) },

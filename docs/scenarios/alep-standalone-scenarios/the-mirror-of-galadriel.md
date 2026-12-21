@@ -7,5 +7,5 @@
 - The Boss (506071:B:1): the seed chooses the Suspect. It loses "Cannot have attachments" while The Boss is in play.
 - Wraiths from the North (506083:A:1): each placed card is an Undead enemy with 1 Threat, 1 Attack, 1 Defense and 1 hit point, engaged with its player until it leaves play.
 - Shoddy Defenses (506082:A:1): when players tie for the most attachments, the first of them in turn order from the player who revealed the card chooses. The surge is read before any choice.
-- Oatbarton Gate (506073:A:1): with no enemy engaged with the traveler the Travel effect finds nothing to return and does nothing more (no travel cost gate; agent recommendation). The enemy that returns is considered engaged with the traveler until the end of the round.
+- Oatbarton Gate (506073:A:1): the Pick of an engaged enemy is its Travel cost (rr.travel): a player with no enemy engaged cannot travel there (the literal line). The enemy that returns is considered engaged with the traveler until the end of the round.
 - Take It Gandalf! (506072:B:1): the Villain objective that Setup flipped into the staging area runs instead of the reveal of the set-aside Villain; The One Ring stays on Gandalf, Corrupted side up.
