@@ -2,7 +2,8 @@
 import { describe, expect, it } from "vitest";
 
 import { storedSeat } from "../briefing.ts";
-import { MIRROR_BOONS, mirrorCount, prefillMirrorLogs, stepMirrorLog } from "./mirror-log.ts";
+import { MIRROR_BOONS, mirrorCount, mirrorResultsOf, prefillMirrorLogs, stepMirrorLog } from "./mirror-log.ts";
+import { readRunSetup } from "../run-facts/run-setup.ts";
 import { dealtLoadoutSchema } from "../save.ts";
 import { blankScenario } from "../../rules/core/state.ts";
 import { fixtureDefinition } from "../../rules/core/test-fixture.ts";
@@ -85,5 +86,30 @@ describe("the Mirror log in a finished game's result", () => {
     expect(result).toMatchObject({ outcome: "lost", reason: "The One Ring left play", mirror: { villain: SAURON, log: [["505011"], []] } });
     // A game with no boon in any log writes none.
     expect(standaloneResultOf({} as World, { ...state, mirror: { modules: { villain: made.id }, log: [[], []] } })).not.toHaveProperty("mirror");
+  });
+});
+
+describe("the Mirror log of an online game (the run's setup)", () => {
+  const online = { refId: "ROOM", scenarioId: "the-mirror-of-galadriel", startedAt: 5, endedAt: 50, setup: { own: 1 as const, mirror: { villain: SAURON, log: [["505011"], ["505010", "505010"]] } } };
+
+  it("reads the own seat's log as the first seat's for the next briefing", () => {
+    expect(mirrorResultsOf([], [online])).toEqual([{ villain: SAURON, log: [["505010", "505010"]] }]);
+    expect(prefillMirrorLogs(mirrorResultsOf([], [online]), 1)).toEqual([{ [SAURON]: ["505010", "505010"] }]);
+  });
+
+  it("puts the newest finished game first, an offline one or an online one", () => {
+    const offline = { id: "g1", scenarioId: "the-mirror-of-galadriel", result: { mirror: { villain: SAURON, log: [["505012"]] } } };
+    const run = { refId: "g1", scenarioId: "the-mirror-of-galadriel", startedAt: 100, endedAt: 200, setup: null };
+    expect(prefillMirrorLogs(mirrorResultsOf([offline], [online, run]), 1)[0]).toEqual({ [SAURON]: ["505012"] });
+    expect(prefillMirrorLogs(mirrorResultsOf([offline], [{ ...online, endedAt: 300 }, run]), 1)[0]).toEqual({ [SAURON]: ["505010", "505010"] });
+  });
+
+  it("leaves out another scenario's run and a run that holds no Mirror log", () => {
+    expect(mirrorResultsOf([], [{ ...online, scenarioId: "alep-the-hobbit" }, { ...online, setup: { own: 0 } }])).toEqual([]);
+  });
+
+  it("is stored in the run's setup column and read back", () => {
+    const setup = { difficulty: "Normal", modeCard: null, seats: [], own: 1, mirror: online.setup.mirror };
+    expect(readRunSetup(JSON.parse(JSON.stringify(setup)))).toEqual(setup);
   });
 });

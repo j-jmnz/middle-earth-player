@@ -195,8 +195,8 @@ export function standaloneResultOf(world: World, state: ScenarioState): Standalo
   return { outcome: "won", score: scoreOf(state, world.cards), ...mirror };
 }
 
-// The Mirror logs a game of The Mirror of Galadriel ends with, kept with the result, so a boon earned in a lost game stays (the next briefing reads them).
-function mirrorLogOf(state: ScenarioState): { mirror?: MirrorResult } {
+/** The Mirror logs a game of The Mirror of Galadriel ends with, kept with the result, so a boon earned in a lost game stays (the next briefing reads them). An online game keeps them in its run's `setup` (screens/data/online-run.ts). */
+export function mirrorLogOf(state: ScenarioState): { mirror?: MirrorResult } {
   const villain = state.mirror?.modules.villain;
   const code = villain ? state.cards[villain]?.code : undefined;
   const log = state.mirror?.log;

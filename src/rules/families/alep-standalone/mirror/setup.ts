@@ -33,6 +33,8 @@ const OF: Readonly<Record<Module, (ctx: ReduceContext, code: string) => boolean>
 };
 const ANY = (ctx: ReduceContext, code: string): boolean => SCENARIOS.has(code) || VILLAINS.has(code) || waveOf(printedOf(ctx.cards, code).traits) != null;
 const OUT = new Set(["encounterDeck", "setAside"]);
+/** Easy Mode (506068): "To play easy mode, attach this card to Siege of Middle-earth." The app's Easy difficulty plays it; any other game removes it with the objectives not chosen. */
+export const EASY_MODE = "506068";
 
 const offered = (state: ScenarioState, ctx: ReduceContext, module: Module): string[] =>
   Object.values(state.cards)
@@ -77,8 +79,9 @@ export function chooseModules(state: ScenarioState, instruction: InstructionOf<"
 /** RemoveUnchosenObjectives: every Scenario, Villain and Wave objective that is not chosen leaves the game. */
 export function removeUnchosen(state: ScenarioState, ctx: ReduceContext): ScenarioState {
   const keep = new Set(Object.values(mirrorOf(state).modules));
+  const easy = state.mirror?.easy === true;
   return Object.values(state.cards)
-    .filter((card) => OUT.has(card.zone) && ANY(ctx, card.code) && !keep.has(card.id))
+    .filter((card) => OUT.has(card.zone) && ((ANY(ctx, card.code) && !keep.has(card.id)) || (card.code === EASY_MODE && !easy)))
     .reduce((next, card) => moveCard(next, card.id, { zone: "removed" }), state);
 }
 
@@ -88,7 +91,9 @@ export function resolveChosen(state: ScenarioState, ctx: ReduceContext, steps: E
   if (state.mirror?.resolved) return state;
   let next: ScenarioState = { ...state, mirror: { ...mirrorOf(state), resolved: true } };
   const ids = MODULES.flatMap((module) => mirrorOf(state).modules[module] ?? []);
-  for (const id of [...ids].reverse()) {
+  // Easy Mode's Setup resolves after the four objectives', so it is pushed first: its card goes on Siege of Middle-earth, which the Scenario's Setup has put into play.
+  const easy = state.mirror?.easy === true ? Object.values(state.cards).find((card) => card.code === EASY_MODE && OUT.has(card.zone)) : undefined;
+  for (const id of [...(easy ? [easy.id] : []), ...[...ids].reverse()]) {
     const code = state.cards[id]?.code;
     if (!code) continue;
     next = pushCardEffects(next, "setup", id, state.firstPlayer, false, effectsOf(ctx, code).filter((effect) => effect.timing === "setup"), ctx, steps);

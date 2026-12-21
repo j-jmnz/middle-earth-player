@@ -50,3 +50,22 @@ export function prefillMirrorLogs(results: readonly (MirrorResult | null | undef
     return logs;
   });
 }
+
+type FinishedGame = { id: string; scenarioId: string; result: { mirror?: MirrorResult } | null };
+type FinishedRun = { refId: string; scenarioId: string; startedAt: number | null; endedAt: number | null; setup: { own?: 0 | 1; mirror?: MirrorResult } | null };
+
+/**
+ * The Mirror logs of the finished games of the scenario, the newest first: those of the offline games (`games`, newest first as the list gives them) and of the online games (`runs`: the run's `setup.mirror`, of which the own seat's log is the player's, placed as seat 0 for the briefing).
+ * The time of a game is its run's end (`refId` is the game's id); a game with no run sorts last, in list order.
+ */
+export function mirrorResultsOf(games: readonly FinishedGame[], runs: readonly FinishedRun[]): MirrorResult[] {
+  const timeOf = (run: FinishedRun | undefined): number => run?.endedAt ?? run?.startedAt ?? 0;
+  const found: { at: number; mirror: MirrorResult }[] = [];
+  for (const game of games) if (game.scenarioId === MIRROR_SCENARIO && game.result?.mirror) found.push({ at: timeOf(runs.find((run) => run.refId === game.id)), mirror: game.result.mirror });
+  for (const run of runs) {
+    const mirror = run.setup?.mirror;
+    const own = run.setup?.own;
+    if (run.scenarioId === MIRROR_SCENARIO && mirror && own !== undefined) found.push({ at: timeOf(run), mirror: { villain: mirror.villain, log: [mirror.log[own] ?? []] } });
+  }
+  return found.sort((a, b) => b.at - a.at).map((one) => one.mirror);
+}

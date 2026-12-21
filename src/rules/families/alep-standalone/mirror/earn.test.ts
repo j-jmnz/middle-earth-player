@@ -6,6 +6,7 @@ import type { ScenarioState } from "../../../core/state.ts";
 import { updateCard } from "../../../core/state.ts";
 import { spawn } from "../../../core/zones.ts";
 import { idOf, resolveRecords, tableFromLayout } from "../../../../../test/harness/scene-kit.ts";
+import { syncConstants } from "../../../interpret/constants.ts";
 import { BOON_COPIES, logOf, unplacedBoons } from "./earn.ts";
 
 const table = (extra: Record<string, unknown> = {}) => tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", ...extra });
@@ -50,7 +51,9 @@ describe("505005 Things that Yet May Be (B:1)", () => {
     const made = table();
     const normal = resolveRecords(made.state, made.ctx, "505005", "whenRevealed", undefined, picks);
     expect(logOf(normal.state, 0)).toEqual([]);
-    const easy = resolveRecords({ ...made.state, mirror: { modules: {}, easy: true } }, made.ctx, "505005", "whenRevealed", undefined, picks);
+    // Easy mode is the card 506068 on Siege of Middle-earth (506068:A:1), not a flag of the deal.
+    const withCard = table({ staging: ["505019"], attached: [{ code: "506068", to: "505019" }] });
+    const easy = resolveRecords(syncConstants(withCard.state, withCard.ctx), withCard.ctx, "505005", "whenRevealed", undefined, picks);
     expect(logOf(easy.state, 0)).toHaveLength(1);
   });
 });

@@ -120,7 +120,7 @@ export function mirrorCondition(state: ScenarioState, condition: Condition, scop
   if (condition.kind !== "mirror") return null;
   // `subjectUnmarked`: the card the event is about holds no `fellBackUsed` mark (no copy of Fall Back! resolved for this location yet).
   if (condition.is === "fiveBoons") return boonsEarned(state, scope.actor) >= 5;
-  if (condition.is === "easy") return state.mirror?.easy === true || flagged(state, "table", "easyMode");
+  if (condition.is === "easy") return flagged(state, "table", "easyMode");
   // `siegeForced` (505019:A:2, 506068:A:2): the Forced of Siege of Middle-earth is ignored in even-numbered rounds when playing easy mode.
   if (condition.is === "siegeForced") return state.round % 2 === 1 || !mirrorCondition(state, { ...condition, is: "easy" }, scope, ctx);
   if (condition.is === "handAtLeastThree") return (state.seats[scope.actor]?.hand.length ?? 0) >= 3;

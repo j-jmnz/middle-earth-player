@@ -8,7 +8,7 @@ import { dealtCodes } from "../../../groups/scenario-sets";
 import { scenarioFacts, storedSeat, type BriefingSeat } from "../../../../campaign/briefing";
 import { dealStandalone, standaloneBriefing, type StandaloneInput, type StandaloneLoadout } from "../../../../campaign/standalone";
 import { MASTER_BURGLAR, masterBurglarHeroes } from "../../../../campaign/loadout";
-import { MIRROR_SCENARIO, prefillMirrorLogs, type MirrorLogs } from "../../../../campaign/alep-standalone/mirror-log";
+import { MIRROR_SCENARIO, mirrorResultsOf, prefillMirrorLogs, type MirrorLogs } from "../../../../campaign/alep-standalone/mirror-log";
 import { isNightmarePlayable } from "../../../../campaign/playable";
 import { loadWorld } from "../../../../campaign/world";
 import type { Difficulty } from "../../../../catalog/scenario-data";
@@ -30,6 +30,7 @@ import { SEAT_WORDS, seatCountOf, seatLabel, seatWord } from "../../../data/seat
 import { onlinePlayLive } from "../../../online/gate";
 import { OnlineBar, OnlineReturn, TableOptionsSection, type TableOptions } from "../../../online/open-table";
 import type { BriefingChoices } from "../../../online/choices";
+import { listRuns } from "../../../data/run-store";
 import { listStandalone, newStandaloneId, readStandalone, writeStandaloneDealt } from "../../../data/standalone-store";
 
 // What the seat switch says for each stored seat word.
@@ -61,8 +62,8 @@ export default function StandaloneBriefing() {
   const [ringBearer, setRingBearer] = useState<string | null>(from?.ringBearer ?? null);
   // The hero each seat attaches Master Burglar to when the player states the win it needs (503071:A:2); null for none. Play again keeps it.
   const [burglar, setBurglar] = useState<readonly (string | null)[]>(() => [from?.seats[0]?.masterBurglar ?? null, from?.seats[1]?.masterBurglar ?? null]);
-  // The Mirror log of each seat (The Mirror of Galadriel): Play again keeps the finished game's, else it starts from the newest finished game of the scenario (src/campaign/alep-standalone/mirror-log.ts, prefillMirrorLogs).
-  const earlier = useMemo(() => (scenarioId === MIRROR_SCENARIO ? prefillMirrorLogs(listStandalone(user).flatMap((game) => (game.scenarioId === scenarioId && game.result?.mirror ? [game.result.mirror] : [])), 2) : []), [user, scenarioId]);
+  // The Mirror log of each seat (The Mirror of Galadriel): Play again keeps the finished game's, else it starts from the newest finished game of the scenario, offline or online (src/campaign/alep-standalone/mirror-log.ts, prefillMirrorLogs).
+  const earlier = useMemo(() => (scenarioId === MIRROR_SCENARIO ? prefillMirrorLogs(mirrorResultsOf(listStandalone(user), listRuns(user)), 2) : []), [user, scenarioId]);
   const [mirrorLogs, setMirrorLogs] = useState<readonly MirrorLogs[]>(() => [0, 1].map((at) => from?.seats[at]?.mirrorLog ?? (from ? {} : (earlier[at] ?? {}))));
   const [dealError, setDealError] = useState<string | null>(null);
 
