@@ -31,6 +31,7 @@ import { markSeatedRows } from "../../src/rules/families/encounter/seated.ts";
 
 import { gameCodes, loadAnyScenario, loadCampaigns } from "../../scripts/data/load-scenarios.ts";
 import { loadCards } from "../../scripts/data/load-cards.ts";
+import { collectionTaken } from "../../src/campaign/world.ts";
 
 import { addStandIns, entry, fillerRecord, HERO, HERO2, HERO3, idOf, idsOf, opening, type Entry, type ScenePhase } from "./scene-kit.ts";
 
@@ -174,6 +175,8 @@ function loadedWorld(scenarioId: string): Loaded {
   if (!campaign) throw new Error(`no campaign plays ${scenarioId}`);
   const dealt = campaignScenario(data);
   const codes = new Set([...dealt.cards.flatMap((card) => (card.back != null ? [card.code, card.back] : [card.code])), ...dealt.campaignPlaced, ...(dealt.campaignCard !== undefined ? [dealt.campaignCard] : []), ...dealt.stages, ...gameCodes(campaign, data), ...sagaStartCodes(data), ...(data.treasures ?? []), ...(data.nightmare ? [data.nightmare.setupCard, ...data.nightmare.cards.map((card) => card.code), ...(data.nightmare.questCards ?? [])] : [])]);
+  // The cards its records take from the collection by code (a Wave objective's deck), as the app's world loads them (src/campaign/world.ts, collectionTaken).
+  for (const code of collectionTaken(EFFECTS, new Set(dealt.cards.map((card) => card.code)))) codes.add(code);
   const cards = new Map<string, PrintedCard>();
   for (const code of codes) {
     const card = cardsByCode().get(code);

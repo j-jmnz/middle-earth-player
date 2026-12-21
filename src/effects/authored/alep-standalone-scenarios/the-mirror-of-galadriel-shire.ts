@@ -68,14 +68,19 @@ export const SHIRE_RECORDS: readonly Effect[] = [
     condition: { kind: "not", condition: { kind: "attackDestroyed" } },
     instructions: [{ verb: "Choose", who: "actor", options: [{ id: "retreat", instructions: [retreat(2)] }, { id: "protect", instructions: [{ verb: "ModifyStat", stat: "cannotTakeDamage", amount: 1, until: "endOfRound", target: "subject" }] }] }],
   },
-  // 506071 Bree Lowlifes (Wave 2): Setup from the collection (Murder at the Prancing Pony), the 5 Suspect enemies set aside. B:1 When Revealed: add 1 set-aside Suspect to the staging area and attach The Boss to it, a Title attachment.
+  // 506071 Bree Lowlifes (Wave 2): Setup from the collection (Murder at the Prancing Pony), the 5 Suspect enemies set aside. B:1 When Revealed: add 1 random set-aside Suspect to the staging area; it loses "Cannot have attachments" while The Boss is in play (a -1 against the printed flag); attach The Boss to it, a Title attachment.
   { id: "506071:setup:1", cardCode: "506071", lines: ["506071:A:1"], timing: "setup", instructions: [{ verb: "BuildWaveDeck", wave: "wave2", codes: ["50723", "50723", "50723", "50724", "50724", "50725", "50725", "50725"], aside: ["50709", "50710", "50711", "50712", "50713"] }] },
   {
     id: "506071:whenRevealed:1",
     cardCode: "506071",
     lines: ["506071:B:1"],
     timing: "whenRevealed",
-    instructions: [{ verb: "AddSetAsideToStaging", trait: "Suspect" }, { verb: "Pick", pick: { type: "enemy", control: "any", trait: "Suspect", staging: true } }, { verb: "AttachSelfToPicked", unlimited: true }],
+    instructions: [
+      { verb: "AddSetAsideToStaging", trait: "Suspect", random: true },
+      { verb: "Pick", pick: { type: "enemy", control: "any", trait: "Suspect", staging: true } },
+      { verb: "ModifyStat", stat: "cannotHaveAttachments", amount: -1, ...WHILE, target: "picked" },
+      { verb: "AttachSelfToPicked", unlimited: true },
+    ],
   },
   {
     id: "506071:constant:1",

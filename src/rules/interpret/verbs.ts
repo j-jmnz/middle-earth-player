@@ -133,7 +133,10 @@ export function runExtraVerb(
       const pool = instruction.outOfPlay === true && instruction.code != null ? outOfPlayCopies(state, instruction.code) : state.setAside;
       const copies = pool.filter((candidate) => (instruction.code != null ? state.cards[candidate]?.code === instruction.code : instruction.trait != null && hasTrait(state, candidate, instruction.trait, ctx)));
       // The card is out of play, so putting it in the staging area is entering play: moveEncounter (into the acting seat's own staging area once stages are separate, mec109.multiple-staging-areas) announces it to the cards that hear it.
-      return (instruction.all === true ? copies : copies.slice(0, 1)).reduce((next, id) => updateCard(moveEncounter(next, id, "staging", focus.seat, ctx, steps), id, { face: turnedUp(next, id) }), state);
+      // `random`: the game's seed chooses among the copies (506071:B:1), as PickRandom does.
+      const rolled = instruction.random === true && copies.length > 1 ? shuffleIds(copies, state.seed, state.seedCursor) : null;
+      const base = rolled ? { ...state, seedCursor: rolled.cursor } : state;
+      return (instruction.all === true ? copies : (rolled?.ids ?? copies).slice(0, 1)).reduce((next, id) => updateCard(moveEncounter(next, id, "staging", focus.seat, ctx, steps), id, { face: turnedUp(next, id) }), base);
     }
     case "ShuffleOutOfPlayIntoEncounterDeck": {
       // Outside an effect frame nobody can be asked, so the first choice goes (effect-frames.ts asks the first player when

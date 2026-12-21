@@ -6,7 +6,8 @@ import { settle } from "../../../rules/engine/machine.ts";
 import { fireForced } from "../../../rules/windows/triggers.ts";
 import type { EngineStep } from "../../../rules/core/intents.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
-import { finish, idOf, run, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
+import { attachBlocked } from "../../../rules/interpret/restrictions.ts";
+import { finish, idOf, resolveRecords, run, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
 
 const made = () => tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", staging: ["505045", "505046", "505054", "505054"], deck: ["505047", "505048", "505049"] });
 // The state after the location is explored and the Forced effects that hear it have resolved.
@@ -36,5 +37,34 @@ describe("The One Ring (505044:A:3)", () => {
     const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", heroes: ["506087"], attached: [{ code: "505044", to: "506087" }] });
     const after = run(table, table.state, { verb: "TriggerRingAttached" }, { sourceId: idOf(table.state, "505044") });
     expect(after.mirror?.doubled).toEqual({ [idOf(table.state, "506087")]: 1 });
+  });
+});
+
+describe("The Boss (506071:B:1)", () => {
+  const SUSPECTS = ["50709", "50710", "50711", "50712", "50713"];
+  const reveal = (seed: number) => {
+    const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", seed, setAside: SUSPECTS });
+    return { table, after: resolveRecords(table.state, table.ctx, "506071", "whenRevealed") };
+  };
+
+  it("adds one set-aside Suspect, chosen by the seed, and attaches The Boss to it although it cannot have attachments", () => {
+    const hosts = new Set<string>();
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const { after } = reveal(seed);
+      const boss = after.state.cards[after.id];
+      const host = boss?.host ? after.state.cards[boss.host] : undefined;
+      expect(host && SUSPECTS.includes(host.code)).toBe(true);
+      hosts.add(host?.code ?? "");
+      expect(Object.values(after.state.cards).filter((card) => SUSPECTS.includes(card.code) && card.zone === "staging")).toHaveLength(1);
+    }
+    expect(hosts.size).toBeGreaterThan(1);
+  });
+
+  it("lets other attachments on the Suspect while The Boss is in play, and bars them again when it leaves", () => {
+    const { table, after } = reveal(1);
+    const host = after.state.cards[after.id]?.host ?? "";
+    expect(attachBlocked(after.state, table.ctx, host, "505044")).toBe(false);
+    const gone = { ...after.state, cards: { ...after.state.cards, [after.id]: { ...after.state.cards[after.id]!, zone: "removed" as const } } };
+    expect(attachBlocked(gone, table.ctx, host, "505044")).toBe(true);
   });
 });
