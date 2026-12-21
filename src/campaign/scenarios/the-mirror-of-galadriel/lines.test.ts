@@ -155,7 +155,7 @@ describe("The Shire directions (506083, 506085, 506086)", () => {
 });
 
 describe("506091:A:2 searches for the highest Attack", () => {
-  it("searches the encounter deck for the enemy with the highest Attack and reveals it", () => {
+  it("506091:A:2 searches the encounter deck for the enemy with the highest Attack and reveals it", () => {
     const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", deck: ["f0", "treachery", "505028", "f3"] });
     const after = resolveRecords(table.state, table.ctx, "506091", "whenRevealed");
     expect(after.state.cards[idOf(after.state, "505028")]?.zone).toBe("staging");
@@ -165,7 +165,7 @@ describe("506091:A:2 searches for the highest Attack", () => {
 });
 
 describe("506073:A:1 Oatbarton Gate", () => {
-  it("returns the engaged enemy to the staging area, where it cannot be engaged but is considered engaged with the traveler", () => {
+  it("506073:A:1 returns the engaged enemy to the staging area, where it cannot be engaged but is considered engaged with the traveler", () => {
     const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Travel", engaged: ["f0"] });
     const after = resolveRecords(table.state, table.ctx, "506073", "travel");
     const enemy = idOf(after.state, "f0");
@@ -176,7 +176,7 @@ describe("506073:A:1 Oatbarton Gate", () => {
 });
 
 describe("506074:A:2 The Hill", () => {
-  it("discards as many cards from the encounter deck as the Ring Stays in the Shire holds Threat tokens", () => {
+  it("506074:A:2 discards as many cards from the encounter deck as the Ring Stays in the Shire holds Threat tokens", () => {
     const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Travel", staging: ["506069"], deck: ["treachery", "treachery", "f0", "f3"] });
     const shire = idOf(table.state, "506069");
     const state = { ...table.state, modifiers: [...table.state.modifiers, { instanceId: shire, sourceId: shire, stat: "threat" as const, amount: 2, until: "endOfGame" as const }] };
@@ -187,7 +187,7 @@ describe("506074:A:2 The Hill", () => {
 });
 
 describe("506072:B:1 Take It Gandalf!", () => {
-  it("flips the Ring, clears and flips Gandalf into the staging area, and turns 1 character for every 5", () => {
+  it("506072:B:1 flips the Ring, clears and flips Gandalf into the staging area, and turns 1 character for every 5", () => {
     const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", heroes: [{ code: "506087", damage: 2 }], attached: [{ code: "505044", to: "506087" }] });
     const after = resolveRecords(table.state, table.ctx, "506072", "forced");
     const gandalf = idOf(after.state, "506087~villain");
@@ -208,7 +208,7 @@ describe("506087 Gandalf's two sides", () => {
 });
 
 describe("506073:A:1 Oatbarton Gate", () => {
-  it("cannot be traveled to without an enemy engaged with the traveler", () => {
+  it("506073:A:1 cannot be traveled to without an enemy engaged with the traveler", () => {
     const none = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Travel", staging: ["506073"] });
     expect(travelCostUnpayable(none.state, none.ctx, idOf(none.state, "506073"))).toBe(true);
     const engaged = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Travel", staging: ["506073"], engaged: ["f0"] });

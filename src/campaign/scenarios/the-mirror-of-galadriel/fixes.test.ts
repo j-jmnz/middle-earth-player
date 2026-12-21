@@ -170,15 +170,17 @@ describe("the Gondor locations and treacheries", () => {
     expect(table.ctx.effects.find((effect) => effect.id === "505045:response:1")?.trigger).toBe("locationExplored");
   });
 
-  it("505052:A:1 and 506074:A:1 the next player with no active location must travel there, though another player has one", () => {
-    for (const code of ["505052", "506074"]) {
-      const table = made({ seats: 2, staging: [code], active: "505045" });
-      const state = withMirror({ ...opened(table).state, round: 5 });
-      expect(forcedTravel({ ...state, activeSeat: 1 }, table.ctx)).toContain(idOf(table.state, code));
-      expect(forcedTravel({ ...state, activeSeat: 0 }, table.ctx)).toEqual([]);
-      expect(forcedTravel({ ...state, round: 4, activeSeat: 1 }, table.ctx)).toEqual([]);
-    }
-  });
+  const mustTravelHere = (code: string): void => {
+    const table = made({ seats: 2, staging: [code], active: "505045" });
+    const state = withMirror({ ...opened(table).state, round: 5 });
+    expect(forcedTravel({ ...state, activeSeat: 1 }, table.ctx)).toContain(idOf(table.state, code));
+    expect(forcedTravel({ ...state, activeSeat: 0 }, table.ctx)).toEqual([]);
+    expect(forcedTravel({ ...state, round: 4, activeSeat: 1 }, table.ctx)).toEqual([]);
+  };
+
+  it("505052:A:1 the next player with no active location must travel there from round 5, though another player has one", () => mustTravelHere("505052"));
+
+  it("506074:A:1 the next player with no active location must travel there from round 5, though another player has one", () => mustTravelHere("506074"));
 
   it("505053:A:2 gains surge only when no resource was discarded, and discards what the group holds when it holds fewer than X", () => {
     const staged = ["505045", "505046", "505047"];

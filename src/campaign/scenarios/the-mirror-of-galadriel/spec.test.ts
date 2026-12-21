@@ -1,7 +1,7 @@
 // Rules: rr.forced, rr.response, rr.shadow-effects, rr.travel, rr.explored, alep.the-mirror-of-galadriel-modular, alep.the-mirror-of-galadriel-defense, alep.the-mirror-of-galadriel-retreat, alep.the-mirror-of-galadriel-formidable, alep.the-mirror-of-galadriel-deserter-traits (data/rules/entries.json); docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md (The Mirror of Galadriel).
 import { describe, it } from "vitest";
 
-import { announce, answer, attack, attachedTo, cancel, cardSpecs, committed, count, damageOn, deckCount, defend, exhausted, flag, handCount, heldBy, lost, offers, progressOn, quest, refused, resolve, respond, resourcesOn, reveal, side, stat, stagingThreat, threat, travel, won, zone, type Row } from "../../../../test/harness/card-spec.ts";
+import { announce, answer, attack, attachedTo, cancel, cardSpecs, committed, count, damageOn, deckCount, defend, defender, exhausted, flag, handCount, heldBy, lost, offers, progressOn, quest, refused, resolve, revealedBy, respond, resourcesOn, reveal, side, stat, window, stagingThreat, threat, travel, won, zone, type Row } from "../../../../test/harness/card-spec.ts";
 
 // Card specs for The Mirror of Galadriel (alep-standalone-scenarios part 5): one row for each record whose behaviour needs a game moment (a line id, the table by zone, one action, what must hold afterwards).
 // `cardSpecs` runs each row again with the records of its line removed and fails a row that still passes (docs/agents/agent-brief.md, Scenario procedure, Tests). The lines that need a card of the boons area, the Mirror log or a whole round are in boons.test.ts, fixes.test.ts and lines.test.ts.
@@ -190,6 +190,76 @@ const ROWS: readonly Row[] = [
   { line: "505060:A:1", name: "canceled: the revealer raises their threat by 10", layout: { staging: ["505060"] }, act: announce("revealed", "505060", { seat: 0, revealCanceled: true }), expect: threat(38) },
   // 505061:A:1 printed: If the effect below is canceled, the player who revealed this card raises their threat by 10.
   { line: "505061:A:1", name: "canceled: the revealer raises their threat by 10", layout: { staging: ["505061"] }, act: announce("revealed", "505061", { seat: 0, revealCanceled: true }), expect: threat(38) },
+  // 505007:B:3 printed: Forced: After the last time token is removed from this stage, distribute X damage among characters in play. X is the amount of progress here. ... Advance to the next stage.
+  { line: "505007:B:3", name: "the last time counter off: the progress becomes damage and the stage advances", layout: { stage: "505007", stages: ["505006", "505007", "505008"], progress: 2 }, act: [announce("lastTimeCounterRemoved", "505007")], expect: [damageOn("dh1", 2), zone("505008", "questStage")] },
+  // 505008:A:1 printed: When Revealed: Shuffle the Wave 2 deck and the encounter discard pile into the encounter deck. Reveal the set-aside Villain card and make the Villain deck the current wave deck.
+  { line: "505008:A:1", name: "When Revealed: the Wave 2 deck and the discard pile join the encounter deck", layout: { stage: "505008", side: "A", piles: { wave2Deck: ["07042", "07042"] }, discard: ["f0"] }, act: resolve("505008", "whenRevealed"), expect: [count("07042", "wave2Deck", 0), deckCount(3)] },
+  // 505020:A:1 printed: Setup: Choose a starting hero (a Gondor hero, if able) and attach The One Ring to it, Tempting side faceup. Use The Mirror of Galadriel - Gondor encounter set to build the encounter deck. Flip this card over and add it to the staging area.
+  { line: "505020:A:1", name: "Setup: The One Ring attaches to a hero and the objective flips into the staging area", layout: { setAside: ["505020"], staging: ["505044"] }, act: resolve("505020", "setup"), expect: zone("505020", "staging") },
+  // 505020:B:1 printed: Each character gains the Gondor trait. Each character with the printed Gondor trait gets +1 hit point.
+  { line: "505020:B:1", name: "each character gains the Gondor trait", layout: { staging: [{ code: "505020", upgraded: true }] }, act: [], expect: flag("dh1", "traitGondor") },
+  // 505020:B:2 printed: Forced: After a Minas Tirith location is explored, place X Threat tokens here, where X is its printed Threat.
+  { line: "505020:B:2", name: "a Minas Tirith location explored: its printed Threat in Threat tokens", layout: { staging: [{ code: "505020", upgraded: true }, "505045"] }, act: announce("locationExplored", undefined, { seat: null, subject: "505045" }), expect: stat("505020", "threat", 2) },
+  // 506068:A:1 printed: Setup: To play easy mode, attach this card to Siege of Middle-earth.
+  { line: "506068:A:1", name: "Setup: the card attaches to Siege of Middle-earth", layout: { setAside: ["506068"], staging: ["505019"] }, act: resolve("506068", "setup"), expect: attachedTo("506068", "505019") },
+  // 506069:A:1 printed: Setup: Choose a starting hero (a Hobbit hero, if able) and attach The One Ring to it, Tempting side faceup. Use The Mirror of Galadriel - Shire encounter set to build the encounter deck. Flip this card over and add it to the staging area.
+  { line: "506069:A:1", name: "Setup: the objective flips into the staging area", layout: { setAside: ["506069"], staging: ["505044"] }, act: resolve("506069", "setup"), expect: zone("506069", "staging") },
+  // 506069:B:1 printed: Forced: After your active location is explored, place 2 Threat tokens here and retreat 2. The Ring-lord player may exhaust The One Ring to cancel the retreat 2.
+  { line: "506069:B:1", name: "an active location explored: 2 Threat tokens on the objective", layout: { staging: [{ code: "506069", upgraded: true }, "506075"] }, act: announce("activeExplored", undefined, { seat: 0, subject: "506075" }), expect: stat("506069", "threat", 2) },
+  // 506070:B:2 printed: Forced: After a Wight enemy attacks and does not destroy a character, either the defending player retreats 2 or that enemy cannot take damage until the end of the round.
+  { line: "506070:B:2", name: "a Wight enemy attacks and destroys nothing: retreat 2", layout: { stage: "505007", side: "A", engaged: [{ code: "506070", seat: 0, upgraded: true }] }, act: [announce("attackResolved", "506070", { seat: 0, other: "dh1" }), answer("retreat")], expect: progressOn("505007", 2) },
+  { line: "506070:B:2", name: "a Wight enemy attacks and destroys nothing: it cannot take damage this round", layout: { stage: "505007", side: "A", engaged: [{ code: "506070", seat: 0, upgraded: true }] }, act: [announce("attackResolved", "506070", { seat: 0, other: "dh1" }), answer("protect")], expect: flag("506070", "cannotTakeDamage") },
+  // 506072:A:1 printed: Setup: Resolve after the Setup effect of the Scenario objective. Unattach The One Ring and attach it, Tempting side faceup, to Gandalf ... Flip this card over and add it to the staging area.
+  { line: "506072:A:1", name: "Setup: the objective flips into the staging area and Gandalf is put into play", layout: { setAside: ["506072", "506087"], staging: ["505044"] }, act: resolve("506072", "setup"), expect: [zone("506072", "staging"), zone("506087", "play")] },
+  // 506073:A:2 printed: Shadow: Place 1 Threat token on The Ring Stays in the Shire (place 3 tokens instead if you do not have an active location).
+  { line: "506073:A:2", name: "Shadow: 3 Threat tokens with no active location", layout: { engaged: ["505022"], staging: ["506069"] }, act: attack("505022", { shadow: "506073" }), expect: stat("506069", "threat", 3) },
+  { line: "506073:A:2", name: "Shadow: 1 Threat token with an active location", layout: { engaged: ["505022"], staging: ["506069"], active: "505045" }, act: attack("505022", { shadow: "506073" }), expect: stat("506069", "threat", 1) },
+  // 506075:A:2 printed: Shadow: Either the Ring-lord player exhausts The One Ring, or the attacking enemy gets +3 Attack.
+  { line: "506075:A:2", name: "Shadow: the attacking enemy gets +3 Attack", layout: { engaged: ["505022"] }, act: attack("505022", { shadow: "506075" }), expect: damageOn("dh1", 5) },
+  { line: "506075:A:2", name: "Shadow: the Ring-lord player exhausts The One Ring", layout: { engaged: ["505022"], claimed: [{ code: "505044", by: "dh1" }] }, act: [attack("505022", { shadow: "506075" }), answer("exhaust")], expect: exhausted("505044") },
+  // 506076:A:2 printed: Shadow: Retreat 2 (retreat 4 instead if you do not have an active location).
+  { line: "506076:A:2", name: "Shadow: retreat 4 with no active location", layout: { stage: "505007", side: "A", engaged: ["505022"] }, act: attack("505022", { shadow: "506076" }), expect: progressOn("505007", 4) },
+  { line: "506076:A:2", name: "Shadow: retreat 2 with an active location", layout: { stage: "505007", side: "A", engaged: ["505022"], active: "505045" }, act: attack("505022", { shadow: "506076" }), expect: progressOn("505045", 2) },
+  // 506077:A:1 printed: Forced: After North Farthing becomes your active location, either exhaust a Ranger character you control, or search the encounter deck and discard pile for a copy of Wraiths from the North and reveal it. ...
+  { line: "506077:A:1", name: "becomes the active location: Wraiths from the North is searched for", layout: { staging: ["506077"], deck: ["506083", "f0"] }, act: announce("becameActive", "506077", { seat: 0 }), expect: revealedBy("506083", 0) },
+  // 506077:A:2 printed: Shadow: Either deal 1 damage to the defending character or retreat 2 (if you do not have an active location, do both instead).
+  { line: "506077:A:2", name: "Shadow: with no active location, 1 damage and retreat 2", layout: { stage: "505007", side: "A", engaged: ["505022"] }, act: attack("505022", { shadow: "506077" }), expect: [damageOn("dh1", 3), progressOn("505007", 2)] },
+  // 506078:A:2 printed: Shadow: Either deal 1 damage to the defending character or retreat 2 (if you do not have an active location, do both instead).
+  { line: "506078:A:2", name: "Shadow: with no active location, 1 damage and retreat 2", layout: { stage: "505007", side: "A", engaged: ["505022"] }, act: attack("505022", { shadow: "506078" }), expect: [damageOn("dh1", 3), progressOn("505007", 2)] },
+  // 506079:A:2 printed: Shadow: Either deal 1 damage to the defending character or retreat 2 (if you do not have an active location, do both instead).
+  { line: "506079:A:2", name: "Shadow: with no active location, 1 damage and retreat 2", layout: { stage: "505007", side: "A", engaged: ["505022"] }, act: attack("505022", { shadow: "506079" }), expect: [damageOn("dh1", 3), progressOn("505007", 2)] },
+  // 506080:A:2 printed: Shadow: Either deal 1 damage to the defending character or retreat 2 (if you do not have an active location, do both instead).
+  { line: "506080:A:2", name: "Shadow: with no active location, 1 damage and retreat 2", layout: { stage: "505007", side: "A", engaged: ["505022"] }, act: attack("505022", { shadow: "506080" }), expect: [damageOn("dh1", 3), progressOn("505007", 2)] },
+  // 506078:A:1 printed: Travel: Discard 2 random cards from your hand. You may search your deck or collection for an ally ...
+  { line: "506078:A:1", name: "Travel: 2 random cards are discarded from the hand", layout: { phase: "Travel", staging: ["506078"], hand: ["filler", "filler", "filler"] }, act: [travel("506078"), answer("decline")], expect: handCount(1) },
+  // 506079:A:1 printed: Travel: Exhaust all ready attachments you control. If you exhausted at least 3 attachments, you may search your deck for an Item attachment ...
+  { line: "506079:A:1", name: "Travel: the ready attachments are exhausted", layout: { phase: "Travel", staging: ["506079"], attached: [{ code: "attachment", to: "dh1" }] }, act: resolve("506079", "travel"), expect: exhausted("attachment") },
+  // 506080:A:1 printed: Travel: Raise your threat by 5. You may search your deck, collection, or unearned The Mirror of Galadriel boons for a unique Hobbit ally ...
+  { line: "506080:A:1", name: "Travel: the threat rises by 5", layout: { phase: "Travel", staging: ["506080"] }, act: [travel("506080"), answer("decline")], expect: threat(34) },
+  // 506081:A:2 printed: Shadow: The defending character is no longer defending this attack. You may exhaust a different character to declare it as the defender.
+  { line: "506081:A:2", name: "Shadow: the defending character no longer defends", layout: { engaged: ["505022"] }, act: attack("505022", { shadow: "506081" }), expect: defender("dh1", false) },
+  // 506087:B:1 printed: X is 8 plus 4 Per Player.
+  { line: "506087:B:1", name: "X is the hit points of the Villain Gandalf", layout: { staging: [{ code: "506072", upgraded: true }], heroes: ["506087"], claimed: [{ code: "505044", by: "506087" }] }, act: [announce("gandalfFlip", undefined, { seat: 0 })], expect: stat("506087~villain", "hitPoints", 12) },
+  // 506087:B:3 printed: While there are any printed allies with turncoat in play, Gandalf gains indestructible.
+  { line: "506087:B:3", name: "a turned ally in play makes Gandalf indestructible", layout: { staging: [{ code: "506072", upgraded: true }, "ally~turned"], heroes: ["506087"], claimed: [{ code: "505044", by: "506087" }] }, act: [announce("gandalfFlip", undefined, { seat: 0 })], expect: flag("506087~villain", "indestructible") },
+  // 506087:B:4 printed: When Gandalf is destroyed, the players win the game.
+  { line: "506087:B:4", name: "When Gandalf is destroyed the players win", layout: { staging: [{ code: "506072", upgraded: true }], heroes: ["506087"], claimed: [{ code: "505044", by: "506087" }] }, act: [announce("gandalfFlip", undefined, { seat: 0 }), announce("enemyDestroyed", "506087~villain", { seat: 0 })], expect: won },
+  // 506088:A:1 printed: Cannot be canceled.
+  { line: "506088:A:1", name: "When Revealed: Gandalf attacks with the cost of the discarded card as +X Attack", layout: { engaged: [{ code: "506087~villain", seat: 0, upgraded: true }], deckOf: ["c3"] }, act: reveal("506088"), expect: [window("defense"), stat("506087~villain", "attack", 11)] },
+  // 506088:A:2 printed: When Revealed: The player that revealed this card discards the top card of their deck. Gandalf makes an immediate attack against that player and gets +X Attack for this attack. X is the printed cost of the discarded card.
+  { line: "506088:A:2", name: "When Revealed: the top card is discarded and Gandalf attacks", layout: { engaged: [{ code: "506087~villain", seat: 0, upgraded: true }], deckOf: ["c3"] }, act: reveal("506088"), expect: zone("c3", "discard") },
+  // 506089:A:1 printed: Cannot be canceled.
+  { line: "506089:A:1", name: "When Revealed: 2 engaged enemies get +3 Attack and attack at once", layout: { engaged: ["505022", "505023"] }, act: reveal("506089"), expect: [window("defense"), stat("505022", "attack", 7)] },
+  // 506090:A:1 printed: Cannot be canceled.
+  { line: "506090:A:1", name: "When Revealed: 4 damage to a hero, 3 random cards discarded, threat up by 5", layout: { hand: ["filler", "filler", "filler"] }, act: reveal("506090"), expect: [damageOn("dh1", 4), handCount(0), threat(33)] },
+  // 506090:A:2 printed: When Revealed: The player that revealed this card must deal 4 damage to a hero they control, discard 3 random cards from their hand, and raise their threat by 5.
+  { line: "506090:A:2", name: "When Revealed: the threat rises by 5", layout: { hand: ["filler", "filler", "filler"] }, act: reveal("506090"), expect: threat(33) },
+  // 506091:A:1 printed: Cannot be canceled.
+  { line: "506091:A:1", name: "When Revealed: the enemy with the highest Attack is searched for and revealed", layout: { deck: ["505022", "505033", "f0"] }, act: reveal("506091"), expect: zone("505033", "staging") },
+  // 506066:A:2 printed: Response: When you engage a non-unique enemy with an engagement cost higher than your threat, exhaust Paladin Took II. Then, that enemy cannot attack you this round.
+  { line: "506066:A:2", name: "Response: engaging a costly non-unique enemy exhausts Paladin Took II and the enemy cannot attack this round", layout: { threat: [5, 5], play: ["506066"], engaged: [{ code: "01089", seat: 0 }] }, act: [announce("engaged", undefined, { seat: 0, subject: "01089" }), respond("506066")], expect: [exhausted("506066"), flag("01089", "cannotAttack")] },
+  // 506075:A:1 printed: Travel: Retreat 5. You may exhaust any number of characters to reduce this retreat value by their combined Defense.
+  { line: "506075:A:1", name: "Travel: retreat 5", layout: { stage: "505007", side: "A", staging: ["506075"], exhaustedCards: ["dh1", "dh2", "dh3"] }, act: resolve("506075", "travel"), expect: progressOn("505007", 5) },
 ];
 
 if (ROWS.length > 0) cardSpecs("the-mirror-of-galadriel", ROWS);

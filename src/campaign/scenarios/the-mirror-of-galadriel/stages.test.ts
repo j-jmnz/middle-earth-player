@@ -27,6 +27,14 @@ describe("The Mirror of Galadriel stage 1 and Siege", () => {
     expect(game.state.mirror?.current).toBe("wave1");
   });
 
+  it("505020:A:1 The One Ring is attached to a hero, Tempting side up, and the objective is in the staging area", async () => {
+    const game = await played("Normal", 8);
+    const ring = Object.values(game.state.cards).find((card) => card.code === "505044");
+    expect(ring?.zone).toBe("attached");
+    expect(ring?.host != null && game.state.seats[0]?.heroes.includes(ring.host)).toBe(true);
+    expect(inZone(game.state, "staging")).toContain("505020");
+  });
+
   it("505005:B:1 the stage flips after the Setup: on Easy each player may earn a random Tier 1 boon, and the game moves on to stage 2A", async () => {
     const game = await played("Easy", 8);
     expect(inZone(game.state, "questStage")).toEqual(["505006"]);

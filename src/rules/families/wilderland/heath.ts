@@ -158,7 +158,8 @@ export function immediateAttackBy(state: ScenarioState, instruction: Verb<"Immed
   const id = refCard(state, instruction.target ?? "subject", frameScope(state, focus.seat, focus.sourceId));
   const enemy = id ? state.cards[id] : undefined;
   // An enemy in the staging area that is considered engaged with the actor (a Nazgûl on the current region, 501014:B:1; the Balrog with the first player) attacks the actor from there.
-  const staged = enemy?.zone === "staging" && engagedWithSeat(state, id ?? "", focus.seat);
+  // The Mirror of Galadriel: Sauron and Gandalf attack "the player who revealed this card" from the staging area they lie in (505059:A:2, 506088:A:2).
+  const staged = enemy?.zone === "staging" && (engagedWithSeat(state, id ?? "", focus.seat) || state.mirror != null);
   if (!id || !enemy || !(staged || (enemy.zone === "engaged" && enemy.controller === focus.seat))) return state;
   return attackWith(state, id, ctx, steps, staged ? focus.seat : undefined, instruction.extraShadow);
 }
