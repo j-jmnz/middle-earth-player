@@ -13,6 +13,7 @@ import { PlayerName } from "../player-name";
 import { fitsDeck, needsUpdate, waitLabel } from "./list";
 import { heroesOfTable, markOf, type RowFacts } from "./row";
 import { fitsNote, handsMark, spectatorsMark, startingThreat, tableLine } from "./words";
+import { useSizeClass } from "../../../ui/use-size-class";
 import { useWords } from "../../../ui/words";
 
 const HERO = { width: 96, height: 132 };
@@ -24,6 +25,7 @@ export function PublicDetail({ table, facts, now, engine, myHeroes, onJoin, onWa
   const stale = needsUpdate(table, engine);
   const playing = table.state === "playing";
   const filled = markOf({ table, goneAt: null }) !== null;
+  const share = useSizeClass().size === "compact";
   return (
     <View testID="public-detail" className="min-h-0 flex-1 justify-between rounded-container p-6" style={rowSurface(false, t)}>
       <View className="gap-3">
@@ -57,7 +59,7 @@ export function PublicDetail({ table, facts, now, engine, myHeroes, onJoin, onWa
         {stale ? <Text className="text-body text-muted">{w.onPubNeedsUpdateNote}</Text> : !playing && myHeroes !== null && table.heroes.length > 0 && !fitsDeck(table, myHeroes) ? <Text className="text-body text-muted">{fitsNote(table.heroes.length)}</Text> : null}
       </View>
       <View className="flex-row items-center gap-3">
-        <View className="flex-1">
+        <View className={share ? "flex-1" : undefined}>
           {playing ? null : filled ? <PrimaryButton testID="public-detail-join" label={w.onPubJoinThis} disabled onPress={onJoin} /> : stale ? <PrimaryButton testID="public-detail-join" label={w.onPubUpdateToJoin} onPress={onJoin} /> : <PrimaryButton testID="public-detail-join" label={w.onPubJoinThis} onPress={onJoin} />}
         </View>
         {table.options.spectators && !stale && (playing || !filled) ? <SecondaryButton testID="public-detail-watch" label={w.onPubWatch} onPress={onWatch} /> : null}

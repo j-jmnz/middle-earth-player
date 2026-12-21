@@ -12,6 +12,8 @@ import { finishTable } from "./table";
 import { roomOf, useStoreValue } from "./use-store-value";
 import { leaveAsk, removeAsk, removeLabel } from "./words";
 import { useWords } from "../../ui/words";
+import { useSizeClass } from "../../ui/use-size-class";
+import { DealLayout } from "../briefing/deal-layout";
 import { leaveToTab } from "../nav/to-tab";
 
 /** Sends the intent that ends this player's place and, once the room's answer closes the socket, deletes the copy and stops the store. The screen leaves at once. */
@@ -31,6 +33,7 @@ const noticeOf = (snapshot: { notice: string | null }) => snapshot.notice;
 export function LobbyBar({ store, lobby, ready, dropped, seconds }: { store: OnlineStore; lobby: Lobby; ready: boolean; dropped: boolean; seconds: number | null }) {
   const w = useWords();
   const notice = useStoreValue(store, noticeOf);
+  const { size } = useSizeClass();
   const seated = lobby.mine !== null;
   const line = lobbyLine(lobby, seconds, w);
   const readyButton = ready ? (
@@ -38,21 +41,23 @@ export function LobbyBar({ store, lobby, ready, dropped, seconds }: { store: Onl
   ) : (
     <PrimaryButton testID="online-ready" label={w.onReadyButton} disabled={dropped || !lobby.canReady} onPress={() => store.dispatch({ type: "ready", ready: true })} />
   );
-  return (
-    <View className="gap-2">
+  const notes = (
+    <>
       {notice ? (
         <Label tone="danger" testID="online-notice">
           {notice}
         </Label>
       ) : null}
       {line ? (
-        <Label tone="muted" testID="online-waiting" className="text-center">
+        // Beside the button in the expanded pane the line starts with it, as the briefing's note does.
+        <Label tone="muted" testID="online-waiting" className={seated && size === "expanded" ? "" : "text-center"}>
           {line}
         </Label>
       ) : null}
-      {seated ? readyButton : null}
-    </View>
+    </>
   );
+  // A spectator has no button: the lines alone.
+  return seated ? <DealLayout notes={notes} action={readyButton} /> : <View className="gap-2">{notes}</View>;
 }
 
 type Asking = "close" | "remove" | "leave" | null;

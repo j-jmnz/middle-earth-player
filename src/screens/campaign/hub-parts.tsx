@@ -3,6 +3,7 @@
 import { Children, type ReactNode } from "react";
 import { Pressable, StyleSheet, View, type LayoutChangeEvent } from "react-native";
 
+import { ParentWidth } from "../../ui/control-slot";
 import { dropShadowOf, lapShadowOf, rowSurface, tileSurface } from "../../ui/surfaces";
 import { withAlphaHex } from "../../ui/tokens";
 import { useTheme } from "../../ui/theme";
@@ -181,7 +182,12 @@ export function OtherRuns({ testID, title, fold, children }: { testID: string; t
 /** The hero's primary: full width on a phone, a 320 pt plate on its left outside one. */
 export function PrimaryPlate({ children }: { children: ReactNode }) {
   const { size, s } = useSizeClass();
-  return size === "compact" ? children : <View style={{ alignSelf: "flex-start", width: 320 * s }}>{children}</View>;
+  if (size === "compact") return children;
+  return (
+    <View style={{ alignSelf: "flex-start", width: 320 * s }}>
+      <ParentWidth>{children}</ParentWidth>
+    </View>
+  );
 }
 
 // The number in a small capsule on a scenario's art: the pool's count badge (`pool/cards.tsx`, h-6 min-w-6, rounded-control, a drop

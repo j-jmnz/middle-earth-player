@@ -3,6 +3,7 @@
 import { View } from "react-native";
 import type { ReactNode } from "react";
 
+import { ParentWidth } from "../../ui/control-slot";
 import { ACTION_GROUP } from "../../ui/size-class";
 import { useSizeClass } from "../../ui/use-size-class";
 
@@ -16,14 +17,16 @@ export function DealLayout({ notes, action, extra }: { notes: ReactNode; action:
     return (
       <View className="gap-2">
         {notes}
-        {action}
+        <ParentWidth>{action}</ParentWidth>
         {extra}
       </View>
     );
   }
   return (
     <View className="flex-row flex-wrap items-center gap-x-4 gap-y-2">
-      <View style={{ flexGrow: 1, flexBasis: BUTTON_BASIS * s, maxWidth: ACTION_GROUP * s }}>{action}</View>
+      <View style={{ flexGrow: 1, flexBasis: BUTTON_BASIS * s, maxWidth: ACTION_GROUP * s }}>
+        <ParentWidth>{action}</ParentWidth>
+      </View>
       <View className="flex-1 gap-2" style={{ minWidth: NOTES_MIN * s }}>
         {notes}
       </View>

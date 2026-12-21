@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { EXPANDED_MIN, LARGE_MIN, MEDIUM_MIN, READABLE, SIDEBAR, WIDE, capWidth, columnsFor, gutter, isLargeWindow, isShortWindow, isTabletScreen, measuredWidth, paneWidths, roomWidth, showsRail, sidePads, sizeClass } from "./size-class.ts";
+import { ACTION_GROUP, BUTTON_MIN, EXPANDED_MIN, LARGE_MIN, MEDIUM_MIN, READABLE, SIDEBAR, WIDE, capWidth, columnsFor, fillsWidth, gutter, isLargeWindow, isShortWindow, isTabletScreen, measuredWidth, paneWidths, roomWidth, showsRail, sidePads, sizeClass } from "./size-class.ts";
 
 describe("size class", () => {
   it("tells a tablet by its shorter side", () => {
@@ -157,5 +157,26 @@ describe("measured width", () => {
   it("keeps the last width when a hidden screen reports 0", () => {
     expect(measuredWidth(1280, 0)).toBe(1280);
     expect(measuredWidth(0, 0)).toBe(0);
+  });
+});
+
+describe("control widths", () => {
+  it("fills the width in compact, wherever the control stands", () => {
+    expect(fillsWidth("compact", "page")).toBe(true);
+    expect(fillsWidth("compact", "sheet")).toBe(true);
+  });
+
+  it("is as wide as its words outside compact, on a page or in a sheet", () => {
+    for (const size of ["medium", "expanded"] as const) {
+      expect(fillsWidth(size, "page")).toBe(false);
+      expect(fillsWidth(size, "sheet")).toBe(false);
+      expect(fillsWidth(size, "parent")).toBe(true);
+      expect(fillsWidth(size, "page", true)).toBe(true);
+    }
+  });
+
+  it("keeps the minimum under the group's cap and a compact window", () => {
+    expect(BUTTON_MIN).toBeLessThan(ACTION_GROUP);
+    expect(BUTTON_MIN).toBeLessThan(MEDIUM_MIN / 2);
   });
 });

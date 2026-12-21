@@ -33,6 +33,7 @@ import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { seatLabel } from "../../data/seats";
 import { carryTable } from "../../campaign/carry-words";
+import { ControlSlotContext } from "../../../ui/control-slot";
 import { useWords } from "../../../ui/words";
 import { Text, TextInput } from "../../../ui/text";
 import { RingLoader } from "../../kit/ring-loader";
@@ -253,11 +254,14 @@ export default function Log() {
         </View>
         {changed ? (
           <View className="mt-4">
-            <PrimaryButton
-              label={w.logSaveNotes}
-              testID="log-save-notes"
-              onPress={saveNotes}
-            />
+            {/* The log is a floating sheet: its button is centred on it, as in a sheet. */}
+            <ControlSlotContext.Provider value="sheet">
+              <PrimaryButton
+                label={w.logSaveNotes}
+                testID="log-save-notes"
+                onPress={saveNotes}
+              />
+            </ControlSlotContext.Provider>
           </View>
         ) : null}
         </Column>

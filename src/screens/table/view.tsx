@@ -7,6 +7,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { useWindowDimensions, View, type LayoutChangeEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useStore } from "zustand";
+import { ParentWidth } from "../../ui/control-slot";
 
 import { createBeats } from "../../play/store/beat-store";
 import { useCanvasReads } from "./use-canvas-reads";
@@ -295,7 +296,8 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
 
   return (
     // Bleed: the view below insets itself (barTop), so the top inset is not added twice (user report, 2026-10-30).
-    <Screen testID="table" scene="table" bleed onKeyDown={onKeyDown}>
+    // The table's columns set its controls' widths (ParentWidth, control-slot.tsx).
+    <ParentWidth><Screen testID="table" scene="table" bleed onKeyDown={onKeyDown}>
       {/* Never flattened: with "auto" alone this view is layout-only and the renderer drops it, so the menu or a popover turning
           it to "no-hide-descendants" would add a native view and move the canvas into it, and the canvas would flash. */}
       <View className="flex-1" collapsable={false} importantForAccessibility={menuOpen || more.open || more.lines ? "no-hide-descendants" : "auto"} style={{ paddingTop: barTop, paddingLeft: insets.left, paddingRight: insets.right }}>
@@ -490,7 +492,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
       <MorePopoverView more={more} items={pills.more} words={{ title: choice.header.lead + choice.header.title, guide: choice.guide, note: choice.header.note, unavailable: choice.unavailable, result: choice.readout?.result, refusal }} commandWidth={commandWidth} insetRight={insets.right} onClose={more.close} />
       {/* Since your last move comes after the quest advance screen: that layer makes every other layer of the page inert while it is open (src/ui/web/modal-layers.ts), so a sheet opened over it could not be pressed. */}
       {advance.shown ? null : (online?.since?.(line ?? choice.header.title) ?? null)}
-    </Screen>
+    </Screen></ParentWidth>
   );
 }
 

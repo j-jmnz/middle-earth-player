@@ -27,6 +27,8 @@ export const PAGE_INSET = 24;
 export const ACTION_GROUP = 420;
 /** The action bar's button group in a medium window: centred, and narrower than the 640 reading column. */
 export const MEDIUM_ACTION_GROUP = 480;
+/** The narrowest a button sized to its words gets outside compact: wider than a short word, well under ACTION_GROUP. */
+export const BUTTON_MIN = 180;
 /** The widest a floating paper sheet gets outside compact. */
 export const SHEET_MAX = 560;
 /** Under this height a window is short: a phone on its side. */
@@ -43,6 +45,14 @@ export function measuredWidth(current: number, next: number): number {
 
 /** The gap between two panes, in logical points. */
 export const PANE_GAP = 24;
+
+/** Where a control stands: in a column on a page (start edge), in a paper sheet (centred), or in a parent that sets its width. */
+export type ControlSlot = "page" | "sheet" | "parent";
+
+/** Whether a button or a track takes the width its parent gives it: always in compact, else where the parent sets it or it asks to. */
+export function fillsWidth(size: SizeClass, slot: ControlSlot, fill = false): boolean {
+  return fill || size === "compact" || slot === "parent";
+}
 
 /** Whether the screen (not the window) is a tablet: the shorter of its sides is at least 600 points. */
 export function isTabletScreen(width: number, height: number): boolean {

@@ -7,6 +7,7 @@ import { useWindowDimensions, View } from "react-native";
 
 import { SecondaryButton } from "../../ui/buttons";
 import { Text } from "../../ui/text";
+import { useSizeClass } from "../../ui/use-size-class";
 import { PaperSheet } from "./chrome-frame";
 import { splitNotice, type NoticeAnswer, type NoticePart } from "./notice-parts";
 import { SheetModal } from "./sheet-modal";
@@ -45,13 +46,15 @@ export function NoticeSheet({
   answers?: readonly [NoticeAnswer, NoticeAnswer];
 }) {
   const stacked = useWindowDimensions().fontScale >= STACK_FROM;
+  // The two answers share the width in compact; outside it they stand centred, each as wide as its words.
+  const share = useSizeClass().size === "compact";
   if (!open) return null;
   const { first, rest } = splitNotice(parts);
   const footer =
     answers == null ? undefined : (
-      <View testID={`${testID}-answers`} className={stacked ? "mt-5 gap-3" : "mt-5 flex-row gap-3"}>
+      <View testID={`${testID}-answers`} className={stacked ? "mt-5 gap-3" : share ? "mt-5 flex-row gap-3" : "mt-5 flex-row flex-wrap justify-center gap-3"}>
         {answers.map((answer) => (
-          <View key={answer.testID} className={stacked ? undefined : "flex-1"}>
+          <View key={answer.testID} className={stacked || !share ? undefined : "flex-1"}>
             <SecondaryButton
               paper
               testID={answer.testID}

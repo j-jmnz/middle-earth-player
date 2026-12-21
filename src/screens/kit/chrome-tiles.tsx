@@ -9,6 +9,7 @@ import { SectionHeading } from "../../ui/section-heading";
 import { rowSurface, selectedWash } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
+import { useSizeClass } from "../../ui/use-size-class";
 import { useTableTokens } from "../../ui/use-table-tokens";
 
 /**
@@ -84,13 +85,14 @@ export function SideTiles({ children }: { children: ReactNode }) {
   );
 }
 
-/** Buttons side by side, each as wide as the other. */
+/** Buttons side by side: each as wide as the other in compact, else each as wide as its words. */
 export function ButtonPair({ children }: { children: ReactNode }) {
-  const s = useUiScale();
+  const { size, s } = useSizeClass();
+  const share = size === "compact";
   return (
-    <View className="flex-row" style={{ gap: 8 * s }}>
+    <View className={share ? "flex-row" : "flex-row flex-wrap"} style={{ gap: 8 * s }}>
       {Children.toArray(children).map((child, at) => (
-        <View key={at} className="min-w-0 flex-1">
+        <View key={at} className={share ? "min-w-0 flex-1" : undefined}>
           {child}
         </View>
       ))}

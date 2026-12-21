@@ -331,7 +331,7 @@ export function CardPoolBody({
       {adding && !short ? (
         <View className="mt-3 flex-row items-center gap-2">
           {pileLead}
-          <View className="flex-1">
+          <View className={size === "compact" ? "flex-1" : undefined}>
             <Segmented options={PILE_WORDS} value={pileWord(target)} onChange={(word) => setDraftTarget(word === "Side deck" ? "side" : "deck")} testIDPrefix="pool-pile" stretch accessibilityLabel={w.a11yAddCardsTo} words={{ Deck: w.plPileDeck, "Side deck": w.plPileSide }} />
           </View>
           <ToggleChip testID="pool-in-deck" label={w.plInDeck} selected={inDeck} onPress={() => toggleInDeck(!inDeck)} asSwitch accessibilityLabel={target === "side" ? w.a11yOnlySideCards : w.a11yOnlyDeckCards} />

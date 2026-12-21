@@ -16,6 +16,7 @@ import { SplitListRow } from "./list-row-split";
 import { Eyebrow } from "./chrome-text";
 import { usePalette } from "./palette-hook";
 import { themeVars } from "./palette.js";
+import { ParentWidth } from "../../ui/control-slot";
 import { GameIcon } from "../../ui/game-icon";
 import { playSound, withSound } from "../../ui/sound/sound";
 import { quietMusic } from "../../ui/sound/music";
@@ -34,9 +35,8 @@ import { ThemeContext, useResolvedTheme } from "../../ui/theme";
 import { READING_SCRIM } from "./reading-scrim";
 import { useWords } from "../../ui/words";
 
-// The music waits this long under the win or loss sting, then fades back in (docs/design-system-table.md, Sound).
+// The wait under a win or loss sting before the music fades back in (docs/design-system-table.md, Sound).
 const STING_MS = 5000;
-
 /**
  * The page: the ground and its fog (the scene), an optional art layer, then the content, inset 24 and starting under the top inset (useTopInset: the status bar is hidden, a notch or cutout is not); in landscape (the card and booklet
  * screens can turn with the phone) it is inset past the side safe areas too. `bleed` drops both, for a screen that opens on a
@@ -398,7 +398,7 @@ export function ActionBar({ children, safe = true, testID, align = "auto" }: { c
     >
       <View pointerEvents="none" style={{ position: "absolute", left: -24 * s, right: -24 * s, top: -24 * s, height: 24 * s, ...nightFade(0, 1, undefined, t) }} />
       <View pointerEvents="none" style={{ position: "absolute", left: -24 * s, right: -24 * s, top: 0, bottom: 0, backgroundColor: palette.night }} />
-      {group ? <View style={group}>{children}</View> : children}
+      <ParentWidth>{group ? <View style={group}>{children}</View> : children}</ParentWidth>
     </SafeAreaView>
   );
 }
