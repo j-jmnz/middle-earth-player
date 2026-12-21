@@ -93,6 +93,21 @@ export function GearMark({ color, size = 22 }: { color: string; size?: number })
   );
 }
 
+// Three bars, one over the other: the list mark (the deck list's button beside the pool, a feat family's List view). Hidden from a
+// reader: the control's label names it.
+export function ListMark({ color, size = 14 }: { color: string; size?: number }) {
+  const s = useUiScale();
+  const gap = size / 7;
+  const bar = (size - 2 * gap) / 3;
+  return (
+    <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ width: size * s, height: size * s, justifyContent: "space-between" }}>
+      {[0, 1, 2].map((at) => (
+        <View key={at} style={{ height: bar * s, borderRadius: 1.5 * s, backgroundColor: color }} />
+      ))}
+    </View>
+  );
+}
+
 const chipTonesOf = (palette: Palette) => ({
   neutral: { fill: withAlphaHex(palette.bone, 0.07), text: palette.muted },
   accent: { fill: withAlphaHex(palette.accent, 0.14), text: palette.accentHigh },

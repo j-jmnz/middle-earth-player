@@ -4,15 +4,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { ActionBar, Chip, FloatingBarShade, NavBar, PaperSheet, PrimaryButton, Screen, SecondaryButton, TextButton, TwoPane } from "../../kit/chrome";
-import { CardPoolBody, type PoolTypeRequest } from "../../pool/card-pool";
+import { ActionBar, Chip, FloatingBarShade, IconButton, NavBar, PaperSheet, PrimaryButton, Screen, SecondaryButton, TextButton, TwoPane } from "../../kit/chrome";
+import type { PoolTypeRequest } from "../../pool/card-pool";
+import { AddingPanes, BACK_ROOM, DECK_SIDE_RANGE } from "../../deck/adding-panes";
 import { BANNER_HEIGHT, DeckGlance } from "../../deck/glance";
 import { DeckCardCell, DeckSectionHeader, gridRows, JumpChips, sideRows, typeNoun, type EditorRow, type Jump } from "../../deck/grid";
 import { refusedKey, type EditorCard } from "../../deck/editor-cards";
 import { useDraftCards } from "../../deck/draft-cards";
 import { announceDraftChange, discardDraftChanges, draftHeroLimit, draftIsDirty, editSavedDeck, getDeckDraft, markDraftSaved, NEW_DECK_ID, removeDraftHero, setDeckName, setDraftTarget, startNewDeck, useDeckDraft } from "../../deck/draft";
 import { CasualLink } from "../../deck/casual-hint";
-import { DeckCardList, HoveredCard } from "../../deck/card-list";
 import { casualWouldHelp, deckMinimum, useCasualDecks } from "../../deck/minimum";
 import { deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, deckSections, notAppliedLine, savedDeckName, sideDeckNote, startingThreat } from "../../deck/status";
 import { isStarterDeck, listDecks, notAppliedIn, readDeck, writeDeck } from "../../deck/store";
@@ -25,7 +25,6 @@ import { useListPreview } from "../../pool/list-preview";
 import { routeCode } from "../../nav/route-code";
 import { EmptyHeroSlot, HeroTile, heroFace, Readiness, type HeroFace } from "../../art/hero-tile";
 import { SheetModal } from "../../kit/sheet-modal";
-import { usePalette } from "../../kit/palette-hook";
 import { showToast } from "../../kit/toast";
 import { ToastView } from "../../kit/toast-view";
 import { goBack } from "../../nav/go-back";
@@ -44,12 +43,6 @@ import { notOwnedNote } from "../../collection/view";
 import { poolOf } from "../../pool/cache";
 
 const viewabilityConfig = { itemVisiblePercentThreshold: 10 };
-// The deck's head in an expanded window, in Medium's points (docs/design-system.md, Deck builder); its cards take the rest.
-const DECK_SIDE_RANGE = { min: 360, max: 420 };
-// The room the floating Back takes at the top of the deck's pane, under the top inset, in points.
-const BACK_ROOM = 56 + 8;
-// The picture a hover on the deck list shows over the pool, in points.
-const HOVER_CARD_WIDTH = 240;
 
 function onViewableItemsChanged({ viewableItems }: { viewableItems: { item: EditorRow | null }[] }): void {
   const jobs = [];
@@ -75,7 +68,6 @@ export default function DeckEditor() {
   const list = useRef<FlashListRef<EditorRow>>(null);
   const { catalog, user } = useDatabases();
   const preview = useListPreview();
-  const palette = usePalette();
   // The navigation Back, a swipe or Save as asked to finish while the deck has unsaved changes.
   const [leaving, setLeaving] = useState<(() => void) | null>(null);
   // Past the fan, a dark band shows behind Back so it never sits on a card.
@@ -373,11 +365,15 @@ export default function DeckEditor() {
     </ActionBar>
   );
   // Back floats over the fan and stays in reach as the list scrolls; its shade and padding belong to its pane.
+  // Back to the deck list (the leave guard asks first while there are unsaved changes), and the chip that says there are some: floating
+  // in the NavBar, or on the pool's pile row on a short window.
+  const leave = () => goBack(router, "/decks");
+  const unsavedChip = dirty ? <Chip testID="deck-unsaved" label={w.dkUnsaved} onArt /> : null;
   const navBar = (sidePad: { paddingLeft: number; paddingRight: number }) => (
     <>
       <FloatingBarShade shown={past} top={top} />
       <View pointerEvents="box-none" className="absolute left-0 right-0" style={{ top, ...sidePad }}>
-        <NavBar backLabel={w.tabDecks} backTestID="deck-back" onBack={() => goBack(router, "/decks")} right={dirty ? <Chip testID="deck-unsaved" label={w.dkUnsaved} onArt /> : null} />
+        <NavBar backLabel={w.tabDecks} backTestID="deck-back" onBack={leave} right={unsavedChip} />
       </View>
     </>
   );
@@ -385,39 +381,14 @@ export default function DeckEditor() {
   return (
     <Screen testID="deck-editor" scene="calm" bleed>
       {expanded && adding ? (
-        // Adding (docs/design-system.md, Deck builder): the pool at the left, the deck's card list at the right with Done and Save, so
-        // the deck stays in view while the player adds.
-        <TwoPane
-          kind="list-detail"
-          range={DECK_SIDE_RANGE}
-          side="end"
-          start={
-            <>
-              <View className="min-h-0 flex-1" style={{ paddingTop: top + BACK_ROOM * s, paddingLeft: 24 * s + insets.left, paddingBottom: insets.bottom }}>
-                <CardPoolBody adding startType={typeRequest?.type ?? null} typeRequest={typeRequest} onPreview={preview.open} />
-              </View>
-              {/* With a mouse, the picture of the deck list's row under the pointer, at the pool's right edge, level with the row. */}
-              <View pointerEvents="none" className="absolute bottom-0 right-0 top-0" style={{ width: HOVER_CARD_WIDTH * s }}>
-                <HoveredCard width={HOVER_CARD_WIDTH * s} top={top + BACK_ROOM * s} />
-              </View>
-              {navBar({ paddingLeft: 16 * s + insets.left, paddingRight: 0 })}
-            </>
-          }
-          end={
-            <View testID="deck-list-pane" className="min-h-0 flex-1" style={{ paddingTop: top + 12 * s, paddingRight: insets.right, borderLeftWidth: 1, borderLeftColor: palette.hairline }}>
-              <View className="flex-row items-center" style={{ gap: 8 * s, paddingHorizontal: 24 * s }}>
-                <Text accessibilityRole="header" className="min-w-0 flex-1 font-display text-title text-bone" numberOfLines={2}>
-                  {draft.name.trim() || w.dkNewDeck}
-                </Text>
-                <SecondaryButton testID="deck-add" label={w.doneButton} onPress={() => setAdding(false)} />
-              </View>
-              <DeckCardList onPreview={preview.open} padding={24 * s} top={8 * s} count hover />
-              <View style={{ paddingHorizontal: 24 * s }}>
-                <ToastView />
-                {actionBar("fill")}
-              </View>
-            </View>
-          }
+        <AddingPanes
+          typeRequest={typeRequest}
+          onPreview={preview.open}
+          onDone={() => setAdding(false)}
+          backButton={<IconButton chevron testID="deck-back" label={w.a11yBackTo({ name: w.tabDecks })} onPress={leave} />}
+          unsaved={unsavedChip}
+          navBar={navBar({ paddingLeft: 16 * s + insets.left, paddingRight: 0 })}
+          actionBar={actionBar("fill")}
         />
       ) : expanded ? (
         // Two panes (docs/design-system.md, Deck builder): the deck's head and Save at the left; its cards at the right, under the

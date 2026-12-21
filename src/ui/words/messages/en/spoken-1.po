@@ -530,3 +530,23 @@ msgstr "Opens every product"
 #. js-lingui-explicit-id
 msgid "a11yFilterOn"
 msgstr "Filter, {count} on"
+
+#. values: pile: string, held: string
+#. js-lingui-explicit-id
+msgid "a11yPileMenu"
+msgstr "Add cards to: {pile}{held, select, yes {, only its cards shown} other {}}"
+
+#. values: action: string, count: number, minimum: number
+#. js-lingui-explicit-id
+msgid "a11yDeckCount"
+msgstr "{action}: {minimum, plural, =0 {{count, plural, one {# card} other {# cards}}} other {{count} of {minimum} cards}}"
+
+#. values: action: string, line: string
+#. js-lingui-explicit-id
+msgid "a11ySideDeckCount"
+msgstr "{action}: side deck, {line}"
+
+#. values: type: string
+#. js-lingui-explicit-id
+msgid "a11yClearType"
+msgstr "Clear the card type: {type}"

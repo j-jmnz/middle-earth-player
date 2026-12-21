@@ -3,7 +3,8 @@ import { useState } from "react";
 import { ScrollView, View } from "react-native";
 
 import { CardDetailPane } from "../../pool/card-detail-pane";
-import { CardPool, CardPoolBody } from "../../pool/card-pool";
+import { CardPoolBody } from "../../pool/card-pool";
+import { CardPool } from "../../pool/card-pool-screen";
 import { cardsWord } from "../../groups/card-group";
 import { CardGroupBody, useCardGroup } from "../../groups/group-body";
 import { EncounterList, rowKey } from "../../groups/encounter-list";

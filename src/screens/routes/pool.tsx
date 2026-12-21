@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 
-import { CardPool } from "../pool/card-pool";
+import { CardPool } from "../pool/card-pool-screen";
 import { NavBar } from "../kit/chrome";
 import { useDeckDraft } from "../deck/draft";
 import { goBack } from "../nav/go-back";

@@ -3,16 +3,14 @@ import { useRouter } from "expo-router";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { View } from "react-native";
 
-import { ActionBar, BodyText, PrimaryButton, ProgressBar, Screen, SearchField, SecondaryButton, Segmented, TextButton, ToggleChip } from "../kit/chrome";
+import { BodyText, SearchField, Segmented, TextButton, ToggleChip, typeLabel } from "../kit/chrome";
+import { PileMenu } from "./pile-menu";
+import { usePalette } from "../kit/palette-hook";
+import { CrossMark } from "../../ui/buttons";
 import { draftAddRefused, draftCopyCount, setDraftTarget, targetPicks, useDeckDraft, type DraftPile, type TitleLookup } from "../deck/draft";
-import { deckMinimum, useCasualDecks } from "../deck/minimum";
-import { DeckCardList } from "../deck/card-list";
-import { cardCopies, deckCardCount, deckCountLine, deckLootRule } from "../deck/status";
 import { sideRefusedType } from "../../catalog/deck-save";
-import { lootCodes } from "../../catalog/loot";
 import { useDatabases } from "../data/databases";
 import { enqueueImageDownloads } from "../images/queue";
-import { useListPreview } from "./list-preview";
 import { notAppliedWords } from "../../play/cards/not-applied";
 import { poolOf } from "./cache";
 import { cardsWord } from "../groups/card-group";
@@ -32,8 +30,6 @@ import { PoolSortSheet, SortButton } from "./sort-sheet";
 import { FilterButton } from "./sheet-parts";
 import { nameSort, sortCards, sortedStat, type PoolSort } from "./stats";
 import { FilterFold, useFilterFold } from "./filter-fold";
-import { ToastView } from "../kit/toast-view";
-import { usePalette } from "../kit/palette-hook";
 import { gutter, measuredWidth } from "../../ui/size-class";
 import type { PictureSource } from "../../play/canvas/table-canvas-types";
 import { useUiScale } from "../../ui/ui-scale";
@@ -69,10 +65,13 @@ const NONE: ReadonlySet<string> = new Set();
 
 // The deck-legal player pool, searched and filtered in memory, as a grid of the card pictures or a list of rows. The Cards tab
 // browses it; the deck editor opens it with `adding` to put cards in the open draft: each card then has − and +. The body is the
-// search, the type chips, the grid or list and the filter sheet, with no Screen, bar, toast or preview of its own: `CardPool` below
+// search, the type chips, the grid or list and the filter sheet, with no Screen, bar, toast or preview of its own: `CardPool` (pool/card-pool-screen.tsx)
 // wraps it for its own route, and the deck editor in an expanded window sets it beside the deck, both on the one draft store, so a +
 // shows on the other side at once. `startType` opens it on one type (an empty hero slot opens it on heroes); `onPreview` is the
-// screen's long-press preview.
+// screen's long-press preview. `short` is the deck editor on a short window (a phone on its side): the controls are one toolbar (the
+// pile's menu, the search, Sort and Filter) over a line with the picked type, the count and Grid / List, and the spheres and the types
+// are chosen in the filter sheet, so the cards get the height. `pileLead` and `pileEnd` are the editor's controls at the two ends of
+// the pile's row, or of that toolbar (Back; the deck list's button and Done).
 export function CardPoolBody({
   adding,
   startType = null,
@@ -80,6 +79,9 @@ export function CardPoolBody({
   onPreview,
   onOpen,
   selected = null,
+  short = false,
+  pileLead,
+  pileEnd,
 }: {
   adding: boolean;
   startType?: string | null;
@@ -89,10 +91,14 @@ export function CardPoolBody({
   onOpen?: (code: string) => void;
   // The card whose detail is open beside the pool: its cell carries the silver ring.
   selected?: string | null;
+  short?: boolean;
+  pileLead?: ReactNode;
+  pileEnd?: ReactNode;
 }) {
   // Only the heroes, the cards and the side deck: typing the deck's name in the editor does not render the pool. While adding, − and +
   // change the pile the editor chose (the deck, or the side deck), and the switch above the search moves between them.
   const w = useWords();
+  const palette = usePalette();
   const heroes = useDeckDraft((current) => current.heroes);
   const deckCards = useDeckDraft((current) => current.cards);
   const sideCards = useDeckDraft((current) => current.side);
@@ -203,7 +209,8 @@ export function CardPoolBody({
   // Other printings of a title share its copy limit: the deck's codes are named from the loaded rows.
   const lookup = useMemo<TitleLookup>(() => (code) => byCode.get(code), [byCode]);
   // With the heroes picked, the badge counts only what narrows them.
-  const filters = filterBadge(applied, start, motkOn);
+  // On a short window the sheet also holds the type, so the badge counts it.
+  const filters = filterBadge(applied, start, motkOn, short);
   const openCard = useCallback((code: string) => (onOpen ? onOpen(code) : router.push({ pathname: "/card/[code]", params: { code } })), [router, onOpen]);
   const previewCard = onPreview;
   // One function while nothing it reads changes, so FlashList and the memoized cards skip the cards a render did not touch.
@@ -261,45 +268,81 @@ export function CardPoolBody({
   }
 
   // The sphere toggles, the type chips and the count with Grid / List: in the page's flow, or over the top of the list while they fold.
-  const filterRows = (
+  // On a short window: In deck while it is on, the picked type, the count and Grid / List, under the toolbar.
+  const typeChips = (
+    <TypeChips types={types} value={applied.typeCode} onChange={(typeCode) => setApplied({ ...applied, typeCode })} request={typeRequest} />
+  );
+  const countLine = (
+    <Text testID="pool-shown" className="shrink text-label text-muted" numberOfLines={short ? 1 : undefined}>
+      {motkOn ? w.plBrowseOnly({ cards: cardsWord(visible.length, w) }) : poolCountLine(visible.length, applied.owned && !held, collectionSet, unownedShown, w)}
+    </Text>
+  );
+  const viewSwitch = <Segmented options={["Grid", "List"] as const} value={view} onChange={viewSetting.set} testIDPrefix="pool-view" compact accessibilityLabel={w.a11yCardView} words={{ Grid: w.plViewGrid, List: w.dlViewList }} />;
+  const toggleInDeck = (next: boolean) => {
+    setInDeck(next);
+    setListed(null);
+  };
+  const pickedType = types.find((type) => type.code === applied.typeCode);
+  const pickedName = pickedType ? typeLabel(pickedType.code, pickedType.name, w) : null;
+  // Each chip on the short window's line is a control: In deck turns its switch off, the type's ✕ clears the type.
+  const filterRows = short ? (
+    <View className="flex-row items-center gap-2">
+      {inDeck ? <ToggleChip testID="pool-in-deck-on" label={w.plInDeck} selected asSwitch accessibilityLabel={target === "side" ? w.a11yOnlySideCards : w.a11yOnlyDeckCards} onPress={() => toggleInDeck(false)} /> : null}
+      {pickedName ? <ToggleChip testID="pool-type-picked" label={pickedName} selected leading={<CrossMark color={palette.accentHigh} />} accessibilityLabel={w.a11yClearType({ type: pickedName })} onPress={() => setApplied({ ...applied, typeCode: null })} /> : null}
+      <View className="min-w-0 flex-1">{countLine}</View>
+      {viewSwitch}
+    </View>
+  ) : (
     <>
       <SphereToggles value={applied.spheres} onChange={(spheres) => setApplied({ ...applied, spheres })} />
-      <TypeChips
-        types={types}
-        value={applied.typeCode}
-        onChange={(typeCode) => setApplied({ ...applied, typeCode })}
-        request={typeRequest}
-      />
+      {typeChips}
       <View className="mt-1 flex-row items-center justify-between">
-        <Text testID="pool-shown" className="text-label text-muted">{motkOn ? w.plBrowseOnly({ cards: cardsWord(visible.length, w) }) : poolCountLine(visible.length, applied.owned && !held, collectionSet, unownedShown, w)}</Text>
-        <Segmented options={["Grid", "List"] as const} value={view} onChange={viewSetting.set} testIDPrefix="pool-view" compact accessibilityLabel={w.a11yCardView} words={{ Grid: w.plViewGrid, List: w.dlViewList }} />
+        {countLine}
+        {viewSwitch}
+      </View>
+    </>
+  );
+
+  const searchField = <SearchField testID="pool-search" value={search} onChangeText={setSearch} placeholder={w.plSearchCards} accessibilityLabel={w.plSearchCards} accessibilityHint={w.a11yPoolSearchHint} />;
+  // Sort and Filter shrink to the width the search field leaves (one line each), so a longer word never runs off the screen.
+  const sortAndFilter = (
+    <>
+      <View className="shrink">
+        <SortButton sort={sort} onPress={() => setSorting(true)} />
+      </View>
+      <View className="shrink">
+        <FilterButton testID="pool-filter" count={filters} onPress={openSheet} />
       </View>
     </>
   );
 
   return (
     <View className="min-h-0 flex-1">
-      {adding ? (
+      {short ? (
+        <View className="flex-row items-center gap-2">
+          {pileLead}
+          <PileMenu target={target} inDeck={inDeck} onInDeck={toggleInDeck} />
+          {searchField}
+          {sortAndFilter}
+          {pileEnd}
+        </View>
+      ) : null}
+      {adding && !short ? (
         <View className="mt-3 flex-row items-center gap-2">
+          {pileLead}
           <View className="flex-1">
             <Segmented options={PILE_WORDS} value={pileWord(target)} onChange={(word) => setDraftTarget(word === "Side deck" ? "side" : "deck")} testIDPrefix="pool-pile" stretch accessibilityLabel={w.a11yAddCardsTo} words={{ Deck: w.plPileDeck, "Side deck": w.plPileSide }} />
           </View>
-          <ToggleChip testID="pool-in-deck" label={w.plInDeck} selected={inDeck} onPress={() => {
-              setInDeck(!inDeck);
-              setListed(null);
-            }} asSwitch accessibilityLabel={target === "side" ? w.a11yOnlySideCards : w.a11yOnlyDeckCards} />
+          <ToggleChip testID="pool-in-deck" label={w.plInDeck} selected={inDeck} onPress={() => toggleInDeck(!inDeck)} asSwitch accessibilityLabel={target === "side" ? w.a11yOnlySideCards : w.a11yOnlyDeckCards} />
+          {pileEnd}
         </View>
       ) : null}
-      <View className="mt-3 flex-row items-center gap-2">
-        <SearchField testID="pool-search" value={search} onChangeText={setSearch} placeholder={w.plSearchCards} accessibilityLabel={w.plSearchCards} accessibilityHint={w.a11yPoolSearchHint} />
-        {/* Sort and Filter shrink to the width the search field leaves (one line each), so a longer word never runs off the screen. */}
-        <View className="shrink">
-          <SortButton sort={sort} onPress={() => setSorting(true)} />
+      {short ? null : (
+        <View className="mt-3 flex-row items-center gap-2">
+          {searchField}
+          {sortAndFilter}
         </View>
-        <View className="shrink">
-          <FilterButton testID="pool-filter" count={filters} onPress={openSheet} />
-        </View>
-      </View>
+      )}
       {fold.enabled ? null : filterRows}
       <View
         className={`${fold.enabled ? "" : "mt-2 "}min-h-0 flex-1`}
@@ -350,24 +393,11 @@ export function CardPoolBody({
           />
         ) : null}
       </View>
-      <PoolFilterSheet open={open} rows={rows} groups={groups} notOwned={draftFilter.owned && collectionSet ? notOwned : null} collection={collectionSet} heroes={motkOn} sources={sourced} filter={draftFilter} onChange={setDraftFilter} onDismiss={dismiss} onApply={apply} />
+      <PoolFilterSheet open={open} rows={rows} groups={groups} notOwned={draftFilter.owned && collectionSet ? notOwned : null} collection={collectionSet} heroes={motkOn} sources={sourced} types={short ? types : null} filter={draftFilter} onChange={setDraftFilter} onDismiss={dismiss} onApply={apply} />
       <PoolSortSheet open={sorting} sort={sort} onChange={setSort} onDismiss={() => setSorting(false)} />
     </View>
   );
 }
-
-// The bar's count of the side deck: "12 cards", or "9 of 14 loot" while the deck's contract builds a loot deck from it ("16 loot, 14
-// kept" past the size: the player leaves the rest out at Setup).
-function sideDeckLine(count: number, loot: { found: number; size: number } | null, w: Words): string {
-  if (loot && loot.found > loot.size) return w.plLootKept({ found: loot.found, size: loot.size });
-  if (loot) return w.plLootOf({ found: loot.found, size: loot.size });
-  return w.cardsCount({ count });
-}
-
-// The share of the window's height the deck list takes under the pool while it is open.
-const DECK_LIST_SHARE = 0.35;
-// The least window height, in points, that splits the pool and the deck list (a 390 × 844 phone does; 375 × 667 does not).
-const SPLIT_MIN_HEIGHT = 760;
 
 // The two piles the pool adds to while adding, by name.
 const PILE_WORDS = ["Deck", "Side deck"] as const;
@@ -381,80 +411,4 @@ function emptyWords(held: ReadonlySet<string> | null, target: DraftPile, w: Word
 
 function pileWord(pile: DraftPile): (typeof PILE_WORDS)[number] {
   return pile === "side" ? "Side deck" : "Deck";
-}
-
-// The pool on its own route: the Cards tab, or the pool the deck editor pushes on a phone. `header` is the screen's top: the tab's
-// title, or the editor's NavBar naming the deck. Adding, a bar shows the deck's count against 50 (or the side deck's count) beside Show
-// deck and Done, and every change is said in a toast with Undo. Show deck opens the deck's cards under the pool, or in its place on a
-// short window, so the deck stays in view while the player adds.
-export function CardPool({
-  adding,
-  header,
-  startType = null,
-  onDone,
-}: {
-  adding: boolean;
-  header: ReactNode;
-  startType?: string | null;
-  onDone?: () => void;
-}) {
-  const heroes = useDeckDraft((current) => current.heroes);
-  const deckCards = useDeckDraft((current) => current.cards);
-  const sideCards = useDeckDraft((current) => current.side);
-  const minimum = deckMinimum({ heroes, cards: deckCards }, useCasualDecks());
-  const side = useDeckDraft((current) => current.target === "side");
-  const w = useWords();
-  const preview = useListPreview();
-  const { catalog } = useDatabases();
-  // With The Burglar's Turn in the deck, the side deck's bar counts the loot deck against its size (src/catalog/loot.ts).
-  const loot = useMemo(() => deckLootRule(deckCards), [deckCards]);
-  const { everyByCode: byCode } = poolOf(catalog);
-  const lootFound = loot ? lootCodes(loot, sideCards, byCode).length : 0;
-  const sideCount = cardCopies(sideCards);
-  const [listOpen, setListOpen] = useState(false);
-  const palette = usePalette();
-  const { height: windowHeight } = useSizeClass();
-  const scale = useUiScale();
-  // Tall enough for the pool's search and filter rows and a few cards over the list; a shorter window shows one or the other.
-  const split = windowHeight >= SPLIT_MIN_HEIGHT;
-  return (
-    <Screen scene="calm">
-      <View className="min-h-0 flex-1">
-        {header}
-        {/* On a short window the open list takes the pool's place (the pool stays mounted, its search and filters kept); else it
-            shares the height with the pool. */}
-        <View className="min-h-0 flex-1" style={adding && listOpen && !split ? { display: "none" } : undefined}>
-          <CardPoolBody adding={adding} startType={startType} onPreview={preview.open} />
-        </View>
-        {adding && listOpen ? (
-          <View testID="pool-deck-list" className={split ? undefined : "min-h-0 flex-1"} style={{ height: split ? Math.round(windowHeight * DECK_LIST_SHARE) : undefined, borderTopWidth: 1, borderTopColor: palette.hairline }}>
-            <DeckCardList onPreview={preview.open} padding={16 * scale} top={8 * scale} />
-          </View>
-        ) : null}
-        <ToastView />
-        {adding ? (
-          <ActionBar testID="pool-deck-bar">
-            <View className="flex-row items-center gap-3.5">
-              <View className="flex-1">
-                <View className="flex-row items-center justify-between">
-                  <Text className="text-label text-muted">{side ? w.dkSideDeck : w.plPileDeck}</Text>
-                  <Text testID="pool-deck-count" className="text-label text-bone" numberOfLines={1}>
-                    {side ? sideDeckLine(sideCount, loot ? { found: lootFound, size: loot.size } : null, w) : deckCountLine({ heroes, cards: deckCards }, byCode, minimum, w)}
-                  </Text>
-                </View>
-                {side && !loot ? null : (
-                  <View className="mt-1.5">
-                    <ProgressBar value={side ? lootFound : deckCardCount(deckCards, byCode)} max={side && loot ? loot.size : Math.max(minimum, 1)} />
-                  </View>
-                )}
-              </View>
-              <SecondaryButton testID="pool-deck-list-toggle" label={listOpen ? w.dkHideDeck : w.dkShowDeck} onPress={() => setListOpen((open) => !open)} />
-              <PrimaryButton testID="pool-done" label={w.doneButton} onPress={() => onDone?.()} />
-            </View>
-          </ActionBar>
-        ) : null}
-      </View>
-      {preview.overlay}
-    </Screen>
-  );
 }

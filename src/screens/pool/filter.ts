@@ -281,11 +281,12 @@ export function noSetOn(adding: boolean, source: PoolSource, sourced: boolean, f
 }
 
 /** The Filter button's count: the sheet's fields that narrow. With the Messenger of the King heroes picked the sheet hides the Source, so a source the player picked before is not counted. */
-export function filterBadge(filter: PoolFilter, start: PoolSource, heroes: boolean): number {
-  return heroes ? activeFilterCount({ ...motkFilter(filter), source: start }, start) : activeFilterCount(filter, start);
+export function filterBadge(filter: PoolFilter, start: PoolSource, heroes: boolean, typeInSheet = false): number {
+  const type = typeInSheet && filter.typeCode != null ? 1 : 0;
+  return (heroes ? activeFilterCount({ ...motkFilter(filter), source: start }, start) : activeFilterCount(filter, start)) + type;
 }
 
-/** How many fields the filter sheet sets, for the Filter button ("Filter · 2"), each stat range one and the spheres one however many are on. The type is the chip row's, in plain sight. `start` is the source the pool opens on, which counts for none. */
+/** How many fields the filter sheet sets, for the Filter button ("Filter · 2"), each stat range one and the spheres one however many are on. The type is the chip row's, in plain sight; where the sheet holds it (a short window, `filterBadge` with `typeInSheet`) the badge counts it too. `start` is the source the pool opens on, which counts for none. */
 export function activeFilterCount(filter: PoolFilter, start: PoolSource = "Official"): number {
   let count = 0;
   if (filter.source !== start) count += 1;

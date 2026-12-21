@@ -467,3 +467,19 @@ msgstr "Klappt jedes Produkt aus"
 #. js-lingui-explicit-id
 msgid "a11yFilterOn"
 msgstr "Filter, {count} an"
+
+#. js-lingui-explicit-id
+msgid "a11yPileMenu"
+msgstr "Karten hinzufügen zu: {pile}{held, select, yes {, nur seine Karten sichtbar} other {}}"
+
+#. js-lingui-explicit-id
+msgid "a11yDeckCount"
+msgstr "{action}: {minimum, plural, =0 {{count, plural, one {# Karte} other {# Karten}}} other {{count} von {minimum} Karten}}"
+
+#. js-lingui-explicit-id
+msgid "a11ySideDeckCount"
+msgstr "{action}: Nebendeck, {line}"
+
+#. js-lingui-explicit-id
+msgid "a11yClearType"
+msgstr "Kartentyp löschen: {type}"

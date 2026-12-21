@@ -21,10 +21,11 @@ import { ShareButton } from "./share/share-button";
 import { FamilyMeter } from "./tiles";
 import type { FeatsRead } from "./use-feats";
 import { useFeatGrid } from "./use-feat-grid";
-import { GridGlyph, ListGlyph } from "./view-glyphs";
+import { GridGlyph } from "./view-glyphs";
+import { ListMark } from "../kit/chrome-marks";
 import { emptyPageLine, showWords, SHOW_OPTIONS, tierSection, tierWord, VIEW_OPTIONS, viewWords } from "./words";
 
-const VIEW_GLYPHS = { grid: (color: string) => <GridGlyph color={color} />, list: (color: string) => <ListGlyph color={color} /> };
+const VIEW_GLYPHS = { grid: (color: string) => <GridGlyph color={color} />, list: (color: string) => <ListMark color={color} /> };
 
 /**
  * The family `tier` of what `feats` read. `heading` puts the family's name over it (the right pane, which has no NavBar); `cap` is the widest its column gets outside compact (a reading column when not

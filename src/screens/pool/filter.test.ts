@@ -220,6 +220,12 @@ describe("activeFilterCount", () => {
     expect(activeFilterCount({ ...emptyPoolFilter, stats: { attack: { min: 2, max: null }, cost: { min: null, max: null } } })).toBe(1);
     expect(activeFilterCount({ ...emptyPoolFilter, spheres: ["lore", "spirit", "tactics"] })).toBe(1);
   });
+  it("counts the type too where the sheet holds it, as on a short window", () => {
+    const allies = { ...emptyPoolFilter, typeCode: "ally", unique: true };
+    expect(filterBadge(allies, "Official", false)).toBe(1);
+    expect(filterBadge(allies, "Official", false, true)).toBe(2);
+    expect(filterBadge({ ...emptyPoolFilter, typeCode: null }, "Official", false, true)).toBe(0);
+  });
 });
 
 describe("the Source filter", () => {
