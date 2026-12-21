@@ -1,4 +1,4 @@
-// Rules: rr.forced, rr.lasting-effects (data/rules/entries.json); docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md (The Mirror of Galadriel); ledger line 505054:A:2.
+// Rules: rr.forced, rr.lasting-effects (data/rules/entries.json); docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md (The Mirror of Galadriel).
 // Lines a card-spec row cannot express (spec.test.ts holds the rest). Fall Back!: "Only 1 copy of Fall Back! can trigger per explored location" is a limit of each location, not of the phase.
 import { describe, expect, it } from "vitest";
 
@@ -21,12 +21,12 @@ function explore(table: ReturnType<typeof made>, state: ScenarioState, subject: 
 const copiesLeft = (state: ScenarioState): number => Object.values(state.cards).filter((card) => card.code === "505054" && card.zone === "staging").length;
 
 describe("Fall Back! (505054:A:2)", () => {
-  it("only one copy triggers for a location explored", () => {
+  it("505054:A:2 only one copy triggers for a location explored", () => {
     const table = made();
     expect(copiesLeft(explore(table, table.state, idOf(table.state, "505045")))).toBe(1);
   });
 
-  it("two locations explored in one phase are searched for by two copies", () => {
+  it("505054:A:2 two locations explored in one phase are searched for by two copies", () => {
     const table = made();
     const first = explore(table, table.state, idOf(table.state, "505045"));
     const second = explore(table, first, idOf(table.state, "505046"));
@@ -36,7 +36,7 @@ describe("Fall Back! (505054:A:2)", () => {
 });
 
 describe("The One Ring (505044:A:3)", () => {
-  it("doubles a number printed in the host hero's records: the a hero with one number to choose from has it chosen", () => {
+  it("505044:A:3 doubles a number printed in the host hero's records: the a hero with one number to choose from has it chosen", () => {
     const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", heroes: ["506087"], attached: [{ code: "505044", to: "506087" }] });
     const after = run(table, table.state, { verb: "TriggerRingAttached" }, { sourceId: idOf(table.state, "505044") });
     expect(after.mirror?.doubled).toEqual({ [idOf(table.state, "506087")]: 1 });

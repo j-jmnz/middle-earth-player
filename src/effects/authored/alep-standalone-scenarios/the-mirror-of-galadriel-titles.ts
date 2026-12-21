@@ -96,7 +96,7 @@ export const TITLE_RECORDS: readonly Effect[] = [
         lines: ["505039:B:1"],
         timing: "action",
         condition: { kind: "canPick", pick: { type: "enemy", control: "any", engaged: "you" } },
-        instructions: [{ verb: "ChooseX", min: 1, max: [10] }, { verb: "Retreat", amount: { x: true } }, { verb: "Pick", pick: { type: "enemy", control: "any", engaged: "you" } }, { verb: "ModifyStat", stat: "toughness", amount: { x: true, times: -1 }, until: "endOfPhase", target: "picked" }],
+        instructions: [{ verb: "ChooseX", min: 1, max: [10] }, { verb: "Retreat", amount: { x: true } }, { verb: "Pick", pick: { type: "enemy", control: "any", engaged: "you" } }, { verb: "ModifyStat", stat: "toughness", amount: { x: true, negative: true }, until: "endOfPhase", target: "picked" }],
       },
     ],
   }),

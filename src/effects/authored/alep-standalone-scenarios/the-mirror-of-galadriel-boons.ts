@@ -123,7 +123,7 @@ export const BOON_RECORDS: readonly Effect[] = [
     trigger: "declaredAttacker",
     subject: MY_CHARACTERS,
     condition: { kind: "matches", card: "other", pick: { type: "enemy", control: "any", trait: "Villain" } },
-    instructions: [{ verb: "ModifyStat", stat: "defense", amount: { mirrorBoons: true, times: -1 }, until: "endOfAttack", target: "other" }],
+    instructions: [{ verb: "ModifyStat", stat: "defense", amount: { mirrorBoons: true, negative: true }, until: "endOfAttack", target: "other" }],
   },
   // 505018 Word of Healing. A:2 Action: add it to the victory display to choose a hero in any player's discard pile and put it into play under its owner's control, which may then attach up to 2 attachments from their discard pile to it.
   {

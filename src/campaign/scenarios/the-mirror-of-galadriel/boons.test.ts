@@ -1,4 +1,4 @@
-// Rules: alep.the-mirror-of-galadriel-mirror-log (data/rules/entries.json); docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md (The Mirror of Galadriel); ledger lines 505009:A:2 to 505018:A:2 and 506063:A:1 to 506067:A:2.
+// Rules: alep.the-mirror-of-galadriel-mirror-log (data/rules/entries.json); docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md (The Mirror of Galadriel); the ledger lines of the player boons 505009 to 505018 and 506063 to 506066 (each test title starts with the line it tests).
 // The player boons. The Setup and the Mirror log put a boon into play; these tests put it there with the scene kit and read what its printed lines do. B, the boons a player has earned, is the size of `state.mirror.log` for that seat.
 import { describe, expect, it } from "vitest";
 
@@ -15,14 +15,14 @@ const onHero = (code: string, extra: Partial<Layout> = {}) => tableFromLayout("t
 const optionNamed = (id: string) => (state: ScenarioState): string => (state.window?.kind === "choose" ? (state.window.options.find((option) => option === id || option.endsWith(id)) ?? state.window.options[0] ?? "") : "");
 
 describe("505010 Chance Meeting (A:2)", () => {
-  it("adds a card from the deck to the hand and shuffles", () => {
+  it("505010:A:2 adds a card from the deck to the hand and shuffles", () => {
     const table = onHero("505010", { deckOf: ["f0", "f3", "f0"] });
     const after = resolveRecords(table.state, table.ctx, "505010", "action", idOf(table.state, "505010"), optionNamed("hand"));
     expect(after.state.seats[0]?.hand).toHaveLength(1);
     expect(after.state.seats[0]?.deck).toHaveLength(2);
   });
 
-  it("offers to put the card into play only with 5 or more boons earned", () => {
+  it("505010:A:2 offers to put the card into play only with 5 or more boons earned", () => {
     const table = onHero("505010", { deckOf: ["f0", "f3"] });
     const few = resolveRecords(earned(table.state, 4), table.ctx, "505010", "action", idOf(table.state, "505010"));
     expect(few.state.window?.kind === "choose" ? few.state.window.options : []).toEqual([]);
@@ -30,13 +30,13 @@ describe("505010 Chance Meeting (A:2)", () => {
 });
 
 describe("505011 Drop of Miruvor (A:2)", () => {
-  it("draws 2 cards when that is chosen", () => {
+  it("505011:A:2 draws 2 cards when that is chosen", () => {
     const table = onHero("505011", { deckOf: ["f0", "f3", "f0"] });
     const after = resolveRecords(table.state, table.ctx, "505011", "action", idOf(table.state, "505011"), optionNamed("draw"));
     expect(after.state.seats[0]?.hand).toHaveLength(2);
   });
 
-  it("reduces the threat by 3 when that is chosen", () => {
+  it("505011:A:2 reduces the threat by 3 when that is chosen", () => {
     const table = onHero("505011", { threat: [30, 30] });
     const after = resolveRecords(table.state, table.ctx, "505011", "action", idOf(table.state, "505011"), optionNamed("threat"));
     expect(after.state.seats[0]?.threat).toBe(27);
@@ -44,7 +44,7 @@ describe("505011 Drop of Miruvor (A:2)", () => {
 });
 
 describe("505012 Mallorn Bow (A:2)", () => {
-  it("gives the hero ranged and +2 Attack to the only player, +1 with two players", () => {
+  it("505012:A:2 gives the hero ranged and +2 Attack to the only player, +1 with two players", () => {
     const solo = opened(onHero("505012")).state;
     const duo = opened(tableFromLayout("the-mirror-of-galadriel", { seats: 2, phase: "Quest", attached: [{ code: "505012", to: "dh1" }] })).state;
     const table = onHero("505012");
@@ -56,7 +56,7 @@ describe("505012 Mallorn Bow (A:2)", () => {
 });
 
 describe("505013 The Lady's Favor (A:2)", () => {
-  it("gives +1 to each attribute, +2 with 5 or more boons earned", () => {
+  it("505013:A:2 gives +1 to each attribute, +2 with 5 or more boons earned", () => {
     const table = onHero("505013");
     const base = statOf(opened(tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest" })).state, table.ctx.cards, "dh1", "willpower");
     expect(statOf(opened(table).state, table.ctx.cards, "dh1", "willpower")).toBe(base + 1);
@@ -66,7 +66,7 @@ describe("505013 The Lady's Favor (A:2)", () => {
 });
 
 describe("505014 A New Alliance (A:2)", () => {
-  it("gives each character +1 Defense, and +1 Attack with 5 or more boons earned", () => {
+  it("505014:A:2 gives each character +1 Defense, and +1 Attack with 5 or more boons earned", () => {
     const table = onHero("505014");
     const plain = opened(tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest" })).state;
     expect(statOf(opened(table).state, table.ctx.cards, "dh1", "defense")).toBe(statOf(plain, table.ctx.cards, "dh1", "defense") + 1);
@@ -76,7 +76,7 @@ describe("505014 A New Alliance (A:2)", () => {
 });
 
 describe("505015 Flask of Miruvor (A:2)", () => {
-  it("attaches Drop of Miruvor copies from the victory display to a hero", () => {
+  it("505015:A:2 attaches Drop of Miruvor copies from the victory display to a hero", () => {
     const table = onHero("505015", { victory: ["505011"] });
     const after = resolveRecords(table.state, table.ctx, "505015", "action", idOf(table.state, "505015"));
     expect(after.state.cards[idOf(after.state, "505011")]?.host).toBe(idOf(after.state, "dh1"));
@@ -84,7 +84,7 @@ describe("505015 Flask of Miruvor (A:2)", () => {
 });
 
 describe("505016 Eagles are Coming! (A:2)", () => {
-  it("puts an Eagle ally into play in the 6th round", () => {
+  it("505016:A:2 puts an Eagle ally into play in the 6th round", () => {
     const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", attached: [{ code: "505016", to: "dh1" }] }, { extra: ["302041"] });
     const after = resolveRecords({ ...table.state, round: 6 }, table.ctx, "505016", "action", idOf(table.state, "505016"));
     expect(Object.values(after.state.cards).filter((card) => card.zone === "play" && table.ctx.cards.get(card.code)?.traits.includes("Eagle"))).toHaveLength(1);
@@ -96,13 +96,19 @@ describe("505017 The Will of Ilúvatar (A:2)", () => {
   const villain = idOf(table.state, "505057");
   const immune = { ...earned(table.state, 0), modifiers: [...table.state.modifiers, { instanceId: villain, sourceId: villain, stat: "immuneToPlayerCards" as const, amount: 1, until: "whileSourceInPlay" as const }] };
 
-  it("reaches a Villain that is immune to player card effects, and no other source does", () => {
+  it("505017:A:2 reaches a Villain that is immune to player card effects, and no other source does", () => {
     expect(immuneTo(immune, villain, idOf(table.state, "505017"), table.ctx)).toBe(false);
     expect(immuneTo(immune, villain, idOf(table.state, "dh1"), table.ctx)).toBe(true);
   });
 
-  it("counts the boons the player has earned", () => {
+  it("505017:A:2 counts the boons the player has earned", () => {
     expect(resolveAmount(earned(table.state, 4), { mirrorBoons: true }, frameScope(table.state, 0, null), table.ctx)).toBe(4);
+  });
+
+  it("505017:A:2 takes the boons earned off the Defense: the amount of its record is negative, not 0", () => {
+    const record = table.ctx.effects.find((effect) => effect.id === "505017:response:1");
+    const step = record?.instructions[0];
+    expect(step?.verb === "ModifyStat" ? resolveAmount(earned(table.state, 3), step.amount, frameScope(table.state, 0, null), table.ctx) : null).toBe(-3);
   });
 });
 
@@ -119,13 +125,13 @@ describe("505009 Ring-bound Soldiers (A:2)", () => {
     return resolveRecords(start, table.ctx, "f0", "forced", idOf(table.state, "f0"), optionNamed(answer)).state;
   };
 
-  it("lets the Ring-lord player exhaust The One Ring to take 2 off the retreat", () => {
+  it("505009:A:2 lets the Ring-lord player exhaust The One Ring to take 2 off the retreat", () => {
     const after = retreated("exhaust");
     expect(after.cards[idOf(after, "506077")]?.progress).toBe(1);
     expect(after.cards[idOf(after, "505044")]?.exhausted).toBe(true);
   });
 
-  it("places the whole retreat when the Ring-lord player declines", () => {
+  it("505009:A:2 places the whole retreat when the Ring-lord player declines", () => {
     const after = retreated("decline");
     expect(after.cards[idOf(after, "506077")]?.progress).toBe(3);
     expect(after.cards[idOf(after, "505044")]?.exhausted).toBe(false);
@@ -133,7 +139,7 @@ describe("505009 Ring-bound Soldiers (A:2)", () => {
 });
 
 describe("505018 Word of Healing (A:2)", () => {
-  it("puts a hero from a discard pile into play", () => {
+  it("505018:A:2 puts a hero from a discard pile into play", () => {
     const table = onHero("505018", { discard: ["dh2"] });
     const after = resolveRecords(table.state, table.ctx, "505018", "action", idOf(table.state, "505018"));
     expect(after.state.cards[idOf(after.state, "dh2")]?.zone).toBe("heroes");
@@ -141,7 +147,7 @@ describe("505018 Word of Healing (A:2)", () => {
 });
 
 describe("506064 Fireworks (A:2)", () => {
-  it("discards the shadow cards dealt to the enemies engaged with the chosen player", () => {
+  it("506064:A:2 discards the shadow cards dealt to the enemies engaged with the chosen player", () => {
     const table = onHero("506064", { engaged: ["f0"] });
     const enemy = idOf(table.state, "f0");
     const dealt = spawn(table.state, "f3", { zone: "shadow", enemyId: enemy });
@@ -151,7 +157,7 @@ describe("506064 Fireworks (A:2)", () => {
 });
 
 describe("506063 Tookish Defenders (A:1)", () => {
-  it("gets +2 Attack and +2 Defense while engaged with an enemy whose engagement cost is above the threat", () => {
+  it("506063:A:1 gets +2 Attack and +2 Defense while engaged with an enemy whose engagement cost is above the threat", () => {
     const plain = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Combat", play: ["506063"] });
     const strong = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Combat", play: ["506063"], engaged: ["505057"], threat: [20, 20] });
     expect(statOf(opened(strong).state, strong.ctx.cards, "506063", "attack")).toBe(statOf(opened(plain).state, plain.ctx.cards, "506063", "attack") + 2);
@@ -159,7 +165,7 @@ describe("506063 Tookish Defenders (A:1)", () => {
 });
 
 describe("506066 Paladin Took II (A:1)", () => {
-  it("raises each enemy's engagement cost by 5", () => {
+  it("506066:A:1 raises each enemy's engagement cost by 5", () => {
     const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Encounter", play: ["506066"], staging: ["f0"] });
     const plain = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Encounter", staging: ["f0"] });
     expect(statOf(opened(table).state, table.ctx.cards, "f0", "engagementCost")).toBe(statOf(opened(plain).state, plain.ctx.cards, "f0", "engagementCost") + 5);
@@ -167,13 +173,13 @@ describe("506066 Paladin Took II (A:1)", () => {
 });
 
 describe("506065 Supplies from Bree (A:2, A:3)", () => {
-  it("places 5 resource tokens on it as it enters play", () => {
+  it("506065:A:2 places 5 resource tokens on it as it enters play", () => {
     const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", play: ["506065"] });
     const after = resolveRecords(table.state, table.ctx, "506065", "response", idOf(table.state, "506065"));
     expect(after.state.cards[idOf(after.state, "506065")]?.resources).toBe(5);
   });
 
-  it("heals 1 damage from a character and leaves the victory display for the last token", () => {
+  it("506065:A:3 heals 1 damage from a character and leaves the victory display for the last token", () => {
     const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", play: [{ code: "506065", resources: 0 }] });
     const hero = idOf(table.state, "dh1");
     const hurt = { ...table.state, cards: { ...table.state.cards, [hero]: { ...table.state.cards[hero]!, damage: 2 } } };
