@@ -10,7 +10,7 @@ describe("the sidebar", () => {
   it("lights the item that owns a pushed screen", () => {
     expect(sidebarCurrent("/deck/abc")).toBe("decks");
     expect(sidebarCurrent("/pool")).toBe("decks");
-    expect(sidebarCurrent("/rule/rr.ally")).toBe("rules");
+    expect(sidebarCurrent("/rule/some-id")).toBe("rules");
     expect(sidebarCurrent("/glossary")).toBe("rules");
     expect(sidebarCurrent("/path/s1")).toBe("campaigns");
     expect(sidebarCurrent("/briefing/s1/passage-through-mirkwood")).toBe("campaigns");
