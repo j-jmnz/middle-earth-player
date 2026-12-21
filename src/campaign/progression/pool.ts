@@ -55,6 +55,9 @@ export const progressionCollectionId = (progressionId: string): string => `${PRO
 /** Whether a collection id is a progression's computed collection: the deck editor and the pool then list only the cards of the pool. */
 export const isProgressionCollection = (collectionId: string): boolean => collectionId.startsWith(PROGRESSION_COLLECTION_PREFIX);
 
+/** The id of the progression a computed collection belongs to. */
+export const progressionOfCollection = (collectionId: string): string => collectionId.slice(PROGRESSION_COLLECTION_PREFIX.length);
+
 /** A collection as the screens keep it (the switches of src/catalog/collection.ts). */
 export type ComputedCollection = { id: string; name: string; notOwned: readonly string[]; fanMadeOn: readonly string[]; through: string };
 

@@ -4,14 +4,17 @@
 import { ScrollView, View } from "react-native";
 import { useStore } from "zustand";
 
-import { isProgressionCollection } from "../../campaign/progression/pool";
-import { Label, RingMark, ToggleChip } from "../kit/chrome";
+import { useRouter } from "expo-router";
+
+import { isProgressionCollection, progressionOfCollection } from "../../campaign/progression/pool";
+import { Label, RingMark, TextButton, ToggleChip } from "../kit/chrome";
 import { collectionStore } from "../collection/store";
 import { useWords } from "../../ui/words";
 import { deckListsStore, useDeckLists, useOpenDeckList } from "./deck-lists-store";
 
 export function DeckListChips({ saved, onEdit, testIDPrefix }: { saved: ReadonlySet<string>; onEdit?: () => void; testIDPrefix: string }) {
   const w = useWords();
+  const router = useRouter();
   const lists = useDeckLists();
   const open = useOpenDeckList();
   const computed = useStore(collectionStore, (state) => state.computed);
@@ -44,10 +47,16 @@ export function DeckListChips({ saved, onEdit, testIDPrefix }: { saved: Readonly
         );
       })}
     </ScrollView>
-    {through ? (
-      <Label tone="muted" className="mt-2" testID={`${testIDPrefix}-only-up-to`}>
-        {w.progOnlyUpTo({ step: through })}
-      </Label>
+    {through && openList?.collection ? (
+      <View className="mt-1 flex-row flex-wrap items-center justify-between gap-x-3">
+        <Label tone="muted" testID={`${testIDPrefix}-only-up-to`}>
+          {w.progOnlyUpTo({ step: through })}
+        </Label>
+        {/* The way back from the list to its progression. */}
+        <View className="-mr-3">
+          <TextButton small tone="accent" testID={`${testIDPrefix}-release-order`} label={w.progReleaseOrder} accessibilityLabel={w.progReleaseOrderLabel({ name: openList.name })} onPress={() => router.push({ pathname: "/progression/[progressionId]", params: { progressionId: progressionOfCollection(openList.collection ?? "") } })} />
+        </View>
+      </View>
     ) : null}
     </View>
   );

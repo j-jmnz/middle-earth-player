@@ -6,6 +6,7 @@ import { View } from "react-native";
 import { BodyText, HubHeader, IconButton, PillButton, Screen, TextButton } from "../../kit/chrome";
 import { SectionHeading } from "../../../ui/section-heading";
 import { editSavedDeck, startNewDeck } from "../../deck/draft";
+import { ProgressionListEmpty, useListProgression } from "../../progression/list-empty";
 import { deckMinimum, useCasualDecks } from "../../deck/minimum";
 import { copyDeckName, deckCountLine, deckNote, deckReadiness, deckSizeLine, newDeckName } from "../../deck/status";
 import { deckExportText, exportFaces } from "../../deck/export-text";
@@ -87,6 +88,7 @@ export default function Decks() {
   const [listing, setListing] = useState<SavedDeck | null>(null);
   // The open deck list narrows the decks before the filter does (docs/brief.md, Deckbuilding); every deck while none is open.
   const { listed, savedIds, open: openList } = useOpenListDecks(saved);
+  const listProgression = useListProgression(openList);
   // The deck a star tap just moved: once the list re-reads, it scrolls to the deck's new row, so its star stays in view.
   const follow = useRef<string | null>(null);
   const reduced = useReduceMotion();
@@ -237,6 +239,8 @@ export default function Decks() {
       );
     }
     if (item.kind === "list-empty") {
+      // A progression's list says whose it is and offers its two ways to a deck.
+      if (listProgression && openList) return <ProgressionListEmpty list={openList} name={listProgression.name} onAdded={refresh} onBuild={newDeck} />;
       return (
         <BodyText testID="decks-list-empty" tone="muted" className="mt-4">
           No decks in this list yet. Tap + to build one here, or use Manage, Move to list.
