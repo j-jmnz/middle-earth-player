@@ -19,9 +19,9 @@ export function mirrorReplace(state: ScenarioState, instruction: Instruction, fo
   const source = state.cards[focus.sourceId];
   if (!source) return null;
   const printed = printedOf(ctx.cards, source.code);
-  if (instruction.verb === "RemoveTimeCounters" && instruction.target == null && held(state, "retreatForOrcTime") && printed.traits?.includes("Orc")) return retreat(state, { verb: "Retreat", amount: 2 }, focus, ctx, steps);
-  // An Orc card that removes a counter from the current quest by name (Orc Hunter's "remove 1 time counter from the current quest") is replaced as well, while the stage holds a counter to remove.
-  if (instruction.verb === "RemoveTimeFromQuest" && held(state, "retreatForOrcTime") && printed.traits?.includes("Orc") && (state.cards[state.questStage ?? ""]?.resources ?? 0) > 0) return retreat(state, { verb: "Retreat", amount: 2 }, focus, ctx, steps);
+  // An Orc card that removes a time counter from the quest, or from the current quest by name (Orc Hunter's "remove 1 time counter from the current quest", only while the stage holds a counter), is replaced.
+  const removesTime = (instruction.verb === "RemoveTimeCounters" && instruction.target == null) || (instruction.verb === "RemoveTimeFromQuest" && (state.cards[state.questStage ?? ""]?.resources ?? 0) > 0);
+  if (removesTime && held(state, "retreatForOrcTime") && printed.traits?.includes("Orc")) return retreat(state, { verb: "Retreat", amount: 2 }, focus, ctx, steps);
   if (instruction.verb === "RemoveProgressFromQuest" && held(state, "retreatForHaradProgress") && printed.type === "enemy" && printed.traits?.includes("Harad")) {
     return retreat(state, { verb: "Retreat", amount: resolveAmount(state, instruction.amount, frameScope(state, focus.seat, focus.sourceId), ctx) }, focus, ctx, steps);
   }

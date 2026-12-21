@@ -1,4 +1,4 @@
-// Rules: rr.travel, rr.cost, rr.forced, rr.when, rr.shadow-effects, alep.the-mirror-of-galadriel-retreat, alep.the-mirror-of-galadriel-active-location, alep.faq-the-mirror-of-galadriel-the-one-ring (data/rules/entries.json); ledger lines of The Mirror of Galadriel (docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md)
+// Rules: rr.travel, rr.cost, rr.forced, rr.reveal, rr.shadow-effects, alep.the-mirror-of-galadriel-retreat, alep.the-mirror-of-galadriel-active-location, alep.faq-the-mirror-of-galadriel-the-one-ring (data/rules/entries.json); ledger lines of The Mirror of Galadriel (docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md)
 import { describe, expect, it } from "vitest";
 
 import { lineSpec } from "../../../../test/harness/line-spec.ts";

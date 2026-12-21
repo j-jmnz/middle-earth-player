@@ -5,13 +5,14 @@
 import { ruleCause } from "../../../core/cause.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import type { ScenarioState } from "../../../core/state.ts";
-import { inPlay, livingSeats } from "../../../core/state.ts";
+import { answeringSeat, inPlay, livingSeats } from "../../../core/state.ts";
 import { queueFront } from "../../play/refs.ts";
 import { triggerOf } from "./ring.ts";
 import { placedOnMain } from "./events.ts";
 import { frameScope, resolveAmount } from "../../../interpret/amounts.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { putOnStage, questPointsOf } from "../../../quest/quest.ts";
+import { stageHoldsSideA } from "../../quest/order.ts";
 import { restricted } from "../../../interpret/restrictions.ts";
 import { afterProgress } from "../../../quest/stage-reveal.ts";
 import type { Focus } from "../../index.ts";
@@ -25,6 +26,12 @@ const SOLDIERS = "505009";
 /** The slot that holds the active location of the seat: the first for seat 0, the second for seat 1. */
 export const slotOfSeat = (seat: number): Slot => (seat === 0 ? "activeLocation" : "secondActiveLocation");
 
+/** The seat whose active location lies in the slot (the inverse of `slotOfSeat`), or null for a card that is not in an active slot. */
+export function seatOfSlot(zone: string): number | null {
+  const seats = [0, 1];
+  return seats.find((seat) => slotOfSeat(seat) === zone) ?? null;
+}
+
 /** The active location of the seat, or null: the player has none. */
 export function mirrorActiveOf(state: ScenarioState, seat: number): string | null {
   return state[slotOfSeat(seat)];
@@ -32,7 +39,7 @@ export function mirrorActiveOf(state: ScenarioState, seat: number): string | nul
 
 /** Who answers a group spend (Doomed on Clouds Over Pelennor, 505053): the acting seat, or the first player when that seat was eliminated on the way. Only a Mirror game reads it so (docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md, Encounter readings). */
 export function mirrorGroupChooser(state: ScenarioState, seat: number): number {
-  return state.mirror && state.seats[seat]?.eliminated ? state.firstPlayer : seat;
+  return state.mirror ? answeringSeat(state, seat) : seat;
 }
 
 /** The slot a location the traveling player travels to takes (its own), or null while the player has an active location. The traveler is the actor of the Travel frame being resolved: a card that frame reveals may give the window to another player. */
@@ -92,9 +99,9 @@ export function retreat(state: ScenarioState, instruction: Extract<Instruction, 
   if (rest > 0 && stageId && stage && !next.stageCleared) {
     const kept = next.cards[stageId]?.progress ?? 0;
     const canAdvance = (current: ScenarioState): boolean => restricted(current, ctx, "advance").length === 0;
-    // A stage that arrived in this step has no constants read yet, so its quest points ("X is 10 Per Player", 505008:B:2) read as 0: the progress waits on it and fills nothing, since no stage of this scenario has 0 quest points.
-    const points = questPointsOf(next, stage, ctx.cards);
-    next = putOnStage(next, stageId, rest, points === 0 ? null : points, ctx.cards, steps, canAdvance, ruleCause("alep.the-mirror-of-galadriel-retreat"), { counted: false });
+    // A stage that shows side A still, or whose side A When Revealed is resolving, has no quest points yet: they are printed on side B ("X is 10 Per Player", 505008:B:2), whose text does not work until the card flips (rr.step-1-2). The progress waits on it, and the stage takes it in full.
+    const points = stageHoldsSideA(next, ctx, stage) ? null : questPointsOf(next, stage, ctx.cards);
+    next = putOnStage(next, stageId, rest, points, ctx.cards, steps, canAdvance, ruleCause("alep.the-mirror-of-galadriel-retreat"), { counted: false });
     next = placedOnMain(next, stageId, kept);
   }
   return afterProgress(next, before, ctx, steps);

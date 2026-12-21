@@ -83,7 +83,7 @@ describe("The Mirror of Galadriel golden", () => {
         }
       }
 
-      // The Mirror log: the two-handed Sauron win earns boons for each player, kept per player for the next briefing (the campaign test, standalone.test.ts, reads the pinned game). A boon is earned only while no enemy of the Wave is in play when its stage ends, which the Gandalf win's seed does not reach.
+      // The Mirror log: the two-handed Sauron win earns boons for each player, kept per player for the next briefing (the campaign test, standalone.test.ts, reads the pinned game). A boon is earned only when the stage ends with less than 5 Per Player progress on it and the Commander enemy of its Wave (505025 for Wave 1 here) is not in play (505006:B:2, 505007:B:3); the Gandalf win's seed, with the Wave 1 Commander 505023, does not reach that.
       it("a two-handed win earns each player at least one boon, put into that player's Mirror log", () => {
         for (const name of ["two-handed win: Sauron"]) {
           const golden = GALADRIEL_GOLDENS.find((one) => one.name === name)!;

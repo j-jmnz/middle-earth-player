@@ -9,7 +9,7 @@ import { unpayableUnderLock } from "../families/costs/verbs.ts";
 import { guardianSeat } from "../families/guardian/seats.ts";
 import { DONE, limitReached, noteOption, untakenOptions } from "../families/deck/choose.ts";
 import type { EffectData, QueueItem, ScenarioState } from "../core/state.ts";
-import { livingSeats } from "../core/state.ts";
+import { answeringSeat } from "../core/state.ts";
 import { patchTop, topFrame } from "./windows.ts";
 
 // A player decision inside a running effect. The window lists the option ids, and the frame remembers
@@ -25,7 +25,7 @@ function ask(state: ScenarioState, wait: NonNullable<EffectData["wait"]>, seat: 
   if (!data) return state;
   const waiting = patchTop(state, { data: { ...data, wait } });
   // A seat the game eliminated cannot answer (rr.player-elimination): the first player still in the game does, and the choice runs for the seat it was made for.
-  const asked = state.seats[seat]?.eliminated ? (state.seats[state.firstPlayer]?.eliminated ? (livingSeats(state)[0] ?? seat) : state.firstPlayer) : seat;
+  const asked = answeringSeat(state, seat);
   return { ...waiting, window: { kind: "choose", seat: asked, options }, activeSeat: asked, passed: [] };
 }
 

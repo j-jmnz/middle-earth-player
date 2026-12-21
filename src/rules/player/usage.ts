@@ -110,7 +110,7 @@ export function costSphere(cost: Extract<Cost, { kind: "resources" }>, source: C
 }
 
 // A number a cost prints, read as the card holds it: a hero The One Ring doubles reads its chosen number twice itself, a cost number included (505044:A:3).
-const printedNumber = (state: ScenarioState, sourceId: string, amount: number): number => (state.mirror?.doubled ? doubledAmount(state, sourceId, amount) : amount);
+export const owedAmount = (state: ScenarioState, sourceId: string, amount: number): number => (state.mirror?.doubled ? doubledAmount(state, sourceId, amount) : amount);
 
 function payable(state: ScenarioState, cost: Cost, source: CardInstance, seat: number, ctx: ReduceContext): boolean {
   switch (cost.kind) {
@@ -136,11 +136,11 @@ function payable(state: ScenarioState, cost: Cost, source: CardInstance, seat: n
     case "raiseThreat":
       return true;
     case "discardDeckTop":
-      return (state.seats[seat]?.deck.length ?? 0) >= printedNumber(state, source.id, cost.amount);
+      return (state.seats[seat]?.deck.length ?? 0) >= owedAmount(state, source.id, cost.amount);
     case "resources": {
       const payer = costPayer(state, cost, source);
       if (payer === null) return false;
-      return pool(state, seat, costSphere(cost, source, ctx), ctx, undefined, payer) >= printedNumber(state, source.id, cost.amount);
+      return pool(state, seat, costSphere(cost, source, ctx), ctx, undefined, payer) >= owedAmount(state, source.id, cost.amount);
     }
     case "playEvent": {
       // Its play restrictions and its resource match first: a 0-cost event is offered only when it could be played.
@@ -208,11 +208,11 @@ export function usageReason(
   if (payer !== undefined) {
     // One card's own pool pays: its controller spends any of its resources (it need not be a hero of the actor's).
     const sum = payments.reduce((total, payment) => total + payment.amount, 0);
-    const owed = printedNumber(state, source.id, resources.amount);
+    const owed = owedAmount(state, source.id, resources.amount);
     if (sum !== owed) return sum > owed ? "Overpay" : "Underpay";
     return (state.cards[payer]?.resources ?? 0) >= sum ? null : "That card does not have those resources";
   }
-  return validatePayments(state, payments, { seat, sphere: costSphere(resources, source, ctx), amount: printedNumber(state, source.id, resources.amount) }, ctx);
+  return validatePayments(state, payments, { seat, sphere: costSphere(resources, source, ctx), amount: owedAmount(state, source.id, resources.amount) }, ctx);
 }
 
 // Pays the costs and records the use. Call it only after usageReason accepted the use.
@@ -256,7 +256,7 @@ export function payUsage(
         next = destroyCard(next, sourceId, ctx.cards, steps);
         break;
       case "damageSelf":
-        next = placeDamage(next, sourceId, printedNumber(next, sourceId, cost.amount), ctx.cards, steps, "player", currentCause(steps, effectCause(effect)));
+        next = placeDamage(next, sourceId, owedAmount(next, sourceId, cost.amount), ctx.cards, steps, "player", currentCause(steps, effectCause(effect)));
         break;
       case "returnSelfToHand": {
         const card = next.cards[sourceId];
@@ -265,17 +265,18 @@ export function payUsage(
       }
       case "raiseThreat":
         // The cost of a Response taken before its frame is pushed has no running effect: it is the record's own (40005:B:3, "raise your threat by 4").
-        for (const raised of cost.each === true ? livingSeats(next) : [seat]) next = raiseThreat(next, raised, printedNumber(next, sourceId, cost.amount), steps, currentCause(steps, effectCause(effect)));
+        for (const raised of cost.each === true ? livingSeats(next) : [seat]) next = raiseThreat(next, raised, owedAmount(next, sourceId, cost.amount), steps, currentCause(steps, effectCause(effect)));
         break;
       case "discardDeckTop": {
         // Each card is announced ("After ~ is discarded from your deck", families/deck/moves.ts).
         // The deck is the one being paid from (`next`), read before the cards move.
         // While a card in the game hears a card discarded from a deck, they go one card at a time (families/deck/one-at-a-time.ts).
-        if (discardsOneAtATime(next, seat, printedNumber(next, sourceId, cost.amount), sourceId, ctx)) {
-          next = beginDeckDiscard(next, seat, printedNumber(next, sourceId, cost.amount), {});
+        const owed = owedAmount(next, sourceId, cost.amount);
+        if (discardsOneAtATime(next, seat, owed, sourceId, ctx)) {
+          next = beginDeckDiscard(next, seat, owed, {});
           break;
         }
-        const top = (next.seats[seat]?.deck ?? []).slice(0, printedNumber(next, sourceId, cost.amount));
+        const top = (next.seats[seat]?.deck ?? []).slice(0, owed);
         for (let at = 0; at < top.length; at += 1) next = discardTopCard(next, seat).state;
         next = announceTopDiscard(next, seat, top.length, ctx);
         break;

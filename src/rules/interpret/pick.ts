@@ -278,7 +278,7 @@ export function matchesPick(state: ScenarioState, id: string, plain: PickSpec, a
   if (spec.notHost && at.sourceId != null && hostOf(state, at.sourceId) === id) return false;
   if (spec.engagedThisRound && heldAmount(state, id, "engagedThisRound") <= 0) return false;
   if (spec.isHost && (at.sourceId == null || hostOf(state, at.sourceId) !== id)) return false;
-  if (spec.active && !activeFor(state, asking, spec.stagingArea === "any" || (state.mirror != null && spec.control === "any")).includes(id)) return false; // The Mirror: any player's active location
+  if (spec.active && !activeFor(state, asking, spec.stagingArea === "any").includes(id)) return false;
   // The attachments family's filters: attached or not, Guarded, progress tokens (families/attachments/pick.ts).
   if (!attachmentsPickMatches(state, id, spec, ctx, at.sourceId)) return false;
   // The uncharted family's filters: a Lost Island, progress enough (families/uncharted/pick.ts).

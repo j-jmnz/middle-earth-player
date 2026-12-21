@@ -94,7 +94,7 @@ export type GaladrielGame = PlayedGame;
 export type GaladrielGolden = { name: string; seatCount: 1 | 2; seed: number; difficulty: Difficulty; decks: GaladrielDecks; outcome: "won" | "lost"; policy?: Partial<GaladrielPolicy>; lossReason?: string };
 
 // The module choice decides which cards are in play, so the wins between them take both sets' Scenario and Villain (Sauron; Gandalf, so 506087:B:2's deck tops play) and Wave objectives of both sets: a Wave 1 treachery title (505021), Commander enemies
-// (505025, 505040, 506070) and Set 2's The Boss (506071). Each win kills the Villain before stage 4B is defeated or runs out of time; the two-handed games use both active locations and earn boons. Losses: the Villain stage is defeated (the players
+// (505025, 505040, 506070) and Set 2's The Boss (506071). Each win kills the Villain before stage 4B is defeated or runs out of time; the two-handed games use both active locations, and the Sauron one earns boons (the Gandalf one, with the Wave 1 Commander 505023, does not: see golden.test.ts). Losses: the Villain stage is defeated (the players
 // never attack, so Retreat and the quest put 10 progress on it), The One Ring leaves play (the hero that holds it dies) and no seat remains (heroes too small to quest, with a high starting threat). The loss on the last time counter has a spec row (505008:B:3), not a game.
 export const GALADRIEL_GOLDENS: readonly GaladrielGolden[] = [
   { name: "solo win: Sauron", seatCount: 1, seed: 3, difficulty: "Normal", decks: "strong", outcome: "won", policy: { modules: { ...SET_1, wave1: "505021", wave2: "505032" } } },

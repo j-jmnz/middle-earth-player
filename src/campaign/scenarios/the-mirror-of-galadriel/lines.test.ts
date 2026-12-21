@@ -152,6 +152,15 @@ describe("The Shire directions (506083, 506085, 506086)", () => {
     expect(bonuses.length).toBeGreaterThan(0);
     expect(bonuses.every((modifier) => modifier.until === "endOfRound")).toBe(true);
   });
+
+  it("506086:A:1 counts the tokens on an enemy as its Attack is read (rr.lasting-effects)", () => {
+    const table = seated("506080", { heroResources: 0, staging: ["f0"] });
+    const after = resolveRecords(table.state, table.ctx, "506086", "whenRevealed");
+    const enemy = idOf(after.state, "f0");
+    const base = statOf(after.state, table.ctx.cards, "f0", "attack");
+    const more = { ...after.state, cards: { ...after.state.cards, [enemy]: { ...after.state.cards[enemy]!, resources: 3 } } };
+    expect(statOf(more, table.ctx.cards, "f0", "attack")).toBe(base + 3);
+  });
 });
 
 describe("506091:A:2 searches for the highest Attack", () => {

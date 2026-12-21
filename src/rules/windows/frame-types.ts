@@ -18,6 +18,8 @@ export type Modifier = {
   origin?: string;
   // The amount counts once for each of these when the stat is read.
   per?: "committed" | "ally";
+  // The amount counts once for each resource token on the holder each time the stat is read ("enemies get +1 Attack for each resource token on them", 506086:A:1).
+  perResource?: true;
   // The modifier only applies to this seat (an enemy that cannot attack one player).
   seat?: number;
   // A condition read each time the stat is read (see isStatCondition).
