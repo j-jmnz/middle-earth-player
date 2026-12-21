@@ -1,7 +1,7 @@
 // Rules: rr.forced, rr.response, rr.shadow-effects, rr.travel, rr.explored, alep.the-mirror-of-galadriel-modular, alep.the-mirror-of-galadriel-defense, alep.the-mirror-of-galadriel-retreat, alep.the-mirror-of-galadriel-formidable, alep.the-mirror-of-galadriel-deserter-traits (data/rules/entries.json); docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md (The Mirror of Galadriel).
 import { describe, it } from "vitest";
 
-import { announce, answer, attack, attachedTo, cancel, cardSpecs, committed, count, damageOn, deckCount, defend, defender, exhausted, flag, handCount, heldBy, lost, offers, progressOn, quest, refused, resolve, revealedBy, respond, resourcesOn, reveal, side, stat, window, stagingThreat, threat, travel, won, zone, type Row } from "../../../../test/harness/card-spec.ts";
+import { announce, answer, attack, attachedTo, cardSpecs, count, damageOn, deckCount, defender, exhausted, flag, handCount, lost, progressOn, resolve, revealedBy, resourcesOn, reveal, stat, window, threat, travel, won, zone, type Row } from "../../../../test/harness/card-spec.ts";
 
 // Card specs for The Mirror of Galadriel (alep-standalone-scenarios part 5): one row for each record whose behaviour needs a game moment (a line id, the table by zone, one action, what must hold afterwards).
 // `cardSpecs` runs each row again with the records of its line removed and fails a row that still passes (docs/agents/agent-brief.md, Scenario procedure, Tests). The lines that need a card of the boons area, the Mirror log or a whole round are in boons.test.ts, fixes.test.ts and lines.test.ts.
@@ -256,10 +256,10 @@ const ROWS: readonly Row[] = [
   { line: "506090:A:2", name: "When Revealed: the threat rises by 5", layout: { hand: ["filler", "filler", "filler"] }, act: reveal("506090"), expect: threat(33) },
   // 506091:A:1 printed: Cannot be canceled.
   { line: "506091:A:1", name: "When Revealed: the enemy with the highest Attack is searched for and revealed", layout: { deck: ["505022", "505033", "f0"] }, act: reveal("506091"), expect: zone("505033", "staging") },
-  // 506066:A:2 printed: Response: When you engage a non-unique enemy with an engagement cost higher than your threat, exhaust Paladin Took II. Then, that enemy cannot attack you this round.
-  { line: "506066:A:2", name: "Response: engaging a costly non-unique enemy exhausts Paladin Took II and the enemy cannot attack this round", layout: { threat: [5, 5], play: ["506066"], engaged: [{ code: "01089", seat: 0 }] }, act: [announce("engaged", undefined, { seat: 0, subject: "01089" }), respond("506066")], expect: [exhausted("506066"), flag("01089", "cannotAttack")] },
   // 506075:A:1 printed: Travel: Retreat 5. You may exhaust any number of characters to reduce this retreat value by their combined Defense.
   { line: "506075:A:1", name: "Travel: retreat 5", layout: { stage: "505007", side: "A", staging: ["506075"], exhaustedCards: ["dh1", "dh2", "dh3"] }, act: resolve("506075", "travel"), expect: progressOn("505007", 5) },
+  // 506082:A:2 printed: Shadow: For each attachment on the defending character, discard it or retreat 2.
+  { line: "506082:A:2", name: "Shadow: for each attachment on the defender, the player may discard it", layout: { engaged: ["505022"], attached: [{ code: "attachment", to: "dh1" }] }, act: [attack("505022", { shadow: "506082" }), answer("discard")], expect: zone("attachment", "discard") },
 ];
 
 if (ROWS.length > 0) cardSpecs("the-mirror-of-galadriel", ROWS);

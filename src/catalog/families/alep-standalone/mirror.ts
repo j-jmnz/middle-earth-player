@@ -56,7 +56,7 @@ export const MIRROR_VERBS = [
   z.strictObject({ verb: z.literal("DoubleHeroValue"), value: z.number().int().positive().optional(), ...when }),
   // "For each attachment they control, either discard it or retreat 1" (506082:A:1: the player who controls the most attachments, `of: mostAttachments`) and "For each attachment on the defending character, either discard it or retreat 2" (506082:A:2, `of: defender`, the defending player): the player chooses for each attachment, in turn.
   // `DiscardAttachment` (`id`) is engine use: the discard option of one of those choices.
-  z.strictObject({ verb: z.literal("DiscardOrRetreat"), of: z.enum(["mostAttachments", "defender"]), amount: z.number().int().positive(), ...when }),
+  verbFlags(z.strictObject({ verb: z.literal("DiscardOrRetreat"), of: z.enum(["mostAttachments", "defender"]), amount: z.number().int().positive(), ...when }), { runsInFrame: true }),
   z.strictObject({ verb: z.literal("DiscardAttachment"), id: z.string().min(1), ...when }),
   // "That hero's owner may attach up to 2 attachments from their discard pile to it" (505018:A:2): the last picked hero is the host; its owner chooses up to `upTo` attachments of their discard pile that may go on it. `host` is engine use (the host once chosen).
   // "Deal 1 damage to each character you control, then retreat 1 for each deserter character damaged in this way" (505060:A:2): the acting player's characters each take `amount` damage; the retreat is for the deserters the damage reached.

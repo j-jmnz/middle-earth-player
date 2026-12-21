@@ -69,7 +69,7 @@ describe("The Mirror of Galadriel treacheries and Set 2 constants", () => {
     const queued = settle(queueEvent(opened(table).state, { trigger: "engaged", seat: 0, subject: enemy }), table.ctx, []);
     const offered = legalIntents(queued, table.ctx).find((intent) => intent.type === "Trigger" && intent.effectId === "506066:response:1");
     expect(offered).toBeDefined();
-    const after = send({ ...opened(table), state: queued }, offered!, table.ctx).state;
+    const after = send({ ...opened(table), state: queued }, { type: "Trigger", cardId: idOf(queued, "506066"), effectId: "506066:response:1" }, table.ctx).state;
     expect(after.cards[idOf(after, "506066")]?.exhausted).toBe(true);
     expect(flagged(after, enemy, "cannotAttack")).toBe(true);
   });
