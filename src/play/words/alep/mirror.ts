@@ -11,6 +11,8 @@ export function mirrorWords(instruction: Instruction, amountWords: (amount: Amou
       return `retreat ${amountWords(instruction.amount)}`;
     case "SearchReveal":
       return `search the encounter deck and discard pile for ${instruction.title ? `a copy of ${instruction.title}` : instruction.trait ? `a ${instruction.trait} ${instruction.type ?? "card"}` : `a ${instruction.type ?? "card"}`} and reveal it`;
+    case "DiscardCommonTrait":
+      return instruction.trait != null ? `discard half of your ${instruction.trait} characters` : null;
     case "EarnMirrorBoon":
       return instruction.random === true ? `earn 1 random ${instruction.tiers.join(" or ")} boon` : `choose and earn 1 ${instruction.tiers.join(" or ")} boon`;
     case "SearchForAlly": {

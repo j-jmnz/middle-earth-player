@@ -76,6 +76,8 @@ export function areaHeadOf(state: ScenarioState, id: string): number | null {
 // The seat a card's constants and records read as "you" and "the first player": its controller (the first player with none), or, while the areas are isolated, the engaged player of an engaged enemy, else the first player of the area it lies in (a staging card's controller is whoever revealed it, not whoever is there now).
 // Null for a staging card or an active location in no area while a stage is parked: no player is at it, so its constants hold for nobody. (Escape from Mount Gram's cards in every area have no area either, and keep their controller.)
 export function sideOf(state: ScenarioState, card: CardInstance): number | null {
+  // Shared engine: in The Mirror of Galadriel each player has an active location; "you" on it is the player whose it is (seat 0 holds the first slot, every other seat the second).
+  if (state.mirror && (card.zone === "activeLocation" || card.zone === "secondActiveLocation")) return card.zone === "activeLocation" ? 0 : 1;
   if (!isolatedAreas(state)) return card.controller ?? state.firstPlayer;
   // An enemy engaged with a player is that player's: its "you" is the engaged player, not the first of the area.
   if (card.zone === "engaged" && card.controller != null) return card.controller;

@@ -92,7 +92,9 @@ export function retreat(state: ScenarioState, instruction: Extract<Instruction, 
   if (rest > 0 && stageId && stage && !next.stageCleared) {
     const kept = next.cards[stageId]?.progress ?? 0;
     const canAdvance = (current: ScenarioState): boolean => restricted(current, ctx, "advance").length === 0;
-    next = putOnStage(next, stageId, rest, questPointsOf(next, stage, ctx.cards), ctx.cards, steps, canAdvance, ruleCause("alep.the-mirror-of-galadriel-retreat"), { counted: false });
+    // A stage that arrived in this step has no constants read yet, so its quest points ("X is 10 Per Player", 505008:B:2) read as 0: the progress waits on it and fills nothing, since no stage of this scenario has 0 quest points.
+    const points = questPointsOf(next, stage, ctx.cards);
+    next = putOnStage(next, stageId, rest, points === 0 ? null : points, ctx.cards, steps, canAdvance, ruleCause("alep.the-mirror-of-galadriel-retreat"), { counted: false });
     next = placedOnMain(next, stageId, kept);
   }
   return afterProgress(next, before, ctx, steps);

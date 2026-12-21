@@ -290,8 +290,7 @@ lineSpec("505024:B:1", "Saltod, Orc Captain: X is 3 plus 2 Per Player; an Orc en
   expect(flipped("mild")).toBeGreaterThan(3);
 });
 
-// FAULT: the card prints that removing a time token from the quest due to an Orc card effect retreats 2 instead; Orc Hunter's "remove 1 time counter from the current quest" (RemoveTimeFromQuest) still removes the token and nothing retreats, as the replacement reads only RemoveTimeCounters with no target, which no card uses for the quest.
-it.fails("505025:B:2 Zaca, Hunter of Whispers: a player who would remove a time token due to an Orc card effect retreats 2 instead", () => {
+it("505025:B:2 Zaca, Hunter of Whispers: a player who would remove a time token due to an Orc card effect retreats 2 instead", () => {
   const made = build({ staging: ["505025"], stage: "505006", timeCounters: 3 }, EFFECTS, ["07039"]);
   const choice = picker("time");
   const steps: EngineStep[] = [];
@@ -337,8 +336,7 @@ lineSpec("505028:B:1", "Shelob's Spawn: X is 3 plus 2 Per Player; each active lo
   expect(dark(two, ACTIVE)).toBe(true);
 });
 
-// FAULT: the card prints that each active location gains the Dark trait, and each player has an active location; the engine gives Dark to the first player's active location only, not to the second player's.
-it.fails("505028:B:1 Shelob's Spawn with two players: the active location of each player gains the Dark trait", () => {
+it("505028:B:1 Shelob's Spawn with two players: the active location of each player gains the Dark trait", () => {
   const made = build({ seats: 2, staging: ["505028"], mirror: { second: ACTIVE2 } }, EFFECTS);
   expect(hasTrait(made.state, idOf(made.state, ACTIVE), "Dark", made.ctx)).toBe(true);
   expect(hasTrait(made.state, idOf(made.state, ACTIVE2), "Dark", made.ctx)).toBe(true);

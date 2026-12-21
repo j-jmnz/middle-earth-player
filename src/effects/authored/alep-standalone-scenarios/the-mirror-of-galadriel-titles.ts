@@ -12,13 +12,13 @@ const RING_ATTACHMENT = { type: "objective" as const, control: "any" as const, n
 
 // A Commander and its title: the title treachery adds the enemy and attaches to it (When Revealed); as a Title attachment it gives the enemy its traits and hit points; when the enemy leaves play the title leaves the game.
 // `before` runs first in the When Revealed; `engage` puts the enemy into play engaged with the first player (505039) in place of the staging area; `also` joins the constants of the attachment; `leave` replaces what the Forced effect does and when it hears the Commander go.
-type TitleOptions = { readonly plain?: boolean; readonly unique?: boolean; readonly before?: readonly Instruction[]; readonly engage?: boolean; readonly also?: readonly Instruction[]; readonly leave?: { readonly trigger: "enemyDestroyed"; readonly instructions: Instruction[] }; readonly extra?: readonly Effect[] };
+type TitleOptions = { readonly plain?: boolean; readonly unique?: boolean; readonly before?: readonly Instruction[]; readonly engage?: boolean; readonly also?: readonly Instruction[]; readonly leave?: { readonly instructions: Instruction[] }; readonly extra?: readonly Effect[] };
 function title(code: string, enemy: string, name: string, wave: "Wave 1" | "Wave 2", perPlayer: number, line: string, options: TitleOptions = {}): readonly Effect[] {
   const add: Instruction[] = options.engage ? [{ verb: "ForEachPlayer", order: "firstFirst", limit: 1, instructions: [{ verb: "EngageSetAside", code: enemy }] }] : [{ verb: "AddSetAsideToStaging", code: enemy }];
-  const attach: Instruction[] = [...(options.before ?? []), ...add, { verb: "AttachSelfToNamed", name }];
+  const attach: Instruction[] = [...(options.before ?? []), ...add, { verb: "AttachSelfToNamed", name }, { verb: "ShowSideB" }];
   const leave = options.leave
-    ? ({ id: `${code}:forced:1`, cardCode: code, lines: [line], timing: "forced", trigger: options.leave.trigger, subject: "host", instructions: options.leave.instructions } satisfies Effect)
-    : ({ id: `${code}:forced:1`, cardCode: code, lines: [line], timing: "forced", trigger: "hostLeftPlay", instructions: [{ verb: "RemoveSourceFromGame" }] } satisfies Effect);
+    ? ({ id: `${code}:forced:1`, cardCode: code, lines: [line], timing: "forced", trigger: "hostDestroyed", instructions: options.leave.instructions } satisfies Effect)
+    : ({ id: `${code}:forced:1`, cardCode: code, lines: [line], timing: "forced", trigger: "hostDestroyed", instructions: [{ verb: "RemoveSourceFromGame" }] } satisfies Effect);
   return [
     { id: `${code}:whenRevealed:1`, cardCode: code, lines: [line], timing: "whenRevealed", instructions: attach },
     {
@@ -83,12 +83,11 @@ export const TITLE_RECORDS: readonly Effect[] = [
     plain: true,
     before: [{ verb: "Pick", pick: RING_ATTACHMENT }, { verb: "Exhaust", target: { kind: "picked" } }],
     also: [{ verb: "ModifyStat", stat: "cannotReady", amount: 1, ...WHILE, holders: RING_ATTACHMENT }],
-    leave: { trigger: "enemyDestroyed", instructions: [{ verb: "AddToVictory", target: "host" }, { verb: "RemoveSourceFromGame" }] },
+    leave: { instructions: [{ verb: "AddToVictory", target: "other" }, { verb: "RemoveSourceFromGame" }] },
   }),
   // 505039 Uruk-hai Commander. B:1 When Revealed: put Uglúk into play engaged with the first player and attach this to him. Action: Any player may retreat X to give an enemy engaged with them -X toughness until the end of the phase. Forced: When Uglúk is destroyed, remove this from the game.
   ...title("505039", "143023", "Uglúk", "Wave 2", 3, "505039:B:1", {
     engage: true,
-    leave: { trigger: "enemyDestroyed", instructions: [{ verb: "RemoveSourceFromGame" }] },
     extra: [
       {
         id: "505039:action:1",

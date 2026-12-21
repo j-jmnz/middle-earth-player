@@ -23,7 +23,7 @@ import { chooseModules, removeUnchosen, resolveChosen } from "./setup.ts";
 import { buildVillainDeck, buildWaveDeck, engageWaveCard, offerWaveEngage, revealFromWaveDeck, revealWaveObjective, setCurrentWave, shuffleWaveIntoEncounter } from "./waves.ts";
 
 /** The verbs of this folder, listed in the family manifest. */
-export const MIRROR_RUNS = ["ChooseModuleObjectives", "RemoveUnchosenObjectives", "ResolveChosenObjectives", "BuildWaveDeck", "RevealWaveObjective", "SetCurrentWave", "ShuffleWaveIntoEncounter", "RevealFromWaveDeck", "OfferWaveEngage", "EngageWaveCard", "FlipIntoStaging", "Retreat", "BuildVillainDeck", "TurnCharacter", "AttachRingToSauron", "TriggerGiveMeTheRing", "PlaceProgressOnLocations", "AttachAllyUnder", "DiscardAllyUnder", "UndoThreatTokens", "DiscardCommonTrait", "MarkSubject", "TriggerRingAttached", "DoubleHeroValue", "DiscardOrRetreat", "DiscardAttachment", "AttachDiscarded", "DamageDeserters", "KeepEngagedWith", "TriggerGandalfFlip", "FlipGandalf", "TurnEveryFifth", "CutRetreat", "SetAsideBoons", "EarnMirrorBoon", "PutBoonIntoPlay", "PutLogBoonsIntoPlay", "SearchForAlly", "DeckTopsPlay", "PlayDeckTop"] as const;
+export const MIRROR_RUNS = ["ChooseModuleObjectives", "ShowSideB", "RemoveUnchosenObjectives", "ResolveChosenObjectives", "BuildWaveDeck", "RevealWaveObjective", "SetCurrentWave", "ShuffleWaveIntoEncounter", "RevealFromWaveDeck", "OfferWaveEngage", "EngageWaveCard", "FlipIntoStaging", "Retreat", "BuildVillainDeck", "TurnCharacter", "AttachRingToSauron", "TriggerGiveMeTheRing", "PlaceProgressOnLocations", "AttachAllyUnder", "DiscardAllyUnder", "UndoThreatTokens", "DiscardCommonTrait", "MarkSubject", "TriggerRingAttached", "DoubleHeroValue", "DiscardOrRetreat", "DiscardAttachment", "AttachDiscarded", "DamageDeserters", "KeepEngagedWith", "TriggerGandalfFlip", "FlipGandalf", "TurnEveryFifth", "CutRetreat", "SetAsideBoons", "EarnMirrorBoon", "PutBoonIntoPlay", "PutLogBoonsIntoPlay", "SearchForAlly", "DeckTopsPlay", "PlayDeckTop"] as const;
 
 /** Runs a verb of The Mirror of Galadriel, or returns null when the instruction is not one of them. */
 export function runMirror(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
@@ -52,6 +52,8 @@ export function runMirror(state: ScenarioState, instruction: Instruction, focus:
       return engageWaveCard(state, instruction, focus, steps);
     case "FlipIntoStaging":
       return focus.sourceId && state.cards[focus.sourceId] ? updateCard(moveCard(state, focus.sourceId, { zone: "staging" }), focus.sourceId, { face: "B", controller: null }) : state;
+    case "ShowSideB":
+      return focus.sourceId && state.cards[focus.sourceId]?.zone === "attached" ? updateCard(state, focus.sourceId, { face: "B" }) : state;
     case "SetAsideBoons":
       return setAsideBoons(state, ctx);
     case "EarnMirrorBoon":
@@ -85,7 +87,7 @@ export function runMirror(state: ScenarioState, instruction: Instruction, focus:
     case "UndoThreatTokens":
       return undoThreatTokens(state, instruction, focus, ctx);
     case "DiscardCommonTrait":
-      return discardCommonTrait(state, focus, ctx);
+      return discardCommonTrait(state, instruction, focus, ctx);
     case "TriggerRingAttached":
       return triggerRingAttached(state, focus, ctx, steps);
     case "DoubleHeroValue":

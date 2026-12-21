@@ -32,8 +32,7 @@ describe("506072:A:1 Take It Gandalf!, Setup", () => {
     expect([done.state.cards[done.id]?.zone, done.state.cards[done.id]?.face]).toEqual(["staging", "B"]);
   });
 });
-// FAULT: the card prints "Unattach The One Ring and attach it ... to Gandalf" and puts him into play as a hero; the engine puts him in the play area, not among the heroes, so no Pick finds a hero named Gandalf and The One Ring stays on the starting hero.
-it.fails("506072:A:1 The One Ring moves from the starting hero to Gandalf", () => {
+it("506072:A:1 The One Ring moves from the starting hero to Gandalf", () => {
   const done = takeItGandalf(EFFECTS);
   expect(host(done.state)).toBe("506087");
 });
@@ -89,8 +88,7 @@ describe("506087:A:1 Gandalf, the icons", () => {
 });
 describe("506087:A:2 Gandalf, Action", () => {
   const layout = { seats: 1 as const, phase: "Planning" as const, heroes: ["506087"], attached: [{ code: RING, to: "506087" }], staging: ["f0"], deckOf: ["01016", "01016"], threat: [30, 30] as [number, number], mirror: { log: [[]] } };
-  // FAULT: the Action prints "Exhaust The One Ring to ..." (a cost, rr.cost: "to" marks a cost) and The One Ring is only immune to non-Master player card effects (a cost is no effect); the engine reads the cost as a Pick of the Ring by Gandalf's own effect, the Ring is immune to it, and the Action is never offered.
-  it.fails("506087:A:2 Gandalf's Action exhausts The One Ring and is offered with the Ring ready", () => {
+  it("506087:A:2 Gandalf's Action exhausts The One Ring and is offered with the Ring ready", () => {
     const made = tableOf(EFFECTS)(layout);
     expect(offers(made, made.state, "506087:action:1")).toBe(true);
     const done = triggerAction(made, made.state, "506087", "506087:action:1", pick("draw"));

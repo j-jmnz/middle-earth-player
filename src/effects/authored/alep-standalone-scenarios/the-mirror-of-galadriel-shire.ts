@@ -29,10 +29,17 @@ const NO_SHADOW_ENEMY = { type: "enemy" as const, control: "any" as const, stagi
 const directions = (...traits: string[]): Extract<Condition, { kind: "canPick" }> => ({ kind: "canPick", pick: { ...HERE, traits: traits as [string, string, ...string[]] } });
 
 // "Either deal 1 damage to the defending character or retreat 2 (if you do not have an active location, do both instead)" (506077 to 506080, A:2).
+// The condition is read once, as the choice opens, before a retreat can explore the active location: with one it is a choice of the two, without one the only option does both.
 const FARTHING_SHADOW: Effect["instructions"] = [
-  { verb: "Choose", who: "actor", options: [{ id: "damage", requires: ACTIVE, instructions: [{ verb: "DamageCard", amount: 1, target: "defender" }] }, { id: "retreat", requires: ACTIVE, instructions: [retreat(2)] }] },
-  { verb: "DamageCard", amount: 1, target: "defender", when: NO_ACTIVE },
-  { ...retreat(2), when: NO_ACTIVE },
+  {
+    verb: "Choose",
+    who: "actor",
+    options: [
+      { id: "damage", requires: ACTIVE, instructions: [{ verb: "DamageCard", amount: 1, target: "defender" }] },
+      { id: "retreat", requires: ACTIVE, instructions: [retreat(2)] },
+      { id: "both", requires: NO_ACTIVE, instructions: [{ verb: "DamageCard", amount: 1, target: "defender" }, retreat(2)] },
+    ],
+  },
 ];
 
 export const SHIRE_RECORDS: readonly Effect[] = [
@@ -93,6 +100,7 @@ export const SHIRE_RECORDS: readonly Effect[] = [
       { verb: "Pick", pick: { type: "enemy", control: "any", trait: "Suspect", staging: true } },
       { verb: "ModifyStat", stat: "cannotHaveAttachments", amount: -1, ...WHILE, target: "picked" },
       { verb: "AttachSelfToPicked", unlimited: true },
+      { verb: "ShowSideB" },
     ],
   },
   {
@@ -166,7 +174,7 @@ export const SHIRE_RECORDS: readonly Effect[] = [
   },
   // 506076 The High Hay. A:1 Travel: Deal 1 shadow card to an enemy engaged with you. A:2 Shadow: Retreat 2 (retreat 4 instead if you do not have an active location).
   { id: "506076:travel:1", cardCode: "506076", lines: ["506076:A:1"], timing: "travel", instructions: [{ verb: "Pick", pick: { type: "enemy", control: "any", engaged: "you" } }, { verb: "DealShadowTo", target: "picked" }] },
-  { id: "506076:shadow:1", cardCode: "506076", lines: ["506076:A:2"], timing: "shadow", instructions: [{ ...retreat(2), when: ACTIVE }, { ...retreat(4), when: NO_ACTIVE }] },
+  { id: "506076:shadow:1", cardCode: "506076", lines: ["506076:A:2"], timing: "shadow", instructions: [{ verb: "Choose", who: "actor", options: [{ id: "retreat2", requires: ACTIVE, instructions: [retreat(2)] }, { id: "retreat4", requires: NO_ACTIVE, instructions: [retreat(4)] }] }] },
   // 506077 North Farthing. A:1 Forced: After it becomes your active location, either exhaust a Ranger character you control, or search the encounter deck and discard pile for a copy of Wraiths from the North and reveal it (shuffle the encounter deck if searched). A:2 Shadow as the Farthings.
   {
     id: "506077:forced:1",
@@ -213,7 +221,8 @@ export const SHIRE_RECORDS: readonly Effect[] = [
         who: "actor",
         options: [
           { id: "search", requires: { kind: "x", min: 3 }, instructions: ITEM_SEARCH },
-          { id: "decline", requires: { kind: "x", min: 3 }, instructions: [] },
+          // Declining is always possible, so the choice is no Travel cost the players could fail to pay (rr.travel): below 3 only it is left, and it runs without a question.
+          { id: "decline", instructions: [] },
         ],
       },
     ],
@@ -243,7 +252,7 @@ export const SHIRE_RECORDS: readonly Effect[] = [
           verb: "Choose" as const,
           who: "actor" as const,
           options: [
-            { id: "shadow", requires: { kind: "all" as const, conditions: [directions("Northeast", "East", "Southeast"), { kind: "canPick" as const, pick: NO_SHADOW_ENEMY }] }, instructions: [{ verb: "Pick" as const, pick: NO_SHADOW_ENEMY }, { verb: "DealShadowTo" as const, target: "picked" as const }] },
+            { id: "shadow", requires: { kind: "all" as const, conditions: [directions("Northeast", "East", "Southeast"), { kind: "canPick" as const, pick: NO_SHADOW_ENEMY }] }, instructions: [{ verb: "Pick" as const, pick: NO_SHADOW_ENEMY }, { verb: "DealShadowTo" as const, target: "picked" as const, inPlay: true as const }] },
             { id: "damage", requires: directions("Northeast", "East", "Southeast"), instructions: [{ verb: "Pick" as const, pick: { type: "hero" as const, control: "you" as const } }, { verb: "DamageCard" as const, amount: 1, target: "picked" as const }] },
           ],
         })),

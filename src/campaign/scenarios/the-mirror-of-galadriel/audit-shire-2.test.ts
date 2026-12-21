@@ -232,8 +232,7 @@ describe("The wave treacheries of the four directions and Word of Command", () =
     expect([cardOf(done.state, "f3").zone, cardOf(done.state, "148011").zone]).toEqual(["encounterDeck", "encounterDiscard"]);
   });
 
-  // FAULT: the card prints "enemies get +1 Attack for each resource token on them" (Attack 1 and 3 tokens: 4); the engine gives each enemy a flat +1 (Attack 2) whatever the tokens on it.
-  it.fails("506086:A:1 until the end of the round enemies get +1 Attack for each resource token on them", () => {
+  it("506086:A:1 until the end of the round enemies get +1 Attack for each resource token on them", () => {
     const done = revealed(EFFECTS, "506086", { active: "506080", staging: [{ code: "f3", resources: 3 }], deck: ["treachery"] });
     expect(statOf(done.state, done.ctx.cards, "f3", "attack")).toBe(4);
   });

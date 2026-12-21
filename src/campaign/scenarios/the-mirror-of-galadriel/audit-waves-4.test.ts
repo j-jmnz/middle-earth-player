@@ -7,6 +7,7 @@ import { updateCard } from "../../../rules/core/state.ts";
 import type { EngineStep } from "../../../rules/core/intents.ts";
 import type { ScenarioState } from "../../../rules/engine/reduce.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
+import { pick } from "../../../../test/harness/pick.ts";
 import { addStandIns, allyCard, drive, fightEnemy, finish, idOf, legalIntents, legalTargets, opened, opening, revealFromTop, revealedTop, send, statOf, tableFromLayout, type Layout, type Run } from "../../../../test/harness/scene-kit.ts";
 
 // Test helper file. The Minas Tirith locations and the treacheries of Gondor that need a rule of their own (505045 to 505061) of The Mirror of Galadriel, tested from the printed line (docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md).
@@ -93,8 +94,7 @@ lineSpec("505046:A:1", "The Great Gate: while it is your active location, enemie
   expect(targets({}).sort()).toEqual(["505045", "505047"]);
 });
 
-// FAULT: the card prints that while The Great Gate is your active location, enemies engaged with you get -1 Attack; when it is the second player's active location, the enemies engaged with that player keep their Attack (the engine reads "you" as the first player).
-it.fails("505046:A:1 The Great Gate with two players: the enemies engaged with the player whose active location it is get -1 Attack", () => {
+it("505046:A:1 The Great Gate with two players: the enemies engaged with the player whose active location it is get -1 Attack", () => {
   const made = build({ seats: 2, active: ACTIVE, engaged: [{ code: FOE, seat: 1 }], mirror: { second: "505046" } }, EFFECTS, [FOE]);
   const plain = build({ seats: 2, active: ACTIVE, engaged: [{ code: FOE, seat: 1 }], mirror: { second: ACTIVE2 } }, EFFECTS, [FOE]);
   expect(statOf(made.state, made.cards, FOE, "attack")).toBe(statOf(plain.state, plain.cards, FOE, "attack") - 1);
@@ -291,4 +291,22 @@ lineSpec("505061:A:2", "Tribute to the Dark Lord: When Revealed: the player disc
   expect(revealed(["01029"])).toEqual(["01029"]);
   // With Sauron in play the characters with 0 or 1 Willpower are deserters: Spearman and Longbeard Orc Slayer (0 Willpower) go before Brok Ironfist (2 Willpower).
   expect(revealed(["01029", "01018", "01019"], { staging: ["505057"] })).toEqual(["01018", "01029"]);
+});
+
+// The player who revealed the card chooses (rr.the-word-choose): the Trait among tied ones, and which characters of the half go once the deserters are gone.
+lineSpec("505061:A:2", "Tribute to the Dark Lord: the player chooses which characters with the Trait go (deserters first), and the Trait among tied ones", (effects) => {
+  const revealed = (play: readonly string[], answer: (state: ScenarioState) => string, layout: Layout = {}) => {
+    const made = build({ play, ...layout }, effects, [...play, "505061"]);
+    const steps: EngineStep[] = [];
+    const state = finish({ state: revealFromTop(made.state, made.ctx, "505061", steps).state, steps }, made.ctx, answer).state;
+    return Object.values(state.cards).filter((card) => play.includes(card.code) && card.zone === "discard").map((card) => card.code).sort();
+  };
+  // Three Warriors, half rounded up is 2: the player names the two that go, not the first two in play.
+  expect(revealed(["01029", "01018", "01019"], pick("01019", "01029"))).toEqual(["01019", "01029"]);
+  expect(revealed(["01029", "01018", "01019"], pick("01018", "01019"))).toEqual(["01018", "01019"]);
+  // Sauron makes the characters with 0 or 1 Willpower deserters (Spearman, Longbeard Orc Slayer): they go first, and the player chooses the one of the half left among the others.
+  expect(revealed(["01029", "01018", "01019", "01011"], pick("01011", "01019"), { staging: ["505057"] })).toEqual(["01018", "01029"]);
+  // Two characters share no Trait, so every Trait is the most common one: the player chooses the Trait, and half of the characters with it go.
+  expect(revealed(["01015", "01016"], pick("Scout"))).toEqual(["01016"]);
+  expect(revealed(["01015", "01016"], pick("Dúnedain"))).toEqual(["01015"]);
 });

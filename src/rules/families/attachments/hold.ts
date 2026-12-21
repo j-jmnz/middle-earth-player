@@ -162,8 +162,9 @@ export function announceHostLeaving(state: ScenarioState, hostId: string, cards:
   let next = announceGuardLeaving(state, hostId, explored);
   for (const attachmentId of host.attachments) {
     const attached = state.cards[attachmentId];
-    if (!isLocation && printedOf(cards, attached?.code ?? "").type !== "objective") continue;
-    next = queueEvent(next, { trigger, seat: state.firstPlayer, cardId: attachmentId, subject: hostId, explored });
+    // Shared engine: in The Mirror of Galadriel a Title treachery attached to a Commander hears it too ("When The Witch-king is destroyed", 505038:B:1).
+    if (!isLocation && printedOf(cards, attached?.code ?? "").type !== "objective" && state.mirror == null) continue;
+    next = queueEvent(next, { trigger, seat: state.firstPlayer, cardId: attachmentId, subject: hostId, other: hostId, explored });
   }
   return next;
 }

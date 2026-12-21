@@ -47,15 +47,13 @@ describe("The Farthings' and the Shire locations' Shadow effects", () => {
   });
 
 
-  // FAULT: the card prints "retreat 2 (retreat 4 instead if you do not have an active location)", so an active location that the retreat 2 explores still means retreat 2 only; the engine reads the active location again after the first Retreat and also retreats 4.
-  it.fails("506076:A:2 an active location that retreat 2 explores (quest points 2) takes the 2 and nothing goes on the quest", () => {
+  it("506076:A:2 an active location that retreat 2 explores (quest points 2) takes the 2 and nothing goes on the quest", () => {
     const done = shadowed(EFFECTS, "506076", { active: "505047" }).run.state;
     expect([progressOn(done, "505047"), progressOn(done, STAGE)]).toEqual([2, 0]);
   });
 
-  // FAULT: the card prints "either deal 1 damage or retreat 2 (if you do not have an active location, do both instead)"; the player had an active location, so one option is taken, but the engine reads the active location again after the retreat explored it and also deals the damage and retreats 2 more.
   for (const [line, code] of [["506077:A:2", "506077"], ["506078:A:2", "506078"], ["506079:A:2", "506079"], ["506080:A:2", "506080"]] as const) {
-    it.fails(`${line} retreating 2 onto an active location that it explores (quest points 2) does not also deal the damage`, () => {
+    it(`${line} retreating 2 onto an active location that it explores (quest points 2) does not also deal the damage`, () => {
       const done = shadowed(EFFECTS, code, { active: "505047" }, "retreat").run.state;
       expect([damageOn(done, "dh1"), progressOn(done, "505047"), progressOn(done, STAGE)]).toEqual([0, 2, 0]);
     });
@@ -109,8 +107,7 @@ describe("The Shire locations' Travel effects", () => {
     expect(progressOn(travelled(effects, {}, "506075", ["done"]), STAGE)).toBe(5);
   });
 
-  // FAULT: the card prints that each character exhausted for it reduces the retreat by its Defense (Defense 2 hero: retreat 3, two heroes: retreat 1); the engine reduces it by the Defense plus 1 (retreat 2, and 0 for two heroes).
-  it.fails("506075:A:1 exhausting a hero of Defense 2 reduces the retreat 5 to 3, and two heroes to 1", () => {
+  it("506075:A:1 exhausting a hero of Defense 2 reduces the retreat 5 to 3, and two heroes to 1", () => {
     expect(progressOn(travelled(EFFECTS, {}, "506075", ["dh1", "done"]), STAGE)).toBe(3);
     expect(progressOn(travelled(EFFECTS, {}, "506075", ["dh1", "dh2", "done"]), STAGE)).toBe(1);
   });
@@ -182,8 +179,7 @@ describe("The Shire locations' Travel effects", () => {
     expect([exhaustedAttachments(done), cardOf(done, "06082").zone]).toEqual([2, "deck"]);
   });
 
-  // FAULT: the card prints "exhaust all ready attachments you control; if you exhausted at least 3, you may search", so the players can travel there with 3 ready attachments (or with 2, exhausting both); the engine refuses every travel to it as an unpayable cost, because both options need X of 3 before the effect has counted anything.
-  it.fails("506079:A:1 the players can travel to South Farthing with 3 ready attachments", () => {
+  it("506079:A:1 the players can travel to South Farthing with 3 ready attachments", () => {
     expect(canTravel(EFFECTS, { attached: [{ code: "attachment", to: "dh1" }, { code: "attachment", to: "dh1" }, { code: "attachment", to: "dh1" }] }, "506079")).toBe(true);
   });
 
@@ -246,18 +242,18 @@ describe("The Hill, Wolves from the East and Sneak Attack", () => {
     expect([damageOn(second, "dh3"), damageOn(second, "dh1") + damageOn(second, "dh2")]).toEqual([3, 0]);
   });
 
-  // FAULT: the card prints "deal a shadow card to an enemy with no shadow cards", and its record offers the enemies in the staging area too, but the shadow card is not dealt to an enemy of the staging area (the three choices leave the enemy with none).
-  it.fails("506084:A:1 a shadow card is dealt to an enemy in the staging area that has none", () => {
+  it("506084:A:1 a shadow card is dealt to an enemy in the staging area that has none", () => {
     const done = revealed(EFFECTS, "506084", { active: "506078", staging: ["f3"], deck: ["treachery", "treachery", "treachery"] }, "shadow", "f3");
     expect(cardOf(done, "f3").shadowId).not.toBeNull();
   });
 
-  // FAULT: the card prints "an enemy with no shadow cards", so once both enemies hold a shadow card the third resolution offers only the damage; the engine still offers the shadow option and both enemies (its pick of `hasShadow: false` filters nothing).
-  it.fails("506084:A:1 an enemy that holds a shadow card is not offered for another one", () => {
+  it("506084:A:1 an enemy that holds a shadow card is not offered for another one", () => {
     const made = table(EFFECTS)({ mirror: {}, active: "506078", engaged: ["f3", "f0"], deck: ["treachery", "treachery", "treachery"] });
     const asked = answering("shadow", "f3", "shadow", "f0", "damage");
-    finish({ state: revealFromTop(made.state, made.ctx, "506084", []).state, steps: [] }, made.ctx, asked.pick);
-    expect(asked.asked[4]).toEqual(["damage"]);
+    const done = finish({ state: revealFromTop(made.state, made.ctx, "506084", []).state, steps: [] }, made.ctx, asked.pick).state;
+    // The third resolution has only the damage left, so it is taken without a question: both enemies hold one shadow card and a hero has the damage.
+    expect(asked.asked.length).toBe(4);
+    expect([cardOf(done, "f3").shadowId != null, cardOf(done, "f0").shadowId != null, damageOn(done, "dh1") + damageOn(done, "dh2")]).toEqual([true, true, 1]);
   });
 });
 
@@ -394,24 +390,21 @@ describe("Barrow Wights and Bree Lowlifes", () => {
     expect(cardOf(state, "506071").host).toBe(idOf(state, "50709"));
   });
 
-  // FAULT: the card prints that the attached enemy gets +3 hit points Per Player (13 for the Suspect of 10, 16 with two players); revealed as the stage reveals it The Boss lies faceup, so its back-side text is never active and the enemy keeps its printed hit points.
-  it.fails("506071:B:1 the attached enemy gets +3 hit points Per Player", () => {
+  it("506071:B:1 the attached enemy gets +3 hit points Per Player", () => {
     for (const seats of [1, 2] as const) {
       const { state, ctx } = bossed(EFFECTS, { seats });
       expect(statOf(state, ctx.cards, "50709", "hitPoints")).toBe(10 + 3 * seats);
     }
   });
 
-  // FAULT: the card prints "Forced: after a player raises their threat from a card effect, they retreat 2"; revealed as the stage reveals it The Boss lies faceup, so its back-side Forced effect never runs and Sneak Attack's raise of 5 retreats nothing.
-  it.fails("506071:B:1 Forced: after a player raises their threat from a card effect they retreat 2", () => {
+  it("506071:B:1 Forced: after a player raises their threat from a card effect they retreat 2", () => {
     const { state, ctx } = bossed(EFFECTS, { deck: ["treachery", "treachery"] });
     const steps: EngineStep[] = [];
     const done = finish({ state: revealFromTop(state, ctx, "506090", steps).state, steps }, ctx, answering("dh1").pick).state;
     expect([done.seats[0]?.threat, progressOn(done, STAGE)]).toEqual([33, 2]);
   });
 
-  // FAULT: the card prints "Forced: when attached enemy is destroyed, remove The Boss from the game"; revealed as the stage reveals it The Boss lies faceup, so its back-side Forced effect never runs and it stays attached.
-  it.fails("506071:B:1 Forced: when the attached enemy is destroyed The Boss is removed from the game", () => {
+  it("506071:B:1 Forced: when the attached enemy is destroyed The Boss is removed from the game", () => {
     const { state, ctx } = bossed(EFFECTS);
     const steps: EngineStep[] = [];
     const announced = finish({ state: settle(fireForced({ ...state, window: null }, { trigger: "enemyDestroyed", seat: 0, cardId: idOf(state, "50709") }, ctx, steps), ctx, steps), steps }, ctx).state;

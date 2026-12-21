@@ -279,9 +279,11 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 102, scenarios: ["the-drowned-ruins"], note: "An attachment that leaves play while Sunken Temple is the active location has a blank text box as it leaves, so Black Key goes to the discard pile and is not removed from the game." },
   { version: 102, scenarios: ["raid-on-the-grey-havens"], note: "A location with Thrór's Key attached loses its Aflame keyword, so its damage no longer places it underneath The Havens Burn." },
   { version: 103, scenarios: "all", note: "A card that goes to a hand or a deck from a discard pile, like an attachment Erebor Hammersmith returns, is ready and holds no damage, progress or resources." },
+  { version: 104, scenarios: "all", note: "A side quest that an Action or a Response fills with progress is defeated at once and flips, as when a quest phase fills it; an attachment that is removed from the game with its host, like Roused Hobbits with its Shirriff, leaves the game and not for the discard pile; a choice that an eliminated player would make is made by the first player still in the game." },
+  { version: 104, scenarios: ["the-mirror-of-galadriel"], note: "Cards of The Mirror of Galadriel read as printed: Zaca, The Boss and the Title treacheries show their text side, Gandalf is a hero who holds The One Ring and exhausts it as a cost, The One Ring can double a number in a hero's cost, Tribute to the Dark Lord lets you choose the Trait and the characters you discard, a Retreat does not win the game when it fills the Villain stage as it arrives, and the Farthing locations, Wolves from the East and Corsairs from the West count what they print." },
 ];
 
-export const ENGINE_VERSION = 103;
+export const ENGINE_VERSION = 104;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

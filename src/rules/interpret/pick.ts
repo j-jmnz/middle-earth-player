@@ -263,7 +263,7 @@ export function matchesPick(state: ScenarioState, id: string, plain: PickSpec, a
   const unique = printed.isUnique || flagged(state, id, "grantedUnique");
   if (spec.nonUnique && unique) return false;
   if (spec.unique && !unique) return false;
-  if (spec.hasShadow && !instance.shadowId) return false;
+  if (spec.hasShadow != null && spec.hasShadow !== (instance.shadowId != null)) return false;
   const keywordHeld = spec.keyword === "restricted" ? isRestricted(state, id, ctx) : spec.keyword == null || hasKeyword(state, id, spec.keyword, ctx.cards);
   if (!keywordHeld) return false;
   if (spec.damaged != null && instance.damage > 0 !== spec.damaged) return false;
@@ -278,7 +278,8 @@ export function matchesPick(state: ScenarioState, id: string, plain: PickSpec, a
   if (spec.notHost && at.sourceId != null && hostOf(state, at.sourceId) === id) return false;
   if (spec.engagedThisRound && heldAmount(state, id, "engagedThisRound") <= 0) return false;
   if (spec.isHost && (at.sourceId == null || hostOf(state, at.sourceId) !== id)) return false;
-  if (spec.active && !activeFor(state, asking, spec.stagingArea === "any").includes(id)) return false;
+  // Shared engine: as the candidates are gathered (above), a filter on any player's active location reads each player's in The Mirror of Galadriel.
+  if (spec.active && !activeFor(state, asking, spec.stagingArea === "any" || (state.mirror != null && spec.control === "any")).includes(id)) return false;
   // The attachments family's filters: attached or not, Guarded, progress tokens (families/attachments/pick.ts).
   if (!attachmentsPickMatches(state, id, spec, ctx, at.sourceId)) return false;
   // The uncharted family's filters: a Lost Island, progress enough (families/uncharted/pick.ts).

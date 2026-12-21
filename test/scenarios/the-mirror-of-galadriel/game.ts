@@ -69,6 +69,8 @@ const rankEnemy = (state: ScenarioState, enemyId: string, ctx: ReduceContext): n
 // At stage 4B any progress counts: the stage is defeated at X (10 Per Player) and the players lose (505008:B:3), and a failed quest puts Retreat progress on it, so one hero quests (willpower 20 against the staging area's threat) and the rest stay ready to attack.
 // It commits the first character the engine lists for the seat (a hero or an ally), one for each seat.
 const commitAtVillain: Rule = commitUpTo(1, (state) => state.cards[state.questStage ?? ""]?.code === "505008");
+// Gandalf, a hero once Take It, Gandalf! puts him into play, carries The One Ring: the players never give him an attack's damage, so the Ring stays in play.
+const holdsRing = (state: ScenarioState, id: string): boolean => state.cards[id]?.code === "506087";
 const rules = (policy: GaladrielPolicy): Policy => [
   chooseModules(policy.modules),
   chooseFirstOrLast(policy.choose),
@@ -76,8 +78,8 @@ const rules = (policy: GaladrielPolicy): Policy => [
   commitAllBut(1),
   travelFewestQuestPoints(),
   (state, ctx, memory) => engageUpTo(8, { allow: (_state, id) => rankEnemy(state, id, ctx) < 1 || hasTrait(state, id, "Villain", ctx), rank: (_state, id) => rankEnemy(state, id, ctx) })(state, ctx, memory),
-  undefendedLeastDamaged(),
-  archeryLeastDamaged(),
+  undefendedLeastDamaged(holdsRing),
+  archeryLeastDamaged(holdsRing),
   policy.fight ? (state, ctx, memory) => attackAllTogether((_state, id) => rankEnemy(state, id, ctx))(state, ctx, memory) : declineAttack(),
 ];
 
@@ -92,13 +94,13 @@ export type GaladrielGame = PlayedGame;
 export type GaladrielGolden = { name: string; seatCount: 1 | 2; seed: number; difficulty: Difficulty; decks: GaladrielDecks; outcome: "won" | "lost"; policy?: Partial<GaladrielPolicy>; lossReason?: string };
 
 // The module choice decides which cards are in play, so the wins between them take both sets' Scenario and Villain (Sauron; Gandalf, so 506087:B:2's deck tops play) and Wave objectives of both sets: a Wave 1 treachery title (505021), Commander enemies
-// (505025, 505040, 505022, 506070) and Set 2's The Boss (506071). Each win kills the Villain before stage 4B is defeated or runs out of time; the two-handed games use both active locations and earn boons. Losses: the Villain stage is defeated (the players
+// (505025, 505040, 506070) and Set 2's The Boss (506071). Each win kills the Villain before stage 4B is defeated or runs out of time; the two-handed games use both active locations and earn boons. Losses: the Villain stage is defeated (the players
 // never attack, so Retreat and the quest put 10 progress on it), The One Ring leaves play (the hero that holds it dies) and no seat remains (heroes too small to quest, with a high starting threat). The loss on the last time counter has a spec row (505008:B:3), not a game.
 export const GALADRIEL_GOLDENS: readonly GaladrielGolden[] = [
   { name: "solo win: Sauron", seatCount: 1, seed: 3, difficulty: "Normal", decks: "strong", outcome: "won", policy: { modules: { ...SET_1, wave1: "505021", wave2: "505032" } } },
   { name: "two-handed win: Sauron", seatCount: 2, seed: 3, difficulty: "Normal", decks: "strong", outcome: "won", policy: { modules: { ...SET_1, wave1: "505025", wave2: "505040" } } },
-  { name: "solo win: Gandalf", seatCount: 1, seed: 6, difficulty: "Normal", decks: "strong", outcome: "won", policy: { modules: SET_2 } },
-  { name: "two-handed win: Gandalf", seatCount: 2, seed: 2, difficulty: "Normal", decks: "strong", outcome: "won", policy: { modules: { ...SET_2, wave1: "505022" } } },
+  { name: "solo win: Gandalf", seatCount: 1, seed: 4, difficulty: "Normal", decks: "strong", outcome: "won", policy: { modules: SET_2 } },
+  { name: "two-handed win: Gandalf", seatCount: 2, seed: 7, difficulty: "Normal", decks: "strong", outcome: "won", policy: { modules: { ...SET_2, wave1: "505023" } } },
   { name: "solo loss: The Villain stage was defeated", seatCount: 1, seed: 2, difficulty: "Normal", decks: "strong", outcome: "lost", policy: { fight: false }, lossReason: "The Villain stage was defeated" },
   { name: "solo loss: The One Ring left play", seatCount: 1, seed: 1, difficulty: "Normal", decks: "brittle", outcome: "lost", lossReason: "The One Ring left play" },
   { name: "solo loss: no seats remain", seatCount: 1, seed: 1, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain" },

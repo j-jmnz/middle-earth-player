@@ -9,6 +9,7 @@ import type { ReduceContext } from "../interpret/interpret.ts";
 import { pickCandidates } from "../interpret/pick.ts";
 import { lastPicked, seatOf } from "../interpret/player-verbs.ts";
 import { topFrame } from "../windows/windows.ts";
+import { printedOf } from "../core/printed.ts";
 import { addModifier } from "../core/keywords.ts";
 import { headOf, isolatedAreas } from "../families/breaking/areas.ts";
 import { addClassModifier, ALLIES_CLASS, HEROES_CLASS, CHARACTERS_CLASS, DAMAGED_CHARACTERS_CLASS, DAMAGED_STAGING_LOCATIONS_CLASS, ENEMIES_CLASS, PLAYER_ATTACHMENTS_CLASS, QUESTING_CHARACTERS_CLASS, STAGING_LOCATIONS_CLASS, isClassHolder, isTraitedEnemies, isTraitedLocations, isTraitedStaging, STAGING_CLASS, traitedEnemies, traitedLocations, traitedStaging, ownCharacters, engagedEnemies } from "../core/holder-classes.ts";
@@ -194,6 +195,14 @@ export function modifyStat(
   const amount = instruction.subtract ? -read : read;
   let next = state;
   const trait = widenedTrait(state, sourceId, instruction.trait);
+  // "enemies get +1 Attack for each resource token on them" (506086:A:1): each enemy in play gets the amount times its tokens now.
+  if (instruction.eachResource && instruction.target === "enemies") {
+    for (const enemy of Object.values(state.cards)) {
+      if (!inPlay(enemy.zone) || printedOf(ctx.cards, enemy.code).type !== "enemy" || (trait != null && !hasTrait(next, enemy.id, trait, ctx))) continue;
+      if (enemy.resources > 0) next = addModifier(next, enemy.id, sourceId, instruction.stat, amount * enemy.resources, instruction.until);
+    }
+    return next;
+  }
   for (const id of targets) {
     if (trait != null && !id.startsWith("seat:") && !isTraitedEnemies(id) && !isTraitedStaging(id) && !isTraitedLocations(id) && !hasTrait(next, id, trait, ctx)) continue;
     if (id === "table") next = { ...next, modifiers: [...next.modifiers, { instanceId: "table", sourceId, stat: instruction.stat, amount, until: instruction.until }] };

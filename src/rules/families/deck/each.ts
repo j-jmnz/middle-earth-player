@@ -4,7 +4,7 @@
 // "Put up to 2 allies discarded by this effect into play ... The total cost ... cannot exceed ...", "discard any number of
 // cards from your hand": an Each with `upTo`. The actor chooses the cards one at a time (nothing moves while they choose, so
 // the searched cards stay the same) and may stop with "done"; then the instructions run for each chosen card, and the
-// effect's X becomes how many were chosen.
+// effect's X becomes how many were chosen (unless the instructions add to X themselves).
 import type { Instruction } from "../../../catalog/boundary.ts";
 
 import { frameScope, resolveAmount } from "../../interpret/amounts.ts";
@@ -64,5 +64,7 @@ export function chooseEach(state: ScenarioState, item: QueueItem, frame: Pick<Fr
     ...list.map((entry): QueueItem => ({ instruction: entry, seat: item.seat, chosen: null, ...cause })),
   ]);
   const expanded = [...forEach(kept, instruction.instructions), ...(instruction.rest && !keepAll ? forEach(found, instruction.rest) : [])];
-  return patchTop(state, { data: { ...data, x: kept.length, queue: [...expanded, ...data.queue] } });
+  // An Each whose instructions add to X builds X from its own cards ("reduce it by the Defense of each character exhausted", 506075:A:1): X is not first set to the count.
+  const builds = instruction.instructions.some((entry) => entry.verb === "AddToX");
+  return patchTop(state, { data: { ...data, ...(builds ? {} : { x: kept.length }), queue: [...expanded, ...data.queue] } });
 }

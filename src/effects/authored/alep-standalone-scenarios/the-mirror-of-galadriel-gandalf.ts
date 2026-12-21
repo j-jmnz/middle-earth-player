@@ -5,7 +5,6 @@ import { ALWAYS } from "../conditions.ts";
 // Rules: alep.the-mirror-of-galadriel-2-villain-gandalf, alep.the-mirror-of-galadriel-turncoat (data/rules/entries.json).
 const WHILE = { until: "whileSourceInPlay" } as const;
 const GANDALF = { type: "enemy" as const, control: "any" as const, names: ["Gandalf"], staging: true as const };
-const RING_READY = { type: "objective" as const, control: "any" as const, names: ["The One Ring"], state: "ready" as const };
 const ENGAGED = { type: "enemy" as const, control: "any" as const, engaged: "you" as const };
 const MINE = { type: "character" as const, control: "you" as const };
 
@@ -17,7 +16,7 @@ export const GANDALF_RECORDS: readonly Effect[] = [
     lines: ["506072:A:1"],
     timing: "setup",
     instructions: [
-      { verb: "PutSetAsideInPlay", name: "Gandalf", to: "firstPlayer" },
+      { verb: "ReturnSetAsideHero", code: "506087" },
       { verb: "Pick", pick: { type: "hero", control: "any", names: ["Gandalf"] } },
       { verb: "AttachObjectiveTo", code: "505044", card: "picked" },
       { verb: "TriggerRingAttached" },
@@ -40,17 +39,18 @@ export const GANDALF_RECORDS: readonly Effect[] = [
       { verb: "ModifyStat", stat: "tacticsIcon", amount: 1, ...WHILE, target: "self" },
     ],
   },
+  // Gandalf is an objective hero: "functions the same as a regular hero" (hrd.objective-heroes), so he stays among his controller's heroes while he shows his hero side.
+  { id: "506087:constant:5", cardCode: "506087", lines: ["506087:A:1"], timing: "constant", condition: { kind: "sourceIn", zone: "play" }, instructions: [{ verb: "ModifyStat", stat: "heroType", amount: 1, ...WHILE, target: "self" }] },
   // A:2 Action: Exhaust The One Ring to (choose 1): reduce your threat by 1, deal 1 damage to an enemy in play, or draw 1 card.
   {
     id: "506087:action:1",
     cardCode: "506087",
     lines: ["506087:A:2"],
     timing: "action",
-    // Gandalf is a hero under the first player's control: only his controller triggers his Action.
-    condition: { kind: "all", conditions: [{ kind: "canPick", pick: RING_READY }, { kind: "canPick", pick: { type: "hero", control: "you", isSource: true } }] },
+    // "Exhaust The One Ring to ..." is a cost (rr.cost): a cost is no effect, so the Ring's immunity to player card effects does not stop it. Gandalf is a hero under the first player's control: only his controller triggers his Action.
+    cost: { kind: "exhaustCode", code: "505044" },
+    condition: { kind: "canPick", pick: { type: "hero", control: "you", isSource: true } },
     instructions: [
-      { verb: "Pick", pick: RING_READY },
-      { verb: "Exhaust", target: { kind: "picked" } },
       {
         verb: "Choose",
         who: "actor",

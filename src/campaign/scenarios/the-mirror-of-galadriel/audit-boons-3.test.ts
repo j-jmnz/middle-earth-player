@@ -51,6 +51,16 @@ describe("505020:A:1 The Ring Comes to Gondor, Setup", () => {
   });
 });
 describe("505044 The One Ring", () => {
+  // The doubling reaches any number of the hero's text box (rr.cost): Boromir's "Raise your threat by 1" is a cost, and 1 chosen is paid as 2 (reading in docs/scenarios, The One Ring).
+  lineSpec("505044:A:3", "a number in the hero's cost can be the one doubled: Boromir raises his player's threat by 2 for his Action", (effects) => {
+    const raised = (to: string, ring: string): number => {
+      const done = gondor(effects, { seats: 1, heroes: ["02095", "01012"] }, (state) => (state.window?.kind === "choose" && state.window.options.includes(ring) ? ring : pick(to)(state)));
+      const tired = updateCard(done.state, idOf(done.state, "02095"), { exhausted: true });
+      return (triggerAction(done.made, tired, "02095", "02095:action:1").seats[0]?.threat ?? 0) - (tired.seats[0]?.threat ?? 0);
+    };
+    expect(raised("double1", "double1")).toBe(2);
+    expect(raised("double2", "double2")).toBe(1);
+  });
   lineSpec("505044:A:3", "when it attaches, a value of the hero's text is doubled while it stays: Beravor draws 4 cards in place of 2", (effects) => {
     const draw = (to: string): number => {
       const done = gondor(effects, { seats: 1, heroes: ["01012"], deckOf: ["01016", "01016", "01016", "01016", "01016", "01016"] }, pick(to));

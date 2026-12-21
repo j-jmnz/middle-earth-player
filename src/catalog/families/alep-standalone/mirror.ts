@@ -27,6 +27,8 @@ export const MIRROR_VERBS = [
   z.strictObject({ verb: z.literal("ShuffleWaveIntoEncounter"), wave, ...when }),
   // "Flip this card over and add it to the staging area" (505020:A:1, 505043:A:1): the source Scenario or Villain objective shows side B and lies in the staging area.
   z.strictObject({ verb: z.literal("FlipIntoStaging"), ...when }),
+  // "Attach it to ..." of a Title or a Wave 2 objective that prints its text on side B (505021:B:1, 506071:B:1): an attachment lies faceup, which shows side A, so the attached source shows its side B again and its text works. Nothing while the source is not attached.
+  z.strictObject({ verb: z.literal("ShowSideB"), ...when }),
   // Retreat X (alep.the-mirror-of-galadriel-retreat): the acting player places X progress on their active location, and what it cannot take on the main quest. X is the final value (0 does nothing). 
   verbFlags(z.strictObject({ verb: z.literal("Retreat"), amount: positiveAmountSchema, offered: z.literal(true).optional(), ...when }), { runsInFrame: true }),
   // Engine use on `Retreat`: the Response to the retreat (`retreatTriggered`, Ring-bound Soldiers 505009:A:2) has been offered, so the retreat places X less the cut it left. `CutRetreat`: the Response's cost of the retreat X that waits (505009:A:2), taken off before the progress is placed.
@@ -70,7 +72,8 @@ export const MIRROR_VERBS = [
   z.strictObject({ verb: z.literal("FlipGandalf"), ...when }),
   z.strictObject({ verb: z.literal("TurnEveryFifth"), ...when }),
   // "Chooses the most common printed Trait among characters they control. That player discards half (rounded up) of the characters they control with the chosen printed Trait. Deserter characters must be discarded first" (505061:A:2).
-  z.strictObject({ verb: z.literal("DiscardCommonTrait"), ...when }),
+  // Without `trait` the verb finds the most common printed Trait (the player chooses among tied ones); with it, the player discards half of the characters with that printed Trait, deserters first, one chosen at a time.
+  z.strictObject({ verb: z.literal("DiscardCommonTrait"), trait: z.string().min(1).optional(), ...when }),
   // "Only 1 copy of Fall Back! can trigger per explored location" (505054:A:2): the card the event is about (the explored location, out of play by now) is marked until the end of the phase; the condition `mirror` `subjectMarked` reads the mark.
   z.strictObject({ verb: z.literal("MarkSubject"), ...when }),
   // "Search your deck or collection for an ally named Farmer Maggot or a Creature ally with a printed cost of 2 or less and put it into play under your control" (506078:A:1), and "your deck, collection, or unearned The Mirror of Galadriel boons for a unique Hobbit ally" (506080:A:1):
