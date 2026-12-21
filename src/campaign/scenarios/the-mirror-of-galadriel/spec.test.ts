@@ -142,6 +142,54 @@ const ROWS: readonly Row[] = [
   { line: "505047:A:1", name: "Travel: the threat rises by 2", layout: { phase: "Travel", staging: ["505047"] }, act: travel("505047"), expect: threat(31) },
   // 505047:A:2 printed: Shadow: Retreat 2.
   { line: "505047:A:2", name: "Shadow: retreat 2", layout: { stage: "505007", side: "A", engaged: ["505022"] }, act: attack("505022", { shadow: "505047" }), expect: progressOn("505007", 2) },
+  // 505043:A:1 printed: Setup: Set aside Sauron from The Mirror of Galadriel - Sauron encounter set. Shuffle the remaining cards of that encounter set together to create the Villain deck. Flip this card over and add it to the staging area.
+  { line: "505043:A:1", name: "Setup: the Villain deck is built and the objective flips into the staging area", layout: { setAside: ["505043", "505058"] }, act: resolve("505043", "setup"), expect: [zone("505043", "staging"), count("505058", "villainDeck", 1)] },
+  // 505043:B:1 printed: Forced: After The One Ring exhausts, add 1 Threat token to The Dark Lord Beckons.
+  { line: "505043:B:1", name: "Forced: The One Ring exhausts and a Threat token is placed", layout: { staging: [{ code: "505043", upgraded: true }], claimed: [{ code: "505044", by: "dh1" }] }, act: announce("exhausted", "505044", { seat: 0 }), expect: stat("505043", "threat", 1) },
+  // 505043:B:2 printed: Give Me the Ring (trigger only when instructed): The Ring-lord gains turncoat until the end of the game. Attach The One Ring to Sauron, Claimed side faceup.
+  { line: "505043:B:2", name: "Give Me the Ring: The One Ring attaches to Sauron", layout: { staging: [{ code: "505043", upgraded: true }, "505057"], claimed: [{ code: "505044", by: "dh1" }] }, act: announce("giveMeTheRing", undefined, { seat: 0 }), expect: attachedTo("505044", "505057") },
+  // 505044:A:1 printed: Immune to non-Master player card effects.
+  { line: "505044:A:1", name: "The One Ring is immune to non-Master player card effects", layout: { claimed: [{ code: "505044", by: "dh1" }] }, act: [], expect: flag("505044", "immuneToNonMasterPlayer") },
+  // 505044:B:2 printed: Each character attacking the attached enemy cannot gain more than 5 Attack from a single card effect.
+  { line: "505044:B:2", name: "the attached enemy holds the cap of 5 Attack gained from one card", layout: { staging: ["505022"], attached: [{ code: "505044", to: "505022", encounter: true, side: "B" }] }, act: [], expect: flag("505022", "attackGainCap5") },
+  // 505044:B:3 printed: Forced: After attached enemy attacks you, retreat X. X is the amount of excess damage dealt by its attack.
+  { line: "505044:B:3", name: "after the attached enemy attacks, retreat the excess damage", layout: { stage: "505007", side: "A", staging: ["505022"], attached: [{ code: "505044", to: "505022", encounter: true, side: "B" }] }, act: [announce("attackResolved", "505022", { seat: 0, amount: 3 })], expect: progressOn("505007", 3) },
+  // 505048:A:1 printed: While Contested Courtyard is your active location, it gains: "Forced: After an enemy engages you, retreat 1." Travel: ...
+  { line: "505048:A:1", name: "while it is the active location an enemy engaging you makes you retreat 1", layout: { stage: "505007", side: "A", active: "505048", staging: ["505022"] }, act: announce("engaged", undefined, { seat: 0, subject: "505022" }), expect: progressOn("505048", 1) },
+  // 505049:A:1 printed: Travel: Raise your threat by 2. The Ring-lord player may exhaust The One Ring to ...
+  { line: "505049:A:1", name: "Travel: the threat rises by 2", layout: { phase: "Travel", staging: ["505049"] }, act: travel("505049"), expect: threat(31) },
+  // 505049:A:2 printed: Shadow: Discard an attachment you control.
+  { line: "505049:A:2", name: "Shadow: an attachment you control is discarded", layout: { engaged: ["505022"], attached: [{ code: "attachment", to: "dh1" }] }, act: attack("505022", { shadow: "505049" }), expect: zone("attachment", "discard") },
+  // 505050:A:1 printed: Guard Tower gets +X quest points. X is the Defense of the attached ally. Travel: Raise your threat by 2 and attach an ally from your hand to Guard Tower. ...
+  { line: "505050:A:1", name: "Travel: the threat rises by 2 and an ally from the hand is attached", layout: { phase: "Travel", staging: ["505050"], hand: ["ally"] }, act: travel("505050"), expect: [threat(31), handCount(0)] },
+  // 505051:A:1 printed: Travel: Raise your threat by 2. The Ring-lord player may exhaust The One Ring to ...
+  { line: "505051:A:1", name: "Travel: the threat rises by 2", layout: { phase: "Travel", staging: ["505051"] }, act: travel("505051"), expect: threat(31) },
+  // 505051:A:2 printed: Shadow: Either discard a Mount attachment you control, or attacking enemy gets +2 Attack.
+  { line: "505051:A:2", name: "Shadow: with no Mount the attacking enemy gets +2 Attack", layout: { engaged: ["505022"] }, act: attack("505022", { shadow: "505051" }), expect: damageOn("dh1", 4) },
+  // 505053:A:3 printed: Shadow: Attacking enemy gets +1 Attack (+3 Attack instead if you do not have an active location).
+  { line: "505053:A:3", name: "Shadow: +1 Attack with an active location", layout: { engaged: ["505022"], active: "505045" }, act: attack("505022", { shadow: "505053" }), expect: damageOn("dh1", 3) },
+  { line: "505053:A:3", name: "Shadow: +3 Attack with no active location", layout: { engaged: ["505022"] }, act: attack("505022", { shadow: "505053" }), expect: damageOn("dh1", 5) },
+  // 505055:A:3 printed: Shadow: Either retreat 2 or attacking enemy makes an additional attack against you after this one.
+  { line: "505055:A:3", name: "Shadow: retreat 2", layout: { stage: "505007", side: "A", engaged: ["505022"] }, act: [attack("505022", { shadow: "505055" }), answer("retreat")], expect: progressOn("505007", 2) },
+  // 505056:A:1 printed: When Revealed: The last player retreats 5. That player may raise their threat by X and distribute X damage among characters they control to reduce that retreat value by X.
+  { line: "505056:A:1", name: "When Revealed: the last player retreats 5", layout: { stage: "505007", side: "A" }, act: reveal("505056"), expect: progressOn("505007", 5) },
+  // 505056:A:2 printed: Shadow: Attacking enemy gets +3 Attack. You may retreat by X to reduce this value by X.
+  { line: "505056:A:2", name: "Shadow: the attacking enemy gets +3 Attack", layout: { engaged: ["505022"] }, act: attack("505022", { shadow: "505056" }), expect: damageOn("dh1", 5) },
+  // 505057:A:1 printed: X is 10 plus 6 Per Player. Ring attachments cannot exhaust. Characters with 0 or 1 printed Willpower gain deserter (they lose their Traits).
+  { line: "505057:A:1", name: "X is 10 plus 6 Per Player", layout: { staging: ["505057"] }, act: [], expect: stat("505057", "hitPoints", 16) },
+  { line: "505057:A:1", name: "Ring attachments cannot exhaust", layout: { staging: ["505057"], claimed: [{ code: "505044", by: "dh1" }] }, act: [], expect: flag("505044", "cannotExhaust") },
+  // 505057:A:2 printed: When Revealed: Trigger Give Me the Ring on The Dark Lord Beckons.
+  { line: "505057:A:2", name: "When Revealed: Give Me the Ring is triggered", layout: { staging: [{ code: "505043", upgraded: true }], claimed: [{ code: "505044", by: "dh1" }] }, act: reveal("505057"), expect: attachedTo("505044", "505057") },
+  // 505057:A:3 printed: When Sauron is destroyed, the players win the game.
+  { line: "505057:A:3", name: "When Sauron is destroyed the players win", layout: { staging: ["505057"] }, act: announce("enemyDestroyed", "505057", { seat: 0 }), expect: won },
+  // 505058:A:1 printed: If the effect below is canceled, the player who revealed this card raises their threat by 10.
+  { line: "505058:A:1", name: "canceled: the revealer raises their threat by 10", layout: { staging: ["505058"] }, act: announce("revealed", "505058", { seat: 0, revealCanceled: true }), expect: threat(38) },
+  // 505059:A:1 printed: If the effect below is canceled, the player who revealed this card raises their threat by 10.
+  { line: "505059:A:1", name: "canceled: the revealer raises their threat by 10", layout: { staging: ["505059"] }, act: announce("revealed", "505059", { seat: 0, revealCanceled: true }), expect: threat(38) },
+  // 505060:A:1 printed: If the effect below is canceled, the player who revealed this card raises their threat by 10.
+  { line: "505060:A:1", name: "canceled: the revealer raises their threat by 10", layout: { staging: ["505060"] }, act: announce("revealed", "505060", { seat: 0, revealCanceled: true }), expect: threat(38) },
+  // 505061:A:1 printed: If the effect below is canceled, the player who revealed this card raises their threat by 10.
+  { line: "505061:A:1", name: "canceled: the revealer raises their threat by 10", layout: { staging: ["505061"] }, act: announce("revealed", "505061", { seat: 0, revealCanceled: true }), expect: threat(38) },
 ];
 
 if (ROWS.length > 0) cardSpecs("the-mirror-of-galadriel", ROWS);

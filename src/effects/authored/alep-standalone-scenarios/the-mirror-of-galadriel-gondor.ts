@@ -43,6 +43,8 @@ export const GONDOR_RECORDS: readonly Effect[] = [
     instructions: [
       { verb: "ModifyStat", stat: "hitPoints", amount: { players: true, times: 6, plus: 10 }, ...WHILE, target: "self" },
       { verb: "ModifyStat", stat: "cannotExhaust", amount: 1, ...WHILE, holders: { type: "attachment", control: "any", trait: "Ring" } },
+      // The One Ring is an objective that attaches, so the filter above does not name it.
+      { verb: "ModifyStat", stat: "cannotExhaust", amount: 1, ...WHILE, holders: { type: "objective", control: "any", names: ["The One Ring"] } },
       { verb: "ModifyStat", stat: "blanksTraits", amount: 1, ...WHILE, holders: { ...ANY_CHARACTER, printedMaxWillpower: 1 } },
     ],
   },
