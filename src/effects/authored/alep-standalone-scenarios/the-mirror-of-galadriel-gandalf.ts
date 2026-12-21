@@ -66,7 +66,7 @@ export const GANDALF_RECORDS: readonly Effect[] = [
   {
     id: "506088:whenRevealed:1",
     cardCode: "506088",
-    lines: ["506088:A:2"],
+    lines: ["506088:A:1", "506088:A:2"],
     timing: "whenRevealed",
     uncancelable: ALWAYS,
     instructions: [{ verb: "DiscardTopOfDeck" }, { verb: "Pick", pick: GANDALF }, { verb: "ModifyStat", stat: "attack", amount: { x: true }, until: "endOfAttack", target: "picked" }, { verb: "ImmediateAttackBy", target: "picked" }],
@@ -75,7 +75,7 @@ export const GANDALF_RECORDS: readonly Effect[] = [
   {
     id: "506089:whenRevealed:1",
     cardCode: "506089",
-    lines: ["506089:A:2"],
+    lines: ["506089:A:1", "506089:A:2"],
     timing: "whenRevealed",
     uncancelable: ALWAYS,
     instructions: [

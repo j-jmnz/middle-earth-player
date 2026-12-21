@@ -136,3 +136,13 @@ describe("The Shire directions (506083, 506085, 506086)", () => {
     expect(surged(after.state, after.id)).toBe(true);
   });
 });
+
+describe("506091:A:2 searches for the highest Attack", () => {
+  it("searches the encounter deck for the enemy with the highest Attack and reveals it", () => {
+    const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", deck: ["f0", "treachery", "505028", "f3"] });
+    const after = resolveRecords(table.state, table.ctx, "506091", "whenRevealed");
+    expect(after.state.cards[idOf(after.state, "505028")]?.zone).toBe("staging");
+    expect(after.state.cards[idOf(after.state, "f0")]?.zone).toBe("encounterDeck");
+    expect(after.state.cards[idOf(after.state, "f3")]?.zone).toBe("encounterDeck");
+  });
+});

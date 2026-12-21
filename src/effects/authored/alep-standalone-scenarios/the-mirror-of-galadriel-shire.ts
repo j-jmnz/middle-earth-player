@@ -179,5 +179,5 @@ export const SHIRE_RECORDS: readonly Effect[] = [
     ],
   },
   // 506090 Sneak Attack. A:1 Cannot be canceled. A:2 When Revealed: the player who revealed it must deal 4 damage to a hero they control, discard 3 random cards from their hand and raise their threat by 5.
-  { id: "506090:whenRevealed:1", cardCode: "506090", lines: ["506090:A:2"], timing: "whenRevealed", uncancelable: ALWAYS, instructions: [{ verb: "Pick", pick: { type: "hero", control: "you" } }, { verb: "DamageCard", amount: 4, target: "picked" }, { verb: "DiscardRandomFromHand", amount: 3 }, { verb: "RaiseThreat", amount: 5 }] },
+  { id: "506090:whenRevealed:1", cardCode: "506090", lines: ["506090:A:1", "506090:A:2"], timing: "whenRevealed", uncancelable: ALWAYS, instructions: [{ verb: "Pick", pick: { type: "hero", control: "you" } }, { verb: "DamageCard", amount: 4, target: "picked" }, { verb: "DiscardRandomFromHand", amount: 3 }, { verb: "RaiseThreat", amount: 5 }] },
 ];
