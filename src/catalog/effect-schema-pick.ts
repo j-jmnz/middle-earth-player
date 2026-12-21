@@ -422,8 +422,6 @@ export const pickSchema = z.strictObject({
   highestWillpower: z.literal(true).optional(),
   // Of the cards that match, only those with the highest current Defense, as the table shows it ("Exhaust the ready character with the highest Defense", 506081:A:1); every one of them when tied, and then the chooser decides. Read by src/rules/interpret/pick.ts.
   highestDefense: z.literal(true).optional(),
-  // The mirror family's filters (src/rules/families/alep-standalone/mirror/pick.ts): `discardedHere`, only a card the running DiscardEncounterTop discarded (506074:A:2); `turnedAlly`, an enemy that is a printed ally with turncoat (506087:B:3).
-  discardedHere: z.literal(true).optional(), turnedAlly: z.literal(true).optional(),
   // Of the cards that match, only those with the highest current engagement cost ("The enemy in the staging area with the highest engagement cost", 50926:A:2); every one of them when tied, and then the chooser decides.
   highestEngagementCost: z.literal(true).optional(),
   // Of the cards that match, only those with the highest Toughness, printed and gained ("the highest toughness enemy in the staging area", 906605:A:2); every one of them when tied, and then the chooser decides. Read by src/rules/interpret/pick.ts.
@@ -463,13 +461,6 @@ export const pickSchema = z.strictObject({
   // `printedWillpower`: a character whose printed Willpower is at least this, whatever modifies it now ("a hero with at least 2 printed Willpower", 303082:A:1).
   lacksFlag: z.enum(["goatleafCover"]).optional(),
   printedWillpower: z.number().int().min(0).optional(),
-  // The Mirror of Galadriel (alep-standalone/mirror/pick.ts): a character that prints this Trait, whatever it gains or loses now (`printedTrait`: "each character with the printed Gondor trait"); a character whose printed Willpower is at most this (`printedMaxWillpower`: "0 or 1 printed Willpower");
-  // a character that is a deserter (`deserter`: it lost its Traits to Sauron, the flag `blanksTraits`).
-  printedTrait: z.string().min(1).optional(),
-  printedMaxWillpower: z.number().int().min(0).optional(),
-  // A card whose printed Attack or printed Defense is 0 ("an ally with 0 Attack or 0 Defense", 505047:A:1).
-  zeroAttackOrDefense: z.literal(true).optional(),
-  deserter: z.literal(true).optional(),
   // A character whose printed Attack is at least this, whatever modifies it now ("each character with 2 or more printed Attack", 500029:A:1). Read by the alep-standalone family.
   printedAttack: z.number().int().min(0).optional(),
   // An enemy with damage below its hit points now ("any Ruffian enemy in play has any remaining hit points", 500004:B:1). Read by the alep-standalone family.

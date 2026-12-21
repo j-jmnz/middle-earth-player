@@ -2,11 +2,13 @@
 // "Choose a numerical value in that hero's text box (not its attributes). It is considered to be double that value while The One Ring is attached." The numbers a hero prints are the literal amounts of its own effect records
 // (each printed line is one or more records); the Ring-lord player chooses one, and every such amount of that value in the hero's records is read as twice itself (interpret/amounts.ts resolveAmount calls `doubledAmount`).
 import type { Effect, Instruction, InstructionOf } from "../../../../catalog/boundary.ts";
-import type { ScenarioState } from "../../../core/state.ts";
+import { inPlay, type ScenarioState } from "../../../core/state.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { queueFront } from "../../play/refs.ts";
 import type { Focus } from "../../index.ts";
 import { mirrorOf } from "./types.ts";
+
+const RING = "505044";
 
 // Every literal `amount` number under an instruction list, nested instructions and choice options included.
 function numbersIn(node: unknown, found: Set<number>): void {
@@ -40,7 +42,10 @@ export function doubleHeroValue(state: ScenarioState, instruction: InstructionOf
   return queueFront(state, [{ instruction: choose, seat: hero.controller ?? focus.seat, chosen: null }]);
 }
 
-/** The amount a record of this card reads: twice itself when the card is a hero that holds that number doubled. */
+// The One Ring lies on the hero on its side A, the side that says the number is doubled ("while The One Ring is attached", 505044:A:3). Off the hero, or turned to side B, the choice holds no longer.
+const ringOn = (state: ScenarioState, heroId: string): boolean => Object.values(state.cards).some((card) => card.code === RING && card.host === heroId && card.face !== "B" && inPlay(card.zone));
+
+/** The amount a record of this card reads: twice itself when the card is a hero that holds that number doubled and The One Ring is still attached to it on side A. */
 export function doubledAmount(state: ScenarioState, sourceId: string, amount: number): number {
-  return state.mirror?.doubled?.[sourceId] === amount ? amount * 2 : amount;
+  return state.mirror?.doubled?.[sourceId] === amount && ringOn(state, sourceId) ? amount * 2 : amount;
 }

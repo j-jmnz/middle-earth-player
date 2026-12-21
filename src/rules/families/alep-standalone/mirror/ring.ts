@@ -3,7 +3,7 @@
 import type { InstructionOf } from "../../../../catalog/boundary.ts";
 import { effectCause } from "../../../core/cause.ts";
 import type { EngineStep } from "../../../core/intents.ts";
-import { VILLAIN_SUFFIX } from "./faces.ts";
+import { VILLAIN_SUFFIX } from "../../../../catalog/effect-index.ts";
 import { mirrorOf } from "./types.ts";
 import { TURNED_SUFFIX } from "../../../core/derived-card.ts";
 import { eliminateEmpties } from "../../../core/eliminate.ts";

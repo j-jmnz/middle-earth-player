@@ -1,18 +1,23 @@
 # The Mirror of Galadriel
 
-## Encounter readings (agent recommendation; no source settles them)
+## Encounter readings (recommended; no source settles them)
+
+Read: https://alongextendedparty.com/alep-errata-faq/, https://alongextendedparty.com/available-content/, https://alongextendedparty.com/2025/09/24/the-mirror-of-galadriel/, https://alongextendedparty.com/2025/11/18/the-mirror-of-galadriel-is-now-available/, https://alongextendedparty.com/2026/09/16/announcing-the-mirror-of-galadriel-set-2/ and https://alongextendedparty.com/2026/11/24/the-mirror-of-galadriel-set-2-is-now-available/, and a web search of BoardGameGeek, the lotrlcg subreddit and Hall of Beorn (no thread on this scenario). None of them rules on these points, so each is `recommended` (agent recommendation).
 
 - Fall Back! (505054:A:2): "only 1 copy per explored location" is a limit of each location. The first copy marks the explored location until the end of the phase (verb `MarkSubject`); the other copies see the mark.
 - The One Ring (505044:A:3): the numbers a hero prints are the literal amounts of its own effect records. The Ring-lord player chooses one of them when the Ring attaches; every amount of that value in the hero's records is read as twice itself while the Ring lies on the hero. A hero with one number has it chosen. Attributes are never offered.
 - The Boss (506071:B:1): the seed chooses the Suspect. It loses "Cannot have attachments" while The Boss is in play.
 - Wraiths from the North (506083:A:1): each placed card is an Undead enemy with 1 Threat, 1 Attack, 1 Defense and 1 hit point, engaged with its player until it leaves play.
+- Dunlendings from the South (506085:A:1): the raise follows the draw (rr.then). A player whose deck is empty draws nothing, so the threat is not raised for them and the draw does not count towards the 3 or more that stops the surge: the card gains surge when no player raised it by 3 or more.
 - Shoddy Defenses (506082:A:1): when players tie for the most attachments, the first of them in turn order from the player who revealed the card chooses. The surge is read before any choice.
 - Oatbarton Gate (506073:A:1): the Pick of an engaged enemy is its Travel cost (rr.travel): a player with no enemy engaged cannot travel there (the literal line). The enemy that returns is considered engaged with the traveler until the end of the round.
 - Take It Gandalf! (506072:B:1): the Villain objective that Setup flipped into the staging area runs instead of the reveal of the set-aside Villain; The One Ring stays on Gandalf, Corrupted side up.
 
-## Mirror log and boon readings (agent recommendation; no source settles them)
+## Mirror log and boon readings (recommended; no source settles them)
 
-- Boon copies: stage 1B (505005 B:1) sets aside every copy of the 15 boons, Set 2 included. Boons are never dealt otherwise.
+Sources read: the same pages as the Encounter readings above; none rules on these points.
+
+- Boon copies: stage 1B (505005 B:1) sets aside every copy of every boon of the box (`BOON_COPIES`, `mirror/earn.ts`), Set 2 included. Boons are never dealt otherwise.
 - The log is one list of boon codes per player per Villain objective (`alep.the-mirror-of-galadriel-mirror-log`), one code for each copy. Choosing the Villain objective picks that log. A copy count never passes the printed copies.
 - An earned boon goes into the earner's log and into play at once, on a host the player chooses. A boon with no host stays set aside and stays in the log. A boon earned in a lost game stays in the log.
 - 505006 and 505007: X is the progress on the stage. The earn is optional. 505006 gives a random Tier 1 boon, 505007 a chosen Tier 1 or Tier 2 boon.
@@ -26,7 +31,7 @@
 - An event on top (reading, agent recommendation): it is not forced. It is offered as an Action or Response from the top, any hero paying for it ("Joe must play Hasty Stroke ... to cancel it" is read as the offer at that window, not a forced play, because a Response may be passed). A player-side quest on top is offered the same way.
 - The cost of an attachment is read for its first host when it has several (a host that lowers the cost is not used to choose one).
 
-## Rulings of the Tests task (researched, none settled by a source)
+## Travel, token and resource readings (recommended; no source settles them)
 
 Sources read for the four points below: the ALeP errata and FAQ page (https://alongextendedparty.com/alep-errata-faq/, no entry for them), and a web search of BoardGameGeek, the lotrlcg subreddit and the ALeP site (no thread on them). The local rules text of `rr.cost`, `rr.travel`, `rr.then` and `ats.prowl` (data/rules/entries.json) is the nearest authority. Status `recommended` for each.
 

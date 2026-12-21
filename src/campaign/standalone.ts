@@ -33,7 +33,7 @@ export type StandaloneLoadout = z.infer<typeof dealtLoadoutSchema>;
 // How a finished game ended. A win carries its score (lower is better); a loss carries the engine's reason. `report` is the game's
 // details (report.ts), written when the outcome is left: the open game is dropped then, so History reopens the game with them. A game
 // finished before they were kept has none.
-// `mirror`: the boons each seat's Mirror log held at the end of The Mirror of Galadriel, for the Villain objective it was played against (alep.the-mirror-of-galadriel-earning-a-boon): the next briefing of the scenario reads it (src/screens/briefing/mirror-log.ts).
+// `mirror`: the boons each seat's Mirror log held at the end of The Mirror of Galadriel, for the Villain objective it was played against (alep.the-mirror-of-galadriel-earning-a-boon): the next briefing of the scenario reads it (src/campaign/alep-standalone/mirror-log.ts).
 export type MirrorResult = { villain: string; log: string[][] };
 export type StandaloneResult = ({ outcome: "won"; score: ScenarioScore } | { outcome: "lost"; reason: string | null; rounds: number }) & { report?: GameReport; mirror?: MirrorResult };
 

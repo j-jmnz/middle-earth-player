@@ -30,6 +30,11 @@ export function mirrorActiveOf(state: ScenarioState, seat: number): string | nul
   return state[slotOfSeat(seat)];
 }
 
+/** Who answers a group spend (Doomed on Clouds Over Pelennor, 505053): the acting seat, or the first player when that seat was eliminated on the way. Only a Mirror game reads it so (docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md, Encounter readings). */
+export function mirrorGroupChooser(state: ScenarioState, seat: number): number {
+  return state.mirror && state.seats[seat]?.eliminated ? state.firstPlayer : seat;
+}
+
 /** The slot a location the traveling player travels to takes (its own), or null while the player has an active location. The traveler is the actor of the Travel frame being resolved: a card that frame reveals may give the window to another player. */
 export function mirrorFreeSlot(state: ScenarioState): Slot | null {
   const travel = [...state.stack].reverse().find((frame) => frame.frame === "travel");

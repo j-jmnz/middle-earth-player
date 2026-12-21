@@ -5,8 +5,8 @@ import { cardMap, fixtureDefinition, hero } from "../../../core/test-fixture.ts"
 import { definePrinted } from "../../../core/printed.ts";
 import { runInstruction } from "../../../interpret/interpret.ts";
 import { resolveAmount } from "../../../interpret/amounts.ts";
-import { blankScenario, type ScenarioState } from "../../../core/state.ts";
-import { attachTo, spawn } from "../../../core/zones.ts";
+import { blankScenario, updateCard, type ScenarioState } from "../../../core/state.ts";
+import { attachTo, moveCard, spawn } from "../../../core/zones.ts";
 import { doubledAmount, printedNumbers } from "./double.ts";
 
 // Rules: alep.faq-the-mirror-of-galadriel-the-one-ring (data/rules/entries.json); ledger line 505044:A:3.
@@ -44,5 +44,12 @@ describe("The One Ring doubles a number in the hero's text (505044:A:3)", () => 
     expect(doubledAmount(doubled, ringId, 3)).toBe(3);
     expect(resolveAmount(doubled, 3, { actor: 0, sourceId: sam }, ctx)).toBe(6);
     expect(resolveAmount(state, 3, { actor: 0, sourceId: sam }, ctx)).toBe(3);
+  });
+
+  it("reads the number as itself again once the Ring turns to side B or leaves the hero", () => {
+    const { state, sam, ring: ringId } = table();
+    const doubled = runInstruction(state, { verb: "DoubleHeroValue", value: 3 }, { seat: 0, sourceId: ringId }, ctx, []);
+    expect(doubledAmount(updateCard(doubled, ringId, { face: "B" }), sam, 3)).toBe(3);
+    expect(doubledAmount(moveCard(doubled, ringId, { zone: "encounterDiscard" }), sam, 3)).toBe(3);
   });
 });

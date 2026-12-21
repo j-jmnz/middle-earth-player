@@ -5,12 +5,11 @@
 import { flagged, inPlay, type ScenarioState } from "../../../rules/core/state.ts";
 import type { ReduceContext } from "../../../rules/engine/reduce.ts";
 import { printedOf } from "../../../rules/core/printed.ts";
-import { WAVE_ZONES, type WaveName } from "../../../rules/families/alep-standalone/mirror/types.ts";
+import { MIRROR_SCENARIO, WAVE_ZONES, type WaveName } from "../../../rules/families/alep-standalone/mirror/types.ts";
 
 import { boonsWords, DECK_NAMES, deckLine, logLine, ringWords, wavesWords } from "./mirror-words.ts";
 import type { TableDial } from "../dials.ts";
 
-const SCENARIO = "the-mirror-of-galadriel";
 const RING = "505044";
 const DECKS = ["wave1", "wave2", "villain"] as const satisfies readonly WaveName[];
 
@@ -18,7 +17,7 @@ const who = (game: ScenarioState, seat: number): string | null => (game.seatCoun
 
 /** The dials The Mirror of Galadriel's records hold now: none in any other scenario. */
 export function mirrorDials(game: ScenarioState, ctx: ReduceContext, nameOf: (code: string) => string): readonly TableDial[] {
-  if (game.scenarioId !== SCENARIO || game.mirror == null) return [];
+  if (game.scenarioId !== MIRROR_SCENARIO || game.mirror == null) return [];
   const dials: TableDial[] = [];
   const held = DECKS.filter((deck) => game.piles?.[WAVE_ZONES[deck]] !== undefined);
   if (held.length > 0) {

@@ -5,6 +5,9 @@ import type { PileZone } from "../../../core/piles.ts";
 export type WaveName = "wave1" | "wave2" | "villain";
 
 /** The zone of each deck (core/piles.ts); a card of one that leaves play goes to the encounter discard pile, there is no wave discard pile. */
+/** The scenario that plays this family: the Mirror log of its briefing, its table dials and its readouts name it. */
+export const MIRROR_SCENARIO = "the-mirror-of-galadriel";
+
 export const WAVE_ZONES = { wave1: "wave1Deck", wave2: "wave2Deck", villain: "villainDeck" } as const satisfies Record<WaveName, PileZone>;
 
 /** The four module objectives, in the order they are chosen. */

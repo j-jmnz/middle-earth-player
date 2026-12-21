@@ -11,6 +11,8 @@ import { raiseThreat } from "../../../rules/core/threat-dial.ts";
 import { spawn } from "../../../rules/core/zones.ts";
 import { playPlaces } from "../../../rules/families/attachments/play.ts";
 import { isTurnedCode } from "../../../rules/core/derived-card.ts";
+import { refCard } from "../../../rules/interpret/amounts.ts";
+import { mirrorGroupChooser } from "../../../rules/families/alep-standalone/mirror/active.ts";
 import { mirrorAmount } from "../../../rules/families/alep-standalone/mirror/index.ts";
 import { exhaustCard } from "../../../rules/interpret/player-verbs.ts";
 import { hasTrait, holds } from "../../../rules/interpret/conditions.ts";
@@ -331,5 +333,27 @@ describe("the boon actions and the treacheries", () => {
     const heroes = Object.values(after.cards).filter((card) => card.zone === "heroes");
     expect(heroes.every((card) => card.resources === 1)).toBe(true);
     expect(Object.values(after.cards).filter((card) => card.code === "f0").reduce((sum, card) => sum + card.resources, 0)).toBe(2);
+  });
+});
+
+describe("alep.the-mirror-of-galadriel-active-location", () => {
+  it("a player card effect that refers to the active location means the controller's own, and none when the controller has none", () => {
+    const table = made({ seats: 2, active: "505045" });
+    const state = withMirror(table.state);
+    const own = refCard(state, "activeLocation", { actor: 0, sourceId: null });
+    expect(own).toBe(idOf(state, "505045"));
+    expect(refCard(state, "activeLocation", { actor: 1, sourceId: null })).toBeNull();
+  });
+});
+
+describe("505053:A:2 Clouds Over Pelennor", () => {
+  it("505053:A:2 a group spend whose actor was eliminated is answered by the first player, in a Mirror game only", () => {
+    const table = made({ seats: 2 });
+    const [first, second] = table.state.seats;
+    const gone: ScenarioState = { ...table.state, firstPlayer: 0, seats: [first, { ...second, eliminated: true }] };
+    expect(mirrorGroupChooser(withMirror(gone), 1)).toBe(0);
+    expect(mirrorGroupChooser(withMirror(gone), 0)).toBe(0);
+    const { mirror: _none, ...plain } = gone;
+    expect(mirrorGroupChooser(plain, 1)).toBe(1);
   });
 });

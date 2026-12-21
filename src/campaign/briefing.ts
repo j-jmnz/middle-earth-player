@@ -6,6 +6,7 @@ import { deckRulesOf, heroLimit, onePlayerCodes, traitPairOfDeck } from "../cata
 import { deckReadyRefusal } from "../catalog/deck-ready.ts";
 import { formatDeckRefusal } from "../catalog/deck-save.ts";
 import { lootCodes, lootRuleOf } from "../catalog/loot.ts";
+import { storedMirrorLog } from "./alep-standalone/mirror-log.ts";
 import { placementsAt, recordInstructions, type Placement, type Difficulty, type ScenarioData } from "../catalog/scenario-data.ts";
 import { printedOf } from "../rules/core/printed.ts";
 import { hasEncounterKeyword } from "../rules/families/sidequests/encounter.ts";
@@ -34,12 +35,7 @@ export type BriefingSeat = { deckId: string | null; heroes: readonly string[]; d
 
 /** A briefing seat as a loadout stores it (save.ts, StoredLoadout): copies of its lists, the side deck always, the minimum only when the seat has one. */
 export function storedSeat(seat: BriefingSeat): { deckId: string | null; heroes: string[]; deck: string[]; side: string[]; minimum?: number; masterBurglar?: string; mirrorLog?: Record<string, string[]> } {
-  return { deckId: seat.deckId, heroes: [...seat.heroes], deck: [...seat.deck], side: [...(seat.side ?? [])], ...(seat.minimum != null ? { minimum: seat.minimum } : {}), ...(seat.masterBurglar ? { masterBurglar: seat.masterBurglar } : {}), ...(seat.mirrorLog && Object.keys(copyLog(seat.mirrorLog)).length > 0 ? { mirrorLog: copyLog(seat.mirrorLog) } : {}) };
-}
-
-// A log with no boon left in it is dropped, so a seat that clears its log stores none.
-function copyLog(log: Readonly<Record<string, readonly string[]>>): Record<string, string[]> {
-  return Object.fromEntries(Object.entries(log).filter(([, boons]) => boons.length > 0).map(([villain, boons]) => [villain, [...boons]]));
+  return { deckId: seat.deckId, heroes: [...seat.heroes], deck: [...seat.deck], side: [...(seat.side ?? [])], ...(seat.minimum != null ? { minimum: seat.minimum } : {}), ...(seat.masterBurglar ? { masterBurglar: seat.masterBurglar } : {}), ...storedMirrorLog(seat.mirrorLog) };
 }
 
 export type BriefingInput = {
@@ -118,7 +114,7 @@ export function loadoutOf(input: LoadoutInput): LoadoutSeat[] {
     const pair = traitPairOfDeck(deckRulesOf(input.world.effects, seat.deck), seat.heroes, deckCounts(seat.deck), input.world.deckFacts);
     // Master Burglar comes from the collection, onto the hero the player chose (503071:A:2); loadoutProblems refuses a hero it cannot go on.
     const attachments = seat.masterBurglar && seat.heroes.includes(seat.masterBurglar) ? [{ host: seat.masterBurglar, code: MASTER_BURGLAR }] : [];
-    return { heroes: [...slot, ...seat.heroes], deck, ...(loot.length > 0 ? { loot } : {}), ...(pair ? { traits: pair } : {}), ...(limit !== 3 ? { heroLimit: limit } : {}), ...(attachments.length > 0 ? { attachments } : {}), ...(seat.mirrorLog && Object.keys(copyLog(seat.mirrorLog)).length > 0 ? { mirrorLog: copyLog(seat.mirrorLog) } : {}) };
+    return { heroes: [...slot, ...seat.heroes], deck, ...(loot.length > 0 ? { loot } : {}), ...(pair ? { traits: pair } : {}), ...(limit !== 3 ? { heroLimit: limit } : {}), ...(attachments.length > 0 ? { attachments } : {}), ...storedMirrorLog(seat.mirrorLog) };
   });
 }
 

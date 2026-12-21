@@ -91,7 +91,9 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   // B:2 too: While any Commander enemy is in play the Villain enemy cannot take damage.
   { id: "505008:constant:3", cardCode: "505008", lines: ["505008:B:2"], timing: "constant", condition: { kind: "enemyInPlay", trait: "Commander", is: true }, instructions: [{ verb: "ModifyStat", stat: "cannotTakeDamage", amount: 1, ...WHILE, holders: { type: "enemy", control: "any", trait: "Villain", staging: true } }] },
   { id: "505008:forced:1", cardCode: "505008", lines: ["505008:B:3"], timing: "forced", ...LAST_TIME, instructions: [{ verb: "LoseGame", reason: "The last time counter left The Villain" }] },
-  { id: "505008:triggered:1", cardCode: "505008", lines: ["505008:B:3"], timing: "triggered", trigger: "questDefeated", subject: "self", instructions: [{ verb: "LoseGame", reason: "The Villain stage was defeated" }] },
+  // The last stage holds the loss (`holdsWin`: no stage follows it, so defeating it does not win); its own Forced effect loses the game as it is defeated.
+  { id: "505008:constant:4", cardCode: "505008", lines: ["505008:B:3"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "holdsWin", amount: 1, ...WHILE, target: "self" }] },
+  { id: "505008:forced:2", cardCode: "505008", lines: ["505008:B:3"], timing: "forced", trigger: "questCardDefeated", subject: "self", instructions: [{ verb: "LoseGame", reason: "The Villain stage was defeated" }] },
 
   // 505019 Siege of Middle-earth. A:1 each player can have an active location (the rule: families/alep-standalone/mirror, per-player active locations). A:2 Forced: at the beginning of the staging step each player in turn order reveals the top card of the current wave deck, and may engage it if it is an enemy.
   { id: "505019:constant:1", cardCode: "505019", lines: ["505019:A:1"], timing: "constant", instructions: [] },

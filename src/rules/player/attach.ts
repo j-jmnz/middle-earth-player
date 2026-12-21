@@ -10,7 +10,7 @@ import { hasTrait, holds } from "../interpret/conditions.ts";
 import { pushEffectFrame } from "../interpret/effect-frames.ts";
 import { widenedPair, widenTrait, widenSpec } from "../families/alliance/widen.ts";
 import { giftedHosts, withoutTraitsAndIcons } from "../families/fellsummer/gifts.ts";
-import { playIntoRule } from "../families/attachments/play.ts";
+import { holdsCopy, playIntoRule } from "../families/attachments/play.ts";
 import { activeOf } from "../families/breaking/areas.ts";
 import { questHosts } from "../families/attachments/quest.ts";
 import { seatThreat } from "../families/play/hooks.ts";
@@ -22,7 +22,7 @@ import { playerCardEffectCanChoose } from "../core/keywords.ts";
 import { isCharacterType, printedOf, scenarioOwned, type Sphere } from "../core/printed.ts";
 import { attachBlocked, restrictedLoad } from "../interpret/restrictions.ts";
 import type { ScenarioState } from "../core/state.ts";
-import { flagged, heldAmount, inPlay, livingSeats, updateCard } from "../core/state.ts";
+import { flagged, heldAmount, livingSeats, updateCard } from "../core/state.ts";
 import { attachTo, moveCard } from "../core/zones.ts";
 import { matchesPick, pickCandidates } from "../interpret/pick.ts";
 import { iconLost, playingIcons, spheresOf } from "../families/costs/pay.ts";
@@ -67,7 +67,7 @@ function hostsPassing(state: ScenarioState, seat: number, code: string, ctx: Red
   if (playIntoRule(ctx, code)) return [];
   const rule = attachRule(ctx, code);
   // "Limit 1 per player": the seat that owns or controls a copy in play takes no other.
-  if (rule?.limitPerPlayer && Object.values(state.cards).some((card) => card.code === code && inPlay(card.zone) && (card.controller === seat || card.owner === seat))) return [];
+  if (rule?.limitPerPlayer && holdsCopy(state, seat, code)) return [];
   const named = rule?.host ?? { kind: "character" as const };
   const candidates: string[] = [];
   if (rule?.hosts) {

@@ -1635,6 +1635,18 @@
     },
     {
       "match": {
+        "code": "505008"
+      },
+      "set": {
+        "keywords": {
+          "questPointsX": true
+        }
+      },
+      "reason": "The Villain (The Mirror of Galadriel) prints \"X is 10 Per Player\" for its quest points on side B. The source has no quest points and the builder reads an X only for the Two Towers boxes, so the stage would take progress without limit and never be defeated; the record 505008:constant:2 sets the value.",
+      "source": "scan 505008.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
         "code": "503042"
       },
       "set": {

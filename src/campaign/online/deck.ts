@@ -6,6 +6,7 @@ import { onePlayerCodes } from "../../catalog/deck-rules.ts";
 import type { Face, Json } from "./protocol/index.ts";
 import { loadoutOf, type BriefingSeat } from "../briefing.ts";
 import type { World } from "../world.ts";
+import { storedMirrorLog } from "../alep-standalone/mirror-log.ts";
 
 const Code = z.string().regex(/^[A-Za-z0-9_-]{1,24}$/);
 
@@ -31,7 +32,7 @@ export const onlineDeckOf = (seat: BriefingSeat, ringBearer: string | null): Onl
   ...(seat.minimum != null ? { minimum: seat.minimum } : {}),
   ringBearer,
   ...(seat.masterBurglar ? { masterBurglar: seat.masterBurglar } : {}),
-  ...(seat.mirrorLog && Object.values(seat.mirrorLog).some((boons) => boons.length > 0) ? { mirrorLog: Object.fromEntries(Object.entries(seat.mirrorLog).filter(([, boons]) => boons.length > 0).map(([villain, boons]) => [villain, [...boons]])) } : {}),
+  ...storedMirrorLog(seat.mirrorLog),
 });
 
 /** The briefing seat an online deck stands for. */

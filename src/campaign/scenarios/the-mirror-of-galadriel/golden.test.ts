@@ -17,7 +17,7 @@ const waveSizes = (state: ScenarioState): number[] => [state.piles?.wave1Deck?.l
 
 // A permanent golden: whole standalone games of The Mirror of Galadriel played by the auto-player (test/scenarios/the-mirror-of-galadriel/game.ts) on fixed seeds, through wins with each Villain and each way to lose that a game reaches.
 // A cycle has no Campaign Mode, so a win settles at once with a score and nothing earned. The wins are true solo and two-handed, with Set 1's Scenario and Villain (Sauron) and with Set 2's (The Ring Stays in the Shire, Gandalf), and Wave objectives of both sets;
-// the losses are the last time counter leaving The Villain, The One Ring leaving play and no seat remaining. Update the snapshot only when the change is meant.
+// the losses are the Villain stage being defeated, The One Ring leaving play and no seat remaining. Update the snapshot only when the change is meant.
 describe("The Mirror of Galadriel golden", () => {
   goldenSuite<GaladrielGolden, GaladrielDecks>({
     title: "The Mirror of Galadriel",
@@ -48,7 +48,7 @@ describe("The Mirror of Galadriel golden", () => {
     },
     lost(state, golden) {
       if (golden.lossReason === "The One Ring left play") expect(Object.values(state.cards).some((card) => card.code === "505044" && card.zone !== "encounterDiscard"), golden.name).toBe(false);
-      if (golden.lossReason === "The last time counter left The Villain") expect(codeOf(state, state.questStage), golden.name).toBe("505008");
+      if (golden.lossReason === "The Villain stage was defeated") expect(codeOf(state, state.questStage), golden.name).toBe("505008");
     },
     checks({ game }) {
       for (const golden of GALADRIEL_GOLDENS) {
@@ -62,7 +62,7 @@ describe("The Mirror of Galadriel golden", () => {
           for (const card of offered) if (!chosen.has(card.code)) expect(card.zone, `${golden.name}: ${card.code}`).toBe("removed");
         });
 
-        if (golden.outcome === "won" || golden.lossReason === "The last time counter left The Villain") {
+        if (golden.outcome === "won" || golden.lossReason === "The Villain stage was defeated") {
           it(`${golden.name}: the quest flips from stage 1B to stage 4B, the Villain card enters the game at 4A and a wave deck card is revealed at staging`, () => {
             const played = game(golden);
             const states = [played.kept, ...(played.trail ?? [])];

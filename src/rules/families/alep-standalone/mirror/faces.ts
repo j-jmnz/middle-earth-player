@@ -1,10 +1,8 @@
 // Rules: alep.the-mirror-of-galadriel-modular (data/rules/entries.json); ledger lines 505022:B:1 and the B sides of 505021 to 505042. A Wave or Villain objective is dealt out of play and flips to its side B when it is revealed: a Commander enemy
 // or a Title treachery. The side B's facts (name, type, traits, stats) are the card's `back` in data/cards and the catalog's `back_face` column (src/catalog/schema.ts).
 // The card is that type for the whole game: the objective's front matters only to its Setup, which resolves while the card lies out of play. An objective hero (Gandalf) prints as the hero until he flips, then as the enemy under the derived code.
+import { VILLAIN_SUFFIX } from "../../../../catalog/effect-index.ts";
 import type { PrintedSource } from "../../../core/printed.ts";
-
-/** The code suffix of the Villain side of Gandalf (506087): the card a hero-side Gandalf becomes when he is flipped (core/derived-card.ts, VILLAIN_SUFFIX). */
-export const VILLAIN_SUFFIX = "~villain";
 
 function enemyOrTreachery(card: PrintedSource, back: NonNullable<PrintedSource["back"]>, code: string): PrintedSource {
   const { back: _back, ...rest } = card;

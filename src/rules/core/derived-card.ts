@@ -1,7 +1,7 @@
 // Rules: rr.card-types, mec108.reanimated-dead (data/rules/entries.json); ledger lines 142083:A:1, 12125:A:3.
 // The printed cards the engine derives from another card's, each under that card's code and a suffix: a fallen hero (an enemy), a Ship enemy taken as a Ship-objective and a Reanimated Dead. printed.ts reads them (printedOf) and re-exports the codes;
 // the turncoat card is in turncoat-card.ts.
-import { VILLAIN_SUFFIX } from "../families/alep-standalone/mirror/faces.ts";
+import { VILLAIN_SUFFIX } from "../../catalog/effect-index.ts";
 import { definePrinted, type PrintedCard } from "./printed.ts";
 
 // A hero that Fallen Into Evil (142083) made an enemy keeps its card with the code `<code>~enemy`: "Attached hero loses the hero card type and gains the enemy

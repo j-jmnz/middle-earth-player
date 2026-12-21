@@ -1,11 +1,12 @@
 // Rules: alep.the-mirror-of-galadriel-earning-a-boon, alep.the-mirror-of-galadriel-mirror-log (data/rules/entries.json). The Mirror log of The Mirror of Galadriel as the briefing keeps it (docs/architecture.md, Persistence):
 // the boon codes a player has earned, one code for each copy, for each Villain objective, one log for each player. The app cannot see a game played elsewhere, so the player edits the log; a finished game of the app adds its own boons.
 import { BOON_COPIES } from "../../rules/families/alep-standalone/mirror/earn.ts";
+import { MIRROR_SCENARIO } from "../../rules/families/alep-standalone/mirror/types.ts";
 
 import type { MirrorResult } from "../standalone.ts";
 
-/** The scenario whose briefing keeps a Mirror log. */
-export const MIRROR_SCENARIO = "the-mirror-of-galadriel";
+/** The scenario whose briefing keeps a Mirror log (defined with the family, rules/families/alep-standalone/mirror/types.ts). */
+export { MIRROR_SCENARIO };
 
 /** The Villain objectives of the box, Sauron's (Set 1) and Gandalf's (Set 2): each has a log of its own. */
 export const MIRROR_VILLAINS: readonly string[] = ["505043", "506072"];
@@ -15,6 +16,12 @@ export const MIRROR_BOONS: readonly (readonly [string, number])[] = Object.entri
 
 /** One seat's Mirror logs, by Villain objective code. */
 export type MirrorLogs = Readonly<Record<string, readonly string[]>>;
+
+/** The log a seat stores, as a spreadable field: a copy without the Villains whose log holds no boon, and no field when none holds one (a seat that clears its log stores none). */
+export function storedMirrorLog(log: MirrorLogs | undefined): { mirrorLog?: Record<string, string[]> } {
+  const kept = Object.entries(log ?? {}).filter(([, boons]) => boons.length > 0).map(([villain, boons]): [string, string[]] => [villain, [...boons]]);
+  return kept.length > 0 ? { mirrorLog: Object.fromEntries(kept) } : {};
+}
 
 const copiesOf = (code: string): number => BOON_COPIES[code] ?? 0;
 
