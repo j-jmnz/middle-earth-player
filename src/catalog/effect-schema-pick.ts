@@ -126,7 +126,6 @@ export const pickSchema = z.strictObject({
   nonUnique: z.boolean().optional(),
   // A unique card.
   unique: z.boolean().optional(),
-  // With `type: player`: only a player with an enemy engaged with them that holds a shadow card (Fireworks, 506064:A:2). Read by src/rules/families/wilderland/seat-pick.ts.
   hasShadow: z.boolean().optional(),
   trait: z.string().min(1).optional(),
   // Any of these traits ("a Noldor or Silvan character").
