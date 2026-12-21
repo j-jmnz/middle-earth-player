@@ -8,7 +8,8 @@ import type { Scope } from "../../../interpret/conditions.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { moveCard } from "../../../core/zones.ts";
 import { retreat } from "./active.ts";
-import { attachRingToSauron, triggerGiveMeTheRing, turnCharacter } from "./ring.ts";
+import { doubleHeroValue } from "./double.ts";
+import { attachRingToSauron, triggerGiveMeTheRing, triggerRingAttached, turnCharacter } from "./ring.ts";
 import type { Focus } from "../../index.ts";
 import { printedOf } from "../../../core/printed.ts";
 import { waveOf } from "./faces.ts";
@@ -17,7 +18,7 @@ import { chooseModules, removeUnchosen, resolveChosen } from "./setup.ts";
 import { buildVillainDeck, buildWaveDeck, engageWaveCard, offerWaveEngage, revealFromWaveDeck, revealWaveObjective, setCurrentWave, shuffleWaveIntoEncounter } from "./waves.ts";
 
 /** The verbs of this folder, listed in the family manifest. */
-export const MIRROR_RUNS = ["ChooseModuleObjectives", "RemoveUnchosenObjectives", "ResolveChosenObjectives", "BuildWaveDeck", "RevealWaveObjective", "SetCurrentWave", "ShuffleWaveIntoEncounter", "RevealFromWaveDeck", "OfferWaveEngage", "EngageWaveCard", "FlipIntoStaging", "Retreat", "BuildVillainDeck", "TurnCharacter", "AttachRingToSauron", "TriggerGiveMeTheRing", "PlaceProgressOnLocations", "AttachAllyUnder", "DiscardAllyUnder", "UndoThreatTokens", "DiscardCommonTrait", "MarkSubject"] as const;
+export const MIRROR_RUNS = ["ChooseModuleObjectives", "RemoveUnchosenObjectives", "ResolveChosenObjectives", "BuildWaveDeck", "RevealWaveObjective", "SetCurrentWave", "ShuffleWaveIntoEncounter", "RevealFromWaveDeck", "OfferWaveEngage", "EngageWaveCard", "FlipIntoStaging", "Retreat", "BuildVillainDeck", "TurnCharacter", "AttachRingToSauron", "TriggerGiveMeTheRing", "PlaceProgressOnLocations", "AttachAllyUnder", "DiscardAllyUnder", "UndoThreatTokens", "DiscardCommonTrait", "MarkSubject", "TriggerRingAttached", "DoubleHeroValue"] as const;
 
 /** Runs a verb of The Mirror of Galadriel, or returns null when the instruction is not one of them. */
 export function runMirror(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
@@ -64,6 +65,10 @@ export function runMirror(state: ScenarioState, instruction: Instruction, focus:
       return undoThreatTokens(state, instruction, focus, ctx);
     case "DiscardCommonTrait":
       return discardCommonTrait(state, focus, ctx);
+    case "TriggerRingAttached":
+      return triggerRingAttached(state, focus, ctx, steps);
+    case "DoubleHeroValue":
+      return doubleHeroValue(state, instruction, focus, ctx);
     case "MarkSubject":
       return markSubject(state, focus);
     default:

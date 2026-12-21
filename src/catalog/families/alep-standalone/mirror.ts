@@ -48,15 +48,20 @@ export const MIRROR_VERBS = [
   z.strictObject({ verb: z.literal("DiscardAllyUnder"), ...when }),
   // "Ignore the Forced effect on The Ring Comes to Gondor for this location" (505045:A:1): the card with this code holds `amount` fewer Threat tokens (the Forced effect that placed them has resolved when the Response is offered).
   z.strictObject({ verb: z.literal("UndoThreatTokens"), code, amount: positiveAmountSchema, ...when }),
+  // "Response: After The One Ring attaches to a hero, choose a numerical value in that hero's text box. It is considered to be double that value while The One Ring is attached" (505044:A:3). `TriggerRingAttached` (each Setup that attaches the Ring to a hero) runs the Ring's `ringAttached` effect,
+  // which holds `DoubleHeroValue`. Without `value` the Ring-lord player is asked which number printed in the host hero's records to double (the literal `amount` numbers of the hero's own records, each number once); with `value` every such number of the host hero's records is read as twice itself while the Ring lies on it.
+  z.strictObject({ verb: z.literal("TriggerRingAttached"), ...when }),
+  z.strictObject({ verb: z.literal("DoubleHeroValue"), value: z.number().int().positive().optional(), ...when }),
   // "Chooses the most common printed Trait among characters they control. That player discards half (rounded up) of the characters they control with the chosen printed Trait. Deserter characters must be discarded first" (505061:A:2).
   z.strictObject({ verb: z.literal("DiscardCommonTrait"), ...when }),
   // "Only 1 copy of Fall Back! can trigger per explored location" (505054:A:2): the card the event is about (the explored location, out of play by now) is marked until the end of the phase; the condition `mirror` `subjectMarked` reads the mark.
   z.strictObject({ verb: z.literal("MarkSubject"), ...when }),
 ] as const;
 
+// `ringAttached`: the Response of The One Ring (505044:A:3), run by TriggerRingAttached.
 // `giveMeTheRing`: the line "Give Me the Ring (trigger only when instructed)" of The Dark Lord Beckons (505043:B:2); the verb TriggerGiveMeTheRing runs it.
 // `resourcesPlacedOnEnemy` (seat: the engaged player, amount: the resources) and `archeryAssigned` (seat and amount of the damage that player assigned to their characters) are announced by the engine while `state.mirror` is set (mirror/events.ts).
-export const MIRROR_TRIGGERS = ["giveMeTheRing", "resourcesPlacedOnEnemy", "archeryAssigned"] as const;
+export const MIRROR_TRIGGERS = ["giveMeTheRing", "ringAttached", "resourcesPlacedOnEnemy", "archeryAssigned"] as const;
 
 // Flags the records hold. `staysInStaging`: the revealed treachery lies in the staging area after its When Revealed effect (505054:A:2, 505055:A:2). `shadowCap3`: the enemy is dealt no shadow card while it holds 3 (505024:B:1).
 // `retreatForOrcTime` and `retreatForHaradProgress`: held by Zaca and The Southron Champion, in play or in the victory display: an Orc card's removal of a time counter, or a Harad enemy's removal of progress from the main quest, is a Retreat instead (505025:B:2, 505027:B:1). `mustEngageWave`: the active location of the player makes them engage the enemy Siege reveals, if able (505045:A:1).

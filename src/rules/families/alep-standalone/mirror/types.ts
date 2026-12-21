@@ -12,8 +12,8 @@ export const MODULES = ["scenario", "villain", "wave1", "wave2"] as const;
 export type Module = (typeof MODULES)[number];
 
 // `modules`: the id of each chosen objective (Scenario, Villain, Wave 1, Wave 2), kept for the whole game. `current`: the deck Siege of Middle-earth reveals from (505006:A:1), none before the first wave.
-// `begun`: Before Player Setup has pushed its frame (families/alep-standalone/mirror/setup.ts). `revealed`: the card the last wave reveal turned up, for the question that may engage it.
-export type MirrorState = { readonly modules: Readonly<Partial<Record<Module, string>>>; readonly current?: WaveName; readonly begun?: true; readonly resolved?: true; readonly revealed?: string };
+// `begun`: Before Player Setup has pushed its frame (families/alep-standalone/mirror/setup.ts). `revealed`: the card the last wave reveal turned up, for the question that may engage it. `doubled`: the number each hero holds doubled by The One Ring (505044:A:3), by hero id.
+export type MirrorState = { readonly modules: Readonly<Partial<Record<Module, string>>>; readonly current?: WaveName; readonly begun?: true; readonly resolved?: true; readonly revealed?: string; readonly doubled?: Readonly<Record<string, number>> };
 
 /** The state of a game: the one it holds, or an empty one before Before Player Setup. */
 export const mirrorOf = (state: { readonly mirror?: MirrorState }): MirrorState => state.mirror ?? { modules: {} };

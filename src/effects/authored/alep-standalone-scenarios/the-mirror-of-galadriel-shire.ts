@@ -36,6 +36,7 @@ export const SHIRE_RECORDS: readonly Effect[] = [
       { verb: "Pick", pick: { type: "hero", control: "any", trait: "Hobbit" }, when: { kind: "canPick", pick: { type: "hero", control: "any", trait: "Hobbit" } } },
       { verb: "Pick", pick: { type: "hero", control: "any" }, when: { kind: "not", condition: { kind: "canPick", pick: { type: "hero", control: "any", trait: "Hobbit" } } } },
       { verb: "AttachObjectiveTo", code: "505044", card: "picked" },
+      { verb: "TriggerRingAttached" },
       { verb: "ShuffleSetAsideSet", set: "The Mirror of Galadriel - Shire" },
       { verb: "ShuffleEncounterDeck" },
       { verb: "FlipIntoStaging" },

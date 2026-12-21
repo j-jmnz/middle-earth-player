@@ -13,6 +13,7 @@ import { printedOf } from "../core/printed.ts";
 import type { ScenarioState } from "../core/state.ts";
 import { livingSeats } from "../core/state.ts";
 import { mirrorActiveOf } from "../families/alep-standalone/mirror/active.ts";
+import { doubledAmount } from "../families/alep-standalone/mirror/double.ts";
 import { activeOf } from "../families/breaking/areas.ts";
 import { lakeTownId, smaugInPlay } from "../families/smaug/cards.ts";
 import { stageNumber } from "../families/caves/progress.ts";
@@ -170,7 +171,8 @@ export function readsCondition(instructions: readonly Instruction[], kind: Condi
 }
 
 export function resolveAmount(state: ScenarioState, amount: Amount, scope: AmountScope, ctx: ReduceContext): number {
-  if (typeof amount === "number") return amount;
+  // The One Ring doubles a number in the hero's text (alep-standalone/mirror/double.ts): a game of The Mirror of Galadriel only.
+  if (typeof amount === "number") return state.mirror?.doubled && scope.sourceId ? doubledAmount(state, scope.sourceId, amount) : amount;
   let value = 0;
   // A family's own amount (interpret/family-hooks.ts): null when it is not the family's, so the reads below stand.
   const familial = familyAmount(state, amount, scope, ctx);

@@ -20,6 +20,7 @@ export const GANDALF_RECORDS: readonly Effect[] = [
       { verb: "PutSetAsideInPlay", name: "Gandalf", to: "firstPlayer" },
       { verb: "Pick", pick: { type: "hero", control: "any", names: ["Gandalf"] } },
       { verb: "AttachObjectiveTo", code: "505044", card: "picked" },
+      { verb: "TriggerRingAttached" },
       { verb: "BuildVillainDeck", set: "The Mirror of Galadriel - Gandalf", except: "506087" },
       { verb: "FlipIntoStaging" },
     ],

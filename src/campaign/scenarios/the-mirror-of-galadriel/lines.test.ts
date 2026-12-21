@@ -1,12 +1,12 @@
 // Rules: rr.forced, rr.lasting-effects (data/rules/entries.json); docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md (The Mirror of Galadriel); ledger line 505054:A:2.
-// Fall Back!: "Only 1 copy of Fall Back! can trigger per explored location" is a limit of each location, not of the phase.
+// Lines a card-spec row cannot express (spec.test.ts holds the rest). Fall Back!: "Only 1 copy of Fall Back! can trigger per explored location" is a limit of each location, not of the phase.
 import { describe, expect, it } from "vitest";
 
 import { settle } from "../../../rules/engine/machine.ts";
 import { fireForced } from "../../../rules/windows/triggers.ts";
 import type { EngineStep } from "../../../rules/core/intents.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
-import { finish, idOf, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
+import { finish, idOf, run, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
 
 const made = () => tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", staging: ["505045", "505046", "505054", "505054"], deck: ["505047", "505048", "505049"] });
 // The state after the location is explored and the Forced effects that hear it have resolved.
@@ -28,5 +28,13 @@ describe("Fall Back! (505054:A:2)", () => {
     const second = explore(table, first, idOf(table.state, "505046"));
     expect(copiesLeft(first)).toBe(1);
     expect(copiesLeft(second)).toBe(0);
+  });
+});
+
+describe("The One Ring (505044:A:3)", () => {
+  it("doubles a number printed in the host hero's records: the a hero with one number to choose from has it chosen", () => {
+    const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", heroes: ["506087"], attached: [{ code: "505044", to: "506087" }] });
+    const after = run(table, table.state, { verb: "TriggerRingAttached" }, { sourceId: idOf(table.state, "505044") });
+    expect(after.mirror?.doubled).toEqual({ [idOf(table.state, "506087")]: 1 });
   });
 });

@@ -50,6 +50,7 @@ export const TITLE_RECORDS: readonly Effect[] = [
       { verb: "Pick", pick: GONDOR_HERO, when: CAN_PICK_GONDOR },
       { verb: "Pick", pick: ANY_HERO, when: { kind: "not", condition: CAN_PICK_GONDOR } },
       { verb: "AttachObjectiveTo", code: ONE_RING, card: "picked" },
+      { verb: "TriggerRingAttached" },
       { verb: "ShuffleSetAsideSet", set: "The Mirror of Galadriel - Gondor" },
       { verb: "ShuffleEncounterDeck" },
       { verb: "FlipIntoStaging" },

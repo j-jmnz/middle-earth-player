@@ -51,8 +51,17 @@ export function attachRingToSauron(state: ScenarioState): ScenarioState {
 
 /** TriggerGiveMeTheRing: the Villain objective's `giveMeTheRing` effect resolves in a frame of its own. */
 export function triggerGiveMeTheRing(state: ScenarioState, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  const card = Object.values(state.cards).find((candidate) => candidate.code === DARK_LORD);
-  const effect = card ? ctx.effects.find((candidate) => candidate.cardCode === DARK_LORD && candidate.trigger === "giveMeTheRing") : undefined;
+  return triggerOf(state, focus, ctx, steps, DARK_LORD, "giveMeTheRing");
+}
+
+/** TriggerRingAttached: The One Ring's own `ringAttached` effect resolves in a frame of its own (505044:A:3): every Setup that attaches the Ring to a hero says so after the attach. */
+export function triggerRingAttached(state: ScenarioState, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  return triggerOf(state, focus, ctx, steps, RING, "ringAttached");
+}
+
+function triggerOf(state: ScenarioState, focus: Focus, ctx: ReduceContext, steps: EngineStep[], code: string, trigger: string): ScenarioState {
+  const card = Object.values(state.cards).find((candidate) => candidate.code === code && candidate.zone !== "setAside" && candidate.zone !== "removed");
+  const effect = card ? ctx.effects.find((candidate) => candidate.cardCode === code && candidate.trigger === trigger) : undefined;
   if (!card || !effect) return state;
   return pushEffectFrame(state, { frame: "forced", sourceId: card.id, actor: focus.seat, peril: false, effectId: effect.id, instructions: effect.instructions, causes: effect.instructions.map(() => effectCause(effect)), cancel: null, blockCancel: null }, steps);
 }
