@@ -34,20 +34,25 @@ export function IslandChip({ readout, compact, onPress }: { readout: IslandReado
       accessibilityLabel={chipWords(readout, w)}
       accessibilityHint={w.imOpens}
       onPress={onPress}
-      style={({ pressed }) => ({ minHeight: touch(s, 44), flexDirection: "row", alignItems: "center", gap: 6 * s, paddingHorizontal: 4 * s, borderRadius: 999, backgroundColor: pressed ? withAlphaHex(t.bone, 0.12) : "transparent" })}
+      style={{ minHeight: touch(s, 44), borderRadius: 999 }}
     >
-      <View pointerEvents="none" importantForAccessibility="no-hide-descendants" style={{ width, height, padding: pad, gap }}>
-        {Array.from({ length: ROWS }, (_, row) => (
-          <View key={row} style={{ flexDirection: "row", gap }}>
-            {Array.from({ length: cols }, (_, col) => {
-              const found = readout.cells[row * cols + col];
-              const look = found ? cellLook(found, t) : { fill: "transparent", ring: null, edge: null };
-              return <View key={col} style={{ width: cell, height: cell, borderRadius: 2 * s, backgroundColor: look.fill, borderWidth: look.ring || look.edge ? 1 : 0, borderColor: look.ring ?? look.edge ?? "transparent" }} />;
-            })}
+      {/* The surface is a view inside: NativeWind replaces a style function on a Pressable with an empty style on the phone. */}
+      {({ pressed }) => (
+        <View style={{ flexGrow: 1, flexDirection: "row", alignItems: "center", gap: 6 * s, paddingHorizontal: 4 * s, borderRadius: 999, backgroundColor: pressed ? withAlphaHex(t.bone, 0.12) : "transparent" }}>
+          <View pointerEvents="none" importantForAccessibility="no-hide-descendants" style={{ width, height, padding: pad, gap }}>
+            {Array.from({ length: ROWS }, (_, row) => (
+              <View key={row} style={{ flexDirection: "row", gap }}>
+                {Array.from({ length: cols }, (_, col) => {
+                  const found = readout.cells[row * cols + col];
+                  const look = found ? cellLook(found, t) : { fill: "transparent", ring: null, edge: null };
+                  return <View key={col} style={{ width: cell, height: cell, borderRadius: 2 * s, backgroundColor: look.fill, borderWidth: look.ring || look.edge ? 1 : 0, borderColor: look.ring ?? look.edge ?? "transparent" }} />;
+                })}
+              </View>
+            ))}
           </View>
-        ))}
-      </View>
-      {compact ? null : <Text className="text-label text-muted">{w.imMap}</Text>}
+          {compact ? null : <Text className="text-label text-muted">{w.imMap}</Text>}
+        </View>
+      )}
     </Pressable>
   );
 }

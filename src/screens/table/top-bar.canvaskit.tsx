@@ -279,10 +279,15 @@ export function TableTopBar({ threats, seatNames, mySeat = null, acting, viewed,
                 accessibilityLabel={w.a11yNightmareCard}
                 accessibilityHint={w.a11yNightmareCardHint}
                 onPress={onNightmare}
-                style={({ pressed }) => ({ minHeight: 44 * s, flexDirection: "row", alignItems: "center", gap: 6 * s, paddingHorizontal: 4 * s, borderRadius: 999, backgroundColor: pressed ? withAlphaHex(t.bone, 0.12) : "transparent" })}
+                style={{ minHeight: 44 * s, borderRadius: 999 }}
               >
-                <GameIcon name="nightmare" size={22 * s} tint="threat" />
-                <Text className="text-label text-muted">{w.difficultyNightmare}</Text>
+                {/* The surface is a view inside: NativeWind replaces a style function on a Pressable with an empty style on the phone. */}
+                {({ pressed }) => (
+                  <View style={{ flexGrow: 1, flexDirection: "row", alignItems: "center", gap: 6 * s, paddingHorizontal: 4 * s, borderRadius: 999, backgroundColor: pressed ? withAlphaHex(t.bone, 0.12) : "transparent" }}>
+                    <GameIcon name="nightmare" size={22 * s} tint="threat" />
+                    <Text className="text-label text-muted">{w.difficultyNightmare}</Text>
+                  </View>
+                )}
               </Pressable>
             ) : null}
           </View>

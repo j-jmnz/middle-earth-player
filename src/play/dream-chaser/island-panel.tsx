@@ -103,21 +103,25 @@ function Tile({ cell, fit, row, col, onRead }: { cell: IslandCell; fit: IslandFi
       accessibilityLabel={cellWords(cell, w)}
       accessibilityHint={w.a11yShowsCard}
       onPress={() => onRead(cell.id)}
-      style={({ pressed }) => ({
-        width: fit.tileW,
-        height: fit.tileH,
-        borderRadius: 4 * s,
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: pressed ? withAlphaHex(t.ink, 0.2) : dark ? t.accentDeep : cell.state === "explored" ? withAlphaHex(t.ink, 0.22) : cell.state === "revealed" ? withAlphaHex(t.ink, 0.1) : withAlphaHex(t.ink, 0.04),
-        borderWidth: cell.next ? 2 : 1,
-        borderColor: cell.next ? t.ink : t.inkLine,
-        borderStyle: cell.state === "covered" ? "dashed" : "solid",
-      })}
+      style={{ width: fit.tileW, height: fit.tileH }}
     >
-      <Text className={`font-display text-body ${dark ? "text-onAccent" : "text-ink"}`}>{top}</Text>
-      {below ? <Text className={`font-display text-label ${dark ? "text-onAccent" : "text-inkMuted"}`}>{below}</Text> : null}
-      {cell.secret ? <View pointerEvents="none" style={{ position: "absolute", bottom: 3 * s, right: 4 * s, width: 6 * s, height: 6 * s, borderRadius: 3 * s, backgroundColor: t.inkLabel }} /> : null}
+      {/* The surface is a view inside: NativeWind replaces a style function on a Pressable with an empty style on the phone. */}
+      {({ pressed }) => (
+        <View style={{
+            flexGrow: 1,
+            borderRadius: 4 * s,
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: pressed ? withAlphaHex(t.ink, 0.2) : dark ? t.accentDeep : cell.state === "explored" ? withAlphaHex(t.ink, 0.22) : cell.state === "revealed" ? withAlphaHex(t.ink, 0.1) : withAlphaHex(t.ink, 0.04),
+            borderWidth: cell.next ? 2 : 1,
+            borderColor: cell.next ? t.ink : t.inkLine,
+            borderStyle: cell.state === "covered" ? "dashed" : "solid",
+          }}>
+          <Text className={`font-display text-body ${dark ? "text-onAccent" : "text-ink"}`}>{top}</Text>
+          {below ? <Text className={`font-display text-label ${dark ? "text-onAccent" : "text-inkMuted"}`}>{below}</Text> : null}
+          {cell.secret ? <View pointerEvents="none" style={{ position: "absolute", bottom: 3 * s, right: 4 * s, width: 6 * s, height: 6 * s, borderRadius: 3 * s, backgroundColor: t.inkLabel }} /> : null}
+        </View>
+      )}
     </Pressable>
   );
 }

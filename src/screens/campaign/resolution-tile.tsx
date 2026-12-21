@@ -88,9 +88,14 @@ function PreviewMark({ label, testID, onPress }: { label: string; testID: string
       hitSlop={{ top: slop, bottom: slop, left: slop, right: slop }}
       onPress={withSound(onPress, "ui.open")}
       {...NATIVE_HIDDEN}
-      style={({ pressed }) => ({ position: "absolute", top: INSET * s, right: INSET * s, width: size, height: size, borderRadius: size / 2, alignItems: "center", justifyContent: "center", ...glassSurface(pressed, t) })}
+      style={{ position: "absolute", top: INSET * s, right: INSET * s, width: size, height: size, borderRadius: size / 2 }}
     >
-      <Magnifier color={t.bone} />
+      {/* The surface is a view inside: NativeWind replaces a style function on a Pressable with an empty style on the phone. */}
+      {({ pressed }) => (
+        <View style={{ flexGrow: 1, borderRadius: size / 2, alignItems: "center", justifyContent: "center", ...glassSurface(pressed, t) }}>
+          <Magnifier color={t.bone} />
+        </View>
+      )}
     </Pressable>
   );
 }
