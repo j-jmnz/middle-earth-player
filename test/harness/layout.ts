@@ -14,6 +14,7 @@ import { guardWith } from "../../src/rules/families/objectives/guard.ts";
 import { withCaves, type CavesLayout } from "./caves/layout-caves.ts";
 import { withRegions, type RegionsLayout } from "./regions/layout-regions.ts";
 import { withHobbit, type HobbitLayout } from "./hobbit/layout-hobbit.ts";
+import { withMirror, type MirrorLayout } from "./mirror/layout-mirror.ts";
 import { withSiege, type SiegeLayout } from "./siege/layout-siege.ts";
 import { setActive, syncIsland } from "../../src/rules/families/island/map.ts";
 import { syncConstants } from "../../src/rules/interpret/constants.ts";
@@ -143,6 +144,8 @@ export type Layout = {
   siege?: SiegeLayout;
   // The boons, stage piles, Riddle Deck and tokens of The Hobbit as its Setup and stages leave them (test/harness/hobbit/layout-hobbit.ts).
   hobbit?: HobbitLayout;
+  // The current wave deck, the Mirror logs, the faceup deck tops and the second active location of The Mirror of Galadriel (test/harness/mirror/layout-mirror.ts).
+  mirror?: MirrorLayout;
   island?: { cells: readonly string[]; covered?: readonly number[]; at: number; explored?: readonly number[]; progress?: readonly (readonly [number, number])[] };
 };
 
@@ -388,6 +391,7 @@ export function tableFromLayout(scenarioId: string, layout: Layout = {}, options
   if (layout.regions) state = withRegions(state, layout.regions, ctx);
   if (layout.siege) state = withSiege(state, layout.siege);
   if (layout.hobbit) state = withHobbit(state, layout.hobbit);
+  if (layout.mirror) state = withMirror(state, layout.mirror);
   if (options.round != null) state = { ...state, round: options.round };
   return { state: syncConstants(state, ctx), ctx, hero: first.id, hero2: secondHero.id, seat1Hero, definition, cards };
 }
