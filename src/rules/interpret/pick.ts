@@ -461,6 +461,8 @@ function candidatesOf(
   if (spec.highestCost) return highestCost(state, found, ctx);
   // "The ally you control with the highest Willpower" (901304:A:2).
   if (spec.highestWillpower) return tiedExtreme(found, (id) => (state.cards[id] ? modifiedStat(state, state.cards[id], "willpower", ctx.cards) : 0), "highest");
+  // "The ready character with the highest Defense" (506081:A:1).
+  if (spec.highestDefense) return tiedExtreme(found, (id) => (state.cards[id] ? modifiedStat(state, state.cards[id], "defense", ctx.cards) : 0), "highest");
   // "The enemy in the staging area with the highest engagement cost" (50926:A:2).
   if (spec.highestEngagementCost) return tiedExtreme(found, (id) => (state.cards[id] ? modifiedStat(state, state.cards[id], "engagementCost", ctx.cards) : 0), "highest");
   if (spec.highestToughness) return highestToughness(state, found, ctx);

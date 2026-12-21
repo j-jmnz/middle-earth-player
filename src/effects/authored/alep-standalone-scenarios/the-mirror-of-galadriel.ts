@@ -1,5 +1,6 @@
 import type { Effect, Instruction } from "../../../catalog/boundary.ts";
 import { GANDALF_RECORDS } from "./the-mirror-of-galadriel-gandalf.ts";
+import { TREACHERY_RECORDS } from "./the-mirror-of-galadriel-treacheries.ts";
 import { SHIRE_RECORDS } from "./the-mirror-of-galadriel-shire.ts";
 import { MINAS_RECORDS } from "./the-mirror-of-galadriel-minas.ts";
 import { LOCATION_RECORDS } from "./the-mirror-of-galadriel-locations.ts";
@@ -83,6 +84,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   ...LOCATION_RECORDS,
   ...MINAS_RECORDS,
   ...SHIRE_RECORDS,
+  ...TREACHERY_RECORDS,
   ...GANDALF_RECORDS,
 ];
 

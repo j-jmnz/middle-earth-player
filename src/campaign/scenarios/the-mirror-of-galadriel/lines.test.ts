@@ -7,7 +7,8 @@ import { fireForced } from "../../../rules/windows/triggers.ts";
 import type { EngineStep } from "../../../rules/core/intents.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import { attachBlocked } from "../../../rules/interpret/restrictions.ts";
-import { finish, idOf, resolveRecords, run, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
+import { flagged } from "../../../rules/core/state.ts";
+import { finish, idOf, idsOf, resolveRecords, run, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
 
 const made = () => tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", staging: ["505045", "505046", "505054", "505054"], deck: ["505047", "505048", "505049"] });
 // The state after the location is explored and the Forced effects that hear it have resolved.
@@ -66,5 +67,24 @@ describe("The Boss (506071:B:1)", () => {
     expect(attachBlocked(after.state, table.ctx, host, "505044")).toBe(false);
     const gone = { ...after.state, cards: { ...after.state.cards, [after.id]: { ...after.state.cards[after.id]!, zone: "removed" as const } } };
     expect(attachBlocked(gone, table.ctx, host, "505044")).toBe(true);
+  });
+});
+
+describe("Set 2 treacheries of the defense", () => {
+  it("506081:A:1 exhausts the ready character with the highest Defense, and it cannot ready", () => {
+    const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", play: ["ally"] });
+    const after = resolveRecords(table.state, table.ctx, "506081", "whenRevealed");
+    const exhausted = Object.values(after.state.cards).filter((card) => card.exhausted);
+    expect(exhausted).toHaveLength(1);
+    expect(flagged(after.state, exhausted[0]?.id ?? "", "cannotReady")).toBe(true);
+  });
+
+  it("506082:A:1 asks for each attachment of the player who controls the most to be discarded or to retreat 1", () => {
+    const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", attached: [{ code: "attachment", to: "dh1" }, { code: "attachment", to: "dh1" }] });
+    const discarded = resolveRecords(table.state, table.ctx, "506082", "whenRevealed", undefined, () => "discard");
+    expect(idsOf(discarded.state, "attachment").filter((id) => discarded.state.cards[id]?.zone === "attached" || discarded.state.cards[id]?.zone === "play")).toHaveLength(0);
+    const retreated = resolveRecords(table.state, table.ctx, "506082", "whenRevealed", undefined, () => "retreat");
+    expect(idsOf(retreated.state, "attachment").filter((id) => retreated.state.cards[id]?.zone === "attached" || retreated.state.cards[id]?.zone === "play")).toHaveLength(2);
+    expect(retreated.state.cards[retreated.state.questStage ?? ""]?.progress).toBe(2);
   });
 });

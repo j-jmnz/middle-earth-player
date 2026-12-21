@@ -52,6 +52,10 @@ export const MIRROR_VERBS = [
   // which holds `DoubleHeroValue`. Without `value` the Ring-lord player is asked which number printed in the host hero's records to double (the literal `amount` numbers of the hero's own records, each number once); with `value` every such number of the host hero's records is read as twice itself while the Ring lies on it.
   z.strictObject({ verb: z.literal("TriggerRingAttached"), ...when }),
   z.strictObject({ verb: z.literal("DoubleHeroValue"), value: z.number().int().positive().optional(), ...when }),
+  // "For each attachment they control, either discard it or retreat 1" (506082:A:1: the player who controls the most attachments, `of: mostAttachments`) and "For each attachment on the defending character, either discard it or retreat 2" (506082:A:2, `of: defender`, the defending player): the player chooses for each attachment, in turn.
+  // `DiscardAttachment` (`id`) is engine use: the discard option of one of those choices.
+  z.strictObject({ verb: z.literal("DiscardOrRetreat"), of: z.enum(["mostAttachments", "defender"]), amount: z.number().int().positive(), ...when }),
+  z.strictObject({ verb: z.literal("DiscardAttachment"), id: z.string().min(1), ...when }),
   // "Chooses the most common printed Trait among characters they control. That player discards half (rounded up) of the characters they control with the chosen printed Trait. Deserter characters must be discarded first" (505061:A:2).
   z.strictObject({ verb: z.literal("DiscardCommonTrait"), ...when }),
   // "Only 1 copy of Fall Back! can trigger per explored location" (505054:A:2): the card the event is about (the explored location, out of play by now) is marked until the end of the phase; the condition `mirror` `subjectMarked` reads the mark.

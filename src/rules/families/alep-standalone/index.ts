@@ -65,7 +65,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
 
 function condition(state: ScenarioState, found: Condition, scope: Scope, ctx: ReduceContext): boolean | null {
   if (found.kind === "threatAboveEngagement") return threatAboveEngagement(state, found, scope, ctx);
-  return siegeCondition(state, found, scope, ctx) ?? regionCondition(state, found, scope, ctx) ?? hobbitCondition(state, found, scope, ctx) ?? mirrorCondition(state, found, scope);
+  return siegeCondition(state, found, scope, ctx) ?? regionCondition(state, found, scope, ctx) ?? hobbitCondition(state, found, scope, ctx) ?? mirrorCondition(state, found, scope, ctx);
 }
 
 // The pick filters `printedAttack` (the character prints at least that much Attack, whatever modifies it now) and `hitPointsLeft` (its damage is below its hit points).

@@ -420,6 +420,8 @@ export const pickSchema = z.strictObject({
   highestAttack: z.literal(true).optional(),
   // Of the cards that match, only those with the highest current Willpower, as the table shows it ("discard the ally you control with the highest Willpower", 901304:A:2); every one of them when tied, and then the chooser decides. Read by src/rules/interpret/pick.ts.
   highestWillpower: z.literal(true).optional(),
+  // Of the cards that match, only those with the highest current Defense, as the table shows it ("Exhaust the ready character with the highest Defense", 506081:A:1); every one of them when tied, and then the chooser decides. Read by src/rules/interpret/pick.ts.
+  highestDefense: z.literal(true).optional(),
   // Of the cards that match, only those with the highest current engagement cost ("The enemy in the staging area with the highest engagement cost", 50926:A:2); every one of them when tied, and then the chooser decides.
   highestEngagementCost: z.literal(true).optional(),
   // Of the cards that match, only those with the highest Toughness, printed and gained ("the highest toughness enemy in the staging area", 906605:A:2); every one of them when tied, and then the chooser decides. Read by src/rules/interpret/pick.ts.
