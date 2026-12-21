@@ -16,6 +16,9 @@ import { authoredFileNames, authoredOrder, renderAuthoredBarrel } from "./effect
 import { boxCodes, boxOwners, generateEffects, renderGenerated } from "./effects/generate.ts";
 import { applyPrinted, immuneFromText } from "./normalize/printed.ts";
 import { buildCampaignIndex } from "./normalize/campaigns.ts";
+import { buildProgression, renderProgression } from "./progression.ts";
+import { collectionSchema } from "../../src/catalog/collection.ts";
+import { parseRingsDbPacks } from "../../src/catalog/boundary.ts";
 import { publisherProblems, stampCardOrigins, unpublishedPackProblems } from "./normalize/origin.ts";
 import { ALEP_PACKS } from "./sources/ringsdb.ts";
 import { CAMPAIGNS } from "./campaign-defs.ts";
@@ -149,6 +152,18 @@ export function build(outDir = process.env.DATA_OUT ?? DATA_DIR, log: Log = buil
   writeFileSync(path.join(outDir, "decks", "test-decks.json"), `${JSON.stringify(testDecks, null, 2)}\n`);
   const campaignIndex = buildCampaignIndex(raw, overrides, built.campaigns);
   writeFileSync(path.join(campaignDir, "index.json"), `${JSON.stringify(campaignIndex, null, 2)}\n`);
+  // The progression paths (docs/brief.md, Progression): the products in the order they came out, from RingsDB's dates, the product table and the built scenarios.
+  const progression = log.step("progression", () =>
+    buildProgression({
+      packs: parseRingsDbPacks(JSON.parse(readFileSync(path.join(DATA_DIR, "raw", "ringsdb", "packs.json"), "utf8")) as unknown),
+      cards,
+      campaigns: built.campaigns,
+      overrides,
+      knownPacks: [...new Set([...collectionSchema.parse(JSON.parse(readFileSync(path.join(DATA_DIR, "collection.json"), "utf8"))).flatMap((set) => set.packs), ...ALEP_PACKS])],
+    }),
+  );
+  writeFileSync(path.join(outDir, "progression.json"), renderProgression(progression));
+  log.info(`progression: ${progression.map((entry) => `${entry.id} ${entry.steps.length} steps`).join(", ")}`);
   const effectsDir = process.env.EFFECTS_OUT ?? path.join(ROOT, "src", "effects", "generated");
   mkdirSync(effectsDir, { recursive: true });
   const generated = log.step("effects", () => generateEffects(cards, built.scenarios, built.campaigns, withPool(ledger, cards)));

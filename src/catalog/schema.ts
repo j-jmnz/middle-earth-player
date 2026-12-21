@@ -90,4 +90,34 @@ export const meta = sqliteTable("meta", {
   fetchedAt: text("fetched_at").notNull(),
 });
 
-export const catalogTables: SQLiteTable[] = [packs, campaigns, cards, meta];
+// The progression paths (data/progression.json, docs/brief.md Progression): a path, and its steps in order.
+export const progressionPaths = sqliteTable("progression_paths", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  // The order the paths are listed in, from 1.
+  position: integer("position").notNull(),
+});
+
+export const progressionSteps = sqliteTable("progression_steps", {
+  // "<path id>/<step id>": a step id is stable inside its path only.
+  id: text("id").primaryKey(),
+  pathId: text("path_id").notNull().references(() => progressionPaths.id),
+  stepId: text("step_id").notNull(),
+  // The step's place in its path, from 1.
+  position: integer("position").notNull(),
+  name: text("name").notNull(),
+  product: text("product").notNull(),
+  // YYYY-MM-DD.
+  released: text("released").notNull(),
+  // The campaign or cycle the product belongs to.
+  campaignId: text("campaign_id").notNull().references(() => campaigns.id),
+  // The product's scenario ids in printed order, and the catalog pack codes of its player cards: JSON arrays.
+  scenarios: text("scenarios", { mode: "json" }).$type<string[]>().notNull(),
+  packCodes: text("pack_codes", { mode: "json" }).$type<string[]>().notNull(),
+  optional: integer("optional", { mode: "boolean" }).notNull(),
+  saga: integer("saga", { mode: "boolean" }).notNull(),
+  // The id of the fan-made publisher of the step (src/catalog/publishers.ts); null for an official step.
+  origin: text("origin"),
+});
+
+export const catalogTables: SQLiteTable[] = [packs, campaigns, cards, meta, progressionPaths, progressionSteps];

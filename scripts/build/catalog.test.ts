@@ -47,6 +47,9 @@ function workspace(): Workspace {
     { id: "mirkwood-paths", name: "Mirkwood Paths", scenarioCount: 5, playable: false, kind: "campaign", box: null, group: "cycle", released: "2022-01-28", position: 2 },
     { id: "the-dark-of-mirkwood", name: "The Dark of Mirkwood", scenarioCount: 2, playable: false, kind: "campaign", box: null, group: "cycle", released: "2022-01-28", position: 3 },
   ]));
+  writeFileSync(path.join(dataDir, "progression.json"), JSON.stringify([
+    { id: "original", name: "Original release order", unplaced: [], steps: [{ id: "core-set", name: "Core Set", product: "Core Set", released: "2011-01-01", campaign: "mirkwood-paths", scenarios: ["passage-through-mirkwood"], packs: ["Core"], optional: false, saga: false }] },
+  ]));
   writeFileSync(path.join(dataDir, "sources.json"), JSON.stringify({ sources: { ringsdb: { fetchedAt: "2026-10-24T10:00:00.000Z" } } }));
   return { dataDir, dbPath: path.join(root, "catalog.db"), versionPath: path.join(root, "version.ts") };
 }
@@ -236,11 +239,11 @@ describe("buildCatalog", () => {
     expect([...scans.backs]).toEqual([["1", hob]]);
   });
 
-  it("holds only cards, packs, campaigns and meta", () => {
+  it("holds only cards, packs, campaigns, meta and the progression paths", () => {
     const dirs = workspace();
     buildCatalog(options(dirs));
     const tables = openDb(dirs.dbPath).prepare("select name from sqlite_master where type = 'table' order by name").all().map((row) => String(row.name));
-    expect(tables).toEqual(["campaigns", "cards", "meta", "packs"]);
+    expect(tables).toEqual(["campaigns", "cards", "meta", "packs", "progression_paths", "progression_steps"]);
     expect(existsSync(dirs.dbPath)).toBe(true);
   });
 });

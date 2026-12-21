@@ -7268,5 +7268,13 @@
       "reason": "Hall of Beorn's scenario file lists the quest cards of stages 2 to 5 only. The Gathering of Clouds (stage 1A, card 75 of the box, DragnCards' \"The Gathering of the Clouds\") prints the Setup and is dealt as the first quest stage in DragnCards' deck Q0A.6.",
       "source": "hallofbeorn.com/Export/Scenarios/The-Battle-of-Five-Armies; dragncards Q0A.6"
     }
+  ],
+  "progressionDates": [
+    {
+      "pack": "TDoM",
+      "available": "2022-02-25",
+      "reason": "RingsDB dates The Dark of Mirkwood 2011-04-22, two days after the Core Set, which puts a print-on-demand scenario pack before every cycle. Hall of Gondor's release list dates it 2022-02-25, after the Revised Core Set, and the progression uses that date.",
+      "source": "https://hallofgondor.com/release-dates/ (February 25, 2022: The Dark of Mirkwood)"
+    }
   ]
 }

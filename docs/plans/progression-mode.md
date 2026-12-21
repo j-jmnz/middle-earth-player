@@ -27,11 +27,7 @@ The rest are the agent's recommendations, which the user accepted on 2026-12-21.
 
 ## Sources
 
-Researched on 2026-12-21. The community has no single rule set; these are the conventions the decisions follow.
-
-- The card pool, errata from the newest FAQ, the sagas played apart, print-on-demand scenarios placed between products, Nightmare kept out: https://ffg-forum-archive.entropicdreams.com/topic/222467-the-lord-of-the-rings-the-card-game-progression-series-the-hive-tyrant/
-- The saga packs follow no order against the cycles: https://ffg-forum-archive.entropicdreams.com/topic/94035-expansionadventure-pack-order
-- A win gives the next pack's cards, "with or without the Saga expansions": https://visionofthepalantir.com/2020/11/08/lotr-lcg-challenges/
+Researched on 2026-12-21; the links are in the Progression section (`docs/brief.md`, Progression).
 
 ## 1. The path data
 
