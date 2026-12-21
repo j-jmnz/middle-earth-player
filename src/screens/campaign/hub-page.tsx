@@ -4,9 +4,9 @@
 // every playable scenario: docs/design-system.md, Performance).
 import { FlashList, type FlashListRef, type ListRenderItem } from "@shopify/flash-list";
 import { useState, type ComponentRef, type ReactNode, type RefObject } from "react";
-import { View, type LayoutChangeEvent, type ScrollView } from "react-native";
+import { Platform, View, type LayoutChangeEvent, type ScrollView } from "react-native";
 
-import { PAGE_INSET, capWidth, roomWidth, sidePads } from "../../ui/size-class";
+import { PAGE_INSET, WIDE, capWidth, roomWidth, sidePads } from "../../ui/size-class";
 import { useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
 import { HeroArt } from "../art/art";
@@ -71,8 +71,9 @@ function useHubHead({ testID, title, actions, hero, heroAction, heroTestID, scen
   ) : twoColumns ? (
     <>
       {header}
-      {/* The hero on the left over its scene, the other runs on the right; the catalog and Coming later under both. */}
-      <View className="flex-row items-start" style={{ gap: split.gap }} testID={`${testID}-columns`}>
+      {/* The hero on the left over its scene, the other runs on the right, no wider together than a wide column (the hero's paintings
+          do not grow with the window); the catalog and Coming later under both, the page's full width. */}
+      <View className="flex-row items-start" style={{ gap: split.gap, maxWidth: WIDE * s }} testID={`${testID}-columns`}>
         <View className="min-w-0 flex-1" style={{ paddingTop: heroDrop }}>
           {heroBlock}
         </View>
@@ -150,7 +151,7 @@ export function HubPage({
  * outside compact its content is a column at the cap, placed as `ScreenScroll`'s. `listRef` lets the screen scroll an item to the top (its search on
  * focus); `pane` stands beside the list, from the head's top, `onPageLayout` gives the room the two share and `onContentLayout` the width of
  * the list's content; `fill` adds a window's height under the items, so a list a search made short still holds that item at the top. A drag
- * dismisses the keyboard.
+ * dismisses the keyboard, except on the web beside a rail or sidebar, where the search sits in the head row.
  */
 export function HubListPage<T extends { id: string; type: string }>({
   items,
@@ -186,6 +187,8 @@ export function HubListPage<T extends { id: string; type: string }>({
   // ScreenScroll's content is min(the list's width, the cap plus 16) wide, padded 8 inside, at the start beside a rail or sidebar
   // and centred else: the same padding here.
   const pads = sidePads(cap == null || listWidth === 0 ? 0 : Math.max(0, Math.floor((listWidth - 16 * s - cap) / 2)), rail);
+  // The web ScrollView takes "on-drag" to mean any scroll, so a search in the head row would lose focus as its results shorten the list.
+  const keepsFocus = rail && Platform.OS === "web";
   const first = items[0]?.id;
   const render: ListRenderItem<T> = ({ item }) => {
     const lead = item.id === first;
@@ -212,7 +215,7 @@ export function HubListPage<T extends { id: string; type: string }>({
             contentContainerStyle={{ paddingLeft: 8 * s + pads.left, paddingRight: 8 * s + pads.right, paddingBottom: 32 * s }}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
+            keyboardDismissMode={keepsFocus ? "none" : "on-drag"}
             ListHeaderComponent={<View onLayout={onContentLayout}>{head}</View>}
             ListFooterComponent={fill ? <View style={{ height: listHeight }} /> : null}
           />

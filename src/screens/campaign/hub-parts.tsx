@@ -147,25 +147,20 @@ export function RunRow({
 }
 
 /**
- * The other open runs under their heading: rows on a phone, outside one as many across as the measured width holds at the catalogue's
- * tile width (two on a medium tablet, one in the right column). `title` is the heading ("Other journeys").
+ * The other open runs under their heading: rows on a phone, two across on a medium tablet. `title` is the heading ("Other journeys").
  * With `fold` the heading is a FoldSection header (the Campaigns hub); without it, a plain eyebrow.
  */
 export function OtherRuns({ testID, title, fold, children }: { testID: string; title: string; fold?: { id: string; folded: boolean; onFold: (folded: boolean) => void }; children: ReactNode }) {
   const s = useUiScale();
   const { size } = useSizeClass();
-  const { width, measure } = useGridWidth(size === "medium");
-  const columns = size === "compact" ? 1 : columnsFor(width, CATALOG_TILE, 8, s);
-  const grid = columns > 1;
-  const list = (
+  const grid = size === "medium";
+  const rows = (
     <View className={grid ? "flex-row flex-wrap" : undefined} style={grid ? { rowGap: 8 * s, marginHorizontal: -4 * s } : { gap: 8 * s }}>
       {Children.map(children, (child) => (
-        <View style={grid ? { width: `${100 / columns}%`, paddingHorizontal: 4 * s } : undefined}>{child}</View>
+        <View style={grid ? { width: "50%", paddingHorizontal: 4 * s } : undefined}>{child}</View>
       ))}
     </View>
   );
-  // A phone has one column and nothing to measure.
-  const rows = size === "compact" ? list : <View onLayout={measure}>{list}</View>;
   if (fold) {
     return (
       <View testID={testID}>
@@ -224,7 +219,8 @@ export function CatalogGrid({ posters, onLayout, children }: { posters: number; 
     </View>
   );
   // The measured view is around the grid, whose own box reaches past the room by its gutter.
-  return posters ? <View onLayout={onLayout}>{grid}</View> : grid;
+  // Keyed for the reason OtherRuns' is.
+  return posters ? <View key="measured" onLayout={onLayout}>{grid}</View> : grid;
 }
 
 /**
@@ -375,7 +371,7 @@ export function LockedTiles({ tiles, testID }: { tiles: readonly { id: string; n
     );
   }
   return (
-    <View testID={testID ?? "locked-tiles"} onLayout={measure}>
+    <View key="measured" testID={testID ?? "locked-tiles"} onLayout={measure}>
       <View className="flex-row flex-wrap pt-1" style={{ rowGap: 12 * s, marginHorizontal: -6 * s }}>
         {cells}
       </View>
