@@ -1,6 +1,7 @@
 // `pnpm webapp deploy --target test|production`: puts a built web export on Cloudflare (docs/releasing.md, Web app). Only the release workflow runs it for the public site.
 //   0. An export that holds stand-in audio (`pnpm webapp build --stand-in-audio`, for a check) is refused: the site plays the real sounds and music.
-//   1. Each file over the asset limit (`_expo/big-files.json`) goes to the target's R2 bucket under its SHA-256, unless the bucket has it already.
+//   1. Each file over the asset limit (`_expo/big-files.json`) goes to the target's R2 bucket under its SHA-256, unless the bucket has it already (one listing of the bucket,
+//      bucket-api.ts: no object is read to learn that it is there).
 //   2. `wrangler deploy` uploads the static assets (Wrangler sends only the files whose content changed) and the Worker. The test site is the default environment, a `workers.dev` name
 //      with its own bucket; production is `--env production`, the permanent origin.
 //   3. It waits until the site's home page names the export's scripts and every script of the export loads (deployed.ts): the edge can answer the old version for a while after
@@ -23,8 +24,9 @@ import { standInFilesIn } from "./stand-in-audio.ts";
 import { LANGUAGE_FILES_FILE } from "../../webapp/sw/kinds.ts";
 import { BIG_FILES_PATH, bigKey, parseBigFileList } from "../../webapp/big-files.ts";
 import { deployConfig, fanMadeHashes, fanMadeMissing, FAN_MADE_BUCKETS, languageHashes, languageMissing, languageSpotKeys, LANGUAGE_BUCKETS } from "./deploy-config.ts";
+import { hasKey, listKeys } from "./bucket-api.ts";
 import { bucketOf, deployArgs, deployedUrl, putArgs } from "./wrangler.ts";
-import { objectExists, wrangler } from "./wrangler-run.ts";
+import { wrangler } from "./wrangler-run.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const WEBAPP = path.join(ROOT, "webapp");
@@ -54,13 +56,15 @@ async function main(log: Log): Promise<void> {
   const bucket = bucketOf(readFileSync(path.join(WEBAPP, "wrangler.toml"), "utf8"), target);
   if (list.files.length > 0 && !bucket) throw new Error(`webapp/wrangler.toml has no BIG_FILES bucket for the ${target} target`);
 
+  const account = { id: env["CLOUDFLARE_ACCOUNT_ID"] ?? "", token: env["CLOUDFLARE_API_TOKEN"] ?? "" };
+  const held = !dryRun && bucket && list.files.length > 0 ? await listKeys(bucket, "", account) : new Set<string>();
   for (const file of list.files) {
     const where = `${bucket}/${bigKey(file)}`;
     if (dryRun) {
       log.notice(`dry run: would store ${file.path} (${bytes(file.size)}) as ${where}`);
       continue;
     }
-    if (bucket && objectExists(bucket, bigKey(file), env)) {
+    if (held.has(bigKey(file))) {
       log.notice(`${file.path} is in ${bucket} already`);
       continue;
     }
@@ -74,7 +78,7 @@ async function main(log: Log): Promise<void> {
   const first = hashes[0];
   if (first !== undefined) {
     log.notice(`the build lists ${hashes.length} fan-made pictures: binding ${FAN_MADE_BUCKETS[target]}`);
-    if (!dryRun && !objectExists(FAN_MADE_BUCKETS[target], first, env)) throw new Error(fanMadeMissing(target, first));
+    if (!dryRun && !(await hasKey(FAN_MADE_BUCKETS[target], first, account))) throw new Error(fanMadeMissing(target, first));
   }
   // Likewise for the language pictures: the build writes the lists it holds beside the export (build.ts), and the bucket is bound only when one is listed.
   const languageFile = path.join(dir, LANGUAGE_FILES_FILE);
@@ -82,8 +86,7 @@ async function main(log: Log): Promise<void> {
   const spotKeys = languageSpotKeys(language);
   if (spotKeys.length > 0) {
     log.notice(`the build lists ${language.es.length} Spanish and ${language.de.length} German pictures: binding ${LANGUAGE_BUCKETS[target]}`);
-    const lacking = spotKeys.find((key) => !dryRun && !objectExists(LANGUAGE_BUCKETS[target], key, env));
-    if (lacking !== undefined) throw new Error(languageMissing(target, lacking));
+    if (!dryRun) for (const key of spotKeys) if (!(await hasKey(LANGUAGE_BUCKETS[target], key, account))) throw new Error(languageMissing(target, key));
   }
   const config = first === undefined && spotKeys.length === 0 ? undefined : DEPLOY_CONFIG;
   const configPath = path.join(WEBAPP, DEPLOY_CONFIG);

@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 
 import { standIn } from "./stand-in-audio.ts";
 import { deployConfig, fanMadeHashes, fanMadeMissing, FAN_MADE_BUCKETS, languageHashes, languageMissing, languageSpotKeys, LANGUAGE_BUCKETS } from "./deploy-config.ts";
-import { bucketOf, deployArgs, deployedUrl, existsArgs, putArgs, wranglerCommand } from "./wrangler.ts";
+import { bucketOf, deployArgs, deployedUrl, putArgs, wranglerCommand } from "./wrangler.ts";
 
 const TOML = readFileSync(path.join(import.meta.dirname, "..", "..", "webapp", "wrangler.toml"), "utf8");
 
@@ -59,8 +59,7 @@ describe("the Wrangler commands", () => {
     expect(wranglerCommand(["deploy"])).toEqual(["exec", "wrangler", "deploy"]);
   });
 
-  it("stores and finds an object under bucket/key, in the remote bucket", () => {
-    expect(existsArgs("b", "k")).toEqual(["r2", "object", "get", "b/k", "--remote", "--pipe"]);
+  it("stores an object under bucket/key, in the remote bucket", () => {
     expect(putArgs("b", "k", "/f.pdf", "application/pdf")).toEqual(["r2", "object", "put", "b/k", "--file", "/f.pdf", "--content-type", "application/pdf", "--remote"]);
   });
 

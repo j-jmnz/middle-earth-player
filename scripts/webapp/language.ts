@@ -2,7 +2,7 @@
 // exist first) with the Spanish and German pictures `pnpm assets language` prepared (docs/releasing.md, Web app). Each file in `.cache/language-prepared/<spanish|german>/<sha256>` that the lists
 // (src/screens/images/language/es.ts and de.ts) name goes in as `es/<sha256>` or `de/<sha256>`, the path the Worker answers it at (webapp/language.ts), unless the bucket has it already; each body is hashed
 // against its name just before it is stored. The bucket is listed once per language (bucket-api.ts, `listKeys`), and a store Wrangler fails is tried again after a wait
-// (`PUT_WAITS_MS`), since the API allows 1200 requests in 5 minutes and answers 429 past that. When every file is held it writes each language's manifest (`es/files.json`, `de/files.json`: the rows it pushed) last: a release's pack lists a language
+// (wrangler-run.ts, `storeWithRetries`), since the API allows 1200 requests in 5 minutes and answers 429 past that. When every file is held it writes each language's manifest (`es/files.json`, `de/files.json`: the rows it pushed) last: a release's pack lists a language
 // from that manifest only (language-data.ts), so a release never offers a picture the bucket lacks. Run it before the release. `--dry-run` stores nothing: it lists what it would store, and asks the bucket what it has only when
 // CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are set (a read). Wrangler reads the two variables from the environment, and the listing reads them here.
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -18,26 +18,9 @@ import { listKeys } from "./bucket-api.ts";
 import { LANGUAGE_BUCKETS } from "./deploy-config.ts";
 import { checkedLanguageBody, languagePlan, manifestKey, pushes, pushLanguages, unprepared, unpreparedMessage } from "./language-push.ts";
 import { putArgs } from "./wrangler.ts";
-import { wrangler } from "./wrangler-run.ts";
+import { storeWithRetries } from "./wrangler-run.ts";
 
 const ROWS = { es: SPANISH_FILES, de: GERMAN_FILES };
-
-/** The waits before each new attempt at a store Wrangler failed, in milliseconds: a 429 lasts until the account's 5-minute allowance comes back. */
-const PUT_WAITS_MS: readonly number[] = [30_000, 60_000, 120_000, 300_000];
-
-/** Blocks this process for `ms`: the push runs Wrangler synchronously, one file at a time. */
-const pause = (ms: number): void => void Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-
-/** Runs Wrangler's store until it succeeds, waiting `PUT_WAITS_MS` between attempts (the object is named by its hash, so a second store of it changes nothing); throws past the last wait. */
-function storeWithRetries(args: readonly string[], env: NodeJS.ProcessEnv, what: string, log: Log): void {
-  for (let attempt = 0; ; attempt += 1) {
-    if (wrangler(args, env, "inherit").status === 0) return;
-    const wait = PUT_WAITS_MS[attempt];
-    if (wait === undefined) throw new Error(`wrangler could not store ${what}`);
-    log.warn(`wrangler could not store ${what}: trying again in ${wait / 1000} s`);
-    pause(wait);
-  }
-}
 
 async function main(log: Log): Promise<void> {
   const args = process.argv.slice(2);

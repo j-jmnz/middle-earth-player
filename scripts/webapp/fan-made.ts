@@ -1,19 +1,21 @@
 // `pnpm webapp fan-made push --target test|production [--dry-run]`: fills the target's fan-made bucket (`FAN_MADE_BUCKETS`, deploy-config.ts: `ringsplayer-fan-made-test` and `ringsplayer-fan-made`, which must exist first)
 // from the pinned files in `.cache/pictures` (docs/releasing.md, Web app). Each picture of a card with an origin goes in under its SHA-256, which is the path the Worker answers it at (webapp/fan-made.ts),
-// unless the bucket has it already; each body is hashed against its pin just before it is stored. The bucket is the publisher's own and apart from the site: a picture added or taken out of it
+// unless the bucket has it already; each body is hashed against its pin just before it is stored. The bucket is listed once (bucket-api.ts, `listKeys`), so no object is read to learn
+// that it is there, and a store Wrangler fails is tried again after a wait (wrangler-run.ts, `storeWithRetries`). The bucket is the publisher's own and apart from the site: a picture added or taken out of it
 // is live at once, with no release, so run this before the deploy that lists the picture (`pnpm webapp build` lists it). `--dry-run` stores nothing: it lists what it would store, and asks the bucket
-// what it has only when CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are set (a read). The asset mirror never holds these files (scripts/data/mirror/run.ts). Wrangler reads the two variables from the environment.
+// what it has only when CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are set (a read). The asset mirror never holds these files (scripts/data/mirror/run.ts). Wrangler reads the two variables from the environment, and the listing reads them here.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { flagValue } from "../args.ts";
 import { PICTURE_CACHE_DIR } from "../data/paths.ts";
 import { bytes, runScript, type Log } from "../log.ts";
+import { listKeys } from "./bucket-api.ts";
 import { loadFanMade } from "./fan-made-data.ts";
 import { checkedBody, pushPlan } from "./fan-made-push.ts";
 import { putArgs } from "./wrangler.ts";
 import { FAN_MADE_BUCKETS } from "./deploy-config.ts";
-import { objectExists, wrangler } from "./wrangler-run.ts";
+import { storeWithRetries } from "./wrangler-run.ts";
 
 async function main(log: Log): Promise<void> {
   const args = process.argv.slice(2);
@@ -31,8 +33,12 @@ async function main(log: Log): Promise<void> {
     log.notice("no card has an origin and a pinned picture: nothing to store");
     return;
   }
-  if (signedIn) log.notice(`asking ${bucket} which of ${plan.pictures.length} pictures it holds (one Wrangler call each, before the first is stored)`);
-  const asked = signedIn ? (sha: string) => objectExists(bucket, sha, env) : null;
+  let asked: ((sha: string) => boolean) | null = null;
+  if (signedIn) {
+    const held = await listKeys(bucket, "", { id: env["CLOUDFLARE_ACCOUNT_ID"] ?? "", token: env["CLOUDFLARE_API_TOKEN"] ?? "" });
+    log.notice(`${bucket} holds ${held.size} objects`);
+    asked = (sha) => held.has(sha);
+  }
   const { store, present } = pushPlan(plan.pictures, asked);
   if (dryRun) {
     for (const picture of store) log.notice(`dry run: would store ${picture.key} (${bytes(picture.size)}) as ${bucket}/${picture.sha256}`);
@@ -43,7 +49,7 @@ async function main(log: Log): Promise<void> {
     const file = path.join(PICTURE_CACHE_DIR, picture.file);
     checkedBody(picture, new Uint8Array(readFileSync(file)));
     log.notice(`storing ${picture.key} (${bytes(picture.size)}) as ${bucket}/${picture.sha256}`);
-    if (wrangler(putArgs(bucket, picture.sha256, file, picture.type), env, "inherit").status !== 0) throw new Error(`wrangler could not store ${picture.key} in ${bucket}`);
+    storeWithRetries(putArgs(bucket, picture.sha256, file, picture.type), env, `${picture.key} in ${bucket}`, log);
   }
   log.notice(`${bucket}: ${store.length} stored, ${present.length} there already`);
 }
