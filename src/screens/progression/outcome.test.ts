@@ -20,7 +20,7 @@ describe("the outcome of a game for a progression", () => {
 
   it("names the next step and its new cards when the win finishes the step", () => {
     const read = outcome({ scenarioId: "a3", wins: [run("a1"), run("a2")], pending: run("a3") });
-    expect(read.stepDone).toEqual({ stepName: "A", following: { name: "B", cards: { names: ["Card of P2"], more: 2 } } });
+    expect(read.stepDone).toEqual({ stepName: "A", following: { name: "B", cards: { names: ["Card of P2"], more: 2 }, pack: "P2" } });
     expect(read.next).toEqual({ scenarioId: "b1" });
   });
 

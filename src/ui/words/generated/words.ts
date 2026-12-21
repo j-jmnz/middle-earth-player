@@ -1840,6 +1840,7 @@ export function makeWords(i18n: I18n) {
     progInSeat: (values: { seat: number }): string => i18n._("progInSeat", values),
     progStartFirstNote: text("progStartFirstNote"),
     progDeckNext: text("progDeckNext"),
+    progOutcomeAddCards: (values: { deck: string }): string => i18n._("progOutcomeAddCards", values),
     // reader
     rdPrevious: text("rdPrevious"),
     rdNext: text("rdNext"),

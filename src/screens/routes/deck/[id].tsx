@@ -60,7 +60,7 @@ function onViewableItemsChanged({ viewableItems }: { viewableItems: { item: Edit
 export default function DeckEditor() {
   const router = useRouter();
   const w = useWords();
-  const params = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams<{ id: string; add?: string }>();
   const id = routeCode(params.id);
   const { size, width: windowWidth } = useSizeClass();
   const expanded = size === "expanded";
@@ -77,7 +77,7 @@ export default function DeckEditor() {
   const [past, setPast] = useState(false);
   // Landscape: the cards pane's measured width, and whether it shows the pool (Add cards) instead of the deck's cards.
   const [gridWidth, setGridWidth] = useState(0);
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(expanded && routeCode(params.add) != null);
   const dirty = draftIsDirty(draft);
   const release = usePreventRemove(dirty, ({ repeat }) => setLeaving(() => repeat));
 
@@ -89,6 +89,17 @@ export default function DeckEditor() {
     if (row) editSavedDeck(row);
     else startNewDeck();
   }, [id, user]);
+
+  // `add` names a pack (a progression's result, Add new cards): the editor opens on Add cards, on that pack where the pool is its own screen. Once, also when the screen is shown again.
+  const addPack = routeCode(params.add);
+  const addOpened = useRef(false);
+  useEffect(() => {
+    if (!addPack || addOpened.current || !id || getDeckDraft().id !== id) return;
+    addOpened.current = true;
+    setDraftTarget("deck");
+    // Expanded, the pool is beside the deck already (`adding` starts on).
+    if (!expanded) router.push({ pathname: "/pool", params: { adding: "1", pack: addPack } });
+  }, [addPack, id, expanded, router]);
 
   // The draft's faces, its cards of each pile and which + and move marks are refused, shared with the deck's card list beside the pool.
   const { codeKey, faces, lookup, editorCards, sideCards, refused, moveRefused } = useDraftCards();

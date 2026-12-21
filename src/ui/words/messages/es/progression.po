@@ -493,3 +493,8 @@ msgstr "Cámbialo si ya has jugado algunas de estas misiones."
 #. js-lingui-explicit-id
 msgid "progDeckNext"
 msgstr "Después eliges tu mazo: uno de los cuatro mazos del Core Set o el tuyo."
+
+#. values: deck: string
+#. js-lingui-explicit-id
+msgid "progOutcomeAddCards"
+msgstr "Añadir cartas nuevas a {deck}"

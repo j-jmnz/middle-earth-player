@@ -13,7 +13,8 @@ export type NewCards = { names: readonly string[]; more: number };
 /** How many cards are named in the outcome before "and N more". */
 export const NAMED_CARDS = 3;
 
-export type OutcomeStep = { name: string; cards: NewCards };
+/** The step that comes next: its name, its new cards and the pack the pool opens on to add them (null for a step with no player cards). */
+export type OutcomeStep = { name: string; cards: NewCards; pack: string | null };
 
 export type ProgressionOutcome = {
   /** The win counts: its quest is won for the progression. The name of the step the quest is printed in. */
@@ -61,7 +62,7 @@ export function progressionOutcome(input: OutcomeInput): ProgressionOutcome {
   return {
     counted: counts && printedIn ? { stepName: printedIn.name } : null,
     next: counts && after.currentQuest !== null ? { scenarioId: after.currentQuest } : null,
-    stepDone: finished && printedIn ? { stepName: printedIn.name, following: following ? { name: following.name, cards: input.newCards(following.packs) } : null } : null,
+    stepDone: finished && printedIn ? { stepName: printedIn.name, following: following ? { name: following.name, cards: input.newCards(following.packs), pack: following.packs[0] ?? null } : null } : null,
     campaign: counts && input.campaignOpen,
     easyCounts: result === "lost" && difficulty === "Normal",
   };

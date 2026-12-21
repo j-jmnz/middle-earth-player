@@ -493,3 +493,8 @@ msgstr "Ändere ihn, wenn du einige dieser Abenteuer schon gespielt hast."
 #. js-lingui-explicit-id
 msgid "progDeckNext"
 msgstr "Dein Deck wählst du als Nächstes: eines der vier Decks des Grundspiels oder dein eigenes."
+
+#. values: deck: string
+#. js-lingui-explicit-id
+msgid "progOutcomeAddCards"
+msgstr "Neue Karten zu {deck} hinzufügen"

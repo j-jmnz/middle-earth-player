@@ -494,3 +494,8 @@ msgstr "Change it if you played some of these quests."
 #. js-lingui-explicit-id
 msgid "progDeckNext"
 msgstr "You choose your deck next: one of the four Core Set decks, or your own."
+
+#. values: deck: string
+#. js-lingui-explicit-id
+msgid "progOutcomeAddCards"
+msgstr "Add new cards to {deck}"

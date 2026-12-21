@@ -30,7 +30,7 @@ If you cannot win a quest, play it on Easy. After a loss on Normal, the result s
 
 A progression has its own deck list. A deck of that list can use only the cards from the packs of the steps you have reached. The deck editor and the card pool show only those cards. A card from a later pack stays in a deck that has it, marked **Later pack**, and the deck editor offers **Remove them**. The briefing does not let you play a deck with such a card, and it shows **Edit deck** so you can fix it.
 
-When you win the last quest of a step, the next step opens, and its new cards join your pool.
+When you win the last quest of a step, the next step opens, and its new cards join your pool. The result screen then shows **Add new cards to** with the name of your deck. Tap it to open the deck on the new cards, and go back to play the next quest.
 
 ## Undo, delete and rename
 

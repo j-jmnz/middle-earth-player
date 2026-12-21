@@ -6,7 +6,7 @@
 // with when it was played, its Share button and the feats its run earned. A game dealt for a progression (its loadout's tag) says whether the win counts and what comes next
 // (progression/outcome-panel.tsx): its Done is the next quest of the progression, or the Release order screen, and Play again keeps the progression.
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useEffectEvent, useMemo, useRef } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
 
 import { gameReport } from "../../../../campaign/report";
@@ -29,7 +29,8 @@ import { useProgressionOutcome, type GameOfProgression } from "../../../progress
 import { useDatabases } from "../../../data/databases";
 import { featsOfRun, heroOfWorld } from "../../../data/feat-store";
 import { readRun } from "../../../data/run-store";
-import { deckFaces } from "../../../deck/store";
+import { editSavedDeck } from "../../../deck/draft";
+import { deckFaces, readDeck, type SavedDeck } from "../../../deck/store";
 import { keptReport, playedLine } from "../../../history/kept-report";
 import { goBack } from "../../../nav/go-back";
 import { routeCode } from "../../../nav/route-code";
@@ -77,7 +78,15 @@ export default function StandaloneOutcome() {
     const run = ended && session?.ok ? unsettledRunOf(user, session) : null;
     return run ? judgedRun(run) : null;
   }, [ended, session, user]);
-  const progressed = useProgressionOutcome(progressionGame, pendingJudged);
+  const live = useProgressionOutcome(progressionGame, pendingJudged);
+  // Add new cards leaves for the deck editor, which writes the run: the outcome read before that stays on screen for the way back.
+  const [latched, setLatched] = useState<typeof live>(null);
+  const progressed = latched ?? live;
+  // The decks the game was played with that the device still holds: each can take the next step's new cards.
+  const seatDecks = useMemo(() => {
+    const ids = [...new Set((finished?.loadout?.seats ?? []).flatMap((seat) => (seat.deckId ? [seat.deckId] : [])))];
+    return tag ? ids.flatMap((id) => readDeck(user, id) ?? []) : [];
+  }, [finished, tag, user]);
   // The progression the game was dealt for, while the device holds it: a deleted one leaves an ordinary standalone game (no Release order to go to, no tag to keep).
   const tagId = tag ? tag.id : null;
   const scenarioOfGame = finished ? finished.scenarioId : "";
@@ -155,6 +164,16 @@ export default function StandaloneOutcome() {
     router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, held, next.scenarioId, finished.id) });
   };
 
+  // A win that finished a step: the next step's new cards go into a deck of the game. The editor opens on Add cards, on that step's pack, and comes back here.
+  const newPack = held && progressed?.outcome.stepDone?.following && progressed.outcome.stepDone.following.cards.names.length > 0 ? progressed.outcome.stepDone.following.pack : null;
+  const addCards = (deck: SavedDeck) => {
+    if (!newPack) return;
+    setLatched(progressed);
+    settle();
+    editSavedDeck(deck);
+    router.push({ pathname: "/deck/[id]", params: { id: deck.id, add: newPack } });
+  };
+
   const titleBlock = (
     <>
       <OutcomeTitle won={won} scenario={scenarioName(finished.scenarioId)} testID="outcome-title" />
@@ -194,8 +213,9 @@ export default function StandaloneOutcome() {
     <>
       {next ? <PrimaryButton label={w.progPlay({ quest: scenarioName(next.scenarioId) })} testID="outcome-next" onPress={playNext} /> : <PrimaryButton label={w.doneButton} testID="outcome-done" onPress={done} />}
       {next ? (
-        <View className="mt-1 items-center">
-          <TextButton label={w.progReleaseOrder} testID="outcome-release" tone="accent" onPress={done} />
+        <View className={short ? "mt-1 flex-row flex-wrap items-center justify-center gap-x-4" : "mt-1 items-center"}>
+          {newPack ? seatDecks.map((deck) => <TextButton key={deck.id} label={w.progOutcomeAddCards({ deck: deck.name })} testID={`outcome-add-cards-${deck.id}`} tone="accent" onPress={() => addCards(deck)} />) : null}
+          <TextButton label={w.progReleaseOrder} testID="outcome-release" tone={newPack && seatDecks.length > 0 ? "muted" : "accent"} onPress={done} />
         </View>
       ) : null}
       {short ? (
