@@ -43,10 +43,14 @@ import { moveEncounter, pushPicked } from "../families/encounter/moves.ts";
 import { isGollum } from "../families/gollum/index.ts";
 import { guardianSeat } from "../families/guardian/seats.ts";
 
+import { ringLordSeat } from "../families/alep-standalone/mirror/ring.ts";
+
 export type VerbFocus = { seat: number; sourceId: string | null };
 
 // "otherPlayer" is the next seat in the game after the actor; with no other player it is the actor.
-export function seatFor(state: ScenarioState, who: "actor" | "firstPlayer" | "otherPlayer" | "guardian" | undefined, actor: number): number {
+export function seatFor(state: ScenarioState, who: "actor" | "firstPlayer" | "otherPlayer" | "guardian" | "ringLord" | undefined, actor: number): number {
+  // Shared engine: "the Ring-lord player" of The Mirror of Galadriel (alep-standalone/mirror/ring.ts).
+  if (who === "ringLord") return ringLordSeat(state) ?? actor;
   if (who === "otherPlayer") return otherSeat(state, actor) ?? actor;
   // "guardian": the player guarding Gollum (sotm.guarding-gollum), the actor when nobody does.
   if (who === "guardian") return guardianSeat(state) ?? actor;

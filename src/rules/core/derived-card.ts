@@ -47,7 +47,7 @@ export function isShipObjectiveCode(code: string): boolean {
 
 // The card's own code for the code of a derived card (a fallen hero, a Ship enemy taken as a Ship-objective or an enemy that holds turncoat), or the code itself.
 export function fallenBase(code: string): string {
-  return code.replace(/~(ship|enemy|turncoat)$/, "");
+  return code.replace(/~(ship|enemy|turncoat|turned)$/, "");
 }
 
 function shipObjectiveOf(enemy: PrintedCard): PrintedCard {
@@ -93,12 +93,32 @@ function fallenOf(hero: PrintedCard): PrintedCard {
   return made;
 }
 
+// A printed character that gained turncoat (The Mirror of Galadriel, alep.turncoat-characters) keeps its card with the code `<code>~turned`: it loses its card type and gains the enemy type, with Threat equal to its printed Willpower and an engagement cost of 0, its Attack, Defense, hit points and Traits kept and
+// its text box blank. It engages its former controller and is that player's card again, in the owner's discard pile, when it leaves play (zones.ts moveCard).
+export const TURNED_SUFFIX = "~turned";
+const TURNED = new WeakMap<PrintedCard, PrintedCard>();
+
+export function isTurnedCode(code: string): boolean {
+  return code.endsWith(TURNED_SUFFIX);
+}
+
+function turnedOf(character: PrintedCard): PrintedCard {
+  let made = TURNED.get(character);
+  if (!made) {
+    made = definePrinted({ code: character.code + TURNED_SUFFIX, name: character.name, type: "enemy", traits: character.traits, threat: character.willpower ?? 0, engagementCost: 0, attack: character.attack, defense: character.defense, health: character.health, isUnique: character.isUnique });
+    TURNED.set(character, made);
+  }
+  return made;
+}
+
 /** The card a derived code names, made from the card table's base card, or undefined when the code is not a derived one the table can make. */
 export function derivedPrinted(cards: ReadonlyMap<string, PrintedCard>, code: string): PrintedCard | undefined {
   const dead = isReanimatedCode(code) ? cards.get(reanimatedBase(code)) : undefined;
   if (dead) return reanimatedOf(dead);
   const enemy = code.endsWith(SHIP_SUFFIX) ? cards.get(fallenBase(code)) : undefined;
   if (enemy) return shipObjectiveOf(enemy);
+  const turned = isTurnedCode(code) ? cards.get(fallenBase(code)) : undefined;
+  if (turned) return turnedOf(turned);
   const hero = code.endsWith(FALLEN_SUFFIX) ? cards.get(fallenBase(code)) : undefined;
   return hero ? fallenOf(hero) : undefined;
 }

@@ -5,7 +5,7 @@ import { derivedPrinted } from "./derived-card.ts";
 import { mirrorFace } from "../families/alep-standalone/mirror/faces.ts";
 import { isTurncoatCode, turncoatOf } from "./turncoat-card.ts";
 
-export { DEAD_SUFFIX, FALLEN_SUFFIX, SHIP_SUFFIX, fallenBase, isReanimatedCode, isShipObjectiveCode, reanimatedBase, shipObjectiveCode } from "./derived-card.ts";
+export { DEAD_SUFFIX, FALLEN_SUFFIX, isTurnedCode, SHIP_SUFFIX, fallenBase, isReanimatedCode, isShipObjectiveCode, reanimatedBase, shipObjectiveCode } from "./derived-card.ts";
 
 // The part of a data/cards record the engine reads. A catalog row maps onto it (src/campaign/cards.ts).
 export type PrintedSource = Pick<

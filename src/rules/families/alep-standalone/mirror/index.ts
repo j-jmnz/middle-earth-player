@@ -7,6 +7,7 @@ import { updateCard } from "../../../core/state.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { moveCard } from "../../../core/zones.ts";
 import { retreat } from "./active.ts";
+import { attachRingToSauron, triggerGiveMeTheRing, turnCharacter } from "./ring.ts";
 import type { Focus } from "../../index.ts";
 import { printedOf } from "../../../core/printed.ts";
 import { waveOf } from "./faces.ts";
@@ -14,7 +15,7 @@ import { chooseModules, removeUnchosen, resolveChosen } from "./setup.ts";
 import { buildVillainDeck, buildWaveDeck, engageWaveCard, offerWaveEngage, revealFromWaveDeck, revealWaveObjective, setCurrentWave, shuffleWaveIntoEncounter } from "./waves.ts";
 
 /** The verbs of this folder, listed in the family manifest. */
-export const MIRROR_RUNS = ["ChooseModuleObjectives", "RemoveUnchosenObjectives", "ResolveChosenObjectives", "BuildWaveDeck", "RevealWaveObjective", "SetCurrentWave", "ShuffleWaveIntoEncounter", "RevealFromWaveDeck", "OfferWaveEngage", "EngageWaveCard", "FlipIntoStaging", "Retreat", "BuildVillainDeck"] as const;
+export const MIRROR_RUNS = ["ChooseModuleObjectives", "RemoveUnchosenObjectives", "ResolveChosenObjectives", "BuildWaveDeck", "RevealWaveObjective", "SetCurrentWave", "ShuffleWaveIntoEncounter", "RevealFromWaveDeck", "OfferWaveEngage", "EngageWaveCard", "FlipIntoStaging", "Retreat", "BuildVillainDeck", "TurnCharacter", "AttachRingToSauron", "TriggerGiveMeTheRing"] as const;
 
 /** Runs a verb of The Mirror of Galadriel, or returns null when the instruction is not one of them. */
 export function runMirror(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
@@ -45,6 +46,12 @@ export function runMirror(state: ScenarioState, instruction: Instruction, focus:
       return focus.sourceId && state.cards[focus.sourceId] ? updateCard(moveCard(state, focus.sourceId, { zone: "staging" }), focus.sourceId, { face: "B", controller: null }) : state;
     case "Retreat":
       return retreat(state, instruction, focus, ctx, steps);
+    case "TurnCharacter":
+      return turnCharacter(state, instruction, focus, ctx, steps);
+    case "AttachRingToSauron":
+      return attachRingToSauron(state);
+    case "TriggerGiveMeTheRing":
+      return triggerGiveMeTheRing(state, focus, ctx, steps);
     default:
       return null;
   }

@@ -34,8 +34,16 @@ export const MIRROR_VERBS = [
   z.strictObject({ verb: z.literal("RevealFromWaveDeck"), ...when }),
   z.strictObject({ verb: z.literal("OfferWaveEngage"), id: z.string().min(1), ...when }),
   z.strictObject({ verb: z.literal("EngageWaveCard"), id: z.string().min(1), ...when }),
+  // "The Ring-lord gains turncoat until the end of the game" (505043:B:2) and "That character gains turncoat until the end of the game" (505058:A:2): the printed character (the Ring-lord hero, or the last picked character) turns into an enemy with Threat equal to its printed Willpower
+  // and engages its former controller (alep.the-mirror-of-galadriel-turncoat, alep.turncoat-characters); its tokens go and its attachments pass to the encounter deck. It stays an enemy until it leaves play, then it is its owner's card in the owner's discard pile (alep.faq-505018). A card has one instance of turncoat only.
+  z.strictObject({ verb: z.literal("TurnCharacter"), target: z.enum(["picked", "ringLord"]), ...when }),
+  // "Attach The One Ring to Sauron, Claimed side faceup" (505043:B:2): The One Ring, wherever it is attached, goes onto Sauron and shows its Corrupted side (B).
+  z.strictObject({ verb: z.literal("AttachRingToSauron"), ...when }),
+  // "Trigger Give Me the Ring on The Dark Lord Beckons" (505057:A:2): the effect of the Villain objective that answers the trigger `giveMeTheRing`, which nothing else fires, runs in a frame of its own.
+  z.strictObject({ verb: z.literal("TriggerGiveMeTheRing"), ...when }),
 ] as const;
 
-export const MIRROR_TRIGGERS = [] as const;
+// `giveMeTheRing`: the line "Give Me the Ring (trigger only when instructed)" of The Dark Lord Beckons (505043:B:2); the verb TriggerGiveMeTheRing runs it.
+export const MIRROR_TRIGGERS = ["giveMeTheRing"] as const;
 
 export const MIRROR_FLAGS = [] as const;

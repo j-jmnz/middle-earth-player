@@ -8,8 +8,9 @@ import type { ReduceContext } from "../../../interpret/interpret.ts";
 
 /** False takes the card out of the pick; a pick that names none of the filters is left to the core. */
 export function mirrorPick(state: ScenarioState, id: string, spec: PickSpec, ctx: ReduceContext): boolean {
-  if (spec.printedMaxWillpower == null && spec.deserter == null) return true;
+  if (spec.zeroAttackOrDefense == null && spec.printedMaxWillpower == null && spec.deserter == null) return true;
   const printed = printedOf(ctx.cards, state.cards[id]?.code ?? "");
+  if (spec.zeroAttackOrDefense === true && printed.attack !== 0 && printed.defense !== 0) return false;
   if (spec.printedMaxWillpower != null && (printed.willpower ?? Infinity) > spec.printedMaxWillpower) return false;
   return spec.deserter !== true || flagged(state, id, "blanksTraits");
 }

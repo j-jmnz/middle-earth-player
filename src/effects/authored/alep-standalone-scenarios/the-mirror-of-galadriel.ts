@@ -1,4 +1,6 @@
 import type { Effect, Instruction } from "../../../catalog/boundary.ts";
+import { LOCATION_RECORDS } from "./the-mirror-of-galadriel-locations.ts";
+import { RING_RECORDS } from "./the-mirror-of-galadriel-ring.ts";
 import { GONDOR_RECORDS } from "./the-mirror-of-galadriel-gondor.ts";
 import { COMMANDER_RECORDS } from "./the-mirror-of-galadriel-commanders.ts";
 import { TITLE_RECORDS } from "./the-mirror-of-galadriel-titles.ts";
@@ -74,6 +76,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   ...WAVE_RECORDS,
   ...COMMANDER_RECORDS,
   ...GONDOR_RECORDS,
+  ...RING_RECORDS,
+  ...LOCATION_RECORDS,
 ];
 
 export const AUTHORED_REPLACES: readonly string[] = [];

@@ -76,7 +76,8 @@ export function modifiedStat(
       if (gainBarred && fromPlayerCard(state, modifier, cards)) continue;
     }
     if (modifier.set) set = modifier.amount;
-    else total += modifier.amount;
+    // Shared engine: "cannot gain more than 5 Attack from a single card effect" against the enemy of The Mirror of Galadriel that holds the flag (505044:B:2).
+    else total += stat === "attack" && modifier.amount > 5 && against != null && flagged(state, against, "attackGainCap5") ? 5 : modifier.amount;
     if (!modifier.set && modifier.amount > 0) floor += modifier.amount;
   }
   // Effects that count the damage on the card or the Willpower of its host (146023:A:1, 146022:A:3, 146014:A:2), recalculated as they change (faq.lasting-effects).

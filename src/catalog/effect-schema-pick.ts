@@ -5,7 +5,7 @@ import { z } from "zod";
 import { alepPickFields } from "./pick/alep-fields.ts";
 
 // "guardian": the player guarding Gollum (Return to Mirkwood, sotm.guarding-gollum; src/rules/families/guardian/). Resolved by `seatFor` (src/rules/interpret/verbs.ts) and by a Choose (src/rules/windows/choices.ts).
-export const whoSchema = z.enum(["actor", "firstPlayer", "guardian"]);
+export const whoSchema = z.enum(["actor", "firstPlayer", "guardian", "ringLord"]);
 
 export const sphereSchema = z.enum(["leadership", "tactics", "spirit", "lore", "neutral", "fellowship", "baggins"]);
 
@@ -463,6 +463,8 @@ export const pickSchema = z.strictObject({
   // a character that is a deserter (`deserter`: it lost its Traits to Sauron, the flag `blanksTraits`).
   printedTrait: z.string().min(1).optional(),
   printedMaxWillpower: z.number().int().min(0).optional(),
+  // A card whose printed Attack or printed Defense is 0 ("an ally with 0 Attack or 0 Defense", 505047:A:1).
+  zeroAttackOrDefense: z.literal(true).optional(),
   deserter: z.literal(true).optional(),
   // A character whose printed Attack is at least this, whatever modifies it now ("each character with 2 or more printed Attack", 500029:A:1). Read by the alep-standalone family.
   printedAttack: z.number().int().min(0).optional(),

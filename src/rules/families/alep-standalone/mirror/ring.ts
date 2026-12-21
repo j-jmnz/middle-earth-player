@@ -1,0 +1,58 @@
+// Rules: alep.faq-the-mirror-of-galadriel-the-one-ring (data/rules/entries.json); ledger lines 505044:A:2, 505009:A:2.
+// The Ring-lord of The Mirror of Galadriel: the hero The One Ring is attached to (it holds the flag `ringLord`, set by the Ring's own record), and its controller is the Ring-lord player.
+import type { InstructionOf } from "../../../../catalog/boundary.ts";
+import { effectCause } from "../../../core/cause.ts";
+import type { EngineStep } from "../../../core/intents.ts";
+import { TURNED_SUFFIX } from "../../../core/derived-card.ts";
+import { eliminateEmpties } from "../../../core/eliminate.ts";
+import { isCharacterType, isTurnedCode, printedOf } from "../../../core/printed.ts";
+import type { ScenarioState } from "../../../core/state.ts";
+import { flagged, inPlay, updateCard } from "../../../core/state.ts";
+import { attachTo } from "../../../core/zones.ts";
+import { pushEffectFrame } from "../../../interpret/effect-frames.ts";
+import type { ReduceContext } from "../../../interpret/interpret.ts";
+import { engageWith } from "../../../quest/quest.ts";
+import type { Focus } from "../../index.ts";
+import { lastPickedCard } from "../../play/refs.ts";
+
+/** The seat of the Ring-lord player, or null: the Ring is on no hero (it lies with Sauron, or is not in play). */
+export function ringLordSeat(state: ScenarioState): number | null {
+  for (const id of Object.keys(state.cards)) {
+    const card = state.cards[id];
+    if (card && card.controller != null && flagged(state, id, "ringLord")) return card.controller;
+  }
+  return null;
+}
+
+const RING = "505044";
+const SAURON = "505057";
+const DARK_LORD = "505043";
+
+/** TurnCharacter: the character (the Ring-lord hero, or the last picked one) becomes an enemy engaged with its former controller; nothing happens to a card that is not a character in a player's control or already has turncoat (alep.turncoat-faq-2). */
+export function turnCharacter(state: ScenarioState, instruction: InstructionOf<"TurnCharacter">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  const id = instruction.target === "ringLord" ? Object.keys(state.cards).find((candidate) => flagged(state, candidate, "ringLord")) : lastPickedCard(state);
+  const card = id ? state.cards[id] : undefined;
+  if (!id || !card || card.controller == null || isTurnedCode(card.code) || !isCharacterType(printedOf(ctx.cards, card.code)) || state.seats[card.controller]?.eliminated) return state;
+  const seat = card.controller;
+  // The attached cards pass to the encounter deck with it; the tokens are discarded.
+  const cleared = updateCard(state, id, { code: card.code + TURNED_SUFFIX, owner: card.owner ?? seat, damage: 0, progress: 0, resources: 0, exhausted: false, committed: false });
+  const released = card.attachments.reduce((next, attached) => (next.cards[attached] ? updateCard(next, attached, { controller: null }) : next), cleared);
+  const engaged = engageWith(released, seat, id, steps);
+  // A player left with no hero is eliminated (rr.player-elimination).
+  return eliminateEmpties(engaged, steps);
+}
+
+/** AttachRingToSauron: The One Ring goes onto Sauron, Corrupted side up. */
+export function attachRingToSauron(state: ScenarioState): ScenarioState {
+  const ring = Object.values(state.cards).find((card) => card.code === RING && card.zone === "attached");
+  const sauron = Object.values(state.cards).find((card) => card.code === SAURON && inPlay(card.zone));
+  return ring && sauron ? updateCard(attachTo(state, ring.id, sauron.id), ring.id, { face: "B", controller: null }) : state;
+}
+
+/** TriggerGiveMeTheRing: the Villain objective's `giveMeTheRing` effect resolves in a frame of its own. */
+export function triggerGiveMeTheRing(state: ScenarioState, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  const card = Object.values(state.cards).find((candidate) => candidate.code === DARK_LORD);
+  const effect = card ? ctx.effects.find((candidate) => candidate.cardCode === DARK_LORD && candidate.trigger === "giveMeTheRing") : undefined;
+  if (!card || !effect) return state;
+  return pushEffectFrame(state, { frame: "forced", sourceId: card.id, actor: focus.seat, peril: false, effectId: effect.id, instructions: effect.instructions, causes: effect.instructions.map(() => effectCause(effect)), cancel: null, blockCancel: null }, steps);
+}
