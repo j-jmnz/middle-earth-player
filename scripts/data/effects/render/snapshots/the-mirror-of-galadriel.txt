@@ -1381,17 +1381,16 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 506079:A:1 (front): Travel: Exhaust all ready attachments you control. If you exhausted at least 3 attachments, you may search your deck for an Item attachment and add it to your hand. If it has the Pipe trait, put it into play instead. Shuffle your deck if searched.
   506079:travel:1: Travel
     note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when no option can be taken
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the effect's X grows by the number of ready attachment (you control)
+    - exhaust each ready attachment (you control)
     - the acting player chooses one of:
-      * option "search" (only if the number of ready attachment (you control) is at least 3):
-        - exhaust each ready attachment (you control)
+      * option "search" (only if X is at least 3 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed)):
         - choose Item card (you control) in the deck, of card type attachment
         - then, if not (the picked card is a Pipe card (you control)) (checked when this step runs, after the steps above; not tied to whether they did anything): move the picked card to hand
         - then, if the picked card is a Pipe card (you control) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card is put into play from wherever it is out of play (hand, discard pile, deck): it is not played, so no cost is paid and no play restriction applies, and a unique card with a copy in play stays where it is; a hero goes among its controller's heroes, any other card into the play area, ready, under the acting player's control
         - shuffle the acting player's deck
-      * option "decline" (only if the number of ready attachment (you control) is at least 3):
-        - exhaust each ready attachment (you control)
-      * option "fewer" (only if the number of ready attachment (you control) is at most 2):
-        - exhaust each ready attachment (you control)
+      * option "decline" (only if X is at least 3 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed)):
 
 506079:A:2 (shadow): Shadow: Either deal 1 damage to the defending character or retreat 2 (if you do not have an active location, do both instead).
   506079:shadow:1: Shadow
@@ -1666,4 +1665,4 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
     - the acting player searches the encounter deck (not its discard pile) for a enemy, reveals it and adds it to the staging area [also {"highestAttack":true}]
     - shuffle the encounter deck
 
-(rendered pieces: 1137 by template, 168 as JSON)
+(rendered pieces: 1131 by template, 168 as JSON)

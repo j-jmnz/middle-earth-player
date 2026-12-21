@@ -40,7 +40,7 @@ import { valeWords } from "./scenarios/against-the-shadow/vale.ts";
 import { heatVerbWords } from "./scenarios/haradrim/heat.ts";
 import { orcsVerbWords } from "./scenarios/haradrim/orcs-table.ts";
 import { eorlWords } from "./eorl.ts";
-import { mirrorWords } from "./mirror.ts";
+import { mirrorWords } from "./alep/mirror.ts";
 import { heathWords } from "./scenarios/heath.ts";
 import type { ChoiceNames } from "./choice.ts";
 import { FLAG_PHRASES } from "./table-flags.ts";

@@ -3,7 +3,7 @@ import type { Ask } from "../asks.ts";
 // The choice words of The Mirror of Galadriel (alep-standalone-scenarios part 5), one entry for each Pick and Choose of its records: `<record id> @<instruction path> <verb | option id>` (src/play/words/asks.ts; docs/design-system-table.md, Choice tray).
 // `pnpm test scenario the-mirror-of-galadriel --words` fails on a Pick or Choose with neither an entry nor words of its own, and `WORDS_DUMP=the-mirror-of-galadriel` prints each sentence.
 // Not here, by design: the module choice at Setup (the Scenario, Villain, Wave 1 and Wave 2 objectives) is a choice among the objective cards themselves, so each row is a card and its title; the options the engine builds while a game runs
-// (`double<N>` of The One Ring, `discard` and `retreat` of an attachment, `engage` and `stay` of a wave card, the heroes that pay for a card from a deck top) are worded by the families' sentences and `src/play/words/mirror.ts`.
+// (`double<N>` of The One Ring, `discard` and `retreat` of an attachment, `engage` and `stay` of a wave card, the heroes that pay for a card from a deck top) are worded by the families' sentences and `src/play/words/alep/mirror.ts`.
 export const ASKS: Readonly<Record<string, Ask>> = {
   // The One Ring's first bearer: the first player chooses (505020:A:1, 506069:A:1); with no hero of the kind, any hero.
   "505020:setup:1 @0 Pick": { owned: true, note: "{card}: as first player, choose a Gondor hero to bear The One Ring, Tempting side up.", verb: "Bear" },

@@ -1,5 +1,5 @@
 // Rules: alep.the-mirror-of-galadriel-earning-a-boon (data/rules/entries.json). What a branch of a Choose does in The Mirror of Galadriel's records (src/catalog/families/alep-standalone/mirror.ts): the earn and search branches.
-import type { Instruction } from "../../catalog/boundary.ts";
+import type { Instruction } from "../../../catalog/boundary.ts";
 
 /** A search of the Mirror's travel locations, "your deck", "your deck or collection": where it looks. */
 const sources = (instruction: Extract<Instruction, { verb: "SearchForAlly" }>): string => [instruction.deck ? "your deck" : null, instruction.collection ? "your collection" : null, instruction.boons ? "unearned boons" : null].filter((one) => one != null).join(" or ");

@@ -285,7 +285,7 @@ Code: `src/screens/table/top-bar.tsx`, `src/play/chrome/top-bar-layout.ts`.
 
 ### The Mirror of Galadriel's table pieces
 
-`docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md` (Table); code `readouts/standalone-scenarios/mirror.ts`, `mirror-words.ts`, `cards/alep/mirror-mark.ts`, `words/mirror.ts`; test `scenarios/the-mirror-of-galadriel-table.test.ts`
+`docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md` (Table); code `readouts/standalone-scenarios/mirror.ts`, `mirror-words.ts`, `cards/alep/mirror-mark.ts`, `words/alep/mirror.ts`; test `scenarios/the-mirror-of-galadriel-table.test.ts`
 
 - **The dials** (`mirror-waves`, `mirror-boons`, `mirror-ring`, in that order). "Waves" counts the cards of the wave deck Siege of Middle-earth reveals from; its panel lists the Wave 1, Wave 2 and Villain decks with the current one marked, and it warns when the current deck is empty. "Boons" reads B, the size of each player's Mirror log, with each log in its panel; it shows once a log holds a boon. "Ring" says "Tempt" or "Claim" for the side of The One Ring and its panel names the bearer, the Ring-lord player and the Villain with the Commanders in play. None of them is a goal dial.
 - **The pills** (`mirrorMark`) stand at the card's left edge (`startAt`): "Ring-lord" on the hero that bears The One Ring, "Deserter" on a character whose Traits Sauron's text blanks and "Turncoat" on a character that fights for the Enemy.
