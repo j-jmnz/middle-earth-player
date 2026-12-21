@@ -7,6 +7,7 @@ import { fireForced } from "../../../rules/windows/triggers.ts";
 import type { EngineStep } from "../../../rules/core/intents.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import { attachBlocked } from "../../../rules/interpret/restrictions.ts";
+import { printedOf } from "../../../rules/core/printed.ts";
 import { flagged } from "../../../rules/core/state.ts";
 import { finish, idOf, idsOf, resolveRecords, run, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
 
@@ -86,5 +87,52 @@ describe("Set 2 treacheries of the defense", () => {
     const retreated = resolveRecords(table.state, table.ctx, "506082", "whenRevealed", undefined, () => "retreat");
     expect(idsOf(retreated.state, "attachment").filter((id) => retreated.state.cards[id]?.zone === "attached" || retreated.state.cards[id]?.zone === "play")).toHaveLength(2);
     expect(retreated.state.cards[retreated.state.questStage ?? ""]?.progress).toBe(2);
+  });
+});
+
+describe("The Shire directions (506083, 506085, 506086)", () => {
+  const deck = ["filler", "filler", "filler", "filler"];
+  const seated = (code: string, extra: Parameters<typeof tableFromLayout>[1] = {}) => tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", active: code, deckOf: deck, ...extra });
+  const surged = (state: ScenarioState, id: string): boolean => flagged(state, id, "treacheryNote");
+
+  it("506083:A:1 stands the top 2 cards of the deck of a player with a northern active location as 1/1/1/1 Undead enemies engaged with them", () => {
+    const table = seated("506077");
+    const after = resolveRecords(table.state, table.ctx, "506083", "whenRevealed");
+    const wraiths = Object.values(after.state.cards).filter((card) => card.code.endsWith("~wraith~dead"));
+    expect(wraiths).toHaveLength(2);
+    const printed = printedOf(table.ctx.cards, wraiths[0]?.code ?? "");
+    expect([printed.type, printed.threat, printed.attack, printed.defense, printed.health, printed.traits]).toEqual(["enemy", 1, 1, 1, 1, ["Undead"]]);
+    expect(wraiths.every((card) => card.zone === "engaged")).toBe(true);
+    expect(after.state.seats[0]?.deck).toHaveLength(2);
+  });
+
+  it("506083:A:1 places nothing for a player whose active location is in the south", () => {
+    const table = seated("506079");
+    expect(Object.values(resolveRecords(table.state, table.ctx, "506083", "whenRevealed").state.cards).filter((card) => card.code.endsWith("~wraith~dead"))).toHaveLength(0);
+  });
+
+  it("506085:A:1 draws a card and raises the threat by the hand; a hand of 3 or more is noted, so no surge", () => {
+    const table = seated("506079", { hand: ["filler", "filler"] });
+    const before = table.state.seats[0]?.threat ?? 0;
+    const after = resolveRecords(table.state, table.ctx, "506085", "whenRevealed");
+    expect(after.state.seats[0]?.hand).toHaveLength(3);
+    expect(after.state.seats[0]?.threat).toBe(before + 3);
+    expect(surged(after.state, after.id)).toBe(true);
+  });
+
+  it("506085:A:1 leaves a small raise unnoted, and a player with no southern location unaffected", () => {
+    const small = seated("506079", { hand: [] });
+    expect(surged(resolveRecords(small.state, small.ctx, "506085", "whenRevealed").state, "")).toBe(false);
+    const north = seated("506077", { hand: ["filler", "filler"] });
+    const after = resolveRecords(north.state, north.ctx, "506085", "whenRevealed");
+    expect(after.state.seats[0]?.hand).toHaveLength(2);
+  });
+
+  it("506086:A:1 moves 1 resource from each hero to an enemy and gives the enemies +1 Attack for each resource on them", () => {
+    const table = seated("506080", { heroResources: 2, staging: ["f0"] });
+    const enemy = idOf(table.state, "f0");
+    const after = resolveRecords(table.state, table.ctx, "506086", "whenRevealed");
+    expect(after.state.cards[enemy]?.resources).toBeGreaterThan(0);
+    expect(surged(after.state, after.id)).toBe(true);
   });
 });

@@ -4,7 +4,7 @@ import type { Instruction, InstructionOf } from "../../../../catalog/boundary.ts
 
 import type { EngineStep } from "../../../core/intents.ts";
 import { engagedSeat } from "../../../core/engaged.ts";
-import { DEAD_SUFFIX, isReanimatedCode, printedOf } from "../../../core/printed.ts";
+import { DEAD_SUFFIX, WRAITH_SUFFIX, isReanimatedCode, printedOf } from "../../../core/printed.ts";
 import { updateCard, type ScenarioState } from "../../../core/state.ts";
 import { moveCard } from "../../../core/zones.ts";
 import { frameScope, refCard, resolveAmount } from "../../../interpret/amounts.ts";
@@ -33,11 +33,11 @@ function seatFor(state: ScenarioState, instruction: Verb<"Reanimate">, focus: Fo
 }
 
 /** Reanimates one card: it is renamed to its Reanimated Dead code, turned facedown and either engages `seat` (the default) or joins the staging area. A card that is already reanimated, in play, or whose seat is out of the game is left as it is. */
-export function reanimateCard(state: ScenarioState, id: string, seat: number, to: "engaged" | "staging", steps: EngineStep[]): ScenarioState {
+export function reanimateCard(state: ScenarioState, id: string, seat: number, to: "engaged" | "staging", steps: EngineStep[], weak = false): ScenarioState {
   const card = state.cards[id];
   if (!card || isReanimatedCode(card.code) || card.zone === "engaged" || card.zone === "staging" || state.seats[seat]?.eliminated) return state;
   const owner = card.owner ?? card.controller ?? seat;
-  const dead = updateCard(state, id, { code: card.code + DEAD_SUFFIX, owner, face: "down", exhausted: false, committed: false, host: null });
+  const dead = updateCard(state, id, { code: card.code + (weak ? WRAITH_SUFFIX : "") + DEAD_SUFFIX, owner, face: "down", exhausted: false, committed: false, host: null });
   if (to === "staging") return updateCard(moveCard(dead, id, stagingDest(dead, seat)), id, { controller: null });
   return engageWith(dead, seat, id, steps);
 }
@@ -85,7 +85,7 @@ export function reanimate(state: ScenarioState, instruction: Verb<"Reanimate">, 
   const found = sourcesOf(state, instruction, seat, focus, ctx);
   if (found.length === 0) return pushPicked(next, null);
   for (const id of found) {
-    next = reanimateCard(next, id, seat, instruction.to ?? "engaged", steps);
+    next = reanimateCard(next, id, seat, instruction.to ?? "engaged", steps, instruction.weak === true);
     next = pushPicked(next, next.cards[id] != null && isReanimatedCode(next.cards[id].code) ? id : null);
   }
   return next;

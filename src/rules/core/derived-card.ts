@@ -16,6 +16,9 @@ export const SHIP_SUFFIX = "~ship";
 // engine puts the printed code back when the card leaves play, for its owner's discard pile (zones.ts moveCard). Only a card with this code is affected, so no other game reads it.
 export const DEAD_SUFFIX = "~dead";
 const DEAD = new WeakMap<PrintedCard, PrintedCard>();
+// A Reanimated Dead made by The Mirror of Galadriel (Wraiths from the North, 506083:A:1) keeps its card with the code `<code>~wraith~dead` and counts as an Undead enemy with 1 Threat, 1 Attack, 1 Defense and 1 hit point.
+export const WRAITH_SUFFIX = "~wraith";
+const WRAITH = new WeakMap<PrintedCard, PrintedCard>();
 
 /** Whether the code is that of a Reanimated Dead (a card turned facedown into an Undead enemy). */
 export function isReanimatedCode(code: string): boolean {
@@ -24,7 +27,7 @@ export function isReanimatedCode(code: string): boolean {
 
 /** The printed code of a card turned into a Reanimated Dead. The table never shows it (picture-key.ts keeps the suffix, so a facedown player card is never drawn as its face or named by it). */
 export function reanimatedBase(code: string): string {
-  return isReanimatedCode(code) ? code.slice(0, -DEAD_SUFFIX.length) : code;
+  return isReanimatedCode(code) ? code.slice(0, -DEAD_SUFFIX.length).replace(WRAITH_SUFFIX, "") : code;
 }
 
 function reanimatedOf(card: PrintedCard): PrintedCard {
@@ -32,6 +35,14 @@ function reanimatedOf(card: PrintedCard): PrintedCard {
   if (!made) {
     made = definePrinted({ code: card.code + DEAD_SUFFIX, name: "Reanimated Dead", type: "enemy", traits: ["Undead"], threat: 2, engagementCost: 0, attack: 2, defense: 2, health: 2 });
     DEAD.set(card, made);
+  }
+  return made;
+}
+function wraithOf(card: PrintedCard): PrintedCard {
+  let made = WRAITH.get(card);
+  if (!made) {
+    made = definePrinted({ code: card.code + WRAITH_SUFFIX + DEAD_SUFFIX, name: "Wraith from the North", type: "enemy", traits: ["Undead"], threat: 1, engagementCost: 0, attack: 1, defense: 1, health: 1 });
+    WRAITH.set(card, made);
   }
   return made;
 }
@@ -114,7 +125,7 @@ function turnedOf(character: PrintedCard): PrintedCard {
 /** The card a derived code names, made from the card table's base card, or undefined when the code is not a derived one the table can make. */
 export function derivedPrinted(cards: ReadonlyMap<string, PrintedCard>, code: string): PrintedCard | undefined {
   const dead = isReanimatedCode(code) ? cards.get(reanimatedBase(code)) : undefined;
-  if (dead) return reanimatedOf(dead);
+  if (dead) return code.endsWith(WRAITH_SUFFIX + DEAD_SUFFIX) ? wraithOf(dead) : reanimatedOf(dead);
   const enemy = code.endsWith(SHIP_SUFFIX) ? cards.get(fallenBase(code)) : undefined;
   if (enemy) return shipObjectiveOf(enemy);
   const turned = isTurnedCode(code) ? cards.get(fallenBase(code)) : undefined;

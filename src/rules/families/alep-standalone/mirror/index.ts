@@ -91,6 +91,7 @@ export function faceOnReveal(state: ScenarioState, id: string, ctx: ReduceContex
 export function mirrorCondition(state: ScenarioState, condition: Condition, scope: Scope, ctx: ReduceContext): boolean | null {
   if (condition.kind !== "mirror") return null;
   // `subjectUnmarked`: the card the event is about holds no `fellBackUsed` mark (no copy of Fall Back! resolved for this location yet).
+  if (condition.is === "handAtLeastThree") return (state.seats[scope.actor]?.hand.length ?? 0) >= 3;
   if (condition.is === "fewAttachments") return fewAttachments(state, scope.actor, ctx);
   if (condition.is === "subjectUnmarked") return scope.subject == null || heldAmount(state, scope.subject, "fellBackUsed") === 0;
   return state.round % 2 === 1;

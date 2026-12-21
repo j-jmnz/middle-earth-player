@@ -70,5 +70,6 @@ export const MIRROR_TRIGGERS = ["giveMeTheRing", "ringAttached", "resourcesPlace
 // Flags the records hold. `staysInStaging`: the revealed treachery lies in the staging area after its When Revealed effect (505054:A:2, 505055:A:2). `shadowCap3`: the enemy is dealt no shadow card while it holds 3 (505024:B:1).
 // `retreatForOrcTime` and `retreatForHaradProgress`: held by Zaca and The Southron Champion, in play or in the victory display: an Orc card's removal of a time counter, or a Harad enemy's removal of progress from the main quest, is a Retreat instead (505025:B:2, 505027:B:1). `mustEngageWave`: the active location of the player makes them engage the enemy Siege reveals, if able (505045:A:1).
 // `mustEngageWave`, on an active location: its player engages the enemy Siege of Middle-earth makes them reveal, if able (505045:A:1).
+// `treacheryNote`, on a treachery for the rest of the phase: the effect met its own condition while it resolved (506085:A:1 a player raised their threat by 3 or more, 506086:A:1 a resource was moved), so "if none did" gains surge.
 // `easyMode`, on the table: the Easy Mode objective is attached to Siege of Middle-earth (506068:A:2).
-export const MIRROR_FLAGS = ["staysInStaging", "shadowCap3", "retreatForOrcTime", "retreatForHaradProgress", "mustEngageWave", "fellBackUsed", "easyMode"] as const;
+export const MIRROR_FLAGS = ["staysInStaging", "shadowCap3", "retreatForOrcTime", "retreatForHaradProgress", "mustEngageWave", "fellBackUsed", "easyMode", "treacheryNote"] as const;
