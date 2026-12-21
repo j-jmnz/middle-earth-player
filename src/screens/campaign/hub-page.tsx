@@ -6,7 +6,7 @@ import { FlashList, type FlashListRef, type ListRenderItem } from "@shopify/flas
 import { useState, type ComponentRef, type ReactNode, type RefObject } from "react";
 import { View, type ScrollView } from "react-native";
 
-import { capWidth } from "../../ui/size-class";
+import { PAGE_INSET, capWidth, roomWidth, sidePads } from "../../ui/size-class";
 import { useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
 import { HeroArt } from "../art/art";
@@ -142,7 +142,7 @@ export function HubPage({
  * The hub as one FlashList: the head is its header and `items` the catalog under it, so only the rows in view are mounted and a row
  * scrolled away is recycled. `renderItem` is handed `lead`, true for the first item, which sits 18 pt under the hero or the other runs
  * (none without either), as `HubPage`'s catalog does. The list keeps `ScreenScroll`'s frame: it reaches 8 pt past the page inset, and
- * outside compact its content is a centred column at the cap. `listRef` lets the screen scroll an item to the top (its search on
+ * outside compact its content is a column at the cap, placed as `ScreenScroll`'s. `listRef` lets the screen scroll an item to the top (its search on
  * focus); `fill` adds a window's height under the items, so a list a search made short still holds that item at the top. A drag
  * dismisses the keyboard.
  */
@@ -163,16 +163,17 @@ export function HubListPage<T extends { id: string; type: string }>({
   listRef?: RefObject<FlashListRef<T> | null>;
   fill?: boolean;
 }) {
-  const { size, s, width: windowWidth } = useSizeClass();
+  const { size, s, width: windowWidth, rail, large } = useSizeClass();
   const { head, art, wide } = useHubHead(headProps);
   const { hero, others, testID } = headProps;
   useFirstAward();
   // Outside compact the first frame takes the window less the page inset, plus the 8 the list reaches past it, so it opens in the column.
-  const [listWidth, setListWidth] = useState(() => (size === "compact" ? 0 : seedWidth(size, windowWidth, s, 24) + 16 * s));
+  const [listWidth, setListWidth] = useState(() => (size === "compact" ? 0 : seedWidth(size, roomWidth(windowWidth, large, s), s, PAGE_INSET) + 16 * s));
   const [listHeight, setListHeight] = useState(0);
   const cap = capWidth(size, wide ? "wide" : "readable", s);
-  // ScreenScroll's content is min(the list's width, the cap plus 16) wide and centred, padded 8 inside: the same inset here.
-  const inset = 8 * s + (cap == null || listWidth === 0 ? 0 : Math.max(0, Math.floor((listWidth - 16 * s - cap) / 2)));
+  // ScreenScroll's content is min(the list's width, the cap plus 16) wide, padded 8 inside, at the start beside a rail or sidebar
+  // and centred else: the same padding here.
+  const pads = sidePads(cap == null || listWidth === 0 ? 0 : Math.max(0, Math.floor((listWidth - 16 * s - cap) / 2)), rail);
   const first = items[0]?.id;
   const render: ListRenderItem<T> = ({ item }) => {
     const lead = item.id === first;
@@ -194,7 +195,7 @@ export function HubListPage<T extends { id: string; type: string }>({
           getItemType={(item) => item.type}
           renderItem={render}
           style={{ flex: 1 }}
-          contentContainerStyle={{ paddingHorizontal: inset, paddingBottom: 32 * s }}
+          contentContainerStyle={{ paddingLeft: 8 * s + pads.left, paddingRight: 8 * s + pads.right, paddingBottom: 32 * s }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"

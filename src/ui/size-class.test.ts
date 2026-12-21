@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { EXPANDED_MIN, MEDIUM_MIN, READABLE, WIDE, capWidth, columnsFor, gutter, isShortWindow, isTabletScreen, measuredWidth, paneWidths, showsRail, sizeClass } from "./size-class.ts";
+import { EXPANDED_MIN, LARGE_MIN, MEDIUM_MIN, READABLE, SIDEBAR, WIDE, capWidth, columnsFor, gutter, isLargeWindow, isShortWindow, isTabletScreen, measuredWidth, paneWidths, roomWidth, showsRail, sidePads, sizeClass } from "./size-class.ts";
 
 describe("size class", () => {
   it("tells a tablet by its shorter side", () => {
@@ -53,6 +53,29 @@ describe("size class", () => {
     expect(showsRail("compact")).toBe(false);
     expect(showsRail("medium")).toBe(false);
     expect(showsRail("expanded")).toBe(true);
+  });
+
+  it("calls a window large from 1200 logical points, unless it is short", () => {
+    expect(isLargeWindow(LARGE_MIN - 1, 800)).toBe(false);
+    expect(isLargeWindow(LARGE_MIN, 800)).toBe(true);
+    expect(isLargeWindow(1920, 1080)).toBe(true);
+    expect(isLargeWindow(1440, 470)).toBe(false);
+    expect(isLargeWindow(1366, 800, 1.15)).toBe(false);
+    expect(isLargeWindow(1380, 800, 1.15)).toBe(true);
+    expect(isLargeWindow(1050, 800, 0.875)).toBe(true);
+    expect(sizeClass(LARGE_MIN)).toBe("expanded");
+  });
+
+  it("takes the sidebar from the room of a large window only", () => {
+    expect(roomWidth(1440, true)).toBe(1440 - SIDEBAR);
+    expect(roomWidth(1440, true, 1.15)).toBeCloseTo(1440 - SIDEBAR * 1.15, 6);
+    expect(roomWidth(1000, false)).toBe(1000);
+  });
+
+  it("starts a column at the page inset beside a rail, and centres it else", () => {
+    expect(sidePads(77, false)).toEqual({ left: 77, right: 77 });
+    expect(sidePads(77, true)).toEqual({ left: 0, right: 154 });
+    expect(sidePads(0, true)).toEqual({ left: 0, right: 0 });
   });
 
   it("caps a column outside compact, scaled", () => {

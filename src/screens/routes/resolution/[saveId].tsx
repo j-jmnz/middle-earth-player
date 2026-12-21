@@ -108,7 +108,7 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
     return (
       <Screen testID="resolution" scene="ember">
         {back}
-        <ScreenScroll top={16} bottom={24} max="readable" keepPosition>
+        <ScreenScroll top={16} bottom={24} max="readable" align="center" keepPosition>
           <OutcomeTitle won={false} scenario={scenarioName(game.scenarioId)} testID="resolution-outcome" />
           {view.reason ? (
             <BodyText className="mt-6 text-center" testID="resolution-reason">
@@ -260,7 +260,7 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
             }
           />
         ) : (
-          <ScreenScroll top={16} bottom={24} max="readable" keepPosition>
+          <ScreenScroll top={16} bottom={24} max="readable" align="center" keepPosition>
             {titleBlock}
             {choiceBlock}
             {feats}

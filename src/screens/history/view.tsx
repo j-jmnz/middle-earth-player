@@ -366,7 +366,7 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
         />
       </View>
       {/* A pushed screen has no dock or bar under the toast: it keeps clear of the home indicator itself, and sits in the list's column. */}
-      <View style={{ paddingBottom: bottom, paddingHorizontal: list.inset }}>
+      <View style={{ paddingBottom: bottom, paddingLeft: list.pads.left, paddingRight: list.pads.right }}>
         <ToastView />
       </View>
       {shared ? <ShareSheet fields={shared} onClose={() => setShared(null)} /> : null}

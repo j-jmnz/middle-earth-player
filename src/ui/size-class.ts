@@ -11,12 +11,18 @@ export const TABLET_MIN_SIDE = 600;
 export const MEDIUM_MIN = 600;
 /** The width at which medium becomes expanded: the navigation rail, and the two-pane screens. */
 export const EXPANDED_MIN = 840;
+/** The width from which an expanded window is large: the sidebar, not the rail (not in a short window). */
+export const LARGE_MIN = 1200;
 /** A reading column: about 50 to 75 characters of body text. */
 export const READABLE = 640;
 /** A list or grid column that is not prose. */
 export const WIDE = 1040;
 /** The navigation rail's width, before the left safe inset. */
 export const RAIL = 88;
+/** The large window's sidebar width, before the left safe inset. */
+export const SIDEBAR = 200;
+/** The inset on each side of a page: the one left edge every hub and pushed screen starts at. */
+export const PAGE_INSET = 24;
 /** The group of buttons in a pinned action bar on a wide screen. */
 export const ACTION_GROUP = 420;
 /** The action bar's button group in a medium window: centred, and narrower than the 640 reading column. */
@@ -59,6 +65,24 @@ export function isShortWindow(windowHeight: number, scale = 1): boolean {
 /** Whether the tabs sit in a rail at the left rather than a dock at the foot. */
 export function showsRail(size: SizeClass): boolean {
   return size === "expanded";
+}
+
+/** Whether the window is large: 1200 logical points wide or more and not short. */
+export function isLargeWindow(windowWidth: number, windowHeight: number, scale = 1): boolean {
+  return windowWidth / scale >= LARGE_MIN && !isShortWindow(windowHeight, scale);
+}
+
+/** The room the screens have beside the sidebar: the window's width, less the sidebar in a large window. */
+export function roomWidth(windowWidth: number, large: boolean, scale = 1): number {
+  return large ? windowWidth - SIDEBAR * scale : windowWidth;
+}
+
+/**
+ * The padding on each side of a column that leaves `inset` to spare on each side when centred. Beside a rail or sidebar (`start`) the
+ * column starts at the page inset and all the spare room is after it; the column is as wide either way.
+ */
+export function sidePads(inset: number, start: boolean): { left: number; right: number } {
+  return start ? { left: 0, right: 2 * inset } : { left: inset, right: inset };
 }
 
 /** How wide a column may get: a reading column (640), a wide one (1040), or a screen's own cap in logical points (the Feats grid's 860). */

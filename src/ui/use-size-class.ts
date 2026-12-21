@@ -3,17 +3,17 @@
 import { useEffect, useState } from "react";
 import { Dimensions, useWindowDimensions, type ScaledSize } from "react-native";
 
-import { isShortWindow, isTabletScreen, showsRail, sizeClass, type SizeClass } from "./size-class.ts";
+import { isLargeWindow, isShortWindow, isTabletScreen, showsRail, sizeClass, type SizeClass } from "./size-class.ts";
 import { useUiScale } from "./ui-scale.ts";
 
-export type SizeInfo = { size: SizeClass; width: number; height: number; s: number; rail: boolean; short: boolean };
+export type SizeInfo = { size: SizeClass; width: number; height: number; s: number; rail: boolean; large: boolean; short: boolean };
 
 /** The window's size class with its width, height and scale; it changes as the window does (rotation, Split View, a fold). */
 export function useSizeClass(): SizeInfo {
   const { width, height } = useWindowDimensions();
   const s = useUiScale();
   const size = sizeClass(width, s);
-  return { size, width, height, s, rail: showsRail(size), short: isShortWindow(height, s) };
+  return { size, width, height, s, rail: showsRail(size), large: isLargeWindow(width, height, s), short: isShortWindow(height, s) };
 }
 
 /** Whether the screen is a tablet (its shorter side is 600 points or more); it follows a foldable opening and closing. */

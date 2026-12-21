@@ -13,7 +13,7 @@ import { announce } from "../../ui/announce";
 import { useWords, wordsNow } from "../../ui/words";
 import { Segmented } from "../../ui/segmented";
 import { useUiScale } from "../../ui/ui-scale";
-import { paneWidths } from "../../ui/size-class";
+import { paneWidths, PAGE_INSET, roomWidth } from "../../ui/size-class";
 import { useSizeClass } from "../../ui/use-size-class";
 import { campaignOf } from "../data/campaign-data";
 import { useDatabases } from "../data/databases";
@@ -46,7 +46,7 @@ type PartWord = (typeof PARTS)[number];
 export function FeatsView() {
   const router = useRouter();
   const s = useUiScale();
-  const { size, width: windowWidth } = useSizeClass();
+  const { size, width: windowWidth, large } = useSizeClass();
   const wide = size === "expanded";
   const { catalog, user } = useDatabases();
   const feats = useFeats();
@@ -135,7 +135,7 @@ export function FeatsView() {
   );
   const extra = { query, part };
   // The right pane's width before it is measured: the screen less its inset, less the left pane and the gap.
-  const seed = paneWidths("list-detail", seedWidth(size, windowWidth, s, 24), s, PANE_RANGE).main;
+  const seed = paneWidths("list-detail", seedWidth(size, roomWidth(windowWidth, large, s), s, PAGE_INSET), s, PANE_RANGE).main;
   const pane = rightPane(lists, searching);
   // The achievements are reading text, so their column is a reading one; the grids take the pane's wider cap.
   const right =

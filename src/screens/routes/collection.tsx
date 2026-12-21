@@ -20,7 +20,9 @@ import { poolOf } from "../pool/cache";
 import { fanMadeOffered } from "../pool/offered";
 import { sunkSurface } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
+import { PAGE_INSET } from "../../ui/size-class";
 import { useUiScale } from "../../ui/ui-scale";
+import { useSizeClass } from "../../ui/use-size-class";
 import { useWords } from "../../ui/words";
 import { useTableTokens } from "../../ui/use-table-tokens";
 
@@ -42,8 +44,11 @@ export default function Collection() {
   const w = useWords();
   const list = useListGutter("readable", 0);
   const scale = useUiScale();
+  const { rail } = useSizeClass();
   const t = useTableTokens();
-  const pad = list.inset > 0 ? { paddingHorizontal: Math.max(list.inset, 24 * scale) } : undefined;
+  // Beside a rail or sidebar the rows start at the page inset, the Back button with them (docs/design-system.md, Tablets).
+  const edge = PAGE_INSET * scale;
+  const pad = rail ? { paddingLeft: edge, paddingRight: Math.max(2 * list.inset - edge, edge) } : list.inset > 0 ? { paddingHorizontal: Math.max(list.inset, edge) } : undefined;
   const { catalog } = useDatabases();
   const { rows: pool, packs, fanMade } = poolOf(catalog);
   // The Official / Fan-made control, where the catalog holds a fan-made set and the app offers it (fanMadeShown). A fan-made set starts off; the save keeps the ones that are on.
@@ -146,7 +151,7 @@ export default function Collection() {
 
   return (
     <Screen scene="calm" inset={false}>
-      <View className="px-6">
+      <View className="px-6" style={rail ? { paddingHorizontal: edge } : undefined}>
         <NavBar backLabel={w.tabCards} backTestID="collection-back" onBack={() => goBack(router, "/cards")} />
       </View>
       <View className="min-h-0 flex-1" onLayout={list.onLayout}>

@@ -162,7 +162,7 @@ export default function Log() {
     <Screen testID="log" scene="ember">
       {back}
       <ScrollView className="min-h-0 flex-1" contentContainerClassName="pb-safe" keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-        <Column>
+        <Column align="center">
         {/* Weathered parchment on the ember fog (docs/design-system.md, Campaign log): the same sheet on both themes. */}
         <View className="mb-6 mt-2 rounded-container px-5 py-5" style={parchmentSurface(t)}>
           <View>

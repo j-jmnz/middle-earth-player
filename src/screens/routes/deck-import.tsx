@@ -16,7 +16,9 @@ import { pickDeckFile } from "../deck/pick-deck-file";
 import { useDatabases } from "../data/databases";
 import { poolOf } from "../pool/cache";
 import type { PrebuiltDeck } from "../../catalog/prebuilt-deck";
+import { PAGE_INSET } from "../../ui/size-class";
 import { useUiScale } from "../../ui/ui-scale";
+import { useSizeClass } from "../../ui/use-size-class";
 import { goBack } from "../nav/go-back";
 import { useListGutter } from "../nav/list-gutter";
 import { showToast } from "../kit/toast";
@@ -109,7 +111,10 @@ export default function DeckImportScreen() {
   const w = useWords();
   const list = useListGutter("readable", 0);
   const scale = useUiScale();
-  const pad = list.inset > 0 ? { paddingHorizontal: Math.max(list.inset, 24 * scale) } : undefined;
+  const { rail } = useSizeClass();
+  // Beside a rail or sidebar the rows start at the page inset (docs/design-system.md, Tablets).
+  const edge = PAGE_INSET * scale;
+  const pad = rail ? { paddingLeft: edge, paddingRight: Math.max(2 * list.inset - edge, edge) } : list.inset > 0 ? { paddingHorizontal: Math.max(list.inset, edge) } : undefined;
   const { catalog, user } = useDatabases();
   // The deck-legal pool and the cards with a line the app does not apply: read once per catalog (pool/cache.ts), shared with the Cards tab and the
   // deck editor. A pre-built deck row says how many of its cards the app does not fully apply (docs/brief.md, Three layers), so the
@@ -294,7 +299,7 @@ export default function DeckImportScreen() {
 
   return (
     <Screen scene="calm" inset={false}>
-      <View className="px-6">
+      <View className="px-6" style={rail ? { paddingHorizontal: edge } : undefined}>
         <NavBar backLabel={w.tabDecks} backTestID="deck-import-back" onBack={() => goBack(router, "/decks")} />
       </View>
       <View className="min-h-0 flex-1" onLayout={list.onLayout}>

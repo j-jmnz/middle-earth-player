@@ -196,7 +196,7 @@ export default function SpendXp() {
   return (
     <Screen testID="xp" scene="path">
       {bar}
-      <ScreenScroll top={8} bottom={24} max="readable">
+      <ScreenScroll top={8} bottom={24} max="readable" align="center">
         <View className="flex-row" style={{ gap: 8 * s }}>
           <StatTile label={w.xpGained} value={String(view.gained)} testID="xp-gained" />
           <StatTile label={w.xpSpent} value={String(view.spent)} testID="xp-spent" />

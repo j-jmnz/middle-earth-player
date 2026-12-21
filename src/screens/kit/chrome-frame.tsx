@@ -26,7 +26,7 @@ import { SheetCornersContext, SheetFrame } from "../../play/choice/sheet-paper";
 import { DISABLED_OPACITY, nightFade, panelSurface, rowSurface, selectedWash, tileSurface } from "../../ui/surfaces";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { withAlphaHex } from "../../ui/tokens";
-import { ACTION_GROUP, MEDIUM_ACTION_GROUP, capWidth } from "../../ui/size-class";
+import { ACTION_GROUP, MEDIUM_ACTION_GROUP, PAGE_INSET, capWidth } from "../../ui/size-class";
 import { touch, useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
@@ -84,7 +84,7 @@ export function Screen({
           {scrim ? <View pointerEvents="none" className="absolute inset-0 bg-night" style={{ opacity: READING_SCRIM }} /> : null}
           {art}
           {/* The top inset is a style, not NativeWind's pt-safe: one source of insets for the whole screen. */}
-          <View className="flex-1" style={bleed ? undefined : { paddingTop: top, ...(inset ? { paddingLeft: 24 * s + insets.left, paddingRight: 24 * s + insets.right } : {}) }}>
+          <View className="flex-1" style={bleed ? undefined : { paddingTop: top, ...(inset ? { paddingLeft: PAGE_INSET * s + insets.left, paddingRight: PAGE_INSET * s + insets.right } : {}) }}>
             {children}
           </View>
         </View>
@@ -98,8 +98,8 @@ const SHADOW_ROOM = 20;
 
 /**
  * The scrolling body of a screen. It reaches 20 pt past the page inset on each side, with the same padding inside, so a floating
- * panel's shadow and a selected ring are not cut by the scroll edge. `max` caps and centres the content outside compact: a reading
- * column (640) or a wide one (1040), at the scale (docs/design-system.md, Tablets); a phone is never capped.
+ * panel's shadow and a selected ring are not cut by the scroll edge. `max` caps the content outside compact: a reading column (640) or
+ * a wide one (1040) at the scale, at the page inset beside a rail or sidebar and centred in medium (docs/design-system.md, Tablets).
  */
 export function ScreenScroll({
   children,
@@ -108,7 +108,7 @@ export function ScreenScroll({
   testID,
   scrollRef,
   max,
-  align = "center",
+  align,
   keepPosition = false,
 }: {
   children: ReactNode;
@@ -117,20 +117,20 @@ export function ScreenScroll({
   testID?: string;
   scrollRef?: RefObject<ComponentRef<typeof ScrollView> | null>;
   max?: "readable" | "wide";
-  // Where a capped column sits: centred (the default), or at the start of a pane the trail should stay at the edge of.
-  align?: "center" | "start";
+  align?: "center" | "start"; // Against that default: a floating sheet is always centred.
   // Content added above what the player is reading (the Feats earned group) leaves that in place.
   keepPosition?: boolean;
 }) {
-  const { size, s } = useSizeClass();
+  const { size, s, rail } = useSizeClass();
   const cap = max ? capWidth(size, max, s) : null;
+  const start = align === "start" || (align == null && rail);
   return (
     <ScrollView
       ref={scrollRef}
       testID={testID}
       className="min-h-0 flex-1"
       style={{ marginHorizontal: -SHADOW_ROOM * s }}
-      contentContainerStyle={{ paddingHorizontal: SHADOW_ROOM * s, paddingTop: top * s, paddingBottom: bottom * s, ...(cap == null ? {} : { width: "100%", maxWidth: cap + 2 * SHADOW_ROOM * s, alignSelf: align === "start" ? "flex-start" : "center" }) }}
+      contentContainerStyle={{ paddingHorizontal: SHADOW_ROOM * s, paddingTop: top * s, paddingBottom: bottom * s, ...(cap == null ? {} : { width: "100%", maxWidth: cap + 2 * SHADOW_ROOM * s, alignSelf: start ? "flex-start" : "center" }) }}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       {...(keepPosition ? { maintainVisibleContentPosition: { minIndexForVisible: 0 } } : {})}

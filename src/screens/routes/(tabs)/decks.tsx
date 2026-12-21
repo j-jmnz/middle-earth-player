@@ -33,6 +33,7 @@ import {
 import { showToast } from "../../kit/toast";
 import { ToastView } from "../../kit/toast-view";
 import { useUiScale } from "../../../ui/ui-scale";
+import { sidePads } from "../../../ui/size-class";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { announce } from "../../../ui/announce";
 import { useReduceMotion } from "../../../ui/motion-run";
@@ -73,7 +74,7 @@ export default function Decks() {
   const router = useRouter();
   const w = useWords();
   const s = useUiScale();
-  const { size } = useSizeClass();
+  const { size, rail } = useSizeClass();
   const seed = useSeedStatus();
   const seedReason = useSeedReason();
   const { catalog, user } = useDatabases();
@@ -94,6 +95,7 @@ export default function Decks() {
   // The Cards view is a grid of covers where the list is wide, the List view a reading column (deckListLayout).
   const [listWidth, setListWidth] = useState(0);
   const { columns, inset } = deckListLayout(listWidth, size, view, s);
+  const pads = sidePads(inset, rail);
 
   const refresh = useCallback(() => {
     const listed = seed === "pending" ? [] : listDecks(user);
@@ -410,7 +412,7 @@ export default function Decks() {
             ListHeaderComponent={<View className="h-3" />}
             ListFooterComponent={<View className="h-6" />}
             style={{ flex: 1, ...(columns > 1 ? { marginHorizontal: -(COVER_GAP / 2) * s } : {}) }}
-            contentContainerStyle={inset > 0 ? { paddingHorizontal: inset } : undefined}
+            contentContainerStyle={inset > 0 ? { paddingLeft: pads.left, paddingRight: pads.right } : undefined}
           />
           </LiftedRowProvider>
           ) : null}

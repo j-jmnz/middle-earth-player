@@ -212,7 +212,7 @@ export default function StandaloneOutcome() {
           }
         />
       ) : (
-        <ScreenScroll top={16} bottom={24} max="readable" keepPosition>
+        <ScreenScroll top={16} bottom={24} max="readable" align="center" keepPosition>
           {titleBlock}
           {linesBlock}
           {feats}

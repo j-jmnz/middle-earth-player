@@ -30,7 +30,7 @@ import { PoolSortSheet, SortButton } from "./sort-sheet";
 import { FilterButton } from "./sheet-parts";
 import { nameSort, sortCards, sortedStat, type PoolSort } from "./stats";
 import { FilterFold, useFilterFold } from "./filter-fold";
-import { gutter, measuredWidth } from "../../ui/size-class";
+import { gutter, measuredWidth, sidePads } from "../../ui/size-class";
 import type { PictureSource } from "../../play/canvas/table-canvas-types";
 import { useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
@@ -115,7 +115,7 @@ export function CardPoolBody({
   // (a phone's exact counts), and more where a tablet's list has the room (pool/grid.ts).
   const [listWidth, setListWidth] = useState(0);
   const scale = useUiScale();
-  const { size, height: windowHeight } = useSizeClass();
+  const { size, height: windowHeight, rail } = useSizeClass();
   const columns = poolColumns(listWidth, adding, scale);
   const cellWidth = gridCardWidth(listWidth, columns, scale);
   // FlashList keeps every cell it has ever mounted in its recycle pool unless told otherwise: a screen's worth (and two rows each
@@ -123,8 +123,9 @@ export function CardPoolBody({
   // The window's height stands for the list's: the list is never taller, and it does not change while the filters fold, so a fold
   // does not render the pool on each of its frames.
   const grid = view === "Grid";
-  // The list view's rows are a reading column outside compact; the grid fills the width.
+  // The list view's rows are a reading column outside compact, at the start beside a rail or sidebar; the grid fills the width.
   const inset = grid ? 0 : gutter(listWidth, size, "readable", scale);
+  const pads = sidePads(inset, rail);
   const recycle = grid ? recyclePool(columns, windowHeight, poolCellHeight(cellWidth, adding, scale)) : recyclePool(1, windowHeight, LIST_ROW_HEIGHT * scale);
   // The sorted pool, its packs and the cards with a line the app does not apply: read once per catalog (pool/cache.ts), shared with the
   // Cards tab, the pool route, the deck editor's cards pane and the import screen.
@@ -368,7 +369,7 @@ export function CardPoolBody({
             keyExtractor={poolKey}
             numColumns={grid ? columns : 1}
             style={{ flex: 1 }}
-            contentContainerStyle={{ paddingHorizontal: inset, paddingTop: fold.enabled ? fold.height : 0 }}
+            contentContainerStyle={{ paddingLeft: pads.left, paddingRight: pads.right, paddingTop: fold.enabled ? fold.height : 0 }}
             extraData={{ draft, selected }}
             keyboardShouldPersistTaps="handled"
             onScroll={fold.onScroll}
