@@ -54,7 +54,7 @@ msgstr "?"
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.space"
-msgstr "Pulsa el botón principal de la barra: confirmar, pasar o el paso siguiente. Púlsalo de nuevo si lo pide dos veces."
+msgstr "Pulsa el botón principal de la barra: confirmar, pasar o el paso siguiente. Púlsalo de nuevo si pide confirmación."
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.digits"

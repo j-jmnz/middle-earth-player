@@ -3,6 +3,7 @@
 // never loads) the table is the reader table, the same list a screen reader or Show the table as a list gets on the phone, and then it imports the Skia
 // file by its explicit path. No Skia module is evaluated during the static render or before CanvasKit.
 import { lazy, memo, Suspense, useEffect } from "react";
+import { useStore } from "zustand";
 
 import { startCanvasKit, useCanvasKit } from "../../ui/skia/skia-web.ts";
 import { ReaderTable } from "./reader-table.tsx";
@@ -12,7 +13,11 @@ import { relayKeys } from "./table-keys.ts";
 import { AltLookLayer } from "./web/alt-look-layer.tsx";
 import { altLookStore } from "./web/alt-look-store.ts";
 import { PadCursorLayer } from "./web/pad-cursor-layer.tsx";
-import { padTable, setPadGlow } from "./web/pad-table.ts";
+import { followPad, padTable, setPadGlow } from "./web/pad-table.ts";
+import { NO_HIGHLIGHT } from "../store/peek.ts";
+import { revealWaitStore } from "../motion/reveal-wait-store.ts";
+import { useSpotlightHold } from "../spotlight/use-spotlight.ts";
+import { PageAskSheet } from "../chrome/web/page-ask.tsx";
 import { ShortcutSheet } from "../chrome/web/shortcut-sheet.tsx";
 import { StopsAsk } from "../chrome/web/stops-ask.tsx";
 import { shortcutSheet } from "../../ui/web/shortcut-sheet-store.ts";
@@ -36,8 +41,17 @@ function ListTable(props: TableCanvasProps) {
 // Pauses (stops-ask.tsx). The Pauses panel the S key opens is the table screen's (chrome/pauses-panel.tsx).
 function TableKeys({ store, highlight }: Pick<TableCanvasProps, "store" | "highlight">) {
   // The cards the open moment asks about, which the pad's cursor goes to first.
-  const { tappable } = highlight;
+  const peeking = useStore(store, (state) => state.viewedSeat != null || state.watching);
+  const { tappable } = peeking ? NO_HIGHLIGHT : highlight;
   useEffect(() => setPadGlow(tappable), [tappable]);
+  // The canvas is shut while a spotlight plays or a revealed card waits, and says nothing when it opens: the cursor looks again on the frame after.
+  const spotlit = useSpotlightHold(store);
+  const waits = useStore(revealWaitStore, (state) => state.next != null);
+  useEffect(() => {
+    if (spotlit || waits) return;
+    const frame = requestAnimationFrame(followPad);
+    return () => cancelAnimationFrame(frame);
+  }, [spotlit, waits]);
   useEffect(() => {
     const unbind = relayKeys();
     const unregister = registerTable(padTable);
@@ -55,6 +69,7 @@ function TableKeys({ store, highlight }: Pick<TableCanvasProps, "store" | "highl
   return (
     <>
       <ShortcutSheet />
+      <PageAskSheet />
       <StopsAsk store={store} />
     </>
   );

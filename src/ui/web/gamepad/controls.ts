@@ -103,8 +103,26 @@ export function openField(): HTMLInputElement | HTMLTextAreaElement | null {
 
 /** The control the pad is on, or null when it is gone, covered or not there yet. */
 export function current(): HTMLElement | null {
-  const at = markedField() ?? document.activeElement;
+  const marked = markedField();
+  const at = usable(marked) ? marked : document.activeElement;
   return usable(at) ? at : null;
+}
+
+/** Takes the mark off a field that was not entered, once a key or the pointer has taken over. */
+export const clearMark = (): void => markedField()?.removeAttribute(FIELD_ATTRIBUTE);
+
+/** Whether the control stands where the player sees it, not scrolled out of its list. */
+export function inView(element: Element): boolean {
+  const { x, y } = middleOf(boxOf(element));
+  return hitAt(element, x, y);
+}
+
+/** A right click on a control, which reads the card of its row. */
+export function lookAt(element: Element): void {
+  const { x, y } = middleOf(boxOf(element));
+  // Sent where the click would land, so a handler on the row's inside hears it as well as one on the row.
+  const at = document.elementFromPoint(x, y);
+  (at !== null && element.contains(at) ? at : element).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: x, clientY: y }));
 }
 
 /** Takes the pad off the control it is on. */

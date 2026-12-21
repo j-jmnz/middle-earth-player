@@ -60,7 +60,7 @@ export function KeyHint({ label, here, corner = false, dense = false, word, chil
       {shown ? (
         <View pointerEvents="none" aria-hidden testID={`key-hint-${worn}`} style={{ position: "absolute", ...place }}>
           <View style={{ borderRadius: CONTROL_RADIUS, borderWidth: 1 * s, borderColor: t.hairline, backgroundColor: t.raised, paddingHorizontal: 5 * s, minWidth: 18 * s, alignItems: "center" }}>
-            <Text style={{ fontSize: 10 * s, lineHeight: 14 * s, color: t.muted }}>{worn}</Text>
+            <Text style={{ fontSize: (pad ? 13 : 10) * s, lineHeight: (pad ? 18 : 14) * s, color: pad ? t.bone : t.muted }}>{worn}</Text>
           </View>
         </View>
       ) : null}

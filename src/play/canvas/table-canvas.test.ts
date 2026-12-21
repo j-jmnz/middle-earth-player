@@ -26,6 +26,8 @@ describe("TableCanvas gate", () => {
     vi.doMock("./table-keys.ts", () => ({ relayKeys: () => () => undefined }));
     vi.doMock("../chrome/web/shortcut-sheet.tsx", () => ({ ShortcutSheet: () => null }));
     vi.doMock("../chrome/web/stops-ask.tsx", () => ({ StopsAsk: () => null }));
+    vi.doMock("../chrome/web/page-ask.tsx", () => ({ PageAskSheet: () => null }));
+    vi.doMock("../spotlight/use-spotlight.ts", () => ({ useSpotlightHold: () => false }));
     vi.doMock("./web/alt-look-layer.tsx", () => ({ AltLookLayer: () => null }));
     vi.doMock("./web/pad-cursor-layer.tsx", () => ({ PadCursorLayer: () => null }));
     vi.doMock("./table-canvas.native.tsx", () => ({ TableCanvas: () => null }));

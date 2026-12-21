@@ -27,7 +27,7 @@ msgstr "Y"
 
 #. js-lingui-explicit-id
 msgid "padKeys.shoulders"
-msgstr "LB / RB"
+msgstr "LB / RB (L1 / R1)"
 
 #. js-lingui-explicit-id
 msgid "padKeys.scroll"
@@ -47,7 +47,7 @@ msgstr "Va a la carta o al botón más cercano en esa dirección."
 
 #. js-lingui-explicit-id
 msgid "padDoes.a"
-msgstr "Pulsa lo que está marcado. En una carta levantada de la mano, la abre; pulsa de nuevo para jugarla."
+msgstr "Pulsa lo que está marcado. En una carta levantada de la mano, la abre; pulsa de nuevo para jugarla. También salta la repetición de un ataque y continúa tras una carta revelada."
 
 #. js-lingui-explicit-id
 msgid "padDoes.b"
@@ -55,7 +55,7 @@ msgstr "Vuelve atrás: cierra el panel, el menú o la carta de arriba, o baja la
 
 #. js-lingui-explicit-id
 msgid "padDoes.x"
-msgstr "En la mesa, pulsa el botón principal de la barra. Púlsalo de nuevo si lo pide dos veces."
+msgstr "En la mesa, pulsa el botón principal de la barra. Púlsalo de nuevo si pide confirmación."
 
 #. js-lingui-explicit-id
 msgid "padDoes.y"
@@ -112,3 +112,11 @@ msgstr "Pulsa Steam + X para abrir el teclado."
 #. js-lingui-explicit-id
 msgid "padFieldTouch"
 msgstr "Toca el campo para abrir el teclado."
+
+#. js-lingui-explicit-id
+msgid "padOffAsk"
+msgstr "¿Desactivar el mando? Para activarlo de nuevo necesitas un toque, un ratón o un teclado."
+
+#. js-lingui-explicit-id
+msgid "padOffConfirm"
+msgstr "Desactivar"

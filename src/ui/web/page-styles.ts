@@ -74,8 +74,13 @@ export function pageCss(touch = false): string {
     `${FOCUSED} { outline: ${rem(RING_WIDTH)} solid rgb(var(--accentHigh)); outline-offset: ${rem(RING_OFFSET)}; }`,
     `${PAD_FOCUS} { outline-style: none; }`,
     `${PAD_FOCUS}:not([style*="outline-style: none"])::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; border: ${rem(RING_WIDTH)} solid rgb(var(--accentHigh)); pointer-events: none; }`,
-    // A text field the pad has marked and not entered: an input has no pseudo-element.
-    `html[${PAD_ATTRIBUTE}] [${FIELD_ATTRIBUTE}] { outline: ${rem(RING_WIDTH)} solid rgb(var(--accentHigh)); outline-offset: -${rem(RING_WIDTH)}; border-radius: ${rem(12)}; }`,
+    // A switch row has no room at its sides, so its ring stands a little outside its words and its switch.
+    `html[${PAD_ATTRIBUTE}] [role="switch"]:focus::after { left: -${rem(8)} !important; right: -${rem(8)} !important; border-radius: ${rem(12)} !important; }`,
+    // A popover's list clips the ring its rows draw outside themselves.
+    `html[${PAD_ATTRIBUTE}] [data-testid$="-popover-scroll"] :focus > * { outline-offset: -${rem(RING_WIDTH)} !important; }`,
+    // A text field the pad has marked and not entered: an input has no pseudo-element. A field inside a capsule wears the ring on the capsule, as it does once entered.
+    `html[${PAD_ATTRIBUTE}] [${FIELD_ATTRIBUTE}], html[${PAD_ATTRIBUTE}] .rounded-control:has(> [${FIELD_ATTRIBUTE}]) { outline: ${rem(RING_WIDTH)} solid rgb(var(--accentHigh)); outline-offset: -${rem(RING_WIDTH)}; }`,
+    `html[${PAD_ATTRIBUTE}] .rounded-control > [${FIELD_ATTRIBUTE}] { outline-style: none; }`,
     `#${FIELD_HINT_ID} { position: fixed; z-index: 2147483647; pointer-events: none; padding: ${rem(4)} ${rem(10)}; border-radius: ${rem(12)}; border: 1px solid rgb(var(--bone) / 0.3); background: rgb(var(--raised)); color: rgb(var(--bone)); font-family: system-ui, sans-serif; font-size: ${rem(13)}; line-height: ${rem(18)}; }`,
     `[role="button"][data-testid^="section-"]:focus-visible { position: relative; z-index: 1; border-radius: ${rem(12)}; }`,
     `:has(> [data-testid="booklet-close"]) { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + ${rem(RING_WIDTH + RING_OFFSET)}); }`,

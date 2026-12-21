@@ -71,21 +71,30 @@ function stand(spot: CursorSpot | undefined): void {
   padCursor.setState({ id: spot.id, box: rect });
 }
 
-// The cards moved, or others glow: the ring follows its card, and goes when its card has left the table.
-function follow(newQuestion: boolean): void {
+// A new question whose cards the cursor has not gone to yet: its cards may come with the next layout, and the canvas may be shut when it is asked. A move of the player's own ends the wait.
+let asked = false;
+
+/** The cards moved, others glow or the canvas opened: the ring follows its card and goes when its card has left the table; a new question takes it to the first card that glows. */
+export function followPad(): void {
+  if (!padActive()) return;
   const { id } = padCursor.getState();
-  if (id === null || !padActive()) return;
   const spots = placesNow();
   // Nothing to stand on while a spotlight plays: the ring waits where it is.
   if (spots.length === 0) return;
-  const to = newQuestion ? cursorFor(id, spots, glow) : id;
-  stand(spots.find((spot) => spot.id === to));
+  // The hand and a control the player is on keep the pad.
+  const free = id !== null || (!handState().keyed && current() === null);
+  const lit = asked && free ? spots.find((spot) => spot.id === cursorFor(id, spots, glow)) : undefined;
+  if (lit !== undefined && glow.has(lit.id)) {
+    asked = false;
+    return stand(lit);
+  }
+  if (id !== null) stand(spots.find((spot) => spot.id === id));
 }
 
 /** Registers the drawn canvas as it is now; returns its removal, which leaves the cursor where it stands (the next layout registers at once). */
 export function registerPadCanvas(next: PadCanvas): () => void {
   canvas = next;
-  follow(false);
+  followPad();
   return () => {
     if (canvas === next) canvas = null;
   };
@@ -102,7 +111,8 @@ export function registerPadRoute(next: PadRoute): () => void {
 /** The cards that glow now. A new question moves the cursor to the first of them. */
 export function setPadGlow(next: ReadonlySet<string>): void {
   glow = next;
-  follow(true);
+  asked = next.size > 0;
+  followPad();
 }
 
 const run = (key: TableKey): true => {
@@ -121,7 +131,8 @@ function standing(): CardSlot | undefined {
 function pressA(): boolean {
   const front = route?.front() ?? null;
   if (front === "skip") return run({ kind: "escape" });
-  if (front === "reveal") return run({ kind: "primary" });
+  // Beside Continue a control the player marked (Stop holding) is what A presses.
+  if (front === "reveal" && current() === null) return run({ kind: "primary" });
   const { keyed, confirms } = handState();
   if (keyed) return hand("play");
   // The A after the one that opened a hand card's sheet confirms it, as Enter, Enter does.
@@ -135,10 +146,10 @@ function pressA(): boolean {
 }
 
 // What a right click opens (web/hand-events.ts, context).
-function pressY(): true {
+function pressY(): boolean {
   if (handState().keyed) return hand("look");
   const slot = standing();
-  if (slot === undefined || canvas === null) return true;
+  if (slot === undefined || canvas === null) return false;
   const target = contextTarget(undefined, slot);
   if (canvas.onHoldAt && target.kind !== "preview") canvas.onHoldAt(slot.x + slot.w / 2, slot.y + slot.h / 2);
   else if (target.kind === "pile") canvas.onTap(target.id);
@@ -159,6 +170,7 @@ function press(button: PadButton): boolean {
     case "lb":
     case "rb":
       endConfirm();
+      asked = false;
       stand(undefined);
       return hand(button === "rb" ? "next" : "prev");
     case "view":
@@ -175,6 +187,7 @@ function press(button: PadButton): boolean {
 
 function move(to: Direction): boolean {
   endConfirm();
+  asked = false;
   if (!handState().keyed || (to !== "left" && to !== "right")) return false;
   return hand(to === "right" ? "next" : "prev");
 }

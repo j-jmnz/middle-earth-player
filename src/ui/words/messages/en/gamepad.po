@@ -27,7 +27,7 @@ msgstr "Y"
 
 #. js-lingui-explicit-id
 msgid "padKeys.shoulders"
-msgstr "LB / RB"
+msgstr "LB / RB (L1 / R1)"
 
 #. js-lingui-explicit-id
 msgid "padKeys.scroll"
@@ -47,7 +47,7 @@ msgstr "Moves to the nearest card or button that way."
 
 #. js-lingui-explicit-id
 msgid "padDoes.a"
-msgstr "Presses what is marked. On a raised hand card, opens it; press again to play it."
+msgstr "Presses what is marked. On a raised hand card, opens it; press again to play it. It also skips an attack replay and continues past a revealed card."
 
 #. js-lingui-explicit-id
 msgid "padDoes.b"
@@ -55,7 +55,7 @@ msgstr "Goes back: closes the top panel, menu or card, or lowers the hand."
 
 #. js-lingui-explicit-id
 msgid "padDoes.x"
-msgstr "At the table, presses the dock's main button. Press again if it asks twice."
+msgstr "At the table, presses the dock's main button. Press again if it asks you to confirm."
 
 #. js-lingui-explicit-id
 msgid "padDoes.y"
@@ -112,3 +112,11 @@ msgstr "Press Steam + X to open the keyboard."
 #. js-lingui-explicit-id
 msgid "padFieldTouch"
 msgstr "Tap the field to open the keyboard."
+
+#. js-lingui-explicit-id
+msgid "padOffAsk"
+msgstr "Turn the controller off? You need a touch, a mouse or a keyboard to turn it on again."
+
+#. js-lingui-explicit-id
+msgid "padOffConfirm"
+msgstr "Turn off"

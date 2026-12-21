@@ -44,7 +44,7 @@ export function cursorSpots(slots: readonly CardSlot[], glow: ReadonlySet<string
 }
 
 /** Where the cursor goes when the cards that glow change: to the first one that glows on the table, when a new question lights some and the cursor's is not one of them; else it stays. */
-export function cursorFor(at: string, spots: readonly CursorSpot[], glow: ReadonlySet<string>): string {
-  if (glow.has(at)) return at;
+export function cursorFor(at: string | null, spots: readonly CursorSpot[], glow: ReadonlySet<string>): string | null {
+  if (at !== null && glow.has(at)) return at;
   return spots.find((spot) => glow.has(spot.id))?.id ?? at;
 }

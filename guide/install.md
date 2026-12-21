@@ -97,7 +97,7 @@ Open [ringsplayer.app](https://ringsplayer.app). Nothing is downloaded from the 
 - **Firefox:** it stays a browser tab, with no install. Firefox asks for permission to keep storage; allow it, so Firefox does not delete your games when the device runs low on room. Your games stay in Firefox on that device.
 - **Browsers inside other apps:** a link opened inside Discord, Facebook or Instagram shows a screen with Open in Safari or Open in Chrome. Use it. The app saves nothing in that window.
 
-Each browser keeps its own saves. To move a game to another browser or device, use Back up there and Restore in the other one. A backup file is the only copy. The app updates itself: when a new version is ready, a ribbon offers Reload. The web app has no haptics, and sound starts after your first tap.
+Each browser keeps its own saves. To move a game to another browser or device, use Back up there and Restore in the other one. A backup file is the only copy. The app updates itself: when a new version is ready, a ribbon offers Reload. The web app has no haptics except a gamepad's, and sound starts after your first tap.
 
 </details>
 

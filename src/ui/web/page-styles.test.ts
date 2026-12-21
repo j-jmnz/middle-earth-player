@@ -21,7 +21,7 @@ describe("pageCss", () => {
   it("draws a gamepad's ring over the control's face, not twice on one that wears its own, and round a field it has not entered", () => {
     const css = pageCss();
     expect(css).toMatch(/^html\[data-pad\] .*:focus:not\(\[data-testid\$="-scrim"\], \[data-testid="dock-more"\]\):not\(\[style\*="outline-style: none"\]\)::after \{ .*inset: 0;.*border: 0\.14286rem solid rgb\(var\(--accentHigh\)\);/m);
-    expect(css).toMatch(/^html\[data-pad\] \[data-pad-at\] \{ outline: /m);
+    expect(css).toMatch(/^html\[data-pad\] \[data-pad-at\], .*:has\(> \[data-pad-at\]\) \{ outline: /m);
   });
 
   it("rounds a fold header's ring to its face and lifts it above the section's body", () => {

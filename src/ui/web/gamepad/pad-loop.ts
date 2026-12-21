@@ -37,10 +37,10 @@ export function rumble(strength: number, ms: number): void {
 export function startPadLoop(handlers: PadHandlers): () => void {
   let frame: number | null = null;
   const tick = (now: number) => {
-    frame = null;
     if (!wanted()) return stop();
-    read(handlers, now);
+    // Asked for first: a press that changes a key preference runs `check` in the middle of the read, and one that throws must not end the reading.
     frame = requestAnimationFrame(tick);
+    read(handlers, now);
   };
   const wanted = () => keyPrefs.getState().prefs.pad && inFront() && standardPads().length > 0;
   // A pad read again after a pause starts afresh, so a button held through the pause presses nothing.

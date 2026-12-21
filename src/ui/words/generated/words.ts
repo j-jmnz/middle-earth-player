@@ -959,6 +959,8 @@ export function makeWords(i18n: I18n) {
     padRumbleLine: text("padRumbleLine"),
     padFieldSteam: text("padFieldSteam"),
     padFieldTouch: text("padFieldTouch"),
+    padOffAsk: text("padOffAsk"),
+    padOffConfirm: text("padOffConfirm"),
     // history
     histKindCampaign: text("histKindCampaign"),
     histProfile: text("histProfile"),

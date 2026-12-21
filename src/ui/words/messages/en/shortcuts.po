@@ -55,7 +55,7 @@ msgstr "?"
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.space"
-msgstr "Presses the dock's main button: confirm, pass or the next step. Press again if it asks twice."
+msgstr "Presses the dock's main button: confirm, pass or the next step. Press again if it asks you to confirm."
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.digits"

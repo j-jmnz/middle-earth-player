@@ -7,11 +7,15 @@ import type { AlertButton } from "react-native";
 
 type Host = { alert?: (message: string) => void; confirm?: (message: string) => boolean };
 
-/** `Alert.alert` answered by the host's `alert` and `confirm`. */
-export function webAlert(host: Host): (title: string, message?: string, buttons?: AlertButton[]) => void {
+/** Asks on the page itself; true when it took the question. */
+export type AskInPage = (title: string, message: string | undefined, buttons: readonly AlertButton[]) => boolean;
+
+/** `Alert.alert` answered by the host's `alert` and `confirm`, or by `inPage` when it takes the question: the browser's box stops the page, and a gamepad with it. */
+export function webAlert(host: Host, inPage?: AskInPage): (title: string, message?: string, buttons?: AlertButton[]) => void {
   return (title, message, buttons) => {
     const text = message ? `${title}\n\n${message}` : title;
     const all = buttons ?? [];
+    if (inPage?.(title, message, all) === true) return;
     if (all.length < 2) {
       host.alert?.(text);
       all[0]?.onPress?.();

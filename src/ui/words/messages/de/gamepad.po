@@ -27,7 +27,7 @@ msgstr "Y"
 
 #. js-lingui-explicit-id
 msgid "padKeys.shoulders"
-msgstr "LB / RB"
+msgstr "LB / RB (L1 / R1)"
 
 #. js-lingui-explicit-id
 msgid "padKeys.scroll"
@@ -47,7 +47,7 @@ msgstr "Geht zur nächsten Karte oder zum nächsten Button in dieser Richtung."
 
 #. js-lingui-explicit-id
 msgid "padDoes.a"
-msgstr "Drückt, was markiert ist. Öffnet eine angehobene Handkarte; noch einmal drücken, um sie zu spielen."
+msgstr "Drückt, was markiert ist. Öffnet eine angehobene Handkarte; noch einmal drücken, um sie zu spielen. Überspringt auch die Angriffs-Wiederholung und macht nach einer aufgedeckten Karte weiter."
 
 #. js-lingui-explicit-id
 msgid "padDoes.b"
@@ -55,7 +55,7 @@ msgstr "Geht zurück: schließt das oberste Fenster, Menü oder die oberste Kart
 
 #. js-lingui-explicit-id
 msgid "padDoes.x"
-msgstr "Drückt am Tisch den Haupt-Button des Docks. Noch einmal drücken, wenn er zweimal nachfragt."
+msgstr "Drückt am Tisch den Haupt-Button des Docks. Noch einmal drücken, wenn er eine Bestätigung verlangt."
 
 #. js-lingui-explicit-id
 msgid "padDoes.y"
@@ -112,3 +112,11 @@ msgstr "Drücke Steam + X, um die Tastatur zu öffnen."
 #. js-lingui-explicit-id
 msgid "padFieldTouch"
 msgstr "Tippe auf das Feld, um die Tastatur zu öffnen."
+
+#. js-lingui-explicit-id
+msgid "padOffAsk"
+msgstr "Controller ausschalten? Zum Einschalten brauchst du eine Berührung, eine Maus oder eine Tastatur."
+
+#. js-lingui-explicit-id
+msgid "padOffConfirm"
+msgstr "Ausschalten"

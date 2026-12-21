@@ -27,7 +27,7 @@ msgstr "Y"
 
 #. js-lingui-explicit-id
 msgid "padKeys.shoulders"
-msgstr "LB / RB"
+msgstr "LB / RB (L1 / R1)"
 
 #. js-lingui-explicit-id
 msgid "padKeys.scroll"
@@ -47,7 +47,7 @@ msgstr "Va alla carta o al pulsante più vicino in quella direzione."
 
 #. js-lingui-explicit-id
 msgid "padDoes.a"
-msgstr "Preme ciò che è segnato. Su una carta alzata della mano, la apre; premi di nuovo per giocarla."
+msgstr "Preme ciò che è segnato. Su una carta alzata della mano, la apre; premi di nuovo per giocarla. Salta anche il replay di un attacco e continua dopo una carta rivelata."
 
 #. js-lingui-explicit-id
 msgid "padDoes.b"
@@ -55,7 +55,7 @@ msgstr "Torna indietro: chiude il pannello, il menu o la carta in cima, o abbass
 
 #. js-lingui-explicit-id
 msgid "padDoes.x"
-msgstr "Al tavolo, preme il pulsante principale della barra. Premi di nuovo se chiede due volte."
+msgstr "Al tavolo, preme il pulsante principale della barra. Premi di nuovo se chiede conferma."
 
 #. js-lingui-explicit-id
 msgid "padDoes.y"
@@ -112,3 +112,11 @@ msgstr "Premi Steam + X per aprire la tastiera."
 #. js-lingui-explicit-id
 msgid "padFieldTouch"
 msgstr "Tocca il campo per aprire la tastiera."
+
+#. js-lingui-explicit-id
+msgid "padOffAsk"
+msgstr "Spegnere il controller? Per riaccenderlo servono un tocco, un mouse o una tastiera."
+
+#. js-lingui-explicit-id
+msgid "padOffConfirm"
+msgstr "Spegni"

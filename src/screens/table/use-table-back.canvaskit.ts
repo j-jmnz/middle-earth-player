@@ -9,6 +9,7 @@ import { Alert } from "react-native";
 
 import type { KeyInput } from "../../ui/key-shortcuts";
 import { webAlert } from "../../ui/web/alert";
+import { askOnPage } from "../../ui/web/page-ask-store";
 import { keyPrefs } from "../../ui/web/key-prefs";
 import { shortcutSheet } from "../../ui/web/shortcut-sheet-store";
 import { stopsAskOpen, stopsPanel, tableAdvance } from "../../ui/web/stops-store";
@@ -25,8 +26,8 @@ import { useTableBack as usePhoneTableBack, type TableBackArgs } from "./use-tab
 
 export type { TableBackArgs };
 
-// react-native-web's Alert.alert does nothing; the browser's boxes answer it here, once, when the table's module is first evaluated.
-Object.assign(Alert, { alert: webAlert(globalThis) });
+// react-native-web's Alert.alert does nothing; the browser's boxes, or a sheet of the page for a gamepad, answer it here, once, when the table's module is first evaluated.
+Object.assign(Alert, { alert: webAlert(globalThis, askOnPage) });
 
 // The table's moment as the route reads it. The layers are the ones the phone's file builds for Back and Undo (use-table-back.ts, peel and undoByKey); this copy
 // cannot share them, since the phone's file stays as it is.
@@ -51,9 +52,11 @@ function onPad(a: TableBackArgs, key: TableKey, phone: Phone): void {
 // What stands in front of the table and takes the pad's A.
 function frontOf(a: TableBackArgs): PadFront {
   const { advance, layers } = momentOf(a);
+  // A menu, a preview or a panel over the table has rows of its own to press.
+  if (layers.menuOpen || layers.previewOpen || layers.readingOpen) return null;
   if (layers.spotlightOpen) return "skip";
   if (advance.shown) return advance.asks ? null : "advance";
-  return revealWaitStore.getState().next != null ? "reveal" : null;
+  return revealWaitStore.getState().next != null && tableOpen({ advance, layers }) ? "reveal" : null;
 }
 
 function run(a: TableBackArgs, key: TableKey | null, isRelayed: boolean, itself: () => void, phone: Phone): void {

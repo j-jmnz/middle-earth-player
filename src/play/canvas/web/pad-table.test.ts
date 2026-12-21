@@ -4,11 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TableKey } from "../../../ui/web/table-shortcuts.ts";
 import type { CardSlot } from "../../layout/layout.ts";
 import { registerHand, registerHandGate, runHand } from "./hand-keys.ts";
-import { padCursor, padTable, registerPadCanvas, registerPadRoute, setPadGlow, type PadFront } from "./pad-table.ts";
+import { followPad, padCursor, padTable, registerPadCanvas, registerPadRoute, setPadGlow, type PadFront } from "./pad-table.ts";
 import { setPadActive } from "../../../ui/web/gamepad/pad-store.ts";
 
 const slot = (id: string, over: Partial<CardSlot> = {}): CardSlot => ({ id, code: id, zone: "stagingArea", kind: "card", x: 0, y: 0, w: 60, h: 84, exhausted: false, faceDown: false, landscape: false, resources: 0, damage: 0, progress: 0, tilt: 0, count: 0, committed: false, ...over }) as CardSlot;
 const SLOTS = [slot("orc"), slot("troll", { x: 80 }), slot("pile", { kind: "pile", x: 160 }), slot("h1", { zone: "hand", y: 300 })];
+
+let marked: unknown = null;
+vi.mock("../../../ui/web/gamepad/controls.ts", () => ({ current: () => marked }));
 
 let ran: string[] = [];
 let front: PadFront = null;
@@ -47,6 +50,7 @@ describe("the table on a gamepad", () => {
     expect(padCursor.getState()).toEqual({ id: "troll", box: { x: 180, y: 0, w: 60, h: 84 } });
     expect(padTable.press("a")).toBe(true);
     padTable.press("y");
+    expect(padCursor.getState().id).toBe("troll");
     go(2);
     padTable.press("y");
     expect(ran).toEqual(["tap troll", "look troll", "tap pile"]);
@@ -101,5 +105,35 @@ describe("the table on a gamepad", () => {
     go(0);
     setPadGlow(new Set(["troll"]));
     expect(padCursor.getState().id).toBe("troll");
+  });
+
+  it("goes to a lit card that comes with the next layout, or once the canvas opens", () => {
+    go(0);
+    setPadGlow(new Set(["wolf"]));
+    expect(padCursor.getState().id).toBe("orc");
+    shut = true;
+    const slots = [...SLOTS, slot("wolf", { x: 240 })];
+    offs.push(registerPadCanvas({ slots, width: 800, height: 400, shut: () => shut, onTap: () => undefined, onPreview: () => undefined }));
+    expect(padCursor.getState().id).toBe("orc");
+    shut = false;
+    followPad();
+    expect(padCursor.getState().id).toBe("wolf");
+  });
+
+  it("leaves the cursor where the player moved it after a question", () => {
+    go(0);
+    setPadGlow(new Set(["wolf"]));
+    padTable.move("left");
+    offs.push(registerPadCanvas({ slots: [...SLOTS, slot("wolf", { x: 240 })], width: 800, height: 400, shut: () => false, onTap: () => undefined, onPreview: () => undefined }));
+    expect(padCursor.getState().id).toBe("orc");
+  });
+
+  it("presses a control the player marked beside a revealed card's Continue", () => {
+    front = "reveal";
+    marked = {};
+    expect(padTable.press("a")).toBe(false);
+    marked = null;
+    expect(padTable.press("a")).toBe(true);
+    expect(ran).toEqual(["primary"]);
   });
 });

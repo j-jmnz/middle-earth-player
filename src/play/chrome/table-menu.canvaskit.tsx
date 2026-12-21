@@ -15,6 +15,7 @@ import { Text } from "../../ui/text.tsx";
 import { useWords } from "../../ui/words/index.ts";
 import { touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
+import { usePadActive } from "../../ui/web/gamepad/pad-store.ts";
 import { shortcutSheet } from "../../ui/web/shortcut-sheet-store.ts";
 import { offNow } from "../choice/dock/pause-dock.ts";
 import { pauseTrail, trailWords } from "../phases/pause-trail.ts";
@@ -74,7 +75,9 @@ export function MenuButton(props: ComponentProps<typeof PhoneMenuButton>) {
   );
 }
 
-export function TableMenu({ onSelect, onClose, ...props }: ComponentProps<typeof PhoneTableMenu>) {
+export function TableMenu({ onSelect, onClose, nav, ...props }: ComponentProps<typeof PhoneTableMenu>) {
+  const pad = usePadActive();
+  const told = { ...nav, pad };
   // The phone's menu types its rows by the phone's ids; on the web the list holds one more (table-menu-items.canvaskit.ts).
   const select = (id: MenuItemId | typeof KEYS_ROW_ID) => {
     if (id !== KEYS_ROW_ID) {
@@ -84,5 +87,5 @@ export function TableMenu({ onSelect, onClose, ...props }: ComponentProps<typeof
     onClose();
     shortcutSheet.getState().set(true);
   };
-  return <PhoneTableMenu {...props} onClose={onClose} onSelect={select} />;
+  return <PhoneTableMenu {...props} nav={told} onClose={onClose} onSelect={select} />;
 }

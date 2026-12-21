@@ -1,5 +1,5 @@
 // What Settings and the table panel draw on the web and the desktop (settings-platform.ts is the phone's; metro.config.js serves this file in
-// its place on the web platform only): no Vibration (a browser or the desktop app never vibrates), Show the table as a list with its own words (the web
+// its place on the web platform only): no Vibration (only a gamepad vibrates, whose switch is in the Controller section, screens/settings/page.canvaskit.tsx), Show the table as a list with its own words (the web
 // draws the canvas, and the setting is the way to the list), Sound in an export packed with the sounds or the music (src/ui/sound/bundled.canvaskit.ts),
 // Saves (backup and restore, src/screens/settings/web), and Storage in the web app's build only, where the files are downloaded (src/screens/settings/web/storage-page.tsx): the desktop app
 // carries its files in the install.

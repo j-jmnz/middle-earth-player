@@ -54,7 +54,7 @@ msgstr "?"
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.space"
-msgstr "Drückt den Haupt-Button des Docks: bestätigen, passen oder der nächste Schritt. Noch einmal drücken, wenn er zweimal nachfragt."
+msgstr "Drückt den Haupt-Button des Docks: bestätigen, passen oder der nächste Schritt. Noch einmal drücken, wenn er eine Bestätigung verlangt."
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.digits"
