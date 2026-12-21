@@ -3,7 +3,7 @@
 import type { ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
 import { startScenario } from "../../rules/engine/reduce.ts";
 import { ENGINE_VERSION } from "../../rules/engine/version.ts";
-import { DIFFICULTIES, isHouseRule, startingResourcesSchema, type Difficulty, type StartingResources } from "../../catalog/scenario-data.ts";
+import { DIFFICULTIES, isHouseRule, startingResourceChoices, startingResourcesSchema, type Difficulty, type StartingResources } from "../../catalog/scenario-data.ts";
 import { storedSeat } from "../briefing.ts";
 import { contextOf } from "../session.ts";
 import { standaloneStart, type StandaloneLoadout } from "../standalone.ts";
@@ -25,11 +25,14 @@ export function onlineLoadout(scenarioId: string, difficulty: Difficulty, decks:
   return { scenarioId, difficulty, ...(startingResources !== undefined ? { startingResources } : {}), seats: decks.map((deck) => storedSeat({ ...seatOfOnlineDeck(deck), deckId: ONLINE_DECK_ID })), ringBearer: decks[0].ringBearer };
 }
 
+/** The number when it is a house rule number the difficulty allows (the room's rule, `houseRuleAllowed`): not the printed one, and none at Nightmare. */
+const houseNumber = (difficulty: Difficulty, count: StartingResources | undefined): StartingResources | undefined => (count !== undefined && isHouseRule(difficulty, count) && startingResourceChoices(difficulty).includes(count) ? count : undefined);
+
 /** What a host says when it opens a room: the scenario and difficulty, this build's engine version, private or public (and, for a public table, whether the bot announces it on Discord) and the table options. */
 export const openSpecOf = (scenarioId: string, difficulty: Difficulty, options: Options, isPublic = false, announce = false, startingResources?: StartingResources): OpenSpec => ({
   scenarioId,
   difficulty,
-  ...(isHouseRule(difficulty, startingResources) && startingResources !== undefined ? { startingResources } : {}),
+  ...(houseNumber(difficulty, startingResources) !== undefined ? { startingResources } : {}),
   engineVersion: ENGINE_VERSION,
   isPublic,
   announce: isPublic && announce,
@@ -42,7 +45,7 @@ export const difficultyOfRoom = (name: string | null): Difficulty => ((DIFFICULT
 /** The house rule number a room names for its difficulty, or undefined for a table as printed (a number the difficulty prints or does not allow is read as none). */
 export function resourcesOfRoom(difficulty: Difficulty, count: number | undefined): StartingResources | undefined {
   const read = startingResourcesSchema.safeParse(count);
-  return read.success && isHouseRule(difficulty, read.data) ? read.data : undefined;
+  return read.success ? houseNumber(difficulty, read.data) : undefined;
 }
 
 const NO_CONTEXT: ReduceContext = { effects: [], cards: new Map() };

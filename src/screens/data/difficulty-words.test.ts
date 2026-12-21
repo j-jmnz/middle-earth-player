@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { isHouseRule } from "../../catalog/scenario-data";
-import { difficultyLine, difficultyParts } from "./difficulty-words";
+import { difficultyLine, difficultyParts, tableDifficultyParts } from "./difficulty-words";
 
 describe("difficulty words", () => {
   it("says a game as printed with the difficulty alone", () => {
@@ -17,5 +17,14 @@ describe("difficulty words", () => {
     expect(difficultyParts("Normal", 1)).toEqual(["Normal, 1 resource each", "House rule"]);
     expect(isHouseRule("Normal", 2)).toBe(true);
     expect(isHouseRule("Normal", 0)).toBe(false);
+  });
+
+  it("says an online table's difficulty as the room named it, and adds the number and the mark only for a house rule number the difficulty allows", () => {
+    expect(tableDifficultyParts("Normal", undefined)).toEqual(["Normal"]);
+    expect(tableDifficultyParts("Easy", 1)).toEqual(["Easy"]);
+    expect(tableDifficultyParts("Normal", 3)).toEqual(["Normal, 3 resources each", "House rule"]);
+    expect(tableDifficultyParts("Nightmare", 3)).toEqual(["Nightmare"]);
+    expect(tableDifficultyParts("Heroic", 2)).toEqual(["Heroic"]);
+    expect(tableDifficultyParts(null, 2)).toEqual([]);
   });
 });

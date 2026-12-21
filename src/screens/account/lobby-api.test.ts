@@ -14,9 +14,19 @@ describe("the public list", () => {
     const seen: { url: string; headers: Record<string, string> }[] = [];
     const io = await signedInIo({ fetch: async (url, init) => (seen.push({ url, headers: init.headers as Record<string, string> }), reply(200, { now: 5000, tables: [table] })) });
     expect(await listPublicTables(io)).toEqual({ ok: true, value: { now: 5000, tables: [table] } });
-    expect(seen[0]?.url).toBe(`${ACCOUNT_HOST}/rooms/public`);
+    expect(seen[0]?.url).toBe(`${ACCOUNT_HOST}/rooms/public?resources=1`);
     expect(seen[0]?.headers["authorization"]).toMatch(/^Bearer /);
     expect(await listPublicTables(testIo())).toEqual({ ok: false, refusal: { reason: "unauthorized" } });
+  });
+
+  it("reads the house rule number of a table, and reads a table with no number or a number it does not know as a table as printed", async () => {
+    const answer = async (row: Record<string, unknown>) => {
+      const read = await listPublicTables(await signedInIo({ fetch: async () => reply(200, { now: 5000, tables: [{ ...table, ...row }] }) }));
+      return read.ok ? read.value.tables[0] : null;
+    };
+    expect((await answer({ startingResources: 3 }))?.startingResources).toBe(3);
+    for (const unknown of [{}, { startingResources: 0 }, { startingResources: 4 }, { startingResources: "2" }, { startingResources: null }]) expect(await answer(unknown)).not.toHaveProperty("startingResources");
+    expect(await answer({})).toEqual(table);
   });
 
   it("refuses an answer that is not a list, and reads a rate limit with its wait", async () => {
@@ -40,11 +50,16 @@ describe("Block", () => {
 });
 
 describe("the invite preview", () => {
+  it("reads the house rule number of the table", async () => {
+    const io = testIo({ fetch: async () => reply(200, { scenarioId: "a-shadow-of-the-past", difficulty: "Normal", startingResources: 2, hostName: "Aragorn", heroes: ["01001"], threat: 29 }) });
+    expect(await previewTable(io, CODE)).toEqual({ ok: true, value: { scenarioId: "a-shadow-of-the-past", difficulty: "Normal", startingResources: 2, hostName: "Aragorn", heroes: ["01001"], threat: 29 } });
+  });
+
   it("asks with no token and reads only what the page shows", async () => {
     const seen: { url: string; headers: Record<string, string> }[] = [];
     const io = testIo({ fetch: async (url, init) => (seen.push({ url, headers: init.headers as Record<string, string> }), reply(200, { scenarioId: "a-shadow-of-the-past", difficulty: "Normal", hostName: "Aragorn", heroes: ["01001"], threat: 29 })) });
     expect(await previewTable(io, CODE)).toEqual({ ok: true, value: { scenarioId: "a-shadow-of-the-past", difficulty: "Normal", hostName: "Aragorn", heroes: ["01001"], threat: 29 } });
-    expect(seen[0]?.url).toBe(`${ACCOUNT_HOST}/rooms/preview?code=${CODE}`);
+    expect(seen[0]?.url).toBe(`${ACCOUNT_HOST}/rooms/preview?code=${CODE}&resources=1`);
     expect(seen[0]?.headers["authorization"]).toBeUndefined();
   });
   it("is not found for no table", async () => {

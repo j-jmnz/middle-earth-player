@@ -1,5 +1,5 @@
 // A difficulty by its stored word ("Easy", "Normal", "Nightmare") as the table of words says it: the briefing's switch and the lines that name the difficulty of a game. Pure.
-import { DIFFICULTIES, isHouseRule, startingResourcesSchema, type Difficulty, type StartingResources } from "../../catalog/scenario-data";
+import { DIFFICULTIES, isHouseRule, startingResourceChoices, startingResourcesSchema, type Difficulty, type StartingResources } from "../../catalog/scenario-data";
 import { wordsNow, type Words } from "../../ui/words";
 
 export function difficultyWord(difficulty: Difficulty, w: Words = wordsNow()): string {
@@ -26,6 +26,6 @@ export function difficultyParts(difficulty: Difficulty, startingResources: Start
 export function tableDifficultyParts(difficulty: string | null, count: number | undefined, w: Words = wordsNow()): string[] {
   if (difficulty === null) return [];
   const read = startingResourcesSchema.safeParse(count);
-  if ((DIFFICULTIES as readonly string[]).includes(difficulty) && read.success && isHouseRule(difficulty as Difficulty, read.data)) return difficultyParts(difficulty as Difficulty, read.data, w);
+  if ((DIFFICULTIES as readonly string[]).includes(difficulty) && read.success && isHouseRule(difficulty as Difficulty, read.data) && startingResourceChoices(difficulty as Difficulty).includes(read.data)) return difficultyParts(difficulty as Difficulty, read.data, w);
   return [difficulty];
 }

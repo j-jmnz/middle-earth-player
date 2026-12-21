@@ -94,7 +94,7 @@ describe("openTable", () => {
     store.start();
     await settle();
     expect(r.bodies).toEqual([{ purpose: "join", room: copy.room }]);
-    expect(FakeWebSocket.made[0]?.url).toBe(`wss://rooms.test/room/${copy.room}?ticket=t-1&counts=1&phrases=1&results=1&burglar=1`);
+    expect(FakeWebSocket.made[0]?.url).toBe(`wss://rooms.test/room/${copy.room}?ticket=t-1&counts=1&phrases=1&results=1&burglar=1&resources=1`);
   });
 
   it("opens a room as a host with an open ticket, and joins it once the room has answered", async () => {
@@ -103,7 +103,7 @@ describe("openTable", () => {
     store.start();
     await settle();
     expect(r.bodies).toEqual([{ purpose: "open" }]);
-    expect(FakeWebSocket.made[0]?.url).toBe("wss://rooms.test/open?ticket=t-1&counts=1&phrases=1&results=1&burglar=1");
+    expect(FakeWebSocket.made[0]?.url).toBe("wss://rooms.test/open?ticket=t-1&counts=1&phrases=1&results=1&burglar=1&resources=1");
     expect(storeOf("host-1")).toBe(store);
   });
 

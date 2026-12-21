@@ -11,6 +11,7 @@ import { ClientMessageSchema, EMPTY_VIEW, EntrySchema, HelloProbeSchema, PROTOCO
 const digest = { n: 3, online: "0123456789abcdef", table: 42 };
 const clientSamples: ClientMessage[] = [
   { type: "hello", protocol: PROTOCOL_VERSION, open: { scenarioId: "a-journey-to-rhosgobel", difficulty: "Normal", engineVersion: 27, isPublic: false, announce: false, options: { openHands: false, spectators: true } } },
+  { type: "hello", protocol: PROTOCOL_VERSION, open: { scenarioId: "a-journey-to-rhosgobel", difficulty: "Easy", engineVersion: 27, isPublic: true, announce: false, options: { openHands: false, spectators: false }, startingResources: 3 } },
   { type: "deck", deck: { heroes: ["x"] } },
   { type: "ready", ready: true },
   { type: "deal" },

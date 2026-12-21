@@ -265,12 +265,12 @@ export const DECK_A: Json = { heroes: ["a"] };
 export const DECK_B: Json = { heroes: ["b"] };
 
 /** Alice opens, Bob joins, both send a deck and are ready, Alice deals; both resumed from 0. Returns the clients. */
-export function startedGame(options: { spec?: OpenSpec; spectator?: boolean; phrases?: readonly [boolean, boolean] } = {}): { h: Harness; alice: Client; bob: Client } {
+export function startedGame(options: { spec?: OpenSpec; spectator?: boolean; phrases?: readonly [boolean, boolean]; resources?: boolean } = {}): { h: Harness; alice: Client; bob: Client } {
   const h = new Harness();
   const alice = h.client("alice");
   const bob = h.client("bob");
-  h.connect(alice, { open: options.spec ?? SPEC, phrases: options.phrases?.[0] === true });
-  h.connect(bob, { phrases: options.phrases?.[1] === true });
+  h.connect(alice, { open: options.spec ?? SPEC, phrases: options.phrases?.[0] === true, resources: options.resources === true });
+  h.connect(bob, { phrases: options.phrases?.[1] === true, resources: options.resources === true });
   h.say(alice, { type: "deck", deck: DECK_A });
   h.say(bob, { type: "deck", deck: DECK_B });
   h.say(alice, { type: "ready", ready: true });

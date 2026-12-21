@@ -47,6 +47,12 @@ describe("the post of an open table", () => {
     expect(bot.tableEdits).toEqual([]);
   });
 
+  it("carries a house rule number to the bot (the first test holds the call of a table as printed)", async () => {
+    const host = await player("g-1", "Bree-Anna");
+    await write({ seats: [host], startingResources: 2 });
+    expect(bot.tables).toEqual([{ scenarioId: "a-journey-along-the-anduin", difficulty: "Normal", startingResources: 2, hostName: "Bree-Anna", spectators: true, link: `https://web.example/online/${CODE}` }]);
+  });
+
   it("edits the post to Full when the table fills, back to open when the seat frees, and makes no second post", async () => {
     const host = await player("g-1", "Bree-Anna");
     const guest = await player("g-2", "Gimli");
