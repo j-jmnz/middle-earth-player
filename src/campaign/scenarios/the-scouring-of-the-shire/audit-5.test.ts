@@ -1,4 +1,4 @@
-// Rules: rr.quest-advancement, rr.step-3-4, rr.search, rr.removed-from-the-game, rr.forced, rr.action, faq.progress-without-advancing, emce.side-quests-in-play (data/rules/entries.json); ledger lines 500004:A:1, 500004:B:1, 500004:B:2, 500005:A:1, 500005:B:1, 500005:B:2, 500005:B:3, 500015:A:1, 500015:A:2 (docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md)
+// Rules: rr.quest-advancement, rr.step-3-4, rr.search, rr.removed-from-game, rr.forced, rr.action, faq.progress-without-advancing, emce.side-quests-in-play (data/rules/entries.json); ledger lines 500004:A:1, 500004:B:1, 500004:B:2, 500005:A:1, 500005:B:1, 500005:B:2, 500005:B:3, 500015:A:1, 500015:A:2 (docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md)
 // An audit of The Scouring of the Shire, the stages The Battle of Bywater and The Very Last Stroke and Gríma's Choice: each test is built from the printed words, the rule spans and the readings of the scenario's file, on the smallest table of the scene kit, and runs again without its line's records.
 import { describe, expect } from "vitest";
 

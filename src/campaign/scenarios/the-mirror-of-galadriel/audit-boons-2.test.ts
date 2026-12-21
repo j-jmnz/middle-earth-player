@@ -1,11 +1,11 @@
-// Rules: alep.the-mirror-of-galadriel-mirror-log, alep.the-mirror-of-galadriel-retreat, alep.the-mirror-of-galadriel-defense, rr.engagement (data/rules/entries.json); ledger lines 506063:A:1, 506063:A:2, 506064:A:2, 506065:A:1, 506065:A:2, 506065:A:3, 506066:A:1, 506066:A:2, 506067:A:1, 506067:A:2.
+// Rules: alep.the-mirror-of-galadriel-mirror-log, alep.the-mirror-of-galadriel-retreat, alep.the-mirror-of-galadriel-defense, rr.engagement-check (data/rules/entries.json); ledger lines 506063:A:1, 506063:A:2, 506064:A:2, 506065:A:1, 506065:A:2, 506065:A:3, 506066:A:1, 506066:A:2, 506067:A:1, 506067:A:2.
 // An audit of The Mirror of Galadriel (card-audit), the Set 2 boons: each test is built from the printed words, the rule spans and the scenario's readings (docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md), on the smallest table of the scene kit. A line's test runs again without the line's records and must fail there (`lineSpec`).
 import { describe, expect } from "vitest";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { attachTargetCodes, idOf, opened, send, legalIntents, statOf } from "../../../../test/harness/scene-kit.ts";
 import { pick } from "../../../../test/harness/pick.ts";
 import { updateCard } from "../../../rules/core/state.ts";
-import { STAGE_1, TOWER, exhaustedCard, offers, playOut, progressOn, tableOf, triggerAction, zoneOfCode } from "./audit-boons-kit.ts";
+import { STAGE_1, TOWER, exhaustedCard, offers, runUntil, progressOn, tableOf, triggerAction, zoneOfCode } from "./audit-boons-kit.ts";
 
 // The encounter and combat phases are over (the table has passed on to the refresh phase or later).
 const afterCombat = (state: Parameters<typeof zoneOfCode>[0]): boolean => state.phase !== "Encounter" && state.phase !== "Combat";
@@ -37,7 +37,7 @@ describe("506063 Tookish Defenders", () => {
   lineSpec("506063:A:2", "after you exhaust it (it commits to the quest), 1 progress is removed from your active location", (effects) => {
     const { made, run, offered } = questing(effects, { active: { code: TOWER, progress: 3 } });
     expect(offered).toBe(true);
-    const done = playOut(made, run, { use: ["506063:response:1"], stop: (state) => state.window?.kind === "pass" });
+    const done = runUntil(made, run, { use: ["506063:response:1"], stop: (state) => state.window?.kind === "pass" });
     expect(exhaustedCard(done.state, "506063")).toBe(true);
     expect(progressOn(done.state, TOWER)).toBe(2);
   });
@@ -49,7 +49,7 @@ describe("506063 Tookish Defenders", () => {
   lineSpec("506063:A:2", "it removes progress from the active location of its controller: with two players, the other player's location keeps its progress", (effects) => {
     const { made, run } = questing(effects, { seats: 2, active: { code: TOWER, progress: 3 }, mirror: { log: [[], []], second: "505051" } });
     const state = { ...run.state, cards: { ...run.state.cards, [run.state.secondActiveLocation ?? ""]: { ...run.state.cards[run.state.secondActiveLocation ?? ""]!, progress: 3 } } };
-    const done = playOut(made, { state, steps: run.steps }, { use: ["506063:response:1"], stop: (st) => st.window?.kind === "pass" });
+    const done = runUntil(made, { state, steps: run.steps }, { use: ["506063:response:1"], stop: (st) => st.window?.kind === "pass" });
     expect(progressOn(done.state, TOWER)).toBe(2);
     expect(progressOn(done.state, "505051")).toBe(3);
   });
@@ -63,7 +63,7 @@ describe("506064 Fireworks", () => {
   const fireworks = (effects: Parameters<typeof tableOf>[0], layout: Parameters<ReturnType<typeof tableOf>>[0], answer: string) => {
     const made = tableOf(effects)({ phase: "Encounter", attached: [{ code: "506064", to: "dh1" }], deck: ["505047", "505047", "f0", "f0"], mirror: { log: [[]] }, ...layout });
     const seen: string[] = [];
-    const run = playOut(made, send(opened(made), { type: "DeclineEngage" }, made.ctx), { use: ["506064:action:1"], stop: (state) => state.window?.kind === "defense", pick: (state) => (state.window?.kind === "choose" ? (seen.push(...state.window.options), pick(answer)(state)) : "") });
+    const run = runUntil(made, send(opened(made), { type: "DeclineEngage" }, made.ctx), { use: ["506064:action:1"], stop: (state) => state.window?.kind === "defense", pick: (state) => (state.window?.kind === "choose" ? (seen.push(...state.window.options), pick(answer)(state)) : "") });
     return { made, state: run.state, used: run.used, seen };
   };
   const shadows = (state: Parameters<typeof zoneOfCode>[0], code: string): number => Object.values(state.cards).filter((card) => card.code === code && card.shadowId != null).length;
@@ -93,7 +93,7 @@ describe("506065 Supplies from Bree", () => {
   });
   lineSpec("506065:A:2", "when it enters play, 5 resource tokens are placed on it", (effects) => {
     const made = tableOf(effects)({ seats: 1, phase: "Planning", hand: ["506065"], mirror: { log: [[]] } });
-    const run = playOut(made, send(opened(made), { type: "PlayCard", cardId: idOf(made.state, "506065"), payments: [], hostId: "seat:0" }, made.ctx), { use: ["506065:response:1"], stop: (state) => state.cards[idOf(state, "506065")]?.zone === "play" && state.window?.kind === "pass" });
+    const run = runUntil(made, send(opened(made), { type: "PlayCard", cardId: idOf(made.state, "506065"), payments: [], hostId: "seat:0" }, made.ctx), { use: ["506065:response:1"], stop: (state) => state.cards[idOf(state, "506065")]?.zone === "play" && state.window?.kind === "pass" });
     expect(run.used).toEqual(["506065:response:1"]);
     expect(run.state.cards[idOf(run.state, "506065")]?.resources).toBe(5);
   });
@@ -132,7 +132,7 @@ describe("506066 Paladin Took II", () => {
   const engage = (effects: Parameters<typeof tableOf>[0], enemy: string, threat = 28, seat?: number, early = false) => {
     const made = tableOf(effects)({ seats: seat === 1 ? 2 : 1, phase: "Encounter", play: ["506066"], staging: [enemy], threat: [threat, threat], mirror: { log: seat === 1 ? [[], []] : [[]] } });
     const target = seat === 1 ? (made.seat1Hero ?? "") : made.hero;
-    const run = playOut(made, opened(made), { engage: idOf(made.state, enemy), engageSeat: seat ?? 0, use: ["506066:response:1"], undefended: target, stop: (state) => (early && state.cards[idOf(state, "506066")]?.exhausted === true) || afterCombat(state) });
+    const run = runUntil(made, opened(made), { engage: idOf(made.state, enemy), engageSeat: seat ?? 0, use: ["506066:response:1"], undefended: target, stop: (state) => (early && state.cards[idOf(state, "506066")]?.exhausted === true) || afterCombat(state) });
     return { made, ...run, hurt: run.state.cards[target]?.damage ?? 0 };
   };
   lineSpec("506066:A:2", "engaging a non-unique enemy whose cost is higher than your threat: Paladin exhausts and the enemy cannot attack you this round", (effects) => {
@@ -162,7 +162,7 @@ describe("506067 Organized Defense", () => {
   // A shadow card (Old Guesthouse: Retreat 2) lands on the undefended hero; with no active location the 2 progress go on the main quest, whose stage 2B holds 3 before.
   const retreat = (effects: Parameters<typeof tableOf>[0], boons: number, layout: Parameters<ReturnType<typeof tableOf>>[0] = {}) => {
     const made = tableOf(effects)({ seats: 1, phase: "Encounter", stage: STAGE_1, progress: 3, engaged: ["f0"], deck: ["505047", "f0", "f0"], attached: [{ code: "506067", to: "dh1" }], mirror: { log: [Array.from({ length: boons }, () => "505011")] }, ...layout });
-    const run = playOut(made, send(opened(made), { type: "DeclineEngage" }, made.ctx), { use: ["506067:response:1"], undefended: made.hero, stop: afterCombat });
+    const run = runUntil(made, send(opened(made), { type: "DeclineEngage" }, made.ctx), { use: ["506067:response:1"], undefended: made.hero, stop: afterCombat });
     return { used: run.used, progress: progressOn(run.state, STAGE_1), state: run.state };
   };
   lineSpec("506067:A:2", "cancel X progress just placed on the main quest, X the boons you earned; the card goes to the victory display", (effects) => {

@@ -6,7 +6,7 @@ import { fightEnemy, finish, idOf, legalTargets, opened, opening, resolveRecords
 import { pick } from "../../../../test/harness/pick.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import { updateCard } from "../../../rules/core/state.ts";
-import { RING, STAGE_1, TOWER, playOut, progressOn, tableOf, triggerAction } from "./audit-boons-kit.ts";
+import { RING, STAGE_1, TOWER, runUntil, progressOn, tableOf, triggerAction } from "./audit-boons-kit.ts";
 
 const GONDOR_SET = ["505045", "505046", "505047"];
 // The Setup of The Ring Comes to Gondor as the Scenario's Setup leaves the table: the objective is set aside, The One Ring lies in the staging area, the Gondor set lies out of play.
@@ -104,10 +104,10 @@ describe("505044:B:2 The One Ring, Claimed side", () => {
     const eowyn = idOf(revealed, "145002");
     const combat = { ...revealed, ...opening("Combat") };
     const used = send(opened(made, combat), { type: "Trigger", cardId: eowyn, effectId: "145002:action:1" }, made.ctx);
-    const atAttack = playOut(made, used, { undefended: made.hero, stop: (state) => state.window?.kind === "playerAttack" });
+    const atAttack = runUntil(made, used, { undefended: made.hero, stop: (state) => state.window?.kind === "playerAttack" });
     // Sauron's attack destroyed the undefended first stand-in hero: the other one and Éowyn attack.
     const attackers = [eowyn, made.hero2];
-    const done = playOut(made, send(atAttack, { type: "DeclareAttackers", enemyId: idOf(atAttack.state, "505057"), attackerIds: attackers }, made.ctx), { stop: (state) => state.pendingAttack == null && state.window?.kind !== "pass" && state.phase !== "Combat" });
+    const done = runUntil(made, send(atAttack, { type: "DeclareAttackers", enemyId: idOf(atAttack.state, "505057"), attackerIds: attackers }, made.ctx), { stop: (state) => state.pendingAttack == null && state.window?.kind !== "pass" && state.phase !== "Combat" });
     // 6 (Éowyn: 1 + 5) + 2 = 8 less 10: no damage. Uncapped: 10 + 2 = 12 less 10: 2.
     expect(done.state.cards[idOf(done.state, "505057")]?.damage ?? 0).toBe(0);
   });
@@ -117,7 +117,7 @@ describe("505044:B:3 The One Ring, Claimed side, Forced", () => {
   const retreatAfter = (effects: Parameters<typeof tableOf>[0], damage: number): number => {
     const { made, revealed } = sauronRevealed(effects, { heroes: ["01012"], stage: STAGE_1, progress: 0 });
     const hurt = updateCard({ ...revealed, ...opening("Combat") }, made.hero, { damage });
-    const done = playOut(made, send(opened(made, hurt), { type: "Pass" }, made.ctx), { undefended: made.hero, attacker: idOf(hurt, "505057"), stop: (state) => state.pendingAttack == null && progressOn(state, STAGE_1) > 0 });
+    const done = runUntil(made, send(opened(made, hurt), { type: "Pass" }, made.ctx), { undefended: made.hero, attacker: idOf(hurt, "505057"), stop: (state) => state.pendingAttack == null && progressOn(state, STAGE_1) > 0 });
     return progressOn(done.state, STAGE_1);
   };
   lineSpec("505044:B:3", "after the enemy with the Ring attacks you, retreat X, X the excess damage of its attack", (effects) => {
@@ -146,7 +146,7 @@ function revealTreachery(effects: Parameters<typeof tableOf>[0], code: string, l
   const made = tableOf(effects)({ seats: 1, phase: "Quest", heroes: [{ code: "01007", resources: 2 }], hand: [{ code: "01050", seat: 0 }], deck: ["f0"], mirror: { log: [[]] }, ...(options.sauron === false ? {} : { staging: ["505057"] }), ...layout });
   const steps: Revealed["steps"] = [];
   const revealed = revealFromTop(made.state, made.ctx, code, steps, options.seat);
-  const run = playOut(made, { state: revealed.state, steps }, { use: options.cancel ? ["01050:response:1"] : [], payments: [{ heroId: idOf(revealed.state, "01007"), amount: 1 }], undefended: made.hero, stop: options.stop ?? ((state) => state.window?.kind === "pass") });
+  const run = runUntil(made, { state: revealed.state, steps }, { use: options.cancel ? ["01050:response:1"] : [], payments: [{ heroId: idOf(revealed.state, "01007"), amount: 1 }], undefended: made.hero, stop: options.stop ?? ((state) => state.window?.kind === "pass") });
   return { state: run.state, used: run.used, made, steps: run.steps };
 }
 const threatOf = (state: ScenarioState, seat = 0): number => state.seats[seat]?.threat ?? -1;
@@ -179,7 +179,7 @@ describe("505058:A:2 One Ring to Rule Them All, When Revealed", () => {
     const made = tableOf(effects)({ seats: 1, phase: "Quest", staging: ["505057"], play: ["01013", "01043", "01016"], deck: ["f0"], mirror: { log: [[]] } });
     const steps: Revealed["steps"] = [];
     const revealed = revealFromTop(made.state, made.ctx, "505058", steps);
-    const picked = playOut(made, { state: revealed.state, steps }, { undefended: made.hero, stop: (state) => state.window?.kind === "pass", pick: (state) => (state.window?.kind === "choose" ? (offered.push(...state.window.options.map((option) => state.cards[option]?.code ?? option)), pick("01043")(state)) : "") });
+    const picked = runUntil(made, { state: revealed.state, steps }, { undefended: made.hero, stop: (state) => state.window?.kind === "pass", pick: (state) => (state.window?.kind === "choose" ? (offered.push(...state.window.options.map((option) => state.cards[option]?.code ?? option)), pick("01043")(state)) : "") });
     expect(offered.sort()).toEqual(["01013", "01043"]);
     expect(turned(picked.state)).toEqual(["01043"]);
   });
@@ -188,7 +188,7 @@ describe("505058:A:2 One Ring to Rule Them All, When Revealed", () => {
     const made = tableOf(effects)({ seats: 1, phase: "Quest", staging: ["505057"], deck: ["f0"], mirror: { log: [[]] } });
     const steps: Revealed["steps"] = [];
     const revealed = revealFromTop(made.state, made.ctx, "505058", steps);
-    const picked = playOut(made, { state: revealed.state, steps }, { undefended: made.hero2, stop: (state) => state.window?.kind === "pass", pick: (state) => (state.window?.kind === "choose" ? (offered.push(...state.window.options.map((option) => state.cards[option]?.code ?? option)), pick("dh1")(state)) : "") });
+    const picked = runUntil(made, { state: revealed.state, steps }, { undefended: made.hero2, stop: (state) => state.window?.kind === "pass", pick: (state) => (state.window?.kind === "choose" ? (offered.push(...state.window.options.map((option) => state.cards[option]?.code ?? option)), pick("dh1")(state)) : "") });
     expect(offered.sort()).toEqual(["dh1", "dh2"]);
     expect(turned(picked.state)).toEqual(["dh1"]);
   });

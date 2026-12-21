@@ -3,7 +3,7 @@ import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { attachTargetCodes, fightEnemy, idOf, statOf, opened, send } from "../../../../test/harness/scene-kit.ts";
 import { spawn } from "../../../rules/core/zones.ts";
 import { pick } from "../../../../test/harness/pick.ts";
-import { RING, STAGE_1, TOWER, playOut, countIn, progressOn, exhaustedCard, offers, tableOf, triggerAction, zoneOfCode } from "./audit-boons-kit.ts";
+import { RING, STAGE_1, TOWER, runUntil, countIn, progressOn, exhaustedCard, offers, tableOf, triggerAction, zoneOfCode } from "./audit-boons-kit.ts";
 
 const FIVE = ["505011", "505011", "505012", "505013", "505014"];
 const FOUR = FIVE.slice(0, 4);
@@ -253,7 +253,7 @@ describe("505017 The Will of Ilúvatar", () => {
     const made = tableOf(effects)({ seats, phase: "PlayerAttacks", engaged: [{ code: enemy, seat: 0 }], play: ["505017"], mirror: { log: seats === 2 ? [log, mine === 0 ? [] : Array.from({ length: mine }, () => "505011")] : [log] } });
     const strong = { ...made.state, modifiers: [...made.state.modifiers, { instanceId: made.hero, sourceId: made.hero, stat: "attack" as const, amount: 6, until: "endOfPhase" as const }] };
     const declared = send(opened(made, strong), { type: "DeclareAttackers", enemyId: idOf(strong, enemy), attackerIds: [made.hero] }, made.ctx);
-    const done = playOut(made, declared, { use: use ? ["505017:response:1"] : [], stop: (state) => (state.cards[idOf(state, enemy)]?.damage ?? 0) > 0 });
+    const done = runUntil(made, declared, { use: use ? ["505017:response:1"] : [], stop: (state) => (state.cards[idOf(state, enemy)]?.damage ?? 0) > 0 });
     return done.state.cards[idOf(done.state, enemy)]?.damage ?? 0;
   };
   lineSpec("505017:A:2", "declared against a Villain enemy, its Defense is lowered by the boons you earned: Sauron (Defense 10) takes 8 - 7 + 3", (effects) => {

@@ -1,4 +1,4 @@
-// Rules: rr.damage, rr.shadow-effects, rr.lasting-effects, rr.when-revealed, mec109.saga-staging-rules (data/rules/entries.json); ledger lines 500033:A:2, 500034:A:1, 500034:A:2, 500035:A:1, 500035:A:2, 500036:A:1, 500036:A:2 (docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md)
+// Rules: rr.damage, rr.shadow-effects, rr.lasting-effects, rr.when, mec109.saga-staging-rules (data/rules/entries.json); ledger lines 500033:A:2, 500034:A:1, 500034:A:2, 500035:A:1, 500035:A:2, 500036:A:1, 500036:A:2 (docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md)
 // An audit of The Scouring of the Shire, the encounter treacheries: each test is built from the printed words and the readings of the scenario's file, on the smallest table of the scene kit, and runs again without its line's records.
 import { describe, expect } from "vitest";
 

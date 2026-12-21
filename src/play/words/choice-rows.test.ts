@@ -97,6 +97,10 @@ describe("the branches of a choice that differ in cost, card kind or the enemies
     "06091:setup:1": "asks: src/play/words/asks/assault-on-osgiliath.ts",
     "132037:whenRevealed:1": "asks: src/play/words/wilderland-asks.ts",
     "902408:whenRevealed:1": "requires: 2 or more villager tokens, or fewer and no enemy to search for",
+    "506077:shadow:1": "requires: damage and retreat with an active location, both with none",
+    "506078:shadow:1": "requires: damage and retreat with an active location, both with none",
+    "506079:shadow:1": "requires: damage and retreat with an active location, both with none",
+    "506080:shadow:1": "requires: damage and retreat with an active location, both with none",
   };
 
   it("no other choice of any record has two branches that read the same", () => {

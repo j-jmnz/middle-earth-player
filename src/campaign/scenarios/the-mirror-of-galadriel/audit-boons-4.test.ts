@@ -7,7 +7,7 @@ import { pick } from "../../../../test/harness/pick.ts";
 import { modifiedStat } from "../../../rules/core/keywords.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import { EFFECTS } from "../../../effects/index.ts";
-import { RING, playOut, tableOf, triggerAction, offers } from "./audit-boons-kit.ts";
+import { RING, runUntil, tableOf, triggerAction, offers } from "./audit-boons-kit.ts";
 
 const GANDALF_SET = ["506072", "506087", "506088", "506089"];
 // Take It Gandalf!'s Setup after the Scenario's: The One Ring lies on the starting hero (Beravor, 01012); Gandalf and the rest of his set are set aside.
@@ -111,7 +111,7 @@ describe("506087:B:3 and 506087:B:4 Gandalf, Villain side", () => {
     const strong = { ...state, ...opening("PlayerAttacks"), modifiers: [...state.modifiers, ...[1, 2, 3, 4].map((n) => ({ instanceId: made.hero2, sourceId: `boost${n}`, stat: "attack" as const, amount: 5, until: "endOfPhase" as const }))] };
     expect(strong.stageCleared).not.toBe(true);
     const done = send(opened(made, strong), { type: "DeclareAttackers", enemyId: idOf(strong, "506087~villain"), attackerIds: [made.hero2] }, made.ctx);
-    const played = playOut(made, done, { stop: (st) => st.stageCleared === true });
+    const played = runUntil(made, done, { stop: (st) => st.stageCleared === true });
     expect(played.state.stageCleared).toBe(true);
   });
 });
@@ -123,7 +123,7 @@ describe("506088 Flame of Anor", () => {
     const { made, state } = flipped(effects, layout, (st) => (st.window?.kind === "choose" && st.window.seat === 1 ? pick("01016")(st) : pick("dh1")(st)));
     const steps: Parameters<typeof revealFromTop>[3] = [];
     const reveal = revealFromTop({ ...state, ...opening("Quest"), mode: "stopped", window: null }, made.ctx, "506088", steps, options.seat);
-    const done = playOut(made, { state: reveal.state, steps }, { use: options.cancel ? ["01050:response:1"] : [], payments: [{ heroId: idOf(reveal.state, "01007"), amount: 1 }], undefended: made.hero2, stop: (st) => st.window?.kind === "defense" });
+    const done = runUntil(made, { state: reveal.state, steps }, { use: options.cancel ? ["01050:response:1"] : [], payments: [{ heroId: idOf(reveal.state, "01007"), amount: 1 }], undefended: made.hero2, stop: (st) => st.window?.kind === "defense" });
     return { made, ...done };
   };
   const gandalfAttack = (r: ReturnType<typeof revealed>): number => statOf(r.state, r.made.cards, "506087~villain", "attack");
@@ -151,7 +151,7 @@ describe("506089 Narya, Under the One", () => {
     const made = tableOf(effects)({ seats: 1, phase: "Quest", heroes: [{ code: "01007", resources: 2 }], hand: [{ code: "01050", seat: 0 }], deck: ["f0"], mirror: { log: [[]] }, ...layout });
     const steps: Parameters<typeof revealFromTop>[3] = [];
     const reveal = revealFromTop(made.state, made.ctx, "506089", steps);
-    const done = playOut(made, { state: reveal.state, steps }, {
+    const done = runUntil(made, { state: reveal.state, steps }, {
       use: options.cancel ? ["01050:response:1"] : [],
       payments: [{ heroId: idOf(reveal.state, "01007"), amount: 1 }],
       undefended: made.hero,

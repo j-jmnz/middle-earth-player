@@ -39,7 +39,7 @@ export type PlayOptions = { use?: readonly string[]; stop?: (state: ScenarioStat
  * Every window goes by with a Pass; a Response or Action of `use` is triggered once when offered; a choice takes the option `pick` names; a defense window is answered by `undefended` (that hero takes the attack) or `defender`;
  * an engagement window by engaging `engage` (a card id) or declining. Stops when `stop` holds or no intent is left to send.
  */
-export function playOut(made: Made, from: Run, options: PlayOptions = {}): Run & { used: string[] } {
+export function runUntil(made: Made, from: Run, options: PlayOptions = {}): Run & { used: string[] } {
   let run = from;
   const used: string[] = [];
   for (let guard = 0; guard < 80 && !(options.stop?.(run.state) ?? false); guard += 1) {

@@ -1,4 +1,4 @@
-// Rules: rr.damage, rr.immediate-attack, rr.cancel, rr.healing, rr.response, mec109.saga-staging-rules, alep.sharkey-deck (data/rules/entries.json); ledger lines 500006:A:1, 500006:A:2, 500006:A:3, 500007:A:1, 500007:A:2, 500010:A:1, 500011:A:1, 500012:A:1, 500013:A:1, 500014:A:1 (docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md)
+// Rules: rr.damage, rr.cancel, rr.response, mec109.saga-staging-rules, alep.sharkey-deck (data/rules/entries.json); ledger lines 500006:A:1, 500006:A:2, 500006:A:3, 500007:A:1, 500007:A:2, 500010:A:1, 500011:A:1, 500012:A:1, 500013:A:1, 500014:A:1 (docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md)
 // An audit of The Scouring of the Shire, Frodo Baggins, Saruman and the Sharkey treacheries: each test is built from the printed words and the readings of the scenario's file, on the smallest table of the scene kit, and runs again without its line's records.
 import { describe, expect } from "vitest";
 
