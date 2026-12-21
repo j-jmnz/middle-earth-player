@@ -8,7 +8,7 @@ import { dealtCodes } from "../../../groups/scenario-sets";
 import { scenarioFacts, storedSeat, type BriefingSeat } from "../../../../campaign/briefing";
 import { dealStandalone, standaloneBriefing, type StandaloneInput, type StandaloneLoadout } from "../../../../campaign/standalone";
 import { MASTER_BURGLAR, masterBurglarHeroes } from "../../../../campaign/loadout";
-import { MIRROR_SCENARIO, mirrorResultsOf, prefillMirrorLogs, type MirrorLogs } from "../../../../campaign/alep-standalone/mirror-log";
+import { MIRROR_SCENARIO, prefillMirrorLogs, type MirrorLogs } from "../../../../campaign/alep-standalone/mirror-log";
 import { isNightmarePlayable } from "../../../../campaign/playable";
 import { loadWorld } from "../../../../campaign/world";
 import type { Difficulty } from "../../../../catalog/scenario-data";
@@ -30,13 +30,16 @@ import { SEAT_WORDS, seatCountOf, seatLabel, seatWord } from "../../../data/seat
 import { onlinePlayLive } from "../../../online/gate";
 import { OnlineBar, OnlineReturn, TableOptionsSection, type TableOptions } from "../../../online/open-table";
 import type { BriefingChoices } from "../../../online/choices";
-import { listRuns } from "../../../data/run-store";
-import { listStandalone, newStandaloneId, readStandalone, writeStandaloneDealt } from "../../../data/standalone-store";
+import { useOpenedAfterPaint } from "../../../nav/after-paint";
+import { listMirrorResults } from "../../../data/mirror-results";
+import { newStandaloneId, readStandalone, writeStandaloneDealt } from "../../../data/standalone-store";
 
 // What the seat switch says for each stored seat word.
 function seatWords(w: Words): Record<string, string> {
   return { [seatWord(1)]: seatLabel(1, w), [seatWord(2)]: seatLabel(2, w) };
 }
+
+const NO_LOGS: readonly MirrorLogs[] = [];
 
 export default function StandaloneBriefing() {
   const router = useRouter();
@@ -63,8 +66,11 @@ export default function StandaloneBriefing() {
   // The hero each seat attaches Master Burglar to when the player states the win it needs (503071:A:2); null for none. Play again keeps it.
   const [burglar, setBurglar] = useState<readonly (string | null)[]>(() => [from?.seats[0]?.masterBurglar ?? null, from?.seats[1]?.masterBurglar ?? null]);
   // The Mirror log of each seat (The Mirror of Galadriel): Play again keeps the finished game's, else it starts from the newest finished game of the scenario, offline or online (src/campaign/alep-standalone/mirror-log.ts, prefillMirrorLogs).
-  const earlier = useMemo(() => (scenarioId === MIRROR_SCENARIO ? prefillMirrorLogs(mirrorResultsOf(listStandalone(user), listRuns(user)), 2) : []), [user, scenarioId]);
-  const [mirrorLogs, setMirrorLogs] = useState<readonly MirrorLogs[]>(() => [0, 1].map((at) => from?.seats[at]?.mirrorLog ?? (from ? {} : (earlier[at] ?? {}))));
+  // The newest finished game's logs are read after the first paint (the read writes the queued runs first), so a render reads no database: until it answers, the logs are empty.
+  const earlier = useOpenedAfterPaint(scenarioId === MIRROR_SCENARIO ? scenarioId : null, () => null, () => prefillMirrorLogs(listMirrorResults(user), 2)) ?? NO_LOGS;
+  // What the player changed in each seat's log; a seat they left alone shows the finished game's (Play again) or the earlier game's.
+  const [typedLogs, setTypedLogs] = useState<readonly (MirrorLogs | null)[]>([null, null]);
+  const mirrorLogs: readonly MirrorLogs[] = [0, 1].map((at) => typedLogs[at] ?? from?.seats[at]?.mirrorLog ?? (from ? {} : (earlier[at] ?? {})));
   const [dealError, setDealError] = useState<string | null>(null);
 
   const scenario = scenarioId ? scenarioOf(scenarioId) : null;
@@ -209,7 +215,7 @@ export default function StandaloneBriefing() {
           onPick={(deckId) => pick(index, deckId)}
           onRingBearer={setRingBearer}
           nameOf={nameOf}
-          mirror={mirrorOn ? { logs: mirrorLogs[index] ?? {}, prefilled: from == null && Object.keys(earlier[index] ?? {}).length > 0, onChange: (logs) => setMirrorLogs((current) => current.map((item, at) => (at === index ? logs : item))) } : undefined}
+          mirror={mirrorOn ? { logs: mirrorLogs[index] ?? {}, prefilled: from == null && typedLogs[index] == null && Object.keys(earlier[index] ?? {}).length > 0, onChange: (logs) => setTypedLogs((current) => current.map((item, at) => (at === index ? logs : item))) } : undefined}
           burglar={burglarChoice(burglarOn, masterBurglarHeroes(seat.heroes, ready.cards), seat.masterBurglar, (hero) => setBurglar((current) => current.map((item, at) => (at === index ? hero : item))))}
         />
       ))}

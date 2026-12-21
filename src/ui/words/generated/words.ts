@@ -248,6 +248,9 @@ export function makeWords(i18n: I18n) {
     mirrorLogCount: (values: { count: number }): string => i18n._("mirrorLogCount", values),
     a11yMirrorAdd: (values: { name: string }): string => i18n._("a11yMirrorAdd", values),
     a11yMirrorRemove: (values: { name: string }): string => i18n._("a11yMirrorRemove", values),
+    mirrorLogAdd: text("mirrorLogAdd"),
+    mirrorLogDone: text("mirrorLogDone"),
+    a11yMirrorCount: (values: { count: number; copies: number }): string => i18n._("a11yMirrorCount", values),
     // browser
     browserYours: text("browserYours"),
     inAppTitleOther: text("inAppTitleOther"),

@@ -6,7 +6,7 @@ import { useWindowDimensions, View } from "react-native";
 
 import { scenarioFacts, type BriefingSeat } from "../../campaign/briefing";
 import { MASTER_BURGLAR, masterBurglarHeroes } from "../../campaign/loadout";
-import { MIRROR_SCENARIO, mirrorResultsOf, prefillMirrorLogs, type MirrorLogs } from "../../campaign/alep-standalone/mirror-log";
+import { MIRROR_SCENARIO, prefillMirrorLogs, type MirrorLogs } from "../../campaign/alep-standalone/mirror-log";
 import { codesOfFace, difficultyOfRoom, faceOf, fellowshipOf, jsonOf, lobbyOf, onlineDeckOf, type OnlineStore } from "../../campaign/online";
 import type { RoomView, Seat } from "../../campaign/online/protocol";
 import type { Difficulty } from "../../catalog/scenario-data";
@@ -25,8 +25,8 @@ import { useDatabases } from "../data/databases";
 import { fanMadeShown } from "../data/fan-made";
 import { seatMinimum, useCasualDecks } from "../deck/minimum";
 import { deckFaces } from "../deck/store";
-import { listRuns } from "../data/run-store";
-import { listStandalone } from "../data/standalone-store";
+import { useOpenedAfterPaint } from "../nav/after-paint";
+import { listMirrorResults } from "../data/mirror-results";
 import { Label, Section } from "../kit/chrome";
 import { notAppliedWords } from "../../play/cards/not-applied";
 import { notAppliedCards } from "../deck/status";
@@ -50,6 +50,7 @@ import { deckLine } from "./waiting/words";
 import { useWords } from "../../ui/words";
 
 const NO_FACES = new Map();
+const NO_LOG: MirrorLogs = {};
 
 type Props = { store: OnlineStore; code: string; room: RoomView; seat: Seat | null; dropped: boolean };
 
@@ -83,7 +84,8 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
   const burglarOn = fanMadeShown() && burglarOffered(room.burglar, room.seats.length);
   const burglarHero = burglarOn ? keptBurglar(burglar, savedRaw?.heroes ?? []) : null;
   // This player's Mirror log (The Mirror of Galadriel), started from the newest finished game of the app; both apps must read the deck field (`RoomView.mirror`), else the control is hidden and the deck carries none.
-  const earlier = useMemo(() => prefillMirrorLogs(room.scenarioId === MIRROR_SCENARIO ? mirrorResultsOf(listStandalone(user), listRuns(user)) : [], 1)[0] ?? {}, [user, room.scenarioId]);
+  // Read after the first paint (the read writes the queued runs first), so a render reads no database.
+  const earlier = useOpenedAfterPaint(room.scenarioId === MIRROR_SCENARIO ? room.scenarioId : null, () => null, () => prefillMirrorLogs(listMirrorResults(user), 1)[0] ?? {}) ?? NO_LOG;
   const [mirrorLog, setMirrorLog] = useState<MirrorLogs | null>(null);
   const mirrorOn = fanMadeShown() && room.scenarioId === MIRROR_SCENARIO && mirrorOffered(room.mirror, room.seats.length);
   const mirrorLogs = mirrorOn ? (mirrorLog ?? earlier) : null;
@@ -202,8 +204,8 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
           {rowShown && saved ? (
             <>
               <DeckRow name={saved.name} line={deckLine(spheres, mine.deck.length)} onChange={() => setChanging(true)} />
-              {mirrorLogs ? <MirrorLog index={0} choice={{ logs: mirrorLogs, prefilled: mirrorLog == null && Object.keys(earlier).length > 0, onChange: setMirrorLog }} nameOf={nameOf} /> : null}
               {burglarOn ? <MasterBurglar index={0} choice={{ heroes: masterBurglarHeroes(mine.heroes, world.cards), value: burglarHero, onChange: setBurglar }} nameOf={nameOf} /> : null}
+              {mirrorLogs ? <MirrorLog index={0} choice={{ logs: mirrorLogs, prefilled: mirrorLog == null && Object.keys(earlier).length > 0, onChange: setMirrorLog }} nameOf={nameOf} /> : null}
               <Label tone="muted" testID="online-ready-note" className="mt-2">
                 {w.onReadyNote}
               </Label>

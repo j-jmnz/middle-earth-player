@@ -11,6 +11,9 @@ export { MIRROR_SCENARIO };
 /** The Villain objectives of the box, Sauron's (Set 1) and Gandalf's (Set 2): each has a log of its own. */
 export const MIRROR_VILLAINS: readonly string[] = ["505043", "506072"];
 
+/** The Villain each objective stands for, by objective code (the names the briefing's chips print). */
+export const MIRROR_VILLAIN_NAMES: Readonly<Record<string, string>> = { "505043": "Sauron", "506072": "Gandalf" };
+
 /** The boons a log may hold, with the copies the box prints of each. */
 export const MIRROR_BOONS: readonly (readonly [string, number])[] = Object.entries(BOON_COPIES);
 

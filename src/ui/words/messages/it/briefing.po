@@ -505,3 +505,16 @@ msgstr "Aggiungi una copia di {name} al Mirror log"
 #. js-lingui-explicit-id
 msgid "a11yMirrorRemove"
 msgstr "Rimuovi una copia di {name} dal Mirror log"
+
+#. js-lingui-explicit-id
+msgid "mirrorLogAdd"
+msgstr "Aggiungi un boon"
+
+#. js-lingui-explicit-id
+msgid "mirrorLogDone"
+msgstr "Fatto"
+
+#. values: count: number, copies: number
+#. js-lingui-explicit-id
+msgid "a11yMirrorCount"
+msgstr "{count} di {copies}"

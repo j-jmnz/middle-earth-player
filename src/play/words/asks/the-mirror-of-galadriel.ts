@@ -12,9 +12,9 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "506069:setup:1 @1 Pick": { owned: true, note: "{card}: as first player, choose a hero to bear The One Ring, Tempting side up. No hero has the Hobbit trait.", verb: "Bear" },
   "506072:setup:1 @1 Pick": { owned: true, note: "{card}: Gandalf is in play. Choose him to bear The One Ring, Tempting side up.", verb: "Bear" },
   // Deserter treacheries: the player who revealed the card chooses the character that turns.
-  "505058:whenRevealed:1 @0 Pick": { owned: true, note: "{card}: choose the deserter you control with the highest Attack. It gains turncoat and attacks you.", verb: "Turn" },
-  "505058:whenRevealed:1 @1 Pick": { owned: true, note: "{card}: you control no deserter. Choose any character you control. It gains turncoat and attacks you.", verb: "Turn" },
-  "505059:whenRevealed:1 @1 Pick": { owned: true, note: "{card}: choose Sauron. He makes an immediate attack against you, and deserters cannot defend.", verb: "Attack" },
+  "505058:whenRevealed:1 @0 Pick": { owned: true, note: "{card}: choose the Deserter you control with the highest Attack. It gains Turncoat and attacks you.", verb: "Turn" },
+  "505058:whenRevealed:1 @1 Pick": { owned: true, note: "{card}: you control no Deserter. Choose any character you control. It gains Turncoat and attacks you.", verb: "Turn" },
+  "505059:whenRevealed:1 @1 Pick": { owned: true, note: "{card}: choose Sauron. He makes an immediate attack against you, and Deserters cannot defend.", verb: "Attack" },
   // Locations and their shadow cards.
   "505050:travel:1 @1 Pick": { owned: true, note: "{card}: choose an ally from your hand to attach to Guard Tower. It counts as out of play, and Guard Tower gets quest points equal to its Defense.", verb: "Attach" },
   "506073:shadow:1 @0 Pick": { owned: true, note: "{card}: choose The Ring Stays in the Shire to take Threat tokens. It takes 1, or 3 if you have no active location.", verb: "Place" },

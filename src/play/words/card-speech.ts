@@ -20,7 +20,7 @@ import { actingSeat, hidesFace, isDead, isLooked, isPrisoner, type ZoneFacts, ty
 import { areaKind, areaRoleOf, areaSpeech } from "../store/stormcaller-table.ts";
 import { villagerUnit } from "../readouts/against-the-shadow/amon-din.ts";
 import { plural } from "./list.ts";
-import { seatTag } from "./scenarios/area.ts";
+import { activeSlotTag, seatTag } from "./scenarios/area.ts";
 import { REANIMATED_DEAD } from "./scenarios/angmar/dread-realm-table.ts";
 import { grappleDetail } from "./scenarios/grapple.ts";
 import { areaWordsOf } from "./area-words.ts";
@@ -271,8 +271,8 @@ const ZONE_TITLE: Record<ZoneId, (game: ScenarioState, seat: number) => string> 
     const tag = seatTag(game, seat);
     return tag ? `Player ${seat + 1}'s staging area` : "Staging area";
   },
-  activeLocation: () => "Active location",
-  secondActiveLocation: () => "Second active location",
+  activeLocation: (game) => (activeSlotTag(game, "activeLocation") ? "Player 1's active location" : "Active location"),
+  secondActiveLocation: (game) => (activeSlotTag(game, "secondActiveLocation") ? "Player 2's active location" : "Second active location"),
   engaged: (game, seat) => `Engaged with ${whom(game, seat)}`,
   play: (game, seat) => `${whose(game, seat)} heroes and play area`,
   hand: (game, seat) => `${whose(game, seat)} hand`,

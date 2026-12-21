@@ -51,9 +51,16 @@ describe("The Mirror of Galadriel's Boons dial (505005:B:1)", () => {
   it("reads B as the size of each player's Mirror log and lists each log with its copies", () => {
     const made = table({ seats: 2, mirror: { log: [["505011", "505011", "505010"], ["505009"]] } });
     const dial = dialsOf(made).find((one) => one.id === "mirror-boons")!;
-    expect(dial.value).toBe(3);
+    expect(dial.word, "both players' own counts, as the seat dials show each seat").toBe("3 · 1");
     expect(dial.note).toContain("Player 1 3, Player 2 1");
     expect(dial.lists?.[0]?.lines).toEqual(["Player 1: Drop of Miruvor x2, Chance Meeting", "Player 2: Ring-bound Soldiers"]);
+  });
+
+  it("puts the Ring dial first and the Boons dial last, so a short top bar scrolls the least urgent one out of view", () => {
+    const made = table({ seats: 2, claimed: [{ code: "505044", by: "dh1" }], mirror: { log: [["505011"], []] } });
+    const ids = dialsOf(made).map((one) => one.id);
+    expect(ids[0]).toBe("mirror-ring");
+    expect(ids.at(-1)).toBe("mirror-boons");
   });
 
   it("shows no dial while every log is empty", () => {
@@ -66,7 +73,7 @@ describe("The Mirror of Galadriel's Ring dial and pills (505044:A:2, 505057:A:1,
 
   it("names the bearer, the Ring-lord player, the Ring's side and the Villain with the Commanders that shield it", () => {
     const dial = dialsOf(made).find((one) => one.id === "mirror-ring")!;
-    expect(dial.word).toBe("Tempt");
+    expect(dial.word).toBe("Lure");
     expect(dial.note).toContain("dh1");
     expect(dial.lists?.[0]?.lines).toEqual(["Bearer: dh1", "Ring-lord player: Player 1", "The One Ring: ready, Tempting side", expect.stringMatching(/^Villain: Sauron, 0 damage\. Commanders in play: Arûk Rhaín/)]);
   });

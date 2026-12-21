@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
-import { MIRROR_BOONS, MIRROR_VILLAINS, mirrorCount, mirrorTotal, stepMirrorLog, type MirrorLogs } from "../../campaign/alep-standalone/mirror-log";
+import { MIRROR_BOONS, MIRROR_VILLAIN_NAMES, MIRROR_VILLAINS, mirrorCount, mirrorTotal, stepMirrorLog, type MirrorLogs } from "../../campaign/alep-standalone/mirror-log";
 import { Text } from "../../ui/text";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { useWords } from "../../ui/words";
@@ -23,11 +23,39 @@ function Step({ id, label, glyph, off, onPress }: { id: string; label: string; g
   return (
     <Pressable testID={id} collapsable={false} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: off }} onPress={onPress}>
       {({ pressed }) => (
-        <View className="min-h-touch min-w-touch items-center justify-center rounded-control" style={pressed ? { backgroundColor: t.pressed } : undefined}>
-          <Text className={`text-title ${off ? "text-faint" : "text-muted"}`}>{glyph}</Text>
+        <View className="min-h-touch min-w-touch items-center justify-center rounded-control" style={pressed && !off ? { backgroundColor: t.pressed, opacity: 1 } : { opacity: off ? 0.3 : 1 }}>
+          <Text className={`text-title ${off ? "text-faint" : "text-bone"}`}>{glyph}</Text>
         </View>
       )}
     </Pressable>
+  );
+}
+
+function BoonRow({ index, boon, logs, villain, nameOf, onChange }: { index: number; boon: readonly [string, number]; logs: MirrorLogs; villain: string; nameOf: (code: string) => string; onChange: (logs: MirrorLogs) => void }) {
+  const w = useWords();
+  const [code, copies] = boon;
+  const count = mirrorCount(logs, villain, code);
+  const less = () => onChange(stepMirrorLog(logs, villain, code, -1));
+  const more = () => onChange(stepMirrorLog(logs, villain, code, 1));
+  // One adjustable row for a screen reader: it hears the boon and its count, and raises or lowers it (the buttons are for a finger).
+  return (
+    <View
+      testID={`briefing-mirror-boon-${index}-${code}`}
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel={nameOf(code)}
+      accessibilityValue={{ min: 0, max: copies, now: count, text: w.a11yMirrorCount({ count, copies }) }}
+      accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
+      onAccessibilityAction={(event) => (event.nativeEvent.actionName === "increment" ? (count < copies ? more() : undefined) : count > 0 ? less() : undefined)}
+      className="flex-row items-center justify-between"
+    >
+      <Text className={`flex-1 text-body ${count > 0 ? "text-accentHigh" : "text-muted"}`}>{nameOf(code)}</Text>
+      <Step id={`briefing-mirror-less-${index}-${code}`} glyph="−" label={w.a11yMirrorRemove({ name: nameOf(code) })} off={count === 0} onPress={less} />
+      <Text testID={`briefing-mirror-count-${index}-${code}`} className="min-w-6 text-center font-display text-body text-bone">
+        {String(count)}
+      </Text>
+      <Step id={`briefing-mirror-more-${index}-${code}`} glyph="+" label={w.a11yMirrorAdd({ name: nameOf(code) })} off={count >= copies} onPress={more} />
+    </View>
   );
 }
 
@@ -35,6 +63,7 @@ export function MirrorLog({ index, choice, nameOf }: { index: number; choice: Mi
   const w = useWords();
   const { logs, prefilled, onChange } = choice;
   const [villain, setVillain] = useState<string>(MIRROR_VILLAINS[0] ?? "");
+  const [adding, setAdding] = useState(false);
   const total = mirrorTotal(logs, villain);
   return (
     <View testID={`briefing-mirror-${index}`} className="mt-4">
@@ -52,7 +81,7 @@ export function MirrorLog({ index, choice, nameOf }: { index: number; choice: Mi
       ) : null}
       <View className="mt-2 flex-row flex-wrap gap-2">
         {MIRROR_VILLAINS.map((code) => (
-          <ToggleChip key={code} testID={`briefing-mirror-villain-${index}-${code}`} label={`${nameOf(code)} · ${w.mirrorLogCount({ count: mirrorTotal(logs, code) })}`} selected={villain === code} onPress={() => setVillain(code)} />
+          <ToggleChip key={code} testID={`briefing-mirror-villain-${index}-${code}`} label={`${MIRROR_VILLAIN_NAMES[code] ?? nameOf(code)} · ${w.mirrorLogCount({ count: mirrorTotal(logs, code) })}`} accessibilityLabel={`${MIRROR_VILLAIN_NAMES[code] ?? ""}, ${nameOf(code)}, ${w.mirrorLogCount({ count: mirrorTotal(logs, code) })}`} selected={villain === code} onPress={() => setVillain(code)} />
         ))}
       </View>
       {total === 0 ? (
@@ -60,19 +89,15 @@ export function MirrorLog({ index, choice, nameOf }: { index: number; choice: Mi
           {w.mirrorLogEmpty}
         </Label>
       ) : null}
-      {MIRROR_BOONS.map(([code, copies]) => {
-        const count = mirrorCount(logs, villain, code);
-        return (
-          <View key={code} testID={`briefing-mirror-boon-${index}-${code}`} className="flex-row items-center justify-between">
-            <Text className={`flex-1 text-body ${count > 0 ? "text-accentHigh" : "text-muted"}`}>{nameOf(code)}</Text>
-            <Step id={`briefing-mirror-less-${index}-${code}`} glyph="−" label={w.a11yMirrorRemove({ name: nameOf(code) })} off={count === 0} onPress={() => onChange(stepMirrorLog(logs, villain, code, -1))} />
-            <Text testID={`briefing-mirror-count-${index}-${code}`} className="min-w-6 text-center font-display text-body">
-              {String(count)}
-            </Text>
-            <Step id={`briefing-mirror-more-${index}-${code}`} glyph="+" label={w.a11yMirrorAdd({ name: nameOf(code) })} off={count >= copies} onPress={() => onChange(stepMirrorLog(logs, villain, code, 1))} />
-          </View>
-        );
-      })}
+      {MIRROR_BOONS.filter(([code]) => mirrorCount(logs, villain, code) > 0).map((boon) => (
+        <BoonRow key={boon[0]} index={index} boon={boon} logs={logs} villain={villain} nameOf={nameOf} onChange={onChange} />
+      ))}
+      {adding
+        ? MIRROR_BOONS.filter(([code]) => mirrorCount(logs, villain, code) === 0).map((boon) => <BoonRow key={boon[0]} index={index} boon={boon} logs={logs} villain={villain} nameOf={nameOf} onChange={onChange} />)
+        : null}
+      <View className="mt-2 flex-row">
+        <ToggleChip testID={`briefing-mirror-add-${index}`} label={adding ? w.mirrorLogDone : w.mirrorLogAdd} selected={adding} onPress={() => setAdding(!adding)} />
+      </View>
     </View>
   );
 }

@@ -14,6 +14,14 @@ export function seatTag(game: ScenarioState, seat: number): string | null {
   return isSeparate(game) && game.seatCount > 1 ? `P${seat + 1}` : null;
 }
 
+/**
+ * "P1" or "P2", whose active location the slot holds in The Mirror of Galadriel between two players (each player has one, in the slot of their seat: mirror/active.ts), or null in any other game.
+ * The canvas draws it under the slot and the reader table says it in the zone's title (card-speech.ts).
+ */
+export function activeSlotTag(game: ScenarioState, slot: "activeLocation" | "secondActiveLocation"): string | null {
+  return game.mirror != null && game.seatCount > 1 ? `P${slot === "activeLocation" ? 1 : 2}` : null;
+}
+
 /** The staging row's word: "P2 staging" once the table is split between players, "Staging" otherwise. */
 export function stagingWord(game: ScenarioState, seat: number): string {
   const tag = seatTag(game, seat);
