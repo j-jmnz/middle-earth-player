@@ -14,6 +14,7 @@ import { MASTER_BURGLAR, masterBurglarHeroes } from "../../../../campaign/loadou
 import { isNightmarePlayable } from "../../../../campaign/playable";
 import { laterCards } from "../../../progression/briefing";
 import { playParams } from "../../../progression/play-link";
+import { leaveToTab } from "../../../nav/to-tab";
 import { QuestNote } from "../../../progression/quest-note";
 import { useProgressionBriefing } from "../../../progression/use-briefing";
 import { loadWorld } from "../../../../campaign/world";
@@ -164,7 +165,7 @@ export default function StandaloneBriefing() {
             {held ? (
               <TextButton testID="briefing-progression-release" label={w.progReleaseOrder} tone="accent" onPress={() => router.replace({ pathname: "/progression/[progressionId]", params: { progressionId } })} />
             ) : (
-              <PrimaryButton testID="briefing-progression-campaigns" label={w.progToCampaigns} onPress={() => router.replace("/")} />
+              <PrimaryButton testID="briefing-progression-campaigns" label={w.progToCampaigns} onPress={() => leaveToTab(router, "/")} />
             )}
           </View>
         }
