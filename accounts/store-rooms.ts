@@ -17,6 +17,8 @@ export interface RoomWrite {
   isPublic: boolean;
   scenarioId: string;
   difficulty: string | null;
+  /** The resources each hero starts with at a house rule table (1 to 3, never the number the difficulty prints); absent for a table as printed. */
+  startingResources?: number;
   hostConnected: boolean;
   /** The host's heroes (card codes) and starting threat from the deck face the host sent; empty and null before one. */
   heroes: string[];
@@ -34,11 +36,17 @@ const SCENARIO = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const DIFFICULTY = /^[A-Za-z0-9 _-]{1,24}$/;
 const HERO = /^[A-Za-z0-9_-]{1,24}$/;
 
+/** Whether `count` is a house rule number of `difficulty`: 2 or 3 on Easy (it prints 1), 1 to 3 on Normal (it prints 0), none on Nightmare. The room server holds the same rule (`houseRuleAllowed`, the protocol folder); `scripts/rooms/contract.test.ts` keeps the two equal. */
+export function houseRuleAllowed(difficulty: string | null, count: number): boolean {
+  if (difficulty === "Easy") return count === 2 || count === 3;
+  return difficulty === "Normal" && count >= 1 && count <= 3;
+}
+
 /** The row a value says, or null when it is not one. The room server is trusted, but a call is checked as a request is. */
 export function readRoomWrite(value: unknown): RoomWrite | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const row = value as Record<string, unknown>;
-  const { code, state, seats, isPublic, scenarioId, difficulty, hostConnected, heroes, threat, options, engine, announce } = row;
+  const { code, state, seats, isPublic, scenarioId, difficulty, hostConnected, heroes, threat, options, engine, announce, startingResources } = row;
   if (!isRoomCode(code) || typeof state !== "string" || !(ROOM_STATES as readonly string[]).includes(state)) return null;
   if (!Array.isArray(seats) || seats.length < 1 || seats.length > 2 || seats.some((id) => typeof id !== "string" || !PUBLIC_ID.test(id)) || new Set(seats).size !== seats.length) return null;
   if (typeof isPublic !== "boolean" || typeof hostConnected !== "boolean") return null;
@@ -48,8 +56,10 @@ export function readRoomWrite(value: unknown): RoomWrite | null {
   if (threat !== null && (typeof threat !== "number" || !Number.isInteger(threat) || threat < 0 || threat > 100)) return null;
   if (typeof options !== "object" || options === null || typeof (options as Record<string, unknown>)["openHands"] !== "boolean" || typeof (options as Record<string, unknown>)["spectators"] !== "boolean") return null;
   if (typeof engine !== "number" || !Number.isInteger(engine) || engine < 0 || typeof announce !== "boolean") return null;
+  // The number is a house rule number of the difficulty or absent: a row as printed carries none.
+  if (startingResources !== undefined && (typeof startingResources !== "number" || !Number.isInteger(startingResources) || !houseRuleAllowed(difficulty, startingResources))) return null;
   const { openHands, spectators } = options as { openHands: boolean; spectators: boolean };
-  return { code, state: state as RoomState, seats: seats as string[], isPublic, scenarioId, difficulty, hostConnected, heroes: heroes as string[], threat, options: { openHands, spectators }, engine, announce };
+  return { code, state: state as RoomState, seats: seats as string[], isPublic, scenarioId, difficulty, ...(startingResources === undefined ? {} : { startingResources }), hostConnected, heroes: heroes as string[], threat, options: { openHands, spectators }, engine, announce };
 }
 
 /** How many rooms the account hosts that are not closed. */
@@ -68,9 +78,9 @@ function roomStatements(db: D1Db, row: RoomWrite, accounts: string[], shortCode:
   return [
     db
       .prepare(
-        "INSERT INTO rooms (code, state, is_public, scenario_id, difficulty, host_connected, heroes, threat, open_hands, spectators, engine, announce, short_code, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (code) DO UPDATE SET state = excluded.state, is_public = excluded.is_public, scenario_id = excluded.scenario_id, difficulty = excluded.difficulty, host_connected = excluded.host_connected, heroes = excluded.heroes, threat = excluded.threat, open_hands = excluded.open_hands, spectators = excluded.spectators, engine = excluded.engine, announce = excluded.announce, short_code = excluded.short_code, updated_at = excluded.updated_at",
+        "INSERT INTO rooms (code, state, is_public, scenario_id, difficulty, starting_resources, host_connected, heroes, threat, open_hands, spectators, engine, announce, short_code, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (code) DO UPDATE SET state = excluded.state, is_public = excluded.is_public, scenario_id = excluded.scenario_id, difficulty = excluded.difficulty, starting_resources = excluded.starting_resources, host_connected = excluded.host_connected, heroes = excluded.heroes, threat = excluded.threat, open_hands = excluded.open_hands, spectators = excluded.spectators, engine = excluded.engine, announce = excluded.announce, short_code = excluded.short_code, updated_at = excluded.updated_at",
       )
-      .bind(row.code, row.state, row.isPublic ? 1 : 0, row.scenarioId, row.difficulty, row.hostConnected ? 1 : 0, JSON.stringify(row.heroes), row.threat, row.options.openHands ? 1 : 0, row.options.spectators ? 1 : 0, row.engine, row.announce ? 1 : 0, shortCode, now, now),
+      .bind(row.code, row.state, row.isPublic ? 1 : 0, row.scenarioId, row.difficulty, row.startingResources ?? null, row.hostConnected ? 1 : 0, JSON.stringify(row.heroes), row.threat, row.options.openHands ? 1 : 0, row.options.spectators ? 1 : 0, row.engine, row.announce ? 1 : 0, shortCode, now, now),
     db.prepare("DELETE FROM room_seats WHERE room_code = ?").bind(row.code),
     ...accounts.map((accountId, seat) => db.prepare("INSERT INTO room_seats (room_code, seat, account_id) VALUES (?, ?, ?)").bind(row.code, seat, accountId)),
   ];

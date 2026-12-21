@@ -42,7 +42,7 @@ export function PublicRow({ row, facts, now, engine, selected, onSelect, onJoin 
       <Text numberOfLines={2} className="font-display text-heading text-bone">
         {facts.scenarioTitle}
       </Text>
-      <Text className="text-label text-muted">{tableLine(facts.scenarioNumber, table.difficulty)}</Text>
+      <Text className="text-label text-muted">{tableLine(facts.scenarioNumber, table.difficulty, table.startingResources)}</Text>
     </View>
   );
   return (

@@ -11,9 +11,9 @@ export function useStartingResourcesOn(): boolean {
   return useStore(tableSettings, (state) => state.settings.startingResources);
 }
 
-/** The number the switch shows: the pick when the difficulty allows it, else the printed number; undefined while the setting is off, at Nightmare or at an online table (the room deals the printed number), where there is no switch. */
-export function shownStartingResources(on: boolean, difficulty: Difficulty, picked: StartingResources | null, online: boolean = false): StartingResources | undefined {
-  if (!on || online || startingResourceChoices(difficulty).length < 2) return undefined;
+/** The number the switch shows: the pick when the difficulty allows it, else the printed number; undefined while the setting is off or at Nightmare, where there is no switch. */
+export function shownStartingResources(on: boolean, difficulty: Difficulty, picked: StartingResources | null): StartingResources | undefined {
+  if (!on || startingResourceChoices(difficulty).length < 2) return undefined;
   return picked !== null && startingResourceChoices(difficulty).includes(picked) ? picked : printedStartingResources(difficulty);
 }
 
@@ -22,10 +22,10 @@ export function dealtStartingResources(shown: StartingResources | undefined, dif
   return isHouseRule(difficulty, shown) ? shown : undefined;
 }
 
-/** The house rule's state of one briefing: the number shown (under the switch), the number dealt, the pick and the reset a change of difficulty makes. Online, the room deals the printed number, so none is shown or dealt. */
-export function useStartingResources(difficulty: Difficulty, initial: StartingResources | null, online: boolean = false) {
+/** The house rule's state of one briefing: the number shown (under the switch), the number dealt, the pick and the reset a change of difficulty makes. An online table is opened with the number dealt (the room carries it to both seats). */
+export function useStartingResources(difficulty: Difficulty, initial: StartingResources | null) {
   const on = useStartingResourcesOn();
   const [picked, setPicked] = useState<StartingResources | null>(initial);
-  const shown = shownStartingResources(on, difficulty, picked, online);
+  const shown = shownStartingResources(on, difficulty, picked);
   return { shown, dealt: dealtStartingResources(shown, difficulty), pick: setPicked, reset: () => setPicked(null) };
 }

@@ -116,7 +116,9 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
     setOpening(true);
     const held = pick.keep ? chosenDeck(code) : null;
     const same = pick.scenarioId === room.scenarioId && pick.difficulty === dealt.difficulty;
-    const config = onlineConfig({ worldFor: worldForCatalog(catalog), nonce: nonceOf(io.random(9)), difficulty: pick.difficulty, openSpec: openSpecOf(pick.scenarioId, pick.difficulty, room.options, room.isPublic) });
+    // The house rule number goes with the difficulty it was set for: the same difficulty keeps it, another difficulty is dealt as printed (the number is chosen again in the briefing).
+    const carried = pick.difficulty === dealt.difficulty ? dealt.startingResources : undefined;
+    const config = onlineConfig({ worldFor: worldForCatalog(catalog), nonce: nonceOf(io.random(9)), difficulty: pick.difficulty, ...(carried !== undefined ? { startingResources: carried } : {}), openSpec: openSpecOf(pick.scenarioId, pick.difficulty, room.options, room.isPublic, false, carried) });
     const sendNow = !reads || (pick.keep && held?.deckId == null && same);
     const hosting = startHosting({ user, io, config, deck, face: faceOf(dealt.world, 0, deck, room.options.openHands), deckId: held?.deckId ?? null, send: sendNow, kept: held?.deckId != null });
     const done = hosting ? await hosting.done : null;

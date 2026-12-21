@@ -8,7 +8,7 @@ import { View } from "react-native";
 import type { BriefingSeat, Problem } from "../../campaign/briefing";
 import { faceOf, onlineConfig, onlineDeckOf, openSpecOf } from "../../campaign/online";
 import type { World } from "../../campaign/world";
-import type { Difficulty } from "../../catalog/scenario-data";
+import type { Difficulty, StartingResources } from "../../catalog/scenario-data";
 import { useDatabases } from "../data/databases";
 import { BodyText, Label, PrimaryButton, SecondaryButton, Section, Segmented, SettingSwitch } from "../kit/chrome";
 import { problemWords } from "../briefing/words";
@@ -80,6 +80,8 @@ type BarProps = {
   scenarioId: string;
   world: World;
   difficulty: Difficulty;
+  /** The house rule number the briefing dealt, or undefined for a table as printed. */
+  startingResources: StartingResources | undefined;
   seat: BriefingSeat;
   ringBearer: string | null;
   options: TableOptions;
@@ -88,7 +90,7 @@ type BarProps = {
 };
 
 /** The Open table bar: the briefing's problems in danger, the line about what comes next, and Open table. While the table opens, the line says so and Cancel stops it. */
-export function OnlineBar({ scenarioId, world, difficulty, seat, ringBearer, options, problems, dealable }: BarProps) {
+export function OnlineBar({ scenarioId, world, difficulty, startingResources, seat, ringBearer, options, problems, dealable }: BarProps) {
   const w = useWords();
   const router = useRouter();
   const { user, catalog } = useDatabases();
@@ -99,7 +101,7 @@ export function OnlineBar({ scenarioId, world, difficulty, seat, ringBearer, opt
   // Until Open table is tapped, a missing deck is a hint and not a fault.
   const [tried, setTried] = useState(false);
 
-  const choices: BriefingChoices = { online: true, difficulty, deckId: seat.deckId, ringBearer, openHands: options.openHands, spectators: options.spectators, isPublic: options.isPublic, announce: options.announce };
+  const choices: BriefingChoices = { online: true, difficulty, ...(startingResources !== undefined ? { startingResources } : {}), deckId: seat.deckId, ringBearer, openHands: options.openHands, spectators: options.spectators, isPublic: options.isPublic, announce: options.announce };
 
   async function open(): Promise<void> {
     if (opening) return;
@@ -110,7 +112,7 @@ export function OnlineBar({ scenarioId, world, difficulty, seat, ringBearer, opt
     if (standing.kind === "name") return setSheet("name");
     if (standing.kind === "say") return setSaid(standing.text);
     const deck = onlineDeckOf(seat, ringBearer);
-    const config = onlineConfig({ worldFor: worldForCatalog(catalog), nonce: nonceOf(io.random(9)), difficulty, openSpec: openSpecOf(scenarioId, difficulty, { openHands: options.openHands, spectators: options.spectators }, options.isPublic, options.announce) });
+    const config = onlineConfig({ worldFor: worldForCatalog(catalog), nonce: nonceOf(io.random(9)), difficulty, ...(startingResources !== undefined ? { startingResources } : {}), openSpec: openSpecOf(scenarioId, difficulty, { openHands: options.openHands, spectators: options.spectators }, options.isPublic, options.announce, startingResources) });
     const hosting = startHosting({ user, io, config, deck, face: faceOf(world, 0, deck, options.openHands), deckId: seat.deckId });
     if (hosting === null) return setSaid(w.onTableNotOpened);
     setOpening(hosting);

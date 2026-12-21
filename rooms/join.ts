@@ -12,18 +12,19 @@ export function dropSocket(room: RoomState, socket: string, reason: CloseReason)
   return result(forget(withConnection(room, socket, null), socket), sendTo(socket, { type: "refused", reason }), [{ type: "close", socket, reason }]);
 }
 
-/** What a client asked for on its address (`counts=1`, `phrases=1`, `results=1`, `burglar=1`; rooms/audience.ts): an old client asks for none. */
+/** What a client asked for on its address (`counts=1`, `phrases=1`, `results=1`, `burglar=1`, `resources=1`; rooms/audience.ts): an old client asks for none. */
 export interface Asks {
   counts: boolean;
   phrases: boolean;
   results: boolean;
   burglar: boolean;
+  resources: boolean;
 }
 
-const NO_ASKS: Asks = { counts: false, phrases: false, results: false, burglar: false };
+const NO_ASKS: Asks = { counts: false, phrases: false, results: false, burglar: false, resources: false };
 
 /** The words a connection keeps from what its client asked, each only when true, so an attachment holds no false flag. */
-const asksOf = (asks: Partial<Asks>): Partial<Asks> => ({ ...(asks.counts ? { counts: true } : {}), ...(asks.phrases ? { phrases: true } : {}), ...(asks.results ? { results: true } : {}), ...(asks.burglar ? { burglar: true } : {}) });
+const asksOf = (asks: Partial<Asks>): Partial<Asks> => ({ ...(asks.counts ? { counts: true } : {}), ...(asks.phrases ? { phrases: true } : {}), ...(asks.results ? { results: true } : {}), ...(asks.burglar ? { burglar: true } : {}), ...(asks.resources ? { resources: true } : {}) });
 
 export function connect(room: RoomState, socket: string, ticket: string, code: string, seed: number | null, now: number, asks: Asks = NO_ASKS): Result {
   const waiting = Object.values(room.connections).filter((other) => other.stage !== "live").length;
@@ -53,19 +54,26 @@ export function onTicket(room: RoomState, socket: string, answer: Redeemed, now:
     return result(dropped.room, dropped.effects, head ? [] : [{ type: "wrongCode", publicId: answer.publicId }]);
   }
   if (answer.room !== head.code) return refuseTicket(room, socket);
-  return place(room, head, socket, answer, answer.purpose === "watch", now, { counts: asked.counts === true, phrases: asked.phrases === true, results: asked.results === true, burglar: asked.burglar === true });
+  // A house rule table deals a number of starting resources that an older app does not read: it never takes a place there, and it reaches the update-needed flow (docs/architecture.md, Room server, Protocol).
+  if (head.startingResources !== undefined && asked.resources !== true) {
+    return result(forget(withConnection(room, socket, null), socket), sendTo(socket, { type: "refused", reason: "protocol", update: "app" }), [{ type: "close", socket, reason: "protocol" }]);
+  }
+  return place(room, head, socket, answer, answer.purpose === "watch", now, { counts: asked.counts === true, phrases: asked.phrases === true, results: asked.results === true, burglar: asked.burglar === true, resources: asked.resources === true });
 }
 
 function openRoom(room: RoomState, socket: string, asked: Extract<Connection, { stage: "asked" }>, answer: Extract<Redeemed, { ok: true }>, now: number): Result {
   const spec = asked.open;
   if (!spec || asked.seed === null) return dropSocket(room, socket, "bad_message");
   if (room.head) return refuseTicket(room, socket);
+  // The number is a new field behind `resources=1`: a client that sends it without the word is not one that reads it back.
+  if (spec.startingResources !== undefined && asked.resources !== true) return dropSocket(room, socket, "bad_message");
   const host: SeatRecord = { publicId: answer.publicId, displayName: answer.displayName, ready: false, face: null, world: null, report: null, chat: seatChatOf(answer.chat, null, now), ...(asked.phrases ? { phrases: true } : {}), ...(asked.burglar ? { burglar: true } : {}) };
   const head: Head = {
     code: asked.code,
     seed: asked.seed,
     scenarioId: spec.scenarioId,
     difficulty: spec.difficulty,
+    ...(spec.startingResources !== undefined ? { startingResources: spec.startingResources } : {}),
     isPublic: spec.isPublic,
     announce: spec.isPublic && spec.announce,
     options: spec.options,

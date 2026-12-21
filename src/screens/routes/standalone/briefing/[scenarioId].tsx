@@ -57,9 +57,8 @@ export default function StandaloneBriefing() {
   const [tableOptions, setTableOptions] = useState<TableOptions>({ openHands: false, spectators: false, isPublic: wantsPublic, announce: false });
   const seatCount = online ? 1 : chosenSeats;
   const [difficulty, setDifficulty] = useState<Difficulty>(from?.difficulty ?? "Normal");
-  // The house rule's number (starting-resources.ts): Play again picks the earlier game's again, and a change of difficulty puts it back to the printed one.
-  // Online, the room deals the printed number, so the switch is hidden and none is dealt.
-  const resources = useStartingResources(difficulty, from?.startingResources ?? null, online);
+  // The house rule's number (starting-resources.ts): Play again picks the earlier game's again, and a change of difficulty puts it back to the printed one. Online, the table opens with the number and both seats deal it.
+  const resources = useStartingResources(difficulty, from?.startingResources ?? null);
   const startingResources = resources.dealt;
   function changeDifficulty(next: Difficulty): void {
     setDifficulty(next);
@@ -109,6 +108,7 @@ export default function StandaloneBriefing() {
   function restoreOnline(choices: BriefingChoices): void {
     setOnline(true);
     changeDifficulty(choices.difficulty);
+    resources.pick(choices.startingResources ?? null);
     setPicked([choices.deckId, null]);
     setRingBearer(choices.ringBearer);
     setTableOptions({ openHands: choices.openHands, spectators: choices.spectators, isPublic: choices.isPublic, announce: choices.announce });
@@ -170,7 +170,7 @@ export default function StandaloneBriefing() {
       banner={<ScenarioBanner facts={facts} eyebrow={w.briefingEyebrowStandalone({ number: facts.number })} scenarioId={world.scenario.id} />}
       bar={
         online && seats[0] ? (
-          <OnlineBar scenarioId={world.scenario.id} world={ready} difficulty={difficulty} seat={seats[0]} ringBearer={ringBearer} options={tableOptions} problems={result.problems} dealable={result.dealable} />
+          <OnlineBar scenarioId={world.scenario.id} world={ready} difficulty={difficulty} startingResources={startingResources} seat={seats[0]} ringBearer={ringBearer} options={tableOptions} problems={result.problems} dealable={result.dealable} />
         ) : (
           <DealBar problems={result.problems} dealError={dealError} dealable={result.dealable} onDeal={onDeal} />
         )

@@ -6,7 +6,7 @@ import { useWindowDimensions, View } from "react-native";
 
 import { scenarioFacts, type BriefingSeat } from "../../campaign/briefing";
 import { MASTER_BURGLAR, masterBurglarHeroes } from "../../campaign/loadout";
-import { codesOfFace, difficultyOfRoom, faceOf, fellowshipOf, jsonOf, lobbyOf, onlineDeckOf, type OnlineStore } from "../../campaign/online";
+import { codesOfFace, difficultyOfRoom, faceOf, fellowshipOf, jsonOf, lobbyOf, onlineDeckOf, resourcesOfRoom, type OnlineStore } from "../../campaign/online";
 import type { RoomView, Seat } from "../../campaign/online/protocol";
 import type { Difficulty } from "../../catalog/scenario-data";
 import { standaloneBriefing } from "../../campaign/standalone";
@@ -19,6 +19,7 @@ import { MasterBurglar } from "../briefing/master-burglar";
 import { SeatPicker } from "../briefing/seat-picker";
 import { burglarOffered, keptBurglar } from "../briefing/seat-state";
 import { bookletOf, campaignOfScenario, scenarioName, scenarioOf } from "../data/campaign-data";
+import { difficultyParts } from "../data/difficulty-words";
 import { useDatabases } from "../data/databases";
 import { fanMadeShown } from "../data/fan-made";
 import { seatMinimum, useCasualDecks } from "../deck/minimum";
@@ -71,6 +72,8 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
   const posted = room.isPublic && room.announce === true && room.options.spectators;
   const host = seat === 0;
   const difficulty: Difficulty = difficultyOfRoom(room.difficulty);
+  // The host's number of starting resources, when the table deals one the difficulty does not print: it is shown before Ready, so no one sits down at such a table without knowing.
+  const startingResources = resourcesOfRoom(difficulty, room.startingResources);
 
   const savedRaw = decks.savedDecks.find((deck) => deck.id === deckId);
   // The hero this player attaches Master Burglar to (503071:A:2); the deck message carries it to the room.
@@ -87,8 +90,8 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
   const check = useMemo(() => {
     if (!world || !savedRaw) return null;
     // The saga's Ring-bearer slot belongs to the host's seat; the other seat has none.
-    return standaloneBriefing({ world, seatCount: 1, seats: [mine], ringBearer: host ? ringBearer : null, difficulty: difficulty });
-  }, [world, savedRaw, mine, host, ringBearer, difficulty]);
+    return standaloneBriefing({ world, seatCount: 1, seats: [mine], ringBearer: host ? ringBearer : null, difficulty, startingResources });
+  }, [world, savedRaw, mine, host, ringBearer, difficulty, startingResources]);
   const problems = (check?.problems ?? []).filter((problem) => host || problem.rule !== "A Ring-bearer is required");
   const refused = kept && check !== null && problems.length > 0;
   const saved = refused ? undefined : savedRaw;
@@ -160,6 +163,11 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
         </Label>
       ) : null}
       <Section title={w.onTableTitle} className="mt-4" />
+      {startingResources !== undefined ? (
+        <Label tone="bone" testID="online-house-rule-line" className="mb-2">
+          {difficultyParts(difficulty, startingResources, w).join(" \u00B7 ")}
+        </Label>
+      ) : null}
       <View className={stacked ? "gap-2" : "flex-row gap-2"} testID="online-seats">
         <SeatTile line={lobby.seats[0]} index={0} heroes={heroesOf(0)} {...(theirs && theirDeck && theirs.seat === 0 ? { onShowDeck: () => setReading(true) } : {})} />
         <SeatTile line={lobby.seats[1]} index={1} heroes={heroesOf(1)} {...(theirs && theirDeck && theirs.seat === 1 ? { onShowDeck: () => setReading(true) } : {})} />

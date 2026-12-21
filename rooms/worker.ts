@@ -36,6 +36,8 @@ export default {
     if (url.searchParams.get("results") === "1") headers.set("x-room-results", "1");
     // A client that reads a deck's `masterBurglar` asks with `burglar=1`; an older one gets a picture without `RoomView.burglar`, and the newer clients send the field only when every seat asked (rooms/audience.ts).
     if (url.searchParams.get("burglar") === "1") headers.set("x-room-burglar", "1");
+    // A client that reads `RoomView.startingResources` asks with `resources=1`; a room at a house rule table refuses one that did not (rooms/join.ts).
+    if (url.searchParams.get("resources") === "1") headers.set("x-room-resources", "1");
     return env.ROOM.get(env.ROOM.idFromName(code)).fetch(new Request(`https://room.invalid/?ticket=${encodeURIComponent(ticket)}`, { headers }));
   },
 };

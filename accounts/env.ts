@@ -46,6 +46,8 @@ export type BotPostOutcome =
 export interface BotTable {
   scenarioId: string;
   difficulty: string | null;
+  /** The house rule number of the table, sent only for a table that deals one. */
+  startingResources?: number;
   hostName: string;
   spectators: boolean;
   link: string;
@@ -55,6 +57,8 @@ export type BotTableOutcome = { ok: true; channelId: string; messageId: string }
 export interface BotSpectate {
   scenarioId: string;
   difficulty: string | null;
+  /** The house rule number of the table, sent only for a table that deals one. */
+  startingResources?: number;
   names: [string, string];
   link: string;
 }
@@ -91,6 +95,8 @@ export interface BotTellOpen {
   discordId: string;
   scenarioId: string;
   difficulty: string | null;
+  /** The house rule number of the table, sent only for a table that deals one. */
+  startingResources?: number;
   hostName: string;
   link: string;
 }

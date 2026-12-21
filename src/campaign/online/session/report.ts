@@ -9,6 +9,8 @@ export interface FaultReport {
   version: 1;
   scenarioId: string | null;
   difficulty: string | null;
+  /** The resources each hero started with, for a house rule table only. */
+  startingResources?: number;
   seed: number;
   decks: Deal["decks"];
   /** The log after the game's start, with the room's checks and void marks, and the number the start is after (0 for the deal). */
@@ -30,6 +32,7 @@ export function faultReport(s: Session): FaultReport | null {
     version: 1,
     scenarioId: s.room?.scenarioId ?? null,
     difficulty: s.room?.difficulty ?? null,
+    ...(s.room?.startingResources !== undefined ? { startingResources: s.room.startingResources } : {}),
     seed: s.deal.seed,
     decks: s.deal.decks,
     startN: s.startN,

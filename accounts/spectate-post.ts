@@ -7,12 +7,12 @@
 import type { BotSpectate, BotSpectateState, Env } from "./env.ts";
 import { inviteLink } from "./invite-link.ts";
 import type { RoomWrite } from "./store-rooms.ts";
-import { POST_DONE, POST_NONE, POST_STANDING, claimSlot, readPost, reconcileTable, settleStray, showView, slotOf, SPECTATE_SLOT, type RoomPost } from "./table-post.ts";
+import { POST_DONE, resourcesOf, POST_NONE, POST_STANDING, claimSlot, readPost, reconcileTable, settleStray, showView, slotOf, SPECTATE_SLOT, type RoomPost } from "./table-post.ts";
 
 /** The names of the two seats, the host's first, or null while a seat has no name. */
 const namesOf = (room: RoomPost): [string, string] | null => (room.host_name && room.guest_name ? [room.host_name, room.guest_name] : null);
 
-const gameOf = (env: Env, room: RoomPost, names: [string, string]): BotSpectate => ({ scenarioId: room.scenario_id, difficulty: room.difficulty, names, link: inviteLink(env.WEB_ORIGIN, room.code) });
+const gameOf = (env: Env, room: RoomPost, names: [string, string]): BotSpectate => ({ scenarioId: room.scenario_id, difficulty: room.difficulty, ...resourcesOf(room), names, link: inviteLink(env.WEB_ORIGIN, room.code) });
 
 /** After a row was written: the table post's work goes first (a game that starts edits it), then the game's post is posted or edited. */
 export async function syncPosts(env: Env, row: RoomWrite): Promise<void> {

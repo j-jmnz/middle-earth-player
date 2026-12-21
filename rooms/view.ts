@@ -54,6 +54,7 @@ export function viewOf(room: RoomState, head: Head): RoomView {
     talk: { reads: head.seats.map((record) => record.phrases === true), free: head.seats.map((record) => record.free === true) },
     results: true,
     burglar: head.seats.map((record) => record.burglar === true),
+    ...(head.startingResources !== undefined ? { startingResources: head.startingResources } : {}),
   };
 }
 
@@ -77,6 +78,7 @@ export function rowOf(room: RoomState): RoomRow | null {
     isPublic: head.isPublic,
     scenarioId: head.scenarioId,
     difficulty: head.difficulty,
+    ...(head.startingResources !== undefined ? { startingResources: head.startingResources } : {}),
     hostConnected: seatConnected(room, 0),
     heroes: face ? [...face.heroes] : [],
     threat: face?.threat ?? null,

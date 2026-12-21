@@ -8,10 +8,11 @@ describe("the briefing's starting resources choice", () => {
     expect(shownStartingResources(true, "Nightmare", 3)).toBeUndefined();
   });
 
-  it("shows nothing at an online table, which deals the printed number", () => {
-    expect(shownStartingResources(true, "Easy", 3, true)).toBeUndefined();
-    expect(shownStartingResources(true, "Normal", 2, true)).toBeUndefined();
-    expect(shownStartingResources(true, "Normal", 2, false)).toBe(2);
+  it("shows and deals the pick for an online table as for any other game", () => {
+    // The standalone briefing hands the dealt number to Open table, which sends it in the room's opening (campaign/online/config.ts, `openSpecOf`).
+    expect(dealtStartingResources(shownStartingResources(true, "Easy", 3), "Easy")).toBe(3);
+    expect(dealtStartingResources(shownStartingResources(true, "Normal", 2), "Normal")).toBe(2);
+    expect(dealtStartingResources(shownStartingResources(true, "Normal", 0), "Normal")).toBeUndefined();
   });
 
   it("starts at the printed number and keeps a pick the difficulty allows", () => {

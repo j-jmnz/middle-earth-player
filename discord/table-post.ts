@@ -3,9 +3,10 @@
 // Every mention is turned off, so a display name pings no one. Unset `TABLES_CHANNEL_ID`, nothing is posted. The post is never deleted for a table: `editTable` edits it to the table's last state (full, started, over, closed) and takes the Join button off once the seat cannot be taken (user instruction, 2026-12-16); only an account's deletion deletes it (`removePost`, feat-post.ts).
 import { checkDiscord, discordFetch, type Env } from "./env.ts";
 import { LINK } from "./direct.ts";
+import { levelOf } from "./level.ts";
 import { SCENARIO_NAMES } from "./share-names.generated.ts";
 
-export type TableInput = { scenarioId: string; difficulty: string | null; hostName: string; spectators: boolean; link: string };
+export type TableInput = { scenarioId: string; difficulty: string | null; startingResources?: number; hostName: string; spectators: boolean; link: string };
 export type TableOutcome = { ok: true; channelId: string; messageId: string } | { ok: false; reason: "not-configured" | "unknown-id" | "unavailable"; message: string };
 
 export { LINK };
@@ -28,7 +29,7 @@ export type TableEdit = { channelId: string; messageId: string; state: TableStat
 
 /** The message of a table in a state: the embed's title and text. An open table says who waits; every other state keeps the scenario, difficulty and host and says its one state in words. Plain, so a test reads it. */
 export function tableMessage(scenarioName: string, input: TableInput, state: TableState = "open"): { title: string; description: string; footer: string } {
-  const level = input.difficulty ? ` ${input.difficulty} difficulty.` : "";
+  const level = levelOf(input.difficulty, input.startingResources);
   if (state !== "open") return { title: `Table: ${scenarioName}`, description: `Hosted by ${input.hostName}.${level} ${STATE_WORDS[state]}`, footer: POST_NOTE };
   const watch = input.spectators ? " Spectators can watch." : "";
   return { title: `Open table: ${scenarioName}`, description: `${input.hostName} waits for a second player.${level}${watch}`, footer: POST_NOTE };
