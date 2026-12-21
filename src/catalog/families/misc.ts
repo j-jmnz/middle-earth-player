@@ -69,7 +69,7 @@ const TRIGGERS = [
   "resourceDrawn",
 ] as const;
 
-// `traitRohan`, `traitGondor`, `traitMount`: the holder has this Trait besides its own ("each Gondor card gains the Rohan trait", "Lothíriel
+// `traitRohan`, `traitGondor`, `traitMount`, `traitDark` ("Each active location gains the Dark trait", 505028:B:1): the holder has this Trait besides its own ("each Gondor card gains the Rohan trait", "Lothíriel
 // gains the Rohan trait"); hasTrait reads them (src/rules/families/misc/traits.ts).
 // `losesRestricted`: the holder (an attachment) loses the restricted keyword. `countsAsRestricted`: the holder counts as this many
 // Restricted attachments on its host (amount 2). `countsAsTwoDwarves`: the holder counts as two when Dwarf characters are counted.
@@ -77,6 +77,7 @@ const TRIGGERS = [
 // ("you can spend resources of any sphere when paying for cards that belong to the named sphere", 06010:A:1).
 const FLAGS = [
   "traitRohan",
+  "traitDark",
   "traitGondor",
   "traitMount",
   "losesRestricted",

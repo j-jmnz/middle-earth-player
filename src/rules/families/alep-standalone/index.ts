@@ -27,6 +27,7 @@ import { SIEGE_RUNS, runSiege } from "./siege/index.ts";
 import { askStages, siegeRevealSeats } from "./siege/choose.ts";
 import { placeByMark } from "./siege/mark.ts";
 import { MIRROR_RUNS, faceOnReveal, runMirror } from "./mirror/index.ts";
+import { mirrorPick } from "./mirror/pick.ts";
 import { HOBBIT_RUNS, runHobbit } from "./hobbit/index.ts";
 import { longingSweep } from "./hobbit/longing.ts";
 import { clearLeft } from "./hobbit/poison.ts";
@@ -69,7 +70,7 @@ function condition(state: ScenarioState, found: Condition, scope: Scope, ctx: Re
 
 // The pick filters `printedAttack` (the character prints at least that much Attack, whatever modifies it now) and `hitPointsLeft` (its damage is below its hit points).
 function pick(state: ScenarioState, id: string, spec: PickSpec, ctx: ReduceContext, seat: number): boolean {
-  if (regionPick(state, id, spec, ctx) === false || !hobbitPick(state, id, spec, ctx, seat)) return false;
+  if (regionPick(state, id, spec, ctx) === false || !hobbitPick(state, id, spec, ctx, seat) || !mirrorPick(state, id, spec, ctx)) return false;
   if (spec.hitPointsLeft === true) {
     const card = state.cards[id];
     if (!card || card.damage >= hitPointsOf(state, card, ctx)) return false;

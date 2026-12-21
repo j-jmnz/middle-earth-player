@@ -1671,6 +1671,18 @@
     },
     {
       "match": {
+        "code": "505057"
+      },
+      "set": {
+        "keywords": {
+          "statsX": true
+        }
+      },
+      "reason": "Sauron prints \"X is 10 plus 6 Per Player.\" for his hit points and no printed hit points; `statsX` gives him 0 printed hit points and his record adds the value.",
+      "source": "scan 505057.A (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
         "code": "505021"
       },
       "set": {

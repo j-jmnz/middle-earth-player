@@ -18,7 +18,7 @@ export function raiseThreat(
   if (amount <= 0) return state;
   const current = state.seats[seat];
   if (!current || current.eliminated) return state;
-  const raised = noteThreatRaised(doomedRaised(queueEvent(withThreat(state, seat, current.threat + amount), { trigger: "threatRaised", seat }), seat, cause), seat);
+  const raised = noteThreatRaised(doomedRaised(queueEvent(withThreat(state, seat, current.threat + amount), { trigger: "threatRaised", seat, ...(state.mirror ? { amount } : {}) }), seat, cause), seat);
   steps.push({ kind: "threat", seat, amount, cause });
   return eliminateEmpties(raised, steps);
 }

@@ -459,6 +459,11 @@ export const pickSchema = z.strictObject({
   // `printedWillpower`: a character whose printed Willpower is at least this, whatever modifies it now ("a hero with at least 2 printed Willpower", 303082:A:1).
   lacksFlag: z.enum(["goatleafCover"]).optional(),
   printedWillpower: z.number().int().min(0).optional(),
+  // The Mirror of Galadriel (alep-standalone/mirror/pick.ts): a character that prints this Trait, whatever it gains or loses now (`printedTrait`: "each character with the printed Gondor trait"); a character whose printed Willpower is at most this (`printedMaxWillpower`: "0 or 1 printed Willpower");
+  // a character that is a deserter (`deserter`: it lost its Traits to Sauron, the flag `blanksTraits`).
+  printedTrait: z.string().min(1).optional(),
+  printedMaxWillpower: z.number().int().min(0).optional(),
+  deserter: z.literal(true).optional(),
   // A character whose printed Attack is at least this, whatever modifies it now ("each character with 2 or more printed Attack", 500029:A:1). Read by the alep-standalone family.
   printedAttack: z.number().int().min(0).optional(),
   // An enemy with damage below its hit points now ("any Ruffian enemy in play has any remaining hit points", 500004:B:1). Read by the alep-standalone family.
