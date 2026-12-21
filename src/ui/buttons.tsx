@@ -26,13 +26,12 @@ import { withSound } from "./sound/sound.ts";
 import type { SoundSlot } from "./sound/slots.ts";
 
 // Outside compact a button in a column is as wide as its words, at most ACTION_GROUP, at the start of a page and centred in a sheet
-// (control-slot.tsx). The outer row takes whatever width the parent gives, so the parent's layout does not change. `floor` gives it
-// BUTTON_MIN: the primary and a sheet's buttons have it; a secondary on a page is often one of a toolbar's and keeps its words' width.
-function ButtonFrame({ fill, floor, children }: { fill: boolean; floor: "always" | "sheet" | "never"; children: ReactNode }) {
+// (control-slot.tsx). The outer row takes whatever width the parent gives, so the parent's layout does not change. `floored` gives it
+// BUTTON_MIN: the primary has it; a secondary often stands in a row (a toolbar, a field's button) and keeps its words' width.
+function ButtonFrame({ fill, floored = false, children }: { fill: boolean; floored?: boolean; children: ReactNode }) {
   const { size, s } = useSizeClass();
   const slot = useContext(ControlSlotContext);
   if (fillsWidth(size, slot, fill)) return children;
-  const floored = floor === "always" || (floor === "sheet" && slot === "sheet");
   return (
     <View style={{ flexDirection: "row", justifyContent: slot === "sheet" ? "center" : "flex-start" }}>
       <View style={{ flexShrink: 1, maxWidth: ACTION_GROUP * s, ...(floored ? { minWidth: BUTTON_MIN * s } : {}) }}>{children}</View>
@@ -81,7 +80,7 @@ export function PrimaryButton({
   const paper = surface === "paper";
   const ring = useFocusRing(paper);
   return (
-    <ButtonFrame fill={fill || dock} floor={compact ? "never" : "always"}>
+    <ButtonFrame fill={fill || dock} floored={!compact}>
       <Pressable
         onFocus={() => {
           ring.props.onFocus();
@@ -224,7 +223,7 @@ export function SecondaryButton({
   const slop = touchSlop(s, row);
   const ring = useFocusRing(paper);
   return (
-    <ButtonFrame fill={fill} floor={tight ? "never" : "sheet"}>
+    <ButtonFrame fill={fill}>
       <Pressable
         {...ring.props}
         testID={testID}
