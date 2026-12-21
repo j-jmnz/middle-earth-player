@@ -18,7 +18,7 @@ export const ASIDE_SITES: Readonly<Record<string, AsideSite>> = {
   "setup/setup.ts": { functions: ["dealScenario", "mulliganSeat", "shuffleZone"], group: "public", why: "The cards a player's campaign answer sets aside at Setup: the player named them." },
   "setup/search.ts": { functions: ["searchSetup"], group: "public", why: "A card whose Setup effect runs waits set aside while it resolves; the Setup names it." },
   "setup/verbs.ts": { functions: ["runSetupVerb"], group: "public", why: "SetAside: the cards the scenario's Setup names. The engine's facedown default says nothing; a card the Setup hides is declared by the verb that hides it (HideSuspectAndHideout, ShuffleRandomSetAside)." },
-  "interpret/verbs.ts": { functions: ["discardRandom", "shuffleEncounterDeck"], group: "public", why: "AddSetAsideToStaging and the shuffles take named set-aside cards out; none is put there." },
+  "interpret/verbs.ts": { functions: ["discardRandom", "runExtraVerb", "shuffleEncounterDeck"], group: "public", why: "AddSetAsideToStaging (with random, the seed picks the card) and the shuffles take set-aside cards out; none is put there." },
   "families/angmar/set-aside.ts": { functions: ["takeOrSpawnSetAside"], group: "public", why: "A named copy from the supply, faceup." },
   "families/angmar/burdens.ts": { functions: ["attachRandomBurden"], group: "public", why: "AttachRandomBurden attaches one of the named burdens faceup; the players see which, so the rest are known." },
   "families/angmar/ettenmoors.ts": { functions: ["stageRandomGuardedPair"], group: "public", why: "StageRandomGuardedPair reveals its pair; the safe locations and side quests left were named by the Setup." },

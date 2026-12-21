@@ -38,6 +38,7 @@ const ENEMY_ZONE: Readonly<Record<string, string>> = {
 
 // (b) A "Then" after a part that can come up short, with a last instruction that holds no condition on it.
 const THEN_SHORT: Readonly<Record<string, string>> = {
+  "506085:whenRevealed:1": "The raise counts the cards in the hand, whatever the draw gave: with an empty deck the draw finds nothing and the raise still resolves in full (agent recommendation, docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md, Encounter readings).",
   "500001:action:1": "The cost (exhaust the hero, discard a resource from its pool) is paid by the chosen hero, which has a resource by the record's own condition, so the part before \"Then\" cannot come up short; the tokens go on the set-aside Saruman (docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md, Readings).",
   "303076:action:1": "\"Heal up to 2\" resolves in full with any amount, even none, so the part before \"Then\" cannot come up short; discarding Half-pint is the cost and the Item attachment put on the deck may be Half-pint itself (docs/brief.md, The Gap of Rohan player card readings, Half-pint, recommended).",
   "300091:setup:1": "The \"Then\" only orders two sentences of the Setup: Flinthoof and Brightmane are in the staging area at the Setup, so the reveal before it cannot come up short, and each other player's discard needs nothing from it (docs/scenarios/oaths-of-the-rohirrim/the-horse-lords-ire.md, Readings, 300091:A:1).",

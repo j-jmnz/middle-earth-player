@@ -81,6 +81,14 @@ describe("Set 2 treacheries of the defense", () => {
     expect(flagged(after.state, exhausted[0]?.id ?? "", "cannotReady")).toBe(true);
   });
 
+  it("506081:A:1 keeps the character from readying only until the end of combat", () => {
+    const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", play: ["ally"] });
+    const after = resolveRecords(table.state, table.ctx, "506081", "whenRevealed");
+    const marks = after.state.modifiers.filter((modifier) => modifier.stat === "cannotReady");
+    expect(marks).toHaveLength(1);
+    expect(marks[0]?.until).toBe("endOfCombat");
+  });
+
   it("506082:A:1 asks for each attachment of the player who controls the most to be discarded or to retreat 1", () => {
     const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", attached: [{ code: "attachment", to: "dh1" }, { code: "attachment", to: "dh1" }] });
     const discarded = resolveRecords(table.state, table.ctx, "506082", "whenRevealed", undefined, () => "discard");
@@ -135,6 +143,14 @@ describe("The Shire directions (506083, 506085, 506086)", () => {
     const after = resolveRecords(table.state, table.ctx, "506086", "whenRevealed");
     expect(after.state.cards[enemy]?.resources).toBeGreaterThan(0);
     expect(surged(after.state, after.id)).toBe(true);
+  });
+
+  it("506086:A:1 gives the enemies the Attack bonus only until the end of the round", () => {
+    const table = seated("506080", { heroResources: 2, staging: ["f0"] });
+    const after = resolveRecords(table.state, table.ctx, "506086", "whenRevealed");
+    const bonuses = after.state.modifiers.filter((modifier) => modifier.stat === "attack" && modifier.amount !== 0);
+    expect(bonuses.length).toBeGreaterThan(0);
+    expect(bonuses.every((modifier) => modifier.until === "endOfRound")).toBe(true);
   });
 });
 
