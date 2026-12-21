@@ -382,7 +382,9 @@ export default function Decks() {
           <RingLoader label={w.briefingLoading} />
         </View>
       ) : (
+        // Its own key: without one React reuses the loader's View, and react-native-web never observes a View that gains onLayout after its mount, so the list would not mount outside compact.
         <View
+          key="list"
           className="min-h-0 flex-1"
           onLayout={(event) => {
             const next = Math.floor(event.nativeEvent.layout.width);
