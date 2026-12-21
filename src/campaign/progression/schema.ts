@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { originSchema } from "../../catalog/origin.ts";
 
-// data/progression.json: the paths a progression follows (docs/brief.md, Progression), written by `pnpm data build` (scripts/data/progression.ts).
+// data/progression.json: the paths a progression follows (docs/brief.md, Progression), written by `pnpm data build`.
 // A path is the steps of the game in the order a player met them. A step is one product: its quests in printed order and the packs of player
 // cards that came with it.
 export const progressionStepSchema = z.strictObject({
@@ -10,7 +10,7 @@ export const progressionStepSchema = z.strictObject({
   id: z.string().regex(/^[a-z0-9-]+$/),
   // The product's name as the player knows it ("Khazad-dûm", "The Hobbit: Over Hill and Under Hill").
   name: z.string().min(1),
-  // The Hall of Beorn product the quests come from (scripts/data/product-defs.ts), or "Core Set" for the 2011 Core Set.
+  // The Hall of Beorn product the quests come from (the data build's product table), or "Core Set" for the 2011 Core Set.
   product: z.string().min(1),
   // When the product came out (YYYY-MM-DD): RingsDB's `available` of its pack, or an override with its reason (data/overrides.json, progressionDates).
   released: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
