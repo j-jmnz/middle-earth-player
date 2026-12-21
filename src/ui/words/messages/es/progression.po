@@ -83,22 +83,6 @@ msgid "progSagasDetail"
 msgstr "El Hobbit y El Señor de los Anillos, en sus fechas de lanzamiento"
 
 #. js-lingui-explicit-id
-msgid "progFirstDeck"
-msgstr "Tu primer mazo"
-
-#. js-lingui-explicit-id
-msgid "progFirstDeckGroup"
-msgstr "Primer mazo"
-
-#. js-lingui-explicit-id
-msgid "progBuildOwn"
-msgstr "Crear el mío"
-
-#. js-lingui-explicit-id
-msgid "progBuildOwnDetail"
-msgstr "Con las cartas del Core Set"
-
-#. js-lingui-explicit-id
 msgid "progBegin"
 msgstr "Empezar"
 
@@ -106,10 +90,6 @@ msgstr "Empezar"
 #. js-lingui-explicit-id
 msgid "progBeginLabel"
 msgstr "Empezar {name}"
-
-#. js-lingui-explicit-id
-msgid "progPlayedSome"
-msgstr "Ya he jugado algunas"
 
 #. values: step: string
 #. js-lingui-explicit-id
@@ -119,10 +99,6 @@ msgstr "Empieza en {step}"
 #. js-lingui-explicit-id
 msgid "progStartNote"
 msgstr "Los pasos anteriores cuentan como saltados, no como ganados."
-
-#. js-lingui-explicit-id
-msgid "progChangeStart"
-msgstr "Cambiar"
 
 #. js-lingui-explicit-id
 msgid "progPickStart"
@@ -509,3 +485,11 @@ msgstr "Crear un mazo nuevo"
 #. js-lingui-explicit-id
 msgid "progInSeat"
 msgstr "Con el jugador {seat}"
+
+#. js-lingui-explicit-id
+msgid "progStartFirstNote"
+msgstr "Cámbialo si ya has jugado algunas de estas misiones."
+
+#. js-lingui-explicit-id
+msgid "progDeckNext"
+msgstr "Después eliges tu mazo: uno de los cuatro mazos del Core Set o el tuyo."

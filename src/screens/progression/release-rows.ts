@@ -148,7 +148,10 @@ export function releaseItems(input: ReleaseInput): { items: ReleaseItem[]; curre
 }
 
 /** The steps a new progression can begin at, as the picker lists them: the path's steps with the sagas on or off, each cycle or box under its heading. Fan-made steps only with `fanMade`. */
-export function startItems(path: ProgressionPath, sagas: boolean, fanMade: boolean, groupName: (campaignId: string) => string): ({ kind: "group"; key: string; title: string; year: string } | { kind: "start"; key: string; step: ProgressionStep; year: string })[] {
+/** A row of the list of steps a progression can begin at: a heading for a cycle or box, or a step. */
+export type StartItem = { kind: "group"; key: string; title: string; year: string } | { kind: "start"; key: string; step: ProgressionStep; year: string };
+
+export function startItems(path: ProgressionPath, sagas: boolean, fanMade: boolean, groupName: (campaignId: string) => string): StartItem[] {
   const out: ({ kind: "group"; key: string; title: string; year: string } | { kind: "start"; key: string; step: ProgressionStep; year: string })[] = [];
   let group: string | null = null;
   const walked = stepsOf(path, { sagas, fanMade });

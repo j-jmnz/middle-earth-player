@@ -83,22 +83,6 @@ msgid "progSagasDetail"
 msgstr "Der Hobbit und Der Herr der Ringe, zu ihren Erscheinungsterminen"
 
 #. js-lingui-explicit-id
-msgid "progFirstDeck"
-msgstr "Dein erstes Deck"
-
-#. js-lingui-explicit-id
-msgid "progFirstDeckGroup"
-msgstr "Erstes Deck"
-
-#. js-lingui-explicit-id
-msgid "progBuildOwn"
-msgstr "Selbst bauen"
-
-#. js-lingui-explicit-id
-msgid "progBuildOwnDetail"
-msgstr "Aus den Karten des Grundspiels"
-
-#. js-lingui-explicit-id
 msgid "progBegin"
 msgstr "Beginnen"
 
@@ -106,10 +90,6 @@ msgstr "Beginnen"
 #. js-lingui-explicit-id
 msgid "progBeginLabel"
 msgstr "{name} beginnen"
-
-#. js-lingui-explicit-id
-msgid "progPlayedSome"
-msgstr "Ich habe einige davon gespielt"
 
 #. values: step: string
 #. js-lingui-explicit-id
@@ -119,10 +99,6 @@ msgstr "Start bei {step}"
 #. js-lingui-explicit-id
 msgid "progStartNote"
 msgstr "Die Schritte davor zählen als übersprungen, nicht als gewonnen."
-
-#. js-lingui-explicit-id
-msgid "progChangeStart"
-msgstr "Ändern"
 
 #. js-lingui-explicit-id
 msgid "progPickStart"
@@ -509,3 +485,11 @@ msgstr "Ein neues Deck bauen"
 #. js-lingui-explicit-id
 msgid "progInSeat"
 msgstr "Bei Spieler {seat}"
+
+#. js-lingui-explicit-id
+msgid "progStartFirstNote"
+msgstr "Ändere ihn, wenn du einige dieser Abenteuer schon gespielt hast."
+
+#. js-lingui-explicit-id
+msgid "progDeckNext"
+msgstr "Dein Deck wählst du als Nächstes: eines der vier Decks des Grundspiels oder dein eigenes."

@@ -84,22 +84,6 @@ msgid "progSagasDetail"
 msgstr "The Hobbit and The Lord of the Rings, at their release dates"
 
 #. js-lingui-explicit-id
-msgid "progFirstDeck"
-msgstr "Your first deck"
-
-#. js-lingui-explicit-id
-msgid "progFirstDeckGroup"
-msgstr "First deck"
-
-#. js-lingui-explicit-id
-msgid "progBuildOwn"
-msgstr "Build my own"
-
-#. js-lingui-explicit-id
-msgid "progBuildOwnDetail"
-msgstr "From the Core Set cards"
-
-#. js-lingui-explicit-id
 msgid "progBegin"
 msgstr "Begin"
 
@@ -108,22 +92,14 @@ msgstr "Begin"
 msgid "progBeginLabel"
 msgstr "Begin {name}"
 
-#. js-lingui-explicit-id
-msgid "progPlayedSome"
-msgstr "I played some of these"
-
 #. values: step: string
 #. js-lingui-explicit-id
 msgid "progStartAt"
-msgstr "Starting at {step}"
+msgstr "Start at {step}"
 
 #. js-lingui-explicit-id
 msgid "progStartNote"
 msgstr "The steps before it count as skipped, not as won."
-
-#. js-lingui-explicit-id
-msgid "progChangeStart"
-msgstr "Change"
 
 #. js-lingui-explicit-id
 msgid "progPickStart"
@@ -510,3 +486,11 @@ msgstr "Build a new deck"
 #. js-lingui-explicit-id
 msgid "progInSeat"
 msgstr "In seat {seat}"
+
+#. js-lingui-explicit-id
+msgid "progStartFirstNote"
+msgstr "Change it if you played some of these quests."
+
+#. js-lingui-explicit-id
+msgid "progDeckNext"
+msgstr "You choose your deck next: one of the four Core Set decks, or your own."

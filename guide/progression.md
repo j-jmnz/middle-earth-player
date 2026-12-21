@@ -6,7 +6,7 @@ Progression is a way to play the whole game in the order it came out. You play e
 
 ## Start one
 
-On the Campaigns tab, tap **Progression** (it reads **New progression** once you have one). Choose one of the four Core Set decks, or build your own. Choose whether to include the Saga Expansions, The Hobbit and The Lord of the Rings boxes. Then tap **Begin**. If you have already played some of the early quests, tap **I played some of these** and choose the step you start at.
+On the Campaigns tab, tap **Progression** (it reads **New progression** once you have one). Choose whether to include the Saga Expansions, The Hobbit and The Lord of the Rings boxes. If you have already played some of the early quests, tap **Start at** and choose the step you start at. Then tap **Begin**. The first quest opens, and there you choose your deck: one of the four Core Set decks, or **Build a new deck**. You can add another Core Set deck or build another deck each time you choose a deck, so two-handed play works from the first quest.
 
 ## The Release order screen
 

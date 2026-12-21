@@ -83,22 +83,6 @@ msgid "progSagasDetail"
 msgstr "Lo Hobbit e Il Signore degli Anelli, alle loro date di uscita"
 
 #. js-lingui-explicit-id
-msgid "progFirstDeck"
-msgstr "Il tuo primo mazzo"
-
-#. js-lingui-explicit-id
-msgid "progFirstDeckGroup"
-msgstr "Primo mazzo"
-
-#. js-lingui-explicit-id
-msgid "progBuildOwn"
-msgstr "Costruisco il mio"
-
-#. js-lingui-explicit-id
-msgid "progBuildOwnDetail"
-msgstr "Con le carte del Set Base"
-
-#. js-lingui-explicit-id
 msgid "progBegin"
 msgstr "Inizia"
 
@@ -106,10 +90,6 @@ msgstr "Inizia"
 #. js-lingui-explicit-id
 msgid "progBeginLabel"
 msgstr "Inizia {name}"
-
-#. js-lingui-explicit-id
-msgid "progPlayedSome"
-msgstr "Ne ho già giocate alcune"
 
 #. values: step: string
 #. js-lingui-explicit-id
@@ -119,10 +99,6 @@ msgstr "Si parte da {step}"
 #. js-lingui-explicit-id
 msgid "progStartNote"
 msgstr "Le tappe prima di questa contano come saltate, non come vinte."
-
-#. js-lingui-explicit-id
-msgid "progChangeStart"
-msgstr "Cambia"
 
 #. js-lingui-explicit-id
 msgid "progPickStart"
@@ -509,3 +485,11 @@ msgstr "Costruisci un nuovo mazzo"
 #. js-lingui-explicit-id
 msgid "progInSeat"
 msgstr "Al giocatore {seat}"
+
+#. js-lingui-explicit-id
+msgid "progStartFirstNote"
+msgstr "Cambiala se hai già giocato alcune di queste missioni."
+
+#. js-lingui-explicit-id
+msgid "progDeckNext"
+msgstr "Poi scegli il tuo mazzo: uno dei quattro mazzi del Set Base o il tuo."

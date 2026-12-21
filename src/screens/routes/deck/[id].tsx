@@ -60,7 +60,7 @@ function onViewableItemsChanged({ viewableItems }: { viewableItems: { item: Edit
 export default function DeckEditor() {
   const router = useRouter();
   const w = useWords();
-  const params = useLocalSearchParams<{ id: string; progression?: string; quest?: string }>();
+  const params = useLocalSearchParams<{ id: string }>();
   const id = routeCode(params.id);
   const { size, width: windowWidth } = useSizeClass();
   const expanded = size === "expanded";
@@ -191,11 +191,7 @@ export default function DeckEditor() {
     // A deck a progression's briefing asked for goes back to its seat.
     if (isNew) answerWithDeck(savedId);
     release();
-    // The first deck a progression's "Build my own" saves is the deck its first quest is played with: the briefing replaces the editor, with the deck chosen.
-    const quest = routeCode(params.quest);
-    const progression = routeCode(params.progression);
-    if (isNew && quest && progression) router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: { scenarioId: quest, progression, deck: savedId } });
-    else goBack(router, "/decks");
+    goBack(router, "/decks");
   }
 
   function finishLeaving(keep: "save" | "discard"): void {
