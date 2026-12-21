@@ -11,6 +11,8 @@ export type PublicTable = {
   state: "open" | "full" | "playing";
   scenarioId: string;
   difficulty: string | null;
+  /** The resources each hero starts with at a house rule table; absent for a table as printed. */
+  startingResources?: number;
   host: { publicId: string; displayName: string };
   guest: string | null;
   heroes: string[];
@@ -23,6 +25,9 @@ export type PublicTable = {
 
 /** The answer of `GET /rooms/public`: the server's clock and the tables. */
 export type PublicList = { now: number; tables: PublicTable[] };
+
+/** The house rule number of an answer: a whole number from 1 to 3, else none (a value this app does not know is read as a table as printed). */
+export const resourcesIn = (value: unknown): { startingResources?: number } => (typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 3 ? { startingResources: value } : {});
 
 const whole = (value: unknown, max: number): value is number => typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= max;
 const name = (value: unknown): value is string => typeof value === "string" && value.length > 0 && value.length <= 100;
@@ -47,6 +52,7 @@ function parseTable(value: unknown): PublicTable | null {
     state,
     scenarioId,
     difficulty,
+    ...resourcesIn(row["startingResources"]),
     host: { publicId: host["publicId"], displayName: host["displayName"] },
     guest,
     heroes: heroes as string[],
@@ -87,7 +93,7 @@ export function parseBlocks(body: unknown): BlockedPlayer[] | null {
 }
 
 /** What the invite page shows of a table before a sign-in (`GET /rooms/preview`). */
-export type TablePreview = { scenarioId: string; difficulty: string | null; hostName: string; heroes: string[]; threat: number | null };
+export type TablePreview = { scenarioId: string; difficulty: string | null; startingResources?: number; hostName: string; heroes: string[]; threat: number | null };
 
 export function parsePreview(body: unknown): TablePreview | null {
   const row = asRecord(body);
@@ -97,5 +103,5 @@ export function parsePreview(body: unknown): TablePreview | null {
   if (difficulty !== null && (typeof difficulty !== "string" || difficulty.length > 24)) return null;
   if (!Array.isArray(heroes) || heroes.length > 4 || heroes.some((hero) => typeof hero !== "string" || !HERO.test(hero))) return null;
   if (threat !== null && !whole(threat, 100)) return null;
-  return { scenarioId, difficulty, hostName, heroes: heroes as string[], threat };
+  return { scenarioId, difficulty, ...resourcesIn(row["startingResources"]), hostName, heroes: heroes as string[], threat };
 }

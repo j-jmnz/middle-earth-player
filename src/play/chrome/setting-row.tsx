@@ -11,7 +11,8 @@ import { SettingSwitch } from "../../ui/setting-switch.tsx";
 import { confirmTimeWords, featsWords, fogLine, fullCardWords, markColorWords, onOffWords, portraitSizeWords, qualityWords, reduceMotionWords, revealWaitWords, scaleWords, speedWords, strongOutlinesWords, tableListWords, tableLookWords, themeLabels, themeWords, titleFaceWords, contrastLine, type AlwaysRow } from "./settings-words.ts";
 import { drawnFor, settingTitles, type SettingId } from "./settings-catalog.ts";
 import { PLATFORM_CLAUSES, tableListDetail, useShortcutsOn } from "./settings-platform.ts";
-import { DecisionNotifyRow } from "./notify-row.tsx";
+import { DecisionNotifyRow } from "./rows/notify-row.tsx";
+import { StartingResourcesRow } from "./rows/starting-resources-row.tsx";
 import { playSound } from "../../ui/sound/sound.ts";
 import { VolumeSlider } from "../../ui/sound/volume-slider.tsx";
 import { SPEEDS } from "../../ui/motion-tokens.ts";
@@ -167,6 +168,8 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
     }
     case "casualDecks":
       return <SettingSwitch roomy label={title} detail={line(w.setLineCasualDecks)} hint={w.setLineCasualDecks} value={settings.casualDecks} onChange={(casualDecks) => onChange({ casualDecks })} testID={tid("casual-decks")} />;
+    case "startingResources":
+      return <StartingResourcesRow title={title} detail={line(w.setLineStartingResources)} on={settings.startingResources} onChange={(startingResources) => onChange({ startingResources })} testID={tid("starting-resources")} />;
     case "checkUpdates":
       return <SettingSwitch roomy label={title} detail={line(w.setLineCheckUpdates)} hint={w.setLineCheckUpdates} value={settings.checkUpdates} onChange={(checkUpdates) => onChange({ checkUpdates })} testID={tid("check-updates")} />;
     case "debugTools":

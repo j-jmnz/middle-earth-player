@@ -15,6 +15,12 @@ describe("fieldsOf", () => {
     expect(fields?.game?.seats[0]?.heroes.map((hero) => hero.name)).toEqual(["Aragorn", "Legolas", "Gimli"]);
   });
 
+  it("carries the house rule number of a game to the card's game", () => {
+    const fields = fieldsOf({ ...hunters, game: { ...game, difficulty: "Easy", startingResources: 2 } });
+    expect(fields?.game).toMatchObject({ difficulty: "Easy", startingResources: 2 });
+    expect(fieldsOf(hunters)?.game).not.toHaveProperty("startingResources");
+  });
+
   it("says two seats are two-handed and marks a fan-made scenario", () => {
     const two = fieldsOf({ ...hunters, game: { ...game, scenarioId: "the-horse-lords-ire", seats: [["01001"], ["01005"]] } });
     expect(two?.game).toMatchObject({ mode: "Two-handed", scenario: { fanMade: true } });

@@ -19,7 +19,7 @@ import { discardedFromDeck, joinStormcallerArea } from "../families/stormcaller/
 import { joinOrcsArea } from "../families/haradrim/orcs-zone.ts";
 import { joinUnchartedDeck, shuffleUnchartedDeck, unchartedRoute, unchartedWon } from "../families/uncharted/zone.ts";
 import { deckRoute, isDeckZone, joinPile, leavePile, shufflePile, type PileZone } from "./piles.ts";
-import { isReanimatedCode, ORC_GUARD_CODE, reanimatedBase } from "./printed.ts";
+import { fallenBase, isReanimatedCode, isTurnedCode, ORC_GUARD_CODE, reanimatedBase } from "./printed.ts";
 import { flagged, inPlay, updateCard, updateCards, withSeat, type CardFace, type CardInstance, type ScenarioState, type ZoneName } from "./state.ts";
 import { cannotLeaveStaging } from "./staging-bar.ts";
 import { cardsUnder, shadowCards } from "./under.ts";
@@ -345,9 +345,10 @@ const holdsPlayState = (card: CardInstance): boolean => card.exhausted || card.c
 export function moveCard(state: ScenarioState, id: string, requested: Destination, options: MoveOptions = {}): ScenarioState {
   const dead = state.cards[id];
   // A Reanimated Dead stays an enemy in an engaged row or the staging area; by any other exit it is its owner's card again, faceup in the owner's discard pile (mec108.reanimated-dead, rules/core/printed.ts DEAD_SUFFIX).
-  if (!dead || !isReanimatedCode(dead.code) || requested.zone === "engaged" || requested.zone === "staging") return moveCardTo(state, id, requested, options);
+  // A printed character that gained turncoat (The Mirror of Galadriel) is its owner's card again by the same exits (core/derived-card.ts, TURNED_SUFFIX).
+  if (!dead || !(isReanimatedCode(dead.code) || isTurnedCode(dead.code)) || requested.zone === "engaged" || requested.zone === "staging") return moveCardTo(state, id, requested, options);
   const seat = dead.owner ?? dead.controller ?? 0;
-  return updateCard(moveCardTo(state, id, { zone: "discard", seat }, options), id, { code: reanimatedBase(dead.code), face: "up", owner: undefined, damage: 0 });
+  return updateCard(moveCardTo(state, id, { zone: "discard", seat }, options), id, { code: isTurnedCode(dead.code) ? fallenBase(dead.code) : reanimatedBase(dead.code), face: "up", owner: undefined, damage: 0 });
 }
 
 function moveCardTo(state: ScenarioState, id: string, requested: Destination, options: MoveOptions): ScenarioState {

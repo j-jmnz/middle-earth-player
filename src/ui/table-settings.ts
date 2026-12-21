@@ -97,6 +97,8 @@ export type TableSettings = {
   featsProgress: boolean;
   // Casual deck size: a deck is ready to play with 30 cards, not the Rules Reference's 50 (docs/brief.md, Deckbuilding). Off by default.
   casualDecks: boolean;
+  // Starting resources: the briefing offers a number of resources each hero starts with on Easy and Normal, a house rule (docs/design-system.md, Settings). Off by default; turning it on asks first.
+  startingResources: boolean;
   // Table chat is off on this device (Settings, Online play): no line of the other player is read, shown or kept, and the Chat pill is gone. Off by default means chat is on (docs/architecture.md, Online session, Chat in the app).
   chatOff: boolean;
   // The one-line preview of a new chat message over the command column (screens/online/chat/pill.tsx). Off keeps the Chat pill's badge only. On by default.
@@ -154,7 +156,7 @@ export function strongOutlines(option: StrongOutlinesOption, increaseContrast: b
 // The stops the video uses: after staging ("the golden action window") and before the shadow card turns.
 export const DEFAULT_STOPS: readonly string[] = ["3.3", "shadow"];
 
-export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", portraitSize: "medium", portraitsHint: { notNow: 0, tried: false, answeredIn: "" }, fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, sphereTally: false, checkUpdates: true, debugTools: false, casualDecks: false, feats: "on", featsProgress: false, chatOff: false, chatPreview: true, marksShown: true, markColor: "blue", peekReturn: false, decisionSound: true, decisionHaptic: true, decisionNotify: false, language: "en", satDownNotice: null };
+export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", portraitSize: "medium", portraitsHint: { notNow: 0, tried: false, answeredIn: "" }, fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, sphereTally: false, checkUpdates: true, debugTools: false, casualDecks: false, startingResources: false, feats: "on", featsProgress: false, chatOff: false, chatPreview: true, marksShown: true, markColor: "blue", peekReturn: false, decisionSound: true, decisionHaptic: true, decisionNotify: false, language: "en", satDownNotice: null };
 
 // The notice's record read back: a count that is a whole number from 0 up, a flag, and the key of the game last answered Not now in (empty for none).
 function portraitsHintOf(input: unknown): TableSettings["portraitsHint"] {
@@ -213,6 +215,7 @@ export function parseSettings(raw: unknown): TableSettings {
     feats: FEATS_OPTIONS.find((option) => option === value.feats) ?? DEFAULT_SETTINGS.feats,
     featsProgress: flag(value.featsProgress, DEFAULT_SETTINGS.featsProgress),
     casualDecks: flag(value.casualDecks, DEFAULT_SETTINGS.casualDecks),
+    startingResources: flag(value.startingResources, DEFAULT_SETTINGS.startingResources),
     chatOff: flag(value.chatOff, DEFAULT_SETTINGS.chatOff),
     chatPreview: flag(value.chatPreview, DEFAULT_SETTINGS.chatPreview),
     marksShown: flag(value.marksShown, DEFAULT_SETTINGS.marksShown),

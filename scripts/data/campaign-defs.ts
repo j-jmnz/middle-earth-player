@@ -42,6 +42,8 @@ export type ScenarioDef = {
   groups?: Readonly<Record<string, Pile | "campaign">>;
   // The encounter sets of the product that a module objective's Setup searches for (The Mirror of Galadriel's Gondor and Sauron sets): the load list does not deal them, so the build sets every card of them aside.
   moduleSets?: readonly string[];
+  // Cards of another product that the scenario's own rules deal in the piles named (The Mirror of Galadriel 2's objectives: its Wave objectives lie in the encounter deck as Set 1's do, its Scenario, Villain and Easy Mode objectives are set aside): the load list does not name them, so the build adds them, the copies the pack holds, in both decks.
+  addedCards?: Readonly<Record<string, readonly string[]>>;
   // A two-sided card the Setup has the first player take control of is dealt on the side the Setup names (Ered Mithrin's Haldan, loaded as
   // Woodmen Village and flipped by DragnCards' postLoadActionList), where the load list's side is not the one in play.
   takeControlFaceup?: boolean;

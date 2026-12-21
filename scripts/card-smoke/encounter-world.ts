@@ -1,4 +1,4 @@
-import { namesTreasures } from "../../src/campaign/world.ts";
+import { collectionTaken, namesTreasures } from "../../src/campaign/world.ts";
 import { buildStart } from "../../src/campaign/start.ts";
 import type { AnyScenarioData, CampaignData } from "../../src/catalog/scenario-data.ts";
 import { EFFECTS } from "../../src/effects/index.ts";
@@ -36,7 +36,9 @@ export function campaignOf(scenarioId: string): CampaignData {
 export async function encounterWorld(scenarioId: string): Promise<EncounterWorld> {
   const scenario = loadAnyScenario(scenarioId);
   const campaign = campaignOf(scenarioId);
-  const codes = [...dealtCodes(campaign, [scenario]), ...(campaign.saga ? [RING_BEARER] : [])];
+  const dealt = dealtCodes(campaign, [scenario]);
+  // The cards its records take from the collection by code (a Wave objective's deck), as the app's world loads them (src/campaign/world.ts, collectionTaken).
+  const codes = [...dealt, ...collectionTaken(EFFECTS, dealt), ...(campaign.saga ? [RING_BEARER] : [])];
   const profiles = Object.keys(HERO_STATS) as Profile[];
   const entries = await Promise.all(profiles.map(async (profile) => {
     const cards = await standInWorld(codes, HERO_STATS[profile]);

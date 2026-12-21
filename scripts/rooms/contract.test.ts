@@ -7,8 +7,8 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 
 import type { BanNotice as AccountBan, ChatReportOut as AccountChatReport } from "../../accounts/chat-types.ts";
 import type { ChatReportResult, RedeemedChat as AccountRedeemedChat, RoomDesk } from "../../accounts/room-desk.ts";
-import type { RoomWrite, WriteOutcome as AccountWriteOutcome } from "../../accounts/store-rooms.ts";
-import { MAX_RESULT_ROUNDS, type BanNotice } from "../../src/campaign/online/protocol/index.ts";
+import { houseRuleAllowed as accountAllows, type RoomWrite, type WriteOutcome as AccountWriteOutcome } from "../../accounts/store-rooms.ts";
+import { houseRuleAllowed, MAX_RESULT_ROUNDS, type BanNotice } from "../../src/campaign/online/protocol/index.ts";
 import { MAX_MINUTES, MINUTES_STEP } from "../../rooms/ends.ts";
 import type { ChatReportOutcome, RoomDeskService, StatsService } from "../../rooms/env.ts";
 import { END_KINDS, type ChatReportOut, type OnlineEnd, type RedeemedChat, type RoomRow, type WriteOutcome } from "../../rooms/types.ts";
@@ -36,6 +36,12 @@ describe("the room server's RPC to the account server", () => {
     expectTypeOf<RedeemedChat>().toEqualTypeOf<AccountRedeemedChat>();
     expectTypeOf<Parameters<RoomDesk["writeRoom"]>>().toEqualTypeOf<[row: unknown]>();
     expectTypeOf<ReturnType<RoomDesk["writeRoom"]>>().toEqualTypeOf<Promise<AccountWriteOutcome>>();
+  });
+
+  it("allows the same house rule numbers on both sides", () => {
+    for (const difficulty of ["Easy", "Normal", "Nightmare", "Heroic", null]) {
+      for (const count of [0, 1, 2, 3, 4]) expect(accountAllows(difficulty, count), `${difficulty} ${count}`).toBe(houseRuleAllowed(difficulty, count));
+    }
   });
 });
 

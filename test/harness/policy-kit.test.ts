@@ -11,7 +11,7 @@ import { legalIntents, legalTargets, reduce, type PlayerIntent, type ReduceConte
 import { ROOT } from "../../scripts/data/paths.ts";
 import { idOf, tableFromLayout, type Layout } from "./scene-kit.ts";
 import {
-  archeryLeastDamaged, attackAllTogether, attackEach, chooseFirstOrLast, chooseOption, commitAllBut, declineAttack, declineTravel, defendFirst, engageUpTo, passCommitWhile, policyIntent, POLICY_KIT_RULES,
+  archeryLeastDamaged, attackAllTogether, attackEach, chooseFirstOrLast, chooseOption, commitAllBut, commitUpTo, declineAttack, declineTravel, defendFirst, engageUpTo, passCommitWhile, policyIntent, POLICY_KIT_RULES,
   travelFewestQuestPoints, triggerActions, undefendedLeastDamaged, type Policy, type Rule,
 } from "./policy-kit.ts";
 
@@ -87,6 +87,17 @@ describe("a rule answers its own window only", () => {
     // A seat that has committed answers nothing more.
     expect(commitAllBut(1)(updateCard(made.state, made.hero, { committed: true }), made.ctx, NONE)).toBeNull();
     expect(commitAllBut(1)(table({ phase: "Travel" }).state, made.ctx, NONE)).toBeNull();
+  });
+
+  it("commits the first `most` legal characters of the seat while its condition holds", () => {
+    const made = table({ seats: 2 });
+    const one = commitUpTo(1)(made.state, made.ctx, NONE);
+    expect(one).toEqual({ type: "Commit", cardIds: [made.hero] });
+    expectOffered(made.state, made.ctx, one);
+    expect(commitUpTo(5)(made.state, made.ctx, NONE)).toEqual(commitAllBut(0)(made.state, made.ctx, NONE));
+    expect(commitUpTo(1, (state) => state.round > 5)(made.state, made.ctx, NONE)).toBeNull();
+    expect(commitUpTo(1)(updateCard(made.state, made.hero, { committed: true }), made.ctx, NONE)).toBeNull();
+    expect(commitUpTo(1)(table({ phase: "Travel" }).state, made.ctx, NONE)).toBeNull();
   });
 
   it("passes the commit while its condition holds", () => {

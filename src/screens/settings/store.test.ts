@@ -251,3 +251,11 @@ describe("parseSettings sphere totals", () => {
     expect(parseSettings(JSON.parse(JSON.stringify({ ...DEFAULT_SETTINGS, sphereTally: true }))).sphereTally).toBe(true);
   });
 });
+
+describe("parseSettings starting resources", () => {
+  it("is off by default and reads only a flag", () => {
+    expect(DEFAULT_SETTINGS.startingResources).toBe(false);
+    expect(parseSettings({ startingResources: 3 }).startingResources).toBe(false);
+    expect(parseSettings(JSON.parse(JSON.stringify({ ...DEFAULT_SETTINGS, startingResources: true }))).startingResources).toBe(true);
+  });
+});

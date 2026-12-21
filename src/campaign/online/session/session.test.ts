@@ -28,6 +28,37 @@ const agree = (net: Net): void => {
   expect(a.session.applied).toBe(net.h.room.log.length);
 };
 
+describe("a table that deals a house rule number", () => {
+  it("shows both sessions the room's number, keeps it in the stored copy and puts it in a fault report", () => {
+    const net = kit.net({ startingResources: 2 });
+    const [a, b] = net.peers;
+    expect(a.session.room?.startingResources).toBe(2);
+    expect(b.session.room?.startingResources).toBe(2);
+    net.act(a, { type: "intent", intent: keep });
+    expect(a.copy?.game).toEqual({ scenarioId: kit.spec.scenarioId, difficulty: "Normal", startingResources: 2 });
+    expect(b.copy?.game.startingResources).toBe(2);
+  });
+
+  it("puts the number in the fault report of a stopped table, so the game replays", () => {
+    const net = kit.net({ startingResources: 3, patches: [{}, { reduce: differing((_state, intent) => intent.type === "Keep") }] });
+    const [a, b] = net.peers;
+    net.act(a, { type: "intent", intent: keep });
+    net.act(b, { type: "intent", intent: keep });
+    expect(net.h.room.head?.stopped).toBe("difference");
+    expect(faultReport(a.session)?.startingResources).toBe(3);
+    net.act(a, { type: "report" });
+    expect(net.h.reports[0]?.report).toMatchObject({ startingResources: 3 });
+  });
+
+  it("names no number at a table as printed", () => {
+    const net = kit.net();
+    const [a] = net.peers;
+    expect(a.session.room).not.toHaveProperty("startingResources");
+    net.act(a, { type: "intent", intent: keep });
+    expect(a.copy?.game).toEqual({ scenarioId: kit.spec.scenarioId, difficulty: "Normal" });
+  });
+});
+
 describe("a game of two sessions", () => {
   it("agrees on each entry and the room stores each check", () => {
     const net = kit.net();

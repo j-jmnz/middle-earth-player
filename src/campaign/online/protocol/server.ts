@@ -1,7 +1,7 @@
 // Every message the room sends (docs/architecture.md, Room server, Protocol). JSON text on the wire. A message about a log entry names its number `n`; the client applies an entry once, by number.
 import { z } from "zod";
 
-import { DifficultySchema, EntrySchema, FaceSchema, JsonSchema, MessageIdSchema, OptionsSchema, ProposalWhatSchema, PublicIdSchema, RoomCodeSchema, ScenarioIdSchema, SeatSchema, StampSchema } from "./common.ts";
+import { DifficultySchema, EntrySchema, FaceSchema, JsonSchema, MessageIdSchema, OptionsSchema, ProposalWhatSchema, PublicIdSchema, RoomCodeSchema, ScenarioIdSchema, SeatSchema, StampSchema, StartingResourcesSchema } from "./common.ts";
 import { NextPickSchema, ThanksSchema } from "./after.ts";
 import { CHAT_BUFFER, ChatEntrySchema, ChatStateSchema } from "./chat.ts";
 import { CLOSE_CODES, MAX_SPECTATORS } from "./limits.ts";
@@ -87,6 +87,10 @@ export const RoomViewSchema = z.strictObject({
   results: z.literal(true).optional(),
   /** By seat, whether the seat's app reads a deck's `masterBurglar` (`burglar=1`): present only in a picture for a client that asked with `burglar=1`. A client sends the field only while both seats are seated and read it. */
   burglar: z.array(z.boolean()).max(2).optional(),
+  /** By seat, whether the seat's app reads a deck's `mirrorLog` (`mirror=1`): present only in a picture for a client that asked with `mirror=1`. A client sends the field only while both seats are seated and read it. */
+  mirror: z.array(z.boolean()).max(2).optional(),
+  /** The resources each hero starts with at a house rule table: present only in a picture for a client that asked with `resources=1`, and only for a table that is not as printed. The room refuses a client that did not ask at such a table. */
+  startingResources: StartingResourcesSchema.optional(),
 });
 export type RoomView = z.infer<typeof RoomViewSchema>;
 

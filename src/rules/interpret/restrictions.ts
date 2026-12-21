@@ -20,10 +20,11 @@ import { guardedSafeLocation, isSafeLocation } from "../families/angmar/safe.ts"
 import { flightDefenseBarred } from "../families/attack/flight.ts";
 import { isRestricted, restrictedByText, restrictedWeight } from "../families/misc/restricted.ts";
 import { isPlayerType, printedOf } from "../core/printed.ts";
-import { flagged, inPlay, livingSeats, type CardInstance, type ScenarioState } from "../core/state.ts";
+import { flagged, heldAmount, inPlay, livingSeats, type CardInstance, type ScenarioState } from "../core/state.ts";
 import { effectSeat, mastersIgnores, type By } from "../families/player-objectives/immunity.ts";
 import { areaHeadOf, headOf, isolatedAreas, sideOf } from "../families/breaking/areas.ts";
 import { frameScope, resolveAmount } from "./amounts.ts";
+import { mirrorActiveOf } from "../families/alep-standalone/mirror/active.ts";
 
 type Restrict = Extract<Instruction, { verb: "Restrict" }>;
 // The `exceptTrait` the template "Cannot have non-<X> attachments" reads from the printed phrase "non-objective player card attachments" (51012:A:1): a card kind, not a Trait.
@@ -141,7 +142,8 @@ export function travelProgressReason(state: ScenarioState, ctx: ReduceContext, l
 // locations in the staging area whose constant says travelOnly, while no location is active and the players can travel to them. They must
 // travel to one of these and may not decline or go elsewhere.
 export function forcedTravel(state: ScenarioState, ctx: ReduceContext): string[] {
-  if (state.activeLocation || state.secondActiveLocation) return [];
+  // With a player's own active location (The Mirror of Galadriel) only the acting player's counts.
+  if (state.mirror ? mirrorActiveOf(state, state.activeSeat) != null : state.activeLocation || state.secondActiveLocation) return [];
   const only = restricted(state, ctx, "travelOnly")
     .map((rule) => rule.sourceId)
     .filter((id) => state.cards[id]?.zone === "staging" && !travelBlocked(state, ctx, id) && !travelCostUnpayable(state, ctx, id));
@@ -236,7 +238,8 @@ export function readyNamedCard(state: ScenarioState, ctx: ReduceContext, target:
 export function attachBlocked(state: ScenarioState, ctx: ReduceContext, hostId: string, attachmentCode: string, by?: By): boolean {
   const traits = printedOf(ctx.cards, attachmentCode).traits;
   const lifted = mastersIgnores(state, printedOf(ctx.cards, state.cards[hostId]?.code ?? ""), effectSeat(state, by));
-  if (!lifted && flagged(state, hostId, "cannotHaveAttachments")) return true;
+  // A sum: a card that "loses Cannot have attachments" (The Boss, 506071:B:1) holds a -1 against the printed +1.
+  if (!lifted && heldAmount(state, hostId, "cannotHaveAttachments") > 0) return true;
   // Saruman: Artifact cards cannot be attached to him except by his own Action (309038:A:1).
   if (flagged(state, hostId, "artifactsBound") && traits.includes("Artifact")) return true;
   if (!lifted && flagged(state, hostId, "noPlayerAttachments") && isPlayerType(printedOf(ctx.cards, attachmentCode))) return true;

@@ -151,6 +151,8 @@ const SCENARIO_MUSIC: Readonly<Record<string, Pair>> = {
   "the-nine-are-abroad": { calm: "crossroads", combat: "weathertop" },
   "the-siege-of-erebor": DRAGONS,
   "alep-the-hobbit": { calm: "shire", combat: "chase" },
+  // Galadriel's Mirror and the Ring's temptation: the elves' refuge for the calm loop, the fight at Amon Hen for combat.
+  "the-mirror-of-galadriel": { calm: "rivendell", combat: "amonhen" },
   "the-mines-of-moria": UNDERGROUND,
   "escape-from-khazad-dum": UNDERGROUND,
   "the-hunt-for-the-dreadnaught": SEA,

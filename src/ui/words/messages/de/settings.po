@@ -727,3 +727,35 @@ msgstr "online dein zug entscheidung haptik vibration summen tick warnung andere
 #. js-lingui-explicit-id
 msgid "wordsDecisionNotify"
 msgstr "online dein zug entscheidung benachrichtigung melden system desktop fenster verborgen tab hintergrund warnung erlaubnis"
+
+#. js-lingui-explicit-id
+msgid "setTitleStartingResources"
+msgstr "Startressourcen"
+
+#. js-lingui-explicit-id
+msgid "setLineStartingResources"
+msgstr "Eine Hausregel. Wähle, mit wie vielen Ressourcen jeder Held auf Einfach und Normal startet. Wie gedruckt gibt Einfach 1 und Normal keine."
+
+#. js-lingui-explicit-id
+msgid "wordsStartingResources"
+msgstr "hausregel startressourcen ressourcen einfach normal held extra mehr themendeck schwierigkeit"
+
+#. js-lingui-explicit-id
+msgid "setStartingResourcesAsk"
+msgstr "Hausregel einschalten? Die Designer haben jedes Szenario auf die gedruckten Startressourcen abgestimmt. Mehr Ressourcen könnten das beabsichtigte Spielerlebnis stören. Spiele auf diese Weise sind als Hausregel markiert."
+
+#. js-lingui-explicit-id
+msgid "setStartingResourcesOn"
+msgstr "Einschalten"
+
+#. js-lingui-explicit-id
+msgid "setStartingResourcesKeepOff"
+msgstr "Aus lassen"
+
+#. js-lingui-explicit-id
+msgid "a11yStartingResourcesOn"
+msgstr "Startressourcen einschalten"
+
+#. js-lingui-explicit-id
+msgid "a11yStartingResourcesKeepOff"
+msgstr "Startressourcen aus lassen"

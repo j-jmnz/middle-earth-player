@@ -7,7 +7,7 @@ import { spawn } from "../core/zones.ts";
 
 const deckCodes = codes("d", 10);
 
-function opening(difficulty?: "Easy" | "Normal") {
+function opening(difficulty?: "Easy" | "Normal", startingResources?: 0 | 1 | 2 | 3, resources?: number) {
   const cards = cardMap([
     hero("aragorn", "leadership", 8, 2),
     hero("legolas", "tactics", 9, 1),
@@ -22,12 +22,13 @@ function opening(difficulty?: "Easy" | "Normal") {
       threatModifier: 1,
       definition: fixtureDefinition(["stage"]),
       seats: [
-        { heroes: ["aragorn", "legolas"], deck: deckCodes },
+        { heroes: ["aragorn", "legolas"], deck: deckCodes, ...(resources === undefined ? {} : { resources }) },
         { heroes: ["gimli"], deck: deckCodes },
       ],
       encounterDeck: [],
       questDeck: ["stage"],
       ...(difficulty ? { difficulty } : {}),
+      ...(startingResources === undefined ? {} : { startingResources }),
     },
     { effects: [], cards },
   );
@@ -69,6 +70,27 @@ describe("Easy mode (easy-mode.easy-mode, ltp.easy-mode)", () => {
     for (const started of [opening("Normal").started, opening().started]) {
       for (const seat of started.seats) for (const id of seat.heroes) expect(started.cards[id]?.resources).toBe(0);
     }
+  });
+});
+
+describe("Starting resources, a house rule (docs/brief.md, Core round)", () => {
+  const pools = (state: ReturnType<typeof opening>["started"]) => state.seats.flatMap((seat) => seat.heroes.map((id) => state.cards[id]?.resources));
+
+  it("puts the chosen number on each hero on Easy and on Normal (easy-mode.easy-mode, rr.setup)", () => {
+    for (const difficulty of ["Easy", "Normal"] as const) {
+      for (const number of [0, 1, 2, 3] as const) expect(pools(opening(difficulty, number).started), `${difficulty} ${number}`).toEqual([number, number, number]);
+    }
+  });
+
+  it("reads an absent number as the printed one", () => {
+    expect(pools(opening("Easy").started)).toEqual([1, 1, 1]);
+    expect(pools(opening("Normal").started)).toEqual([0, 0, 0]);
+    expect(pools(opening().started)).toEqual([0, 0, 0]);
+  });
+
+  it("adds the number to the resources a campaign seat's heroes already start with", () => {
+    expect(pools(opening("Normal", 2, 3).started)).toEqual([5, 5, 2]);
+    expect(pools(opening("Easy", undefined, 3).started)).toEqual([4, 4, 1]);
   });
 });
 

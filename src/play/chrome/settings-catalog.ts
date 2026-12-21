@@ -38,6 +38,7 @@ export type SettingId =
   | "timingTips"
   | "awake"
   | "casualDecks"
+  | "startingResources"
   | "always"
   | "checkUpdates"
   | "debugTools"
@@ -96,6 +97,7 @@ export function settingTitles(w: Words = wordsNow()): Readonly<Record<SettingId,
     timingTips: w.setTitleTimingTips,
     awake: w.setTitleAwake,
     casualDecks: w.setTitleCasualDecks,
+    startingResources: w.setTitleStartingResources,
     always: w.setTitleAlways,
     checkUpdates: w.setTitleCheckUpdates,
     debugTools: w.setTitleDebugTools,
@@ -144,6 +146,7 @@ function settingDetails(w: Words): Readonly<Record<SettingId, string>> {
     timingTips: w.setLineTimingTips,
     awake: w.setLineAwake({ battery: true }),
     casualDecks: w.setLineCasualDecks,
+    startingResources: w.setLineStartingResources,
     always: w.setLineAlwaysEmpty,
     checkUpdates: w.setLineCheckUpdates,
     debugTools: w.setLineDebugTools,
@@ -192,6 +195,7 @@ function keywordsOf(w: Words): Readonly<Record<SettingId, string>> {
     timingTips: w.wordsTimingTips,
     awake: w.wordsAwake,
     casualDecks: w.wordsCasualDecks,
+    startingResources: w.wordsStartingResources,
     always: w.wordsAlways,
     checkUpdates: w.wordsCheckUpdates,
     debugTools: w.wordsDebugTools,
@@ -238,7 +242,7 @@ export const CATEGORIES: readonly CategoryDef[] = [
   { id: "language", rows: ["language"] },
   { id: "motion", rows: ["speed", "revealSpeed", "revealWait", "reduceMotion", "spotlight", "haptics"] },
   { id: "sound", rows: ["sounds", "soundVolume", "music", "musicVolume", "menuShuffle", "stopOtherAudio"] },
-  { id: "playing", rows: ["guide", "stops", "timingTips", "confirmTime", "awake", "casualDecks", "always", "feats", "featsProgress"] },
+  { id: "playing", rows: ["guide", "stops", "timingTips", "confirmTime", "awake", "casualDecks", "startingResources", "always", "feats", "featsProgress"] },
   { id: "accessibility", rows: ["tableList", "scale", "contrast", "sphereTally", "reduceMotion", "confirmTime"] },
   { id: "performance", rows: ["quality", "fog"] },
   { id: "saves", rows: [] },

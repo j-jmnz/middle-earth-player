@@ -1,6 +1,6 @@
 // Rules: mec109.setting-up-the-game, rr.setup, rr.mulligan, ltp.easy-mode, easy-mode.easy-mode (data/rules/entries.json).
 import type { ScenarioDefinition } from "../../catalog/boundary.ts";
-import type { Difficulty } from "../../catalog/scenario-data.ts";
+import { printedStartingResources, type Difficulty, type StartingResources } from "../../catalog/scenario-data.ts";
 
 import { ruleCause } from "../core/cause.ts";
 import { threatCostCut } from "../families/costs/stats.ts";
@@ -15,6 +15,7 @@ import { markStartingHeroes } from "../families/sidequests/starting.ts";
 import { dealObjectives } from "../families/player-objectives/place.ts";
 import { setAsideEncounterCards } from "../families/sidequests/encounter.ts";
 import { pushPlayerSetup } from "../families/sidequests/setup.ts";
+import { dealMirror, pushModules } from "../families/alep-standalone/mirror/setup.ts";
 import { drawOpeningHand, runInstruction, type ReduceContext } from "../interpret/interpret.ts";
 import type { PileZone } from "../core/piles.ts";
 import { printedOf } from "../core/printed.ts";
@@ -68,6 +69,8 @@ export type StartSeat = {
   loot?: readonly string[];
   // The two traits a Last Alliance player named (families/alliance/): the pair the deck holds (src/catalog/deck-rules.ts).
   traits?: readonly [string, string];
+  // The seat's Mirror logs of The Mirror of Galadriel, the boon codes earned for each Villain objective code (families/alep-standalone/mirror/setup.ts).
+  mirrorLog?: Readonly<Record<string, readonly string[]>>;
 };
 
 // The zones a scenario deals: every pile but the Evil Creatures discard pile, which starts empty.
@@ -96,6 +99,8 @@ export type StartScenario = {
   // Easy adds one resource to each hero's resource pool in Setup step 2 (easy-mode.easy-mode). Nightmare adds nothing here: its
   // deck and setup card are in the definition and the encounter deck. Normal when absent.
   difficulty?: Difficulty;
+  // The resources step 2 of Setup puts on each hero (a house rule, docs/brief.md, Core round). Absent is the difficulty's printed number: 1 on Easy, 0 on Normal and Nightmare.
+  startingResources?: StartingResources;
   // The campaign log's structured facts (prisoner, once-per-campaign uses, counters), in Campaign Mode.
   facts?: CampaignFacts;
 };
@@ -170,7 +175,10 @@ export function dealScenario(input: StartScenario, ctx: ReduceContext): Scenario
       const placed = spawn(state, code, { zone: "heroes", seat: index });
       // Easy mode: "During step 2 of Setup, 'Place Heroes and Set Initial Threat Levels', add one resource to each hero's
       // resource pool" (easy-mode.easy-mode; ltp.easy-mode step 1, which says only "during setup").
-      const starting = (input.difficulty === "Easy" && !modeAddsEasyResource(input.definition, ctx) ? 1 : 0) + (seat.resources ?? 0);
+      // A number chosen over the printed one (`startingResources`) is put on here too; the Easy mode card that prints its own resource adds that one, and this step adds the rest.
+      const wanted = input.startingResources ?? printedStartingResources(input.difficulty ?? "Normal");
+      const byCard = input.difficulty === "Easy" && modeAddsEasyResource(input.definition, ctx) ? 1 : 0;
+      const starting = Math.max(0, wanted - byCard) + (seat.resources ?? 0);
       state = starting > 0 ? updateCard(placed.state, placed.id, { resources: starting }) : placed.state;
       threat += printedOf(ctx.cards, code).threat ?? 0;
     }
@@ -202,6 +210,7 @@ export function dealScenario(input: StartScenario, ctx: ReduceContext): Scenario
   }
   if (input.seats.some((seat) => (seat.loot?.length ?? 0) > 0)) state = { ...state, lootPlan: input.seats.slice(0, input.seatCount).map((seat) => seat.loot ?? []) };
   if (input.seats.some((seat) => seat.traits != null)) state = { ...state, traitPairs: input.seats.slice(0, input.seatCount).map((seat) => seat.traits ?? null) };
+  state = dealMirror(state, input);
   // The sea family's routes for the cards that do not go to the encounter discard pile (families/sea/routes.ts): only in a game with ships.
   state = stampRoutes(state, ctx.cards, corsairTrait(ctx.effects, input.definition.modeCard?.code));
   // The starting threat level, for a card that reduces threat back to it (04053:A:2).
@@ -236,6 +245,9 @@ export function openMulligan(state: ScenarioState, ctx: ReduceContext, steps: En
 }
 
 export function finishSetup(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  // The Mirror of Galadriel's Before Player Setup: the module choice resolves before the heroes' Setup lines (families/alep-standalone/mirror/setup.ts).
+  const modules = pushModules(state, ctx, steps);
+  if (modules !== state) return modules;
   // The Setup lines of the players' heroes and contracts resolve first, in frames that can ask (families/sidequests/setup.ts).
   const players = pushPlayerSetup(state, ctx, steps);
   if (players !== state) return players;

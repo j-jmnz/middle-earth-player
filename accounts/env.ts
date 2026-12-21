@@ -36,7 +36,7 @@ export interface BotShare {
   earnedOn: { year: number; month: number; day: number };
   /** The look of the card: the app's choice, Dark when the app sent none. */
   look?: "light" | "dark";
-  game: { scenarioId: string; seats: string[][]; difficulty: string | null; rounds: number | null } | null;
+  game: { scenarioId: string; seats: string[][]; difficulty: string | null; rounds: number | null; startingResources?: number } | null;
 }
 
 export type BotPostOutcome =
@@ -46,6 +46,8 @@ export type BotPostOutcome =
 export interface BotTable {
   scenarioId: string;
   difficulty: string | null;
+  /** The house rule number of the table, sent only for a table that deals one. */
+  startingResources?: number;
   hostName: string;
   spectators: boolean;
   link: string;
@@ -55,6 +57,8 @@ export type BotTableOutcome = { ok: true; channelId: string; messageId: string }
 export interface BotSpectate {
   scenarioId: string;
   difficulty: string | null;
+  /** The house rule number of the table, sent only for a table that deals one. */
+  startingResources?: number;
   names: [string, string];
   link: string;
 }
@@ -91,6 +95,8 @@ export interface BotTellOpen {
   discordId: string;
   scenarioId: string;
   difficulty: string | null;
+  /** The house rule number of the table, sent only for a table that deals one. */
+  startingResources?: number;
   hostName: string;
   link: string;
 }

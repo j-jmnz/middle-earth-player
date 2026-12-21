@@ -4,9 +4,10 @@
 // all the same. It is sent as a reminder is (direct.ts): no permission and no server channel.
 import { directMessage, linkPayload, LINK, SNOWFLAKE, type DirectOutcome } from "./direct.ts";
 import type { Env } from "./env.ts";
+import { levelOf } from "./level.ts";
 import { SCENARIO_NAMES } from "./share-names.generated.ts";
 
-export type TellOpenInput = { discordId: string; scenarioId: string; difficulty: string | null; hostName: string; link: string };
+export type TellOpenInput = { discordId: string; scenarioId: string; difficulty: string | null; startingResources?: number; hostName: string; link: string };
 export type TellOpenOutcome = { ok: true } | { ok: false; reason: "unknown-id" | "dms-closed" | "unavailable"; message: string };
 
 const DIFFICULTY = /^[A-Za-z0-9 _-]{1,24}$/;
@@ -19,7 +20,7 @@ const escapeMarkdown = (text: string): string => text.replace(/[\\*_~`|[\]()<>#:
 
 /** The message of an opened table. Plain, so a test reads it. */
 export function tellOpenMessage(scenarioName: string, input: TellOpenInput): { title: string; description: string; footer: string } {
-  const level = input.difficulty ? ` ${input.difficulty} difficulty.` : "";
+  const level = levelOf(input.difficulty, input.startingResources);
   return { title: `A public table opened: ${scenarioName}`, description: `${escapeMarkdown(input.hostName)} waits for a second player.${level}`, footer: TELL_NOTE };
 }
 

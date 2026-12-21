@@ -3,10 +3,11 @@
 // game, one line that says when the post goes, and a link button Watch. With `SPECTATE_ROLE_ID` set the post's content mentions that role and only that role may be pinged; without it every mention is off. Unset
 // `SPECTATE_CHANNEL_ID`, nothing is posted. The post is never deleted for a game: `editSpectate` edits it to its last state and takes the Watch button off once the game is not in play (user instruction, 2026-12-16).
 import type { Env } from "./env.ts";
+import { levelOf } from "./level.ts";
 import { SCENARIO_NAMES } from "./share-names.generated.ts";
 import { editEmbed, LINK, postEmbed, STATE_WORDS, type EditOutcome } from "./table-post.ts";
 
-export type SpectateInput = { scenarioId: string; difficulty: string | null; names: [string, string]; link: string };
+export type SpectateInput = { scenarioId: string; difficulty: string | null; startingResources?: number; names: [string, string]; link: string };
 export type SpectateOutcome = { ok: true; channelId: string; messageId: string } | { ok: false; reason: "not-configured" | "unknown-id" | "unavailable"; message: string };
 
 const ROLE = /^\d{1,25}$/;
@@ -28,7 +29,7 @@ const escapeMarkdown = (text: string): string => text.replace(/[\\*_~`|[\]()<>#:
 
 /** The message of a game: the embed's title and text. Plain, so a test reads it. */
 export function spectateMessage(scenarioName: string, input: SpectateInput, state: SpectateState = "playing"): { title: string; description: string; footer: string } {
-  const level = input.difficulty ? ` ${input.difficulty} difficulty.` : "";
+  const level = levelOf(input.difficulty, input.startingResources);
   const who = `${escapeMarkdown(input.names[0])} and ${escapeMarkdown(input.names[1])}`;
   if (state !== "playing") return { title: `Game: ${scenarioName}`, description: `${who} played.${level} ${STATE_WORDS[state]}`, footer: SPECTATE_NOTE };
   return { title: `Watch: ${scenarioName}`, description: `${who} play.${level}`, footer: SPECTATE_NOTE };

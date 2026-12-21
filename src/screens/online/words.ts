@@ -6,6 +6,7 @@ import { refusalText } from "../account/words";
 import { bannedSentence } from "./chat/words";
 import { awayLong, awaySpan } from "./connection/words";
 import { dayLabel } from "./when";
+import { tableDifficultyParts } from "../data/difficulty-words";
 import type { EndReason, Status } from "../../campaign/online";
 import { wordsNow, type Words } from "../../ui/words";
 
@@ -126,4 +127,4 @@ export const waitingFor = (name: string, w: Words = wordsNow()): string => w.onW
 export const openTableHint = (scenario: string, w: Words = wordsNow()): string => w.onOpenTableHint({ scenario });
 export const againOffered = (name: string, w: Words = wordsNow()): string => w.onAgainOffered({ name });
 export const invitePageLine = (host: string, w: Words = wordsNow()): string => w.onInvitePageLineHost({ host });
-export const inviteRowLine = (difficulty: string | null, threat: number | null, w: Words = wordsNow()): string => [w.onHostWord, difficulty, threat === null ? null : w.onThreatWord({ threat })].filter((part) => part !== null).join(" \u00B7 ");
+export const inviteRowLine = (difficulty: string | null, threat: number | null, startingResources?: number, w: Words = wordsNow()): string => [w.onHostWord, ...tableDifficultyParts(difficulty, startingResources, w), ...(threat === null ? [] : [w.onThreatWord({ threat })])].join(" \u00B7 ");

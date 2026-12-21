@@ -30,6 +30,7 @@ import { comingLater, splitRuns } from "../../campaign/hub-runs";
 import { usePalette } from "../../kit/palette-hook";
 import { seatLabel } from "../../data/seats";
 import { gameCaption, statusWord } from "../../history/standalone-words";
+import { difficultyParts } from "../../data/difficulty-words";
 import { archiveStandalone, listStandalone, restoreStandalone } from "../../data/standalone-store";
 import { announce } from "../../../ui/announce";
 import { useUiScale } from "../../../ui/ui-scale";
@@ -129,7 +130,7 @@ export default function Scenarios() {
             testID={`other-game-${game.id}`}
             title={scenarioName(game.scenarioId)}
             overline={progressionOf(game)?.heading}
-            line={[seatLabel(game.seatCount, w), game.loadout?.difficulty, standaloneStatus(game) === "needsChoice" ? w.needsChoice : w.nextWordOnTable].filter((part) => part != null).join(" · ")}
+            line={[seatLabel(game.seatCount, w), ...(game.loadout ? difficultyParts(game.loadout.difficulty, game.loadout.startingResources, w) : []), standaloneStatus(game) === "needsChoice" ? w.needsChoice : w.nextWordOnTable].join(" · ")}
             heroes={(seatsOf(game)[0] ?? []).map((code) => heroFace(faces, code))}
             accessibilityLabel={w.scnResumeLabel({ spoken: spoken(game) })}
             more={{
@@ -339,7 +340,7 @@ export default function Scenarios() {
 // "Revised Core Set · Scenario 2 · Normal": the hero's box, the scenario's place in its book and the difficulty it was dealt on.
 function detailOf(game: ListedStandalone, w: Words): string {
   const box = boxOf(game.scenarioId);
-  const parts = [standaloneStatus(game) === "needsChoice" ? w.needsChoice : undefined, box?.name, box ? w.scnNumber({ number: box.scenarios.indexOf(game.scenarioId) + 1 }) : undefined, game.loadout?.difficulty];
+  const parts = [standaloneStatus(game) === "needsChoice" ? w.needsChoice : undefined, box?.name, box ? w.scnNumber({ number: box.scenarios.indexOf(game.scenarioId) + 1 }) : undefined, ...(game.loadout ? difficultyParts(game.loadout.difficulty, game.loadout.startingResources, w) : [])];
   return parts.filter((part): part is string => part != null).join(" · ");
 }
 

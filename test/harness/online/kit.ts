@@ -17,7 +17,7 @@ export interface Kit {
   config(name: string, patch?: Partial<SessionConfig>): SessionConfig;
   spec: OpenSpec;
   /** Two sessions on a room double, both joined and the game dealt. */
-  net(options?: { seed?: number; faults?: Faults; patches?: [Partial<SessionConfig>, Partial<SessionConfig>]; phrases?: readonly [boolean, boolean]; results?: readonly [boolean, boolean] }): Net;
+  net(options?: { seed?: number; faults?: Faults; patches?: [Partial<SessionConfig>, Partial<SessionConfig>]; phrases?: readonly [boolean, boolean]; results?: readonly [boolean, boolean]; startingResources?: number }): Net;
 }
 
 export async function onlineKit(scenarioId = SCENARIO): Promise<Kit> {
@@ -32,8 +32,8 @@ export async function onlineKit(scenarioId = SCENARIO): Promise<Kit> {
     nonce: name,
     ...patch,
   });
-  const net = (options: { seed?: number; faults?: Faults; patches?: [Partial<SessionConfig>, Partial<SessionConfig>]; phrases?: readonly [boolean, boolean]; results?: readonly [boolean, boolean] } = {}): Net => {
-    const made = new Net([config("a1", options.patches?.[0]), config("b1", options.patches?.[1])], spec, options.seed ?? 1);
+  const net = (options: { seed?: number; faults?: Faults; patches?: [Partial<SessionConfig>, Partial<SessionConfig>]; phrases?: readonly [boolean, boolean]; results?: readonly [boolean, boolean]; startingResources?: number } = {}): Net => {
+    const made = new Net([config("a1", options.patches?.[0]), config("b1", options.patches?.[1])], options.startingResources === undefined ? spec : { ...spec, startingResources: options.startingResources }, options.seed ?? 1);
     if (options.phrases) made.phrases = options.phrases;
     if (options.results) made.results = options.results;
     made.start();

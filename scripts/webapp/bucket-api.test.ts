@@ -1,7 +1,7 @@
 // The request that reads a bucket object from Cloudflare's API (bucket-api.ts), over a fake `fetch`: no request leaves the test.
 import { describe, expect, it } from "vitest";
 
-import { API, listKeys, objectBody, type ApiFetch } from "./bucket-api.ts";
+import { API, hasKey, listKeys, objectBody, type ApiFetch } from "./bucket-api.ts";
 
 const ACCOUNT = { id: "account", token: "secret-token" };
 
@@ -66,6 +66,21 @@ describe("listKeys", () => {
       { url: base, authorization: "Bearer secret-token" },
       { url: `${base}&cursor=next%20one`, authorization: "Bearer secret-token" },
     ]);
+  });
+
+  it("lists the whole bucket for an empty prefix, with no prefix in the request", async () => {
+    const { doFetch, asked } = fake([page(["a", "b"])]);
+    expect([...(await listKeys("ringsplayer-fan-made", "", ACCOUNT, doFetch, []))]).toEqual(["a", "b"]);
+    expect(asked.map((each) => each.url)).toEqual([`${API}/accounts/account/r2/buckets/ringsplayer-fan-made/objects?per_page=1000`]);
+  });
+
+  it("says whether one key is held from a listing of that key, never from a longer key that starts with it", async () => {
+    const { doFetch, asked } = fake([page(["abc"]), page(["abcd"]), page([])]);
+    expect(await hasKey("bucket", "abc", ACCOUNT, doFetch, [])).toBe(true);
+    expect(await hasKey("bucket", "abc", ACCOUNT, doFetch, [])).toBe(false);
+    expect(await hasKey("bucket", "abc", ACCOUNT, doFetch, [])).toBe(false);
+    expect(asked[0]?.url).toBe(`${API}/accounts/account/r2/buckets/bucket/objects?prefix=abc&per_page=1000`);
+    await expect(hasKey("bucket", "abc", ACCOUNT, fake([{ status: 404 }]).doFetch, [])).rejects.toThrow(/no bucket bucket/);
   });
 
   it("waits and asks again after a 429", async () => {

@@ -192,15 +192,15 @@ export class Harness {
     return ticket;
   }
 
-  /** A new socket of `client` is accepted and its first message sent. `open` makes it an open request. `counts: false` is a client built before the count (it asked without `counts=1`); `phrases: true` is a client that reads the fixed phrases (it asked with `phrases=1`); `results: true` one that tells the game's end (`results=1`); `burglar: true` one that reads `masterBurglar` (`burglar=1`). */
-  connect(client: Client, options: { open?: OpenSpec; ticket?: string; code?: string; protocol?: number; watch?: boolean; counts?: boolean; phrases?: boolean; results?: boolean; burglar?: boolean } = {}): string {
+  /** A new socket of `client` is accepted and its first message sent. `open` makes it an open request. `counts: false` is a client built before the count (it asked without `counts=1`); `phrases: true` is a client that reads the fixed phrases (it asked with `phrases=1`); `results: true` one that tells the game's end (`results=1`); `burglar: true` one that reads `masterBurglar` (`burglar=1`); `mirror: true` one that reads a deck's `mirrorLog` (`mirror=1`); `resources: true` one that reads `RoomView.startingResources` (`resources=1`). */
+  connect(client: Client, options: { open?: OpenSpec; ticket?: string; code?: string; protocol?: number; watch?: boolean; counts?: boolean; phrases?: boolean; results?: boolean; burglar?: boolean; mirror?: boolean; resources?: boolean } = {}): string {
     this.socketCount += 1;
     const socket = `s${this.socketCount}`;
     client.socket = socket;
     client.closed = null;
     client.phrases = options.phrases === true;
     const ticket = options.ticket ?? this.ticketFor(client, options.open ? "open" : options.watch ? "watch" : "join", options.code ?? CODE);
-    this.feed({ type: "connect", socket, ticket, code: options.code ?? CODE, seed: options.open ? SEED : null, counts: options.counts !== false, phrases: options.phrases === true, results: options.results === true, burglar: options.burglar === true });
+    this.feed({ type: "connect", socket, ticket, code: options.code ?? CODE, seed: options.open ? SEED : null, counts: options.counts !== false, phrases: options.phrases === true, results: options.results === true, burglar: options.burglar === true, mirror: options.mirror === true, resources: options.resources === true });
     this.say(client, { type: "hello", protocol: options.protocol ?? PROTOCOL_VERSION, ...(options.open ? { open: options.open } : {}) });
     return socket;
   }
@@ -265,12 +265,12 @@ export const DECK_A: Json = { heroes: ["a"] };
 export const DECK_B: Json = { heroes: ["b"] };
 
 /** Alice opens, Bob joins, both send a deck and are ready, Alice deals; both resumed from 0. Returns the clients. */
-export function startedGame(options: { spec?: OpenSpec; spectator?: boolean; phrases?: readonly [boolean, boolean] } = {}): { h: Harness; alice: Client; bob: Client } {
+export function startedGame(options: { spec?: OpenSpec; spectator?: boolean; phrases?: readonly [boolean, boolean]; resources?: boolean } = {}): { h: Harness; alice: Client; bob: Client } {
   const h = new Harness();
   const alice = h.client("alice");
   const bob = h.client("bob");
-  h.connect(alice, { open: options.spec ?? SPEC, phrases: options.phrases?.[0] === true });
-  h.connect(bob, { phrases: options.phrases?.[1] === true });
+  h.connect(alice, { open: options.spec ?? SPEC, phrases: options.phrases?.[0] === true, resources: options.resources === true });
+  h.connect(bob, { phrases: options.phrases?.[1] === true, resources: options.resources === true });
   h.say(alice, { type: "deck", deck: DECK_A });
   h.say(bob, { type: "deck", deck: DECK_B });
   h.say(alice, { type: "ready", ready: true });

@@ -17,6 +17,11 @@ const EXEMPT: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   "alep-the-hobbit": {
     "503025:A:3": "the rule of a Guarded (X) player card that finds no eligible card (wor.guarded-x) is the engine's own: no record or hook of this scenario carries it and no card of the scenario has the keyword",
   },
+  "the-mirror-of-galadriel": {
+    "505019:A:1": "tested in src/rules/families/alep-standalone/mirror/active.test.ts (a per-player active location needs the Mirror state a layout does not hold)",
+    "505005:B:1": "tested in src/rules/families/alep-standalone/mirror/earn.test.ts (the earn choice reads the Mirror log a layout does not hold)",
+    "506087:B:2": "tested in src/rules/families/alep-standalone/mirror/deck-top.test.ts (the deck-top rule needs the Mirror state a layout does not hold)",
+  },
   "the-massing-at-osgiliath": {
     "00016:A:1": "the Setup is played and checked on every golden by the golden suite's opening check (golden.test.ts)",
     "00017:B:2": "tested with LimitHandPlaysPerRound in src/rules/families/wilderland/hand-plays.test.ts",

@@ -10,6 +10,8 @@ import type { Session } from "./types.ts";
 export interface GameName {
   scenarioId: string;
   difficulty: string | null;
+  /** The resources each hero started with, for a house rule table only. */
+  startingResources?: number;
 }
 
 export interface StoredCopy {
@@ -33,5 +35,5 @@ export interface StoredCopy {
 export function copyOf(s: Session): StoredCopy | null {
   if (!s.room || s.seat === null || !s.deal || !s.active) return null;
   const whole = s.applied - s.startN === s.entries.length;
-  return { version: 1, room: s.room.code, seat: s.seat, deal: s.deal, game: { scenarioId: s.room.scenarioId, difficulty: s.room.difficulty }, base: s.base, entries: whole ? s.entries : s.entries.slice(0, s.applied - s.startN), active: s.active, setFrom: s.setFrom };
+  return { version: 1, room: s.room.code, seat: s.seat, deal: s.deal, game: { scenarioId: s.room.scenarioId, difficulty: s.room.difficulty, ...(s.room.startingResources !== undefined ? { startingResources: s.room.startingResources } : {}) }, base: s.base, entries: whole ? s.entries : s.entries.slice(0, s.applied - s.startN), active: s.active, setFrom: s.setFrom };
 }

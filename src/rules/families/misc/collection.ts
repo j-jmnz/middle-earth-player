@@ -66,12 +66,12 @@ function swapCodes(state: ScenarioState, hero: CardInstance, ctx: ReduceContext)
 }
 
 // The cards made as candidates for `sourceId`'s choice, still set aside.
-function candidatesOf(state: ScenarioState, sourceId: string): string[] {
+export function candidatesOf(state: ScenarioState, sourceId: string): string[] {
   return Object.values(state.cards).filter((card) => card.collection === sourceId && card.zone === "setAside").map((card) => card.id);
 }
 
 // Drops the candidates of the choice but the one kept: they never existed as far as the game goes.
-function dropCandidates(state: ScenarioState, sourceId: string, keep: string | null): ScenarioState {
+export function dropCandidates(state: ScenarioState, sourceId: string, keep: string | null): ScenarioState {
   const dropped = candidatesOf(state, sourceId).filter((id) => id !== keep);
   if (dropped.length === 0) return state;
   const cards = Object.fromEntries(Object.entries(state.cards).filter(([id]) => !dropped.includes(id)));

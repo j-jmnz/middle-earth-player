@@ -39,6 +39,17 @@ describe("a feat's fields", () => {
     expect(featFields(feat("spider-slayer"), AT, run, scenario, hero).post.game).toBeNull();
   });
 
+  it("marks a game that used a house rule number, on the card and in the post, and a game as printed carries no mark", () => {
+    const house = { ...run, setup: { difficulty: "Easy" as const, startingResources: 3 as const, modeCard: null, seats: [] } };
+    const f = featFields(feat("the-three-hunters"), AT, house, scenario, hero);
+    expect(f.game && gameLine(f.game)).toBe("Journey Along the Anduin · Two-handed · Easy, 3 resources each · House rule · 9 rounds");
+    expect(f.post.game?.startingResources).toBe(3);
+    const printed = featFields(feat("the-three-hunters"), AT, { ...house, setup: { ...house.setup, startingResources: 1 as const } }, scenario, hero);
+    expect(printed.game?.startingResources).toBeUndefined();
+    expect(printed.post.game).not.toHaveProperty("startingResources");
+    expect(featFields(feat("the-three-hunters"), AT, run, scenario, hero).post.game).not.toHaveProperty("startingResources");
+  });
+
   it("leaves out the difficulty of a run that kept no setup", () => {
     const f = featFields(feat("the-three-hunters"), AT, { ...run, setup: null }, scenario, hero);
     expect(f.game && gameLine(f.game)).toBe("Journey Along the Anduin · Two-handed · 9 rounds");

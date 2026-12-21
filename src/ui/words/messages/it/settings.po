@@ -727,3 +727,35 @@ msgstr "online tuo turno decisione vibrazione tocco segnale avviso altro giocato
 #. js-lingui-explicit-id
 msgid "wordsDecisionNotify"
 msgstr "online tuo turno decisione notifica avvisa sistema computer finestra nascosta scheda sfondo avviso permesso"
+
+#. js-lingui-explicit-id
+msgid "setTitleStartingResources"
+msgstr "Risorse iniziali"
+
+#. js-lingui-explicit-id
+msgid "setLineStartingResources"
+msgstr "Una regola della casa. Scegli con quante risorse parte ogni eroe in Facile e Normale. Come stampato, Facile ne dà 1 e Normale nessuna."
+
+#. js-lingui-explicit-id
+msgid "wordsStartingResources"
+msgstr "regola della casa risorse iniziali facile normale eroe extra di più mazzo a tema difficoltà"
+
+#. js-lingui-explicit-id
+msgid "setStartingResourcesAsk"
+msgstr "Attivare una regola della casa? I designer hanno bilanciato ogni scenario sulle risorse iniziali stampate. Più risorse potrebbero rovinare l'esperienza di gioco che avevano pensato. Le partite giocate così sono segnate come Regola della casa."
+
+#. js-lingui-explicit-id
+msgid "setStartingResourcesOn"
+msgstr "Attiva"
+
+#. js-lingui-explicit-id
+msgid "setStartingResourcesKeepOff"
+msgstr "Lascia disattivata"
+
+#. js-lingui-explicit-id
+msgid "a11yStartingResourcesOn"
+msgstr "Attiva Risorse iniziali"
+
+#. js-lingui-explicit-id
+msgid "a11yStartingResourcesKeepOff"
+msgstr "Lascia disattivate le Risorse iniziali"

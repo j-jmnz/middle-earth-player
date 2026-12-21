@@ -17,7 +17,7 @@ import { isCharacterType, printedOf } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { flagged, inPlay } from "../../core/state.ts";
 import { readsAmount, readsCondition } from "../../interpret/amounts.ts";
-import { gameReads } from "../../core/game-reads.ts";
+import { gameReads, gameReadsOnTrigger } from "../../core/game-reads.ts";
 import { removeQuestProgress } from "../caves/progress.ts";
 import { cancelPhantomDamage } from "../grey-company/phantom.ts";
 import { spreadDamage } from "../alep-standalone/spread.ts";
@@ -108,7 +108,9 @@ export function combatDamage(
   const toQuest = flagged(state, enemyId, "excessToQuestProgress");
   const toShip = flagged(state, enemyId, "excessToShip");
   // Cave-troll (03020:A:1): each point of excess is damage the defending player assigns to another character once the attack ends (excessDamageAfter).
-  const toDamage = flagged(state, enemyId, "excessToDamage") || flagged(state, enemyId, "excessDamagesShip") || flagged(state, enemyId, "excessDiscardsResources") || flagged(state, enemyId, "excessDiscards") || flagged(state, enemyId, "excessToResources") || flagged(state, enemyId, "excessDamagesAflame");
+  // The One Ring, Corrupted side (505044:B:3): a Forced effect that answers an attack with a retreat by its excess damage reads the amount noted here (the event of shadow.ts carries it).
+  const retreats = gameReadsOnTrigger(state, ctx, "attackResolved", '"verb":"Retreat"');
+  const toDamage = flagged(state, enemyId, "excessToDamage") || flagged(state, enemyId, "excessDamagesShip") || flagged(state, enemyId, "excessDiscardsResources") || flagged(state, enemyId, "excessDiscards") || flagged(state, enemyId, "excessToResources") || flagged(state, enemyId, "excessDamagesAflame") || retreats;
   // "Excess damage must be dealt to Hrogar's Hill" (19083:B:1, 19080:A:3): an attack that the quest card or a Shadow effect marked sends the damage beyond the defender's remaining hit points to the main quest card.
   const toStage = state.pendingAttack?.excessToStage === true && state.questStage != null && state.questStage !== targetId;
   // Cruel Mountain-troll (10074:A:1): each point of excess takes a progress token off each quest card in play.

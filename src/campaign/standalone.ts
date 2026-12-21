@@ -36,7 +36,9 @@ export type StandaloneLoadout = z.infer<typeof standaloneLoadoutSchema>;
 // How a finished game ended. A win carries its score (lower is better); a loss carries the engine's reason. `report` is the game's
 // details (report.ts), written when the outcome is left: the open game is dropped then, so History reopens the game with them. A game
 // finished before they were kept has none.
-export type StandaloneResult = ({ outcome: "won"; score: ScenarioScore } | { outcome: "lost"; reason: string | null; rounds: number }) & { report?: GameReport };
+// `mirror`: the boons each seat's Mirror log held at the end of The Mirror of Galadriel, for the Villain objective it was played against (alep.the-mirror-of-galadriel-earning-a-boon): the next briefing of the scenario reads it (src/campaign/alep-standalone/mirror-log.ts).
+export type MirrorResult = { villain: string; log: string[][] };
+export type StandaloneResult = ({ outcome: "won"; score: ScenarioScore } | { outcome: "lost"; reason: string | null; rounds: number }) & { report?: GameReport; mirror?: MirrorResult };
 
 const lineSchema = z.strictObject({ label: z.string(), value: z.string() });
 const reportSchema = z.strictObject({
@@ -48,9 +50,10 @@ const reportSchema = z.strictObject({
   lossReason: z.string().nullable(),
 });
 
+const mirrorSchema = z.strictObject({ villain: z.string(), log: z.array(z.array(z.string())) });
 const resultSchema = z.discriminatedUnion("outcome", [
-  z.strictObject({ outcome: z.literal("won"), score: z.strictObject({ rounds: z.number().int(), victoryPoints: z.number().int(), score: z.number().int() }), report: reportSchema.optional() }),
-  z.strictObject({ outcome: z.literal("lost"), reason: z.string().nullable(), rounds: z.number().int(), report: reportSchema.optional() }),
+  z.strictObject({ outcome: z.literal("won"), score: z.strictObject({ rounds: z.number().int(), victoryPoints: z.number().int(), score: z.number().int() }), report: reportSchema.optional(), mirror: mirrorSchema.optional() }),
+  z.strictObject({ outcome: z.literal("lost"), reason: z.string().nullable(), rounds: z.number().int(), report: reportSchema.optional(), mirror: mirrorSchema.optional() }),
 ]);
 
 // One standalone game: one deal of one scenario. `active` is the open game (the seed and the intents, never the table);
@@ -115,7 +118,7 @@ export function parseStandaloneActive(value: unknown): ActiveScenario | null {
 
 // `pool`: the packs of a progression's step. With it the briefing refuses a deck that brings a card no pack of the pool prints (src/campaign/progression/pool.ts);
 // without it the deal is as it always was. A game that is resumed or restarted is not held to a pool again: its decks were checked when it was dealt.
-export type StandaloneInput = LoadoutInput & { difficulty: StandaloneLoadout["difficulty"]; pool?: ReadonlySet<string> | undefined };
+export type StandaloneInput = LoadoutInput & { difficulty: StandaloneLoadout["difficulty"]; startingResources?: StandaloneLoadout["startingResources"]; pool?: ReadonlySet<string> | undefined };
 
 export type StandaloneBriefing = { problems: Problem[]; needsRingBearer: boolean; dealable: boolean };
 
@@ -126,7 +129,7 @@ function plan(input: StandaloneInput): { briefing: StandaloneBriefing; seats: Lo
   const { world } = input;
   const packsOf: PacksOf = (code) => world.packs?.get(code);
   const gate = input.pool ? poolProblems(loadout, input.pool, packsOf, (code) => world.cards.get(code)?.name ?? code) : [];
-  const all = [...comingSoonProblems(input.world), ...difficultyProblems(input.world, input.difficulty), ...problems, ...gate];
+  const all = [...comingSoonProblems(input.world), ...difficultyProblems(input.world, input.difficulty, input.startingResources), ...problems, ...gate];
   return { briefing: { problems: all, needsRingBearer, dealable: all.length === 0 }, seats: loadout };
 }
 
@@ -137,11 +140,11 @@ export function standaloneBriefing(input: StandaloneInput): StandaloneBriefing {
 }
 
 function inputOf(world: World, seatCount: 1 | 2, loadout: StandaloneLoadout): StandaloneInput {
-  return { world, seatCount, seats: loadout.seats, ringBearer: loadout.ringBearer, difficulty: loadout.difficulty };
+  return { world, seatCount, seats: loadout.seats, ringBearer: loadout.ringBearer, difficulty: loadout.difficulty, ...(loadout.startingResources !== undefined ? { startingResources: loadout.startingResources } : {}) };
 }
 
 function startOf(world: World, seatCount: 1 | 2, loadout: StandaloneLoadout, seats: readonly LoadoutSeat[], seed: number): StartScenario {
-  return buildStart({ campaign: world.campaign, scenario: world.scenario, seatCount, seed, threatModifier: 0, seats, difficulty: loadout.difficulty, effects: world.effects, mode: "standalone" });
+  return buildStart({ campaign: world.campaign, scenario: world.scenario, seatCount, seed, threatModifier: 0, seats, difficulty: loadout.difficulty, ...(loadout.startingResources !== undefined ? { startingResources: loadout.startingResources } : {}), effects: world.effects, mode: "standalone" });
 }
 
 // The opening state of a standalone game: the scenario's piles and the quest card's Setup, The One Ring on the
@@ -200,9 +203,18 @@ export function restartStandalone(game: StandaloneGame, world: World, seed: numb
 
 /** How a state ended, or null while the game is on: a loss with its reason and the rounds played, or a win with its score. */
 export function standaloneResultOf(world: World, state: ScenarioState): StandaloneResult | null {
-  if (state.lost) return { outcome: "lost", reason: state.lossReason, rounds: completedRounds(state) };
+  const mirror = mirrorLogOf(state);
+  if (state.lost) return { outcome: "lost", reason: state.lossReason, rounds: completedRounds(state), ...mirror };
   if (resolutionResult(state) == null) return null;
-  return { outcome: "won", score: scoreOf(state, world.cards) };
+  return { outcome: "won", score: scoreOf(state, world.cards), ...mirror };
+}
+
+/** The Mirror logs a game of The Mirror of Galadriel ends with, kept with the result, so a boon earned in a lost game stays (the next briefing reads them). An online game keeps them in its run's `setup` (screens/data/online-run.ts). */
+export function mirrorLogOf(state: ScenarioState): { mirror?: MirrorResult } {
+  const villain = state.mirror?.modules.villain;
+  const code = villain ? state.cards[villain]?.code : undefined;
+  const log = state.mirror?.log;
+  return code && log && log.some((boons) => boons.length > 0) ? { mirror: { villain: code, log: log.map((boons) => [...boons]) } } : {};
 }
 
 // Ends the open game. A loss records the reason and the rounds completed; a win records its score. With no campaign card

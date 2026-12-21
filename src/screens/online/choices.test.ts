@@ -20,6 +20,14 @@ describe("the briefing's choices", () => {
     expect(readChoices({ ...old, announce: true })?.announce).toBe(false);
   });
 
+  it("keep the house rule number, and read a set kept before it as the printed number", () => {
+    const keeper = choicesKeeper(() => null);
+    keeper.keep("a-shadow-of-the-past", keptChoices({ ...CHOICES, difficulty: "Normal", startingResources: 3 }));
+    expect(readChoices(keeper.take("a-shadow-of-the-past"))?.startingResources).toBe(3);
+    expect(readChoices(keptChoices(CHOICES))).not.toHaveProperty("startingResources");
+    expect(readChoices({ ...keptChoices(CHOICES), startingResources: 7 })).not.toHaveProperty("startingResources");
+  });
+
   it("are not read from anything else", () => {
     expect(readChoices(null)).toBeNull();
     expect(readChoices({ ...CHOICES, difficulty: "Hard" })).toBeNull();

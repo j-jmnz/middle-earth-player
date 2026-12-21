@@ -58,7 +58,7 @@ export function InvitePage({ code, onBrowser }: { code: string; onBrowser: () =>
           <Panel className="mt-4 flex-row items-center justify-between gap-3" testID="online-invite-page-row">
             <View className="min-w-0 flex-1">
               <Text className="font-display text-title text-bone">{preview.hostName}</Text>
-              <Label className="mt-1">{inviteRowLine(preview.difficulty, preview.threat)}</Label>
+              <Label className="mt-1">{inviteRowLine(preview.difficulty, preview.threat, preview.startingResources)}</Label>
             </View>
             <HeroTrio heroes={preview.heroes.map((hero) => heroFace(faces, hero))} />
           </Panel>

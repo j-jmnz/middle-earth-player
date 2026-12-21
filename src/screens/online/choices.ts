@@ -1,11 +1,12 @@
 // What the standalone briefing keeps across the sign-in of its Online choice (return.ts, `ReturnChoices`): every choice on the page, so the player comes back to the same briefing. Pure.
-import type { Difficulty } from "../../catalog/scenario-data";
-import { DIFFICULTIES } from "../../catalog/scenario-data";
+import { DIFFICULTIES, startingResourcesSchema, type Difficulty, type StartingResources } from "../../catalog/scenario-data";
 import type { ReturnChoices } from "./return";
 
 export type BriefingChoices = {
   online: true;
   difficulty: Difficulty;
+  /** The house rule number of starting resources the briefing showed; absent for the printed one. */
+  startingResources?: StartingResources;
   deckId: string | null;
   ringBearer: string | null;
   openHands: boolean;
@@ -27,5 +28,6 @@ export function readChoices(kept: ReturnChoices | null): BriefingChoices | null 
   if (ringBearer !== null && typeof ringBearer !== "string") return null;
   if (typeof openHands !== "boolean" || typeof spectators !== "boolean") return null;
   const isPublic = kept["isPublic"] === true;
-  return { online: true, difficulty: difficulty as Difficulty, deckId, ringBearer, openHands, spectators, isPublic, announce: isPublic && kept["announce"] === true };
+  const resources = startingResourcesSchema.safeParse(kept["startingResources"]);
+  return { online: true, difficulty: difficulty as Difficulty, ...(resources.success ? { startingResources: resources.data } : {}), deckId, ringBearer, openHands, spectators, isPublic, announce: isPublic && kept["announce"] === true };
 }

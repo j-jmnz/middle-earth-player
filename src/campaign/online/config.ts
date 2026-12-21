@@ -3,7 +3,7 @@
 import type { ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
 import { startScenario } from "../../rules/engine/reduce.ts";
 import { ENGINE_VERSION } from "../../rules/engine/version.ts";
-import { DIFFICULTIES, type Difficulty } from "../../catalog/scenario-data.ts";
+import { DIFFICULTIES, houseRuleNumber, type Difficulty, type StartingResources } from "../../catalog/scenario-data.ts";
 import { storedSeat } from "../briefing.ts";
 import { contextOf } from "../session.ts";
 import { standaloneStart, type StandaloneLoadout } from "../standalone.ts";
@@ -20,21 +20,37 @@ export type WorldFor = (scenarioId: string, codes: readonly string[]) => World |
 /** The id a dealt online deck holds in the loadout: the briefing deals only a saved deck, and a deck sent to the room is not saved on the other device. A run keeps no deck id for it (`src/screens/data/online-run.ts`). */
 export const ONLINE_DECK_ID = "online";
 
-/** The loadout of two decks: both seats' lists as dealt, the first seat's Ring-bearer slot. */
-export function onlineLoadout(scenarioId: string, difficulty: Difficulty, decks: readonly [OnlineDeck, OnlineDeck]): StandaloneLoadout {
-  return { scenarioId, difficulty, seats: decks.map((deck) => storedSeat({ ...seatOfOnlineDeck(deck), deckId: ONLINE_DECK_ID })), ringBearer: decks[0].ringBearer };
+/** The loadout of two decks: both seats' lists as dealt, the first seat's Ring-bearer slot, and the house rule number of starting resources when the table deals one (the room's, so both seats deal the same game). */
+export function onlineLoadout(scenarioId: string, difficulty: Difficulty, decks: readonly [OnlineDeck, OnlineDeck], startingResources?: StartingResources): StandaloneLoadout {
+  return { scenarioId, difficulty, ...(startingResources !== undefined ? { startingResources } : {}), seats: decks.map((deck) => storedSeat({ ...seatOfOnlineDeck(deck), deckId: ONLINE_DECK_ID })), ringBearer: decks[0].ringBearer };
 }
 
 /** What a host says when it opens a room: the scenario and difficulty, this build's engine version, private or public (and, for a public table, whether the bot announces it on Discord) and the table options. */
-export const openSpecOf = (scenarioId: string, difficulty: Difficulty, options: Options, isPublic = false, announce = false): OpenSpec => ({ scenarioId, difficulty, engineVersion: ENGINE_VERSION, isPublic, announce: isPublic && announce, options });
+export const openSpecOf = (scenarioId: string, difficulty: Difficulty, options: Options, isPublic = false, announce = false, startingResources?: StartingResources): OpenSpec => ({
+  scenarioId,
+  difficulty,
+  ...(houseRuleNumber(difficulty, startingResources) !== undefined ? { startingResources } : {}),
+  engineVersion: ENGINE_VERSION,
+  isPublic,
+  announce: isPublic && announce,
+  options,
+});
 
 /** The difficulty a room names, or Normal when it names none this build knows. */
 export const difficultyOfRoom = (name: string | null): Difficulty => ((DIFFICULTIES as readonly (string | null)[]).includes(name) ? (name as Difficulty) : "Normal");
 
+/** The house rule number a room names for its difficulty, or undefined for a table as printed (a number the difficulty prints or does not allow is read as none). */
+export function resourcesOfRoom(difficulty: Difficulty, count: number | undefined): StartingResources | undefined {
+  return houseRuleNumber(difficulty, count);
+}
+
+/** The house rule number a Play again table carries: the dealt game's number, only when the next game has the same difficulty (a number is set for one difficulty; another one is dealt as printed and the briefing chooses again). */
+export const carriedResources = (dealt: Pick<DealtGame, "difficulty" | "startingResources">, next: Difficulty): StartingResources | undefined => (next === dealt.difficulty ? dealt.startingResources : undefined);
+
 const NO_CONTEXT: ReduceContext = { effects: [], cards: new Map() };
 
 /** The game the last deal opened: its world, its loadout (both decks) and its difficulty. The table's screens read it for the cards, the run and the replay of the finished game. */
-export type DealtGame = { world: World; loadout: StandaloneLoadout; difficulty: Difficulty };
+export type DealtGame = { world: World; loadout: StandaloneLoadout; difficulty: Difficulty; startingResources?: StartingResources };
 
 /** The configuration of an online table: the session's, and the game it dealt. */
 export type OnlineSessionConfig = SessionConfig & { dealt: () => DealtGame | null };
@@ -43,7 +59,7 @@ export type OnlineConfigDeps = { worldFor: WorldFor; nonce: string; openSpec?: O
 
 /** The configuration of one table. It holds the world of the last deal it opened. */
 export function onlineConfig(deps: OnlineConfigDeps): OnlineSessionConfig {
-  const held = { scenarioId: deps.openSpec?.scenarioId ?? "", difficulty: deps.difficulty ?? ("Normal" as Difficulty), ctx: NO_CONTEXT, world: 0, dealt: null as DealtGame | null };
+  const held = { scenarioId: deps.openSpec?.scenarioId ?? "", difficulty: deps.difficulty ?? ("Normal" as Difficulty), startingResources: deps.openSpec?.startingResources as StartingResources | undefined, ctx: NO_CONTEXT, world: 0, dealt: null as DealtGame | null };
   const config: OnlineSessionConfig = {
     dealt: () => held.dealt,
     get ctx() {
@@ -63,12 +79,13 @@ export function onlineConfig(deps: OnlineConfigDeps): OnlineSessionConfig {
       if (named) {
         held.scenarioId = named.scenarioId;
         held.difficulty = difficultyOfRoom(named.difficulty);
+        held.startingResources = resourcesOfRoom(held.difficulty, named.startingResources);
       }
       const decks = deal.decks.map((deck) => OnlineDeckSchema.safeParse(deck));
       const first = decks[0];
       const second = decks[1];
       if (!first?.success || !second?.success) throw new Error("A deck of this table is not one this app can deal.");
-      const loadout = onlineLoadout(held.scenarioId, held.difficulty, [first.data, second.data]);
+      const loadout = onlineLoadout(held.scenarioId, held.difficulty, [first.data, second.data], held.startingResources);
       const world = deps.worldFor(held.scenarioId, dealtCodes(loadout));
       if (!world) throw new Error("This scenario is not on this device.");
       const ctx = contextOf(world);
@@ -76,7 +93,7 @@ export function onlineConfig(deps: OnlineConfigDeps): OnlineSessionConfig {
       // The world the table replays on: the stamp and the rules context move together, and only after the opening worked.
       held.ctx = ctx;
       held.world = worldHash(world, dealtCodes(loadout));
-      held.dealt = { world, loadout, difficulty: held.difficulty };
+      held.dealt = { world, loadout, difficulty: held.difficulty, ...(held.startingResources !== undefined ? { startingResources: held.startingResources } : {}) };
       return state;
     },
   };

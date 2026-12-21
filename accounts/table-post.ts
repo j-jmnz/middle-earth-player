@@ -35,6 +35,7 @@ export interface RoomPost {
   spectators: number;
   scenario_id: string;
   difficulty: string | null;
+  starting_resources: number | null;
   host_name: string | null;
   guest_name: string | null;
   post_state: number;
@@ -49,7 +50,7 @@ export interface RoomPost {
 
 export const readPost = (env: Env, code: string): Promise<RoomPost | null> =>
   env.DB.prepare(
-    "SELECT rooms.code, rooms.state, rooms.is_public, rooms.announce, rooms.host_connected, rooms.spectators, rooms.scenario_id, rooms.difficulty, rooms.post_state, rooms.post_channel_id, rooms.post_message_id, rooms.post_view, rooms.spectate_state, rooms.spectate_channel_id, rooms.spectate_message_id, rooms.spectate_view, host.display_name AS host_name, guest.display_name AS guest_name FROM rooms LEFT JOIN room_seats AS host_seat ON host_seat.room_code = rooms.code AND host_seat.seat = 0 LEFT JOIN profiles AS host ON host.account_id = host_seat.account_id LEFT JOIN room_seats AS guest_seat ON guest_seat.room_code = rooms.code AND guest_seat.seat = 1 LEFT JOIN profiles AS guest ON guest.account_id = guest_seat.account_id WHERE rooms.code = ?",
+    "SELECT rooms.code, rooms.state, rooms.is_public, rooms.announce, rooms.host_connected, rooms.spectators, rooms.scenario_id, rooms.difficulty, rooms.starting_resources, rooms.post_state, rooms.post_channel_id, rooms.post_message_id, rooms.post_view, rooms.spectate_state, rooms.spectate_channel_id, rooms.spectate_message_id, rooms.spectate_view, host.display_name AS host_name, guest.display_name AS guest_name FROM rooms LEFT JOIN room_seats AS host_seat ON host_seat.room_code = rooms.code AND host_seat.seat = 0 LEFT JOIN profiles AS host ON host.account_id = host_seat.account_id LEFT JOIN room_seats AS guest_seat ON guest_seat.room_code = rooms.code AND guest_seat.seat = 1 LEFT JOIN profiles AS guest ON guest.account_id = guest_seat.account_id WHERE rooms.code = ?",
   )
     .bind(code)
     .first<RoomPost>();
@@ -116,10 +117,13 @@ export function tableView(room: RoomPost, announced: boolean, shown: string | nu
   return room.state === "full" ? "full" : "open";
 }
 
+/** The house rule number of a table for a bot call: a field only for a table that deals one, so a table as printed sends the call it always sent. */
+export const resourcesOf = (room: Pick<RoomPost, "starting_resources">): { startingResources?: number } => (room.starting_resources === null ? {} : { startingResources: room.starting_resources });
+
 /** What the bot needs to edit or post a table: null while the host's name is not known. */
 export function tableInput(env: Env, room: RoomPost): BotTable | null {
   if (room.host_name === null) return null;
-  return { scenarioId: room.scenario_id, difficulty: room.difficulty, hostName: room.host_name, spectators: room.spectators === 1, link: inviteLink(env.WEB_ORIGIN, room.code) };
+  return { scenarioId: room.scenario_id, difficulty: room.difficulty, ...resourcesOf(room), hostName: room.host_name, spectators: room.spectators === 1, link: inviteLink(env.WEB_ORIGIN, room.code) };
 }
 
 /**
@@ -145,7 +149,7 @@ export async function reconcileTable(env: Env, code: string): Promise<void> {
       else await reconcileTable(env, code);
       // The table was posted once: the players who asked to be told get their one message now (table-tell.ts).
       // A table that filled or closed while the post was made is not told about.
-      if ((await readPost(env, code))?.post_view === "open") await tellOpened(env, { code, scenarioId: room.scenario_id, difficulty: room.difficulty, hostName: input.hostName }, Date.now());
+      if ((await readPost(env, code))?.post_view === "open") await tellOpened(env, { code, scenarioId: room.scenario_id, difficulty: room.difficulty, ...resourcesOf(room), hostName: input.hostName }, Date.now());
       return;
     }
     // A bot with no channel is off for good; a failed call tries again at the table's next write.
@@ -173,7 +177,7 @@ export async function finishPosts(env: Env, code: string): Promise<void> {
   const game = slotOf(room, SPECTATE_SLOT);
   const names = room.host_name && room.guest_name ? ([room.host_name, room.guest_name] as [string, string]) : null;
   if (game.state === POST_STANDING && game.channelId && game.messageId && names) {
-    await env.BOT.editSpectate({ channelId: game.channelId, messageId: game.messageId, state: "over", game: { scenarioId: room.scenario_id, difficulty: room.difficulty, names, link: inviteLink(env.WEB_ORIGIN, room.code) } }).catch(() => undefined);
+    await env.BOT.editSpectate({ channelId: game.channelId, messageId: game.messageId, state: "over", game: { scenarioId: room.scenario_id, difficulty: room.difficulty, ...resourcesOf(room), names, link: inviteLink(env.WEB_ORIGIN, room.code) } }).catch(() => undefined);
   }
 }
 

@@ -10,6 +10,8 @@ export interface OpenedTable {
   code: string;
   scenarioId: string;
   difficulty: string | null;
+  /** The house rule number of the table, for a table that deals one. */
+  startingResources?: number;
   hostName: string;
 }
 
@@ -24,7 +26,7 @@ export async function tellOpened(env: Env, table: OpenedTable, now: number): Pro
     for (const recipient of await recipientsFor(env.DB, host.account_id, now)) {
       try {
         if (!(await claimTell(env.DB, recipient.accountId, table.code, now))) continue;
-        const answer = await bot.tellOpen({ discordId: recipient.discordId, scenarioId: table.scenarioId, difficulty: table.difficulty, hostName: table.hostName, link: inviteLink(env.WEB_ORIGIN, table.code) }).catch(() => null);
+        const answer = await bot.tellOpen({ discordId: recipient.discordId, scenarioId: table.scenarioId, difficulty: table.difficulty, ...(table.startingResources === undefined ? {} : { startingResources: table.startingResources }), hostName: table.hostName, link: inviteLink(env.WEB_ORIGIN, table.code) }).catch(() => null);
         if (answer?.ok) sent += 1;
         // A player whose Discord takes no message keeps the claim, so the same player is not the first of every opening; a bot or Discord that failed gives it back.
         else if (answer?.reason !== "dms-closed") await releaseTell(env.DB, recipient.accountId, table.code);

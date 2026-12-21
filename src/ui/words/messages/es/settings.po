@@ -727,3 +727,35 @@ msgstr "en línea tu turno decisión háptico vibración zumbido toque aviso el 
 #. js-lingui-explicit-id
 msgid "wordsDecisionNotify"
 msgstr "en línea tu turno decisión notificación avisar sistema escritorio ventana oculta pestaña segundo plano aviso permiso"
+
+#. js-lingui-explicit-id
+msgid "setTitleStartingResources"
+msgstr "Recursos iniciales"
+
+#. js-lingui-explicit-id
+msgid "setLineStartingResources"
+msgstr "Una regla de la casa. Elige con cuántos recursos empieza cada Héroe en Fácil y Normal. Según lo impreso, Fácil da 1 y Normal ninguno."
+
+#. js-lingui-explicit-id
+msgid "wordsStartingResources"
+msgstr "regla de la casa recursos iniciales fácil normal héroe extra más mazo temático dificultad"
+
+#. js-lingui-explicit-id
+msgid "setStartingResourcesAsk"
+msgstr "¿Activar una regla de la casa? Los diseñadores equilibraron cada escenario para los recursos iniciales impresos. Más recursos podrían romper la experiencia de juego que pensaron. Las partidas jugadas así quedan marcadas como Regla de la casa."
+
+#. js-lingui-explicit-id
+msgid "setStartingResourcesOn"
+msgstr "Activar"
+
+#. js-lingui-explicit-id
+msgid "setStartingResourcesKeepOff"
+msgstr "Dejar desactivada"
+
+#. js-lingui-explicit-id
+msgid "a11yStartingResourcesOn"
+msgstr "Activar Recursos iniciales"
+
+#. js-lingui-explicit-id
+msgid "a11yStartingResourcesKeepOff"
+msgstr "Dejar desactivados los Recursos iniciales"

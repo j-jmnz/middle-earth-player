@@ -191,3 +191,58 @@ describe("GET /rooms/preview", () => {
     expect(kit.db.rows<{ key: string }>("SELECT key FROM rates").map((row) => row.key).join()).not.toContain("203.0.113");
   });
 });
+
+describe("a house rule table (starting resources)", () => {
+  const pick = (answer: { at: (key: string) => unknown }) => (answer.at("tables") as { code: string; startingResources?: number }[]).map((row) => `${row.code.slice(-2)}:${row.startingResources ?? "-"}`);
+
+  it("keeps a table as printed byte for byte the same, with or without the word", async () => {
+    const host = await player("g-1", "Bree-Anna");
+    const reader = await player("g-2", "Elrohir");
+    await desk.writeRoom(table(host, 1));
+    const old = await send(kit.env, "GET", "/rooms/public", { token: reader.token });
+    const asked = await send(kit.env, "GET", "/rooms/public?resources=1", { token: reader.token });
+    expect(JSON.stringify(asked.at("tables"))).toBe(JSON.stringify(old.at("tables")));
+    expect(old.text).not.toContain("startingResources");
+    expect(asked.text).not.toContain("startingResources");
+    const preview = await send(kit.env, "GET", `/rooms/preview?code=${code(1)}&resources=1`);
+    expect(preview.text).not.toContain("startingResources");
+  });
+
+  it("lists a house rule table with its number for an app that asked, and leaves it out for an app that did not", async () => {
+    const host = await player("g-1", "Bree-Anna");
+    const reader = await player("g-2", "Elrohir");
+    await desk.writeRoom(table(host, 1, { startingResources: 3 }));
+    await desk.writeRoom(table(host, 2));
+    expect(pick(await send(kit.env, "GET", "/rooms/public?resources=1", { token: reader.token }))).toEqual(["01:3", "02:-"]);
+    const old = await send(kit.env, "GET", "/rooms/public", { token: reader.token });
+    expect(pick(old)).toEqual(["02:-"]);
+    expect(old.text).not.toContain("startingResources");
+  });
+
+  it("shows the invite page the number only to an app that asked, and answers the old one the table without it", async () => {
+    const host = await player("g-1", "Bree-Anna");
+    await desk.writeRoom(table(host, 1, { startingResources: 2 }));
+    expect((await send(kit.env, "GET", `/rooms/preview?code=${code(1)}&resources=1`)).at("startingResources")).toBe(2);
+    const old = await send(kit.env, "GET", `/rooms/preview?code=${code(1)}`);
+    expect(old.status).toBe(200);
+    expect(old.text).not.toContain("startingResources");
+  });
+
+  it("takes a changed number on a later write and clears it when the row says none", async () => {
+    const host = await player("g-1", "Bree-Anna");
+    const reader = await player("g-2", "Elrohir");
+    await desk.writeRoom(table(host, 1, { startingResources: 2 }));
+    await desk.writeRoom(table(host, 1, { startingResources: 3 }));
+    expect(pick(await send(kit.env, "GET", "/rooms/public?resources=1", { token: reader.token }))).toEqual(["01:3"]);
+    await desk.writeRoom(table(host, 1));
+    expect(pick(await send(kit.env, "GET", "/rooms/public?resources=1", { token: reader.token }))).toEqual(["01:-"]);
+  });
+
+  it("refuses a row whose number the difficulty does not allow", async () => {
+    const host = await player("g-1", "Bree-Anna");
+    for (const bad of [{ difficulty: "Normal", startingResources: 0 }, { difficulty: "Normal", startingResources: 4 }, { difficulty: "Normal", startingResources: 1.5 }, { difficulty: "Easy", startingResources: 1 }, { difficulty: "Nightmare", startingResources: 2 }, { difficulty: null, startingResources: 2 }, { startingResources: "2" }]) {
+      expect(await desk.writeRoom(table(host, 1, bad)), JSON.stringify(bad)).toEqual({ ok: false, reason: "bad_row" });
+    }
+    expect(await desk.writeRoom(table(host, 1, { difficulty: "Easy", startingResources: 2 }))).toEqual({ ok: true });
+  });
+});

@@ -9,11 +9,11 @@ import { isRoomCode } from "./room-code.ts";
 import { banHash } from "./store-chat.ts";
 import { listPublic, previewOf } from "./store-lobby.ts";
 
-/** `{ now, tables: [{ code, state, scenarioId, difficulty, host: { publicId, displayName }, guest, heroes, threat, options, engine, createdAt, updatedAt }] }`: `now` is the server's clock, so "waits 4 min" does not depend on the device's. */
+/** `{ now, tables: [{ code, state, scenarioId, difficulty, startingResources?, host: { publicId, displayName }, guest, heroes, threat, options, engine, createdAt, updatedAt }] }`: `now` is the server's clock, so "waits 4 min" does not depend on the device's. */
 export const getPublic = signedIn(async (call) => {
   const refused = await limited(call, "lobby");
   if (refused) return refused;
-  return json({ now: call.now, tables: await listPublic(call.env.DB, call.session.accountId, call.now) });
+  return json({ now: call.now, tables: await listPublic(call.env.DB, call.session.accountId, call.now, call.url.searchParams.get("resources") === "1") });
 });
 
 /** The count of the caller: a keyed hash of its address (`CF-Connecting-IP`) under the moderation key, kept in `rates` for the minute. Null when the request names no address or the Worker holds no key. */
@@ -43,6 +43,6 @@ export async function getPreview(call: Call): Promise<Response> {
   if (!isRoomCode(code)) return fail(400, "bad_request", "code is the room code");
   const refused = await overPreviewRate(call, code);
   if (refused) return refused;
-  const preview = await previewOf(call.env.DB, code);
+  const preview = await previewOf(call.env.DB, code, call.url.searchParams.get("resources") === "1");
   return preview ? json(preview) : fail(404, "not_found", "No such table");
 }

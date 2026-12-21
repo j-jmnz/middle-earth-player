@@ -134,7 +134,7 @@ Run these commands on your computer, in a clone of this repository.
    npx wrangler deploy
    ```
 
-   The Worker bundles the card's pictures and fonts, so it needs Workers Paid (Feat posts). Deploy this Worker before the account server: the account server's `BOT` binding names it, and a deploy with a binding to a Worker that does not exist fails.
+   The Worker bundles the card's pictures and fonts, so it needs Workers Paid (Feat posts). Deploy this Worker before the account server: the account server's `BOT` binding names it, and a deploy with a binding to a Worker that does not exist fails. Deploy the bot again before a release whose account server sends a field the bot must draw (the house rule mark on a feat's card): an older bot leaves that field out.
 
    Wrangler prints the Worker's URL, for example `https://middle-earth-issues.<your-subdomain>.workers.dev`. Copy it. If your Cloudflare login has more than one account, Wrangler asks which one to use.
 

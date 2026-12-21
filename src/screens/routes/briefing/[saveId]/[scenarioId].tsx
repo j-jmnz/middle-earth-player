@@ -30,6 +30,7 @@ import { SeatPicker } from "../../../briefing/seat-picker";
 import { burglarChoice, keptBurglar } from "../../../briefing/seat-state";
 import { PoolBoons } from "../../../briefing/pool-boons";
 import { seatMinimum, useCasualDecks } from "../../../deck/minimum";
+import { useStartingResources } from "../../../briefing/starting-resources";
 import { heroFace } from "../../../art/hero-tile";
 import { routeCode } from "../../../nav/route-code";
 import { useSave } from "../../../data/use-save";
@@ -74,6 +75,13 @@ export default function Briefing() {
   const { save, loaded, update } = useSave(saveId ?? undefined);
 
   const [difficulty, setDifficulty] = useState<Difficulty>("Normal");
+  // The house rule's number (starting-resources.ts): a change of difficulty puts it back to the printed one.
+  const resources = useStartingResources(difficulty, null);
+  const startingResources = resources.dealt;
+  function changeDifficulty(next: Difficulty): void {
+    setDifficulty(next);
+    resources.reset();
+  }
   const [picked, setPicked] = useState<readonly (string | null)[]>([null, null]);
   // The hero each seat attaches Master Burglar to when the player states the win it needs (503071:A:2); null for none.
   const [burglar, setBurglar] = useState<readonly (string | null)[]>([null, null]);
@@ -127,8 +135,8 @@ export default function Briefing() {
   }, [catalog, hasSave, campaign, scenario, codeKey]);
 
   const input: BriefingInput | null = useMemo(
-    () => (save && world ? { world, log: save.log, seatCount: save.seatCount, seats, ringBearer, difficulty, choices, leftOut, acceptPenalty: accepted, modeCard: modeCard ?? undefined } : null),
-    [save, world, seats, ringBearer, difficulty, choices, leftOut, accepted, modeCard],
+    () => (save && world ? { world, log: save.log, seatCount: save.seatCount, seats, ringBearer, difficulty, startingResources, choices, leftOut, acceptPenalty: accepted, modeCard: modeCard ?? undefined } : null),
+    [save, world, seats, ringBearer, difficulty, startingResources, choices, leftOut, accepted, modeCard],
   );
   const result = useMemo(() => (input ? briefing(input) : null), [input]);
   const facts = useMemo(() => (world ? scenarioFacts(world, difficulty) : null), [world, difficulty]);
@@ -203,6 +211,7 @@ export default function Briefing() {
     const stored = {
       scenarioId: scenario?.id ?? "",
       difficulty,
+      ...(startingResources !== undefined ? { startingResources } : {}),
       seats: seats.map(storedSeat),
       ringBearer,
       choices: [...choices],
@@ -275,7 +284,7 @@ export default function Briefing() {
       ) : null}
 
       {/* The difficulty first: it is decided before the deck, and it must be seen before Deal (it is named over Deal too). */}
-      <DifficultyPicker facts={facts} difficulty={difficulty} onDifficulty={setDifficulty} nightmare={nightmare} />
+      <DifficultyPicker facts={facts} difficulty={difficulty} onDifficulty={changeDifficulty} nightmare={nightmare} startingResources={resources.shown} onStartingResources={resources.pick} />
       {campaign.xp ? <ModePicker mode={modeCard} onMode={setPickedMode} testIDPrefix="mode" campaignName={campaign.name} /> : null}
 
       {seats.map((seat, index) => (

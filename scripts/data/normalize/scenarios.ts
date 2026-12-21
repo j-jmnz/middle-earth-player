@@ -125,7 +125,9 @@ export function buildScenarios(raw: RawData, cards: readonly Card[], overrides: 
     const sagaNamed = product.sagaStart ? cards.filter((card) => !scope.includes(card) && !isReprint(card) && inCampaignText(card)) : [];
     // A hero of the scenario's own box that its campaign card names (The Battle of Carn Dûm: "Amarthiúl may be included among a player's heroes").
     const heroNamed = (card: Card) => card.type === "hero" && card.printings.some((p) => ownBox.includes(p.pack)) && mentions(mentioned, card.name, campaignText);
-    const extras = def.deck === undefined ? [...poolCards, ...sagaNamed] : cards.filter((card) => !scope.includes(card) && !isReprint(card) && (card.printings.some((p) => cardPacks.includes(p.pack)) || reprintOf.has(card.code) || inCampaignText(card) || heroNamed(card)));
+    // The cards of another product that the scenario's rules deal (`addedCards`) are names its text may use.
+    const addedByRules = new Set(Object.values(def.addedCards ?? {}).flat());
+    const extras = def.deck === undefined ? [...poolCards, ...sagaNamed] : cards.filter((card) => !scope.includes(card) && !isReprint(card) && (card.printings.some((p) => cardPacks.includes(p.pack)) || addedByRules.has(card.code) || isModuleSet(def, card.encounterSet ?? "", canon) || reprintOf.has(card.code) || inCampaignText(card) || heroNamed(card)));
     const names = nameIndex([...scope, ...extras], new Set(scope.filter((card) => card.type !== "quest").map((card) => card.code)));
 
     // Stages in printed order: the Hall of Beorn quest cards give it, the Dragncards deck must agree.
@@ -417,8 +419,8 @@ export function buildScenarios(raw: RawData, cards: readonly Card[], overrides: 
     const everything = placed.map((item) => textOf(item.code)).join("\n");
     const widgets = {
       hide: /\bHide (?:test|\d)/.test(everything) || placed.some((item) => byCode.get(item.code)?.keywords?.hide != null),
-      // A stage that says "There can be 2 active locations", or a dealt card that grants the slot (Fisherman's Dock: "There are now 2 active locations").
-      secondActiveLocation: stages.some((code) => /There can be 2 active locations/.test(textOf(code))) || /There are now 2 active locations/.test(everything),
+      // A stage that says "There can be 2 active locations", or a dealt card that grants the slot (Fisherman's Dock: "There are now 2 active locations"; Siege of Middle-earth: "Each player can have an active location", the second player's slot).
+      secondActiveLocation: stages.some((code) => /There can be 2 active locations/.test(textOf(code))) || /There are now 2 active locations/.test(everything) || /Each player can have an active location/.test(everything),
       // A stage that creates a staging area for each player (Breaking of the Fellowship, Escape from Mount Gram), or a dealt card that sends a player to a staging area of his own (Great Barrow, 148007).
       perSeatStaging: stages.some((code) => /creates? (?:his|their|your) own staging area/i.test(textOf(code))) || /create your own staging area/.test(everything),
     };

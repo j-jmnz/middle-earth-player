@@ -1,5 +1,5 @@
-// The pick filters the player cards of A Long-extended Party add (docs/scenarios/alep-player-cards.md): the Shire, Fellsummer, Strange News in Bree and The Last Alliance fields that no official card reads. They are read by the families' pick hooks
-// (src/rules/families/shire/pick.ts, fellsummer/pick.ts, alliance/index.ts, sidequests/starting.ts) and by src/rules/interpret/pick.ts; effect-schema-pick.ts spreads them into the Pick filter.
+// The pick filters the player cards of A Long-extended Party add (docs/scenarios/alep-player-cards.md): the Shire, Fellsummer, Strange News in Bree and The Last Alliance fields, and The Mirror of Galadriel's, that no official card reads. They are read by the families' pick hooks
+// (src/rules/families/shire/pick.ts, fellsummer/pick.ts, alliance/index.ts, sidequests/starting.ts, alep-standalone/mirror/pick.ts) and by src/rules/interpret/pick.ts; effect-schema-pick.ts spreads them into the Pick filter.
 import { z } from "zod";
 
 export const alepPickFields = {
@@ -34,4 +34,11 @@ export const alepPickFields = {
   atSourceStage: z.literal(true).optional(),
   // The Hobbit (families/alep-standalone/hobbit/hooks.ts): `riddled` a card exhausted for Riddles in the Dark that is still exhausted (503003:A:2), `poisoned` a character with at least 1 poison token, `mostPoisoned` a card with the most poison tokens among the cards the pick leaves, `topWillpower` a hero the seat controls with the highest Willpower of them (503023:A:1).
   hobbit: z.enum(["riddled", "poisoned", "mostPoisoned", "inBoons", "needsBarrels", "topWillpower"]).optional(),
+  // The Mirror of Galadriel (src/rules/families/alep-standalone/mirror/pick.ts): `discardedHere`, only a card the running DiscardEncounterTop discarded (506074:A:2); `turnedAlly`, an enemy that is a printed ally with turncoat (506087:B:3); `printedMaxWillpower`, a character whose printed Willpower is at most this ("0 or 1 printed Willpower");
+  // `zeroAttackOrDefense`, a card whose printed Attack or printed Defense is 0 ("an ally with 0 Attack or 0 Defense", 505047:A:1); `deserter`, a character that lost its Traits to Sauron (the flag `blanksTraits`). the Mirror's "each character with the printed Gondor trait" uses `printedTrait` (above), read by the shire family's hook for every scenario.
+  discardedHere: z.literal(true).optional(),
+  turnedAlly: z.literal(true).optional(),
+  printedMaxWillpower: z.number().int().min(0).optional(),
+  zeroAttackOrDefense: z.literal(true).optional(),
+  deserter: z.literal(true).optional(),
 } as const;

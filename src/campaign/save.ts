@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { ALLY_LINES, BELDIS_BOXES } from "../catalog/ally-lines.ts";
 import { CAMPAIGN_ENDS } from "../catalog/campaign-record.ts";
-import { DIFFICULTIES, type Difficulty } from "../catalog/scenario-data.ts";
+import { DIFFICULTIES, startingResourcesSchema, type Difficulty, type StartingResources } from "../catalog/scenario-data.ts";
 import type { PlayerIntent } from "../rules/core/intents.ts";
 
 import { continuedLog } from "./continue.ts";
@@ -101,8 +101,9 @@ export type StoredLoadout = {
   // `side`: the deck's side deck, one code per copy, where a contract finds its loot deck (src/catalog/loot.ts) and the setup finds the
   // cards with the Encounter keyword it sets aside (src/campaign/briefing.ts, loadoutOf). Absent for none,
   // and on a save written before side decks. `minimum`: the deck's least number of cards when the briefing dealt it under 50 (BriefingSeat).
+  // `mirrorLog`: the boons the seat's player has earned in The Mirror of Galadriel, one code for each copy, for each Villain objective code (the player keeps one log for each Villain, alep.the-mirror-of-galadriel-mirror-log); absent for none and on a save written before it.
   // `masterBurglar`: the hero the seat's player attached Master Burglar to at the Setup (503071:A:2, the player states the win it needs); absent for none and on a save written before it.
-  seats: { deckId: string | null; heroes: string[]; deck: string[]; side?: string[] | undefined; minimum?: number | undefined; masterBurglar?: string | undefined }[];
+  seats: { deckId: string | null; heroes: string[]; deck: string[]; side?: string[] | undefined; minimum?: number | undefined; masterBurglar?: string | undefined; mirrorLog?: Record<string, string[]> | undefined }[];
   ringBearer: string | null;
   choices: string[];
   acceptPenalty: boolean;
@@ -111,14 +112,17 @@ export type StoredLoadout = {
   // The boons each seat left out of its deck (pool-cards/boon-choices.ts keys). A new deal always carries it; a loadout stored before boons could be
   // left out has none, and replays as it was dealt (ChecklistInput `legacyPool`).
   pool?: { leftOut: string[] } | undefined;
+  // The resources each hero was dealt with (the starting resources house rule); absent is the difficulty's printed number, and on a save written before it.
+  startingResources?: StartingResources | undefined;
 };
 
 // What any deal keeps, campaign or standalone: the scenario, the difficulty, each seat's deck and the Ring-bearer slot.
 export const dealtLoadoutSchema = z.strictObject({
   scenarioId: z.string(),
   difficulty: z.enum(DIFFICULTIES),
-  seats: z.array(z.strictObject({ deckId: z.string().nullable(), heroes: z.array(z.string()), deck: z.array(z.string()), side: z.array(z.string()).optional(), minimum: z.number().int().nonnegative().optional(), masterBurglar: z.string().optional() })),
+  seats: z.array(z.strictObject({ deckId: z.string().nullable(), heroes: z.array(z.string()), deck: z.array(z.string()), side: z.array(z.string()).optional(), minimum: z.number().int().nonnegative().optional(), masterBurglar: z.string().optional(), mirrorLog: z.record(z.string(), z.array(z.string())).optional() })),
   ringBearer: z.string().nullable(),
+  startingResources: startingResourcesSchema.optional(),
 });
 
 // A campaign deal adds the answers to the campaign card's Setup choices and the accepted penalty.

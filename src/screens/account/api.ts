@@ -295,8 +295,8 @@ export const resolveShortCode = (io: AccountIo, code: string): Promise<ApiResult
 /** `GET /rooms`: the tables the player sits at that are not closed, newest first. */
 export const listRooms = (io: AccountIo): Promise<ApiResult<TableRow[]>> => run(io, { method: "GET", route: "/rooms", signedIn: true }, readJson(parseTables));
 
-/** `GET /rooms/public`: the public tables the player may see, the server's clock with them. The filters run in the app. */
-export const listPublicTables = (io: AccountIo): Promise<ApiResult<PublicList>> => run(io, { method: "GET", route: "/rooms/public", signedIn: true }, readJson(parsePublicList));
+/** `GET /rooms/public`: the public tables the player may see (`resources=1` says this app reads the house rule number; the server leaves such tables out for an app that does not ask), the server's clock with them. The filters run in the app. */
+export const listPublicTables = (io: AccountIo): Promise<ApiResult<PublicList>> => run(io, { method: "GET", route: "/rooms/public?resources=1", signedIn: true }, readJson(parsePublicList));
 
 /** `GET /blocks`: the players the account blocked, the newest block first. */
 export const listBlocks = (io: AccountIo): Promise<ApiResult<BlockedPlayer[]>> => run(io, { method: "GET", route: "/blocks", signedIn: true }, readJson(parseBlocks));
@@ -308,7 +308,7 @@ export const blockPlayer = (io: AccountIo, publicId: string): Promise<ApiResult<
 export const unblockPlayer = (io: AccountIo, publicId: string): Promise<ApiResult<true>> => run(io, { method: "DELETE", route: `/blocks?id=${encodeURIComponent(publicId)}`, signedIn: true, ok: [204] }, nothing);
 
 /** `GET /rooms/preview?code=`: the invite page's read with no sign-in, the scenario, difficulty, host name and heroes of a table that is not closed. `not_found` is a code that names none. */
-export const previewTable = (io: AccountIo, code: string): Promise<ApiResult<TablePreview>> => run(io, { method: "GET", route: `/rooms/preview?code=${encodeURIComponent(code)}`, signedIn: false }, readJson(parsePreview));
+export const previewTable = (io: AccountIo, code: string): Promise<ApiResult<TablePreview>> => run(io, { method: "GET", route: `/rooms/preview?code=${encodeURIComponent(code)}&resources=1`, signedIn: false }, readJson(parsePreview));
 
 /** The switch "Let players remind me on Discord" and whether the account has a Discord sign-in (only such an account gets a reminder). */
 export type RemindSetting = { on: boolean; discord: boolean };

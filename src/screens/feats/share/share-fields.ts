@@ -8,6 +8,7 @@ import type { FamilyFields, GameFields } from "../../../campaign/feats/share/car
 import type { ShareDay, ShareFields, ShareGame, ShareName } from "../../../campaign/feats/share/fields.ts";
 import type { PostGame, SharePost } from "../../../campaign/feats/share/post.ts";
 import type { RunRecord } from "../../../campaign/runs.ts";
+import { isHouseRule } from "../../../catalog/scenario-data.ts";
 import { seatWord } from "../../data/seats.ts";
 
 import { spokenText, type PrintedRow } from "../printed-words.ts";
@@ -22,13 +23,23 @@ export function dayOf(at: number): ShareDay {
   return { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() };
 }
 
+/** The resources each hero started with in a run that used a house rule number, else undefined (a run keeps the number only then; a card of a game as printed carries no mark). */
+function houseResources(run: RunRecord): 1 | 2 | 3 | undefined {
+  const setup = run.setup;
+  const count = setup?.startingResources;
+  if (!setup || !isHouseRule(setup.difficulty, count)) return undefined;
+  return count === 1 || count === 2 || count === 3 ? count : undefined;
+}
+
 /** The game of a run in the card's words. */
 export function shareGame(run: RunRecord, scenario: ShareName, hero: (code: string) => ShareName): ShareGame {
+  const startingResources = houseResources(run);
   return {
     scenario,
     seats: run.heroes.filter((seat) => seat.length > 0).map((seat) => ({ heroes: seat.map(hero) })),
     mode: seatWord(run.seatCount),
     difficulty: run.setup?.difficulty ?? null,
+    ...(startingResources === undefined ? {} : { startingResources }),
     rounds: run.rounds,
   };
 }
@@ -44,6 +55,7 @@ export function postGame(run: RunRecord): PostGame {
     seats: run.heroes.filter((seat) => seat.length > 0).map((seat) => [...seat]),
     difficulty: difficulty === "Easy" || difficulty === "Normal" || difficulty === "Nightmare" ? difficulty : null,
     rounds: run.rounds,
+    ...(houseResources(run) === undefined ? {} : { startingResources: houseResources(run) }),
   };
 }
 

@@ -6,7 +6,7 @@ import type { LibrarySave } from "./read";
 import { heroesWords, playthroughWords, runDate, runDetail, runLabel } from "./words";
 import { describe, nextSummary, partySeats } from "./save-line";
 import { wordsNow, type Words } from "../../ui/words";
-import { difficultyWord } from "../data/difficulty-words";
+import { difficultyParts } from "../data/difficulty-words";
 import { seatLabel } from "../data/seats";
 import { gameCaption } from "./standalone-words";
 
@@ -106,7 +106,7 @@ export function gameWords(game: ListedStandalone, run: RunRecord | null, opens: 
   const tagged = game.loadout?.progression ? (progressionName?.(game.loadout.progression.id) ?? null) : null;
   const seats = game.loadout?.seats.map((seat) => seat.heroes) ?? [];
   const box = boxOf(game.scenarioId);
-  const setup = [seatLabel(game.seatCount, w), game.loadout ? difficultyWord(game.loadout.difficulty, w) : null, box ? boxName(box.id) : null].filter((part) => part != null).join(" · ");
+  const setup = [seatLabel(game.seatCount, w), ...(game.loadout ? difficultyParts(game.loadout.difficulty, game.loadout.startingResources, w) : []), box ? boxName(box.id) : null].filter((part) => part != null).join(" · ");
   return {
     title: scenarioName(game.scenarioId),
     lines: [...line(setup, "muted"), ...line(heroesWords(seats, nameOf), "muted"), ...runLines(run, nameOf, w), ...line(opens, nextTone(archived))],

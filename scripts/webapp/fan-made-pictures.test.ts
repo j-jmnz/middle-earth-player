@@ -57,4 +57,13 @@ describe("planFanMade", () => {
     expect(plan.pictures.map((picture) => picture.key)).toEqual(["800001"]);
     expect(plan.shared).toEqual(["800001.B"]);
   });
+
+  it("takes a known file's size, pixels and type with no read of it, and still holds one file under one key", () => {
+    const known = new Map([[sha256(FRONT), { size: 77, width: 4, height: 5, type: "image/jpeg" }]]);
+    const read = (file: string) => (file === `${UUID}.A.png` ? (() => { throw new Error("read a known file"); })() : BACK);
+    const plan = planFanMade({ cards: [card("800001", UUID)], sources, campaigns: [], read, known });
+    expect(plan.pictures.map((picture) => [picture.key, picture.size, picture.width, picture.height, picture.type])).toEqual([["800001", 77, 4, 5, "image/jpeg"], ["800001.B", BACK.length, 600, 420, "image/png"]]);
+    const same = { alep: { files: [pin(`${UUID}.A.png`, FRONT), pin(`${UUID}.B.png`, FRONT)] } };
+    expect(planFanMade({ cards: [card("800001", UUID)], sources: same, campaigns: [], read: cache({}), known }).shared).toEqual(["800001.B"]);
+  });
 });

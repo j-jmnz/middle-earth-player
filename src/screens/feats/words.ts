@@ -6,6 +6,7 @@ import type { Progress } from "../../campaign/feats/judge";
 import type { RunRecord } from "../../campaign/runs";
 import { wordsNow, type Words } from "../../ui/words";
 
+import { difficultyParts } from "../data/difficulty-words";
 import { seatLabel } from "../data/seats";
 
 /** The tier words in English, which the share card and the Discord bot print and what a screen reader hears says; the screens show `tierWord`. */
@@ -172,11 +173,11 @@ export function howToEarn(feat: Feat, w: Words = wordsNow()): string {
 /** The From your games row: how far the player's games already count, or "None yet". */
 export const fromYourGames = (feat: Feat, progress: Progress | undefined, w: Words = wordsNow()): string => (isCounted(progress) && progress.have > 0 ? progressWords(feat, progress, w) : w.ftNoneYet);
 
-/** The words of a run's game: "Two-handed · Normal · 9 rounds", with what the run knows. */
+/** The words of a run's game: "Two-handed · Normal · 9 rounds", with what the run knows; a house rule number says so ("Easy, 3 resources each · House rule"). */
 export function gameWords(run: RunRecord, w: Words = wordsNow()): string {
-  const difficulty = run.setup?.difficulty;
-  const named = difficulty === "Easy" ? w.difficultyEasy : difficulty === "Normal" ? w.difficultyNormal : difficulty === "Nightmare" ? w.difficultyNightmare : difficulty;
-  return [seatLabel(run.seatCount, w), named, run.rounds != null ? w.histRounds({ count: run.rounds }) : null].filter((part): part is string => part != null).join(" · ");
+  const setup = run.setup;
+  const difficulty = setup ? difficultyParts(setup.difficulty, setup.startingResources, w) : [];
+  return [seatLabel(run.seatCount, w), ...difficulty, run.rounds != null ? w.histRounds({ count: run.rounds }) : null].filter((part): part is string => part != null).join(" · ");
 }
 
 /** The heroes of each seat of a run, by name: "Aragorn, Legolas, Gimli", seats told apart by a slash. */

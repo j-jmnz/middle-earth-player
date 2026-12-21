@@ -518,3 +518,79 @@ msgstr "No hero of this deck can take Master Burglar."
 #. js-lingui-explicit-id
 msgid "a11yBurglarHero"
 msgstr "Attach Master Burglar to {name}"
+
+#. js-lingui-explicit-id
+msgid "startingResourcesTitle"
+msgstr "Starting resources"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "startingResourcesOption"
+msgstr "{count} {count, plural, one {resource} other {resources}} each"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "difficultyNoteEasyHouse"
+msgstr "Each hero starts with {count} {count, plural, one {resource} other {resources}}, and encounter cards with the gold difficulty border are left out. House rule."
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "difficultyNoteNormalHouse"
+msgstr "Full encounter deck. Each hero starts with {count} {count, plural, one {resource} other {resources}}. House rule."
+
+#. js-lingui-explicit-id
+msgid "houseRuleMark"
+msgstr "House rule"
+
+#. js-lingui-explicit-id
+msgid "startingResourcesPrinted"
+msgstr "Printed"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "startingResourcesOptionPrinted"
+msgstr "{count} {count, plural, one {resource} other {resources}} each, as printed"
+
+#. js-lingui-explicit-id
+msgid "mirrorLogTitle"
+msgstr "Mirror log"
+
+#. js-lingui-explicit-id
+msgid "mirrorLogNote"
+msgstr "The boons you earned in earlier games against this Villain. Stage 1B lets you put them into play. A game you finish adds the boons you earned."
+
+#. js-lingui-explicit-id
+msgid "mirrorLogPrefilled"
+msgstr "Filled in from your last finished game."
+
+#. js-lingui-explicit-id
+msgid "mirrorLogEmpty"
+msgstr "No boons yet."
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "mirrorLogCount"
+msgstr "{count} {count, plural, one {boon} other {boons}}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yMirrorAdd"
+msgstr "Add a copy of {name} to the Mirror log"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yMirrorRemove"
+msgstr "Remove a copy of {name} from the Mirror log"
+
+#. js-lingui-explicit-id
+msgid "mirrorLogAdd"
+msgstr "Add a boon"
+
+#. js-lingui-explicit-id
+msgid "mirrorLogDone"
+msgstr "Done adding"
+
+#. values: count: number, copies: number
+#. js-lingui-explicit-id
+msgid "a11yMirrorCount"
+msgstr "{count} of {copies}"

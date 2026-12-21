@@ -1,5 +1,6 @@
 // What a briefing seat's folded header says (docs/design-system.md, Briefing): the picked deck's state in words, and whether the seat
 // needs the player before the deal, in which case it opens whatever its stored fold. Pure, so a test reads it.
+import { MIRROR_SCENARIO } from "../../campaign/alep-standalone/mirror-log";
 import { wordsNow, type Words } from "../../ui/words";
 import type { StarterSeed } from "../deck/starter-decks";
 
@@ -53,6 +54,12 @@ export function seatFolded(stored: boolean, state: SeatState): boolean {
 export function burglarOffered(reads: readonly boolean[] | undefined, seats: number): boolean {
   return seats === 2 && reads?.length === 2 && reads.every(Boolean);
 }
+
+/** Whether a waiting room offers the Mirror log: both seats are seated and each one's app reads the deck's `mirrorLog` (`RoomView.mirror`, the `mirror=1` word; docs/architecture.md, Protocol). An older app refuses a deck that holds the field, so the table hides the control and sends none. */
+export const mirrorOffered = burglarOffered;
+
+/** Whether the standalone briefing shows the Mirror log: in a build with fan-made content, for The Mirror of Galadriel, and not at an Online table, whose waiting room checks that both apps read the field first (`mirrorOffered`). */
+export const briefingMirrorOn = (fanMade: boolean, online: boolean, scenarioId: string): boolean => fanMade && !online && scenarioId === MIRROR_SCENARIO;
 
 /** Master Burglar's control for a seat's picker: none in a build that shows no fan-made content (docs/design-system.md, Fan-made content), else the heroes it may go on, the hero picked and the setter. */
 export function burglarChoice(shown: boolean, heroes: readonly string[], value: string | null | undefined, onChange: (hero: string | null) => void): { heroes: readonly string[]; value: string | null; onChange: (hero: string | null) => void } | undefined {

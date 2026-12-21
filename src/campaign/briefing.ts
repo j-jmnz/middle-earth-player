@@ -6,11 +6,13 @@ import { deckRulesOf, heroLimit, onePlayerCodes, traitPairOfDeck } from "../cata
 import { deckReadyRefusal } from "../catalog/deck-ready.ts";
 import { formatDeckRefusal } from "../catalog/deck-save.ts";
 import { lootCodes, lootRuleOf } from "../catalog/loot.ts";
-import { placementsAt, recordInstructions, type Placement, type Difficulty, type ScenarioData } from "../catalog/scenario-data.ts";
+import { storedMirrorLog } from "./alep-standalone/mirror-log.ts";
+import { placementsAt, recordInstructions, startingResourceChoices, type Placement, type Difficulty, type ScenarioData, type StartingResources } from "../catalog/scenario-data.ts";
 import { printedOf } from "../rules/core/printed.ts";
 import { hasEncounterKeyword } from "../rules/families/sidequests/encounter.ts";
 import type { StartScenario } from "../rules/setup/setup.ts";
 
+import { BOON_COPIES } from "../rules/families/alep-standalone/mirror/earn.ts";
 import { checklist, type ChecklistInput, type ChecklistPlan, type ChecklistStep, type Need } from "./checklist.ts";
 import { optionalBoons, type OptionalBoon } from "./pool-cards/boon-choices.ts";
 import { heroBansOf, MASTER_BURGLAR, masterBurglarHeroes, validateLoadout, type HeroBan, type LoadoutSeat, type SagaRules } from "./loadout.ts";
@@ -23,16 +25,17 @@ import { buildStart, type PlayMode } from "./start.ts";
 import type { World } from "./world.ts";
 import type { ModeCard } from "./xp.ts";
 
+// `mirrorLog`: the boons the seat's player has earned in The Mirror of Galadriel for each Villain objective code, one code for each copy (docs/architecture.md, Persistence). The briefing keeps what the player states; the Setup reads the log of the Villain chosen.
 // `masterBurglar`: the starting hero its player attaches Master Burglar to at the Setup (503071:A:2); the player states the win the card asks for, and the briefing checks only the hero.
 // `side`: the saved deck's side deck, one code per copy. A new deal always carries it (empty for none); a loadout stored before side
 // decks has none, and its loot deck is not asked for (src/catalog/deck-ready.ts). `minimum`: the deck's least number of cards when it is
 // under 50, a casual deck's or a printed list's (docs/brief.md, Deckbuilding); the loadout keeps it, so the game opens again whatever
 // the setting says later.
-export type BriefingSeat = { deckId: string | null; heroes: readonly string[]; deck: readonly string[]; side?: readonly string[] | undefined; minimum?: number | undefined; masterBurglar?: string | undefined };
+export type BriefingSeat = { deckId: string | null; heroes: readonly string[]; deck: readonly string[]; side?: readonly string[] | undefined; minimum?: number | undefined; masterBurglar?: string | undefined; mirrorLog?: Readonly<Record<string, readonly string[]>> | undefined };
 
 /** A briefing seat as a loadout stores it (save.ts, StoredLoadout): copies of its lists, the side deck always, the minimum only when the seat has one. */
-export function storedSeat(seat: BriefingSeat): { deckId: string | null; heroes: string[]; deck: string[]; side: string[]; minimum?: number; masterBurglar?: string } {
-  return { deckId: seat.deckId, heroes: [...seat.heroes], deck: [...seat.deck], side: [...(seat.side ?? [])], ...(seat.minimum != null ? { minimum: seat.minimum } : {}), ...(seat.masterBurglar ? { masterBurglar: seat.masterBurglar } : {}) };
+export function storedSeat(seat: BriefingSeat): { deckId: string | null; heroes: string[]; deck: string[]; side: string[]; minimum?: number; masterBurglar?: string; mirrorLog?: Record<string, string[]> } {
+  return { deckId: seat.deckId, heroes: [...seat.heroes], deck: [...seat.deck], side: [...(seat.side ?? [])], ...(seat.minimum != null ? { minimum: seat.minimum } : {}), ...(seat.masterBurglar ? { masterBurglar: seat.masterBurglar } : {}), ...storedMirrorLog(seat.mirrorLog) };
 }
 
 export type BriefingInput = {
@@ -43,6 +46,8 @@ export type BriefingInput = {
   // The Ring-bearer slot: a Fellowship hero with the Ring-bearer trait, for the first seat. Used only when the deck has none.
   ringBearer: string | null;
   difficulty: Difficulty;
+  // The resources each hero starts with, a house rule (docs/brief.md, Core round); the difficulty's printed number when absent.
+  startingResources?: StartingResources | undefined;
   // Answers to the campaign card's own Setup choices, in the order the card asks them.
   choices?: readonly string[];
   // The player has read the threat penalty a hero change adds and accepts it.
@@ -111,7 +116,7 @@ export function loadoutOf(input: LoadoutInput): LoadoutSeat[] {
     const pair = traitPairOfDeck(deckRulesOf(input.world.effects, seat.deck), seat.heroes, deckCounts(seat.deck), input.world.deckFacts);
     // Master Burglar comes from the collection, onto the hero the player chose (503071:A:2); loadoutProblems refuses a hero it cannot go on.
     const attachments = seat.masterBurglar && seat.heroes.includes(seat.masterBurglar) ? [{ host: seat.masterBurglar, code: MASTER_BURGLAR }] : [];
-    return { heroes: [...slot, ...seat.heroes], deck, ...(loot.length > 0 ? { loot } : {}), ...(pair ? { traits: pair } : {}), ...(limit !== 3 ? { heroLimit: limit } : {}), ...(attachments.length > 0 ? { attachments } : {}) };
+    return { heroes: [...slot, ...seat.heroes], deck, ...(loot.length > 0 ? { loot } : {}), ...(pair ? { traits: pair } : {}), ...(limit !== 3 ? { heroLimit: limit } : {}), ...(attachments.length > 0 ? { attachments } : {}), ...storedMirrorLog(seat.mirrorLog) };
   });
 }
 
@@ -198,6 +203,14 @@ export function loadoutProblems(input: LoadoutInput, fallen: readonly string[], 
     if (!world.cards.has(MASTER_BURGLAR)) problems.push({ rule: "Master Burglar", message: `${nameOf(MASTER_BURGLAR)} is not in the catalog.` });
     else if (!masterBurglarHeroes(seat.heroes, world.cards).includes(seat.masterBurglar)) problems.push({ rule: "Master Burglar goes on a printed hero", message: `Seat ${index + 1}: ${nameOf(MASTER_BURGLAR)} goes on one of the player's starting heroes, and not on ${nameOf(seat.masterBurglar)} (alep.faq-503071).` });
   });
+  // A Mirror log holds boons of the box, no more copies of one than it prints (alep.the-mirror-of-galadriel-earning-a-boon): a boon with no printed copy left cannot have been earned.
+  input.seats.slice(0, input.seatCount).forEach((seat, index) => {
+    for (const [villain, boons] of Object.entries(seat.mirrorLog ?? {})) {
+      const copies = new Map<string, number>();
+      for (const code of boons) copies.set(code, (copies.get(code) ?? 0) + 1);
+      for (const [code, count] of copies) if (count > (BOON_COPIES[code] ?? 0)) problems.push({ rule: "The Mirror log holds printed boons", message: `Seat ${index + 1}: the Mirror log of ${nameOf(villain)} holds ${count} ${nameOf(code)}, and the box prints ${BOON_COPIES[code] ?? 0}.` });
+    }
+  });
   const loadout = loadoutOf(input);
   if (problems.length === 0) {
     for (const error of validateLoadout(loadout, world.cards, world.campaign.saga, bans, discovered, sagaRulesOf(world), stolen)) problems.push({ rule: RULE_OF[error.rule] ?? error.rule, message: error.message });
@@ -212,11 +225,15 @@ export function comingSoonProblems(world: World): Problem[] {
 
 function check(input: BriefingInput): { problems: Problem[]; loadout: LoadoutSeat[] } {
   const { problems, loadout } = loadoutProblems(input, input.log.fallenHeroesBySeat.flat(), heroBansOf(input.world.campaign, input.world.scenario.id), input.log.treasures, input.log.stolenCards);
-  return { problems: [...comingSoonProblems(input.world), ...difficultyProblems(input.world, input.difficulty), ...problems], loadout };
+  return { problems: [...comingSoonProblems(input.world), ...difficultyProblems(input.world, input.difficulty, input.startingResources), ...problems], loadout };
 }
 
 // Nightmare deals only where the scenario's Nightmare deck has an effect record for every printed line (NIGHTMARE_PLAYABLE).
-export function difficultyProblems(world: World, difficulty: Difficulty): Problem[] {
+// A number of starting resources the difficulty does not allow is refused: 0 on Easy, any number but the printed 0 on Nightmare.
+export function difficultyProblems(world: World, difficulty: Difficulty, startingResources?: StartingResources): Problem[] {
+  if (startingResources !== undefined && !startingResourceChoices(difficulty).includes(startingResources)) {
+    return [{ rule: "Starting resources", message: `${difficulty} does not start a hero with ${startingResources} resources. It starts with ${startingResourceChoices(difficulty).join(", ")}${difficulty === "Nightmare" ? "" : " (house rule)"}.` }];
+  }
   if (difficulty !== "Nightmare" || isNightmarePlayable(world.scenario.id)) return [];
   const name = printedScenarioName(world.scenario.name);
   return [{ rule: "Nightmare not playable yet", message: world.scenario.nightmare ? `${name} on Nightmare is not playable yet: some of its Nightmare cards have no effect record.` : `${name} has no Nightmare deck.` }];
@@ -298,6 +315,7 @@ export function startFor(input: BriefingInput, seed: number): StartScenario {
     threatModifier: plan.threatModifier,
     seats: plan.seats,
     difficulty: input.difficulty,
+    ...(input.startingResources !== undefined ? { startingResources: input.startingResources } : {}),
     effects: world.effects,
     poolEncounterCards: plan.poolEncounterCards,
     poolEncounterOwners: plan.poolEncounterOwners,

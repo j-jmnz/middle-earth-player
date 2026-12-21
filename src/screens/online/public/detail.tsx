@@ -27,7 +27,7 @@ export function PublicDetail({ table, facts, now, engine, myHeroes, onJoin, onWa
   return (
     <View testID="public-detail" className="min-h-0 flex-1 justify-between rounded-container p-6" style={rowSurface(false, t)}>
       <View className="gap-3">
-        <Eyebrow>{[tableLine(facts.scenarioNumber, table.difficulty), table.state === "open" ? waitLabel(table.createdAt, now) : null].filter((part) => part !== null).join(" · ").toUpperCase()}</Eyebrow>
+        <Eyebrow>{[tableLine(facts.scenarioNumber, table.difficulty, table.startingResources), table.state === "open" ? waitLabel(table.createdAt, now) : null].filter((part) => part !== null).join(" · ").toUpperCase()}</Eyebrow>
         <Text accessibilityRole="header" className="font-display text-display text-bone">
           {facts.scenarioTitle}
         </Text>

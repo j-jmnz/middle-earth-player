@@ -1,6 +1,7 @@
 // Rules: mec109.archery, mec109.multiple-staging-areas, hon.archery, dcce.archery (data/rules/entries.json).
 // The archery keyword: what each card in play counts, the total, the characters its damage may go to and the player's assignment of it.
 import { ruleCause } from "../core/cause.ts";
+import { archeryAssigned } from "../families/alep-standalone/mirror/events.ts";
 import type { EngineStep } from "../core/intents.ts";
 import { heldAmountByClass } from "../core/holder-classes.ts";
 import { hasTrait } from "../interpret/conditions.ts";
@@ -86,6 +87,8 @@ export function assignArchery(
   let next = state;
   let dealt = 0;
   let stopped = false;
+  // Shared engine: The Mirror of Galadriel's Commander hears the archery damage each player assigned to their characters (alep-standalone/mirror/events.ts).
+  const bySeat = new Map<number, number>();
   for (const assignment of assignments) {
     if (assignment.amount <= 0) continue;
     if (stopped || (dealt > 0 && !canTakeArchery(next, ctx.cards, assignment.cardId, seat))) {
@@ -98,9 +101,11 @@ export function assignArchery(
     const amount = (allies || archeryFocused(state)) && room > 0 ? Math.min(assignment.amount, room) : assignment.amount;
     next = placeDamage(next, assignment.cardId, amount, ctx.cards, steps, "framework", ruleCause("mec109.archery"));
     dealt += amount;
+    if (state.mirror && instance?.controller != null) bySeat.set(instance.controller, (bySeat.get(instance.controller) ?? 0) + amount);
     if (amount < assignment.amount) stopped = true;
   }
   const left = total - dealt;
+  if (state.mirror) next = archeryAssigned(next, bySeat);
   if (left > 0 && archeryRecipients(next, ctx.cards, seat).length > 0) return { ...next, window: { kind: "archery", total: left, ...(seat != null ? { seat } : {}) } };
   return { ...next, window: null };
 }

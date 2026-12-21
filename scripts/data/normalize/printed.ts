@@ -65,8 +65,8 @@ function uncharted(entry: LedgerEntry): PrintedKeywords {
 }
 
 // The title-side facts an override gives a side B whose source has none (type, traits, unique mark).
-function pickBackFacts(back: Card["back"]): Pick<NonNullable<Card["back"]>, "typeName" | "traits" | "isUnique"> {
-  return { ...(back?.typeName != null ? { typeName: back.typeName } : {}), ...(back?.traits != null ? { traits: back.traits } : {}), ...(back?.isUnique != null ? { isUnique: back.isUnique } : {}) };
+function pickBackFacts(back: Card["back"]): Pick<NonNullable<Card["back"]>, "typeName" | "traits" | "isUnique" | "statsX"> {
+  return { ...(back?.typeName != null ? { typeName: back.typeName } : {}), ...(back?.traits != null ? { traits: back.traits } : {}), ...(back?.isUnique != null ? { isUnique: back.isUnique } : {}), ...(back?.statsX != null ? { statsX: back.statsX } : {}) };
 }
 
 // Cards whose text came from Hall of Beorn take the ledger text. The core-set cards of the starter lists keep

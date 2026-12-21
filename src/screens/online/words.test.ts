@@ -1,7 +1,8 @@
 // The table's one quiet line (docs/architecture.md, The table and the result): each status names the connection, the other player and the newer-stamp case in its own words.
 import { describe, expect, it } from "vitest";
 
-import { endedWords, resignAsked, statusLine, statusMismatch, updateTableLine, waitingUpdateLine } from "./words";
+import { endedWords, inviteRowLine, resignAsked, statusLine, statusMismatch, updateTableLine, waitingUpdateLine } from "./words";
+import { tableLine } from "./public/words";
 import { giveSeatButton, givenTitle, leaveSheetBody } from "./seat/words";
 import { wordsNow } from "../../ui/words";
 
@@ -61,5 +62,18 @@ describe("the mismatch line", () => {
   it("says what Continue does, with the other player's name", () => {
     expect(statusLine({ kind: "mismatch" }, { name: "Gimli", connected: true }, true, NOW, wordsNow())).toBe(statusMismatch("Gimli", wordsNow()));
     expect(statusMismatch("Gimli", wordsNow())).toBe("Your app plays this game differently. Continue shows Gimli's game in place of yours.");
+  });
+});
+
+describe("the line of a table with a house rule number", () => {
+  it("names the number and the mark in the public list's line and the invite page's row, and keeps a table as printed as it was", () => {
+    expect(tableLine(3, "Normal")).toBe("Scenario 3 \u00B7 Normal");
+    expect(tableLine(3, "Normal", undefined)).toBe(tableLine(3, "Normal"));
+    expect(tableLine(3, "Easy", 1)).toBe("Scenario 3 \u00B7 Easy");
+    expect(tableLine(3, "Normal", 2)).toBe("Scenario 3 \u00B7 Normal, 2 resources each \u00B7 House rule");
+    expect(tableLine(null, null)).toBe("");
+    expect(inviteRowLine("Normal", 29)).toBe([wordsNow().onHostWord, "Normal", wordsNow().onThreatWord({ threat: 29 })].join(" \u00B7 "));
+    expect(inviteRowLine("Easy", 29, 3)).toContain("Easy, 3 resources each \u00B7 House rule");
+    expect(inviteRowLine("Easy", null, 3)).toBe(`${wordsNow().onHostWord} \u00B7 Easy, 3 resources each \u00B7 House rule`);
   });
 });

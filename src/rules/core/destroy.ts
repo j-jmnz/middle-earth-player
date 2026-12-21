@@ -178,8 +178,8 @@ export function destroyCard(
   const flipped = clueFlip(state, id, explored, cards, steps);
   if (flipped) return flipped;
   let next = announceHostLeaving(state, id, cards, explored);
-  // The active location explored: every card hears it, with the number of attachments it had (10006:A:1, 19026:A:2).
-  if (explored && isLocationCard(printed) && (state.activeLocation === id || state.secondActiveLocation === id)) next = queueEvent(next, { trigger: "activeExplored", seat: null, subject: id, amount: attachmentsOn(state, id).length, ...threatInPlay });
+  // The active location explored: every card hears it (in The Mirror of Galadriel with the seat whose active location it was, 505052:A:1), with the number of attachments it had (10006:A:1, 19026:A:2).
+  if (explored && isLocationCard(printed) && (state.activeLocation === id || state.secondActiveLocation === id)) next = queueEvent(next, { trigger: "activeExplored", seat: state.mirror ? (state.secondActiveLocation === id ? 1 : 0) : null, subject: id, amount: attachmentsOn(state, id).length, ...threatInPlay });
   // A location explored in the staging area (not the active location, which announced itself above) is heard by "after a location is explored" (Northern Tracker, The Evening Star).
   if (explored && isLocationCard(printed) && instance.zone === "staging") next = queueEvent(next, { trigger: "locationExplored", seat: null, subject: id, amount: attachmentsOn(state, id).length, ...threatInPlay });
   // A location in the staging area that is explored detaches the enemies grappled with it (dcce.grapple).

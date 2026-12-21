@@ -3,7 +3,7 @@
 // "Engaged with" as the cards that count, choose or attack through it read it: an enemy in an engagement area, or one in the staging area
 // that is considered engaged with a player (the Watcher in the Water with each player, the Balrog and Bolg with the first player, Durin's Bane
 // with each player whose threat is 1 or greater, The Black Serpent with each player who controls an objective, City Guard with each player whose threat is at or above its engagement cost). FAQ 1.50 says such an enemy does not engage anyone, so no engagement event is made for it.
-import { flagged, livingSeats, type ScenarioState } from "./state.ts";
+import { flagged, heldAmount, livingSeats, type ScenarioState } from "./state.ts";
 import { engagedByCost } from "../families/mordor/guard.ts";
 import { bolgEngages } from "../families/alep-standalone/hobbit/hooks.ts";
 
@@ -14,7 +14,7 @@ export function consideredEngagedSeats(state: ScenarioState, id: string, among: 
 }
 
 // The flags that make a staging enemy considered engaged with the seats a rule picks, not with every seat. A new such flag is added here and in engagedWithBySeatRule, and combat, targets and the watcher helpers read both.
-const SEAT_RULE_FLAGS = ["engagedWithFirst", "engagedWithThreatening", "engagedWithClaimers", "engagedByCost", "engagedWithUnarmied"] as const;
+const SEAT_RULE_FLAGS = ["engagedWithFirst", "engagedWithThreatening", "engagedWithClaimers", "engagedByCost", "engagedWithUnarmied", "engagedWithSeat"] as const;
 
 // The staging enemy carries a flag whose seats a rule picks (the Balrog, Durin's Bane, The Black Serpent): only those seats declare attackers against it, and an attack on it is not "the staging area only alone".
 export function hasSeatRuleEngagement(state: ScenarioState, id: string): boolean {
@@ -23,7 +23,7 @@ export function hasSeatRuleEngagement(state: ScenarioState, id: string): boolean
 
 // Whether the staging enemy is considered engaged with this seat by a seat-rule flag.
 export function engagedWithBySeatRule(state: ScenarioState, id: string, seat: number): boolean {
-  return (flagged(state, id, "engagedWithFirst") && seat === state.firstPlayer) || engagedWithThreatening(state, id, seat) || engagedWithClaimers(state, id, seat) || engagedByCost(state, id, seat) || bolgEngages(state, id, seat);
+  return (flagged(state, id, "engagedWithFirst") && seat === state.firstPlayer) || engagedWithThreatening(state, id, seat) || engagedWithClaimers(state, id, seat) || engagedByCost(state, id, seat) || bolgEngages(state, id, seat) || heldAmount(state, id, "engagedWithSeat") === seat + 1;
 }
 
 // The seat an enemy is engaged with, or null while it is in the staging area, gone or no enemy (rr.engaged). Only an enemy in an engagement area has one: `considered` engagement of a staging enemy names no seat here.

@@ -20,6 +20,15 @@ export const RoomCodeSchema = z.string().regex(/^[A-Za-z0-9_-]{22}$/);
 export const ScenarioIdSchema = z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/);
 export const DifficultySchema = z.string().regex(/^[A-Za-z0-9 _-]{1,24}$/).nullable();
 
+/** The resources each hero starts with at a house rule table (docs/brief.md, Core round): 1 to 3, never the number the difficulty prints (the app's own schema, `startingResourcesSchema` in `src/catalog/scenario-data.ts`, is 0 to 3 because it includes the printed number; `src/campaign/online/config.test.ts` compares the numbers `houseRuleAllowed` allows with the app's house rule). */
+export const StartingResourcesSchema = z.int().min(1).max(3);
+
+/** Whether `count` is a house rule number for `difficulty`: 2 or 3 on Easy (it prints 1), 1 to 3 on Normal (it prints 0), none on Nightmare or on a difficulty the room does not know. */
+export function houseRuleAllowed(difficulty: string | null, count: number): boolean {
+  if (difficulty === "Easy") return count === 2 || count === 3;
+  return difficulty === "Normal" && count >= 1 && count <= 3;
+}
+
 /** The table options a host sets (docs/brief.md has the words). Each shows more when it is on. */
 export const OptionsSchema = z.strictObject({ openHands: z.boolean(), spectators: z.boolean() });
 export type Options = z.infer<typeof OptionsSchema>;
@@ -54,7 +63,9 @@ export const OpenSpecSchema = z.strictObject({
   /** Whether the bot posts a public table in the project's Discord channel while it waits. A client built before the post sends none: off. */
   announce: z.boolean().default(false),
   options: OpenOptionsSchema,
-});
+  /** The resources each hero starts with, sent only for a house rule table (never the number the difficulty prints): the room refuses any other. A table as printed sends none. */
+  startingResources: StartingResourcesSchema.optional(),
+}).refine((spec) => spec.startingResources === undefined || houseRuleAllowed(spec.difficulty, spec.startingResources), { message: "startingResources is not a house rule number of the difficulty", path: ["startingResources"] });
 export type OpenSpec = z.infer<typeof OpenSpecSchema>;
 
 /** A proposal needs the other player's OK. */
@@ -91,6 +102,8 @@ export const FaultReportSchema = z.strictObject({
   version: z.literal(1),
   scenarioId: ScenarioIdSchema.nullable(),
   difficulty: DifficultySchema,
+  /** The resources each hero started with, for a table that was not as printed: the game does not replay without it. */
+  startingResources: StartingResourcesSchema.optional(),
   seed: z.int().min(0).max(0xffffffff),
   decks: z.tuple([JsonSchema, JsonSchema]),
   /** The number the log's start is after: 0 for the deal. */

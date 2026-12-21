@@ -234,7 +234,7 @@ export class Net {
     peer.client.inbox.length = 0;
     this.h.now = this.now;
     const ticket = this.h.ticketFor(peer.client, opens ? "open" : this.watchers.includes(peer) ? "watch" : "join", CODE);
-    this.h.feed({ type: "connect", socket, ticket, code: CODE, seed: opens ? SEED : null, counts: true, phrases: this.phrases[peer === this.peers[0] ? 0 : 1], results: this.results[peer === this.peers[0] ? 0 : 1] });
+    this.h.feed({ type: "connect", socket, ticket, code: CODE, seed: opens ? SEED : null, counts: true, phrases: this.phrases[peer === this.peers[0] ? 0 : 1], results: this.results[peer === this.peers[0] ? 0 : 1], resources: true });
     this.feed(peer, { type: "opened" });
     this.collect();
   }

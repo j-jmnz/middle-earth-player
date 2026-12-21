@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { parseRebase } from "../../checkpoint.ts";
 import { parseActive } from "../../save.ts";
-import { BaseSchema, DealSchema, EntrySchema, RoomCodeSchema, SeatSchema } from "../protocol/index.ts";
+import { BaseSchema, DealSchema, EntrySchema, RoomCodeSchema, SeatSchema, StartingResourcesSchema } from "../protocol/index.ts";
 
 import type { StoredCopy } from "./copy.ts";
 
@@ -16,7 +16,7 @@ const shape = z.strictObject({
   room: RoomCodeSchema,
   seat: SeatSchema,
   deal: DealSchema,
-  game: z.strictObject({ scenarioId: z.string().max(64), difficulty: z.string().max(32).nullable() }),
+  game: z.strictObject({ scenarioId: z.string().max(64), difficulty: z.string().max(32).nullable(), startingResources: StartingResourcesSchema.optional() }),
   base: BaseSchema.nullable(),
   entries: z.array(EntrySchema).max(MAX_ENTRIES),
   active: z.unknown(),
