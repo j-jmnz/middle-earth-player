@@ -2,7 +2,7 @@
 
 # Progression
 
-Progression is a way to play the whole game in the order it came out. You play every quest in the order of its release. You build your decks only from the player cards that came out up to that quest. It is how many players of the card game run their own games, and the app keeps the order and the cards for you.
+Progression is a way to play the whole game in the order it came out. You play every quest in the order of its release, and you build your decks only from the player cards that were out by then. It is how many players of the card game run their own games, and the app keeps the order and the cards for you.
 
 ## Start one
 
@@ -12,7 +12,7 @@ On the Campaigns tab, tap **Progression** (it reads **New progression** once you
 
 The Release order screen lists every step in the order of its release. A step is one product: the Core Set, a Deluxe Expansion, or an Adventure Pack. You play one quest at a time.
 
-- The next quest is open. A quest after it is locked, with the quest that opens it.
+- The next quest is open. A later quest is locked and names the quest that opens it.
 - A later step shows only its name, until you reach it.
 - **New cards** shows the player cards a step adds.
 - A print-on-demand scenario is an optional step. You can skip it, and you can return to it while it is still ahead of you.
@@ -20,7 +20,7 @@ The Release order screen lists every step in the order of its release. A step is
 
 ## What counts as a win
 
-A quest counts for the progression when you start it from the Release order screen and win it on Easy or Normal, with one hand or two. A game you start from the Scenarios tab, or from a campaign, does not count; the Scenarios briefing of the quest you are at says so. A win in a progression does not change a campaign, and a win in a campaign does not change a progression.
+A quest counts for the progression when you start it from the Release order screen and win it on Easy or Normal, with one hand or two. A progression's game always starts with the resources its difficulty prints, so the Starting resources setting has no effect there. A game you start from the Scenarios tab, or from a campaign, does not count; the Scenarios briefing of the quest you are at says so. A win in a progression does not change a campaign, and a win in a campaign does not change a progression.
 
 Nightmare is for a quest you have already won. It does not count again.
 
@@ -34,6 +34,6 @@ When you win the last quest of a step, the next step opens, and its new cards jo
 
 ## Undo, delete and rename
 
-Undo on the result screen takes the win back. The progression reads your game records, so a win you take back is not counted. In the menu of the Release order screen you can rename a progression or delete it. Deleting it keeps your decks and your game records.
+Undo on the result screen takes the win back. The progression reads your finished games, so a win you take back is not counted. In the menu of the Release order screen you can rename a progression or delete it. Deleting it keeps your decks and your finished games.
 
 You can have more than one progression. Each is a journey on the Campaigns tab, and the briefing and the table menu name the one a game is for.

@@ -464,7 +464,7 @@ msgstr "Back to Release order"
 #. values: name: string
 #. js-lingui-explicit-id
 msgid "progDeleteAsk"
-msgstr "Delete {name}? Your place in the release order and the steps you skipped are lost. Its decks and your run records stay."
+msgstr "Delete {name}? Your place in the release order and the steps you skipped are lost. Its decks and your finished games stay."
 
 #. values: name: string
 #. js-lingui-explicit-id
