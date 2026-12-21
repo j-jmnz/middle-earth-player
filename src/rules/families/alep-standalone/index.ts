@@ -26,6 +26,7 @@ import { regionTravel } from "./regions/move.ts";
 import { SIEGE_RUNS, runSiege } from "./siege/index.ts";
 import { askStages, siegeRevealSeats } from "./siege/choose.ts";
 import { placeByMark } from "./siege/mark.ts";
+import { MIRROR_RUNS, faceOnReveal, runMirror } from "./mirror/index.ts";
 import { HOBBIT_RUNS, runHobbit } from "./hobbit/index.ts";
 import { longingSweep } from "./hobbit/longing.ts";
 import { clearLeft } from "./hobbit/poison.ts";
@@ -57,7 +58,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "ReturnCapturedAlly":
       return returnCapturedAlly(state, focus);
     default:
-      return runSiege(state, instruction, focus, ctx, steps) ?? runRegions(state, instruction, focus, ctx, steps) ?? runHobbit(state, instruction, focus, ctx, steps);
+      return runSiege(state, instruction, focus, ctx, steps) ?? runRegions(state, instruction, focus, ctx, steps) ?? runHobbit(state, instruction, focus, ctx, steps) ?? runMirror(state, instruction, focus, ctx, steps);
   }
 }
 
@@ -78,7 +79,7 @@ function pick(state: ScenarioState, id: string, spec: PickSpec, ctx: ReduceConte
 
 export const manifest: RulesFamily = {
   name: "alep-standalone",
-  verbs: ["BuildSecondDeck", "RevealFromDeck", "AttachToEngagedEnemy", "AddRandomSideQuestToStaging", "RemoveEnemiesWithTrait", "FlipToBack", "FlipToBackWhenDefeated", "DiscardMostAttachments", "DiscardAllHeroResources", "ImprisonAlly", "ReturnCapturedAlly", ...REGION_RUNS, ...SIEGE_RUNS, ...HOBBIT_RUNS],
+  verbs: ["BuildSecondDeck", "RevealFromDeck", "AttachToEngagedEnemy", "AddRandomSideQuestToStaging", "RemoveEnemiesWithTrait", "FlipToBack", "FlipToBackWhenDefeated", "DiscardMostAttachments", "DiscardAllHeroResources", "ImprisonAlly", "ReturnCapturedAlly", ...REGION_RUNS, ...SIEGE_RUNS, ...HOBBIT_RUNS, ...MIRROR_RUNS],
   run,
   wholeState: SIEGE_RUNS,
   round: { start: askStages, reveals: siegeRevealSeats },
@@ -87,7 +88,7 @@ export const manifest: RulesFamily = {
   pool: (state, spec, _asking, sourceId) => siegePool(state, spec, sourceId) ?? hobbitPool(state, spec),
   triggerBar: (state, effect, sourceId, seat) => boonTriggerBar(state, sourceId, seat) ?? siegeTriggerBar(state, effect, sourceId, seat),
   travel: regionTravel,
-  revealed: (state, id, ctx) => placeByMark(placeOnReveal(state, id, ctx), id, ctx),
+  revealed: (state, id, ctx) => placeByMark(placeOnReveal(faceOnReveal(state, id), id, ctx), id, ctx),
   optionalEngage: (state, enemyId) => offRegionBar(state, enemyId),
   settle: { sweep: (state, ctx, steps) => termsReshuffle(notePuts(longingSweep(clearLeft(siegeSweep(regionSweep(state, ctx), ctx)), ctx, steps), ctx), steps) },
   play: (state, cardId, _ctx, how) => twoByTwoBars(state, cardId, how.seat ?? state.activeSeat),

@@ -15,6 +15,7 @@ import { markStartingHeroes } from "../families/sidequests/starting.ts";
 import { dealObjectives } from "../families/player-objectives/place.ts";
 import { setAsideEncounterCards } from "../families/sidequests/encounter.ts";
 import { pushPlayerSetup } from "../families/sidequests/setup.ts";
+import { pushModules } from "../families/alep-standalone/mirror/setup.ts";
 import { drawOpeningHand, runInstruction, type ReduceContext } from "../interpret/interpret.ts";
 import type { PileZone } from "../core/piles.ts";
 import { printedOf } from "../core/printed.ts";
@@ -236,6 +237,9 @@ export function openMulligan(state: ScenarioState, ctx: ReduceContext, steps: En
 }
 
 export function finishSetup(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  // The Mirror of Galadriel's Before Player Setup: the module choice resolves before the heroes' Setup lines (families/alep-standalone/mirror/setup.ts).
+  const modules = pushModules(state, ctx, steps);
+  if (modules !== state) return modules;
   // The Setup lines of the players' heroes and contracts resolve first, in frames that can ask (families/sidequests/setup.ts).
   const players = pushPlayerSetup(state, ctx, steps);
   if (players !== state) return players;

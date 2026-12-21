@@ -1,6 +1,8 @@
 import type { Difficulty } from "../../../src/catalog/scenario-data.ts";
 import type { PlayerIntent, ReduceContext, ScenarioState } from "../../../src/rules/engine/reduce.ts";
 
+import { collectionTaken } from "../../../src/campaign/world.ts";
+import { EFFECTS } from "../../../src/effects/index.ts";
 import { loadAnyScenario, loadCampaign } from "../../../scripts/data/load-scenarios.ts";
 import type { PolicyOptions } from "../../harness/auto-player.ts";
 import { fillerLoadout, HERO_STATS, standaloneGame, type PlayedGame } from "../../harness/game-kit.ts";
@@ -62,8 +64,8 @@ const game = standaloneGame<GaladrielDecks, GaladrielPolicy>({
   campaign: cycle,
   scenario: galadriel,
   stats: HERO_STATS,
-  // TODO: the cards a game loads besides the scenario's piles and its Nightmare deck.
-  codes: [...galadriel.cards.map((card) => card.code)],
+  // The cards the Wave objectives take from the collection (BuildWaveDeck), as the app's world loads them.
+  codes: [...galadriel.cards.map((card) => card.code), ...collectionTaken(EFFECTS, new Set(galadriel.cards.map((card) => card.code)))],
   intent: galadrielIntent,
   policy: DEFAULT_POLICY,
   limit: 6000,

@@ -1,0 +1,19 @@
+// Rules: alep.the-mirror-of-galadriel-decks, alep.the-mirror-of-galadriel-modules (data/rules/entries.json). What The Mirror of Galadriel keeps beside the cards; state-types.ts holds it as `mirror`.
+import type { PileZone } from "../../../core/piles.ts";
+
+/** The three decks that lie beside the encounter deck, in reveal order: the Wave 1 deck, the Wave 2 deck and the Villain deck. */
+export type WaveName = "wave1" | "wave2" | "villain";
+
+/** The zone of each deck (core/piles.ts); a card of one that leaves play goes to the encounter discard pile, there is no wave discard pile. */
+export const WAVE_ZONES = { wave1: "wave1Deck", wave2: "wave2Deck", villain: "villainDeck" } as const satisfies Record<WaveName, PileZone>;
+
+/** The four module objectives, in the order they are chosen. */
+export const MODULES = ["scenario", "villain", "wave1", "wave2"] as const;
+export type Module = (typeof MODULES)[number];
+
+// `modules`: the id of each chosen objective (Scenario, Villain, Wave 1, Wave 2), kept for the whole game. `current`: the deck Siege of Middle-earth reveals from (505006:A:1), none before the first wave.
+// `begun`: Before Player Setup has pushed its frame (families/alep-standalone/mirror/setup.ts). `revealed`: the card the last wave reveal turned up, for the question that may engage it.
+export type MirrorState = { readonly modules: Readonly<Partial<Record<Module, string>>>; readonly current?: WaveName; readonly begun?: true; readonly revealed?: string };
+
+/** The state of a game: the one it holds, or an empty one before Before Player Setup. */
+export const mirrorOf = (state: { readonly mirror?: MirrorState }): MirrorState => state.mirror ?? { modules: {} };

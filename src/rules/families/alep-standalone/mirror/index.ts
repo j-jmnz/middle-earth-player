@@ -1,0 +1,48 @@
+// Rules: alep.the-mirror-of-galadriel-modules, alep.the-mirror-of-galadriel-decks (data/rules/entries.json). The verbs and hooks of The Mirror of Galadriel (src/catalog/families/alep-standalone/mirror.ts), run by the alep-standalone family (../index.ts).
+// Every function stops at `state.mirror` or at a card only this scenario deals, so a game of another scenario never reads past it.
+import type { Instruction } from "../../../../catalog/boundary.ts";
+import type { EngineStep } from "../../../core/intents.ts";
+import type { ScenarioState } from "../../../core/state.ts";
+import { updateCard } from "../../../core/state.ts";
+import type { ReduceContext } from "../../../interpret/interpret.ts";
+import type { Focus } from "../../index.ts";
+import { MIRROR_FACES } from "./faces.ts";
+import { chooseModules, removeUnchosen, resolveChosen } from "./setup.ts";
+import { buildWaveDeck, engageWaveCard, offerWaveEngage, revealFromWaveDeck, revealWaveObjective, setCurrentWave, shuffleWaveIntoEncounter } from "./waves.ts";
+
+/** The verbs of this folder, listed in the family manifest. */
+export const MIRROR_RUNS = ["ChooseModuleObjectives", "RemoveUnchosenObjectives", "ResolveChosenObjectives", "BuildWaveDeck", "RevealWaveObjective", "SetCurrentWave", "ShuffleWaveIntoEncounter", "RevealFromWaveDeck", "OfferWaveEngage", "EngageWaveCard"] as const;
+
+/** Runs a verb of The Mirror of Galadriel, or returns null when the instruction is not one of them. */
+export function runMirror(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
+  switch (instruction.verb) {
+    case "ChooseModuleObjectives":
+      return chooseModules(state, instruction, focus);
+    case "RemoveUnchosenObjectives":
+      return removeUnchosen(state);
+    case "ResolveChosenObjectives":
+      return resolveChosen(state, ctx, steps);
+    case "BuildWaveDeck":
+      return buildWaveDeck(state, instruction, focus);
+    case "RevealWaveObjective":
+      return revealWaveObjective(state, instruction, ctx, steps);
+    case "SetCurrentWave":
+      return setCurrentWave(state, instruction);
+    case "ShuffleWaveIntoEncounter":
+      return shuffleWaveIntoEncounter(state, instruction);
+    case "RevealFromWaveDeck":
+      return revealFromWaveDeck(state, focus, ctx, steps);
+    case "OfferWaveEngage":
+      return offerWaveEngage(state, instruction, focus, ctx);
+    case "EngageWaveCard":
+      return engageWaveCard(state, instruction, focus, steps);
+    default:
+      return null;
+  }
+}
+
+/** A Wave or Villain objective revealed shows side B, whatever the reveal turned it to (faces.ts). */
+export function faceOnReveal(state: ScenarioState, id: string): ScenarioState {
+  const card = state.cards[id];
+  return card && MIRROR_FACES[card.code] != null && card.face !== "B" ? updateCard(state, id, { face: "B" }) : state;
+}

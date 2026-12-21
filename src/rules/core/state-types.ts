@@ -12,6 +12,7 @@ import type { CavesState } from "../families/eorl/caves/types.ts";
 import type { RegionState } from "../families/alep-standalone/regions/types.ts";
 import type { SiegeState } from "../families/alep-standalone/siege/types.ts";
 import type { HobbitState } from "../families/alep-standalone/hobbit/types.ts";
+import type { MirrorState } from "../families/alep-standalone/mirror/types.ts";
 import type { PileZone } from "./piles.ts";
 import type { Discount } from "./discount-types.ts";
 import type { ModeName, Phase } from "./mode-types.ts";
@@ -189,7 +190,6 @@ export type CardInstance = {
   // leaves play (emce.evil-creatures-deck). Absent on every other card.
   deck?: "evilCreatures" | "balrog" | "raven" | "smaug" | "sack" | "sharkey";
 };
-
 export type Seat = {
   threat: number;
   deck: readonly string[];
@@ -217,7 +217,6 @@ export type Seat = {
   // Encounter cards attached to the top of this seat's deck, oldest first (Iron Shackles, 01105:A:1; families/dungeon.ts). Absent when none.
   deckAttached?: readonly string[];
 };
-
 export type UndoLog = {
   phase: Phase;
   snapshot: ScenarioState | null;
@@ -225,7 +224,6 @@ export type UndoLog = {
   intents: readonly PlayerIntent[];
   steps: readonly (readonly EngineStep[])[];
 };
-
 export type ScenarioState = {
   scenarioId: string;
   seatCount: 1 | 2;
@@ -254,6 +252,8 @@ export type ScenarioState = {
   siege?: SiegeState;
   // The Hobbit (alep.the-hobbit-quest-structure): the cards exhausted for the riddles and the poison and barrel tokens. Absent in every other game (families/alep-standalone/hobbit/).
   hobbit?: HobbitState;
+  // The Mirror of Galadriel (alep.the-mirror-of-galadriel-decks): the four chosen objectives and the current wave deck. Absent in every other game (families/alep-standalone/mirror/).
+  mirror?: MirrorState;
   // What the sea family keeps for a game with ships or the Stormcaller Elite: the heading, the cards that leave play by a route of their own, a Sailing test in progress. Absent in every other game (families/sea/types.ts).
   sea?: SeaState;
   // The Orcs' area of Race Across Harad: the Orcs' quest stage, its deck and the cards of the area (hrd.orcs-area). Absent in every other game (families/haradrim/orcs-types.ts).

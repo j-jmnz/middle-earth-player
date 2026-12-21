@@ -1,0 +1,85 @@
+// Rules: alep.the-mirror-of-galadriel-modules, alep.faq-the-mirror-of-galadriel-before-player-setup (data/rules/entries.json); ledger line 505005:A:1. Before Player Setup (after the opening hands, before the Setup lines of the heroes) the first player chooses the Scenario, the Villain,
+// the Wave 1 and the Wave 2 objective, the others leave the game, and the Setup effects of the four chosen objectives resolve in that order.
+import type { InstructionOf } from "../../../../catalog/boundary.ts";
+import type { EngineStep } from "../../../core/intents.ts";
+import type { ScenarioState } from "../../../core/state.ts";
+import { moveCard } from "../../../core/zones.ts";
+import { pushCardEffects } from "../../../interpret/effect-frames.ts";
+import type { ReduceContext } from "../../../interpret/interpret.ts";
+import { askTarget } from "../../../windows/choices.ts";
+import { effectsOf } from "../../../windows/listen.ts";
+import type { Focus } from "../../index.ts";
+import { MIRROR_FACES } from "./faces.ts";
+import { MODULES, mirrorOf, type Module } from "./types.ts";
+
+/** The stage 1A of the box: its Setup is the module choice. */
+export const FIRST_STAGE = "505005";
+
+// The Scenario and Villain objectives of the box. The Wave objectives are the ones of the table of faces whose first Trait says the wave.
+const SCENARIOS: ReadonlySet<string> = new Set(["505020", "506069"]);
+const VILLAINS: ReadonlySet<string> = new Set(["505043", "506072"]);
+// The Wave objectives of encounter sets the app does not hold (The Shire's Reckoning): never offered (docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md, Readings).
+const UNOFFERED: ReadonlySet<string> = new Set(["505031", "505041", "505042"]);
+
+const waveCode = (code: string, wave: string): boolean => MIRROR_FACES[code]?.traits[0] === wave && !UNOFFERED.has(code);
+const OF: Readonly<Record<Module, (code: string) => boolean>> = {
+  scenario: (code) => SCENARIOS.has(code),
+  villain: (code) => VILLAINS.has(code),
+  wave1: (code) => waveCode(code, "Wave 1"),
+  wave2: (code) => waveCode(code, "Wave 2"),
+};
+const ANY = (code: string): boolean => SCENARIOS.has(code) || VILLAINS.has(code) || MIRROR_FACES[code] != null;
+const OUT = new Set(["encounterDeck", "setAside"]);
+
+const offered = (state: ScenarioState, module: Module): string[] =>
+  Object.values(state.cards)
+    .filter((card) => OUT.has(card.zone) && OF[module](card.code))
+    .map((card) => card.id);
+
+/** Before Player Setup: the box's own question, pushed once before the heroes' Setup lines (rr.setup). The state is returned as it is for any other game and once it has been pushed. */
+export function pushModules(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  const stage = state.questStage ? state.cards[state.questStage] : undefined;
+  if (stage?.code !== FIRST_STAGE || state.mirror?.begun) return state;
+  const own = effectsOf(ctx, FIRST_STAGE).filter((effect) => effect.timing === "setup");
+  const marked: ScenarioState = { ...state, mirror: { ...mirrorOf(state), begun: true } };
+  return pushCardEffects(marked, "setup", stage.id, marked.firstPlayer, false, own, ctx, steps);
+}
+
+/** ChooseModuleObjectives: the first player picks each module in turn; a module with one objective is taken, one with none stays empty. The instruction runs again with each answer. */
+export function chooseModules(state: ScenarioState, instruction: InstructionOf<"ChooseModuleObjectives">, focus: Focus): ScenarioState {
+  let next = state;
+  let chosen: string | undefined = focus.chosen ?? undefined;
+  for (const module of MODULES) {
+    const held = mirrorOf(next).modules;
+    if (held[module] != null) continue;
+    const options = offered(next, module);
+    const pick = chosen != null && options.includes(chosen) ? chosen : options.length === 1 ? options[0] : undefined;
+    if (pick == null) {
+      if (options.length === 0) continue;
+      return askTarget(next, { instruction, seat: focus.seat, chosen: null }, options);
+    }
+    if (pick === chosen) chosen = undefined;
+    next = { ...next, mirror: { ...mirrorOf(next), modules: { ...held, [module]: pick } } };
+  }
+  return next;
+}
+
+/** RemoveUnchosenObjectives: every Scenario, Villain and Wave objective that is not chosen leaves the game. */
+export function removeUnchosen(state: ScenarioState): ScenarioState {
+  const keep = new Set(Object.values(mirrorOf(state).modules));
+  return Object.values(state.cards)
+    .filter((card) => OUT.has(card.zone) && ANY(card.code) && !keep.has(card.id))
+    .reduce((next, card) => moveCard(next, card.id, { zone: "removed" }), state);
+}
+
+/** ResolveChosenObjectives: the Setup effects of the chosen objectives, Scenario first, each one a frame. */
+export function resolveChosen(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  let next = state;
+  const ids = MODULES.flatMap((module) => mirrorOf(state).modules[module] ?? []);
+  for (const id of [...ids].reverse()) {
+    const code = state.cards[id]?.code;
+    if (!code) continue;
+    next = pushCardEffects(next, "setup", id, state.firstPlayer, false, effectsOf(ctx, code).filter((effect) => effect.timing === "setup"), ctx, steps);
+  }
+  return next;
+}

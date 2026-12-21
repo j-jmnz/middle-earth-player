@@ -2,6 +2,7 @@ import type { Card } from "../../catalog/card-facts.ts";
 import type { UpgradedStats } from "../../catalog/schema.ts";
 import { clueType } from "../families/eorl/clues.ts";
 import { derivedPrinted } from "./derived-card.ts";
+import { mirrorFace } from "../families/alep-standalone/mirror/faces.ts";
 import { isTurncoatCode, turncoatOf } from "./turncoat-card.ts";
 
 export { DEAD_SUFFIX, FALLEN_SUFFIX, SHIP_SUFFIX, fallenBase, isReanimatedCode, isShipObjectiveCode, reanimatedBase, shipObjectiveCode } from "./derived-card.ts";
@@ -337,7 +338,9 @@ const CARD_TYPES: readonly CardType[] = ["hero", "ally", "attachment", "event", 
 const SPHERES: readonly Sphere[] = ["leadership", "tactics", "spirit", "lore", "neutral", "fellowship", "baggins"];
 
 // The engine-facing subset of a data/cards record. A type or sphere the engine does not know fails loudly.
-export function printedFromCard(card: PrintedSource): PrintedCard {
+export function printedFromCard(source: PrintedSource): PrintedCard {
+  // A Wave or Villain objective of The Mirror of Galadriel prints as the enemy or treachery it flips to (families/alep-standalone/mirror/faces.ts).
+  const card = mirrorFace(source);
   // A ship is an enemy or an objective ally that carries a mark (dcce.ships): the catalog types ship-enemy and ship-objective.
   const ship: ShipKind | null = card.type === "ship-enemy" ? "enemy" : card.type === "ship-objective" ? "objective" : null;
   const engineType = ship === "enemy" ? "enemy" : ship === "objective" ? "objective" : card.type;

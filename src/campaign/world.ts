@@ -198,13 +198,15 @@ function walkInstructions(value: unknown, visit: (instruction: Record<string, un
 }
 
 // The codes the records of these cards take from the collection by code (`collection: "card"`): they are loaded whether or not the scenario deals them.
-function collectionTaken(effects: readonly Effect[], codes: ReadonlySet<string>): string[] {
+export function collectionTaken(effects: readonly Effect[], codes: ReadonlySet<string>): string[] {
   const cardVerbs = collectionVerbs("card");
   const taken: string[] = [];
   for (const effect of effects) {
     if (!codes.has(effect.cardCode)) continue;
     walkInstructions(effect.instructions, (instruction) => {
       if (typeof instruction.verb === "string" && cardVerbs.has(instruction.verb) && typeof instruction.code === "string") taken.push(instruction.code);
+      // A verb that builds a deck from the collection lists its cards (BuildWaveDeck: `codes`, `aside`, `bottom`).
+      if (typeof instruction.verb === "string" && cardVerbs.has(instruction.verb)) for (const list of [instruction.codes, instruction.aside, instruction.bottom]) if (Array.isArray(list)) taken.push(...list.filter((entry): entry is string => typeof entry === "string"));
     });
   }
   return taken;
