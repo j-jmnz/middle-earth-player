@@ -85,3 +85,14 @@ Runs after section 3 and before section 4, so the later sections build on it. Th
 - **Own fixes**: the sat-down band's button, the public table's Join, the invite panel's pair and `ButtonPair`, the notice sheet's halves, `PaperChip stretch`, the lobby bar (onto `DealLayout`), `online-fix`, `path-new-campaign` in medium, and the `pool-pile` and `feats-show` rows, whose wrapper must not leave a gap.
 - **Left as they are**: the table's dock, panels, quest gate and menu, which are 460 or narrower.
 - **Shots**: one page, one sheet and one settings page of each kind at the six sizes, with a phone on its side (844x390) for the table's panels.
+
+## 10. Progression mode
+
+Runs after section 9, on the merge of `origin/main` that brings progression mode in (`src/screens/progression/`, the routes `progression/new` and `progression/[progressionId]`, and its parts on Campaigns, Scenarios, the standalone briefing, the standalone outcome and the deck editor). Its screens follow `docs/agents/screen-standards.md` like every other.
+
+- **The merge** keeps both sides: this plan's layouts and progression's content. A conflict that would change what either does is reported, not decided.
+- **The sidebar** marks Campaigns or Scenarios (the hub the mode starts from) while a progression screen is open (`sidebar-items.ts`).
+- **The two screens** start at the page inset, keep their text in a reading column, and use the room of an expanded or large window for a second job (the journey's steps beside the step in view, or the list beside its detail) only when the main column keeps its minimum (`split-columns.ts`). Grids take their columns from their measured width.
+- **Controls** take the widths of section 9: no call site passes `fill` or a stretching wrapper outside compact.
+- **Its parts on the hubs, the briefing and the outcome** sit in the layouts sections 2 and 3 built (the hub's grid and pane, `ChoiceLine`, `DealLayout`).
+- **Shots**: both routes and each hub part at the six sizes, in their empty, started and finished states where a fixture or a tap reaches them.
