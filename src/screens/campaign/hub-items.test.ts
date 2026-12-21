@@ -26,6 +26,11 @@ describe("hubItems", () => {
     expect(shape(hubItems(input())).includes("online")).toBe(false);
   });
 
+  it("leaves the search out where the head row holds it", () => {
+    expect(shape(hubItems(input({ search: false, source: true, waiting: 0 })))[0]).toBe("source");
+    expect(shape(hubItems(input({ search: false, online: true }))).includes("search")).toBe(false);
+  });
+
   it("adds the Source control under the search, and no panel or control by default", () => {
     expect(shape(hubItems(input({ source: true, waiting: 0 })))[1]).toBe("source");
     expect(shape(hubItems(input())).filter((word) => word === "source" || word === "publisher")).toEqual([]);

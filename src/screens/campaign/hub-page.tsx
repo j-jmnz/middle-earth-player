@@ -4,7 +4,7 @@
 // every playable scenario: docs/design-system.md, Performance).
 import { FlashList, type FlashListRef, type ListRenderItem } from "@shopify/flash-list";
 import { useState, type ComponentRef, type ReactNode, type RefObject } from "react";
-import { View, type ScrollView } from "react-native";
+import { View, type LayoutChangeEvent, type ScrollView } from "react-native";
 
 import { PAGE_INSET, capWidth, roomWidth, sidePads } from "../../ui/size-class";
 import { useUiScale } from "../../ui/ui-scale";
@@ -15,6 +15,7 @@ import { ToastView } from "../kit/toast-view";
 import { useFirstAward } from "../feats/use-first-award";
 import { seedWidth } from "../nav/split-columns";
 import { useSplitColumns } from "../nav/use-split-columns";
+import { HUB_WIDE } from "./use-grid-width";
 
 // The right column of the two-column hub (docs/design-system.md, Tablets).
 const SIDE_RANGE = { min: 360, max: 440 };
@@ -32,6 +33,8 @@ type HeadProps = {
   heroTestID?: string;
   sceneId?: string | null;
   others?: ReactNode;
+  // Leaves the head's row alone, over its scene: the hero and the other runs step aside for what a search in the head row found.
+  headOnly?: boolean;
 };
 
 /**
@@ -41,7 +44,7 @@ type HeadProps = {
  * tablet keeps the action (and, in one column, the whole hero) to a readable measure. `head` starts with the measurer of the columns, so
  * it goes at the top of the scroll's content.
  */
-function useHubHead({ testID, title, actions, hero, heroAction, heroTestID, sceneId, others }: HeadProps): { head: ReactNode; art: ReactNode; wide: boolean } {
+function useHubHead({ testID, title, actions, hero, heroAction, heroTestID, sceneId, others, headOnly = false }: HeadProps): { head: ReactNode; art: ReactNode; wide: boolean } {
   const s = useUiScale();
   const { width, height } = useSizeClass();
   const columns = useSplitColumns(SIDE_RANGE);
@@ -63,7 +66,9 @@ function useHubHead({ testID, title, actions, hero, heroAction, heroTestID, scen
       {action}
     </View>
   ) : null;
-  const page = twoColumns ? (
+  const page = headOnly ? (
+    <>{header}</>
+  ) : twoColumns ? (
     <>
       {header}
       {/* The hero on the left over its scene, the other runs on the right; the catalog and Coming later under both. */}
@@ -124,7 +129,7 @@ export function HubPage({
   return (
     // Over its scene the page takes the hero backdrop, whose fog stays below the picture (HeroArt draws its own over it).
     <Screen testID={testID} scene={art ? "hero" : "moon"} art={art}>
-      <ScreenScroll scrollRef={scrollRef} max={wide ? "wide" : "readable"}>
+      <ScreenScroll scrollRef={scrollRef} max={wide ? HUB_WIDE : "readable"}>
         {head}
         {/* The catalog and Coming later are the page's last block, a direct child of the scroll's content so its y is the content's. */}
         <View style={{ gap: 18 * s, paddingTop: hero || others ? 18 * s : 0 }} onLayout={(event) => onCatalogLayout?.(event.nativeEvent.layout.y)}>
@@ -143,7 +148,8 @@ export function HubPage({
  * scrolled away is recycled. `renderItem` is handed `lead`, true for the first item, which sits 18 pt under the hero or the other runs
  * (none without either), as `HubPage`'s catalog does. The list keeps `ScreenScroll`'s frame: it reaches 8 pt past the page inset, and
  * outside compact its content is a column at the cap, placed as `ScreenScroll`'s. `listRef` lets the screen scroll an item to the top (its search on
- * focus); `fill` adds a window's height under the items, so a list a search made short still holds that item at the top. A drag
+ * focus); `pane` stands beside the list, from the head's top, `onPageLayout` gives the room the two share and `onContentLayout` the width of
+ * the list's content; `fill` adds a window's height under the items, so a list a search made short still holds that item at the top. A drag
  * dismisses the keyboard.
  */
 export function HubListPage<T extends { id: string; type: string }>({
@@ -153,8 +159,14 @@ export function HubListPage<T extends { id: string; type: string }>({
   listRef,
   fill = false,
   overlay,
+  pane,
+  onPageLayout,
+  onContentLayout,
   ...headProps
 }: HeadProps & {
+  pane?: { width: number; gap: number; node: ReactNode } | null;
+  onPageLayout?: (event: LayoutChangeEvent) => void;
+  onContentLayout?: (event: LayoutChangeEvent) => void;
   // A layer over the list, under the toast: the other runs' More menu (run-menu.tsx).
   overlay?: ReactNode;
   items: readonly T[];
@@ -165,43 +177,47 @@ export function HubListPage<T extends { id: string; type: string }>({
 }) {
   const { size, s, width: windowWidth, rail, large } = useSizeClass();
   const { head, art, wide } = useHubHead(headProps);
-  const { hero, others, testID } = headProps;
+  const { hero, others, testID, headOnly } = headProps;
   useFirstAward();
   // Outside compact the first frame takes the window less the page inset, plus the 8 the list reaches past it, so it opens in the column.
   const [listWidth, setListWidth] = useState(() => (size === "compact" ? 0 : seedWidth(size, roomWidth(windowWidth, large, s), s, PAGE_INSET) + 16 * s));
   const [listHeight, setListHeight] = useState(0);
-  const cap = capWidth(size, wide ? "wide" : "readable", s);
+  const cap = capWidth(size, wide ? HUB_WIDE : "readable", s);
   // ScreenScroll's content is min(the list's width, the cap plus 16) wide, padded 8 inside, at the start beside a rail or sidebar
   // and centred else: the same padding here.
   const pads = sidePads(cap == null || listWidth === 0 ? 0 : Math.max(0, Math.floor((listWidth - 16 * s - cap) / 2)), rail);
   const first = items[0]?.id;
   const render: ListRenderItem<T> = ({ item }) => {
     const lead = item.id === first;
-    return <View style={lead && (hero || others) ? { paddingTop: 18 * s } : undefined}>{renderItem(item, lead)}</View>;
+    return <View style={lead && !headOnly && (hero || others) ? { paddingTop: 18 * s } : undefined}>{renderItem(item, lead)}</View>;
   };
   return (
     <Screen testID={testID} scene={art ? "hero" : "moon"} art={art}>
-      <View className="min-h-0 flex-1" style={{ marginHorizontal: -8 * s }} 
-        onLayout={(event) => {
-          setListWidth(event.nativeEvent.layout.width);
-          setListHeight(event.nativeEvent.layout.height);
-        }}
-      >
-        <FlashList
-          ref={listRef}
-          testID={listTestID}
-          data={items}
-          keyExtractor={(item) => item.id}
-          getItemType={(item) => item.type}
-          renderItem={render}
-          style={{ flex: 1 }}
-          contentContainerStyle={{ paddingLeft: 8 * s + pads.left, paddingRight: 8 * s + pads.right, paddingBottom: 32 * s }}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          ListHeaderComponent={<View>{head}</View>}
-          ListFooterComponent={fill ? <View style={{ height: listHeight }} /> : null}
-        />
+      {/* The list and, where a screen has one, the pane beside it. The list keeps its place in the tree whether the pane shows or not. */}
+      <View className="min-h-0 flex-1 flex-row" onLayout={onPageLayout}>
+        <View className="min-h-0 flex-1" style={{ marginHorizontal: -8 * s }} 
+          onLayout={(event) => {
+            setListWidth(event.nativeEvent.layout.width);
+            setListHeight(event.nativeEvent.layout.height);
+          }}
+        >
+          <FlashList
+            ref={listRef}
+            testID={listTestID}
+            data={items}
+            keyExtractor={(item) => item.id}
+            getItemType={(item) => item.type}
+            renderItem={render}
+            style={{ flex: 1 }}
+            contentContainerStyle={{ paddingLeft: 8 * s + pads.left, paddingRight: 8 * s + pads.right, paddingBottom: 32 * s }}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            ListHeaderComponent={<View onLayout={onContentLayout}>{head}</View>}
+            ListFooterComponent={fill ? <View style={{ height: listHeight }} /> : null}
+          />
+        </View>
+        {pane ? <View style={{ width: pane.width, marginLeft: pane.gap }}>{pane.node}</View> : null}
       </View>
       {overlay}
       <ToastView />

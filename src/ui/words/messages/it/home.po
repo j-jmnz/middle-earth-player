@@ -269,6 +269,18 @@ msgid "scnNumber"
 msgstr "Scenario {number}"
 
 #. js-lingui-explicit-id
+msgid "scnSetUp"
+msgstr "Prepara"
+
+#. js-lingui-explicit-id
+msgid "scnPaneEmpty"
+msgstr "Scegli uno scenario per vederlo qui."
+
+#. js-lingui-explicit-id
+msgid "scnShowsBeside"
+msgstr "Lo mostra accanto all'elenco"
+
+#. js-lingui-explicit-id
 msgid "scnQuestStages"
 msgstr "{stages} {stages, plural, one {tappa} other {tappe}} della missione"
 

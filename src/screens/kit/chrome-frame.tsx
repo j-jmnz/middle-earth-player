@@ -26,7 +26,7 @@ import { SheetCornersContext, SheetFrame } from "../../play/choice/sheet-paper";
 import { DISABLED_OPACITY, nightFade, panelSurface, rowSurface, selectedWash, tileSurface } from "../../ui/surfaces";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { withAlphaHex } from "../../ui/tokens";
-import { ACTION_GROUP, MEDIUM_ACTION_GROUP, PAGE_INSET, capWidth } from "../../ui/size-class";
+import { ACTION_GROUP, MEDIUM_ACTION_GROUP, PAGE_INSET, capWidth, type ColumnCap } from "../../ui/size-class";
 import { touch, useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
@@ -116,7 +116,7 @@ export function ScreenScroll({
   bottom?: number;
   testID?: string;
   scrollRef?: RefObject<ComponentRef<typeof ScrollView> | null>;
-  max?: "readable" | "wide";
+  max?: ColumnCap;
   align?: "center" | "start"; // Against that default: a floating sheet is always centred.
   // Content added above what the player is reading (the Feats earned group) leaves that in place.
   keepPosition?: boolean;

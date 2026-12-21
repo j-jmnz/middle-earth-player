@@ -1,5 +1,5 @@
 // The Scenarios hub's catalog as the flat items of one FlashList (docs/design-system.md, Scenarios; Performance: a list is a FlashList):
-// the search field, Collapse all, a heading over each group's first box (Cycles, Sagas, Standalone), each box's fold header and the rows of
+// the search field (unless the head row holds it), Collapse all, a heading over each group's first box (Cycles, Sagas, Standalone), each box's fold header and the rows of
 // its tiles, then Coming later's header and its locked tiles; on the Fan-made side, one fold for each source that holds all of that source. A folded box adds
 // its header alone, so its tiles are never mounted. A row holds one tile on a phone (`posters` 0) and `posters` tiles across on a
 // tablet. A search (`searchHub`) keeps the boxes, scenarios and locked tiles whose words loosely hold every word typed, opens every
@@ -37,6 +37,8 @@ export const picturesPlace = (wanted: number, running: boolean): PicturesPlace =
 export type HubItemsInput = {
   // Online play is live: the Online tables section heads the list.
   online?: boolean;
+  // False where the search field sits in the hub's head row (beside a rail or sidebar), not in the list.
+  search?: boolean;
   boxes: readonly { box: { id: string; name: string; group?: string; publisher?: string }; playable: readonly HubEntry[] }[];
   // The Official / Fan-made control, as the item right under the search; left out where the build offers no fan-made content.
   source?: boolean;
@@ -81,9 +83,10 @@ export const boxFoldId = (boxId: string) => `box-${boxId}`;
 export const sourceFoldId = (publisher: string) => `publisher-${publisher}`;
 export const sourceComingId = (publisher: string) => `scenarios-coming-${publisher}`;
 
-export function hubItems({ boxes, waiting, posters, folded, groups = [], searching = false, source = false, publishers, online = false }: HubItemsInput): HubItem[] {
+export function hubItems({ boxes, waiting, posters, folded, groups = [], searching = false, source = false, publishers, online = false, search = true }: HubItemsInput): HubItem[] {
   const across = Math.max(1, posters);
-  const items: HubItem[] = online ? [{ type: "online", id: "scenarios-online" }, { type: "search", id: "scenarios-search" }] : [{ type: "search", id: "scenarios-search" }];
+  const items: HubItem[] = online ? [{ type: "online", id: "scenarios-online" }] : [];
+  if (search) items.push({ type: "search", id: "scenarios-search" });
   if (source) items.push({ type: "source", id: "scenarios-source" });
   // A box's header, then the rows of its tiles unless it is folded.
   const addBox = ({ box, playable }: HubItemsInput["boxes"][number], plain: boolean) => {

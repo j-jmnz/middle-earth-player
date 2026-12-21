@@ -269,6 +269,18 @@ msgid "scnNumber"
 msgstr "Szenario {number}"
 
 #. js-lingui-explicit-id
+msgid "scnSetUp"
+msgstr "Vorbereiten"
+
+#. js-lingui-explicit-id
+msgid "scnPaneEmpty"
+msgstr "Wähle ein Szenario, um es hier zu sehen."
+
+#. js-lingui-explicit-id
+msgid "scnShowsBeside"
+msgstr "Zeigt es neben der Liste"
+
+#. js-lingui-explicit-id
 msgid "scnQuestStages"
 msgstr "{stages, plural, one {# Abenteuerabschnitt} other {# Abenteuerabschnitte}}"
 

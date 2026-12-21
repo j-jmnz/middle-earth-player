@@ -296,6 +296,19 @@ msgstr "Standalone"
 msgid "scnNumber"
 msgstr "Scenario {number}"
 
+#. The pane beside the Scenarios list in a large window: its button, its empty line, and what a press on a tile does.
+#. js-lingui-explicit-id
+msgid "scnSetUp"
+msgstr "Set up"
+
+#. js-lingui-explicit-id
+msgid "scnPaneEmpty"
+msgstr "Choose a scenario to see it here."
+
+#. js-lingui-explicit-id
+msgid "scnShowsBeside"
+msgstr "Shows it beside the list"
+
 #. values: stages: number
 #. js-lingui-explicit-id
 msgid "scnQuestStages"
