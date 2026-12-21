@@ -75,3 +75,13 @@ A layout pass for windows wider than a phone: the web app, the desktop app and t
 - The phase rail names all seven phases when the top bar's middle zone has room for them at the current scale.
 - When Fit the table to the window leaves side margins of 300 points or more in total (`src/ui/web/table-fit.ts`), the log (`LogPanel`'s content) is docked in the trailing margin, read-only, and follows the game. The menu's Log row and the last move's line still open the sheet.
 - Stop and report, change nothing, if either cannot be done without moving a control the player taps or changing a kept behaviour.
+
+## 9. Controls that fill the width
+
+Runs after section 3 and before section 4, so the later sections build on it. The rule is `docs/agents/screen-standards.md` (Controls keep their size): a control that fills the width in a compact window does not fill it in a wider one (user instruction, 2026-12-21).
+
+- **Buttons** (`PrimaryButton`, `SecondaryButton`, `src/ui/buttons.tsx`): outside compact a button in a column is as wide as its words, with a minimum, and at most `ACTION_GROUP`; a `fill` prop keeps today's stretch. It sits at the start edge on a page and centred in a sheet (`SheetModal` says which). A `dock` button, and one inside `ActionBar`, `PrimaryPlate` or `DealLayout`, keeps the width its parent sets.
+- **Segmented** (`src/ui/segmented.tsx`) and `ChoiceRow` (`src/play/chrome/setting-row.tsx` and its web twin): `stretch` fills only in compact; outside it the track is as wide as its options, at most `ACTION_GROUP`. The table's settings and pauses panels are narrow already and keep filling.
+- **Own fixes**: the sat-down band's button, the public table's Join, the invite panel's pair and `ButtonPair`, the notice sheet's halves, `PaperChip stretch`, the lobby bar (onto `DealLayout`), `online-fix`, `path-new-campaign` in medium, and the `pool-pile` and `feats-show` rows, whose wrapper must not leave a gap.
+- **Left as they are**: the table's dock, panels, quest gate and menu, which are 460 or narrower.
+- **Shots**: one page, one sheet and one settings page of each kind at the six sizes, with a phone on its side (844x390) for the table's panels.
