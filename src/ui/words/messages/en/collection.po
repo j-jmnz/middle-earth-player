@@ -173,7 +173,7 @@ msgstr "Collections"
 
 #. js-lingui-explicit-id
 msgid "ccIntro"
-msgstr "Keep one collection for everything you own and others for a progression run. A deck list can take its cards from any of them."
+msgstr "Keep one collection for everything you own and others for any smaller set of cards. A deck list can take its cards from any of them. A progression keeps its own."
 
 #. js-lingui-explicit-id
 msgid "ccActive"

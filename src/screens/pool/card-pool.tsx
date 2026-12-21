@@ -1,4 +1,5 @@
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
+import { useStore } from "zustand";
 import { useRouter } from "expo-router";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { View } from "react-native";
@@ -20,8 +21,9 @@ import { LIST_ROW_HEIGHT, gridCardWidth, gridOffset, poolCellHeight, poolColumns
 import { applyTypeRequest, emptyPoolFilter, filterBadge, filterPool, heldCodes, MOTK_TYPE, motkFilter, noSetOn, poolCountLine, typeChoices, typeRequestWords, type PoolFilter } from "./filter";
 import { useSourcedPool, usePoolSources } from "./source";
 import { unownedCodes } from "../../catalog/collection";
+import { isProgressionCollection } from "../../campaign/progression/pool";
 import { collectionPacks } from "../collection/sets";
-import { useNotOwned } from "../collection/store";
+import { collectionStore, useNotOwned } from "../collection/store";
 import { useDeckCollection } from "../deck/deck-lists-store";
 import { openFanMadeCollection } from "../collection/open";
 import { PoolFilterSheet } from "./filter-sheet";
@@ -75,6 +77,7 @@ const NONE: ReadonlySet<string> = new Set();
 export function CardPoolBody({
   adding,
   startType = null,
+  startPack = null,
   typeRequest = null,
   onPreview,
   onOpen,
@@ -85,6 +88,8 @@ export function CardPoolBody({
 }: {
   adding: boolean;
   startType?: string | null;
+  // Opens the pool on one pack (a step's New cards): with My collection off, so a pack the collection does not hold still shows.
+  startPack?: string | null;
   typeRequest?: PoolTypeRequest | null;
   onPreview: (code: string, name: string, source: PictureSource | null) => void;
   // A tap on a card; the card screen is pushed without it. The Cards hub on a tablet in landscape fills its detail pane instead.
@@ -146,10 +151,14 @@ export function CardPoolBody({
   const unowned = useMemo(() => unownedCodes(officialRows, collectionPacks(), notOwned), [officialRows, notOwned]);
   // Keyed on the cards, not the saved packs: a pack switched off that holds no deck-legal card leaves everything owned.
   const collectionSet = unowned.size > 0;
+  // A deck of a progression's list adds only the cards of the pool of its step: My collection stays on and has no switch (docs/design-system.md, Deck builder).
+  const limited = adding && isProgressionCollection(deckCollection);
+  // The step the pool runs up to, named in the count line.
+  const through = useStore(collectionStore, (state) => (limited ? (state.computed.find((item) => item.id === deckCollection)?.through ?? null) : null));
   const [search, setSearch] = useState("");
   // The field shows each keystroke at once; the list catches up when React has time, so typing never waits on the grid.
   const query = useDeferredValue(search);
-  const [applied, setApplied] = useState<PoolFilter>(() => ({ ...emptyPoolFilter, source: start, typeCode: startType }));
+  const [applied, setApplied] = useState<PoolFilter>(() => ({ ...emptyPoolFilter, source: start, typeCode: startType, ...(startPack ? { pack: { kind: "pack" as const, code: startPack }, owned: false } : {}) }));
   // The pool opens on Both once a fan-made set is on; the source follows a set switched on or off in the Collection while the player has left it where it opened.
   const [seenStart, setSeenStart] = useState(start);
   if (start !== seenStart) {
@@ -275,7 +284,7 @@ export function CardPoolBody({
   );
   const countLine = (
     <Text testID="pool-shown" className="shrink text-label text-muted" numberOfLines={short ? 1 : undefined}>
-      {motkOn ? w.plBrowseOnly({ cards: cardsWord(visible.length, w) }) : poolCountLine(visible.length, applied.owned && !held, collectionSet, unownedShown, w)}
+      {motkOn ? w.plBrowseOnly({ cards: cardsWord(visible.length, w) }) : limited && !held ? (through ? w.progInPoolStep({ cards: cardsWord(visible.length, w), step: through }) : w.progInPool({ cards: cardsWord(visible.length, w) })) : poolCountLine(visible.length, applied.owned && !held, collectionSet, unownedShown, w)}
     </Text>
   );
   const viewSwitch = <Segmented options={["Grid", "List"] as const} value={view} onChange={viewSetting.set} testIDPrefix="pool-view" compact accessibilityLabel={w.a11yCardView} words={{ Grid: w.plViewGrid, List: w.dlViewList }} />;
@@ -394,7 +403,7 @@ export function CardPoolBody({
           />
         ) : null}
       </View>
-      <PoolFilterSheet open={open} rows={rows} groups={groups} notOwned={draftFilter.owned && collectionSet ? notOwned : null} collection={collectionSet} heroes={motkOn} sources={sourced} types={short ? types : null} filter={draftFilter} onChange={setDraftFilter} onDismiss={dismiss} onApply={apply} />
+      <PoolFilterSheet open={open} rows={rows} groups={groups} notOwned={draftFilter.owned && collectionSet ? notOwned : null} collection={collectionSet && !limited} heroes={motkOn} sources={sourced} types={short ? types : null} filter={draftFilter} onChange={setDraftFilter} onDismiss={dismiss} onApply={apply} />
       <PoolSortSheet open={sorting} sort={sort} onChange={setSort} onDismiss={() => setSorting(false)} />
     </View>
   );

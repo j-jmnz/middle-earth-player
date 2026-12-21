@@ -158,7 +158,7 @@ msgstr "Sammlungen"
 
 #. js-lingui-explicit-id
 msgid "ccIntro"
-msgstr "Führe eine Sammlung für alles, was du besitzt, und weitere für einen Fortschrittslauf. Eine Deckliste kann ihre Karten aus jeder davon nehmen."
+msgstr "Führe eine Sammlung für alles, was du besitzt, und weitere für kleinere Kartenauswahlen. Eine Deckliste kann ihre Karten aus jeder davon nehmen. Eine Progression führt ihre eigene."
 
 #. js-lingui-explicit-id
 msgid "ccActive"

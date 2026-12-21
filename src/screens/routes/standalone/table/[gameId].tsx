@@ -15,6 +15,7 @@ import { StaleSheet } from "../../../table/stale-sheet";
 import { TableLoading } from "../../../table/loading";
 import { TableView, type TableNav } from "../../../table/view";
 import { TableMusic } from "../../../../play/chrome/table-music";
+import { useGameProgression } from "../../../progression/heading";
 
 // What a choice answers when the route has no game id: nothing to continue.
 const missing = () => ({ ok: false, message: missingGame() }) as const;
@@ -35,6 +36,8 @@ export default function StandaloneTableScreen() {
   useEffect(() => {
     if (params.landing != null) router.setParams({ landing: undefined });
   }, [params.landing, router]);
+  // A game dealt for a progression: the menu's first line names the progression and the step (the saved game's tag; the progression may be gone).
+  const progressed = useGameProgression(session?.ok ? (session.stored.loadout?.progression?.id ?? null) : null, session?.ok ? session.stored.scenarioId : "", w);
   const table = useMemo(() => (session?.ok ? standaloneStore({ ...session, landed }, user) : null), [session, user, landed]);
 
   if (gameId && (!session || choice.running)) {
@@ -68,12 +71,14 @@ export default function StandaloneTableScreen() {
       </Screen>
     );
   }
+  // A game of a progression the device holds goes back to its Release order, also on a cold start (goBack falls to this place); any other goes to the Scenarios tab.
   const nav: TableNav = {
-    backLabel: w.tabScenarios,
-    backAccessibilityLabel: w.a11yBackToScenarios,
-    back: "/scenarios",
+    backLabel: progressed ? w.progReleaseOrder : w.tabScenarios,
+    backAccessibilityLabel: progressed ? w.progBackToRelease : w.a11yBackToScenarios,
+    back: progressed ? { pathname: "/progression/[progressionId]", params: { progressionId: progressed.progression.id } } : "/scenarios",
     outcome: { pathname: "/standalone/outcome/[gameId]", params: { gameId } },
     booklet: bookletOf(session.stored.campaignId, session.stored.scenarioId),
+    ...(progressed ? { heading: progressed.heading } : {}),
   };
   return (
     <>

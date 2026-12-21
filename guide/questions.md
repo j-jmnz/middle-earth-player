@@ -1,4 +1,4 @@
-<p align="center"><a href="../README.md">Home</a> · <a href="install.md">Install</a> · <strong>FAQ</strong> · <a href="roadmap.md">Roadmap</a> · <a href="../ACCESSIBILITY.md">Accessibility</a> · <a href="../PRIVACY.md">Privacy</a> · <a href="attribution.md">Attribution</a></p>
+<p align="center"><a href="../README.md">Home</a> · <a href="install.md">Install</a> · <strong>FAQ</strong> · <a href="progression.md">Progression</a> · <a href="roadmap.md">Roadmap</a> · <a href="../ACCESSIBILITY.md">Accessibility</a> · <a href="../PRIVACY.md">Privacy</a> · <a href="attribution.md">Attribution</a></p>
 
 # FAQ
 

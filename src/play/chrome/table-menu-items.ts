@@ -8,7 +8,8 @@ import { wordsNow, type Words } from "../../ui/words/index.ts";
 /** What the menu needs of the table's navigation: the word the table's back control names the screen it leads to. */
 // `online`: an online table, whose Leave row only goes back (the game stays open for both players) and whose Resign is a request the other player must agree to. `hands` (online only): the table's Open hands option as it is now; it adds the row that asks to change it.
 // `spectators` (online only, a seat): the label of the row that opens the list of spectators and the switch that asks to change the option. `watching` (online only): this device watches the table, so the menu has no Open hands, Spectators, Pauses, Copy game state or Resign row, and its Leave row says Stop watching.
-export type MenuNav = { backLabel: string; backAccessibilityLabel: string; online?: true; hands?: boolean; spectators?: string; watching?: true };
+// `heading`: a line over the rows, for a game dealt for a progression ("Progression 2 · Khazad-dûm"); none on any other game.
+export type MenuNav = { backLabel: string; backAccessibilityLabel: string; online?: true; hands?: boolean; spectators?: string; watching?: true; heading?: string };
 
 export type MenuItemId = "update" | "leave" | "log" | "setAside" | "rules" | "booklet" | "setup" | "stops" | "settings" | "debug" | "hands" | "spectators" | "resign";
 

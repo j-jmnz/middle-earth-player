@@ -43,6 +43,7 @@ void runScript("data:check", (log) => {
 
   const problems = log.step("compare with the committed files", () => [
     ...["cards", "scenarios", "campaigns", "decks"].flatMap((dir) => compare(`data/${dir}`, path.join(DATA_DIR, dir), path.join(scratch, "data", dir))),
+    ...compare("data", DATA_DIR, path.join(scratch, "data"), (name) => name === "progression.json"),
     ...compare("data/rules", path.join(DATA_DIR, "rules"), path.join(scratch, "data", "rules"), (name) => name.endsWith(".json") || name.endsWith(".md")),
     ...compare("src/effects/generated", path.join(ROOT, "src", "effects", "generated"), path.join(scratch, "effects")),
     ...compare("src/play/words/asks", path.join(ROOT, "src", "play", "words", "asks"), path.join(scratch, "asks"), (name) => name === "index.ts"),

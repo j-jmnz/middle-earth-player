@@ -3,9 +3,10 @@
 // leaving the screen any way (Done, Play again, Back, the phone's back gesture) writes it (the game's result and its run, settleStandalone), so a relaunch before that opens the same result again. Undo takes back
 // the move that ended the game and returns to the table, with nothing written. Done returns to the scenarios, and Play again opens a new briefing with the same
 // seats, decks and difficulty. A game already finished (opened from History) shows its stored result and the same details, written with it (history/kept-report.ts),
-// with when it was played, its Share button and the feats its run earned.
+// with when it was played, its Share button and the feats its run earned. A game dealt for a progression (its loadout's tag) says whether the win counts and what comes next
+// (progression/outcome-panel.tsx): its Done is the next quest of the progression, or the Release order screen, and Play again keeps the progression.
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useEffectEvent, useMemo, useRef } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
 
 import { gameReport } from "../../../../campaign/report";
@@ -20,10 +21,16 @@ import { GameReportView } from "../../../campaign/game-report";
 import { FeatsEarned } from "../../../feats/earned-group";
 import { GameShare } from "../../../feats/share/game-share";
 import { scenarioName } from "../../../data/campaign-data";
+import { judgedRun } from "../../../../campaign/progression/judge";
+import { useGameProgression } from "../../../progression/heading";
+import { ProgressionOutcomePanel } from "../../../progression/outcome-panel";
+import { playParams } from "../../../progression/play-link";
+import { useProgressionOutcome, type GameOfProgression } from "../../../progression/use-outcome";
 import { useDatabases } from "../../../data/databases";
 import { featsOfRun, heroOfWorld } from "../../../data/feat-store";
 import { readRun } from "../../../data/run-store";
-import { deckFaces } from "../../../deck/store";
+import { editSavedDeck } from "../../../deck/draft";
+import { deckFaces, readDeck, type SavedDeck } from "../../../deck/store";
 import { keptReport, playedLine } from "../../../history/kept-report";
 import { goBack } from "../../../nav/go-back";
 import { routeCode } from "../../../nav/route-code";
@@ -64,6 +71,28 @@ export default function StandaloneOutcome() {
     const faces = deckFaces(catalog, run?.heroes.flat() ?? []);
     return { run, feats: run ? featsOfRun(user, run.id) : [], report: keptReport(finished.result, run, (code) => faces.get(code)?.name ?? code, w) };
   }, [ended, finished, user, catalog, w]);
+  // A game dealt for a progression: its tag, and its own run (not written until the screen is left), which the judge reads as one more win.
+  const tag = finished?.loadout?.progression ?? null;
+  const progressionGame: GameOfProgression | null = useMemo(() => (tag && finished?.result && finished.loadout ? { tag, scenarioId: finished.scenarioId, result: finished.result.outcome, difficulty: finished.loadout.difficulty } : null), [tag, finished]);
+  const pendingJudged = useMemo(() => {
+    const run = ended && session?.ok ? unsettledRunOf(user, session) : null;
+    return run ? judgedRun(run) : null;
+  }, [ended, session, user]);
+  const live = useProgressionOutcome(progressionGame, pendingJudged);
+  // Add new cards leaves for the deck editor, which writes the run: the outcome read before that stays on screen for the way back.
+  const [latched, setLatched] = useState<typeof live>(null);
+  const progressed = latched ?? live;
+  // The decks the game was played with that the device still holds: each can take the next step's new cards.
+  const seatDecks = useMemo(() => {
+    const ids = [...new Set((finished?.loadout?.seats ?? []).flatMap((seat) => (seat.deckId ? [seat.deckId] : [])))];
+    return tag ? ids.flatMap((id) => readDeck(user, id) ?? []) : [];
+  }, [finished, tag, user]);
+  // The progression the game was dealt for, while the device holds it: a deleted one leaves an ordinary standalone game (no Release order to go to, no tag to keep).
+  const tagId = tag ? tag.id : null;
+  const scenarioOfGame = finished ? finished.scenarioId : "";
+  const gameProgression = useGameProgression(tagId, scenarioOfGame, w);
+  const held = gameProgression ? gameProgression.progression : null;
+  const progressionHref = held ? ({ pathname: "/progression/[progressionId]", params: { progressionId: held.id } } as const) : null;
   // The details of the game: read from its final state while it is at hand, else the ones kept with its result.
   const report = useMemo(() => (session?.ok && finished?.result ? gameReport(session.game, session.world.cards, session.destroyedHeroes) : (kept?.report ?? null)), [session, finished, kept]);
   const played = kept?.run ? playedLine(kept.run, w) : null;
@@ -93,7 +122,7 @@ export default function StandaloneOutcome() {
   };
   // Encounter at Amon Dîn's comparison loss says the two counts, and Mustering of the Rohirrim's loss the empty Massing deck, as the Defeat sheet did (null for any other loss).
   const counts = session?.ok ? (comparisonLossNote(session.game) ?? massingLoss(session.game)) : null;
-  const back = <NavBar onBack={() => { settle(); goBack(router, "/scenarios"); }} backTestID="outcome-back" backLabel={w.tabScenarios} />;
+  const back = <NavBar onBack={() => { settle(); goBack(router, progressionHref ?? "/scenarios"); }} backTestID="outcome-back" backLabel={progressionHref ? w.progReleaseOrder : w.tabScenarios} />;
 
   if (!gameId || !finished || (!session?.ok && !finished.result)) {
     return (
@@ -119,11 +148,30 @@ export default function StandaloneOutcome() {
   const won = result.outcome === "won";
   const done = () => {
     settle();
-    leaveToTab(router, "/scenarios");
+    if (progressionHref) router.replace(progressionHref);
+    else leaveToTab(router, "/scenarios");
   };
   const playAgain = () => {
     settle();
-    router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: { scenarioId: finished.scenarioId, from: finished.id } });
+    router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: held ? { scenarioId: finished.scenarioId, from: finished.id, progression: held.id } : { scenarioId: finished.scenarioId, from: finished.id } });
+  };
+  // A win that counts offers the next quest of the progression as the one primary; the Release order screen is the text button under it.
+  const next = progressed?.outcome.next ?? null;
+  const playNext = () => {
+    if (!next || !held) return;
+    settle();
+    // The briefing opens with the seats, decks and difficulty of the game just played.
+    router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, held, next.scenarioId, finished.id) });
+  };
+
+  // A win that finished a step: the next step's new cards go into a deck of the game. The editor opens on Add cards, on that step's pack, and comes back here.
+  const newPack = held && progressed?.outcome.stepDone?.following && progressed.outcome.stepDone.following.cards.names.length > 0 ? progressed.outcome.stepDone.following.pack : null;
+  const addCards = (deck: SavedDeck) => {
+    if (!newPack) return;
+    setLatched(progressed);
+    settle();
+    editSavedDeck(deck);
+    router.push({ pathname: "/deck/[id]", params: { id: deck.id, add: newPack } });
   };
 
   const titleBlock = (
@@ -136,6 +184,7 @@ export default function StandaloneOutcome() {
       ) : null}
     </>
   );
+  const panel = progressed ? <ProgressionOutcomePanel outcome={progressed.outcome} name={progressed.progression.name} nextName={next ? scenarioName(next.scenarioId) : null} campaignName={progressed.campaignName} /> : null;
   const linesBlock =
     result.outcome === "won" ? (
       // The score as the numbers the player watches: score, completed rounds, victory points (ltp.scoring).
@@ -162,7 +211,13 @@ export default function StandaloneOutcome() {
   // A short window (a phone on its side) puts Play again and Undo side by side under Done: stacked, the three buttons fill half the screen.
   const actions = (
     <>
-      <PrimaryButton label={w.doneButton} testID="outcome-done" onPress={done} />
+      {next ? <PrimaryButton label={w.progPlay({ quest: scenarioName(next.scenarioId) })} testID="outcome-next" onPress={playNext} /> : <PrimaryButton label={w.doneButton} testID="outcome-done" onPress={done} />}
+      {next ? (
+        <View className={short ? "mt-1 flex-row flex-wrap items-center justify-center gap-x-4" : "mt-1 items-center"}>
+          {newPack ? seatDecks.map((deck) => <TextButton key={deck.id} label={w.progOutcomeAddCards({ deck: deck.name })} testID={`outcome-add-cards-${deck.id}`} tone="accent" onPress={() => addCards(deck)} />) : null}
+          <TextButton label={w.progReleaseOrder} testID="outcome-release" tone={newPack && seatDecks.length > 0 ? "muted" : "accent"} onPress={done} />
+        </View>
+      ) : null}
       {short ? (
         <View className="mt-1 flex-row items-center justify-center gap-4">
           {again}
@@ -198,6 +253,7 @@ export default function StandaloneOutcome() {
             <ScreenScroll top={16} bottom={24} keepPosition>
               {titleBlock}
               {linesBlock}
+              {panel}
               {feats}
             </ScreenScroll>
           }
@@ -215,6 +271,7 @@ export default function StandaloneOutcome() {
         <ScreenScroll top={16} bottom={24} max="readable" align="center" keepPosition>
           {titleBlock}
           {linesBlock}
+          {panel}
           {feats}
           {report ? (
             <View className="mt-8">

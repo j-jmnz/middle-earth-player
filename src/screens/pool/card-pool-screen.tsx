@@ -37,11 +37,13 @@ export function CardPool({
   adding,
   header,
   startType = null,
+  startPack = null,
   onDone,
 }: {
   adding: boolean;
   header: ReactNode;
   startType?: string | null;
+  startPack?: string | null;
   onDone?: () => void;
 }) {
   const heroes = useDeckDraft((current) => current.heroes);
@@ -79,6 +81,7 @@ export function CardPool({
           <CardPoolBody
             adding={adding}
             startType={startType}
+            startPack={startPack}
             onPreview={preview.open}
             short={toolbar}
             pileLead={toolbar ? backButton : null}

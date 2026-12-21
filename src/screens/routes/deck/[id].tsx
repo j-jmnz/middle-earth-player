@@ -1,4 +1,5 @@
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
+import { useStore } from "zustand";
 import { useLocalSearchParams, usePreventRemove, useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
@@ -11,7 +12,7 @@ import { BANNER_HEIGHT, DeckGlance } from "../../deck/glance";
 import { DeckCardCell, DeckSectionHeader, gridRows, JumpChips, sideRows, typeNoun, type EditorRow, type Jump } from "../../deck/grid";
 import { refusedKey, type EditorCard } from "../../deck/editor-cards";
 import { useDraftCards } from "../../deck/draft-cards";
-import { announceDraftChange, discardDraftChanges, draftHeroLimit, draftIsDirty, editSavedDeck, getDeckDraft, markDraftSaved, NEW_DECK_ID, removeDraftHero, setDeckName, setDraftTarget, startNewDeck, useDeckDraft } from "../../deck/draft";
+import { announceDraftChange, discardDraftChanges, draftHeroLimit, draftIsDirty, editSavedDeck, getDeckDraft, markDraftSaved, NEW_DECK_ID, removeDraftCodes, removeDraftHero, setDeckName, setDraftTarget, startNewDeck, useDeckDraft } from "../../deck/draft";
 import { CasualLink } from "../../deck/casual-hint";
 import { casualWouldHelp, deckMinimum, useCasualDecks } from "../../deck/minimum";
 import { deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, deckSections, notAppliedLine, savedDeckName, sideDeckNote, startingThreat } from "../../deck/status";
@@ -39,7 +40,10 @@ import { fanMadeShown } from "../../data/fan-made";
 import { collectionPacks } from "../../collection/sets";
 import { collectionStore, useCollections, useFanMadePacksOn, useNotOwned } from "../../collection/store";
 import { placeNewDeck, useDeckCollection } from "../../deck/deck-lists-store";
-import { notOwnedNote } from "../../collection/view";
+import { laterPackNote, notOwnedNote } from "../../collection/view";
+import { isProgressionCollection } from "../../../campaign/progression/pool";
+import { answerWithDeck } from "../../progression/deck-handoff";
+import { useAddOnOpen } from "../../deck/use-add-on-open";
 import { poolOf } from "../../pool/cache";
 
 const viewabilityConfig = { itemVisiblePercentThreshold: 10 };
@@ -57,7 +61,7 @@ function onViewableItemsChanged({ viewableItems }: { viewableItems: { item: Edit
 export default function DeckEditor() {
   const router = useRouter();
   const w = useWords();
-  const params = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams<{ id: string; add?: string }>();
   const id = routeCode(params.id);
   const { size, width: windowWidth } = useSizeClass();
   const expanded = size === "expanded";
@@ -74,7 +78,7 @@ export default function DeckEditor() {
   const [past, setPast] = useState(false);
   // Landscape: the cards pane's measured width, and whether it shows the pool (Add cards) instead of the deck's cards.
   const [gridWidth, setGridWidth] = useState(0);
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(expanded && routeCode(params.add) != null);
   const dirty = draftIsDirty(draft);
   const release = usePreventRemove(dirty, ({ repeat }) => setLeaving(() => repeat));
 
@@ -86,6 +90,8 @@ export default function DeckEditor() {
     if (row) editSavedDeck(row);
     else startNewDeck();
   }, [id, user]);
+
+  useAddOnOpen(id, routeCode(params.add), expanded);
 
   // The draft's faces, its cards of each pile and which + and move marks are refused, shared with the deck's card list beside the pool.
   const { codeKey, faces, lookup, editorCards, sideCards, refused, moveRefused } = useDraftCards();
@@ -105,10 +111,14 @@ export default function DeckEditor() {
     const fanMade = codes.flatMap((code) => pool.fanMade.byCode.get(code) ?? []);
     return fanMade.length === 0 ? official : new Set([...official, ...unownedFanMade(fanMade, new Set(fanOnList))]);
   }, [catalog, codeKey, notOwnedList, fanOnList]);
-  const notOwnedWords = useMemo(
-    () => notOwnedNote(codeKey.length === 0 ? [] : codeKey.split("\0").flatMap((code) => (unowned.has(code) ? [faces.get(code)?.name ?? code] : [])), collectionName, w),
-    [codeKey, unowned, faces, collectionName, w],
-  );
+  // A deck of a progression's list reads the pool of its step: a card outside it is "Later pack", named in a note that offers Remove them (docs/design-system.md, Deck builder).
+  const limited = isProgressionCollection(collection);
+  // The name of the step the progression's cards go up to, from the computed collection the list reads.
+  const through = useStore(collectionStore, (state) => (limited ? (state.computed.find((item) => item.id === collection)?.through ?? null) : null));
+  const outside = useMemo(() => (codeKey.length === 0 ? [] : codeKey.split("\0").filter((code) => unowned.has(code))), [codeKey, unowned]);
+  const outsideNames = useMemo(() => outside.map((code) => faces.get(code)?.name ?? code), [outside, faces]);
+  const notOwnedWords = useMemo(() => (limited ? null : notOwnedNote(outsideNames, collectionName, w)), [limited, outsideNames, collectionName, w]);
+  const laterWords = useMemo(() => (limited ? laterPackNote(outsideNames, w) : null), [limited, outsideNames, w]);
 
   // A fan-made card stays in its type's section (the headings count it) and wears the Fan-made mark.
   const sections = deckSections<EditorCard>(editorCards, w);
@@ -149,8 +159,13 @@ export default function DeckEditor() {
     else router.push({ pathname: "/pool", params: type ? { adding: "1", type } : { adding: "1" } });
   }
 
+  // Remove them: every card of a later pack leaves the deck in one change, which Undo in the toast puts back.
+  function removeLater(): void {
+    announceDraftChange(removeDraftCodes(new Set(outside), w.progLaterRemoved({ count: outside.length })));
+  }
+
   // Writes the deck as it stands, ready to play or not, and says so.
-  function save(): void {
+  function save(): string {
     const current = getDeckDraft();
     const others = listDecks(user).filter((deck) => deck.id !== current.id).map((deck) => deck.name);
     const name = savedDeckName(current.name, others, w);
@@ -159,6 +174,7 @@ export default function DeckEditor() {
     if (current.id === NEW_DECK_ID) placeNewDeck(savedId);
     markDraftSaved(savedId, name);
     showToast(w.dkSaved({ name }), { carry: true });
+    return savedId;
   }
 
   // The deck as it stands, saved or not, as RingsDB's text export: through the share sheet, or onto the clipboard.
@@ -173,7 +189,10 @@ export default function DeckEditor() {
   // Save is disabled while there is nothing to save: a saved deck as user.db has it, or a new deck with no hero or card.
   function onSave(): void {
     if (!dirty) return;
-    save();
+    const isNew = getDeckDraft().id === NEW_DECK_ID;
+    const savedId = save();
+    // A deck a progression's briefing asked for goes back to its seat.
+    if (isNew) answerWithDeck(savedId);
     release();
     goBack(router, "/decks");
   }
@@ -206,7 +225,7 @@ export default function DeckEditor() {
             onPress={() => router.push({ pathname: "/card/[code]", params: { code: hero.code } })}
             onLongPress={(source) => preview.open(hero.code, hero.name, source)}
             onRemove={() => announceDraftChange(removeDraftHero(hero.code, hero.name))}
-            loss={unowned.has(hero.code) ? (fanMadeHero(hero.code) ? w.coSetOff : w.coNotOwned) : inactive.has(hero.code) ? notAppliedWords(hero.code, "hero", undefined, w) : null}
+            loss={unowned.has(hero.code) ? (limited ? w.progLaterPack : fanMadeHero(hero.code) ? w.coSetOff : w.coNotOwned) : inactive.has(hero.code) ? notAppliedWords(hero.code, "hero", undefined, w) : null}
             fanMade={fanMadeHero(hero.code)}
           />
         </View>
@@ -247,6 +266,8 @@ export default function DeckEditor() {
       droppedNote={draft.droppedNote ?? null}
       starterNote={isStarterDeck(draft.id) ? w.dkStarterNote : null}
       notOwnedNote={notOwnedWords}
+      later={laterWords ? { note: laterWords, count: outside.length, onRemove: removeLater } : null}
+      onlyUpTo={through ? w.progOnlyUpTo({ step: through }) : null}
       // The Collection shows the collection this deck reads, made active, so a switch there changes what the editor marks.
       onEditCollection={() => {
         if (collectionStore.getState().active !== collection) {
@@ -296,7 +317,8 @@ export default function DeckEditor() {
             lookup={lookup}
             onPreview={preview.open}
             loss={inactive.has(card.code) ? notAppliedWords(card.code, card.typeCode, undefined, w) : null}
-            unowned={unowned.has(card.code)}
+            unowned={!limited && unowned.has(card.code)}
+            later={limited && unowned.has(card.code)}
           />
         ))}
       </View>
@@ -314,7 +336,7 @@ export default function DeckEditor() {
       getItemType={(item) => item.kind}
       style={{ flex: 1 }}
       contentContainerStyle={{ paddingBottom: 24 * s }}
-      extraData={{ cards: draft.cards, heroes: draft.heroes, side: draft.side, refused, moveRefused, cellWidth, unowned }}
+      extraData={{ cards: draft.cards, heroes: draft.heroes, side: draft.side, refused, moveRefused, cellWidth, unowned, limited }}
       onViewableItemsChanged={onViewableItemsChanged}
       viewabilityConfig={viewabilityConfig}
       keyboardShouldPersistTaps="handled"

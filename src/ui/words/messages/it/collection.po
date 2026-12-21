@@ -158,7 +158,7 @@ msgstr "Collezioni"
 
 #. js-lingui-explicit-id
 msgid "ccIntro"
-msgstr "Tieni una collezione per tutto ciò che possiedi e altre per una partita a progressione. Un elenco di mazzi può prendere le sue carte da una qualsiasi."
+msgstr "Tieni una collezione per tutto ciò che possiedi e altre per ogni insieme più piccolo di carte. Un elenco di mazzi può prendere le sue carte da una qualsiasi. Una progressione tiene la sua."
 
 #. js-lingui-explicit-id
 msgid "ccActive"

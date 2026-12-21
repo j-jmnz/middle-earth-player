@@ -243,6 +243,16 @@ export function removeDraftHero(code: string, name: string = code): DraftChange 
   return { ok: true, text: wordsNow().dkRemoved({ name }), before };
 }
 
+/**
+ * Takes every copy of the given cards out of the hero slots, the deck and the side deck in one change, so Undo puts them all back: a progression's Remove them, for the cards of later packs.
+ * `text` is the sentence the screen shows. The caller names cards the deck holds; a change that finds none leaves the deck as it was.
+ */
+export function removeDraftCodes(codes: ReadonlySet<string>, text: string): DraftChange {
+  const before = picks(draft);
+  update({ ...draft, heroes: draft.heroes.filter((code) => !codes.has(code)), cards: draft.cards.filter((card) => !codes.has(card.code)), side: draft.side.filter((card) => !codes.has(card.code)) });
+  return { ok: true, text, before };
+}
+
 // "Not in the side deck." / "Not in this deck.": the card is not in the pile a change takes a copy from.
 function notInPile(pile: DraftPile): string {
   return pile === "side" ? wordsNow().dkNotInSide : wordsNow().dkNotInDeck;

@@ -9,6 +9,7 @@ import { parseStandaloneLoadout, parseStandaloneResult } from "../../campaign/st
 import { forgetFeatNews } from "./feat-news";
 import { flushRuns } from "./pending-runs";
 import { newReportKey } from "./report-key";
+import { notifyRunsChanged } from "./runs-changed";
 import { releaseRunReport, takeReportKey } from "./run-reports";
 import { feats, runs, saves, settings, standaloneGames } from "./user-schema";
 
@@ -29,6 +30,7 @@ function reportKeyOrNull(): string | null {
 /** Writes the run once, with a random report key made now, or the key an Undo kept for the same run id (the game that finishes again is the same report). A run is never rewritten: a second write with the same id changes nothing. */
 export function writeRun<TRun>(user: UserDb<TRun>, run: RunRecord): void {
   user.insert(runs).values({ ...run, reportKey: takeReportKey(user, run.id) ?? reportKeyOrNull() }).onConflictDoNothing().run();
+  notifyRunsChanged();
 }
 
 /** Takes a run back: an Undo that leaves the lost game the run was written for. A run that is not there is left alone. The feats whose row names the run go with it (a feat of no run stays). Its report row is released (run-reports.ts): the game that finishes again is queued again, under the same key. */
@@ -40,6 +42,7 @@ export function deleteRun<TRun>(user: UserDb<TRun>, id: string): void {
     releaseRunReport(tx, id, key);
   });
   forgetFeatNews(id);
+  notifyRunsChanged();
 }
 
 /** Every run in the order it was written (the queued ones flushed first); History sorts and groups them (history/list.ts). */
