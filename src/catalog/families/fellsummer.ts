@@ -14,8 +14,8 @@ const VERBS = [
   // A constant marker on a card ("Limit 1 copy in play per Istari character in play", 308010:A:1): no more copies of the source's title are in play than characters with `trait` are in play; the family discards the excess, the first player choosing which (alep.faq-308010). Read by the condition `fellUnderLimit`.
   z.strictObject({ verb: z.literal("LimitPerTrait"), trait: z.string().min(1), ...when }),
   // Places 1 attribute token of `stat` on the source (alep.attribute-tokens), or on the last picked card with `target: picked` ("place 1 Threat token on any 1 location in the staging area", 310079:A:2): the card has +1 of that attribute for each token (the stat modifier lasts while the card is in play, which is when the tokens are removed too).
-  // A constant marker `AttributeTokenCap` holds the most of one kind a card may have.
-  z.strictObject({ verb: z.literal("PlaceAttributeToken"), stat: z.enum(["willpower", "attack", "defense", "threat"]), target: z.literal("picked").optional(), ...when }),
+  // `amount`: that many tokens ("place X Threat tokens here", 505020:B:2). A constant marker `AttributeTokenCap` holds the most of one kind a card may have.
+  z.strictObject({ verb: z.literal("PlaceAttributeToken"), stat: z.enum(["willpower", "attack", "defense", "threat"]), target: z.literal("picked").optional(), amount: positiveAmountSchema.optional(), ...when }),
   z.strictObject({ verb: z.literal("AttributeTokenCap"), max: z.number().int().positive(), ...when }),
   // "Reduce each player's threat increase for questing unsuccessfully by N" (308007:A:2 until the end of the round; 308008:A:1 as a constant, N read from the controller's table): the threat a failed quest raises is N less, to 0 at least (rr.step-3-4).
   z.strictObject({ verb: z.literal("ReduceQuestThreat"), amount: amountSchema, until: z.literal("endOfRound").optional(), ...when }),

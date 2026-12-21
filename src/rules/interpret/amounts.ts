@@ -12,6 +12,8 @@ import { countMatching, pickCandidates } from "./pick.ts";
 import { printedOf } from "../core/printed.ts";
 import type { ScenarioState } from "../core/state.ts";
 import { livingSeats } from "../core/state.ts";
+import { mirrorActiveOf } from "../families/alep-standalone/mirror/active.ts";
+import { doubledAmount } from "../families/alep-standalone/mirror/double.ts";
 import { activeOf } from "../families/breaking/areas.ts";
 import { lakeTownId, smaugInPlay } from "../families/smaug/cards.ts";
 import { stageNumber } from "../families/caves/progress.ts";
@@ -101,6 +103,8 @@ export function refCard(state: ScenarioState, ref: CardRef, scope: AmountScope):
     // With two active locations (The Ring Goes South stage 4) "the active location" is the one that is not Doors of Durin, which
     // is immune to player card effects and always the first (mec109.stage-4).
     case "activeLocation":
+      // Shared engine: in The Mirror of Galadriel "the active location" of any effect is the active location of the player that controls the card, and none when that player has none (alep.the-mirror-of-galadriel-active-location; alep-standalone/mirror/active.ts).
+      if (state.mirror) return mirrorActiveOf(state, scope.actor);
       return state.separate ? activeOf(state, scope.actor) : (state.secondActiveLocation ?? state.activeLocation);
     case "previous":
       return scope.picked?.at(-2) || null;
@@ -167,7 +171,8 @@ export function readsCondition(instructions: readonly Instruction[], kind: Condi
 }
 
 export function resolveAmount(state: ScenarioState, amount: Amount, scope: AmountScope, ctx: ReduceContext): number {
-  if (typeof amount === "number") return amount;
+  // The One Ring doubles a number in the hero's text (alep-standalone/mirror/double.ts): a game of The Mirror of Galadriel only.
+  if (typeof amount === "number") return state.mirror?.doubled && scope.sourceId ? doubledAmount(state, scope.sourceId, amount) : amount;
   let value = 0;
   // A family's own amount (interpret/family-hooks.ts): null when it is not the family's, so the reads below stand.
   const familial = familyAmount(state, amount, scope, ctx);
@@ -186,8 +191,11 @@ export function resolveAmount(state: ScenarioState, amount: Amount, scope: Amoun
   else if (amount.threat) {
     const threat = seatThreat(state, scope.actor);
     value = amount.threat === "tens" ? Math.floor(threat / 10) : threat;
-  } else if (amount.hand) value = (state.seats[scope.actor]?.hand ?? []).length;
-  else if (amount.dealt) value = scope.dealt ?? 0;
+  } else if (amount.hand) {
+    const held = (state.seats[scope.actor]?.hand ?? []).length;
+    // `halved`: half the cards in hand, rounded up (the Mirror's Chief Turch, 505032:B:2).
+    value = amount.halved === true ? Math.ceil(held / 2) : held;
+  } else if (amount.dealt) value = scope.dealt ?? 0;
   else if (amount.excess) value = scope.excess ?? 0;
   else if (amount.stagingThreat) value = stagingThreat(state, ctx.cards, scope.actor);
   else if (amount.facedown || amount.facedownUnder || amount.resourcesAboveCopies || amount.victoryPoints || amount.remainingQuestPoints) value = miscAmount(state, amount, scope.sourceId, ctx.cards);

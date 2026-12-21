@@ -37,7 +37,9 @@ const byCode = new Map(cards.map((card) => [card.code, card]));
 // 141044's Resolution attaches) included. Scenarios 1 to 3 are. Scenarios 4 to 6 are built (data/scenarios, with their
 // campaign cards) and not yet playable: phases 14 to 16 write their records. The campaign cards' Setup and Resolution
 // lines are owned for all six, which is the 8d exit. The list is src/campaign/playable.ts, which also gates standalone play.
-const PENDING_LINES: Readonly<Record<string, string>> = {};
+// The lines of the three Wave objectives of The Mirror of Galadriel that name The Shire's Reckoning: the scenario never offers them (mirror/setup.ts, UNOFFERED), so no record is written until that box is built.
+const SHIRES_RECKONING = "The Mirror of Galadriel never offers this Wave objective: its encounter set is from The Shire's Reckoning, which data/cards does not hold (mirror/setup.ts, UNOFFERED)";
+const PENDING_LINES: Readonly<Record<string, string>> = Object.fromEntries(["505031:A:1", "505031:B:1", "505041:A:1", "505041:B:1", "505042:A:1", "505042:B:1", "505042:B:2"].map((id) => [id, SHIRES_RECKONING]));
 const campaignCards = new Set(Object.values(campaign.campaignCards));
 // The player's requests (scripts/data/printed/scope.ts: The Shirefolk and the four core-set Learn to Play decks) are held to the
 // same rule as the starter cards: every printed line owned.
@@ -127,7 +129,9 @@ describe("effect coverage", () => {
   // 303088:constant:1 is Snowbank's "Forced: When progress would be placed on a quest card or on the active location, place it on a copy of Snowbank instead" (the flag `progressToSnowbank`, read where progress is placed: families/eorl/gap/snowbank.ts, through redirectProgress).
   // 905502:constant:1 is the same for "If A Murder of Crows would be destroyed, shuffle it back into the encounter deck instead" (the flag `shufflesInsteadOfDestroyed`, core/destroy.ts). Named one by one, with the reason.
   // 306192:constant:2 and 306194:constant:2 are the Forced replacements of Blood in the Isen: "When a resource token would be removed from Hasty Pursuit, move it to Ealdwulf instead" (the flag `removalToSelf`) and "When any number of resource tokens would be placed on the Fords objective, reduce that number by 1 unless ..." (the flag `placementTax`); PlaceFordsTokens and RemoveFordsTokens read them (families/eorl/isen/fords.ts). 306206:constant:1 is Chaos and Confusion's "Forced: After engaging a Dunland enemy causes its Forced effect to trigger, resolve that Forced effect a second time": the flag `repeatsEngagedForced`, read as the engagement's Forced effects are collected (families/eorl/isen/chaos.ts).
-  const REPLACEMENT_RECORDS: ReadonlySet<string> = new Set(["306192:constant:2", "306194:constant:2", "306206:constant:1", "11181:constant:2", "303088:constant:1", "903501:constant:1", "905005:constant:1", "905101:setup:1", "905502:constant:1", "302051:constant:2"]);
+  // 505025:constant:2 and :3 are Zaca's "Forced: When a player would remove a time token from the quest due to an Orc card effect, that player retreats 2 instead" (the flag `retreatForOrcTime`, in play and in the victory display, read by mirror/replace.ts as the instruction runs).
+  // 505054:forced:1 is the second half of Fall Back!'s When Revealed line: "The next time a location is explored, discard Fall Back! and search ..." is a delayed effect the card holds in the staging area (`staysInStaging`), heard as the location is explored.
+  const REPLACEMENT_RECORDS: ReadonlySet<string> = new Set(["306192:constant:2", "306194:constant:2", "306206:constant:1", "11181:constant:2", "303088:constant:1", "903501:constant:1", "905005:constant:1", "905101:setup:1", "905502:constant:1", "302051:constant:2", "505025:constant:2", "505025:constant:3", "505054:forced:1"]);
 
   // A constant record that is no replacement effect: it raises the table flag that makes the engine announce an event, so the card's own Forced record can hear it. 05023:constant:1 is the other half of Harbor Storehouse's Forced line (05023:A:1):
   // the flag `noteDeckDiscards` makes the engine announce a card that leaves the top of the encounter deck (families/stormcaller/zone.ts, discardedFromDeck), held while the card is in play.

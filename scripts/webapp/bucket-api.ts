@@ -1,6 +1,7 @@
 // Reads an object of an R2 bucket from Cloudflare's API in this process, with the token and the account Wrangler reads (docs/releasing.md, Web app). It is the request `wrangler r2 object get
-// --remote` makes; a release's pack reads every fan-made picture this way (fan-made-data.ts, `releaseStore`), and a Wrangler process for each file took the pack over a minute. `listKeys` lists
-// a bucket's keys under a prefix in pages of 1000, so a push asks once what the bucket holds instead of once per file (language.ts): the API allows 1200 requests in 5 minutes.
+// --remote` makes; a release's pack reads the fan-made bucket's manifest, and each picture the manifest does not name, this way (fan-made-data.ts, `releaseStore`): a Wrangler process for each file took the pack over a minute. `listKeys` lists
+// a bucket's keys under a prefix in pages of 1000, so a push asks once what the bucket holds instead of once per file (language.ts, fan-made.ts, deploy.ts): the API allows 1200 requests in 5 minutes,
+// and a listing reads no object's body, where Wrangler's `r2 object get` starts a process and downloads the whole file to say it is there.
 export const API = "https://api.cloudflare.com/client/v4";
 
 /** The part of `fetch` this uses: a GET with the token, ended by a timeout. */
@@ -58,12 +59,12 @@ export const LIST_WAITS_MS: readonly number[] = [5_000, 30_000, 60_000, 120_000,
 type ListPage = { success?: boolean; result?: { key?: unknown }[]; result_info?: { cursor?: string; is_truncated?: boolean } | null };
 
 /**
- * Every key the bucket holds under `prefix`, read page by page (`cursor`) from the API's object listing. Retries as `objectBody` does; a 404 (no such bucket) or a page that is not a listing
+ * Every key the bucket holds under `prefix` (the whole bucket for ""), read page by page (`cursor`) from the API's object listing. Retries as `objectBody` does; a 404 (no such bucket) or a page that is not a listing
  * throws, so a push never reads a failure as an empty bucket.
  */
 export async function listKeys(bucket: string, prefix: string, account: Account, doFetch: ApiFetch = (url, init) => fetch(url, init), waits: readonly number[] = LIST_WAITS_MS): Promise<Set<string>> {
   const keys = new Set<string>();
-  const base = `${API}/accounts/${encodeURIComponent(account.id)}/r2/buckets/${encodeURIComponent(bucket)}/objects?prefix=${encodeURIComponent(prefix)}&per_page=1000`;
+  const base = `${API}/accounts/${encodeURIComponent(account.id)}/r2/buckets/${encodeURIComponent(bucket)}/objects?${prefix === "" ? "" : `prefix=${encodeURIComponent(prefix)}&`}per_page=1000`;
   for (let cursor: string | undefined; ; ) {
     const name = `the listing of ${bucket}/${prefix}`;
     const body = await withRetries(cursor === undefined ? base : `${base}&cursor=${encodeURIComponent(cursor)}`, account, doFetch, name, waits);
@@ -74,4 +75,9 @@ export async function listKeys(bucket: string, prefix: string, account: Account,
     if (page.result_info?.is_truncated !== true || !page.result_info.cursor) return keys;
     cursor = page.result_info.cursor;
   }
+}
+
+/** Whether the bucket holds an object under `key`: a listing of the keys that start with it, so no body is read. Throws as `listKeys` does. */
+export async function hasKey(bucket: string, key: string, account: Account, doFetch: ApiFetch = (url, init) => fetch(url, init), waits: readonly number[] = LIST_WAITS_MS): Promise<boolean> {
+  return (await listKeys(bucket, key, account, doFetch, waits)).has(key);
 }

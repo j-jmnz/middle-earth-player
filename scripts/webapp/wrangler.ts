@@ -44,9 +44,6 @@ export function wranglerCommand(args: readonly string[]): string[] {
 /** The object path Wrangler's r2 commands take: `<bucket>/<key>`. */
 export const objectPath = (bucket: string, key: string): string => `${bucket}/${key}`;
 
-/** The arguments after `wrangler` that read an object into the void: the exit code says whether it is there. `--pipe` writes it to the standard output, which the caller drops. */
-export const existsArgs = (bucket: string, key: string): string[] => ["r2", "object", "get", objectPath(bucket, key), "--remote", "--pipe"];
-
 /** The arguments after `wrangler` that store `file` under `key`. */
 export const putArgs = (bucket: string, key: string, file: string, type: string): string[] => ["r2", "object", "put", objectPath(bucket, key), "--file", file, "--content-type", type, "--remote"];
 

@@ -40,7 +40,8 @@ export function attachObjectiveTo(state: ScenarioState, instruction: Verb<"Attac
   if (!id || !objective || !inPlay(objective.zone)) return state;
   const targetId = instruction.card ? refCard(state, instruction.card, frameScope(state, focus.seat, focus.sourceId)) : lastPicked(state);
   const target = targetId ? state.cards[targetId] : undefined;
-  const takes = target != null && target.id !== id && inPlay(target.zone) && printedOf(ctx.cards, target.code).type === "enemy" && !attachBlocked(state, ctx, target.id, objective.code);
+  // Shared engine: The Mirror of Galadriel attaches The One Ring to a hero (505020:A:1, 506069:A:1, 506072:A:1); every other game attaches to an enemy only.
+  const takes = target != null && target.id !== id && inPlay(target.zone) && (printedOf(ctx.cards, target.code).type === "enemy" || (state.mirror != null && target.zone === "heroes")) && !attachBlocked(state, ctx, target.id, objective.code);
   if (!takes) {
     if (instruction.orStaging !== true || objective.zone === "staging") return state;
     return updateCard(moveCard(state, id, { zone: "staging" }), id, { face: "up" });

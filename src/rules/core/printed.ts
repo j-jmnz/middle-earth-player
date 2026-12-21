@@ -2,9 +2,10 @@ import type { Card } from "../../catalog/card-facts.ts";
 import type { UpgradedStats } from "../../catalog/schema.ts";
 import { clueType } from "../families/eorl/clues.ts";
 import { derivedPrinted } from "./derived-card.ts";
+import { mirrorFace, mirrorVillain } from "../families/alep-standalone/mirror/faces.ts";
 import { isTurncoatCode, turncoatOf } from "./turncoat-card.ts";
 
-export { DEAD_SUFFIX, FALLEN_SUFFIX, SHIP_SUFFIX, fallenBase, isReanimatedCode, isShipObjectiveCode, reanimatedBase, shipObjectiveCode } from "./derived-card.ts";
+export { DEAD_SUFFIX, WRAITH_SUFFIX, FALLEN_SUFFIX, isTurnedCode, SHIP_SUFFIX, fallenBase, isReanimatedCode, isShipObjectiveCode, reanimatedBase, shipObjectiveCode } from "./derived-card.ts";
 
 // The part of a data/cards record the engine reads. A catalog row maps onto it (src/campaign/cards.ts).
 export type PrintedSource = Pick<
@@ -154,6 +155,8 @@ export type PrintedCard = {
   upgraded: UpgradedStats | null;
   // The side B of a double-sided card, where it prints a title of its own (the four Storm the Castle stages, 22161 to 22164); absent otherwise. The table names a flipped card by it (shown-name.ts).
   back?: { name: string | null; typeName?: string; traits?: readonly string[]; isUnique?: boolean };
+  // The card an objective hero becomes when it flips (Gandalf's Villain side, code `<code>~villain`); absent elsewhere (derived-card.ts).
+  flipped?: PrintedCard;
 };
 
 const EMPTY_KEYWORDS: Keywords = {
@@ -337,7 +340,9 @@ const CARD_TYPES: readonly CardType[] = ["hero", "ally", "attachment", "event", 
 const SPHERES: readonly Sphere[] = ["leadership", "tactics", "spirit", "lore", "neutral", "fellowship", "baggins"];
 
 // The engine-facing subset of a data/cards record. A type or sphere the engine does not know fails loudly.
-export function printedFromCard(card: PrintedSource): PrintedCard {
+export function printedFromCard(source: PrintedSource): PrintedCard {
+  // A Wave or Villain objective of The Mirror of Galadriel prints as the enemy or treachery it flips to (families/alep-standalone/mirror/faces.ts).
+  const card = mirrorFace(source);
   // A ship is an enemy or an objective ally that carries a mark (dcce.ships): the catalog types ship-enemy and ship-objective.
   const ship: ShipKind | null = card.type === "ship-enemy" ? "enemy" : card.type === "ship-objective" ? "objective" : null;
   const engineType = ship === "enemy" ? "enemy" : ship === "objective" ? "objective" : card.type;
@@ -349,10 +354,12 @@ export function printedFromCard(card: PrintedSource): PrintedCard {
     if (!sphere) throw new Error(`Card ${card.code} ${card.name} has unsupported sphere ${card.sphere}`);
   }
   const keywords = card.keywords ?? {};
+  const villain = mirrorVillain(source);
   return definePrinted({
     code: card.code,
     name: card.name,
     type,
+    ...(villain ? { flipped: printedFromCard(villain) } : {}),
     traits: card.traits,
     sphere,
     // A variable cost prints as "X" and is not a number.

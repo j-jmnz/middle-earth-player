@@ -2,6 +2,7 @@
 //
 // What the misc family protects a card from: immunity to the effects of cards that lack a Trait ("Immune to non-Master card
 // effects", "Immune to non-Gollum card effects"), and a hero that gains no resources from some cards' effects (Bilbo Baggins).
+import { soldiersExhaustRing } from "../alep-standalone/mirror/boons.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { hasTrait } from "../../interpret/conditions.ts";
 import { effectsOf } from "../../windows/listen.ts";
@@ -19,6 +20,8 @@ export function immuneToSource(state: ScenarioState, targetId: string, sourceId:
   if (!sourceId || sourceId === targetId || state.modifiers.length === 0 || !state.cards[sourceId]) return false;
   if (flagged(state, targetId, "immuneToCardEffects") || (flagged(state, targetId, "immuneExceptRiddleGame") && state.cards[sourceId]?.code !== RIDDLE_GAME)) return true;
   if (flagged(state, targetId, "immuneToNonMaster") && !hasTrait(state, sourceId, "Master", ctx)) return true;
+  // The One Ring (505044:A:1) is immune to non-Master player card effects only: an encounter card's effect (Steel Crown's exhaust, 505038:B:1) passes. Ring-bound Soldiers' Response exhausts it too (alep-standalone/mirror/boons.ts, soldiersExhaustRing).
+  if (flagged(state, targetId, "immuneToNonMasterPlayer") && !hasTrait(state, sourceId, "Master", ctx) && !soldiersExhaustRing(state, sourceId) && isPlayerCard(printedOf(ctx.cards, state.cards[sourceId]!.code))) return true;
   if (flagged(state, targetId, "immuneToNonWall") && !hasTrait(state, sourceId, "Wall", ctx)) return true;
   if (flagged(state, targetId, "immuneToNonGollum") && !hasTrait(state, sourceId, "Gollum", ctx)) return true;
   return false;

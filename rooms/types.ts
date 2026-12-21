@@ -25,6 +25,8 @@ export interface SeatRecord {
   phrases?: boolean;
   /** Whether this seat's last connection reads a deck's `masterBurglar` (`burglar=1`). Absent for a seat that never connected with it: an older app. */
   burglar?: boolean;
+  /** Whether this seat's last connection reads a deck's `mirrorLog` (`mirror=1`). Absent for a seat that never connected with it: an older app. */
+  mirror?: boolean;
   /** Whether this seat turned Free text at this table on (`freeText`). A public table's field opens when both seats are on; a seat that does not read phrases cannot turn it on and counts as on (rooms/chat.ts, `freeAllowed`). */
   free?: boolean;
 }
@@ -105,9 +107,9 @@ export interface Head {
 
 /** A connection (a socket). It is also the socket's attachment: it survives a sleep, and holds no more than a seat and a public id once the ticket was answered. */
 export type Connection =
-  | { stage: "new"; ticket: string; code: string; seed: number | null; since: number; counts?: boolean; phrases?: boolean; results?: boolean; burglar?: boolean; resources?: boolean }
-  | { stage: "asked"; code: string; seed: number | null; open: OpenSpec | null; since: number; counts?: boolean; phrases?: boolean; results?: boolean; burglar?: boolean; resources?: boolean }
-  | { stage: "live"; publicId: string; seat: Seat | null; synced: boolean; /** The client reads `RoomView.dealAt` (it asked with `counts=1`); an older client gets a picture without it. */ counts?: boolean; /** The client reads the fixed phrases and `RoomView.talk` (it asked with `phrases=1`); an older client is sent none of them. */ phrases?: boolean; /** The client tells the room how its game ended (it asked with `results=1`, and reads `RoomView.results`); an older client gets a picture without it. */ results?: boolean; /** The client reads a deck's `masterBurglar` (it asked with `burglar=1`, and reads `RoomView.burglar`); an older client gets a picture without it. */ burglar?: boolean; /** The client reads `RoomView.startingResources` (it asked with `resources=1`); a room at a house rule table refuses a client that did not ask. */ resources?: boolean; /** A spectator's display name, for the list the seats read; a seat's is in the seat list. */ name?: string };
+  | { stage: "new"; ticket: string; code: string; seed: number | null; since: number; counts?: boolean; phrases?: boolean; results?: boolean; burglar?: boolean; mirror?: boolean; resources?: boolean }
+  | { stage: "asked"; code: string; seed: number | null; open: OpenSpec | null; since: number; counts?: boolean; phrases?: boolean; results?: boolean; burglar?: boolean; mirror?: boolean; resources?: boolean }
+  | { stage: "live"; publicId: string; seat: Seat | null; synced: boolean; /** The client reads `RoomView.dealAt` (it asked with `counts=1`); an older client gets a picture without it. */ counts?: boolean; /** The client reads the fixed phrases and `RoomView.talk` (it asked with `phrases=1`); an older client is sent none of them. */ phrases?: boolean; /** The client tells the room how its game ended (it asked with `results=1`, and reads `RoomView.results`); an older client gets a picture without it. */ results?: boolean; /** The client reads a deck's `masterBurglar` (it asked with `burglar=1`, and reads `RoomView.burglar`); an older client gets a picture without it. */ burglar?: boolean; /** The client reads a deck's `mirrorLog` (it asked with `mirror=1`, and reads `RoomView.mirror`); an older client gets a picture without it. */ mirror?: boolean; /** The client reads `RoomView.startingResources` (it asked with `resources=1`); a room at a house rule table refuses a client that did not ask. */ resources?: boolean; /** A spectator's display name, for the list the seats read; a seat's is in the seat list. */ name?: string };
 export type LiveConnection = Extract<Connection, { stage: "live" }>;
 
 /** The messages of one kind that one socket sent in the current window. */
@@ -153,7 +155,7 @@ export type ReportOutcome = { ok: true } | { ok: false; reason: "unknown_player"
 
 export type RoomInput =
   /** A socket was accepted. The Worker checked the `Origin`. `seed` is set only on a request that opens a room. */
-  | { type: "connect"; socket: string; ticket: string; code: string; seed: number | null; /** The client asked with `counts=1` (it reads `RoomView.dealAt`). */ counts?: boolean; /** The client asked with `phrases=1` (it reads the fixed phrases and `RoomView.talk`). */ phrases?: boolean; /** The client asked with `results=1` (it sends `result`, rooms/ends.ts). */ results?: boolean; /** The client asked with `burglar=1` (it reads a deck's `masterBurglar`). */ burglar?: boolean; /** The client asked with `resources=1` (it reads `RoomView.startingResources`). */ resources?: boolean }
+  | { type: "connect"; socket: string; ticket: string; code: string; seed: number | null; /** The client asked with `counts=1` (it reads `RoomView.dealAt`). */ counts?: boolean; /** The client asked with `phrases=1` (it reads the fixed phrases and `RoomView.talk`). */ phrases?: boolean; /** The client asked with `results=1` (it sends `result`, rooms/ends.ts). */ results?: boolean; /** The client asked with `burglar=1` (it reads a deck's `masterBurglar`). */ burglar?: boolean; /** The client asked with `mirror=1` (it reads a deck's `mirrorLog`). */ mirror?: boolean; /** The client asked with `resources=1` (it reads `RoomView.startingResources`). */ resources?: boolean }
   /** A text message of a socket, unread. */
   | { type: "message"; socket: string; text: string }
   /** The account server's answer to the ticket of `socket`. */

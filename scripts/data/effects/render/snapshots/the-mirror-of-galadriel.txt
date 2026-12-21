@@ -1,0 +1,1670 @@
+Scenario piles that place cards with no record (quest: 505005 Things that Yet May Be; quest: 505006 The First Wave; quest: 505007 The Second Wave; quest: 505008 The Villain; staging: 505019 Siege of Middle-earth; staging: 505044 The One Ring; setAside: 505020 The Ring Comes to Gondor; setAside: 505043 The Dark Lord Beckons; setAside: 506069 The Ring Stays in the Shire; setAside: 506072 Take It Gandalf!; setAside: 505045 Walls of Rammas; setAside: 505046 The Great Gate; setAside: 505047 Old Guesthouse; setAside: 505048 Contested Courtyard; setAside: 505049 Barracks; setAside: 505050 Guard Tower; setAside: 505051 City Stable; setAside: 505052 Tower of Ecthelion; setAside: 505053 Clouds Over Pelennor; setAside: 505054 Fall Back!; setAside: 505055 Man Every Wall!; setAside: 505056 Weak Spot; setAside: 505057 Sauron; setAside: 505058 One Ring to Rule Them All; setAside: 505059 The Lord of the Rings; setAside: 505060 The Second Darkness; setAside: 505061 Tribute to the Dark Lord; setAside: 506073 Oatbarton Gate; setAside: 506074 The Hill; setAside: 506075 Green Hill Country; setAside: 506076 The High Hay; setAside: 506077 North Farthing; setAside: 506078 East Farthing; setAside: 506079 South Farthing; setAside: 506080 West Farthing; setAside: 506081 Distrust of the Big Folk; setAside: 506082 Shoddy Defenses; setAside: 506083 Wraiths from the North; setAside: 506084 Wolves from the East; setAside: 506085 Dunlendings from the South; setAside: 506086 Corsairs from the West; setAside: 506087 Gandalf; setAside: 506088 Flame of Anor; setAside: 506089 Narya, Under the One; setAside: 506090 Sneak Attack; setAside: 506091 Word of Command)
+
+## 505005 Things that Yet May Be
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+505005:A:1 (front): Before Player Setup: Add Siege of Middle-earth and The One Ring to the staging area. From The Mirror of Galadriel encounter set, choose a Scenario and a Villain objective. Then choose a Wave 1 and a Wave 2 objective that reference products a player owns in their collection (random selection for the waves is encouraged, but not required). Remove any unchosen objectives from the game. Resolve the Setup effects on the 4 chosen objectives. Do not flip this card over until the end of Setup.
+  505005:setup:1: Setup
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json ChooseModuleObjectives {"verb":"ChooseModuleObjectives"}]
+    - [json RemoveUnchosenObjectives {"verb":"RemoveUnchosenObjectives"}]
+    - [json ResolveChosenObjectives {"verb":"ResolveChosenObjectives"}]
+
+505005:B:1 (back): When Revealed: Set aside, out of play, each Tier 1 and Tier 2 boon, then each player may put any number of boons from their Mirror log into play. If you are playing easy mode, each player may now earn 1 random Tier 1 boon. Advance to stage 2A.
+  505005:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json SetAsideBoons {"verb":"SetAsideBoons"}]
+    - for each player, first player first:
+      - [json PutLogBoonsIntoPlay {"verb":"PutLogBoonsIntoPlay"}]
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "earn" (only if [json condition {"kind":"mirror","is":"easy"}]):
+          - [json EarnMirrorBoon {"verb":"EarnMirrorBoon","tiers":["Tier 1"],"random":true}]
+        * option "decline":
+    - advance to the next quest stage
+
+## 505006 The First Wave
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+505006:A:1 (front): When Revealed: Search the encounter deck for 1 Wall location and reveal it (2 Wall locations instead if there are 3 or more players in the game). Shuffle the encounter deck. Reveal the set-aside Wave 1 card and make the Wave 1 deck the current wave deck.
+  505006:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player searches the encounter deck (not its discard pile) for a Wall location, reveals it and adds it to the staging area
+    - then, if 2 is less than the number of players (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player searches the encounter deck (not its discard pile) for a Wall location, reveals it and adds it to the staging area
+    - shuffle the encounter deck
+    - [json RevealWaveObjective {"verb":"RevealWaveObjective","wave":"wave1"}]
+    - [json SetCurrentWave {"verb":"SetCurrentWave","wave":"wave1"}]
+
+505006:B:1 (back): Defense. Time 2.
+  505006:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat defenseKeyword 1, while this card is in play
+    - Time 2: when this card is revealed, 2 resource tokens (time counters) are put on it, and one comes off at the end of each refresh phase
+
+505006:B:2 (back): Forced: After the last time token is removed from this stage, distribute X damage among characters in play. X is the amount of progress here. If X is less than 5 Per Player and the Commander enemy with the Wave 1 trait is not in play, each player may earn 1 random Tier 1 boon. Advance to the next stage.
+  505006:forced:1: Forced after the last time counter is removed from a card, at the end of the refresh phase or by a card effect (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player assigns progress of this card damage among the character (any player controls), one at a time
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "earn" (only if all of: (progress of this card is less than the number of players x 5) and (the number of Wave 1 enemy (any player controls) or in the staging area is at most 0)):
+          - [json EarnMirrorBoon {"verb":"EarnMirrorBoon","tiers":["Tier 1"],"random":true}]
+        * option "decline":
+    - advance to the next quest stage
+
+## 505007 The Second Wave
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+505007:A:1 (front): When Revealed: Shuffle the Wave 1 deck and the encounter discard pile into the encounter deck. Reveal the set-aside Wave 2 card and make the Wave 2 deck the current wave deck.
+  505007:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json ShuffleWaveIntoEncounter {"verb":"ShuffleWaveIntoEncounter","wave":"wave1"}]
+    - [json RevealWaveObjective {"verb":"RevealWaveObjective","wave":"wave2"}]
+    - [json SetCurrentWave {"verb":"SetCurrentWave","wave":"wave2"}]
+
+505007:B:1 (back): Defense. Time 2.
+  505007:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat defenseKeyword 1, while this card is in play
+    - Time 2: when this card is revealed, 2 resource tokens (time counters) are put on it, and one comes off at the end of each refresh phase
+
+505007:B:2 (back): Commander enemies are immune to player card effects.
+  505007:constant:2: Constant
+    - each Commander enemy (any player controls) or in the staging area: stat immuneToPlayerCards 1, while this card is in play
+
+505007:B:3 (back): Forced: After the last time token is removed from this stage, distribute X damage among characters in play. X is the amount of progress here. If X is less than 5 Per Player and the Commander enemy with the Wave 2 trait is not in play, each player may choose and earn 1 Tier 1 or Tier 2 boon. Advance to the next stage.
+  505007:forced:1: Forced after the last time counter is removed from a card, at the end of the refresh phase or by a card effect (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player assigns progress of this card damage among the character (any player controls), one at a time
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "earn" (only if all of: (progress of this card is less than the number of players x 5) and (the number of Wave 2 enemy (any player controls) or in the staging area is at most 0)):
+          - [json EarnMirrorBoon {"verb":"EarnMirrorBoon","tiers":["Tier 1","Tier 2"]}]
+        * option "decline":
+    - advance to the next quest stage
+
+## 505008 The Villain
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+505008:A:1 (front): When Revealed: Shuffle the Wave 2 deck and the encounter discard pile into the encounter deck. Reveal the set-aside Villain card and make the Villain deck the current wave deck.
+  505008:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json ShuffleWaveIntoEncounter {"verb":"ShuffleWaveIntoEncounter","wave":"wave2"}]
+    - [json RevealWaveObjective {"verb":"RevealWaveObjective","wave":"villain","when":{"kind":"not","condition":{"kind":"canPick","pick":{"type":"objective","control":"any","names":["Take It Gandalf!"]}}}}]
+    - [json TriggerGandalfFlip {"verb":"TriggerGandalfFlip","when":{"kind":"canPick","pick":{"type":"objective","control":"any","names":["Take It Gandalf!"]}}}]
+    - [json SetCurrentWave {"verb":"SetCurrentWave","wave":"villain"}]
+
+505008:B:1 (back): Defense. Time 2.
+  505008:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat defenseKeyword 1, while this card is in play
+    - Time 2: when this card is revealed, 2 resource tokens (time counters) are put on it, and one comes off at the end of each refresh phase
+
+505008:B:2 (back): X is 10 Per Player. While there are any Commander enemies in play, the Villain enemy cannot take damage.
+  505008:constant:2: Constant
+    - this card: stat questPoints the number of players x 10, while this card is in play
+  505008:constant:3: Constant
+    only if there is Commander enemy in play (in the staging area or engaged)
+    - each Villain enemy (any player controls) or in the staging area: stat cannotTakeDamage 1, while this card is in play
+
+505008:B:3 (back): When this stage is defeated, or when the last time token is removed from this stage, the players lose the game.
+  505008:forced:1: Forced after the last time counter is removed from a card, at the end of the refresh phase or by a card effect (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players lose the game (The last time counter left The Villain)
+  505008:constant:4: Constant
+    - this card: stat holdsWin (defeating this final stage does not win the game: it stays the current quest card, defeated, and its own Forced effects win the game or reset the quest) 1, while this card is in play
+  505008:forced:2: Forced on the event questCardDefeated (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players lose the game (The Villain stage was defeated)
+
+## 505009 Ring-bound Soldiers
+
+505009:A:1: Sentinel.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+505009:A:2 (front): Response: When you would trigger retreat X, the Ring-lord player may exhaust The One Ring to reduce the X value by 2.
+  505009:response:1: Response on the event retreatTriggered
+    - ringLord chooses one of:
+      * option "exhaust" (only if there is a ready objective (any player controls) named "The One Ring" to choose):
+        - choose ready objective (any player controls) named "The One Ring"
+        - exhaust the picked card
+        - [json CutRetreat {"verb":"CutRetreat","amount":2}]
+      * option "decline":
+
+## 505010 Chance Meeting
+
+505010:A:1 (front): Attach to a hero. Limit 1 per hero.
+  505010:constant:1: Constant
+    - this attachment may be attached to a hero (limit 1 of it per host)
+
+505010:A:2 (front): Action: Add Chance Meeting to the victory display to search your deck for a card and add it to your hand. Shuffle your deck. If you have earned at least 5 boons, you may play or put into play that card for no cost.
+  505010:action:1: Action (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
+    - the acting player chooses one of:
+      * option "hand":
+        - choose card (you control) in the deck
+        - move the picked card to hand
+        - shuffle the acting player's deck
+      * option "play" (only if all of: ([json condition {"kind":"mirror","is":"fiveBoons"}]) and (there is a card (you control) in the deck to choose)):
+        - [json PlayFrom {"verb":"PlayFrom","pick":{"type":"card","control":"you","from":"deck"},"free":true,"shuffleFirst":true}]
+      * option "putIntoPlay" (only if all of: ([json condition {"kind":"mirror","is":"fiveBoons"}]) and (there is a card (you control) in the deck to choose)):
+        - choose card (you control) in the deck
+        - the picked card is put into play from wherever it is out of play (hand, discard pile, deck): it is not played, so no cost is paid and no play restriction applies, and a unique card with a copy in play stays where it is; a hero goes among its controller's heroes, any other card into the play area, ready, under the acting player's control
+        - shuffle the acting player's deck
+
+## 505011 Drop of Miruvor
+
+505011:A:1 (front): Attach to a hero.
+  505011:constant:1: Constant
+    - this attachment may be attached to a hero
+
+505011:A:2 (front): Action: Add Drop of Miruvor to the victory display to (choose 1): ready attached hero, add 1 resource to the attached hero's pool, draw 2 cards, or reduce your threat by 3.
+  505011:action:1: Action (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
+    - the acting player chooses one of:
+      * option "ready":
+        - ready its host
+      * option "resource":
+        - add 1 resources to its host
+      * option "draw":
+        - the acting player draws 2 card(s)
+      * option "threat":
+        - lower threat by 3 (the acting player)
+
+## 505012 Mallorn Bow
+
+505012:A:1 (front): Attach to a hero. Restricted. Limit 1 per hero.
+  505012:constant:1: Constant
+    - this attachment may be attached to a hero (limit 1 of it per host)
+
+505012:A:2 (front): Attached hero gains ranged and gets +1 Attack (+2 Attack instead if you are the only player).
+  505012:constant:2: Constant
+    only if its host is a hero (any player controls)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - its host: stat ranged 1, while this card is in play
+    - its host: stat attack 1, while this card is in play
+    - then, if not (the number of player (any player controls) is at least 2) (checked when this step runs, after the steps above; not tied to whether they did anything): its host: stat attack 1, while this card is in play
+
+## 505013 The Lady's Favor
+
+505013:A:1 (front): Attach to a hero. Limit 1 per hero.
+  505013:constant:1: Constant
+    - this attachment may be attached to a hero (limit 1 of it per host)
+
+505013:A:2 (front): Attached hero gets +1 Willpower, +1 Attack, and +1 Defense (+2 to each attribute instead if you have earned at least 5 boons).
+  505013:constant:2: Constant
+    only if its host is a hero (any player controls)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - its host: stat willpower 1, while this card is in play
+    - its host: stat attack 1, while this card is in play
+    - its host: stat defense 1, while this card is in play
+    - then, if [json condition {"kind":"mirror","is":"fiveBoons"}] (checked when this step runs, after the steps above; not tied to whether they did anything): its host: stat willpower 1, while this card is in play
+    - then, if [json condition {"kind":"mirror","is":"fiveBoons"}] (checked when this step runs, after the steps above; not tied to whether they did anything): its host: stat attack 1, while this card is in play
+    - then, if [json condition {"kind":"mirror","is":"fiveBoons"}] (checked when this step runs, after the steps above; not tied to whether they did anything): its host: stat defense 1, while this card is in play
+
+## 505014 A New Alliance
+
+505014:A:1 (front): Attach to a hero. Limit 1 per player.
+  505014:constant:1: Constant
+    - this attachment may be attached to a hero [also {"limitPerPlayer":true}]
+
+505014:A:2 (front): Each character you control gets +1 Defense. If you have earned at least 5 boons, each character you control gets +1 Attack.
+  505014:constant:2: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each character (you control): stat defense 1, while this card is in play
+    - then, if [json condition {"kind":"mirror","is":"fiveBoons"}] (checked when this step runs, after the steps above; not tied to whether they did anything): each character (you control): stat attack 1, while this card is in play
+
+## 505015 Flask of Miruvor
+
+505015:A:1 (front): Attach to a hero.
+  505015:constant:1: Constant
+    - this attachment may be attached to a hero
+
+505015:A:2 (front): Action: Add Flask of Miruvor to the victory display to choose up to 3 copies of Drop of Miruvor in the victory display and attach them to heroes you control.
+  505015:action:1: Action (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
+    - for each card (any player controls) in the victory display, named "Drop of Miruvor" (up to 3 chosen):
+      - choose hero (you control) that the last picked attachment may be attached to
+      - the card picked before the last pick (an attachment) is attached to the last picked card
+
+## 505016 Eagles are Coming!
+
+505016:A:1 (front): Attach to a hero. Limit 1 per player.
+  505016:constant:1: Constant
+    - this attachment may be attached to a hero [also {"limitPerPlayer":true}]
+
+505016:A:2 (front): Action: If it is the 6th round, add Eagles are Coming! to the victory display to search your collection for an Eagle ally and put it into play under any player's control. Repeat this effect an additional time for each hero in your discard pile.
+  505016:action:1: Action (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
+    only if it is round 6 of the game
+    - repeat the number of hero (you control) in the discard pile + 1 times:
+      - the acting player chooses a Eagle ally of their collection (every deck-legal one in the card table, any sphere, unique or not, that their deck, hand, discard pile and play area hold fewer copies of than the deck allows) and adds it to their hand outside their deck [also {"picked":true}]
+      - the picked card is put into play from wherever it is out of play (hand, discard pile, deck): it is not played, so no cost is paid and no play restriction applies, and a unique card with a copy in play stays where it is; a hero goes among its controller's heroes, any other card into the play area, ready, under the control of a player the acting player chooses
+
+## 505017 The Will of Ilúvatar
+
+505017:A:1 (front): Attach to your play area. Limit 1 per player.
+  505017:constant:1: Constant
+    - [json PlayInto {"verb":"PlayInto","into":"playArea","limitPerPlayer":true}]
+
+505017:A:2 (front): Response: When you declare an attack against a Villain enemy, it gets –X Defense for that attack. X is the number of boons you have earned. Villain enemies cannot be immune to this effect.
+  505017:response:1: Response after a character is declared as an attacker (heard about character (you control))
+    only if the event's other card is a Villain enemy (any player controls)
+    - the event's other card: stat defense [json amount {"mirrorBoons":true,"negative":true}] (read once, when this step resolves: it does not follow the stat afterwards), until the end of the attack
+
+## 505018 Word of Healing
+
+505018:A:1 (front): Attach to a hero.
+  505018:constant:1: Constant
+    - this attachment may be attached to a hero
+
+505018:A:2 (front): Action: Add Word of Healing to the victory display to choose a hero in any player's discard pile and put it into play, under its owner's control (without turncoat if it had it when it left play). That hero's owner may attach up to 2 attachments from their discard pile to it.
+  505018:action:1: Action (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
+    only if there is a hero (any player controls) in the discard pile to choose
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose hero (any player controls) in the discard pile
+    - the picked card is put into play from wherever it is out of play (hand, discard pile, deck): it is not played, so no cost is paid and no play restriction applies, and a unique card with a copy in play stays where it is; a hero goes among its controller's heroes, any other card into the play area, ready, under its owner's control
+    - [json AttachDiscarded {"verb":"AttachDiscarded","upTo":2}]
+
+## 505019 Siege of Middle-earth
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+505019:A:1 (front): Each player can have an active location.
+  505019:constant:1: Constant
+    (no instructions: the record only names the printed line, and the engine runs no step for it)
+
+505019:A:2 (front): Forced: At the beginning of the staging step, each player in turn order reveals the top card of the current wave deck as if it was revealed from the encounter deck (surge will reveal cards from the encounter deck). If that card is an enemy, the player who revealed it can immediately optionally engage it.
+  505019:forced:1: Forced when the staging step begins, before the first card is revealed
+    only if [json condition {"kind":"mirror","is":"siegeForced"}]
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - [json RevealFromWaveDeck {"verb":"RevealFromWaveDeck"}]
+
+## 505020 The Ring Comes to Gondor
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+505020:A:1 (front): Setup: Choose a starting hero (a Gondor hero, if able) and attach The One Ring to it, Tempting side faceup. Use The Mirror of Galadriel - Gondor encounter set to build the encounter deck. Flip this card over and add it to the staging area.
+  505020:setup:1: Setup
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if there is a Gondor hero (any player controls) to choose: choose Gondor hero (any player controls)
+    - then, if not (there is a Gondor hero (any player controls) to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): choose hero (any player controls)
+    - the objective in play with code 505044 leaves the hero, the enemy or the staging area it is on and attaches to the picked card, an enemy in play that may have attachments; it stays a claimed objective that no player controls, so it returns to the staging area when it is detached; with no such enemy nothing happens
+    - [json TriggerRingAttached {"verb":"TriggerRingAttached"}]
+    - every set-aside card of the encounter set "The Mirror of Galadriel - Gondor" joins the encounter deck (the deck is shuffled by the step after)
+    - shuffle the encounter deck
+    - [json FlipIntoStaging {"verb":"FlipIntoStaging"}]
+
+505020:B:1 (back): Each character gains the Gondor trait. Each character with the printed Gondor trait gets +1 hit point.
+  505020:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each character (any player controls): stat traitGondor 1, while this card is in play
+    - each character (any player controls) [also {"printedTrait":"Gondor"}]: stat hitPoints 1, while this card is in play
+
+505020:B:2 (back): Forced: After a Minas Tirith location is explored, place X Threat tokens here, where X is its printed Threat.
+  505020:forced:1: Forced on the event locationExplored
+    only if the card the event is about is a Minas Tirith location (any player controls)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json PlaceAttributeToken {"verb":"PlaceAttributeToken","stat":"threat","amount":{"stat":"threat","of":"subject","printed":true}}]
+
+## 505021 Mirkwood Foes
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+505021:A:1 (front): Setup: Search your collection for the 10 enemies in the Dol Guldur Orcs and Spiders of Mirkwood encounter sets (from the Core Set). Remove Ungoliant's Spawn from it. Set Chieftan Ufthak aside. Shuffle the remaining 8 cards together to create the Wave 1 deck. Set this card aside, then flip it over.
+  505021:setup:1: Setup
+    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave1","codes":["01089","01089","01089","01091","01091","01074","01074","01075"],"aside":["01090"]}]
+
+505021:B:1 (back): When Revealed: Add Chieftan Ufthak to the staging area and attach Commander of the Forest to him. Counts as a Title attachment with the text: "Chieftan Ufthak is unique, gains the Wave 1 and Commander traits, and gets +2 Per Player hit points. Forced: After an enemy engages a player, that player either retreats 2 or places 1 resource on Chieftan Ufthak. Forced: When Chieftan Ufthak is destroyed, remove Commander of the Forest from the game."
+  505021:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - one set-aside card with code 01090 joins the staging area (it is not revealed)
+    - this card is attached to the card in play titled "Chieftan Ufthak"; with none it is removed from the game
+  505021:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card counts as a Title attachment while it is attached
+    - its host: stat grantedUnique 1, while this card is in play
+    - (constant on an attachment) the attached card gains the trait Wave 1
+    - (constant on an attachment) the attached card gains the trait Commander
+    - its host: stat hitPoints the number of players x 2, while this card is in play
+  505021:forced:1: Forced on the event hostLeftPlay
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card is removed from the game
+  505021:forced:2: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it)
+    who acts: the acting player is the player the enemy engaged
+    - the acting player chooses one of:
+      * option "retreat":
+        - [json Retreat {"verb":"Retreat","amount":2}]
+      * option "resource":
+        - place 1 resource tokens on its host
+
+## 505022 Plundering Goblins
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+505022:A:1 (front): Setup: Search your collection for the 8 enemies in the Plundering Goblins encounter set (from Khazad-dûm). Shuffle them together to create the Wave 1 deck. Set this card aside, then flip it over.
+  505022:setup:1: Setup
+    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave1","codes":["03030","03031","03031","03031","03031","03031","03032","03032"]}]
+
+505022:B:1 (back): X is 3 plus 2 Per Player.
+  505022:constant:1: Constant
+    - this card: stat hitPoints the number of players x 2 + 3, while this card is in play
+
+505022:B:2 (back): To declare a character as a defender against an Orc enemy, the defending player must either spend 1 resource or retreat 3.
+  505022:forced:1: Forced after a character is declared as a defender (heard about character (any player controls))
+    only if the event's other card is a Orc enemy (any player controls)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player chooses one of:
+      * option "spend" (only if there is a hero (you control) with resources on it to choose):
+        - the acting player spend 1 resource(s) from any hero they control or any card of theirs in play that holds resources (no resource icon is matched), choosing a hero for each resource (their own) (with fewer resources than that, nothing is spent)
+      * option "retreat":
+        - [json Retreat {"verb":"Retreat","amount":3}]
+
+## 505023 Brigands
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+505023:A:1 (front): Setup: Search your collection for the Brigands encounter set (from Heirs of Númenor). Shuffle it to create the Wave 1 deck. Set this card aside, then flip it over.
+  505023:setup:1: Setup
+    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave1","codes":["05042","05042","05042","05043","05043","05044","05045","05045"]}]
+
+505023:B:1 (back): X is 3 plus 2 Per Player.
+  505023:constant:1: Constant
+    - this card: stat hitPoints the number of players x 2 + 3, while this card is in play
+
+505023:B:2 (back): Forced: After a player optionally engages an enemy, they must either raise their threat by 3 or retreat 2.
+  505023:forced:2: Forced on the event optionallyEngaged
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player chooses one of:
+      * option "threat":
+        - raise threat by 3 (the acting player)
+      * option "retreat":
+        - [json Retreat {"verb":"Retreat","amount":2}]
+
+## 505024 Ravaging Orcs
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+505024:A:1 (front): Setup: Search your collection for the Ravaging Orcs encounter set (from Heirs of Númenor). Shuffle it to create the Wave 1 deck. Set this card aside, then flip it over.
+  505024:setup:1: Setup
+    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave1","codes":["05062","05062","05062","05063","05063","05063","05064","05064"]}]
+
+505024:B:1 (back): X is 3 plus 2 Per Player. Each Orc enemy cannot have more than 3 shadow cards dealt to it.
+  505024:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat hitPoints the number of players x 2 + 3, while this card is in play
+    - each Orc enemy (any player controls) or in the staging area: stat shadowCap3 1, while this card is in play
+
+505024:B:2 (back): Forced: After a shadow card with no shadow effect is flipped during an attack, the defending player either deals the attacking enemy an additional shadow card or retreats 2.
+  505024:forced:1: Forced when a shadow card with no shadow effect is revealed in an attack (the subject is the attacking enemy; the event's other card is the defending character, none when the attack is undefended) (heard about enemy (any player controls))
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player chooses one of:
+      * option "shadow":
+        - the card the event is about is dealt a shadow card
+      * option "retreat":
+        - [json Retreat {"verb":"Retreat","amount":2}]
+
+## 505025 Misty Mountain Orcs
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+505025:A:1 (front): Setup: Search your collection for the Misty Mountain Orcs encounter set (from The Voice of Isengard). Remove 2x Orc Hunting Party from it. Shuffle the remaining cards together to create the Wave 1 deck. Set this card aside, then flip it over.
+  505025:setup:1: Setup
+    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave1","codes":["07038","07038","07038","07039","07039","07039","07040","07040"]}]
+
+505025:B:1 (back): X is 3 plus 2 Per Player.
+  505025:constant:1: Constant
+    - this card: stat hitPoints the number of players x 2 + 3, while this card is in play
+
+505025:B:2 (back): Forced: When a player would remove a time token from the quest due to an Orc card effect, that player retreats 2 instead. This ability triggers even while Zaca, Hunter of Whispers is in the victory display.
+  505025:constant:2: Constant
+    - this card: stat retreatForOrcTime 1, while this card is in play
+  505025:constant:3: Constant
+    only if this card is in the victory display
+    - this card: stat retreatForOrcTime 1, while this card is in the victory display
+
+## 505026 Dunland Warriors
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+505026:A:1 (front): Setup: Search your collection for the Dunland Warriors encounter set (from The Voice of Isengard). Shuffle it to create the Wave 1 deck. Set this card aside, then flip it over.
+  505026:setup:1: Setup
+    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave1","codes":["07046","07046","07047","07047","07048","07048","07048","07049","07049"]}]
+
+505026:B:1 (back): X is 3 plus 2 Per Player.
+  505026:constant:1: Constant
+    - this card: stat hitPoints the number of players x 2 + 3, while this card is in play
+
+505026:B:2 (back): Forced: After a player draws any number of cards, that player retreats 1.
+  505026:forced:1: Forced on the event cardsDrawn
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json Retreat {"verb":"Retreat","amount":1}]
+
+## 505027 Harad Foes
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+505027:A:1 (front): Setup: Search your collection for 3x Umbar Sentry, 3x Southron Soldier, and 3x Southron Archer (from The Sands of Harad). Shuffle them together to create the Wave 1 deck. Set this card aside, then flip it over.
+  505027:setup:1: Setup
+    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave1","codes":["16015","16015","16015","16042","16042","16042","16043","16043","16043"]}]
+
+505027:B:1 (back): X is 3 plus 2 Per Player. When a player would remove any amount of progress from the main quest due to a Harad enemy's Forced effect, that player retreats by the same amount instead. This ability is active even while The Southron Champion is in the victory display.
+  505027:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat hitPoints the number of players x 2 + 3, while this card is in play
+    - this card: stat retreatForHaradProgress 1, while this card is in play
+  505027:constant:2: Constant
+    only if this card is in the victory display
+    - this card: stat retreatForHaradProgress 1, while this card is in the victory display
+
+## 505028 Wild Creatures
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+505028:A:1 (front): Setup: Search your collection for the Wild Creatures encounter set (from The Wilds of Rhovanion or Ered Mithrin Campaign Expansion). Shuffle it to create the Wave 1 deck. Set this card aside, then flip it over.
+  505028:setup:1: Setup
+    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave1","codes":["18051","18051","18052","18052","18052","18053","18053","18053"]}]
+
+505028:B:1 (back): X is 3 plus 2 Per Player. Each active location gains the Dark trait.
+  505028:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat hitPoints the number of players x 2 + 3, while this card is in play
+    - each location (any player controls) that is the active location: stat traitDark 1, while this card is in play
+
+505028:B:2 (back): Forced: After a character takes combat damage from a Creature enemy, that character's controller retreats 2.
+  505028:forced:1: Forced on the event damagedByAttack (heard about character (any player controls))
+    only if the event's other card is a Creature enemy (any player controls)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json Retreat {"verb":"Retreat","amount":2}]
+
+## 505029 Dunlending Warriors
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+505029:A:1 (front): Setup: Search your collection for the 9 enemy cards in the Dunlending Warriors encounter set (from Children of Eorl). Set Dunland Chieftain aside. Shuffle the remaining 8 cards together to create the Wave 1 deck. Set this card aside, then flip it over.
+  505029:setup:1: Setup
+    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave1","codes":["300034","300034","300034","300035","300035","300035","300036","300036"],"aside":["300033"]}]
+
+505029:B:1 (back): When Revealed: Add Dunland Chieftain to the staging area and attach The Bird Mantle to it. Counts as an attachment with the text: "Dunland Chieftain gains the Wave 1 and Commander traits and gets +1 Per Player hit points. Forced: When Dunland Chieftain is destroyed, remove The Bird Mantle from the game."
+  505029:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - one set-aside card with code 300033 joins the staging area (it is not revealed)
+    - this card is attached to the card in play titled "Dunland Chieftain"; with none it is removed from the game
+  505029:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card counts as an attachment while it is attached
+    - (constant on an attachment) the attached card gains the trait Wave 1
+    - (constant on an attachment) the attached card gains the trait Commander
+    - its host: stat hitPoints the number of players x 1, while this card is in play
+  505029:forced:1: Forced on the event hostLeftPlay
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card is removed from the game
+
+## 505030 Orcs of Mordor
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+505030:A:1 (front): Setup: Search your collection for the Orcs of Mordor encounter set (from The Mountain of Fire or The Return of the King). Shuffle it to create the Wave 1 deck. Set this card aside, then flip it over.
+  505030:setup:1: Setup
+    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave1","codes":["146058","146058","146058","146059","146059","146059","146060","146060","146060"]}]
+
+505030:B:1 (back): X is 3 plus 2 Per Player.
+  505030:constant:1: Constant
+    - this card: stat hitPoints the number of players x 2 + 3, while this card is in play
+
+505030:B:2 (back): If The One Ring is ready and attached to a hero, Orc enemies get –1 Attack.
+  505030:constant:2: Constant
+    only if all of: (the card with code 505044 in play is ready) and (there is a hero (any player controls) with an attachment named "The One Ring" to choose)
+    - each Orc enemy (any player controls) or in the staging area: stat attack -1, while this card is in play
+
+## 505032 Dunland Raiders
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+505032:A:1 (front): Setup: Search your collection for the Dunland Raiders encounter set (from The Voice of Isengard). Shuffle it to create the Wave 2 deck. Set this card aside, then flip it over.
+  505032:setup:1: Setup
+    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave2","codes":["07042","07042","07042","07043","07043","07044","07044","07045","07045"]}]
+
+505032:B:1 (back): X is 6 plus 4 Per Player.
+  505032:constant:1: Constant
+    - this card: stat hitPoints the number of players x 4 + 6, while this card is in play
+
+505032:B:2 (back): Forced: After a player declares an attack against a Dunland enemy, they retreat X. X is half the number of cards in their hand (rounded up).
+  505032:forced:1: Forced after a character is declared as an attacker (heard about character (any player controls); limit once per attack)
+    only if the event's other card is a Dunland enemy (any player controls)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json Retreat {"verb":"Retreat","amount":{"hand":true,"halved":true}}]
+
+## 505033 Angmar Orcs
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+505033:A:1 (front): Setup: Search your collection for the Angmar Orcs encounter set (from The Lost Realm or Angmar Awakened Campaign Expansion). Remove Orc Ambush from it. Shuffle the remaining cards together to create the Wave 2 deck. Set this card aside, then flip it over.
+  505033:setup:1: Setup
+    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave2","codes":["09043","09043","09043","09044","09044","09044","09045","09045"]}]
+
+505033:B:1 (back): X is 6 plus 4 Per Player.
+  505033:constant:1: Constant
+    - this card: stat hitPoints the number of players x 4 + 6, while this card is in play
+
+505033:B:2 (back): Forced: After a player declares a hero as a defender against an Orc enemy, that player must either retreat 2 or that enemy gets +2 Attack for that attack.
+  505033:forced:1: Forced after a character is declared as a defender (heard about hero (any player controls))
+    only if all of: (the card the event is about is a hero (any player controls)) and (the event's other card is a Orc enemy (any player controls))
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player chooses one of:
+      * option "retreat":
+        - [json Retreat {"verb":"Retreat","amount":2}]
+      * option "attack":
+        - the event's other card: stat attack 2, until the end of the attack
+
+## 505034 Cursed Dead
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+505034:A:1 (front): Setup: Search your collection for the Cursed Dead encounter set (from The Lost Realm or Angmar Awakened Campaign Expansion). Remove Seal the Tomb from it. Shuffle the remaining cards together to create the Wave 2 deck. Set this card aside, then flip it over.
+  505034:setup:1: Setup
+    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave2","codes":["09060","09060","09061","09061","09061","09061","09061","09062","09062"]}]
+
+505034:B:1 (back): X is 6 plus 4 Per Player.
+  505034:constant:1: Constant
+    - this card: stat hitPoints the number of players x 4 + 6, while this card is in play
+
+505034:B:2 (back): Forced: After an Undead enemy engages a player, that player must either exhaust a character with 2 or more Willpower or retreat 2.
+  505034:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it)
+    only if the card the event is about is a Undead enemy (any player controls)
+    who acts: the acting player is the player the enemy engaged
+    - the acting player chooses one of:
+      * option "exhaust" (only if there is a ready character (you control) with 2 or more Willpower now (counted with every bonus and penalty, as the effect resolves) to choose):
+        - choose ready character (you control) with 2 or more Willpower now (counted with every bonus and penalty, as the effect resolves)
+        - exhaust the picked card
+      * option "retreat":
+        - [json Retreat {"verb":"Retreat","amount":2}]
+
+## 505035 Corsair Raiders
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+505035:A:1 (front): Setup: Search your collection for the Corsair Raiders encounter set (from The Grey Havens or The Dream-chaser Campaign Expansion). Shuffle it to create the Wave 2 deck. Search your collection for Captain Sahír from The Stormcaller Elite encounter set and set him aside. Set this card aside, then flip it over.
+  505035:setup:1: Setup
+    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave2","codes":["11064","11064","11064","11065","11065","11066","11066","11067","11067"],"aside":["11076"]}]
+
+505035:B:1 (back): When Revealed: Put Captain Sahír into play, enemy side faceup, and attach Raider Commander to him. Counts as a Title attachment with the text: "Captain Sahír gains the Wave 2 and Commander traits, and gets +4 Per Player hit points. Forced: After any amount of resources is placed on an enemy engaged with a player, that player retreats by the same amount. Forced: When Captain Sahír is destroyed, remove Raider Commander from the game."
+  505035:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - one set-aside card with code 11076 joins the staging area (it is not revealed)
+    - this card is attached to the card in play titled "Captain Sahír"; with none it is removed from the game
+  505035:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card counts as a Title attachment while it is attached
+    - (constant on an attachment) the attached card gains the trait Wave 2
+    - (constant on an attachment) the attached card gains the trait Commander
+    - its host: stat hitPoints the number of players x 4, while this card is in play
+  505035:forced:1: Forced on the event hostLeftPlay
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card is removed from the game
+  505035:forced:2: Forced on the event resourcesPlacedOnEnemy (heard about enemy (any player controls))
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json Retreat {"verb":"Retreat","amount":{"x":true}}]
+
+## 505036 Drowned Dead
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+505036:A:1 (front): Setup: Search your collection for the Drowned Dead encounter set (from The Grey Havens or The Dream-chaser Campaign Expansion). Remove 1 copy of Curse of the Downfallen from it. Shuffle the remaining cards together to create the Wave 2 deck. Set this card aside, then flip it over.
+  505036:setup:1: Setup
+    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave2","codes":["11068","11068","11068","11069","11069","11070","11070","11071"]}]
+
+505036:B:1 (back): X is 6 plus 4 Per Player.
+  505036:constant:1: Constant
+    - this card: stat hitPoints the number of players x 4 + 6, while this card is in play
+
+505036:B:2 (back): Forced: After a player plays an ally with a printed cost of 2 or less, that player retreats 2.
+  505036:forced:1: Forced after this card is played (heard about ally (any player controls) with a printed cost of 2 or less)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json Retreat {"verb":"Retreat","amount":2}]
+
+## 505037 Easterling Raiders
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+505037:A:1 (front): Setup: Search your collection for the Easterling Raiders encounter set (from A Shadow in the East). Remove Warriors of the East from it. Shuffle the remaining cards together to create the Wave 2 deck. Set this card aside, then flip it over.
+  505037:setup:1: Setup
+    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave2","codes":["21020","21020","21020","21021","21021","21021","21022","21022","21023","21023"]}]
+
+505037:B:1 (back): X is 6 plus 4 Per Player.
+  505037:constant:1: Constant
+    - this card: stat hitPoints the number of players x 4 + 6, while this card is in play
+
+505037:B:2 (back): Archery 1 Per Player.
+  505037:constant:2: Constant
+    - this card: stat archeryBonus (archery added to the total at its stage: from a card in the staging area, at its stage; from a player's stat, at that player's stage until the modifier ends) the number of players, while this card is in play
+
+505037:B:3 (back): Forced: After assigning damage from the archery keyword, each player retreats X. X is the amount of damage that player assigned to characters they control.
+  505037:forced:1: Forced on the event archeryAssigned
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json Retreat {"verb":"Retreat","amount":{"x":true}}]
+
+## 505038 The Nazgûl
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+505038:A:1 (front): Setup: Search your collection for The Nazgûl encounter set (from The Black Riders or The Fellowship of the Ring). Remove 2x Power in their Terror from it. Set The Witch-king aside. Shuffle the remaining cards together to create the Wave 2 deck. Set this card aside, then flip it over.
+  505038:setup:1: Setup
+    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave2","codes":["141069","141069","141069","141069","141070","141070","141070","141071"],"aside":["141068"]}]
+
+505038:B:1 (back): When Revealed: Exhaust The One Ring. Add The Witch-king to the staging area and attach Steel Crown to it. Counts as an attachment with the text: "The Witch-king gains the Wave 2 and Commander traits and gets +3 Per Player hit points. The One Ring cannot ready. Forced: When The Witch-king is destroyed, add it to the victory display and remove Steel Crown from the game."
+  505038:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose objective (any player controls) named "The One Ring"
+    - exhaust the picked card
+    - one set-aside card with code 141068 joins the staging area (it is not revealed)
+    - this card is attached to the card in play titled "The Witch-king"; with none it is removed from the game
+  505038:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card counts as an attachment while it is attached
+    - (constant on an attachment) the attached card gains the trait Wave 2
+    - (constant on an attachment) the attached card gains the trait Commander
+    - its host: stat hitPoints the number of players x 3, while this card is in play
+    - each objective (any player controls) named "The One Ring": stat cannotReady 1, while this card is in play
+  505038:forced:1: Forced after an enemy is destroyed (heard about the host)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - its host is added to the victory display
+    - this card is removed from the game
+
+## 505039 Uruk-hai Foes
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+505039:A:1 (front): Setup: Search your collection for 4x Soldier of Isengard, 3x Isengard Uruk, and 3x Uruk-hai Fighter (from The Treason of Saruman or The Two Towers). Shuffle them together to create the Wave 2 deck. Search your collection for Uglúk from The Uruk-hai encounter set and set him aside. Set this card aside, then flip it over.
+  505039:setup:1: Setup
+    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave2","codes":["143036","143036","143036","143036","143063","143063","143063","143064","143064","143064"],"aside":["143023"]}]
+
+505039:B:1 (back): When Revealed: Put Uglúk into play engaged with the first player and attach Uruk-hai Commander to him. Counts as a Title attachment with the text: "Uglúk gains the Wave 2 and Commander traits and gets +3 Per Player hit points. Action: Any player may retreat X to give an enemy engaged with them –X toughness until the end of the phase. Forced: When Uglúk is destroyed, remove Uruk-hai Commander from the game."
+  505039:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player (at most 1 players), first player first:
+      - one set-aside copy of the card with code 143023 is put into play engaged with the acting player (nothing with no copy set aside)
+    - this card is attached to the card in play titled "Uglúk"; with none it is removed from the game
+  505039:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card counts as a Title attachment while it is attached
+    - (constant on an attachment) the attached card gains the trait Wave 2
+    - (constant on an attachment) the attached card gains the trait Commander
+    - its host: stat hitPoints the number of players x 3, while this card is in play
+  505039:forced:1: Forced after an enemy is destroyed (heard about the host)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card is removed from the game
+  505039:action:1: Action
+    only if there is a enemy (any player controls) engaged with you to choose
+    who acts: any player may trigger it; the acting player is the one who does
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player chooses X, from 1 to 10
+    - [json Retreat {"verb":"Retreat","amount":{"x":true}}]
+    - choose enemy (any player controls) engaged with you
+    - the picked card: stat toughness minus (X) (read once, when this step resolves: it does not follow the stat afterwards), until the end of the phase
+
+## 505040 Orc-host
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+505040:A:1 (front): Setup: Search your collection for the 8 enemy cards in the Orc-host encounter set (from Children of Eorl). Set Orc Battalion aside. Shuffle the remaining 7 cards together to create the Wave 2 deck. Place Orc Battalion on the bottom of the Wave 2 deck (so that it will only be revealed in a 4 player game). Set this card aside, then flip it over.
+  505040:setup:1: Setup
+    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave2","codes":["300042","300042","300042","300043","300043","300044","300044"],"bottom":["300041"]}]
+
+505040:B:1 (back): X is 6 plus 4 Per Player.
+  505040:constant:1: Constant
+    - this card: stat hitPoints the number of players x 4 + 6, while this card is in play
+
+505040:B:2 (back): Forced: After a player raises their threat by any amount, they retreat by the same amount.
+  505040:forced:1: Forced after a player's threat is raised
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json Retreat {"verb":"Retreat","amount":{"x":true}}]
+
+## 505043 The Dark Lord Beckons
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+505043:A:1 (front): Setup: Set aside Sauron from The Mirror of Galadriel - Sauron encounter set. Shuffle the remaining cards of that encounter set together to create the Villain deck. Flip this card over and add it to the staging area.
+  505043:setup:1: Setup
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json BuildVillainDeck {"verb":"BuildVillainDeck","set":"The Mirror of Galadriel - Sauron","except":"505057"}]
+    - [json FlipIntoStaging {"verb":"FlipIntoStaging"}]
+
+505043:B:1 (back): Forced: After The One Ring exhausts, add 1 Threat token to The Dark Lord Beckons.
+  505043:forced:1: Forced on the event exhausted (heard about objective (any player controls) named "The One Ring")
+    only if the card the event is about is a objective (any player controls) named "The One Ring"
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json PlaceAttributeToken {"verb":"PlaceAttributeToken","stat":"threat"}]
+
+505043:B:2 (back): Give Me the Ring (trigger only when instructed): The Ring-lord gains turncoat until the end of the game. Attach The One Ring to Sauron, Claimed side faceup.
+  505043:forced:2: Forced on the event giveMeTheRing
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json TurnCharacter {"verb":"TurnCharacter","target":"ringLord"}]
+    - [json AttachRingToSauron {"verb":"AttachRingToSauron"}]
+
+## 505044 The One Ring
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+505044:A:1 (front): Immune to non-Master player card effects.
+  505044:constant:2: Constant
+    - this card: stat immuneToNonMasterPlayer 1, while this card is in play
+
+505044:A:2 (front): Attached hero is the Ring-lord, and its controller is the Ring-lord player.
+  505044:constant:3: Constant
+    only if its host is a hero (any player controls)
+    - its host: stat ringLord 1, while this card is in play
+
+505044:A:3 (front): Response: After The One Ring attaches to a hero, choose a numerical value in that hero's text box (not its attributes). It is considered to be double that value while The One Ring is attached.
+  505044:response:1: Response on the event ringAttached
+    - [json DoubleHeroValue {"verb":"DoubleHeroValue"}]
+
+505044:A:4 (front): If The One Ring leaves play, the players lose the game.
+  505044:triggered:1: Triggered (mandatory, not printed as Forced) after a card leaves play (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players lose the game
+
+505044:B:1 (back): Attached enemy gains formidable.
+  505044:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - its host: stat immuneToPlayerCards 1, while this card is in play
+    - its host: stat engagedWithAll (it stays in the staging area but is considered engaged with each player: it attacks each of them in turn in the combat phase, dealt a shadow card for each attack, and none engages it) 1, while this card is in play
+    - its host: stat cannotBeEngaged (no player engages it: not optionally, not by an engagement check, not by an effect) 1, while this card is in play
+    - its host: stat attackableByAny (any character may be declared as an attacker against it) 1, while this card is in play
+    - its host: stat cannotLeaveStaging (nothing moves it out of the staging area: not an engagement, a return, a discard or an effect) 1, while this card is in play
+    - its host: stat shadowsImmune (the shadow cards dealt to it are immune to player card effects, so no Response cancels their effects) 1, while this card is in play
+
+505044:B:2 (back): Each character attacking the attached enemy cannot gain more than 5 Attack from a single card effect.
+  505044:constant:4: Constant
+    - its host: stat attackGainCap5 1, while this card is in play
+
+505044:B:3 (back): Forced: After attached enemy attacks you, retreat X. X is the amount of excess damage dealt by its attack.
+  505044:forced:1: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about the host)
+    who acts: the acting player is the defending player (the player the attack is against)
+    - [json Retreat {"verb":"Retreat","amount":{"x":true}}]
+
+## 505045 Walls of Rammas
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+505045:A:1 (front): While Walls of Rammas is your active location, you must choose to optionally engage enemies you reveal through Siege of Middle-earth's Forced effect, if able. Response: When Walls of Rammas is explored, the Ring-lord player may exhaust The One Ring to ignore the Forced effect on The Ring Comes to Gondor for this location.
+  505045:constant:1: Constant
+    only if this card is the active location
+    - this card: stat mustEngageWave 1, while this card is in play
+  505045:response:1: Response on the event locationExplored (heard about this card)
+    - ringLord chooses one of:
+      * option "exhaust" (only if there is a ready objective (any player controls) named "The One Ring" to choose):
+        - choose ready objective (any player controls) named "The One Ring"
+        - exhaust the picked card
+        - [json UndoThreatTokens {"verb":"UndoThreatTokens","code":"505020","amount":{"stat":"threat","of":"self","printed":true}}]
+      * option "decline":
+
+## 505046 The Great Gate
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+505046:A:1 (front): While The Great Gate is your active location, enemies engaged with you get –1 Attack. While The Great Gate is in the victory display, players cannot travel to Level 0 locations.
+  505046:constant:1: Constant
+    only if this card is the active location
+    - each enemy (any player controls) engaged with you: stat attack -1, while this card is in play
+  505046:constant:2: Constant
+    only if this card is in the victory display
+    - the players cannot travel to locations with the trait Level 0 while this holds
+
+## 505047 Old Guesthouse
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+505047:A:1 (front): Travel: Raise your threat by 2. The Ring-lord player may exhaust The One Ring to have you search your deck for an ally with 0 Attack or 0 Defense, put it into play under your control, and shuffle your deck.
+  505047:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when no option can be taken
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - raise threat by 2 (the acting player)
+    - ringLord chooses one of:
+      * option "exhaust" (only if there is a ready objective (any player controls) named "The One Ring" to choose):
+        - choose ready objective (any player controls) named "The One Ring"
+        - exhaust the picked card
+        - choose card (you control) in the deck, of card type ally [also {"zeroAttackOrDefense":true}]
+        - the picked card is put into play from wherever it is out of play (hand, discard pile, deck): it is not played, so no cost is paid and no play restriction applies, and a unique card with a copy in play stays where it is; a hero goes among its controller's heroes, any other card into the play area, ready, under the acting player's control
+        - shuffle the acting player's deck
+      * option "decline":
+
+505047:A:2 (shadow): Shadow: Retreat 2.
+  505047:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - [json Retreat {"verb":"Retreat","amount":2}]
+
+## 505048 Contested Courtyard
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+505048:A:1 (front): While Contested Courtyard is your active location, it gains: "Forced: After an enemy engages you, retreat 1." Travel: Raise your threat by 2 and deal 1 damage to an enemy engaged with you. The Ring-lord player may exhaust The One Ring to deal 3 damage to that enemy instead.
+  505048:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it)
+    only if there is a location (you control) named "Contested Courtyard", that is the active location to choose
+    who acts: the acting player is the player the enemy engaged
+    - [json Retreat {"verb":"Retreat","amount":1}]
+  505048:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when no option can be taken
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - raise threat by 2 (the acting player)
+    - ringLord chooses one of:
+      * option "exhaust" (only if there is a ready objective (any player controls) named "The One Ring" to choose):
+        - choose ready objective (any player controls) named "The One Ring"
+        - exhaust the picked card
+        - choose enemy (any player controls) engaged with you
+        - deal 3 damage to the picked card
+      * option "decline":
+        - choose enemy (any player controls) engaged with you
+        - deal 1 damage to the picked card
+
+## 505049 Barracks
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+505049:A:1 (front): Travel: Raise your threat by 2. The Ring-lord player may exhaust The One Ring to have you search your deck for a non-unique Weapon or Armor attachment, attach it to an eligible character you control, and shuffle your deck.
+  505049:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when no option can be taken
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - raise threat by 2 (the acting player)
+    - ringLord chooses one of:
+      * option "exhaust" (only if there is a ready objective (any player controls) named "The One Ring" to choose):
+        - choose ready objective (any player controls) named "The One Ring"
+        - exhaust the picked card
+        - choose non-unique Weapon or Armor card (you control) in the deck, of card type attachment
+        - the picked card is put into play from wherever it is out of play (hand, discard pile, deck): it is not played, so no cost is paid and no play restriction applies, and a unique card with a copy in play stays where it is; a hero goes among its controller's heroes, any other card into the play area, ready, under the acting player's control; an attachment goes on character (you control) chosen by the acting player (it stays where it is when none can take it)
+        - shuffle the acting player's deck
+      * option "decline":
+
+505049:A:2 (shadow): Shadow: Discard an attachment you control.
+  505049:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose attachment (you control)
+    - discard the picked card
+
+## 505050 Guard Tower
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+505050:A:1 (front): Guard Tower gets +X quest points. X is the Defense of the attached ally. Travel: Raise your threat by 2 and attach an ally from your hand to Guard Tower. Attached ally is considered to be out of play. When Guard Tower is explored, discard the attached ally.
+  505050:travel:1: Travel
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - raise threat by 2 (the acting player)
+    - choose card (you control) in hand, of card type ally
+    - [json AttachAllyUnder {"verb":"AttachAllyUnder"}]
+  505050:forced:1: Forced on the event locationExplored (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json DiscardAllyUnder {"verb":"DiscardAllyUnder"}]
+
+## 505051 City Stable
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+505051:A:1 (front): Travel: Raise your threat by 2. The Ring-lord player may exhaust The One Ring to have you search your deck for a Mount attachment, attach it to an eligible character you control, and shuffle your deck.
+  505051:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when no option can be taken
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - raise threat by 2 (the acting player)
+    - ringLord chooses one of:
+      * option "exhaust" (only if there is a ready objective (any player controls) named "The One Ring" to choose):
+        - choose ready objective (any player controls) named "The One Ring"
+        - exhaust the picked card
+        - choose Mount card (you control) in the deck, of card type attachment
+        - the picked card is put into play from wherever it is out of play (hand, discard pile, deck): it is not played, so no cost is paid and no play restriction applies, and a unique card with a copy in play stays where it is; a hero goes among its controller's heroes, any other card into the play area, ready, under the acting player's control; an attachment goes on character (you control) chosen by the acting player (it stays where it is when none can take it)
+        - shuffle the acting player's deck
+      * option "decline":
+
+505051:A:2 (shadow): Shadow: Either discard a Mount attachment you control, or attacking enemy gets +2 Attack.
+  505051:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "discard" (only if there is a Mount attachment (you control) to choose):
+        - choose Mount attachment (you control)
+        - discard the picked card
+      * option "attack":
+        - the attacking enemy: stat attack 2, until the end of the attack
+
+## 505052 Tower of Ecthelion
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+505052:A:1 (front): If the round number is 5 or 6, the next player with an opportunity to travel must travel here, if able. Forced: After Tower of Ecthelion is explored, the player who traveled to this location discards a hero they control. If Tower of Ecthelion was in the staging area when it was explored, the first player discards a hero. If there are any copies of Fall Back! in play, do not resolve them.
+  505052:constant:1: Constant
+    only if any of: (it is round 5 of the game) or (it is round 6 of the game)
+    - while no location is the active location and the players can travel to this location, they must travel to it: the travel step offers no way to decline it or to go elsewhere
+  505052:forced:1: Forced on the event activeExplored (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose hero (you control)
+    - discard the picked card
+  505052:forced:2: Forced on the event exploredInStaging (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for each player (at most 1 players), first player first:
+      - choose hero (you control)
+      - discard the picked card
+
+## 505053 Clouds Over Pelennor
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+505053:A:1: Doomed 2.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+505053:A:2 (front): When Revealed: The players as a group must discard X resources. X is the number of locations in the staging area. If no resources were discarded this way, Clouds Over Pelennor gains surge.
+  505053:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if any of: (the number of location (any player controls) in the staging area only is at most 0) or (the number of hero (any player controls) with resources on it is at most 0): this card gains surge (one more encounter card is revealed when it has been resolved)
+    - the players as a group discard the number of location (any player controls) in the staging area only resource(s) from their heroes' pools, or as many as they can: each player in turn decides for his own heroes, one resource at a time, and may stop unless the players after him cannot discard the rest (a discard, not a spend)
+
+505053:A:3 (shadow): Shadow: Attacking enemy gets +1 Attack (+3 Attack instead if you do not have an active location).
+  505053:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if there is a location (you control) that is the active location to choose: the attacking enemy: stat attack 1, until the end of the attack
+    - then, if not (there is a location (you control) that is the active location to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): the attacking enemy: stat attack 3, until the end of the attack
+
+## 505054 Fall Back!
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+505054:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+505054:A:2 (front): When Revealed: Add Fall Back! to the staging area. The next time a location is explored, discard Fall Back! and search the encounter deck and discard pile for a location with a higher Level X trait than the explored location and reveal it. Shuffle the encounter deck. Only 1 copy of Fall Back! can trigger per explored location.
+  505054:whenRevealed:1: When revealed
+    - this card: stat staysInStaging 1, while this card is in play
+  505054:forced:1: Forced on the event locationExplored
+    only if all of: (the card the event is about is a location (any player controls) not named "Tower of Ecthelion") and ([json condition {"kind":"mirror","is":"subjectUnmarked"}])
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if [json condition {"kind":"mirror","is":"subjectUnmarked"}]: discard this card
+    - then, if all of: (the card the event is about is a Level 0 location (any player controls)) and ([json condition {"kind":"mirror","is":"subjectUnmarked"}]) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player searches the encounter deck and discard pile for a Level 1 or Level 2 or Level 3 or Level 4 or Level 5 or Level 6 or Level 7 location, reveals it and adds it to the staging area
+    - then, if all of: (the card the event is about is a Level 1 location (any player controls)) and ([json condition {"kind":"mirror","is":"subjectUnmarked"}]) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player searches the encounter deck and discard pile for a Level 2 or Level 3 or Level 4 or Level 5 or Level 6 or Level 7 location, reveals it and adds it to the staging area
+    - then, if all of: (the card the event is about is a Level 2 location (any player controls)) and ([json condition {"kind":"mirror","is":"subjectUnmarked"}]) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player searches the encounter deck and discard pile for a Level 3 or Level 4 or Level 5 or Level 6 or Level 7 location, reveals it and adds it to the staging area
+    - then, if all of: (the card the event is about is a Level 3 location (any player controls)) and ([json condition {"kind":"mirror","is":"subjectUnmarked"}]) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player searches the encounter deck and discard pile for a Level 4 or Level 5 or Level 6 or Level 7 location, reveals it and adds it to the staging area
+    - then, if all of: (the card the event is about is a Level 4 location (any player controls)) and ([json condition {"kind":"mirror","is":"subjectUnmarked"}]) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player searches the encounter deck and discard pile for a Level 5 or Level 6 or Level 7 location, reveals it and adds it to the staging area
+    - then, if all of: (the card the event is about is a Level 5 location (any player controls)) and ([json condition {"kind":"mirror","is":"subjectUnmarked"}]) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player searches the encounter deck and discard pile for a Level 6 or Level 7 location, reveals it and adds it to the staging area
+    - then, if all of: (the card the event is about is a Level 6 location (any player controls)) and ([json condition {"kind":"mirror","is":"subjectUnmarked"}]) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player searches the encounter deck and discard pile for a Level 7 location, reveals it and adds it to the staging area
+    - then, if [json condition {"kind":"mirror","is":"subjectUnmarked"}] (checked when this step runs, after the steps above; not tied to whether they did anything): shuffle the encounter deck
+    - [json MarkSubject {"verb":"MarkSubject"}]
+
+## 505055 Man Every Wall!
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+505055:A:1: Doomed 2.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+505055:A:2 (front): When Revealed: Add Man Every Wall! to the staging area. At the end of the travel phase, discard Man Every Wall! and place 1 progress on each location in play. If at least one player does not have an active location, place 1 additional progress on each location in the staging area.
+  505055:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat staysInStaging 1, while this card is in play
+    - later, at the end of this phase:
+      - [json PlaceProgressOnLocations {"verb":"PlaceProgressOnLocations","amount":1,"stagingExtra":1}]
+      - discard this card
+
+505055:A:3 (shadow): Shadow: Either retreat 2 or attacking enemy makes an additional attack against you after this one.
+  505055:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "retreat":
+        - [json Retreat {"verb":"Retreat","amount":2}]
+      * option "attack":
+        - the attacking enemy makes an additional attack against the defending player once this attack has ended, dealt a new shadow card
+
+## 505056 Weak Spot
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+505056:A:1 (front): When Revealed: The last player retreats 5. That player may raise their threat by X and distribute X damage among characters they control to reduce that retreat value by X.
+  505056:whenRevealed:1: When revealed
+    - for each player (at most 1 players), last player first:
+      - the acting player chooses X, from 0 to 5
+      - raise threat by X (the acting player)
+      - the acting player assigns X damage among the character (you control), one at a time
+      - [json Retreat {"verb":"Retreat","amount":{"x":true,"times":-1,"plus":5}}]
+
+505056:A:2 (shadow): Shadow: Attacking enemy gets +3 Attack. You may retreat by X to reduce this value by X.
+  505056:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player chooses X, from 0 to 3
+    - [json Retreat {"verb":"Retreat","amount":{"x":true}}]
+    - the attacking enemy: stat attack X x -1 + 3 (read once, when this step resolves: it does not follow the stat afterwards), until the end of the attack
+
+## 505057 Sauron
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+505057:A:1 (front): X is 10 plus 6 Per Player. Ring attachments cannot exhaust. Characters with 0 or 1 printed Willpower gain deserter (they lose their Traits).
+  505057:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat hitPoints the number of players x 6 + 10, while this card is in play
+    - each Ring attachment (any player controls): stat cannotExhaust 1, while this card is in play
+    - each objective (any player controls) named "The One Ring": stat cannotExhaust 1, while this card is in play
+    - each character (any player controls) [also {"printedMaxWillpower":1}]: stat blanksTraits 1, while this card is in play
+
+505057:A:2 (front): When Revealed: Trigger Give Me the Ring on The Dark Lord Beckons.
+  505057:whenRevealed:1: When revealed
+    - [json TriggerGiveMeTheRing {"verb":"TriggerGiveMeTheRing"}]
+
+505057:A:3 (front): When Sauron is destroyed, the players win the game.
+  505057:forced:1: Forced after an enemy is destroyed (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players win the game
+
+## 505058 One Ring to Rule Them All
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+505058:A:1 (front): If the effect below is canceled, the player who revealed this card raises their threat by 10.
+  505058:forced:1: Forced after a card is revealed (heard about this card) [also {"onlyCanceled":true}]
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - raise threat by 10 (the acting player)
+
+505058:A:2 (front): When Revealed: The player who revealed this card chooses the deserter character they control with the highest Attack (any character they control instead if they control no deserter characters). That character gains turncoat until the end of the game and makes an immediate attack.
+  505058:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if there is a character (you control) with the highest Attack of those, as the table shows it (ties: the chooser decides) [also {"deserter":true}] to choose: choose character (you control) with the highest Attack of those, as the table shows it (ties: the chooser decides) [also {"deserter":true}]
+    - then, if not (there is a character (you control) with the highest Attack of those, as the table shows it (ties: the chooser decides) [also {"deserter":true}] to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): choose character (you control)
+    - [json TurnCharacter {"verb":"TurnCharacter","target":"picked"}]
+    - the picked card (an enemy engaged with the actor) makes an immediate attack against the actor, dealt a shadow card of its own
+
+## 505059 The Lord of the Rings
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+505059:A:1 (front): If the effect below is canceled, the player who revealed this card raises their threat by 10.
+  505059:forced:1: Forced after a card is revealed (heard about this card) [also {"onlyCanceled":true}]
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - raise threat by 10 (the acting player)
+
+505059:A:2 (front): When Revealed: Sauron makes an immediate attack against the player who revealed this card. Deserter characters cannot be declared as defenders for this attack.
+  505059:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each character (you control) [also {"deserter":true}] (only the cards that match now: one that arrives later does not get it): stat cannotDefend 1, until the end of the attack
+    - choose enemy (any player controls) or in the staging area, named "Sauron"
+    - the picked card (an enemy engaged with the actor) makes an immediate attack against the actor, dealt a shadow card of its own
+
+## 505060 The Second Darkness
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+505060:A:1 (front): If the effect below is canceled, the player who revealed this card raises their threat by 10.
+  505060:forced:1: Forced after a card is revealed (heard about this card) [also {"onlyCanceled":true}]
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - raise threat by 10 (the acting player)
+
+505060:A:2 (front): When Revealed: The player who revealed this card deals 1 damage to each character they control, then they retreat 1 for each deserter character damaged in this way.
+  505060:whenRevealed:1: When revealed
+    - [json DamageDeserters {"verb":"DamageDeserters","amount":1}]
+
+## 505061 Tribute to the Dark Lord
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+505061:A:1 (front): If the effect below is canceled, the player who revealed this card raises their threat by 10.
+  505061:forced:1: Forced after a card is revealed (heard about this card) [also {"onlyCanceled":true}]
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - raise threat by 10 (the acting player)
+
+505061:A:2 (front): When Revealed: The player who revealed this card chooses the most common printed Trait among characters they control. That player discards half (rounded up) of the characters they control with the chosen printed Trait. Deserter characters must be discarded first.
+  505061:whenRevealed:1: When revealed
+    - [json DiscardCommonTrait {"verb":"DiscardCommonTrait"}]
+
+## 506063 Tookish Defenders
+
+506063:A:1 (front): Tookish Defenders gets +2 Attack and +2 Defense while you are engaged with an enemy with an engagement cost higher than your threat.
+  506063:constant:1: Constant
+    only if there is a enemy (any player controls) engaged with you, with an engagement cost higher than the chooser's threat to choose
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat attack 2, while this card is in play
+    - this card: stat defense 2, while this card is in play
+
+506063:A:2 (front): Response: After you exhaust Tookish Defenders, remove 1 progress from your active location.
+  506063:response:1: Response on the event exhausted (heard about this card)
+    only if all of: (there is a location (you control) with progress on it, that is the active location to choose) and ([json condition {"kind":"mirror","is":"byYou"}])
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose location (you control) with progress on it, that is the active location
+    - remove 1 progress from the picked card
+
+## 506064 Fireworks
+
+506064:A:1 (front): Attach to a hero.
+  506064:constant:1: Constant
+    - this attachment may be attached to a hero
+
+506064:A:2 (front): Action: Add Fireworks to the victory display to choose a player. Discard all shadow cards dealt to all enemies engaged with that player.
+  506064:action:1: Action (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
+    only if there is a enemy (any player controls) with a shadow card to choose
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose player (any player controls) with a shadow card
+    - for each enemy (any player controls) engaged with the player picked last:
+      - discard each shadow card dealt to the picked card
+
+## 506065 Supplies from Bree
+
+506065:A:1 (front): Attach to your play area.
+  506065:constant:1: Constant
+    - [json PlayInto {"verb":"PlayInto","into":"playArea"}]
+
+506065:A:2 (front): Response: When Supplies from Bree enters play, place 5 resource tokens on it.
+  506065:response:1: Response after a card enters play (heard about this card)
+    - place 5 resource tokens on this card
+
+506065:A:3 (front): Action: Remove 1 resource token from Supplies from Bree to heal 1 damage from a character. If there are no resource tokens on Supplies from Bree, add it to the victory display.
+  506065:action:1: Action (cost: pay 1 resource(s) from this card's pool)
+    only if there is a damaged character (any player controls) to choose
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose damaged character (any player controls)
+    - heal 1 damage from the picked card
+    - then, if resources of this card is less than 1 (checked when this step runs, after the steps above; not tied to whether they did anything): this card is added to the victory display
+
+## 506066 Paladin Took II
+
+506066:A:1 (front): Each enemy in play gets +5 engagement cost.
+  506066:constant:1: Constant
+    - each enemy (any player controls) or in the staging area: stat engagementCost 5, while this card is in play
+
+506066:A:2 (front): Response: When you engage a non-unique enemy with an engagement cost higher than your threat, exhaust Paladin Took II. Then, that enemy cannot attack you this round.
+  506066:response:1: Response after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (event happened to the controller; cost: exhaust this card)
+    only if the card the event is about is a non-unique enemy (any player controls) with an engagement cost higher than the chooser's threat
+    - the card the event is about: stat cannotAttack 1, until the end of the round
+
+## 506067 Organized Defense
+
+506067:A:1 (front): Attach to a hero. Limit 1 per player.
+  506067:constant:1: Constant
+    - this attachment may be attached to a hero [also {"limitPerPlayer":true}]
+
+506067:A:2 (front): Response: Add Organized Defense to the victory display to cancel X progress just placed on the main quest. X is the number of boons you have earned.
+  506067:response:1: Response on the event progressPlacedOnMain (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
+    - remove [json amount {"mirrorBoons":"cappedByX"}] progress from the current quest (a side quest when one is the current quest, else the main quest card) (all of it when it holds less)
+
+## 506068 Easy Mode
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+506068:A:1 (front): Setup: To play easy mode, attach this card to Siege of Middle-earth.
+  506068:setup:1: Setup
+    - this card attaches faceup to the card in play titled Siege of Middle-earth (staging area or engaged), though that card prints "Cannot have attachments": the card's own order wins (nothing with no such host or card)
+
+506068:A:2 (front): You are playing easy mode. Ignore the Forced effect on Siege of Middle-earth during even-numbered rounds.
+  506068:constant:1: Constant
+    - the table: stat easyMode 1, while this card is in play
+
+## 506069 The Ring Stays in the Shire
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+506069:A:1 (front): Setup: Choose a starting hero (a Hobbit hero, if able) and attach The One Ring to it, Tempting side faceup. Use The Mirror of Galadriel - Shire encounter set to build the encounter deck. Flip this card over and add it to the staging area.
+  506069:setup:1: Setup
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if there is a Hobbit hero (any player controls) to choose: choose Hobbit hero (any player controls)
+    - then, if not (there is a Hobbit hero (any player controls) to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): choose hero (any player controls)
+    - the objective in play with code 505044 leaves the hero, the enemy or the staging area it is on and attaches to the picked card, an enemy in play that may have attachments; it stays a claimed objective that no player controls, so it returns to the staging area when it is detached; with no such enemy nothing happens
+    - [json TriggerRingAttached {"verb":"TriggerRingAttached"}]
+    - every set-aside card of the encounter set "The Mirror of Galadriel - Shire" joins the encounter deck (the deck is shuffled by the step after)
+    - shuffle the encounter deck
+    - [json FlipIntoStaging {"verb":"FlipIntoStaging"}]
+
+506069:B:1 (back): Forced: After your active location is explored, place 2 Threat tokens here and retreat 2. The Ring-lord player may exhaust The One Ring to cancel the retreat 2.
+  506069:forced:1: Forced on the event activeExplored (heard about location (any player controls))
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json PlaceAttributeToken {"verb":"PlaceAttributeToken","stat":"threat","amount":2}]
+    - ringLord chooses one of:
+      * option "cancel" (only if there is a ready objective (any player controls) named "The One Ring" to choose):
+        - choose ready objective (any player controls) named "The One Ring"
+        - exhaust the picked card
+      * option "retreat":
+        - [json Retreat {"verb":"Retreat","amount":2}]
+
+## 506070 Barrow Wights
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+506070:A:1 (front): Setup: Search your collection for 2x Barrow-wight, 3x Dark-wight, and 3x Cold-wight (from Fog on the Barrow-downs). Shuffle them together to create the Wave 1 deck. Set this card aside, then flip it over.
+  506070:setup:1: Setup
+    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave1","codes":["148011","148011","148013","148013","148013","148012","148012","148012"]}]
+
+506070:B:1 (back): X is 6 plus 2 Per Player.
+  506070:constant:1: Constant
+    - this card: stat hitPoints the number of players x 2 + 6, while this card is in play
+
+506070:B:2 (back): Forced: After a Wight enemy attacks and does not destroy a character, either the defending player retreats 2 or that enemy cannot take damage until the end of the round.
+  506070:forced:1: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about Wight enemy (any player controls))
+    only if not (the attack that just ended destroyed at least one character (read when the attack ends, as the event the effect answers))
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "retreat":
+        - [json Retreat {"verb":"Retreat","amount":2}]
+      * option "protect":
+        - the card the event is about: stat cannotTakeDamage 1, until the end of the round
+
+## 506071 Bree Lowlifes
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+506071:A:1 (front): Setup: Search your collection for 3x Lawless Ruffian, 2x Greenway Footpad, and 3x Chetwood Outlaw (from Murder at the Prancing Pony). Shuffle them together to create the Wave 2 deck. Set aside the 5 Suspect enemies from the same set. Set this card aside, then flip it over.
+  506071:setup:1: Setup
+    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave2","codes":["50723","50723","50723","50724","50724","50725","50725","50725"],"aside":["50709","50710","50711","50712","50713"]}]
+
+506071:B:1 (back): When Revealed: Add 1 random set-aside Suspect to the staging area. It loses "Cannot have attachments" while The Boss is in play. Attach The Boss to it. Counts as a Title attachment with the text: "Attached enemy gains the Wave 2 and Commander traits, and gets +3 Per Player hit points. Forced: After a player raises their threat from a card effect, they retreat 2. Forced: When attached enemy is destroyed, remove The Boss from the game."
+  506071:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - one set-aside card with the trait Suspect joins the staging area (it is not revealed) [also {"random":true}]
+    - choose Suspect enemy (any player controls) or in the staging area
+    - the picked card: stat cannotHaveAttachments -1, while this card is in play
+    - this card attaches to the picked card (any number of copies may be attached to one card)
+  506071:constant:1: Constant
+    - this card counts as a Title attachment while it is attached
+  506071:constant:2: Constant
+    only if its host is a enemy (any player controls) or in the staging area
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - (constant on an attachment) the attached card gains the trait Wave 2
+    - (constant on an attachment) the attached card gains the trait Commander
+    - its host: stat hitPoints the number of players x 3, while this card is in play
+  506071:forced:1: Forced on the event threatRaisedByEffect
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json Retreat {"verb":"Retreat","amount":2}]
+  506071:forced:2: Forced after an enemy is destroyed (heard about the host)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card is removed from the game
+
+## 506072 Take It Gandalf!
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+506072:A:1 (front): Setup: Resolve after the Setup effect of the Scenario objective. Unattach The One Ring and attach it, Tempting side faceup, to Gandalf from The Mirror of Galadriel - Gandalf encounter set, objective-hero side faceup, and put him into play. Shuffle the remaining cards of that encounter set together to create the Villain deck. Flip this card over and add it to the staging area.
+  506072:setup:1: Setup
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the set-aside card titled "Gandalf" is put into play under the first player
+    - choose hero (any player controls) named "Gandalf"
+    - the objective in play with code 505044 leaves the hero, the enemy or the staging area it is on and attaches to the picked card, an enemy in play that may have attachments; it stays a claimed objective that no player controls, so it returns to the staging area when it is detached; with no such enemy nothing happens
+    - [json TriggerRingAttached {"verb":"TriggerRingAttached"}]
+    - [json BuildVillainDeck {"verb":"BuildVillainDeck","set":"The Mirror of Galadriel - Gandalf","except":"506087"}]
+    - [json FlipIntoStaging {"verb":"FlipIntoStaging"}]
+
+506072:B:1 (back): Forced: When stage 4A instructs you to reveal the set-aside Villain card, instead flip The One Ring over, remove all tokens from Gandalf, flip him over, and add him to the staging area. Each player chooses 1 character for every 5 characters they control (rounded up). Those characters gain turncoat.
+  506072:forced:1: Forced on the event gandalfFlip
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json FlipGandalf {"verb":"FlipGandalf"}]
+    - for each player, first player first:
+      - [json TurnEveryFifth {"verb":"TurnEveryFifth"}]
+
+## 506073 Oatbarton Gate
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+506073:A:1 (front): Travel: Return an enemy engaged with you to the staging area. Until the end of the round, that enemy does not make engagement checks, but will attack you from the staging area during the combat phase as if it was engaged with you.
+  506073:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when no enemy matches the choose step (read by the angmar family)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) engaged with you
+    - return the picked card to the staging area
+    - [json KeepEngagedWith {"verb":"KeepEngagedWith"}]
+
+506073:A:2 (shadow): Shadow: Place 1 Threat token on The Ring Stays in the Shire (place 3 tokens instead if you do not have an active location).
+  506073:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose objective (any player controls) named "The Ring Stays in the Shire"
+    - [json PlaceAttributeToken {"verb":"PlaceAttributeToken","stat":"threat","target":"picked","amount":1,"when":{"kind":"canPick","pick":{"type":"location","control":"you","active":true}}}]
+    - [json PlaceAttributeToken {"verb":"PlaceAttributeToken","stat":"threat","target":"picked","amount":3,"when":{"kind":"not","condition":{"kind":"canPick","pick":{"type":"location","control":"you","active":true}}}}]
+
+## 506074 The Hill
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+506074:A:1 (front): If the round number is 5 or 6, the next player with an opportunity to travel must travel here, if able.
+  506074:constant:1: Constant
+    only if any of: (it is round 5 of the game) or (it is round 6 of the game)
+    - while no location is the active location and the players can travel to this location, they must travel to it: the travel step offers no way to decline it or to go elsewhere
+
+506074:A:2 (front): Travel: Shuffle the encounter discard pile into the encounter deck and discard the top X cards. X is the number of Threat tokens on The Ring Stays in the Shire. Each player chooses a different treachery discarded in this way and reveals it.
+  506074:travel:1: Travel
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - shuffle the encounter discard pile into the encounter deck
+    - choose objective (any player controls) named "The Ring Stays in the Shire"
+    - discard threat of the picked card card(s) from the top of the encounter deck
+    - for each player, first player first:
+      - choose treachery in the encounter discard pile, other than the cards this effect already picked [also {"discardedHere":true}]
+      - the picked card is revealed by the acting player as an encounter card, wherever it lies: Surge and Doomed, When Revealed effects and the Responses to a reveal resolve, and it ends where its type puts it (nothing with no card picked)
+
+## 506075 Green Hill Country
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+506075:A:1 (front): Travel: Retreat 5. You may exhaust any number of characters to reduce this retreat value by their combined Defense.
+  506075:travel:1: Travel
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each ready character (you control) (up to any number chosen):
+      - exhaust the picked card
+      - the effect's X grows by defense of the picked card
+    - [json Retreat {"verb":"Retreat","amount":{"x":true,"times":-1,"plus":5}}]
+
+506075:A:2 (shadow): Shadow: Either the Ring-lord player exhausts The One Ring, or the attacking enemy gets +3 Attack.
+  506075:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - ringLord chooses one of:
+      * option "exhaust" (only if there is a ready objective (any player controls) named "The One Ring" to choose):
+        - choose ready objective (any player controls) named "The One Ring"
+        - exhaust the picked card
+      * option "attack":
+        - the attacking enemy: stat attack 3, until the end of the attack
+
+## 506076 The High Hay
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+506076:A:1 (front): Travel: Deal 1 shadow card to an enemy engaged with you.
+  506076:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when no enemy matches the choose step (read by the angmar family)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) engaged with you
+    - the picked card is dealt a shadow card
+
+506076:A:2 (shadow): Shadow: Retreat 2 (retreat 4 instead if you do not have an active location).
+  506076:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json Retreat {"verb":"Retreat","amount":2,"when":{"kind":"canPick","pick":{"type":"location","control":"you","active":true}}}]
+    - [json Retreat {"verb":"Retreat","amount":4,"when":{"kind":"not","condition":{"kind":"canPick","pick":{"type":"location","control":"you","active":true}}}}]
+
+## 506077 North Farthing
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+506077:A:1 (front): Forced: After North Farthing becomes your active location, either exhaust a Ranger character you control, or search the encounter deck and discard pile for a copy of Wraiths from the North and reveal it. Shuffle the encounter deck if searched.
+  506077:forced:1: Forced after this location becomes the active location (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player chooses one of:
+      * option "exhaust" (only if there is a Ranger character (you control) to choose):
+        - choose Ranger character (you control)
+        - exhaust the picked card
+      * option "search":
+        - the acting player searches the encounter deck and discard pile for the card titled "Wraiths from the North", a a card, reveals it and adds it to the staging area
+        - shuffle the encounter deck
+
+506077:A:2 (shadow): Shadow: Either deal 1 damage to the defending character or retreat 2 (if you do not have an active location, do both instead).
+  506077:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player chooses one of:
+      * option "damage" (only if there is a location (you control) that is the active location to choose):
+        - deal 1 damage to the defender
+      * option "retreat" (only if there is a location (you control) that is the active location to choose):
+        - [json Retreat {"verb":"Retreat","amount":2}]
+    - then, if not (there is a location (you control) that is the active location to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): deal 1 damage to the defender
+    - [json Retreat {"verb":"Retreat","amount":2,"when":{"kind":"not","condition":{"kind":"canPick","pick":{"type":"location","control":"you","active":true}}}}]
+
+## 506078 East Farthing
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+506078:A:1 (front): Travel: Discard 2 random cards from your hand. You may search your deck or collection for an ally named Farmer Maggot or a Creature ally with a printed cost of 2 or less and put it into play under your control. Shuffle your deck if searched.
+  506078:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when no option can be taken
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player discards 2 random card(s) from hand
+    - the acting player chooses one of:
+      * option "search":
+        - [json SearchForAlly {"verb":"SearchForAlly","matches":[{"name":"Farmer Maggot"},{"trait":"Creature","maxCost":2}],"deck":true,"collection":true}]
+      * option "decline":
+
+506078:A:2 (shadow): Shadow: Either deal 1 damage to the defending character or retreat 2 (if you do not have an active location, do both instead).
+  506078:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player chooses one of:
+      * option "damage" (only if there is a location (you control) that is the active location to choose):
+        - deal 1 damage to the defender
+      * option "retreat" (only if there is a location (you control) that is the active location to choose):
+        - [json Retreat {"verb":"Retreat","amount":2}]
+    - then, if not (there is a location (you control) that is the active location to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): deal 1 damage to the defender
+    - [json Retreat {"verb":"Retreat","amount":2,"when":{"kind":"not","condition":{"kind":"canPick","pick":{"type":"location","control":"you","active":true}}}}]
+
+## 506079 South Farthing
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+506079:A:1 (front): Travel: Exhaust all ready attachments you control. If you exhausted at least 3 attachments, you may search your deck for an Item attachment and add it to your hand. If it has the Pipe trait, put it into play instead. Shuffle your deck if searched.
+  506079:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when no option can be taken
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the effect's X grows by the number of ready attachment (you control)
+    - exhaust each ready attachment (you control)
+    - the acting player chooses one of:
+      * option "search" (only if X is at least 3 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed)):
+        - choose Item card (you control) in the deck, of card type attachment
+        - then, if not (the picked card is a Pipe card (you control)) (checked when this step runs, after the steps above; not tied to whether they did anything): move the picked card to hand
+        - then, if the picked card is a Pipe card (you control) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card is put into play from wherever it is out of play (hand, discard pile, deck): it is not played, so no cost is paid and no play restriction applies, and a unique card with a copy in play stays where it is; a hero goes among its controller's heroes, any other card into the play area, ready, under the acting player's control
+        - shuffle the acting player's deck
+      * option "decline" (only if X is at least 3 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed)):
+
+506079:A:2 (shadow): Shadow: Either deal 1 damage to the defending character or retreat 2 (if you do not have an active location, do both instead).
+  506079:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player chooses one of:
+      * option "damage" (only if there is a location (you control) that is the active location to choose):
+        - deal 1 damage to the defender
+      * option "retreat" (only if there is a location (you control) that is the active location to choose):
+        - [json Retreat {"verb":"Retreat","amount":2}]
+    - then, if not (there is a location (you control) that is the active location to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): deal 1 damage to the defender
+    - [json Retreat {"verb":"Retreat","amount":2,"when":{"kind":"not","condition":{"kind":"canPick","pick":{"type":"location","control":"you","active":true}}}}]
+
+## 506080 West Farthing
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+506080:A:1 (front): Travel: Raise your threat by 5. You may search your deck, collection, or unearned The Mirror of Galadriel boons for a unique Hobbit ally and put it into play under your control (you do not earn the boon). Shuffle your deck if searched.
+  506080:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when no option can be taken
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - raise threat by 5 (the acting player)
+    - the acting player chooses one of:
+      * option "search":
+        - [json SearchForAlly {"verb":"SearchForAlly","matches":[{"trait":"Hobbit","unique":true}],"deck":true,"collection":true,"boons":true}]
+      * option "decline":
+
+506080:A:2 (shadow): Shadow: Either deal 1 damage to the defending character or retreat 2 (if you do not have an active location, do both instead).
+  506080:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player chooses one of:
+      * option "damage" (only if there is a location (you control) that is the active location to choose):
+        - deal 1 damage to the defender
+      * option "retreat" (only if there is a location (you control) that is the active location to choose):
+        - [json Retreat {"verb":"Retreat","amount":2}]
+    - then, if not (there is a location (you control) that is the active location to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): deal 1 damage to the defender
+    - [json Retreat {"verb":"Retreat","amount":2,"when":{"kind":"not","condition":{"kind":"canPick","pick":{"type":"location","control":"you","active":true}}}}]
+
+## 506081 Distrust of the Big Folk
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+506081:A:1 (front): When Revealed: Exhaust the ready character with the highest Defense. If there are 3 or more players, repeat the previous effect. Until the end of the combat phase, characters exhausted in this way cannot ready.
+  506081:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if there is a ready character (any player controls) [also {"highestDefense":true}] to choose: choose ready character (any player controls) [also {"highestDefense":true}]
+    - then, if the picked card is a character (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): exhaust the picked card
+    - then, if the picked card is a character (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card: stat cannotReady 1, until the combat phase ends, that is until the refresh phase begins
+    - then, if all of: (the number of player (any player controls) is at least 3) and (there is a ready character (any player controls) [also {"highestDefense":true}] to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): choose ready character (any player controls) [also {"highestDefense":true}]
+    - then, if all of: (the number of player (any player controls) is at least 3) and (the picked card is a character (any player controls)) (checked when this step runs, after the steps above; not tied to whether they did anything): exhaust the picked card
+    - then, if all of: (the number of player (any player controls) is at least 3) and (the picked card is a character (any player controls)) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card: stat cannotReady 1, until the combat phase ends, that is until the refresh phase begins
+
+506081:A:2 (shadow): Shadow: The defending character is no longer defending this attack. You may exhaust a different character to declare it as the defender.
+  506081:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the defending character leaves the attack in progress, still exhausted, and cannot be declared as its defender again; the defending player may declare another defender, or none (the attack is then undefended)
+
+## 506082 Shoddy Defenses
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+506082:A:1 (front): When Revealed: The player that controls the most attachments chooses: for each attachment they control, either discard it or retreat 1. If they controlled 3 or fewer attachments before resolving this effect, Shoddy Defenses gains surge.
+  506082:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if [json condition {"kind":"mirror","is":"fewAttachments"}]: this card gains surge (one more encounter card is revealed when it has been resolved)
+    - [json DiscardOrRetreat {"verb":"DiscardOrRetreat","of":"mostAttachments","amount":1}]
+
+506082:A:2 (shadow): Shadow: For each attachment on the defending character, either discard it or retreat 2.
+  506082:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - [json DiscardOrRetreat {"verb":"DiscardOrRetreat","of":"defender","amount":2}]
+
+## 506083 Wraiths from the North
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+506083:A:1 (front): When Revealed: Each player with a Northwest, North, or Northeast active location places the top 2 cards of their deck facedown in their play area. They count as Undead enemies with 1 Threat, 1 Attack, 1 Defense, and 1 hit point. If no cards are placed this way, Wraiths from the North gains surge.
+  506083:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - if there is a Northwest or North or Northeast location (you control) that is the active location to choose: the acting player reanimates the top 2 card(s) of their deck: each is placed facedown in front of them as if it had just engaged them (their engaged Responses hear it) and acts as an Undead enemy (0 engagement cost, 2 Threat, 2 Attack, 2 Defense, 2 hit points, no text) until it leaves play for its owner's discard pile; each is the picked card afterward [also {"weak":true}]
+      - then, if the picked card is a enemy (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): this card: stat treacheryNote 1, until the end of the phase
+    - then, if this card does not hold the flag treacheryNote (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
+
+506083:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack.
+  506083:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack 1, until the end of the attack
+
+## 506084 Wolves from the East
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+506084:A:1 (front): When Revealed: Each player with a Northeast, East, or Southeast active location must resolve the following effect 3 times: Either deal a shadow card to an enemy with no shadow cards, or deal 1 damage to a hero you control.
+  506084:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "shadow" (only if all of: (there is a Northeast or East or Southeast location (you control) that is the active location to choose) and (there is a enemy (any player controls) or in the staging area [also {"hasShadow":false}] to choose)):
+          - choose enemy (any player controls) or in the staging area [also {"hasShadow":false}]
+          - the picked card is dealt a shadow card
+        * option "damage" (only if there is a Northeast or East or Southeast location (you control) that is the active location to choose):
+          - choose hero (you control)
+          - deal 1 damage to the picked card
+      - the acting player chooses one of:
+        * option "shadow" (only if all of: (there is a Northeast or East or Southeast location (you control) that is the active location to choose) and (there is a enemy (any player controls) or in the staging area [also {"hasShadow":false}] to choose)):
+          - choose enemy (any player controls) or in the staging area [also {"hasShadow":false}]
+          - the picked card is dealt a shadow card
+        * option "damage" (only if there is a Northeast or East or Southeast location (you control) that is the active location to choose):
+          - choose hero (you control)
+          - deal 1 damage to the picked card
+      - the acting player chooses one of:
+        * option "shadow" (only if all of: (there is a Northeast or East or Southeast location (you control) that is the active location to choose) and (there is a enemy (any player controls) or in the staging area [also {"hasShadow":false}] to choose)):
+          - choose enemy (any player controls) or in the staging area [also {"hasShadow":false}]
+          - the picked card is dealt a shadow card
+        * option "damage" (only if there is a Northeast or East or Southeast location (you control) that is the active location to choose):
+          - choose hero (you control)
+          - deal 1 damage to the picked card
+
+506084:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack.
+  506084:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack 1, until the end of the attack
+
+## 506085 Dunlendings from the South
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+506085:A:1 (front): When Revealed: Each player with a Southwest, South, or Southeast active location draws 1 card, then raises their threat by the number of cards in their hand. If no player raised their threat by 3 or more this way, Dunlendings from the South gains surge.
+  506085:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - if there is a Southwest or South or Southeast location (you control) that is the active location to choose: the acting player draws 1 card(s)
+      - then, if all of: (there is a Southwest or South or Southeast location (you control) that is the active location to choose) and (a Draw this effect ran drew at least 1 card (what follows "then" resolves only when it did)) (checked when this step runs, after the steps above; not tied to whether they did anything): raise threat by the cards in your hand (the acting player)
+      - then, if all of: (there is a Southwest or South or Southeast location (you control) that is the active location to choose) and (a Draw this effect ran drew at least 1 card (what follows "then" resolves only when it did)) and ([json condition {"kind":"mirror","is":"handAtLeastThree"}]) (checked when this step runs, after the steps above; not tied to whether they did anything): this card: stat treacheryNote 1, until the end of the phase
+    - then, if this card does not hold the flag treacheryNote (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
+
+506085:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack.
+  506085:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack 1, until the end of the attack
+
+## 506086 Corsairs from the West
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+506086:A:1 (front): When Revealed: Each player with a Northwest, West, or Southwest active location moves 1 resource token from each hero they control to an enemy in play. Until the end of the round, enemies get +1 Attack for each resource token on them. If no resources were moved this way, Corsairs from the West gains surge.
+  506086:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - if all of: (there is a Northwest or West or Southwest location (you control) that is the active location to choose) and (there is a enemy (any player controls) or in the staging area to choose): for each hero (you control) with resources on it:
+        - choose enemy (any player controls) or in the staging area
+        - move 1 resource tokens from the card picked before the last to the last card picked
+        - this card: stat treacheryNote 1, until the end of the phase
+    - every enemy in play, staged or engaged, now and entering later while the effect lasts: stat attack 1 for each resource on the holder, until the end of the round
+    - then, if this card does not hold the flag treacheryNote (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
+
+506086:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack.
+  506086:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack 1, until the end of the attack
+
+## 506087 Gandalf
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+506087:A:1 (front): The first player gains control of Gandalf. He is considered to have the printed Leadership, Lore, Spirit, and Tactics icons.
+  506087:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat leadershipIcon (the card counts as having the printed Leadership icon) 1, while this card is in play
+    - this card: stat loreIcon (the card counts as having the printed Lore icon) 1, while this card is in play
+    - this card: stat spiritIcon (the card counts as having the printed Spirit icon) 1, while this card is in play
+    - this card: stat tacticsIcon (the card counts as having the printed Tactics icon) 1, while this card is in play
+
+506087:A:2 (front): Action: Exhaust The One Ring to (choose 1): Reduce your threat by 1, deal 1 damage to an enemy in play, or draw 1 card.
+  506087:action:1: Action
+    only if all of: (there is a ready objective (any player controls) named "The One Ring" to choose) and (there is a hero (you control) that is this card itself to choose)
+    who acts: any player may trigger it; the acting player is the one who does
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose ready objective (any player controls) named "The One Ring"
+    - exhaust the picked card
+    - the acting player chooses one of:
+      * option "threat":
+        - lower threat by 1 (the acting player)
+      * option "damage" (only if there is a enemy (any player controls) or in the staging area to choose):
+        - choose enemy (any player controls) or in the staging area
+        - deal 1 damage to the picked card
+      * option "draw":
+        - the acting player draws 1 card(s)
+
+506087:B:1 (back): X is 8 plus 4 Per Player.
+  506087:constant:2: Constant
+    - this card: stat hitPoints the number of players x 4 + 8, while this card is in play
+
+506087:B:2 (back): Each player plays with the top card of their deck faceup. They must play or discard this card in some cases (see rules). Allies played this way gain turncoat.
+  506087:constant:4: Constant
+    - [json DeckTopsPlay {"verb":"DeckTopsPlay"}]
+
+506087:B:3 (back): While there are any printed allies with turncoat in play, Gandalf gains indestructible.
+  506087:constant:3: Constant
+    only if the number of enemy (any player controls) or in the staging area [also {"turnedAlly":true}] is at least 1
+    - this card: stat indestructible 1, while this card is in play
+
+506087:B:4 (back): When Gandalf is destroyed, the players win the game.
+  506087:forced:1: Forced after an enemy is destroyed (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players win the game
+
+## 506088 Flame of Anor
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+506088:A:1 (front): Cannot be canceled.
+  506088:whenRevealed:1: When revealed (cannot be canceled while the number of hero (any player controls) is at least 0) (record also names 506088:A:2)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player discards the top card of their deck; its printed cost (0 with none or an X cost) is added to the effect's X
+    - choose enemy (any player controls) or in the staging area, named "Gandalf"
+    - the picked card: stat attack X (read once, when this step resolves: it does not follow the stat afterwards), until the end of the attack
+    - the picked card (an enemy engaged with the actor) makes an immediate attack against the actor, dealt a shadow card of its own
+
+506088:A:2 (front): When Revealed: The player that revealed this card discards the top card of their deck. Gandalf makes an immediate attack against that player and gets +X Attack for this attack. X is the printed cost of the discarded card.
+  506088:whenRevealed:1: When revealed (cannot be canceled while the number of hero (any player controls) is at least 0) (record also names 506088:A:1)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player discards the top card of their deck; its printed cost (0 with none or an X cost) is added to the effect's X
+    - choose enemy (any player controls) or in the staging area, named "Gandalf"
+    - the picked card: stat attack X (read once, when this step resolves: it does not follow the stat afterwards), until the end of the attack
+    - the picked card (an enemy engaged with the actor) makes an immediate attack against the actor, dealt a shadow card of its own
+
+## 506089 Narya, Under the One
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+506089:A:1 (front): Cannot be canceled.
+  506089:whenRevealed:1: When revealed (cannot be canceled while the number of hero (any player controls) is at least 0) (record also names 506089:A:2)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the actor must choose 2 of the enemy (any player controls) engaged with you (all of them when no more match; nothing is asked then); for each chosen one:
+      - the picked card: stat attack 3, until the end of the phase
+      - the picked card (an enemy engaged with the actor) makes an immediate attack against the actor, dealt a shadow card of its own
+    - then, if not (X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed)) (checked when this step runs, after the steps above; not tied to whether they did anything): the actor must choose 2 of the character (you control) (all of them when no more match; nothing is asked then); for each chosen one:
+      - [json TurnCharacter {"verb":"TurnCharacter","target":"picked"}]
+
+506089:A:2 (front): When Revealed: The player that revealed this card chooses 2 enemies engaged with them. Those enemies get +3 Attack until the end of the phase and they each make an immediate attack. If no attacks were made in this way, that player chooses 2 characters they control. They gain turncoat.
+  506089:whenRevealed:1: When revealed (cannot be canceled while the number of hero (any player controls) is at least 0) (record also names 506089:A:1)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the actor must choose 2 of the enemy (any player controls) engaged with you (all of them when no more match; nothing is asked then); for each chosen one:
+      - the picked card: stat attack 3, until the end of the phase
+      - the picked card (an enemy engaged with the actor) makes an immediate attack against the actor, dealt a shadow card of its own
+    - then, if not (X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed)) (checked when this step runs, after the steps above; not tied to whether they did anything): the actor must choose 2 of the character (you control) (all of them when no more match; nothing is asked then); for each chosen one:
+      - [json TurnCharacter {"verb":"TurnCharacter","target":"picked"}]
+
+## 506090 Sneak Attack
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+506090:A:1 (front): Cannot be canceled.
+  506090:whenRevealed:1: When revealed (cannot be canceled while the number of hero (any player controls) is at least 0) (record also names 506090:A:2)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose hero (you control)
+    - deal 4 damage to the picked card
+    - the acting player discards 3 random card(s) from hand
+    - raise threat by 5 (the acting player)
+
+506090:A:2 (front): When Revealed: The player that revealed this card must deal 4 damage to a hero they control, discard 3 random cards from their hand, and raise their threat by 5.
+  506090:whenRevealed:1: When revealed (cannot be canceled while the number of hero (any player controls) is at least 0) (record also names 506090:A:1)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose hero (you control)
+    - deal 4 damage to the picked card
+    - the acting player discards 3 random card(s) from hand
+    - raise threat by 5 (the acting player)
+
+## 506091 Word of Command
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+506091:A:1 (front): Cannot be canceled.
+  506091:whenRevealed:1: When revealed (cannot be canceled while the number of hero (any player controls) is at least 0) (record also names 506091:A:2)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player searches the encounter deck (not its discard pile) for a enemy, reveals it and adds it to the staging area [also {"highestAttack":true}]
+    - shuffle the encounter deck
+
+506091:A:2 (front): When Revealed: If you are playing alongside other groups, ask a player from another group to search the encounter deck for any card and reveal it. Otherwise, the player that revealed this card searches the encounter deck for the enemy with the highest Attack and reveals it. Shuffle the encounter deck.
+  506091:whenRevealed:1: When revealed (cannot be canceled while the number of hero (any player controls) is at least 0) (record also names 506091:A:1)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player searches the encounter deck (not its discard pile) for a enemy, reveals it and adds it to the staging area [also {"highestAttack":true}]
+    - shuffle the encounter deck
+
+(rendered pieces: 1133 by template, 168 as JSON)

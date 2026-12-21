@@ -101,8 +101,9 @@ export type StoredLoadout = {
   // `side`: the deck's side deck, one code per copy, where a contract finds its loot deck (src/catalog/loot.ts) and the setup finds the
   // cards with the Encounter keyword it sets aside (src/campaign/briefing.ts, loadoutOf). Absent for none,
   // and on a save written before side decks. `minimum`: the deck's least number of cards when the briefing dealt it under 50 (BriefingSeat).
+  // `mirrorLog`: the boons the seat's player has earned in The Mirror of Galadriel, one code for each copy, for each Villain objective code (the player keeps one log for each Villain, alep.the-mirror-of-galadriel-mirror-log); absent for none and on a save written before it.
   // `masterBurglar`: the hero the seat's player attached Master Burglar to at the Setup (503071:A:2, the player states the win it needs); absent for none and on a save written before it.
-  seats: { deckId: string | null; heroes: string[]; deck: string[]; side?: string[] | undefined; minimum?: number | undefined; masterBurglar?: string | undefined }[];
+  seats: { deckId: string | null; heroes: string[]; deck: string[]; side?: string[] | undefined; minimum?: number | undefined; masterBurglar?: string | undefined; mirrorLog?: Record<string, string[]> | undefined }[];
   ringBearer: string | null;
   choices: string[];
   acceptPenalty: boolean;
@@ -119,7 +120,7 @@ export type StoredLoadout = {
 export const dealtLoadoutSchema = z.strictObject({
   scenarioId: z.string(),
   difficulty: z.enum(DIFFICULTIES),
-  seats: z.array(z.strictObject({ deckId: z.string().nullable(), heroes: z.array(z.string()), deck: z.array(z.string()), side: z.array(z.string()).optional(), minimum: z.number().int().nonnegative().optional(), masterBurglar: z.string().optional() })),
+  seats: z.array(z.strictObject({ deckId: z.string().nullable(), heroes: z.array(z.string()), deck: z.array(z.string()), side: z.array(z.string()).optional(), minimum: z.number().int().nonnegative().optional(), masterBurglar: z.string().optional(), mirrorLog: z.record(z.string(), z.array(z.string())).optional() })),
   ringBearer: z.string().nullable(),
   startingResources: startingResourcesSchema.optional(),
 });

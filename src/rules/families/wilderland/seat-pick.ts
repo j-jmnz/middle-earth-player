@@ -34,6 +34,8 @@ export function seatPickMatches(state: ScenarioState, seat: number, spec: PickSp
   }
   // `tokenTarget`: a player who does not hold the first player token and has not been chosen by a Rowan before (305144:A:3).
   if (spec.tokenTarget === true && (state.firstPlayer === seat || heldAmount(state, `seat:${seat}`, "tokenChosen") > 0)) return false;
+  // `hasShadow` on a player pick: an enemy engaged with the player holds a shadow card (506064:A:2).
+  if (spec.type === "player" && spec.hasShadow === true && !(state.seats[seat]?.engaged ?? []).some((id) => state.cards[id]?.shadowId != null)) return false;
   if (!spec.engagedWithUnique) return true;
   return uniqueEnemiesEngaged(state, seat, ctx.cards).length > 0;
 }

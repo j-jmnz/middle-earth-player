@@ -8,6 +8,7 @@ import { when } from "../effect-schema-conditions.ts";
 import { verbFlags } from "../verb-flags.ts";
 import { REGION_FLAGS, REGION_TRIGGERS, REGION_VERBS } from "./alep-standalone/regions.ts";
 import { HOBBIT_FLAGS, HOBBIT_TRIGGERS, HOBBIT_VERBS } from "./alep-standalone/hobbit.ts";
+import { MIRROR_FLAGS, MIRROR_TRIGGERS, MIRROR_VERBS } from "./alep-standalone/mirror.ts";
 import { SIEGE_TRIGGERS, SIEGE_VERBS } from "./alep-standalone/siege.ts";
 
 const VERBS = [
@@ -40,6 +41,7 @@ const VERBS = [
   ...REGION_VERBS,
   ...SIEGE_VERBS,
   ...HOBBIT_VERBS,
+  ...MIRROR_VERBS,
 ] as const;
 
 const TRIGGERS = [
@@ -48,6 +50,7 @@ const TRIGGERS = [
   ...REGION_TRIGGERS,
   ...SIEGE_TRIGGERS,
   ...HOBBIT_TRIGGERS,
+  ...MIRROR_TRIGGERS,
 ] as const;
 
 const FLAGS = [
@@ -68,6 +71,7 @@ const FLAGS = [
   "removesHostWhenLeaves",
   ...REGION_FLAGS,
   ...HOBBIT_FLAGS,
+  ...MIRROR_FLAGS,
 ] as const;
 
 export const manifest = { name: "alep-standalone", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

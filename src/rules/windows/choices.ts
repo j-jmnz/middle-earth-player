@@ -3,6 +3,7 @@ import { firstPlayerFor } from "../families/breaking/areas.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
 import { holds } from "../interpret/conditions.ts";
 import { dealtOf } from "../interpret/amounts.ts";
+import { seatFor } from "../interpret/verbs.ts";
 import { markShort } from "../interpret/effect-verbs.ts";
 import { unpayableUnderLock } from "../families/costs/verbs.ts";
 import { guardianSeat } from "../families/guardian/seats.ts";
@@ -30,7 +31,7 @@ export function openBranch(state: ScenarioState, item: QueueItem, returned: numb
   const instruction = item.instruction;
   if (instruction.verb !== "Choose") return state;
   // `guardian`: the player guarding Gollum chooses (02134:A:1, 900904:A:1); the actor when nobody does.
-  const seat = instruction.who === "firstPlayer" ? firstPlayerFor(state, item.seat) : instruction.who === "guardian" ? (guardianSeat(state) ?? item.seat) : item.seat;
+  const seat = instruction.who === "firstPlayer" ? firstPlayerFor(state, item.seat) : instruction.who === "guardian" ? (guardianSeat(state) ?? item.seat) : instruction.who === "ringLord" ? seatFor(state, "ringLord", item.seat) : item.seat;
   const data = effectData(state);
   // An option may require something of the cards the effect picked or the event it answers ("If it is an enemy, you may
   // discard it").
@@ -39,10 +40,12 @@ export function openBranch(state: ScenarioState, item: QueueItem, returned: numb
   // A choice with no option left is not resolved in full, so what follows "then" is not attempted (the `thenResolves` condition, rr.then).
   if (legal.length === 0) return markShort(state, ctx);
   // A Choose with `upTo` is always asked while an option is left: the actor may stop.
-  if (instruction.upTo != null) return ask(state, { kind: "branch", item: { ...item, seat } }, seat, [...legal.map((option) => option.id), DONE]);
+  // The Ring-lord player answers, and the option resolves for the acting player (505047:A:1, "the Ring-lord player may exhaust The One Ring to have you ...").
+  const runner = instruction.who === "ringLord" ? item.seat : seat;
+  if (instruction.upTo != null) return ask(state, { kind: "branch", item: { ...item, seat: runner } }, seat, [...legal.map((option) => option.id), DONE]);
   const only = legal[0];
-  if (legal.length === 1 && only) return runBranch(noteOption(state, instruction, only.id), only.instructions, seat, item.cause);
-  return ask(state, { kind: "branch", item: { ...item, seat } }, seat, legal.map((option) => option.id));
+  if (legal.length === 1 && only) return runBranch(noteOption(state, instruction, only.id), only.instructions, runner, item.cause);
+  return ask(state, { kind: "branch", item: { ...item, seat: runner } }, seat, legal.map((option) => option.id));
 }
 
 export function askTarget(state: ScenarioState, item: QueueItem, options: readonly string[]): ScenarioState {

@@ -24,6 +24,8 @@ import { raiseFor, refillEncounterDeck, runExtraVerb } from "./verbs.ts";
 import { readyNamedCard, seatBarred, travelBlocked } from "./restrictions.ts";
 import { withFrame } from "../windows/windows.ts";
 import { moveCard, shadowCards, turnedUp } from "../core/zones.ts";
+import { mirrorReplace } from "../families/alep-standalone/mirror/replace.ts";
+import { exhaustedBy } from "../families/alep-standalone/mirror/events.ts";
 import { refillDeck } from "../core/decks.ts";
 import { DECKS } from "../core/piles.ts";
 import { shadowFace } from "../families/defense/shadow.ts";
@@ -112,6 +114,9 @@ export function runInstruction(
 function runTwinned(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   // A card the instruction names without a pick, immune to its source, ignores it (rr.immune, immune-targets.ts).
   if (namedTargetImmune(state, instruction, focus, ctx)) return state;
+  // Shared engine, The Mirror of Galadriel: a Commander turns an Orc card's removal of a time counter, or a Harad enemy's removal of progress, into a Retreat (mirror/replace.ts; null outside that scenario).
+  const replaced = state.mirror ? mirrorReplace(state, instruction, focus, ctx, steps) : null;
+  if (replaced) return replaced;
   const family = runFamilyVerb(state, instruction, focus, ctx, steps);
   if (family) return family;
   const player = runPlayerVerb(state, instruction, focus, ctx, steps);
@@ -162,7 +167,7 @@ function runTwinned(state: ScenarioState, instruction: Instruction, focus: Focus
     case "Exhaust": {
       const target = instruction.target;
       const id = target?.kind === "byCode" || target?.kind === "byName" ? readyNamedCard(state, ctx, target, instruction.who === "firstPlayer" ? state.firstPlayer : null, focus.seat)?.id : focus.sourceId;
-      return id ? exhaustCard(state, id, playerSource(state, focus.sourceId, ctx)) : state;
+      return id ? exhaustCard(state, id, playerSource(state, focus.sourceId, ctx), exhaustedBy(state, focus.sourceId, ctx)) : state;
     }
     case "Ready":
       return focus.sourceId ? readyWithThen(state, focus.sourceId, ctx, playerSource(state, focus.sourceId, ctx)) : state;
@@ -272,6 +277,8 @@ export function dealAdditionalShadow(given: ScenarioState, enemyId: string, step
   const top = balrog ? state.piles?.balrogDeck?.[0] : raven ? state.piles?.ravenDeck?.[0] : state.encounterDeck[0];
   // "Do not deal Nazgûl enemies a shadow card" (141061:A:1).
   if (!enemy || !top || flagged(state, enemyId, "noShadowDealt")) return state;
+  // "Each Orc enemy cannot have more than 3 shadow cards dealt to it" (505024:B:1; Shared engine: one flag read, set only by that scenario's record).
+  if (flagged(state, enemyId, "shadowCap3") && shadowCards(enemy).length >= 3) return state;
   // Face down, or face up while the player it is engaged with holds shadowsFaceUp (07009).
   const face = shadowFace(state, enemyId);
   const moved = moveCard(state, top, { zone: "shadow", enemyId });

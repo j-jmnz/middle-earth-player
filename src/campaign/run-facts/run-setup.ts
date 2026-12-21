@@ -15,7 +15,8 @@ import { MODE_CARDS, type ModeCard } from "../xp.ts";
 export type SeatSetup = { deckId: string | null; prebuilt: boolean | null; packs: string[][] | null };
 
 // - `own`: the seat this device played, set on an online table's run (two players, one seat each); absent when the player played every seat. A feat that reads a deck or the heroes a player chose reads that seat only (docs/architecture.md, Run facts).
-export type RunSetup = { difficulty: Difficulty; startingResources?: StartingResources; modeCard: ModeCard | null; seats: SeatSetup[]; own?: 0 | 1 };
+// - `mirror`: the Mirror logs an online game of The Mirror of Galadriel ended with, for the Villain it was played against (`MirrorResult`, src/campaign/standalone.ts); the next briefing reads the own seat's log (src/campaign/alep-standalone/mirror-log.ts, mirrorResultsOf).
+export type RunSetup = { difficulty: Difficulty; startingResources?: StartingResources; modeCard: ModeCard | null; seats: SeatSetup[]; own?: 0 | 1; mirror?: { villain: string; log: string[][] } };
 
 /** What a run's `setup` column must read as (`readRunSetup`). */
 export const runSetupSchema = z.strictObject({
@@ -24,6 +25,7 @@ export const runSetupSchema = z.strictObject({
   modeCard: z.enum(MODE_CARDS).nullable(),
   seats: z.array(z.strictObject({ deckId: z.string().nullable(), prebuilt: z.boolean().nullable(), packs: z.array(z.array(z.string())).nullable() })),
   own: z.union([z.literal(0), z.literal(1)]).optional(),
+  mirror: z.strictObject({ villain: z.string(), log: z.array(z.array(z.string())) }).optional(),
 });
 
 /** The setup a run's `setup` column holds, or null for none or for one that does not read. */

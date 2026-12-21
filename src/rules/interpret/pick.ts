@@ -182,7 +182,8 @@ function pool(state: ScenarioState, spec: PickSpec, asking: number, ctx: ReduceC
     for (const index of seats) raw.push(...(state.seats[index]?.play ?? []).filter((id) => printedOf(ctx.cards, state.cards[id]?.code ?? "").type === "location"));
   } else if (spec.type === "location") {
     if (!spec.active) raw.push(...stagingFor(state, spec, asking).filter((id) => printedOf(ctx.cards, state.cards[id]?.code ?? "").type === "location"));
-    if (!spec.stagingOnly) raw.push(...activeFor(state, asking, spec.stagingArea === "any"));
+    // Shared engine: in The Mirror of Galadriel a pick reads the active location of the asking player, and every player's with `control: "any"` (alep-standalone/mirror/active.ts).
+    if (!spec.stagingOnly) raw.push(...activeFor(state, asking, spec.stagingArea === "any" || (state.mirror != null && spec.control === "any")));
     // The locations of the Island Map outside the staging area are in play too (families/island/pick.ts).
     if (!spec.stagingOnly && !spec.active) raw.push(...outsideCells(state));
     // A location a player controls lies in his play area and is a location in play: "a location" names it too (06091:B:2, researched reading; families/pelargir/location-control.ts). Only a game that holds a controlled location reads it.
@@ -258,8 +259,10 @@ export function matchesPick(state: ScenarioState, id: string, plain: PickSpec, a
   if (spec.participating && !(at.participants ?? []).includes(id)) return false;
   // No card is at another stage in a game with one stage (50805:B:2).
   if (spec.atOtherStage) return false;
-  if (spec.nonUnique && printed.isUnique) return false;
-  if (spec.unique && !printed.isUnique) return false;
+  // Shared engine, The Mirror of Galadriel: a title that says "is unique" (Commander of the Forest, 505021:B:1) sets the flag grantedUnique, read by no other card.
+  const unique = printed.isUnique || flagged(state, id, "grantedUnique");
+  if (spec.nonUnique && unique) return false;
+  if (spec.unique && !unique) return false;
   if (spec.hasShadow && !instance.shadowId) return false;
   const keywordHeld = spec.keyword === "restricted" ? isRestricted(state, id, ctx) : spec.keyword == null || hasKeyword(state, id, spec.keyword, ctx.cards);
   if (!keywordHeld) return false;
@@ -460,6 +463,8 @@ function candidatesOf(
   if (spec.highestCost) return highestCost(state, found, ctx);
   // "The ally you control with the highest Willpower" (901304:A:2).
   if (spec.highestWillpower) return tiedExtreme(found, (id) => (state.cards[id] ? modifiedStat(state, state.cards[id], "willpower", ctx.cards) : 0), "highest");
+  // "The ready character with the highest Defense" (506081:A:1).
+  if (spec.highestDefense) return tiedExtreme(found, (id) => (state.cards[id] ? modifiedStat(state, state.cards[id], "defense", ctx.cards) : 0), "highest");
   // "The enemy in the staging area with the highest engagement cost" (50926:A:2).
   if (spec.highestEngagementCost) return tiedExtreme(found, (id) => (state.cards[id] ? modifiedStat(state, state.cards[id], "engagementCost", ctx.cards) : 0), "highest");
   if (spec.highestToughness) return highestToughness(state, found, ctx);

@@ -505,3 +505,47 @@ msgstr "Gedruckt"
 #. js-lingui-explicit-id
 msgid "startingResourcesOptionPrinted"
 msgstr "{count} {count, plural, one {Ressource} other {Ressourcen}} je Held, wie gedruckt"
+
+#. js-lingui-explicit-id
+msgid "mirrorLogTitle"
+msgstr "Mirror log"
+
+#. js-lingui-explicit-id
+msgid "mirrorLogNote"
+msgstr "Die Boons, die du in früheren Spielen gegen diesen Bösewicht verdient hast. Stufe 1B lässt dich sie ins Spiel bringen. Ein beendetes Spiel fügt die verdienten Boons hinzu."
+
+#. js-lingui-explicit-id
+msgid "mirrorLogPrefilled"
+msgstr "Aus deinem letzten beendeten Spiel übernommen."
+
+#. js-lingui-explicit-id
+msgid "mirrorLogEmpty"
+msgstr "Noch keine Boons."
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "mirrorLogCount"
+msgstr "{count} {count, plural, one {Boon} other {Boons}}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yMirrorAdd"
+msgstr "Eine Kopie von {name} zum Mirror log hinzufügen"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yMirrorRemove"
+msgstr "Eine Kopie von {name} aus dem Mirror log entfernen"
+
+#. js-lingui-explicit-id
+msgid "mirrorLogAdd"
+msgstr "Einen Boon hinzufügen"
+
+#. js-lingui-explicit-id
+msgid "mirrorLogDone"
+msgstr "Fertig"
+
+#. values: count: number, copies: number
+#. js-lingui-explicit-id
+msgid "a11yMirrorCount"
+msgstr "{count} von {copies}"

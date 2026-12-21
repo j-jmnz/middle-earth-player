@@ -16,6 +16,7 @@ export function flaggedTrait(state: ScenarioState, id: string, trait: string): b
   if (trait === "Rohan") return flagged(state, id, "traitRohan");
   if (trait === "Gondor") return flagged(state, id, "traitGondor");
   if (trait === "Mount") return flagged(state, id, "traitMount");
+  if (trait === "Dark") return flagged(state, id, "traitDark");
   return false;
 }
 
@@ -23,7 +24,7 @@ export function flaggedTrait(state: ScenarioState, id: string, trait: string): b
 export function flaggedTraits(state: ScenarioState, id: string): string[] {
   if (state.modifiers.length === 0) return [];
   const named = state.modifiers.flatMap((modifier) => (modifier.stat === "traitGained" && modifier.trait != null && modifier.instanceId === id && modifierActive(state, modifier) ? [modifier.trait] : []));
-  return [...new Set([...named, ...["Rohan", "Gondor", "Mount"].filter((trait) => flaggedTrait(state, id, trait))])];
+  return [...new Set([...named, ...["Rohan", "Gondor", "Mount", "Dark"].filter((trait) => flaggedTrait(state, id, trait))])];
 }
 
 /** A Trait the holder loses, printed or gained ("Attached character loses the Eagle trait", 900607:A:2): the flag `losesEagle`. */

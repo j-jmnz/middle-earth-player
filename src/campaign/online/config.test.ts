@@ -184,3 +184,13 @@ describe("the house rule number of starting resources at an online table (docs/b
     expect(JSON.stringify(stored.open({ decks, seed: 7 }, null, { scenarioId: "a-shadow-of-the-past", difficulty: "Normal", startingResources: 3 }))).toBe(JSON.stringify(fromGuest));
   });
 });
+
+describe("the Mirror log in an online deck (alep.the-mirror-of-galadriel-earning-a-boon)", () => {
+  it("is part of the deck message and of the dealt loadout, and absent for an empty log", () => {
+    const sent = onlineDeckOf({ deckId: "saved", heroes: ["01001"], deck: ["01020"], mirrorLog: { "505043": ["505011", "505011"], "506072": [] } }, null);
+    expect(sent.mirrorLog).toEqual({ "505043": ["505011", "505011"] });
+    expect(parseOnlineDeck(JSON.parse(JSON.stringify(sent)))?.mirrorLog).toEqual({ "505043": ["505011", "505011"] });
+    expect(onlineDeckOf({ deckId: "saved", heroes: ["01001"], deck: [], mirrorLog: { "505043": [] } }, null)).not.toHaveProperty("mirrorLog");
+    expect(onlineLoadout("the-mirror-of-galadriel", "Normal", [sent, deck]).seats.map((seat) => seat.mirrorLog)).toEqual([{ "505043": ["505011", "505011"] }, undefined]);
+  });
+});

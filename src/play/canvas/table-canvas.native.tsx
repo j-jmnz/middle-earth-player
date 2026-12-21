@@ -17,11 +17,11 @@ import type { CardInstance } from "../../rules/core/state.ts";
 import { beatIds } from "../store/beat-store.ts";
 import { cardCorner } from "../../ui/card-corner.ts";
 import { Leaving, useCardMotion, type LetGo } from "../motion/card-motion.native.tsx";
-import { seatTag, stagingWord } from "../words/scenarios/area.ts";
+import { activeSlotTag, seatTag, stagingWord } from "../words/scenarios/area.ts";
 import { emptyEngagedWord } from "../readouts/haradrim/serpent.ts";
 import { lookIdsOf } from "../words/scenarios/wilderland.ts";
 import { CardBody, RADIUS } from "./pieces.native.tsx";
-import { AttackerMark, CombatMarkView, StagingTag } from "./mark-pieces.native.tsx";
+import { AttackerMark, CombatMarkView, SlotTag, StagingTag } from "./mark-pieces.native.tsx";
 import { sphereIcon } from "../../ui/icon-map.ts";
 import { HandScrub } from "./hand-scrub.native.tsx";
 import { useTableGestures } from "./hand-gestures.native.ts";
@@ -311,6 +311,10 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
             </SkRect>
           ) : null}
           {owner && views.staging.entries.length > 0 ? <StagingTag rect={layout.zones.staging} text={stagingWord(game, seat)} font={fonts.small} t={t} s={s} /> : null}
+          {(["activeLocation", "secondActiveLocation"] as const).map((slot) => {
+            const text = views[slot].entries.length > 0 ? activeSlotTag(game, slot) : null;
+            return text ? <SlotTag key={slot} rect={layout.zones[slot]} text={text} font={fonts.small} t={t} s={s} /> : null;
+          })}
           {emptyWords.map(([rect, text, foot]) => (
             <ZoneWord key={text} rect={rect} text={text} font={fonts.small} t={t} s={s} {...(foot != null ? { foot } : {})} />
           ))}

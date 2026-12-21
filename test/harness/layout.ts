@@ -14,6 +14,7 @@ import { guardWith } from "../../src/rules/families/objectives/guard.ts";
 import { withCaves, type CavesLayout } from "./caves/layout-caves.ts";
 import { withRegions, type RegionsLayout } from "./regions/layout-regions.ts";
 import { withHobbit, type HobbitLayout } from "./hobbit/layout-hobbit.ts";
+import { withMirror, type MirrorLayout } from "./mirror/layout-mirror.ts";
 import { withSiege, type SiegeLayout } from "./siege/layout-siege.ts";
 import { setActive, syncIsland } from "../../src/rules/families/island/map.ts";
 import { syncConstants } from "../../src/rules/interpret/constants.ts";
@@ -31,6 +32,7 @@ import { markSeatedRows } from "../../src/rules/families/encounter/seated.ts";
 
 import { gameCodes, loadAnyScenario, loadCampaigns } from "../../scripts/data/load-scenarios.ts";
 import { loadCards } from "../../scripts/data/load-cards.ts";
+import { collectionTaken } from "../../src/campaign/world.ts";
 
 import { addStandIns, entry, fillerRecord, HERO, HERO2, HERO3, idOf, idsOf, opening, type Entry, type ScenePhase } from "./scene-kit.ts";
 
@@ -142,6 +144,8 @@ export type Layout = {
   siege?: SiegeLayout;
   // The boons, stage piles, Riddle Deck and tokens of The Hobbit as its Setup and stages leave them (test/harness/hobbit/layout-hobbit.ts).
   hobbit?: HobbitLayout;
+  // The current wave deck, the Mirror logs, the faceup deck tops and the second active location of The Mirror of Galadriel (test/harness/mirror/layout-mirror.ts).
+  mirror?: MirrorLayout;
   island?: { cells: readonly string[]; covered?: readonly number[]; at: number; explored?: readonly number[]; progress?: readonly (readonly [number, number])[] };
 };
 
@@ -174,6 +178,8 @@ function loadedWorld(scenarioId: string): Loaded {
   if (!campaign) throw new Error(`no campaign plays ${scenarioId}`);
   const dealt = campaignScenario(data);
   const codes = new Set([...dealt.cards.flatMap((card) => (card.back != null ? [card.code, card.back] : [card.code])), ...dealt.campaignPlaced, ...(dealt.campaignCard !== undefined ? [dealt.campaignCard] : []), ...dealt.stages, ...gameCodes(campaign, data), ...sagaStartCodes(data), ...(data.treasures ?? []), ...(data.nightmare ? [data.nightmare.setupCard, ...data.nightmare.cards.map((card) => card.code), ...(data.nightmare.questCards ?? [])] : [])]);
+  // The cards its records take from the collection by code (a Wave objective's deck), as the app's world loads them (src/campaign/world.ts, collectionTaken).
+  for (const code of collectionTaken(EFFECTS, new Set(dealt.cards.map((card) => card.code)))) codes.add(code);
   const cards = new Map<string, PrintedCard>();
   for (const code of codes) {
     const card = cardsByCode().get(code);
@@ -385,6 +391,7 @@ export function tableFromLayout(scenarioId: string, layout: Layout = {}, options
   if (layout.regions) state = withRegions(state, layout.regions, ctx);
   if (layout.siege) state = withSiege(state, layout.siege);
   if (layout.hobbit) state = withHobbit(state, layout.hobbit);
+  if (layout.mirror) state = withMirror(state, layout.mirror);
   if (options.round != null) state = { ...state, round: options.round };
   return { state: syncConstants(state, ctx), ctx, hero: first.id, hero2: secondHero.id, seat1Hero, definition, cards };
 }

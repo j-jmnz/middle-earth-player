@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { briefingBurglarOn, burglarChoice, burglarOffered, keptBurglar, seatFolded, seatState, type SeatStateInput } from "./seat-state";
+import { briefingBurglarOn, briefingMirrorOn, burglarChoice, burglarOffered, keptBurglar, mirrorOffered, seatFolded, seatState, type SeatStateInput } from "./seat-state";
 
 const deck = { id: "d1", heroes: ["h1", "h2", "h3"] };
 const base: SeatStateInput = { seeded: "ready", deck, fallen: [], nameOf: (code) => `Hero ${code}`, readiness: new Map([["d1", { ready: true, text: "" }]]), short: null, missingRingBearer: false };
@@ -61,5 +61,20 @@ describe("a briefing's Master Burglar at an Online table (503071:A:2)", () => {
     expect(briefingBurglarOn(true, true)).toBe(false);
     expect(briefingBurglarOn(false, false)).toBe(false);
     expect(burglarChoice(briefingBurglarOn(true, true), ["h1"], "h1", () => {})).toBeUndefined();
+  });
+});
+
+describe("the Mirror log's control (alep.the-mirror-of-galadriel-earning-a-boon)", () => {
+  it("shows in a waiting room only when both seats read the deck field", () => {
+    expect(mirrorOffered([true, true], 2)).toBe(true);
+    expect(mirrorOffered([true, false], 2)).toBe(false);
+    expect(mirrorOffered(undefined, 2)).toBe(false);
+  });
+
+  it("shows on the standalone briefing of The Mirror of Galadriel in a build with fan-made content, and not at an online table", () => {
+    expect(briefingMirrorOn(true, false, "the-mirror-of-galadriel")).toBe(true);
+    expect(briefingMirrorOn(false, false, "the-mirror-of-galadriel")).toBe(false);
+    expect(briefingMirrorOn(true, true, "the-mirror-of-galadriel")).toBe(false);
+    expect(briefingMirrorOn(true, false, "alep-the-hobbit")).toBe(false);
   });
 });

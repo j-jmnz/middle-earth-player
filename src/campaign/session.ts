@@ -27,7 +27,7 @@ export function poolChoicesOf(loadout: Pick<StoredLoadout, "pool">): { leftOut: 
 }
 
 function inputOf(save: Save, world: World, loadout: StoredLoadout): BriefingInput {
-  const seats: BriefingSeat[] = loadout.seats.map((seat) => ({ deckId: seat.deckId, heroes: seat.heroes, deck: seat.deck, ...(seat.side ? { side: seat.side } : {}), ...(seat.minimum != null ? { minimum: seat.minimum } : {}), ...(seat.masterBurglar ? { masterBurglar: seat.masterBurglar } : {}) }));
+  const seats: BriefingSeat[] = loadout.seats.map((seat) => ({ deckId: seat.deckId, heroes: seat.heroes, deck: seat.deck, ...(seat.side ? { side: seat.side } : {}), ...(seat.minimum != null ? { minimum: seat.minimum } : {}), ...(seat.masterBurglar ? { masterBurglar: seat.masterBurglar } : {}), ...(seat.mirrorLog ? { mirrorLog: seat.mirrorLog } : {}) }));
   return {
     world,
     log: save.log,

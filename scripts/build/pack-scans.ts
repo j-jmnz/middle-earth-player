@@ -441,7 +441,7 @@ if (isDirectRun(import.meta.url)) {
       log,
     );
     // The rows of the fan-made pictures a download fetches: empty unless the release asks (pack-fan-made.ts). A file the cache lacks is taken from the release's store first (the production bucket,
-    // or the site without the Cloudflare secrets: fan-made-data.ts, releaseStore); one the store lacks is left out.
+    // or the site without the Cloudflare secrets: fan-made-data.ts, releaseStore). A file the bucket lacks fails the pack; one the site lacks is left out with a warning.
     const store = releaseStore();
     const rows = await fanMadeRows({ asked: process.env[ASK_VARIABLE] === "1", load: async () => (await loadHeldFanMade(store, log)).pictures, store, log });
     writeFanMadeList(path.join(root, "src/screens/images/fan-made/list.ts"), rows);

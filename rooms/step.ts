@@ -16,7 +16,7 @@ export { EMPTY_ROOM } from "./types.ts";
 function route(room: RoomState, input: RoomInput, now: number): Result {
   switch (input.type) {
     case "connect":
-      return connect(room, input.socket, input.ticket, input.code, input.seed, now, { counts: input.counts === true, phrases: input.phrases === true, results: input.results === true, burglar: input.burglar === true, resources: input.resources === true });
+      return connect(room, input.socket, input.ticket, input.code, input.seed, now, { counts: input.counts === true, phrases: input.phrases === true, results: input.results === true, burglar: input.burglar === true, mirror: input.mirror === true, resources: input.resources === true });
     case "message":
       return onMessage(room, input.socket, input.text, now);
     case "ticket":

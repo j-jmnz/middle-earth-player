@@ -11,6 +11,8 @@ import type { ScenarioState } from "./state.ts";
 
 // Marks kept when the holder leaves play. Each says which rule or card reads it, and when.
 export const ENGINE_MARKS: ReadonlySet<ModifierStat> = new Set<ModifierStat>([
+  // The Mirror of Galadriel (families/alep-standalone/mirror/locations.ts): the mark on an explored location that Fall Back! reads after the location left play (505054:A:2, once per location in a phase).
+  "fellBackUsed",
   // The player objectives are in play (families/player-objectives/place.ts): held by the table, so no card leaving play meets it.
   "objectivesPlaced",
   // Tower of Orthanc (families/player-objectives/shield.ts): the shield on the card whose Doomed was triggered, and the Doomed X waiting for the question. The family sweep removes each once the card's ability has resolved.
@@ -81,6 +83,8 @@ export const ENGINE_MARKS: ReadonlySet<ModifierStat> = new Set<ModifierStat>([
 // Effects of an ability that engine code makes under a name of its own. Each ends when its holder leaves play; one held by the table or a seat is no
 // card's, so this step never meets it.
 export const ENGINE_MADE_EFFECTS: ReadonlySet<ModifierStat> = new Set<ModifierStat>([
+  // The Mirror of Galadriel (families/alep-standalone/mirror/locations.ts, rules/core/engaged.ts): the seat an enemy is considered engaged with until the end of the round (506073:A:1) ends with the enemy.
+  "engagedWithSeat",
   // Strange News in Bree (families/fellsummer/): the attribute tokens a card holds (tokens.ts, beside the +1 modifier each gives) end with the card, and the seat's cut of the threat a failed quest raises (quest-threat.ts) lapses with the round.
   "tokenWillpower",
   "tokenAttack",

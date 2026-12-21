@@ -58,6 +58,21 @@ function hostHero(code: string, cards: readonly Card[], recorded: ReadonlySet<st
   return (fits.find((card) => !recorded.has(card.code)) ?? fits[0])?.code ?? null;
 }
 
+// The traits of the allies these cards search the collection for (`TakeAllyFromCollection`, at any depth): the starter pool has no ally of such a trait, so the world loads the first deck-legal one of each (the app's world loads them all, src/campaign/world.ts).
+function collectionAllies(codes: readonly string[], cards: readonly Card[]): string[] {
+  const traits = new Set<string>();
+  const walk = (value: unknown): void => {
+    if (Array.isArray(value)) value.forEach(walk);
+    else if (value != null && typeof value === "object") {
+      const entry = value as Record<string, unknown>;
+      if (entry.verb === "TakeAllyFromCollection" && typeof entry.trait === "string") traits.add(entry.trait);
+      Object.values(entry).forEach(walk);
+    }
+  };
+  for (const effect of EFFECTS) if (codes.includes(effect.cardCode)) walk(effect.instructions);
+  return [...traits].flatMap((trait) => cards.find((card) => card.type === "ally" && card.deckLegal && card.traits.includes(trait))?.code ?? []);
+}
+
 /** The printed cards for these codes and the starter game, dealt on `deal`, at its first planning phase. Build it once. */
 export async function smokeWorld(codes: readonly string[], deal = SMOKE_SEED): Promise<SmokeWorld> {
   const all = loadCards();
@@ -67,7 +82,7 @@ export async function smokeWorld(codes: readonly string[], deal = SMOKE_SEED): P
     return host ? [[code, host] as const] : [];
   }));
   const { cards: base } = await starterWorld(SMOKE_DECK);
-  const extra = [...new Set([...codes, ...Object.values(PAYERS), ...hosts.values()])].filter((code) => !base.has(code));
+  const extra = [...new Set([...codes, ...Object.values(PAYERS), ...hosts.values(), ...collectionAllies(codes, all)])].filter((code) => !base.has(code));
   const ctx: ReduceContext = { effects: EFFECTS, cards: new Map([...base, ...(await loadPrinted(extra))]) };
   let state = expectOk(reduce(startScenario(starterStart(SMOKE_DECK, deal), ctx), { type: "Keep" }, ctx)).state;
   for (let turn = 0; turn < 400 && state.mode !== "planning"; turn += 1) state = expectOk(reduce(state, nextIntent(state, ctx, POLICY), ctx)).state;

@@ -35,7 +35,7 @@ export function outOfPlayChoices(state: ScenarioState, code: string): string[] {
 
 export function searchable(
   state: ScenarioState,
-  selector: { code?: string; title?: string; trait?: string; traits?: readonly string[]; type?: string; nonUnique?: boolean; unique?: boolean; safe?: boolean; deckOnly?: boolean; discardOnly?: boolean; victory?: boolean; maxCost?: number; maxCostMulti?: number; types?: readonly string[]; top?: number },
+  selector: { code?: string; title?: string; trait?: string; traits?: readonly string[]; type?: string; nonUnique?: boolean; unique?: boolean; safe?: boolean; deckOnly?: boolean; discardOnly?: boolean; victory?: boolean; maxCost?: number; maxCostMulti?: number; types?: readonly string[]; top?: number; highestAttack?: boolean },
   ctx: ReduceContext,
   // `deckOnly`: the encounter deck alone, not its discard pile ("search the encounter deck for a Harad enemy", 144037:A:1).
   // `discardOnly`: the encounter discard pile alone ("Put each copy of Cursed Dead in the discard pile into play", 09061:A:1).
@@ -61,6 +61,11 @@ export function searchable(
       if (selector.types != null && !selector.types.includes(printed.type)) continue;
       found.push(id);
     }
+  }
+  // "The enemy with the highest Attack" (506091:A:2): only the enemies with the highest printed Attack among those found; the player chooses between ties.
+  if (selector.highestAttack === true) {
+    const most = Math.max(...found.map((id) => printedOf(ctx.cards, state.cards[id]?.code ?? "").attack ?? 0));
+    return found.filter((id) => (printedOf(ctx.cards, state.cards[id]?.code ?? "").attack ?? 0) === most);
   }
   return found;
 }

@@ -12,13 +12,15 @@ import type { CavesState } from "../families/eorl/caves/types.ts";
 import type { RegionState } from "../families/alep-standalone/regions/types.ts";
 import type { SiegeState } from "../families/alep-standalone/siege/types.ts";
 import type { HobbitState } from "../families/alep-standalone/hobbit/types.ts";
+import type { MirrorState } from "../families/alep-standalone/mirror/types.ts";
 import type { PileZone } from "./piles.ts";
 import type { Discount } from "./discount-types.ts";
 import type { ModeName, Phase } from "./mode-types.ts";
+import type { Seat } from "./seat-types.ts";
 import type { Window } from "./window-types.ts";
 
 export type { Discount, ModeName, Phase };
-export type { Window };
+export type { Seat, Window };
 export type {
   DelayedEffect,
   EffectData,
@@ -190,34 +192,6 @@ export type CardInstance = {
   deck?: "evilCreatures" | "balrog" | "raven" | "smaug" | "sack" | "sharkey";
 };
 
-export type Seat = {
-  threat: number;
-  deck: readonly string[];
-  hand: readonly string[];
-  discard: readonly string[];
-  heroes: readonly string[];
-  play: readonly string[];
-  engaged: readonly string[];
-  // This seat's own staging area, once stage 2B has created the separate areas (`ScenarioState.separate`): the ids of its encounter cards, a
-  // subset of `ScenarioState.staging`, which keeps every staging card in any area (families/breaking/areas.ts).
-  staging: readonly string[];
-  // The seat's own quest stage while stages are separate (the stage 3 and 4 cards, zone questStage); `ScenarioState.questStage` is then null, unless a stage no player is at is parked in it (Fog on the Barrow-downs, `parkedStage`).
-  // Absent in every other game (families/breaking/areas.ts).
-  stage?: string;
-  // The seat's own active location while stages are separate (the card, zone activeLocation); `ScenarioState.activeLocation` and `secondActiveLocation` then mirror the
-  // seats' (seat 0's and seat 1's) for code that reads them outside a seat's view (families/breaking/areas.ts). Absent in every other game.
-  active?: string;
-  // This seat's captured deck, top card first (the cards in the zone `captured` with no host that this seat owns; mec108.captured-deck, families/captured/). Absent in a game with none.
-  captured?: readonly string[];
-  // The seat whose staging area and stage this seat shares after it joined that player (mec108.joining-another-player, families/captured/join.ts): its own staging, stage and active location are empty then. Absent while it has an area of its own.
-  joined?: number;
-  // The hero this seat chose to start with in Escape from Mount Gram (families/captured/deck.ts): the table's round-1 note reads its threat cost, and a hero rescued later is not it.
-  startHero?: string;
-  eliminated: boolean;
-  // Encounter cards attached to the top of this seat's deck, oldest first (Iron Shackles, 01105:A:1; families/dungeon.ts). Absent when none.
-  deckAttached?: readonly string[];
-};
-
 export type UndoLog = {
   phase: Phase;
   snapshot: ScenarioState | null;
@@ -254,6 +228,8 @@ export type ScenarioState = {
   siege?: SiegeState;
   // The Hobbit (alep.the-hobbit-quest-structure): the cards exhausted for the riddles and the poison and barrel tokens. Absent in every other game (families/alep-standalone/hobbit/).
   hobbit?: HobbitState;
+  // The Mirror of Galadriel (alep.faq-the-mirror-of-galadriel-decks): the four chosen objectives and the current wave deck. Absent in every other game (families/alep-standalone/mirror/).
+  mirror?: MirrorState;
   // What the sea family keeps for a game with ships or the Stormcaller Elite: the heading, the cards that leave play by a route of their own, a Sailing test in progress. Absent in every other game (families/sea/types.ts).
   sea?: SeaState;
   // The Orcs' area of Race Across Harad: the Orcs' quest stage, its deck and the cards of the area (hrd.orcs-area). Absent in every other game (families/haradrim/orcs-types.ts).
