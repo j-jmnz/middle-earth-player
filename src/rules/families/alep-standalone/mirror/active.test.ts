@@ -35,6 +35,12 @@ describe("each player's active location (505019:A:1)", () => {
     expect(freeSlot({ ...first.state, activeSeat: 1 })).toBe("secondActiveLocation");
   });
 
+  it("reads the traveler from the Travel frame, not from the window another player's reveal opened", () => {
+    const state = table(2);
+    const frame = { id: "f1", frame: "travel" as const, cardId: null, seat: 1, peril: false, step: 1, data: { kind: "none" as const } };
+    expect(freeSlot({ ...state, activeSeat: 0, stack: [frame] })).toBe("secondActiveLocation");
+  });
+
   it("gives each player without an active location an opportunity, in turn order from the first player", () => {
     let state: ScenarioState = { ...table(2), firstPlayer: 1 };
     expect(mirrorTravelNext(state)).toBe(1);

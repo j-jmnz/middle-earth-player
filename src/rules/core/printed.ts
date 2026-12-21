@@ -2,7 +2,7 @@ import type { Card } from "../../catalog/card-facts.ts";
 import type { UpgradedStats } from "../../catalog/schema.ts";
 import { clueType } from "../families/eorl/clues.ts";
 import { derivedPrinted } from "./derived-card.ts";
-import { mirrorFace } from "../families/alep-standalone/mirror/faces.ts";
+import { mirrorFace, mirrorVillain } from "../families/alep-standalone/mirror/faces.ts";
 import { isTurncoatCode, turncoatOf } from "./turncoat-card.ts";
 
 export { DEAD_SUFFIX, WRAITH_SUFFIX, FALLEN_SUFFIX, isTurnedCode, SHIP_SUFFIX, fallenBase, isReanimatedCode, isShipObjectiveCode, reanimatedBase, shipObjectiveCode } from "./derived-card.ts";
@@ -155,6 +155,8 @@ export type PrintedCard = {
   upgraded: UpgradedStats | null;
   // The side B of a double-sided card, where it prints a title of its own (the four Storm the Castle stages, 22161 to 22164); absent otherwise. The table names a flipped card by it (shown-name.ts).
   back?: { name: string | null; typeName?: string; traits?: readonly string[]; isUnique?: boolean };
+  // The card an objective hero becomes when it flips (Gandalf's Villain side, code `<code>~villain`); absent elsewhere (derived-card.ts).
+  flipped?: PrintedCard;
 };
 
 const EMPTY_KEYWORDS: Keywords = {
@@ -352,10 +354,12 @@ export function printedFromCard(source: PrintedSource): PrintedCard {
     if (!sphere) throw new Error(`Card ${card.code} ${card.name} has unsupported sphere ${card.sphere}`);
   }
   const keywords = card.keywords ?? {};
+  const villain = mirrorVillain(source);
   return definePrinted({
     code: card.code,
     name: card.name,
     type,
+    ...(villain ? { flipped: printedFromCard(villain) } : {}),
     traits: card.traits,
     sphere,
     // A variable cost prints as "X" and is not a number.

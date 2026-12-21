@@ -188,11 +188,19 @@ describe("506074:A:2 The Hill", () => {
 
 describe("506072:B:1 Take It Gandalf!", () => {
   it("flips the Ring, clears and flips Gandalf into the staging area, and turns 1 character for every 5", () => {
-    const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", heroes: [{ code: "506087", resources: 2 }], attached: [{ code: "505044", to: "506087" }] });
+    const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", heroes: [{ code: "506087", damage: 2 }], attached: [{ code: "505044", to: "506087" }] });
     const after = resolveRecords(table.state, table.ctx, "506072", "forced");
-    const gandalf = idOf(after.state, "506087");
-    expect(after.state.cards[gandalf]).toMatchObject({ zone: "staging", resources: 0, face: "B" });
+    const gandalf = idOf(after.state, "506087~villain");
+    expect(after.state.cards[gandalf]).toMatchObject({ code: "506087~villain", zone: "staging", damage: 0, face: "B" });
     expect(after.state.cards[idOf(after.state, "505044")]?.face).toBe("B");
     expect(Object.values(after.state.cards).filter((card) => card.code.endsWith("~turned"))).toHaveLength(1);
+  });
+});
+
+describe("506087 Gandalf's two sides", () => {
+  it("prints the hero with his own stats on the front and the Villain enemy only after he flips", () => {
+    const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", heroes: ["506087"] });
+    expect(printedOf(table.ctx.cards, "506087")).toMatchObject({ type: "objective", typeName: "Objective Hero", willpower: 4, attack: 4, defense: 4, health: 4 });
+    expect(printedOf(table.ctx.cards, "506087~villain")).toMatchObject({ type: "enemy", attack: 8, defense: 8, threat: 8, engagementCost: 50, traits: ["Istari", "Black", "Villain"] });
   });
 });

@@ -1,6 +1,7 @@
 // Rules: rr.card-types, mec108.reanimated-dead (data/rules/entries.json); ledger lines 142083:A:1, 12125:A:3.
 // The printed cards the engine derives from another card's, each under that card's code and a suffix: a fallen hero (an enemy), a Ship enemy taken as a Ship-objective and a Reanimated Dead. printed.ts reads them (printedOf) and re-exports the codes;
 // the turncoat card is in turncoat-card.ts.
+import { VILLAIN_SUFFIX } from "../families/alep-standalone/mirror/faces.ts";
 import { definePrinted, type PrintedCard } from "./printed.ts";
 
 // A hero that Fallen Into Evil (142083) made an enemy keeps its card with the code `<code>~enemy`: "Attached hero loses the hero card type and gains the enemy
@@ -58,7 +59,7 @@ export function isShipObjectiveCode(code: string): boolean {
 
 // The card's own code for the code of a derived card (a fallen hero, a Ship enemy taken as a Ship-objective or an enemy that holds turncoat), or the code itself.
 export function fallenBase(code: string): string {
-  return code.replace(/~(ship|enemy|turncoat|turned)$/, "");
+  return code.replace(/~(ship|enemy|turncoat|turned|villain)$/, "");
 }
 
 function shipObjectiveOf(enemy: PrintedCard): PrintedCard {
@@ -130,6 +131,8 @@ export function derivedPrinted(cards: ReadonlyMap<string, PrintedCard>, code: st
   if (enemy) return shipObjectiveOf(enemy);
   const turned = isTurnedCode(code) ? cards.get(fallenBase(code)) : undefined;
   if (turned) return turnedOf(turned);
+  const villain = code.endsWith(VILLAIN_SUFFIX) ? cards.get(fallenBase(code))?.flipped : undefined;
+  if (villain) return villain;
   const hero = code.endsWith(FALLEN_SUFFIX) ? cards.get(fallenBase(code)) : undefined;
   return hero ? fallenOf(hero) : undefined;
 }

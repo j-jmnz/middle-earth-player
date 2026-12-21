@@ -3,6 +3,7 @@
 import type { InstructionOf } from "../../../../catalog/boundary.ts";
 import { effectCause } from "../../../core/cause.ts";
 import type { EngineStep } from "../../../core/intents.ts";
+import { VILLAIN_SUFFIX } from "./faces.ts";
 import { TURNED_SUFFIX } from "../../../core/derived-card.ts";
 import { eliminateEmpties } from "../../../core/eliminate.ts";
 import { isCharacterType, isTurnedCode, printedOf } from "../../../core/printed.ts";
@@ -76,14 +77,14 @@ export function triggerGandalfFlip(state: ScenarioState, focus: Focus, ctx: Redu
   return triggerOf(state, focus, ctx, steps, TAKE_IT_GANDALF, "gandalfFlip");
 }
 
-/** FlipGandalf: The One Ring turns to its Corrupted side (it stays on Gandalf), Gandalf loses all his tokens, shows his Villain side and lies in the staging area (506072:B:1). */
+/** FlipGandalf: The One Ring turns to its Corrupted side (it stays on Gandalf), Gandalf loses all his tokens, shows his Villain side (the card `506087~villain`) and lies in the staging area (506072:B:1). */
 export function flipGandalf(state: ScenarioState): ScenarioState {
   const gandalf = Object.values(state.cards).find((card) => card.code === GANDALF && inPlay(card.zone));
   if (!gandalf) return state;
   const ring = Object.values(state.cards).find((card) => card.code === RING && inPlay(card.zone));
   const flipped = ring ? updateCard(state, ring.id, { face: "B", controller: null }) : state;
   const cleared = updateCard(flipped, gandalf.id, { damage: 0, progress: 0, resources: 0 });
-  return updateCard(moveCard(cleared, gandalf.id, { zone: "staging" }), gandalf.id, { face: "B", controller: null, exhausted: false });
+  return updateCard(moveCard(cleared, gandalf.id, { zone: "staging" }), gandalf.id, { code: GANDALF + VILLAIN_SUFFIX, face: "B", controller: null, exhausted: false });
 }
 
 /** TurnEveryFifth: the acting player chooses 1 character for every 5 characters they control (rounded up), and each gains turncoat (506072:B:1). */

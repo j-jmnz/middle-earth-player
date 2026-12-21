@@ -24,9 +24,10 @@ export function mirrorActiveOf(state: ScenarioState, seat: number): string | nul
   return state[slotOfSeat(seat)];
 }
 
-/** The slot a location the acting player travels to takes (its own), or null while the player has an active location. */
+/** The slot a location the traveling player travels to takes (its own), or null while the player has an active location. The traveler is the actor of the Travel frame being resolved: a card that frame reveals may give the window to another player. */
 export function mirrorFreeSlot(state: ScenarioState): Slot | null {
-  const slot = slotOfSeat(state.activeSeat);
+  const travel = [...state.stack].reverse().find((frame) => frame.frame === "travel");
+  const slot = slotOfSeat(travel ? travel.seat : state.activeSeat);
   return state[slot] == null ? slot : null;
 }
 
