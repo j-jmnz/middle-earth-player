@@ -11,6 +11,11 @@ describe("releaseStore", () => {
     expect(releaseStore({ CLOUDFLARE_API_TOKEN: "token", CLOUDFLARE_ACCOUNT_ID: "account" }).name).toBe(FAN_MADE_BUCKETS.production);
   });
 
+  it("is complete only as the bucket: a file the bucket lacks was never pushed, while the site may lag", () => {
+    expect(releaseStore({ CLOUDFLARE_API_TOKEN: "token", CLOUDFLARE_ACCOUNT_ID: "account" }).complete).toBe(true);
+    expect(releaseStore({}).complete).toBeUndefined();
+  });
+
   it("takes a file from the bucket through Cloudflare's API, once, and says it holds it", async () => {
     const asked: string[] = [];
     const store = releaseStore({ CLOUDFLARE_API_TOKEN: "token", CLOUDFLARE_ACCOUNT_ID: "account" }, undefined, undefined, (url) => {

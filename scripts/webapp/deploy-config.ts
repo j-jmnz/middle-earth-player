@@ -48,3 +48,10 @@ export const languageMissing = (target: Target, key: string): string =>
 /** The message of a deploy whose build lists fan-made pictures while the target's bucket lacks one (the bucket does not exist, or the push has not run). */
 export const fanMadeMissing = (target: Target, hash: string): string =>
   `The build lists fan-made pictures, but ${FAN_MADE_BUCKETS[target]} has no object ${hash}: create the bucket if it does not exist, then run pnpm webapp fan-made push --target ${target} before this deploy (docs/releasing.md, Web app)`;
+
+/** The listed fan-made pictures the bucket's listing lacks, each once, in the list's order. */
+export const fanMadeAbsent = (hashes: readonly string[], held: ReadonlySet<string>): string[] => [...new Set(hashes)].filter((hash) => !held.has(hash));
+
+/** The message of a deploy whose build lists fan-made pictures that the target's bucket lacks (the push was run before these pictures were pinned, or not at all). */
+export const fanMadeShort = (target: Target, absent: readonly string[]): string =>
+  `The build lists fan-made pictures that ${FAN_MADE_BUCKETS[target]} lacks: ${absent.length} files, the first ${absent[0] ?? ""}. A device would stop at each of them with a 404: run pnpm webapp fan-made push --target ${target} before this deploy (docs/releasing.md, Web app)`;

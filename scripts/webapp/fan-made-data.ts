@@ -4,7 +4,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { fillCache, siteStore, type FanMadeStore, type GetFetch, type HeadFetch } from "../build/pack-fan-made.ts";
+import { fillCache, reportAbsent, siteStore, type FanMadeStore, type GetFetch, type HeadFetch } from "../build/pack-fan-made.ts";
 import { DATA_DIR, PICTURE_CACHE_DIR } from "../data/paths.ts";
 import { fetchAtPin, fetchBytesRetrying, sha256 } from "../data/sources/fetch.ts";
 import type { Log } from "../log.ts";
@@ -87,16 +87,16 @@ export function releaseStore(
     if (body) taken.add(hash);
     return body;
   };
-  return { name: bucket, get, holds: async (hash) => taken.has(hash) || (await get(hash)) !== null };
+  return { name: bucket, complete: true, get, holds: async (hash) => taken.has(hash) || (await get(hash)) !== null };
 }
 
 /**
- * A release pack's plan, on a runner whose cache is empty (the asset mirror holds no fan-made file): each pinned file the cache lacks is first taken from the store, and a file neither holds is left
+ * A release pack's plan, on a runner whose cache is empty (the asset mirror holds no fan-made file): each pinned file the cache lacks is first taken from the store, and a file neither holds stops the pack when the store is the bucket (the push was not run), else it is left
  * out with one warning. The pack then keeps only the rows the store holds, so a phone or desktop build never offers a Download that fails.
  */
 export async function loadHeldFanMade(store: FanMadeStore, log: Pick<Log, "info" | "warn">): Promise<FanMadePlan> {
   const absent = await fillCache({ pins: fileOf(loadFanMadePins()), cached: cachedAtPin, write: writeCached, store, log });
-  if (absent.length > 0) log.warn(`${absent.length} fan-made picture file${absent.length === 1 ? " is" : "s are"} neither in .cache/pictures nor in ${store.name}, so ${absent.length === 1 ? "it is" : "they are"} not offered: run pnpm webapp fan-made push first`);
+  reportAbsent(absent, store, log);
   return loadFanMade({ skipMissing: true });
 }
 

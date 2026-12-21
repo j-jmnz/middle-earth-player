@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import { FAN_MADE_PATH, FAN_MADE_SITE } from "../../src/screens/images/fan-made/files.ts";
 import { sha256 } from "../data/sources/fetch.ts";
-import { ASK_VARIABLE, SITE, fanMadeRows, fillCache, listSource, siteStore, type GetFetch, type HeadFetch, type Row } from "./pack-fan-made.ts";
+import { ASK_VARIABLE, SITE, fanMadeRows, fillCache, listSource, reportAbsent, siteStore, type GetFetch, type HeadFetch, type Row } from "./pack-fan-made.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 
@@ -165,5 +165,26 @@ describe("the files a release's pack takes from its store", () => {
     await expect(fillCache({ pins, cached: () => false, write: () => {}, store: siteStore(busy, noHead), log })).rejects.toThrow(/answered 503/);
     const down: GetFetch = () => Promise.reject(new Error("getaddrinfo ENOTFOUND ringsplayer.app"));
     await expect(fillCache({ pins, cached: () => false, write: () => {}, store: siteStore(down, noHead), log })).rejects.toThrow(/could not be asked.*ENOTFOUND.*must not ship/s);
+  });
+});
+
+describe("the pinned files neither the cache nor the store holds", () => {
+  it("stop a release's pack when the store is the bucket, since the push was not run for them", () => {
+    const { log, lines } = logOf();
+    expect(() => reportAbsent(["a", "b"], { name: "ringsplayer-fan-made", complete: true }, log)).toThrow(/2 fan-made picture files are neither in .cache\/pictures nor in ringsplayer-fan-made: run pnpm webapp fan-made push --target production/);
+    expect(lines.warn).toEqual([]);
+  });
+
+  it("are left out with one warning when the store is the site, which may lag its own deploy", () => {
+    const { log, lines } = logOf();
+    reportAbsent(["a"], { name: SITE }, log);
+    expect(lines.warn).toHaveLength(1);
+    expect(lines.warn[0]).toMatch(/not offered/);
+  });
+
+  it("say nothing when none is absent", () => {
+    const { log, lines } = logOf();
+    reportAbsent([], { name: "ringsplayer-fan-made", complete: true }, log);
+    expect(lines.warn).toEqual([]);
   });
 });
