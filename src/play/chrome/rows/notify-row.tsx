@@ -2,9 +2,9 @@
 // browser does not allow it. Drawn only where the platform has notifications (settings-catalog.ts, `shown`).
 import { useState } from "react";
 
-import { askNoticePermission } from "../../ui/notice/decision-notice.ts";
-import { SettingSwitch } from "../../ui/setting-switch.tsx";
-import { useWords } from "../../ui/words/index.ts";
+import { askNoticePermission } from "../../../ui/notice/decision-notice.ts";
+import { SettingSwitch } from "../../../ui/setting-switch.tsx";
+import { useWords } from "../../../ui/words/index.ts";
 
 /** Whether the browser allows notifications now, asking when it has not been asked. Module level: a component holds no `try`. */
 async function allowed(): Promise<boolean> {

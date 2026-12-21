@@ -4,10 +4,10 @@
 import { useState } from "react";
 import { View } from "react-native";
 
-import { TextButton } from "../../ui/buttons.tsx";
-import { SettingSwitch } from "../../ui/setting-switch.tsx";
-import { Text } from "../../ui/text.tsx";
-import { useWords } from "../../ui/words/index.ts";
+import { TextButton } from "../../../ui/buttons.tsx";
+import { SettingSwitch } from "../../../ui/setting-switch.tsx";
+import { Text } from "../../../ui/text.tsx";
+import { useWords } from "../../../ui/words/index.ts";
 
 export function StartingResourcesRow({ title, detail, on, onChange, testID }: { title: string; detail?: string | undefined; on: boolean; onChange: (on: boolean) => void; testID: string }) {
   const w = useWords();
