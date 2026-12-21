@@ -4,7 +4,7 @@
 import type { Card } from "../../src/catalog/card-facts.ts";
 import type { RingsDbPack } from "../../src/catalog/boundary.ts";
 import type { CampaignData } from "../../src/catalog/scenario-data.ts";
-import { progressionSchema, type ProgressionPath, type ProgressionStep } from "../../src/catalog/progression/schema.ts";
+import { progressionSchema, type ProgressionPath, type ProgressionStep } from "../../src/campaign/progression/schema.ts";
 import { CAMPAIGNS, type CampaignDef } from "./campaign-defs.ts";
 import type { Overrides } from "./normalize/cards.ts";
 import { PRODUCTS, type ProductDef } from "./product-defs.ts";

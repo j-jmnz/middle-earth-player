@@ -5,7 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 import { duration, runScript } from "../log.ts";
 import { loadCards } from "./load-cards.ts";
 import { DATA_DIR } from "./paths.ts";
-import { progressionSchema } from "../../src/catalog/progression/schema.ts";
+import { progressionSchema } from "../../src/campaign/progression/schema.ts";
 import { loadScenarios } from "./load-scenarios.ts";
 import type { RuleEntry } from "./rules/spans.ts";
 import { loadRulings } from "./rulings/store.ts";

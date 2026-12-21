@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { originSchema } from "../origin.ts";
+import { originSchema } from "../../catalog/origin.ts";
 
 // data/progression.json: the paths a progression follows (docs/brief.md, Progression), written by `pnpm data build` (scripts/data/progression.ts).
 // A path is the steps of the game in the order a player met them. A step is one product: its quests in printed order and the packs of player

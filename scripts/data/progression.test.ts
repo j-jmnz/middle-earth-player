@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { PLAYABLE_SCENARIOS } from "../../src/campaign/playable.ts";
 import { collectionSchema } from "../../src/catalog/collection.ts";
-import { progressionSchema } from "../../src/catalog/progression/schema.ts";
+import { progressionSchema } from "../../src/campaign/progression/schema.ts";
 import { campaignIndexSchema } from "../../src/catalog/scenario-data.ts";
 import { loadCards } from "./load-cards.ts";
 import { buildOriginalPath } from "./progression.ts";
