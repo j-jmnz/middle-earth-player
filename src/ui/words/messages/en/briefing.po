@@ -518,3 +518,34 @@ msgstr "No hero of this deck can take Master Burglar."
 #. js-lingui-explicit-id
 msgid "a11yBurglarHero"
 msgstr "Attach Master Burglar to {name}"
+
+#. js-lingui-explicit-id
+msgid "mirrorLogTitle"
+msgstr "Mirror log"
+
+#. js-lingui-explicit-id
+msgid "mirrorLogNote"
+msgstr "The boons you earned in earlier games against this Villain. Stage 1B lets you put them into play. A game you finish adds the boons you earned."
+
+#. js-lingui-explicit-id
+msgid "mirrorLogPrefilled"
+msgstr "Filled in from your last finished game."
+
+#. js-lingui-explicit-id
+msgid "mirrorLogEmpty"
+msgstr "No boons yet."
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "mirrorLogCount"
+msgstr "{count} {count, plural, one {boon} other {boons}}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yMirrorAdd"
+msgstr "Add a copy of {name} to the Mirror log"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yMirrorRemove"
+msgstr "Remove a copy of {name} from the Mirror log"

@@ -473,3 +473,34 @@ msgstr "Ningún héroe de este mazo puede llevar a Master Burglar."
 #. js-lingui-explicit-id
 msgid "a11yBurglarHero"
 msgstr "Vincular Master Burglar a {name}"
+
+#. js-lingui-explicit-id
+msgid "mirrorLogTitle"
+msgstr "Mirror log"
+
+#. js-lingui-explicit-id
+msgid "mirrorLogNote"
+msgstr "Los boons que ganaste en partidas anteriores contra este villano. La etapa 1B te deja ponerlos en juego. Una partida terminada añade los boons que ganaste."
+
+#. js-lingui-explicit-id
+msgid "mirrorLogPrefilled"
+msgstr "Rellenado desde tu última partida terminada."
+
+#. js-lingui-explicit-id
+msgid "mirrorLogEmpty"
+msgstr "Aún no hay boons."
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "mirrorLogCount"
+msgstr "{count} {count, plural, one {boon} other {boons}}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yMirrorAdd"
+msgstr "Añadir una copia de {name} al Mirror log"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yMirrorRemove"
+msgstr "Quitar una copia de {name} del Mirror log"

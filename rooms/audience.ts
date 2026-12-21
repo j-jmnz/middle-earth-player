@@ -38,28 +38,39 @@ const withoutBurglar = (view: RoomView): RoomView => {
   return rest;
 };
 
-const viewOf = (message: ServerMessage, seat: Seat | null, hides: boolean, counts: boolean, phrases: boolean, results: boolean, burglar: boolean): ServerMessage => {
+// A client built before the Mirror log's deck field does not know `mirror` either.
+const withoutMirror = (view: RoomView): RoomView => {
+  const { mirror: _mirror, ...rest } = view;
+  return rest;
+};
+
+const viewOf = (message: ServerMessage, seat: Seat | null, hides: boolean, counts: boolean, phrases: boolean, results: boolean, burglar: boolean, mirror: boolean): ServerMessage => {
   if (message.type !== "room" && message.type !== "joined") return message;
   const named = seat !== null ? message.room : withoutNames(message.room);
   const counted = counts ? named : withoutCount(named);
   const resulted = results ? counted : withoutResults(counted);
-  const told = burglar ? resulted : withoutBurglar(resulted);
+  const burgled = burglar ? resulted : withoutBurglar(resulted);
+  const told = mirror ? burgled : withoutMirror(burgled);
   return { ...message, room: phrases ? thanksFor(told, seat, hides) : withoutTalk(told) };
 };
 
 // A deck that holds `masterBurglar` cannot be read by an older app (its strict deck schema throws): the room never strips the field (the client would deal another game) and never reads a deck otherwise.
-const holdsBurglar = (deck: unknown): boolean => typeof deck === "object" && deck !== null && !Array.isArray(deck) && "masterBurglar" in deck;
+const holdsKey = (key: string) => (deck: unknown): boolean => typeof deck === "object" && deck !== null && !Array.isArray(deck) && key in deck;
+const holdsBurglar = holdsKey("masterBurglar");
+const holdsMirror = holdsKey("mirrorLog");
 const dealOf = (message: ServerMessage): Extract<ServerMessage, { type: "dealt" }>["deal"] | null => (message.type === "dealt" ? message.deal : message.type === "joined" ? message.deal : null);
 
-/** A deal that holds `masterBurglar` goes to the sockets that asked with `burglar=1`; every other socket is sent the update-needed refusal and closed (docs/architecture.md, Protocol), and gets no `dealt` or `joined`. */
+/** A deal that holds `masterBurglar` goes to the sockets that asked with `burglar=1`, one that holds `mirrorLog` to those that asked with `mirror=1`; every other socket is sent the update-needed refusal and closed (docs/architecture.md, Protocol), and gets no `dealt` or `joined`. */
 function guardDeal(effects: Effect[], room: RoomState): Effect[] {
   return effects.flatMap((effect): Effect[] => {
     if (effect.type !== "send") return [effect];
     const deal = dealOf(effect.message);
-    if (!deal || !deal.decks.some(holdsBurglar)) return [effect];
+    if (!deal || !deal.decks.some((deck) => holdsBurglar(deck) || holdsMirror(deck))) return [effect];
+    const needsBurglar = deal.decks.some(holdsBurglar);
+    const needsMirror = deal.decks.some(holdsMirror);
     const reads = (socket: string): boolean => {
       const connection = room.connections[socket];
-      return connection?.stage === "live" && connection.burglar === true;
+      return connection?.stage === "live" && (!needsBurglar || connection.burglar === true) && (!needsMirror || connection.mirror === true);
     };
     const kept = effect.to.filter(reads);
     const dropped = effect.to.filter((socket) => !reads(socket));
@@ -80,10 +91,10 @@ export function forAudience(all: Effect[], room: RoomState): Effect[] {
       const live = connection?.stage === "live" ? connection : null;
       const seat = live?.seat ?? null;
       const hides = seat !== null && room.head?.seats[seat]?.chat?.hides === true;
-      const key = `${seat ?? "o"}${hides ? "h" : "v"}${live?.counts === true ? "c" : "n"}${live?.phrases === true ? "p" : "n"}${live?.results === true ? "r" : "n"}${live?.burglar === true ? "b" : "n"}`;
+      const key = `${seat ?? "o"}${hides ? "h" : "v"}${live?.counts === true ? "c" : "n"}${live?.phrases === true ? "p" : "n"}${live?.results === true ? "r" : "n"}${live?.burglar === true ? "b" : "n"}${live?.mirror === true ? "m" : "n"}`;
       const held = groups.get(key);
       groups.set(key, { to: [...(held?.to ?? []), socket], seat, hides });
     }
-    return [...groups].map(([key, group]) => ({ ...effect, to: group.to, message: viewOf(effect.message, group.seat, group.hides, key[2] === "c", key[3] === "p", key[4] === "r", key[5] === "b") }));
+    return [...groups].map(([key, group]) => ({ ...effect, to: group.to, message: viewOf(effect.message, group.seat, group.hides, key[2] === "c", key[3] === "p", key[4] === "r", key[5] === "b", key[6] === "m") }));
   });
 }

@@ -192,3 +192,41 @@ describe("a deal that holds masterBurglar", () => {
     expect(alice.closed).toBeNull();
   });
 });
+
+describe("RoomView.mirror and a deal that holds mirrorLog", () => {
+  const LOG: Json = { heroes: ["a"], mirrorLog: { "505043": ["505011"] } };
+  const WATCHED = { ...SPEC, options: { openHands: false, spectators: true } };
+
+  it("goes only to a client that asked with `mirror=1`, and says which seats read a deck's mirrorLog", () => {
+    const h = new Harness();
+    const alice = h.client("alice");
+    const bob = h.client("bob");
+    h.connect(alice, { open: SPEC, mirror: true });
+    h.connect(bob);
+    h.say(alice, { type: "ready", ready: false });
+    expect(h.last(alice, "room")?.room.mirror).toEqual([true, false]);
+    expect(h.last(bob, "room")?.room.mirror).toBeUndefined();
+  });
+
+  it("sends a spectator without the word the update-needed refusal, and the deal to one with it", () => {
+    const h = new Harness();
+    const alice = h.client("alice");
+    const bob = h.client("bob");
+    h.connect(alice, { open: WATCHED, mirror: true });
+    h.connect(bob, { mirror: true });
+    h.say(alice, { type: "deck", deck: LOG });
+    h.say(bob, { type: "deck", deck: DECK_B });
+    const old = h.client("old");
+    const fresh = h.client("fresh");
+    h.connect(old, { watch: true, burglar: true });
+    h.connect(fresh, { watch: true, mirror: true });
+    h.say(alice, { type: "ready", ready: true });
+    h.say(bob, { type: "ready", ready: true });
+    h.deal();
+    expect(h.got(old, "dealt")).toHaveLength(0);
+    expect(h.got(old, "refused")).toEqual([{ type: "refused", reason: "protocol", update: "app" }]);
+    expect(old.closed).toBe("protocol");
+    expect(h.got(fresh, "dealt")).toHaveLength(1);
+    expect(fresh.closed).toBeNull();
+  });
+});

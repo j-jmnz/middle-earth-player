@@ -54,6 +54,7 @@ export function viewOf(room: RoomState, head: Head): RoomView {
     talk: { reads: head.seats.map((record) => record.phrases === true), free: head.seats.map((record) => record.free === true) },
     results: true,
     burglar: head.seats.map((record) => record.burglar === true),
+    mirror: head.seats.map((record) => record.mirror === true),
   };
 }
 

@@ -241,6 +241,13 @@ export function makeWords(i18n: I18n) {
     burglarPick: text("burglarPick"),
     burglarNoHero: text("burglarNoHero"),
     a11yBurglarHero: (values: { name: string }): string => i18n._("a11yBurglarHero", values),
+    mirrorLogTitle: text("mirrorLogTitle"),
+    mirrorLogNote: text("mirrorLogNote"),
+    mirrorLogPrefilled: text("mirrorLogPrefilled"),
+    mirrorLogEmpty: text("mirrorLogEmpty"),
+    mirrorLogCount: (values: { count: number }): string => i18n._("mirrorLogCount", values),
+    a11yMirrorAdd: (values: { name: string }): string => i18n._("a11yMirrorAdd", values),
+    a11yMirrorRemove: (values: { name: string }): string => i18n._("a11yMirrorRemove", values),
     // browser
     browserYours: text("browserYours"),
     inAppTitleOther: text("inAppTitleOther"),

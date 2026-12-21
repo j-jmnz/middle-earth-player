@@ -110,3 +110,13 @@ describe("Master Burglar in an online deck (503071:A:2)", () => {
     expect(onlineLoadout("the-hunt-for-gollum", "Normal", [sent, deck]).seats.map((seat) => seat.masterBurglar)).toEqual(["01001", undefined]);
   });
 });
+
+describe("the Mirror log in an online deck (alep.the-mirror-of-galadriel-earning-a-boon)", () => {
+  it("is part of the deck message and of the dealt loadout, and absent for an empty log", () => {
+    const sent = onlineDeckOf({ deckId: "saved", heroes: ["01001"], deck: ["01020"], mirrorLog: { "505043": ["505011", "505011"], "506072": [] } }, null);
+    expect(sent.mirrorLog).toEqual({ "505043": ["505011", "505011"] });
+    expect(parseOnlineDeck(JSON.parse(JSON.stringify(sent)))?.mirrorLog).toEqual({ "505043": ["505011", "505011"] });
+    expect(onlineDeckOf({ deckId: "saved", heroes: ["01001"], deck: [], mirrorLog: { "505043": [] } }, null)).not.toHaveProperty("mirrorLog");
+    expect(onlineLoadout("the-mirror-of-galadriel", "Normal", [sent, deck]).seats.map((seat) => seat.mirrorLog)).toEqual([{ "505043": ["505011", "505011"] }, undefined]);
+  });
+});

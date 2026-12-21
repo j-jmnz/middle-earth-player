@@ -1,0 +1,52 @@
+// Rules: alep.the-mirror-of-galadriel-earning-a-boon, alep.the-mirror-of-galadriel-mirror-log (data/rules/entries.json). The Mirror log of The Mirror of Galadriel as the briefing keeps it (docs/architecture.md, Persistence):
+// the boon codes a player has earned, one code for each copy, for each Villain objective, one log for each player. The app cannot see a game played elsewhere, so the player edits the log; a finished game of the app adds its own boons.
+import { BOON_COPIES } from "../rules/families/alep-standalone/mirror/earn.ts";
+
+import type { MirrorResult } from "./standalone.ts";
+
+/** The scenario whose briefing keeps a Mirror log. */
+export const MIRROR_SCENARIO = "the-mirror-of-galadriel";
+
+/** The Villain objectives of the box, Sauron's (Set 1) and Gandalf's (Set 2): each has a log of its own. */
+export const MIRROR_VILLAINS: readonly string[] = ["505043", "506072"];
+
+/** The boons a log may hold, with the copies the box prints of each. */
+export const MIRROR_BOONS: readonly (readonly [string, number])[] = Object.entries(BOON_COPIES);
+
+/** One seat's Mirror logs, by Villain objective code. */
+export type MirrorLogs = Readonly<Record<string, readonly string[]>>;
+
+const copiesOf = (code: string): number => BOON_COPIES[code] ?? 0;
+
+/** The log of a Villain with one copy of the boon more (`delta` 1, never past the printed copies) or less (`delta` -1). A log left with no boon is dropped. */
+export function stepMirrorLog(logs: MirrorLogs, villain: string, code: string, delta: -1 | 1): MirrorLogs {
+  const held = logs[villain] ?? [];
+  const count = held.filter((one) => one === code).length;
+  if (delta > 0 && count >= copiesOf(code)) return logs;
+  if (delta < 0 && count === 0) return logs;
+  // The boons keep their print order, so the same log is the same value.
+  const next = MIRROR_BOONS.flatMap(([boon]) => Array.from({ length: boon === code ? count + delta : held.filter((one) => one === boon).length }, () => boon));
+  const { [villain]: _old, ...rest } = logs;
+  return next.length > 0 ? { ...rest, [villain]: next } : rest;
+}
+
+/** How many copies of the boon the log of the Villain holds. */
+export const mirrorCount = (logs: MirrorLogs, villain: string, code: string): number => (logs[villain] ?? []).filter((one) => one === code).length;
+
+/** The logs of the Villain the player has earned in all, for the line under a Villain's name. */
+export const mirrorTotal = (logs: MirrorLogs, villain: string): number => logs[villain]?.length ?? 0;
+
+/**
+ * The logs the briefing starts from: for each seat and each Villain, the log the newest finished game of the scenario ended with (`results`, newest first). A finished game started from the log
+ * the briefing dealt, so its log holds the boons the player had and those it earned. A game that ended against another Villain tells nothing of this one.
+ */
+export function prefillMirrorLogs(results: readonly (MirrorResult | null | undefined)[], seats: number): MirrorLogs[] {
+  return Array.from({ length: seats }, (_, seat) => {
+    const logs: Record<string, readonly string[]> = {};
+    for (const result of results) {
+      const log = result?.log[seat];
+      if (result && log && log.length > 0 && logs[result.villain] == null) logs[result.villain] = [...log];
+    }
+    return logs;
+  });
+}

@@ -1,0 +1,89 @@
+// Rules: alep.the-mirror-of-galadriel-earning-a-boon, alep.the-mirror-of-galadriel-mirror-log (data/rules/entries.json). The Mirror log the briefing keeps, its save round trip and the load of a save written before it.
+import { describe, expect, it } from "vitest";
+
+import { storedSeat } from "./briefing.ts";
+import { MIRROR_BOONS, mirrorCount, prefillMirrorLogs, stepMirrorLog } from "./mirror-log.ts";
+import { dealtLoadoutSchema } from "./save.ts";
+import { blankScenario } from "../rules/core/state.ts";
+import { fixtureDefinition } from "../rules/core/test-fixture.ts";
+import { spawn } from "../rules/core/zones.ts";
+import { parseStandaloneResult, standaloneResultOf } from "./standalone.ts";
+import type { World } from "./world.ts";
+
+const SAURON = "505043";
+const GANDALF = "506072";
+
+describe("the Mirror log of a seat", () => {
+  it("adds and removes copies, up to the copies the box prints", () => {
+    let logs = stepMirrorLog({}, SAURON, "505016", 1);
+    logs = stepMirrorLog(logs, SAURON, "505016", 1);
+    expect(mirrorCount(logs, SAURON, "505016")).toBe(2);
+    // Eagles are Coming! prints 2 copies.
+    expect(stepMirrorLog(logs, SAURON, "505016", 1)).toBe(logs);
+    expect(mirrorCount(stepMirrorLog(logs, SAURON, "505016", -1), SAURON, "505016")).toBe(1);
+    expect(stepMirrorLog({}, SAURON, "505016", -1)).toEqual({});
+  });
+
+  it("keeps one log for each Villain and drops a log with no boon left", () => {
+    let logs = stepMirrorLog({}, SAURON, "505011", 1);
+    logs = stepMirrorLog(logs, GANDALF, "506063", 1);
+    expect(logs).toEqual({ [SAURON]: ["505011"], [GANDALF]: ["506063"] });
+    expect(stepMirrorLog(logs, SAURON, "505011", -1)).toEqual({ [GANDALF]: ["506063"] });
+  });
+
+  it("holds the fifteen boons of the box and of Set 2", () => {
+    expect(MIRROR_BOONS).toHaveLength(15);
+  });
+
+  it("is filled in from the newest finished game against each Villain, seat by seat", () => {
+    const results = [
+      { villain: SAURON, log: [["505011"], ["505013", "505013"]] },
+      { villain: GANDALF, log: [["506063"], []] },
+      { villain: SAURON, log: [["505010"], []] },
+    ];
+    expect(prefillMirrorLogs(results, 2)).toEqual([{ [SAURON]: ["505011"], [GANDALF]: ["506063"] }, { [SAURON]: ["505013", "505013"] }]);
+    expect(prefillMirrorLogs([], 1)).toEqual([{}]);
+  });
+});
+
+describe("the Mirror log in a stored loadout", () => {
+  const seat = { deckId: null, heroes: ["01001"], deck: ["01020"], side: [] };
+
+  it("round trips through the loadout schema and the stored seat", () => {
+    const stored = storedSeat({ ...seat, mirrorLog: { [SAURON]: ["505011", "505011"] } });
+    expect(stored.mirrorLog).toEqual({ [SAURON]: ["505011", "505011"] });
+    const loadout = { scenarioId: "the-mirror-of-galadriel", difficulty: "Normal", seats: [stored], ringBearer: null };
+    expect(dealtLoadoutSchema.parse(JSON.parse(JSON.stringify(loadout))).seats[0]?.mirrorLog).toEqual({ [SAURON]: ["505011", "505011"] });
+  });
+
+  it("stores no field for an empty log, and loads a save written before the field unchanged", () => {
+    expect(storedSeat({ ...seat, mirrorLog: { [SAURON]: [] } })).not.toHaveProperty("mirrorLog");
+    expect(storedSeat(seat)).not.toHaveProperty("mirrorLog");
+    const old = { scenarioId: "the-hunt-for-gollum", difficulty: "Normal", seats: [{ deckId: "d", heroes: ["01001"], deck: ["01020"], side: [] }], ringBearer: null };
+    const parsed = dealtLoadoutSchema.parse(old);
+    expect(parsed.seats[0]).not.toHaveProperty("mirrorLog");
+    expect(parsed).toEqual(old);
+  });
+
+  it("refuses a log that is not a list of codes by Villain", () => {
+    expect(dealtLoadoutSchema.safeParse({ scenarioId: "x", difficulty: "Normal", seats: [{ ...seat, mirrorLog: [["505011"]] }], ringBearer: null }).success).toBe(false);
+  });
+});
+
+describe("the Mirror log in a finished game's result", () => {
+  it("is read back from a stored result, and a result written before the field reads as it did", () => {
+    const written = { outcome: "lost", reason: "The One Ring left play", rounds: 4, mirror: { villain: SAURON, log: [["505011"], []] } };
+    expect(parseStandaloneResult(JSON.parse(JSON.stringify(written)))).toEqual(written);
+    const old = { outcome: "lost", reason: null, rounds: 2 };
+    expect(parseStandaloneResult(old)).toEqual(old);
+  });
+
+  it("is written by a finished game with the Villain it was played against, a lost one included", () => {
+    const made = spawn(blankScenario({ seatCount: 2, seed: 1, definition: fixtureDefinition(["stage-1"]) }), SAURON, { zone: "setAside" });
+    const state = { ...made.state, lost: true, lossReason: "The One Ring left play", mirror: { modules: { villain: made.id }, log: [["505011"], []] } };
+    const result = standaloneResultOf({} as World, state);
+    expect(result).toMatchObject({ outcome: "lost", reason: "The One Ring left play", mirror: { villain: SAURON, log: [["505011"], []] } });
+    // A game with no boon in any log writes none.
+    expect(standaloneResultOf({} as World, { ...state, mirror: { modules: { villain: made.id }, log: [[], []] } })).not.toHaveProperty("mirror");
+  });
+});

@@ -8,6 +8,7 @@ import { dealtCodes } from "../../../groups/scenario-sets";
 import { scenarioFacts, storedSeat, type BriefingSeat } from "../../../../campaign/briefing";
 import { dealStandalone, standaloneBriefing, type StandaloneInput, type StandaloneLoadout } from "../../../../campaign/standalone";
 import { MASTER_BURGLAR, masterBurglarHeroes } from "../../../../campaign/loadout";
+import { MIRROR_SCENARIO, prefillMirrorLogs, type MirrorLogs } from "../../../../campaign/mirror-log";
 import { isNightmarePlayable } from "../../../../campaign/playable";
 import { loadWorld } from "../../../../campaign/world";
 import type { Difficulty } from "../../../../catalog/scenario-data";
@@ -21,7 +22,7 @@ import { wordsNow, useWords, type Words } from "../../../../ui/words";
 import { BodyText, Chip, Section, Segmented } from "../../../kit/chrome";
 import { useDatabases } from "../../../data/databases";
 import { fanMadeShown } from "../../../data/fan-made";
-import { briefingBurglarOn, burglarChoice } from "../../../briefing/seat-state";
+import { briefingBurglarOn, briefingMirrorOn, burglarChoice } from "../../../briefing/seat-state";
 import { dealSeed } from "../../../nav/e2e";
 import { goBack } from "../../../nav/go-back";
 import { routeCode } from "../../../nav/route-code";
@@ -29,7 +30,7 @@ import { SEAT_WORDS, seatCountOf, seatLabel, seatWord } from "../../../data/seat
 import { onlinePlayLive } from "../../../online/gate";
 import { OnlineBar, OnlineReturn, TableOptionsSection, type TableOptions } from "../../../online/open-table";
 import type { BriefingChoices } from "../../../online/choices";
-import { newStandaloneId, readStandalone, writeStandaloneDealt } from "../../../data/standalone-store";
+import { listStandalone, newStandaloneId, readStandalone, writeStandaloneDealt } from "../../../data/standalone-store";
 
 // What the seat switch says for each stored seat word.
 function seatWords(w: Words): Record<string, string> {
@@ -60,6 +61,9 @@ export default function StandaloneBriefing() {
   const [ringBearer, setRingBearer] = useState<string | null>(from?.ringBearer ?? null);
   // The hero each seat attaches Master Burglar to when the player states the win it needs (503071:A:2); null for none. Play again keeps it.
   const [burglar, setBurglar] = useState<readonly (string | null)[]>(() => [from?.seats[0]?.masterBurglar ?? null, from?.seats[1]?.masterBurglar ?? null]);
+  // The Mirror log of each seat (The Mirror of Galadriel): Play again keeps the finished game's, else it starts from the newest finished game of the scenario (src/campaign/mirror-log.ts, prefillMirrorLogs).
+  const earlier = useMemo(() => (scenarioId === MIRROR_SCENARIO ? prefillMirrorLogs(listStandalone(user).flatMap((game) => (game.scenarioId === scenarioId && game.result?.mirror ? [game.result.mirror] : [])), 2) : []), [user, scenarioId]);
+  const [mirrorLogs, setMirrorLogs] = useState<readonly MirrorLogs[]>(() => [0, 1].map((at) => from?.seats[at]?.mirrorLog ?? (from ? {} : (earlier[at] ?? {}))));
   const [dealError, setDealError] = useState<string | null>(null);
 
   const scenario = scenarioId ? scenarioOf(scenarioId) : null;
@@ -73,14 +77,15 @@ export default function StandaloneBriefing() {
   const casual = useCasualDecks();
   // Online, the waiting room offers Master Burglar once both apps read it: the briefing sends none.
   const burglarOn = briefingBurglarOn(fanMadeShown(), online);
+  const mirrorOn = briefingMirrorOn(fanMadeShown(), online, scenarioId ?? "");
   const seats: BriefingSeat[] = useMemo(
     () =>
       Array.from({ length: seatCount }, (_, index) => {
         const deck = savedDecks.find((item) => item.id === picked[index]);
         // The side deck goes with every new deal, empty or not (BriefingSeat).
-        return { deckId: deck?.id ?? null, heroes: deck?.heroes ?? [], deck: expand(deck?.cards), side: expand(deck?.side), ...seatMinimum(deck, casual), ...(burglarOn && burglar[index] ? { masterBurglar: burglar[index] } : {}) };
+        return { deckId: deck?.id ?? null, heroes: deck?.heroes ?? [], deck: expand(deck?.cards), side: expand(deck?.side), ...seatMinimum(deck, casual), ...(burglarOn && burglar[index] ? { masterBurglar: burglar[index] } : {}), ...(mirrorOn && mirrorLogs[index] ? { mirrorLog: mirrorLogs[index] } : {}) };
       }),
-    [seatCount, savedDecks, picked, casual, burglar, burglarOn],
+    [seatCount, savedDecks, picked, casual, burglar, burglarOn, mirrorOn, mirrorLogs],
   );
 
   // The world is built from the scenario and these codes (the Ring-bearers, every saved deck's heroes, the picked decks' cards), as one
@@ -203,6 +208,7 @@ export default function StandaloneBriefing() {
           onPick={(deckId) => pick(index, deckId)}
           onRingBearer={setRingBearer}
           nameOf={nameOf}
+          mirror={mirrorOn ? { logs: mirrorLogs[index] ?? {}, prefilled: from == null && Object.keys(earlier[index] ?? {}).length > 0, onChange: (logs) => setMirrorLogs((current) => current.map((item, at) => (at === index ? logs : item))) } : undefined}
           burglar={burglarChoice(burglarOn, masterBurglarHeroes(seat.heroes, ready.cards), seat.masterBurglar, (hero) => setBurglar((current) => current.map((item, at) => (at === index ? hero : item))))}
         />
       ))}

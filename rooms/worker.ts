@@ -36,6 +36,8 @@ export default {
     if (url.searchParams.get("results") === "1") headers.set("x-room-results", "1");
     // A client that reads a deck's `masterBurglar` asks with `burglar=1`; an older one gets a picture without `RoomView.burglar`, and the newer clients send the field only when every seat asked (rooms/audience.ts).
     if (url.searchParams.get("burglar") === "1") headers.set("x-room-burglar", "1");
+    // A client that reads a deck's `mirrorLog` asks with `mirror=1`; an older one gets a picture without `RoomView.mirror`, and a deal that holds the field is refused to it (rooms/audience.ts).
+    if (url.searchParams.get("mirror") === "1") headers.set("x-room-mirror", "1");
     return env.ROOM.get(env.ROOM.idFromName(code)).fetch(new Request(`https://room.invalid/?ticket=${encodeURIComponent(ticket)}`, { headers }));
   },
 };
