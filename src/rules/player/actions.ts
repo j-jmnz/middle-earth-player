@@ -44,7 +44,7 @@ function actionEffect(state: ScenarioState, ctx: ReduceContext, cardId: string, 
   const controlledAlly = isAllyLike(printed) && inPlayerArea(instance);
   // A side quest in the staging area functions like a quest card (emce.side-quests-in-play), so its Action is any player's; one turned to its objective side (Road to Ruin's Folcwine, attached to a hero) is not in the staging area and stays its controller's.
   const sideQuestInStaging = isSideQuestType(printed.type) && (instance.zone === "staging" || instance.zone === "seatStaging");
-  const shared = inPlay(instance.zone) && !controlledAlly && (SHARED_TYPES.has(printed.type) || sideQuestInStaging || instance.zone === "campaign" || instance.zone === "modeCard");
+  const shared = inPlay(instance.zone) && !controlledAlly && (SHARED_TYPES.has(printed.type) || sideQuestInStaging || instance.zone === "campaign" || instance.zone === "modeCard" || instance.zone === "boonsArea");
   // An Action used from the hand ("put ~ into play from your hand", effect.fromHand) is used there, one used from the discard pile (effect.fromDiscard, "return ~ from your discard pile") from there, one used from the victory display (effect.fromVictory, Small Stream, 304114:A:2) from there, one used from a Guarded attachment waiting on its guard (effect.fromGuard, Elendilmir, 306187:A:4) from there; any other in play.
   // An enemy engaged with a player is in that player's area and gives its Action to that player (Prison Guard's gained Planning Action, 904103:A:2).
   const outOfPlay = effect?.fromHand ? "hand" : effect?.fromDiscard ? "discard" : effect?.fromVictory ? "victory" : effect?.fromGuard ? "setAside" : null;

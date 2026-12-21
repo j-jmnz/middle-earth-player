@@ -6,12 +6,12 @@ Every official campaign and scenario, then the fan-made ones: first the content 
 
 The official content is done: every saga, campaign and cycle is playable on Easy and Normal. Nightmare is playable for every scenario whose Nightmare deck is in the app: The Fellowship of the Ring, The Two Towers, The Hobbit, Angmar Awakened, Dream-chaser, Shadows of Mirkwood, Dwarrowdelf, Against the Shadow, The Ring-maker and three scenarios of Mirkwood Paths.
 
-ALeP's Oaths of the Rohirrim is playable with its player cards. That is the Children of Eorl box (Ambush at Erelas, The Battle for the Beacon, The Horse Lord's Ire) and the six Adventure Packs: The Aldburg Plot, Fire on the Eastemnet, The Gap of Rohan, The Glittering Caves, Mustering of the Rohirrim and Blood in the Isen. ALeP's standalone scenarios The Scouring of the Shire, The Nine are Abroad and The Siege of Erebor are playable too, with their player cards. No other fan-made scenario is playable yet, and their cards are not in the app until then.
+ALeP's Oaths of the Rohirrim is playable with its player cards. That is the Children of Eorl box (Ambush at Erelas, The Battle for the Beacon, The Horse Lord's Ire) and the six Adventure Packs: The Aldburg Plot, Fire on the Eastemnet, The Gap of Rohan, The Glittering Caves, Mustering of the Rohirrim and Blood in the Isen. ALeP's standalone scenarios The Scouring of the Shire, The Nine are Abroad, The Siege of Erebor and The Hobbit are playable too, with their player cards. No other fan-made scenario is playable yet, and their cards are not in the app until then.
 
 <details>
 <summary>Fan-made scenarios still to come, in order of implementation</summary>
 
-- ALeP's standalone scenarios: The Hobbit, The Mirror of Galadriel and The Mirror of Galadriel Set 2.
+- ALeP's standalone scenarios: The Mirror of Galadriel and The Mirror of Galadriel Set 2.
 - ALeP's Fell Summer cycle: Pies for the Party, Sundown on the Shire and Secrets of the Old Forest (The Shire's Reckoning box), then Strange News in Bree, Fangs in the Dark, The Brandywine Pursuit, and the three packs ALeP has yet to release.
 - [First Age](https://talesfromthecards.wordpress.com/first-age/), by Ian of Tales from the Cards: The Isle of Werewolves, The Seat of Morgoth and Hunting of the Wolf, then its Doom Mastered cycle: Trial Upon the Marches, Among the Outlaws, The Betrayal of Mîm, The Fall of Nargothrond.
 - [Legacy of Fëanor](https://www.facebook.com/LegacyofFeanor): Skirmish in the Shire, Down the Baranduin and Dwarf Lord Battle, then its Fate of the Stone cycle as it is released.

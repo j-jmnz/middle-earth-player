@@ -1,4 +1,4 @@
-// The waiting room: a seat's deck, its Ready mark (both ready start the count to the deal: count.ts), and the seats' ways out (docs/architecture.md, Room server, The pure room). A changed deck clears both Ready marks. The room never reads a deck.
+// The waiting room: a seat's deck, its Ready mark (both ready start the count to the deal: count.ts), and the seats' ways out (docs/architecture.md, Room server, The pure room). A changed deck clears both Ready marks. The room reads a deck only for its `masterBurglar` key, to refuse the deal to an older app (audience.ts).
 import { MAX_DECK_BYTES, type ClientMessage, type CloseReason } from "../src/campaign/online/protocol/index.ts";
 import { bothReady, dealNow, withCount } from "./count.ts";
 import { dropSocket } from "./join.ts";

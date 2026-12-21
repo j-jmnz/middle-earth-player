@@ -2,6 +2,7 @@
 import { type ConditionTemplates, type Samples, type Templates } from "./family-kit.ts";
 import { ALEP_REGION_CONDITIONS, ALEP_REGION_CONDITION_SAMPLES, ALEP_REGION_SAMPLES, ALEP_REGION_STAT_NOTES, ALEP_REGION_TEMPLATES } from "./alep-regions.ts";
 import { ALEP_SIEGE_CONDITIONS, ALEP_SIEGE_CONDITION_SAMPLES, ALEP_SIEGE_SAMPLES, ALEP_SIEGE_TEMPLATES } from "./alep-siege.ts";
+import { ALEP_HOBBIT_CONDITIONS, ALEP_HOBBIT_CONDITION_SAMPLES, ALEP_HOBBIT_SAMPLES, ALEP_HOBBIT_TEMPLATES } from "./alep-hobbit.ts";
 import { str } from "./kit.ts";
 
 export const ALEP_STANDALONE_TEMPLATES: Templates = {
@@ -18,6 +19,7 @@ export const ALEP_STANDALONE_TEMPLATES: Templates = {
   ReturnCapturedAlly: () => ({ text: "each card captured facedown under this card comes back into play, faceup and ready, under its owner (this card is no longer in play: it was explored)", read: [] }),
   ...ALEP_REGION_TEMPLATES,
   ...ALEP_SIEGE_TEMPLATES,
+  ...ALEP_HOBBIT_TEMPLATES,
 };
 
 export const ALEP_STANDALONE_SAMPLES: Samples = {
@@ -34,18 +36,21 @@ export const ALEP_STANDALONE_SAMPLES: Samples = {
   ReturnCapturedAlly: [{ verb: "ReturnCapturedAlly" }],
   ...ALEP_REGION_SAMPLES,
   ...ALEP_SIEGE_SAMPLES,
+  ...ALEP_HOBBIT_SAMPLES,
 };
 
 export const ALEP_STANDALONE_CONDITIONS: ConditionTemplates = {
   threatAboveEngagement: (c) => ({ text: `the threat of the player ${c.of === "attacker" ? "the attacking enemy is engaged with (the defending player)" : "this enemy is engaged with"} is higher than ${c.of === "attacker" ? "the attacking" : "this"} enemy's engagement cost`, read: ["of"] }),
   ...ALEP_REGION_CONDITIONS,
   ...ALEP_SIEGE_CONDITIONS,
+  ...ALEP_HOBBIT_CONDITIONS,
 };
 
 export const ALEP_STANDALONE_CONDITION_SAMPLES: Samples = {
   threatAboveEngagement: [{ kind: "threatAboveEngagement", of: "self" }, { kind: "threatAboveEngagement", of: "attacker" }],
   ...ALEP_REGION_CONDITION_SAMPLES,
   ...ALEP_SIEGE_CONDITION_SAMPLES,
+  ...ALEP_HOBBIT_CONDITION_SAMPLES,
 };
 
 // The plain words a stat flag of the family adds after its name.

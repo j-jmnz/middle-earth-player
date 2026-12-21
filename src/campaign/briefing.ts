@@ -6,14 +6,14 @@ import { deckRulesOf, heroLimit, onePlayerCodes, traitPairOfDeck } from "../cata
 import { deckReadyRefusal } from "../catalog/deck-ready.ts";
 import { formatDeckRefusal } from "../catalog/deck-save.ts";
 import { lootCodes, lootRuleOf } from "../catalog/loot.ts";
-import { placementsAt, recordInstructions, type Difficulty, type ScenarioData } from "../catalog/scenario-data.ts";
+import { placementsAt, recordInstructions, type Placement, type Difficulty, type ScenarioData } from "../catalog/scenario-data.ts";
 import { printedOf } from "../rules/core/printed.ts";
 import { hasEncounterKeyword } from "../rules/families/sidequests/encounter.ts";
 import type { StartScenario } from "../rules/setup/setup.ts";
 
 import { checklist, type ChecklistInput, type ChecklistPlan, type ChecklistStep, type Need } from "./checklist.ts";
 import { optionalBoons, type OptionalBoon } from "./pool-cards/boon-choices.ts";
-import { heroBansOf, validateLoadout, type HeroBan, type LoadoutSeat, type SagaRules } from "./loadout.ts";
+import { heroBansOf, MASTER_BURGLAR, masterBurglarHeroes, validateLoadout, type HeroBan, type LoadoutSeat, type SagaRules } from "./loadout.ts";
 import type { CampaignLog } from "./log.ts";
 import { logFacts } from "./log-facts.ts";
 import { isNightmarePlayable, isPlayable } from "./playable.ts";
@@ -23,15 +23,16 @@ import { buildStart, type PlayMode } from "./start.ts";
 import type { World } from "./world.ts";
 import type { ModeCard } from "./xp.ts";
 
+// `masterBurglar`: the starting hero its player attaches Master Burglar to at the Setup (503071:A:2); the player states the win the card asks for, and the briefing checks only the hero.
 // `side`: the saved deck's side deck, one code per copy. A new deal always carries it (empty for none); a loadout stored before side
 // decks has none, and its loot deck is not asked for (src/catalog/deck-ready.ts). `minimum`: the deck's least number of cards when it is
 // under 50, a casual deck's or a printed list's (docs/brief.md, Deckbuilding); the loadout keeps it, so the game opens again whatever
 // the setting says later.
-export type BriefingSeat = { deckId: string | null; heroes: readonly string[]; deck: readonly string[]; side?: readonly string[] | undefined; minimum?: number | undefined };
+export type BriefingSeat = { deckId: string | null; heroes: readonly string[]; deck: readonly string[]; side?: readonly string[] | undefined; minimum?: number | undefined; masterBurglar?: string | undefined };
 
 /** A briefing seat as a loadout stores it (save.ts, StoredLoadout): copies of its lists, the side deck always, the minimum only when the seat has one. */
-export function storedSeat(seat: BriefingSeat): { deckId: string | null; heroes: string[]; deck: string[]; side: string[]; minimum?: number } {
-  return { deckId: seat.deckId, heroes: [...seat.heroes], deck: [...seat.deck], side: [...(seat.side ?? [])], ...(seat.minimum != null ? { minimum: seat.minimum } : {}) };
+export function storedSeat(seat: BriefingSeat): { deckId: string | null; heroes: string[]; deck: string[]; side: string[]; minimum?: number; masterBurglar?: string } {
+  return { deckId: seat.deckId, heroes: [...seat.heroes], deck: [...seat.deck], side: [...(seat.side ?? [])], ...(seat.minimum != null ? { minimum: seat.minimum } : {}), ...(seat.masterBurglar ? { masterBurglar: seat.masterBurglar } : {}) };
 }
 
 export type BriefingInput = {
@@ -108,7 +109,9 @@ export function loadoutOf(input: LoadoutInput): LoadoutSeat[] {
     const limit = heroLimit(deckRulesOf(input.world.effects, seat.deck));
     const deck = [...seat.deck, ...encounterAside(input.world, seat)];
     const pair = traitPairOfDeck(deckRulesOf(input.world.effects, seat.deck), seat.heroes, deckCounts(seat.deck), input.world.deckFacts);
-    return { heroes: [...slot, ...seat.heroes], deck, ...(loot.length > 0 ? { loot } : {}), ...(pair ? { traits: pair } : {}), ...(limit !== 3 ? { heroLimit: limit } : {}) };
+    // Master Burglar comes from the collection, onto the hero the player chose (503071:A:2); loadoutProblems refuses a hero it cannot go on.
+    const attachments = seat.masterBurglar && seat.heroes.includes(seat.masterBurglar) ? [{ host: seat.masterBurglar, code: MASTER_BURGLAR }] : [];
+    return { heroes: [...slot, ...seat.heroes], deck, ...(loot.length > 0 ? { loot } : {}), ...(pair ? { traits: pair } : {}), ...(limit !== 3 ? { heroLimit: limit } : {}), ...(attachments.length > 0 ? { attachments } : {}) };
   });
 }
 
@@ -152,6 +155,8 @@ function deckCounts(deck: readonly string[]): { code: string; count: number }[] 
   return [...counts].map(([code, count]) => ({ code, count }));
 }
 
+const THORINS_COMPANY = "503070";
+
 // What a loadout must satisfy before any deal, campaign or standalone: a saved deck per seat with one to three heroes
 // (rr.deckbuilding), no fallen hero (the campaign's list; none in a standalone game), and the saga rules on the
 // loadout (validateLoadout). A treasure in a deck is admitted when the log records it (`discovered`, emce.treasure).
@@ -182,6 +187,17 @@ export function loadoutProblems(input: LoadoutInput, fallen: readonly string[], 
     const holders = input.seats.slice(0, input.seatCount).filter((seat) => seat.deck.includes(code)).length;
     if (holders > 1) problems.push({ rule: "One player holds the card", message: `${nameOf(code)} can be in the deck of one player only.` });
   }
+  // "This contract cannot be chosen unless you are playing a scenario featuring [baggins] Bilbo Baggins" (503070:A:1): a scenario features him when it deals a hero of the Baggins sphere.
+  // The six official Hobbit saga scenarios grant Bilbo through `sagaStart.hero`, not through their cards.
+  const isBilbo = (code: string) => world.cards.get(code)?.type === "hero" && world.cards.get(code)?.sphere === "baggins";
+  const featuresBilbo = () => world.scenario.cards.some((card) => isBilbo(card.code)) || (world.scenario.sagaStart != null && "hero" in world.scenario.sagaStart && isBilbo(world.scenario.sagaStart.hero));
+  if (input.seats.slice(0, input.seatCount).some((seat) => seat.deck.includes(THORINS_COMPANY)) && !featuresBilbo()) problems.push({ rule: "A scenario with Bilbo", message: `${nameOf(THORINS_COMPANY)} can be chosen only for a scenario that features Bilbo Baggins.` });
+  // "You may attach this card from your collection to an eligible printed hero when you put your starting heroes into play" (503071:A:2): the player states the win, so the briefing checks the hero only.
+  input.seats.slice(0, input.seatCount).forEach((seat, index) => {
+    if (!seat.masterBurglar) return;
+    if (!world.cards.has(MASTER_BURGLAR)) problems.push({ rule: "Master Burglar", message: `${nameOf(MASTER_BURGLAR)} is not in the catalog.` });
+    else if (!masterBurglarHeroes(seat.heroes, world.cards).includes(seat.masterBurglar)) problems.push({ rule: "Master Burglar goes on a printed hero", message: `Seat ${index + 1}: ${nameOf(MASTER_BURGLAR)} goes on one of the player's starting heroes, and not on ${nameOf(seat.masterBurglar)} (alep.faq-503071).` });
+  });
   const loadout = loadoutOf(input);
   if (problems.length === 0) {
     for (const error of validateLoadout(loadout, world.cards, world.campaign.saga, bans, discovered, sagaRulesOf(world), stolen)) problems.push({ rule: RULE_OF[error.rule] ?? error.rule, message: error.message });
@@ -308,7 +324,9 @@ export type ScenarioFacts = {
 // campaign card, so its rules are not named there.
 export function scenarioFacts(world: World, difficulty: Difficulty, mode: PlayMode = "campaign"): ScenarioFacts {
   const { scenario } = world;
-  const encounter = placementsAt(scenario, difficulty).filter((card) => card.pile === "encounter");
+  // The Hobbit's Setup sets its encounter cards aside and deals each into the pile of its Stage X Trait (503001:A:1), so the booklet's encounter pile is empty: those cards count as the encounter deck here.
+  const inStagePile = (card: Placement) => card.pile === "setAside" && world.cards.has(card.code) && printedOf(world.cards, card.code).traits.some((trait) => /^Stage \d$/.test(trait));
+  const encounter = placementsAt(scenario, difficulty).filter((card) => card.pile === "encounter" || inStagePile(card));
   const countOf = (card: (typeof encounter)[number]) => (difficulty === "Easy" ? card.easy : card.normal);
   const bySet = new Map<string, number>();
   for (const card of encounter) {

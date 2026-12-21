@@ -3,6 +3,7 @@
 import { raiseEliminates } from "../../rules/core/eliminate.ts";
 import { printedOf } from "../../rules/core/printed.ts";
 import { livingSeats, type ScenarioState } from "../../rules/core/state.ts";
+import { missingLetters } from "../../rules/families/alep-standalone/hobbit/riddles.ts";
 import type { ReduceContext } from "../../rules/interpret/interpret.ts";
 
 import type { ChoiceNames } from "./choice.ts";
@@ -20,6 +21,12 @@ export function whoseWords(game: ScenarioState, cardId: string, seat: number): s
 export function pickedValues(game: ScenarioState, ctx: ReduceContext, cardId: string, seat: number): Values {
   const code = game.cards[cardId]?.code ?? "";
   return { whose: whoseWords(game, cardId, seat), pickedCost: printedOf(ctx.cards, code).cost ?? 0 };
+}
+
+/** `riddle` (the title the players spell, 503041:A:1) and `lacking` (how many letters the cards exhausted so far still lack, each raising the threat by 1): the riddle in progress. */
+export function riddleValues(game: ScenarioState): Values {
+  const riddle = game.hobbit?.riddle;
+  return riddle ? { riddle: riddle.title, lacking: missingLetters(riddle.title, riddle.letters) } : { riddle: "the riddle", lacking: 0 };
 }
 
 /**

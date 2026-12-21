@@ -14,6 +14,9 @@ import { ROOT } from "./tracked.ts";
 
 /** Lines with no row or titled test in the scenario's folder, by scenario: the reason each is left, either that no test can show it or the test that does (a flag's family test is next to its engine). */
 const EXEMPT: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  "alep-the-hobbit": {
+    "503025:A:3": "the rule of a Guarded (X) player card that finds no eligible card (wor.guarded-x) is the engine's own: no record or hook of this scenario carries it and no card of the scenario has the keyword",
+  },
   "the-massing-at-osgiliath": {
     "00016:A:1": "the Setup is played and checked on every golden by the golden suite's opening check (golden.test.ts)",
     "00017:B:2": "tested with LimitHandPlaysPerRound in src/rules/families/wilderland/hand-plays.test.ts",

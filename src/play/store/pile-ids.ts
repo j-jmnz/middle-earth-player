@@ -6,7 +6,7 @@ import type { ScenarioState } from "../../rules/core/state.ts";
 // discard pile while it deals that (emce.evil-creatures-deck), or one deck alone: the Uncharted deck (dcce.uncharted-deck), the Grotto deck (dcce.grotto-deck) or the Caves deck
 // (emce.caves-deck), the Balrog deck and its discard pile in Shadow and Flame Nightmare (the setup card's lines 901801:A:2 to A:4), or the Harad deck lying under The Cross-roads (mec112.setup-journey-to-the-cross-roads). The victory display is a pile too, at staging's right end, only while a card is in it (ltp.victory-display). Only the discard piles and the victory display open a list.
 export type BasePileId = "deck" | "discard" | "encounterDeck" | "encounterDiscard";
-export type SecondPileId = "corsairDeck" | "corsairDiscard" | "unchartedDeck" | "grottoDeck" | "evilCreaturesDeck" | "evilCreaturesDiscard" | "balrogDeck" | "balrogDiscard" | "ravenDeck" | "ravenDiscard" | "cavesDeck" | "haradDeck" | "angmarOrcDeck" | "powerOfMordorDeck" | "investigationDeck" | "smaugDeck" | "smaugDiscard" | "sackDeck" | "sharkeyDeck";
+export type SecondPileId = "corsairDeck" | "corsairDiscard" | "unchartedDeck" | "grottoDeck" | "evilCreaturesDeck" | "evilCreaturesDiscard" | "balrogDeck" | "balrogDiscard" | "ravenDeck" | "ravenDiscard" | "cavesDeck" | "haradDeck" | "angmarOrcDeck" | "powerOfMordorDeck" | "investigationDeck" | "smaugDeck" | "smaugDiscard" | "sackDeck" | "sharkeyDeck" | "riddleDeck";
 export type VictoryPileId = "victory";
 export type PileId = BasePileId | SecondPileId | VictoryPileId;
 
@@ -25,6 +25,7 @@ const INVESTIGATION_PILES: readonly SecondPileId[] = ["investigationDeck"];
 const SMAUG_PILES: readonly SecondPileId[] = ["smaugDeck", "smaugDiscard"];
 const SACK_PILES: readonly SecondPileId[] = ["sackDeck"];
 const SHARKEY_PILES: readonly SecondPileId[] = ["sharkeyDeck"];
+const RIDDLE_PILES: readonly SecondPileId[] = ["riddleDeck"];
 const NONE_PILES: readonly SecondPileId[] = [];
 
 export const PILE_WORDS: Readonly<Record<PileId, string>> = {
@@ -51,6 +52,7 @@ export const PILE_WORDS: Readonly<Record<PileId, string>> = {
   smaugDiscard: "Smaug discard pile",
   sackDeck: "Sack deck",
   sharkeyDeck: "Sharkey deck",
+  riddleDeck: "Riddle deck",
   victory: "Victory display",
 };
 
@@ -80,6 +82,8 @@ export function secondPilesOf(game: Pick<ScenarioState, "corsairDeck" | "unchart
   // We Must Away, Ere Break of Day: the Sack deck the Setup builds (hob.sack-deck, 131023:A:1).
   if (game.piles?.sackDeck !== undefined) return SACK_PILES;
   if (game.piles?.sharkeyDeck !== undefined) return SHARKEY_PILES;
+  // Riddles in the Dark: the Riddle Deck of the Setup (503003:A:1).
+  if (game.piles?.riddleDeck !== undefined) return RIDDLE_PILES;
   return game.piles?.cavesDeck !== undefined ? CAVES_PILES : NONE_PILES;
 }
 
@@ -128,6 +132,7 @@ export function pileIds(game: ScenarioState, pile: PileId, seat: number): readon
     case "smaugDiscard":
     case "sackDeck":
     case "sharkeyDeck":
+    case "riddleDeck":
       return game.piles?.[pile] ?? NONE;
     case "victory":
       return game.victory;

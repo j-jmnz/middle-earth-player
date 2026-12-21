@@ -12,6 +12,7 @@ import { isLocationId } from "../core/printed.ts";
 import { advanceStage, clearCommitted, questPointsOf, resolveQuest } from "./quest.ts";
 import { defeatedBefore, questCardDefeatedHeard } from "../families/quest/branch.ts";
 import { unflippedStage } from "../families/quest/order.ts";
+import { holdStage } from "../families/alep-standalone/hobbit/flow.ts";
 import { queueEvent } from "../windows/queue.ts";
 import { offerResponses } from "../windows/responses.ts";
 import { restricted } from "../interpret/restrictions.ts";
@@ -98,6 +99,7 @@ export function afterProgress(state: ScenarioState, before: number, ctx: ReduceC
   }
   // The first stage reached resolves first, so it is pushed last.
   for (const cardId of [...advanced].reverse()) {
+    next = holdStage(next, cardId, ctx);
     const code = next.cards[cardId]?.code;
     // A stage 2 of a quest deck arrives side A: only the When Revealed printed on side A resolves now, its side B's when the stage is flipped (families/quest/order.ts).
     const arrived = next.cards[cardId];

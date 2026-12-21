@@ -448,3 +448,29 @@ msgstr "Scegli un mazzo salvato per il giocatore {seat}."
 #. js-lingui-explicit-id
 msgid "briefingHowYouPlay"
 msgstr "Come giochi"
+
+#. Master Burglar, a player card the briefing attaches to a starting hero (docs/design-system.md, Briefing).
+#. js-lingui-explicit-id
+msgid "burglarTitle"
+msgstr "Master Burglar"
+
+#. js-lingui-explicit-id
+msgid "burglarWon"
+msgstr "Ho vinto The Hobbit di ALeP con 10 o più boon in gioco"
+
+#. js-lingui-explicit-id
+msgid "burglarNote"
+msgstr "Master Burglar va su uno dei tuoi eroi iniziali e abbassa di 1 la tua minaccia iniziale."
+
+#. js-lingui-explicit-id
+msgid "burglarPick"
+msgstr "Aggiungi a"
+
+#. js-lingui-explicit-id
+msgid "burglarNoHero"
+msgstr "Nessun eroe di questo mazzo può portare Master Burglar."
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "a11yBurglarHero"
+msgstr "Aggiungi Master Burglar a {name}"

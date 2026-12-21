@@ -48,3 +48,21 @@ export function fallenWords(names: readonly string[], w: Words = wordsNow()): st
 export function seatFolded(stored: boolean, state: SeatState): boolean {
   return stored && !state.attention;
 }
+
+/** Whether a waiting room offers Master Burglar: both seats are seated and each one's app reads the deck's `masterBurglar` (`RoomView.burglar`, the `burglar=1` word; docs/architecture.md, Protocol). An older app refuses a deck that holds the field, so the table hides the control and sends none. */
+export function burglarOffered(reads: readonly boolean[] | undefined, seats: number): boolean {
+  return seats === 2 && reads?.length === 2 && reads.every(Boolean);
+}
+
+/** Master Burglar's control for a seat's picker: none in a build that shows no fan-made content (docs/design-system.md, Fan-made content), else the heroes it may go on, the hero picked and the setter. */
+export function burglarChoice(shown: boolean, heroes: readonly string[], value: string | null | undefined, onChange: (hero: string | null) => void): { heroes: readonly string[]; value: string | null; onChange: (hero: string | null) => void } | undefined {
+  return shown ? { heroes, value: value ?? null, onChange } : undefined;
+}
+
+/** Whether the standalone briefing shows Master Burglar and keeps a picked hero: not at an Online table, whose waiting room checks that both apps read the field first (`burglarOffered`) and so sends it. */
+export const briefingBurglarOn = (fanMade: boolean, online: boolean): boolean => fanMade && !online;
+
+/** The hero the seat's Master Burglar stays on: the picked hero while the seat still plays it, else null (a hero swap or another deck can take it out of the seat, 503071:A:2). */
+export function keptBurglar(hero: string | null | undefined, heroes: readonly string[]): string | null {
+  return hero != null && heroes.includes(hero) ? hero : null;
+}

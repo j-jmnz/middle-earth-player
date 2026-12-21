@@ -211,3 +211,14 @@ describe("underMarkText", () => {
     expect(underMarkText({ text: "1 held" }, width("1 held"), 0, 20, 1)).toBe("1 held");
   });
 });
+
+describe("a pill that starts at the card's left edge (The Hobbit's poison and barrels)", () => {
+  it("stands at the left edge, clear of the glyph at the right of the foot, and is centred without the option", () => {
+    const rect = { x: 100, y: 0, w: 56, h: 78 };
+    const centred = underMarkBox(rect, 24, 0, 1);
+    const left = underMarkBox(rect, 24, 0, 1, { startAt: true });
+    expect(left.x).toBe(102);
+    expect(left.x + left.width).toBeLessThan(centred.x + centred.width);
+    expect(left.y).toBe(centred.y);
+  });
+});

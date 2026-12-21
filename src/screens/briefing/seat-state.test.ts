@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { seatFolded, seatState, type SeatStateInput } from "./seat-state";
+import { briefingBurglarOn, burglarChoice, burglarOffered, keptBurglar, seatFolded, seatState, type SeatStateInput } from "./seat-state";
 
 const deck = { id: "d1", heroes: ["h1", "h2", "h3"] };
 const base: SeatStateInput = { seeded: "ready", deck, fallen: [], nameOf: (code) => `Hero ${code}`, readiness: new Map([["d1", { ready: true, text: "" }]]), short: null, missingRingBearer: false };
@@ -28,5 +28,38 @@ describe("a briefing seat's folded state", () => {
     expect(seatFolded(true, seatState(base))).toBe(true);
     expect(seatFolded(true, seatState({ ...base, deck: null }))).toBe(false);
     expect(seatFolded(false, seatState(base))).toBe(false);
+  });
+});
+
+describe("a waiting room's Master Burglar (503071:A:2)", () => {
+  it("is offered only when both seats are seated and read the deck field", () => {
+    expect(burglarOffered([true, true], 2)).toBe(true);
+    expect(burglarOffered([true, false], 2)).toBe(false);
+    expect(burglarOffered([true], 1)).toBe(false);
+    expect(burglarOffered(undefined, 2)).toBe(false);
+  });
+});
+
+describe("a briefing's Master Burglar control (503071:A:2)", () => {
+  it("is absent in a build that shows no fan-made content", () => {
+    expect(burglarChoice(false, ["h1"], null, () => {})).toBeUndefined();
+    expect(burglarChoice(true, ["h1"], undefined, () => {})).toMatchObject({ heroes: ["h1"], value: null });
+  });
+});
+
+describe("a seat's Master Burglar hero (503071:A:2)", () => {
+  it("stays while the seat plays the hero and goes when a swap or another deck takes it out", () => {
+    expect(keptBurglar("h1", ["h1", "h2"])).toBe("h1");
+    expect(keptBurglar("h1", ["h9", "h2"])).toBeNull();
+    expect(keptBurglar(null, ["h1"])).toBeNull();
+  });
+});
+
+describe("a briefing's Master Burglar at an Online table (503071:A:2)", () => {
+  it("is on only for a local table in a build with fan-made content, so the briefing never sends the field online", () => {
+    expect(briefingBurglarOn(true, false)).toBe(true);
+    expect(briefingBurglarOn(true, true)).toBe(false);
+    expect(briefingBurglarOn(false, false)).toBe(false);
+    expect(burglarChoice(briefingBurglarOn(true, true), ["h1"], "h1", () => {})).toBeUndefined();
   });
 });

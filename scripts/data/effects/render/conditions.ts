@@ -71,7 +71,7 @@ const OWN_TEMPLATES: Readonly<Record<string, Template>> = {
   hostNamed: (c) => ({ text: `the card this card is attached to is titled "${str(c.name)}"`, read: ["name"] }),
   exhaustedNamed: (c) => ({ text: `the card titled ${str(c.name)} in play is ${c.is === true ? "exhausted" : "ready"}`, read: ["name", "is"] }),
   exhausted: (c) => ({ text: `the card with code ${str(c.code)} in play is ${c.is === true ? "exhausted" : "ready"}`, read: ["code", "is"] }),
-  count: (c, ctx) => ({ text: `the number of ${renderPick(c.pick, ctx)} is ${range(c.min, c.max)}`, read: ["pick", "min", "max"] }),
+  count: (c, ctx) => ({ text: `the number of ${renderPick(c.pick, ctx)} is ${range(c.min, c.max)}${c.perPlayer === true ? " for each player in the game" : ""}`, read: ["pick", "min", "max", "perPlayer"] }),
   allMatch: (c, ctx) => ({ text: `there is at least one ${renderPick(c.of, ctx)}, and every one of them is also a ${renderPick(c.match, ctx)}`, read: ["of", "match"] }),
   questKeywords: (c) => ({ text: c.is === false ? "the current quest card has no printed keyword" : "the current quest card has a printed keyword", read: ["is"] }),
   questKeyword: (c) => ({ text: `the current quest card ${c.is === false ? "lacks" : "has"} the ${str(c.keyword) === "siege" ? "Siege" : "Battle"} keyword (printed or gained)`, read: ["keyword", "is"] }),

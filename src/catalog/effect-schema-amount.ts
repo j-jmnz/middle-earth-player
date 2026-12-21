@@ -50,6 +50,8 @@ export const amountExprSchema = z.strictObject({
   handMost: z.literal(true).optional(),
   // The number of the main quest at the stage of the source (2 The Eastern Defenses to 5 Erebor; its staging area, its active location, or the stage of the player an enemy is engaged with; "X is the stage number of the main quest", 502014:A:1), and the other copies of the source's title in the staging area of its stage
   // ("for each other copy of The River Running in The Riverlands' staging area", 502021:A:1). Read by the alep-standalone family (siege/hooks.ts).
+  // The Hobbit's letter B: the number of boons in the boons area ("B is the number of boons in the boons area", 503025:A:1). Read by the alep-standalone family (hobbit/hooks.ts).
+  hobbitBoons: z.literal(true).optional(),
   siegeStage: z.literal(true).optional(),
   siegeCopies: z.literal(true).optional(),
   // The damage the answered event dealt ("cancel that damage", "place that damage on ~ instead").

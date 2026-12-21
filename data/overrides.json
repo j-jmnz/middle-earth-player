@@ -1635,6 +1635,42 @@
     },
     {
       "match": {
+        "code": "503042"
+      },
+      "set": {
+        "keywords": {
+          "questPointsX": true
+        }
+      },
+      "reason": "Treetops prints \"X is 4 Per Player.\" for its quest points. The fan-made card has no quest points in its source, and the builder reads an X only for the Two Towers boxes and for locations of Hall of Beorn, so the quest would place its progress past the location and never explore it; the record 503042:constant:1 sets the value.",
+      "source": "scan 503042.A (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "503068"
+      },
+      "set": {
+        "keywords": {
+          "statsX": true
+        }
+      },
+      "reason": "Bolg prints \"X is 6 Per Player.\" for its hit points. The fan-made card has no hit points in its source, and a card with no printed hit points is never destroyed by damage; `statsX` gives it 0 printed hit points and its record adds the value.",
+      "source": "scan 503068.A (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "503027"
+      },
+      "set": {
+        "keywords": {
+          "statsX": true
+        }
+      },
+      "reason": "Tom, Bert, and William prints \"X is 5 plus 4 Per Player.\" for its hit points. The fan-made card has no hit points in its source, and a card with no printed hit points is never destroyed by damage; `statsX` gives it 0 printed hit points and its record adds the value.",
+      "source": "scan 503027.A (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
         "code": "500005"
       },
       "set": {
@@ -6364,16 +6400,6 @@
     },
     {
       "code": "503023",
-      "reason": "Belongs to the ALeP scenario The Hobbit (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
-      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
-    },
-    {
-      "code": "503070",
-      "reason": "Belongs to the ALeP scenario The Hobbit (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
-      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
-    },
-    {
-      "code": "503071",
       "reason": "Belongs to the ALeP scenario The Hobbit (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
       "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
     },

@@ -10,6 +10,7 @@ import { cards } from "../catalog/schema.ts";
 import { campaignGameCodes, recordInstructions, scenarioCards, type AnyScenarioData, type CampaignData } from "../catalog/scenario-data.ts";
 import { ORC_GUARD_CODE, printedOf, type PrintedCard } from "../rules/core/printed.ts";
 
+import { MASTER_BURGLAR } from "./loadout.ts";
 import type { CampaignLog } from "./log.ts";
 
 import { printedFromRow, printedMap, type CatalogRow } from "./cards.ts";
@@ -99,10 +100,10 @@ export function logCodes(log: CampaignLog): string[] {
 
 // The codes of a deal's loadout: the Ring-bearer and the heroes and cards of each seat's deck. Shared by what the table opens with (a save's
 // log adds its own) and what a deal stamps, so both hash the same cards (worldHash).
-export function dealtCodes(loadout: { ringBearer: string | null; seats: readonly { heroes: readonly string[]; deck: readonly string[]; side?: readonly string[] | undefined }[] } | null): string[] {
+export function dealtCodes(loadout: { ringBearer: string | null; seats: readonly { heroes: readonly string[]; deck: readonly string[]; side?: readonly string[] | undefined; masterBurglar?: string | undefined }[] } | null): string[] {
   if (!loadout) return [];
-  // The side deck's cards too: a contract can deal them (The Burglar's Turn's loot deck).
-  return [...(loadout.ringBearer ? [loadout.ringBearer] : []), ...loadout.seats.flatMap((seat) => [...seat.heroes, ...seat.deck, ...(seat.side ?? [])])];
+  // The side deck's cards too: a contract can deal them (The Burglar's Turn's loot deck). A seat that attaches Master Burglar at the Setup deals the card from its collection (503071:A:2).
+  return [...(loadout.ringBearer ? [loadout.ringBearer] : []), ...loadout.seats.flatMap((seat) => [...seat.heroes, ...seat.deck, ...(seat.side ?? []), ...(seat.masterBurglar ? [MASTER_BURGLAR] : [])])];
 }
 
 // Every code a game can reach, which loadWorld loads and worldHash hashes: worldCodes, `extra`, and the cards its records take from the collection or the box by code,

@@ -150,6 +150,7 @@ const SCENARIO_MUSIC: Readonly<Record<string, Pair>> = {
   "the-scouring-of-the-shire": { calm: "bree", combat: "isengard" },
   "the-nine-are-abroad": { calm: "crossroads", combat: "weathertop" },
   "the-siege-of-erebor": DRAGONS,
+  "alep-the-hobbit": { calm: "shire", combat: "chase" },
   "the-mines-of-moria": UNDERGROUND,
   "escape-from-khazad-dum": UNDERGROUND,
   "the-hunt-for-the-dreadnaught": SEA,

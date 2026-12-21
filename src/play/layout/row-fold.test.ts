@@ -129,6 +129,9 @@ describe("what folds first", () => {
     expect([controlled, pair, location, foe].map(stagingRank)).toEqual([1, 2, 3, 4]);
     expect(stagingRank(bare)).toBe(4);
     expect(stagingRank([])).toBe(5);
+    // A boon of The Hobbit ends the staging row and folds before every staging card, the controlled ones included.
+    const boon = [entry(instance("b", "boonsArea", revealed), { kind: "other" })];
+    expect(stagingRank(boon)).toBeLessThan(stagingRank(controlled));
   });
 
   it("keeps a group that holds a card the moment names, one of its attachments or a fighter beside it", () => {

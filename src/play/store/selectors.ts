@@ -3,6 +3,7 @@
 // the hand slice alone (docs/architecture.md, State). The reducer keeps the references of the zones it did not touch;
 // these selectors only keep that property through the join of ids and instances.
 import { heldCharactersUnder } from "../readouts/haradrim/captured.ts";
+import { boonIds } from "../readouts/standalone-scenarios/hobbit.ts";
 import { guardedUnder, stagedHeroIds } from "../readouts/haradrim/staged.ts";
 import { live as erelas, lootUnder as erelasLoot } from "../readouts/eorl/erelas.ts";
 import { underAlleyway } from "../readouts/haradrim/umbar.ts";
@@ -120,7 +121,8 @@ export function zoneIds(game: ScenarioState, zone: ZoneId, seat: number, facts?:
     }
     case "staging": {
       // The heroes in the staging area (The Long Arm of Mordor) are in play under no player's control: drawn here after the staging cards.
-      const staged = stagedHeroIds(game);
+      // The boons area of The Hobbit ends the row (readouts/standalone-scenarios/hobbit.ts).
+      const staged = [...stagedHeroIds(game), ...boonIds(game)];
       const cards = withArea(game, stagingOrder(game, areaOrShared(game, seat)));
       return staged.length > 0 ? [...cards, ...staged] : cards;
     }

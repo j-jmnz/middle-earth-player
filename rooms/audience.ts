@@ -32,17 +32,47 @@ const withoutResults = (view: RoomView): RoomView => {
   return rest;
 };
 
-const viewOf = (message: ServerMessage, seat: Seat | null, hides: boolean, counts: boolean, phrases: boolean, results: boolean): ServerMessage => {
+// A client built before Master Burglar's deck field does not know `burglar` either.
+const withoutBurglar = (view: RoomView): RoomView => {
+  const { burglar: _burglar, ...rest } = view;
+  return rest;
+};
+
+const viewOf = (message: ServerMessage, seat: Seat | null, hides: boolean, counts: boolean, phrases: boolean, results: boolean, burglar: boolean): ServerMessage => {
   if (message.type !== "room" && message.type !== "joined") return message;
   const named = seat !== null ? message.room : withoutNames(message.room);
   const counted = counts ? named : withoutCount(named);
-  const told = results ? counted : withoutResults(counted);
+  const resulted = results ? counted : withoutResults(counted);
+  const told = burglar ? resulted : withoutBurglar(resulted);
   return { ...message, room: phrases ? thanksFor(told, seat, hides) : withoutTalk(told) };
 };
 
-/** The effects with every picture of the room split: the seats get the list of spectators, everyone else gets the picture without it, a client that did not ask for the count gets the picture without `dealAt`, one that did not ask for the phrases gets it without `talk` and `after`, one that did not ask for the results gets it without `results`, and each audience reads the thanks it may. */
-export function forAudience(effects: Effect[], room: RoomState): Effect[] {
+// A deck that holds `masterBurglar` cannot be read by an older app (its strict deck schema throws): the room never strips the field (the client would deal another game) and never reads a deck otherwise.
+const holdsBurglar = (deck: unknown): boolean => typeof deck === "object" && deck !== null && !Array.isArray(deck) && "masterBurglar" in deck;
+const dealOf = (message: ServerMessage): Extract<ServerMessage, { type: "dealt" }>["deal"] | null => (message.type === "dealt" ? message.deal : message.type === "joined" ? message.deal : null);
+
+/** A deal that holds `masterBurglar` goes to the sockets that asked with `burglar=1`; every other socket is sent the update-needed refusal and closed (docs/architecture.md, Protocol), and gets no `dealt` or `joined`. */
+function guardDeal(effects: Effect[], room: RoomState): Effect[] {
   return effects.flatMap((effect): Effect[] => {
+    if (effect.type !== "send") return [effect];
+    const deal = dealOf(effect.message);
+    if (!deal || !deal.decks.some(holdsBurglar)) return [effect];
+    const reads = (socket: string): boolean => {
+      const connection = room.connections[socket];
+      return connection?.stage === "live" && connection.burglar === true;
+    };
+    const kept = effect.to.filter(reads);
+    const dropped = effect.to.filter((socket) => !reads(socket));
+    return [
+      ...(kept.length > 0 ? [{ ...effect, to: kept }] : []),
+      ...dropped.flatMap((socket): Effect[] => [{ type: "send", to: [socket], message: { type: "refused", reason: "protocol", update: "app" } }, { type: "close", socket, reason: "protocol" }]),
+    ];
+  });
+}
+
+/** The effects with every picture of the room split: the seats get the list of spectators, everyone else gets the picture without it, a client that did not ask for the count gets the picture without `dealAt`, one that did not ask for the phrases gets it without `talk` and `after`, one that did not ask for the results gets it without `results`, one that did not ask for `burglar=1` gets it without `burglar`, and each audience reads the thanks it may. */
+export function forAudience(all: Effect[], room: RoomState): Effect[] {
+  return guardDeal(all, room).flatMap((effect): Effect[] => {
     if (effect.type !== "send" || (effect.message.type !== "room" && effect.message.type !== "joined")) return [effect];
     const groups = new Map<string, { to: string[]; seat: Seat | null; hides: boolean }>();
     for (const socket of effect.to) {
@@ -50,10 +80,10 @@ export function forAudience(effects: Effect[], room: RoomState): Effect[] {
       const live = connection?.stage === "live" ? connection : null;
       const seat = live?.seat ?? null;
       const hides = seat !== null && room.head?.seats[seat]?.chat?.hides === true;
-      const key = `${seat ?? "o"}${hides ? "h" : "v"}${live?.counts === true ? "c" : "n"}${live?.phrases === true ? "p" : "n"}${live?.results === true ? "r" : "n"}`;
+      const key = `${seat ?? "o"}${hides ? "h" : "v"}${live?.counts === true ? "c" : "n"}${live?.phrases === true ? "p" : "n"}${live?.results === true ? "r" : "n"}${live?.burglar === true ? "b" : "n"}`;
       const held = groups.get(key);
       groups.set(key, { to: [...(held?.to ?? []), socket], seat, hides });
     }
-    return [...groups].map(([key, group]) => ({ ...effect, to: group.to, message: viewOf(effect.message, group.seat, group.hides, key[2] === "c", key[3] === "p", key[4] === "r") }));
+    return [...groups].map(([key, group]) => ({ ...effect, to: group.to, message: viewOf(effect.message, group.seat, group.hides, key[2] === "c", key[3] === "p", key[4] === "r", key[5] === "b") }));
   });
 }

@@ -103,7 +103,7 @@ export function OptionMarkView({ rect, mark, fonts, images, t, s }: { rect: Rect
   return <FootPill rect={rect} image={mark.icon === "damage" ? images.damage : null} icon={mark.icon} value={mark.value} danger={mark.danger} lift fonts={fonts} t={t} s={s} />;
 }
 
-type UnderMarkProps = { text: string; loses: boolean; count?: number; countText?: string; clearName?: true; belowName?: true; short?: string; glyph?: "frost" };
+type UnderMarkProps = { text: string; loses: boolean; count?: number; countText?: string; clearName?: true; startAt?: true; belowName?: true; short?: string; glyph?: "frost" };
 
 /** The words and the box of a card's held or counted pill (`UnderMarkView`; the effect pills read the box to stand beside it, `footChipPlan`), or null when no words fit the card. */
 export function underBoxOf(rect: Rect, mark: UnderMarkProps, sideways: boolean, strip: boolean, stripRow: boolean, stripRight: number | null, nameRows: number | undefined, fonts: Fonts, s: number): { words: string; count: string; box: UnderBox } | null {
@@ -113,7 +113,7 @@ export function underBoxOf(rect: Rect, mark: UnderMarkProps, sideways: boolean, 
   // A pill with no count whose words are wider than the card says the short form (a name alone), or nothing, so the text stays inside its outline.
   const words = underMarkText(mark, fonts.badge.getTextWidth(mark.text), fonts.badge.getTextWidth(mark.short ?? ""), rect.w, s);
   if (words == null) return null;
-  const box = underMarkBox(rect, fonts.badge.getTextWidth(words), fonts.badge.getTextWidth(count), s, { counted, atEnd: sideways && mark.clearName === true, strip, stripRow, stripRight, belowName: mark.belowName === true, ...(nameRows != null ? { nameRows } : {}) });
+  const box = underMarkBox(rect, fonts.badge.getTextWidth(words), fonts.badge.getTextWidth(count), s, { counted, atEnd: sideways && mark.clearName === true, strip, stripRow, stripRight, belowName: mark.belowName === true, startAt: mark.startAt === true, ...(nameRows != null ? { nameRows } : {}) });
   return { words, count, box };
 }
 

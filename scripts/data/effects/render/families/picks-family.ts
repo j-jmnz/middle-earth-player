@@ -1,4 +1,5 @@
 // The pick keys only one family or box reads, each worded from where the engine reads it (src/rules/interpret/pick.ts and src/rules/families/*/pick.ts; the key's comment in src/catalog/effect-schema-pick.ts). picks.ts calls this with its `note`.
+import { hobbitPickWords } from "../alep-hobbit.ts";
 import { isObj, str, type Obj } from "../kit.ts";
 import { lootPileText, steedsPickNotes } from "../eorl.ts";
 import { isenPickNote } from "../isen.ts";
@@ -38,6 +39,7 @@ export function attachmentWords(value: unknown): string | null {
 const COST_PEERS = (pick: Obj): string => (pick.type === "attachment" ? "the attachments on the same card (a cost of X counts 0, and a tie is the chooser's choice)" : "the allies its controller controls");
 
 export function familyPickNotes(pick: Obj, note: Note): void {
+  note(["hobbit"], hobbitPickWords(pick.hobbit));
   note(["onCurrentRegion"], pick.onCurrentRegion === true ? "that lies on the group's current region" : null);
   note(["offCurrentRegion"], pick.offCurrentRegion === true ? "that does not lie on the group's current region (an engaged enemy, or a card on no region, counts)" : null);
   note(["regionTrait"], pick.regionTrait === "shares" ? "that has a Trait the group's current region prints" : pick.regionTrait === "lacks" ? "that has none of the Traits the group's current region prints" : null);

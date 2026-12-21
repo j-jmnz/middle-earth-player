@@ -9086,6 +9086,25 @@
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
+    },
+    {
+      "code": "503070",
+      "side": "A",
+      "printing": "The Hobbit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=15tSfUcsloCkOZzqa7vU3yX9G9vF2yNI1&export=download&confirm=t",
+        "sha256": "32fbc195ce5c532fdbda5fa3b62ea5fd2f00fda0259d6b8988852f139599392a"
+      },
+      "lines": [
+        "This contract cannot be chosen unless you are playing a scenario featuring Baggins Bilbo Baggins.",
+        "Setup: Search the top 13 cards of your deck, choose 2 allies among those cards and put them into play under your control. The total printed cost of cards you put into play in this way cannot exceed 6. Shuffle the remaining cards into your deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
     }
   ]
 }

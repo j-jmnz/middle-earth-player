@@ -21,6 +21,7 @@ import { deckCountLine, deckNote, deckReadiness, deckShortLine, deckSizeLine, no
 import type { SavedDeck } from "../deck/store";
 import { DeckCover, DeckRow, heroFace, type HeroFace } from "../art/hero-tile";
 import { HeroRow } from "./hero-row";
+import { MasterBurglar, type MasterBurglarChoice } from "./master-burglar";
 import { PartyHeroes, type SeatSwaps } from "./party-heroes";
 import { fallenWords, seatFolded, seatState } from "./seat-state";
 import { COVER_GAP, coverColumns, coverWidth } from "./layout";
@@ -53,6 +54,7 @@ export function SeatPicker({
   onPick,
   onRingBearer,
   nameOf,
+  burglar,
   startChanging = false,
   onClose,
 }: {
@@ -72,6 +74,8 @@ export function SeatPicker({
   onPick: (deckId: string) => void;
   onRingBearer: (code: string | null) => void;
   nameOf: (code: string) => string;
+  // Master Burglar's switch and hero (master-burglar.tsx); the online waiting room shows it under its deck row.
+  burglar?: MasterBurglarChoice;
   // The online waiting room opens the list at once (`startChanging`) and takes it away again when a deck is picked or kept (`onClose`).
   startChanging?: boolean;
   onClose?: () => void;
@@ -276,6 +280,7 @@ export function SeatPicker({
               openCard={openCard}
               onRingBearer={onRingBearer}
             />
+            {burglar ? <MasterBurglar index={index} choice={burglar} nameOf={nameOf} /> : null}
             {/* The picked deck names each card whose text the app does not apply, and what that costs: say it before the deal. */}
             {notAppliedCards(pickedDeck, inactive).length > 0 ? (
               <View testID={`briefing-not-applied-${index}`} className="mt-3">

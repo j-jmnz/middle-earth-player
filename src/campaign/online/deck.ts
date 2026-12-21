@@ -9,13 +9,15 @@ import type { World } from "../world.ts";
 
 const Code = z.string().regex(/^[A-Za-z0-9_-]{1,24}$/);
 
-/** A seat's deck as it goes in the `deck` message: the heroes, the deck and the side deck (one code for each copy), the least number of cards when the deck is under 50, and, for the first seat of a saga, the Ring-bearer slot's pick. */
+/** A seat's deck as it goes in the `deck` message: the heroes, the deck and the side deck (one code for each copy), the least number of cards when the deck is under 50, the hero Master Burglar goes on, and, for the first seat of a saga, the Ring-bearer slot's pick. */
 export const OnlineDeckSchema = z.strictObject({
   heroes: z.array(Code).min(1).max(4),
   deck: z.array(Code).max(300),
   side: z.array(Code).max(300),
   minimum: z.int().min(1).max(60).optional(),
   ringBearer: Code.nullable(),
+  // The starting hero the seat attaches Master Burglar to (503071:A:2); absent for none. The room reads none of the deck, so it needs no room field.
+  masterBurglar: Code.optional(),
 });
 export type OnlineDeck = z.infer<typeof OnlineDeckSchema>;
 
@@ -26,10 +28,11 @@ export const onlineDeckOf = (seat: BriefingSeat, ringBearer: string | null): Onl
   side: [...(seat.side ?? [])],
   ...(seat.minimum != null ? { minimum: seat.minimum } : {}),
   ringBearer,
+  ...(seat.masterBurglar ? { masterBurglar: seat.masterBurglar } : {}),
 });
 
 /** The briefing seat an online deck stands for. */
-export const seatOfOnlineDeck = (deck: OnlineDeck): BriefingSeat => ({ deckId: null, heroes: deck.heroes, deck: deck.deck, side: deck.side, minimum: deck.minimum });
+export const seatOfOnlineDeck = (deck: OnlineDeck): BriefingSeat => ({ deckId: null, heroes: deck.heroes, deck: deck.deck, side: deck.side, minimum: deck.minimum, ...(deck.masterBurglar ? { masterBurglar: deck.masterBurglar } : {}) });
 
 /** The deck a `deal` carries, or null when it is not one. */
 export function parseOnlineDeck(value: unknown): OnlineDeck | null {

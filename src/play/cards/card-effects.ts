@@ -60,6 +60,7 @@ import { stagePoints } from "../readouts/objective.ts";
 import { stageDefeatLoses } from "../readouts/fortress.ts";
 import { determinedMark, type DeterminedMark } from "./determined-mark.ts";
 import { poisonMark } from "./poison-mark.ts";
+import { hobbitMark } from "./alep/hobbit-mark.ts";
 import { deepsMark } from "../readouts/mordor/deeps-mark.ts";
 import { nurnMark, stormHidden } from "../readouts/mordor/nurn-cards.ts";
 import { deadSpeech } from "./realm-preview.ts";
@@ -334,7 +335,7 @@ function numbersOnSlot(game: ScenarioState, ctx: ReduceContext, cardId: string, 
     engagement: cost != null ? { cost, engages: engagesAt(game, ctx).get(cardId) === seat } : null,
     delayed: game.delayed.some((entry) => actsOn(entry, cardId)),
     // The cards underneath The Havens Burn against the number that loses (11038:A:2); `loses` when one more card does.
-    under: card != null && inPlay(card.zone) ? (underMark(burnTally(game, cardId, ctx)) ?? heldMark(game, ctx, cardId) ?? lootMark(game, ctx, cardId) ?? erelasLootMark(game, cardId) ?? poisonMark(game, ctx, cardId) ?? deepsMark(game, cardId) ?? nurnMark(game, ctx, cardId) ?? steedsMark(game, cardId) ?? gapMark(game, ctx, cardId)) : handHeldMark(game, cardId),
+    under: card != null && inPlay(card.zone) ? (underMark(burnTally(game, cardId, ctx)) ?? heldMark(game, ctx, cardId) ?? lootMark(game, ctx, cardId) ?? erelasLootMark(game, cardId) ?? poisonMark(game, ctx, cardId) ?? hobbitMark(game, ctx, cardId) ?? deepsMark(game, cardId) ?? nurnMark(game, ctx, cardId) ?? steedsMark(game, cardId) ?? gapMark(game, ctx, cardId)) : handHeldMark(game, cardId),
     // An Aflame location in play: its damage against the value that destroys it.
     fire: card != null && inPlay(card.zone) ? fireMark(aflameTally(game, cardId, ctx)) : null,
     // A Ship location while the stage that loses at a total Threat of 9 is in play: its Threat against that total (12041:B:2).
@@ -373,8 +374,8 @@ function stagingPlace(game: ScenarioState, cardId: string): PlaceMark | null {
   return at && island ? { row: at.row, col: at.col, from: marker, ...(colsOf(island) === COLS ? {} : { cols: colsOf(island) }) } : null;
 }
 
-/** The pill on The Havens Burn: "2/5" (cards under it against the number that loses), threat red when the next card placed under it loses the game; `speech` is "2 under, lose at 5". `clearName`: on a card turned sideways the pill stands at its far end, clear of the name (a character with poison). `belowName`: a counted pill on a card with nothing else at its foot stays below the last line of the name (a location with cards under it). `short`: the words drawn when `text` does not fit the card (a Camp's Warden name alone); the speech stays whole. `glyph`: the kind of a counted pill (a snowflake for Frostbite), drawn in place of the facedown-card glyph. `progress`: the pill is the card's progress (a Snowbank's "1/3"), so the card wears no progress token. */
-export type UnderMark = { text: string; loses: boolean; speech: string; loot?: true; count?: number; countText?: string; clearName?: true; belowName?: true; short?: string; glyph?: "frost"; progress?: true };
+/** The pill on The Havens Burn: "2/5" (cards under it against the number that loses), threat red when the next card placed under it loses the game; `speech` is "2 under, lose at 5". `startAt`: a pill with no count stands at the card's left edge instead of centred, clear of the sphere glyph at a hero's foot (The Hobbit's poison and barrels). `clearName`: on a card turned sideways the pill stands at its far end, clear of the name (a character with poison). `belowName`: a counted pill on a card with nothing else at its foot stays below the last line of the name (a location with cards under it). `short`: the words drawn when `text` does not fit the card (a Camp's Warden name alone); the speech stays whole. `glyph`: the kind of a counted pill (a snowflake for Frostbite), drawn in place of the facedown-card glyph. `progress`: the pill is the card's progress (a Snowbank's "1/3"), so the card wears no progress token. */
+export type UnderMark = { text: string; loses: boolean; speech: string; loot?: true; count?: number; countText?: string; clearName?: true; startAt?: true; belowName?: true; short?: string; glyph?: "frost"; progress?: true };
 
 function underMark(tally: { count: number; limit: number } | null): UnderMark | null {
   return tally ? burnMark(tally) : null;

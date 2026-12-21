@@ -2,9 +2,9 @@
 // first end only, with no room code, account or time of day; a waiting room that never dealt tells nothing, and only a client that asked with `results=1` reads `RoomView.results`.
 import { describe, expect, it } from "vitest";
 
-import { ROOM_LIFETIME_MS } from "../src/campaign/online/protocol/index.ts";
+import { ROOM_LIFETIME_MS, type Json } from "../src/campaign/online/protocol/index.ts";
 import { endRecord } from "./ends.ts";
-import { Harness, SPEC, T0, digestOf, startedGame } from "./test-kit.ts";
+import { DECK_B, Harness, SPEC, T0, digestOf, startedGame, type Client } from "./test-kit.ts";
 import type { Head, OnlineEnd } from "./types.ts";
 
 const MINUTE = 60_000;
@@ -119,5 +119,76 @@ describe("RoomView.results", () => {
     h.say(alice, { type: "ready", ready: false });
     expect(h.last(alice, "room")?.room.results).toBe(true);
     expect(h.last(bob, "room")?.room.results).toBeUndefined();
+  });
+});
+
+describe("RoomView.burglar (503071:A:2)", () => {
+  it("goes only to a client that asked with `burglar=1`, and says which seats read a deck's masterBurglar", () => {
+    const h = new Harness();
+    const alice = h.client("alice");
+    const bob = h.client("bob");
+    h.connect(alice, { open: SPEC, burglar: true });
+    h.connect(bob);
+    h.say(alice, { type: "ready", ready: false });
+    expect(h.last(alice, "room")?.room.burglar).toEqual([true, false]);
+    expect(h.last(bob, "room")?.room.burglar).toBeUndefined();
+  });
+});
+
+describe("a deal that holds masterBurglar", () => {
+  const BURGLAR: Json = { heroes: ["a"], masterBurglar: "a" };
+  const WATCHED = { ...SPEC, options: { openHands: false, spectators: true } };
+  function table(): { h: Harness; alice: Client; bob: Client } {
+    const h = new Harness();
+    const alice = h.client("alice");
+    const bob = h.client("bob");
+    h.connect(alice, { open: WATCHED, burglar: true });
+    h.connect(bob, { burglar: true });
+    h.say(alice, { type: "deck", deck: BURGLAR });
+    h.say(bob, { type: "deck", deck: DECK_B });
+    return { h, alice, bob };
+  }
+  const start = (h: Harness, alice: Client, bob: Client): void => {
+    h.say(alice, { type: "ready", ready: true });
+    h.say(bob, { type: "ready", ready: true });
+    h.deal();
+  };
+
+  it("sends a spectator that watches without the word the update-needed refusal, and the deal to one with it", () => {
+    const { h, alice, bob } = table();
+    const old = h.client("old");
+    const fresh = h.client("fresh");
+    h.connect(old, { watch: true });
+    h.connect(fresh, { watch: true, burglar: true });
+    start(h, alice, bob);
+    expect(h.got(old, "dealt")).toHaveLength(0);
+    expect(h.got(old, "refused")).toEqual([{ type: "refused", reason: "protocol", update: "app" }]);
+    expect(old.closed).toBe("protocol");
+    expect(h.got(fresh, "dealt")).toHaveLength(1);
+    expect(fresh.closed).toBeNull();
+  });
+
+  it("does the same for a late spectator's joined and for a seat that comes back without the word", () => {
+    const { h, alice, bob } = table();
+    start(h, alice, bob);
+    const old = h.client("old");
+    const fresh = h.client("fresh");
+    h.connect(old, { watch: true });
+    h.connect(fresh, { watch: true, burglar: true });
+    expect(h.got(old, "joined")).toHaveLength(0);
+    expect(h.refusals(old)).toEqual(["protocol"]);
+    expect(old.closed).toBe("protocol");
+    expect(h.last(fresh, "joined")?.deal).not.toBeNull();
+    h.reconnect(bob);
+    expect(h.got(bob, "joined")).toHaveLength(0);
+    expect(h.refusals(bob)).toEqual(["protocol"]);
+    expect(bob.closed).toBe("protocol");
+  });
+
+  it("sends a deal with no such field to a client without the word", () => {
+    const { h, alice, bob } = startedGame();
+    h.reconnect(bob);
+    expect(h.last(bob, "joined")?.deal).not.toBeNull();
+    expect(alice.closed).toBeNull();
   });
 });

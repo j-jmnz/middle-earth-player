@@ -19,7 +19,8 @@ import { updateCard } from "../../src/rules/core/state.ts";
 // comparison: the stack and the window, the clock and the counters of the limits and of the cards played this round, the events waiting to be
 // announced. Everything else is a change, a shuffle (the seed), a look at cards, a flag or a duration modifier included. An effect is
 // not reported when a choice on the way was declined (the `done` option), when it asked its player to take one of several branches (the branch taken may be the idle one), or when another ability was used before it finished (a Response
-// to its result), because its table then holds that ability's changes.
+// to its result), because its table then holds that ability's changes, or when damage was placed after the effect's frame closed (the next excess point of Tom, Bert, and William
+// hits the card the Ring just spared), because its table then holds that damage.
 
 // Table fields that paying and the frame machinery move without the effect doing anything.
 const LEFT_OUT: ReadonlySet<string> = new Set(["stack", "window", "passed", "frameSeq", "clock", "uses", "played", "spent", "entries", "pendingEvents", "activeSeat", "revealCursor", "stepWindows", "undo"]);
@@ -41,6 +42,8 @@ type Watch = {
   baseline: ScenarioState;
   baselineSteps: readonly string[];
   frameId: string | null;
+  // The cards whose damage just dealt the effect answers (a Response to `damageDealt`).
+  answered: readonly string[];
   // Set when the effect looked at cards, made a choice it declined, or shared the table with another ability.
   changed: boolean;
   intents: number;
@@ -61,6 +64,17 @@ function projection(state: ScenarioState): string {
 function branches(state: ScenarioState): boolean {
   const data = state.stack[state.stack.length - 1]?.data;
   return state.window?.kind === "choose" && data?.kind === "effect" && data.wait?.kind === "branch";
+}
+
+// Damage placed in the intents that closed the effect's frame, after the frame, on a card whose just-dealt damage the effect answered: a later part of the game (the next excess point of an attack) dealt it again, so the table cannot be compared with the table after the cost.
+function damagedAfterPop(watch: Watch): boolean {
+  const popped = watch.steps.findLastIndex((step) => step.kind === "pop" && "frame" in step && step.frame === "ResolveEffect" && "cardId" in step && step.cardId === watch.cardId);
+  return popped >= 0 && watch.steps.slice(popped + 1).some((step) => step.kind === "damage" && watch.answered.includes(step.targetId));
+}
+
+// The cards whose `damageDealt` event the open Responses answer.
+function answeredDamage(state: ScenarioState): string[] {
+  return state.stack.flatMap((frame) => (frame.data.kind === "responses" && frame.data.event.trigger === "damageDealt" && frame.data.event.cardId != null ? [frame.data.event.cardId] : []));
 }
 
 const lineOf = (step: EngineStep): string => JSON.stringify(step);
@@ -96,7 +110,7 @@ function openWatch(before: ScenarioState, after: ScenarioState, intent: PlayerIn
   }
   const known = new Set(before.stack.map((frame) => frame.id));
   const frame = after.stack.find((entry) => !known.has(entry.id) && entry.frame === "ResolveEffect");
-  return { recordId: record, cardId: intent.cardId, code: source.code, step: index, intent, before, baseline, baselineSteps: costSteps.map(lineOf), frameId: frame?.id ?? null, changed: false, intents: 0, steps: [] };
+  return { recordId: record, cardId: intent.cardId, code: source.code, step: index, intent, before, baseline, baselineSteps: costSteps.map(lineOf), frameId: frame?.id ?? null, answered: answeredDamage(before), changed: false, intents: 0, steps: [] };
 }
 
 /** What the card smoke and the encounter games ask of a game's accepted intents. */
@@ -114,7 +128,7 @@ export function idleWatcher(ctx: ReduceContext): IdleWatcher {
   const finish = (watch: Watch, after: ScenarioState): void => {
     const left = new Set(watch.baselineSteps);
     const seen = watch.steps.filter((step) => !STATE_STEPS.has(step.kind) && !left.has(lineOf(step)));
-    if (watch.changed || seen.length > 0) return;
+    if (watch.changed || seen.length > 0 || damagedAfterPop(watch)) return;
     if (projection(after) !== projection(watch.baseline)) return;
     hits.push({ recordId: watch.recordId, cardId: watch.cardId, code: watch.code, step: watch.step, intent: watch.intent, before: watch.before });
   };
