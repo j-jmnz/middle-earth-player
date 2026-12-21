@@ -140,11 +140,12 @@ describe("500021 Find the Gaffer", () => {
     const early = tableOf(effects)({ seats: 1, phase: "Quest", staging: ["500021"], deck: ["f0"] });
     expect(takeAction(early, "500021:action:1")).toBeUndefined();
   });
-  // FAULT: the card prints "Forced: When this quest is defeated, flip this card over and reveal it"; the engine sends a side quest defeated by progress from an Action to the encounter discard pile unflipped, and Roused Hobbits is not revealed.
-  it.fails("500021:A:2 when this quest is defeated by an Action it flips over and is revealed", () => {
+  it("500021:A:2 when this quest is defeated by an Action it flips over and is revealed", () => {
     const effects = EFFECTS;
     const made = tableOf(effects)({ seats: 1, phase: "Travel", staging: [{ code: "500021", progress: 6 }], engaged: [{ code: "500023", seat: 0 }], deck: ["f0"] });
-    const done = taken(made, "500021:action:1", answering("dh1").pick);
+    // The When Revealed of side B waits in a frame whose action window the players pass.
+    const acted = taken(made, "500021:action:1", answering("dh1").pick);
+    const done = drive(made, { state: acted, steps: [] }, (state) => state.stack.length === 0, answering("dh1").pick).state;
     expect(engagedWith(done, 0)).toEqual([]);
     expect(done.cards[idOf(done, "500021")]?.host).toBe(shirriffId(done));
   });
@@ -168,8 +169,7 @@ describe("500022 Watch the East Road", () => {
     // The staging step reveals 1 card for the player and 1 more for the progress placed.
     expect(done.encounterDeck.length).toBe(3);
   });
-  // FAULT: the card prints "Forced: When this quest is defeated, flip this card over and reveal it"; the engine sends a side quest defeated by progress from a Response to the encounter discard pile unflipped, and the engaged Shirriff stays engaged.
-  it.fails("500022:A:3 when this quest is defeated by a Response it flips over and is revealed", () => {
+  it("500022:A:3 when this quest is defeated by a Response it flips over and is revealed", () => {
     const effects = EFFECTS;
     const made = tableOf(effects)({ seats: 1, phase: "Planning", staging: [{ code: "500022", progress: 1 }], engaged: [{ code: "500023", seat: 0 }], deck: ["f0", "f0", "f0", "f0", "f0"] });
     const done = questRound(made, { use: ["500022:response:1"], pick: (state) => (state.window?.kind === "choose" ? (state.window.options.find((option) => option === "1") ?? state.window.options[0] ?? "") : "") });
@@ -194,8 +194,7 @@ describe("500016:B:1 500016:B:2 Roused Hobbits", () => {
     expect(done.cards[idOf(done, "500016")]?.zone).not.toBe("victory");
     expect(done.cards[idOf(done, "500016")]?.zone).not.toBe("attached");
   });
-  // FAULT: the card prints "if either attached card would leave play, both cards are removed from the game"; when Voice of Saruman discards the Shirriff, the Shirriff is removed but Roused Hobbits goes to a discard pile.
-  it.fails("500016:B:1 if either attached card would leave play, both cards are removed from the game", () => {
+  it("500016:B:1 if either attached card would leave play, both cards are removed from the game", () => {
     const effects = EFFECTS;
     const done = defeated(effects, [{ code: "500023", seat: 0 }], 2);
     // Voice of Saruman discards the only ally of the player: the Shirriff.

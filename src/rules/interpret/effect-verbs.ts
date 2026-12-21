@@ -12,7 +12,7 @@ import { drawMany, type ReduceContext } from "./interpret.ts";
 import { destroyCard, playerCardEffectCanChoose } from "../core/keywords.ts";
 import { activeOf, stagingOf } from "../families/breaking/areas.ts";
 import { cancelAttack } from "../families/defense/defenders.ts";
-import { printedOf } from "../core/printed.ts";
+import { isSideQuestType, printedOf } from "../core/printed.ts";
 import { questPointsOf } from "../quest/quest.ts";
 import { notePlaced, progressRoom, reducedProgress } from "../families/south/locations.ts";
 import { announceExplored } from "../quest/stage-reveal.ts";
@@ -168,6 +168,8 @@ export function placeProgress(state: ScenarioState, id: string, amount: number, 
   if (placed <= 0) return redirected.state;
   steps.push({ kind: "progress", targetId: id, amount: placed, cause: currentCause(steps, UNATTRIBUTED), ...(placedBy != null ? { seat: placedBy } : {}) });
   const next = notePlaced(updateCard(redirected.state, id, { progress: location.progress + placed }), id, placed, ctx.cards);
+  // A side quest that is full is no location to explore: the settle sweep defeats it (families/wilderland/night.ts defeatFullSideQuests), so its Forced "when this quest is defeated" effects run, whichever effect placed the progress.
+  if (isSideQuestType(printedOf(ctx.cards, location.code).type)) return next;
   // Under Exploration a location with progress equal to its quest points is not explored; it remains in play (dcce.exploration).
   if (points == null || location.progress + placed < points || exploring(next)) return next;
   const explored = destroyCard(next, id, ctx.cards, steps, true);
