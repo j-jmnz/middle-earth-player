@@ -8,10 +8,10 @@ A player asked for Easy with 1, 2 or 3 starting resources on each hero, to play 
 - **A notice when the setting is turned on** (user instruction, 2026-12-21). It says that this is a house rule and that it could break the game experience the designers intended. The player confirms it or leaves the setting off.
 - **A house rule, off by default** (agent recommendation). Easy and Normal as printed stay what every player gets (`docs/brief.md`, Core round). The choice is behind a Gameplay setting, as Casual deck size is (`docs/brief.md`, Deckbuilding). A player who never opens the setting sees no new control and no new word.
 - **Not a new difficulty** (agent recommendation). The difficulty and its encounter counts stay. Only the number of resources of Setup step 2 changes. Screens name it "Easy, 2 resources each" or "Normal, 1 resource each" and mark it "House rule", never as printed.
-- **Up to 3** (agent recommendation). The number is what each hero starts with: 1, 2 or 3 on Easy, where 1 is as printed, and 0, 1, 2 or 3 on Normal, where 0 is as printed.
+- **Up to 3** (user instruction, 2026-12-21). The number is what each hero starts with: 1, 2 or 3 on Easy, where 1 is as printed, and 0, 1, 2 or 3 on Normal, where 0 is as printed.
 - **Chosen for each game** (agent recommendation). The briefing holds the choice beside the difficulty, so one scenario of a campaign can take 3 and the next the printed number. The setting only shows the control.
 - **Every record says it** (agent recommendation). A run stores the number. Each place that shows a game's difficulty shows the number with it, so a win a player shares is never read as a printed win.
-- **Feats stay earned** (agent recommendation). A feat is earned on any difficulty unless its condition names one (`docs/brief.md`, Feats), feats give nothing, and a theme deck is what the Kindred family is for. The other choice is in Open for the user.
+- **Feats stay earned** (user instruction, 2026-12-21). A feat is earned on any difficulty unless its condition names one (`docs/brief.md`, Feats), feats give nothing, and a theme deck is what the Kindred family is for.
 
 ## 1. The rule in the engine
 
@@ -50,8 +50,3 @@ A player asked for Easy with 1, 2 or 3 starting resources on each hero, to play 
 - Extra resources on Nightmare, more than 3, or a different number for each hero or seat.
 - Other house rules (extra cards in the opening hand, a lower starting threat). Each is its own decision.
 - A change to the encounter counts of a difficulty.
-
-## Open for the user
-
-- **Feats.** The recommendation keeps feats earned and marks the share. The stricter choice: a game with a number that is not the printed one earns no feat and no achievement. It keeps every record the same for all players, but the players who asked for this feature then earn nothing with their theme decks.
-- **The limit.** 3, as asked, or 2. No vote went to 2.
