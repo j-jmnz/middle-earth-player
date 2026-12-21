@@ -474,3 +474,22 @@ msgstr "Nessun eroe di questo mazzo può portare Master Burglar."
 #. js-lingui-explicit-id
 msgid "a11yBurglarHero"
 msgstr "Aggiungi Master Burglar a {name}"
+
+#. js-lingui-explicit-id
+msgid "startingResourcesTitle"
+msgstr "Risorse iniziali"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "startingResourcesOption"
+msgstr "{count} {count, plural, one {risorsa} other {risorse}} ciascuno"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "difficultyNoteEasyHouse"
+msgstr "Ogni eroe parte con {count} {count, plural, one {risorsa} other {risorse}} e le carte incontro con il bordo di difficoltà dorato sono escluse. Regola della casa."
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "difficultyNoteNormalHouse"
+msgstr "Mazzo incontri completo. Ogni eroe parte con {count} {count, plural, one {risorsa} other {risorse}}. Regola della casa."

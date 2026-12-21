@@ -473,3 +473,22 @@ msgstr "Kein Held dieses Decks kann Master Burglar tragen."
 #. js-lingui-explicit-id
 msgid "a11yBurglarHero"
 msgstr "Master Burglar an {name} anlegen"
+
+#. js-lingui-explicit-id
+msgid "startingResourcesTitle"
+msgstr "Startressourcen"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "startingResourcesOption"
+msgstr "{count} {count, plural, one {Ressource} other {Ressourcen}} je Held"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "difficultyNoteEasyHouse"
+msgstr "Jeder Held startet mit {count} {count, plural, one {Ressource} other {Ressourcen}}, und Begegnungskarten mit goldenem Schwierigkeitsrand bleiben draußen. Hausregel."
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "difficultyNoteNormalHouse"
+msgstr "Volles Begegnungsdeck. Jeder Held startet mit {count} {count, plural, one {Ressource} other {Ressourcen}}. Hausregel."

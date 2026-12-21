@@ -473,3 +473,22 @@ msgstr "Ningún héroe de este mazo puede llevar a Master Burglar."
 #. js-lingui-explicit-id
 msgid "a11yBurglarHero"
 msgstr "Vincular Master Burglar a {name}"
+
+#. js-lingui-explicit-id
+msgid "startingResourcesTitle"
+msgstr "Recursos iniciales"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "startingResourcesOption"
+msgstr "{count} {count, plural, one {recurso} other {recursos}} cada uno"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "difficultyNoteEasyHouse"
+msgstr "Cada Héroe empieza con {count} {count, plural, one {recurso} other {recursos}} y se dejan fuera las cartas de Encuentros con el borde dorado de dificultad. Regla de la casa."
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "difficultyNoteNormalHouse"
+msgstr "Mazo de Encuentros completo. Cada Héroe empieza con {count} {count, plural, one {recurso} other {recursos}}. Regla de la casa."

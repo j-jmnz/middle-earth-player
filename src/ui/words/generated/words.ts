@@ -241,6 +241,10 @@ export function makeWords(i18n: I18n) {
     burglarPick: text("burglarPick"),
     burglarNoHero: text("burglarNoHero"),
     a11yBurglarHero: (values: { name: string }): string => i18n._("a11yBurglarHero", values),
+    startingResourcesTitle: text("startingResourcesTitle"),
+    startingResourcesOption: (values: { count: number }): string => i18n._("startingResourcesOption", values),
+    difficultyNoteEasyHouse: (values: { count: number }): string => i18n._("difficultyNoteEasyHouse", values),
+    difficultyNoteNormalHouse: (values: { count: number }): string => i18n._("difficultyNoteNormalHouse", values),
     // browser
     browserYours: text("browserYours"),
     inAppTitleOther: text("inAppTitleOther"),
@@ -1988,6 +1992,12 @@ export function makeWords(i18n: I18n) {
     wordsDecisionSound: text("wordsDecisionSound"),
     wordsDecisionHaptic: text("wordsDecisionHaptic"),
     wordsDecisionNotify: text("wordsDecisionNotify"),
+    setTitleStartingResources: text("setTitleStartingResources"),
+    setLineStartingResources: text("setLineStartingResources"),
+    wordsStartingResources: text("wordsStartingResources"),
+    setStartingResourcesAsk: text("setStartingResourcesAsk"),
+    setStartingResourcesOn: text("setStartingResourcesOn"),
+    setStartingResourcesKeepOff: text("setStartingResourcesKeepOff"),
     // settings-pages
     settingsTitle: text("settingsTitle"),
     settingsFound: text("settingsFound"),

@@ -10,12 +10,13 @@ import { dealStandalone, standaloneBriefing, type StandaloneInput, type Standalo
 import { MASTER_BURGLAR, masterBurglarHeroes } from "../../../../campaign/loadout";
 import { isNightmarePlayable } from "../../../../campaign/playable";
 import { loadWorld } from "../../../../campaign/world";
-import type { Difficulty } from "../../../../catalog/scenario-data";
+import type { Difficulty, StartingResources } from "../../../../catalog/scenario-data";
 import { EFFECTS } from "../../../../effects";
 import { BriefingScreen, DealBar, DifficultyPicker, EncounterDetails, expand, ScenarioBanner } from "../../../briefing/parts";
 import { useBriefingDecks } from "../../../briefing/briefing-decks";
 import { SeatPicker } from "../../../briefing/seat-picker";
 import { seatMinimum, useCasualDecks } from "../../../deck/minimum";
+import { dealtStartingResources, shownStartingResources, useStartingResourcesOn } from "../../../briefing/starting-resources";
 import { bookletOf, campaignOfScenario, scenarioOf } from "../../../data/campaign-data";
 import { wordsNow, useWords, type Words } from "../../../../ui/words";
 import { BodyText, Chip, Section, Segmented } from "../../../kit/chrome";
@@ -56,6 +57,14 @@ export default function StandaloneBriefing() {
   const [tableOptions, setTableOptions] = useState<TableOptions>({ openHands: false, spectators: false, isPublic: wantsPublic, announce: false });
   const seatCount = online ? 1 : chosenSeats;
   const [difficulty, setDifficulty] = useState<Difficulty>(from?.difficulty ?? "Normal");
+  // The house rule's number (starting-resources.ts): Play again picks the earlier game's again, and a change of difficulty puts it back to the printed one.
+  const [pickedResources, setPickedResources] = useState<StartingResources | null>(from?.startingResources ?? null);
+  const resourcesShown = shownStartingResources(useStartingResourcesOn(), difficulty, pickedResources);
+  const startingResources = dealtStartingResources(resourcesShown, difficulty);
+  function changeDifficulty(next: Difficulty): void {
+    setDifficulty(next);
+    setPickedResources(null);
+  }
   const [picked, setPicked] = useState<readonly (string | null)[]>(() => [from?.seats[0]?.deckId ?? null, from?.seats[1]?.deckId ?? null]);
   const [ringBearer, setRingBearer] = useState<string | null>(from?.ringBearer ?? null);
   // The hero each seat attaches Master Burglar to when the player states the win it needs (503071:A:2); null for none. Play again keeps it.
@@ -91,7 +100,7 @@ export default function StandaloneBriefing() {
     return loadWorld(catalog, campaign, scenario, EFFECTS, codeKey === "" ? [] : codeKey.split("\0"));
   }, [catalog, campaign, scenario, codeKey]);
 
-  const input: StandaloneInput | null = useMemo(() => (world ? { world, seatCount, seats, ringBearer, difficulty } : null), [world, seatCount, seats, ringBearer, difficulty]);
+  const input: StandaloneInput | null = useMemo(() => (world ? { world, seatCount, seats, ringBearer, difficulty, startingResources } : null), [world, seatCount, seats, ringBearer, difficulty, startingResources]);
   const result = useMemo(() => (input ? standaloneBriefing(input) : null), [input]);
   const facts = useMemo(() => (world ? scenarioFacts(world, difficulty, "standalone") : null), [world, difficulty]);
   const codes = useMemo(() => (world ? dealtCodes(world.scenario) : new Set<string>()), [world]);
@@ -99,7 +108,7 @@ export default function StandaloneBriefing() {
   // The choices a sign-in's return gives back: the deck is picked again by its id, as Play again picks one.
   function restoreOnline(choices: BriefingChoices): void {
     setOnline(true);
-    setDifficulty(choices.difficulty);
+    changeDifficulty(choices.difficulty);
     setPicked([choices.deckId, null]);
     setRingBearer(choices.ringBearer);
     setTableOptions({ openHands: choices.openHands, spectators: choices.spectators, isPublic: choices.isPublic, announce: choices.announce });
@@ -136,6 +145,7 @@ export default function StandaloneBriefing() {
     const loadout: StandaloneLoadout = {
       scenarioId: scenario.id,
       difficulty,
+      ...(startingResources !== undefined ? { startingResources } : {}),
       seats: seats.map(storedSeat),
       ringBearer,
     };
@@ -187,7 +197,7 @@ export default function StandaloneBriefing() {
       ) : (
         <Segmented options={SEAT_WORDS} value={seatWord(seatCount)} onChange={(next) => setSeatCount(seatCountOf(next))} testIDPrefix="seats" stretch words={seatWords(w)} accessibilityLabel={w.briefingPlayersLabel} />
       )}
-      <DifficultyPicker facts={facts} difficulty={difficulty} onDifficulty={setDifficulty} nightmare={isNightmarePlayable(world.scenario.id)} />
+      <DifficultyPicker facts={facts} difficulty={difficulty} onDifficulty={changeDifficulty} nightmare={isNightmarePlayable(world.scenario.id)} startingResources={resourcesShown} onStartingResources={setPickedResources} />
       {seats.map((seat, index) => (
         <SeatPicker
           key={index}

@@ -8,9 +8,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { Problem, ScenarioFacts } from "../../campaign/briefing";
 import { difficultyWords } from "../data/difficulty-words";
-import { DIFFICULTIES, type Difficulty } from "../../catalog/scenario-data";
+import { DIFFICULTIES, printedStartingResources, startingResourceChoices, type Difficulty, type StartingResources } from "../../catalog/scenario-data";
 import { GroundedScene } from "../art/art";
 import { dealSentence, problemWords } from "./words";
+import { StartingResourcesSwitch } from "./starting-resources-switch";
 import { CampaignSetupCards, type CampaignSetupCardsProps } from "./campaign-cards";
 import { ScenarioCards } from "./scenario-cards";
 import { groupDataOf } from "../groups/cache";
@@ -33,7 +34,12 @@ export type { SavedDeck } from "../deck/store";
 export { ModePicker } from "./mode-picker";
 
 // What each difficulty changes (ltp.easy-mode, easy-mode.easy-mode, and the Nightmare setup card), in the briefing under the switch.
-function difficultyNote(difficulty: Difficulty, w: Words): string {
+// With the Starting resources house rule on and a number that is not the printed one, the note names it and says "House rule".
+function difficultyNote(difficulty: Difficulty, w: Words, startingResources?: StartingResources): string {
+  if (startingResources !== undefined && startingResources !== printedStartingResources(difficulty)) {
+    if (difficulty === "Easy") return w.difficultyNoteEasyHouse({ count: startingResources });
+    if (difficulty === "Normal") return w.difficultyNoteNormalHouse({ count: startingResources });
+  }
   return difficulty === "Easy" ? w.difficultyNoteEasy : difficulty === "Normal" ? w.difficultyNoteNormal : w.difficultyNoteNightmare;
 }
 
@@ -320,11 +326,16 @@ export function DifficultyPicker({
   difficulty,
   onDifficulty,
   nightmare = false,
+  startingResources,
+  onStartingResources,
 }: {
   facts: ScenarioFacts;
   difficulty: Difficulty;
   onDifficulty: (next: Difficulty) => void;
   nightmare?: boolean;
+  // The Starting resources house rule (starting-resources.ts): the number shown, with the switch of the numbers under the difficulty switch. Absent while the setting is off and at Nightmare.
+  startingResources?: StartingResources | undefined;
+  onStartingResources?: (next: StartingResources) => void;
 }) {
   const w = useWords();
   const options = nightmare ? DIFFICULTIES : DIFFICULTIES.filter((option) => option !== "Nightmare");
@@ -332,9 +343,10 @@ export function DifficultyPicker({
     <>
       <Section title={w.difficultyTitle} className="mt-4" right={<Chip label={w.difficultyEncounterCards({ count: facts.deckSize })} />} />
       <Segmented options={options} value={difficulty} onChange={onDifficulty} testIDPrefix="difficulty" stretch icons={DIFFICULTY_ICONS} words={difficultyWords(w)} accessibilityLabel={w.difficultyTitle} />
+      {startingResources !== undefined && onStartingResources ? <StartingResourcesSwitch choices={startingResourceChoices(difficulty)} value={startingResources} onChange={onStartingResources} /> : null}
       {/* What the difficulty changes, for a first game (ltp.easy-mode, easy-mode.easy-mode). */}
       <Label testID="briefing-difficulty-note" tone="muted" className="mt-2">
-        {difficultyNote(difficulty, w)}
+        {difficultyNote(difficulty, w, startingResources)}
       </Label>
     </>
   );

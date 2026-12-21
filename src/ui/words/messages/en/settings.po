@@ -746,3 +746,27 @@ msgstr "online your turn decision haptic vibration buzz tick alert other player 
 #. js-lingui-explicit-id
 msgid "wordsDecisionNotify"
 msgstr "online your turn decision notification notify system desktop window hidden tab background alert permission"
+
+#. js-lingui-explicit-id
+msgid "setTitleStartingResources"
+msgstr "Starting resources"
+
+#. js-lingui-explicit-id
+msgid "setLineStartingResources"
+msgstr "A house rule. Choose how many resources each hero starts with on Easy and Normal. As printed, Easy gives 1 and Normal gives none."
+
+#. js-lingui-explicit-id
+msgid "wordsStartingResources"
+msgstr "house rule starting resources easy normal hero extra more theme deck difficulty"
+
+#. js-lingui-explicit-id
+msgid "setStartingResourcesAsk"
+msgstr "Turn on a house rule? The designers balanced each scenario for the printed starting resources. More resources could break the game experience they intended. Games you play this way are marked House rule."
+
+#. js-lingui-explicit-id
+msgid "setStartingResourcesOn"
+msgstr "Turn on"
+
+#. js-lingui-explicit-id
+msgid "setStartingResourcesKeepOff"
+msgstr "Keep off"
