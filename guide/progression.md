@@ -1,0 +1,38 @@
+<p align="center"><a href="../README.md">Home</a> · <a href="install.md">Install</a> · <a href="questions.md">FAQ</a> · <strong>Progression</strong> · <a href="roadmap.md">Roadmap</a> · <a href="../ACCESSIBILITY.md">Accessibility</a> · <a href="../PRIVACY.md">Privacy</a> · <a href="attribution.md">Attribution</a></p>
+
+# Progression
+
+Progression is a way to play the whole game in the order it came out. You play every quest in the order of its release. You build your decks only from the player cards that came out up to that quest. It is how many players of the card game run their own games, and the app keeps the order and the cards for you.
+
+## Start one
+
+On the Campaigns tab, tap **Progression**. Choose one of the four Core Set decks, or build your own. Choose whether to include the Saga Expansions, The Hobbit and The Lord of the Rings boxes. Then tap **Begin**. If you have already played some of the early quests, tap **I played some of these** and choose the step you start at.
+
+## The Release order screen
+
+The Release order screen lists every step in the order of its release. A step is one product: the Core Set, a Deluxe Expansion, or an Adventure Pack. You play one quest at a time.
+
+- The next quest is open. A quest after it is locked, with the quest that opens it.
+- A later step shows only its name, until you reach it.
+- **New cards** shows the player cards a step adds.
+- A print-on-demand scenario is an optional step. You can skip it and come back to it later.
+
+## What counts as a win
+
+A quest counts for the progression when you start it from the Release order screen and win it on Easy or Normal, with one hand or two. A game you start from the Scenarios tab, or from a campaign, does not count. A win in a progression does not change a campaign, and a win in a campaign does not change a progression.
+
+Nightmare is for a quest you have already won. It does not count again.
+
+If you cannot win a quest, play it on Easy. After a loss on Normal, the result screen reminds you that a win on Easy also counts.
+
+## The cards of its time
+
+A progression has its own deck list. A deck of that list can use only the cards from the packs of the steps you have reached. The deck editor and the card pool show only those cards. A card from a later pack stays in a deck that has it, marked **Later pack**, and the deck editor offers **Remove them**. The briefing does not let you play a deck with such a card, and it shows **Edit deck** so you can fix it.
+
+When you win the last quest of a step, the next step opens, and its new cards join your pool.
+
+## Undo, delete and rename
+
+Undo on the result screen takes the win back. The progression reads your game records, so a win you take back is not counted. In the menu of the Release order screen you can rename a progression or delete it. Deleting it keeps your decks and your game records.
+
+You can have more than one progression. Each is a journey on the Campaigns tab, and the briefing and the table menu name the one a game is for.
