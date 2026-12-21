@@ -63,6 +63,8 @@ export const GANDALF_RECORDS: readonly Effect[] = [
   },
   // B:1 X is 8 plus 4 Per Player. B:4 When Gandalf is destroyed, the players win the game.
   { id: "506087:constant:2", cardCode: "506087", lines: ["506087:B:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "hitPoints", amount: { players: true, times: 4, plus: 8 }, ...WHILE, target: "self" }] },
+  // B:2 Each player plays with the top card of their deck faceup and must play or discard it in some cases; allies played this way gain turncoat. The rule is the settle sweep of mirror/deck-top.ts; the constant marks the line.
+  { id: "506087:constant:4", cardCode: "506087", lines: ["506087:B:2"], timing: "constant", instructions: [{ verb: "DeckTopsPlay" }] },
   // B:3 While there are any printed allies with turncoat in play, Gandalf gains indestructible.
   { id: "506087:constant:3", cardCode: "506087", lines: ["506087:B:3"], timing: "constant", condition: { kind: "count", pick: { type: "enemy", control: "any", staging: true, turnedAlly: true }, min: 1 }, instructions: [{ verb: "ModifyStat", stat: "indestructible", amount: 1, ...WHILE, target: "self" }] },
   { id: "506087:forced:1", cardCode: "506087", lines: ["506087:B:4"], timing: "forced", trigger: "enemyDestroyed", subject: "self", instructions: [{ verb: "WinGame" }] },

@@ -10,6 +10,7 @@ import { moveCard } from "../../../core/zones.ts";
 import { retreat } from "./active.ts";
 import { boonsEarned } from "./boons.ts";
 import { searchForAlly } from "./search.ts";
+import { playDeckTop } from "./deck-top.ts";
 import { earnMirrorBoon, putBoonIntoPlay, putLogBoonsIntoPlay, setAsideBoons } from "./earn.ts";
 import { discardAttachment, discardOrRetreat, fewAttachments } from "./attachments.ts";
 import { doubleHeroValue } from "./double.ts";
@@ -22,7 +23,7 @@ import { chooseModules, removeUnchosen, resolveChosen } from "./setup.ts";
 import { buildVillainDeck, buildWaveDeck, engageWaveCard, offerWaveEngage, revealFromWaveDeck, revealWaveObjective, setCurrentWave, shuffleWaveIntoEncounter } from "./waves.ts";
 
 /** The verbs of this folder, listed in the family manifest. */
-export const MIRROR_RUNS = ["ChooseModuleObjectives", "RemoveUnchosenObjectives", "ResolveChosenObjectives", "BuildWaveDeck", "RevealWaveObjective", "SetCurrentWave", "ShuffleWaveIntoEncounter", "RevealFromWaveDeck", "OfferWaveEngage", "EngageWaveCard", "FlipIntoStaging", "Retreat", "BuildVillainDeck", "TurnCharacter", "AttachRingToSauron", "TriggerGiveMeTheRing", "PlaceProgressOnLocations", "AttachAllyUnder", "DiscardAllyUnder", "UndoThreatTokens", "DiscardCommonTrait", "MarkSubject", "TriggerRingAttached", "DoubleHeroValue", "DiscardOrRetreat", "DiscardAttachment", "KeepEngagedWith", "TriggerGandalfFlip", "FlipGandalf", "TurnEveryFifth", "CutRetreat", "SetAsideBoons", "EarnMirrorBoon", "PutBoonIntoPlay", "PutLogBoonsIntoPlay", "SearchForAlly"] as const;
+export const MIRROR_RUNS = ["ChooseModuleObjectives", "RemoveUnchosenObjectives", "ResolveChosenObjectives", "BuildWaveDeck", "RevealWaveObjective", "SetCurrentWave", "ShuffleWaveIntoEncounter", "RevealFromWaveDeck", "OfferWaveEngage", "EngageWaveCard", "FlipIntoStaging", "Retreat", "BuildVillainDeck", "TurnCharacter", "AttachRingToSauron", "TriggerGiveMeTheRing", "PlaceProgressOnLocations", "AttachAllyUnder", "DiscardAllyUnder", "UndoThreatTokens", "DiscardCommonTrait", "MarkSubject", "TriggerRingAttached", "DoubleHeroValue", "DiscardOrRetreat", "DiscardAttachment", "KeepEngagedWith", "TriggerGandalfFlip", "FlipGandalf", "TurnEveryFifth", "CutRetreat", "SetAsideBoons", "EarnMirrorBoon", "PutBoonIntoPlay", "PutLogBoonsIntoPlay", "SearchForAlly", "DeckTopsPlay", "PlayDeckTop"] as const;
 
 /** Runs a verb of The Mirror of Galadriel, or returns null when the instruction is not one of them. */
 export function runMirror(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
@@ -59,6 +60,10 @@ export function runMirror(state: ScenarioState, instruction: Instruction, focus:
       return putBoonIntoPlay(state, instruction, focus, ctx, steps);
     case "PutLogBoonsIntoPlay":
       return putLogBoonsIntoPlay(state, instruction, focus, ctx, steps);
+    case "DeckTopsPlay":
+      return state;
+    case "PlayDeckTop":
+      return playDeckTop(state, instruction, focus, ctx, steps);
     case "SearchForAlly":
       return searchForAlly(state, instruction, focus, ctx, steps);
     case "CutRetreat":

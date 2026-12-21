@@ -91,6 +91,10 @@ export const MIRROR_VERBS = [
   z.strictObject({ verb: z.literal("PutBoonIntoPlay"), id: z.string().min(1), ...when }),
   // "Each player may put any number of boons from their Mirror log into play" (505005:B:1): the acting player is asked for a boon of their log, again after each, until they answer none.
   z.strictObject({ verb: z.literal("PutLogBoonsIntoPlay"), ...when }),
+  // "Each player plays with the top card of their deck faceup ... Allies played this way gain turncoat" (506087:B:2): `DeckTopsPlay` is the constant of the line (the rule is the settle sweep of mirror/deck-top.ts, it does nothing when run).
+  // `PlayDeckTop` (`id`) is engine use: the sweep's frame plays the top card once its cost is spent.
+  z.strictObject({ verb: z.literal("DeckTopsPlay"), ...when }),
+  z.strictObject({ verb: z.literal("PlayDeckTop"), id: z.string().min(1), ...when }),
 ] as const;
 
 // `ringAttached`: the Response of The One Ring (505044:A:3), run by TriggerRingAttached.

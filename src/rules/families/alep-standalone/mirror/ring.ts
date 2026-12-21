@@ -4,6 +4,7 @@ import type { InstructionOf } from "../../../../catalog/boundary.ts";
 import { effectCause } from "../../../core/cause.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import { VILLAIN_SUFFIX } from "./faces.ts";
+import { mirrorOf } from "./types.ts";
 import { TURNED_SUFFIX } from "../../../core/derived-card.ts";
 import { eliminateEmpties } from "../../../core/eliminate.ts";
 import { isCharacterType, isTurnedCode, printedOf } from "../../../core/printed.ts";
@@ -32,10 +33,15 @@ const SAURON = "505057";
 const DARK_LORD = "505043";
 
 /** TurnCharacter: the character (the Ring-lord hero, or the last picked one) becomes an enemy engaged with its former controller; nothing happens to a card that is not a character in a player's control or already has turncoat (alep.turncoat-faq-2). */
-export function turnCharacter(state: ScenarioState, instruction: InstructionOf<"TurnCharacter">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+export function turnCharacter(state: ScenarioState, instruction: InstructionOf<"TurnCharacter">, _focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const id = instruction.target === "ringLord" ? Object.keys(state.cards).find((candidate) => flagged(state, candidate, "ringLord")) : lastPickedCard(state);
-  const card = id ? state.cards[id] : undefined;
-  if (!id || !card || card.controller == null || isTurnedCode(card.code) || !isCharacterType(printedOf(ctx.cards, card.code)) || state.seats[card.controller]?.eliminated) return state;
+  return id ? turnCard(state, id, ctx, steps) : state;
+}
+
+/** The character `id` gains turncoat (TurnCharacter, and the allies the Villain Gandalf makes the players play). */
+export function turnCard(state: ScenarioState, id: string, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  const card = state.cards[id];
+  if (!card || card.controller == null || isTurnedCode(card.code) || !isCharacterType(printedOf(ctx.cards, card.code)) || state.seats[card.controller]?.eliminated) return state;
   const seat = card.controller;
   // The attached cards pass to the encounter deck with it; the tokens are discarded.
   const cleared = updateCard(state, id, { code: card.code + TURNED_SUFFIX, owner: card.owner ?? seat, damage: 0, progress: 0, resources: 0, exhausted: false, committed: false });
@@ -84,7 +90,8 @@ export function flipGandalf(state: ScenarioState): ScenarioState {
   const ring = Object.values(state.cards).find((card) => card.code === RING && inPlay(card.zone));
   const flipped = ring ? updateCard(state, ring.id, { face: "B", controller: null }) : state;
   const cleared = updateCard(flipped, gandalf.id, { damage: 0, progress: 0, resources: 0 });
-  return updateCard(moveCard(cleared, gandalf.id, { zone: "staging" }), gandalf.id, { code: GANDALF + VILLAIN_SUFFIX, face: "B", controller: null, exhausted: false });
+  const villain = updateCard(moveCard(cleared, gandalf.id, { zone: "staging" }), gandalf.id, { code: GANDALF + VILLAIN_SUFFIX, face: "B", controller: null, exhausted: false });
+  return { ...villain, mirror: { ...mirrorOf(villain), topFaceup: true } };
 }
 
 /** TurnEveryFifth: the acting player chooses 1 character for every 5 characters they control (rounded up), and each gains turncoat (506072:B:1). */
