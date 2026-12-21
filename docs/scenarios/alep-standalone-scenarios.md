@@ -1,6 +1,6 @@
 # ALeP standalone scenarios
 
-The data, rulings and readings of the cycle `alep-standalone-scenarios` (publisher `alep`; `docs/brief.md`, Data sources, Fan-made content): The Scouring of the Shire (`TSotS`), The Nine are Abroad (`TNaA`), The Siege of Erebor (`TSoEr`), The Hobbit (`THo`, scenario id `alep-the-hobbit`, which keeps the official saga's `the-hobbit` free) and The Mirror of Galadriel (`TMoG`), with the second Mirror set (`TMoG2`). The Scouring of the Shire, The Nine are Abroad, The Siege of Erebor and The Hobbit each have a file in `docs/scenarios/alep-standalone-scenarios/` and are playable (`src/campaign/playable.ts`). The Mirror of Galadriel is built as data only. The player cards of the packs are in `docs/scenarios/alep-player-cards.md`.
+The data, rulings and readings of the cycle `alep-standalone-scenarios` (publisher `alep`; `docs/brief.md`, Data sources, Fan-made content): The Scouring of the Shire (`TSotS`), The Nine are Abroad (`TNaA`), The Siege of Erebor (`TSoEr`), The Hobbit (`THo`, scenario id `alep-the-hobbit`, which keeps the official saga's `the-hobbit` free) and The Mirror of Galadriel (`TMoG`), with the second Mirror set (`TMoG2`). Each of the five scenarios has a file in `docs/scenarios/alep-standalone-scenarios/` and is playable (`src/campaign/playable.ts`). The player cards of the packs are in `docs/scenarios/alep-player-cards.md`.
 
 ## Data
 
