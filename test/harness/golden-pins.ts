@@ -220,7 +220,9 @@ export const GOLDEN_PINS: Readonly<Record<string, readonly string[]>> = {
     "true solo, steady heroes, lost",
     "true solo, weak, lost on threat",
     "two-handed, steady heroes, lost",
+    "two-handed, threat 40 or higher at the end, won",
     "two-handed, weak, lost on threat",
+    "two-handed, won",
   ],
   "the-city-of-corsairs": [
     "true solo, after A Storm on Cobas Haven, Ominous Fate in the victory display, won",
