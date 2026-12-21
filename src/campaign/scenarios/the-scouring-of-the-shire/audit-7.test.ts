@@ -9,6 +9,7 @@ import { EFFECTS } from "../../../effects/index.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import type { PlayerIntent } from "../../../rules/engine/reduce.ts";
 import { syncConstants } from "../../../rules/interpret/constants.ts";
+import { questRound } from "./audit-kit.ts";
 
 const SID = "the-scouring-of-the-shire";
 const SCOUT = "01016";
@@ -20,45 +21,6 @@ const zoneOf = (state: ScenarioState, code: string): string | undefined => state
 const inStaging = (state: ScenarioState): string[] => state.staging.map((id) => codeOf(state, id));
 const engagedWith = (state: ScenarioState, seat: number): string[] => (state.seats[seat]?.engaged ?? []).map((id) => codeOf(state, id));
 const progressOn = (state: ScenarioState, code: string): number => state.cards[idOf(state, code)]?.progress ?? -1;
-
-/**
- * The round is played from the layout's phase (Planning) to the end of the quest phase: the first player chooses `current` (the main quest when absent) when asked, the heroes of each seat (or `commit`) commit, `use` names
- * the Responses taken when offered, and the other choices take `pick`. `stopAtCommit` stops at the commit window.
- */
-function questRound(made: LayoutTable, options: { current?: string; commit?: readonly string[]; pick?: (state: ScenarioState) => string; use?: readonly string[]; stopAtCommit?: true } = {}): ScenarioState {
-  let run = start(syncConstants(made.state, made.ctx));
-  const committed = new Set<number>();
-  for (let guard = 0; guard < 80 && !run.state.lost && !run.state.stageCleared; guard += 1) {
-    const state = run.state;
-    if (state.phase !== "Planning" && state.phase !== "Quest" && state.window?.kind !== "choose") break;
-    if (state.window?.kind === "choose") {
-      const wanted = options.current ? state.window.options.find((id) => codeOf(state, id) === options.current) : undefined;
-      const main = state.window.options.includes("main") && options.current == null ? "main" : undefined;
-      run = send(run, { type: "Choose", optionId: wanted ?? main ?? options.pick?.(state) ?? state.window.options[0] ?? "" }, made.ctx);
-      continue;
-    }
-    const intents = legalIntents(state, made.ctx);
-    const response = intents.find((intent) => intent.type === "Trigger" && options.use?.includes(intent.effectId) === true);
-    if (response) {
-      run = send(run, response as PlayerIntent, made.ctx);
-      continue;
-    }
-    const commit = intents.find((intent) => intent.type === "Commit");
-    if (commit && options.stopAtCommit) break;
-    if (commit && !committed.has(state.activeSeat)) {
-      committed.add(state.activeSeat);
-      const own = options.commit ? options.commit.map((code) => idOf(made.state, code)).filter((id) => state.cards[id]?.controller === state.activeSeat) : [...(state.seats[state.activeSeat]?.heroes ?? [])];
-      if (own.length > 0) {
-        run = send(run, { type: "Commit", cardIds: own }, made.ctx);
-        continue;
-      }
-    }
-    const pass = intents.find((intent) => intent.type === "Pass");
-    if (!pass) break;
-    run = send(run, pass as PlayerIntent, made.ctx);
-  }
-  return run.state;
-}
 
 /** The action of the card is taken now by the first seat; the choices it opens take `pick`. Undefined when it is not offered. */
 function takeAction(made: LayoutTable, effectId: string, pick?: (state: ScenarioState) => string): ScenarioState | undefined {

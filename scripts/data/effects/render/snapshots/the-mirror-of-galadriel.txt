@@ -316,6 +316,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
     (steps run in order; a step depends on an earlier one only through its own condition)
     - one set-aside card with code 01090 joins the staging area (it is not revealed)
     - this card is attached to the card in play titled "Chieftan Ufthak"; with none it is removed from the game
+    - [json ShowSideB {"verb":"ShowSideB"}]
   505021:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card counts as a Title attachment while it is attached
@@ -323,7 +324,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
     - (constant on an attachment) the attached card gains the trait Wave 1
     - (constant on an attachment) the attached card gains the trait Commander
     - its host: stat hitPoints the number of players x 2, while this card is in play
-  505021:forced:1: Forced on the event hostLeftPlay
+  505021:forced:1: Forced on the event hostDestroyed
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - this card is removed from the game
   505021:forced:2: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it)
@@ -458,7 +459,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
   505028:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card: stat hitPoints the number of players x 2 + 3, while this card is in play
-    - each location (any player controls) that is the active location: stat traitDark 1, while this card is in play
+    - each location (any player controls) in any player's staging area, that is the active location: stat traitDark 1, while this card is in play
 
 505028:B:2 (back): Forced: After a character takes combat damage from a Creature enemy, that character's controller retreats 2.
   505028:forced:1: Forced on the event damagedByAttack (heard about character (any player controls))
@@ -478,13 +479,14 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
     (steps run in order; a step depends on an earlier one only through its own condition)
     - one set-aside card with code 300033 joins the staging area (it is not revealed)
     - this card is attached to the card in play titled "Dunland Chieftain"; with none it is removed from the game
+    - [json ShowSideB {"verb":"ShowSideB"}]
   505029:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card counts as an attachment while it is attached
     - (constant on an attachment) the attached card gains the trait Wave 1
     - (constant on an attachment) the attached card gains the trait Commander
     - its host: stat hitPoints the number of players x 1, while this card is in play
-  505029:forced:1: Forced on the event hostLeftPlay
+  505029:forced:1: Forced on the event hostDestroyed
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - this card is removed from the game
 
@@ -576,13 +578,14 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
     (steps run in order; a step depends on an earlier one only through its own condition)
     - one set-aside card with code 11076 joins the staging area (it is not revealed)
     - this card is attached to the card in play titled "Captain Sahír"; with none it is removed from the game
+    - [json ShowSideB {"verb":"ShowSideB"}]
   505035:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card counts as a Title attachment while it is attached
     - (constant on an attachment) the attached card gains the trait Wave 2
     - (constant on an attachment) the attached card gains the trait Commander
     - its host: stat hitPoints the number of players x 4, while this card is in play
-  505035:forced:1: Forced on the event hostLeftPlay
+  505035:forced:1: Forced on the event hostDestroyed
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - this card is removed from the game
   505035:forced:2: Forced on the event resourcesPlacedOnEnemy (heard about enemy (any player controls))
@@ -639,6 +642,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
     - exhaust the picked card
     - one set-aside card with code 141068 joins the staging area (it is not revealed)
     - this card is attached to the card in play titled "The Witch-king"; with none it is removed from the game
+    - [json ShowSideB {"verb":"ShowSideB"}]
   505038:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card counts as an attachment while it is attached
@@ -646,10 +650,10 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
     - (constant on an attachment) the attached card gains the trait Commander
     - its host: stat hitPoints the number of players x 3, while this card is in play
     - each objective (any player controls) named "The One Ring": stat cannotReady 1, while this card is in play
-  505038:forced:1: Forced after an enemy is destroyed (heard about the host)
+  505038:forced:1: Forced on the event hostDestroyed
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - its host is added to the victory display
+    - the event's other card is added to the victory display
     - this card is removed from the game
 
 ## 505039 Uruk-hai Foes
@@ -666,13 +670,14 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
     - for each player (at most 1 players), first player first:
       - one set-aside copy of the card with code 143023 is put into play engaged with the acting player (nothing with no copy set aside)
     - this card is attached to the card in play titled "Uglúk"; with none it is removed from the game
+    - [json ShowSideB {"verb":"ShowSideB"}]
   505039:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card counts as a Title attachment while it is attached
     - (constant on an attachment) the attached card gains the trait Wave 2
     - (constant on an attachment) the attached card gains the trait Commander
     - its host: stat hitPoints the number of players x 3, while this card is in play
-  505039:forced:1: Forced after an enemy is destroyed (heard about the host)
+  505039:forced:1: Forced on the event hostDestroyed
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - this card is removed from the game
   505039:action:1: Action
@@ -1215,6 +1220,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
     - choose Suspect enemy (any player controls) or in the staging area
     - the picked card: stat cannotHaveAttachments -1, while this card is in play
     - this card attaches to the picked card (any number of copies may be attached to one card)
+    - [json ShowSideB {"verb":"ShowSideB"}]
   506071:constant:1: Constant
     - this card counts as a Title attachment while it is attached
   506071:constant:2: Constant
@@ -1236,7 +1242,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 506072:A:1 (front): Setup: Resolve after the Setup effect of the Scenario objective. Unattach The One Ring and attach it, Tempting side faceup, to Gandalf from The Mirror of Galadriel - Gandalf encounter set, objective-hero side faceup, and put him into play. Shuffle the remaining cards of that encounter set together to create the Villain deck. Flip this card over and add it to the staging area.
   506072:setup:1: Setup
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - the set-aside card titled "Gandalf" is put into play under the first player
+    - the first player takes control of the set-aside hero with code 506087, with the cards attached to him: he enters play ready under the first player (nothing with no such hero set aside)
     - choose hero (any player controls) named "Gandalf"
     - the objective in play with code 505044 leaves the hero, the enemy or the staging area it is on and attaches to the picked card, an enemy in play that may have attachments; it stays a claimed objective that no player controls, so it returns to the staging area when it is detached; with no such enemy nothing happens
     - [json TriggerRingAttached {"verb":"TriggerRingAttached"}]
@@ -1322,9 +1328,11 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 506076:A:2 (shadow): Shadow: Retreat 2 (retreat 4 instead if you do not have an active location).
   506076:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    (steps run in order; a step depends on an earlier one only through its own condition)
-    - [json Retreat {"verb":"Retreat","amount":2,"when":{"kind":"canPick","pick":{"type":"location","control":"you","active":true}}}]
-    - [json Retreat {"verb":"Retreat","amount":4,"when":{"kind":"not","condition":{"kind":"canPick","pick":{"type":"location","control":"you","active":true}}}}]
+    - the acting player chooses one of:
+      * option "retreat2" (only if there is a location (you control) that is the active location to choose):
+        - [json Retreat {"verb":"Retreat","amount":2}]
+      * option "retreat4" (only if not (there is a location (you control) that is the active location to choose)):
+        - [json Retreat {"verb":"Retreat","amount":4}]
 
 ## 506077 North Farthing
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -1343,14 +1351,14 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 506077:A:2 (shadow): Shadow: Either deal 1 damage to the defending character or retreat 2 (if you do not have an active location, do both instead).
   506077:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    (steps run in order; a step depends on an earlier one only through its own condition)
     - the acting player chooses one of:
       * option "damage" (only if there is a location (you control) that is the active location to choose):
         - deal 1 damage to the defender
       * option "retreat" (only if there is a location (you control) that is the active location to choose):
         - [json Retreat {"verb":"Retreat","amount":2}]
-    - then, if not (there is a location (you control) that is the active location to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): deal 1 damage to the defender
-    - [json Retreat {"verb":"Retreat","amount":2,"when":{"kind":"not","condition":{"kind":"canPick","pick":{"type":"location","control":"you","active":true}}}}]
+      * option "both" (only if not (there is a location (you control) that is the active location to choose)):
+        - deal 1 damage to the defender
+        - [json Retreat {"verb":"Retreat","amount":2}]
 
 ## 506078 East Farthing
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -1368,14 +1376,14 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 506078:A:2 (shadow): Shadow: Either deal 1 damage to the defending character or retreat 2 (if you do not have an active location, do both instead).
   506078:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    (steps run in order; a step depends on an earlier one only through its own condition)
     - the acting player chooses one of:
       * option "damage" (only if there is a location (you control) that is the active location to choose):
         - deal 1 damage to the defender
       * option "retreat" (only if there is a location (you control) that is the active location to choose):
         - [json Retreat {"verb":"Retreat","amount":2}]
-    - then, if not (there is a location (you control) that is the active location to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): deal 1 damage to the defender
-    - [json Retreat {"verb":"Retreat","amount":2,"when":{"kind":"not","condition":{"kind":"canPick","pick":{"type":"location","control":"you","active":true}}}}]
+      * option "both" (only if not (there is a location (you control) that is the active location to choose)):
+        - deal 1 damage to the defender
+        - [json Retreat {"verb":"Retreat","amount":2}]
 
 ## 506079 South Farthing
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -1392,19 +1400,19 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
         - then, if not (the picked card is a Pipe card (you control)) (checked when this step runs, after the steps above; not tied to whether they did anything): move the picked card to hand
         - then, if the picked card is a Pipe card (you control) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card is put into play from wherever it is out of play (hand, discard pile, deck): it is not played, so no cost is paid and no play restriction applies, and a unique card with a copy in play stays where it is; a hero goes among its controller's heroes, any other card into the play area, ready, under the acting player's control
         - shuffle the acting player's deck
-      * option "decline" (only if X is at least 3 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed)):
+      * option "decline":
 
 506079:A:2 (shadow): Shadow: Either deal 1 damage to the defending character or retreat 2 (if you do not have an active location, do both instead).
   506079:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    (steps run in order; a step depends on an earlier one only through its own condition)
     - the acting player chooses one of:
       * option "damage" (only if there is a location (you control) that is the active location to choose):
         - deal 1 damage to the defender
       * option "retreat" (only if there is a location (you control) that is the active location to choose):
         - [json Retreat {"verb":"Retreat","amount":2}]
-    - then, if not (there is a location (you control) that is the active location to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): deal 1 damage to the defender
-    - [json Retreat {"verb":"Retreat","amount":2,"when":{"kind":"not","condition":{"kind":"canPick","pick":{"type":"location","control":"you","active":true}}}}]
+      * option "both" (only if not (there is a location (you control) that is the active location to choose)):
+        - deal 1 damage to the defender
+        - [json Retreat {"verb":"Retreat","amount":2}]
 
 ## 506080 West Farthing
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -1422,14 +1430,14 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 506080:A:2 (shadow): Shadow: Either deal 1 damage to the defending character or retreat 2 (if you do not have an active location, do both instead).
   506080:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    (steps run in order; a step depends on an earlier one only through its own condition)
     - the acting player chooses one of:
       * option "damage" (only if there is a location (you control) that is the active location to choose):
         - deal 1 damage to the defender
       * option "retreat" (only if there is a location (you control) that is the active location to choose):
         - [json Retreat {"verb":"Retreat","amount":2}]
-    - then, if not (there is a location (you control) that is the active location to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): deal 1 damage to the defender
-    - [json Retreat {"verb":"Retreat","amount":2,"when":{"kind":"not","condition":{"kind":"canPick","pick":{"type":"location","control":"you","active":true}}}}]
+      * option "both" (only if not (there is a location (you control) that is the active location to choose)):
+        - deal 1 damage to the defender
+        - [json Retreat {"verb":"Retreat","amount":2}]
 
 ## 506081 Distrust of the Big Folk
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -1488,21 +1496,21 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
       - the acting player chooses one of:
         * option "shadow" (only if all of: (there is a Northeast or East or Southeast location (you control) that is the active location to choose) and (there is a enemy (any player controls) or in the staging area [also {"hasShadow":false}] to choose)):
           - choose enemy (any player controls) or in the staging area [also {"hasShadow":false}]
-          - the picked card is dealt a shadow card
+          - the picked card is dealt a shadow card (an enemy in the staging area is in play too and is dealt one)
         * option "damage" (only if there is a Northeast or East or Southeast location (you control) that is the active location to choose):
           - choose hero (you control)
           - deal 1 damage to the picked card
       - the acting player chooses one of:
         * option "shadow" (only if all of: (there is a Northeast or East or Southeast location (you control) that is the active location to choose) and (there is a enemy (any player controls) or in the staging area [also {"hasShadow":false}] to choose)):
           - choose enemy (any player controls) or in the staging area [also {"hasShadow":false}]
-          - the picked card is dealt a shadow card
+          - the picked card is dealt a shadow card (an enemy in the staging area is in play too and is dealt one)
         * option "damage" (only if there is a Northeast or East or Southeast location (you control) that is the active location to choose):
           - choose hero (you control)
           - deal 1 damage to the picked card
       - the acting player chooses one of:
         * option "shadow" (only if all of: (there is a Northeast or East or Southeast location (you control) that is the active location to choose) and (there is a enemy (any player controls) or in the staging area [also {"hasShadow":false}] to choose)):
           - choose enemy (any player controls) or in the staging area [also {"hasShadow":false}]
-          - the picked card is dealt a shadow card
+          - the picked card is dealt a shadow card (an enemy in the staging area is in play too and is dealt one)
         * option "damage" (only if there is a Northeast or East or Southeast location (you control) that is the active location to choose):
           - choose hero (you control)
           - deal 1 damage to the picked card
@@ -1558,14 +1566,14 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
     - this card: stat loreIcon (the card counts as having the printed Lore icon) 1, while this card is in play
     - this card: stat spiritIcon (the card counts as having the printed Spirit icon) 1, while this card is in play
     - this card: stat tacticsIcon (the card counts as having the printed Tactics icon) 1, while this card is in play
+  506087:constant:5: Constant
+    only if this card is in play
+    - this card: stat heroType 1, while this card is in play
 
 506087:A:2 (front): Action: Exhaust The One Ring to (choose 1): Reduce your threat by 1, deal 1 damage to an enemy in play, or draw 1 card.
-  506087:action:1: Action
-    only if all of: (there is a ready objective (any player controls) named "The One Ring" to choose) and (there is a hero (you control) that is this card itself to choose)
+  506087:action:1: Action (cost: exhaust the card in play with code 505044 that the acting player controls)
+    only if there is a hero (you control) that is this card itself to choose
     who acts: any player may trigger it; the acting player is the one who does
-    (steps run in order; a step depends on an earlier one only through its own condition)
-    - choose ready objective (any player controls) named "The One Ring"
-    - exhaust the picked card
     - the acting player chooses one of:
       * option "threat":
         - lower threat by 1 (the acting player)
@@ -1667,4 +1675,4 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
     - the acting player searches the encounter deck (not its discard pile) for a enemy, reveals it and adds it to the staging area [also {"highestAttack":true}]
     - shuffle the encounter deck
 
-(rendered pieces: 1133 by template, 168 as JSON)
+(rendered pieces: 1142 by template, 174 as JSON)

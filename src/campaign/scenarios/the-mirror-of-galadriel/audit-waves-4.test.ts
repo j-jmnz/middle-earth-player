@@ -9,6 +9,7 @@ import type { ScenarioState } from "../../../rules/engine/reduce.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { pick } from "../../../../test/harness/pick.ts";
 import { addStandIns, allyCard, drive, fightEnemy, finish, idOf, legalIntents, legalTargets, opened, opening, revealFromTop, revealedTop, send, statOf, tableFromLayout, type Layout, type Run } from "../../../../test/harness/scene-kit.ts";
+import { picker } from "./audit-boons-kit.ts";
 
 // Test helper file. The Minas Tirith locations and the treacheries of Gondor that need a rule of their own (505045 to 505061) of The Mirror of Galadriel, tested from the printed line (docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md).
 const ID = "the-mirror-of-galadriel";
@@ -99,17 +100,6 @@ it("505046:A:1 The Great Gate with two players: the enemies engaged with the pla
   const plain = build({ seats: 2, active: ACTIVE, engaged: [{ code: FOE, seat: 1 }], mirror: { second: ACTIVE2 } }, EFFECTS, [FOE]);
   expect(statOf(made.state, made.cards, FOE, "attack")).toBe(statOf(plain.state, plain.cards, FOE, "attack") - 1);
 });
-
-// The choice that is open takes `taking` when it is offered, the first option otherwise.
-function picker(taking: string) {
-  const offered: (readonly string[])[] = [];
-  return { offered, pick: (state: ScenarioState): string => {
-    const window = state.window;
-    const options = window?.kind === "choose" ? window.options : [];
-    offered.push(options);
-    return options.includes(taking) ? taking : (options[0] ?? "");
-  } };
-}
 
 // Man Every Wall! lies revealed in the Travel phase and every player declines to travel: the phase ends and its delayed effect runs; the first player takes the first option of each choice.
 function endOfTravel(layout: Layout, effects: readonly Effect[]) {

@@ -9,6 +9,7 @@ import { EFFECTS } from "../../../effects/index.ts";
 import { hasTrait } from "../../../rules/interpret/conditions.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { addStandIns, allyCard, drive, enemyCard, fightEnemy, finish, idOf, opened, revealFromTop, revealedTop, send, statOf, tableFromLayout, type Layout, type Run } from "../../../../test/harness/scene-kit.ts";
+import { picker } from "./audit-boons-kit.ts";
 
 // Test helper file. The audit of the Commander lines of the Wave objectives (505022 to 505040, side B) of The Mirror of Galadriel, tested from the printed line (docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md).
 // Retreat X puts X progress on the player's active location (alep.the-mirror-of-galadriel-retreat). The cards of side B lie faceB, as a flipped Wave objective does.
@@ -70,17 +71,6 @@ lineSpec("505023:B:2", "Torsea Stanomir with two players: the player who engaged
   expect(progressOn(run.state, ACTIVE2)).toBe(2);
   expect(progressOn(run.state, ACTIVE)).toBe(0);
 });
-
-// The choices a fight opens: `picks` records the options of each, and `taking` is the one it takes.
-function picker(taking: string) {
-  const offered: (readonly string[])[] = [];
-  return { offered, pick: (state: ScenarioState): string => {
-    const window = state.window;
-    const options = window?.kind === "choose" ? window.options : [];
-    offered.push(options);
-    return options.includes(taking) ? taking : (options[0] ?? "");
-  } };
-}
 
 const heroDamage = (state: ScenarioState, heroId: string): number => state.cards[heroId]?.damage ?? 0;
 

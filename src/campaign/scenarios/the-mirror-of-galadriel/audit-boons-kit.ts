@@ -67,3 +67,14 @@ export function runUntil(made: Made, from: Run, options: PlayOptions = {}): Run 
   }
   return { ...run, used };
 }
+
+// The choices a fight opens: `picks` records the options of each, and `taking` is the one it takes.
+export function picker(taking: string) {
+  const offered: (readonly string[])[] = [];
+  return { offered, pick: (state: ScenarioState): string => {
+    const window = state.window;
+    const options = window?.kind === "choose" ? window.options : [];
+    offered.push(options);
+    return options.includes(taking) ? taking : (options[0] ?? "");
+  } };
+}
