@@ -21,6 +21,9 @@ export type FanMadePicture = {
   file: string;
 };
 
+/** What a list needs of a picture's file with no read of it: the bucket's manifest holds these for each SHA-256 (fan-made-push.ts), so a release reads no picture the manifest names. */
+export type KnownFile = Pick<FanMadePicture, "size" | "width" | "height" | "type">;
+
 export type FanMadePlan = {
   /** Every picture, by key. A picture that a card's other side or another card already lists under the same hash is in `shared`, not here. */
   pictures: FanMadePicture[];
@@ -52,6 +55,7 @@ export function fanMadePins(input: { cards: readonly FanMadeCard[]; sources: Sou
 /**
  * The picture of each side of every fan-made card that its publisher's source pins, read from the cache (`read` gives a cached file's bytes by name, or null). A file the cache lacks at its pin
  * throws, naming the sync command; with `skipMissing` it is left out (a release's pack, which takes the files from the site and lists only what the site holds: scripts/build/pack-fan-made.ts).
+ * A file whose SHA-256 is in `known` is not read: its size, pixels and type are the known ones.
  */
 export function planFanMade(input: {
   cards: readonly FanMadeCard[];
@@ -59,24 +63,29 @@ export function planFanMade(input: {
   campaigns: readonly { id: string; origin?: { publisher: string } | undefined }[];
   read(file: string): Uint8Array | null;
   skipMissing?: boolean;
+  known?: ReadonlyMap<string, KnownFile>;
 }): FanMadePlan {
   const pictures: FanMadePicture[] = [];
   const shared: string[] = [];
   const named = new Map<string, string>();
   for (const { key, publisher, pin, file } of fanMadePins(input)) {
-    const body = input.read(file);
-    if (!body || sha256(body) !== pin.sha256) {
-      if (input.skipMissing) continue;
-      throw new Error(`${pin.path} is not in .cache/pictures at its pin (${pin.sha256}): run pnpm data sync ${sourcesOf(publisher)[0] ?? publisher} and build again`);
+    let facts = input.known?.get(pin.sha256);
+    if (!facts) {
+      const body = input.read(file);
+      if (!body || sha256(body) !== pin.sha256) {
+        if (input.skipMissing) continue;
+        throw new Error(`${pin.path} is not in .cache/pictures at its pin (${pin.sha256}): run pnpm data sync ${sourcesOf(publisher)[0] ?? publisher} and build again`);
+      }
+      const media = sniffImage(body);
+      if (!media) throw new Error(`${pin.path} is not a JPEG or PNG`);
+      facts = { size: body.byteLength, width: media.width, height: media.height, type: media.extension === "png" ? "image/png" : "image/jpeg" };
     }
-    const media = sniffImage(body);
-    if (!media) throw new Error(`${pin.path} is not a JPEG or PNG`);
     if (named.has(pin.sha256)) {
       shared.push(key);
       continue;
     }
     named.set(pin.sha256, key);
-    pictures.push({ key, publisher, sha256: pin.sha256, size: body.byteLength, width: media.width, height: media.height, type: media.extension === "png" ? "image/png" : "image/jpeg", file });
+    pictures.push({ key, publisher, sha256: pin.sha256, size: facts.size, width: facts.width, height: facts.height, type: facts.type, file });
   }
   const campaigns = Object.fromEntries(input.campaigns.flatMap((campaign) => (campaign.origin ? [[campaign.id, campaign.origin.publisher] as const] : [])).sort(([a], [b]) => (a < b ? -1 : 1)));
   return { pictures, shared, campaigns };

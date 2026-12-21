@@ -1,5 +1,5 @@
 // Reads an object of an R2 bucket from Cloudflare's API in this process, with the token and the account Wrangler reads (docs/releasing.md, Web app). It is the request `wrangler r2 object get
-// --remote` makes; a release's pack reads every fan-made picture this way (fan-made-data.ts, `releaseStore`), and a Wrangler process for each file took the pack over a minute. `listKeys` lists
+// --remote` makes; a release's pack reads the fan-made bucket's manifest, and each picture the manifest does not name, this way (fan-made-data.ts, `releaseStore`): a Wrangler process for each file took the pack over a minute. `listKeys` lists
 // a bucket's keys under a prefix in pages of 1000, so a push asks once what the bucket holds instead of once per file (language.ts, fan-made.ts, deploy.ts): the API allows 1200 requests in 5 minutes,
 // and a listing reads no object's body, where Wrangler's `r2 object get` starts a process and downloads the whole file to say it is there.
 export const API = "https://api.cloudflare.com/client/v4";

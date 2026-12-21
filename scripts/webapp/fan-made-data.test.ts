@@ -21,7 +21,28 @@ describe("releaseStore", () => {
     expect(await store.get("held")).toEqual(new Uint8Array([1, 2]));
     expect(await store.holds("held")).toBe(true);
     expect(await store.holds("absent")).toBe(false);
-    expect(asked).toEqual([`https://api.cloudflare.com/client/v4/accounts/account/r2/buckets/${FAN_MADE_BUCKETS.production}/objects/held`, `https://api.cloudflare.com/client/v4/accounts/account/r2/buckets/${FAN_MADE_BUCKETS.production}/objects/absent`]);
+    // The manifest is asked once, at the first `holds`: this bucket has none (404), so each file is read as before.
+    expect(asked).toEqual([`https://api.cloudflare.com/client/v4/accounts/account/r2/buckets/${FAN_MADE_BUCKETS.production}/objects/held`, `https://api.cloudflare.com/client/v4/accounts/account/r2/buckets/${FAN_MADE_BUCKETS.production}/objects/files.json`, `https://api.cloudflare.com/client/v4/accounts/account/r2/buckets/${FAN_MADE_BUCKETS.production}/objects/absent`]);
+  });
+
+  it("holds every file the bucket's manifest names with no read of it, and reads the manifest once", async () => {
+    const asked: string[] = [];
+    const row = { key: "800001", publisher: "alep", sha256: "a".repeat(64), size: 10, width: 3, height: 4, type: "image/png" };
+    const store = releaseStore({ CLOUDFLARE_API_TOKEN: "token", CLOUDFLARE_ACCOUNT_ID: "account" }, undefined, undefined, (url) => {
+      asked.push(url);
+      const body = new TextEncoder().encode(JSON.stringify([row]));
+      return Promise.resolve({ status: url.endsWith("/files.json") ? 200 : 404, arrayBuffer: () => Promise.resolve(body.buffer as ArrayBuffer), text: () => Promise.resolve("") });
+    });
+    expect([...((await store.known?.()) ?? [])]).toEqual([[row.sha256, { size: 10, width: 3, height: 4, type: "image/png" }]]);
+    expect(await store.holds(row.sha256)).toBe(true);
+    expect(await store.holds("b".repeat(64))).toBe(false);
+    expect(asked).toEqual([`https://api.cloudflare.com/client/v4/accounts/account/r2/buckets/${FAN_MADE_BUCKETS.production}/objects/files.json`, `https://api.cloudflare.com/client/v4/accounts/account/r2/buckets/${FAN_MADE_BUCKETS.production}/objects/${"b".repeat(64)}`]);
+  });
+
+  it("stops on a manifest that is not a list of rows, never reading it as an empty one", async () => {
+    const body = new TextEncoder().encode("{}");
+    const store = releaseStore({ CLOUDFLARE_API_TOKEN: "token", CLOUDFLARE_ACCOUNT_ID: "account" }, undefined, undefined, () => Promise.resolve({ status: 200, arrayBuffer: () => Promise.resolve(body.buffer as ArrayBuffer), text: () => Promise.resolve("") }));
+    await expect(store.holds("a".repeat(64))).rejects.toThrow(/files\.json is not a list of picture rows/);
   });
 
   it("reads the site when either secret is missing", () => {
