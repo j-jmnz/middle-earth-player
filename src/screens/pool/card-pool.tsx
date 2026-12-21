@@ -1,4 +1,5 @@
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
+import { useStore } from "zustand";
 import { useRouter } from "expo-router";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { View } from "react-native";
@@ -22,7 +23,7 @@ import { useSourcedPool, usePoolSources } from "./source";
 import { unownedCodes } from "../../catalog/collection";
 import { isProgressionCollection } from "../../campaign/progression/pool";
 import { collectionPacks } from "../collection/sets";
-import { useNotOwned } from "../collection/store";
+import { collectionStore, useNotOwned } from "../collection/store";
 import { useDeckCollection } from "../deck/deck-lists-store";
 import { openFanMadeCollection } from "../collection/open";
 import { PoolFilterSheet } from "./filter-sheet";
@@ -151,6 +152,8 @@ export function CardPoolBody({
   const collectionSet = unowned.size > 0;
   // A deck of a progression's list adds only the cards of the pool of its step: My collection stays on and has no switch (docs/design-system.md, Deck builder).
   const limited = adding && isProgressionCollection(deckCollection);
+  // The step the pool runs up to, named in the count line.
+  const through = useStore(collectionStore, (state) => (limited ? (state.computed.find((item) => item.id === deckCollection)?.through ?? null) : null));
   const [search, setSearch] = useState("");
   // The field shows each keystroke at once; the list catches up when React has time, so typing never waits on the grid.
   const query = useDeferredValue(search);
@@ -280,7 +283,7 @@ export function CardPoolBody({
   );
   const countLine = (
     <Text testID="pool-shown" className="shrink text-label text-muted" numberOfLines={short ? 1 : undefined}>
-      {motkOn ? w.plBrowseOnly({ cards: cardsWord(visible.length, w) }) : limited && !held ? w.progInPool({ cards: cardsWord(visible.length, w) }) : poolCountLine(visible.length, applied.owned && !held, collectionSet, unownedShown, w)}
+      {motkOn ? w.plBrowseOnly({ cards: cardsWord(visible.length, w) }) : limited && !held ? (through ? w.progInPoolStep({ cards: cardsWord(visible.length, w), step: through }) : w.progInPool({ cards: cardsWord(visible.length, w) })) : poolCountLine(visible.length, applied.owned && !held, collectionSet, unownedShown, w)}
     </Text>
   );
   const viewSwitch = <Segmented options={["Grid", "List"] as const} value={view} onChange={viewSetting.set} testIDPrefix="pool-view" compact accessibilityLabel={w.a11yCardView} words={{ Grid: w.plViewGrid, List: w.dlViewList }} />;

@@ -31,7 +31,11 @@ export function ProgressionOutcomePanel({ outcome, name, nextName, campaignName 
         <Eyebrow tone="accent" header testID="outcome-progression-won">
           {w.progOutcomeWon({ name, step: counted.stepName })}
         </Eyebrow>
-      ) : null}
+      ) : (
+        <Eyebrow header testID="outcome-progression-lost">
+          {w.progOutcomeNotWon({ name })}
+        </Eyebrow>
+      )}
       {lines.map((line) => (
         <Text key={line} className="text-body text-muted">
           {line}

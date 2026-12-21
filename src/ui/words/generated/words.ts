@@ -1821,6 +1821,9 @@ export function makeWords(i18n: I18n) {
     progTileNameNew: text("progTileNameNew"),
     progFollowsMenu: text("progFollowsMenu"),
     progStateCurrent: text("progStateCurrent"),
+    progNotCounted: (values: { name: string }): string => i18n._("progNotCounted", values),
+    progInPoolStep: (values: { cards: string; step: string }): string => i18n._("progInPoolStep", values),
+    progOutcomeNotWon: (values: { name: string }): string => i18n._("progOutcomeNotWon", values),
     // reader
     rdPrevious: text("rdPrevious"),
     rdNext: text("rdNext"),

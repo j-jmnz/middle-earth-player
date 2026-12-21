@@ -483,3 +483,18 @@ msgstr "Follows its progression. Rename or delete it from the progression's menu
 msgid "progStateCurrent"
 msgstr "Current step"
 
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "progNotCounted"
+msgstr "This game does not count for {name}."
+
+#. values: cards: string, step: string
+#. js-lingui-explicit-id
+msgid "progInPoolStep"
+msgstr "{cards} up to {step}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "progOutcomeNotWon"
+msgstr "Not won for {name}"
+

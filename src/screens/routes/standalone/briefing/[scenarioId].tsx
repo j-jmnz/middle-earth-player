@@ -14,6 +14,7 @@ import { MASTER_BURGLAR, masterBurglarHeroes } from "../../../../campaign/loadou
 import { isNightmarePlayable } from "../../../../campaign/playable";
 import { laterCards } from "../../../progression/briefing";
 import { playParams } from "../../../progression/play-link";
+import { QuestNote } from "../../../progression/quest-note";
 import { useProgressionBriefing } from "../../../progression/use-briefing";
 import { loadWorld } from "../../../../campaign/world";
 import type { Difficulty } from "../../../../catalog/scenario-data";
@@ -222,6 +223,7 @@ export default function StandaloneBriefing() {
       }
       aside={<EncounterDetails facts={facts} codes={codes} />}
     >
+      {progressionId === "" ? <QuestNote scenarioId={world.scenario.id} /> : null}
       <Section title={w.briefingPlayers} className="mt-4" right={live ? <Chip testID="online-beta" label={w.onBetaOnline} tone="accent" /> : undefined} />
       {live ? (
         <>

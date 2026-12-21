@@ -482,3 +482,18 @@ msgstr "Segue la sua progressione. Si rinomina o si elimina dal menu della progr
 msgid "progStateCurrent"
 msgstr "Tappa attuale"
 
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "progNotCounted"
+msgstr "Questa partita non vale per {name}."
+
+#. values: cards: string, step: string
+#. js-lingui-explicit-id
+msgid "progInPoolStep"
+msgstr "{cards} fino a {step}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "progOutcomeNotWon"
+msgstr "Non vinta per {name}"
+
