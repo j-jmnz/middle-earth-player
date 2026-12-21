@@ -55,7 +55,11 @@ export function turnCard(state: ScenarioState, id: string, ctx: ReduceContext, s
 export function attachRingToSauron(state: ScenarioState): ScenarioState {
   const ring = Object.values(state.cards).find((card) => card.code === RING && card.zone === "attached");
   const sauron = Object.values(state.cards).find((card) => card.code === SAURON && inPlay(card.zone));
-  return ring && sauron ? updateCard(attachTo(state, ring.id, sauron.id), ring.id, { face: "B", controller: null }) : state;
+  if (!ring || !sauron) return state;
+  // The Ring leaves the card it was on (the Ring-lord, turned a step before): that card no longer lists it.
+  const was = ring.host != null && ring.host !== sauron.id ? state.cards[ring.host] : undefined;
+  const freed = was ? updateCard(state, was.id, { attachments: was.attachments.filter((other) => other !== ring.id) }) : state;
+  return updateCard(attachTo(freed, ring.id, sauron.id), ring.id, { face: "B", controller: null });
 }
 
 /** TriggerGiveMeTheRing: the Villain objective's `giveMeTheRing` effect resolves in a frame of its own. */

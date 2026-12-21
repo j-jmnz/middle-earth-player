@@ -54,6 +54,9 @@ describe("the Ring-lord and Give Me the Ring (505043:B:2)", () => {
     const moved = runInstruction(turned, { verb: "AttachRingToSauron" }, { seat: 0, sourceId: null }, ctx, []);
     expect(moved.cards[onHero.id]?.host).toBe(lord.id);
     expect(moved.cards[onHero.id]?.face).toBe("B");
+    // The turned hero no longer lists the Ring it lost (the table stays sound).
+    expect(moved.cards[sam]?.attachments).not.toContain(onHero.id);
+    expect(moved.cards[lord.id]?.attachments).toContain(onHero.id);
   });
 
   it("goes back to its owner's discard pile under its own code when it leaves play (alep.faq-505018)", () => {
