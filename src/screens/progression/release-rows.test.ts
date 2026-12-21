@@ -65,8 +65,18 @@ describe("the Release order rows", () => {
     expect(before).toMatchObject({ skippable: true, returnable: false });
     const wins = [run("a1"), run("a2"), run("a3"), run("b1")];
     const skipped = steps(itemsFor({ skipped: ["o"] }, wins).items).find((row) => row.step.id === "o") as StepRow;
-    expect(skipped).toMatchObject({ state: "skipped", skippable: false, returnable: true });
+    // The player is past it: no Return to it (it would pull them back), and its quest has Play.
+    expect(skipped).toMatchObject({ state: "skipped", skippable: false, returnable: false });
     expect(skipped.quests?.[0]?.mark).toBe("open");
+    // Skipped before the player reaches it: Return to it undoes the skip.
+    const ahead = steps(itemsFor({ skipped: ["o"] }, []).items).find((row) => row.step.id === "o") as StepRow;
+    expect(ahead).toMatchObject({ state: "skipped", skippable: false, returnable: true });
+  });
+
+  it("reads a win's words from the judge: the latest counting run, with its difficulty and seats", () => {
+    const wins = [run("a1", { difficulty: "Easy" }), run("a1", { seats: 2 }), run("a1", { difficulty: "Nightmare" })];
+    const quest = steps(itemsFor({}, wins).items)[0]?.quests?.[0];
+    expect(quest?.won).toEqual({ difficulty: "Normal", seats: 2 });
   });
 
   it("shows a step before the start as skipped, by its name", () => {

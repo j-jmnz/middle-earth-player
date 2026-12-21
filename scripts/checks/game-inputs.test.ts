@@ -74,7 +74,7 @@ const GOLDEN_BESIDE = "the golden.json beside the test";
 type Reader = { reads: string[]; notInputs?: string[] };
 const READERS: Record<string, Reader> = {
   [GOLDEN_BESIDE]: { reads: ["src/campaign/scenarios", "src/campaign/starter/golden"] },
-  "scripts/build/catalog.ts": { reads: ["data/printed", "data/sources.json", "data/raw/ringsdb/packs.json", "data/campaigns/index.json", "data/progression.json", "src/catalog/version.ts"] },
+  "scripts/build/catalog.ts": { reads: ["data/printed", "data/sources.json", "data/raw/ringsdb/packs.json", "data/campaigns/index.json", "src/catalog/version.ts"] },
   "scripts/build/catalog-version.ts": { reads: ["src/catalog/version.ts"] },
   "scripts/card-smoke/encounter.ts": { reads: ["data/scenarios"] },
   "scripts/card-smoke/run.ts": { reads: [] },

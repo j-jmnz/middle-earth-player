@@ -25,9 +25,8 @@ export type Progression = {
   deckList: string;
 };
 
-const rowSchema = z.object({
-  progressions: z.array(z.object({ id: z.string().min(1), name: z.string(), path: z.string().min(1), sagas: z.boolean(), start: z.string().min(1), skipped: z.array(z.string()), deckList: z.string() })),
-});
+const itemSchema = z.object({ id: z.string().min(1), name: z.string(), path: z.string().min(1), sagas: z.boolean(), start: z.string().min(1), skipped: z.array(z.string()), deckList: z.string() });
+const rowSchema = z.object({ progressions: z.array(z.unknown()) });
 
 /** A name as the player typed it, trimmed and cut to the limit; null when nothing is left. */
 export function cleanProgressionName(name: string): string | null {
@@ -35,12 +34,15 @@ export function cleanProgressionName(name: string): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
-/** The saved row: each progression it can read, a duplicate id once, a blank name as "Progression". Anything else is no progression. */
+/** The saved row: each progression it can read, a duplicate id once, a blank name as "Progression". Each item is read on its own: one a build cannot read (a row from a newer build) is left out and does not take the others with it. */
 export function parseProgressions(value: unknown): readonly Progression[] {
   const parsed = rowSchema.safeParse(value);
   if (!parsed.success) return [];
   const seen = new Set<string>();
-  return parsed.data.progressions.flatMap((item) => {
+  return parsed.data.progressions.flatMap((raw) => {
+    const read = itemSchema.safeParse(raw);
+    if (!read.success) return [];
+    const item = read.data;
     if (seen.has(item.id)) return [];
     seen.add(item.id);
     return [{ id: item.id, name: cleanProgressionName(item.name) ?? PROGRESSION_NAME, path: item.path, sagas: item.sagas, start: item.start, skipped: [...new Set(item.skipped)], deckList: item.deckList }];

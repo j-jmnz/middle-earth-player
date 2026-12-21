@@ -155,14 +155,18 @@ export function standaloneStart(world: World, seatCount: 1 | 2, loadout: Standal
 
 export type StandaloneDeal = { ok: true; game: StandaloneGame } | { ok: false; briefing: StandaloneBriefing };
 
-// Deals a new standalone game with its own id. `startedAt` is when it was dealt, which a run reads as its start. The caller writes it.
-// A loadout with a `progression` tag is dealt only with the `pool` of its step: without one every card is outside it, so the deal is refused.
-export function dealStandalone(id: string, world: World, seatCount: 1 | 2, loadout: StandaloneLoadout, seed: number, startedAt?: number, pool?: ReadonlySet<string>): StandaloneDeal {
-  const gate = pool ?? (loadout.progression ? new Set<string>() : undefined);
+// Deals a standalone game from a loadout. `gate` holds the decks to a pool (the briefing's refusal); without one the deal is as it always was.
+function deal(id: string, world: World, seatCount: 1 | 2, loadout: StandaloneLoadout, seed: number, startedAt: number | undefined, gate: ReadonlySet<string> | undefined): StandaloneDeal {
   const { briefing, seats } = plan({ ...inputOf(world, seatCount, loadout), pool: gate });
   if (!briefing.dealable) return { ok: false, briefing };
   const start = startOf(world, seatCount, loadout, seats, seed);
   return { ok: true, game: { id, campaignId: world.campaign.id, scenarioId: loadout.scenarioId, seatCount, loadout, active: beginActive(start, worldHash(world, dealtCodes(loadout)), startedAt), result: null } };
+}
+
+// Deals a new standalone game with its own id. `startedAt` is when it was dealt, which a run reads as its start. The caller writes it.
+// A loadout with a `progression` tag is dealt only with the `pool` of its step: without one every card is outside it, so the deal is refused.
+export function dealStandalone(id: string, world: World, seatCount: 1 | 2, loadout: StandaloneLoadout, seed: number, startedAt?: number, pool?: ReadonlySet<string>): StandaloneDeal {
+  return deal(id, world, seatCount, loadout, seed, startedAt, pool ?? (loadout.progression ? new Set<string>() : undefined));
 }
 
 // Replays the open game. One from another engine version or data hash is not rebuilt; the table asks for a choice (continueStandalone, restartStandalone).
@@ -189,9 +193,9 @@ export function continueStandalone(game: StandaloneGame, world: World, checkpoin
   return continueFrom(game, loadout ? (seed) => standaloneStart(world, game.seatCount, loadout, seed) : null, world, worldHash(world, dealtCodes(loadout)), checkpoint, game.seatCount);
 }
 
-// Restart: deals the same game again with its stored loadout and a new seed. The row, its id and its loadout stay.
+// Restart: deals the same game again with its stored loadout and a new seed. The row, its id and its loadout stay. A game of a progression is not held to its pool again: its decks were checked when it was dealt.
 export function restartStandalone(game: StandaloneGame, world: World, seed: number, startedAt?: number): StandaloneDeal | { ok: false; briefing: null } {
-  return game.loadout ? dealStandalone(game.id, world, game.seatCount, game.loadout, seed, startedAt) : { ok: false, briefing: null };
+  return game.loadout ? deal(game.id, world, game.seatCount, game.loadout, seed, startedAt, undefined) : { ok: false, briefing: null };
 }
 
 /** How a state ended, or null while the game is on: a loss with its reason and the rounds played, or a win with its score. */

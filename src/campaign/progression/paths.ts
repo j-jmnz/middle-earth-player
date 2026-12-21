@@ -10,9 +10,14 @@ export function progressionPaths(): readonly ProgressionPath[] {
   return parsed;
 }
 
-/** The path with this id; an id the file does not hold throws. */
+/** The path with this id, or undefined for an id the file does not hold (a progression saved by a newer build). */
+export function findProgressionPath(id: string): ProgressionPath | undefined {
+  return progressionPaths().find((path) => path.id === id);
+}
+
+/** The path with this id; an id the file does not hold throws. For code that has made the progression itself: a saved one goes through `findProgressionPath`. */
 export function progressionPath(id: string): ProgressionPath {
-  const found = progressionPaths().find((path) => path.id === id);
+  const found = findProgressionPath(id);
   if (found === undefined) throw new Error(`data/progression.json has no path "${id}"`);
   return found;
 }

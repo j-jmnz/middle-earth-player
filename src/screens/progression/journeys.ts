@@ -1,6 +1,6 @@
 // A progression as a journey on the Campaigns hub (docs/design-system.md, Campaigns (campaign list)): where it stands, how it is worded, and where it sits among the campaign saves.
 // Pure: the hub draws it.
-import type { ProgressionProgress } from "../../campaign/progression/judge";
+import { summaryOf, type ProgressionProgress } from "../../campaign/progression/judge";
 import type { ProgressionStep } from "../../campaign/progression/schema";
 import { seatLabel } from "../data/seats";
 import type { Words } from "../../ui/words";
@@ -12,8 +12,9 @@ export function standingOf(progress: ProgressionProgress): Standing | null {
   const at = progress.steps.findIndex((one) => one.step.id === progress.current);
   const found = progress.steps[at];
   if (!found || progress.currentQuest === null) return null;
-  const counted = progress.steps.filter((one) => one.state !== "skipped");
-  return { step: found.step, stepNumber: at + 1, scenarioId: progress.currentQuest, done: counted.filter((one) => one.state === "won").length, total: counted.length };
+  // The steps done and the steps there are: one definition, the judge's (a skipped step and one Coming later are in neither).
+  const { done, total } = summaryOf(progress);
+  return { step: found.step, stepNumber: at + 1, scenarioId: progress.currentQuest, done, total };
 }
 
 /** An Other journeys row's second line: "Two-handed · Step 4 · Next: The Hunt for Gollum". The seats are left out before the first game. */

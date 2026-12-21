@@ -21,6 +21,11 @@ describe("a progression's standing", () => {
     expect(standing).toMatchObject({ stepNumber: 2, done: 0, total: 3 });
   });
 
+  it("does not count a step Coming later in the total, as the judge's summary says", () => {
+    const progress = progressOf(progression(), PATH, [], false, (id) => id !== "o1");
+    expect(standingOf(progress)).toMatchObject({ done: 0, total: 3 });
+  });
+
   it("is null once every step is won", () => {
     const wins = ["a1", "a2", "a3", "b1", "o1", "c1"].map((id) => run(id));
     expect(standingOf(progressOf(progression(), PATH, wins))).toBeNull();

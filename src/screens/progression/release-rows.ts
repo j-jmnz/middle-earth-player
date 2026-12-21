@@ -45,7 +45,7 @@ export type StepRow = {
   playable: string | null;
   /** An optional step that is not won and not skipped: Skip is offered. */
   skippable: boolean;
-  /** An optional step the player skipped: "Return to it" is offered. */
+  /** An optional step the player skipped and has not reached yet: "Return to it" is offered. */
   returnable: boolean;
 };
 
@@ -69,17 +69,6 @@ const groupTitle = (step: ProgressionStep, groupName: (campaignId: string) => st
 
 export const yearOf = (released: string): string => released.slice(0, 4);
 
-/** The latest win of a quest that counts for the progression: its tag, a win at Easy or Normal. */
-function winOf(wins: readonly JudgedRun[], progressionId: string, scenarioId: string): QuestRow["won"] {
-  for (let at = wins.length - 1; at >= 0; at -= 1) {
-    const read = wins[at];
-    const setup = read?.setup;
-    if (!read || !setup || read.run.scenarioId !== scenarioId || read.run.result !== "won" || setup.progression?.id !== progressionId || setup.difficulty === "Nightmare") continue;
-    return { difficulty: setup.difficulty, seats: setup.seats.length };
-  }
-  return null;
-}
-
 function questRows(input: ReleaseInput, progress: StepProgress): QuestRow[] {
   return progress.quests.map((quest, at) => {
     const mark: QuestMark = quest.coming ? "coming" : quest.won ? "won" : quest.locked ? "locked" : "open";
@@ -88,7 +77,7 @@ function questRows(input: ReleaseInput, progress: StepProgress): QuestRow[] {
       scenarioId: quest.scenarioId,
       name: input.scenarioName(quest.scenarioId),
       mark,
-      won: quest.won ? winOf(input.wins, input.progression.id, quest.scenarioId) : null,
+      won: quest.win,
       // A quest locked at the head of a step waits on the quest before the step, which the screen does not name: only a later quest of a step in play says it.
       opensAfter: mark === "locked" && before ? input.scenarioName(before.scenarioId) : null,
       alsoWon: quest.won ? [] : alsoWonIn(input.wins, quest.scenarioId, input.progression.id),
@@ -96,7 +85,7 @@ function questRows(input: ReleaseInput, progress: StepProgress): QuestRow[] {
   });
 }
 
-function stepRow(input: ReleaseInput, progress: StepProgress, current: boolean): StepRow {
+function stepRow(input: ReleaseInput, progress: StepProgress, current: boolean, ahead: boolean): StepRow {
   const { step, state } = progress;
   const skippedByPlayer = step.optional && state === "skipped" && input.progression.skipped.includes(step.id);
   // A step the progression began after, or one the app does not deal yet, is shown by its name; a step in play, won, or skipped by the player shows its quests.
@@ -112,8 +101,10 @@ function stepRow(input: ReleaseInput, progress: StepProgress, current: boolean):
     newCards: input.newCards(step.packs),
     quests,
     playable: open && current ? open.scenarioId : null,
-    skippable: step.optional && (state === "locked" || state === "open"),
-    returnable: skippedByPlayer,
+    // Skip is for a step ahead of the player or the one they are at; a step they left behind is not skipped (it is played from its quest's own Play, and holds nothing).
+    skippable: step.optional && (state === "locked" || (state === "open" && current)),
+    // Return to it only for a skipped step still ahead of the current step: one behind it cannot be returned to without pulling the player back, and its quest has Play.
+    returnable: skippedByPlayer && ahead,
   };
 }
 
@@ -122,7 +113,8 @@ export function releaseItems(input: ReleaseInput): { items: ReleaseItem[]; curre
   const items: ReleaseItem[] = [];
   let currentAt = -1;
   let group: string | null = null;
-  for (const progress of input.progress.steps) {
+  const currentStep = input.progress.steps.findIndex((one) => one.step.id === input.progress.current);
+  for (const [at, progress] of input.progress.steps.entries()) {
     const { step } = progress;
     if (step.campaign !== group) {
       group = step.campaign;
@@ -130,7 +122,7 @@ export function releaseItems(input: ReleaseInput): { items: ReleaseItem[]; curre
     }
     const current = step.id === input.progress.current;
     if (current) currentAt = items.length;
-    items.push({ kind: "step", key: `step:${step.id}`, row: stepRow(input, progress, current) });
+    items.push({ kind: "step", key: `step:${step.id}`, row: stepRow(input, progress, current, currentStep >= 0 && at > currentStep) });
   }
   return { items, currentAt };
 }

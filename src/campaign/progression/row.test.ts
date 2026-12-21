@@ -8,6 +8,10 @@ describe("the saved row", () => {
     expect(parseProgressions(null)).toEqual([]);
     expect(parseProgressions({ progressions: "x" })).toEqual([]);
     expect(parseProgressions({ nope: 1 })).toEqual([]);
+    // One item a build cannot read does not take the others with it.
+    const good = progression({ id: "good" });
+    const kept = parseProgressions({ progressions: [{ id: "bad", name: 3 }, good, "junk", { ...good, id: "newer", sagas: "maybe" }] });
+    expect(kept.map((item) => item.id)).toEqual(["good"]);
   });
 
   it("reads back what it wrote, a duplicate id once and a blank name as Progression", () => {

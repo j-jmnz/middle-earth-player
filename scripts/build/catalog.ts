@@ -8,8 +8,7 @@ import { getTableConfig, type SQLiteTable } from "drizzle-orm/sqlite-core";
 import { parseRingsDbPacks, type RingsDbPack } from "../../src/catalog/boundary.ts";
 import type { Card } from "../../src/catalog/card-facts.ts";
 import { campaignIndexSchema } from "../../src/catalog/scenario-data.ts";
-import { campaigns, cards, catalogTables, meta, packs, progressionPaths, progressionSteps } from "../../src/catalog/schema.ts";
-import { progressionSchema } from "../../src/campaign/progression/schema.ts";
+import { campaigns, cards, catalogTables, meta, packs } from "../../src/catalog/schema.ts";
 import { contentVersion } from "../../src/catalog/content-hash.ts";
 import { writeCatalogVersion } from "./catalog-version.ts";
 import { catalogStamp } from "../../src/catalog/version.ts";
@@ -254,7 +253,7 @@ function insertRows(db: SqliteDatabase, table: SQLiteTable, rows: Row[]): void {
 
 function writeDatabase(
   filePath: string,
-  built: { campaigns: Row[]; packs: Row[]; cards: Row[]; meta: Row[]; progressionPaths: Row[]; progressionSteps: Row[] },
+  built: { campaigns: Row[]; packs: Row[]; cards: Row[]; meta: Row[] },
   version: number,
 ): void {
   mkdirSync(path.dirname(filePath), { recursive: true });
@@ -270,8 +269,6 @@ function writeDatabase(
       insertRows(db, packs, built.packs);
       insertRows(db, cards, built.cards);
       insertRows(db, meta, built.meta);
-      insertRows(db, progressionPaths, built.progressionPaths);
-      insertRows(db, progressionSteps, built.progressionSteps);
     });
     insertAll();
     db.pragma(`user_version = ${catalogStamp(version)}`);
@@ -324,28 +321,7 @@ export function buildCatalog(options: BuildCatalogOptions = {}): BuildCatalogRes
     .parse(JSON.parse(readFileSync(path.join(dataDir, "campaigns", "index.json"), "utf8")) as unknown)
     .map((entry) => rowFrom(campaigns, { id: entry.id, name: entry.name, scenario_count: entry.scenarioCount, playable: bit(entry.playable), kind: entry.kind, box: entry.box, released: entry.released, position: entry.position, origin: entry.origin?.publisher ?? null }));
 
-  const paths = progressionSchema.parse(JSON.parse(readFileSync(path.join(dataDir, "progression.json"), "utf8")) as unknown);
-  const progressionPathRows = paths.map((entry, at) => rowFrom(progressionPaths, { id: entry.id, name: entry.name, position: at + 1 }));
-  const progressionStepRows = paths.flatMap((entry) =>
-    entry.steps.map((step, at) =>
-      rowFrom(progressionSteps, {
-        id: `${entry.id}/${step.id}`,
-        path_id: entry.id,
-        step_id: step.id,
-        position: at + 1,
-        name: step.name,
-        product: step.product,
-        released: step.released,
-        campaign_id: step.campaign,
-        scenarios: JSON.stringify(step.scenarios),
-        pack_codes: JSON.stringify(step.packs),
-        optional: bit(step.optional),
-        saga: bit(step.saga),
-        origin: step.origin?.publisher ?? null,
-      }),
-    ),
-  );
-  const version = contentVersion([packRows, cardRows, campaignRows, progressionPathRows, progressionStepRows]);
+  const version = contentVersion([packRows, cardRows, campaignRows]);
   const before = existsSync(versionPath) ? /CATALOG_VERSION = (\d+);/.exec(readFileSync(versionPath, "utf8"))?.[1] : undefined;
   // The version is written before the database is replaced. A crash in between leaves a number the next run rewrites.
   writeCatalogVersion(versionPath, version);
@@ -362,12 +338,10 @@ export function buildCatalog(options: BuildCatalogOptions = {}): BuildCatalogRes
       packs: packRows,
       cards: cardRows,
       meta: metaRows,
-      progressionPaths: progressionPathRows,
-      progressionSteps: progressionStepRows,
     }, version);
     mkdirSync(path.dirname(dbPath), { recursive: true });
     renameSync(temporaryPath, dbPath);
-    log.info(`wrote ${shown(dbPath)} (${bytes(statSync(dbPath).size)}): ${packRows.length} packs, ${cardRows.length} cards, ${campaignRows.length} campaigns, ${progressionStepRows.length} progression steps, ${metaRows.length} meta rows`);
+    log.info(`wrote ${shown(dbPath)} (${bytes(statSync(dbPath).size)}): ${packRows.length} packs, ${cardRows.length} cards, ${campaignRows.length} campaigns, ${metaRows.length} meta rows`);
   } catch (error) {
     rmSync(temporaryPath, { force: true });
     throw error;

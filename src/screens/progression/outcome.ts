@@ -1,7 +1,7 @@
 // What the outcome screen of a standalone game says when the game was dealt for a progression (docs/design-system.md, Resolution and standalone outcome): whether the win counts, the next quest, the next
 // step with its new cards when the win finished a step, and the lines that follow a loss on Normal or a campaign that holds the quest. Pure over run rows: the game's own run is `pending` until the screen is left.
 import type { Difficulty } from "../../catalog/scenario-data";
-import type { JudgedRun, ProgressionProgress } from "../../campaign/progression/judge";
+import { countsAt, runCounts, type JudgedRun, type ProgressionProgress } from "../../campaign/progression/judge";
 import { stepOfScenario } from "../../campaign/progression/paths";
 import type { Progression } from "../../campaign/progression/row";
 import type { ProgressionPath } from "../../campaign/progression/schema";
@@ -53,8 +53,9 @@ export function progressionOutcome(input: OutcomeInput): ProgressionOutcome {
   const after = input.pending ? progressionProgress(progression, path, [...input.wins, input.pending], input.fanMade, input.playable) : before;
   const printedIn = stepOfScenario(path, scenarioId);
   const quest = after.steps.flatMap((one) => one.quests).find((one) => one.scenarioId === scenarioId);
-  // A Nightmare win never counts; a win of a quest the progression does not hold counts for nothing.
-  const counts = result === "won" && difficulty !== "Nightmare" && quest?.won === true && printedIn !== undefined;
+  // The judge decides what counts: a Nightmare win never does, a win of a quest the progression does not hold counts for nothing, and the game's own run, not written yet, is read as the judge reads every run.
+  const ownCounts = input.pending === null || runCounts(input.pending, progression, path, input.fanMade);
+  const counts = result === "won" && countsAt(difficulty) && ownCounts && quest?.won === true && printedIn !== undefined;
   const finished = counts && printedIn !== undefined && input.pending !== null && stepStateOf(before, printedIn.id) !== "won" && stepStateOf(after, printedIn.id) === "won";
   const following = after.current === null ? null : (path.steps.find((one) => one.id === after.current) ?? null);
   return {

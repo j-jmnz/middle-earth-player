@@ -224,6 +224,18 @@ describe("a standalone game", () => {
     expect(restartStandalone({ ...stale, loadout: null }, world, 99)).toEqual({ ok: false, briefing: null });
   });
 
+  it("restarts a game dealt for a progression: the tag stays and the pool of its step is not asked again", () => {
+    const world = worldOf(PAST);
+    const tagged = loadoutOf({ progression: { id: "p1", step: "core-set" } });
+    // Dealt with no pool the deal is refused (every card is outside it); the stored game was dealt with its pool, so a restart is not held to it.
+    expect(dealStandalone("g1", world, 1, tagged, SEED).ok).toBe(false);
+    const game = { ...dealt(), loadout: tagged };
+    const restarted = restartStandalone(game, world, 99, 123);
+    if (!restarted.ok) throw new Error("not dealt");
+    expect(restarted.game.loadout?.progression).toEqual({ id: "p1", step: "core-set" });
+    expect(restarted.game.active?.seed).toBe(99);
+  });
+
   // A game given up online (campaign/online/hand-over.ts) is two seats with the online deck marker: it replays from its intents and plays on to a result.
   it("replays a handed-over two-seat game with the online deck marker and plays it on to its result", () => {
     const world = worldOf(PAST);
