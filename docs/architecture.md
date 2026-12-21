@@ -375,7 +375,7 @@ A pack bundles every card's picture (brief, Card images), and a release's phone 
 
 ## Screens
 
-Expo Router. The app opens on the campaign list. Its dock (`(tabs)`) is Campaigns, Scenarios, Decks, Cards and Rules (user requests, 2026-10-25 and 2026-10-28); Settings is a pushed route, `routes/settings/index.tsx` with a page per category, `routes/settings/[category].tsx`, opened by the gear at the top right of each hub; in an expanded window (840 points and wider, by size class, not device) the dock is a rail down the left edge with the same tabs and Settings at its foot.
+Expo Router. The app opens on the campaign list. Its dock (`(tabs)`) is Campaigns, Scenarios, Decks, Cards and Rules (user requests, 2026-10-25 and 2026-10-28); Settings is a pushed route, `routes/settings/index.tsx` with a page per category, `routes/settings/[category].tsx`, opened by the gear at the top right of each hub; in an expanded window (840 points and wider, by size class, not device) the dock is a rail down the left edge with the same tabs and Settings at its foot, and in a large one (1200 and wider) a sidebar takes the rail's place. The sidebar is drawn once in the root layout beside the `Stack` (`SidebarFrame`, `src/screens/nav/sidebar.tsx`), in one tree for every size, so crossing 1200 remounts nothing (`docs/design-system.md`, Navigation).
 
 | Route | Reads | Writes |
 | --- | --- | --- |
