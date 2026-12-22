@@ -41,3 +41,11 @@ export function placeAttributeToken(state: ScenarioState, instruction: Extract<I
   }
   return next;
 }
+
+/** The card with no attribute tokens left (a card that gains turncoat discards all tokens, alep.turncoat-characters); the state itself for a card that holds none. */
+export function dropAttributeTokens(state: ScenarioState, id: string): ScenarioState {
+  const marks: ReadonlySet<string> = new Set(Object.values(MARKS));
+  if (!state.modifiers.some((one) => one.instanceId === id && one.sourceId === id && marks.has(one.stat))) return state;
+  const tokens: ReadonlySet<string> = new Set([...marks, "willpower", "attack", "defense", "threat"]);
+  return { ...state, modifiers: state.modifiers.filter((one) => !(one.instanceId === id && one.sourceId === id && one.until === "whileSourceInPlay" && tokens.has(one.stat))) };
+}

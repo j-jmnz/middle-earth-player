@@ -1,6 +1,7 @@
 // Rules: rr.forced, rr.triggered-ability, rr.in-play-and-out-of-play, rr.timing-of-ability-resolution (data/rules/entries.json).
 import type { Effect } from "../../catalog/boundary.ts";
 import { burnAtRoundEnd } from "../families/aflame/sweep.ts";
+import { lastGaspSeat } from "../families/fellsummer/shared/last-gasp.ts";
 import { mireAtRefreshEnd } from "../families/mire/index.ts";
 import { timeAtRefreshEnd } from "../families/angmar/time.ts";
 
@@ -30,7 +31,9 @@ export type Found = { effect: Effect; instance: CardInstance };
 // Whose a Forced effect is: a player card's, its controller's ("Forced: After ~ attacks, discard ~ or discard a card from your
 // hand"); an encounter card's, the player the event happened to, or, when the event is no player's and the areas are isolated by a stage (Fog on the Barrow-downs, Flies and Spiders, not the captured areas of Escape from Mount Gram), the first player of the area the card lies in
 // ("the resolution of each phase occurs as if only the player or players that share any given staging area are currently present in the game", hob.staging-area-creating).
-function forcedActor(state: ScenarioState, instance: CardInstance, event: GameEvent, ctx: ReduceContext): number {
+function forcedActor(state: ScenarioState, instance: CardInstance, event: GameEvent, ctx: ReduceContext, effect?: Effect): number {
+  // A Last Gasp is the engaged player's, whoever bears the text (alep.last-gasp).
+  if (effect?.trigger === "lastGasp") return lastGaspSeat(state, event);
   const player = instance.controller != null && isPlayerType(printedOf(ctx.cards, instance.code));
   if (player) return instance.controller ?? state.firstPlayer;
   return event.seat ?? (state.isolated === true && state.capture == null ? (sideOf(state, instance) ?? state.firstPlayer) : state.firstPlayer);
@@ -54,7 +57,7 @@ function collect(state: ScenarioState, event: GameEvent, ctx: ReduceContext, tim
       if (effect.timing !== timing || !hears(state, effect, instance, event, ctx)) continue;
       // A Forced effect an encounter card gains in a player's hand works from there (`fromHand`, 18026:A:1).
       if (!inPlay(instance.zone) && !leftItself && !hearsFromAnywhere(effect, instance, event) && !hearsFromSetAside(instance, event) && !(effect.fromHand === true && instance.zone === "hand") && !(effect.fromVictory === true && instance.zone === "victory")) continue;
-      const owner = forcedActor(state, instance, event, ctx);
+      const owner = forcedActor(state, instance, event, ctx, effect);
       const scope = { actor: owner, sourceId: instance.id, returned: 0, phase: event.phase, eventSeat: event.seat, ...(aboutCard(event) ? { subject: aboutCard(event) } : {}), ...subjectLeftPlayOf(state, event, effect, ctx), ...(event.other ? { other: event.other } : {}), ...(event.trigger === "damaged" && event.amount != null ? { dealt: event.amount } : {}), ...(event.explored ? { explored: true } : {}), ...(event.byPlayerCard ? { byPlayerCard: true } : {}), ...(event.fromStaging ? { fromStaging: true } : {}), ...(event.asActive ? { asActive: true } : {}), ...(event.exhaustedToDefend ? { exhaustedToDefend: true } : {}), ...(event.notTop ? { notTop: true } : {}), ...(event.shadowBlank ? { shadowBlank: true } : {}), ...(event.attackDestroyed ? { attackDestroyed: true } : {}) };
       if (effect.condition && !holds(state, effect.condition, scope, ctx)) continue;
       // A Forced effect with a limit ("Limit once per game", 01130:A:4) does not fire once its uses are spent.
@@ -77,7 +80,7 @@ function pushForced(from: ScenarioState, collected: readonly Found[], event: Gam
   const first = found.find((one) => one.instance.id === orderOptions(found)[0]) ?? found[0];
   if (!first) return state;
   // An effect with a limit spends its use as it triggers, so an effect that waits for the order cannot fire a second time meanwhile ("Limit once per round").
-  const spent = found.reduce((current, one) => noteForcedUse(current, one.effect, one.instance.id, forcedActor(state, one.instance, event, ctx)), state);
+  const spent = found.reduce((current, one) => noteForcedUse(current, one.effect, one.instance.id, forcedActor(state, one.instance, event, ctx, one.effect)), state);
   return pushEffectFrame(
     spent,
     {
@@ -168,7 +171,7 @@ export function pushCounted(state: ScenarioState, found: readonly Found[], event
 function pushFrames(state: ScenarioState, found: readonly Found[], event: GameEvent, ctx: ReduceContext, steps: EngineStep[], spend: boolean): ScenarioState {
   let next = state;
   for (const { effect, instance } of [...found].reverse()) {
-    const actor = forcedActor(state, instance, event, ctx);
+    const actor = forcedActor(state, instance, event, ctx, effect);
     next = announceAbility(spend ? noteForcedUse(next, effect, instance.id, actor) : next, instance.id, actor, ctx);
     next = pushEffectFrame(
       next,

@@ -130,6 +130,12 @@ import { abroadFixtures } from "./alep-standalone-scenarios/the-nine-are-abroad.
 import { ereborFixtures } from "./alep-standalone-scenarios/the-siege-of-erebor.ts";
 import { hobbitFixtures } from "./alep-standalone-scenarios/alep-the-hobbit.ts";
 import { galadrielFixtures } from "./alep-standalone-scenarios/the-mirror-of-galadriel.ts";
+import { partyFixtures } from "./fell-summer/pies-for-the-party.ts";
+import { sundownFixtures } from "./fell-summer/sundown-on-the-shire.ts";
+import { oldFixtures } from "./fell-summer/secrets-of-the-old-forest.ts";
+import { breeFixtures } from "./fell-summer/strange-news-in-bree.ts";
+import { fangsFixtures } from "./fell-summer/fangs-in-the-dark.ts";
+import { pursuitFixtures } from "./fell-summer/the-brandywine-pursuit.ts";
 
 // The scenarios scenario 1's block writes by hand (`won` is the one fixture not committed that the registry names, `knife-lost` starts from its log).
 export const SCENARIO_ONE = ["a-shadow-of-the-past", "a-knife-in-the-dark"] as const;
@@ -271,4 +277,10 @@ export const WRITERS: Record<Chained, (written: Written) => Promise<object> | ob
   "the-siege-of-erebor": () => ereborFixtures(),
   "alep-the-hobbit": () => hobbitFixtures(),
   "the-mirror-of-galadriel": () => galadrielFixtures(),
+  "pies-for-the-party": () => partyFixtures(),
+  "sundown-on-the-shire": () => sundownFixtures(),
+  "secrets-of-the-old-forest": () => oldFixtures(),
+  "strange-news-in-bree": () => breeFixtures(),
+  "fangs-in-the-dark": () => fangsFixtures(),
+  "the-brandywine-pursuit": () => pursuitFixtures(),
 };

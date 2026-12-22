@@ -48,8 +48,8 @@ describe("settle hooks", () => {
       expect([...names(phase)].sort()).toEqual([...SETTLE_ORDER[phase]].sort());
       expect(settleHooks(phase)).toHaveLength(SETTLE_ORDER[phase].length);
     }
-    expect(SETTLE_ORDER.before).toEqual(["burden", "island", "south", "quest", "sack", "eorl"]);
-    expect(SETTLE_ORDER.after).toEqual(["sea", "stormcaller", "island", "wilderland", "captives", "haradrim"]);
+    expect(SETTLE_ORDER.before).toEqual(["burden", "island", "south", "quest", "sack", "eorl", "fellsummer"]);
+    expect(SETTLE_ORDER.after).toEqual(["sea", "stormcaller", "island", "wilderland", "captives", "haradrim", "fellsummer"]);
   });
 });
 

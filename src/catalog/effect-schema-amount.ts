@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { RECORDED_COUNTS } from "./campaign-record.ts";
 import { pickSchema } from "./effect-schema-pick.ts";
+import { FELL_AMOUNTS } from "./families/fellsummer/names.ts";
 
 // The card a stat is read from: the source, its host, the last picked card, the card the event was about (`subject`), or
 // the enemy and the defender of the attack in progress.
@@ -199,6 +200,8 @@ export const amountExprSchema = z.strictObject({
   // types. 0 for an empty pile; with `staging`, 0 unless the card is in the staging area. Read by the eorl family (src/rules/families/eorl/loot-amount.ts).
   // The steeds on the card (alep.steeds): the source, the last picked card, the event's subject, the attacking enemy, the active location, Wild Steeds or Captured Steeds. Read by the eorl family (eorl/steeds-reads.ts).
   // The Frostbite value printed on the main quest stage in play, 0 with none ("X is the Frostbite value on the main quest", 303086:A:3, 303094:A:1; alep.frostbite). Read by the eorl family (eorl/gap/frostbite.ts).
+  // An amount of a Fell Summer scenario (families/fellsummer/names.ts), read by its `amount` hook.
+  fell: z.enum(FELL_AMOUNTS).optional(),
   frostbite: z.literal(true).optional(),
   // The Glittering Caves (eorl/caves/amount.ts): the caves connected to the acting player's cave ("X is the number of caves connected to their cave", 304117:A:1) and the clue cards attached to caves, Helm's Horn included ("for each clue in play", 304141:A:2).
   connectedCaves: z.literal(true).optional(),

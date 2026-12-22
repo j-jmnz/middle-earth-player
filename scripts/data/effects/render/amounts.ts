@@ -1,6 +1,7 @@
 // Amounts: a printed number, or a number the engine reads ("the number of enemies in play", "the stage number"). `src/catalog/effect-schema-amount.ts` owns the keys.
 import { done, isObj, jsonOf, str, type Ctx, type Obj } from "./kit.ts";
 import { familyAmount } from "./families/family-amounts.ts";
+import { FELL_AMOUNT_WORDS } from "./fellsummer/index.ts";
 import type { PickRenderer } from "./picks.ts";
 
 const CARD_REF: Readonly<Record<string, string>> = {
@@ -53,6 +54,7 @@ function base(expr: Obj, ctx: Ctx, pick: PickRenderer): { text: string; read: st
   if (expr.lakeTownDamage === true) return { text: "the damage on Lake-town", read: ["lakeTownDamage"] };
   if (expr.victoryDisplay === true) return { text: "the Victory points in the victory display", read: ["victoryDisplay"] };
   if (expr.siegeTally === true) return { text: "the Siege values added up this round: each enemy destroyed and each location explored adds its printed Siege value", read: ["siegeTally"] };
+  if (typeof expr.fell === "string") return { text: FELL_AMOUNT_WORDS[expr.fell] ?? expr.fell, read: ["fell"] };
   if (expr.hobbitBoons === true) return { text: "B, the number of boons in the boons area", read: ["hobbitBoons"] };
   if (expr.pursuit === true) return { text: "the pursuit value", read: ["pursuit"] };
   if (expr.questCards === true) return { text: "the number of quest cards in play (the main quest card, each encounter side quest in the staging area and each player side quest; at least 1)", read: ["questCards"] };

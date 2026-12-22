@@ -138,6 +138,12 @@ import abroadFixtures from "./fixtures/the-nine-are-abroad.json";
 import ereborFixtures from "./fixtures/the-siege-of-erebor.json";
 import hobbitFixtures from "./fixtures/alep-the-hobbit.json";
 import galadrielFixtures from "./fixtures/the-mirror-of-galadriel.json";
+import partyFixtures from "./fixtures/pies-for-the-party.json";
+import sundownFixtures from "./fixtures/sundown-on-the-shire.json";
+import oldFixtures from "./fixtures/secrets-of-the-old-forest.json";
+import breeFixtures from "./fixtures/strange-news-in-bree.json";
+import fangsFixtures from "./fixtures/fangs-in-the-dark.json";
+import pursuitFixtures from "./fixtures/the-brandywine-pursuit.json";
 
 import type { PlayerIntent } from "../rules/core/intents.ts";
 import { ENGINE_VERSION } from "../rules/engine/version.ts";
@@ -294,6 +300,12 @@ const FILES: Readonly<Record<FixtureScenarioId, unknown>> = {
   "the-siege-of-erebor": ereborFixtures,
   "alep-the-hobbit": hobbitFixtures,
   "the-mirror-of-galadriel": galadrielFixtures,
+  "pies-for-the-party": partyFixtures,
+  "sundown-on-the-shire": sundownFixtures,
+  "secrets-of-the-old-forest": oldFixtures,
+  "strange-news-in-bree": breeFixtures,
+  "fangs-in-the-dark": fangsFixtures,
+  "the-brandywine-pursuit": pursuitFixtures,
 };
 
 const STORED: Readonly<Partial<Record<FixtureName, StoredFixture>>> = Object.fromEntries(
