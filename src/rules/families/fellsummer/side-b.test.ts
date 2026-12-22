@@ -1,10 +1,10 @@
 // Rules: rr.printed (data/rules/entries.json). Side B of a two-sided encounter card as a card of its own (side-b.ts).
 import { describe, expect, it } from "vitest";
 
-import type { Card } from "../../catalog/card-facts.ts";
-import data from "../../../data/cards/SNiB.json" with { type: "json" };
+import type { Card } from "../../../catalog/card-facts.ts";
+import data from "../../../../data/cards/SNiB.json" with { type: "json" };
 import { sideBCode } from "./side-b.ts";
-import { isAllyLike, printedFromCard, printedOf } from "./printed.ts";
+import { isAllyLike, printedFromCard, printedOf } from "../../core/printed.ts";
 
 const card = (code: string) => printedFromCard((data as unknown as Card[]).find((one) => one.code === code)!);
 

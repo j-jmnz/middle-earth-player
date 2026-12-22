@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+
+import { idOf, run, zoneOf } from "../../../../../test/harness/scene-kit.ts";
+import { tableFromLayout, type Layout } from "../../../../../test/harness/layout.ts";
+import { morePayers } from "./market.ts";
+
+// Rules: rr.forced, rr.cannot, rr.cost (data/rules/entries.json); ledger lines 308012:A:3, 308017:A:1, 308020:A:1, 308023:A:1 to B:3.
+
+const TOWN = "Control the Town";
+const made = (layout: Layout) => tableFromLayout("strange-news-in-bree", { stage: "308034", ...layout }, { round: 1 });
+const town = (table: ReturnType<typeof made>, state = table.state) => state.cards[idOf(state, "308023")]!;
+
+describe("Control the Town", () => {
+  it("308023:A:2 flips with Bree Crowd when it holds no progress, and the Wolf-cult side takes 4", () => {
+    const table = made({ staging: [{ code: "308023", progress: 2 }, "308022"] });
+    const after = run(table, table.state, { verb: "RemoveProgressFrom", amount: 2, named: TOWN });
+    expect([town(table, after).face, town(table, after).progress]).toEqual(["B", 4]);
+    expect(after.staging.map((id) => after.cards[id]?.code)).toContain("308022~back");
+    expect(after.seats[0]?.threat).toBe(28);
+  });
+
+  it("308023:B:2 raises threat by 1 when more would be removed than is on the Wolf-cult side", () => {
+    const table = made({ staging: [{ code: "308023", progress: 1, upgraded: true }, "308022"] });
+    const after = run(table, table.state, { verb: "RemoveProgressFrom", amount: 3, named: TOWN });
+    expect([town(table, after).face, town(table, after).progress, after.seats[0]?.threat]).toEqual(["B", 0, 29]);
+  });
+
+  it("308023:A:1 never holds more than 10, and 308020:A:1 keeps it from flipping", () => {
+    const table = made({ staging: [{ code: "308023", progress: 8 }, "308020"] });
+    const full = run(table, table.state, { verb: "PlaceProgressOnNamed", name: TOWN, amount: 9 });
+    expect(town(table, full).progress).toBe(10);
+    const held = run(table, full, { verb: "BreeFlipTown" }, { sourceId: town(table).id });
+    expect([town(table, held).face, town(table, held).progress]).toEqual(["up", 10]);
+  });
+});
+
+describe("the Scheme quests", () => {
+  it("308012:A:3 is defeated by its own verb", () => {
+    const table = made({ staging: ["308012"] });
+    const after = run(table, table.state, { verb: "BreeDefeatQuest" }, { sourceId: idOf(table.state, "308012") });
+    expect(zoneOf(after, "308012")).toBe("victory");
+  });
+
+  it("308017:A:1 puts a random hand card under it, still its owner's, and 308017:A:2 discards what is left", () => {
+    const table = made({ staging: ["308017"], hand: ["event"] });
+    const source = idOf(table.state, "308017");
+    const under = run(table, table.state, { verb: "BreeStashRandom" }, { sourceId: source });
+    expect([zoneOf(under, "event"), under.cards[idOf(under, "event")]?.owner]).toEqual(["under", 0]);
+    const after = run(table, under, { verb: "BreeDiscardStash" }, { sourceId: source });
+    expect(zoneOf(after, "event")).toBe("discard");
+  });
+});
+
+describe("Control the Market", () => {
+  it("308013:A:1 finds no payer without a resource", () => {
+    const table = made({ hand: ["event"] });
+    expect(morePayers(table.state, 0, idOf(table.state, "event"), table.cards)).toEqual([]);
+  });
+});
