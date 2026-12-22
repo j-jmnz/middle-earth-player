@@ -5,6 +5,12 @@ import { describe, expect, it } from "vitest";
 import { idOf, tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";
 import { screens } from "../../../test/scenarios/sundown-on-the-shire/screens.ts";
 import { seatedLabel } from "../choice/sheet-parts.ts";
+import { sheetFor } from "../choice/sheets.ts";
+import { spawn } from "../../rules/core/zones.ts";
+import { legalIntents } from "../../rules/engine/reduce.ts";
+import { settle } from "../../rules/engine/machine.ts";
+import { syncConstants } from "../../rules/interpret/constants.ts";
+import { startReveal } from "../../rules/windows/frames.ts";
 import { consideredChip } from "../readouts/haradrim/serpent.ts";
 import { scenarioDials } from "../readouts/scenario-dials.ts";
 import { secondPilesOf } from "../store/pile-ids.ts";
@@ -100,6 +106,18 @@ describe("the words of the choices", () => {
     const hurt = { ...made.state, cards: { ...made.state.cards, [hero]: { ...made.state.cards[hero]!, damage: health - 1 } } };
     const said = ask({ ...made, state: hurt }, "307077:shadow:1", [0], [duchess]);
     expect(said?.cautions).toEqual({ [duchess]: "Tap again: her hero is destroyed, Duchess leaves play and the game is lost" });
+  });
+
+  it("alep.wolf-deck warns on a Chicken's row when the reveal that replaces an encounter reveal finds both Wolf piles empty", () => {
+    const made = built({ stage: "307102", claimed: [{ code: "307067" }] });
+    const spawned = spawn(syncConstants({ ...made.state, window: null }, made.ctx), "f0", { zone: "encounterDeck" }, "down");
+    const steps: Parameters<typeof settle>[2] = [];
+    const state = settle(startReveal(spawned.state, 0, made.ctx, steps), made.ctx, steps);
+    const sheet = sheetFor(state, made.ctx, legalIntents(state, made.ctx), names({ ...made, state }));
+    const rows = sheet?.kind === "pick" ? sheet.options : [];
+    const pig = idOf(made.state, "307067");
+    expect(rows.find((row) => row.id === pig)?.caution).toContain("a Chicken leaves play");
+    expect(rows.find((row) => row.id !== pig)?.caution).toBeUndefined();
   });
 
   it("307099:A:1 asks for the trade, then Duchess's hero, and labels the row that is no card", () => {
