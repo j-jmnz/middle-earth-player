@@ -53,6 +53,8 @@ export function RunHero({ title, detail, overline, seats, testID }: { title: str
   const inset = (insets.top + Math.max(insets.bottom, 12)) / s;
   const tile = (size === "compact" ? paintingHeight({ tall: height / s, rows: rows.length, usual, inset, extra: overline ? 16 : 0 }) : usual) * s;
   const slots = Math.max(3, ...rows.map((row) => row.length));
+  // Four to a phone's row are as narrow as two seats' tiles, so their names take the dense size too.
+  const dense = two || (size === "compact" && slots > 3);
   const names = (row: readonly HeroFace[]) => row.map((hero) => hero.name).join(", ");
   const spoken = two ? rows.map((row, seat) => w.hubPlayerNames({ seat: seat + 1, names: names(row) })).join("; ") : names(rows[0] ?? []);
   return (
@@ -83,7 +85,7 @@ export function RunHero({ title, detail, overline, seats, testID }: { title: str
                   casts a shadow on it, so the row reads as cards laid one on another. The lapping edge draws no line. */}
               {row.map((hero, at) => (
                 <View key={`${hero.code}:${at}`} className="flex-1 flex-row" style={{ marginLeft: at === 0 ? 0 : -OVERLAP * s }}>
-                  <HeroTile hero={hero} height={tile} crop={COVER} dense={two} lapped={at < row.length - 1 ? OVERLAP : 0} shadow={at === 0 ? dropShadowOf(t, 10, 22, 0.8) : lapShadowOf(t)} />
+                  <HeroTile hero={hero} height={tile} crop={COVER} dense={dense} lapped={at < row.length - 1 ? OVERLAP : 0} shadow={at === 0 ? dropShadowOf(t, 10, 22, 0.8) : lapShadowOf(t)} />
                 </View>
               ))}
               {/* A short row keeps its tiles the width of a full one. */}

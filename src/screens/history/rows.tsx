@@ -19,7 +19,7 @@ import { runCells, type CardChip, type CardLine, type CardState } from "./entrie
 import { HeroTrio } from "../art/hero-trio";
 import { runDate, runDetail } from "./words";
 import { usePalette } from "../kit/palette-hook";
-import { useUiScale } from "../../ui/ui-scale";
+import { useSizeClass } from "../../ui/use-size-class";
 import { useTheme } from "../../ui/theme";
 import { useWords } from "../../ui/words";
 
@@ -235,17 +235,17 @@ function RunShare({ run, named, onShare }: { run: RunRecord; named: boolean; onS
 }
 
 /**
- * A run's heroes as the briefing shows the picked fellowship (user request, 2026-11-02): on a wide card their pictures as dense hero
- * tiles; on a phone small faces with the names in one line of text under them, so no name breaks. Each seat is a row of its own under
+ * A run's heroes as the briefing shows the picked fellowship (user request, 2026-11-02): their pictures as dense hero tiles,
+ * and on a phone small faces with the names as text under them, so no name breaks. Each seat is a row of its own under
  * "Player 1" in two-handed play. Seen, not tapped: the card's press goes through them.
  */
 function RunParty({ heroes, faces, nameOf, testID, wide }: { heroes: readonly (readonly string[])[]; faces: ReadonlyMap<string, HeroFace>; nameOf: (code: string) => string; testID: string; wide: boolean }) {
-  const s = useUiScale();
+  const { size, s } = useSizeClass();
   const w = useWords();
   const seats = heroes.filter((seat) => seat.length > 0);
   if (seats.length === 0) return null;
   const player = (at: number) => (seats.length > 1 ? <Label tone="faint">{w.histPlayer({ seat: at + 1 })}</Label> : null);
-  if (!wide) {
+  if (size === "compact") {
     // Four or five tiles to a phone's row are too narrow for a name on each, so the faces stand alone and the names run under them.
     return (
       <View testID={testID} pointerEvents="none" className="mt-2.5 gap-2.5">
@@ -266,10 +266,10 @@ function RunParty({ heroes, faces, nameOf, testID, wide }: { heroes: readonly (r
     );
   }
   return (
-    <View testID={testID} pointerEvents="none" className="mt-2.5 flex-row flex-wrap gap-x-4 gap-y-2">
+    <View testID={testID} pointerEvents="none" className={wide ? "mt-2.5 flex-row flex-wrap gap-x-4 gap-y-2" : "mt-2.5 gap-2"}>
       {seats.map((seat, at) => (
         // On a wide card a tile keeps its own width, and the seats stand side by side where they fit.
-        <View key={at} style={{ width: seat.length * (WIDE_TILE + 8) * s, maxWidth: "100%" }}>
+        <View key={at} style={wide ? { width: seat.length * (WIDE_TILE + 8) * s, maxWidth: "100%" } : undefined}>
           {player(at)}
           <View className="mt-1 flex-row gap-2">
             {seat.map((code) => (
