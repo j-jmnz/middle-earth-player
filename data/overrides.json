@@ -1782,6 +1782,18 @@
     },
     {
       "match": {
+        "code": "307102"
+      },
+      "set": {
+        "keywords": {
+          "questPointsX": true
+        }
+      },
+      "reason": "Flight to Woodhall prints X for its quest points on side 4B (\"X is 15 Per Player.\"); the builder does not read an X for this publisher's quest card, so the stage would have no quest points and never be defeated. The record 307102:constant:1 sets the value.",
+      "source": "data/printed/fell-summer.json, 307102 B"
+    },
+    {
+      "match": {
         "code": "901002"
       },
       "set": {

@@ -175,7 +175,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     timing: "forced",
     trigger: "endOfPhase",
     condition: { kind: "all", conditions: [{ kind: "phase", is: "Quest" }, fell("sundownPackHunts", 5)] },
-    instructions: [eachPlayer({ verb: "AttackFromStaging" })],
+    instructions: [eachPlayer({ verb: "AttackFromStaging", target: "self" })],
   },
 
   // 307064 Woody End: traveling makes each player not engaged with a Wolf reveal one and engage it.
