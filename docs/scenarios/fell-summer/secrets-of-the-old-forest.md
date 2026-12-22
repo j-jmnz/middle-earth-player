@@ -34,3 +34,13 @@ Sources, short: FAQ-A is https://alongextendedparty.com/alep-errata-faq/, FAQ-S 
 22. "Each location engaged with you" counts the considered-engaged ones too (307086:A:2). `span-settled`.
 23. "Forced: When this location attacks" fires as the attack starts, also for an immediate attack (`rr.step-6-4b`). `span-settled`.
 24. Willow Scion has the wording of its erratum (`alep.errata.307090`). `researched`, FAQ-A.
+
+## Table
+
+Code: `src/play/readouts/fell-summer/oldforest.ts`, `src/play/words/fell-summer/oldforest-table.ts`. Test: `src/play/scenarios/secrets-of-the-old-forest-table.test.ts`. Moments: `test/scenarios/secrets-of-the-old-forest/screens.ts`.
+
+- **A location that is also an enemy** (307081:A:1), in the staging area, engaged and active. Full cards: the strip reads progress over quest points, a night pill at the card's top gives Attack and Defense (and the engagement cost once the card is not staged, where the engagement mark no longer says it), and on a small phone the stat band gives Threat, Attack and Defense. Portraits: the enemy frame and numbers, progress over quest points where an enemy's hit points stand, the engagement cost at the foot. Screen reader and preview: both types, every number and what can be done with it there.
+- **Attacks** on it (307081:A:1): the sheet says "enemy or location" and the progress it holds; the spotlight's gauge has one heart for each quest point, its progress already dark; the last move says the progress placed.
+- **Grey Lady Poplar's attachments** (307103:B:2, 307104:B:3): a top bar dial "Poplar" against 2, then 4, with a warning 1 short; a tap shows her and the attached cards. At stage 3 the cards are drawn under her in the active location slot and her preview names the Forest texts she has (307080:A:2).
+- **Considered engaged** (307104:B:1, 307105:B:1): the chip "Engaged" (or the players) on the active location.
+- **Old Man Willow's allies** (307083:A:1, A:2): the pill "N held" on him in every zone, each ally and its owner in the preview and the reader's line.
