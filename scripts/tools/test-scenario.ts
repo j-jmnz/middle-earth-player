@@ -6,7 +6,7 @@ import path from "node:path";
 import type { Effect } from "../../src/catalog/boundary.ts";
 import { EFFECTS } from "../../src/effects/index.ts";
 import { EXEMPT, unnamedRecords } from "../checks/line-coverage.ts";
-import { namedInTests } from "../checks/tracked.ts";
+import { namedInTests, testFiles, withoutStubs } from "../checks/tracked.ts";
 import { loadCards } from "../data/load-cards.ts";
 import { dealtCodes, loadCampaigns, loadCampaignsInOrder, loadAnyScenario } from "../data/load-scenarios.ts";
 import { DATA_DIR, ROOT } from "../data/paths.ts";
@@ -45,7 +45,7 @@ import { unreachedReport } from "./unreached.ts";
 //              whichever track built it and whether or not it deals player cards
 //   families   the family and pool tests, and the manifest tests, when files of those changed since the merge base with origin/main (HEAD when there is
 //              none), committed, staged, unstaged or untracked (changedFamilyTests)
-//   unreached  not a part: after a run that played the scenario's goldens, the records of its own cards that no golden resolves, with whether a test of the scenario names each
+//   unreached  not a part: after a run that played the scenario's goldens, the records of its own cards that no golden resolves, with whether a test names each
 //              (test/harness/reached.ts writes the list, scripts/tools/unreached.ts prints it); each one needs a card test or a golden that reaches it, and the list never fails the run
 //   budget     the tests part's time, held to the scenario's budget on a full run (Test budget, below)
 //   records    not a vitest run: every effect record of the cards the scenario deals (and of its campaign's starter decks, when it opens the campaign) is named by a test, as
@@ -365,7 +365,8 @@ async function main(log: Log): Promise<void> {
   // The records no golden resolves (the golden suite ran: a full run, or one that named the scenario's golden test).
   if (existsSync(unreachedPath)) {
     const rows = (JSON.parse(readFileSync(unreachedPath, "utf8")) as { unreached: Unreached[] }).unreached;
-    const texts = selection.tests.map((file) => readFileSync(path.join(ROOT, file), "utf8"));
+    // Every test counts, as for `records`: a record of a shared set is tested by its family's tests, which are not among the scenario's.
+    const texts = testFiles().map((file) => withoutStubs(readFileSync(path.join(ROOT, file), "utf8")));
     for (const line of unreachedReport(rows, texts)) log.info(line);
   }
   for (const result of results) (result.ok ? log.info : log.error)(`${result.name.padEnd(9)} ${result.ok ? "passed" : "FAILED"}  ${result.detail}${result.ms > 0 ? `  (${duration(result.ms)})` : ""}`);
