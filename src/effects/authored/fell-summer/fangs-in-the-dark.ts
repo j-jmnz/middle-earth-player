@@ -48,7 +48,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
 
   // 309059 Follow the Trail. Its counters are the Setup's (309071:A:1).
   { id: "309059:constant:1", cardCode: TRAIL, lines: ["309059:A:1"], timing: "constant", instructions: [{ verb: "Time", amount: 3 }] },
-  { id: "309059:forced:1", cardCode: TRAIL, lines: ["309059:A:2"], timing: "forced", trigger: "lastTimeCounterRemoved", subject: "self", instructions: [{ verb: "LoseGame" }] },
+  { id: "309059:forced:1", cardCode: TRAIL, lines: ["309059:A:2"], timing: "forced", trigger: "lastTimeCounterRemoved", subject: "self", instructions: [{ verb: "LoseGame", reason: "The last time counter was removed from Follow the Trail" }] },
 
   // 309060 Girdley Island, and Orc-eyes on side B.
   { id: "309060:forced:1", cardCode: "309060", lines: ["309060:A:2"], timing: "forced", trigger: "activeExplored", subject: "self", instructions: [{ verb: "FangsTurnOver" }] },

@@ -14,14 +14,15 @@ import { hasTrait } from "../../../interpret/conditions.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { engageWith } from "../../../quest/quest.ts";
 import { askTarget } from "../../../windows/choices.ts";
+import { queueEvent } from "../../../windows/queue.ts";
 import { effectsOf } from "../../../windows/listen.ts";
 import { recordsOfFace } from "../../dreamchaser/faces.ts";
-import { enterPlay } from "../../play/enter.ts";
 import { markPicked } from "../../play/refs.ts";
+import { putBreeLanderIntoPlay } from "./deal.ts";
 import { decidingSeat, WOLFSBANE_JACK } from "./seat.ts";
 
 /** FangsRevealBree: the top card, or the one the first player takes of the top two (the other goes to the bottom), enters play for the Bree-landers. */
-export function revealBree(state: ScenarioState, instruction: InstructionOf<"FangsRevealBree">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+export function revealBree(state: ScenarioState, instruction: InstructionOf<"FangsRevealBree">, focus: Focus, steps: EngineStep[]): ScenarioState {
   const deck = pileOf(state, "breeLandersDeck");
   const looked = deck.slice(0, instruction.look);
   if (state.ally == null || looked.length === 0) return state;
@@ -29,8 +30,8 @@ export function revealBree(state: ScenarioState, instruction: InstructionOf<"Fan
   const chosen = focus.chosen ?? looked[0]!;
   const other = looked.find((id) => id !== chosen);
   const bottomed = other ? withPile(state, "breeLandersDeck", [...deck.filter((id) => id !== other), other]) : state;
-  const entered = enterPlay(bottomed, chosen, state.ally, {}, focus, ctx, steps);
-  return entered === bottomed ? entered : updateCard(entered, chosen, { face: "up" });
+  // Its allies and Items are printed as objectives, which the core's put into play does not take (families/play/enter.ts canEnter): the deck's own step, announced as any card that enters play.
+  return queueEvent(putBreeLanderIntoPlay(bottomed, chosen), { trigger: "enteredPlay", seat: state.ally, cardId: chosen });
 }
 
 /** FangsPickSeat: the player is noted as the last picked, for ActAs. */

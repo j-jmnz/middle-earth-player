@@ -12,7 +12,7 @@ export const part: FellPart = {
       case "FangsBreeDeck":
         return createBreeLandersDeck(state, ctx);
       case "FangsRevealBree":
-        return revealBree(state, instruction, focus, ctx, steps);
+        return revealBree(state, instruction, focus, steps);
       case "FangsPickSeat":
         return pickSeat(state, instruction, focus, steps);
       case "FangsEngagePrevious":
