@@ -41,19 +41,21 @@ function callsOf(node: ts.Node): Set<string> {
 export function askingVerbsOf(folder: string): string[] {
   const functions = new Map<string, Unit>();
   const clauses = new Map<string, Set<string>>();
-  let manifest: string[] = [];
+  // A folder can hold several manifests (one a part, as fellsummer/ does): every one is read, and a function name two parts share follows the calls of both.
+  const manifest = new Set<string>();
+  const note = (name: string, calls: Set<string>): void => void functions.set(name, { calls: new Set([...(functions.get(name)?.calls ?? []), ...calls]) });
   for (const file of filesIn(folder)) {
     const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
     const visit = (node: ts.Node): void => {
-      if (ts.isFunctionDeclaration(node) && node.name && node.body) functions.set(node.name.text, { calls: callsOf(node.body) });
-      if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer && (ts.isArrowFunction(node.initializer) || ts.isFunctionExpression(node.initializer))) functions.set(node.name.text, { calls: callsOf(node.initializer.body) });
+      if (ts.isFunctionDeclaration(node) && node.name && node.body) note(node.name.text, callsOf(node.body));
+      if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer && (ts.isArrowFunction(node.initializer) || ts.isFunctionExpression(node.initializer))) note(node.name.text, callsOf(node.initializer.body));
       if (ts.isCaseClause(node) && ts.isStringLiteral(node.expression)) {
         const calls = clauses.get(node.expression.text) ?? new Set<string>();
         for (const statement of node.statements) for (const call of callsOf(statement)) calls.add(call);
         clauses.set(node.expression.text, calls);
       }
       // `export const manifest: RulesFamily = { name: "...", verbs: [...], ... }`
-      if (ts.isPropertyAssignment(node) && ts.isIdentifier(node.name) && node.name.text === "verbs" && ts.isArrayLiteralExpression(node.initializer)) manifest = node.initializer.elements.filter(ts.isStringLiteral).map((item) => item.text);
+      if (ts.isPropertyAssignment(node) && ts.isIdentifier(node.name) && node.name.text === "verbs" && ts.isArrayLiteralExpression(node.initializer)) for (const item of node.initializer.elements.filter(ts.isStringLiteral)) manifest.add(item.text);
       ts.forEachChild(node, visit);
     };
     visit(source);
@@ -70,7 +72,7 @@ export function askingVerbsOf(folder: string): string[] {
     }
     return false;
   };
-  return manifest.filter((verb) => reaches(clauses.get(verb) ?? []));
+  return [...manifest].filter((verb) => reaches(clauses.get(verb) ?? []));
 }
 
 const found = readdirSync(FAMILIES, { withFileTypes: true }).filter((entry) => entry.isDirectory()).flatMap((entry) => askingVerbsOf(path.join(FAMILIES, entry.name)));
@@ -80,6 +82,8 @@ describe("the verbs the engine asks about", () => {
     expect(found.length).toBeGreaterThan(40);
     expect(found).toContain("CapRefresh");
     expect(found).toContain("TriggerScour");
+    // A verb of a part that is not the folder's last manifest.
+    expect(found).toContain("BreeTurnCostliest");
   });
 
   it("counts each one in the words check, or exempts it with a reason", () => {
