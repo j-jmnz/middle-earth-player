@@ -32,6 +32,12 @@ export function foodOf(state: ScenarioState, seat: number, ctx: ReduceContext): 
 
 const tokens = (state: ScenarioState, id: string): number => state.cards[id]?.resources ?? 0;
 
+/** The resource tokens on the seat's Food objective, 0 with none. */
+export function foodTokens(state: ScenarioState, seat: number, ctx: ReduceContext): number {
+  const food = foodOf(state, seat, ctx);
+  return food ? tokens(state, food) : 0;
+}
+
 /** 1 resource token is discarded from the seat's Food objective, unless a card takes it instead. Nothing for a seat with no Food or an empty one. */
 export function loseFood(state: ScenarioState, seat: number, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   if (state.lost || state.seats[seat]?.eliminated) return state;

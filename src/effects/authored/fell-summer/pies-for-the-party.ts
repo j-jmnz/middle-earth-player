@@ -17,7 +17,6 @@ const STAGE_1 = "307097";
 const STAGE_2 = "307098";
 
 const WHILE = { until: "whileSourceInPlay" } as const;
-const MY_FOOD: PickSpec = { type: "objective", control: "you", trait: "Food" };
 const MY_READY_CHARACTER: PickSpec = { type: "character", control: "you", state: "ready" };
 const EMPTY_FOOD: Condition = { kind: "less", left: { stat: "resources", of: "self" }, right: 1 };
 const FOOD_LEFT: Condition = { kind: "not", condition: EMPTY_FOOD };
@@ -44,8 +43,8 @@ const tokenOr = (id: string, instructions: Branch, requires?: Condition): Instru
 });
 
 export const AUTHORED_EFFECTS: readonly Effect[] = [
-  // The Party Tree: cannot leave play (the immunity is the keyword), and Hungry enemies engage anyone.
-  { id: `${TREE}:constant:1`, cardCode: TREE, lines: [`${TREE}:A:1`], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "cannotLeavePlay", amount: 1, ...WHILE, target: "self" }] },
+  // The Party Tree: cannot leave play (the immunity is the keyword; a location is never destroyed, so the second flag keeps every move out of play from moving it), and Hungry enemies engage anyone.
+  { id: `${TREE}:constant:1`, cardCode: TREE, lines: [`${TREE}:A:1`], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "cannotLeavePlay", amount: 1, ...WHILE, target: "self" }, { verb: "ModifyStat", stat: "cannotLeaveUnlessDestroyed", amount: 1, ...WHILE, target: "self" }] },
   { id: `${TREE}:constant:2`, cardCode: TREE, lines: [`${TREE}:A:2`], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "engagementCostZero", amount: 1, ...WHILE, target: "enemies", trait: "Hungry" }] },
 
   // The East Road.
@@ -57,7 +56,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     lines: [`${EAST_ROAD}:A:3`],
     timing: "shadow",
     instructions: [
-      { verb: "ImmediateAttack", afterThis: true, shadow: false, when: { kind: "matches", card: "attacker", pick: { type: "enemy", control: "any", trait: "Hungry" } } },
+      { verb: "ImmediateAttack", afterThis: true, when: { kind: "matches", card: "attacker", pick: { type: "enemy", control: "any", trait: "Hungry" } } },
       { verb: "ModifyStat", stat: "attack", amount: 2, until: "endOfAttack", target: "attacker", when: { kind: "not", condition: { kind: "matches", card: "attacker", pick: { type: "enemy", control: "any", trait: "Hungry" } } } },
     ],
   },
@@ -74,7 +73,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
 
   // Tattling Took.
   { id: `${TOOK}:constant:1`, cardCode: TOOK, lines: [`${TOOK}:A:1`], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "attackedByWillpower", amount: 1, ...WHILE, target: "self" }] },
-  { id: `${TOOK}:forced:1`, cardCode: TOOK, lines: [`${TOOK}:A:2`], timing: "forced", trigger: "optionallyEngaged", subject: "self", instructions: [{ verb: "Pick", pick: MY_FOOD }, { verb: "RaiseThreat", amount: { stat: "resources", of: "picked" }, who: "actor" }] },
+  { id: `${TOOK}:forced:1`, cardCode: TOOK, lines: [`${TOOK}:A:2`], timing: "forced", trigger: "optionallyEngaged", subject: "self", instructions: [{ verb: "RaiseThreat", amount: { fell: "piesFoodTokens" }, who: "actor" }] },
   { id: `${TOOK}:shadow:1`, cardCode: TOOK, lines: [`${TOOK}:A:3`], timing: "shadow", instructions: [tokenOr("threat", [{ verb: "RaiseThreat", amount: 5, who: "actor" }])] },
 
   // Bywater Burglar.

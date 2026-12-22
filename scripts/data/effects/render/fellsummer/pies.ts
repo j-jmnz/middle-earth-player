@@ -38,7 +38,7 @@ export const WORDS: FellWords = {
   },
   conditions: {},
   conditionSamples: [],
-  amounts: {},
+  amounts: { piesFoodTokens: "the number of resource tokens on the acting player's Food objective" },
   picks: { piesMostRestricted: "with the most restricted attachments among all heroes (a tie, none anywhere included, offers each)" },
   pickSamples: [{ type: "hero", control: "any", fell: "piesMostRestricted" }],
 };

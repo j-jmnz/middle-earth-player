@@ -6,7 +6,9 @@ Scenario piles that place cards with no record (staging: 307050 The East Road; q
 307049:A:1 (front): Immune to player card effects. Cannot leave play.
   (the keyword part is owned by the card's keywords; the records cover: Cannot leave play.)
   307049:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
     - this card: stat cannotLeavePlay (held by a Captain enemy while its stage is current: it cannot leave play unless destroyed; a pick that feeds a discard, a shuffle, a return to a hand or deck, the victory display or a removal from the game does not offer it, the staging area shuffled into the encounter deck leaves it where it is, and a settle sweep puts it back in the staging area if an effect with no pick moved it out of play) 1, while this card is in play
+    - this card: stat cannotLeaveUnlessDestroyed 1, while this card is in play
 
 307049:A:2 (front): Hungry enemies have 0 engagement cost.
   307049:constant:2: Constant
@@ -27,7 +29,7 @@ Scenario piles that place cards with no record (staging: 307050 The East Road; q
   307050:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - if the attacking enemy is a Hungry enemy (any player controls): the attacking enemy makes an additional attack against the defending player once this attack has ended, dealt no shadow card
+    - if the attacking enemy is a Hungry enemy (any player controls): the attacking enemy makes an additional attack against the defending player once this attack has ended, dealt a new shadow card
     - then, if not (the attacking enemy is a Hungry enemy (any player controls)) (checked when this step runs, after the steps above; not tied to whether they did anything): the attacking enemy: stat attack 2, until the end of the attack
 
 ## 307051 Westfarthing Rascals
@@ -137,9 +139,7 @@ Scenario piles that place cards with no record (staging: 307050 The East Road; q
 307057:A:2 (front): Forced: After you optionally engage Tattling Took, raise your threat by the number of resource tokens on your Food objective.
   307057:forced:1: Forced on the event optionallyEngaged (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    (steps run in order; a step depends on an earlier one only through its own condition)
-    - choose Food objective (you control)
-    - raise threat by resources of the picked card (the acting player)
+    - raise threat by the number of resource tokens on the acting player's Food objective (the acting player)
 
 307057:A:3 (shadow): Shadow: Either discard 1 resource token from your Food objective, or raise your threat by 5.
   307057:shadow:1: Shadow
@@ -297,4 +297,4 @@ Scenario piles that place cards with no record (staging: 307050 The East Road; q
     who acts: the acting player is the first player (a phase has no player of its own)
     - the players win the game
 
-(rendered pieces: 214 by template, 0 as JSON)
+(rendered pieces: 213 by template, 0 as JSON)

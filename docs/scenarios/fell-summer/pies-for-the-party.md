@@ -15,7 +15,7 @@ Each player controls one Food objective; its resource tokens are the Food. Every
 3. An eliminated player's cards follow `rr.player-elimination`: the Food objective goes to the encounter discard pile (where 307098:A:1 can shuffle it in as a dead objective); elimination is immediate (`rr.player-elimination`, `faq.first-player-elimination`). Span-settled.
 4. A Food token is still discarded when its Forced effect can do nothing (`rr.effects`). Span-settled.
 5. Protector of the Pies replaces the discard, mandatory, "remove" included (`rr.replacement-effects`). Recommended.
-6. Protector discards the restricted attachments already on the hero; the first player breaks a tie, none anywhere included (`rr.first-player`; `rr.restricted` covers only the limit). Recommended.
+6. Protector discards the restricted attachments already on the hero; the first player breaks a tie, none anywhere included (`rr.first-player`; `rr.restricted` covers only the limit). The publisher's `alep.faq-305145` discards the restricted attachments a card holds when it gains "Cannot have restricted attachments". Recommended, with that publisher's source.
 7. East Road Toll: each player chooses a hero with a resource or their Food; the Food only when no hero has one. The Road Travel effect ignored is The East Road's (the only Road with a Travel effect dealt here). Literal.
 8. Setup takes a random Food by the game seed, no two alike; Rascals is engaged without an attack. Span-settled (card text).
 9. A tie in questing is neither success nor failure (`rr.step-3-4`). Span-settled.
@@ -29,3 +29,4 @@ Each player controls one Food objective; its resource tokens are the Food. Every
 17. Waymeet Market: the players choose or nobody (the first player has the last word) and tokens move with the card (`rr.may`); a lone player decides before seeing the card. Recommended.
 18. The Party Tree's Hungry cost applies while it is in play, from stage 2; enemies engage at the next check (`rr.engagement-check`). Span-settled.
 19. The East Road can be traveled to with no Hungry enemy engaged (`rr.travel`). Span-settled.
+20. The East Road's additional attack is dealt a new shadow card, the earlier ones discarded first (`faq.additional-attacks`). Span-settled.
