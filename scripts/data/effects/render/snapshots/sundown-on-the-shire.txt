@@ -380,7 +380,7 @@ Scenario piles that place cards with no record (quest: 307099 Journey to Woodhal
   307101:forced:1: Forced after a card leaves play (heard about Chicken objective (any player controls))
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - the card the event is about goes out of the game
+    - the card the event is about is removed from the game
     - raise threat by 3 (the player the event is about)
 
 307101:B:3 (back): Forced: At the end of the round, if Packleader is in the victory display, the players win the game. Otherwise, advance to stage 4A.
@@ -409,7 +409,7 @@ Scenario piles that place cards with no record (quest: 307099 Journey to Woodhal
 307102:B:2 (back): Forced: When a Chicken objective leaves play, remove it from the game.
   307102:forced:1: Forced after a card leaves play (heard about Chicken objective (any player controls))
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - the card the event is about goes out of the game
+    - the card the event is about is removed from the game
 
 307102:B:3 (back): When this stage is defeated, the players win the game.
   307102:forced:2: Forced on the event questCardDefeated (heard about this card)

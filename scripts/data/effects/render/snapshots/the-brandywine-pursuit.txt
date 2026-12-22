@@ -332,8 +332,6 @@ Scenario piles that place cards with no record (quest: 310108 Down the Brandywin
 
 310103:A:1 (front): Sandbank cannot become the active location. While Sandbank is in the staging area, progress must be placed on Sandbank before it can be placed on the active location.
   310103:constant:1: Constant
-    (steps run in order; a step depends on an earlier one only through its own condition)
-    - the players cannot travel to the location with code 310103 while this holds
     - this card: stat cannotBecomeActive (it cannot become the active location: not by travel, a player card or an encounter card; held by the table, no location but Girdley Island can) 1, while this card is in play
   310103:constant:2: Constant
     only if this card is in the staging area
@@ -535,4 +533,4 @@ Scenario piles that place cards with no record (quest: 310108 Down the Brandywin
     only if the number of enemy (any player controls) or in the staging area is at most 0
     - the players win the game
 
-(rendered pieces: 368 by template, 0 as JSON)
+(rendered pieces: 367 by template, 0 as JSON)
