@@ -1,5 +1,5 @@
 // Rules: alep.the-mirror-of-galadriel-retreat (data/rules/entries.json); ledger lines 505025:B:2, 505027:B:1.
-// The two replacements of the Commanders: a player that would remove a time counter from the quest through an Orc card's effect retreats 2 instead (Zaca, flag `retreatForOrcTime`), and one that would remove progress from the main quest through a
+// The replacements of the Commanders: a player that would remove a time counter from the quest through an Orc card's effect retreats 2 instead (Zaca, flag `retreatForOrcTime`), and one that would remove progress from the main quest through a
 // Harad enemy's effect retreats by the same amount instead (The Southron Champion, flag `retreatForHaradProgress`). Both hold in play and in the victory display, where their records set the flags.
 import type { Instruction } from "../../../../catalog/boundary.ts";
 import type { EngineStep } from "../../../core/intents.ts";
@@ -19,7 +19,9 @@ export function mirrorReplace(state: ScenarioState, instruction: Instruction, fo
   const source = state.cards[focus.sourceId];
   if (!source) return null;
   const printed = printedOf(ctx.cards, source.code);
-  if (instruction.verb === "RemoveTimeCounters" && instruction.target == null && held(state, "retreatForOrcTime") && printed.traits?.includes("Orc")) return retreat(state, { verb: "Retreat", amount: 2 }, focus, ctx, steps);
+  // An Orc card that removes a time counter from the quest, or from the current quest by name (Orc Hunter's "remove 1 time counter from the current quest", only while the stage holds a counter), is replaced.
+  const removesTime = (instruction.verb === "RemoveTimeCounters" && instruction.target == null) || (instruction.verb === "RemoveTimeFromQuest" && (state.cards[state.questStage ?? ""]?.resources ?? 0) > 0);
+  if (removesTime && held(state, "retreatForOrcTime") && printed.traits?.includes("Orc")) return retreat(state, { verb: "Retreat", amount: 2 }, focus, ctx, steps);
   if (instruction.verb === "RemoveProgressFromQuest" && held(state, "retreatForHaradProgress") && printed.type === "enemy" && printed.traits?.includes("Harad")) {
     return retreat(state, { verb: "Retreat", amount: resolveAmount(state, instruction.amount, frameScope(state, focus.seat, focus.sourceId), ctx) }, focus, ctx, steps);
   }

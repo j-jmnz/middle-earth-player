@@ -20,7 +20,7 @@ import type { CardInstance, ScenarioState } from "../../core/state.ts";
 import { livingSeats, updateCard, withSeat } from "../../core/state.ts";
 import type { Destination } from "../../core/zones.ts";
 import { moveCard } from "../../core/zones.ts";
-import { mirrorActiveOf } from "../alep-standalone/mirror/active.ts";
+import { mirrorActiveOf, seatOfSlot } from "../alep-standalone/mirror/active.ts";
 import { siegeArcheryCards, siegeArcheryRecipient } from "../alep-standalone/siege/archery.ts";
 import { siegeActiveOf, siegeAreaHeadOf, siegeAreaOf, siegeActives, siegeAreaSeats, siegeHeadOf, siegeIsolated, siegeMergeView, siegeSharedStaging, siegeStageOf, siegeStageSeat, siegeStagingDest, siegeStagingOf, siegeViewOf, stageHeads } from "../alep-standalone/siege/areas.ts";
 
@@ -76,6 +76,9 @@ export function areaHeadOf(state: ScenarioState, id: string): number | null {
 // The seat a card's constants and records read as "you" and "the first player": its controller (the first player with none), or, while the areas are isolated, the engaged player of an engaged enemy, else the first player of the area it lies in (a staging card's controller is whoever revealed it, not whoever is there now).
 // Null for a staging card or an active location in no area while a stage is parked: no player is at it, so its constants hold for nobody. (Escape from Mount Gram's cards in every area have no area either, and keep their controller.)
 export function sideOf(state: ScenarioState, card: CardInstance): number | null {
+  // Shared engine: in The Mirror of Galadriel each player has an active location; "you" on it is the player whose it is (`slotOfSeat`, mirror/active.ts).
+  const slotSeat = state.mirror ? seatOfSlot(card.zone) : null;
+  if (slotSeat != null) return slotSeat;
   if (!isolatedAreas(state)) return card.controller ?? state.firstPlayer;
   // An enemy engaged with a player is that player's: its "you" is the engaged player, not the first of the area.
   if (card.zone === "engaged" && card.controller != null) return card.controller;

@@ -1,6 +1,6 @@
 // Rules: alep.faq-the-mirror-of-galadriel-the-one-ring (data/rules/entries.json); ledger line 505044:A:3.
 // "Choose a numerical value in that hero's text box (not its attributes). It is considered to be double that value while The One Ring is attached." The numbers a hero prints are the literal amounts of its own effect records
-// (each printed line is one or more records); the Ring-lord player chooses one, and every such amount of that value in the hero's records is read as twice itself (interpret/amounts.ts resolveAmount calls `doubledAmount`).
+// (each printed line is one or more records; the numbers of a record's cost count too, rr.cost); the Ring-lord player chooses one, and every such amount of that value in the hero's records is read as twice itself (interpret/amounts.ts resolveAmount calls `doubledAmount`).
 import type { Effect, Instruction, InstructionOf } from "../../../../catalog/boundary.ts";
 import { inPlay, type ScenarioState } from "../../../core/state.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
@@ -26,7 +26,8 @@ function numbersIn(node: unknown, found: Set<number>): void {
 /** The numbers the hero's own records print, smallest first (the hero's text box, not its attributes). */
 export function printedNumbers(effects: readonly Effect[], code: string): number[] {
   const found = new Set<number>();
-  for (const effect of effects) if (effect.cardCode === code) numbersIn(effect.instructions, found);
+  // A cost is text-box text too (rr.cost): Boromir's "raise your threat by 1" can be the number doubled.
+  for (const effect of effects) if (effect.cardCode === code) numbersIn([effect.cost ?? [], effect.instructions], found);
   return [...found].sort((left, right) => left - right);
 }
 

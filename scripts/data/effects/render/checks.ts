@@ -34,6 +34,9 @@ const RULES: readonly Rule[] = [
   { tag: "fixed-set", entry: "A set fixed at a trigger's start", words: /\btrigger each\b|\bcurrently in play\b/i, ask: "is the set of cards named when the trigger starts, and does each card resolve only if it is still in scope at its turn?" },
   { tag: "up-to", entry: "\"Choose up to N\"", words: /\bup to (?:\d+|X)\b/i, ask: "is a choice of up to N cards one Each with upTo, every card offered at once with Done, not a Pick and then an \"another\" row?" },
   { tag: "own-name", entry: "The card's own name in a filter", words: /\bcop(?:y|ies)\b/i, ask: "does the count match cards with that printed title, not every chosen card?" },
+  { tag: "re-read", entry: "A condition that reads the table again", words: /\botherwise\b|\bif no\b|\bif there (?:is|are) no\b/i, ask: "is a test of the table read once, before the step that can change it (one Choose whose options carry requires), or on that step's own result?" },
+  { tag: "active-location", entry: "The active location with two seats", words: /\bactive locations?\b/i, ask: "with an active location per player, does a player card read its controller's, and an encounter card every slot (stagingArea any)?" },
+  { tag: "one-seat", entry: "A caution or a choice that reads one seat", words: /\beliminated\b|\b(?:each|every|any) player (?:may )?choos/i, ask: "does a choice or a pick span every seat, and is a choice made for an eliminated seat answered by answeringSeat?" },
   // A sphere word (a sphere is printed as its name), or "resource icon" or "sphere": not every "non-" ("a non-unique enemy", "non-Ship").
   { tag: "sphere", entry: "A sphere", words: new RegExp(`\\b(?:${SPHERE})\\b|\\bresource icons?\\b|\\bspheres?\\b`, "i"), ask: "does it hold the sphere as printed (a gained icon counts, a payment allowance does not, non-X excludes one sphere)?" },
 ];
@@ -57,6 +60,8 @@ export function lineChecks(text: string, owners: readonly Effect[]): LineCheck[]
   if (owners.some((effect) => effect.timing === "shadow" && (effect as { condition?: unknown }).condition != null)) add({ tag: "shadow-condition", entry: "A Shadow's condition", ask: "the record holds a record-level condition, which is never read: is each condition on the instruction that needs it?" });
   // A step that reads the picked card after a step that remembers a card and can find none (`remember`): a stale pick from an earlier seat or step.
   if (owners.some((effect) => JSON.stringify(effect.instructions).includes('"remember":true') && /"(?:of|card)":"picked"/.test(JSON.stringify(effect.instructions)))) add({ tag: "stale-pick", entry: "A stale picked card", ask: "a step reads the picked card after a step that can find none: does it read no card (not an earlier seat's or step's) when the hand, deck or pool is empty?" });
+  // A record that attaches its own card and shows no side B: an attachment lies faceup, so a text printed on side B never runs.
+  if (owners.some((effect) => { const text = JSON.stringify(effect.instructions); return /"verb":"AttachSelf/.test(text) && !text.includes('"verb":"ShowSideB"'); })) add({ tag: "attach-side-b", entry: "A card attached faceup that reads its other side", ask: "the card attaches itself and its record has no ShowSideB: does the card print text on side B that must run once it is attached?" });
   if (/^\s*travel\b/i.test(text)) add({ tag: "travel-cost", entry: "A Travel cost gated by `when`", ask: "does each instruction of the cost carry its condition, so the location can be traveled to when it fails?" });
   return found;
 }

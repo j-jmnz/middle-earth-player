@@ -4,7 +4,7 @@
 // names them; a card returned to the hand, put on a deck or moved elsewhere still holds them here, and each is discarded now.
 import { queueEvent } from "../../windows/queue.ts";
 import type { CardInstance, ScenarioState } from "../../core/state.ts";
-import { updateCard } from "../../core/state.ts";
+import { flagged, updateCard } from "../../core/state.ts";
 import { sendAway } from "../objectives/claimed.ts";
 import { cardsUnder, moveCard } from "../../core/zones.ts";
 import { returnAttachedEnemy } from "../angmar/reanimate/attached.ts";
@@ -28,6 +28,12 @@ export function leaveWith(state: ScenarioState, card: CardInstance, released: re
     }
     // A claimed objective is an encounter card whose controller is the hero's: it has no player owner (rr.ownership-and-control).
     const owner = attachment.claimed ? attachment.owner : (attachment.owner ?? attachment.controller);
+    // An attachment that is removed from the game with its host (Roused Hobbits, 500016:B:1) leaves the game as destroyCard's release does.
+    if (flagged(next, id, "removedWithHost")) {
+      next = moveCard(next, id, { zone: "removed" });
+      gone.push(id);
+      continue;
+    }
     // A claimed objective whose text returns it goes back to the staging area (families/objectives/claimed.ts).
     next = sendAway(next, id, owner != null ? { zone: "discard", seat: owner } : { zone: "encounterDiscard" }, true);
     gone.push(id);

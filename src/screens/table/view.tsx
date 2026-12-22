@@ -90,6 +90,8 @@ export type TableNav = {
   outcome: Href;
   // Null for a scenario with no booklet (a cycle's): the menu has no Booklet row.
   booklet: { id: string; page?: string } | null;
+  // The menu's first line for a game dealt for a progression: its name and the step ("Progression 2 · Khazad-dûm").
+  heading?: string;
   // An online table (src/play/chrome/table-menu-items.ts, MenuNav): the Open hands option as it is now, the Spectators row's label (a seat) and the mark of a spectator's device.
   online?: true;
   hands?: boolean; spectators?: string; watching?: true;

@@ -83,4 +83,14 @@ describe("history cards", () => {
     expect(gameWords(game(), null, null, false, name).fanMade).toBe(false);
     expect(saveWords(save({ kind: "finished" }), [], null, false, name).fanMade).toBe(false);
   });
+
+  it("marks a game dealt for a progression with its name, and words it for a screen reader; a game of a progression the player no longer has has no mark", () => {
+    const tagged = game({ loadout: { ...loadout, progression: { id: "p1", step: "core-set" } } });
+    const names = (id: string) => (id === "p1" ? "Progression 2" : null);
+    const words = gameWords(tagged, null, null, false, name, undefined, names);
+    expect(words.progression).toBe("Progression 2");
+    expect(words.spoken).toContain("Progression: Progression 2");
+    expect(gameWords(tagged, null, null, false, name, undefined, () => null).progression).toBeUndefined();
+    expect(gameWords(game(), null, null, false, name, undefined, names).progression).toBeUndefined();
+  });
 });

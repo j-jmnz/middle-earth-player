@@ -68,6 +68,7 @@ export const OVER_BUDGET: Readonly<Record<string, number>> = {
   "roam-across-rhovanion": 60,
   "the-ghost-of-framsburg": 56,
   "the-withered-heath": 52,
+  "the-mirror-of-galadriel": 50,
   "fire-in-the-night": 48,
   "a-knife-in-the-dark": 47,
   "helms-deep": 43,

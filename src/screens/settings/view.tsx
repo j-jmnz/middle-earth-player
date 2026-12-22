@@ -62,7 +62,10 @@ export function SettingsView({ fromTable = false, category, saves }: { fromTable
     const row = (
       <View className="flex-row items-center gap-3 pb-1 pt-2">
         <IconButton chevron testID="app-settings-back" label={back} onPress={() => goBack(router, fallback)} />
-        <ScreenTitle>{title}</ScreenTitle>
+        {/* The title takes the rest of the row: sized to its own words, Android cut the last letter on a second visit ("Gamepla"). */}
+        <View className="min-w-0 flex-1">
+          <ScreenTitle>{title}</ScreenTitle>
+        </View>
       </View>
     );
     return expanded ? row : <Column>{row}</Column>;

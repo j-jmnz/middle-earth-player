@@ -36,6 +36,8 @@ import { announce } from "../../../ui/announce";
 import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { useWords, type Words } from "../../../ui/words";
+import { headingOf } from "../../progression/heading";
+import { useProgressions } from "../../data/progression-store";
 
 // Standalone play (mec109.campaign-mode: "players can still play the scenarios as standalone adventures"). The Scenarios hub
 // (docs/design-system.md, Scenarios): the game in progress dealt last as the hero over its scenario's scene, the
@@ -50,6 +52,7 @@ export default function Scenarios() {
   const router = useRouter();
   const { catalog, user } = useDatabases();
   const [games, setGames] = useState<ListedStandalone[]>([]);
+  const progressions = useProgressions();
   const folds = useFolds();
   const menu = useRunMenu();
   const closeMenu = menu.close;
@@ -90,12 +93,23 @@ export default function Scenarios() {
   const { hero, others } = splitRuns(games, (game) => isOpenStatus(standaloneStatus(game)));
   const seatsOf = (game: ListedStandalone) => game.loadout?.seats.map((seat) => seat.heroes) ?? [];
   const faces = deckFaces(catalog, [hero, ...others].flatMap((game) => (game ? seatsOf(game).flat() : [])));
-  const spoken = (game: ListedStandalone) => w.scnSpoken({ name: scenarioName(game.scenarioId), caption: gameCaption(game, w) });
+  // A game dealt for a progression the device holds names it (progression, then step) over its title; Back from its table goes to that Release order.
+  const progressionOf = (game: ListedStandalone) => {
+    const tag = game.loadout?.progression;
+    const progression = tag ? progressions.find((item) => item.id === tag.id) : undefined;
+    return progression ? { name: progression.name, heading: headingOf(progression, game.scenarioId, w) } : null;
+  };
+  const spoken = (game: ListedStandalone) => {
+    const base = w.scnSpoken({ name: scenarioName(game.scenarioId), caption: gameCaption(game, w) });
+    const tagged = progressionOf(game);
+    return tagged ? `${w.progHistorySpoken({ name: tagged.name })}, ${base}` : base;
+  };
 
   const heroBlock = hero ? (
     <RunHero
       title={scenarioName(hero.scenarioId)}
       detail={detailOf(hero, w)}
+      overline={progressionOf(hero)?.heading}
       seats={seatsOf(hero).map((seat) => seat.map((code) => heroFace(faces, code)))}
       testID="continue-game"
     />
@@ -115,6 +129,7 @@ export default function Scenarios() {
             key={game.id}
             testID={`other-game-${game.id}`}
             title={scenarioName(game.scenarioId)}
+            overline={progressionOf(game)?.heading}
             line={[seatLabel(game.seatCount, w), ...(game.loadout ? difficultyParts(game.loadout.difficulty, game.loadout.startingResources, w) : []), standaloneStatus(game) === "needsChoice" ? w.needsChoice : w.nextWordOnTable].join(" · ")}
             heroes={(seatsOf(game)[0] ?? []).map((code) => heroFace(faces, code))}
             accessibilityLabel={w.scnResumeLabel({ spoken: spoken(game) })}

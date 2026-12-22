@@ -1,0 +1,40 @@
+<p align="center"><a href="../README.md">Home</a> · <a href="install.md">Install</a> · <a href="questions.md">FAQ</a> · <strong>Progression</strong> · <a href="roadmap.md">Roadmap</a> · <a href="../ACCESSIBILITY.md">Accessibility</a> · <a href="../PRIVACY.md">Privacy</a> · <a href="attribution.md">Attribution</a></p>
+
+# Progression
+
+Progression is a way to play the whole game in the order it came out. You play every quest in the order of its release, and you build your decks only from the player cards that were out by then. It is how many players of the card game run their own games, and the app keeps the order and the cards for you.
+
+## Start one
+
+On the Campaigns tab, tap **Progression** (it reads **New progression** once you have one). Choose whether to include the Saga Expansions, The Hobbit and The Lord of the Rings boxes. If you have already played some of the early quests, tap **Start at** and choose the step you start at. Then tap **Begin**. The first quest opens, and there you choose your deck: one of the four Core Set decks, or **Build a new deck**. You can add another Core Set deck or build another deck each time you choose a deck, so two-handed play works from the first quest.
+
+## The Release order screen
+
+The Release order screen lists every step in the order of its release. A step is one product: the Core Set, a Deluxe Expansion, or an Adventure Pack. You play one quest at a time.
+
+- The next quest is open. A later quest is locked and names the quest that opens it.
+- A later step shows only its name, until you reach it.
+- **New cards** shows the player cards a step adds.
+- **Decks** lists the decks of the progression, under the step you are at. Tap a deck to change it. **Add a Core Set deck** copies one of the four Core Set decks into the progression, and **Build a new deck** starts an empty one. A deck with a card from a later pack says so here.
+- A print-on-demand scenario is an optional step. You can skip it, and you can return to it while it is still ahead of you.
+- A step you have passed never holds you back. Once you win a quest in a later step, an earlier quest you did not win stays open to play, and the quests after it do not wait for it.
+
+## What counts as a win
+
+A quest counts for the progression when you start it from the Release order screen and win it on Easy or Normal, with one hand or two. A progression's game always starts with the resources its difficulty prints, so the Starting resources setting has no effect there. A game you start from the Scenarios tab, or from a campaign, does not count; the Scenarios briefing of the quest you are at says so. A win in a progression does not change a campaign, and a win in a campaign does not change a progression.
+
+Nightmare is for a quest you have already won. It does not count again.
+
+If you cannot win a quest, play it on Easy. After a loss on Normal, the result screen reminds you that a win on Easy also counts.
+
+## The cards of its time
+
+A progression has its own deck list. On the Decks tab it is the list with the ring, and **Release order** beside it opens the progression. A deck of that list can use only the cards from the packs of the steps you have reached. The deck editor and the card pool show only those cards. A card from a later pack stays in a deck that has it, marked **Later pack**, and the deck editor offers **Remove them**. The briefing does not let you play a deck with such a card, and it shows **Edit deck** so you can fix it.
+
+When you win the last quest of a step, the next step opens, and its new cards join your pool. The result screen then shows **Add new cards to** with the name of your deck. Tap it to open the deck on the new cards, and go back to play the next quest.
+
+## Undo, delete and rename
+
+Undo on the result screen takes the win back. The progression reads your finished games, so a win you take back is not counted. In the menu of the Release order screen you can rename a progression or delete it. Deleting it keeps your decks and your finished games.
+
+You can have more than one progression. Each is a journey on the Campaigns tab, and the briefing and the table menu name the one a game is for.

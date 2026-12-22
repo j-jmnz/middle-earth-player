@@ -151,9 +151,14 @@ export function QuestMeterView({ scale, compact, height, onPress }: { scale: Que
       accessibilityRole={onPress ? "button" : undefined}
       accessibilityLabel={scaleLabel(scale)}
       accessibilityHint={onPress ? w.tbMeterHint : undefined}
-      style={({ pressed }) => ({ height, opacity: pressed ? 0.7 : 1 })}
+      style={{ height }}
     >
-      {compact ? <CompactMeter scale={scale} height={height} /> : <FullMeter scale={scale} height={height} />}
+      {/* The surface is a view inside: NativeWind replaces a style function on a Pressable with an empty style on the phone. */}
+      {({ pressed }) => (
+        <View style={{ height, opacity: pressed ? 0.7 : 1 }}>
+          {compact ? <CompactMeter scale={scale} height={height} /> : <FullMeter scale={scale} height={height} />}
+        </View>
+      )}
     </Pressable>
   );
 }

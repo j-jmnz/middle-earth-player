@@ -333,6 +333,12 @@ export function updateCards(state: ScenarioState, patches: readonly (readonly [s
   return cards ? { ...state, cards } : state;
 }
 
+// The seat that answers a choice made for `seat` (rr.player-elimination): the seat itself, or, when the game eliminated it, the first player still in the game.
+export function answeringSeat(state: ScenarioState, seat: number): number {
+  if (!state.seats[seat]?.eliminated) return seat;
+  return livingSeats(state)[0] ?? seat;
+}
+
 export function livingSeats(state: ScenarioState): number[] {
   const seats: number[] = [];
   for (let step = 0; step < state.seatCount; step += 1) {

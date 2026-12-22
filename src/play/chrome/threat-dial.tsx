@@ -199,110 +199,115 @@ export function ThreatDial({
       delayLongPress={350}
       {...(onHold ? mergeA11yActions({ accessibilityHint: tapHint }, longPressA11y(holdLabel ?? w.tbPointAtDial, onHold)) : null)}
       {...holdContextMenu(onHold)}
-      style={({ pressed }) => ({ minHeight: touch(s, 44), flexDirection: "row", alignItems: "center", gap: 6 * s, paddingHorizontal: 4 * s, borderRadius: 999, backgroundColor: pressed ? withAlphaHex(t.bone, 0.12) : "transparent", ...focus.style })}
+      style={{ minHeight: touch(s, 44), borderRadius: 999, ...focus.style }}
     >
-      <Animated.View style={pop}>
-        <View testID={id} style={{ width: DIAL * s, height: DIAL * s, borderRadius: (DIAL / 2) * s, boxShadow: threat.eliminated ? undefined : `0 0 22px ${withAlphaHex(hue, critical ? 0.6 : 0.4)}` }}>
-          {/* The threat's share of 50, the elimination level, as an arc round the dial (rr.threat-elimination-level). */}
-          <ArcRing size={DIAL * s} stroke={4 * s} parts={(elimination || limit != null) && !threat.eliminated ? [{ key: "threat", share: threatMeter(filled ?? threat.threat, limit), color: look.meter }] : []} track={withAlphaHex(hue, 0.16)}>
-            <View
-              className="items-center justify-center"
-              style={{
-                width: (DIAL - 8) * s,
-                height: (DIAL - 8) * s,
-                borderRadius: ((DIAL - 8) / 2) * s,
-                backgroundColor: look.fill,
-                // A dial that warns by its own rule (a last card in hand) wears the level's edge on its disc, apart from the ring's own meter.
-                ...(warn && !threat.eliminated ? { borderWidth: 2 * s, borderColor: look.edge } : {}),
-                backgroundImage: critical ? undefined : `radial-gradient(circle, ${withAlphaHex(hue, 0.28)}, ${withAlphaHex(t.night, 0.92)})`,
-              }}
-            >
-              {/* The disc is 38·s wide and counts on the word fitting (Day, Night): one line, shrunk to the disc at the phone's larger text sizes (docs/design-system.md, Type). */}
-              {zero ? (
-                // A lone zero wears a slash, since Marcellus SC's zero reads as a capital O (docs/design-system.md, Type).
-                <View>
-                  {value}
-                  <View testID={`${id}-slash`} pointerEvents="none" style={{ position: "absolute", left: "50%", top: "50%", width: 1.5 * s, height: 17 * s, marginLeft: -0.75 * s, marginTop: -8.5 * s, borderRadius: s, backgroundColor: valueColor, transform: [{ rotate: "28deg" }] }} />
+      {/* The surface is a view inside: NativeWind replaces a style function on a Pressable with an empty style on the phone. */}
+      {({ pressed }) => (
+        <View style={{ flexGrow: 1, flexDirection: "row", alignItems: "center", gap: 6 * s, paddingHorizontal: 4 * s, borderRadius: 999, backgroundColor: pressed ? withAlphaHex(t.bone, 0.12) : "transparent" }}>
+          <Animated.View style={pop}>
+            <View testID={id} style={{ width: DIAL * s, height: DIAL * s, borderRadius: (DIAL / 2) * s, boxShadow: threat.eliminated ? undefined : `0 0 22px ${withAlphaHex(hue, critical ? 0.6 : 0.4)}` }}>
+              {/* The threat's share of 50, the elimination level, as an arc round the dial (rr.threat-elimination-level). */}
+              <ArcRing size={DIAL * s} stroke={4 * s} parts={(elimination || limit != null) && !threat.eliminated ? [{ key: "threat", share: threatMeter(filled ?? threat.threat, limit), color: look.meter }] : []} track={withAlphaHex(hue, 0.16)}>
+                <View
+                  className="items-center justify-center"
+                  style={{
+                    width: (DIAL - 8) * s,
+                    height: (DIAL - 8) * s,
+                    borderRadius: ((DIAL - 8) / 2) * s,
+                    backgroundColor: look.fill,
+                    // A dial that warns by its own rule (a last card in hand) wears the level's edge on its disc, apart from the ring's own meter.
+                    ...(warn && !threat.eliminated ? { borderWidth: 2 * s, borderColor: look.edge } : {}),
+                    backgroundImage: critical ? undefined : `radial-gradient(circle, ${withAlphaHex(hue, 0.28)}, ${withAlphaHex(t.night, 0.92)})`,
+                  }}
+                >
+                  {/* The disc is 38·s wide and counts on the word fitting (Day, Night): one line, shrunk to the disc at the phone's larger text sizes (docs/design-system.md, Type). */}
+                  {zero ? (
+                    // A lone zero wears a slash, since Marcellus SC's zero reads as a capital O (docs/design-system.md, Type).
+                    <View>
+                      {value}
+                      <View testID={`${id}-slash`} pointerEvents="none" style={{ position: "absolute", left: "50%", top: "50%", width: 1.5 * s, height: 17 * s, marginLeft: -0.75 * s, marginTop: -8.5 * s, borderRadius: s, backgroundColor: valueColor, transform: [{ rotate: "28deg" }] }} />
+                    </View>
+                  ) : (
+                    value
+                  )}
+                  {icon && icon !== "threat" ? <DialIcon name={icon} size={9 * s} tint={tint} critical={critical} t={t} s={s} /> : null}
                 </View>
-              ) : (
-                value
-              )}
-              {icon && icon !== "threat" ? <DialIcon name={icon} size={9 * s} tint={tint} critical={critical} t={t} s={s} /> : null}
+              </ArcRing>
+              {/* A tick on the ring at each staging enemy's engagement cost: bone where the threat has reached it, faint where not yet. */}
+              {elimination && !threat.eliminated
+                ? ticks.map((cost, index) => {
+                    const angle = threatMeter(cost, limit) * 2 * Math.PI - Math.PI / 2;
+                    const r = (DIAL / 2 - 2) * s;
+                    return (
+                      <View
+                        key={`${cost}:${index}`}
+                        pointerEvents="none"
+                        style={{ position: "absolute", left: (DIAL / 2) * s + r * Math.cos(angle) - 1.5 * s, top: (DIAL / 2) * s + r * Math.sin(angle) - 1.5 * s, width: 3 * s, height: 3 * s, borderRadius: 1.5 * s, backgroundColor: cost <= threat.threat ? t.bone : t.faint }}
+                      />
+                    );
+                  })
+                : null}
+              {/* A notch on the ring at a level the threat is kept above (stage 2B's starting level): a short radial bar across the arc, apart from the engagement ticks' dots. */}
+              {notch != null && !threat.eliminated ? (
+                <View
+                  testID={`${id}-notch`}
+                  pointerEvents="none"
+                  style={{ position: "absolute", left: (DIAL / 2) * s - 1 * s, top: -2.5 * s, width: 2 * s, height: 9 * s, borderRadius: 1 * s, backgroundColor: t.bone, transformOrigin: `${1 * s}px ${(DIAL / 2 + 2.5) * s}px`, transform: [{ rotate: `${threatMeter(notch, limit) * 360}deg` }] }}
+                />
+              ) : null}
             </View>
-          </ArcRing>
-          {/* A tick on the ring at each staging enemy's engagement cost: bone where the threat has reached it, faint where not yet. */}
-          {elimination && !threat.eliminated
-            ? ticks.map((cost, index) => {
-                const angle = threatMeter(cost, limit) * 2 * Math.PI - Math.PI / 2;
-                const r = (DIAL / 2 - 2) * s;
-                return (
-                  <View
-                    key={`${cost}:${index}`}
-                    pointerEvents="none"
-                    style={{ position: "absolute", left: (DIAL / 2) * s + r * Math.cos(angle) - 1.5 * s, top: (DIAL / 2) * s + r * Math.sin(angle) - 1.5 * s, width: 3 * s, height: 3 * s, borderRadius: 1.5 * s, backgroundColor: cost <= threat.threat ? t.bone : t.faint }}
-                  />
-                );
-              })
-            : null}
-          {/* A notch on the ring at a level the threat is kept above (stage 2B's starting level): a short radial bar across the arc, apart from the engagement ticks' dots. */}
-          {notch != null && !threat.eliminated ? (
-            <View
-              testID={`${id}-notch`}
-              pointerEvents="none"
-              style={{ position: "absolute", left: (DIAL / 2) * s - 1 * s, top: -2.5 * s, width: 2 * s, height: 9 * s, borderRadius: 1 * s, backgroundColor: t.bone, transformOrigin: `${1 * s}px ${(DIAL / 2 + 2.5) * s}px`, transform: [{ rotate: `${threatMeter(notch, limit) * 360}deg` }] }}
-            />
-          ) : null}
-        </View>
-        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: 999, borderWidth: 2 * s, borderColor: t.accent }, ringStyle]} />
-        {/* The current stage of several in play together: an accent ring just outside the dial, as the peeked seat's is bone. */}
-        {current === true ? <View testID={`${id}-current`} pointerEvents="none" style={{ position: "absolute", top: -2 * s, left: -3 * s, right: -3 * s, bottom: -2 * s, borderRadius: 999, borderWidth: 1.5 * s, borderColor: t.accent }} /> : null}
-        {/* Peeking at this seat: a bone ring just outside the dial and an eye on its corner, clear of the label and its Ring mark. */}
-        {role === "viewing" ? (
-          <>
-            <View testID={`${id}-viewing`} pointerEvents="none" style={{ position: "absolute", top: -2 * s, left: -3 * s, right: -3 * s, bottom: -2 * s, borderRadius: 999, borderWidth: 1.5 * s, borderColor: t.bone }} />
-            <EyeMark testID={`${id}-eye`} s={s} />
-          </>
-        ) : null}
-      </Animated.View>
-      {captioned === true && !ring ? null : (
-      <View className="items-start gap-0.5">
-        <View className="flex-row items-center gap-1">
-          {/* A seat's label (P1) and Life or Burden stand beside their dials; the lone threat dial is a number and is named "Threat" to a screen reader. */}
-          {(label === "Threat" && icon === "threat") || captioned === true ? null : <Text className={`text-label ${role === "acting" ? "text-accent" : role === "viewing" ? "text-bone" : "text-muted"}`}>{spacedSeatMark(label)}</Text>}
-          {ring ? (
-            <View testID={`${id}-ring`}>
-              <GameIcon name={ringMark} size={12 * s} tint={ringMark === "oneRing" ? "accent" : "bone"} />
-            </View>
-          ) : null}
-        </View>
-        {ring && ringMark === "ally" ? <Text numberOfLines={1} className="text-micro text-muted" style={{ maxWidth: 110 * s }}>{ring}</Text> : null}
-      </View>
-      )}
-      {/* The caption: the name under the ring, over its foot, where the row has no room for it beside the ring. It hangs from the row's foot as the change badge does (inside the bar), takes no room in the row, never takes a tap, and gives way to the change badge, which stands in its place. A seat's caption is its letter ("P1") in the accent while the seat is the one asked. */}
-      {captioned === true && !delta ? (
-        <View testID={`${id}-caption`} pointerEvents="none" style={{ position: "absolute", zIndex: 1, bottom: -badgeFoot(s), left: (DIAL_PAD - CAPTION_OVER) * s, width: (DIAL + 2 * CAPTION_OVER) * s, alignItems: "center" }}>
-          <View style={{ maxWidth: "100%", borderRadius: 999, paddingHorizontal: CAPTION_PAD * s, backgroundColor: withAlphaHex(t.night, 0.88) }}>
-            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className={`text-micro ${captionDanger === true ? "text-danger" : role === "acting" ? "text-accent" : "text-bone"}`} style={{ lineHeight: CAPTION_LINE * s }}>
-              {captionOf(label, short)}
-            </Text>
-          </View>
-        </View>
-      ) : null}
-      {/* The change badge floats over the disc's foot and takes no room, so the dial's row never changes height when it comes and goes; it ends inside the bar's foot (badgeFoot). */}
-      {delta ? (
-        <View pointerEvents="none" style={{ position: "absolute", zIndex: 1, bottom: -badgeFoot(s), left: 4 * s, width: DIAL * s, alignItems: "center" }}>
-          <Animated.View
-            key={change?.at}
-            entering={badge.in}
-            exiting={badge.out}
-            style={{ borderRadius: 999, paddingHorizontal: 6 * s, backgroundColor: withAlphaHex(delta.lowered ? t.accent : t.threat, 0.22) }}
-          >
-            <Text testID={`${id}-delta`} numberOfLines={1} className="font-display text-label text-bone">
-              {delta.text}
-            </Text>
+            <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: 999, borderWidth: 2 * s, borderColor: t.accent }, ringStyle]} />
+            {/* The current stage of several in play together: an accent ring just outside the dial, as the peeked seat's is bone. */}
+            {current === true ? <View testID={`${id}-current`} pointerEvents="none" style={{ position: "absolute", top: -2 * s, left: -3 * s, right: -3 * s, bottom: -2 * s, borderRadius: 999, borderWidth: 1.5 * s, borderColor: t.accent }} /> : null}
+            {/* Peeking at this seat: a bone ring just outside the dial and an eye on its corner, clear of the label and its Ring mark. */}
+            {role === "viewing" ? (
+              <>
+                <View testID={`${id}-viewing`} pointerEvents="none" style={{ position: "absolute", top: -2 * s, left: -3 * s, right: -3 * s, bottom: -2 * s, borderRadius: 999, borderWidth: 1.5 * s, borderColor: t.bone }} />
+                <EyeMark testID={`${id}-eye`} s={s} />
+              </>
+            ) : null}
           </Animated.View>
+          {captioned === true && !ring ? null : (
+          <View className="items-start gap-0.5">
+            <View className="flex-row items-center gap-1">
+              {/* A seat's label (P1) and Life or Burden stand beside their dials; the lone threat dial is a number and is named "Threat" to a screen reader. */}
+              {(label === "Threat" && icon === "threat") || captioned === true ? null : <Text className={`text-label ${role === "acting" ? "text-accent" : role === "viewing" ? "text-bone" : "text-muted"}`}>{spacedSeatMark(label)}</Text>}
+              {ring ? (
+                <View testID={`${id}-ring`}>
+                  <GameIcon name={ringMark} size={12 * s} tint={ringMark === "oneRing" ? "accent" : "bone"} />
+                </View>
+              ) : null}
+            </View>
+            {ring && ringMark === "ally" ? <Text numberOfLines={1} className="text-micro text-muted" style={{ maxWidth: 110 * s }}>{ring}</Text> : null}
+          </View>
+          )}
+          {/* The caption: the name under the ring, over its foot, where the row has no room for it beside the ring. It hangs from the row's foot as the change badge does (inside the bar), takes no room in the row, never takes a tap, and gives way to the change badge, which stands in its place. A seat's caption is its letter ("P1") in the accent while the seat is the one asked. */}
+          {captioned === true && !delta ? (
+            <View testID={`${id}-caption`} pointerEvents="none" style={{ position: "absolute", zIndex: 1, bottom: -badgeFoot(s), left: (DIAL_PAD - CAPTION_OVER) * s, width: (DIAL + 2 * CAPTION_OVER) * s, alignItems: "center" }}>
+              <View style={{ maxWidth: "100%", borderRadius: 999, paddingHorizontal: CAPTION_PAD * s, backgroundColor: withAlphaHex(t.night, 0.88) }}>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className={`text-micro ${captionDanger === true ? "text-danger" : role === "acting" ? "text-accent" : "text-bone"}`} style={{ lineHeight: CAPTION_LINE * s }}>
+                  {captionOf(label, short)}
+                </Text>
+              </View>
+            </View>
+          ) : null}
+          {/* The change badge floats over the disc's foot and takes no room, so the dial's row never changes height when it comes and goes; it ends inside the bar's foot (badgeFoot). */}
+          {delta ? (
+            <View pointerEvents="none" style={{ position: "absolute", zIndex: 1, bottom: -badgeFoot(s), left: 4 * s, width: DIAL * s, alignItems: "center" }}>
+              <Animated.View
+                key={change?.at}
+                entering={badge.in}
+                exiting={badge.out}
+                style={{ borderRadius: 999, paddingHorizontal: 6 * s, backgroundColor: withAlphaHex(delta.lowered ? t.accent : t.threat, 0.22) }}
+              >
+                <Text testID={`${id}-delta`} numberOfLines={1} className="font-display text-label text-bone">
+                  {delta.text}
+                </Text>
+              </Animated.View>
+            </View>
+          ) : null}
         </View>
-      ) : null}
+      )}
     </Pressable>
   );
 }

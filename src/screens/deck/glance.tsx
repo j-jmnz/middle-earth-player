@@ -217,6 +217,8 @@ export function DeckGlance({
   starterNote,
   notOwnedNote,
   onEditCollection,
+  later,
+  onlyUpTo,
   casualHint,
   onShare,
   onCopy,
@@ -243,6 +245,10 @@ export function DeckGlance({
   // The cards outside the player's collection, named (notOwnedNote in src/screens/collection/view.ts), and Edit collection's tap.
   notOwnedNote: string | null;
   onEditCollection: () => void;
+  // A deck of a progression's list that holds cards from later packs: the note names them, and Remove them takes them out. It stands in place of the Not owned note.
+  later: { note: string; count: number; onRemove: () => void } | null;
+  // A deck of a progression's list: "Only cards up to {step}", under its name, so the limit is known before a card is added.
+  onlyUpTo: string | null;
   // The Casual deck size setting would make the deck ready (deck/minimum.ts, casualWouldHelp): the editor points to it (casual-hint.tsx).
   casualHint: boolean;
   // Share as text and Copy text: the deck as RingsDB's text export (export-text.ts, send-text.ts).
@@ -286,6 +292,11 @@ export function DeckGlance({
           className="mt-3 w-full text-center font-display text-bone"
           style={{ minHeight: touch(s, 44), paddingVertical: 6 * s, paddingHorizontal: 0, fontSize: 26 * s, lineHeight: 32 * s, ...shadow, ...GROW_ON_WEB }}
         />
+        {onlyUpTo ? (
+          <Text testID="deck-only-up-to" className="mt-1 text-center text-label text-muted">
+            {onlyUpTo}
+          </Text>
+        ) : null}
         {threat == null ? null : (
           <Text className="mt-1 text-center text-label text-muted">
             {t.dkThreat({ threat })}
@@ -324,7 +335,14 @@ export function DeckGlance({
           </Label>
         ) : null}
         {/* A note, not a rule: the deck stays ready and keeps every card. */}
-        {notOwnedNote ? (
+        {later ? (
+          <View className="mt-2 items-start">
+            <Label testID="deck-later-note" tone="danger">
+              {later.note}
+            </Label>
+            <TextButton testID="deck-remove-later" label={t.progLaterRemove} tone="accent" small accessibilityLabel={t.progLaterRemoveLabel({ count: later.count })} onPress={later.onRemove} />
+          </View>
+        ) : notOwnedNote ? (
           <View className="mt-2 items-start">
             <Label testID="deck-not-owned" tone="muted">
               {notOwnedNote}

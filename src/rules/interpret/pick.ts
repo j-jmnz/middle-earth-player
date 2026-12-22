@@ -263,7 +263,7 @@ export function matchesPick(state: ScenarioState, id: string, plain: PickSpec, a
   const unique = printed.isUnique || flagged(state, id, "grantedUnique");
   if (spec.nonUnique && unique) return false;
   if (spec.unique && !unique) return false;
-  if (spec.hasShadow && !instance.shadowId) return false;
+  if (spec.hasShadow != null && spec.hasShadow !== (instance.shadowId != null)) return false;
   const keywordHeld = spec.keyword === "restricted" ? isRestricted(state, id, ctx) : spec.keyword == null || hasKeyword(state, id, spec.keyword, ctx.cards);
   if (!keywordHeld) return false;
   if (spec.damaged != null && instance.damage > 0 !== spec.damaged) return false;

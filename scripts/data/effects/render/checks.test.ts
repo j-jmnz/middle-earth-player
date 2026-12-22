@@ -77,4 +77,14 @@ describe("render checks", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatch(/^ {2}CHECK then: /);
   });
+
+  it("tags the readings the alep-standalone cycle close found", () => {
+    const attach = record("action", [{ verb: "AttachSelfToNamed", name: "Frodo" }]);
+    const shown = record("action", [{ verb: "AttachSelfToNamed", name: "Frodo" }, { verb: "ShowSideB" }]);
+    expect(tags("Attach to Frodo.", [attach])).toContain("attach-side-b");
+    expect(tags("Attach to Frodo.", [shown])).not.toContain("attach-side-b");
+    expect(tags("If there is no active location, place 1 progress on the quest.")).toEqual(["re-read", "active-location"]);
+    expect(tags("Each active location gets -1 Quest Points.")).toEqual(["active-location"]);
+    expect(tags("Each player chooses a hero.")).toEqual(["one-seat"]);
+  });
 });

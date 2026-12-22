@@ -120,6 +120,20 @@ lineSpec("502022:A:1", "Travel: choose a main quest and deal 1 damage to it", as
   expect(damageOf(run.state, "502004") - damageOf(t.state, "502004")).toBe(1);
 });
 
+// rr.player-elimination: a seat the game eliminated cannot answer, so the first player still in the game chooses for it.
+lineSpec("502022:A:1", "Travel: the choice of an eliminated player's effect is the first living player's", async (effects) => {
+  const t = await table(effects, 2);
+  const eaves = put(t.state, "502022", 0);
+  const gone = { ...eaves.state, firstPlayer: 1, seats: [{ ...eaves.state.seats[0]!, eliminated: true }, eaves.state.seats[1]!] as const };
+  const asked: number[] = [];
+  const run = resolveRecords(gone, t.ctx, "502022", "travel", eaves.id, (state) => {
+    if (state.window?.kind === "choose") asked.push(state.window.seat);
+    return pickOf(idOf(t.state, "502004"))(state);
+  }, true, 0);
+  expect([...new Set(asked)]).toEqual([1]);
+  expect(damageOf(run.state, "502004") - damageOf(t.state, "502004")).toBe(1);
+});
+
 lineSpec("502022:A:2", "Forced: after it leaves play from the staging area 2 damage among the main quests, the player choosing where each goes; travel does not leave play", async (effects) => {
   const t = await table(effects);
   const eaves = put(t.state, "502022", 0);

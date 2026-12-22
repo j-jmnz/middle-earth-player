@@ -194,6 +194,11 @@ export function modifyStat(
   const amount = instruction.subtract ? -read : read;
   let next = state;
   const trait = widenedTrait(state, sourceId, instruction.trait);
+  // "enemies get +1 Attack for each resource token on them" (506086:A:1): an encounter card's lasting effect holds every enemy in play, now or arriving later, and counts the tokens on each as the Attack is read (rr.lasting-effects).
+  if (instruction.eachResource && instruction.target === "enemies") {
+    const held = trait != null ? traitedEnemies(trait) : ENEMIES_CLASS;
+    return { ...next, modifiers: [...next.modifiers, { instanceId: held, sourceId, stat: instruction.stat, amount, until: instruction.until, perResource: true }] };
+  }
   for (const id of targets) {
     if (trait != null && !id.startsWith("seat:") && !isTraitedEnemies(id) && !isTraitedStaging(id) && !isTraitedLocations(id) && !hasTrait(next, id, trait, ctx)) continue;
     if (id === "table") next = { ...next, modifiers: [...next.modifiers, { instanceId: "table", sourceId, stat: instruction.stat, amount, until: instruction.until }] };

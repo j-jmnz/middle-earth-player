@@ -98,7 +98,7 @@ export const COMMANDER_RECORDS: readonly Effect[] = [
   { id: "505027:constant:1", cardCode: "505027", lines: ["505027:B:1"], timing: "constant", instructions: [hitPoints(3, 2), { verb: "ModifyStat", stat: "retreatForHaradProgress", amount: 1, ...WHILE, target: "self" }] },
   { id: "505027:constant:2", cardCode: "505027", lines: ["505027:B:1"], timing: "constant", condition: { kind: "sourceIn", zone: "victory" }, instructions: [{ verb: "ModifyStat", stat: "retreatForHaradProgress", amount: 1, until: "whileSourceInVictory", target: "self" }] },
   // 505028 Shelob's Spawn. B:1 X is 3 plus 2 Per Player. Each active location gains the Dark trait.
-  { id: "505028:constant:1", cardCode: "505028", lines: ["505028:B:1"], timing: "constant", instructions: [hitPoints(3, 2), { verb: "ModifyStat", stat: "traitDark", amount: 1, ...WHILE, holders: { type: "location", control: "any", active: true } }] },
+  { id: "505028:constant:1", cardCode: "505028", lines: ["505028:B:1"], timing: "constant", instructions: [hitPoints(3, 2), { verb: "ModifyStat", stat: "traitDark", amount: 1, ...WHILE, holders: { type: "location", control: "any", active: true, stagingArea: "any" } }] },
   // 505030 Chieftain Shellûn. B:2 While The One Ring is ready and attached to a hero, Orc enemies get -1 Attack.
   { id: "505030:constant:2", cardCode: "505030", lines: ["505030:B:2"], timing: "constant", condition: RING_READY_ON_HERO, instructions: [{ verb: "ModifyStat", stat: "attack", amount: -1, ...WHILE, holders: { type: "enemy", control: "any", trait: "Orc", staging: true } }] },
   // 505037 Demitrik Osmar. B:1 X is 6 plus 4 Per Player. B:2 Archery 1 Per Player.

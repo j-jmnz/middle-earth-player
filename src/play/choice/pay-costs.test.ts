@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { EFFECTS } from "../../effects/index.ts";
-import { tableFromLayout } from "../../../test/harness/scene-kit.ts";
+import { send } from "../../../test/harness/scene.ts";
+import { idOf, opened, tableFromLayout } from "../../../test/harness/scene-kit.ts";
 
 import { firstShares, shareLimit, tapShare, triggerRequest, type PayRequest } from "./pay.ts";
 
@@ -74,5 +75,17 @@ describe("an X cost with a top (MaxX)", () => {
     const two = tapShare(one, "b", 5, shareLimit(sheet));
     expect(two.reduce((sum, share) => sum + share.amount, 0)).toBe(2);
     expect(tapShare(two, "a", 5, shareLimit(sheet)).find((share) => share.id === "a")).toBeUndefined();
+  });
+});
+
+describe("505044:A:3 The One Ring doubles a cost the pay request asks for", () => {
+  it("01011:A:1 Glorfindel with the Ring and 1 chosen is paid 2 resources, and the request asks for 2", () => {
+    const table = tableFromLayout("the-mirror-of-galadriel", { seats: 1, phase: "Quest", heroes: [{ code: "01011", resources: 2 } as never], play: [{ code: "01016", damage: 1 }], attached: [{ code: "505044", to: "01011" }], mirror: { log: [[]] } }, { extra: ["01011", "01016"] });
+    const hero = idOf(table.state, "01011");
+    const state = { ...table.state, mirror: { ...table.state.mirror!, doubled: { [hero]: 1 } } };
+    const effect = EFFECTS.find((record) => record.id === "01011:action:1")!;
+    expect(triggerRequest(state, table.ctx, hero, effect)?.total).toBe(2);
+    const done = send(opened(table, state), { type: "Trigger", cardId: hero, effectId: "01011:action:1", payments: [{ heroId: hero, amount: 2 }] } as never, table.ctx);
+    expect(done.state.cards[hero]?.resources).toBe(0);
   });
 });

@@ -94,6 +94,8 @@ type DeckCardCellProps = {
   loss?: string | null;
   // Outside the player's collection: the strip says "Not owned" (before the loss, which the card screen still shows).
   unowned?: boolean;
+  // From a pack later than the progression has reached (a deck of a progression's list): the strip says "Later pack" in danger, in place of "Not owned".
+  later?: boolean;
   // Whether + would be refused: the title (any printing) is at its copy limit.
   full: boolean;
   // Whether the move mark would be refused: the other pile holds the title's copy limit.
@@ -112,6 +114,7 @@ function sameCell(left: DeckCardCellProps, right: DeckCardCellProps): boolean {
     (left.moveFull ?? false) === (right.moveFull ?? false) &&
     (left.loss ?? null) === (right.loss ?? null) &&
     (left.unowned ?? false) === (right.unowned ?? false) &&
+    (left.later ?? false) === (right.later ?? false) &&
     (a.fanMade ?? false) === (b.fanMade ?? false) &&
     left.lookup === right.lookup &&
     left.onPreview === right.onPreview &&
@@ -132,7 +135,7 @@ function sameCell(left: DeckCardCellProps, right: DeckCardCellProps): boolean {
  * One card of the deck in the grid: its picture, a second card peeking out behind it when the deck holds more than one copy, and the
  * − count + stepper overlapping its foot. A tap opens the card, a long press shows it large.
  */
-export const DeckCardCell = memo(function DeckCardCell({ card, width, full, lookup, onPreview, loss = null, unowned = false, moveFull = false }: DeckCardCellProps) {
+export const DeckCardCell = memo(function DeckCardCell({ card, width, full, lookup, onPreview, loss = null, unowned = false, later = false, moveFull = false }: DeckCardCellProps) {
   const router = useRouter();
   const palette = usePalette();
   const t = useTableTokens();
@@ -149,7 +152,7 @@ export const DeckCardCell = memo(function DeckCardCell({ card, width, full, look
         testID={side ? `deck-side-card-${card.code}` : `deck-card-${card.code}`}
         collapsable={false}
         accessibilityRole="button"
-        accessibilityLabel={`${w.a11yCardLine({ name: card.name, count: card.count, side })}${loss ? `, ${loss}` : ""}${unowned ? `, ${(card.fanMade ? w.coSetOff : w.coNotOwned).toLowerCase()}` : ""}${card.fanMade ? `, ${w.groupFanMade.toLowerCase()}` : ""}`}
+        accessibilityLabel={`${w.a11yCardLine({ name: card.name, count: card.count, side })}${loss ? `, ${loss}` : ""}${later ? `, ${w.progLaterPack.toLowerCase()}` : unowned ? `, ${(card.fanMade ? w.coSetOff : w.coNotOwned).toLowerCase()}` : ""}${card.fanMade ? `, ${w.groupFanMade.toLowerCase()}` : ""}`}
         {...longPressA11y(w.a11yShowCard, () => onPreview(card.code, card.name, picture), w)}
         accessibilityHint={w.a11yOpensCardHold}
         onPress={() => router.push({ pathname: "/card/[code]", params: { code: card.code } })}
@@ -159,13 +162,13 @@ export const DeckCardCell = memo(function DeckCardCell({ card, width, full, look
         {({ pressed }) => (
           <View style={{ width, height, borderRadius: cardCorner(width, height), overflow: "hidden", opacity: pressed ? 0.8 : 1, backgroundColor: palette.raised, boxShadow: dropShadowOf(t, 8, 18, 0.85) }}>
             <CardThumb code={card.code} imagesrc={card.imagesrc} width={width} height={height} />
-            {loss || unowned || card.fanMade ? (
+            {loss || unowned || later || card.fanMade ? (
               <View pointerEvents="none" className="absolute left-1 right-1 items-start" style={{ top: (marked ? MARK_HEIGHT + 8 : 4) * s, gap: 4 * s }}>
                 {card.fanMade ? <FanMadeMark testID={`deck-fan-made-${card.code}`} onArt /> : null}
-                {loss || unowned ? (
+                {loss || unowned || later ? (
                   <View className="self-stretch rounded-control px-1 py-0.5" style={{ backgroundColor: withAlphaHex(palette.night, 0.82) }}>
-                    <Text className={`text-center text-micro ${unowned ? "text-moon" : "text-muted"}`} numberOfLines={1}>
-                      {unowned ? (card.fanMade ? w.coSetOff : w.coNotOwned) : loss}
+                    <Text className={`text-center text-micro ${later ? "text-danger" : unowned ? "text-moon" : "text-muted"}`} numberOfLines={1}>
+                      {later ? w.progLaterPack : unowned ? (card.fanMade ? w.coSetOff : w.coNotOwned) : loss}
                     </Text>
                   </View>
                 ) : null}

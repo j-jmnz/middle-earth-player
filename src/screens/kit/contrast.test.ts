@@ -14,7 +14,7 @@ type Token = keyof Palette;
 const PAIRS: readonly (readonly [text: Token, ground: Token])[] = [
   ["bone", "night"], ["bone", "raised"], ["bone", "raisedTop"],
   ["muted", "night"], ["muted", "raised"], ["muted", "raisedTop"],
-  ["faint", "night"], ["faint", "raised"], ["faint", "raisedTop"],
+  ["faint", "night"], ["faint", "raised"], ["faint", "raisedTop"], ["faint", "dusk"], ["muted", "dusk"],
   ["accent", "night"], ["accent", "raised"], ["accentHigh", "night"],
   ["onAccent", "accent"], ["onAccent", "accentHigh"],
   ["danger", "night"], ["danger", "raised"], ["danger", "raisedTop"], ["danger", "pressed"],

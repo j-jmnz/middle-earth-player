@@ -139,35 +139,39 @@ function Tile({ cell, row, col, onRead, pick, testPrefix, tight }: { cell: GridC
       accessibilityState={pick && (offered || picked) ? { selected: picked } : undefined}
       onPress={() => (pick && (offered || picked) ? pick.onPick(cell.id) : onRead(cell.id))}
       onLongPress={pick ? () => onRead(cell.id) : undefined}
-      style={({ pressed }) => ({
-        ...TILE_BOX(s),
-        minHeight: touch(s, tight ? 44 : 60),
-        borderRadius: 4 * s,
-        paddingVertical: (tight ? 2 : 4) * s,
-        justifyContent: "space-between",
-        opacity: faded ? 0.55 : 1,
-        backgroundColor: pressed ? withAlphaHex(t.ink, 0.2) : withAlphaHex(t.ink, picked ? 0.22 : cell.searched ? 0.14 : 0.04),
-        borderWidth: offered || picked ? 3 : 1,
-        borderColor: offered || picked ? t.ink : t.inkLine,
-        borderStyle: cell.searched && !offered && !picked ? "dashed" : "solid",
-      })}
+      style={{ flex: 1, minWidth: touch(s, 44), minHeight: touch(s, tight ? 44 : 60), opacity: faded ? 0.55 : 1 }}
     >
-      <Text numberOfLines={2} className="text-center text-label text-ink">
-        {cell.name}
-      </Text>
-      <View className="flex-row flex-wrap items-center justify-center" style={{ gap: 3 * s, minHeight: 18 * s }}>
-        {cell.marks.map((mark) => (
-          <Mark key={`${mark.kind}${mark.text}`} mark={mark} t={t} s={s} />
-        ))}
-      </View>
-      {picked ? (
-        <Text className="absolute font-display text-label text-ink" style={{ top: 1 * s, right: 4 * s }}>
-          ✓
-        </Text>
-      ) : null}
-      {(["N", "E", "S", "W"] as const).map((side) => (
-        <Bar key={side} side={side} state={cell.edges[side]} t={t} s={s} />
-      ))}
+      {/* The surface is a view inside: NativeWind replaces a style function on a Pressable with an empty style on the phone. */}
+      {({ pressed }) => (
+        <View style={{
+            flexGrow: 1,
+            paddingHorizontal: 6 * s,
+            borderRadius: 4 * s,
+            paddingVertical: (tight ? 2 : 4) * s,
+            justifyContent: "space-between",
+            backgroundColor: pressed ? withAlphaHex(t.ink, 0.2) : withAlphaHex(t.ink, picked ? 0.22 : cell.searched ? 0.14 : 0.04),
+            borderWidth: offered || picked ? 3 : 1,
+            borderColor: offered || picked ? t.ink : t.inkLine,
+            borderStyle: cell.searched && !offered && !picked ? "dashed" : "solid",
+          }}>
+          <Text numberOfLines={2} className="text-center text-label text-ink">
+            {cell.name}
+          </Text>
+          <View className="flex-row flex-wrap items-center justify-center" style={{ gap: 3 * s, minHeight: 18 * s }}>
+            {cell.marks.map((mark) => (
+              <Mark key={`${mark.kind}${mark.text}`} mark={mark} t={t} s={s} />
+            ))}
+          </View>
+          {picked ? (
+            <Text className="absolute font-display text-label text-ink" style={{ top: 1 * s, right: 4 * s }}>
+              ✓
+            </Text>
+          ) : null}
+          {(["N", "E", "S", "W"] as const).map((side) => (
+            <Bar key={side} side={side} state={cell.edges[side]} t={t} s={s} />
+          ))}
+        </View>
+      )}
     </Pressable>
   );
 }

@@ -17,6 +17,7 @@ import { lastPicked } from "../../../interpret/player-verbs.ts";
 import { characters } from "../../../combat/combat.ts";
 import type { Focus } from "../../index.ts";
 import { queueFront } from "../../play/refs.ts";
+import type { QueueItem } from "../../../windows/frame-types.ts";
 import { mirrorActiveOf } from "./active.ts";
 
 type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
@@ -64,22 +65,29 @@ export function undoThreatTokens(state: ScenarioState, instruction: Verb<"UndoTh
   return holder && amount > 0 ? addModifier(state, holder.id, holder.id, "threat", -amount, "whileSourceInPlay") : state;
 }
 
-/** DiscardCommonTrait: the acting player discards half (rounded up) of the characters they control that share the printed Trait most of them print, deserters first (505061:A:2). A tie goes to the Trait with the most deserters, then the first in print order. */
-export function discardCommonTrait(state: ScenarioState, focus: Focus, ctx: ReduceContext): ScenarioState {
+/** DiscardCommonTrait: the acting player chooses the printed Trait most of their characters print (among tied Traits the player chooses, rr.the-word-choose), then discards half (rounded up) of the characters with it: deserters first, the player choosing which (505061:A:2). */
+export function discardCommonTrait(state: ScenarioState, instruction: Verb<"DiscardCommonTrait">, focus: Focus, ctx: ReduceContext): ScenarioState {
   const mine = characters(state, focus.seat, ctx.cards).filter((id) => state.cards[id]);
-  const count = new Map<string, string[]>();
-  for (const id of mine) for (const trait of printedOf(ctx.cards, state.cards[id]?.code ?? "").traits ?? []) count.set(trait, [...(count.get(trait) ?? []), id]);
-  const deserters = (ids: string[]) => ids.filter((id) => flagged(state, id, "blanksTraits")).length;
-  const best = [...count.entries()].sort((left, right) => right[1].length - left[1].length || deserters(right[1]) - deserters(left[1]))[0];
-  if (!best) return state;
-  const sharing = [...best[1]].sort((left, right) => Number(flagged(state, right, "blanksTraits")) - Number(flagged(state, left, "blanksTraits")));
-  let next = state;
-  for (const id of sharing.slice(0, Math.ceil(sharing.length / 2))) {
-    const card = next.cards[id];
-    const owner = card?.owner ?? card?.controller;
-    if (card && owner != null) next = moveCard(next, id, { zone: "discard", seat: owner });
+  const withTrait = (trait: string): string[] => mine.filter((id) => printedOf(ctx.cards, state.cards[id]?.code ?? "").traits?.includes(trait));
+  if (instruction.trait == null) {
+    const count = new Map<string, number>();
+    for (const id of mine) for (const trait of printedOf(ctx.cards, state.cards[id]?.code ?? "").traits ?? []) count.set(trait, (count.get(trait) ?? 0) + 1);
+    const most = Math.max(0, ...count.values());
+    const tied = [...count.entries()].filter(([, number]) => number === most).map(([trait]) => trait);
+    if (most === 0) return state;
+    if (tied.length === 1) return discardCommonTrait(state, { ...instruction, trait: tied[0] }, focus, ctx);
+    const choose: Instruction = { verb: "Choose", who: "actor", options: tied.map((trait) => ({ id: trait, instructions: [{ verb: "DiscardCommonTrait" as const, trait }] })) };
+    return queueFront(state, [{ instruction: choose, seat: focus.seat, chosen: null }]);
   }
-  return next;
+  // One pick and one discard for each character owed: the first ones among the deserters while any remain, then among the rest.
+  const sharing = withTrait(instruction.trait);
+  const owed = Math.ceil(sharing.length / 2);
+  const deserters = sharing.filter((id) => flagged(state, id, "blanksTraits")).length;
+  const items = Array.from({ length: owed }, (_, slot): QueueItem[] => [
+    { instruction: { verb: "Pick", pick: { type: "character", control: "you", printedTrait: instruction.trait, ...(slot < deserters ? { deserter: true as const } : {}) } }, seat: focus.seat, chosen: null },
+    { instruction: { verb: "Discard", target: { kind: "picked" } }, seat: focus.seat, chosen: null },
+  ]).flat();
+  return items.length > 0 ? queueFront(state, items) : state;
 }
 
 /** MarkSubject: the card the event is about holds the `fellBackUsed` mark until the end of the phase, out of play or not (505054:A:2). */

@@ -92,89 +92,86 @@ export function PhaseRail({
       aria-expanded={open}
       disabled={!onPress}
       onPress={onPress}
-      style={({ pressed }) => ({
-        minWidth: 0,
-        flex: 1,
-        alignItems: "center",
-        justifyContent: "center",
-        minHeight: touch(s, 44),
-        borderRadius: CONTROL_RADIUS,
-        backgroundColor: pressed || open ? withAlphaHex(t.bone, 0.08) : "transparent",
-      })}
+      style={{ minWidth: 0, flex: 1, minHeight: touch(s, 44), borderRadius: CONTROL_RADIUS }}
     >
-      {/* What is on the table when it opens appears; it does not slide or fade in. */}
-      <LayoutAnimationConfig skipEntering>
-        {/* The phase stands on the rail's middle (user request, 2026-10-29): the neighbor phases sit in equal slots at its sides, and the
-            S keeps its room on both sides of it. */}
-        <View style={{ alignSelf: "stretch", flexDirection: "row", alignItems: "center", justifyContent: "center" }}>
-          {wide && rail.phase ? (
-            <View style={{ flex: 1, alignItems: "flex-end" }}>
-              <Neighbor side="previous" name={groupWord(w.phaseName, rail.previousPhase)} s={s} />
-            </View>
-          ) : null}
-          {head ? (
-            // iOS tracks after the last letter too; Android splits the tracking round each letter.
-            <View style={{ paddingLeft: (STOP_MARK + (Platform.OS === "ios" ? (plain ? 0.5 : 4) : 0)) * s, paddingRight: STOP_MARK * s }}>
-              <Animated.View pointerEvents="none" style={[{ position: "absolute", left: -8 * s, right: -8 * s, top: 2 * s, bottom: 2 * s, borderRadius: CONTROL_RADIUS, backgroundImage: `radial-gradient(50% 50% at 50% 50%, ${withAlphaHex(t.glow, 0.22)}, ${withAlphaHex(t.glow, 0)})` }, glow]} />
-              <Text
-                testID={rail.phase ? "rail-phase" : "rail-current"}
-                numberOfLines={1}
-                // Kept: the rail's width is a fixed slot (RAIL_FLOOR counts it from this size), so the phone's larger text shrinks to it rather than widening the bar.
-                adjustsFontSizeToFit
-                minimumFontScale={0.85}
-                className="font-display"
-                style={{
-                  // 17 pt tracked 4 (0.5 under the Plain title face, whose letters are not capitals): top-bar-layout.ts counts the rail's floor from this size and Marcellus SC's letters.
-                  fontSize: 17 * s,
-                  lineHeight: 21 * s,
-                  letterSpacing: (plain ? 0.5 : 4) * s,
-                  color: t.bone,
-                  ...(t.depth === "light" ? {} : { textShadowColor: withAlphaHex(t.glow, 0.8), textShadowRadius: 10 * s, textShadowOffset: { width: 0, height: 0 } }),
-                }}
-              >
-                {rail.phase ? groupWord(w.phaseName, head) : head}
-              </Text>
-              {/* The S stands after the phase, in the room the floor keeps. */}
-              {stopAhead ? (
-                <Text testID="rail-stop-ahead" accessibilityLabel={w.a11yPauseAhead} className="font-display text-label text-accent" style={{ position: "absolute", right: 0, width: (STOP_MARK - 4) * s, lineHeight: 21 * s }}>
-                  S
-                </Text>
+      {/* The surface is a view inside: NativeWind replaces a style function on a Pressable with an empty style on the phone. */}
+      {({ pressed }) => (
+        <View style={{ flexGrow: 1, alignItems: "center", justifyContent: "center", borderRadius: CONTROL_RADIUS, backgroundColor: pressed || open ? withAlphaHex(t.bone, 0.08) : "transparent" }}>
+          {/* What is on the table when it opens appears; it does not slide or fade in. */}
+          <LayoutAnimationConfig skipEntering>
+            {/* The phase stands on the rail's middle (user request, 2026-10-29): the neighbor phases sit in equal slots at its sides, and the
+                S keeps its room on both sides of it. */}
+            <View style={{ alignSelf: "stretch", flexDirection: "row", alignItems: "center", justifyContent: "center" }}>
+              {wide && rail.phase ? (
+                <View style={{ flex: 1, alignItems: "flex-end" }}>
+                  <Neighbor side="previous" name={groupWord(w.phaseName, rail.previousPhase)} s={s} />
+                </View>
+              ) : null}
+              {head ? (
+                // iOS tracks after the last letter too; Android splits the tracking round each letter.
+                <View style={{ paddingLeft: (STOP_MARK + (Platform.OS === "ios" ? (plain ? 0.5 : 4) : 0)) * s, paddingRight: STOP_MARK * s }}>
+                  <Animated.View pointerEvents="none" style={[{ position: "absolute", left: -8 * s, right: -8 * s, top: 2 * s, bottom: 2 * s, borderRadius: CONTROL_RADIUS, backgroundImage: `radial-gradient(50% 50% at 50% 50%, ${withAlphaHex(t.glow, 0.22)}, ${withAlphaHex(t.glow, 0)})` }, glow]} />
+                  <Text
+                    testID={rail.phase ? "rail-phase" : "rail-current"}
+                    numberOfLines={1}
+                    // Kept: the rail's width is a fixed slot (RAIL_FLOOR counts it from this size), so the phone's larger text shrinks to it rather than widening the bar.
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.85}
+                    className="font-display"
+                    style={{
+                      // 17 pt tracked 4 (0.5 under the Plain title face, whose letters are not capitals): top-bar-layout.ts counts the rail's floor from this size and Marcellus SC's letters.
+                      fontSize: 17 * s,
+                      lineHeight: 21 * s,
+                      letterSpacing: (plain ? 0.5 : 4) * s,
+                      color: t.bone,
+                      ...(t.depth === "light" ? {} : { textShadowColor: withAlphaHex(t.glow, 0.8), textShadowRadius: 10 * s, textShadowOffset: { width: 0, height: 0 } }),
+                    }}
+                  >
+                    {rail.phase ? groupWord(w.phaseName, head) : head}
+                  </Text>
+                  {/* The S stands after the phase, in the room the floor keeps. */}
+                  {stopAhead ? (
+                    <Text testID="rail-stop-ahead" accessibilityLabel={w.a11yPauseAhead} className="font-display text-label text-accent" style={{ position: "absolute", right: 0, width: (STOP_MARK - 4) * s, lineHeight: 21 * s }}>
+                      S
+                    </Text>
+                  ) : null}
+                </View>
+              ) : null}
+              {wide && rail.phase ? (
+                <View style={{ flex: 1, alignItems: "flex-start" }}>
+                  <Neighbor side="next" name={groupWord(w.phaseName, rail.nextPhase)} s={s} />
+                </View>
               ) : null}
             </View>
-          ) : null}
-          {wide && rail.phase ? (
-            <View style={{ flex: 1, alignItems: "flex-start" }}>
-              <Neighbor side="next" name={groupWord(w.phaseName, rail.nextPhase)} s={s} />
+            {/* The round's seven phases: past, current, to come. Each line centers itself: the rail's own centering did not reach these on
+                Android (user screenshot, 2026-10-29: the ticks and the round stood at the rail's left under a centered phase). */}
+            <View testID="rail-ticks" importantForAccessibility="no-hide-descendants" style={{ alignSelf: "center", flexDirection: "row", gap: TICK_GAP * s, marginTop: 3 * s }}>
+              {ROUND_PHASES.map((phase, index) => {
+                const past = at >= 0 ? index < at : rail.phase === "End";
+                const current = index === at;
+                // An additional instance of a phase (11213:A:2) draws the lit tick twice.
+                const twice = current && rail.additional;
+                return (
+                  <View key={phase} testID={twice ? "rail-additional" : undefined} style={{ flexDirection: "row", gap: TICK_GAP * s }}>
+                    {(twice ? [0, 1] : [0]).map((copy) => (
+                      <View
+                        key={copy}
+                        style={{
+                          width: TICK * s,
+                          height: 3 * s,
+                          borderRadius: 1.5 * s,
+                          backgroundColor: current ? t.accentHigh : past ? t.accentLine : withAlphaHex(t.bone, 0.12),
+                          ...(current ? { boxShadow: `0 0 8px ${withAlphaHex(t.glow, 0.8)}` } : {}),
+                        }}
+                      />
+                    ))}
+                  </View>
+                );
+              })}
             </View>
-          ) : null}
+          </LayoutAnimationConfig>
         </View>
-        {/* The round's seven phases: past, current, to come. Each line centers itself: the rail's own centering did not reach these on
-            Android (user screenshot, 2026-10-29: the ticks and the round stood at the rail's left under a centered phase). */}
-        <View testID="rail-ticks" importantForAccessibility="no-hide-descendants" style={{ alignSelf: "center", flexDirection: "row", gap: TICK_GAP * s, marginTop: 3 * s }}>
-          {ROUND_PHASES.map((phase, index) => {
-            const past = at >= 0 ? index < at : rail.phase === "End";
-            const current = index === at;
-            // An additional instance of a phase (11213:A:2) draws the lit tick twice.
-            const twice = current && rail.additional;
-            return (
-              <View key={phase} testID={twice ? "rail-additional" : undefined} style={{ flexDirection: "row", gap: TICK_GAP * s }}>
-                {(twice ? [0, 1] : [0]).map((copy) => (
-                  <View
-                    key={copy}
-                    style={{
-                      width: TICK * s,
-                      height: 3 * s,
-                      borderRadius: 1.5 * s,
-                      backgroundColor: current ? t.accentHigh : past ? t.accentLine : withAlphaHex(t.bone, 0.12),
-                      ...(current ? { boxShadow: `0 0 8px ${withAlphaHex(t.glow, 0.8)}` } : {}),
-                    }}
-                  />
-                ))}
-              </View>
-            );
-          })}
-        </View>
-      </LayoutAnimationConfig>
+      )}
     </Pressable>
   );
 }

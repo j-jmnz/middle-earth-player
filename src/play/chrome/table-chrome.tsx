@@ -223,39 +223,44 @@ export function HeadingDial({ step, compact = false, onPress }: { step: HeadingS
       accessibilityRole={onPress ? "button" : undefined}
       accessibilityLabel={words}
       accessibilityHint={onPress ? HEADING_HINT : undefined}
-      style={({ pressed }) => ({ minHeight: touch(s, 44), flexDirection: "row", alignItems: "center", gap: 6 * s, paddingHorizontal: 4 * s, borderRadius: 999, backgroundColor: pressed ? withAlphaHex(t.bone, 0.12) : "transparent", ...ring.style })}
+      style={{ minHeight: touch(s, 44), borderRadius: 999, ...ring.style }}
     >
-      <Animated.View style={pop}>
-        <View testID="heading" style={{ width: DIAL * s, height: DIAL * s, borderRadius: (DIAL / 2) * s }}>
-          <ArcRing size={DIAL * s} stroke={4 * s} parts={headingArcs(step, color)} track={withAlphaHex(t.bone, 0.16)}>
-            <View className="items-center justify-center" style={{ width: (DIAL - 8) * s, height: (DIAL - 8) * s, borderRadius: ((DIAL - 8) / 2) * s, backgroundColor: look.filled ? t.threat : t.night }}>
-              <GameIcon name={look.icon} size={22 * s} tint={look.filled ? "onThreat" : look.tone} />
+      {/* The surface is a view inside: NativeWind replaces a style function on a Pressable with an empty style on the phone. */}
+      {({ pressed }) => (
+        <View style={{ flexGrow: 1, flexDirection: "row", alignItems: "center", gap: 6 * s, paddingHorizontal: 4 * s, borderRadius: 999, backgroundColor: pressed ? withAlphaHex(t.bone, 0.12) : "transparent" }}>
+          <Animated.View style={pop}>
+            <View testID="heading" style={{ width: DIAL * s, height: DIAL * s, borderRadius: (DIAL / 2) * s }}>
+              <ArcRing size={DIAL * s} stroke={4 * s} parts={headingArcs(step, color)} track={withAlphaHex(t.bone, 0.16)}>
+                <View className="items-center justify-center" style={{ width: (DIAL - 8) * s, height: (DIAL - 8) * s, borderRadius: ((DIAL - 8) / 2) * s, backgroundColor: look.filled ? t.threat : t.night }}>
+                  <GameIcon name={look.icon} size={22 * s} tint={look.filled ? "onThreat" : look.tone} />
+                </View>
+              </ArcRing>
             </View>
-          </ArcRing>
-        </View>
-        {/* The step's word, clear text a flow reads (as rail-current is); the icon and the arcs are what the player sees. */}
-        <Text testID="heading-value" numberOfLines={1} pointerEvents="none" className="text-micro" style={{ position: "absolute", color: "transparent", lineHeight: 14 * s }}>
-          {look.word}
-        </Text>
-      </Animated.View>
-      {compact ? (
-        // The badge lies over the disc's foot, centred, and reaches into the gap either side (HEADING_BADGE_OVER); it takes no touch.
-        delta ? (
-          <View pointerEvents="none" style={{ position: "absolute", zIndex: 1, bottom: -badgeFoot(s), left: (4 - HEADING_BADGE_OVER) * s, width: (DIAL + 2 * HEADING_BADGE_OVER) * s, alignItems: "center" }}>
-            {badgeOf}
-          </View>
-        ) : null
-      ) : (
-        <View style={{ minWidth: HEADING_LABEL_W * s }}>
-          <Text className="text-label text-muted">{look.label}</Text>
+            {/* The step's word, clear text a flow reads (as rail-current is); the icon and the arcs are what the player sees. */}
+            <Text testID="heading-value" numberOfLines={1} pointerEvents="none" className="text-micro" style={{ position: "absolute", color: "transparent", lineHeight: 14 * s }}>
+              {look.word}
+            </Text>
+          </Animated.View>
+          {compact ? (
+            // The badge lies over the disc's foot, centred, and reaches into the gap either side (HEADING_BADGE_OVER); it takes no touch.
+            delta ? (
+              <View pointerEvents="none" style={{ position: "absolute", zIndex: 1, bottom: -badgeFoot(s), left: (4 - HEADING_BADGE_OVER) * s, width: (DIAL + 2 * HEADING_BADGE_OVER) * s, alignItems: "center" }}>
+                {badgeOf}
+              </View>
+            ) : null
+          ) : (
+            <View style={{ minWidth: HEADING_LABEL_W * s }}>
+              <Text className="text-label text-muted">{look.label}</Text>
+            </View>
+          )}
+          {/* Under the label, over what lies below, ending inside the bar's foot (badgeFoot); it takes no room, so the dial's row keeps its height. */}
+          {!compact && delta ? (
+            <View pointerEvents="none" style={{ position: "absolute", zIndex: 1, bottom: -badgeFoot(s), left: (4 + DIAL + 6) * s }}>
+              {badgeOf}
+            </View>
+          ) : null}
         </View>
       )}
-      {/* Under the label, over what lies below, ending inside the bar's foot (badgeFoot); it takes no room, so the dial's row keeps its height. */}
-      {!compact && delta ? (
-        <View pointerEvents="none" style={{ position: "absolute", zIndex: 1, bottom: -badgeFoot(s), left: (4 + DIAL + 6) * s }}>
-          {badgeOf}
-        </View>
-      ) : null}
     </Pressable>
   );
 }

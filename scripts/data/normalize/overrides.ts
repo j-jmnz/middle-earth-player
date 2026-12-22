@@ -125,6 +125,10 @@ const overridesSchema = z.object({
       }),
     )
     .default([]),
+  // A pack's release date the progression path uses in place of RingsDB's `available` (data/progression.json), where RingsDB's is wrong.
+  progressionDates: z
+    .array(z.object({ pack: z.string().min(1), available: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), reason: z.string().min(1), source: z.string().min(1) }))
+    .default([]),
 });
 export type Overrides = z.infer<typeof overridesSchema>;
 export function parseOverrides(raw: unknown): Overrides {

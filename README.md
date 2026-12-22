@@ -44,7 +44,7 @@
 
 <table>
   <tr>
-    <td width="33%" valign="top"><img src=".github/readme/feature-campaigns.svg" width="40" height="40" alt=""><br><strong>Full campaigns</strong><br>Every scenario is set up and dealt for you. The campaign log carries boons, burdens and fallen heroes forward. Any scenario also plays on its own.</td>
+    <td width="33%" valign="top"><img src=".github/readme/feature-campaigns.svg" width="40" height="40" alt=""><br><strong>Full campaigns</strong><br>Every scenario is set up and dealt for you. The campaign log carries boons, burdens and fallen heroes forward. Any scenario also plays on its own. Progression mode plays every quest in the order of its release, with the cards of its time.</td>
     <td width="33%" valign="top"><img src=".github/readme/feature-rules.svg" width="40" height="40" alt=""><br><strong>The app runs the rules</strong><br>It applies every card effect and works out every number. You pick a legal move. Undo takes it back.</td>
     <td width="33%" valign="top"><img src=".github/readme/feature-difficulty.svg" width="40" height="40" alt=""><br><strong>Easy, Normal or Nightmare</strong><br>Nightmare where a scenario has it. Play one hand, or two on the same device.</td>
   </tr>
@@ -147,6 +147,7 @@ Every official saga, campaign and cycle is playable, on Easy and Normal, and on 
 | [Install](guide/install.md) | Every platform, step by step, and what to do if something goes wrong |
 | [Check a download](guide/install.md#check-a-download-optional) | The SHA-256 of every file and the Android signing certificate |
 | [FAQ](guide/questions.md) | Hidden gestures, settings that are off by default, and where to find things |
+| [Progression](guide/progression.md) | What the mode is, how to start one and how a win counts |
 | [Accessibility](ACCESSIBILITY.md) | Screen readers, text size, contrast and motion: what works and what doesn't yet |
 | [Roadmap](guide/roadmap.md) | The fan-made scenarios that are playable, and those still to come |
 | [Attribution](guide/attribution.md) | Where every card, rule and picture comes from |

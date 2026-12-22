@@ -48,3 +48,30 @@ describe("named collections", () => {
     expect(cleanName("x".repeat(60))).toHaveLength(40);
   });
 });
+
+describe("a computed collection", () => {
+  const computed = [{ id: "progression:p1", name: "Progression", notOwned: ["P2"], fanMadeOn: [] }];
+
+  it("is answered by its id, and the same object each time", () => {
+    const state = { ...parseCollections(null), computed };
+    expect(collectionOf(state, "progression:p1")).toBe(computed[0]);
+    expect(collectionOf(state, "progression:p1")).toBe(collectionOf(state, "progression:p1"));
+  });
+
+  it("is no saved collection: it is not listed, and the saved row never holds it", () => {
+    const state = { ...parseCollections(null), computed };
+    expect(state.collections.map((item) => item.id)).toEqual(["main"]);
+    expect(JSON.stringify(collectionsRow(state))).not.toContain("progression");
+  });
+
+  it("stays while a collection is added or removed", () => {
+    const state = { ...parseCollections(null), computed };
+    const added = addCollection(state, "c2", "Second", []);
+    expect(added.computed).toBe(computed);
+    expect(removeCollection(added, "c2").computed).toBe(computed);
+  });
+
+  it("reads as the active collection when no computed collection has the id (the progression is gone)", () => {
+    expect(collectionOf(parseCollections(null), "progression:gone").id).toBe("main");
+  });
+});

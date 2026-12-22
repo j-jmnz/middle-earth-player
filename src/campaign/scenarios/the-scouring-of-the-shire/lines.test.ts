@@ -111,7 +111,8 @@ describe("500022:A:2 Watch the East Road", () => {
     const one = staging("1");
     const two = staging("2");
     expect(one.progress).toBe(1);
-    expect(two.progress).toBe(2);
+    // Two progress fill the one-player quest (2 quest points): it is defeated and flips, so no progress lies on it any more.
+    expect(two.progress).toBe(0);
     expect(two.revealed - one.revealed).toBe(1);
   });
 });

@@ -14,6 +14,7 @@ import {
   getDeckDraft,
   markDraftSaved,
   moveDraftCard,
+  removeDraftCodes,
   removeDraftHero,
   restoreDraft,
   setDeckName,
@@ -297,5 +298,16 @@ describe("moving a copy between the deck and its side deck", () => {
     restoreDraft(result.before);
     expect(deckOf()).toEqual([{ code: gandalf.code, count: 2 }]);
     expect(sideOf()).toEqual([{ code: "x", count: 1 }]);
+  });
+});
+
+describe("removing the cards of later packs", () => {
+  it("takes every copy of the given cards out of the heroes, the deck and the side deck in one change, which Undo puts back", () => {
+    editSavedDeck({ id: "deck-a", name: "Mixed", heroes: ["141002", "keep-hero"], cards: [{ code: "01073", count: 3 }, { code: "keep", count: 2 }], side: [{ code: "01073", count: 1 }] });
+    const change = removeDraftCodes(new Set(["141002", "01073"]), "Removed");
+    expect(change).toMatchObject({ ok: true, text: "Removed" });
+    expect(getDeckDraft()).toMatchObject({ heroes: ["keep-hero"], cards: [{ code: "keep", count: 2 }], side: [] });
+    if (change.ok) restoreDraft(change.before);
+    expect(getDeckDraft()).toMatchObject({ heroes: ["141002", "keep-hero"], cards: [{ code: "01073", count: 3 }, { code: "keep", count: 2 }], side: [{ code: "01073", count: 1 }] });
   });
 });

@@ -5,9 +5,12 @@ import { z } from "zod";
 
 import { parseCollection, parseFanMadeOn } from "../../catalog/collection";
 
-export type SavedCollection = { id: string; name: string; notOwned: readonly string[]; fanMadeOn: readonly string[] };
+// `through`: on a progression's computed collection, the name of the step whose pool it is ("Only cards up to ..."); never saved.
+export type SavedCollection = { id: string; name: string; notOwned: readonly string[]; fanMadeOn: readonly string[]; through?: string };
 
-export type Collections = { active: string; collections: readonly SavedCollection[] };
+// `computed`: the collections a progression computes (src/campaign/progression/pool.ts, progressionCollection). They are never saved, never listed among `collections`
+// and never active; `collectionOf` answers their ids, so a deck list that names one reads its packs like any other.
+export type Collections = { active: string; collections: readonly SavedCollection[]; computed?: readonly SavedCollection[] };
 
 /** The collection a row from before named collections becomes: every switch the player had, under one name. */
 export const FIRST_COLLECTION_ID = "main";
@@ -49,9 +52,9 @@ export function parseCollections(value: unknown): Collections {
   return { active: FIRST_COLLECTION_ID, collections: [{ id: FIRST_COLLECTION_ID, name: FIRST_COLLECTION_NAME, notOwned: parseCollection(value), fanMadeOn: parseFanMadeOn(value) }] };
 }
 
-/** The collection with this id, or the active one when the id is null or names none (a deck list whose collection was deleted). */
+/** The collection with this id (a saved one, or a progression's computed one), or the active one when the id is null or names none (a deck list whose collection was deleted, or whose progression is gone). */
 export function collectionOf(state: Collections, id: string | null): SavedCollection {
-  const found = id == null ? undefined : state.collections.find((item) => item.id === id);
+  const found = id == null ? undefined : (state.collections.find((item) => item.id === id) ?? state.computed?.find((item) => item.id === id));
   // parseCollections never returns an empty list, and removeCollection never empties one.
   return found ?? state.collections.find((item) => item.id === state.active) ?? (state.collections[0] as SavedCollection);
 }
@@ -73,7 +76,7 @@ export function changeActive(state: Collections, change: (item: SavedCollection)
 
 /** A new collection, made active: `notOwned` is its first switches (none off for everything owned, every pack for nothing owned). */
 export function addCollection(state: Collections, id: string, name: string, notOwned: readonly string[]): Collections {
-  return { active: id, collections: [...state.collections, { id, name, notOwned: sorted(notOwned), fanMadeOn: [] }] };
+  return { ...state, active: id, collections: [...state.collections, { id, name, notOwned: sorted(notOwned), fanMadeOn: [] }] };
 }
 
 export function renameCollection(state: Collections, id: string, name: string): Collections {
@@ -85,7 +88,7 @@ export function removeCollection(state: Collections, id: string): Collections {
   const collections = state.collections.filter((item) => item.id !== id);
   const first = collections[0];
   if (!first) return state;
-  return { active: state.active === id ? first.id : state.active, collections };
+  return { ...state, active: state.active === id ? first.id : state.active, collections };
 }
 
 export function chooseCollection(state: Collections, id: string): Collections {

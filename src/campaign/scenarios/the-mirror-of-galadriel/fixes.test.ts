@@ -357,3 +357,20 @@ describe("505053:A:2 Clouds Over Pelennor", () => {
     expect(mirrorGroupChooser(plain, 1)).toBe(1);
   });
 });
+
+describe("the active filter of a pick that reads any player's cards", () => {
+  const table = made({ seats: 2, active: "505052", mirror: { log: [[], []], second: "505051" } });
+  const first = idOf(table.state, "505052");
+  const second = idOf(table.state, "505051");
+
+  it("301002:A:2 Widfast and 22024:B The Burglar's Turn reach only the asking player's active location", () => {
+    const pick = { type: "location", control: "any", active: true } as const;
+    expect(pickCandidates(table.state, pick, 0, [], null, table.ctx)).toEqual([first]);
+    expect(pickCandidates(table.state, pick, 1, [], null, table.ctx)).toEqual([second]);
+  });
+
+  it("505028:B:1 Shelob's Spawn reaches every player's active location with stagingArea any", () => {
+    const pick = { type: "location", control: "any", active: true, stagingArea: "any" } as const;
+    expect([...pickCandidates(table.state, pick, 0, [], null, table.ctx)].sort()).toEqual([first, second].sort());
+  });
+});
