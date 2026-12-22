@@ -13,7 +13,7 @@ import { drawMany, type ReduceContext } from "./interpret.ts";
 import { destroyCard, playerCardEffectCanChoose } from "../core/keywords.ts";
 import { activeOf, stagingOf } from "../families/breaking/areas.ts";
 import { cancelAttack } from "../families/defense/defenders.ts";
-import { isSideQuestType, printedOf } from "../core/printed.ts";
+import { isSideQuestType, printedOf, hasType } from "../core/printed.ts";
 import { questPointsOf } from "../quest/quest.ts";
 import { notePlaced, progressRoom, reducedProgress } from "../families/south/locations.ts";
 import { announceExplored } from "../quest/stage-reveal.ts";
@@ -104,7 +104,7 @@ export function targetCandidates(state: ScenarioState, instruction: TargetVerb, 
       const open = [...(active ? [active] : []), ...stagingOf(state, seat)];
       return open.filter((id) => {
         const printed = printedOf(ctx.cards, state.cards[id]?.code ?? "");
-        return printed.type === "location" && !printed.isUnique;
+        return hasType(printed, "location") && !printed.isUnique;
       });
     }
     default:

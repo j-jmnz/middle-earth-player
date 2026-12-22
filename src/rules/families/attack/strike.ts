@@ -7,7 +7,7 @@ import type { Condition } from "../../../catalog/boundary.ts";
 import { effectCause, ruleCause, type Cause } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { drawMany, type ReduceContext } from "../../interpret/interpret.ts";
-import { modifiedStat, placeDamage, placedAmount } from "../../core/keywords.ts";
+import { placeDamage, placedAmount } from "../../core/keywords.ts";
 import { effectsOf, subjectMatches } from "../../windows/listen.ts";
 import { printedOf } from "../../core/printed.ts";
 import { queueEvent } from "../../windows/queue.ts";
@@ -15,6 +15,7 @@ import type { CardInstance, PendingStrike, ScenarioState } from "../../core/stat
 import { flagged, inPlay } from "../../core/state.ts";
 import { heard } from "./events.ts";
 import { playerSource } from "../quest/threat.ts";
+import { hitPointsLeft } from "../../core/modified-stat.ts";
 
 type Attacking = Extract<Condition, { kind: "attacking" }>;
 
@@ -79,7 +80,7 @@ export function struck(
   let next = damaged;
   const strike = before.pendingStrike?.enemyId === enemyId ? before.pendingStrike : undefined;
   if (destroyed && strike?.excessTo && next.cards[strike.excessTo]) {
-    const remaining = Math.max(0, modifiedStat(before, was, "hitPoints", ctx.cards) - was.damage);
+    const remaining = hitPointsLeft(before, was, ctx.cards);
     const excess = placedAmount(before, enemyId, printedOf(ctx.cards, was.code), raw) - remaining;
     if (excess > 0) next = placeDamage(next, strike.excessTo, excess, ctx.cards, steps, "combat", ruleCause("rr.step-6-8-3"));
   }

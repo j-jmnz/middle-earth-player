@@ -13,7 +13,7 @@ import { encounterRaised } from "../families/quest/threat.ts";
 import { raiseThreat } from "../core/keywords.ts";
 import { queueEvent } from "./queue.ts";
 import { offerResponses, responseStep } from "./responses.ts";
-import { printedOf } from "../core/printed.ts";
+import { printedOf, hasType } from "../core/printed.ts";
 import { flagged, heldAmount, inPlay, livingSeats, updateCard, withMode, type Frame, type ScenarioState } from "../core/state.ts";
 import { eventStep, fireForced } from "./triggers.ts";
 import { patchTop, popFrame, pushFrame, topFrame } from "./windows.ts";
@@ -174,7 +174,7 @@ function revealStep(state: ScenarioState, frame: Frame, ctx: ReduceContext, step
       if (!engages && !offersRiddle(next, id, seat, ctx)) next = queueEvent(next, { trigger: "addedToStaging", seat, cardId: id });
       next = patchTop(next, { step: 1 });
       // A Forced effect on the reveal of a location (148004:B:1) resolves before the Responses to the reveal are offered; one that cancels the reveal leaves none to offer.
-      if (printed.type === "location" && listens(next, ctx, "locationRevealed")) {
+      if (hasType(printed, "location") && listens(next, ctx, "locationRevealed")) {
         const forced = fireForced(next, { trigger: "locationRevealed", seat, cardId: id }, ctx, steps);
         if (forced !== next) return forced;
       }

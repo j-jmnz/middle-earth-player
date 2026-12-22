@@ -1,7 +1,7 @@
 // Rules: rr.in-play-and-out-of-play, rr.removed-from-game (data/rules/entries.json). The encounter cards an effect can find or shuffle: the out-of-play copies of a card and the matches in the encounter deck and discard pile.
 import { BURN_CODE } from "../families/aflame/values.ts";
 import { isSafeLocation } from "../families/angmar/safe.ts";
-import { printedOf } from "../core/printed.ts";
+import { hasType, printedOf } from "../core/printed.ts";
 import type { ScenarioState } from "../core/state.ts";
 import type { ReduceContext } from "./interpret.ts";
 import { traitWords } from "../families/alliance/widen.ts";
@@ -55,10 +55,10 @@ export function searchable(
       if (selector.title != null && printed.name !== selector.title) continue;
       if (selector.trait != null && !traitWords(selector.trait).some((word) => printed.traits.includes(word))) continue;
       if (selector.traits != null && !selector.traits.some((trait) => traitWords(trait).some((word) => printed.traits.includes(word)))) continue;
-      if ((selector.type != null && printed.type !== selector.type) || (selector.nonUnique === true && printed.isUnique) || (selector.unique === true && !printed.isUnique)) continue;
+      if ((selector.type != null && !hasType(printed, selector.type)) || (selector.nonUnique === true && printed.isUnique) || (selector.unique === true && !printed.isUnique)) continue;
       if (selector.safe === true && !isSafeLocation(state, id, ctx)) continue;
       if (costLimit != null && (printed.cost ?? Infinity) > costLimit) continue;
-      if (selector.types != null && !selector.types.includes(printed.type)) continue;
+      if (selector.types != null && !selector.types.some((type) => hasType(printed, type))) continue;
       found.push(id);
     }
   }

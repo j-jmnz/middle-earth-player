@@ -41,6 +41,7 @@ import { discardShadowOf } from "../combat/shadow.ts";
 import { stageFrameOfBothSides, startsSideB } from "../families/quest/order.ts";
 import { shieldedSeat } from "../families/player-objectives/immunity.ts";
 import { towerAsk } from "../families/player-objectives/shield.ts";
+import { engagesInPlace } from "../core/engaged.ts";
 
 export type EffectSpec = {
   frame: FrameName;
@@ -395,7 +396,7 @@ export function immediateAttack(state: ScenarioState, sourceId: string | null, s
   // An enemy that attacked from the staging area (the Balrog, the Watcher in the Water, Uruk from Mordor, a Storm of Howls attacker) makes the
   // additional attack its shadow grants against the same player, dealt a shadow card of its own ("Attacking enemy makes an additional attack
   // after this one", data/printed/fellowship-of-the-ring.json 142047:A:2, 141072:A:2).
-  if (sourceId && enemy?.zone === "staging") {
+  if (sourceId && engagesInPlace(state, sourceId)) {
     if (attackBarred(state, sourceId, seat) || state.seats[seat]?.eliminated) return state;
     const stagedBegun = beginEnemyAttack(shadow ? dealForAttack(state, sourceId, steps, ctx) : keep ? state : discardShadowOf(state, sourceId), seat, sourceId, ctx, steps, { fromStaging: true });
     return stagedBegun.pendingAttack ? { ...stagedBegun, pendingAttack: { ...stagedBegun.pendingAttack, immediate: true } } : stagedBegun;

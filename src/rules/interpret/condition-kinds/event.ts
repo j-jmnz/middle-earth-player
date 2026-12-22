@@ -1,6 +1,6 @@
 // Conditions that read what the running effect or the answered event carries (the scope's `x`, `dealt`, `excess`, `returned`, flags) and the stack.
 import { discardedCost } from "../../families/uncharted/cards.ts";
-import { modifiedStat } from "../../core/modified-stat.ts";
+import { hitPointsLeft } from "../../core/modified-stat.ts";
 import { shadowCards } from "../../core/zones.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import type { ConditionHandlers } from "../condition-scope.ts";
@@ -26,7 +26,7 @@ export const eventHandlers = {
   xReachesRemaining: (state, _condition, scope, ctx) => {
     const picked = scope.picked?.at(-1);
     const card = picked ? state.cards[picked] : undefined;
-    return card != null && (scope.x ?? 0) >= modifiedStat(state, card, "hitPoints", ctx.cards) - card.damage;
+    return card != null && (scope.x ?? 0) >= hitPointsLeft(state, card, ctx.cards);
   },
   byPlayerCard: (_state, _condition, scope) => scope.byPlayerCard === true,
   // A shadow effect reads the attack it is dealt for: made from the staging area by an effect ("attacking from the staging area", 301032:A:2).

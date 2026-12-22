@@ -16,7 +16,8 @@ export function consideredSeats(game: ScenarioState, cardId: string): number[] {
   const everyone = game.regions != null && flagged(game, cardId, "engagedWithAll");
   // Sundown on the Shire: Packleader (engaged with the first player, 307101:B:1) and Bloodfeather (with each player, 307072:A:1) wear the chip too.
   const fowl = game.scenarioId === "sundown-on-the-shire" && (flagged(game, cardId, "engagedWithFirst") || flagged(game, cardId, "engagedWithAll"));
-  if (!flagged(game, cardId, "engagedWithClaimers") && !flagged(game, cardId, "engagedByCost") && !racing && !everyone && !fowl) return [];
+  // A location that is also an enemy, considered engaged while it is the active location (Secrets of the Old Forest, 307104:B:1, 307105:B:1).
+  if (!flagged(game, cardId, "engagedWithClaimers") && !flagged(game, cardId, "engagedByCost") && !flagged(game, cardId, "engagedFromActive") && !racing && !everyone && !fowl) return [];
   return consideredEngagedSeats(game, cardId, livingSeats(game));
 }
 
@@ -41,7 +42,7 @@ export function guardedChip(game: ScenarioState, ctx: ReduceContext, cardId: str
 
 /** The empty engagement area's word: with a staging enemy considered engaged with the seat it says so, else "No enemy engaged". */
 export function emptyEngagedWord(game: ScenarioState, seat: number, name: (id: string) => string): string {
-  const considered = game.staging.filter((id) => consideredSeats(game, id).includes(seat));
+  const considered = [...game.staging, ...(game.activeLocation ? [game.activeLocation] : [])].filter((id) => consideredSeats(game, id).includes(seat));
   return considered.length > 0 ? consideredEmptyWord(considered.map(name), game.seatCount > 1 ? `Player ${seat + 1}` : "you") : "No enemy engaged";
 }
 

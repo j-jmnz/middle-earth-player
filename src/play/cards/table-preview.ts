@@ -21,6 +21,7 @@ import { wordsNow, type Words } from "../../ui/words/index.ts";
 import { EARLIER_STAGE, REMOVED_STAGE } from "./preview-words.ts";
 import { grappleDetail, shipLoss } from "../words/scenarios/grapple.ts";
 import { oathDetail } from "./oath-preview.ts";
+import { oldforestDetail } from "../readouts/fell-summer/oldforest.ts";
 import { blankMark, delayedLines, effectLines, noReadyLine } from "./card-effects.ts";
 import type { PreviewCard } from "./card-preview.tsx";
 import { stageDetail } from "../readouts/fortress.ts";
@@ -209,7 +210,7 @@ export function previewCards(
     const looked = game.window?.kind === "look" && game.window.side === "A" && game.window.cardIds.includes(id);
     const described = describe(card.code, looked ? card.code : pictureKey(card));
     const lostIsland = !looked && isLostIsland(card, ctx);
-    const detail = dungeonDetail(game, ctx, id, cardName) ?? oathDetail(game, ctx, id) ?? umbarDetail(game, ctx, id, cardName) ?? barLines(game, ctx, id);
+    const detail = oldforestDetail(game, ctx, id) ?? dungeonDetail(game, ctx, id, cardName) ?? oathDetail(game, ctx, id) ?? umbarDetail(game, ctx, id, cardName) ?? barLines(game, ctx, id);
     // The Heading card: titled by its step and its course, listing the four steps with the current one marked, and drawn turned a quarter turn per step (dcce.heading). A peek never changes the dial.
     const heading = game.sea?.headingCard === id ? headingStepOf(game.sea?.heading) : null;
     const turned = heading ? { title: headingPreviewTitle(heading), turn: headingLook(heading).turn } : {};
