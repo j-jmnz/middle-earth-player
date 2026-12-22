@@ -24,7 +24,7 @@ const alepStandalone = (n: number, id: string, title: string, extra: Partial<Sce
 // An ALeP scenario of Oaths of the Rohirrim: the DragnCards `alep` decks QA1.<n> and EA1.<n>, labelled "ALeP <title>" (the Easy deck "ALeP <title> (Easy)").
 const alep = (n: number, id: string, product: string, title: string, extra: Partial<ScenarioDef> = {}): ScenarioDef => ({ id, product, deck: { normal: `QA1.${n}`, easy: `EA1.${n}`, label: `ALeP ${title}` }, ...extra });
 // An ALeP scenario of Fell Summer: the DragnCards `alep` decks QA2.<n> and, where DragnCards has one, EA2.<n> (the others load the Normal deck for Easy), labelled "ALeP <title>".
-const fellSummer = (n: number, id: string, product: string, title: string, extra: Partial<ScenarioDef> = {}, easyTwin = false): ScenarioDef => ({ id, product, deck: { normal: `QA2.${n}`, easy: `${easyTwin ? "E" : "Q"}A2.${n}`, label: `ALeP ${title}` }, groups: { sharedEncounterDeck2: "encounterDeck2" }, ...extra });
+const fellSummer = (n: number, id: string, product: string, title: string, extra: Partial<ScenarioDef> = {}, easyTwin = false): ScenarioDef => ({ id, product, setupSpan: `alep.setup-${id}`, deck: { normal: `QA2.${n}`, easy: `${easyTwin ? "E" : "Q"}A2.${n}`, label: `ALeP ${title}` }, groups: { sharedEncounterDeck2: "encounterDeck2" }, ...extra });
 const hobbit = (n: number, id: string, product: string, extra: Partial<ScenarioDef> = {}): ScenarioDef => cycleScenario("0A", n, id, product, extra);
 
 export const CYCLE_DEFS: readonly CampaignDef[] = [
@@ -236,7 +236,7 @@ export const CYCLE_DEFS: readonly CampaignDef[] = [
       fellSummer(3, "secrets-of-the-old-forest", "The Shire's Reckoning", "Secrets of the Old Forest"),
       fellSummer(4, "strange-news-in-bree", "Strange News in Bree", "Strange News in Bree", {}, true),
       fellSummer(5, "fangs-in-the-dark", "Fangs in the Dark", "Fangs in the Dark", {}, true),
-      fellSummer(6, "the-brandywine-pursuit", "The Brandywine Pursuit", "The Brandywine Pursuit", { encounterSets: ["The Brandywine Pursuit", "Ruffians"] }, true),
+      fellSummer(6, "the-brandywine-pursuit", "The Brandywine Pursuit", "The Brandywine Pursuit", {}, true),
     ],
     later: [],
     saga: false,

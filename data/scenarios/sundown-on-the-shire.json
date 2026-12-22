@@ -17,16 +17,16 @@
       "count": 13
     },
     {
-      "name": "Distractions",
-      "count": 9
+      "name": "Wolves",
+      "count": 10
     },
     {
       "name": "Shire’s Edge",
       "count": 8
     },
     {
-      "name": "Wolves",
-      "count": 10
+      "name": "Distractions",
+      "count": 9
     }
   ],
   "cards": [
@@ -73,6 +73,24 @@
       "pile": "encounter"
     },
     {
+      "code": "307032",
+      "normal": 3,
+      "easy": 3,
+      "pile": "encounter"
+    },
+    {
+      "code": "307033",
+      "normal": 3,
+      "easy": 3,
+      "pile": "encounter"
+    },
+    {
+      "code": "307034",
+      "normal": 2,
+      "easy": 1,
+      "pile": "encounter"
+    },
+    {
       "code": "307028",
       "normal": 3,
       "easy": 3,
@@ -92,24 +110,6 @@
     },
     {
       "code": "307031",
-      "normal": 2,
-      "easy": 1,
-      "pile": "encounter"
-    },
-    {
-      "code": "307032",
-      "normal": 3,
-      "easy": 3,
-      "pile": "encounter"
-    },
-    {
-      "code": "307033",
-      "normal": 3,
-      "easy": 3,
-      "pile": "encounter"
-    },
-    {
-      "code": "307034",
       "normal": 2,
       "easy": 1,
       "pile": "encounter"
