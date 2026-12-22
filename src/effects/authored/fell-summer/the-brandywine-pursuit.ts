@@ -161,7 +161,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
 
   // The locations of the encounter deck and the treacheries.
   { id: "310103:constant:1", cardCode: "310103", lines: ["310103:A:1"], timing: "constant", instructions: [{ verb: "Restrict", what: "travel", location: "310103" }, constantFlag("brandywineNeverActive")] },
-  { id: "310103:constant:2", cardCode: "310103", lines: ["310103:A:1"], timing: "constant", condition: IN_STAGING, instructions: [constantFlag("brandywineProgressFirst")] },
+  { id: "310103:constant:2", cardCode: "310103", lines: ["310103:A:1"], timing: "constant", condition: IN_STAGING, instructions: [{ verb: "ModifyStat", stat: "progressBeforeActive", amount: 1, until: "whileSourceInPlay" }] },
   {
     id: "310103:action:1", cardCode: "310103", lines: ["310103:A:2"], timing: "action", anyPlayer: true, condition: { kind: "all", conditions: [{ kind: "phase", is: "Quest" }, CAN_PICK_READY, { kind: "flag", stat: "brandywineNoLocationProgress", holder: "table", is: false }] },
     instructions: [{ verb: "Pick", pick: MY_READY }, { verb: "Exhaust", target: PICKED }, { verb: "PlaceProgressOn", target: "self", amount: { stat: "attack", of: "picked" } }],

@@ -1,8 +1,7 @@
-import { sandbankFirst } from "../families/fellsummer/brandywine/progress.ts";
 import type { Effect, Instruction, InstructionOf } from "../../catalog/boundary.ts";
 
 import { redirectProgress } from "../families/quest/blizzard.ts";
-import { placeBeforeActive } from "../families/attachments/quest.ts";
+import { placeBeforeActive } from "../families/attachments/before-active.ts";
 import { progressToQuest, sendsProgressToQuest } from "../families/quest/doors.ts";
 import { holdPlacement, holdsProgress } from "../families/long-dark/hold.ts";
 import { effectProgressBarredOn } from "../families/quest/effect-progress.ts";
@@ -156,10 +155,9 @@ export function placeProgress(state: ScenarioState, id: string, amount: number, 
     noteBarred(steps, id);
     return state;
   }
-  // Shared engine: a location may take the progress headed for an active location first (08052:A:3, families/attachments/quest.ts; Sandbank, fellsummer/brandywine/progress.ts).
+  // Shared engine: a location may take the progress headed for an active location first (08052:A:3, 310103:A:1; families/attachments/before-active.ts).
   if ((id === state.activeLocation || id === state.secondActiveLocation) && !held) {
-    ({ state, remaining: amount } = placeBeforeActive(state, amount, ctx.cards, steps));
-    if (amount > 0) ({ state, remaining: amount } = sandbankFirst(state, amount, ctx.cards, steps, "location"));
+    ({ state, remaining: amount } = placeBeforeActive(state, amount, ctx.cards, steps, "location"));
     if (amount <= 0) return state;
   }
   // "Progress that would be placed on Doors of Durin is instead placed on the current quest card" (04065:A:1, families/quest/doors.ts).

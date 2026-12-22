@@ -4,7 +4,7 @@ import type { Instruction } from "../../../../catalog/boundary.ts";
 import { drive, fight, idOf, idsOf, opened, questOnto, run, tableFromLayout, where, type Layout } from "../../../../../test/harness/scene-kit.ts";
 import { sideBCode } from "../side-b.ts";
 import { flagged } from "../../../core/state.ts";
-import { sandbankFirst } from "./progress.ts";
+import { placeBeforeActive } from "../../attachments/before-active.ts";
 import { raftBars } from "./raft.ts";
 
 // Rules: alep.river-deck, rr.restricted, rr.active-location, rr.running-out-of-cards (data/rules/entries.json); ledger lines of The Brandywine Pursuit (data/printed/alep-the-fellowship.json).
@@ -40,7 +40,7 @@ describe("River cards", () => {
   it("310103:A:1 progress headed for the active location goes on a Sandbank first", () => {
     const made = table({ active: "310096", staging: ["310103"] });
     const state = opened(made).state;
-    const out = sandbankFirst(state, 3, made.ctx.cards, []);
+    const out = placeBeforeActive(state, 3, made.ctx.cards, []);
     expect(out.state.cards[idOf(state, "310103")]?.progress).toBe(3);
     expect(out.remaining).toBe(0);
   });

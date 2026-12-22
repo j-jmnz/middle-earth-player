@@ -59,13 +59,6 @@ function placeInOrder(state: ScenarioState, ids: readonly string[], amount: numb
   return { state: next, remaining };
 }
 
-// Progress headed for an active location goes on each location in the staging area that holds `progressBeforeActive` first ("progress must be placed on Grim Foothills before it can be placed on
-// the active location", 08052:A:3), whether a quest or a card effect places it. With no active location the line bars nothing: the progress goes on the quest (docs/scenarios/the-ring-maker/the-three-trials.md).
-export function placeBeforeActive(state: ScenarioState, amount: number, cards: ReadonlyMap<string, PrintedCard>, steps: EngineStep[]): { state: ScenarioState; remaining: number } {
-  if (!state.activeLocation || state.modifiers.length === 0) return { state, remaining: amount };
-  return placeInOrder(state, state.staging.filter((id) => flagged(state, id, "progressBeforeActive")), amount, cards, steps);
-}
-
 // Progress from questing successfully, after the active location took its share: each location in the staging area that may
 // take it (takesProgressFirst) takes what it needs, when the players said so, and a full one is explored (rr.explored).
 // A location that must take it (`progressFirstRequired`: "progress must be placed on Mines of Moria before it can be placed on the current quest",

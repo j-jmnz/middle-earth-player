@@ -4,7 +4,7 @@ import type { LegalIntent, ReduceContext, ScenarioState } from "../../rules/engi
 import { modifiedStat } from "../../rules/core/keywords.ts";
 import { engagementCostOf } from "../../rules/quest/quest.ts";
 import { hasType, isReanimatedCode, printedOf } from "../../rules/core/printed.ts";
-import { inPlay, type CardInstance } from "../../rules/core/state.ts";
+import { flagged, inPlay, type CardInstance } from "../../rules/core/state.ts";
 
 import type { RowStat } from "../words/asks.ts";
 import { pictureKey } from "../canvas/picture-key.ts";
@@ -204,5 +204,12 @@ export function firstOf(options: readonly string[], first: string | undefined): 
   return first != null && options.includes(first) ? [first, ...options.filter((id) => id !== first)] : options;
 }
 
-// The Brandywine Pursuit's rows that say whose Raft, and which Sandbank (readouts/fell-summer/brandywine.ts).
+/** The row of a location that takes progress before the active location (08052:A:3, 310103:A:1) when the options hold another copy: its progress tells them apart. Undefined for any other row. */
+export function beforeActiveLabel(game: ScenarioState, names: SheetNames, id: string, options: readonly string[]): string | undefined {
+  const card = game.cards[id];
+  if (!card || !flagged(game, id, "progressBeforeActive") || options.filter((other) => game.cards[other]?.code === card.code).length < 2) return undefined;
+  return `${names.card(id)} \u00b7 ${card.progress} progress`;
+}
+
+// The Brandywine Pursuit's rows that say whose Raft (readouts/fell-summer/brandywine.ts).
 export { brandywineRowLabel } from "../readouts/fell-summer/brandywine.ts";

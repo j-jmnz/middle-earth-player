@@ -72,4 +72,21 @@ describe("Grim Foothills takes progress before the active location (08052:A:3)",
     expect(after.cards[second!]?.zone).not.toBe("staging");
     expect(after.cards[idOf(state, ACTIVE)]?.progress).toBe(0);
   });
+
+  it("08052:A:3 the first player names the copy that takes it first when the order of two matters", () => {
+    const two = table({ staging: [BANK, { code: BANK, progress: 2 }] });
+    const state = opened(two).state;
+    const asked = run(two, state, onQuest(2));
+    expect(asked.window?.kind).toBe("choose");
+    const [fresh, started] = idsOf(state, BANK);
+    const done = finish({ state: asked, steps: [] }, two.ctx, () => fresh!);
+    expect([done.state.cards[fresh!]?.progress, done.state.cards[started!]?.progress]).toEqual([2, 2]);
+    expect(done.state.cards[idOf(state, ACTIVE)]?.progress).toBe(0);
+  });
+
+  it("08052:A:3 asks nothing when two copies hold the same", () => {
+    const after = placedBy(table({ staging: [BANK, BANK] }), onQuest(2));
+    expect(after.after.window?.kind).not.toBe("choose");
+    expect(after.on(BANK)).toBe(2);
+  });
 });

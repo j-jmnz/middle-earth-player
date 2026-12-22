@@ -65,6 +65,9 @@ const VERBS = [
   // Engine use (takesProgressFirst): the player answers whether progress from questing successfully goes on the locations
   // that may take it first (`first`), this quest phase.
   z.strictObject({ verb: z.literal("QuestProgressFirst"), first: z.boolean(), ...when }),
+  // Engine use (progressBeforeActive): two locations could take the progress first and the order matters, so the first player names one (08052:A:3, 310103:A:1).
+  // `rest` is where what is left goes: the quest (`questing`: from questing) or the active location.
+  z.strictObject({ verb: z.literal("PlaceBeforeActive"), amount: z.number().int().positive(), rest: z.enum(["quest", "questing", "location"]), ...when }),
 ] as const;
 
 const TRIGGERS = [
@@ -91,7 +94,7 @@ const FLAGS = [
   // On a location: progress from questing successfully may be placed on it after the active location and before the current
   // quest (Explorer's Almanac). The players answer once each quest phase (QuestProgressFirst).
   "takesProgressFirst",
-  // While held in the staging area, progress headed for an active location goes on this location first (08052:A:3); with no active location it bars nothing.
+  // While held in the staging area, progress headed for an active location goes on this location first (08052:A:3, 310103:A:1); with no active location it bars nothing.
   "progressBeforeActive",
   // Held by the table until the end of the phase: the players' answer (1: yes, 0: no) for takesProgressFirst.
   "progressFirst",

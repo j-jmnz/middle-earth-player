@@ -1,6 +1,6 @@
 // The rules only The Brandywine Pursuit (the-brandywine-pursuit) needs: its verbs (src/catalog/families/fellsummer/brandywine.ts) and its hooks. fellsummer/index.ts composes this part into the family (compose.ts); a hook is a field of `part` with the type the family manifest gives it
 // (interpret/family-manifest.ts), and returns null or the same state for what is not this scenario's. Name the rule ids a hook implements.
-// The River deck is a pile (core/piles.ts) the shared part refills; the Raft is raft.ts, River cards going back river.ts, Sarn Ford sarn-ford.ts, Sandbank and the shadow charges progress.ts (rr.restricted, rr.active-location, rr.running-out-of-cards).
+// The River deck is a pile (core/piles.ts) the shared part refills; the Raft is raft.ts, River cards going back river.ts, Sarn Ford sarn-ford.ts, the shadow charges progress.ts (rr.restricted, rr.active-location, rr.running-out-of-cards).
 import { isAllyLike, printedOf } from "../../../core/printed.ts";
 import { flagged, type ScenarioState, withMode } from "../../../core/state.ts";
 import { hasTrait } from "../../../interpret/conditions.ts";
@@ -8,7 +8,7 @@ import { resolveAmount, frameScope } from "../../../interpret/amounts.ts";
 import { reshuffleDiscard } from "../../../interpret/verbs.ts";
 import type { FellPart } from "../compose.ts";
 import { adderDiscard } from "./adder.ts";
-import { chargeRaft, chooseBank, damageToRaft } from "./progress.ts";
+import { chargeRaft, damageToRaft } from "./progress.ts";
 import { announceOverRaft, canRemoveTokens, leavesAtACost, raftBars, raftEmpties, raftFodder, raftRoom, removeRaftTokensVerb, takeRafts } from "./raft.ts";
 import { canEnter } from "../../play/enter.ts";
 import { flip, riverReturn, riverSink } from "./river.ts";
@@ -21,7 +21,7 @@ function reshuffleAnyTime(state: ScenarioState, steps: Parameters<typeof reshuff
 }
 
 export const part: FellPart = {
-  verbs: ["BrandywineTakeRafts", "BrandywineRemoveRaftTokens", "BrandywineRaftLimit", "BrandywineNoteExplored", "BrandywineRiverReturn", "BrandywineRiverSink", "BrandywineClearForSarnFord", "BrandywineEngageBrigands", "BrandywineAdderDiscard", "BrandywineFlip", "BrandywineChargeRaft", "BrandywineSandbank"],
+  verbs: ["BrandywineTakeRafts", "BrandywineRemoveRaftTokens", "BrandywineRaftLimit", "BrandywineNoteExplored", "BrandywineRiverReturn", "BrandywineRiverSink", "BrandywineClearForSarnFord", "BrandywineEngageBrigands", "BrandywineAdderDiscard", "BrandywineFlip", "BrandywineChargeRaft"],
   run: (state, instruction, focus, ctx, steps) => {
     switch (instruction.verb) {
       case "BrandywineTakeRafts":
@@ -39,8 +39,6 @@ export const part: FellPart = {
         return flip(state, instruction.to, focus);
       case "BrandywineChargeRaft":
         return chargeRaft(state, focus.seat, focus.sourceId);
-      case "BrandywineSandbank":
-        return chooseBank(state, instruction, focus, ctx, steps);
       case "BrandywineRiverSink":
         return riverSink(state);
       case "BrandywineClearForSarnFord":

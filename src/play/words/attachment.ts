@@ -9,6 +9,7 @@ type AttachmentVerb = InstructionOf<| "PlayInto"
       | "HealAmong"
       | "ChooseAttackers"
       | "QuestProgressFirst"
+      | "PlaceBeforeActive"
       | "AttachToDial"
       | "DetachFromDial">;
 
@@ -28,6 +29,8 @@ export function attachmentWords(instruction: Instruction, codeName?: (code: stri
       return "declare an attack against the attached enemy";
     case "QuestProgressFirst":
       return verb.first ? "place progress from questing on the location before the quest" : "place progress from questing on the quest";
+    case "PlaceBeforeActive":
+      return "choose the location that takes progress first";
     case "GuardWith":
       return "reveal encounter cards until this card is guarded";
     // Overcome by Fear (145016): the copy goes onto, or comes off, the acting player's threat dial; no code names the card the record sits on.
@@ -48,6 +51,9 @@ export function attachmentPickWords(asked: Instruction): { verb: string; prompt:
   switch (asked.verb) {
     case "HealAmong":
       return { verb: "Heal", prompt: asked.exact ? "Choose a character to heal 1 damage from." : "Choose a character to heal 1 damage from, or Done to stop." };
+    // Two locations would take the progress before the active location: the first player names the one that takes it first (08052:A:3, 310103:A:1).
+    case "PlaceBeforeActive":
+      return { verb: "Choose", prompt: "Choose the location that takes progress first." };
     case "ChooseAttackers":
       return { verb: "Attack", prompt: "Choose a character to attack the enemy, or Done once all attackers are declared." };
     default:

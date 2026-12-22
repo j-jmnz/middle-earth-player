@@ -16,8 +16,6 @@ export const VERBS = [
   verbFlags(z.strictObject({ verb: z.literal("BrandywineRemoveRaftTokens"), amount: positiveAmountSchema, who: z.enum(["actor", "eachSeat", "controller"]).optional(), ...when }), { runsInFrame: true }),
   // "Until the end of the round, if any damage is dealt to the attacking enemy, an equal amount of resource tokens must be removed from a Raft objective you control" (310104:A:2): the attacking enemy is charged to the defending player's Raft.
   z.strictObject({ verb: z.literal("BrandywineChargeRaft"), ...when }),
-  // Engine use, never on a record: two Sandbanks could take the progress first and the order matters, so the first player names one (310103:A:1). `rest` is where what is left goes: the quest (`questing`: from questing) or the active location.
-  z.strictObject({ verb: z.literal("BrandywineSandbank"), amount: z.number().int().positive(), rest: z.enum(["quest", "questing", "location"]), ...when }),
   // A constant marker on the Raft (310085:A:1): its controller has at most as many characters and cards with one of `traits` in play as the Raft has resource tokens. The family bars a card that would break the limit and announces `brandywineOverRaft` to a player who is over it.
   z.strictObject({ verb: z.literal("BrandywineRaftLimit"), traits: z.array(z.string().min(1)).min(1), ...when }),
   // Notes until the end of the round that an active location was explored (310085:A:3, 310108:B:2), read by the condition `brandywineActiveExplored`.
@@ -49,8 +47,6 @@ export const FLAGS = [
   "brandywineCurrentQuestSiege",
   // Sandbank cannot become the active location, however a card would make it one (310103:A:1).
   "brandywineNeverActive",
-  // Sandbank: while it is in the staging area progress goes on it before the active location (310103:A:1).
-  "brandywineProgressFirst",
   // Enraged Swans: no progress on locations (310104:A:1); held by the table.
   "brandywineNoLocationProgress",
   // Sarn Ford: a removal of raft tokens is damage on a hero instead (310087:A:2); held by the table.

@@ -10,8 +10,6 @@ export const WORDS: FellPlayerWords = {
     if (removal?.verb !== "BrandywineRemoveRaftTokens") return act?.some((instruction) => instruction.verb === "PlaceResourceTokens") ? "Place 2 tokens on your Raft" : null;
     return typeof removal.amount === "number" ? `Remove ${removal.amount} ${removal.amount === 1 ? "token" : "tokens"} from your Raft` : "Remove tokens from your Raft equal to the active location's Threat";
   },
-  // Two Sandbanks would take the progress: the first player names the one that takes it first (310103:A:1).
-  pick: (pick) => (pick.verb === "BrandywineSandbank" ? { verb: "Choose", prompt: "Choose the Sandbank that takes progress first." } : null),
   verb: (instruction) => {
     switch (instruction.verb) {
       case "BrandywineRemoveRaftTokens":
@@ -34,8 +32,6 @@ export const WORDS: FellPlayerWords = {
         return "discard an Item attachment from the defender, or the defender";
       case "BrandywineChargeRaft":
         return "damage to the attacking enemy removes tokens from your Raft";
-      case "BrandywineSandbank":
-        return "choose the Sandbank that takes the progress";
       default:
         return null;
     }
