@@ -30,8 +30,8 @@ Code: `src/play/readouts/fell-summer/sundown.ts`, `sundown-words.ts`, `words/ask
 
 | Piece | On the table | Lines |
 | --- | --- | --- |
-| Time objective | The **Time dial**: the face in play (Morning, Midday, Sunset, Night) and its resource tokens, toward 3 on Midday and Sunset. At 2 on Sunset it warms and says the next token brings Night; on stage 1B it is critical, since Night loses. A tap shows the card. | 307065:A:2, 307065:B:1, 307066:A:1, 307099:B:2 |
-| Packleader's hunt | The **Hunt dial** while he is in the staging area: progress placed on the main quest this quest phase against 5 per player; a goal dial. The note says when he arrived this phase. | 307063:A:3, 307101:A:1 |
+| Time objective | The **Time dial**: the face in play (Morning, Midday, Sunset, Night) and its resource tokens, toward 3 on Midday and Sunset. Morning and Night count nothing: the disc says "Morn" or "Night" and the label is "Time". At 2 on Sunset it warms and says the next token brings Night; on stage 1B it is critical, since Night loses. A tap shows the card. | 307065:A:2, 307065:B:1, 307066:A:1, 307099:B:2 |
+| Packleader's hunt | The **Hunt dial** while he is in the staging area: progress placed on the main quest this quest phase against 5 per player; a goal dial. The note says when he arrived this phase, in a panel a tap opens. In the quest phase the quest readout also says the progress he needs. | 307063:A:3, 307101:A:1 |
 | Reveals from the Wolf deck | The **Reveals dial** ("Wolf", with the cards left) while the table holds the replacement: until the end of the phase (307075) or on stage 4B. | 307075:A:1, 307102:B:1 |
 | Wolf deck and discard pile | The second slot's two piles (`docs/design-system-table.md`, Piles): the deck under "Wolves"; only the discard pile opens a list. | 307099:A:1 |
 | Chickens | Objective allies in their controller's play area; Duchess lies under the hero she is attached to. | 307071:A:1, 307099:A:1 |

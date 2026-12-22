@@ -20,11 +20,11 @@ For each `recommended` line, E, F, P and C were read or searched and none names 
 
 The dials and marks are `src/play/readouts/fell-summer/brandywine.ts`, the choice words `src/play/words/asks/the-brandywine-pursuit.ts`, the moments `test/scenarios/the-brandywine-pursuit/screens.ts`.
 
-- **Raft marks** (`310085:A:1`, `A:3`, `310099:A:1`, `310107:A:2`). Each seat's threat dial says the cards its Raft counts against its tokens ("P1 · Raft 5/12"). It warns near when the Raft is full or nearly empty, and critical when the loss at the end of this round would put it over the limit or take its last token. The note says that loss.
-- **River dial** (`310108:B:3`, `310109:B:3`, `B:2`). The locations in the victory display against 3, then 6. In the quest phase it warns while no active location was explored.
-- **Drogo dial** (`310086:A:2`, `B:2`). His damage against his hit points, "Drogo" on his Boating side (the note names the player who controls him) and "Drowning" in the staging area, where it warms and is critical at the last point.
+- **Raft marks** (`310085:A:1`, `A:3`, `310099:A:1`, `310107:A:2`). Each seat's threat dial says the cards its Raft counts against its tokens ("P1 · Raft 5/12"; the word "Raft" gives way when both numbers are too long). It warns near when the Raft is full or nearly empty, and critical when the loss at the end of this round would put it over the limit or take its last token. The note says that loss.
+- **River dial** (`310108:B:3`, `310109:B:3`, `B:2`). The locations in the victory display against 3, then 6. It does not warn: its note says what happens while no active location was explored. A tap opens its panel.
+- **Drogo dial** (`310086:A:2`, `B:2`). His damage against his hit points, "Drogo" on his Boating side (the note names the player who controls him) and "Drowning" in the staging area, where it warms, is critical at the last point and stands before the River dial. It is not drawn while he is Boating with no damage. A tap opens its panel.
 - **The armed Pass** (`310086:A:2`, `B:2`). At the window before the round ends, with Drowning Drogo at his last point, the dock says he drowns, its Pass takes two taps in every setting, the table never passes that window for the player and no run to the next pause starts from it.
-- **Sarn Ford** (`310110:B:1` to `B:3`). An Enemies dial: the enemies in play, the skipped phases and the damage that replaces a token removal.
+- **Sarn Ford** (`310110:B:1` to `B:3`). An Enemies dial: the enemies in play, the skipped phases and the damage that replaces a token removal, in a panel a tap opens. The phase rail leaves the four skipped phases out of its previous and next names, dims their ticks and names them in its spoken label.
 - **River deck and discard** (`310108:A:1`): the second slot's piles.
 - **Rows** (`310103:A:1`, `310109:A:1`). Two Sandbanks say their progress; two-handed, a Raft row says whose it is and its tokens.
 

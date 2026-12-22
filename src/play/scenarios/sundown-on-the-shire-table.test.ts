@@ -32,7 +32,7 @@ const names = (made: Made) => ({ card: (id: string) => nameOf(made)(made.state.c
 
 describe("the Time dial (307065, 307066)", () => {
   it("names the face in play and counts its tokens", () => {
-    expect(dial(built({ stage: "307099", staging: ["307065"] }), "sundown-time")).toMatchObject({ label: "Time", word: "Morning" });
+    expect(dial(built({ stage: "307099", staging: ["307065"] }), "sundown-time")).toMatchObject({ label: "Time", word: "Morn" });
     expect(dial(built({ stage: "307100", staging: [{ code: "307065", upgraded: true, resources: 1 }] }), "sundown-time")).toMatchObject({ label: "Midday", value: 1, limit: 3 });
     expect(dial(built({ stage: "307100", staging: [{ code: "307066", upgraded: true }] }), "sundown-time")).toMatchObject({ label: "Time", word: "Night" });
   });

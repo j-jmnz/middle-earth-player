@@ -5,6 +5,9 @@ export type TimeFace = "morning" | "midday" | "sunset" | "night";
 
 export const TIME_LABEL: Readonly<Record<TimeFace, string>> = { morning: "Morning", midday: "Midday", sunset: "Sunset", night: "Night" };
 
+/** Morning on the dial's disc, which holds five letters. */
+export const MORNING_DISC = "Morn";
+
 /** What a screen reader calls the Time dial on a face that counts nothing. */
 export const TIME_NAME = "Time of day:";
 

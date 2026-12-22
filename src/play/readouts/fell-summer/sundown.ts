@@ -8,7 +8,7 @@ import { timeOfSundown, MORNING_CARD, SUNSET_CARD } from "../../../rules/familie
 
 import { progressOnStage } from "../objective.ts";
 import { dialPanel, type TableDial } from "../dials.ts";
-import { huntLimitWords, huntNote, huntShort, nightNextWords, revealsNote, TIME_LABEL, TIME_NAME, TIME_TOKENS, timeLimitWords, timeNote } from "./sundown-words.ts";
+import { huntLimitWords, huntNote, huntShort, MORNING_DISC, nightNextWords, revealsNote, TIME_LABEL, TIME_NAME, TIME_TOKENS, timeLimitWords, timeNote } from "./sundown-words.ts";
 
 const SCENARIO = "sundown-on-the-shire";
 const PACKLEADER = "307063";
@@ -32,7 +32,7 @@ function timeDial(game: ScenarioState): TableDial | null {
     testID: "sundown-time",
     value: tokens,
     // Morning and Night count nothing: the disc says the face, as the Day and Night dial of The Wastes of Eriador does.
-    ...(counted ? { label: TIME_LABEL[face], name: `${TIME_LABEL[face]}, resource tokens:`, limit: TIME_TOKENS, limitWords: timeLimitWords(face) } : { label: "Time", name: TIME_NAME, word: TIME_LABEL[face] }),
+    ...(counted ? { label: TIME_LABEL[face], name: `${TIME_LABEL[face]}, resource tokens:`, limit: TIME_TOKENS, limitWords: timeLimitWords(face) } : { label: "Time", name: TIME_NAME, word: face === "morning" ? MORNING_DISC : TIME_LABEL[face] }),
     ...(near ? { warms: true as const, warn: { level: losing ? ("critical" as const) : ("near" as const), words: nightNextWords(losing) } } : {}),
     note: timeNote(face, tokens, losing),
     cardId: card.id,

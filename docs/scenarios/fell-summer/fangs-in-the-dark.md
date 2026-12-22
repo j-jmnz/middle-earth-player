@@ -40,7 +40,7 @@ Code: `src/play/words/seat.ts` (the seat's name and whose decision it is), `src/
 | Bree-landers player | A seat of its own, named "Bree-landers" in titles, rows, the log and the outcome and never "Player N". Its threat dial reads "Bree"; a tap shows its area (Wolfsbane Jack and his resources, its Items and allies, its engaged enemies), and a second tap its threat panel, which says whose threat it is and that losing Jack loses the game. Its dial warns when Jack has 2 hit points or fewer left. | 309051:A:1, 309052:A:3 |
 | Its decisions | The dock's title opens "For the Bree-landers", with two players "Player 1 for the Bree-landers" (the first player). Its planning turn says it has no hand. At an online table the first player sees its area while asked for it. | 309051:A:1 |
 | Its deck | A pile under "Bree-landers" with its count. It opens no list. | 309052:A:1 |
-| Follow the Trail | The **Trail dial**: the time counters left; critical at 1, since the next one removed loses the game. A tap shows the card. | 309059:A:1, 309059:A:2 |
+| Follow the Trail | The **Trail dial**: the time counters left; near at 2 and critical at 1, since the last one removed loses the game. A tap shows the card. | 309059:A:1, 309059:A:2 |
 | Orc-eyes | Girdley Island turned over: the name and stats of its back in the staging area, drawn with the card's side B picture. | 309060:A:2 |
 
 A row whose damage destroys Wolfsbane Jack, or that removes the last time counter, arms a second tap that names the loss.
