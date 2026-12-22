@@ -26,4 +26,9 @@ export const screens: ScreenMoment[] = [
     layout: { stage: "309073", bree: { play: ["309053"] }, staging: [{ code: "309059", resources: 1 }, "309061"], active: "309060", phase: "Quest" },
     note: "309059:A:2: the Trail dial warns at the last time counter, the one whose removal loses the game.",
   },
+  {
+    name: "orc-eyes",
+    layout: { stage: "309072", bree: SOLO, staging: [{ code: "309059", resources: 2 }, { code: "309060", upgraded: true }], phase: "Planning" },
+    note: "309060:A:2: Girdley Island turned over stands in the staging area as Orc-eyes, with the back's name, stats and picture.",
+  },
 ];

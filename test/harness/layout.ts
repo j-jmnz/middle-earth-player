@@ -36,6 +36,7 @@ import { collectionTaken } from "../../src/campaign/world.ts";
 
 import { addStandIns, entry, fillerRecord, HERO, HERO2, HERO3, idOf, idsOf, opening, type Entry, type ScenePhase } from "./scene-kit.ts";
 import { createBreeLandersDeck, dealBreeLanders, putBreeLanderIntoPlay } from "../../src/rules/families/fellsummer/fangs/deal.ts";
+import { sideBCode, sideBSource } from "../../src/rules/families/fellsummer/side-b.ts";
 import { BREE_OBJECTIVE, WOLFSBANE_JACK } from "../../src/rules/families/fellsummer/fangs/seat.ts";
 
 // Test helper. A table built from a layout (cards by zone) for any scenario, from data/ alone: the data loading and `tableFromLayout`, which test/harness/card-spec.ts runs its rows on. scene-kit.ts re-exports
@@ -290,7 +291,10 @@ export function tableFromLayout(scenarioId: string, layout: Layout = {}, options
   const put = (code: string, dest: Destination, tokens: Entry = code, face?: "up" | "down"): void => {
     const row = entry(tokens);
     const spawned = spawn(state, code, dest, face);
-    state = updateCard(spawned.state, spawned.id, { progress: row.progress, damage: row.damage, resources: row.resources, ...(row.upgraded ? { face: "B" as const } : {}) });
+    // A two-sided card whose back is another card takes that card's code when turned (fellsummer/side-b.ts).
+    const source = row.upgraded ? cardsByCode().get(code) : undefined;
+    const turned = source && sideBSource(source) ? { code: sideBCode(code) } : {};
+    state = updateCard(spawned.state, spawned.id, { progress: row.progress, damage: row.damage, resources: row.resources, ...(row.upgraded ? { face: "B" as const, ...turned } : {}) });
   };
   for (const item of layout.heroes ?? []) put(entry(item).code, { zone: "heroes", seat: seatOf(item) }, item);
   for (const item of layout.play ?? []) put(entry(item).code, { zone: "play", seat: seatOf(item) }, item);

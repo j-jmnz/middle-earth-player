@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 
 import { tableFromLayout } from "../../../test/harness/layout.ts";
 import { screens } from "../../../test/scenarios/fangs-in-the-dark/screens.ts";
+import { pictureKey } from "../canvas/picture-key.ts";
+import { shownName } from "../cards/shown-name.ts";
 import { offTurnPlanning } from "../phases/planning-turn.ts";
 import { guideLine } from "../phases/reference.ts";
 import { headerOf } from "../choice/table-choice.ts";
@@ -104,6 +106,14 @@ describe("the Bree-landers' seat on the table", () => {
     const jack = state.seats[state.ally!]!.heroes[0]!;
     const hurt = { ...state, cards: { ...state.cards, [jack]: { ...state.cards[jack]!, damage: 4 } } };
     expect(fangsHands(hurt, made.ctx)[0]!.warn).toEqual({ level: "critical", words: "Wolfsbane Jack has 1 hit point left. If he leaves play, the players lose." });
+  });
+
+  it("309060:A:2 Orc-eyes shows the back of Girdley Island, by its name", () => {
+    const made = tableFromLayout("fangs-in-the-dark", { bree: {}, staging: [{ code: "309060", upgraded: true }] });
+    const orc = Object.values(made.state.cards).find((card) => card.code === "309060~back")!;
+    expect(pictureKey(orc)).toBe("309060.B");
+    expect(shownName(pictureKey(orc), made.ctx.cards.get("309060"))).toBe("Orc-eyes");
+    expect(pictureKey({ code: "309060", face: "A" })).toBe("309060");
   });
 
   it("a game without the seat reads as before", () => {
