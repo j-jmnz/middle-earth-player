@@ -2,6 +2,23 @@
 import type { FellPlayerWords } from "./types.ts";
 
 export const WORDS: FellPlayerWords = {
+  // The Distracting locations (pay a token or not) and We've Got Time!'s shadow.
+  branch: (choose, optionId) => {
+    const [first] = choose.options.find((entry) => entry.id === optionId)?.instructions ?? [];
+    const pay = choose.options.some((entry) => entry.id === "pay" && entry.instructions[0]?.verb === "PlaceResourceTokens");
+    if (pay) return optionId === "pay" ? "Place 1 resource token" : "Do nothing";
+    if (!choose.options.some((entry) => entry.id === "tokens" && entry.instructions.some((one) => one.verb === "PlaceResourceTokens"))) return null;
+    return first?.verb === "ModifyStat" ? "Attacking enemy gets +2 Attack" : "Place 2 resource tokens on a Distracting location";
+  },
+  pick: (pick, next) => {
+    if (pick.verb !== "Pick") return null;
+    if (pick.pick.trait === "Distracting" && next?.verb === "PlaceResourceTokens") return { verb: "Choose", prompt: `Choose a Distracting location to place ${next.amount === 1 ? "1 resource token" : `${String(next.amount)} resource tokens`} on.` };
+    const [later] = next?.verb === "Delay" && next.subject === "picked" ? next.instructions : [];
+    if (pick.pick.attackingEnemy !== true) return null;
+    if (later?.verb === "ImmediateAttack") return { verb: "Choose", prompt: "Choose the attacking enemy. It attacks you again at the end of the combat phase if it is still in play." };
+    if (later?.verb === "DiscardRandomFromHand") return { verb: "Choose", prompt: "Choose the attacking enemy. You discard a random card at the end of the combat phase if it is still in play." };
+    return null;
+  },
   verb: (instruction) => {
     switch (instruction.verb) {
       case "TriggerLastGasp":
