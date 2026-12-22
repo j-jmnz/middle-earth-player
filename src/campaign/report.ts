@@ -5,6 +5,7 @@
 import { stagePlace } from "../rules/families/quest/branch.ts";
 import { printedOf, type PrintedCard } from "../rules/core/printed.ts";
 import type { ScenarioState } from "../rules/core/state.ts";
+import { humanSeats } from "../rules/families/fellsummer/fangs/seat.ts";
 import { reanimatedHeroes } from "../rules/families/angmar/reanimate/standing.ts";
 
 import { allHeroesDestroyed, lossText, lossWithCauses } from "../rules/core/elimination-words.ts";
@@ -63,8 +64,8 @@ function heroWords(cards: ReadonlyMap<string, PrintedCard>, code: string, damage
 }
 
 function seatLines(state: ScenarioState, cards: ReadonlyMap<string, PrintedCard>, destroyed?: ReadonlySet<string>): ReportSeat[] {
-  return state.seats.slice(0, state.seatCount).map((seat, index) => {
-    const label = state.seatCount > 1 ? `Player ${index + 1}` : "Your heroes";
+  return state.seats.slice(0, humanSeats(state)).map((seat, index) => {
+    const label = humanSeats(state) > 1 ? `Player ${index + 1}` : "Your heroes";
     const standing = seat.heroes.flatMap((id) => {
       const card = state.cards[id];
       if (!card) return [];

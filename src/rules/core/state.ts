@@ -1,4 +1,5 @@
 import type { ModifierUntil, ScenarioDefinition } from "../../catalog/boundary.ts";
+import { mirrorThreat } from "../families/fellsummer/fangs/seat.ts";
 
 import type { CardInstance, ModeName, Modifier, Phase, ScenarioState, Seat, ZoneName } from "./state-types.ts";
 
@@ -132,15 +133,15 @@ export function blankScenario(input: {
 
 export function withSeat(state: ScenarioState, index: number, seat: Seat): ScenarioState {
   if (state.seats[index] === seat) return state;
-  const seats: [Seat, Seat] = [state.seats[0], state.seats[1]];
+  const seats: [Seat, Seat, ...Seat[]] = [state.seats[0], state.seats[1], ...state.seats.slice(2)];
   seats[index] = seat;
   return { ...state, seats };
 }
 
 export function withThreat(state: ScenarioState, index: number, threat: number): ScenarioState {
   const seat = state.seats[index];
-  if (!seat || seat.threat === threat) return state;
-  return withSeat(state, index, { ...seat, threat });
+  if (!seat || seat.threat === threat || index === state.ally) return state;
+  return mirrorThreat(withSeat(state, index, { ...seat, threat }));
 }
 
 // The mode an additional instance of a phase starts at, and the framework steps it opens a window at (stepWindow keys), which the instance opens again ("there is an additional instance of
