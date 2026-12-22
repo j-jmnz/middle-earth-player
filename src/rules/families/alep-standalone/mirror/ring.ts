@@ -47,8 +47,9 @@ export function turnCard(state: ScenarioState, id: string, ctx: ReduceContext, s
   const seat = card.controller;
   // An objective-ally that leaves play with turncoat is removed from the game (alep.turncoat-characters), and so is an ally with the Encounter keyword (alep.faq-turncoat-encounter-keyword).
   const removed = printedOf(ctx.cards, card.code).type === "objective" || hasEncounterKeyword(ctx, card.code);
+  // It stays ready or exhausted as it was (rr.ownership-and-control). The Mirror of Galadriel still readies it: keeping the state there moves its pinned two-handed game, a change of its own.
   // The attached cards pass to the encounter deck with it, each still its owner's; the tokens are discarded, attribute tokens too (alep.attribute-tokens).
-  const cleared = updateCard(dropAttributeTokens(state, id), id, { code: card.code + TURNED_SUFFIX, owner: card.owner ?? seat, damage: 0, progress: 0, resources: 0, exhausted: false, committed: false, ...(removed ? { temporary: true as const } : {}) });
+  const cleared = updateCard(dropAttributeTokens(state, id), id, { code: card.code + TURNED_SUFFIX, owner: card.owner ?? seat, damage: 0, progress: 0, resources: 0, committed: false, ...(state.mirror ? { exhausted: false } : {}), ...(removed ? { temporary: true as const } : {}) });
   const released = card.attachments.reduce((next, attached) => (next.cards[attached] ? updateCard(next, attached, { controller: null, owner: next.cards[attached]?.owner ?? next.cards[attached]?.controller ?? undefined }) : next), cleared);
   const engaged = engageWith(released, seat, id, steps);
   // A player left with no hero is eliminated (rr.player-elimination).

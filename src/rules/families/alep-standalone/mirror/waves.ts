@@ -13,7 +13,7 @@ import { shuffleEncounterDeck } from "../../../interpret/verbs.ts";
 import { startReveal } from "../../../windows/frames.ts";
 import { queueFront } from "../../play/refs.ts";
 import type { Focus } from "../../index.ts";
-import { mirrorActiveOf } from "./active.ts";
+import { mirrorActiveOf, mirrorEngageBarred } from "./active.ts";
 import { mirrorOf, WAVE_ZONES, type Module, type WaveName } from "./types.ts";
 
 const MODULE_OF: Readonly<Record<WaveName, Module>> = { wave1: "wave1", wave2: "wave2", villain: "villain" };
@@ -74,7 +74,8 @@ export function revealFromWaveDeck(state: ScenarioState, focus: Focus, ctx: Redu
 /** OfferWaveEngage: when the revealed card is an enemy in the staging area, the player may engage it at once, whatever its engagement cost (alep.faq-the-mirror-of-galadriel-decks). */
 export function offerWaveEngage(state: ScenarioState, instruction: InstructionOf<"OfferWaveEngage">, focus: Focus, ctx: ReduceContext): ScenarioState {
   const card = state.cards[instruction.id];
-  if (!card || card.zone !== "staging" || printedOf(ctx.cards, card.code).type !== "enemy") return state;
+  // An engagement the player chooses, so what bars an optional engagement of this enemy for them bars it (505042:B:1).
+  if (!card || card.zone !== "staging" || printedOf(ctx.cards, card.code).type !== "enemy" || mirrorEngageBarred(state, instruction.id, focus.seat)) return state;
   // "While Walls of Rammas is your active location, you must choose to optionally engage enemies you reveal through Siege of Middle-earth's Forced effect, if able" (505045:A:1).
   const active = mirrorActiveOf(state, focus.seat);
   if (active && flagged(state, active, "mustEngageWave")) return flagged(state, instruction.id, "cannotBeEngaged") ? state : queueFront(state, [{ instruction: { verb: "EngageWaveCard", id: instruction.id }, seat: focus.seat, chosen: null }]);

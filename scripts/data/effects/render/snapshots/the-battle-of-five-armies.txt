@@ -6,7 +6,7 @@ Scenario piles that place cards with no record (quest: 132075 The Gathering of t
 132052:A:1 (front): Action: The first player may spend 2 Baggins resources to (choose one): take control of Misty Mountain Eagle, or discard this ally to discard a non-unique enemy in the staging area.
   132052:action:1: Action (cost: pay 2 baggins resource(s))
     only if all of: (this card is in the staging area) and (the actor holds the first player token)
-    who acts: any player may trigger it; the acting player is the one who does
+    who acts: while a player controls it, only that player may trigger it, as for any ally; while no player does, any player may; the acting player is the one who does
     - the acting player chooses one of:
       * option "control":
         - the acting player takes control of this card (it enters play under that player, ready; a shadow card stops being its enemy's shadow card)

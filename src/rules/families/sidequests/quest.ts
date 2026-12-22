@@ -6,6 +6,7 @@ import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { modifiedStat, releaseAttachments } from "../../core/keywords.ts";
 import { queueEvent } from "../../windows/queue.ts";
+import { ceilingRoom } from "../eorl/ceiling.ts";
 import { sideQuestHeld } from "../../interpret/restrictions.ts";
 import { hasQuestPoints, printedOf } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
@@ -29,7 +30,8 @@ export function placeOnSideQuest(from: ScenarioState, questId: string, wanted: n
   const quest = state.cards[questId];
   if (!quest || amount <= 0) return state;
   const points = hasQuestPoints(printedOf(ctx.cards, quest.code)) ? modifiedStat(state, quest, "questPoints", ctx.cards) : null;
-  const placed = points == null ? amount : Math.min(amount, Math.max(0, points - quest.progress));
+  // "Cannot have more than X progress" (300070:A:2, 308023:A:1) bounds a side quest here as in the quest phase (families/eorl/ceiling.ts).
+  const placed = Math.min(amount, ceilingRoom(state, questId), points == null ? Number.MAX_SAFE_INTEGER : Math.max(0, points - quest.progress));
   let next = state;
   if (placed > 0) {
     next = noteProgressPlaced(updateCard(next, questId, { progress: quest.progress + placed }), questId, placed);

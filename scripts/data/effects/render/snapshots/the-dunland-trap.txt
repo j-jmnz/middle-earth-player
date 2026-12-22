@@ -86,7 +86,7 @@ Scenario piles that place cards with no record (quest: 08011 The Road to Tharbad
   08014:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card: stat cannotHaveAttachments 1, while this card is in play
-    - this card: stat cannotLeavePlay (held by a Captain enemy while its stage is current: it cannot leave play unless destroyed; a pick that feeds a discard, a shuffle, a return to a hand or deck, the victory display or a removal from the game does not offer it, the staging area shuffled into the encounter deck leaves it where it is, and a settle sweep puts it back in the staging area if an effect with no pick moved it out of play) 1, while this card is in play
+    - this card: stat cannotLeavePlay (it cannot leave play unless destroyed: a pick that feeds a discard, a shuffle, a return to a hand or deck, the victory display or a removal from the game does not offer it, and the staging area shuffled into the encounter deck leaves it where it is) 1, while this card is in play
     - this card: stat indestructible 1, while this card is in play
 
 08014:A:2 (front): Chief Turch engages the first player.

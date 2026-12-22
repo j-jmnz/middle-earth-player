@@ -220,6 +220,8 @@ export function askValues(a: AskFacts, entry: Ask): { values: Values; scope: Ret
   // The card an Each or an earlier Pick of the record chose, for the question it opens ("Fanuidhol: spend 1 resource from {picked}'s pool", 04016:A:1).
   const chosen = scope.picked?.findLast((id) => a.game.cards[id] != null);
   if (chosen) Object.assign(values, { picked: a.names.card(chosen), ...pickedValues(a.game, a.ctx, chosen, seat) });
+  // Web of Lies (308012:A:1): the first player picks among one player's tied allies, so the sentence says whose.
+  if (a.instruction.verb === "BreeTurnCostliest" && a.instruction.seat != null) values.whose = a.game.seatCount > 1 ? `Player ${a.instruction.seat + 1}'s` : "your";
   // The card that triggered the record (Barren Moorland's ally), named only where an entry says it.
   if (templatesOf(entry).some((template) => placeholdersOf(template).includes("subject"))) values.subject = scope.subject ? a.names.card(scope.subject) : "that card";
   // The enemy whose attack a shadow effect answers, named only where an entry says it (302056:shadow:1).

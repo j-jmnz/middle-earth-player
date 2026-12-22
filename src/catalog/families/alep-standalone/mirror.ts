@@ -115,4 +115,5 @@ export const MIRROR_TRIGGERS = ["giveMeTheRing", "ringAttached", "gandalfFlip", 
 // `treacheryNote`, on a treachery for the rest of the phase: the effect met its own condition while it resolved (506085:A:1 a player raised their threat by 3 or more, 506086:A:1 a resource was moved), so "if none did" gains surge.
 // `engagedWithSeat`, on a staging enemy: it is considered engaged with the player of that seat (the amount is the seat number plus 1), so it attacks them from the staging area in the combat phase (506073:A:1; core/engaged.ts).
 // `easyMode`, on the table: the Easy Mode objective is attached to Siege of Middle-earth (506068:A:2).
-export const MIRROR_FLAGS = ["staysInStaging", "shadowCap3", "retreatForOrcTime", "retreatForHaradProgress", "mustEngageWave", "fellBackUsed", "easyMode", "treacheryNote", "engagedWithSeat", "grantedUnique"] as const;
+// `needsActiveToEngage`: a player with no active location cannot optionally engage the enemy (505042:B:1).
+export const MIRROR_FLAGS = ["staysInStaging", "shadowCap3", "retreatForOrcTime", "retreatForHaradProgress", "mustEngageWave", "fellBackUsed", "easyMode", "treacheryNote", "engagedWithSeat", "grantedUnique", "needsActiveToEngage"] as const;

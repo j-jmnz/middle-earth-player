@@ -37,9 +37,6 @@ const byCode = new Map(cards.map((card) => [card.code, card]));
 // 141044's Resolution attaches) included. Scenarios 1 to 3 are. Scenarios 4 to 6 are built (data/scenarios, with their
 // campaign cards) and not yet playable: phases 14 to 16 write their records. The campaign cards' Setup and Resolution
 // lines are owned for all six, which is the 8d exit. The list is src/campaign/playable.ts, which also gates standalone play.
-// The lines of the three Wave objectives of The Mirror of Galadriel that name The Shire's Reckoning: the scenario never offers them (mirror/setup.ts, UNOFFERED), so no record is written until that box is built.
-const SHIRES_RECKONING = "The Mirror of Galadriel never offers this Wave objective: its encounter set is from The Shire's Reckoning, which data/cards does not hold (mirror/setup.ts, UNOFFERED)";
-const PENDING_LINES: Readonly<Record<string, string>> = Object.fromEntries(["505031:A:1", "505031:B:1", "505041:A:1", "505041:B:1", "505042:A:1", "505042:B:1", "505042:B:2"].map((id) => [id, SHIRES_RECKONING]));
 const campaignCards = new Set(Object.values(campaign.campaignCards));
 // The player's requests (scripts/data/printed/scope.ts: The Shirefolk and the four core-set Learn to Play decks) are held to the
 // same rule as the starter cards: every printed line owned.
@@ -84,7 +81,7 @@ describe("effect coverage", () => {
       for (const entry of entries) {
         entry.lines.forEach((line, at) => {
           const id = lineId(code, entry.side, at + 1);
-          const owned = EFFECTS.some((effect) => effect.lines.includes(id)) || isKeywordLine(line) || entry.inert.some((mark) => mark.line === at + 1) || id in PENDING_LINES;
+          const owned = EFFECTS.some((effect) => effect.lines.includes(id)) || isKeywordLine(line) || entry.inert.some((mark) => mark.line === at + 1);
           expect(owned, `${id} is owned: ${line}`).toBe(true);
         });
       }
@@ -131,7 +128,10 @@ describe("effect coverage", () => {
   // 306192:constant:2 and 306194:constant:2 are the Forced replacements of Blood in the Isen: "When a resource token would be removed from Hasty Pursuit, move it to Ealdwulf instead" (the flag `removalToSelf`) and "When any number of resource tokens would be placed on the Fords objective, reduce that number by 1 unless ..." (the flag `placementTax`); PlaceFordsTokens and RemoveFordsTokens read them (families/eorl/isen/fords.ts). 306206:constant:1 is Chaos and Confusion's "Forced: After engaging a Dunland enemy causes its Forced effect to trigger, resolve that Forced effect a second time": the flag `repeatsEngagedForced`, read as the engagement's Forced effects are collected (families/eorl/isen/chaos.ts).
   // 505025:constant:2 and :3 are Zaca's "Forced: When a player would remove a time token from the quest due to an Orc card effect, that player retreats 2 instead" (the flag `retreatForOrcTime`, in play and in the victory display, read by mirror/replace.ts as the instruction runs).
   // 505054:forced:1 is the second half of Fall Back!'s When Revealed line: "The next time a location is explored, discard Fall Back! and search ..." is a delayed effect the card holds in the staging area (`staysInStaging`), heard as the location is explored.
-  const REPLACEMENT_RECORDS: ReadonlySet<string> = new Set(["306192:constant:2", "306194:constant:2", "306206:constant:1", "11181:constant:2", "303088:constant:1", "903501:constant:1", "905005:constant:1", "905101:setup:1", "905502:constant:1", "302051:constant:2", "505025:constant:2", "505025:constant:3", "505054:forced:1"]);
+  // 308019:constant:2 is Orc-eyes' "If an attack by Orc-eyes would destroy a printed ally, that character gains turncoat instead": the flag `breeTurnsSlain`, read as the damage would be dealt (families/fellsummer/bree/orc-eyes.ts).
+  // 308023:constant:2 is Control the Town's "Forced: If there are no progress tokens on this quest, flip it and Bree Crowd": a state of the card with no event, read by the settle sweep (families/fellsummer/bree/town.ts).
+  // 308023:constant:4 is its "Forced: When a card effect would remove more progress tokens from this quest than there are on it": the flag `breeShortfall`, read as the progress is taken off (core/progress.ts).
+  const REPLACEMENT_RECORDS: ReadonlySet<string> = new Set(["308023:constant:2", "308023:constant:4", "308019:constant:2", "306192:constant:2", "306194:constant:2", "306206:constant:1", "11181:constant:2", "303088:constant:1", "903501:constant:1", "905005:constant:1", "905101:setup:1", "905502:constant:1", "302051:constant:2", "505025:constant:2", "505025:constant:3", "505054:forced:1"]);
 
   // A constant record that is no replacement effect: it raises the table flag that makes the engine announce an event, so the card's own Forced record can hear it. 05023:constant:1 is the other half of Harbor Storehouse's Forced line (05023:A:1):
   // the flag `noteDeckDiscards` makes the engine announce a card that leaves the top of the encounter deck (families/stormcaller/zone.ts, discardedFromDeck), held while the card is in play.
@@ -230,7 +230,7 @@ describe("generated and authored records", () => {
     for (const line of regenerated.unmatched.filter((item) => dealt.has(item.card.code))) {
       const [code, side, n] = line.lineId.split(":");
       const inert = ledger.byKey.get(keyOf(code ?? "", side ?? ""))?.inert.some((mark) => mark.line === Number(n)) ?? false;
-      expect(inert || line.lineId in PENDING_LINES || EFFECTS.some((effect) => effect.lines.includes(line.lineId)), `${line.lineId} ${line.line}`).toBe(true);
+      expect(inert || EFFECTS.some((effect) => effect.lines.includes(line.lineId)), `${line.lineId} ${line.line}`).toBe(true);
     }
   });
 });

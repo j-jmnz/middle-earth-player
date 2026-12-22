@@ -22,6 +22,7 @@ import { mordorDamageBarred } from "../mordor/rounds.ts";
 import { scrollDamageTarget } from "../pelargir/scroll.ts";
 import { chosenDamageTarget } from "../nightmare/heirs.ts";
 import { bodyguardTarget } from "../pelargir/vale/bodyguard.ts";
+import { chickenDamageTarget } from "../fellsummer/sundown/damage.ts";
 import { listened, queueHeard, trimFollowUps } from "./listen.ts";
 import { bilboDamageBarred } from "../riddles/gollum.ts";
 import { attackersShort } from "../eorl/attackers.ts";
@@ -84,7 +85,7 @@ export function damageGoesTo(state: ScenarioState, id: string, source?: DamageSo
   const assigned = assignedTo(state, id);
   // "Any damage dealt by this attack is dealt to the hero with Alcaron's Scroll attached, if able" (05020:A:2): the pelargir family names the hero, or none.
   // "Any damage that would be dealt to a Captain enemy is dealt to 1 Morgul Bodyguard instead" (06148:A:1): the Captain holds the flag while a Bodyguard is in play.
-  return scrollDamageTarget(state, assigned, source) ?? chosenDamageTarget(state, assigned, source) ?? bodyguardTarget(state, assigned) ?? assigned;
+  return scrollDamageTarget(state, assigned, source) ?? chosenDamageTarget(state, assigned, source) ?? bodyguardTarget(state, assigned) ?? chickenDamageTarget(state, assigned, source) ?? assigned;
 }
 
 // "Attached hero takes all damage assigned to the chosen hero": the host of the source of the modifier, while it is in play.

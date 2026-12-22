@@ -121,7 +121,8 @@ function seatOfCard(game: ScenarioState, id: string): number | null {
  * one lying on a card no seat owns has no label. Undefined for any other row, and in a game with one seat or none of the side quest rules (or of the Setup line that has the first player pick among every player's heroes, `seatedRows`).
  */
 export function seatedLabel(game: ScenarioState, ctx: ReduceContext, names: SheetNames, id: string, options: readonly string[]): string | undefined {
-  if ((game.sideQuests !== true && game.seatedRows !== true) || game.seatCount < 2) return undefined;
+  // Sundown on the Shire picks Chickens and Wolves across players (307077:A:2, 307079:A:1).
+  if ((game.sideQuests !== true && game.seatedRows !== true && game.scenarioId !== "sundown-on-the-shire") || game.seatCount < 2) return undefined;
   const seat = seatOfCard(game, id);
   if (seat == null || seat < 0) return undefined;
   const seats = new Set(options.map((other) => seatOfCard(game, other)).filter((other) => other != null && other >= 0));
