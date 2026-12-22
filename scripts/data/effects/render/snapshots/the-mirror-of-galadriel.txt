@@ -506,6 +506,23 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
     only if all of: (the card with code 505044 in play is ready) and (there is a hero (any player controls) with an attachment named "The One Ring" to choose)
     - each Orc enemy (any player controls) or in the staging area: stat attack -1, while this card is in play
 
+## 505031 Wolf-cult
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+505031:A:1 (front): Setup: Search your collection for the Wolf-cult encounter set (from The Shire's Reckoning). Shuffle it to create the Wave 1 deck. Set this card aside, then flip it over.
+  505031:setup:1: Setup
+    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave1","codes":["307040","307040","307041","307041","307042","307042","307043","307043"]}]
+
+505031:B:1 (back): X is 3 plus 2 Per Player. Each enemy gains the text: "Last Gasp: Retreat 2." (If an enemy has multiple Last Gasp effects, each one is triggered when the enemy is destroyed, in an order chosen by the first player.)
+  505031:constant:1: Constant
+    - this card: stat hitPoints the number of players x 2 + 3, while this card is in play
+  505031:forced:1: Forced Last Gasp: when the enemy is destroyed, or an effect triggers it, resolved by the player engaged with it, else the first player (alep.last-gasp) (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json Retreat {"verb":"Retreat","amount":2}]
+  505031:forced:2: Forced Last Gasp: when the enemy is destroyed, or an effect triggers it, resolved by the player engaged with it, else the first player (alep.last-gasp) (heard about enemy (any player controls) other than this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json Retreat {"verb":"Retreat","amount":2}]
+
 ## 505032 Dunland Raiders
 (the scenario deals it into the encounter pile; the piles place it, no record does)
 
@@ -704,6 +721,57 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
   505040:forced:1: Forced after a player's threat is raised
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - [json Retreat {"verb":"Retreat","amount":{"x":true}}]
+
+## 505041 Wolves
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+505041:A:1 (front): Setup: Search your collection for the Wolves encounter set (from The Shire's Reckoning). Set Great Wolf aside. Shuffle the remaining cards together to create the Wave 2 deck. Set this card aside, then flip it over.
+  505041:setup:1: Setup
+    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave2","codes":["307035","307035","307035","307036","307036","307037","307037","307038","307038"],"aside":["307039"]}]
+
+505041:B:1 (back): When Revealed: Put Great Wolf into play engaged with the first player and attach Darkling Dour-wolf to it. Counts as a Title attachment with the text: "Great Wolf gains the Wave 2 and Commander traits and gets +4 Per Player hit points. Forced: When Great Wolf is destroyed, add it to the victory display and remove Darkling Dour-wolf from the game."
+  505041:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player (at most 1 players), first player first:
+      - one set-aside copy of the card with code 307039 is put into play engaged with the acting player (nothing with no copy set aside)
+    - this card is attached to the card in play titled "Great Wolf"; with none it is removed from the game
+    - [json ShowSideB {"verb":"ShowSideB"}]
+  505041:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card counts as a Title attachment while it is attached
+    - (constant on an attachment) the attached card gains the trait Wave 2
+    - (constant on an attachment) the attached card gains the trait Commander
+    - its host: stat hitPoints the number of players x 4, while this card is in play
+  505041:forced:1: Forced on the event hostDestroyed
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the event's other card is added to the victory display
+    - this card is removed from the game
+
+## 505042 Ruffians
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+505042:A:1 (front): Setup: Search your collection for the Ruffians encounter set (from The Shire's Reckoning). Remove Ruffians on the Rise from it. Shuffle the remaining cards together to create the Wave 2 deck. Set this card aside, then flip it over.
+  505042:setup:1: Setup
+    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave2","codes":["307044","307044","307045","307045","307046","307046","307047","307047"]}]
+
+505042:B:1 (back): X is 6 plus 4 Per Player. A player cannot optionally engage a Brigand enemy unless they have an active location.
+  505042:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat hitPoints the number of players x 4 + 6, while this card is in play
+    - each Brigand enemy (any player controls) or in the staging area: stat needsActiveToEngage 1, while this card is in play
+
+505042:B:2 (back): Forced: After you engage a Brigand enemy, either retreat 2 or give your active location +2 Threat until the end of the round.
+  505042:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it)
+    only if the card the event is about is a Brigand enemy (any player controls)
+    who acts: the acting player is the player the enemy engaged
+    - the acting player chooses one of:
+      * option "retreat":
+        - [json Retreat {"verb":"Retreat","amount":2}]
+      * option "threat" (only if there is a location (you control) that is the active location to choose):
+        - choose location (you control) that is the active location
+        - the picked card: stat threat 2, until the end of the round
 
 ## 505043 The Dark Lord Beckons
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -1675,4 +1743,4 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
     - the acting player searches the encounter deck (not its discard pile) for a enemy, reveals it and adds it to the staging area [also {"highestAttack":true}]
     - shuffle the encounter deck
 
-(rendered pieces: 1142 by template, 174 as JSON)
+(rendered pieces: 1180 by template, 181 as JSON)
