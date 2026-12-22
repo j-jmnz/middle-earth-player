@@ -1,5 +1,8 @@
 // What a stat flag means where its bare name would not say it, each read from where the engine handles it (the family's flag comment in src/catalog/families/ names the file). The amount follows the note in the text.
 export const FLAG_NOTES: Readonly<Record<string, string>> = {
+  engagedWithFirst: " (the card is considered engaged with the first player where it is, in the staging area or as an active location, read live as the token passes)",
+  engagedWithAll: " (the card is considered engaged with each player where it is, in the staging area or as an active location)",
+  doesNotReady: " (while this holds the holder stays exhausted at the refresh phase; a card effect that readies it still does)",
   defenseFromAttack: " (the defending character uses its Attack in place of its Defense for this attack)",
   limitsDoubled: " (each \"Limit once per phase\" or \"Limit once per round\" printed in the host's own text box reads twice per phase or round: the host's own Actions and Responses only, never another card's, so a Title attached to the host keeps its limit; a limit worded any other way (once per game, once per attack, once per round for each player, a limit shared by every copy) is not changed; uses made before this card came into play count toward the 2)",
   massingCheck: " (the constant check of Massing at the Isen: whenever nothing is resolving and this card has 5 or more damage tokens, 5 come off and a card of the Massing deck is revealed, repeated while 5 or more remain; with no Massing card left the players lose)",
@@ -103,7 +106,7 @@ export const FLAG_NOTES: Readonly<Record<string, string>> = {
   excessDamagesShip: " (for each point of damage its attack deals beyond the hit points the character had left, the defending player deals 1 damage to a Ship objective he controls)",
   undefendedToHolder: " (the damage of undefended attacks against its controller is dealt to this card only)",
   undefendedToMinasTirith: " (the damage of its undefended attacks is placed on Minas Tirith through the City Wall while it is in play, and on no hero)",
-  damageFirst: " (damage that would be placed on it is placed on the source card first, up to the source's quest points, and the rest on it)",
+  damageFirst: " (damage that would be placed on it is placed on the source card first, up to the source's quest points, or an enemy source's hit points, less its damage, and the rest on it)",
   undefendedToMumak: " (the damage of undefended attacks against its controller, and only theirs, must all be assigned to this card, even past its hit points; a defended attack is not redirected)",
   orcsInStagingThreat: " (while it lasts the total Threat of the cards in the Orcs' area, read live, is added to the total Threat in the staging area; at the Orcs' stage those cards stand in the staging area and count there already)",
   cannotLeaveOrcsArea: " (the card is never engaged or moved out of the Orcs' area: it stays in the area zone, or in the staging area at the Orcs' stage)",
