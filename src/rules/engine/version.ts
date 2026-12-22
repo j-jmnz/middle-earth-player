@@ -290,6 +290,7 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 105, scenarios: ["the-battle-of-carn-dum"], note: "Carn Dûm Garrison's shadow effect counts the attacker's shadow cards again as they change, until the attack ends." },
   { version: 105, scenarios: "all", note: "An enemy that loses turncoat discards its tokens, and the encounter deck takes control of it and its attachments. A player card on it still leaves to its owner's discard pile." },
   { version: 105, scenarios: "all", note: "An ability that makes a location the active location, or travels to it, no longer offers a location it cannot make active, so its cost is not paid for nothing: Thrór's Map, West Road Traveller, South Away!, Ghân-buri-Ghân and Strider's Path." },
+  { version: 105, scenarios: "all", note: "A player card that lies on another card while nobody controls it, like Iârion's Pendant when Iârion leaves play, goes to its owner's discard pile and not to the encounter discard pile." },
 ];
 
 export const ENGINE_VERSION = 105;
