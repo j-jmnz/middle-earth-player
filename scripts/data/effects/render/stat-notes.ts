@@ -108,7 +108,7 @@ export const FLAG_NOTES: Readonly<Record<string, string>> = {
   excessDamagesShip: " (for each point of damage its attack deals beyond the hit points the character had left, the defending player deals 1 damage to a Ship objective he controls)",
   undefendedToHolder: " (the damage of undefended attacks against its controller is dealt to this card only)",
   undefendedToMinasTirith: " (the damage of its undefended attacks is placed on Minas Tirith through the City Wall while it is in play, and on no hero)",
-  damageFirst: " (damage that would be placed on it is placed on the source card first, up to the source's quest points, or an enemy source's hit points, less its damage, and the rest on it)",
+  damageFirst: " (damage that would be placed on it is placed on the source card first, up to the source's quest points, or an enemy source's hit points, less its damage, and the rest on it; a card with the source's own code is not redirected, so a copy takes no damage aimed at a copy; with several sources in play the most damaged takes it, then the oldest)",
   undefendedToMumak: " (the damage of undefended attacks against its controller, and only theirs, must all be assigned to this card, even past its hit points; a defended attack is not redirected)",
   orcsInStagingThreat: " (while it lasts the total Threat of the cards in the Orcs' area, read live, is added to the total Threat in the staging area; at the Orcs' stage those cards stand in the staging area and count there already)",
   cannotLeaveOrcsArea: " (the card is never engaged or moved out of the Orcs' area: it stays in the area zone, or in the staging area at the Orcs' stage)",
