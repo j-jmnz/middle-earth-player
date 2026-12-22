@@ -1,7 +1,7 @@
 // The sidebar of a large window (docs/design-system.md, Navigation): every place of the app in one column at the left, drawn once beside
 // the root stack so it stays on pushed screens. In a narrower window the tabs' dock or rail and the hubs' capsules hold them
 // (tab-bar.tsx). The items and the current one are sidebar-items.ts; a press is use-sidebar-press.ts.
-import { usePathname } from "expo-router";
+import { useGlobalSearchParams, usePathname } from "expo-router";
 import { useMemo, type ReactNode } from "react";
 import { Platform, Pressable, ScrollView, View, type GestureResponderEvent } from "react-native";
 import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -103,7 +103,8 @@ function Sidebar({ pathname }: { pathname: string }) {
   const w = useWords();
   const t = useTableTokens();
   const press = useSidebarPress();
-  const current = sidebarCurrent(pathname);
+  const { progression } = useGlobalSearchParams<{ progression?: string }>();
+  const current = sidebarCurrent(pathname, Boolean(progression));
   const live = onlinePlayLive();
   const stored = useWaitingCount();
   const waiting = live ? stored : 0;

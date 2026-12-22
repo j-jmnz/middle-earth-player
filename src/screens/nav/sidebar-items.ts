@@ -68,8 +68,12 @@ const OWNERS: readonly (readonly [RegExp, SidebarKey])[] = [
   [/^\/settings(\/|$)/, "settings"],
 ];
 
-/** The item the screen in front lights, or null for a screen no item owns. */
-export function sidebarCurrent(pathname: string): SidebarKey | null {
+/**
+ * The item the screen in front lights, or null for a screen no item owns. `progression`: the route carries a progression, whose screens
+ * (its scenarios' briefings among them) belong to Campaigns, where a progression lives.
+ */
+export function sidebarCurrent(pathname: string, progression?: boolean): SidebarKey | null {
+  if (progression && pathname.startsWith("/standalone/")) return "campaigns";
   return OWNERS.find(([route]) => route.test(pathname))?.[1] ?? null;
 }
 

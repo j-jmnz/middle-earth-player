@@ -22,6 +22,8 @@ describe("the sidebar", () => {
     expect(sidebarCurrent("/progression/progression-abc")).toBe("campaigns");
     expect(sidebarCurrent("/briefing/s1/passage-through-mirkwood")).toBe("campaigns");
     expect(sidebarCurrent("/standalone/briefing/passage-through-mirkwood")).toBe("scenarios");
+    expect(sidebarCurrent("/standalone/briefing/passage-through-mirkwood", true)).toBe("campaigns");
+    expect(sidebarCurrent("/decks", true)).toBe("decks");
     expect(sidebarCurrent("/standalone/outcome/g1")).toBe("scenarios");
     expect(sidebarCurrent("/card/01001")).toBe("cards");
     expect(sidebarCurrent("/feats/stone")).toBe("feats");
