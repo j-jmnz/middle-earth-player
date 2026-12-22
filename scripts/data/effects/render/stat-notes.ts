@@ -89,6 +89,7 @@ export const FLAG_NOTES: Readonly<Record<string, string>> = {
   singleAttacker: " (a player attack against it is declared with one attacker; each ranged character of another player may attack in turn)",
   cannotAttackThaurdir: " (the player the holder is engaged with cannot declare an attack on Thaurdir with any character, ranged ones too)",
   brandywineExcessToRaft: " (each point of this enemy's excess combat damage removes 1 token from the defending player's Raft, once for each card that holds this)",
+  brandywineDamageToRaft: " (damage this enemy deals to a character is canceled and as many tokens are removed from its controller's Raft instead)",
   brandywineDamageCostsRaft: " (damage dealt to this enemy removes as many tokens from the Raft of the player it is engaged with)",
   brandywineProgressFirst: " (progress headed for an active location goes on this card first)",
   brandywineNoLocationProgress: " (no progress can be placed on any location)",

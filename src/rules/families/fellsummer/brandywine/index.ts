@@ -8,6 +8,7 @@ import { resolveAmount, frameScope } from "../../../interpret/amounts.ts";
 import { reshuffleDiscard } from "../../../interpret/verbs.ts";
 import type { FellPart } from "../compose.ts";
 import { adderDiscard } from "./adder.ts";
+import { damageToRaft } from "./progress.ts";
 import { announceOverRaft, canRemoveTokens, raftBars, raftFodder, raftRoom, removeRaftTokensVerb, takeRafts } from "./raft.ts";
 import { flip, riverReturn, riverSink } from "./river.ts";
 import { clearForSarnFord, engageBrigands } from "./sarn-ford.ts";
@@ -47,6 +48,7 @@ export const part: FellPart = {
         return null;
     }
   },
+  combat: { instead: (state, enemyId, assigned, raw, ctx) => damageToRaft(state, enemyId, assigned, raw, ctx.cards) },
   settle: { sweep: (state, ctx, steps) => announceOverRaft(reshuffleAnyTime(state, steps), ctx) },
   play: (state, cardId, ctx, how) => raftBars(state, cardId, ctx, how),
   playReason: (state, cardId, ctx) => (raftBars(state, cardId, ctx) ? "Makeshift Raft has no room for another character, Item or Mount" : null),

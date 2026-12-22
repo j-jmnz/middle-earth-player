@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Instruction } from "../../../../catalog/boundary.ts";
-import { drive, idOf, idsOf, opened, questOnto, run, tableFromLayout, where, type Layout } from "../../../../../test/harness/scene-kit.ts";
+import { drive, fight, idOf, idsOf, opened, questOnto, run, tableFromLayout, where, type Layout } from "../../../../../test/harness/scene-kit.ts";
 import { sideBCode } from "../../../core/side-b.ts";
 import { flagged } from "../../../core/state.ts";
 import { sandbankFirst } from "./progress.ts";
@@ -126,5 +126,21 @@ describe("an explored River location", () => {
     };
     expect(stageOf([])).toBe("310108");
     expect(stageOf(["310089", "310090"])).toBe("310109");
+  });
+});
+
+describe("combat", () => {
+  it("310102:A:2 takes Zealous Beaver's damage off the Raft instead of the character", () => {
+    const made = table({ phase: "Combat", engaged: ["310102"], play: [{ code: "310085", resources: 9 }] });
+    const hurt = fight(made, opened(made), (state) => state.pendingAttack == null && state.phase !== "Combat", { heroCode: "dh1" });
+    expect(hurt.state.cards[idOf(hurt.state, "dh1")]?.damage).toBe(0);
+    // 1 for the attack, 1 at the end of the round (310085:B:2).
+    expect(tokens(made, hurt.state)).toBe(7);
+  });
+
+  it("310101:A:2 has Withywindle Rats attack three times in a combat phase", () => {
+    const made = table({ phase: "Combat", engaged: ["310101"], play: [{ code: "310085", resources: 9 }] });
+    const after = fight(made, opened(made), (state) => state.pendingAttack == null && state.phase !== "Combat", { heroCode: "dh1" });
+    expect(after.steps.filter((step) => step.kind === "damage")).toHaveLength(3);
   });
 });

@@ -60,5 +60,4 @@ For each `recommended` line, E, F, P and C were read or searched and none names 
 ## In the engine
 
 - **Sandbank** (310103:A:1). With two copies in the staging area the fuller one takes the progress first, with no question to the first player: the choice changes only which copy holds the part.
-- **Zealous Beaver** (310102:A:2). The line is open: no engine step replaces its combat damage yet (it waits for the shared combat-damage hook).
 - **Withywindle Rats** (310101:A:2). Two repeats of an immediate attack with no shadow card stand in for additional attacks.

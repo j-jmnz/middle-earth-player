@@ -141,7 +141,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   },
   { id: "310101:shadow:1", cardCode: "310101", lines: ["310101:A:3"], timing: "shadow", instructions: [{ verb: "DamageCard", amount: 1, target: "attacker" }, { verb: "DamageCard", amount: 1, target: "defender" }] },
   { id: "310102:constant:1", cardCode: "310102", lines: ["310102:A:1"], timing: "constant", instructions: [constantFlag("noShadowDealt"), { verb: "Restrict", what: "defend", anyDefender: true }] },
-  // 310102:A:2 (cancel combat damage and take it off the Raft instead) has no record: it waits for the shared combat-damage hook.
+  { id: "310102:constant:2", cardCode: "310102", lines: ["310102:A:2"], timing: "constant", instructions: [constantFlag("brandywineDamageToRaft")] },
 
   // The locations of the encounter deck and the treacheries.
   { id: "310103:constant:1", cardCode: "310103", lines: ["310103:A:1"], timing: "constant", instructions: [{ verb: "Restrict", what: "travel", location: "310103" }] },
