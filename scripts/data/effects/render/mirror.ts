@@ -1,5 +1,5 @@
 // The pieces The Mirror of Galadriel adds (src/catalog/families/alep-standalone/mirror.ts) that a line's words do not follow from: the wave decks its module objectives build, and the samples read-fields.test.ts checks them with.
-import { str, type Ctx, type Obj } from "../kit.ts";
+import { str, type Ctx, type Obj } from "./kit.ts";
 
 type Made = { text: string; read: readonly string[] };
 
