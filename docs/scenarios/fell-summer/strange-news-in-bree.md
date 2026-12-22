@@ -26,7 +26,7 @@ Card text is `data/printed/fell-summer.json`. Sources: E https://alongextendedpa
 ### Wolfsbane Jack
 
 - 308020:A:2: each time the quest is chosen as the current quest; the engaged player, or the first player, resolves each Last Gasp.
-- 308020:B:3 with turncoat: a turned Jack who leaves play loses the game. "Players lose the game" text cannot be modified by any card effect, and the answer extends it to every such case; this holds for every card with that text (researched, alep.faq-307014, E).
+- 308020:B:3 with turncoat: a turned Jack who leaves play loses the game. "Players lose the game" text cannot be modified by any card effect, and the answer extends it to every such case; this holds for every card with that text (researched, alep.faq-307014, https://alongextendedparty.com/alep-errata-faq/).
 
 ### Other cards
 
@@ -35,7 +35,7 @@ Card text is `data/printed/fell-summer.json`. Sources: E https://alongextendedpa
 - 308029:A:2: travel needs one side quest with at least 2 progress (span-settled, rr.travel).
 - 308027:A:2: every player pays 1, or nobody travels.
 - 308027:A:1, 308028:A:1: the Response is not offered when the progress can go nowhere (rr.triggered-ability).
-- 308028:A:1, 308030:A:3: the progress goes on an active location first, and only the excess on Control the Town: neither line prints "(bypassing any active location)" as 308026:A:1 and 308027:A:1 do (researched, mec108.side-quests-in-play, faq.legolas-active-location).
+- 308028:A:1, 308030:A:3: the progress goes on an active location first, and only the excess on Control the Town: neither line prints "(bypassing any active location)" as 308026:A:1 and 308027:A:1 do (span-settled, mec108.side-quests-in-play, faq.legolas-active-location).
 - 308013:A:1: a card played from the discard pile or a deck does not trigger it ("from their hand").
 - 308015:A:1: each player raises their threat by their own discard; an empty deck stops nothing for the others.
 - 308024:A:2: the enemy option needs a Wolf-cult enemy that can take damage (FAQ 1.44).
