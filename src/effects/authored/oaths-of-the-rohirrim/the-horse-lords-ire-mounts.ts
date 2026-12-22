@@ -6,7 +6,7 @@ import { HOST_IS_HERO, FACEDOWN_SHADOW, THRUK, EACH_PLAYER, NO_PICK, CAN_PICK, P
 // The Mount objectives (a Restricted objective a hero holds counts as an attachment, for Overburdened's counts: the `constant:3` records) and the cards that act on them (300071 to 300084 of The Horse Lord's Ire, the-horse-lords-ire.ts). Rules: alep.faq-300071, wor.guarded-x, emce.guarded-x, rr.guarded, rr.restricted, rr.surge, rr.forced, rr.first-player (data/rules/entries.json).
 export const MOUNT_CARDS: readonly (Effect | ReturnType<typeof copyLine>)[] = [
   // 300071 Stolen Steeds. A:1: a Mount objective is never discarded and never leaves play (returnsToStagingArea), is announced when claimed, and the settle sweep claims each Mount that lies loose in the staging area (claimsMounts,
-  // eorl/mount-claim.ts; alep.faq-300071). A:2: at the end of the round 1 progress goes to the quest for each Mount the players control (the active location first), then each player raises his threat by 1 for each Mount in play that the players do not control.
+  // eorl/mount-claim.ts; alep.faq-300071). A:2 (alep.errata.300071): at the end of the round 1 progress goes to the main quest for each Mount the players control, bypassing the active location, and each player raises his threat by 1 for each Mount in play that the players do not control.
   {
     id: "300071:constant:1",
     cardCode: "300071",
@@ -25,7 +25,7 @@ export const MOUNT_CARDS: readonly (Effect | ReturnType<typeof copyLine>)[] = [
     timing: "forced",
     trigger: "endOfRound",
     instructions: [
-      { verb: "QuestProgress", amount: HELD_COUNT, when: { kind: "count", pick: MOUNTS_HELD, min: 1 } },
+      { verb: "AddStageProgress", amount: HELD_COUNT, when: { kind: "count", pick: MOUNTS_HELD, min: 1 } },
       { verb: "RaiseThreat", amount: { count: MOUNTS_LOOSE }, who: "eachSeat", when: { kind: "count", pick: MOUNTS_LOOSE, min: 1 } },
     ],
   },

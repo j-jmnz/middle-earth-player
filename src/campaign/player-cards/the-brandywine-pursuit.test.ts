@@ -1,14 +1,16 @@
 // Rules: rr.action, rr.response, rr.threat-threat-dial, rr.sentinel, rr.ranged, rr.lasting-effects, rr.limits (data/rules/entries.json).
 // The Drúedain heroes and allies of The Brandywine Pursuit (310074 to 310080; A Long-extended Party, fan-made: docs/brief.md, Fan-made content), each printed line tested from the words on the card (data/printed/player-cards.json). The table kit is test/player-cards/tbp-kit.ts.
-import { describe, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 
+import { EFFECTS } from "../../effects/index.ts";
+import { spawn } from "../../rules/core/zones.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { endRound, enter, play, stat, threatened, triggers } from "../../../test/harness/player-table.ts";
 import { begin, idsOf, send } from "../../../test/harness/scene.ts";
 import { DARTS, DRU, FOE, GATHERER, HUNTER, LORE_ATT, LOC3, LOC4, OSE, WOSE, table, trigger } from "../../../test/player-cards/tbp-kit.ts";
 import type { Table } from "../../../test/harness/scene.ts";
 import { syncConstants } from "../../rules/interpret/constants.ts";
-import { updateCard } from "../../rules/core/state.ts";
+import { updateCard, withThreat } from "../../rules/core/state.ts";
 import { seatThreat } from "../../rules/families/play/hooks.ts";
 import { hasKeyword } from "../../rules/core/keywords.ts";
 
@@ -35,6 +37,32 @@ describe("Sharp-eyed Drû (310076:A:1) and Gorgûn-hunter (310080:A:1)", () => {
       expect(hasKeyword(both.state, idsOf(both, code), keyword, both.ctx.cards)).toBe(true);
     });
   }
+});
+
+describe("Ose-bori-Ose (310075:A:1), a raise while the threat is considered 20 (alep.faq-310075)", () => {
+  // alep.faq-310075: a raise still moves the actual threat; the considered value stays 20.
+  it("310075:A:1 alep.faq-310075: the dial takes a raise, the considered threat does not", () => {
+    const tab = table(EFFECTS, { heroes: [{ code: OSE, seat: 0 }], hand: [{ code: DARTS, seat: 0 }], staging: [FOE] });
+    const used = trigger(play(begin(tab.state), tab, idsOf(tab, DARTS), "staging"), tab, idsOf(tab, OSE), "310075:response:1");
+    const raised = withThreat(used.state, 0, (used.state.seats[0]?.threat ?? 0) + 5);
+    expect(raised.seats[0]?.threat).toBe((used.state.seats[0]?.threat ?? 0) + 5);
+    expect(seatThreat(raised, 0)).toBe(20);
+  });
+});
+
+describe("Sharp-eyed Drû (310076:A:1), two active locations", () => {
+  // alep.faq-310076: with several active locations only one is considered, the first player's choice, so the bonus holds while any of them has at least 4 Threat.
+  it("310076:A:1 alep.faq-310076: the Threat of one active location counts, never a total", () => {
+    const tab = table(EFFECTS, { heroes: [{ code: WOSE, seat: 0 }], allies: [{ code: DRU, seat: 0 }], active: LOC3 });
+    const id = idsOf(tab, DRU);
+    const second = spawn(tab.state, LOC4, { zone: "secondActiveLocation" });
+    const both = syncConstants(second.state, tab.ctx);
+    const printedStat = stat(syncConstants(tab.state, tab.ctx), tab, id, "defense");
+    const low = spawn(tab.state, LOC3, { zone: "secondActiveLocation" });
+    // Two locations of Threat 3 add up to 6, but neither has 4.
+    expect(stat(syncConstants(low.state, tab.ctx), tab, id, "defense")).toBe(printedStat);
+    expect(stat(both, tab, id, "defense")).toBe(printedStat + 1);
+  });
 });
 
 describe("Mushroom Gatherer (310077:A:2)", () => {
