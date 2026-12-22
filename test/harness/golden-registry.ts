@@ -139,7 +139,7 @@ import * as galadriel from "../scenarios/the-mirror-of-galadriel/game.ts";
 import * as bree from "../scenarios/strange-news-in-bree/game.ts";
 import * as old from "../scenarios/secrets-of-the-old-forest/game.ts";
 import * as sundown from "../scenarios/sundown-on-the-shire/game.ts";
-// import * as party from "../scenarios/pies-for-the-party/game.ts";
+import * as party from "../scenarios/pies-for-the-party/game.ts";
 
 import type { PlayedGame } from "./game-kit.ts";
 
@@ -281,7 +281,7 @@ export const GOLDEN_REGISTRY: readonly GoldenEntry[] = [
   entry("the-glittering-caves", "The Glittering Caves", glittering.GLITTERING_GOLDENS, glittering.glitteringWorld, glittering.playGolden),
   entry("mustering-of-the-rohirrim", "Mustering of the Rohirrim", rohirrim.ROHIRRIM_GOLDENS, rohirrim.rohirrimWorld, rohirrim.playGolden),
   entry("blood-in-the-isen", "Blood in the Isen", bloodisen.BLOODISEN_GOLDENS, bloodisen.bloodisenWorld, bloodisen.playGolden),
-  // entry("pies-for-the-party", "Pies for the Party", party.PARTY_GOLDENS, party.partyWorld, party.playGolden),
+  entry("pies-for-the-party", "Pies for the Party", party.PARTY_GOLDENS, party.partyWorld, party.playGolden),
   entry("sundown-on-the-shire", "Sundown on the Shire", sundown.SUNDOWN_GOLDENS, sundown.sundownWorld, sundown.playGolden),
   entry("secrets-of-the-old-forest", "Secrets of the Old Forest", old.OLD_GOLDENS, old.oldWorld, old.playGolden),
   entry("strange-news-in-bree", "Strange News in Bree", bree.BREE_GOLDENS, bree.breeWorld, bree.playGolden),
