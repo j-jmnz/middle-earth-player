@@ -2,7 +2,7 @@ import type { ScreenMoment } from "../../harness/screens.ts";
 
 // The table moments the screen review shoots (`pnpm browser shot --moment fangs-in-the-dark --landscape`; test/harness/screens.ts): one for each new widget of Fangs in the Dark's table, a layout (the same JSON `pnpm game scene` takes) and a note that says
 // which printed line or widget it shows. `scripts/browser/scene.test.ts` builds each one in Node and fails when a layout no longer builds. Stalking Wolf is 309062.
-const SOLO = { play: ["309053", "309056", "309057", "309058"] };
+const SOLO = { play: ["309053", "309056"] };
 const ITEMS = [{ code: "309057", to: "309052" }, { code: "309058", to: "309052" }];
 
 export const screens: ScreenMoment[] = [
@@ -15,6 +15,11 @@ export const screens: ScreenMoment[] = [
     name: "bree-two-handed",
     layout: { stage: "309071", seats: 2, bree: SOLO, attached: ITEMS, staging: [{ code: "309059", resources: 2 }], engaged: [{ code: "309062", seat: 2 }], phase: "Planning" },
     note: "309051:A:1: two-handed, the dials read P1, P2 and Bree; a tap on Bree shows Jack, the allies, the attached Items, its engaged enemy and its deck.",
+  },
+  {
+    name: "bree-decides",
+    layout: { stage: "309071", bree: { ...SOLO, asked: true }, attached: ITEMS, staging: [{ code: "309059", resources: 3 }], phase: "Planning" },
+    note: "309051:A:1: the first player decides for the Bree-landers: the dock's title says for whom, and the table draws their area.",
   },
   {
     name: "trail-last-counter",

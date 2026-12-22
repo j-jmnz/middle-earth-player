@@ -207,7 +207,7 @@ function ThreatReading({ store, ctx, names, seat, onClose }: { store: TableStore
   const dialName = isAllySeat(game, seat) ? BREE_SEAT_NAME : person;
   return (
     <ThreatPanel
-      seatLabel={dialName}
+      seatLabel={dialName} copied={isAllySeat(game, seat)}
       threat={game.seats[seat]?.threat ?? 0}
       limit={seatDialLimit(game, seat)}
       rows={threatRows(game, ctx, seat).map((row) => ({ id: row.id, name: names.card(row.id), cost: row.cost, verdict: threatVerdict(row, seat, game.ally) }))}

@@ -27,7 +27,7 @@ import { triggerOptions } from "./sheets.ts";
 import { currentSideQuest } from "../../rules/families/wilderland/night-quest.ts";
 import { listWords, wordsNow, type Words } from "../../ui/words/index.ts";
 import { offTurnPlanning } from "../phases/planning-turn.ts";
-import { ALLY_SOLO_PASS_NOTE } from "../words/seat.ts";
+import { ALLY_PLAN_NOTE, ALLY_PLAN_TITLE, ALLY_SOLO_PASS_NOTE, isAllySeat } from "../words/seat.ts";
 
 // The Response keyword, as printed on the cards (it stays English in every language).
 const RESPONSE = "Response";
@@ -151,6 +151,7 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
       ...(offTurn.endsPhase ? { passReach: "phase" as const } : {}),
     };
   }
+  if (game.mode === "planning" && isAllySeat(game, game.activeSeat)) return { ...base, ...allyPlanning(w) };
   if (game.mode === "planning") {
     return {
       ...base,
@@ -175,6 +176,11 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
     passNote: windowPassNote(game, w),
     armed: w.dockPassArmed,
   };
+}
+
+// The Bree-landers' own planning turn: they have no hand, so it is not one to play cards in (alep.bree-landers-player).
+function allyPlanning(w: Words) {
+  return { title: ALLY_PLAN_TITLE, note: ALLY_PLAN_NOTE, readerNote: ALLY_PLAN_NOTE, pass: w.chEndPlanning, passNote: w.chEndPlanningNote({ end: w.chEndPlanning }), armed: w.chPlanningEnds, passReach: "phase" as const };
 }
 
 // What a pass of the window does, by who else is at the table. With the Bree-landers' seat there are two or three seats and one or two people.

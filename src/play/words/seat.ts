@@ -51,6 +51,9 @@ export const ALLY_SOLO_PASS_NOTE = `The game moves on once you and the ${BREE_SE
 /** The Bree-landers' planning turn, over the window in which a player is asked for actions: they have no hand to play from. */
 export const ALLY_PLANNING_TITLE = `Actions in the ${BREE_SEAT_NAME}' planning turn`;
 export const ALLY_PLANNING_LEAD = `The ${BREE_SEAT_NAME} have no hand. You can play events and use Actions.`;
+/** The title and note of the Bree-landers' own planning turn. */
+export const ALLY_PLAN_TITLE = "Planning turn";
+export const ALLY_PLAN_NOTE = `The ${BREE_SEAT_NAME} have no hand to play from. Actions on their cards can still be used.`;
 export const ALLY_NEXT_TURN = `the ${BREE_SEAT_NAME}' planning turn`;
 
 // The seat whose decision the open choice is: the one the window asks (a choice, or the look that precedes one), else the first player.

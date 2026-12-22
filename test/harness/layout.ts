@@ -57,8 +57,8 @@ export type PileZone = Extract<Destination, { area?: number }>["zone"];
  */
 export type Layout = {
   seats?: 1 | 2;
-  // Fangs in the Dark: the Bree-landers' seat (the one after the players'), with Jack, the objective and the deck made as the Setup makes them; `play` names cards of the deck put into their play area (an Item is attached to Jack with `attached`).
-  bree?: { play?: readonly string[] };
+  // Fangs in the Dark: the Bree-landers' seat (the one after the players'), with Jack, the objective and the deck made as the Setup makes them; `play` names cards of the deck put into their play area (an Item is attached to Jack with `attached`), `asked` makes the engine ask their seat.
+  bree?: { play?: readonly string[]; asked?: boolean };
   // The first player (the first seat by default): an effect that says "the first player" reads this seat, not the seat an event happened to.
   firstPlayer?: 0 | 1;
   seed?: number;
@@ -382,6 +382,7 @@ export function tableFromLayout(scenarioId: string, layout: Layout = {}, options
   state = markEnemyDamage(state, ctx);
   state = markSeatedRows(state, ctx);
   state = { ...state, ...opening(layout.phase ?? "Quest"), ...(layout.firstPlayer != null ? { firstPlayer: layout.firstPlayer } : {}) };
+  if (layout.bree?.asked && state.ally != null) state = { ...state, activeSeat: state.ally, planningSeat: state.ally };
   for (const item of layout.hidden ?? []) {
     // The card goes on top of the encounter deck and the family's own take sets it aside facedown in the seat's play area.
     const spawned = spawn(state, dealtCode(item), { zone: "encounterDeck" }, "down");

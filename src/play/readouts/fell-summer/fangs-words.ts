@@ -9,7 +9,7 @@ export const trailNote = (count: number): string => `Follow the Trail has ${coun
 export const trailNearWords = "The next time counter removed loses the game.";
 
 /** What the Bree-landers' dial says besides the number: whose threat it is, and the loss that hangs on their hero. */
-export const BREE_MARK = "The Bree-landers' threat is always the first player's. If Wolfsbane Jack leaves play, the players lose.";
+export const BREE_MARK = "The Bree-landers' threat is always the first player's, and an enemy in staging with an engagement cost at or below it engages them. If Wolfsbane Jack leaves play, the players lose.";
 
 /** The warning once Jack is close to destroyed. */
 export const jackNearWords = (left: number): string => `Wolfsbane Jack has ${left} hit point${left === 1 ? "" : "s"} left. If he leaves play, the players lose.`;
