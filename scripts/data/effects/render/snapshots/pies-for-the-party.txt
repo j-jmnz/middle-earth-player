@@ -270,7 +270,7 @@ Scenario piles that place cards with no record (staging: 307050 The East Road (1
     (steps run in order; a step depends on an earlier one only through its own condition)
     - every player, the first player first, discards 1 resource token from their Food objective (Protector of the Pies may take it on its hero; the Food objective's Forced effect hears it; in stage 2B it loses the game)
     - choose card (any player controls) that is an encounter card, in the staging area only
-    - the picked card goes to the encounter discard pile
+    - discard the picked card
 
 307097:B:4 (back): At the beginning of the round, if there are no time tokens here, advance to the next stage.
   307097:forced:3: Forced when a phase begins

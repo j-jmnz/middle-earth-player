@@ -19,7 +19,7 @@ Each player controls one Food objective; its resource tokens are the Food. Every
 7. East Road Toll: each player chooses a hero with a resource or their Food; the Food only when no hero has one. The Road Travel effect ignored is The East Road's (the only Road with a Travel effect dealt here). Literal.
 8. Setup takes a random Food by the game seed, no two alike; Rascals is engaged without an attack. Span-settled (card text).
 9. A tie in questing is neither success nor failure (`rr.step-3-4`). Span-settled.
-10. The first player discards any encounter card from the staging area in stage 1B; a discard is not a defeat, so no Victory (`rr.first-player`, `rr.immune`). Span-settled.
+10. The first player discards any encounter card from the staging area in stage 1B (`rr.first-player`, `rr.immune`); a side quest goes to the discard pile, its Victory unused: only an enemy or a location goes to the victory display (`rr.victory`, `ltp.victory-x`), and none dealt here prints Victory. Span-settled.
 11. Stage 1B advances at the start of the next round, not at the last counter (`mec108.time-x`; the card wins on the moment). Span-settled.
 12. Stage 2A's loop is inside When Revealed, each reveal resolved in full; the first player breaks a tie for fewest (`rr.first-player`, `rr.reveal`). Span-settled.
 13. The Party Tree becomes active without travel; the old active location returns to staging (`rr.active-location`). Span-settled.

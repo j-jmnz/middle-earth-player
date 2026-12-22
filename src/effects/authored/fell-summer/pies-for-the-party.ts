@@ -153,7 +153,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     instructions: [
       { verb: "PiesLoseFood", who: "each" },
       { verb: "Pick", pick: { type: "card", control: "any", stagingOnly: true, playerCard: false } },
-      { verb: "MoveEncounterCard", card: "picked", to: "discard" },
+      { verb: "Discard", target: { kind: "picked" } },
     ],
   },
   // "At the beginning of the round, if there are no time tokens here, advance" (mec108.time-x; the card wins on the moment).

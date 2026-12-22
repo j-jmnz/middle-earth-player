@@ -73,6 +73,7 @@ const ROWS: readonly Row[] = [
   // Stage 1B.
   { line: "307097:B:2", layout: { deck: QUIET }, act: quest("success"), expect: deckCount(10) },
   { line: "307097:B:3", layout: { play: [food("307055", 5)], staging: ["307057", "307057"], deck: QUIET, timeCounters: 5 }, act: [quest("fail"), answer("307057")], expect: [resourcesOn("307055", 4), count("307057", "encounterDiscard", 1)] },
+  { line: "307097:B:3", name: "a side quest with Victory", layout: { play: [food("307055", 5)], staging: ["307057", "307057", "307048"], deck: QUIET, timeCounters: 5 }, act: [quest("fail"), answer("307048")], expect: count("307048", "encounterDiscard", 1) },
   { line: "307097:B:4", layout: { play: [food("307053")], setAside: ["307049"], timeCounters: 1, phase: "Combat", deck: QUIET }, act: endRound, expect: zone("307049", "activeLocation") },
 
   // Stage 2.
