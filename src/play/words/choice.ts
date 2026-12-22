@@ -132,7 +132,7 @@ export function branchThreat(choose: ChooseInstruction, optionId: string): numbe
 }
 
 // `title`: the sheet's title when it is not the card that opened the window (the Ring's question, which a riddle card opened).
-export type PickWords = { verb: string; prompt: string; owned?: true; title?: string; bare?: true; rowStats?: readonly RowStat[] };
+export type PickWords = { verb: string; prompt: string; owned?: true; title?: string; bare?: true; labels?: Readonly<Record<string, string>>; rowStats?: readonly RowStat[] };
 
 // An exhausted character of the player's own with no other filter (Harlond Lookout, 304103:A:2): the sentence says both words the card prints.
 const exhaustedOwn = (pick: Extract<Instruction, { verb: "Pick" }>["pick"]): boolean => pick.type === "character" && pick.control === "you" && pick.state === "exhausted" && pick.trait == null && pick.traits == null && pick.who == null && pick.other !== true && pick.participating !== true;

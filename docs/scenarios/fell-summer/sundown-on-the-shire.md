@@ -23,3 +23,19 @@ Scenario `sundown-on-the-shire` of The Fell Summer (cards 307063 to 307079 and 3
 | 307077 Sly Fox | The first player is offered only an option that can change the game: a ready character to exhaust, a Chicken to damage. A Chicken is a character. | literal: `rr.effects` |
 | 307079 Fowl Attention | Packleader is not a choice: he is only considered engaged and cannot be returned. "If no attack was made this way" counts this effect's attacks. | recommended: `rr.move`, 307063 "Cannot leave the staging area" |
 | 307101 3A | Packleader makes no end-of-quest-phase attack in the round he arrives. | researched: `alep.errata.307101`, https://alongextendedparty.com/alep-errata-faq/ |
+
+## Table
+
+Code: `src/play/readouts/fell-summer/sundown.ts`, `sundown-words.ts`, `words/asks/sundown-on-the-shire.ts`, `words/fell-summer/sundown.ts`; test `src/play/scenarios/sundown-on-the-shire-table.test.ts`; moments `test/scenarios/sundown-on-the-shire/screens.ts`.
+
+| Piece | On the table | Lines |
+| --- | --- | --- |
+| Time objective | The **Time dial**: the face in play (Morning, Midday, Sunset, Night) and its resource tokens, toward 3 on Midday and Sunset. At 2 on Sunset it warms and says the next token brings Night; on stage 1B it is critical, since Night loses. A tap shows the card. | 307065:A:2, 307065:B:1, 307066:A:1, 307099:B:2 |
+| Packleader's hunt | The **Hunt dial** while he is in the staging area: progress placed on the main quest this quest phase against 5 per player; a goal dial. The note says when he arrived this phase. | 307063:A:3, 307101:A:1 |
+| Reveals from the Wolf deck | The **Reveals dial** ("Wolf", with the cards left) while the table holds the replacement: until the end of the phase (307075) or on stage 4B. | 307075:A:1, 307102:B:1 |
+| Wolf deck and discard pile | The second slot's two piles (`docs/design-system-table.md`, Piles): the deck under "Wolves"; only the discard pile opens a list. | 307099:A:1 |
+| Chickens | Objective allies in their controller's play area; Duchess lies under the hero she is attached to. | 307071:A:1, 307099:A:1 |
+| Considered engaged | Packleader wears the chip "Engaged P1" for the first player, Bloodfeather "Engaged · All" (solo "Engaged"); the empty engagement area names them. | 307072:A:1, 307101:B:1 |
+| Picks across seats | Each row names its player ("Scout Wolf · engaged with Player 1"). | 307077:A:2, 307079:A:1 |
+
+A row whose damage destroys a Chicken, or the hero under Duchess, or that discards Duchess, arms a second tap that names what the stage does (the loss on 1B and 2B, 3 threat on 3B).
