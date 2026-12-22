@@ -94,6 +94,8 @@ export const ENGINE_MADE_EFFECTS: ReadonlySet<ModifierStat> = new Set<ModifierSt
   "brandywineDamageCostsRaft",
   // Pies for the Party (families/fellsummer/pies/combat.ts): the attacking enemy whose damage a Food token has replaced; it lapses with the attack.
   "piesFoodPaid",
+  // Strange News in Bree (families/fellsummer/bree/orc-eyes.ts): the ally an attack turns if the damage destroys it; it ends with the attack, or with the ally.
+  "breeTurnsWhenDestroyed",
   // Strange News in Bree (families/fellsummer/): the attribute tokens a card holds (tokens.ts, beside the +1 modifier each gives) end with the card, and the seat's cut of the threat a failed quest raises (quest-threat.ts) lapses with the round.
   "tokenWillpower",
   "tokenAttack",

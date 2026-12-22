@@ -4,6 +4,7 @@ import type { Instruction } from "../../../../catalog/boundary.ts";
 import { drive, fight, idOf, idsOf, opened, questOnto, run, tableFromLayout, where, type Layout } from "../../../../../test/harness/scene-kit.ts";
 import { sideBCode } from "../side-b.ts";
 import { flagged } from "../../../core/state.ts";
+import { combatDamage } from "../../defense/excess.ts";
 import { placeBeforeActive } from "../../attachments/before-active.ts";
 import { raftBars } from "./raft.ts";
 
@@ -136,6 +137,17 @@ describe("combat", () => {
     expect(hurt.state.cards[idOf(hurt.state, "dh1")]?.damage).toBe(0);
     // 1 for the attack, 1 at the end of the round (310085:A:3).
     expect(tokens(made, hurt.state)).toBe(7);
+  });
+
+  it("310102:A:2 takes no token for damage the character would not be dealt", () => {
+    const made = table({ phase: "Combat", engaged: ["310102"], play: [{ code: "310085", resources: 9 }] });
+    const state = opened(made).state;
+    const [beaver, hero] = [idOf(state, "310102"), idOf(state, "dh1")];
+    const holding = (stat: "cannotTakeDamage" | "damageShield") => ({ ...state, modifiers: [...state.modifiers, { instanceId: hero, sourceId: beaver, stat, amount: 1, until: "endOfRound" as const }] });
+    const safe = combatDamage(holding("cannotTakeDamage"), beaver, hero, 3, made.ctx, []);
+    expect([tokens(made, safe), safe.cards[hero]?.damage]).toEqual([9, 0]);
+    const shielded = combatDamage(holding("damageShield"), beaver, hero, 3, made.ctx, []);
+    expect([tokens(made, shielded), shielded.cards[hero]?.damage, shielded.modifiers.some((one) => one.stat === "damageShield")]).toEqual([7, 0, false]);
   });
 
   it("310101:A:2 has Withywindle Rats attack three times in a combat phase", () => {

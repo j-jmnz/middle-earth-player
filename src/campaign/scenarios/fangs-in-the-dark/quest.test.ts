@@ -168,10 +168,10 @@ describe("stage 3, Caught in the Trap (309073)", () => {
     return { ...go(after, (state) => state.window?.kind === "defense" || state.stack.length === 0), old: made.state.activeLocation! };
   }
 
-  // Ancient Dwarven Post prints Victory 1, so discarding it puts it in the victory display (ltp.victory-x).
+  // Ancient Dwarven Post prints Victory 1, but a discard is not a defeat or an exploring, so it goes to the discard pile (rr.victory).
   it("309073:A:1 adds 3 counters, discards the active location, makes Girdley Island active, stages Pack Matriarch and an enemy for each other player, and the enemy attacks the Bree-landers", () => {
     for (const seats of [1, 2] as const) {
-      holds("309073:A:1", { counters: 4, active: GIRDLEY, old: "victory", staged: seats === 1 ? [MATRIARCH, WOLF] : [MATRIARCH, WOLF, WOLF], attacked: true }, (effects) => {
+      holds("309073:A:1", { counters: 4, active: GIRDLEY, old: "encounterDiscard", staged: seats === 1 ? [MATRIARCH, WOLF] : [MATRIARCH, WOLF, WOLF], attacked: true }, (effects) => {
         const game = revealed(seats, effects);
         return { counters: counters(game), active: game.state.cards[game.state.activeLocation!]!.code, old: game.state.cards[game.old]!.zone, staged: codesOf(game.state, game.state.staging).filter((code) => code !== TRAIL), attacked: game.state.pendingAttack?.seat === game.state.ally };
       });

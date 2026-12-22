@@ -66,9 +66,7 @@ function drawUntilEngaged(state: ScenarioState, seat: number, trait: string, ctx
 
 /** BrandywineEngageBrigands: from the first player, one Brigand to each player in turn until each has `count` or none is left. */
 export function engageBrigands(state: ScenarioState, instruction: InstructionOf<"BrandywineEngageBrigands">, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  const seats = livingSeats(state);
-  const from = Math.max(0, seats.indexOf(state.firstPlayer));
-  const order = [...seats.slice(from), ...seats.slice(0, from)];
+  const order = livingSeats(state);
   let next = state;
   for (let turn = 0; turn < instruction.count; turn += 1) {
     for (const seat of order) {

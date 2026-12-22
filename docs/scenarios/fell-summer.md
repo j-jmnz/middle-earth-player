@@ -1,6 +1,6 @@
 # Fell Summer
 
-The data and readings of A Long-extended Party's second cycle, `fell-summer` (publisher `alep`; `docs/brief.md`, Data sources, Fan-made content), in four packs: The Shire's Reckoning (`TSR`), Strange News in Bree (`SNiB`), Fangs in the Dark (`FitD`) and The Brandywine Pursuit (`TBP`). The six scenarios are built as data only; none is in `src/campaign/playable.ts`. Their player cards are built (`docs/scenarios/alep-player-cards.md`).
+The data and readings of A Long-extended Party's second cycle, `fell-summer` (publisher `alep`; `docs/brief.md`, Data sources, Fan-made content), in four packs: The Shire's Reckoning (`TSR`), Strange News in Bree (`SNiB`), Fangs in the Dark (`FitD`) and The Brandywine Pursuit (`TBP`). The playable scenarios are listed in `src/campaign/playable.ts`. Their player cards are built (`docs/scenarios/alep-player-cards.md`).
 
 ## Data
 
@@ -15,7 +15,7 @@ The data and readings of A Long-extended Party's second cycle, `fell-summer` (pu
 
 - **Sources.** Cards come from the DragnCards `alep` tables as Hall of Beorn shaped cards (`scripts/data/normalize/fan-made/alep-cards.ts`), the quest cards and encounter set lists from Hall of Beorn (`data/raw/hallofbeorn/Scenarios/`). A code is the pack's prefix (`307`, `308`, `309`, `310`) and the collector number padded to three digits. Hall of Beorn does not list The Brandywine Pursuit, so the build makes its scenario from the DragnCards rows (`UNLISTED_SCENARIOS`). The ledger is `data/printed/fell-summer.json`, every line read from the publisher's picture.
 - **Rules.** The four sheets are `data/rules/alep-the-shire-s-reckoning.md`, `alep-strange-news-in-bree.md`, `alep-fangs-in-the-dark.md` and `alep-the-brandywine-pursuit.md`, and the publisher's errata and FAQ parts for the cycle are in `data/rules/alep-errata.md`. Each scenario's Setup paragraph is the span `alep.setup-<id>`.
-- **Setup reader.** `scripts/data/normalize/fan-made/setup-fell-summer.ts` reads the Setup sentences of the stage 1A cards; the steps it names are in `setup-steps-fell-summer.ts` beside it. No family runs them yet.
+- **Setup reader.** `scripts/data/normalize/fan-made/setup-fell-summer.ts` reads the Setup sentences of the stage 1A cards; the steps it names are in `setup-steps-fell-summer.ts` beside it. The build deals the piles from them (`scripts/data/normalize/scenario-piles.ts`); in a game the Setup is run by the `setup` records of the stage cards.
 - **Two-sided encounter cards.** A card's `back` holds what its side B prints (name, type, traits, unique mark, stats and keywords), read from the pictures as `cards` rows of `data/overrides.json`. The four packs take the DragnCards row of the side they read (`sidedDragnRows`), so a keyword or Victory of side B is not on side A.
 - **Second encounter deck.** The load lists' second shared deck is the pile `encounterDeck2`: the Wolf deck of Sundown on the Shire, the Scheme deck of Strange News in Bree, the Bree-landers deck of Fangs in the Dark and the River deck of The Brandywine Pursuit.
 - **Bree-landers play area.** The Bree-landers objective (`309051`) and Wolfsbane Jack (`309052`) are moved from the staging area to the set aside pile (`scenarioPiles`, `data/overrides.json`): `alep.bree-landers-deck` sets them aside and they open the Bree-landers' own play area.

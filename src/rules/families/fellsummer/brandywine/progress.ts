@@ -2,6 +2,8 @@
 // The damage that goes to a Raft: Zealous Beaver's, and Enraged Swans' shadow, which charges the damage dealt to the attacking enemy.
 import { flagged, type ScenarioState } from "../../../core/state.ts";
 import type { PrintedCard } from "../../../core/printed.ts";
+import { damageShield } from "../../wilderland/shield.ts";
+import { damageDealt } from "../dealt.ts";
 import { raftOf, removeRaftTokens } from "./raft.ts";
 
 type Cards = ReadonlyMap<string, PrintedCard>;
@@ -20,9 +22,11 @@ export function damageCostsRaft(state: ScenarioState, enemyId: string, dealt: nu
     .reduce((next, modifier) => removeRaftTokens(next, modifier.amount - 1, dealt, cards), state);
 }
 
-/** Zealous Beaver (310102:A:2): the damage its attack would deal is canceled and as many tokens leave the Raft of the damaged character's player, else null. */
+/** Zealous Beaver (310102:A:2): the damage its attack would deal is canceled and as many tokens leave the Raft of the damaged character's player, else null. The damage is what the character would really take: a shield that canceled part of it is spent. */
 export function damageToRaft(state: ScenarioState, enemyId: string, assigned: string, raw: number, cards: ReadonlyMap<string, PrintedCard>): ScenarioState | null {
   if (raw <= 0 || !flagged(state, enemyId, "brandywineDamageToRaft")) return null;
   const seat = state.cards[assigned]?.controller ?? state.cards[enemyId]?.controller ?? state.firstPlayer;
-  return flagged(state, "table", "brandywineRaftBecomesDamage") || raftOf(state, seat, cards) ? removeRaftTokens(state, seat, raw, cards) : null;
+  if (!flagged(state, "table", "brandywineRaftBecomesDamage") && !raftOf(state, seat, cards)) return null;
+  const dealt = damageDealt(state, assigned, raw, cards);
+  return dealt > 0 ? removeRaftTokens(damageShield(state, assigned, raw).state, seat, dealt, cards) : null;
 }

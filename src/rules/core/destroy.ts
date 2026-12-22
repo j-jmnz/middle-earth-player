@@ -21,6 +21,7 @@ import { resourcesRead } from "../families/grapple/values.ts";
 import { shuffleBackInstead, shufflesInsteadOfDestroyed } from "../families/nightmare/shuffle-back.ts";
 import { clueFlip } from "../families/eorl/clue-flip.ts";
 import { steedsToWild } from "../families/eorl/steeds.ts";
+import { turnInsteadOfDestroyed } from "../families/fellsummer/bree/orc-eyes.ts";
 
 // A hero, ally or enemy whose damage reached its hit points: the cards attached to it hear it ("When attached enemy is destroyed", families/attachments/hold.ts), it is
 // destroyed, and Responses and Forced effects hear that a hero or ally (rr.destroy) or an enemy was destroyed. Damage and the sweep below both end this way.
@@ -32,6 +33,9 @@ export function destroyAndAnnounce(state: ScenarioState, instance: CardInstance,
   if (printed.type === "enemy" && flagged(state, instance.id, "resourceInsteadOfDestroyed") && resourcesRead(state, instance.id) > 0) return updateCard(state, instance.id, { damage: 0, resources: instance.resources - 1 });
   // A Murder of Crows (905502:A:2) shuffles back into the encounter deck instead: it is never destroyed (inert unless it holds the flag).
   if (printed.type === "enemy" && shufflesInsteadOfDestroyed(state, instance)) return shuffleBackInstead(state, instance.id);
+  // "If an attack by Orc-eyes would destroy a printed ally, that character gains turncoat instead" (308019:A:2): inert unless its attack marked the ally.
+  const turned = state.modifiers.length > 0 && isCharacterType(printed) ? turnInsteadOfDestroyed(state, instance, cards, steps) : null;
+  if (turned) return turned;
   let next = state;
   if (printed.type === "enemy" || printed.type === "hero") next = noteHostDefeated(next, instance.id, printed.type === "hero" ? cards : undefined);
   next = destroyCard(next, instance.id, cards, steps, false, true);

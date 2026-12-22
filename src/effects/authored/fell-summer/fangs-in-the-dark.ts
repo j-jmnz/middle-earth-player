@@ -72,7 +72,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "309063:response:1", cardCode: "309063", lines: ["309063:A:1"], timing: "response", trigger: "activeExplored", subject: "self", condition: DECK_HAS_CARDS, instructions: [{ verb: "FangsRevealBree", look: 1 }] },
   { id: "309063:shadow:1", cardCode: "309063", lines: ["309063:A:2"], timing: "shadow", instructions: [{ verb: "Ready", target: "defender", when: RANGER_DEFENDS }] },
 
-  // 309064 Cliffs of Girdley.
+  // 309064 Bone-white Cliffs.
   { id: "309064:constant:1", cardCode: "309064", lines: ["309064:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: { fell: "fangsBreeAllies" }, until: "whileSourceInPlay" }] },
   { id: "309064:travel:1", cardCode: "309064", lines: ["309064:A:2"], timing: "travel", instructions: [{ verb: "FangsSpendFromJack", amount: 2 }] },
   { id: "309064:shadow:1", cardCode: "309064", lines: ["309064:A:3"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "attack", amount: 1, until: "endOfAttack", target: "attacker", when: RANGER_DEFENDS }] },
@@ -154,7 +154,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     id: "309073:whenRevealed:1", cardCode: "309073", lines: ["309073:A:1"], timing: "whenRevealed",
     instructions: [
       { verb: "AddTimeCounters", code: TRAIL, amount: 3 },
-      { verb: "Discard", target: { kind: "activeLocation" } },
+      // A discard is not a defeat or an exploring, so an Ancient Dwarven Post goes to the discard pile, not to the victory display (rr.victory).
+      { verb: "MoveEncounterCard", card: "activeLocation", to: "discard" },
       { verb: "MakeSetAsideActive", code: "309060" },
       { verb: "AddSetAsideToStaging", code: "309061" },
       { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "FangsSearchHighestAttack", when: { kind: "not", condition: { kind: "firstPlayer" } } }] },

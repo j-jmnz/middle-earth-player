@@ -3,7 +3,7 @@ import { expect } from "vitest";
 
 import { endPhase, endRound, answer, attack, cardSpecs, count, damageOn, deckCount, exhausted, flag, lost, notLost, quest, resolve, resourcesOn, reveal, stagingThreat, stat, threat, won, zone, attachedTo, type Row } from "../../../../test/harness/card-spec.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
-import { fightEnemy, finish, first, idOf, opened, revealFromTop, run, send, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
+import { fightEnemy, finish, first, idOf, legalTargets, opened, revealFromTop, run, send, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
 import { attackStrength } from "../../../rules/combat/combat.ts";
 import { addModifier } from "../../../rules/core/modified-stat.ts";
 import type { EngineStep } from "../../../rules/core/intents.ts";
@@ -65,7 +65,9 @@ const ROWS: readonly Row[] = [
   { line: "307061:A:2", act: reveal("307061"), expect: attachedTo("307061", "dh1") },
 
   // East Road Toll: a hero's resource or the Food, and no Road travel this round.
-  { line: "307062:A:1", layout: { play: [food("307053")], heroResources: 1, deck: QUIET }, act: [TOLL, answer("food")], expect: [resourcesOn("307053", 4), flag("dh1", "piesNoRoadTravel", false)] },
+  { line: "307062:A:1", layout: { play: [food("307053")], heroResources: 1, deck: QUIET }, act: [TOLL, answer("food")], expect: [resourcesOn("307053", 4), flag("table", "piesNoRoadTravel", true)] },
+  { line: "307062:A:1", name: "or a resource from a hero", layout: { play: [food("307053")], heroResources: 1, deck: QUIET }, act: [TOLL, answer("hero"), answer("dh2")], expect: [resourcesOn("dh2", 0), resourcesOn("dh1", 1), resourcesOn("307053", 5)] },
+  { line: "307062:A:1", name: "each player chooses their own", layout: { seats: 2, play: [food("307053", 5, 0), food("307055", 5, 1)], heroResources: 1, deck: QUIET }, act: [TOLL, answer("food"), answer("hero")], expect: [resourcesOn("307053", 4), resourcesOn("dh3", 0), resourcesOn("307055", 5), resourcesOn("dh1", 1)] },
   { line: "307062:A:2", layout: { play: [food("307053")] }, act: [resolve("307062", "shadow"), answer("exhaust")], expect: [exhausted("dh1"), resourcesOn("307053", 5)] },
 
   // Stage 1B.
@@ -150,11 +152,21 @@ lineSpec("307059:A:1", "printed hit points, not Attack: damage is not taken off,
   expect(strength({ effects }, "307059", "01041")).toBe(6);
 });
 
-lineSpec("307050:A:3", "an attack against a character of the other player keeps the second attack on that player", (effects) => {
+// The enemy is engaged with the second seat: "against you" is that player, not the first, for the first attack and the additional one.
+lineSpec("307050:A:3", "a Hungry attacker attacks the player it attacked again, not the first player", (effects) => {
   const made = (layout: Layout) => {
     const table = tableFromLayout(ID, layout, { effects });
-    return { ...table, hero: idOf(table.state, "dh1"), hero2: idOf(table.state, "dh2") };
+    return { ...table, hero: idOf(table.state, "dh3"), hero2: idOf(table.state, "dh1") };
   };
-  const { run: ended } = fightEnemy(made, "307050", "307058", {});
-  expect(ended.steps.filter((step) => step.kind === "attack")).toHaveLength(2);
+  const { run: ended } = fightEnemy(made, "307050", "307058", { seats: 2, engaged: [{ code: "307058", seat: 1 }] });
+  expect(ended.steps.flatMap((step) => (step.kind === "attack" && step.side === "enemy" ? [step.seat] : []))).toEqual([1, 1]);
+});
+
+// Protector of the Pies on a hero: Citadel Plate (01040, restricted) is offered every hero but that one.
+lineSpec("307061:A:1", "a restricted attachment played later cannot go on its hero", (effects) => {
+  const made = tableFromLayout(ID, { phase: "Planning", hand: ["01040"], heroResources: 4, attached: [{ code: "307061", to: "dh1", encounter: true }] }, { effects, extra: ["01040"] });
+  const state = opened(made).state;
+  const offered = legalTargets(state, { type: "PlayCard", cardId: idOf(state, "01040") }, made.ctx);
+  expect(offered).toContain(idOf(state, "dh2"));
+  expect(offered).not.toContain(idOf(state, "dh1"));
 });

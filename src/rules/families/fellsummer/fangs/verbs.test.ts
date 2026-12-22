@@ -199,3 +199,19 @@ describe("the Bree-landers cards and the clock", () => {
     expect(run({ ...game, state: spawned }, [{ verb: "FangsRevealBree", look: 2 }]).window?.kind).not.toBe("choose");
   });
 });
+
+describe("a discard and the victory display", () => {
+  // rr.victory: a location goes to the victory display when it is "defeated or explored"; Caught in the Trap only discards it (309073:A:1).
+  it("309073:A:1 discards an active Ancient Dwarven Post to the encounter discard pile", () => {
+    const game = table({ stage: "309073", active: POST, setAside: ["309051", JACK, ...DECK, "309060", MATRIARCH] });
+    const record = game.ctx.effects.find((effect) => effect.id === "309073:whenRevealed:1")!;
+    const state = run(game, [...record.instructions]);
+    expect(state.cards[idOf(state, POST)]!.zone).toBe("encounterDiscard");
+  });
+
+  it("309063 explored goes to the victory display", () => {
+    const game = table({ active: POST });
+    const state = destroyCard(game.state, idOf(game.state, POST), game.ctx.cards, [], true);
+    expect(state.cards[idOf(state, POST)]!.zone).toBe("victory");
+  });
+});

@@ -286,8 +286,7 @@ Scenario piles that place cards with no record (quest: 307099 Journey to Woodhal
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose Wolf enemy (any player controls) chosen by the first player
     - the picked card goes to the staging area (it is not revealed)
-    - the picked card: stat attack 2, until the end of the attack
-    - the picked enemy attacks the first player now, from the staging area, dealt a shadow card
+    - the picked enemy attacks the first player now, from the staging area, dealt a shadow card, with +2 Attack for this attack (only if the attack is made)
     - then, if the running effect returned no card to the staging area (ReturnToStaging, ReturnFromDiscard) and made no attack (each attack an immediate-attack step makes counts like a returned card) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player reveals the top card of the Wolf deck (it is not revealed from the encounter deck); with the deck and its discard pile both empty, the first player chooses 1 character, which is discarded
 
 307079:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack (+2 Attack instead if Sunset or Night is in play).
@@ -417,4 +416,4 @@ Scenario piles that place cards with no record (quest: 307099 Journey to Woodhal
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the players win the game
 
-(rendered pieces: 333 by template, 1 as JSON)
+(rendered pieces: 332 by template, 1 as JSON)

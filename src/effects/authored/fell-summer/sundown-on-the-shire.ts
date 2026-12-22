@@ -339,8 +339,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
       // Packleader is only considered engaged and cannot leave staging, so he is no choice (ANY_ENGAGED_WOLF reads the engaged enemies). The Wolf moves without being counted, so "noneReturned" reads the attacks this effect made alone.
       { verb: "Pick", pick: { ...ANY_ENGAGED_WOLF, who: "firstPlayer" } },
       { verb: "MoveEncounterCard", card: "picked", to: "staging" },
-      { verb: "ModifyStat", stat: "attack", amount: 2, until: "endOfAttack", target: "picked" },
-      { verb: "AttackFromStaging", who: "firstPlayer" },
+      { verb: "AttackFromStaging", who: "firstPlayer", attackBonus: 2 },
       { verb: "SundownRevealWolf", when: { kind: "noneReturned" } },
     ],
   },

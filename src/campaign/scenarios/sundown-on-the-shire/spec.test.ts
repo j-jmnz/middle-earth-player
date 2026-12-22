@@ -1,4 +1,8 @@
 // Rules: rr.forced, rr.reveal, rr.shadow-effects, rr.travel, rr.effects, rr.damage, rr.objective-cards, alep.wolf-deck, alep.errata.307101 (data/rules/entries.json).
+import { expect } from "vitest";
+
+import { lineSpec } from "../../../../test/harness/line-spec.ts";
+import { drive, idOf, legalTargets, opened, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
 import { announce, answer, attack, attackersOf, cardSpecs, count, damageOn, endPhase, flag, quest, resolve, resourcesOn, reveal, side, stat, travel, zone, type Row } from "../../../../test/harness/card-spec.ts";
 
 // Card specs for Sundown on the Shire (fell-summer part 2): one row for each record whose behaviour needs a game moment (a line id, the table by zone, one action, what must hold afterwards).
@@ -103,3 +107,11 @@ const ROWS: readonly Row[] = [
 ];
 
 cardSpecs("sundown-on-the-shire", ROWS);
+
+// Pig is a Chicken and an objective ally with combat stats, so a character; the heroes, the plain ally and the hero under Duchess are no Chickens.
+lineSpec("307072:A:2", "Bloodfeather's defense is offered a Chicken character alone", (effects) => {
+  const made = tableFromLayout("sundown-on-the-shire", { phase: "Combat", staging: ["307072"], claimed: [{ code: "307067" }, { code: "307071", by: "dh1" }], play: ["ally"], deck: ["f0", "f0"] }, { effects });
+  const attacked = drive(made, opened(made), (state) => state.window?.kind === "defense").state;
+  expect(attacked.pendingAttack?.enemyId).toBe(idOf(attacked, "307072"));
+  expect(legalTargets(attacked, { type: "DeclareDefender" }, made.ctx)).toEqual([idOf(attacked, "307067")]);
+});

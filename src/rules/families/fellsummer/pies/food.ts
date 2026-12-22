@@ -61,8 +61,8 @@ export function loseFoodVerb(state: ScenarioState, instruction: InstructionOf<"P
     instruction.who === "actor" ? [focus.seat] :
     instruction.who === "firstPlayer" ? [state.firstPlayer] :
     instruction.who === "engaged" ? (source?.zone === "engaged" && source.controller != null ? [source.controller] : []) :
-    // Every player, the first player first (rr.first-player).
-    [...livingSeats(state).filter((seat) => seat >= state.firstPlayer), ...livingSeats(state).filter((seat) => seat < state.firstPlayer)];
+    // Every player, the first player first (rr.first-player), which is the order of livingSeats.
+    livingSeats(state);
   return seats.reduce((current, seat) => loseFood(current, seat, ctx, steps), state);
 }
 

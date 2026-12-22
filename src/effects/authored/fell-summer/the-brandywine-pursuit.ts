@@ -1,7 +1,7 @@
 import type { Condition, Effect, Instruction, PickSpec } from "../../../catalog/boundary.ts";
 
 // Records for The Brandywine Pursuit (fell-summer cycle part 6, no campaign card). Every line is read from the scan ledger (data/printed/fell-summer.json); the readings are in docs/scenarios/fell-summer/the-brandywine-pursuit.md.
-// The two "leaves play" lines of Drogo Baggins come from a template (the generated LoseGame records); the Ruffians set's records are with the shared sets (pies-for-the-party.ts).
+// The two "leaves play" lines of Drogo Baggins come from a template (the generated LoseGame records); the Ruffians set's records are with the shared sets (set-fell-summer.ts).
 // Rules: alep.river-deck, rr.active-location, rr.restricted, rr.in-player-order, rr.running-out-of-cards.
 const DROGO = "310086";
 const RAFT = "310085";
@@ -136,7 +136,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "310097:constant:1", cardCode: "310097", lines: ["310097:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "needsAttackers", amount: 3, until: "whileSourceInPlay", target: "self" }] },
   {
     id: "310097:shadow:1", cardCode: "310097", lines: ["310097:A:2"], timing: "shadow",
-    instructions: [{ verb: "Pick", pick: { type: "enemy", control: "any", staging: true, attackingEnemy: true } }, { verb: "Delay", until: "endOfPhase", subject: "picked", instructions: [{ verb: "BrandywineRemoveRaftTokens", amount: 1, when: { kind: "matches", card: "picked", inPlay: true } }] }],
+    instructions: [{ verb: "Pick", pick: { type: "enemy", control: "any", staging: true, attackingEnemy: true } }, { verb: "Delay", until: "endOfPhase", phase: "Combat", subject: "picked", instructions: [{ verb: "BrandywineRemoveRaftTokens", amount: 1, when: { kind: "matches", card: "picked", inPlay: true } }] }],
   },
   { id: "310098:constant:1", cardCode: "310098", lines: ["310098:A:1"], timing: "constant", instructions: [constantFlag("brandywineExcessToRaft")] },
   { id: "310098:shadow:1", cardCode: "310098", lines: ["310098:A:2"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "brandywineExcessToRaft", amount: 1, until: "endOfAttack", target: "attacker" }] },

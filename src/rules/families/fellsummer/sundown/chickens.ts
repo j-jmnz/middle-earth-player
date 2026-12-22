@@ -4,8 +4,8 @@ import type { Instruction } from "../../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../../core/cause.ts";
 import type { EngineStep } from "../../../core/intents.ts";
+import { drawRandomSetAside } from "../../../core/set-aside-draw.ts";
 import { printedOf } from "../../../core/printed.ts";
-import { nextUint } from "../../../core/seed.ts";
 import { inPlay, updateCard, type ScenarioState } from "../../../core/state.ts";
 import { attachTo, moveCard } from "../../../core/zones.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
@@ -77,9 +77,8 @@ export function takeChicken(state: ScenarioState, instruction: Take, focus: Focu
   let next = state;
   let id = instruction.card;
   if (!id) {
-    const pool = setAsideChickens(state, ctx);
-    if (pool.length === 0) return state;
-    id = pool[nextUint(state.seed, state.seedCursor) % pool.length];
+    id = drawRandomSetAside(state, (one) => isChicken(state, one, ctx));
+    if (!id) return state;
     next = { ...state, seedCursor: state.seedCursor + 1 };
   }
   if (!id) return next;

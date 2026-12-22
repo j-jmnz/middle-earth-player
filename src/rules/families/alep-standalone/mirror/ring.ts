@@ -40,13 +40,22 @@ export function turnCharacter(state: ScenarioState, instruction: InstructionOf<"
   return id ? turnCard(state, id, ctx, steps) : state;
 }
 
+/** An objective-ally that leaves play with turncoat is removed from the game (alep.turncoat-characters), and so is an ally with the Encounter keyword (alep.faq-turncoat-encounter-keyword). */
+export function turnsOutOfTheGame(code: string, ctx: ReduceContext): boolean {
+  return printedOf(ctx.cards, code).type === "objective" || hasEncounterKeyword(ctx, code);
+}
+
 /** The character `id` gains turncoat (TurnCharacter, and the allies the Villain Gandalf makes the players play). */
 export function turnCard(state: ScenarioState, id: string, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  const code = state.cards[id]?.code;
+  return code == null || isTurnedCode(code) ? state : turnNow(state, id, turnsOutOfTheGame(code, ctx), ctx.cards, steps);
+}
+
+/** `turnCard` for a caller with no records at hand, which says itself whether the card leaves the game when it leaves play. */
+export function turnNow(state: ScenarioState, id: string, removed: boolean, cards: ReduceContext["cards"], steps: EngineStep[]): ScenarioState {
   const card = state.cards[id];
-  if (!card || card.controller == null || isTurnedCode(card.code) || !isCharacterType(printedOf(ctx.cards, card.code)) || state.seats[card.controller]?.eliminated) return state;
+  if (!card || card.controller == null || isTurnedCode(card.code) || !isCharacterType(printedOf(cards, card.code)) || state.seats[card.controller]?.eliminated) return state;
   const seat = card.controller;
-  // An objective-ally that leaves play with turncoat is removed from the game (alep.turncoat-characters), and so is an ally with the Encounter keyword (alep.faq-turncoat-encounter-keyword).
-  const removed = printedOf(ctx.cards, card.code).type === "objective" || hasEncounterKeyword(ctx, card.code);
   // It stays ready or exhausted as it was (rr.ownership-and-control).
   // The attached cards pass to the encounter deck with it, each still its owner's; the tokens are discarded, attribute tokens too (alep.attribute-tokens).
   const cleared = updateCard(dropAttributeTokens(state, id), id, { code: card.code + TURNED_SUFFIX, owner: card.owner ?? seat, damage: 0, progress: 0, resources: 0, committed: false, ...(removed ? { temporary: true as const } : {}) });

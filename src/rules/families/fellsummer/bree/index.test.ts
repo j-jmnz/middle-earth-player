@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { answer, idOf, run, zoneOf } from "../../../../../test/harness/scene-kit.ts";
+import { answer, fight, idOf, legalIntents, run, send, zoneOf } from "../../../../../test/harness/scene-kit.ts";
 import { tableFromLayout, type Layout } from "../../../../../test/harness/layout.ts";
 import { destroyAndAnnounce } from "../../../core/destroy.ts";
 import { printedOf } from "../../../core/printed.ts";
 import { settle } from "../../../engine/machine.ts";
 import { syncConstants } from "../../../interpret/constants.ts";
 import { combatDamage } from "../../defense/excess.ts";
+import { turnCard } from "../../alep-standalone/mirror/ring.ts";
 import { morePayers } from "./market.ts";
+import { enemyAttacksFirstPlayer } from "../../grapple/cards.ts";
+import type { EngineStep } from "../../../core/intents.ts";
+import type { PlayerIntent } from "../../../engine/reduce.ts";
 
 // Rules: rr.forced, rr.cannot, rr.cost (data/rules/entries.json); ledger lines 308012:A:3, 308017:A:1, 308020:A:1, 308023:A:1 to B:3.
 
@@ -64,6 +68,61 @@ describe("Orc-eyes", () => {
     const after = combatDamage(state, orc, ally, 99, table.ctx, []);
     expect([after.cards[ally]?.code, after.cards[ally]?.damage, after.seats[0]?.engaged]).toEqual(["ally~turned", 0, [ally]]);
     expect(combatDamage(state, orc, hero, 1, table.ctx, []).cards[hero]?.damage).toBe(1);
+  });
+});
+
+describe("Orc-eyes and the damage that would destroy", () => {
+  const attacked = (made_: ReturnType<typeof made>, ally = "ally") => {
+    const state = syncConstants(made_.state, made_.ctx);
+    return { state, orc: idOf(state, "308019"), ally: idOf(state, ally) };
+  };
+
+  it("leaves an ally that cannot take damage, or that survives", () => {
+    const table = made({ staging: ["308019"], play: ["ally"] });
+    const { state, orc, ally } = attacked(table);
+    const safe = { ...state, modifiers: [...state.modifiers, { instanceId: ally, sourceId: orc, stat: "cannotTakeDamage" as const, amount: 1, until: "endOfRound" as const }] };
+    const after = combatDamage(safe, orc, ally, 99, table.ctx, []);
+    expect([after.cards[ally]?.code, after.cards[ally]?.damage, after.seats[0]?.engaged]).toEqual(["ally", 0, []]);
+    const unhurt = combatDamage(state, orc, ally, 0, table.ctx, []);
+    expect([unhurt.cards[ally]?.code, unhurt.modifiers.length]).toEqual(["ally", state.modifiers.length]);
+  });
+
+  it("offers Honour Guard its cancel first: the ally it saves stays, one it does not turns", () => {
+    const table = tableFromLayout("strange-news-in-bree", { stage: "308034", staging: ["308019"], play: ["ally", "10004"] }, { round: 1, extra: ["10004"] });
+    const { state, orc, ally } = attacked(table);
+    const printed = table.cards.get("ally")!.health ?? 0;
+    const hit = () => settle({ ...combatDamage({ ...state, holdLethal: true }, orc, ally, printed, table.ctx, []), window: null, mode: "stopped" }, table.ctx, []);
+    const answered = (pass: boolean) => {
+      const offered = { state: hit(), steps: [] };
+      expect([offered.state.window?.kind, offered.state.cards[ally]?.code]).toEqual(["response", "ally"]);
+      const intent = legalIntents(offered.state, table.ctx).find((one) => (one.type === "Pass") === pass)!;
+      return answer(send(offered, intent as PlayerIntent, table.ctx), table.ctx).state;
+    };
+    const taken = answered(false);
+    expect([taken.cards[ally]?.code, taken.cards[ally]?.damage]).toEqual(["ally", printed - 1]);
+    const declined = answered(true);
+    expect([declined.cards[ally]?.code, declined.seats[0]?.engaged]).toEqual(["ally~turned", [ally]]);
+  });
+
+  it("still turns the ally when the Response is passed in a whole attack, before the attack ends", () => {
+    const table = tableFromLayout("strange-news-in-bree", { stage: "308034", staging: ["308019"], play: ["ally", "10004"] }, { round: 1, extra: ["10004"] });
+    const { state, orc, ally } = attacked(table);
+    const steps: EngineStep[] = [];
+    const frail = { ...state, cards: { ...state.cards, [ally]: { ...state.cards[ally]!, damage: (table.cards.get("ally")!.health ?? 1) - 1 } } };
+    const begun = settle(enemyAttacksFirstPlayer(frail, orc, table.ctx, steps), table.ctx, steps);
+    const done = fight(table, { state: begun, steps }, (current) => current.pendingAttack == null, { defender: "ally" }).state;
+    expect([done.cards[ally]?.code, done.seats[0]?.engaged]).toEqual(["ally~turned", [ally]]);
+  });
+});
+
+describe("an objective-ally that left play with turncoat", () => {
+  it("308020:B:3 loses the game when Wolfsbane Jack leaves play turned, in a game that can turn him", () => {
+    const table = made({ stage: "308036", staging: ["308019", { code: "308020", progress: 7 }] });
+    const arrived = run(table, syncConstants(table.state, table.ctx), { verb: "PlaceProgressOnNamed", name: "Tribute to Gaur", amount: 1 });
+    const jack = idOf(arrived, "308020~back");
+    const turned = turnCard(arrived, jack, table.ctx, []);
+    const killed = destroyAndAnnounce(turned, turned.cards[jack]!, printedOf(table.cards, "308020~back"), table.cards, []);
+    expect(settle(killed, table.ctx, []).lost).toBeTruthy();
   });
 });
 
