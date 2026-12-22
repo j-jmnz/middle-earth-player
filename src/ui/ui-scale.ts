@@ -21,6 +21,9 @@ export function capLines(lines: number, fontScale: number): number | undefined {
 /** The smallest a hit target gets, in points, whatever the scale. */
 export const TOUCH_FLOOR = 44;
 
+/** The smallest a text is drawn, in points, whatever the scale (docs/design-system.md, Type). */
+export const TEXT_FLOOR = 11;
+
 /** The base size of one rem in points. The root layout sets NativeWind's rem to this times the factor. */
 export const REM_BASE = 14;
 
@@ -37,6 +40,11 @@ export function scaled(s: number, n: number): number {
 /** A hit target's size at scale `s`: scaled, but never under 44 pt, so Small does not shrink a control below a thumb. */
 export function touch(s: number, n: number): number {
   return Math.max(TOUCH_FLOOR, n * s);
+}
+
+/** A text's size at scale `s`: scaled, but never under 11 pt, so Small does not draw a label too small to read. The `text-micro` and `text-eyebrow` classes hold the same floor (tailwind.config.js). */
+export function textSize(s: number, n: number): number {
+  return Math.max(TEXT_FLOOR, n * s);
 }
 
 /** The hit slop on each side that makes a visible `size` (points, already scaled) reach a 44 pt target at scale `s`; 0 when it already does. */

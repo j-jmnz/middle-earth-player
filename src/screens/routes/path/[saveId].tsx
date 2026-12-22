@@ -34,7 +34,7 @@ import { goBack } from "../../nav/go-back";
 import { useBottomInset } from "../../nav/use-bottom-inset";
 import { useSave } from "../../data/use-save";
 import { droppedSave, staleStep } from "../../session/stale-words";
-import { useUiScale } from "../../../ui/ui-scale";
+import { textSize, useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { Text } from "../../../ui/text";
 import { RingLoader } from "../../kit/ring-loader";
@@ -67,7 +67,7 @@ function WonRow({ node, rounds, rewards, onReplay }: { node: PathNode; rounds: n
   return (
     <View className="flex-row items-center gap-3 rounded-item px-3 py-2.5" style={rowSurface(false, t)} accessible={false}>
       <View style={{ width: 22 * s, height: 22 * s, transform: [{ rotate: "45deg" }], backgroundColor: palette.accent, alignItems: "center", justifyContent: "center" }}>
-        <Text style={{ color: palette.onAccent, fontSize: 12 * s, fontWeight: "700", transform: [{ rotate: "-45deg" }] }}>{"✓"}</Text>
+        <Text style={{ color: palette.onAccent, fontSize: textSize(s, 12), fontWeight: "700", transform: [{ rotate: "-45deg" }] }}>{"✓"}</Text>
       </View>
       <View className="min-w-0 flex-1">
         <Text className="font-display text-heading text-bone" numberOfLines={1}>

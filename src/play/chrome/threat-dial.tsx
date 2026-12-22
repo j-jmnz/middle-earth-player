@@ -18,7 +18,7 @@ import { playSound } from "../../ui/sound/sound.ts";
 import { withAlphaHex, type TableToken, type TableTokens } from "../../ui/tokens.ts";
 import { badgeFoot, CAPTION_LINE, CAPTION_OVER, CAPTION_PAD, captionOf, DIAL_PAD, DIAL_SIZE, spacedSeatMark } from "./top-bar-layout.ts";
 import { holdContextMenu, longPressA11y, mergeA11yActions } from "../../ui/long-press-action.ts";
-import { touch, useUiScale } from "../../ui/ui-scale.ts";
+import { textSize, touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { Text } from "../../ui/text.tsx";
 import { useWords } from "../../ui/words/index.ts";
@@ -182,7 +182,7 @@ export function ThreatDial({
   const dialWords = `${spokenWord ? dialSpeech(spokenWord, threat.threat, label, role) : `${name} ${word ?? threat.threat}`}${threat.eliminated ? ", eliminated" : levelWords}${note ? `, ${note}` : ""}${limit != null ? `, ${limitWords ?? `the players lose at ${limit}`}` : ""}${tickWords}${ring ? `. ${ring}` : ""}${deltaWords ? `. ${deltaWords}` : ""}`;
   const tapHint = onPress ? (hint ?? w.tbEngagementHint) : undefined;
   const value = (
-    <Text testID={`${id}-value`} className="font-display" numberOfLines={shown == null ? undefined : 1} adjustsFontSizeToFit={shown != null} minimumFontScale={0.6} style={{ fontSize: (shown == null ? 20 : 12) * s, lineHeight: (shown == null ? 24 : 16) * s, color: valueColor }}>
+    <Text testID={`${id}-value`} className="font-display" numberOfLines={shown == null ? undefined : 1} adjustsFontSizeToFit={shown != null} minimumFontScale={0.6} style={{ fontSize: shown == null ? 20 * s : textSize(s, 12), lineHeight: (shown == null ? 24 : 16) * s, color: valueColor }}>
       {numeral}
     </Text>
   );
