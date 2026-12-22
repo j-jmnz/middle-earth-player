@@ -250,9 +250,12 @@ export default function DeckImportScreen() {
   // The screen is not inset, so a pinned group heading spans the width as a bar; every row pads itself.
   const form = (style: ViewStyle | undefined) => (
     <View className="px-6 pb-2" style={style}>
-      <View className="pt-6">
-        <ScreenTitle>{w.dkImport}</ScreenTitle>
-      </View>
+      {/* Beside a rail or sidebar the title stands beside Back, as on the other pushed screens. */}
+      {rail ? null : (
+        <View className="pt-6">
+          <ScreenTitle>{w.dkImport}</ScreenTitle>
+        </View>
+      )}
       <Section title="RingsDB" className="mt-4" />
       <View className="flex-row" style={fieldCap(size, scale, FORM_PANE.max)}>
         <SearchField testID="deck-import-input" value={value} onChangeText={setValue} placeholder={w.dlRingsDbField} accessibilityLabel={w.a11yRingsDbField} search={false} />
@@ -313,7 +316,7 @@ export default function DeckImportScreen() {
   return (
     <Screen scene="calm" inset={false}>
       <View className="px-6" style={rail ? { paddingHorizontal: edge } : undefined}>
-        <NavBar backLabel={w.tabDecks} backTestID="deck-import-back" onBack={() => goBack(router, "/decks")} />
+        <NavBar title={rail ? w.dkImport : undefined} backLabel={w.tabDecks} backTestID="deck-import-back" onBack={() => goBack(router, "/decks")} />
       </View>
       <View className="min-h-0 flex-1" onLayout={list.onLayout}>
         {split ? (

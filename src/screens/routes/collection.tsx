@@ -134,9 +134,12 @@ export default function Collection() {
 
   const head = (
     <View className="px-6 pb-1" style={wide ? { paddingHorizontal: 0, maxWidth: READABLE * scale } : pad}>
-      <View className="pt-1">
-        <ScreenTitle>{w.coTitle}</ScreenTitle>
-      </View>
+      {/* Beside a rail or sidebar the title stands beside Back, as on the other pushed screens. */}
+      {rail ? null : (
+        <View className="pt-1">
+          <ScreenTitle>{w.coTitle}</ScreenTitle>
+        </View>
+      )}
       <BodyText tone="muted" className="mt-1">
         {fan ? w.coIntroFan : w.coIntro}
       </BodyText>
@@ -168,7 +171,7 @@ export default function Collection() {
   return (
     <Screen scene="calm" inset={false}>
       <View className="px-6" style={rail ? { paddingHorizontal: edge } : undefined}>
-        <NavBar backLabel={w.tabCards} backTestID="collection-back" onBack={() => goBack(router, "/cards")} />
+        <NavBar title={rail ? w.coTitle : undefined} backLabel={w.tabCards} backTestID="collection-back" onBack={() => goBack(router, "/cards")} />
       </View>
       <View className="min-h-0 flex-1" onLayout={list.onLayout}>
         {wide ? (

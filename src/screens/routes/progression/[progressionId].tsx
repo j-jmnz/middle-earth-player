@@ -26,7 +26,7 @@ import { AskInPlace } from "../../kit/ask-in-place";
 import { BodyText, Label, NavBar, PrimaryButton, Screen, Section } from "../../kit/chrome";
 import { goBack } from "../../nav/go-back";
 import { routeCode } from "../../nav/route-code";
-import { capWidth } from "../../../ui/size-class";
+import { PAGE_INSET, capWidth } from "../../../ui/size-class";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { useWords } from "../../../ui/words";
 
@@ -111,7 +111,7 @@ export default function ReleaseOrder() {
 
   return (
     <Screen scene="calm" testID="progression-release" inset={false}>
-      <View className="min-h-0 flex-1" style={cap == null ? undefined : { width: "100%", maxWidth: cap, alignSelf: rail ? "flex-start" : "center" }}>
+      <View className="min-h-0 flex-1" style={cap == null ? undefined : { width: "100%", maxWidth: cap + 2 * PAGE_INSET * s, alignSelf: rail ? "flex-start" : "center" }}>
         <View className="px-6">
           <NavBar
             backLabel={w.tabCampaigns}

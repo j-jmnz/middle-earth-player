@@ -13,7 +13,7 @@ import { groupName } from "../../progression/names";
 import { startItems, stepKind, type StartItem } from "../../progression/release-rows";
 import { kindWord } from "../../progression/step-words";
 import { twoColumns } from "../../progression/wide";
-import { capWidth } from "../../../ui/size-class";
+import { PAGE_INSET, capWidth } from "../../../ui/size-class";
 import { ActionBar, BodyText, Label, ListRow, NavBar, PrimaryButton, Screen, ScreenScroll, Section, SettingSwitch, TextButton } from "../../kit/chrome";
 import { goBack } from "../../nav/go-back";
 import { Text } from "../../../ui/text";
@@ -56,7 +56,8 @@ export default function ProgressionSetup() {
   const columns = twoColumns({ width, height, s });
   // One column keeps the reading width, at the start beside a rail or sidebar (an expanded window too narrow or too low for two).
   const cap = capWidth(size, "readable", s);
-  const column = cap == null ? undefined : ({ width: "100%", maxWidth: cap, alignSelf: rail ? "flex-start" : "center" } as const);
+  // The column holds its own page inset, so the cap is its words' and they start where the other pages' do.
+  const column = cap == null ? undefined : ({ width: "100%", maxWidth: cap + 2 * PAGE_INSET * s, alignSelf: rail ? "flex-start" : "center" } as const);
 
   const renderStep = (item: StartItem) =>
     item.kind === "group" ? (

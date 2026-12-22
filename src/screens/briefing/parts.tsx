@@ -25,7 +25,7 @@ import { ActionBar, Chevron, Chip, Column, FloatingBarShade, IconButton, Label, 
 import { BRIEFING_SCENE_RANGE } from "./layout";
 import { useDatabases } from "../data/databases";
 import { usePalette } from "../kit/palette-hook";
-import { capWidth } from "../../ui/size-class";
+import { PAGE_INSET, capWidth } from "../../ui/size-class";
 import { useTheme } from "../../ui/theme";
 import { useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
@@ -176,7 +176,7 @@ export function BriefingScreen({
     </GroundedScene>
   );
   const navBar = (
-    <View pointerEvents="box-none" className="absolute left-0 right-0" style={{ top, paddingLeft: 16 * s + insets.left, paddingRight: expanded ? 16 * s : 16 * s + insets.right }}>
+    <View pointerEvents="box-none" className="absolute left-0 right-0" style={{ top, paddingLeft: (size === "compact" ? 16 : PAGE_INSET) * s + insets.left, paddingRight: expanded ? 16 * s : 16 * s + insets.right }}>
       <NavBar onBack={onBack} backTestID={backTestID} backLabel={backLabel} right={onBooklet ? <IconButton icon="lore" label={w.a11yOpenBooklet} testID="booklet-open" onPress={onBooklet} /> : undefined} />
     </View>
   );
