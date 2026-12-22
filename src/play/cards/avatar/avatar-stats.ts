@@ -13,6 +13,8 @@ import type { ReduceContext } from "../../../rules/engine/reduce.ts";
 import { inPlay, type ScenarioState } from "../../../rules/core/state.ts";
 import { shadowCards } from "../../../rules/core/zones.ts";
 import { portraitOf, type Portrait } from "../../../ui/art/portrait.ts";
+import { willowMark } from "../../readouts/fell-summer/oldforest.ts";
+import { consideredChip } from "../../readouts/haradrim/serpent.ts";
 
 /** The kind of piece a card in play is. */
 export type AvatarCardKind = "hero" | "ally" | "enemy" | "location" | "objective";
@@ -56,7 +58,9 @@ export type AvatarStats = {
   attachments: readonly AvatarAttachment[];
   /** The face-down shadow cards dealt to the card: the disc at its lower left counts them. */
   shadows: number;
-  /** A location that is also an enemy (Secrets of the Old Forest): an enemy's frame and numbers, with its "progress/quest points" where an enemy's hit points stand. */
+  /** Fell Summer's small badges, top to bottom: Old Man Willow's held allies ("1 held") and the chip of a card considered engaged ("Engaged"); absent with none. */
+  badges?: readonly string[];
+  /** A location that is also an enemy (Secrets of the Old Forest): an enemy's frame and numbers, a location's picture, and its "progress/quest points" where an enemy's hit points stand. */
   alsoLocation?: true;
 };
 
@@ -95,9 +99,16 @@ function masterOf(kind: AvatarCardKind, printed: PrintedCard): AvatarMaster {
   return printed.health != null || printed.back?.typeName === "Objective Ally" ? "objectiveAlly" : "objectiveLocation";
 }
 
-// The data type the portrait crop is keyed by: a ship is cut from its own printed layout.
+// The data type the portrait crop is keyed by: a ship is cut from its own printed layout, and a location that is also an enemy from the location's, which it is printed on (307081:A:1).
 function portraitType(printed: PrintedCard): string {
+  if (printed.alsoLocation) return "location";
   return printed.ship === "enemy" ? "ship-enemy" : printed.ship === "objective" ? "ship-objective" : printed.type;
+}
+
+// The marks a full card wears as pills that a portrait has no room to draw on its picture: Secrets of the Old Forest's, and the chip Sundown on the Shire gives Packleader and Bloodfeather (docs/design-system-table.md, Avatars).
+function badgesOf(game: ScenarioState, ctx: ReduceContext, cardId: string, also: boolean): string[] {
+  if (!also && game.scenarioId !== "sundown-on-the-shire") return [];
+  return [willowMark(game, ctx, cardId)?.text, consideredChip(game, cardId)?.chip].filter((text): text is string => text != null);
 }
 
 const CHARACTER: readonly AvatarStatName[] = ["willpower", "attack", "defense"];
@@ -125,6 +136,7 @@ function statsOfCard(game: ScenarioState, ctx: ReduceContext, cardId: string): A
   const hitPoints = health == null ? null : { printed: health, current: modifiedStat(game, card, "hitPoints", ctx.cards), damage: card.damage, left: Math.max(0, modifiedStat(game, card, "hitPoints", ctx.cards) - card.damage) };
   const also = printed.alsoLocation === true;
   const cost = (card.zone === "staging" || also) && kind === "enemy" ? engagementCostOf(game, card, ctx.cards) : null;
+  const badges = badgesOf(game, ctx, cardId, also);
   const takesProgress = printed.questPoints != null || printed.questPointsX;
   const active = card.zone === "activeLocation" || card.zone === "secondActiveLocation";
   // The active location has one "progress/quest points" badge; any other card shows progress only once it holds some.
@@ -141,6 +153,7 @@ function statsOfCard(game: ScenarioState, ctx: ReduceContext, cardId: string): A
     progress: takesProgress && (card.progress > 0 || active || also) ? card.progress : null,
     questPointsTotal: also ? questPointsOf(game, card, ctx.cards) : against ? total : null,
     ...(also ? { alsoLocation: true as const } : {}),
+    ...(badges.length > 0 ? { badges } : {}),
     engagementCost: cost == null ? null : { printed: printedStat(printed, "engagementCost", card.face), current: cost },
     commitStat: questStatOf(game, cardId, ctx.cards),
     committed: card.committed || committedInStaging(game, cardId),

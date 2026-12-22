@@ -17,6 +17,7 @@ import { clashesOf } from "../store/clash.ts";
 import { momentOf } from "../store/outcome.ts";
 import { ASKS } from "../words/asks/secrets-of-the-old-forest.ts";
 import { asksPick } from "../words/asks.ts";
+import { bandedKey } from "../canvas/band/stat-band.ts";
 import { cardSpeech, type CardSpeechDeps } from "../words/card-speech.ts";
 
 const ID = "secrets-of-the-old-forest";
@@ -58,6 +59,21 @@ describe("the portrait of a location that is also an enemy (307081:A:1)", () => 
       expect(stats.hitPoints).toBeNull();
       expect(footOf(stats, 0, null as never)).toMatchObject({ token: "engagementCost", text: "50" });
     }
+  });
+
+  it("is cut from the location's picture, with no title bar of it, and wears its held allies and its chip as badges", () => {
+    const made = spread();
+    for (const code of [WILLOW!, SEA!, PINES!]) expect(avatarStats(state(made), made.ctx, id(made, code))!.portrait?.layout).toBe("location");
+    expect(avatarStats(state(made), made.ctx, id(made, WILLOW!))!.badges).toEqual(["1 held"]);
+    expect(avatarStats(state(made), made.ctx, id(made, SEA!))!.badges).toBeUndefined();
+    const heart = built(screens[1]!.layout);
+    expect(avatarStats(state(heart), heart.ctx, id(heart, POPLAR!))!.badges).toEqual(["Engaged"]);
+  });
+
+  it("has a band at the active location's place on a small table, so its pill holds the cost alone", () => {
+    const made = spread();
+    const banded = bandedKey(state(made), (game, cardId) => avatarStats(game, made.ctx, cardId)).split(",");
+    for (const code of [WILLOW!, SEA!, PINES!]) expect(banded).toContain(id(made, code));
   });
 
   it("leaves a hero as it was", () => {
