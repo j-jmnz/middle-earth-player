@@ -82,7 +82,7 @@ describe("the Bree-landers' seat on the table", () => {
 
   it("309051:A:1 its planning turn is named, not numbered", () => {
     const state = make(1).state;
-    const asked = { ...at(state, 0), mode: "planning" as const, window: { kind: "pass" } as never, planningSeat: state.ally };
+    const asked = { ...at(state, 0), mode: "planning" as const, window: { kind: "pass" } as never, planningSeat: state.ally! };
     const off = offTurnPlanning(asked, words);
     expect(off?.title).toBe("Actions in the Bree-landers' planning turn");
   });
