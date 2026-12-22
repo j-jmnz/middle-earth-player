@@ -45,4 +45,4 @@ Code: `src/play/words/seat.ts` (the seat's name and whose decision it is), `src/
 
 A row whose damage destroys Wolfsbane Jack, or that removes the last time counter, arms a second tap that names the loss.
 
-The Setup of 309071 (record 309071:setup:1) makes the deck, the Bree-landers' area and Follow the Trail, the rows above. The campaign's Setup of 141085 (record 141085:setup:1) claims The One Ring for the Ring-bearer: an attachment on a hero, no new table piece.
+The Setup of 309071 (record 309071:setup:1) makes the deck, the Bree-landers' area and Follow the Trail, the rows above.
