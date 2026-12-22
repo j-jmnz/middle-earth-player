@@ -64,7 +64,7 @@ Scenario piles that place cards with no record (quest: 309071 The Hunt Begins; q
   (keyword line: the card's keywords own it, read by the engine from the card; no record)
 
 309055:A:2 (front): While Vigilant Road-warden is defending, it gains: "Response: After a shadow effect is resolved, Vigilant Road-warden gets +2 Defense for this attack."
-  309055:response:1: Response on the event shadowEffectResolved
+  309055:response:1: Response on the event shadowEffectResolved (heard about enemy (any player controls))
     only if this card is a character (any player controls) defending
     - this card: stat defense 2, until the end of the attack
 
@@ -425,4 +425,4 @@ Scenario piles that place cards with no record (quest: 309071 The Hunt Begins; q
     only if all of: (the card with code 309061 is in the victory display) and (the card with code 309060~back is in the victory display)
     - the players win the game
 
-(rendered pieces: 255 by template, 1 as JSON)
+(rendered pieces: 256 by template, 1 as JSON)
