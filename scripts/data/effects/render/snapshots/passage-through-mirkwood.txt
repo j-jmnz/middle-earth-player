@@ -94,7 +94,7 @@ Scenario piles that place cards with no record (staging: 01096 Forest Spider; st
   01080:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card counts as a Condition attachment while it is attached
-    - its host: stat doesNotReady 1, while this card is in play
+    - its host: stat doesNotReady (while this holds the holder stays exhausted at the refresh phase; a card effect that readies it still does) 1, while this card is in play
     - its host: stat readyPayment 2, while this card is in play
 
 ## 01089 Dol Guldur Orcs

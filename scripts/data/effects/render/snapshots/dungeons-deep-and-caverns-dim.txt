@@ -351,7 +351,7 @@ Scenario piles that place cards with no record (quest: 131029 Out of the Frying 
 
 905704:A:1 (front): Bilbo's Magic Ring does not ready during the refresh phase.
   905704:constant:1: Constant
-    - each objective (any player controls) including the ones an encounter card attached to a character, named "Bilbo's Magic Ring": stat doesNotReady 1, while this card is in play
+    - each objective (any player controls) including the ones an encounter card attached to a character, named "Bilbo's Magic Ring": stat doesNotReady (while this holds the holder stays exhausted at the refresh phase; a card effect that readies it still does) 1, while this card is in play
 
 905704:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack. (+3 Attack instead if Bilbo's Magic Ring is exhausted.)
   905704:shadow:1: Shadow

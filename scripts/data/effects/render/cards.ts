@@ -52,6 +52,8 @@ export function renderCard(card: Card, segments: readonly Segment[], effects: re
     const trailing = trailingKeywords(segment.line);
     if (trailing) out.push(`  (the keyword ${trailing} at the end of the line is owned by the card's keywords)`);
     if (stripKeywords(segment.line) !== segment.line) out.push(`  (the keyword part is owned by the card's keywords; the records cover: ${stripKeywords(segment.line)})`);
+    // Restricted in the middle of a line is a keyword too ("... attach her to a hero you control. Restricted. ...", 307071:A:1), which neither note above reaches.
+    else if (card.keywords?.restricted && stripKeywords(segment.line) === segment.line && /(?<=\. )Restricted\.(?= )/.test(segment.line)) out.push("  (the keyword Restricted in the line is owned by the card's keywords)");
     const owners = own.filter((effect) => effect.lines.includes(row.lineId));
     if (owners.length === 0) out.push(inert.has(row.lineId) ? "  (inert: the engine applies it by rule, no record)" : "  NO RECORD NAMES THIS LINE");
     for (const effect of owners) {
