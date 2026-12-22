@@ -20,6 +20,8 @@ const MENU_WIDTH = 240;
 // On a small phone the rows stand in two columns, and the two that end the visit share the last line, so the whole menu shows without a scroll.
 const TWO_COLUMNS = 380;
 const HALF = { width: "50%" } as const;
+// The update names its version, which a half cuts.
+const WHOLE = { width: "100%" } as const;
 const isParting = (item: MenuItem) => item.id === "resign" || item.id === "leave";
 
 /** Three dots drawn as views, in the colour the button gives them. */
@@ -50,8 +52,9 @@ export function TableMenu({ open, nav, without, update, setAside, top, right, bo
   const first = useRef<PressableRef>(null);
   const s = useUiScale();
   const w = useWords();
-  const { width, height } = useWindowDimensions();
-  const small = useSmallTable();
+  const { width, height, fontScale } = useWindowDimensions();
+  // Two columns while the phone's own text size leaves a half row its words.
+  const small = useSmallTable() && fontScale <= 1.2;
   // The Pauses row names the preset in use, so a phone, which has no Pauses button, shows it too.
   const pauses = useStore(tableSettings, (state) => presetWord(presetOf(state.settings), w));
   const items = menuItems(nav, without, update, setAside ?? 0, pauses, w);
@@ -80,7 +83,7 @@ export function TableMenu({ open, nav, without, update, setAside, top, right, bo
       ) : null}
       {small ? (
         <>
-          <View className="flex-row flex-wrap">{items.filter((item) => !isParting(item)).map((item) => row(item, HALF))}</View>
+          <View className="flex-row flex-wrap">{items.filter((item) => !isParting(item)).map((item) => row(item, item.id === "update" ? WHOLE : HALF))}</View>
           <View className="flex-row flex-wrap" style={{ marginTop: 4 * s }}>
             {items.filter(isParting).map((item) => row(item, HALF))}
           </View>

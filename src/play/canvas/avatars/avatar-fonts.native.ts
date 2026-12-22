@@ -5,8 +5,9 @@ import { matchFont, type SkFont } from "@shopify/react-native-skia";
 import { useMemo } from "react";
 import { Platform } from "react-native";
 
+import { textSize } from "../../../ui/ui-scale.ts";
 import { useSharedFont } from "../table-assets.native.ts";
-import { BADGE, markNumber, STRIP } from "./avatar-geometry.ts";
+import { BADGE, STRIP } from "./avatar-geometry.ts";
 
 const BARLOW_BOLD = require("../../../../assets/fonts/BarlowSemiCondensed-Bold.ttf") as number;
 
@@ -18,10 +19,10 @@ export type AvatarFonts = { strip: SkFont; stripSmall: SkFont; badge: SkFont; na
 
 export function useAvatarFonts(s: number): AvatarFonts {
   const family = Platform.select({ ios: "Helvetica", default: "sans-serif" });
-  const system = useMemo(() => matchFont({ fontFamily: family, fontSize: markNumber(STRIP.full.number, s), fontWeight: "bold" }), [family, s]);
-  const strip = useSharedFont(BARLOW_BOLD, markNumber(STRIP.full.number, s));
-  const stripSmall = useSharedFont(BARLOW_BOLD, markNumber(STRIP.small.number, s));
-  const badge = useSharedFont(BARLOW_BOLD, markNumber(BADGE.number, s));
-  const name = useSharedFont(BARLOW_BOLD, markNumber(8.5, s));
+  const system = useMemo(() => matchFont({ fontFamily: family, fontSize: textSize(s, STRIP.full.number), fontWeight: "bold" }), [family, s]);
+  const strip = useSharedFont(BARLOW_BOLD, textSize(s, STRIP.full.number));
+  const stripSmall = useSharedFont(BARLOW_BOLD, textSize(s, STRIP.small.number));
+  const badge = useSharedFont(BARLOW_BOLD, textSize(s, BADGE.number));
+  const name = useSharedFont(BARLOW_BOLD, textSize(s, 8.5));
   return useMemo(() => ({ strip: strip ?? system, stripSmall: stripSmall ?? system, badge: badge ?? system, name: name ?? system }), [strip, stripSmall, badge, name, system]);
 }

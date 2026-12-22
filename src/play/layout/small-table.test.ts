@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { CardInstance } from "../../rules/core/state.ts";
-import { PILES, TABLE_ZONES, type PileView, type ZoneEntry, type ZoneId } from "../store/selectors.ts";
+import { PILES, TABLE_ZONES, type PileId, type PileView, type ZoneEntry, type ZoneId } from "../store/selectors.ts";
 import { crowdedTable } from "./crowded-table.ts";
 import { shownBounds, slotBounds } from "./hits.ts";
 import { tableLayout, type CardSlot, type LayoutViews, type PileViews } from "./layout.ts";
@@ -20,18 +20,21 @@ const card = (id: string, zone: CardInstance["zone"], extra: Partial<CardInstanc
 const entries = (zone: CardInstance["zone"], prefix: string, count: number): ZoneEntry[] =>
   Array.from({ length: count }, (_, i) => ({ card: card(`${prefix}${i}`, zone), attached: [], paired: [], fight: null }));
 
-function table(counts: { play: number; engaged?: number }, second = false): { views: LayoutViews; piles: PileViews } {
+const PAIR = ["corsairDeck", "corsairDiscard"] as const;
+const ALONE = ["cavesDeck"] as const;
+
+function table(counts: { play: number; engaged?: number; fighters?: number; tired?: boolean }, second: readonly PileId[] = []): { views: LayoutViews; piles: PileViews } {
   const zones: Record<ZoneId, readonly ZoneEntry[]> = {
     questStage: entries("questStage", "q", 1),
     staging: entries("staging", "s", 3),
     activeLocation: entries("activeLocation", "l", 1),
     secondActiveLocation: [],
-    engaged: entries("engaged", "e", counts.engaged ?? 1),
+    engaged: entries("engaged", "e", counts.engaged ?? 1).map((entry, at) => (at === 0 && counts.fighters ? { ...entry, fight: "defense" as const, paired: entries("play", "f", counts.fighters).map((one) => ({ ...one.card, exhausted: counts.tired === true })) } : entry)),
     play: entries("play", "p", counts.play),
     hand: entries("hand", "h", 6),
   };
   const views = Object.fromEntries(TABLE_ZONES.map((zone) => [zone, { zone, seat: 0, entries: zones[zone] }])) as unknown as LayoutViews;
-  const shown = [...PILES, ...(second ? (["corsairDeck", "corsairDiscard"] as const) : [])];
+  const shown = [...PILES, ...second];
   const piles = Object.fromEntries(shown.map((pile) => [pile, { pile, seat: 0, ids: ["x"], top: null } satisfies PileView])) as unknown as PileViews;
   return { views, piles };
 }
@@ -48,22 +51,27 @@ describe("a small phone's table", () => {
     expect(Math.min(...steps)).toBeGreaterThanOrEqual(44);
   });
 
-  it.each(CANVASES)("keeps every slot on the canvas and the seat's piles in the engagement row at $width x $height", ({ width, height }) => {
-    for (const second of [false, true]) {
-      const { views, piles } = table({ play: 5, engaged: 2 }, second);
-      const layout = tableLayout(width, height, views, piles, small);
-      for (const slot of layout.slots.filter((one) => one.zone !== "hand")) {
-        const box = slotBounds(slot);
-        expect(box.x, slot.id).toBeGreaterThanOrEqual(0);
-        expect(box.x + box.w, slot.id).toBeLessThanOrEqual(width);
-        expect(box.y, slot.id).toBeGreaterThanOrEqual(0);
+  it.each(CANVASES)("stands the seat's piles in the engagement row, clear of a fight, at $width x $height", ({ width, height }) => {
+    for (const second of [[], ALONE, PAIR]) {
+      for (const fight of [{}, { fighters: 1 }, { fighters: 2 }, { fighters: 2, tired: true }]) {
+        const { views, piles } = table({ play: 5, engaged: 3, ...fight }, second);
+        const layout = tableLayout(width, height, views, piles, small);
+        for (const slot of layout.slots.filter((one) => one.zone !== "hand")) {
+          const box = slotBounds(slot);
+          expect(box.x, slot.id).toBeGreaterThanOrEqual(0);
+          expect(box.x + box.w, slot.id).toBeLessThanOrEqual(width);
+          expect(box.y, slot.id).toBeGreaterThanOrEqual(0);
+        }
+        const { deck, discard, cavesDeck, corsairDeck } = layout.piles;
+        expect(discard.x).toBeGreaterThanOrEqual(deck.x + deck.w);
+        if (cavesDeck) expect(cavesDeck.x).toBeGreaterThanOrEqual(discard.x + discard.w);
+        // A second deck with a discard pile takes the place of the seat's pair, which goes back beside the play area.
+        const row = second === PAIR ? layout.zones.play : layout.zones.engaged;
+        expect(deck.y).toBeGreaterThanOrEqual(row.y);
+        expect(deck.y).toBeLessThan(row.y + row.h);
+        const edge = corsairDeck ?? deck;
+        for (const slot of inZone(layout.slots, "engaged")) expect(slotBounds(slot).x + slotBounds(slot).w, `${second.join()} ${JSON.stringify(fight)} ${slot.id}`).toBeLessThanOrEqual(edge.x);
       }
-      const { deck, discard } = layout.piles;
-      const { engaged } = layout.zones;
-      expect(deck.y).toBeGreaterThanOrEqual(engaged.y);
-      expect(deck.y + deck.h).toBeLessThanOrEqual(engaged.y + engaged.h);
-      expect(discard.x).toBeGreaterThanOrEqual(deck.x + deck.w);
-      for (const slot of inZone(layout.slots, "engaged")) expect(slotBounds(slot).x + slotBounds(slot).w).toBeLessThanOrEqual(deck.x);
     }
   });
 
@@ -80,7 +88,7 @@ describe("a small phone's table", () => {
   });
 
   it("draws the seat's and the encounter piles bare, and keeps a second deck's word", () => {
-    const { views, piles } = table({ play: 3 }, true);
+    const { views, piles } = table({ play: 3 }, PAIR);
     const { slots } = tableLayout(409, 274, views, piles, small);
     const bare = (id: string) => {
       const slot = slots.find((one) => one.kind === "pile" && one.zone === id);
@@ -89,6 +97,22 @@ describe("a small phone's table", () => {
     };
     expect([bare("deck"), bare("discard"), bare("encounterDeck"), bare("corsairDiscard")]).toEqual([true, true, true, true]);
     expect(bare("corsairDeck")).toBe(false);
+  });
+
+  it("keeps a playable deck top's pile bare", () => {
+    const { views, piles } = table({ play: 3 });
+    const { slots } = tableLayout(409, 274, views, piles, { ...small, deckTop: card("top", "deck") });
+    expect(slots.find((slot) => slot.id === "top")?.bare).toBe(true);
+  });
+
+  it("gives the back row of two its band over the front row, and a covered card the part its neighbours leave", () => {
+    const { views, piles } = table({ play: 14 });
+    const { slots } = tableLayout(480, 329, views, piles, { scale: SCALE, small: { banded: new Set([...banded, ...Array.from({ length: 14 }, (_, i) => `p${i}`)]) } });
+    const back = inZone(slots, "play").filter((slot) => slot.coveredFrom != null);
+    expect(back.length).toBeGreaterThan(0);
+    for (const slot of back.filter((one) => one.statBand != null)) expect(shownBounds(slot).y + shownBounds(slot).h + (slot.statBand ?? 0)).toBeCloseTo(slot.coveredFrom ?? 0);
+    expect(back.some((slot) => slot.statBand != null)).toBe(true);
+    for (const slot of inZone(slots, "play")) if (slot.statRoom != null) expect(slot.statRoom).toBeGreaterThanOrEqual(24);
   });
 
   it("changes nothing on any other window", () => {

@@ -20,7 +20,7 @@ export type AvatarFooting = { kind: AvatarKind; stats: number };
 export type AvatarOf = (card: CardInstance) => AvatarFooting | null;
 
 // The widest a stat number is taken to be, in em, when the layout does not know the font: one digit and a little over. The number is drawn at the text floor where
-// this is smaller (`markNumber`), and the strip then reaches a little into the gap beside its frame, so a small UI scale folds no more cards.
+// this is smaller (`textSize`), and the strip then reaches a little into the gap beside its frame, so a small UI scale folds no more cards.
 const DIGIT_EM = 0.6;
 
 // The unit a frame is sized from is the table's card width, so an avatar starts from the room the Cards look gives its card (the table's card is never wider than

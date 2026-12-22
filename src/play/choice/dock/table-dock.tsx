@@ -23,7 +23,7 @@ import type { Dock, DockButton } from "../table-choice.ts";
 import { useFocusRing } from "../../../ui/focus-ring.ts";
 import { CONTROL_RADIUS } from "../../../ui/radius.ts";
 import { withAlphaHex } from "../../../ui/tokens.ts";
-import { capLines, touchSlop, useUiScale } from "../../../ui/ui-scale.ts";
+import { capLines, touch, touchSlop, useUiScale } from "../../../ui/ui-scale.ts";
 import { useSmallTable } from "../../../ui/use-size-class.ts";
 import { useTableTokens } from "../../../ui/use-table-tokens.ts";
 import { Text } from "../../../ui/text.tsx";
@@ -201,7 +201,7 @@ export function TableDock({
       collapsable={false}
       accessibilityRole="button"
       accessibilityLabel={w.a11yMoreMoment}
-      hitSlop={{ top: touchSlop(s, pillSize), bottom: touchSlop(s, pillSize), left: 6 * s, right: 12 * s }}
+      hitSlop={{ top: touchSlop(s, pillSize), bottom: touchSlop(s, pillSize), left: 6 * s, right: Math.max(12 * s, touch(s, 44) - pillSize - 6 * s) }}
       onPress={() => pillRef.current?.measureInWindow((_x, y) => onLines?.(Math.round(y)))}
     >
       <View className="items-center justify-center" style={{ width: pillSize, height: pillSize, borderRadius: CONTROL_RADIUS, backgroundColor: withAlphaHex(t.bone, 0.1), ...pillRing.style }}>

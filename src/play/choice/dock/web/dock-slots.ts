@@ -53,10 +53,8 @@ export function dockButton(dock: Dock, slot: DockSlot): DockButton | null {
 // Space label is about 36 pt wide, 10 pt in from the capsule's end, and keeps 4 pt from the word: the word, centred, needs that much room at each end.
 const PRIMARY_LETTER = 10;
 const SPACE_ROOM = 50;
-// The label's words keep the text floor, so at Small it is no narrower than at Medium.
-const SPACE_LEAST = 52;
 
 /** Whether the primary's word leaves room at both ends for the Space label, so the label never lies over the word: one line, centred, at `width`. */
 export function spaceFits(label: string, width: number, s: number): boolean {
-  return label.length * PRIMARY_LETTER * s + 2 * Math.max(SPACE_ROOM * s, SPACE_LEAST) <= width;
+  return label.length * PRIMARY_LETTER * s + 2 * SPACE_ROOM * Math.max(s, 1) <= width;
 }

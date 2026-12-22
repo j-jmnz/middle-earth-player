@@ -14,7 +14,7 @@ import type { BackImages, Fonts, TokenImages } from "./pieces.native.tsx";
 import type { CardSlot } from "../layout/layout.ts";
 import { shownBounds } from "../layout/hits.ts";
 import type { AvatarStats } from "../cards/avatar/avatar-stats.ts";
-import { besideBand } from "./band/stat-band.ts";
+import { besideBand, litStat } from "./band/stat-band.ts";
 import { footStop } from "./badge-room.ts";
 import { nameRows, placeholderName } from "./placeholder-name.ts";
 import { underRect } from "./under-mark.ts";
@@ -72,6 +72,8 @@ export type PieceProps = BodyProps & {
   info: SlotNumbers | null;
   /** What the stat band at the foot of a small phone's card shows (stat-band.ts), or null on a card with none. */
   stats: AvatarStats | null;
+  // The stat of that band which counts in the open moment (stat-band.ts).
+  litStat: string | null;
   optionMark: OptionMark | undefined;
   /** A face-up card with a printed line the app does not apply. */
   inactive: boolean;
@@ -207,6 +209,7 @@ export function pieceProps(slot: CardSlot, ctx: PieceContext): PieceProps {
     stageMarks: slot.stormcaller === "stage" ? ctx.stageMarks : null,
     info,
     stats,
+    litStat: known && stats ? litStat(known, stats) : null,
     optionMark: ctx.highlight.marks.get(slot.id),
     inactive: card && !slot.faceDown && ctx.inactive(slot.picture ?? slot.code),
     owner: slot.zone === "questStage" ? ctx.owner : null,
@@ -263,7 +266,8 @@ const SLOT_FIELDS = Object.keys({
   underRow: true,
   bare: true,
   statBand: true,
-  statWidth: true,
+  statLeft: true,
+  statRoom: true,
 } satisfies Record<keyof CardSlot, true>) as (keyof CardSlot)[];
 
 /** True when two slots are the same card in the same place and state: layout makes a new object for every slot whenever it runs. */
@@ -360,6 +364,7 @@ const SAME: { readonly [K in keyof PieceProps]-?: (a: PieceProps[K], b: PiecePro
   stageMarks: sameData,
   info: sameNumbers,
   stats: sameData,
+  litStat: Object.is,
   optionMark: sameData,
   inactive: same,
   owner: same,

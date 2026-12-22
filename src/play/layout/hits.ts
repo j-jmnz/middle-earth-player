@@ -19,8 +19,8 @@ export function slotBounds(slot: CardSlot): Rect {
 export function shownBounds(slot: CardSlot): Rect {
   const bounds = slotBounds(slot);
   const wide = slot.shown != null ? { ...bounds, w: Math.min(bounds.w, slot.shown) } : bounds;
-  if (slot.statBand != null) return { ...wide, h: wide.h - slot.statBand };
-  return slot.coveredFrom != null ? { ...wide, h: Math.max(0, Math.min(wide.h, slot.coveredFrom - wide.y)) } : wide;
+  const cut = slot.coveredFrom != null ? Math.max(0, Math.min(wide.h, slot.coveredFrom - wide.y)) : wide.h;
+  return cut === wide.h && slot.statBand == null ? wide : { ...wide, h: cut - (slot.statBand ?? 0) };
 }
 
 /** The rectangle a tap or a drag finds a slot in: its bounds, grown to 44 pt for a pile, an avatar or an avatar's attachment drawn smaller than that. */

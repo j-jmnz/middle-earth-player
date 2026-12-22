@@ -5,7 +5,6 @@ import { AVATAR_FRAMES, type AvatarKind } from "../../../ui/art/avatar-frames.ts
 import { PORTRAIT_FOCUS, PORTRAIT_REGIONS, portraitSource, type Focus, type SourceRect } from "../../../ui/art/portrait.ts";
 import type { Region } from "../../../ui/art/crop.ts";
 import type { Rect } from "../../layout/layout.ts";
-import { TEXT_FLOOR } from "../../../ui/ui-scale.ts";
 
 /** The stat strip's two sizes (docs/design-system-table.md, Avatars), in points at Medium. */
 export type StripSize = "full" | "small";
@@ -13,11 +12,6 @@ export const STRIP = {
   full: { height: 14, number: 9.5, icon: 8.5, gap: 4, pad: 5, inner: 1.5 },
   small: { height: 14, number: 8.5, icon: 7.5, gap: 2, pad: 3, inner: 1 },
 } as const;
-
-/** The size a mark's number (`medium`, points at Medium) is drawn at: never under the text floor (docs/design-system.md, Type). */
-export function markNumber(medium: number, s: number): number {
-  return Math.max(TEXT_FLOOR, medium * s);
-}
 
 /** The frame's width over the unit, which is the table's card width: a hero's is 1.41 times an ally's, so that its opening is about 1.15 times an ally's (0.664 of its box against 0.816), and an enemy's and a location's are an ally's. */
 export const FRAME_SPAN: Readonly<Record<AvatarKind, number>> = { hero: 1.41, ally: 1, enemy: 1, location: 1 };

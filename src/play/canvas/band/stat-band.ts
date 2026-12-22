@@ -7,7 +7,7 @@ import type { ScenarioState } from "../../../rules/core/state.ts";
 /** The numbers' size and the icons', in points at Medium; the numbers keep 12 points and the icons shrink to the least before they go. */
 export const BAND_NUMBER = 12;
 const ICON = 8;
-const ICON_LEAST = 5;
+const ICON_LEAST = 4.4;
 const INNER = 0.5;
 // The least room after a number, so it reads with its own icon and not with the next one.
 const APART = 0.7;
@@ -37,10 +37,15 @@ export function bandPlan(texts: readonly number[], width: number, s: number): Ba
   return { iconSize, cells };
 }
 
-/** The numbers on a card whose band says its stats: no pill repeats one of them, and a committed character's number is lit in the band. */
+/** The stat the open moment counts, lit in the band: the one a committed character gives the quest, or an attack's or a defense's in the enemy attacks step. */
+export function litStat(info: SlotNumbers, stats: AvatarStats): string | null {
+  return stats.committed ? stats.commitStat : (info.combat?.stat ?? null);
+}
+
+/** The numbers on a card whose band says its stats: no pill repeats one of them, since the one that counts now is lit in the band (`litStat`). */
 export function besideBand(info: SlotNumbers, stats: AvatarStats): SlotNumbers {
   const told = new Set<string>(stats.stats.map((one) => one.stat));
-  return { ...info, willpower: told.has(info.commitStat) ? null : info.willpower, effects: { ...info.effects, stats: info.effects.stats.filter((badge) => !told.has(badge.stat)) } };
+  return { ...info, willpower: told.has(info.commitStat) ? null : info.willpower, combat: info.combat && told.has(info.combat.stat) ? null : info.combat, effects: { ...info.effects, stats: info.effects.stats.filter((badge) => !told.has(badge.stat)) } };
 }
 
 /** The cards in play that have a stat to show, as one string, so that a state which changes none of them leaves the layout alone. */

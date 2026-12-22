@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { AvatarStats } from "../../cards/avatar/avatar-stats.ts";
 import type { SlotNumbers } from "../../cards/card-effects.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
-import { bandedKey, bandPlan, besideBand } from "./stat-band.ts";
+import { bandedKey, bandPlan, besideBand, litStat } from "./stat-band.ts";
 
 const stats = (names: readonly string[]) => ({ stats: names.map((stat) => ({ stat, printed: 1, current: 1 })) }) as unknown as AvatarStats;
 
@@ -22,7 +22,7 @@ describe("bandPlan", () => {
   it("shrinks the icons on a narrow card, and drops them when the numbers fill it", () => {
     expect(bandPlan([6, 6, 6], 90, 1).iconSize).toBe(8);
     const narrow = bandPlan([6, 6, 6], 41, 0.875).iconSize;
-    expect(narrow).toBeGreaterThanOrEqual(5);
+    expect(narrow).toBeGreaterThanOrEqual(4.4);
     expect(narrow).toBeLessThan(8 * 0.875);
     expect(bandPlan([12, 12, 6], 41, 0.875).iconSize).toBe(0);
   });
@@ -39,6 +39,18 @@ describe("besideBand", () => {
 
   it("keeps the committed number when the band does not show that stat", () => {
     expect(besideBand(info, stats(["threat"])).willpower).toBe(3);
+  });
+});
+
+describe("litStat", () => {
+  const info = (combat: SlotNumbers["combat"]) => ({ combat, commitStat: "willpower", willpower: null, effects: { stats: [] } }) as unknown as SlotNumbers;
+
+  it("lights the number that counts now, in place of its pill", () => {
+    const enemy = { ...stats(["threat", "attack", "defense"]), committed: false, commitStat: "willpower" } as AvatarStats;
+    expect(litStat(info({ stat: "attack", value: 3 }), enemy)).toBe("attack");
+    expect(besideBand(info({ stat: "attack", value: 3 }), enemy).combat).toBeNull();
+    expect(litStat(info(null), enemy)).toBeNull();
+    expect(litStat(info(null), { ...enemy, committed: true })).toBe("willpower");
   });
 });
 

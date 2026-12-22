@@ -108,14 +108,18 @@ function drawOverlay(p: PieceProps) {
   // An upright card in a stacked area's covered band stands its effect column under the title and right of its resource token, so its name shows; `coveredStep` is the width the next card in its row leaves.
   const covered = coveredBand(slot.coveredFrom != null, slot.exhausted, slot.resources, s, slot.coveredStep ?? rect.w);
   const foot = covered ? null : footBoxOf(p, rect, stripRow, stripRight);
+  const effectCount = info ? info.effects.stats.length + info.effects.flags.length : 0;
+  // Effects with no row on a sideways card over its stat band: their count stands between the resource and the damage token.
+  const bandCount = !covered && foot == null && slot.statBand != null && effectCount > 0 && badgeRoom(rect.h, s, BADGE_H * s, { stop, titleRows: p.titleRows, pills: effectCount }) === 0;
   const footCountEnd = covered && info && info.effects.stats.length + info.effects.flags.length > 0 && badgeRoom(rect.h, s, BADGE_H * s, { stop, covered, titleRows: p.titleRows, pills: info.effects.stats.length + info.effects.flags.length }) === 0 ? footEnd(info, rect, covered.width, slot.resources, fonts, s) : null;
   return (
     <Group>
       <Group opacity={veiled ? 0.55 : 1}>
         {info ? <Badges slot={slot} rect={rect} foot={foot} effects={info.effects} willpower={info.willpower} commitStat={info.commitStat} questPoints={info.questPoints} stripCount={stripCount} stripRight={stripRight} stop={stop} covered={covered} stageLoses={info.stageLoses} titleRows={p.titleRows} owner={p.owner} fonts={fonts} images={tokens} t={t} s={s} contrast={contrast} /> : null}
-        {p.stats && slot.statBand != null ? <StatBand rect={rect} height={slot.statBand} width={slot.statWidth ?? rect.w} stats={p.stats} fonts={fonts} images={tokens} t={t} s={s} /> : null}
+        {p.stats && slot.statBand != null ? <StatBand rect={rect} height={slot.statBand} left={slot.statLeft ?? 0} room={slot.statRoom ?? null} stats={p.stats} lit={p.litStat} fonts={fonts} images={tokens} t={t} s={s} /> : null}
         {info?.combat ? <CombatPill rect={rect} combat={info.combat} resources={slot.resources} visible={covered?.width ?? rect.w} fonts={fonts} t={t} s={s} /> : null}
         {covered && info && footCountEnd != null ? <FootCount rect={rect} count={info.effects.stats.length + info.effects.flags.length} end={footCountEnd} visible={covered.width} fonts={fonts} t={t} s={s} /> : null}
+        {bandCount ? <FootCount rect={rect} count={effectCount} end={rect.x + (TOKEN + 5) * s} visible={rect.w} fonts={fonts} t={t} s={s} /> : null}
         {info?.engagement ? <EngagementMark rect={rect} cost={info.engagement.cost} engages={info.engagement.engages} fonts={fonts} images={tokens} t={t} s={s} /> : null}
         {info?.fire ? <FireMarkView rect={rect} mark={info.fire} fonts={fonts} images={tokens} t={t} s={s} /> : null}
         {info?.side?.loses ? <FireMarkView rect={rect} mark={info.side.loses} fonts={fonts} images={tokens} t={t} s={s} /> : null}

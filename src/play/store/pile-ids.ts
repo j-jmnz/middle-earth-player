@@ -10,6 +10,9 @@ export type SecondPileId = "corsairDeck" | "corsairDiscard" | "unchartedDeck" | 
 export type VictoryPileId = "victory";
 export type PileId = BasePileId | SecondPileId | VictoryPileId;
 
+// The second slot's decks, which stand in its left place, and its discard piles, in its right one.
+export const SECOND_DECKS = ["corsairDeck", "unchartedDeck", "grottoDeck", "evilCreaturesDeck", "balrogDeck", "ravenDeck", "cavesDeck", "haradDeck", "angmarOrcDeck", "powerOfMordorDeck", "smaugDeck", "investigationDeck", "sackDeck", "sharkeyDeck", "riddleDeck"] as const satisfies readonly SecondPileId[];
+export const SECOND_DISCARDS = ["corsairDiscard", "evilCreaturesDiscard", "balrogDiscard", "ravenDiscard", "smaugDiscard"] as const satisfies readonly SecondPileId[];
 export const PILES: readonly BasePileId[] = ["deck", "discard", "encounterDeck", "encounterDiscard"];
 export const SECOND_PILES: readonly SecondPileId[] = ["corsairDeck", "corsairDiscard"];
 const EVIL_CREATURES_PILES: readonly SecondPileId[] = ["evilCreaturesDeck", "evilCreaturesDiscard"];

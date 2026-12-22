@@ -15,7 +15,8 @@ import { placeEngaged, placeRow, type RowFolding } from "./row-place.ts";
 import type { RowReach } from "./row-reach.ts";
 import { lookBands, lookStrip } from "./look-strip.ts";
 import type { AreaRole } from "../store/stormcaller-table.ts";
-import { forSmallTable, gapsDown, seatPiles } from "./small-table.ts";
+import { forSmallTable, gapsDown, smallPiles } from "./small-table.ts";
+import { SECOND_DECKS, SECOND_DISCARDS } from "../store/pile-ids.ts";
 import { acrossGaps, DOWN, downGaps, SLACK } from "./table-spacing.ts";
 import { touch } from "../../ui/ui-scale.ts";
 import type { AvatarKind } from "../../ui/art/avatar-frames.ts";
@@ -99,10 +100,11 @@ export type CardSlot = Rect & {
   // The victory display's pile: the pictures of the cards fanned behind its top (the oldest first) and the Victory points its cards score, on its gold coin.
   fan?: readonly string[];
   points?: number;
-  // A small phone's table (small-table.ts): a pile with no word under it, and the height of the stat band at a card's foot, which `shownBounds` leaves out,
-  // with the width the next card of a squeezed row leaves of it.
+  // A small phone's table (small-table.ts): a pile with no word under it, and a card's stat band: its height, and where its uncovered part starts and how wide that is.
   bare?: true;
-  statBand?: number; statWidth?: number;
+  statBand?: number;
+  statLeft?: number;
+  statRoom?: number;
 };
 
 // The mark between an engaged enemy and the characters fighting it: a defense, the hero an undefended attack hits, or an
@@ -110,9 +112,6 @@ export type CardSlot = Rect & {
 // `preview` marks a fight the player has picked but not confirmed yet.
 export type CombatMark = { x: number; y: number; kind: FightKind; enemyId: string; preview: boolean };
 
-// The second slot's decks, which stand in its left place, and its discard piles, in its right one.
-const SECOND_DECKS = ["corsairDeck", "unchartedDeck", "grottoDeck", "evilCreaturesDeck", "balrogDeck", "ravenDeck", "cavesDeck", "haradDeck", "angmarOrcDeck", "powerOfMordorDeck", "smaugDeck", "investigationDeck", "sackDeck", "sharkeyDeck", "riddleDeck"] as const;
-const SECOND_DISCARDS = ["corsairDiscard", "evilCreaturesDiscard", "balrogDiscard", "ravenDiscard", "smaugDiscard"] as const;
 // The four piles every table has, the second slot's when the game has one (the Corsair pair: dcce.corsair-deck; the Evil Creatures pair or the Caves deck: emce.evil-creatures-deck, emce.caves-deck), and the victory display while a card is in it.
 export type TablePiles<T> = Readonly<Record<BasePileId, T>> & Partial<Readonly<Record<SecondPileId | VictoryPileId, T>>>;
 
@@ -326,8 +325,10 @@ function layoutAt(
   const pile = { w: Math.floor((leftW - gap) / 2), h: Math.round(Math.floor((leftW - gap) / 2) * ASPECT) };
   const centerX = leftX + leftW + gutter + across.column;
   const centerW = width - rightGutter - centerX;
-  // A small phone's play area runs from the left edge: the seat's piles stand beside the engagement area (small-table.ts).
-  const playX = small ? leftX : centerX;
+  const second = SECOND_DECKS.some((id) => piles[id] != null) || SECOND_DISCARDS.some((id) => piles[id] != null);
+  // A small phone's play area runs from the left edge: the seat's piles stand beside the engagement area, unless a second deck with a discard pile needs that room (small-table.ts).
+  const wide = small && !SECOND_DISCARDS.some((id) => piles[id] != null);
+  const playX = wide ? leftX : centerX;
   const playW = width - rightGutter - playX;
 
   // The Avatars look stands each row as tall as its avatars, shorter than a card, so the rows keep their height whichever avatars stand in them (avatar-rows.ts, bandHeights);
@@ -380,10 +381,8 @@ function layoutAt(
   // The second slot of piles (a scenario with a second deck: the Corsair pair) stands at the right end of the engagement area, as wide as the encounter pair and
   // right-aligned with the canvas (under the encounter pair, or under the encounter discard pile and the victory display while that is out); the engagement area
   // narrows by that width and a gap only while the slot is declared. A deck alone takes the left place (docs/design-system-table.md, Piles).
-  const second = SECOND_DECKS.some((id) => piles[id] != null) || SECOND_DISCARDS.some((id) => piles[id] != null);
   const secondY = engagedY + Math.round((rowEngaged - pile.h) / 2);
   const secondX = width - rightGutter - encounterW;
-  const secondDeck: Rect = { x: secondX, y: secondY, w: pile.w, h: pile.h };
   const secondDiscard: Rect = { x: secondX + pile.w + gap, y: secondY, w: pile.w, h: pile.h };
 
   // The left column: the quest card (sideways) level with staging, the active location level with the engagement area, the
@@ -396,9 +395,10 @@ function layoutAt(
   const activeLocation: Rect = { x: leftX + (hasSecond ? 0 : Math.round((leftW - card.w) / 2)), y: engagedY, w: location.w, h: location.h };
   const secondActiveLocation: Rect = hasSecond ? { x: leftX + location.w + gap, y: engagedY, w: location.w, h: location.h } : { x: leftX, y: engagedY, w: 0, h: 0 };
   const besidePlay: Rect = { x: leftX, y: playY + Math.round((rowPlay - pile.h) / 2), w: pile.w, h: pile.h };
-  const { deck, discard } = small ? seatPiles(secondDeck, secondDiscard, second, encounterW + gap) : { deck: besidePlay, discard: { ...besidePlay, x: leftX + pile.w + gap } };
-
-  const engaged: Rect = { x: centerX, y: engagedY, w: Math.max(card.w, centerW - (Number(second) + Number(small)) * (encounterW + gap)), h: engagedH };
+  const beside = wide ? smallPiles({ right: width - rightGutter, y: secondY }, pile, gap, second) : null;
+  const secondDeck: Rect = beside?.second ?? { x: secondX, y: secondY, w: pile.w, h: pile.h };
+  const { deck, discard } = beside ?? { deck: besidePlay, discard: { ...besidePlay, x: leftX + pile.w + gap } };
+  const engaged: Rect = { x: centerX, y: engagedY, w: Math.max(card.w, centerW - (beside?.room ?? (second ? encounterW + gap : 0))), h: engagedH };
   const play: Rect = { x: playX, y: playY, w: playW, h: playH };
   const hand: Rect = { x: gutter, y: handY, w: width - 2 * gutter, h: height - handY };
 
@@ -438,7 +438,7 @@ function layoutAt(
   // Staging's cards stay left of its piles: a row that reaches widens by the column's room up to the piles, which move to the screen's edge.
   const stagingReached = placeRow(views.staging.entries, "staging", staging, card, slots, m, folding, reach >= 1 ? { hole: 0, extra: options.column ?? 0 } : null, avatarSpec?.(rowStaging) ?? null);
   const { encounterDeck, encounterDiscard, victory } = stagingPiles(stagingReached ? (options.column ?? 0) : 0);
-  placeEngaged(views.engaged.entries, engaged, card, slots, marks, options.preview?.enemyId ?? null, m, folding, options.attacker ?? null, reach >= 2 ? reachOf(engaged, second || small) : null, avatarSpec?.(rowEngaged) ?? null);
+  placeEngaged(views.engaged.entries, engaged, card, slots, marks, options.preview?.enemyId ?? null, m, folding, options.attacker ?? null, reach >= 2 ? reachOf(engaged, second || wide) : null, avatarSpec?.(rowEngaged) ?? null);
   if (avatarPlan) placeAvatarPlay(avatarPlan, play, slots, m);
   else if (plan) placePlay(plan, play, slots, m);
   // Each second-slot deck stands in the slot's left place, its discard pile in the right one (only the Corsair and Evil Creatures pairs have one).
