@@ -130,7 +130,7 @@ Scenario piles that place cards with no record (quest: 309071 The Hunt Begins; q
     - Time 3: when this card is revealed, 3 resource tokens (time counters) are put on it, and one comes off at the end of each refresh phase
 
 309059:A:2 (front): When the last time counter is removed from Follow the Trail, the players lose the game.
-  309059:forced:1: Forced after the last time counter is removed from a card, at the end of the refresh phase or by a card effect (heard about this card)
+  309059:forced:1: Forced after the last time counter is removed from a card, at the end of the refresh phase or by a card effect (heard about this card) [also {"unblankable":true}]
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the players lose the game (The last time counter was removed from Follow the Trail)
 
@@ -424,4 +424,4 @@ Scenario piles that place cards with no record (quest: 309071 The Hunt Begins; q
     only if all of: (the card with code 309061 is in the victory display) and (the card with code 309060~back is in the victory display)
     - the players win the game
 
-(rendered pieces: 245 by template, 0 as JSON)
+(rendered pieces: 244 by template, 1 as JSON)
