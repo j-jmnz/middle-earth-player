@@ -198,6 +198,7 @@ const SCENARIO_MUSIC: Readonly<Record<string, Pair>> = {
   "under-the-ash-mountains": UNDERGROUND,
   "the-land-of-sorrow": { calm: "morgul", combat: "uruk" },
   "the-fortress-of-nurn": { calm: "morgul", combat: "siege" },
+  "strange-news-in-bree": { calm: "bree", combat: "weathertop" },
 };
 
 /** The loop a table plays: its scenario's combat loop during the Combat phase, its calm loop otherwise, and the menu's for a scenario with no pair. */
