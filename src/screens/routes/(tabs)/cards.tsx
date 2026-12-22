@@ -17,7 +17,7 @@ import { useListPreview } from "../../pool/list-preview";
 import { ToastView } from "../../kit/toast-view";
 import { Text } from "../../../ui/text";
 import { useSizeClass } from "../../../ui/use-size-class";
-import { PAGE_INSET, measuredWidth, roomWidth } from "../../../ui/size-class";
+import { PAGE_INSET, fieldCap, measuredWidth, roomWidth } from "../../../ui/size-class";
 import { peek } from "../../pool/peek";
 import { useWords } from "../../../ui/words";
 
@@ -63,7 +63,7 @@ export default function Cards() {
       expanded ? setOpen({ group: row.group, key: row.key }) : router.push({ pathname: "/card-group/[kind]/[id]", params: { kind: row.group, id: row.key } });
     const list = (
       <View className="min-h-0 flex-1">
-        <View className="mt-2">
+        <View className="mt-2" style={fieldCap(size, s)}>
           <SearchField testID="cards-encounter-search" value={search} onChangeText={setSearch} placeholder={w.plSearchEncounter} accessibilityLabel={w.a11ySearchEncounter} accessibilityHint={w.a11ySearchEncounterHint} />
         </View>
         <EncounterList folds={folds} search={search} selected={expanded && open ? rowKey(open) : null} onOpen={onOpen} />

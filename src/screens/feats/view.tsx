@@ -13,7 +13,7 @@ import { announce } from "../../ui/announce";
 import { useWords, wordsNow } from "../../ui/words";
 import { Segmented } from "../../ui/segmented";
 import { useUiScale } from "../../ui/ui-scale";
-import { paneWidths, PAGE_INSET, roomWidth } from "../../ui/size-class";
+import { fieldCap, paneWidths, PAGE_INSET, roomWidth } from "../../ui/size-class";
 import { useSizeClass } from "../../ui/use-size-class";
 import { campaignOf } from "../data/campaign-data";
 import { useDatabases } from "../data/databases";
@@ -121,7 +121,7 @@ export function FeatsView() {
       <View className="pb-1 pt-1">
         <Segmented options={PARTS} value={part} onChange={setPart} testIDPrefix="feats-part" testIDs={{ Feats: "feats-part-feats", Achievements: "feats-part-lists" }} accessibilityLabel={w.a11yPart} words={{ Feats: w.ftPartFeats, Achievements: w.ftPartLists }} stretch />
       </View>
-      <View className="flex-row pb-2 pt-1">
+      <View className="flex-row pb-2 pt-1" style={fieldCap(size, s)}>
         <SearchField
           testID="feats-search"
           value={query}

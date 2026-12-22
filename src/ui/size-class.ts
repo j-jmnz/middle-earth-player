@@ -30,6 +30,11 @@ export const ACTION_GROUP = 420;
 export const MEDIUM_ACTION_GROUP = 480;
 /** The widest a search field gets in a row of controls outside compact. */
 export const SEARCH_WIDTH = 360;
+
+/** The style that keeps a text field from stretching across a tablet's or a window's page; undefined on a phone. `width` in points at Medium. */
+export function fieldCap(size: SizeClass, s: number, width?: number): { maxWidth: number } | undefined {
+  return size === "compact" ? undefined : { maxWidth: (width ?? SEARCH_WIDTH) * s };
+}
 /** The narrowest a button sized to its words gets outside compact: wider than a short word, well under ACTION_GROUP. */
 export const BUTTON_MIN = 180;
 /** The widest a floating paper sheet gets outside compact. */

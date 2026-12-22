@@ -16,7 +16,7 @@ import { pickDeckFile } from "../deck/pick-deck-file";
 import { useDatabases } from "../data/databases";
 import { poolOf } from "../pool/cache";
 import type { PrebuiltDeck } from "../../catalog/prebuilt-deck";
-import { HUB_WIDE, PAGE_INSET, gutter } from "../../ui/size-class";
+import { fieldCap, HUB_WIDE, PAGE_INSET, gutter } from "../../ui/size-class";
 import { useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
 import { PrebuiltGrid } from "../deck/prebuilt-grid";
@@ -254,7 +254,7 @@ export default function DeckImportScreen() {
         <ScreenTitle>{w.dkImport}</ScreenTitle>
       </View>
       <Section title="RingsDB" className="mt-4" />
-      <View className="flex-row">
+      <View className="flex-row" style={fieldCap(size, scale, FORM_PANE.max)}>
         <SearchField testID="deck-import-input" value={value} onChangeText={setValue} placeholder={w.dlRingsDbField} accessibilityLabel={w.a11yRingsDbField} search={false} />
       </View>
       {message ? (

@@ -37,7 +37,7 @@ import { gameCaption, statusWord } from "../../history/standalone-words";
 import { difficultyParts } from "../../data/difficulty-words";
 import { archiveStandalone, listStandalone, restoreStandalone } from "../../data/standalone-store";
 import { announce } from "../../../ui/announce";
-import { columnsFor, SEARCH_WIDTH } from "../../../ui/size-class";
+import { columnsFor, fieldCap, SEARCH_WIDTH } from "../../../ui/size-class";
 import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { useWords, type Words } from "../../../ui/words";
@@ -250,8 +250,7 @@ export default function Scenarios() {
         return <PlayOnlineCard boxes={boxes} />;
       case "search":
         return (
-          // On a tablet the field keeps the hero's measure.
-          <View className="flex-row" style={section}>
+          <View className="flex-row" style={{ ...section, ...fieldCap(size, s) }}>
             {searchField}
           </View>
         );
