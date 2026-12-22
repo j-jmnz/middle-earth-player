@@ -4,7 +4,7 @@ import { heldCopy, holdsCopy, resolutionResult } from "../rules/setup/resolution
 import { printedOf, type PrintedCard } from "../rules/core/printed.ts";
 import type { CampaignEnd } from "../catalog/campaign-record.ts";
 import type { ScenarioState } from "../rules/core/state.ts";
-import { humanSeats } from "../rules/families/fellsummer/fangs/seat.ts";
+import { humanSeats } from "../rules/core/state.ts";
 import { reanimatedHeroes } from "../rules/families/angmar/reanimate/standing.ts";
 
 import type { AllyLine } from "../catalog/ally-lines.ts";

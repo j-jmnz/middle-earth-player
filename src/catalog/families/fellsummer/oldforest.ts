@@ -20,5 +20,5 @@ export const VERBS = [
   z.strictObject({ verb: z.literal("OldforestActiveAttacks"), ...when }),
 ] as const satisfies readonly VerbSchema[];
 export const TRIGGERS = [] as const satisfies readonly string[];
-// `engagedFromActive`: the location that is also an enemy may be considered engaged while it is the active location (beside `engagedWithFirst` or `engagedWithAll`; 307104:B:1, 307105:B:1). `cannotBecomeActive`: a location cannot become the active location (307092:A:2, 307095:A:2).
+// `engagedFromActive`: the location that is also an enemy may be considered engaged while it is the active location (beside `engagedWithFirst` or `engagedWithAll`; 307104:B:1, 307105:B:1). `cannotBecomeActive`: a location cannot become the active location (307092:A:2, 307095:A:2, 310103:A:1); held by the table, no location but Girdley Island can (309073:B:1). Read by core/zone-bars.ts alone.
 export const FLAGS = ["engagedFromActive", "cannotBecomeActive"] as const satisfies readonly string[];

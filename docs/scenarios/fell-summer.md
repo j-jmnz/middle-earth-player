@@ -22,14 +22,6 @@ The data and readings of A Long-extended Party's second cycle, `fell-summer` (pu
 - **Easy counts.** DragnCards has no Easy deck for the three scenarios of The Shire's Reckoning, and its Easy decks of Strange News in Bree and Fangs in the Dark disagree with Hall of Beorn on some cards. Hall of Beorn's Easy counts are taken in both cases (`recommended`; the same tiebreak as `docs/scenarios/alep-standalone-scenarios.md`, Data). Read: the Hall of Beorn pages of the five scenarios it lists, `https://hallofbeorn.com/LotR/Scenarios/<title>`, and the publisher's errata page https://alongextendedparty.com/alep-errata-faq/ (silent on Easy counts); no source settles a disagreement. Agent recommendation. The rows are `scenarioCounts` in `data/overrides.json`.
 - **Willow Scion (307090).** The card prints the wording of its erratum (`alep.errata.307090`), and the ledger holds the printed text.
 
-## The Mirror of Galadriel's Wave sets
-
-Three Wave objectives of The Mirror of Galadriel take a set of The Shire's Reckoning: Wolf-cult (`505031`), Wolves (`505041`, with Great Wolf set aside) and Ruffians (`505042`, without Ruffians on the Rise). The records are with the other Waves in `src/effects/authored/alep-standalone-scenarios/the-mirror-of-galadriel-*.ts`; Perp Lewis's Forced follows `alep.errata.505042`. Readings not listed are literal.
-
-- **Salone Wolf-claw (`505031:B:1`).** Every enemy in play, Salone included, has the second "Last Gasp: Retreat 2." while he is in play; an enemy in a discard pile does not (`rr.in-play-and-out-of-play`). With a Last Gasp of its own, the first player orders the two (`rr.forced`). An enemy destroyed at the same time as Salone does not get it (recommended: agent recommendation; no rule or ruling covers a gained Last Gasp).
-- **Perp Lewis (`505042:B:1`).** "Cannot optionally engage" also bars the offer to engage a revealed wave card (`alep.faq-the-mirror-of-galadriel-decks`), which is an engagement the player chooses (recommended: agent recommendation; no source settles it).
-- **Ruffians beside two active locations (`307044:A:1` and its twins).** "The active location" is that of the player engaged with the enemy, the first player's for one in the staging area (recommended: agent recommendation; `alep.the-mirror-of-galadriel-active-location` speaks of player card effects only, and a web search found no ruling: https://alongextendedparty.com/alep-errata-faq/).
-
 ## Shared encounter sets
 
 The records of Distractions, Drawing Attention, Wolves, Wolf-cult, Ruffians and Shire's Edge (307024 to 307048) are `src/effects/authored/fell-summer/set-fell-summer.ts`. The rules they rest on are `alep.last-gasp`, `alep.turncoat-characters`, `faq.additional-attacks` and `rr.guarded`. Readings not listed are literal.

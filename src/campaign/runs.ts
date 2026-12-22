@@ -7,7 +7,7 @@ import { ENDED_BY_DEFEAT, endedInDefeat } from "../rules/core/eliminate.ts";
 import { resolutionResult } from "../rules/setup/resolution.ts";
 import type { PrintedCard } from "../rules/core/printed.ts";
 import type { ScenarioState } from "../rules/core/state.ts";
-import { humanSeats } from "../rules/families/fellsummer/fangs/seat.ts";
+import { humanSeats } from "../rules/core/state.ts";
 
 import type { CampaignLog } from "./log.ts";
 import type { PlayFacts } from "./run-facts/play-facts.ts";

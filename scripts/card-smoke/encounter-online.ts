@@ -1,7 +1,7 @@
 import { parseIntent } from "../../src/rules/core/intent-schema.ts";
 import { reduce, reduceChecked, type LegalIntent, type PlayerIntent, type ReduceContext, type ScenarioState } from "../../src/rules/engine/reduce.ts";
 import { isWindowOf, senderOf } from "../../src/rules/engine/sender.ts";
-import { decidingSeat, humanSeats } from "../../src/rules/families/fellsummer/fangs/seat.ts";
+import { decidingSeat, humanSeats } from "../../src/rules/core/state.ts";
 
 import type { Dice } from "./policy.ts";
 

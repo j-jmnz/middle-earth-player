@@ -14,10 +14,10 @@ export function consideredSeats(game: ScenarioState, cardId: string): number[] {
   const racing = flagged(game, cardId, "engagedWhileRacing");
   // On the Middle-earth Map, a Nazgûl on the current region is considered engaged with each player (Shadows of Terror, side B); no other game's `engagedWithAll` enemy says so here.
   const everyone = game.regions != null && flagged(game, cardId, "engagedWithAll");
-  // Sundown on the Shire: Packleader (engaged with the first player, 307101:B:1) and Bloodfeather (with each player, 307072:A:1) wear the chip too.
-  const fowl = game.scenarioId === "sundown-on-the-shire" && (flagged(game, cardId, "engagedWithFirst") || flagged(game, cardId, "engagedWithAll"));
+  // A card whose record asks for the chip: Packleader (307101:B:1) and Bloodfeather (307072:A:1).
+  const shown = flagged(game, cardId, "showsConsidered");
   // A location that is also an enemy, considered engaged while it is the active location (Secrets of the Old Forest, 307104:B:1, 307105:B:1).
-  if (!flagged(game, cardId, "engagedWithClaimers") && !flagged(game, cardId, "engagedByCost") && !flagged(game, cardId, "engagedFromActive") && !racing && !everyone && !fowl) return [];
+  if (!flagged(game, cardId, "engagedWithClaimers") && !flagged(game, cardId, "engagedByCost") && !flagged(game, cardId, "engagedFromActive") && !racing && !everyone && !shown) return [];
   return consideredEngagedSeats(game, cardId, livingSeats(game));
 }
 

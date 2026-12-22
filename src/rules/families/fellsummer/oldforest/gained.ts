@@ -5,10 +5,18 @@ import type { CardInstance, ScenarioState } from "../../../core/state.ts";
 import { printedOf, type PrintedCard } from "../../../core/printed.ts";
 import { effectsOf } from "../../../windows/listen.ts";
 
+// Read for every card with attachments in every game, so it walks the records and builds nothing.
+function markerOf(own: readonly Effect[]) {
+  for (const effect of own) {
+    for (const instruction of effect.instructions) if (instruction.verb === "OldforestGainsAttachedText") return instruction;
+  }
+  return null;
+}
+
 export function gainedRecords(state: ScenarioState, ctx: { effects: readonly Effect[]; cards?: ReadonlyMap<string, PrintedCard> }, instance: CardInstance, own: readonly Effect[]): readonly Effect[] {
   if (instance.attachments.length === 0 || !ctx.cards) return own;
-  const marker = own.flatMap((effect) => effect.instructions).find((instruction) => instruction.verb === "OldforestGainsAttachedText");
-  if (marker?.verb !== "OldforestGainsAttachedText") return own;
+  const marker = markerOf(own);
+  if (!marker) return own;
   const cards = ctx.cards;
   const lent = instance.attachments.flatMap((id) => {
     const code = state.cards[id]?.code;

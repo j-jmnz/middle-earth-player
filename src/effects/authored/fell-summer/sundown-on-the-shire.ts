@@ -69,7 +69,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     lines: ["307099:A:1"],
     timing: "setup",
     instructions: [
-      { verb: "SundownBuildWolfDeck" },
+      { verb: "SundownBuildWolfDeck", seatedRows: true },
       eachPlayer({ verb: "SundownTakeChicken" }),
       {
         verb: "Choose",
@@ -122,7 +122,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     ],
   },
   // B:1 Packleader is engaged with the first player. B:2 a Chicken that leaves is removed and its controller raises threat by 3. B:3 the end of the round wins with Packleader in the victory display, else stage 4A.
-  { id: "307101:constant:1", cardCode: "307101", lines: ["307101:B:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "engagedWithFirst", amount: 1, until: "whileSourceInPlay", holders: { type: "enemy", control: "any", names: ["Packleader"], staging: true } }] },
+  { id: "307101:constant:1", cardCode: "307101", lines: ["307101:B:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "engagedWithFirst", amount: 1, until: "whileSourceInPlay", holders: { type: "enemy", control: "any", names: ["Packleader"], staging: true } }, { verb: "ModifyStat", stat: "showsConsidered", amount: 1, until: "whileSourceInPlay", holders: { type: "enemy", control: "any", names: ["Packleader"], staging: true } }] },
   { id: "307101:forced:1", cardCode: "307101", lines: ["307101:B:2"], timing: "forced", trigger: "leftPlay", subject: CHICKEN, instructions: [{ verb: "MoveCard", card: "subject", to: "removed" }, { verb: "RaiseThreat", amount: 3, who: "eventSeat" }] },
   {
     id: "307101:forced:2",
@@ -241,7 +241,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "307071:triggered:1", cardCode: "307071", lines: ["307071:A:2"], timing: "triggered", trigger: "fowl", subject: "self", instructions: [{ verb: "NameCardType" }, { verb: "DiscardTopMatching" }, { verb: "AddResources", amount: 1, to: "host", when: { kind: "hobbit", is: "typeMatched" } }] },
 
   // 307072 Bloodfeather.
-  { id: "307072:constant:1", cardCode: "307072", lines: ["307072:A:1"], timing: "constant", condition: { kind: "sourceIn", zone: "staging" }, instructions: [{ verb: "ModifyStat", stat: "engagedWithAll", amount: 1, until: "whileSourceInPlay", target: "self" }] },
+  { id: "307072:constant:1", cardCode: "307072", lines: ["307072:A:1"], timing: "constant", condition: { kind: "sourceIn", zone: "staging" }, instructions: [{ verb: "ModifyStat", stat: "engagedWithAll", amount: 1, until: "whileSourceInPlay", target: "self" }, { verb: "ModifyStat", stat: "showsConsidered", amount: 1, until: "whileSourceInPlay", target: "self" }] },
   { id: "307072:constant:2", cardCode: "307072", lines: ["307072:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "cannotBeOptionallyEngaged", amount: 1, until: "whileSourceInPlay", target: "self" }] },
   { id: "307072:constant:3", cardCode: "307072", lines: ["307072:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "sundownChickenDefenders", amount: 1, until: "whileSourceInPlay", target: "self" }] },
 

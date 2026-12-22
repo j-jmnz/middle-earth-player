@@ -18,10 +18,9 @@ export const FLAG_NOTES: Readonly<Record<string, string>> = {
   readyDiscards: " (each time the hero would ready its controller discards this many cards from the top of his deck, or it does not ready: the refresh phase asks him: yes discards and readies it, and a card effect that would ready it does nothing, he is never made to discard unasked; with too few cards it stays exhausted)",
   excessDiscards: " (each point of its combat damage beyond the remaining hit points of the character it damages makes the defending player discard 1 card from the top of his deck once the attack ends)",
   // Quest, locations and progress.
-  cannotBecomeActive: " (it cannot become the active location: it cannot be traveled to and no effect makes it active)",
+  cannotBecomeActive: " (it cannot become the active location: not by travel, a player card or an encounter card; held by the table, no location but Girdley Island can)",
   engagedFromActive: " (what says it is considered engaged holds while it is the active location too: it stays active, and attacks from there)",
   brandywineCurrentQuestSiege: " (the table: the quest card that is the current quest, the main quest card or a side quest, has the Siege keyword)",
-  brandywineNeverActive: " (nothing makes it an active location: not travel, not an effect that switches or moves it there)",
   progressRemovalToSelf: " (each instruction that removes progress from a quest stage places 1 progress on this card instead, whatever the amount)",
   damageIncreaseOffer: " (held by an enemy with a Response that increases its damage: the damage placed on it is offered to that Response, even when Toughness left none)",
   artifactsBound: " (no Artifact attachment can be attached to this card or unattached from it, by moving it, returning it to a hand or discarding it, except by this card's own effect; Restricted does not count or discard it)",
@@ -185,10 +184,10 @@ export const FLAG_NOTES: Readonly<Record<string, string>> = {
   shipFightable: " (Ship objectives may attack and defend against it though it is no ship)",
   fangsBreeLanders: " (the Bree-landers are an additional player: threat equal to the first player's, never the first player, the first player decides for them, and a card of their deck that leaves play is removed from the game)",
   fangsPresentAtQuest: " (this stage was in play when the quest phase began)",
-  fangsOnlyGirdley: " (no location but Girdley Island can become the active location: not by travel, a player card or an encounter card)",
   sundownWolfReveals: " (when a card would be revealed from the encounter deck, the top card of the Wolf deck is revealed instead)",
   sundownDamageToChicken: " (the damage its attack deals to a character of the defending player is placed on a Chicken objective that player controls instead, on the attached hero for Duchess, if that player controls one)",
   sundownChicken: " (the Chicken objective that takes the damage of such an attack on its controller)",
   sundownChickenDefenders: " (only Chicken characters can be declared as defenders against it)",
+  showsConsidered: " (the table marks it as engaged with the seats it is considered engaged with)",
   sundownPackArrived: " (it arrived in this phase and makes no attack at its end, alep.errata.307101)",
 };

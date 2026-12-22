@@ -11,6 +11,7 @@ import { recordsOfFace } from "../families/dreamchaser/faces.ts";
 import { grantedTravel } from "../families/grapple/travel.ts";
 import { familyForcedTravel, familyTravelUnpayable } from "./family-hooks.ts";
 import { modifiedStat } from "../core/keywords.ts";
+import { cannotBecomeActive } from "../core/zone-bars.ts";
 import { countMatching, matchesPick, pickCandidates } from "./pick.ts";
 import { spendablePools } from "../families/costs/verbs.ts";
 import { guardsTitled } from "../families/objectives/pick.ts";
@@ -93,7 +94,7 @@ export function travelBlocked(state: ScenarioState, ctx: ReduceContext, location
   if (mapped != null) return mapped;
   const location = state.cards[locationId];
   // A location that cannot leave the staging area cannot become the active location ("Each non-unique location ... cannot leave the staging area", 146066:B:1).
-  if (flagged(state, locationId, "cannotLeaveStaging") || flagged(state, locationId, "cannotBecomeActive")) return true;
+  if (flagged(state, locationId, "cannotLeaveStaging") || cannotBecomeActive(state, locationId)) return true;
   // A guarded safe objective-location waits for its guard to leave play (mec108.objective-locations).
   if (guardedSafeLocation(state, ctx, locationId)) return true;
   return restricted(state, ctx, "travel").some((rule) => {

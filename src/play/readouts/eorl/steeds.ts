@@ -2,7 +2,7 @@
 // The pieces Fire on the Eastemnet holds on the table: the Steeds dial (Wild Steeds against Captured Steeds, who is ahead, and the verdict stage 3B reads), Morgahk's gate on stage 3B, the pill and the preview of every card that holds steeds, the banner of a steed move or a capture, and the Defeat and Victory
 // notes. The engine decided every number (`steedsOn`, the stage's progress, the `cannotLeaveStaging` mark); nothing here changes one. Empty in any other scenario. Pure, so a test reads it.
 import { inPlay, type CardInstance, type ScenarioState } from "../../../rules/core/state.ts";
-import { cannotLeaveStaging } from "../../../rules/core/staging-bar.ts";
+import { cannotLeaveStaging } from "../../../rules/core/zone-bars.ts";
 import { printedOf } from "../../../rules/core/printed.ts";
 import type { ReduceContext } from "../../../rules/engine/reduce.ts";
 import { CAPTURED_STEEDS, WILD_STEEDS, steedsCard, steedsOn } from "../../../rules/families/eorl/steeds.ts";

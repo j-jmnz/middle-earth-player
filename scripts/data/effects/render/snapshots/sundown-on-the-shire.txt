@@ -169,7 +169,9 @@ Scenario piles that place cards with no record (quest: 307099 Journey to Woodhal
 307072:A:1 (front): Cannot be optionally engaged. While Bloodfeather is in the staging area, he is considered to be engaged with each player.
   307072:constant:1: Constant
     only if this card is in the staging area
+    (steps run in order; a step depends on an earlier one only through its own condition)
     - this card: stat engagedWithAll (it stays in the staging area but is considered engaged with each player: it attacks each of them in turn in the combat phase, dealt a shadow card for each attack, and none engages it) 1, while this card is in play
+    - this card: stat showsConsidered (the table marks it as engaged with the seats it is considered engaged with) 1, while this card is in play
   307072:constant:2: Constant
     - this card: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
 
@@ -301,7 +303,7 @@ Scenario piles that place cards with no record (quest: 307099 Journey to Woodhal
 307099:A:1 (front): Setup: Create the Wolf deck (see rules). Each player takes control of a random Chicken objective. Set the other Chicken objectives, Packleader, Woody End, and Sunset aside, out of play. Add Morning to the staging area and choose when to leave: After Breakfast: Deal 1 damage to each hero and exhaust 1 hero each player controls. After Second Breakfast: Flip Morning to Midday. After Luncheon: Each player may trade their Chicken objective for another (either in play or set aside) and put a card in their hand into play. Flip Morning to Midday and place 1 resource token on it.
   307099:setup:1: Setup
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - create the Wolf deck (alep.wolf-deck): every non-unique Wolf enemy set aside goes into it, shuffled, with a discard pile of its own
+    - create the Wolf deck (alep.wolf-deck): every non-unique Wolf enemy set aside goes into it, shuffled, with a discard pile of its own [also {"seatedRows":true}]
     - for each player, first player first:
       - the acting player takes control of a random set-aside Chicken objective; Duchess is attached to a hero of theirs (one with room for a restricted attachment if any, the player choosing)
     - the first player chooses (each option once) one of:
@@ -371,7 +373,9 @@ Scenario piles that place cards with no record (quest: 307099 Journey to Woodhal
 
 307101:B:1 (back): Packleader is considered to be engaged with the first player.
   307101:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
     - each enemy (any player controls) or in the staging area, named "Packleader": stat engagedWithFirst (the card is considered engaged with the first player where it is, in the staging area or as an active location, read live as the token passes) 1, while this card is in play
+    - each enemy (any player controls) or in the staging area, named "Packleader": stat showsConsidered (the table marks it as engaged with the seats it is considered engaged with) 1, while this card is in play
 
 307101:B:2 (back): Forced: When a Chicken objective leaves play, remove it from the game and raise its controller's threat by 3.
   307101:forced:1: Forced after a card leaves play (heard about Chicken objective (any player controls))
@@ -413,4 +417,4 @@ Scenario piles that place cards with no record (quest: 307099 Journey to Woodhal
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the players win the game
 
-(rendered pieces: 331 by template, 0 as JSON)
+(rendered pieces: 333 by template, 1 as JSON)

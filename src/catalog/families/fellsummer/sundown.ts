@@ -7,8 +7,8 @@ import { when } from "../../effect-schema-conditions.ts";
 import { verbFlags } from "../../verb-flags.ts";
 
 export const VERBS = [
-  // Setup: "Create the Wolf deck" (alep.wolf-deck): each non-unique Wolf enemy set aside goes to the Wolf deck, which is shuffled.
-  verbFlags(z.strictObject({ verb: z.literal("SundownBuildWolfDeck"), ...when }), { setupRuns: "top" }),
+  // Setup: "Create the Wolf deck" (alep.wolf-deck): each non-unique Wolf enemy set aside goes to the Wolf deck, which is shuffled. `seatedRows`: the scenario picks across the players (its Chickens and Wolves, 307077:A:2, 307079:A:1), so a sheet names the owner on each row (families/encounter/seated.ts).
+  verbFlags(z.strictObject({ verb: z.literal("SundownBuildWolfDeck"), seatedRows: z.literal(true).optional(), ...when }), { setupRuns: "top" }),
   // "Reveal a card from the Wolf deck" (alep.wolf-deck): the top card is revealed by the acting player, and with `engage` it engages him instead of joining the staging area. It is not revealed from the encounter deck. The Wolf deck and its discard pile
   // both empty: the first player chooses 1 character in play, which is discarded. `refused`: engine use, the character chosen then.
   verbFlags(z.strictObject({ verb: z.literal("SundownRevealWolf"), engage: z.literal(true).optional(), ...when }), { runsInFrame: true }),
@@ -31,4 +31,5 @@ export const VERBS = [
 export const TRIGGERS = ["fowl"] as const satisfies readonly string[];
 // `sundownWolfReveals` (table): a card that would be revealed from the encounter deck is revealed from the Wolf deck instead (307075:A:1, 307102:B:1). `sundownDamageToChicken` (an enemy): its attack damage goes to the defending player's Chicken (307073:A:1).
 // `sundownChicken` (a Chicken objective): the card that takes it. `sundownChickenDefenders` (an enemy): only Chicken characters defend against it (307072:A:2). `sundownPackArrived` (Packleader): it arrived in this quest phase and makes no attack at its end (alep.errata.307101).
-export const FLAGS = ["sundownWolfReveals", "sundownDamageToChicken", "sundownChicken", "sundownChickenDefenders", "sundownPackArrived"] as const satisfies readonly string[];
+// `showsConsidered` (an enemy): the table writes the "Engaged" chip on it while it is considered engaged with some seats (play/readouts/haradrim/serpent.ts).
+export const FLAGS = ["sundownWolfReveals", "sundownDamageToChicken", "sundownChicken", "sundownChickenDefenders", "sundownPackArrived", "showsConsidered"] as const satisfies readonly string[];

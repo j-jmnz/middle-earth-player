@@ -46,7 +46,6 @@ export const FLAGS = [
   // Unmapped Falls: the current quest, the main quest card or a side quest, has the Siege keyword (310095:A:1); held by the table.
   "brandywineCurrentQuestSiege",
   // Sandbank cannot become the active location, however a card would make it one (310103:A:1).
-  "brandywineNeverActive",
   // Enraged Swans: no progress on locations (310104:A:1); held by the table.
   "brandywineNoLocationProgress",
   // Sarn Ford: a removal of raft tokens is damage on a hero instead (310087:A:2); held by the table.

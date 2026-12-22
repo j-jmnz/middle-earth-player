@@ -17,7 +17,7 @@ import { pickCandidates } from "../../interpret/pick.ts";
 import { isLocationId } from "../../core/printed.ts";
 import { pickBarred } from "../pelargir/progress-bar.ts";
 import type { ScenarioState } from "../../core/state.ts";
-import { updateCard, flagged } from "../../core/state.ts";
+import { updateCard } from "../../core/state.ts";
 import { fireForced } from "../../windows/triggers.ts";
 import { effectsOfCard } from "../misc/text.ts";
 import { playerSource } from "./threat.ts";
@@ -25,7 +25,7 @@ import { patchTop, topFrame } from "../../windows/windows.ts";
 import { shuffleIds } from "../../core/seed.ts";
 import type { Focus } from "../index.ts";
 import { removeProgressFromEachQuest } from "../angmar/excess.ts";
-import { fangsNeverActive } from "../fellsummer/fangs/active.ts";
+import { cannotBecomeActive } from "../../core/zone-bars.ts";
 import { makeActiveIn } from "../south/locations.ts";
 import { currentQuestId } from "../wilderland/night-quest.ts";
 
@@ -39,10 +39,8 @@ export function makeActive(state: ScenarioState, instruction: Verb<"MakeActive">
   const staged = instruction.random === true ? state.staging.filter((candidate) => isLocationId(state, candidate, ctx.cards)) : [];
   const rolled = staged.length > 0 ? shuffleIds(staged, state.seed, state.seedCursor) : null;
   const id = instruction.random === true ? rolled?.ids[0] : refCard(state, instruction.target ?? "picked", frameScope(state, focus.seat, focus.sourceId));
-  if (!id || !isLocationId(state, id, ctx.cards) || state.cards[id]?.zone !== "staging" || flagged(state, id, "cannotBecomeActive") || fangsNeverActive(state, id) || playerMakeActiveBarred(state, ctx, focus.sourceId)) return state;
+  if (!id || !isLocationId(state, id, ctx.cards) || state.cards[id]?.zone !== "staging" || cannotBecomeActive(state, id) || playerMakeActiveBarred(state, ctx, focus.sourceId)) return state;
   const next = makeActiveIn(rolled ? { ...state, seedCursor: rolled.cursor } : state, id);
-  // Shared engine: a location that cannot become active (Sandbank) was not moved.
-  if (next.cards[id]?.zone === "staging") return state;
   return fireForced(next, { trigger: "becameActive", seat: null, cardId: id }, ctx, steps);
 }
 

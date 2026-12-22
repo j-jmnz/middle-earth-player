@@ -8,16 +8,6 @@ export const BREE_OBJECTIVE = "309051";
 export const WOLFSBANE_JACK = "309052";
 export const BREE_SET = "Bree-landers";
 
-/** How many players are people: every seat but the Bree-landers'. The Bree-landers' seat is the last, so `seats.slice(0, humanSeats(state))` is the players. */
-export function humanSeats(state: Pick<ScenarioState, "ally" | "seatCount">): 1 | 2 {
-  return state.seatCount === 1 || state.ally === 1 ? 1 : 2;
-}
-
-/** "The first player makes all decisions that would normally be made by the Bree-landers player": who answers for `seat`. */
-export function decidingSeat(state: Pick<ScenarioState, "ally" | "firstPlayer">, seat: number): number {
-  return seat === state.ally ? state.firstPlayer : seat;
-}
-
 /** "The Bree-landers player's threat and threat elimination level are always considered to be equal to those of the first player": the dial is a copy of the first player's. */
 export function mirrorThreat(state: ScenarioState): ScenarioState {
   if (state.ally == null) return state;

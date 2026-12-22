@@ -10,7 +10,7 @@ import { begin, idsOf, send, type Table } from "../../../test/harness/scene.ts";
 import { printedOf } from "../../rules/core/printed.ts";
 import { updateCard } from "../../rules/core/state.ts";
 import { attachTo, moveCard } from "../../rules/core/zones.ts";
-import { ALATAR, BORN_ALOFT, BRUTE, CORSAIR, CANNOT_PASS, CARD, FOE, LEADER, PALLANDO, PERSUASION, RODS, STAFF, TAKING_INITIATIVE, WARRIOR, table, trigger } from "../../../test/player-cards/snib-kit.ts";
+import { ALATAR, BORN_ALOFT, BRUTE, CORSAIR, CANNOT_PASS, CARD, FOE, LEADER, PALLANDO, PERSUASION, RODS, SPELL_ATTACHMENT, STAFF, TAKING_INITIATIVE, WARRIOR, table, trigger } from "../../../test/player-cards/snib-kit.ts";
 
 describe("You Cannot Pass! (308009:A:1, A:2)", () => {
   // "Action: Spend 1 resource to give an Istari character you control +3 Defense until the end of the phase. Then, you may place You Cannot Pass! on top of your deck.": Alatar has +3 Defense and the player's choice puts the event on the deck.
@@ -119,6 +119,24 @@ describe("Word of Persuasion (308010:A:1, A:2)", () => {
     const settled = enter(freed.state, tab, "planning");
     expect(settled.state.cards[brute]?.code).toBe(BRUTE);
     expect(settled.state.seats[0]?.engaged).toContain(brute);
+  });
+
+  // alep.turncoat-enemies: "discard all tokens from it and the encounter deck takes control of the printed enemy (and all attachments on it)"; the player attachment on it is still its owner's card, so it leaves to that discard pile.
+  it("308010:A:1 alep.turncoat-enemies: an enemy that loses turncoat discards its tokens and the encounter deck takes its attachments", () => {
+    const tab = planning(EFFECTS, { playerDeck: [{ code: SPELL_ATTACHMENT, seat: 0 }] });
+    const brute = idsOf(tab, BRUTE);
+    const spell = idsOf(tab, SPELL_ATTACHMENT);
+    const run = persuade(tab, 3);
+    let state = attachTo(moveCard(run.state, spell, { zone: "attached" }), spell, brute);
+    state = updateCard(updateCard(state, spell, { controller: 0 }), brute, { damage: 1, progress: 1, resources: 2 });
+    const settled = enter(moveCard(state, idsOf(tab, PERSUASION), { zone: "discard", seat: 0 }), tab, "planning").state;
+    const enemy = settled.cards[brute]!;
+    expect([enemy.code, enemy.damage, enemy.progress, enemy.resources]).toEqual([BRUTE, 0, 0, 0]);
+    expect(settled.cards[spell]?.controller).toBeNull();
+    // The enemy is destroyed: its player attachment goes to its owner's discard pile.
+    const dead = enter(updateCard(settled, brute, { damage: 2 }), tab, "planning").state;
+    expect(dead.seats[0]?.discard).toContain(spell);
+    expect(dead.encounterDiscard).not.toContain(spell);
   });
 
   // "Limit 1 copy in play per Istari character in play.": with 1 Istari character in play a second copy is discarded, the first player choosing; with 2 both stay.

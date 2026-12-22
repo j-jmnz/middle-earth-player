@@ -406,7 +406,7 @@ Scenario piles that place cards with no record (quest: 309071 The Hunt Begins; q
   309073:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the players cannot travel to a location whose title is not Girdley Island while this holds (the Trait is no title; another copy of the title may be traveled to)
-    - the table: stat fangsOnlyGirdley (no location but Girdley Island can become the active location: not by travel, a player card or an encounter card) 1, while this card is in play
+    - the table: stat cannotBecomeActive (it cannot become the active location: not by travel, a player card or an encounter card; held by the table, no location but Girdley Island can) 1, while this card is in play
 
 309073:B:2 (back): Forced: At the end of the quest phase, if this stage was in play the entire phase and no progress was placed here this phase, remove 1 time counter from Follow the Trail.
   309073:forced:1: Forced when a phase begins

@@ -6,7 +6,7 @@ import type { EngineStep } from "../../../core/intents.ts";
 import { pileOf, withPile } from "../../../core/piles.ts";
 import { printedOf } from "../../../core/printed.ts";
 import { sideBCode } from "../side-b.ts";
-import { flagged, livingSeats, updateCard, type ScenarioState } from "../../../core/state.ts";
+import { flagged, livingSeats, updateCard, type ScenarioState, decidingSeat } from "../../../core/state.ts";
 import { moveCard } from "../../../core/zones.ts";
 import { pushCardEffects } from "../../../interpret/effect-frames.ts";
 import type { Focus } from "../../../interpret/family-manifest.ts";
@@ -19,7 +19,7 @@ import { effectsOf } from "../../../windows/listen.ts";
 import { recordsOfFace } from "../../dreamchaser/faces.ts";
 import { markPicked } from "../../play/refs.ts";
 import { putBreeLanderIntoPlay } from "./deal.ts";
-import { BREE_OBJECTIVE, decidingSeat, WOLFSBANE_JACK } from "./seat.ts";
+import { BREE_OBJECTIVE, WOLFSBANE_JACK } from "./seat.ts";
 
 // The objective's marker (309051:A:1): the Bree-landers count as a player, with a deck to reveal from, while their objective says so.
 const objectiveStands = (state: ScenarioState): boolean => Object.values(state.cards).some((card) => card.code === BREE_OBJECTIVE && flagged(state, card.id, "fangsBreeLanders"));
