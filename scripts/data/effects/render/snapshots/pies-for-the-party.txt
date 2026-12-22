@@ -1,4 +1,4 @@
-Scenario piles that place cards with no record (staging: 307050 The East Road; quest: 307097 It's for the Party!; quest: 307098 Hobbiton Bakery; staging: 307051 Westfarthing Rascals; setAside: 307049 The Party Tree; setAside: 307052 Mince Pies; setAside: 307053 Berry Pies; setAside: 307054 Pork Pies; setAside: 307055 Cottage Pies; setAside: 307056 Mutton Pies)
+Scenario piles that place cards with no record (staging: 307050 The East Road (1 copy, 2 with 3 or more players); quest: 307097 It's for the Party!; quest: 307098 Hobbiton Bakery; staging: 307051 Westfarthing Rascals; setAside: 307049 The Party Tree; setAside: 307052 Mince Pies; setAside: 307053 Berry Pies; setAside: 307054 Pork Pies; setAside: 307055 Cottage Pies; setAside: 307056 Mutton Pies)
 
 ## 307049 The Party Tree
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -7,7 +7,7 @@ Scenario piles that place cards with no record (staging: 307050 The East Road; q
   (the keyword part is owned by the card's keywords; the records cover: Cannot leave play.)
   307049:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - this card: stat cannotLeavePlay (held by a Captain enemy while its stage is current: it cannot leave play unless destroyed; a pick that feeds a discard, a shuffle, a return to a hand or deck, the victory display or a removal from the game does not offer it, the staging area shuffled into the encounter deck leaves it where it is, and a settle sweep puts it back in the staging area if an effect with no pick moved it out of play) 1, while this card is in play
+    - this card: stat cannotLeavePlay (it cannot leave play: a pick that feeds a discard, a shuffle, a return to a hand or deck, the victory display or a removal from the game does not offer it, and the staging area shuffled into the encounter deck leaves it where it is) 1, while this card is in play
     - this card: stat cannotLeaveUnlessDestroyed 1, while this card is in play
 
 307049:A:2 (front): Hungry enemies have 0 engagement cost.
@@ -15,7 +15,7 @@ Scenario piles that place cards with no record (staging: 307050 The East Road; q
     - every enemy in play, staged or engaged, now and entering later while the effect lasts (Hungry only): stat engagementCostZero 1, while this card is in play
 
 ## 307050 The East Road
-(the scenario deals it into the staging pile; the piles place it, no record does)
+(the scenario deals it into the staging pile, 1 copy, 2 with 3 or more players; the piles place it, no record does)
 
 307050:A:1 (front): The East Road gets +1 Threat for each other copy of The East Road in play.
   307050:constant:1: Constant
@@ -23,6 +23,7 @@ Scenario piles that place cards with no record (staging: 307050 The East Road; q
 
 307050:A:2 (front): Travel: Each Hungry enemy engaged with the first player makes an immediate attack.
   307050:travel:1: Travel
+    who acts: the acting player is the first player, who takes the travel opportunity
     - if the table does not hold the flag piesNoRoadTravel: each enemy engaged with a player with the trait Hungry (the acting player's) makes an immediate attack, each dealt a shadow card of its own
 
 307050:A:3 (shadow): Shadow: If the attacking enemy has the Hungry trait, it makes an additional attack against you. Otherwise, it gets +2 Attack.
@@ -134,7 +135,7 @@ Scenario piles that place cards with no record (staging: 307050 The East Road; q
 
 307057:A:1 (front): Characters attacking Tattling Took use Willpower instead of Attack.
   307057:constant:1: Constant
-    - this card: stat attackedByWillpower 1, while this card is in play
+    - this card: stat attackedByWillpower (a character attacking it uses its current Willpower instead of its Attack, attack bonuses not added) 1, while this card is in play
 
 307057:A:2 (front): Forced: After you optionally engage Tattling Took, raise your threat by the number of resource tokens on your Food objective.
   307057:forced:1: Forced on the event optionallyEngaged (heard about this card)
