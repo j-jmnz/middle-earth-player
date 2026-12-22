@@ -10,17 +10,17 @@ import { useTheme } from "../../ui/theme";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { textSize, useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
-import { columnsFor } from "../../ui/size-class";
+import { PAGE_INSET, columnsFor } from "../../ui/size-class";
 import { useWords } from "../../ui/words";
 import { withSound } from "../../ui/sound/sound";
 import { SceneArt } from "../art/art";
-import { COVER } from "../../ui/art/crop";
+import { FACES } from "../../ui/art/crop";
 import { Chevron, Eyebrow, RingMark, useTitleShadow } from "../kit/chrome";
 import { FoldSection } from "../kit/fold-section";
 import { HeroTile, type HeroFace } from "../art/hero-tile";
 import { HeroTrio } from "../art/hero-trio";
 import { usePalette } from "../kit/palette-hook";
-import { ROW_GAP, paintingHeight } from "./hub-fit";
+import { LARGE_NAME, ROW_GAP, extraLines, paintingHeight } from "./hub-fit";
 import { Text } from "../../ui/text";
 import { RunMoreButton, type Frame } from "./run-menu";
 import { CATALOG_TILE, useGridWidth } from "./use-grid-width";
@@ -35,11 +35,11 @@ const OVERLAP = 10;
  * words sit in a soft glow of the ground, so they read over a dark scene. `testID` is the title's. `overline` is the kind of journey ("Progression", "Campaign"), over the title only while the
  * player has journeys of both kinds.
  */
-export function RunHero({ title, detail, overline, seats, testID }: { title: string; detail?: string; overline?: string; seats: readonly (readonly HeroFace[])[]; testID: string }) {
+export function RunHero({ title, detail, overline, next, seats, testID }: { title: string; detail?: string; overline?: string; next?: string; seats: readonly (readonly HeroFace[])[]; testID: string }) {
   const t = useTableTokens();
   const palette = usePalette();
   const theme = useTheme();
-  const { size, s, short, height } = useSizeClass();
+  const { size, s, short, width, height } = useSizeClass();
   const insets = useSafeAreaInsets();
   const shadow = useTitleShadow();
   const w = useWords();
@@ -51,10 +51,11 @@ export function RunHero({ title, detail, overline, seats, testID }: { title: str
   const tight = short || s > 1;
   const usual = size === "compact" ? (two ? (tight ? 80 : 92) : tight ? 112 : 140) : two ? 130 : 180;
   const inset = (insets.top + Math.max(insets.bottom, 12)) / s;
-  const tile = (size === "compact" ? paintingHeight({ tall: height / s, rows: rows.length, usual, inset, extra: overline ? 16 : 0 }) : usual) * s;
+  const extra = extraLines({ title, next, overline: overline != null, room: width / s - 2 * PAGE_INSET });
+  const tile = (size === "compact" ? paintingHeight({ tall: height / s, rows: rows.length, usual, inset, extra }) : usual) * s;
   const slots = Math.max(3, ...rows.map((row) => row.length));
-  // Four to a phone's row are as narrow as two seats' tiles, so their names take the dense size too.
-  const dense = two || (size === "compact" && slots > 3);
+  // Four to a phone's row are as narrow as two seats' tiles, so their names take the dense size too, as does a tile too short for the large one.
+  const dense = two || (size === "compact" && (slots > 3 || tile < LARGE_NAME * s));
   const names = (row: readonly HeroFace[]) => row.map((hero) => hero.name).join(", ");
   const spoken = two ? rows.map((row, seat) => w.hubPlayerNames({ seat: seat + 1, names: names(row) })).join("; ") : names(rows[0] ?? []);
   return (
@@ -85,7 +86,7 @@ export function RunHero({ title, detail, overline, seats, testID }: { title: str
                   casts a shadow on it, so the row reads as cards laid one on another. The lapping edge draws no line. */}
               {row.map((hero, at) => (
                 <View key={`${hero.code}:${at}`} className="flex-1 flex-row" style={{ marginLeft: at === 0 ? 0 : -OVERLAP * s }}>
-                  <HeroTile hero={hero} height={tile} crop={COVER} dense={dense} lapped={at < row.length - 1 ? OVERLAP : 0} shadow={at === 0 ? dropShadowOf(t, 10, 22, 0.8) : lapShadowOf(t)} />
+                  <HeroTile hero={hero} height={tile} crop={FACES} dense={dense} lapped={size === "compact" ? (at < row.length - 1 ? OVERLAP : 0) : undefined} shadow={at === 0 ? dropShadowOf(t, 10, 22, 0.8) : lapShadowOf(t)} />
                 </View>
               ))}
               {/* A short row keeps its tiles the width of a full one. */}

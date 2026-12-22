@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { heroDrop, paintingHeight } from "./hub-fit.ts";
+import { extraLines, heroDrop, paintingHeight, wordLines } from "./hub-fit.ts";
 
 const SMALL = 0.875;
 const tall = (height: number, s = SMALL) => height / s;
@@ -29,5 +29,26 @@ describe("heroDrop", () => {
     expect(heroDrop(tall(568))).toBe(60);
     expect(heroDrop(tall(844))).toBe(170);
     expect(heroDrop(780)).toBe(80);
+  });
+});
+
+describe("the lines around the paintings", () => {
+  const room = 320 / SMALL - 48;
+
+  it("counts a name's lines between its words", () => {
+    expect(wordLines("A Shadow of the Past", 24, room)).toBe(1);
+    expect(wordLines("The Passing of the Grey Company", 24, room)).toBe(2);
+    expect(wordLines("", 24, room)).toBe(1);
+  });
+
+  it("takes a second line of the next stop's name off the paintings, which still hold a name", () => {
+    const at = (next: string) => paintingHeight({ tall: tall(568), rows: 2, usual: 92, inset: 14, extra: extraLines({ title: "Fellowship of the Ring", next, room }) });
+    expect(at("A Shadow of the Past") - at("The Passing of the Grey Company")).toBe(14);
+    expect(at("The Passing of the Grey Company")).toBeGreaterThanOrEqual(58);
+  });
+
+  it("adds a line over the title and a third line of it", () => {
+    expect(extraLines({ title: "Mirkwood", overline: true, room })).toBe(16);
+    expect(extraLines({ title: "The very long name of a campaign that never ends", room })).toBeGreaterThanOrEqual(40);
   });
 });
