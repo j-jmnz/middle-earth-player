@@ -1639,5 +1639,1361 @@
         "reason": "A fan-made pack whose scenario the app does not build: the pack gives player cards only."
       }
     ]
+  },
+  {
+    "id": "repackaged",
+    "name": "Repackaged release order",
+    "steps": [
+      {
+        "id": "revised-core-set",
+        "name": "Revised Core Set",
+        "product": "Revised Core Set",
+        "released": "2022-01-28",
+        "campaign": "mirkwood-paths",
+        "scenarios": [
+          "passage-through-mirkwood",
+          "journey-along-the-anduin",
+          "escape-from-dol-guldur"
+        ],
+        "packs": [
+          "RevCore"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-dark-of-mirkwood",
+        "name": "The Dark of Mirkwood",
+        "product": "The Dark of Mirkwood",
+        "released": "2022-02-25",
+        "campaign": "the-dark-of-mirkwood",
+        "scenarios": [
+          "the-oath",
+          "the-caves-of-nibin-dum"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false
+      },
+      {
+        "id": "angmar-awakened",
+        "name": "Angmar Awakened",
+        "product": "Angmar Awakened Campaign Expansion",
+        "released": "2022-08-19",
+        "campaign": "angmar-awakened",
+        "scenarios": [
+          "intruders-in-chetwood",
+          "the-weather-hills",
+          "deadmens-dike",
+          "the-wastes-of-eriador",
+          "escape-from-mount-gram",
+          "across-the-ettenmoors",
+          "the-treachery-of-rhudaur",
+          "the-battle-of-carn-dum",
+          "the-dread-realm"
+        ],
+        "packs": [
+          "DoD",
+          "EoL",
+          "DoG",
+          "RoR",
+          "TLR",
+          "WoE",
+          "EfMG",
+          "AtE",
+          "ToR",
+          "BoCD",
+          "TDR"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-fellowship-of-the-ring",
+        "name": "The Fellowship of the Ring",
+        "product": "The Fellowship of the Ring",
+        "released": "2022-10-14",
+        "campaign": "fellowship-of-the-ring",
+        "scenarios": [
+          "a-shadow-of-the-past",
+          "a-knife-in-the-dark",
+          "flight-to-the-ford",
+          "the-ring-goes-south",
+          "journey-in-the-dark",
+          "breaking-of-the-fellowship"
+        ],
+        "packs": [
+          "TBR",
+          "TRD"
+        ],
+        "optional": false,
+        "saga": true
+      },
+      {
+        "id": "dream-chaser",
+        "name": "Dream-chaser",
+        "product": "Dream-chaser Campaign Expansion",
+        "released": "2023-07-07",
+        "campaign": "dream-chaser",
+        "scenarios": [
+          "voyage-across-belegaer",
+          "the-fate-of-numenor",
+          "raid-on-the-grey-havens",
+          "flight-of-the-stormcaller",
+          "the-thing-in-the-depths",
+          "temple-of-the-deceived",
+          "the-drowned-ruins",
+          "a-storm-on-cobas-haven",
+          "the-city-of-corsairs"
+        ],
+        "packs": [
+          "TGH",
+          "FotS",
+          "TitD",
+          "TotD",
+          "DR",
+          "SoCH",
+          "CoC"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-two-towers",
+        "name": "The Two Towers",
+        "product": "The Two Towers",
+        "released": "2023-10-06",
+        "campaign": "the-two-towers",
+        "scenarios": [
+          "the-uruk-hai",
+          "helms-deep",
+          "the-road-to-isengard",
+          "the-passage-of-the-marshes",
+          "journey-to-the-cross-roads",
+          "shelobs-lair"
+        ],
+        "packs": [
+          "ToS",
+          "LoS"
+        ],
+        "optional": false,
+        "saga": true
+      },
+      {
+        "id": "ered-mithrin",
+        "name": "Ered Mithrin",
+        "product": "Ered Mithrin Campaign Expansion",
+        "released": "2024-06-28",
+        "campaign": "ered-mithrin",
+        "scenarios": [
+          "journey-up-the-anduin",
+          "lost-in-mirkwood",
+          "the-kings-quest",
+          "the-withered-heath",
+          "roam-across-rhovanion",
+          "fire-in-the-night",
+          "the-ghost-of-framsburg",
+          "mount-gundabad",
+          "the-fate-of-wilderland"
+        ],
+        "packs": [
+          "TWoR",
+          "TWH",
+          "RAR",
+          "FitN",
+          "TGoF",
+          "MG",
+          "TFoW"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-return-of-the-king",
+        "name": "The Return of the King",
+        "product": "The Return of the King",
+        "released": "2024-10-10",
+        "campaign": "the-return-of-the-king",
+        "scenarios": [
+          "the-passing-of-the-grey-company",
+          "the-siege-of-gondor",
+          "the-battle-of-the-pelennor-fields",
+          "the-tower-of-cirith-ungol",
+          "the-black-gate-opens",
+          "mount-doom"
+        ],
+        "packs": [
+          "FotW",
+          "MoF"
+        ],
+        "optional": false,
+        "saga": true
+      },
+      {
+        "id": "the-hunt-for-gollum",
+        "name": "The Hunt for Gollum",
+        "product": "The Hunt for Gollum",
+        "released": "2011-07-21",
+        "campaign": "shadows-of-mirkwood",
+        "scenarios": [
+          "the-hunt-for-gollum"
+        ],
+        "packs": [
+          "HfG"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "conflict-at-the-carrock",
+        "name": "Conflict at the Carrock",
+        "product": "Conflict at the Carrock",
+        "released": "2011-08-10",
+        "campaign": "shadows-of-mirkwood",
+        "scenarios": [
+          "conflict-at-the-carrock"
+        ],
+        "packs": [
+          "CatC"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "a-journey-to-rhosgobel",
+        "name": "A Journey to Rhosgobel",
+        "product": "A Journey to Rhosgobel",
+        "released": "2011-09-01",
+        "campaign": "shadows-of-mirkwood",
+        "scenarios": [
+          "a-journey-to-rhosgobel"
+        ],
+        "packs": [
+          "JtR"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-massing-at-osgiliath",
+        "name": "The Massing at Osgiliath",
+        "product": "The Massing at Osgiliath",
+        "released": "2011-09-15",
+        "campaign": "standalone-scenarios",
+        "scenarios": [
+          "the-massing-at-osgiliath"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false
+      },
+      {
+        "id": "the-hills-of-emyn-muil",
+        "name": "The Hills of Emyn Muil",
+        "product": "The Hills of Emyn Muil",
+        "released": "2011-09-30",
+        "campaign": "shadows-of-mirkwood",
+        "scenarios": [
+          "the-hills-of-emyn-muil"
+        ],
+        "packs": [
+          "HoEM"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-dead-marshes",
+        "name": "The Dead Marshes",
+        "product": "The Dead Marshes",
+        "released": "2011-11-02",
+        "campaign": "shadows-of-mirkwood",
+        "scenarios": [
+          "the-dead-marshes"
+        ],
+        "packs": [
+          "TDM"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "return-to-mirkwood",
+        "name": "Return to Mirkwood",
+        "product": "Return to Mirkwood",
+        "released": "2011-11-23",
+        "campaign": "shadows-of-mirkwood",
+        "scenarios": [
+          "return-to-mirkwood"
+        ],
+        "packs": [
+          "RtM"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "khazad-dum",
+        "name": "Khazad-dûm",
+        "product": "Khazad-dûm",
+        "released": "2012-01-06",
+        "campaign": "dwarrowdelf",
+        "scenarios": [
+          "into-the-pit",
+          "the-seventh-level",
+          "flight-from-moria"
+        ],
+        "packs": [
+          "KD"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-redhorn-gate",
+        "name": "The Redhorn Gate",
+        "product": "The Redhorn Gate",
+        "released": "2012-03-01",
+        "campaign": "dwarrowdelf",
+        "scenarios": [
+          "the-redhorn-gate"
+        ],
+        "packs": [
+          "TRG"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "road-to-rivendell",
+        "name": "Road to Rivendell",
+        "product": "Road to Rivendell",
+        "released": "2012-03-21",
+        "campaign": "dwarrowdelf",
+        "scenarios": [
+          "road-to-rivendell"
+        ],
+        "packs": [
+          "RtR"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-watcher-in-the-water",
+        "name": "The Watcher in the Water",
+        "product": "The Watcher in the Water",
+        "released": "2012-04-25",
+        "campaign": "dwarrowdelf",
+        "scenarios": [
+          "the-watcher-in-the-water"
+        ],
+        "packs": [
+          "WitW"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-long-dark",
+        "name": "The Long Dark",
+        "product": "The Long Dark",
+        "released": "2012-05-16",
+        "campaign": "dwarrowdelf",
+        "scenarios": [
+          "the-long-dark"
+        ],
+        "packs": [
+          "TLD"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "foundations-of-stone",
+        "name": "Foundations of Stone",
+        "product": "Foundations of Stone",
+        "released": "2012-06-20",
+        "campaign": "dwarrowdelf",
+        "scenarios": [
+          "foundations-of-stone"
+        ],
+        "packs": [
+          "FoS"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "shadow-and-flame",
+        "name": "Shadow and Flame",
+        "product": "Shadow and Flame",
+        "released": "2012-08-08",
+        "campaign": "dwarrowdelf",
+        "scenarios": [
+          "shadow-and-flame"
+        ],
+        "packs": [
+          "SaF"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-hobbit-over-hill-and-under-hill",
+        "name": "The Hobbit: Over Hill and Under Hill",
+        "product": "The Hobbit: Over Hill and Under Hill",
+        "released": "2012-08-17",
+        "campaign": "the-hobbit",
+        "scenarios": [
+          "we-must-away-ere-break-of-day",
+          "over-the-misty-mountains-grim",
+          "dungeons-deep-and-caverns-dim"
+        ],
+        "packs": [
+          "OHaUH"
+        ],
+        "optional": false,
+        "saga": true
+      },
+      {
+        "id": "the-battle-of-lake-town",
+        "name": "The Battle of Lake-town",
+        "product": "The Battle of Lake-town",
+        "released": "2012-10-01",
+        "campaign": "standalone-scenarios",
+        "scenarios": [
+          "the-battle-of-lake-town"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false
+      },
+      {
+        "id": "heirs-of-numenor",
+        "name": "Heirs of Númenor",
+        "product": "Heirs of Númenor",
+        "released": "2012-11-26",
+        "campaign": "against-the-shadow",
+        "scenarios": [
+          "peril-in-pelargir",
+          "into-ithilien",
+          "the-siege-of-cair-andros"
+        ],
+        "packs": [
+          "HoN"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-hobbit-on-the-doorstep",
+        "name": "The Hobbit: On the Doorstep",
+        "product": "The Hobbit: On the Doorstep",
+        "released": "2013-02-22",
+        "campaign": "the-hobbit",
+        "scenarios": [
+          "flies-and-spiders",
+          "the-lonely-mountain",
+          "the-battle-of-five-armies"
+        ],
+        "packs": [
+          "OtD"
+        ],
+        "optional": false,
+        "saga": true
+      },
+      {
+        "id": "the-stewards-fear",
+        "name": "The Steward's Fear",
+        "product": "The Steward's Fear",
+        "released": "2013-05-09",
+        "campaign": "against-the-shadow",
+        "scenarios": [
+          "the-stewards-fear"
+        ],
+        "packs": [
+          "TSF"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-druadan-forest",
+        "name": "The Drúadan Forest",
+        "product": "The Drúadan Forest",
+        "released": "2013-05-31",
+        "campaign": "against-the-shadow",
+        "scenarios": [
+          "the-druadan-forest"
+        ],
+        "packs": [
+          "TDF"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "encounter-at-amon-din",
+        "name": "Encounter at Amon Dîn",
+        "product": "Encounter at Amon Dîn",
+        "released": "2013-07-05",
+        "campaign": "against-the-shadow",
+        "scenarios": [
+          "encounter-at-amon-din"
+        ],
+        "packs": [
+          "EaAD"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "assault-on-osgiliath",
+        "name": "Assault on Osgiliath",
+        "product": "Assault on Osgiliath",
+        "released": "2013-08-09",
+        "campaign": "against-the-shadow",
+        "scenarios": [
+          "assault-on-osgiliath"
+        ],
+        "packs": [
+          "AoO"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-blood-of-gondor",
+        "name": "The Blood of Gondor",
+        "product": "The Blood of Gondor",
+        "released": "2013-10-17",
+        "campaign": "against-the-shadow",
+        "scenarios": [
+          "the-blood-of-gondor"
+        ],
+        "packs": [
+          "BoG"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-stone-of-erech",
+        "name": "The Stone of Erech",
+        "product": "The Stone of Erech",
+        "released": "2013-10-30",
+        "campaign": "standalone-scenarios",
+        "scenarios": [
+          "the-stone-of-erech"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false
+      },
+      {
+        "id": "the-morgul-vale",
+        "name": "The Morgul Vale",
+        "product": "The Morgul Vale",
+        "released": "2013-11-15",
+        "campaign": "against-the-shadow",
+        "scenarios": [
+          "the-morgul-vale"
+        ],
+        "packs": [
+          "TMV"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-voice-of-isengard",
+        "name": "The Voice of Isengard",
+        "product": "The Voice of Isengard",
+        "released": "2014-02-21",
+        "campaign": "the-ring-maker",
+        "scenarios": [
+          "the-fords-of-isen",
+          "to-catch-an-orc",
+          "into-fangorn"
+        ],
+        "packs": [
+          "VoI"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-dunland-trap",
+        "name": "The Dunland Trap",
+        "product": "The Dunland Trap",
+        "released": "2014-06-26",
+        "campaign": "the-ring-maker",
+        "scenarios": [
+          "the-dunland-trap"
+        ],
+        "packs": [
+          "TDT"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-three-trials",
+        "name": "The Three Trials",
+        "product": "The Three Trials",
+        "released": "2014-07-24",
+        "campaign": "the-ring-maker",
+        "scenarios": [
+          "the-three-trials"
+        ],
+        "packs": [
+          "TTT"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "trouble-in-tharbad",
+        "name": "Trouble in Tharbad",
+        "product": "Trouble in Tharbad",
+        "released": "2014-08-21",
+        "campaign": "the-ring-maker",
+        "scenarios": [
+          "trouble-in-tharbad"
+        ],
+        "packs": [
+          "TiT"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-nin-in-eilph",
+        "name": "The Nîn-in-Eilph",
+        "product": "The Nîn-in-Eilph",
+        "released": "2014-10-23",
+        "campaign": "the-ring-maker",
+        "scenarios": [
+          "the-nin-in-eilph"
+        ],
+        "packs": [
+          "NiE"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-old-forest",
+        "name": "The Old Forest",
+        "product": "The Old Forest",
+        "released": "2014-11-01",
+        "campaign": "standalone-scenarios",
+        "scenarios": [
+          "the-old-forest"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false
+      },
+      {
+        "id": "celebrimbors-secret",
+        "name": "Celebrimbor's Secret",
+        "product": "Celebrimbor's Secret",
+        "released": "2014-11-13",
+        "campaign": "the-ring-maker",
+        "scenarios": [
+          "celebrimbors-secret"
+        ],
+        "packs": [
+          "CS"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-antlered-crown",
+        "name": "The Antlered Crown",
+        "product": "The Antlered Crown",
+        "released": "2014-12-23",
+        "campaign": "the-ring-maker",
+        "scenarios": [
+          "the-antlered-crown"
+        ],
+        "packs": [
+          "TAC"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "fog-on-the-barrow-downs",
+        "name": "Fog on the Barrow-downs",
+        "product": "Fog on the Barrow-downs",
+        "released": "2015-01-01",
+        "campaign": "standalone-scenarios",
+        "scenarios": [
+          "fog-on-the-barrow-downs"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false
+      },
+      {
+        "id": "the-ruins-of-belegost",
+        "name": "The Ruins of Belegost",
+        "product": "The Ruins of Belegost",
+        "released": "2016-02-15",
+        "campaign": "standalone-scenarios",
+        "scenarios": [
+          "the-ruins-of-belegost"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false
+      },
+      {
+        "id": "murder-at-the-prancing-pony",
+        "name": "Murder at the Prancing Pony",
+        "product": "Murder at the Prancing Pony",
+        "released": "2016-02-20",
+        "campaign": "standalone-scenarios",
+        "scenarios": [
+          "murder-at-the-prancing-pony"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false
+      },
+      {
+        "id": "the-sands-of-harad",
+        "name": "The Sands of Harad",
+        "product": "The Sands of Harad",
+        "released": "2016-11-23",
+        "campaign": "haradrim",
+        "scenarios": [
+          "escape-from-umbar",
+          "desert-crossing",
+          "the-long-arm-of-mordor"
+        ],
+        "packs": [
+          "TSoH"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-mumakil",
+        "name": "The Mûmakil",
+        "product": "The Mûmakil",
+        "released": "2017-01-30",
+        "campaign": "haradrim",
+        "scenarios": [
+          "the-mumakil"
+        ],
+        "packs": [
+          "M"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-siege-of-annuminas",
+        "name": "The Siege of Annúminas",
+        "product": "The Siege of Annúminas",
+        "released": "2017-03-01",
+        "campaign": "standalone-scenarios",
+        "scenarios": [
+          "the-siege-of-annuminas"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false
+      },
+      {
+        "id": "race-across-harad",
+        "name": "Race Across Harad",
+        "product": "Race Across Harad",
+        "released": "2017-04-01",
+        "campaign": "haradrim",
+        "scenarios": [
+          "race-across-harad"
+        ],
+        "packs": [
+          "RAH"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "beneath-the-sands",
+        "name": "Beneath the Sands",
+        "product": "Beneath the Sands",
+        "released": "2017-05-01",
+        "campaign": "haradrim",
+        "scenarios": [
+          "beneath-the-sands"
+        ],
+        "packs": [
+          "BtS"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-black-serpent",
+        "name": "The Black Serpent",
+        "product": "The Black Serpent",
+        "released": "2017-07-20",
+        "campaign": "haradrim",
+        "scenarios": [
+          "the-black-serpent"
+        ],
+        "packs": [
+          "TBS"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-dungeons-of-cirith-gurat",
+        "name": "The Dungeons of Cirith Gurat",
+        "product": "The Dungeons of Cirith Gurat",
+        "released": "2017-12-07",
+        "campaign": "haradrim",
+        "scenarios": [
+          "the-dungeons-of-cirith-gurat"
+        ],
+        "packs": [
+          "DoCG"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-crossings-of-poros",
+        "name": "The Crossings of Poros",
+        "product": "The Crossings of Poros",
+        "released": "2018-02-08",
+        "campaign": "haradrim",
+        "scenarios": [
+          "the-crossings-of-poros"
+        ],
+        "packs": [
+          "CoP"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "attack-on-dol-guldur",
+        "name": "Attack on Dol Guldur",
+        "product": "Attack on Dol Guldur",
+        "released": "2018-02-15",
+        "campaign": "standalone-scenarios",
+        "scenarios": [
+          "attack-on-dol-guldur"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false
+      },
+      {
+        "id": "the-wizards-quest",
+        "name": "The Wizard's Quest",
+        "product": "The Wizard's Quest",
+        "released": "2019-06-15",
+        "campaign": "standalone-scenarios",
+        "scenarios": [
+          "the-wizards-quest"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false
+      },
+      {
+        "id": "the-woodland-realm",
+        "name": "The Woodland Realm",
+        "product": "The Woodland Realm",
+        "released": "2019-06-16",
+        "campaign": "standalone-scenarios",
+        "scenarios": [
+          "the-woodland-realm"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false
+      },
+      {
+        "id": "a-shadow-in-the-east",
+        "name": "A Shadow in the East",
+        "product": "A Shadow in the East",
+        "released": "2019-08-02",
+        "campaign": "vengeance-of-mordor",
+        "scenarios": [
+          "the-river-running",
+          "danger-in-dorwinion",
+          "the-temple-of-doom"
+        ],
+        "packs": [
+          "ASitE"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "wrath-and-ruin",
+        "name": "Wrath and Ruin",
+        "product": "Wrath and Ruin",
+        "released": "2019-11-15",
+        "campaign": "vengeance-of-mordor",
+        "scenarios": [
+          "wrath-and-ruin"
+        ],
+        "packs": [
+          "WaR"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-city-of-ulfast",
+        "name": "The City of Ulfast",
+        "product": "The City of Ulfast",
+        "released": "2020-01-10",
+        "campaign": "vengeance-of-mordor",
+        "scenarios": [
+          "the-city-of-ulfast"
+        ],
+        "packs": [
+          "TCoU"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "challenge-of-the-wainriders",
+        "name": "Challenge of the Wainriders",
+        "product": "Challenge of the Wainriders",
+        "released": "2020-02-07",
+        "campaign": "vengeance-of-mordor",
+        "scenarios": [
+          "challenge-of-the-wainriders"
+        ],
+        "packs": [
+          "CotW"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "under-the-ash-mountains",
+        "name": "Under the Ash Mountains",
+        "product": "Under the Ash Mountains",
+        "released": "2020-06-01",
+        "campaign": "vengeance-of-mordor",
+        "scenarios": [
+          "under-the-ash-mountains"
+        ],
+        "packs": [
+          "UtAM"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-mines-of-moria",
+        "name": "The Mines of Moria",
+        "product": "The Mines of Moria",
+        "released": "2020-07-01",
+        "campaign": "standalone-scenarios",
+        "scenarios": [
+          "the-mines-of-moria"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false
+      },
+      {
+        "id": "escape-from-khazad-dum",
+        "name": "Escape from Khazad-dûm",
+        "product": "Escape from Khazad-dûm",
+        "released": "2020-07-02",
+        "campaign": "standalone-scenarios",
+        "scenarios": [
+          "escape-from-khazad-dum"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false
+      },
+      {
+        "id": "the-land-of-sorrow",
+        "name": "The Land of Sorrow",
+        "product": "The Land of Sorrow",
+        "released": "2020-08-01",
+        "campaign": "vengeance-of-mordor",
+        "scenarios": [
+          "the-land-of-sorrow"
+        ],
+        "packs": [
+          "TLoS"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-fortress-of-nurn",
+        "name": "The Fortress of Nurn",
+        "product": "The Fortress of Nurn",
+        "released": "2020-10-01",
+        "campaign": "vengeance-of-mordor",
+        "scenarios": [
+          "the-fortress-of-nurn"
+        ],
+        "packs": [
+          "TFoN"
+        ],
+        "optional": false,
+        "saga": false
+      },
+      {
+        "id": "the-hunt-for-the-dreadnaught",
+        "name": "The Hunt for the Dreadnaught",
+        "product": "The Hunt for the Dreadnaught",
+        "released": "2020-12-01",
+        "campaign": "standalone-scenarios",
+        "scenarios": [
+          "the-hunt-for-the-dreadnaught"
+        ],
+        "packs": [
+          "THftD"
+        ],
+        "optional": true,
+        "saga": false
+      },
+      {
+        "id": "children-of-eorl",
+        "name": "Children of Eorl",
+        "product": "Children of Eorl",
+        "released": "2021-03-22",
+        "campaign": "oaths-of-the-rohirrim",
+        "scenarios": [
+          "ambush-at-erelas",
+          "the-battle-for-the-beacon",
+          "the-horse-lords-ire"
+        ],
+        "packs": [
+          "CoE"
+        ],
+        "optional": false,
+        "saga": false,
+        "origin": {
+          "publisher": "alep"
+        }
+      },
+      {
+        "id": "the-aldburg-plot",
+        "name": "The Aldburg Plot",
+        "product": "The Aldburg Plot",
+        "released": "2021-06-28",
+        "campaign": "oaths-of-the-rohirrim",
+        "scenarios": [
+          "the-aldburg-plot"
+        ],
+        "packs": [
+          "TAP"
+        ],
+        "optional": false,
+        "saga": false,
+        "origin": {
+          "publisher": "alep"
+        }
+      },
+      {
+        "id": "the-scouring-of-the-shire",
+        "name": "The Scouring of the Shire",
+        "product": "The Scouring of the Shire",
+        "released": "2021-08-06",
+        "campaign": "alep-standalone-scenarios",
+        "scenarios": [
+          "the-scouring-of-the-shire"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false,
+        "origin": {
+          "publisher": "alep"
+        }
+      },
+      {
+        "id": "fire-on-the-eastemnet",
+        "name": "Fire on the Eastemnet",
+        "product": "Fire on the Eastemnet",
+        "released": "2021-09-09",
+        "campaign": "oaths-of-the-rohirrim",
+        "scenarios": [
+          "fire-on-the-eastemnet"
+        ],
+        "packs": [
+          "FotE"
+        ],
+        "optional": false,
+        "saga": false,
+        "origin": {
+          "publisher": "alep"
+        }
+      },
+      {
+        "id": "the-gap-of-rohan",
+        "name": "The Gap of Rohan",
+        "product": "The Gap of Rohan",
+        "released": "2021-12-07",
+        "campaign": "oaths-of-the-rohirrim",
+        "scenarios": [
+          "the-gap-of-rohan"
+        ],
+        "packs": [
+          "TGoR"
+        ],
+        "optional": false,
+        "saga": false,
+        "origin": {
+          "publisher": "alep"
+        }
+      },
+      {
+        "id": "the-glittering-caves",
+        "name": "The Glittering Caves",
+        "product": "The Glittering Caves",
+        "released": "2022-02-22",
+        "campaign": "oaths-of-the-rohirrim",
+        "scenarios": [
+          "the-glittering-caves"
+        ],
+        "packs": [
+          "TGC"
+        ],
+        "optional": false,
+        "saga": false,
+        "origin": {
+          "publisher": "alep"
+        }
+      },
+      {
+        "id": "mustering-of-the-rohirrim",
+        "name": "Mustering of the Rohirrim",
+        "product": "Mustering of the Rohirrim",
+        "released": "2022-06-13",
+        "campaign": "oaths-of-the-rohirrim",
+        "scenarios": [
+          "mustering-of-the-rohirrim"
+        ],
+        "packs": [
+          "MotR"
+        ],
+        "optional": false,
+        "saga": false,
+        "origin": {
+          "publisher": "alep"
+        }
+      },
+      {
+        "id": "blood-in-the-isen",
+        "name": "Blood in the Isen",
+        "product": "Blood in the Isen",
+        "released": "2022-09-09",
+        "campaign": "oaths-of-the-rohirrim",
+        "scenarios": [
+          "blood-in-the-isen"
+        ],
+        "packs": [
+          "BitI"
+        ],
+        "optional": false,
+        "saga": false,
+        "origin": {
+          "publisher": "alep"
+        }
+      },
+      {
+        "id": "the-nine-are-abroad",
+        "name": "The Nine are Abroad",
+        "product": "The Nine are Abroad",
+        "released": "2022-10-18",
+        "campaign": "alep-standalone-scenarios",
+        "scenarios": [
+          "the-nine-are-abroad"
+        ],
+        "packs": [
+          "TNaA"
+        ],
+        "optional": true,
+        "saga": false,
+        "origin": {
+          "publisher": "alep"
+        }
+      },
+      {
+        "id": "the-siege-of-erebor",
+        "name": "The Siege of Erebor",
+        "product": "The Siege of Erebor",
+        "released": "2023-09-06",
+        "campaign": "alep-standalone-scenarios",
+        "scenarios": [
+          "the-siege-of-erebor"
+        ],
+        "packs": [
+          "TSoEr"
+        ],
+        "optional": true,
+        "saga": false,
+        "origin": {
+          "publisher": "alep"
+        }
+      },
+      {
+        "id": "the-hobbit",
+        "name": "The Hobbit",
+        "product": "The Hobbit",
+        "released": "2024-11-07",
+        "campaign": "alep-standalone-scenarios",
+        "scenarios": [
+          "alep-the-hobbit"
+        ],
+        "packs": [
+          "THo"
+        ],
+        "optional": true,
+        "saga": false,
+        "origin": {
+          "publisher": "alep"
+        }
+      },
+      {
+        "id": "the-mirror-of-galadriel",
+        "name": "The Mirror of Galadriel",
+        "product": "The Mirror of Galadriel",
+        "released": "2025-11-04",
+        "campaign": "alep-standalone-scenarios",
+        "scenarios": [
+          "the-mirror-of-galadriel"
+        ],
+        "packs": [
+          "TMoG"
+        ],
+        "optional": true,
+        "saga": false,
+        "origin": {
+          "publisher": "alep"
+        }
+      }
+    ],
+    "unplaced": [
+      {
+        "pack": "Core",
+        "reason": "The Core Set holds the player cards of the Revised Core Set, the first step of the repackaged path."
+      },
+      {
+        "pack": "AACE",
+        "reason": "The pack prints no deck-legal card: it gives a step no player card."
+      },
+      {
+        "pack": "DCCE",
+        "reason": "The pack prints no deck-legal card: it gives a step no player card."
+      },
+      {
+        "pack": "EMCE",
+        "reason": "The pack prints no deck-legal card: it gives a step no player card."
+      },
+      {
+        "pack": "Starter",
+        "reason": "The Two-Player Limited Edition Starter is a reprint box of Core Set cards, and the repackaged path holds the Revised Core Set."
+      },
+      {
+        "pack": "MotKA",
+        "reason": "The pack prints no deck-legal card: it gives a step no player card."
+      },
+      {
+        "pack": "TOF",
+        "reason": "The pack prints no deck-legal card: it gives a step no player card."
+      },
+      {
+        "pack": "FotBd",
+        "reason": "The pack prints no deck-legal card: it gives a step no player card."
+      },
+      {
+        "pack": "TDoM",
+        "reason": "The pack prints no deck-legal card: it gives a step no player card."
+      },
+      {
+        "pack": "TBoLT",
+        "reason": "The pack prints no deck-legal card: it gives a step no player card."
+      },
+      {
+        "pack": "TMaO",
+        "reason": "The pack prints no deck-legal card: it gives a step no player card."
+      },
+      {
+        "pack": "TSoE",
+        "reason": "The pack prints no deck-legal card: it gives a step no player card."
+      },
+      {
+        "pack": "TRoB",
+        "reason": "The pack prints no deck-legal card: it gives a step no player card."
+      },
+      {
+        "pack": "MatPP",
+        "reason": "The pack prints no deck-legal card: it gives a step no player card."
+      },
+      {
+        "pack": "TSoA",
+        "reason": "The pack prints no deck-legal card: it gives a step no player card."
+      },
+      {
+        "pack": "AoDG",
+        "reason": "The pack prints no deck-legal card: it gives a step no player card."
+      },
+      {
+        "pack": "TWQ",
+        "reason": "The pack prints no deck-legal card: it gives a step no player card."
+      },
+      {
+        "pack": "TWR",
+        "reason": "The pack prints no deck-legal card: it gives a step no player card."
+      },
+      {
+        "pack": "TMoM",
+        "reason": "The pack prints no deck-legal card: it gives a step no player card."
+      },
+      {
+        "pack": "EfKD",
+        "reason": "The pack prints no deck-legal card: it gives a step no player card."
+      },
+      {
+        "pack": "TSotS",
+        "reason": "The pack prints no deck-legal card: it gives a step no player card."
+      },
+      {
+        "pack": "TSR",
+        "reason": "A fan-made pack whose scenario the app does not build: the pack gives player cards only."
+      },
+      {
+        "pack": "SNiB",
+        "reason": "A fan-made pack whose scenario the app does not build: the pack gives player cards only."
+      },
+      {
+        "pack": "FitD",
+        "reason": "A fan-made pack whose scenario the app does not build: the pack gives player cards only."
+      },
+      {
+        "pack": "TMoG2",
+        "reason": "The pack prints no deck-legal card: it gives a step no player card."
+      },
+      {
+        "pack": "TBP",
+        "reason": "A fan-made pack whose scenario the app does not build: the pack gives player cards only."
+      }
+    ]
   }
 ]

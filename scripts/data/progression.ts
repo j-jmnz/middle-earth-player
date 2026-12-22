@@ -8,23 +8,29 @@ import { progressionSchema, type ProgressionPath, type ProgressionStep } from ".
 import { CAMPAIGNS, type CampaignDef } from "./campaign-defs.ts";
 import type { Overrides } from "./normalize/cards.ts";
 import { PRODUCTS, type ProductDef } from "./product-defs.ts";
+import { REPACKAGED_RELEASES, type RepackagedRelease } from "./repackaged-releases.ts";
 
 // The 2011 Core Set is the first step of the original path. The sources hold its three quests under the Revised Core Set, which prints the same ones.
 const CORE_STEP = { id: "core-set", name: "Core Set", product: "Core Set", pack: "Core", scenariosOf: "Revised Core Set" } as const;
 
-// Why a pack with deck-legal cards is in no step of the original path. A pack with none (a print-on-demand scenario, a Campaign Expansion) needs no entry
-// (`UNPLACED_NO_CARDS`). A pack in this list that a step holds, or one that is not in the data, fails the build, so an entry cannot outlive its reason.
-const UNPLACED_REASONS: Readonly<Record<string, string>> = {
+// Why a pack with deck-legal cards is in no step of a path. A pack with none (a print-on-demand scenario, a Campaign Expansion) needs no entry
+// (`UNPLACED_NO_CARDS`). A pack in a path's list that a step holds, or one that is not in the data, fails the build, so an entry cannot outlive its reason.
+const UNBUILT = "A fan-made pack whose scenario the app does not build: the pack gives player cards only.";
+const UNPLACED_FAN_MADE: Readonly<Record<string, string>> = { TSR: UNBUILT, SNiB: UNBUILT, FitD: UNBUILT, TBP: UNBUILT };
+const STARTER_DECK = "A Starter Deck of the revised line, which the original path does not hold.";
+const UNPLACED_ORIGINAL: Readonly<Record<string, string>> = {
   RevCore: "The Revised Core Set reprints the Core Set, which the original path holds.",
-  DoD: "A Starter Deck of the revised line, which the original path does not hold.",
-  EoL: "A Starter Deck of the revised line, which the original path does not hold.",
-  DoG: "A Starter Deck of the revised line, which the original path does not hold.",
-  RoR: "A Starter Deck of the revised line, which the original path does not hold.",
+  DoD: STARTER_DECK,
+  EoL: STARTER_DECK,
+  DoG: STARTER_DECK,
+  RoR: STARTER_DECK,
   Starter: "The Two-Player Limited Edition Starter is a reprint box of Core Set cards, and the original path holds the Core Set.",
-  TSR: "A fan-made pack whose scenario the app does not build: the pack gives player cards only.",
-  SNiB: "A fan-made pack whose scenario the app does not build: the pack gives player cards only.",
-  FitD: "A fan-made pack whose scenario the app does not build: the pack gives player cards only.",
-  TBP: "A fan-made pack whose scenario the app does not build: the pack gives player cards only.",
+  ...UNPLACED_FAN_MADE,
+};
+const UNPLACED_REPACKAGED: Readonly<Record<string, string>> = {
+  Core: "The Core Set holds the player cards of the Revised Core Set, the first step of the repackaged path.",
+  Starter: "The Two-Player Limited Edition Starter is a reprint box of Core Set cards, and the repackaged path holds the Revised Core Set.",
+  ...UNPLACED_FAN_MADE,
 };
 const UNPLACED_NO_CARDS = "The pack prints no deck-legal card: it gives a step no player card.";
 
@@ -59,6 +65,29 @@ export type ProgressionInputs = {
   knownPacks: readonly string[];
 };
 
+// The packs that print a deck-legal card: the ones that give a step player cards.
+const packsWithCards = (cards: ProgressionInputs["cards"]): ReadonlySet<string> => new Set(cards.filter((card) => card.deckLegal).flatMap((card) => card.printings.map((printing) => printing.pack)));
+
+// A product's quests in printed order, across every campaign that lists it (The Dark of Mirkwood is in two), those the app builds.
+function builtScenariosOf(campaigns: ProgressionInputs["campaigns"]): (product: string) => string[] {
+  const built = new Set(campaigns.flatMap((campaign) => campaign.scenarios));
+  return (name) => [...new Set(CAMPAIGNS.flatMap((campaign) => campaign.scenarios.filter((scenario) => scenario.product === name).map((scenario) => scenario.id)))].filter((id) => built.has(id));
+}
+
+// The path of these steps with the packs none of them holds, each with its reason. A repeated step id, a stale reason and a pack of deck-legal cards with no reason fail the build.
+function pathOf(id: string, name: string, steps: ProgressionStep[], reasons: Readonly<Record<string, string>>, knownPacks: readonly string[], withCards: ReadonlySet<string>): ProgressionPath {
+  const ids = steps.map((step) => step.id);
+  const repeated = ids.filter((one, at) => ids.indexOf(one) !== at);
+  if (repeated.length > 0) throw new Error(`progression: step ids repeat in ${id}: ${repeated.join(", ")}`);
+  const inSteps = new Set(steps.flatMap((step) => step.packs));
+  const stale = Object.keys(reasons).filter((code) => inSteps.has(code) || !knownPacks.includes(code));
+  if (stale.length > 0) throw new Error(`progression: scripts/data/progression.ts lists a reason for ${stale.join(", ")}, which a step of ${id} holds or the data does not have`);
+  const unplaced = knownPacks.filter((code) => !inSteps.has(code)).map((code) => ({ pack: code, reason: reasons[code] ?? (withCards.has(code) ? "" : UNPLACED_NO_CARDS) }));
+  const unexplained = unplaced.filter((entry) => entry.reason === "").map((entry) => entry.pack);
+  if (unexplained.length > 0) throw new Error(`progression: the packs ${unexplained.join(", ")} hold deck-legal cards and are in no step of ${id}: place them or give a reason in scripts/data/progression.ts`);
+  return { id, name, steps, unplaced };
+}
+
 // The original release order: the 2011 Core Set, then every product with a built scenario at its release date, the fan-made ones after the official.
 export function buildOriginalPath(input: ProgressionInputs, products: readonly ProductDef[] = PRODUCTS): ProgressionPath {
   const ringsDb = new Map(input.packs.map((pack) => [pack.code, pack]));
@@ -69,10 +98,8 @@ export function buildOriginalPath(input: ProgressionInputs, products: readonly P
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`progression: pack ${code} has no release date (add one to data/overrides.json, progressionDates)`);
     return { date, pack };
   };
-  const withCards = new Set(input.cards.filter((card) => card.deckLegal).flatMap((card) => card.printings.map((printing) => printing.pack)));
-  const built = new Set(input.campaigns.flatMap((campaign) => campaign.scenarios));
-  // A product's quests in printed order, across every campaign that lists it (The Dark of Mirkwood is in two), those the app builds.
-  const scenariosOf = (name: string): string[] => [...new Set(CAMPAIGNS.flatMap((campaign) => campaign.scenarios.filter((scenario) => scenario.product === name).map((scenario) => scenario.id)))].filter((id) => built.has(id));
+  const withCards = packsWithCards(input.cards);
+  const scenariosOf = builtScenariosOf(input.campaigns);
 
   const placed: Placed[] = [];
   const core = dated(CORE_STEP.pack);
@@ -112,23 +139,45 @@ export function buildOriginalPath(input: ProgressionInputs, products: readonly P
   const official = placed.filter(({ step }) => step.origin === undefined).sort(order);
   const fanMade = placed.filter(({ step }) => step.origin !== undefined).sort(order);
   const steps = [...official, ...fanMade].map(({ step }) => step);
-
-  const ids = steps.map((step) => step.id);
-  const repeated = ids.filter((id, at) => ids.indexOf(id) !== at);
-  if (repeated.length > 0) throw new Error(`progression: step ids repeat: ${repeated.join(", ")}`);
-  const inSteps = new Set(steps.flatMap((step) => step.packs));
-  const stale = Object.keys(UNPLACED_REASONS).filter((code) => inSteps.has(code) || !input.knownPacks.includes(code));
-  if (stale.length > 0) throw new Error(`progression: scripts/data/progression.ts lists a reason for ${stale.join(", ")}, which a step holds or the data does not have`);
-  const unplaced = input.knownPacks
-    .filter((code) => !inSteps.has(code))
-    .map((code) => ({ pack: code, reason: UNPLACED_REASONS[code] ?? (withCards.has(code) ? "" : UNPLACED_NO_CARDS) }));
-  const unexplained = unplaced.filter((entry) => entry.reason === "").map((entry) => entry.pack);
-  if (unexplained.length > 0) throw new Error(`progression: the packs ${unexplained.join(", ")} hold deck-legal cards and are in no step: place them or give a reason in scripts/data/progression.ts`);
-  return { id: "original", name: "Original release order", steps, unplaced };
+  return pathOf("original", "Original release order", steps, UNPLACED_ORIGINAL, input.knownPacks, withCards);
 }
 
+// The repackaged release order: the repackaged products at their release dates (scripts/data/repackaged-releases.ts), then every step of the original path whose quests no box of them reprints,
+// in the original order. A box of player cards alone has no quest, so it is no step: its packs wait for the next step every progression has (not an optional one, not a Saga Expansion).
+export function buildRepackagedPath(input: ProgressionInputs, original: ProgressionPath, releases: readonly RepackagedRelease[] = REPACKAGED_RELEASES, products: readonly ProductDef[] = PRODUCTS): ProgressionPath {
+  const withCards = packsWithCards(input.cards);
+  const scenariosOf = builtScenariosOf(input.campaigns);
+  const productOf = (name: string): ProductDef => {
+    const found = products.find((product) => product.name === name);
+    if (found === undefined) throw new Error(`progression: scripts/data/repackaged-releases.ts names ${name}, which scripts/data/product-defs.ts does not hold`);
+    return found;
+  };
+  const steps: ProgressionStep[] = [];
+  let waiting: string[] = [];
+  for (const release of [...releases].sort((left, right) => left.released.localeCompare(right.released))) {
+    const packs = [...(release.packs ?? []), ...release.cardsOf.flatMap((name) => packsOf(productOf(name)))].filter((code) => withCards.has(code));
+    const scenarios = release.questsOf.flatMap(scenariosOf);
+    if (release.step === undefined || scenarios.length === 0) {
+      waiting.push(...packs);
+      continue;
+    }
+    const home = productOf(release.questsOf[0] ?? "").home;
+    if (home === null) throw new Error(`progression: ${release.name} belongs to no campaign`);
+    const { group } = campaignOf(home);
+    const always = group !== "standalone" && group !== "saga";
+    steps.push({ ...release.step, product: release.name, released: release.released, campaign: home, scenarios, packs: always ? [...waiting, ...packs] : packs, optional: group === "standalone", saga: group === "saga" });
+    if (always) waiting = [];
+  }
+  if (waiting.length > 0) throw new Error(`progression: no step of the repackaged path takes the packs ${waiting.join(", ")}`);
+  const held = new Set(steps.flatMap((step) => step.scenarios));
+  const rest = original.steps.filter((step) => !step.scenarios.some((id) => held.has(id)));
+  return pathOf("repackaged", "Repackaged release order", [...steps, ...rest], UNPLACED_REPACKAGED, input.knownPacks, withCards);
+}
+
+// The first path is the one a new progression starts with.
 export function buildProgression(input: ProgressionInputs): ProgressionPath[] {
-  return progressionSchema.parse([buildOriginalPath(input)]);
+  const original = buildOriginalPath(input);
+  return progressionSchema.parse([original, buildRepackagedPath(input, original)]);
 }
 
 export function renderProgression(paths: readonly ProgressionPath[]): string {

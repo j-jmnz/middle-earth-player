@@ -8,13 +8,15 @@ import { collectionSchema } from "../../src/catalog/collection.ts";
 import { progressionSchema } from "../../src/campaign/progression/schema.ts";
 import { campaignIndexSchema } from "../../src/catalog/scenario-data.ts";
 import { loadCards } from "./load-cards.ts";
-import { buildOriginalPath } from "./progression.ts";
+import { buildOriginalPath, buildRepackagedPath } from "./progression.ts";
 import { PRODUCTS } from "./product-defs.ts";
+import { REPACKAGED_RELEASES } from "./repackaged-releases.ts";
 import { DATA_DIR } from "./paths.ts";
 
-// data/progression.json (docs/brief.md, Progression): the original release order the progression mode follows.
+// data/progression.json (docs/brief.md, Progression): the original and the repackaged release order the progression mode follows.
 const read = (file: string): unknown => JSON.parse(readFileSync(path.join(DATA_DIR, file), "utf8"));
-const original = progressionSchema.parse(read("progression.json")).find((entry) => entry.id === "original");
+const paths = progressionSchema.parse(read("progression.json"));
+const original = paths.find((entry) => entry.id === "original");
 const index = campaignIndexSchema.parse(read("campaigns/index.json"));
 const collection = collectionSchema.parse(read("collection.json"));
 const steps = original?.steps ?? [];
@@ -102,5 +104,70 @@ describe("the original path", () => {
     const packs = [{ code: "Core", position: 1, cycle_position: 1, available: "2011-04-20" }, { code: "X", position: 1, cycle_position: 2, available: "2011-05-01" }];
     const cards = [{ deckLegal: true, printings: [{ pack: "X" }] }] as never;
     expect(() => buildOriginalPath({ packs, cards, campaigns: [], overrides: { progressionDates: [] }, knownPacks: ["X", ...(original?.unplaced ?? []).filter((entry) => !entry.reason.startsWith("The pack prints no")).map((entry) => entry.pack)] }, PRODUCTS)).toThrow(/hold deck-legal cards and are in no step/);
+  });
+});
+
+describe("the repackaged path", () => {
+  const repackaged = paths.find((entry) => entry.id === "repackaged");
+  const line = repackaged?.steps ?? [];
+  const boxes = line.slice(0, 8);
+  const packsOf = (id: string): readonly string[] => line.find((step) => step.id === id)?.packs ?? [];
+  const cards = loadCards(DATA_DIR).filter((card) => card.deckLegal);
+  const codesIn = (packs: readonly string[]): string[] => cards.filter((card) => card.printings.some((printing) => packs.includes(printing.pack))).map((card) => card.code).sort();
+
+  it("comes after the original path, which a new progression starts with", () => {
+    expect(paths.map((entry) => entry.id)).toEqual(["original", "repackaged"]);
+  });
+
+  it("opens with the repackaged boxes at their release dates", () => {
+    expect(boxes.map((step) => `${step.released} ${step.id}`)).toEqual([
+      "2022-01-28 revised-core-set",
+      "2022-02-25 the-dark-of-mirkwood",
+      "2022-08-19 angmar-awakened",
+      "2022-10-14 the-fellowship-of-the-ring",
+      "2023-07-07 dream-chaser",
+      "2023-10-06 the-two-towers",
+      "2024-06-28 ered-mithrin",
+      "2024-10-10 the-return-of-the-king",
+    ]);
+    expect(boxes.filter((step) => step.optional).map((step) => step.id)).toEqual(["the-dark-of-mirkwood"]);
+    expect(boxes.filter((step) => step.saga).map((step) => step.id)).toEqual(["the-fellowship-of-the-ring", "the-two-towers", "the-return-of-the-king"]);
+  });
+
+  it("then holds every step no box reprints, as the original path has it and in its order", () => {
+    const held = new Set(boxes.flatMap((step) => step.scenarios));
+    expect(line.slice(8)).toEqual(steps.filter((step) => !step.scenarios.some((id) => held.has(id))));
+    expect(line[8]?.id).toBe("the-hunt-for-gollum");
+    const ids = line.map((step) => step.id);
+    expect(ids.indexOf("khazad-dum")).toBeLessThan(ids.indexOf("heirs-of-numenor"));
+  });
+
+  it("holds every scenario of the original path once, a cycle's in printed order", () => {
+    const all = line.flatMap((step) => step.scenarios);
+    expect([...all].sort()).toEqual(steps.flatMap((step) => step.scenarios).sort());
+    expect(line.find((step) => step.id === "angmar-awakened")?.scenarios).toEqual(steps.filter((step) => step.campaign === "angmar-awakened").flatMap((step) => step.scenarios));
+  });
+
+  it("adds a Hero Expansion's cards with its cycle's quests, and the Starter Decks' with the first step after them that every progression has", () => {
+    expect(packsOf("angmar-awakened")).toEqual(["DoD", "EoL", "DoG", "RoR", "TLR", "WoE", "EfMG", "AtE", "ToR", "BoCD", "TDR"]);
+    expect(packsOf("dream-chaser")).toEqual(["TGH", "FotS", "TitD", "TotD", "DR", "SoCH", "CoC"]);
+    expect(line.filter((step) => step.packs.includes("DoD")).every((step) => !step.optional && !step.saga)).toBe(true);
+  });
+
+  it("names packs that hold the boxes' own cards", () => {
+    expect(codesIn(["RevCore"])).toEqual(codesIn(["Core"]));
+    expect(codesIn(packsOf("the-fellowship-of-the-ring"))).toEqual(codesIn(["TFotR"]));
+    expect(codesIn(packsOf("the-two-towers"))).toEqual(codesIn(["TTwT"]));
+    expect(codesIn(packsOf("the-return-of-the-king"))).toEqual(codesIn(["TRotK"]));
+  });
+
+  it("leaves no deck-legal card of the original path out", () => {
+    expect(codesIn(line.flatMap((step) => step.packs))).toEqual(codesIn(steps.flatMap((step) => step.packs)));
+  });
+
+  it("fails the build for a box of player cards that no later step takes", () => {
+    const inputs = { packs: [], cards: cards as never, campaigns: [], overrides: { progressionDates: [] }, knownPacks: [] };
+    if (!original) throw new Error("no original path");
+    expect(() => buildRepackagedPath(inputs, original, REPACKAGED_RELEASES.filter((release) => release.name === "Starter Decks"))).toThrow(/no step of the repackaged path takes the packs DoD/);
   });
 });
