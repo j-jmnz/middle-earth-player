@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { idOf, legalIntents, opened, run, tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";
 import { screens } from "../../../test/scenarios/the-brandywine-pursuit/screens.ts";
 import { settle } from "../../rules/engine/machine.ts";
+import { syncConstants } from "../../rules/interpret/constants.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
 import { dockFor } from "../choice/table-choice.ts";
 import { windowSheet } from "../choice/bar-sheets.ts";
@@ -13,6 +14,7 @@ import { sheetFor } from "../choice/sheets.ts";
 import { dialTap } from "../readouts/dials.ts";
 import { raftShort } from "../readouts/fell-summer/brandywine-words.ts";
 import { brandywineRowLabel } from "../readouts/fell-summer/brandywine.ts";
+import { railFor } from "../phases/rail.ts";
 import { scenarioDials, seatMarks } from "../readouts/scenario-dials.ts";
 import { secondPilesOf } from "../store/pile-ids.ts";
 import { DEFAULT_SETTINGS } from "../../ui/table-settings.ts";
@@ -140,5 +142,23 @@ describe("the choice between two Sandbanks (310103:A:1)", () => {
     const sheet = sheetFor(asked, made.ctx, legalIntents(asked, made.ctx), { ...names(made), card: (id) => nameOf(made)(asked.cards[id]?.code ?? id) });
     expect(sheet).toMatchObject({ kind: "pick" });
     expect(sheet?.kind === "pick" ? [sheet.note, ...sheet.options.map((option) => option.label)] : []).toEqual(["Choose the location that takes progress first.", "Sandbank · 2 progress", "Sandbank · 0 progress"]);
+  });
+});
+
+describe("the phase rail at Sarn Ford (310110:B:1)", () => {
+  const rail = (stage: string, phase: "Encounter" | "Combat" | "Refresh", mode: ScenarioState["mode"]) => {
+    const made = built({ stage, phase });
+    return railFor({ ...settle(syncConstants(made.state, made.ctx), made.ctx, []), phase, mode });
+  };
+
+  it("names only the phases the round runs beside the one running, and lists the skipped ones", () => {
+    expect(rail("310110", "Encounter", "optionalEngage")).toMatchObject({ previousPhase: "Refresh", nextPhase: "Combat", skipped: ["Resource", "Planning", "Quest", "Travel"] });
+    expect(rail("310110", "Refresh", "refresh")).toMatchObject({ previousPhase: "Combat", nextPhase: "Encounter" });
+  });
+
+  it("is the round's own order on any other stage", () => {
+    const river = rail("310108", "Encounter", "optionalEngage");
+    expect(river).toMatchObject({ previousPhase: "Travel", nextPhase: "Combat" });
+    expect(river.skipped).toBeUndefined();
   });
 });

@@ -5,14 +5,18 @@
 // engine's mode and phase and nothing else, so it cannot skip a step the engine runs. The pill also names the phase and the
 // phases beside it (carousel.ts lays the whole round out for the Pauses panel a tap on the rail opens).
 import { endedInDefeat } from "../../rules/core/eliminate.ts";
-import { extraPhaseMode, phaseOf, type ModeName, type ScenarioState } from "../../rules/core/state.ts";
+import { extraPhaseMode, flagged, phaseOf, type ModeName, type ScenarioState } from "../../rules/core/state.ts";
 import { progressAttack } from "../readouts/against-the-shadow/druadan.ts";
 import { beforeCombatNote } from "../readouts/against-the-shadow/blood.ts";
 
 // `phase` is the word the pill shows over the step ("" when there is none: Setup, Mulligan); `previousPhase` and `nextPhase` are
 // the phases beside it in the round ("" before the first). `previous` and `next` are the steps beside the step. `additional`: the phase running is an additional instance (Send for Help (Spirit), 11213:A:2);
 // its previous phase is the one it followed.
-export type Rail = { previous: string; current: string; next: string; phase: string; round: number; previousPhase: string; nextPhase: string; additional: boolean };
+// `skipped`: the phases the round no longer runs (Battle at Sarn Ford, 310110:B:1); absent while every phase runs.
+export type Rail = { previous: string; current: string; next: string; phase: string; round: number; previousPhase: string; nextPhase: string; additional: boolean; skipped?: readonly string[] };
+
+// Battle at Sarn Ford skips these (310110:B:1); the engine reads the same flag to pass over the quest phase.
+const SARN_FORD_SKIPS: readonly string[] = ["Resource", "Planning", "Quest", "Travel"];
 
 /** The round's seven phases in order (steps.json). Beginning of round and End of round are not phases of play. */
 export const ROUND_PHASES: readonly string[] = ["Resource", "Planning", "Quest", "Travel", "Encounter", "Combat", "Refresh"];
@@ -82,12 +86,18 @@ export function railFor(game: ScenarioState): Rail {
   const additional = game.extraResume != null;
   // The Setup's own choices open in round 0, at the engine's beginning-of-round step: the rail says "Setup" there, not "Beginning of round".
   const setup = game.round === 0 && game.mode === "beginRound";
+  const skipped = flagged(game, "table", "brandywineSkipQuest") ? SARN_FORD_SKIPS : null;
+  // The phases the round runs, which the neighbors of a phase are taken from.
+  const run = ROUND_PHASES.map((name, index) => ({ name, index })).filter((one) => !skipped?.includes(one.name));
+  const before = run.findLast((one) => one.index < phaseAt) ?? run.at(-1);
+  const after = run.find((one) => one.index > phaseAt) ?? run[0];
   const base = {
     phase: setup ? "" : (PILL_PHASE[game.phase] ?? game.phase),
     round: game.round,
-    previousPhase: additional && game.extraFollowed ? game.extraFollowed : phaseAt < 0 ? "" : (ROUND_PHASES[(Math.min(phaseAt, count) + count - 1) % count] ?? ""),
-    nextPhase: extraNext ?? ROUND_PHASES[phaseAt >= count ? 0 : (phaseAt + 1) % count] ?? "",
+    previousPhase: additional && game.extraFollowed ? game.extraFollowed : phaseAt < 0 ? "" : (before?.name ?? ""),
+    nextPhase: extraNext ?? (phaseAt >= count ? run[0]?.name : after?.name) ?? "",
     additional,
+    ...(skipped ? { skipped } : {}),
   };
   if (game.lost) return { ...base, previous: STEP_WORDS[game.mode], current: "Defeat", next: "" };
   if (game.stageCleared) return { ...base, previous: STEP_WORDS[game.mode], current: endedInDefeat(game) ? "The end" : "Victory", next: "Resolution" };

@@ -30,6 +30,7 @@ function Line({ names, current, rail, stopAhead, glow }: { names: readonly strin
       {ROUND_PHASES.map((phase, index) => {
         const lit = index === current;
         const past = index < current;
+        const skip = !lit && rail?.skipped?.includes(phase) === true;
         const twice = lit && rail?.additional === true;
         const side = !rail || lit ? null : phase === rail.previousPhase ? "previous" : phase === rail.nextPhase ? "next" : null;
         const name = names[index] ?? phase;
@@ -53,7 +54,7 @@ function Line({ names, current, rail, stopAhead, glow }: { names: readonly strin
                 ) : null}
               </View>
             ) : (
-              <Text testID={side ? `rail-${side}` : undefined} numberOfLines={1} className="text-label text-muted" style={{ lineHeight: 21 * s }}>
+              <Text testID={side ? `rail-${side}` : undefined} numberOfLines={1} className={`text-label ${skip ? "text-faint" : "text-muted"}`} style={{ lineHeight: 21 * s }}>
                 {name}
               </Text>
             )}
@@ -61,7 +62,7 @@ function Line({ names, current, rail, stopAhead, glow }: { names: readonly strin
               {(twice ? [0, 1] : [0]).map((copy) => (
                 <View
                   key={copy}
-                  style={{ width: TICK * s, height: 3 * s, borderRadius: 1.5 * s, backgroundColor: rail && lit ? t.accentHigh : past ? t.accentLine : withAlphaHex(t.bone, 0.12), ...(rail && lit ? { boxShadow: `0 0 8px ${withAlphaHex(t.glow, 0.8)}` } : {}) }}
+                  style={{ width: TICK * s, height: 3 * s, borderRadius: 1.5 * s, backgroundColor: rail && lit ? t.accentHigh : skip ? withAlphaHex(t.bone, 0.04) : past ? t.accentLine : withAlphaHex(t.bone, 0.12), ...(rail && lit ? { boxShadow: `0 0 8px ${withAlphaHex(t.glow, 0.8)}` } : {}) }}
                 />
               ))}
             </View>
