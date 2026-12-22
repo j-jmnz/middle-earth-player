@@ -25,7 +25,7 @@ import { SIDEBAR_GROUPS, showsSidebar, sidebarCurrent, type SidebarItem, type Si
 import { TabBadge } from "./tab-badge";
 import { useSidebarPress } from "./use-sidebar-press";
 
-// The box every item's icon sits in, so the words share one edge whether an item has an icon or not.
+// The box every item's icon sits in, so the words share one edge whatever an icon's width.
 const ICON_BOX = 24;
 const ICON = 20;
 

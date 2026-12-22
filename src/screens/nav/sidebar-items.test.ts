@@ -7,6 +7,10 @@ describe("the sidebar", () => {
     for (const item of SIDEBAR_GROUPS.flatMap((group) => group.items)) expect(sidebarCurrent(item.path), item.path).toBe(item.key);
   });
 
+  it("draws an icon beside every word: the gear for Settings, a game icon for the rest", () => {
+    expect(SIDEBAR_GROUPS.flatMap((group) => group.items).filter((item) => !item.icon).map((item) => item.key)).toEqual(["settings"]);
+  });
+
   it("lights the item that owns a pushed screen", () => {
     expect(sidebarCurrent("/deck/abc")).toBe("decks");
     expect(sidebarCurrent("/pool")).toBe("decks");

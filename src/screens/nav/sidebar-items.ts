@@ -10,7 +10,7 @@ export type SidebarItem = {
   path: "/" | "/scenarios" | "/online/tables" | "/decks" | "/cards" | "/collection" | "/rules" | "/history" | "/feats" | "/profile" | "/settings";
   screen?: "online/tables" | "collection" | "history" | "feats/index" | "profile" | "settings/index";
   testID: string;
-  // A hub's printed icon, as its tab has.
+  // A hub's printed icon, as its tab has, or one drawn for the sidebar. Settings has none: it draws the gear.
   icon?: IconName;
 };
 
@@ -21,7 +21,7 @@ export const SIDEBAR_GROUPS: readonly { heading: "play" | "build" | "reference" 
     items: [
       { key: "campaigns", path: "/", testID: "campaigns-tab", icon: "oneRing" },
       { key: "scenarios", path: "/scenarios", testID: "scenarios-tab", icon: "attack" },
-      { key: "online", path: "/online/tables", screen: "online/tables", testID: "sidebar-online" },
+      { key: "online", path: "/online/tables", screen: "online/tables", testID: "sidebar-online", icon: "players" },
     ],
   },
   {
@@ -29,16 +29,16 @@ export const SIDEBAR_GROUPS: readonly { heading: "play" | "build" | "reference" 
     items: [
       { key: "decks", path: "/decks", testID: "decks-tab", icon: "hero" },
       { key: "cards", path: "/cards", testID: "cards-tab", icon: "unique" },
-      { key: "collection", path: "/collection", screen: "collection", testID: "collection-open" },
+      { key: "collection", path: "/collection", screen: "collection", testID: "collection-open", icon: "box" },
     ],
   },
   { heading: "reference", items: [{ key: "rules", path: "/rules", testID: "rules-tab", icon: "lore" }] },
   {
     heading: null,
     items: [
-      { key: "history", path: "/history", screen: "history", testID: "history-open" },
-      { key: "feats", path: "/feats", screen: "feats/index", testID: "feats-open" },
-      { key: "profile", path: "/profile", screen: "profile", testID: "sidebar-profile" },
+      { key: "history", path: "/history", screen: "history", testID: "history-open", icon: "clock" },
+      { key: "feats", path: "/feats", screen: "feats/index", testID: "feats-open", icon: "trophy" },
+      { key: "profile", path: "/profile", screen: "profile", testID: "sidebar-profile", icon: "person" },
       { key: "settings", path: "/settings", screen: "settings/index", testID: "settings-open" },
     ],
   },
