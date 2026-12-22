@@ -164,4 +164,9 @@ export const FLAG_NOTES: Readonly<Record<string, string>> = {
   treacheryRevealIgnored: " (the When Revealed effects of treachery cards are ignored; the treachery is still revealed and keeps its keywords)",
   pillage: " (it gains this much Pillage, added to its printed Pillage X: once its attack has resolved the attacked player discards the top X cards of his deck, one at a time)",
   shipFightable: " (Ship objectives may attack and defend against it though it is no ship)",
+  sundownWolfReveals: " (when a card would be revealed from the encounter deck, the top card of the Wolf deck is revealed instead)",
+  sundownDamageToChicken: " (the damage its attack deals to a character of the defending player is placed on a Chicken objective that player controls instead, on the attached hero for Duchess, if that player controls one)",
+  sundownChicken: " (the Chicken objective that takes the damage of such an attack on its controller)",
+  sundownChickenDefenders: " (only Chicken characters can be declared as defenders against it)",
+  sundownPackArrived: " (it arrived in this phase and makes no attack at its end, alep.errata.307101)",
 };

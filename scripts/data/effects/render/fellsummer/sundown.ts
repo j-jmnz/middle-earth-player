@@ -9,7 +9,7 @@ export const WORDS: FellWords = {
     SundownRevealWolf: (i) => ({ text: `the acting player reveals the top card of ${WOLF}${i.engage === true ? " and engages it" : ""} (it is not revealed from the encounter deck); with the deck and its discard pile both empty, the first player chooses 1 character, which is discarded`, read: ["engage"] }),
     SundownDiscardWolfTop: (i) => ({ text: `discard the top card of ${WOLF}; a ${String(i.engage)} is put into play engaged with the acting player instead`, read: ["engage"] }),
     SundownTakeChicken: (i) => ({ text: "the acting player takes control of a random set-aside Chicken objective; Duchess is attached to a hero of theirs (one with room for a restricted attachment if any, the player choosing)", read: ["card"] }),
-    SundownTradeChicken: () => ({ text: "the acting player may trade their Chicken objective for a set-aside one, or swap it with another player's, or keep it; no card leaves play", read: ["card", "held"] }),
+    SundownTradeChicken: () => ({ text: "the acting player may trade their Chicken objective for a set-aside one, or swap it with another player's, or keep it; no card leaves play; Duchess, received, enters play attached to a hero of the player who receives her", read: ["card", "held"] }),
     SundownPutFromHand: () => ({ text: "the acting player may put 1 card of their hand into play (an ally, an attachment with a legal host or a side quest)", read: [] }),
     SundownFlipTime: (i) => ({ text: `flip the Time objective in play${typeof i.tokens === "number" ? ` and place ${i.tokens} resource token(s) on it` : ""}`, read: ["tokens"] }),
     SundownTriggerTime: () => ({ text: "trigger the end-of-round Forced effect of the Time objective's side in play, as if it were the end of the round", read: [] }),
@@ -27,7 +27,7 @@ export const WORDS: FellWords = {
     SundownTriggerFowl: [{ verb: "SundownTriggerFowl" }],
   },
   conditions: {
-    sundownEarly: () => ({ text: "Morning or Midday is in play", read: [] }),
+    sundownEarly: () => ({ text: "neither Sunset nor Night is in play", read: [] }),
     sundownSunset: () => ({ text: "Sunset is in play", read: [] }),
     sundownLate: () => ({ text: "Sunset or Night is in play", read: [] }),
     sundownNight: () => ({ text: "Night is in play", read: [] }),

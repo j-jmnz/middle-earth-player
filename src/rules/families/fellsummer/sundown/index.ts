@@ -41,7 +41,7 @@ export const part: FellPart = {
     // Packleader hunts at the end of the quest phase (307063:A:3): not in the phase he arrived in (alep.errata.307101), and with less than `min` progress per player placed on the main quest.
     if (condition.is === "sundownPackHunts") return !(scope.sourceId != null && flagged(state, scope.sourceId, "sundownPackArrived")) && !questProgressNoted(state, (condition.min ?? 1) * state.seatCount);
     const time = timeOfSundown(state);
-    if (condition.is === "sundownEarly") return time === "morning" || time === "midday";
+    if (condition.is === "sundownEarly") return time !== "sunset" && time !== "night";
     if (condition.is === "sundownSunset") return time === "sunset";
     if (condition.is === "sundownLate") return time === "sunset" || time === "night";
     return time === "night";

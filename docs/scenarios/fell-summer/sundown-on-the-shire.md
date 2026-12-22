@@ -18,4 +18,8 @@ Scenario `sundown-on-the-shire` of The Fell Summer (cards 307063 to 307079 and 3
 | --- | --- | --- |
 | 307075, 307102 4B | A card revealed from the Wolf deck is revealed, but not "from the encounter deck". | recommended: `alep.wolf-deck` (a separate deck); no ruling at https://hallofbeorn.com/LotR/Details/Night-TSR |
 | 307066 Sunset | Each player does steps 1 to 3 in turn, in player order. | recommended: "Each player must:" |
+| 307074 'Short' Conversation | Both "If" sentences are read once, at the reveal: a Sunset this card flips to Night does not also give surge and the victory display. | recommended: agent recommendation, as `docs/scenarios/the-ring-maker/into-fangorn.md` (903009:A:1) |
+| 307075 Sundown on the Shire | "You" is every player: every reveal of the phase comes from the Wolf deck, as with the same words on 307102 4B. | recommended: agent recommendation |
+| 307077 Sly Fox | The first player is offered only an option that can change the game: a ready character to exhaust, a Chicken to damage. A Chicken is a character. | literal: `rr.effects` |
+| 307079 Fowl Attention | Packleader is not a choice: he is only considered engaged and cannot be returned. "If no attack was made this way" counts this effect's attacks. | recommended: `rr.move`, 307063 "Cannot leave the staging area" |
 | 307101 3A | Packleader makes no end-of-quest-phase attack in the round he arrives. | researched: `alep.errata.307101`, https://alongextendedparty.com/alep-errata-faq/ |

@@ -52,6 +52,8 @@ const fowl = (code: string, instructions: Effect["instructions"], condition?: Co
 // "If a Chicken objective leaves play, the players lose the game" (stages 1B and 2B); a Chicken enemy (Bloodfeather) is no objective.
 const chickenLoss = (id: string, cardCode: string, line: string): Effect => ({ id, cardCode, lines: [line], timing: "forced", trigger: "leftPlay", subject: CHICKEN, instructions: [{ verb: "LoseGame", reason: "A Chicken left play" }] });
 
+const ableBeforeSunset = (pick: PickSpec): Condition => ({ kind: "all", conditions: [fell("sundownEarly"), { kind: "canPick", pick }] });
+
 const attackBonus = (amount: number, when: Condition): Instruction => ({ verb: "ModifyStat", stat: "attack", amount, until: "endOfAttack", target: "attacker", when });
 
 const OR_UNDEFENDED: Condition = { kind: "any", conditions: [NIGHT, UNDEFENDED] };
@@ -182,7 +184,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "307064:travel:1", cardCode: WOODY_END, lines: ["307064:A:1"], timing: "travel", instructions: [eachPlayer({ verb: "SundownRevealWolf", engage: true, when: { kind: "not", condition: { kind: "canPick", pick: ENGAGED_WOLF } } })] },
 
   // 307065 Morning (side A) and Midday (side B).
-  { id: "307065:constant:1", cardCode: MORNING, lines: ["307065:A:1"], timing: "constant", condition: { kind: "faceUp", side: "A" }, instructions: [{ verb: "ModifyStat", stat: "threat", amount: -1, until: "whileSourceInPlay", target: "stagingLocations" }] },
+  { id: "307065:constant:1", cardCode: MORNING, lines: ["307065:A:1"], timing: "constant", condition: { kind: "faceUp", side: "A" }, instructions: [{ verb: "ModifyStat", stat: "threat", amount: -1, until: "whileSourceInPlay", holders: { type: "location", control: "any", stagingOnly: true } }] },
   { id: "307065:forced:1", cardCode: MORNING, lines: ["307065:A:2"], timing: "forced", trigger: "endOfRound", condition: { kind: "faceUp", side: "A" }, instructions: [FOWL, { verb: "FlipCard" }] },
   {
     id: "307065:forced:2",
@@ -262,9 +264,10 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     lines: ["307074:A:1"],
     timing: "whenRevealed",
     instructions: [
-      { verb: "SundownTriggerTime", when: NOT_NIGHT },
+      // Both "If" sentences are read once, at the reveal: the Night ones run first, so a Sunset this card flips does not also give surge (docs/scenarios/fell-summer/sundown-on-the-shire.md).
       { verb: "GainSurge", when: NIGHT },
       { verb: "AddSourceToVictory", when: NIGHT },
+      { verb: "SundownTriggerTime", when: NOT_NIGHT },
     ],
   },
   // 307075 Sundown on the Shire.
@@ -314,8 +317,9 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
         verb: "Choose",
         who: "firstPlayer",
         options: [
-          { id: "exhaust", requires: NOT_LATE, instructions: [{ verb: "Pick", pick: OWN_READY }, { verb: "Exhaust", target: { kind: "picked" } }] },
-          { id: "damage", requires: NOT_LATE, instructions: [{ verb: "Pick", pick: OWN_CHICKEN }, { verb: "DamageCard", amount: 1, target: "picked" }] },
+          // rr.effects: only an option that can change the game is offered.
+          { id: "exhaust", requires: ableBeforeSunset(OWN_READY), instructions: [{ verb: "Pick", pick: OWN_READY }, { verb: "Exhaust", target: { kind: "picked" } }] },
+          { id: "damage", requires: ableBeforeSunset(OWN_CHICKEN), instructions: [{ verb: "Pick", pick: OWN_CHICKEN }, { verb: "DamageCard", amount: 1, target: "picked" }] },
           { id: "both", requires: LATE, instructions: [{ verb: "Pick", pick: OWN_READY }, { verb: "Exhaust", target: { kind: "picked" } }, { verb: "Pick", pick: OWN_CHICKEN }, { verb: "DamageCard", amount: 1, target: "picked" }, { verb: "Discard", target: { kind: "self" } }] },
         ],
       },
@@ -332,18 +336,12 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     lines: ["307079:A:1"],
     timing: "whenRevealed",
     instructions: [
-      {
-        verb: "Choose",
-        who: "firstPlayer",
-        options: [
-          {
-            id: "attack",
-            requires: { kind: "canPick", pick: ANY_ENGAGED_WOLF },
-            instructions: [{ verb: "Pick", pick: ANY_ENGAGED_WOLF }, { verb: "ReturnToStaging", target: { kind: "picked" } }, { verb: "ModifyStat", stat: "attack", amount: 2, until: "endOfAttack", target: "picked" }, { verb: "AttackFirstPlayer" }],
-          },
-          { id: "reveal", requires: { kind: "not", condition: { kind: "canPick", pick: ANY_ENGAGED_WOLF } }, instructions: [{ verb: "SundownRevealWolf" }] },
-        ],
-      },
+      // Packleader is only considered engaged and cannot leave staging, so he is no choice (ANY_ENGAGED_WOLF reads the engaged enemies). The Wolf moves without being counted, so "noneReturned" reads the attacks this effect made alone.
+      { verb: "Pick", pick: { ...ANY_ENGAGED_WOLF, who: "firstPlayer" } },
+      { verb: "MoveEncounterCard", card: "picked", to: "staging" },
+      { verb: "ModifyStat", stat: "attack", amount: 2, until: "endOfAttack", target: "picked" },
+      { verb: "AttackFromStaging", who: "firstPlayer" },
+      { verb: "SundownRevealWolf", when: { kind: "noneReturned" } },
     ],
   },
   { id: "307079:shadow:1", cardCode: "307079", lines: ["307079:A:2"], timing: "shadow", instructions: [attackBonus(1, NOT_LATE), attackBonus(2, LATE)] },
