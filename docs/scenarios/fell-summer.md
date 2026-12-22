@@ -24,3 +24,18 @@ The data and readings of A Long-extended Party's second cycle, `fell-summer` (pu
 ## The Mirror of Galadriel's Wave sets
 
 Three Wave objectives of The Mirror of Galadriel name sets of The Shire's Reckoning: Wolf-cult (`505031`), Wolves (`505041`) and Ruffians (`505042`). Their cards are now in `data/cards`, and they are not dealt to the Mirror. To deal them, the Mirror's scenario needs the three sets as added cards (`scripts/data/campaign-defs.ts`), with Great Wolf set aside for `505041` and Ruffians on the Rise removed for `505042`. The Wolf and Wolf-cult cards also need the cycle's rules (`alep.wolf-deck`, `alep.last-gasp`), which no family runs yet.
+
+## Shared encounter sets
+
+The records of Distractions, Drawing Attention, Wolves, Wolf-cult, Ruffians and Shire's Edge (307024 to 307048) are `src/effects/authored/fell-summer/set-fell-summer.ts`. The rules they rest on are `alep.last-gasp`, `alep.turncoat-characters`, `faq.additional-attacks` and `rr.guarded`. Readings not listed are literal.
+
+- **Last Gasp (`alep.last-gasp`).** The player engaged with the enemy resolves it, else the first player (an enemy destroyed in the staging area too, whoever revealed it). Effects heard at one time resolve oldest card first (recommended: agent recommendation; no rule or ruling orders them). "Trigger the Last Gasp effect of X" resolves it while X stays in play.
+- **Drawing Attention (307024:A:1).** X is 6 minus the tens digit, never below 0 (`span-settled`, `rr.modifiers`).
+- **Hasty Retreat (307026:A:1).** Only cards with a printed cost count. The first player chooses one at a time until the total is at least X; with less than X in all, every such card goes (recommended: agent recommendation; no source settles it).
+- **Droppin' Eaves (307027:A:2).** "This way" is the progress of this Forced effect: only then 3 more threat and the discard pile. Defeated by the players it goes to the victory display (`literal`).
+- **Distracting locations (307028 to 307030).** Each player decides alone and may pay only when the benefit would change something for them (`span-settled`, `rr.may`, `rr.effects`). We've Got Time! gives every Distracting location in play 1 token and an active one 1 more (`literal`).
+- **Shire's Edge (307032 to 307034).** The facedown card waits in the first player's play area and is dealt to the next enemy that attacks that player (`literal`). The first player is read when the location is explored (recommended: agent recommendation; no source settles it).
+- **Wolves (307035 to 307039).** "Reveal that location" reveals that exact card (`literal`). The additional attack of Savage Pup discards the earlier shadow cards and deals a new one (`span-settled`, `faq.additional-attacks`).
+- **Pack Defender (307038:A:1).** Damage to another Wolf enemy goes on a copy of Pack Defender while it has hit points left, on the most damaged copy first and then the oldest, as Morgul Bodyguard does (recommended: agent recommendation; no source settles it). A copy does not take damage aimed at a copy.
+- **Ruffians (307044 to 307047).** X is the current Threat of the active location with its modifiers, 1 with none, and changes as the active location changes (`span-settled`, `rr.modifiers`).
+- **Burly Bouncer (307047:A:2).** The location is out of play while facedown and is revealed whenever the Bouncer leaves play (`span-settled`, `rr.guarded`, `rr.reveal`).
