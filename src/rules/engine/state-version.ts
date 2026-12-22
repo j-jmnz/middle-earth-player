@@ -4,6 +4,7 @@
 import type { DelayedEffect, ScenarioState, ZoneName } from "../core/state.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
 import { printedOf } from "../core/printed.ts";
+import { humanSeats } from "../families/fellsummer/fangs/seat.ts";
 import { legalIntents } from "./legal.ts";
 import { snapshotOf } from "./undo.ts";
 
@@ -54,7 +55,7 @@ const ZONES: Readonly<Record<ZoneName, true>> = {
   deck: true, hand: true, discard: true, heroes: true, play: true, engaged: true, seatStaging: true, staging: true, activeLocation: true,
   secondActiveLocation: true, questDeck: true, questStage: true, encounterDeck: true, encounterDiscard: true, burdenDeck: true, corsairDeck: true,
   corsairDiscard: true, unchartedDeck: true, stormcallerArea: true, orcsArea: true, islandMap: true, cavesMap: true, regionMap: true, cavesDeck: true, evilCreaturesDeck: true, evilCreaturesDiscard: true, balrogDeck: true, balrogDiscard: true, ravenDeck: true, ravenDiscard: true,
-  smaugDeck: true, smaugDiscard: true, spidersDeck: true, orcsDeck: true, sideQuestDeck: true, haradDeck: true, greatSpiderDeck: true, angmarOrcDeck: true, powerOfMordorDeck: true, investigationDeck: true, sackDeck: true, sharkeyDeck: true, stage2Pile: true, stage3Pile: true, stage4Pile: true, stage5Pile: true, stage6Pile: true, riddleDeck: true, wave1Deck: true, wave2Deck: true, villainDeck: true, boonsArea: true, outOfPlay0: true, outOfPlay1: true, victory: true, setAside: true, removed: true, shadow: true, attached: true,
+  smaugDeck: true, smaugDiscard: true, spidersDeck: true, orcsDeck: true, sideQuestDeck: true, haradDeck: true, greatSpiderDeck: true, angmarOrcDeck: true, powerOfMordorDeck: true, investigationDeck: true, sackDeck: true, sharkeyDeck: true, stage2Pile: true, stage3Pile: true, stage4Pile: true, stage5Pile: true, stage6Pile: true, riddleDeck: true, wave1Deck: true, wave2Deck: true, villainDeck: true, boonsArea: true, outOfPlay0: true, outOfPlay1: true, breeDeck: true, victory: true, setAside: true, removed: true, shadow: true, attached: true,
   under: true, campaign: true, nightmare: true, modeCard: true, nightObjective: true, riddleArea: true, captive: true, captured: true, grappled: true,
 };
 const ZONE_SET: ReadonlySet<string> = new Set(Object.keys(ZONES));
@@ -83,9 +84,10 @@ function known(ctx: ReduceContext, code: string): boolean {
 export function checkState(state: ScenarioState, ctx: ReduceContext, expected: ExpectedState = {}): string[] {
   const problems: string[] = [];
   if (expected.scenarioId != null && state.scenarioId !== expected.scenarioId) problems.push(`scenario ${state.scenarioId} is not ${expected.scenarioId}`);
-  const seatCount = expected.seatCount ?? state.seatCount;
-  if ((state.seatCount !== 1 && state.seatCount !== 2) || state.seatCount !== seatCount) problems.push(`seat count ${String(state.seatCount)} is not ${String(seatCount)}`);
-  if (!Array.isArray(state.seats) || state.seats.length !== 2) problems.push("seats are not two");
+  const players = humanSeats(state);
+  const seatCount = expected.seatCount ?? players;
+  if ((players !== 1 && players !== 2) || players !== seatCount) problems.push(`seat count ${String(players)} is not ${String(seatCount)}`);
+  if (!Array.isArray(state.seats) || state.seats.length !== Math.max(2, state.seatCount) || (state.ally != null && state.ally !== players)) problems.push("seats are not two");
   const cards = state.cards;
   const missingCodes = new Set<string>();
   const missingHosts = new Set<string>();

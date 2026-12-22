@@ -202,8 +202,10 @@ export type UndoLog = {
 
 export type ScenarioState = {
   scenarioId: string;
-  seatCount: 1 | 2;
-  seats: readonly [Seat, Seat];
+  seatCount: 1 | 2 | 3;
+  seats: readonly [Seat, Seat, ...Seat[]];
+  // The seat of the Bree-landers player of Fangs in the Dark (alep.bree-landers-player, families/fellsummer/fangs/), counted in `seatCount`. Absent in every other game.
+  ally?: number;
   staging: readonly string[];
   activeLocation: string | null;
   secondActiveLocation: string | null;

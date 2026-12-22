@@ -65,7 +65,7 @@ export function replay(
 }
 
 // Zones whose cards the player has not seen.
-const UNSEEN: ReadonlySet<CardInstance["zone"]> = new Set(["deck", "encounterDeck", "questDeck", "burdenDeck"]);
+const UNSEEN: ReadonlySet<CardInstance["zone"]> = new Set(["deck", "encounterDeck", "questDeck", "burdenDeck", "breeDeck"]);
 
 // A double-sided location lying on its Lost Island side (face B) shows nothing of the real side, wherever it lies.
 function unseen(state: ScenarioState, card: CardInstance): boolean {

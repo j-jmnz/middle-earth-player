@@ -8,6 +8,7 @@ import { z } from "zod";
 import type { EngineStep } from "../../rules/core/intents.ts";
 import { isCharacterType, isLocationCard, printedOf, type PrintedCard } from "../../rules/core/printed.ts";
 import type { CardInstance, ScenarioState } from "../../rules/core/state.ts";
+import { humanSeats } from "../../rules/families/fellsummer/fangs/seat.ts";
 
 import type { ReplayObserver } from "../replay.ts";
 import { marksFold, type Marks } from "./marks.ts";
@@ -204,7 +205,7 @@ export function factsFold(cards: ReadonlyMap<string, PrintedCard>): FactsFold {
           const seats = covered.get(`${open.round}:${step.targetId}`) ?? new Set<number>();
           seats.add(open.seat);
           covered.set(`${open.round}:${step.targetId}`, seats);
-          if (after.seatCount >= 2 && seats.size >= after.seatCount) coveredEveryPlayer = true;
+          if (humanSeats(after) === 2 && [...seats].filter((seat) => seat !== after.ally).length === 2) coveredEveryPlayer = true;
           return;
         }
         case "damage":
@@ -263,7 +264,7 @@ export function factsFold(cards: ReadonlyMap<string, PrintedCard>): FactsFold {
       const printed = printedFor(cards, card.code);
       if (printed?.type === "enemy") for (const trait of printed.traits) endTraits.add(trait);
     }
-    const heroesLeft = last ? Array.from({ length: last.seatCount }, (_, seat) => Object.values(last?.cards ?? {}).filter((card) => card.zone === "heroes" && card.controller === seat).length) : [];
+    const heroesLeft = last ? Array.from({ length: humanSeats(last) }, (_, seat) => Object.values(last?.cards ?? {}).filter((card) => card.zone === "heroes" && card.controller === seat).length) : [];
     return {
       version: PLAY_FACTS_VERSION,
       bestMargin,
