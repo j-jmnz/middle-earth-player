@@ -8,11 +8,13 @@ A change to a screen is designed and checked for every window it can be drawn in
 
 | Window | Logical width | Shot at |
 | --- | --- | --- |
+| compact, the smallest phones | 320 to 375 points wide | 320x568, 360x640, 375x667 |
 | compact | under 600 | 390x844 |
 | medium | 600 to 839 | 700x900 |
 | expanded | 840 to 1199 | 1000x800 |
 | expanded, `large` | 1200 and up | 1280x800, 1440x900, 1920x1080 |
 
+- 320x568 is the smallest window the app supports, and 568x320 the smallest table, with 640x360 and 667x375 (user instruction, 2026-12-22). `pnpm test small` opens the fitted screens at these sizes and fails on a text under 11 points, a word broken inside itself, a main button cut or covered, or a sideways scroll. A screen fitted to them joins its list (`scripts/checks/small-phone.ts`).
 - Before the first edit, say what the changed piece draws in each row. "The same" is an answer only after a look at it.
 - A shared piece (a kit component, a row, a sheet, a bar) is used by screens the task did not name: find its call sites and check one of each kind.
 - A change for wider windows leaves the compact window as it was, and the reverse, unless the task says otherwise. Shoot 390x844 before the first edit and after the last and compare the PNGs.
@@ -51,7 +53,7 @@ A control that fills the width in a compact window does not fill it in any wider
 
 ## Check and report
 
-- Shoot each changed screen with `pnpm browser shot <route> --size <w>x<h>` at the six sizes of the table (`docs/development.md`, Checking a screen in a browser), in its states: empty, one item, many, an error line, a sheet open.
+- Shoot each changed screen with `pnpm browser shot <route> --size <w>x<h>` at the sizes of the table (`docs/development.md`, Checking a screen in a browser), in its states: empty, one item, many, an error line, a sheet open.
 - Read every PNG. Look for: a control or tile stretched across the window or a pane; a line of text wider than the reading column; an empty half of the window beside a narrow column; content cut, wrapped badly or overlapping; a second scrollbar; a different left edge from the screen before it; a primary button far from what it acts on.
 - A new layout number or helper gets a pure test beside it (as `src/ui/size-class.test.ts`).
 - The report names the sizes shot, gives the PNG paths, as `.claude/rules/agent-standards.md` says of a UI change, and lists what was seen and not fixed.

@@ -34,6 +34,7 @@ Open work that users filed is tracked as GitHub issues. Read the one for your ta
 - The lists for each campaign are open in `docs/plans/achievements-and-feats.md`.
 - A scenario has a `-lost` save fixture and no `-won` one; no agent searches for a won game, and `--won` and `--search` run only when the user asks (user, 2026-11-22; `docs/architecture.md`, Tests).
 - The nine MEC109 cards use the older printing's scans.
+- Small phones (user, 2026-12-22): 320x568 is the smallest window and 568x320 the smallest table; no text under 11 pt, with Small still the default. Not built: History and Feats as icons, Sort inside Filter, a start button on the campaign path, the briefing's 210 pt scene, and the table's stat strip, with Full cards still its default.
 - Every Rules Reference action window opens; Responses are offered as soon as their trigger resolves; deckbuilding follows the Rules Reference (one to three heroes, no sphere match on save) (user, 2026-10-25).
 - An event with no record cannot be played (`rr.triggered-ability`) (user, 2026-10-26).
 - Every deck-legal player card is automated (user, 2026-10-26), Messenger of the King included; RingsDB's `(MotK)` hero stand-ins (`MotKA`) stay out of the pool and import as their ally (user, 2026-11-16).

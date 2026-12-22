@@ -1,4 +1,4 @@
-// How a card's stats share their row (docs/design-system.md, Card detail: the screen and the preview): all on one row while every word
+// How a card's stats share their row (docs/design-system.md, Card): all on one row while every word
 // fits beside the others, else on even rows whose columns hold the longest word, so a long language (Willenskraft, Verteidigung) takes a
 // second row and no word breaks inside itself. The widths are an estimate from the letters, rounded up, so nothing is measured first.
 import { textSize } from "../../ui/ui-scale.ts";

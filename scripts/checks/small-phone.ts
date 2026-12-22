@@ -1,0 +1,103 @@
+// `pnpm test small`: the web build opened at the smallest phone sizes the app supports (docs/agents/screen-standards.md, Every window size, on every
+// change), each screen read for four faults: a text under 11 points, a word broken inside itself, a main button that is off the window or under
+// something else, and a page that scrolls sideways. The static export and Chromium are those of `pnpm browser shot`; nothing leaves localhost.
+//
+// A screen joins SCREENS when it has been fitted to these sizes. The table's cards are drawn on a canvas, so only the words around them are read.
+//
+// Flags: --skip-export reuses the last export even when its inputs changed (an unchanged one is always reused).
+import path from "node:path";
+
+import { TEXT_FLOOR } from "../../src/ui/ui-scale.ts";
+import { openApp, type App, type Size } from "../browser/app.ts";
+import { ensureExport, serveExport } from "../browser/web-export.ts";
+import { runScript, type Log } from "../log.ts";
+import { ROOT } from "./tracked.ts";
+import { readPage } from "./small-phone-page.ts";
+
+const PORTRAITS: readonly Size[] = [{ width: 320, height: 568 }, { width: 360, height: 640 }, { width: 375, height: 667 }];
+
+type Screen = {
+  name: string;
+  route: string;
+  /** The testID that says the screen has settled. */
+  ready: string;
+  /** A tap that opens the state to read, as a Playwright selector. */
+  tap?: string;
+  /** The testID of the button that must be whole in the first window. */
+  primary?: string;
+  /** The table: read on its side. */
+  landscape?: boolean;
+};
+
+// `duo` is a campaign with two seats of four heroes, the one saved last; `lost` one with one seat of four, whose first scenario is lost.
+const SCREENS: readonly Screen[] = [
+  { name: "Campaigns, two seats", route: "/", ready: "continue", primary: "continue" },
+  // Its Resolution files the run History, Profile and Feats read, and makes `lost` the run Campaigns opens on.
+  { name: "Resolution", route: "/resolution/save-e2e-lost", ready: "resolution" },
+  { name: "Campaigns", route: "/", ready: "continue", primary: "continue" },
+  { name: "History", route: "/history", ready: "history" },
+  { name: "Profile", route: "/profile", ready: "profile-games" },
+  { name: "Feats", route: "/feats", ready: "feats" },
+  { name: "Card", route: "/card/01001", ready: "card-stats" },
+  { name: "Adding cards", route: "/deck/wisdom-and-wizardry", ready: "deck-editor", tap: '[data-testid^="deck-add-"]:visible', primary: "pool-done" },
+  { name: "Table", route: "/table/save-e2e-duo", ready: "table", landscape: true },
+];
+// The screens whose words are longest in German, the longest of the menu languages (docs/design-system.md, Type).
+const GERMAN = new Set(["Campaigns", "Card", "Adding cards"]);
+
+async function readScreen(app: App, screen: Screen, size: Size, language: string): Promise<string[]> {
+  const page = await app.open(screen.route, { wait: screen.ready, settle: 900 });
+  if (screen.tap) {
+    await page.locator(screen.tap).first().click();
+    await page.waitForSelector(`[data-testid="${screen.primary ?? screen.ready}"]`);
+    await page.waitForTimeout(500);
+  }
+  const at = `${screen.name}${language} ${size.width}x${size.height}`;
+  return (await page.evaluate(readPage, { floor: TEXT_FLOOR, primary: screen.primary ?? null })).map((fault) => `${at}: ${fault}`);
+}
+
+async function readSize(base: string, size: Size, log: Log): Promise<string[]> {
+  const app = await openApp({ base, size, out: path.join(ROOT, ".agent", "shots") });
+  const found: string[] = [];
+  try {
+    await app.seed("lost");
+    await app.seed("duo");
+    for (const screen of SCREENS.filter((item) => !item.landscape)) found.push(...(await readScreen(app, screen, size, "")));
+    const page = await app.open("/settings/language");
+    await page.locator("text=Deutsch").first().click();
+    await page.waitForTimeout(700);
+    for (const screen of SCREENS.filter((item) => GERMAN.has(item.name))) found.push(...(await readScreen(app, screen, size, " (German)")));
+    log.debug(`${size.width}x${size.height}: ${found.length} faults`);
+  } finally {
+    await app.close();
+  }
+  return found;
+}
+
+/** The table's screens, with the phone of `size` on its side. */
+async function readTable(base: string, { width, height }: Size): Promise<string[]> {
+  const size = { width: height, height: width };
+  const app = await openApp({ base, size, out: path.join(ROOT, ".agent", "shots") });
+  const found: string[] = [];
+  try {
+    await app.seed("duo");
+    for (const screen of SCREENS.filter((item) => item.landscape)) found.push(...(await readScreen(app, screen, size, "")));
+  } finally {
+    await app.close();
+  }
+  return found;
+}
+
+async function main(log: Log): Promise<void> {
+  const { server, base } = await serveExport(ensureExport(log, { reuse: process.argv.includes("--skip-export") }));
+  try {
+    const found = (await Promise.all([...PORTRAITS.map((size) => readSize(base, size, log)), ...PORTRAITS.map((size) => readTable(base, size))])).flat();
+    for (const fault of found) log.error(fault);
+    if (found.length > 0) throw new Error(`${found.length} fault${found.length === 1 ? "" : "s"} on a small phone`);
+    log.notice(`${SCREENS.length} screens at ${PORTRAITS.length} sizes: no small text, broken word, covered button or sideways scroll`);
+  } finally {
+    server.close();
+  }
+}
+
+await runScript("test:small", main, { done: false });
