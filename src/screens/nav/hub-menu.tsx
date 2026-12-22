@@ -67,7 +67,8 @@ export function HubMenuButton() {
     <View>
       <GlassIconButton label={news ? w.hubMenuNews({ news }) : w.hubMenu} testID="hub-menu-open" tone="accent" expanded={menu.open != null} slop={4 * s} pressRef={button} onPress={show} mark={(color) => <MenuMark color={color} />} />
       {news ? (
-        <View pointerEvents="none" style={{ position: "absolute", top: 1 * s, right: 1 * s }}>
+        // The dot's middle lies on the round button's edge.
+        <View pointerEvents="none" style={{ position: "absolute", top: 3 * s, right: 3 * s }}>
           <NewDot />
         </View>
       ) : null}
