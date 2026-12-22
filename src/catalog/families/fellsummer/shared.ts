@@ -17,8 +17,18 @@ export const VERBS = [
   verbFlags(z.strictObject({ verb: z.literal("DiscardForLastGasp"), count: positiveAmountSchema, ...when }), { runsInFrame: true }),
   // A printed character with turncoat loses it (alep.turncoat-characters): the tokens go, its owner takes it back with its attachments (the first player an objective-ally, alep.faq-turncoat-objective-allies; an eliminated owner's discard pile, alep.faq-turncoat-eliminated-owner). Nothing for a card without turncoat.
   z.strictObject({ verb: z.literal("LoseTurncoat"), of: cardRefSchema, ...when }),
+  // Brandy-stream and its twins ("add it to the first player's play area facedown. The next time an enemy attacks that player, deal this card to that enemy as an additional shadow card", 307032:A:1): the source waits there facedown.
+  z.strictObject({ verb: z.literal("KeepForShadow"), ...when }),
+  // The source enemy's shadow card of the card type becomes the picked card, so that RevealCard reveals that very card ("reveal that location", 307036:A:1).
+  z.strictObject({ verb: z.literal("PickShadowOf"), cardType: z.enum(["location", "enemy", "treachery"]), ...when }),
+  // The first player discards cards they control with a combined printed cost of at least the amount (307026:A:1); with less than that in all, every one. `paid` is engine use: what is still owed after a choice.
+  verbFlags(z.strictObject({ verb: z.literal("DiscardCostAtLeast"), amount: positiveAmountSchema, paid: z.number().int().positive().optional(), ...when }), { runsInFrame: true }),
+  // Burly Bouncer (307047:A:2): the picked location goes facedown under the source, and is revealed when the source leaves play.
+  z.strictObject({ verb: z.literal("GuardFacedown"), ...when }),
+  verbFlags(z.strictObject({ verb: z.literal("RevealFacedownGuard"), ...when }), { runsInFrame: true }),
 ] as const satisfies readonly VerbSchema[];
 
 // `lastGasp`: a Forced effect printed "Last Gasp:" (alep.last-gasp). It hears `enemyDestroyed` (families/play/hooks.ts triggerHears): its subject is `self`, or a pick for a Last Gasp a card gives to others. The player engaged with the destroyed enemy resolves it, else the first player.
 export const TRIGGERS = ["lastGasp"] as const satisfies readonly string[];
-export const FLAGS = [] as const satisfies readonly string[];
+// `sharedHeldShadow` marks a facedown card that waits to be a shadow card (KeepForShadow); `sharedFacedownGuard` (source: the holder) the location held facedown (GuardFacedown).
+export const FLAGS = ["sharedHeldShadow", "sharedFacedownGuard"] as const satisfies readonly string[];
