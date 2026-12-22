@@ -18,7 +18,7 @@ import { topFrame } from "../../rules/windows/windows.ts";
 import { asksPlayers } from "../../rules/setup/resolution.ts";
 import { askWords } from "../words/ask.ts";
 import { seatChoiceNote } from "../words/scenarios/against-the-shadow/blood-choice.ts";
-import { fellSummerBranchDetail } from "../words/alep/fell-summer-choices.ts";
+import { fellSummerBranchDetail, piesBranchCaution, piesBranchDetail } from "../words/alep/fell-summer-choices.ts";
 import { towerBranchDetail } from "../words/alep/player-objectives.ts";
 import { stageChoiceNote, stageChoiceRow } from "../words/alep/erebor-choice.ts";
 import { askAt, asksChoose, asksChooseX, asksOption, isXChoice, type AskedWords } from "../words/asks.ts";
@@ -331,8 +331,8 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
             const stats: SheetStat[] = threat == null ? [] : [{ icon: "threat", value: threat, word: "Threat" }];
             // A branch that deals damage to each of the player's allies warns when it destroys one.
             const said = asksOption(written, id);
-            const detail = said?.detail ?? stageChoiceRow(choose, id, game, ctx, words.code)?.detail ?? fellSummerBranchDetail(choose, id) ?? towerBranchDetail(choose, id, source ? names.card(source) : null) ?? undefined;
-            const caution = said?.caution ?? branchCaution(game, ctx, choose, id, window.seat, source, names.card, data?.picked?.at(-1) ?? null);
+            const detail = said?.detail ?? piesBranchDetail(game, ctx, choose, id, window.seat, names.card) ?? stageChoiceRow(choose, id, game, ctx, words.code)?.detail ?? fellSummerBranchDetail(choose, id) ?? towerBranchDetail(choose, id, source ? names.card(source) : null) ?? undefined;
+            const caution = said?.caution ?? piesBranchCaution(game, ctx, choose, id, window.seat) ?? branchCaution(game, ctx, choose, id, window.seat, source, names.card, data?.picked?.at(-1) ?? null);
             return { id, label: withCount(said?.label, fordsTimeCount(game, choose, id)) ?? trials?.label(id) ?? (torch ? torch.label(id) : (xAsk?.row(id) ?? stageChoiceRow(choose, id, game, ctx, words.code)?.label ?? branchWords(choose, id, game, words, source, now, ctx))), code: trials?.code(id) ?? null, ...(detail ? { detail } : {}), ...(stats.length > 0 ? { stats } : {}), ...(caution ? { caution } : {}), intent: { type: "Choose", optionId: id } };
           }),
         };

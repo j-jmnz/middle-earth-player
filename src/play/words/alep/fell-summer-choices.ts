@@ -11,6 +11,8 @@ import { WORDS as shared } from "../fell-summer/shared.ts";
 import { WORDS as sundown } from "../fell-summer/sundown.ts";
 import type { ChooseInstruction, FellPlayerWords } from "../fell-summer/types.ts";
 
+export { piesBranchCaution, piesBranchDetail } from "../../readouts/fell-summer/pies.ts";
+
 const PARTS: readonly FellPlayerWords[] = [shared, pies, sundown, oldforest, bree, fangs, brandywine];
 
 const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);

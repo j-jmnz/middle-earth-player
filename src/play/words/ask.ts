@@ -1,5 +1,6 @@
 // The one order a pick's words are built in: the sheet (src/play/choice/sheets.ts) and the scenario words test both ask this function, so a sentence a later function
 // would say is never worded by one and shown by the other. The record's asks entry (asks.ts) first (after a trade or a Discover that name what they hold), the grapple family, the wilderland family, the sea family (which reads the table), then `pickWords`.
+import { piesAsk } from "../readouts/fell-summer/pies.ts";
 import type { Instruction } from "../../catalog/boundary.ts";
 import type { Cause } from "../../rules/core/cause.ts";
 import { restrictedLimit } from "../../rules/player/attach.ts";
@@ -65,6 +66,9 @@ export function askWords(a: {
     const looked = framsburgAsk(instruction, source, names, queue[0], { game, ctx, options });
     if (looked) return looked;
   }
+  // Pies for the Party asks over two of its own verbs, whose rows are players and Food objectives (readouts/fell-summer/pies.ts).
+  const pies = piesAsk(game, ctx, instruction, options, names.card);
+  if (pies) return pies;
   const written = asksPick({ game, ctx, names, instruction: asked, source, amountNow, options, ...(again ? { again } : {}), ...(effectId ? { effectId } : {}), ...(cause ? { cause } : {}) });
   if (written) return a.place ? withPlace(written, a.place) : written;
   // The Burglar's Turn's Setup with more candidates than the loot deck takes (22024:A:2).
