@@ -43,6 +43,14 @@ Sources read for the four points below: the ALeP errata and FAQ page (https://al
 - One Ring to Rule Them All (505058:A:2): the parenthesis "any character they control instead" replaces the whole choice ("the deserter character they control with the highest Attack"), so with no deserter the revealer chooses any character they control, whatever its Attack.
 - Clouds Over Pelennor (505053:A:2): the players as a group discard X resources, or as many as they hold when they hold fewer (the Prowl discard of `ats.prowl` reads "or as many as they can"); each player decides for their own heroes, in turn order. No resources are discarded only when X is 0 or no hero holds one, which is when the card gains surge.
 
+## Wave sets of The Shire's Reckoning
+
+Three Wave objectives of The Mirror of Galadriel take a set of The Shire's Reckoning: Wolf-cult (`505031`), Wolves (`505041`, with Great Wolf set aside) and Ruffians (`505042`, without Ruffians on the Rise). The records are with the other Waves in `src/effects/authored/alep-standalone-scenarios/the-mirror-of-galadriel-*.ts`; Perp Lewis's Forced follows `alep.errata.505042`. Readings not listed are literal.
+
+- **Salone Wolf-claw (`505031:B:1`).** Every enemy in play, Salone included, has the second "Last Gasp: Retreat 2." while he is in play; an enemy in a discard pile does not (`rr.in-play-and-out-of-play`). With a Last Gasp of its own, the first player orders the two (`rr.forced`). An enemy destroyed at the same time as Salone does not get it (recommended: agent recommendation; no rule or ruling covers a gained Last Gasp).
+- **Perp Lewis (`505042:B:1`).** "Cannot optionally engage" also bars the offer to engage a revealed wave card (`alep.faq-the-mirror-of-galadriel-decks`), which is an engagement the player chooses (recommended: agent recommendation; no source settles it).
+- **Ruffians beside two active locations (`307044:A:1` and its twins).** "The active location" is that of the player engaged with the enemy, the first player's for one in the staging area (recommended: agent recommendation; `alep.the-mirror-of-galadriel-active-location` speaks of player card effects only, and a web search found no ruling: https://alongextendedparty.com/alep-errata-faq/).
+
 ## Table
 
 The Table step (`docs/agents/agent-brief.md`, Scenario procedure; test `src/play/scenarios/the-mirror-of-galadriel-table.test.ts`; layout `Layout.mirror` in `test/harness/mirror/layout-mirror.ts`; moments `test/scenarios/the-mirror-of-galadriel/screens.ts`). Code: `readouts/standalone-scenarios/mirror.ts`, `mirror-words.ts`, `cards/alep/mirror-mark.ts`, `words/alep/mirror.ts`, `words/asks/the-mirror-of-galadriel.ts`. Pieces are listed in `docs/design-system-table.md`, The Mirror of Galadriel's table pieces

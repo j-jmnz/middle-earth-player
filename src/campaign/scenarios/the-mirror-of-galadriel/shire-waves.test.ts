@@ -14,7 +14,7 @@ import { EFFECTS } from "../../../effects/index.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { codesIn, fightEnemy, finish, idOf, opened, resolveRecords, send, statOf, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
 
-// Rules: alep.the-mirror-of-galadriel-modular, alep.the-mirror-of-galadriel-retreat, alep.last-gasp, alep.errata.505042, rr.forced (data/rules/entries.json); docs/scenarios/fell-summer.md (The Mirror of Galadriel's Wave sets).
+// Rules: alep.the-mirror-of-galadriel-modular, alep.the-mirror-of-galadriel-retreat, alep.last-gasp, alep.errata.505042, rr.forced (data/rules/entries.json); docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md (Wave sets of The Shire's Reckoning).
 // The three Wave objectives of The Mirror of Galadriel that take a set of The Shire's Reckoning: Wolf-cult (505031), Wolves (505041) and Ruffians (505042).
 const ID = "the-mirror-of-galadriel";
 const ACTIVE = "505049";
