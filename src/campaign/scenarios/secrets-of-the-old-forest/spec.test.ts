@@ -1,5 +1,5 @@
 // Rules: rr.forced, rr.reveal, rr.shadow-effects, rr.engaged, rr.damage, rr.explored, rr.travel, rr.the-word-choose, rr.attachment-cards, rr.quest-advancement.
-import { answer, attachedTo, attack, cardSpecs, count, damageOn, deckCount, endPhase, endRound, exhausted, flag, offers, resolve, reveal, resourcesOn, stat, threat, committed, won, zone, type Row } from "../../../../test/harness/card-spec.ts";
+import { answer, attachedTo, attack, cardSpecs, count, damageOn, endPhase, endRound, exhausted, flag, offers, resolve, reveal, resourcesOn, stat, threat, committed, won, zone, type Row } from "../../../../test/harness/card-spec.ts";
 
 // Card specs for Secrets of the Old Forest (fell-summer part 3): one row for each record whose behaviour needs a game moment (a line id, the table by zone, one action, what must hold afterwards).
 // `cardSpecs` runs each row again with the records of its line removed and fails a row that still passes (docs/agents/agent-brief.md, Scenario procedure, Tests).
