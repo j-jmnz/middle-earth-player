@@ -15,6 +15,7 @@ A change to a screen is designed and checked for every window it can be drawn in
 | expanded, `large` | 1200 and up | 1280x800, 1440x900, 1920x1080 |
 
 - 320x568 is the smallest window the app supports, and 568x320 the smallest table, with 640x360 and 667x375 (user instruction, 2026-12-22). `pnpm test small` opens the fitted screens at these sizes and fails on a text under 11 points, a word broken inside itself, a text past the window's side, or a main button cut or covered in the first window. A screen fitted to them joins its list (`scripts/checks/small-phone.ts`).
+- A branch that changes what a phone draws on purpose says so in a commit body line, `Phone-change: <reason>`, or the phone-bundle check fails (`docs/architecture.md`, Screens).
 - Before the first edit, say what the changed piece draws in each row. "The same" is an answer only after a look at it.
 - A shared piece (a kit component, a row, a sheet, a bar) is used by screens the task did not name: find its call sites and check one of each kind.
 - A change for wider windows leaves the compact window as it was, and the reverse, unless the task says otherwise. Shoot 390x844 before the first edit and after the last and compare the PNGs.
