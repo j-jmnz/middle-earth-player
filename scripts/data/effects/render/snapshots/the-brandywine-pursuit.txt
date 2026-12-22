@@ -43,8 +43,9 @@ Scenario piles that place cards with no record (quest: 310108 Down the Brandywin
     - the players travel to the picked card without resolving its Travel effect (an active location already there returns to the staging area first; nothing happens if the players cannot travel there); they travel only when no location is active: an active location stays, and the location stays in the staging area
 
 310086:A:2 (front): If Drogo Baggins leaves play, the players lose the game.
-  310086:triggered:1: Constant
-    - this card: stat lossOnLeavingPlay 1, while this card is in play
+  310086:triggered:1: Triggered (mandatory, not printed as Forced) after a card leaves play (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players lose the game
 
 310086:B:1 (back): Refresh Action: Exhaust a character you control to flip Drogo Baggins and take control of him. Any player may trigger this effect.
   310086:action:1: Action (any player may use it)
@@ -62,8 +63,9 @@ Scenario piles that place cards with no record (quest: 310108 Down the Brandywin
     - deal 1 damage to this card
 
 310086:B:3 (back): If Drogo Baggins leaves play, the players lose the game.
-  310086:triggered:2: Constant
-    - this card: stat lossOnLeavingPlay 1, while this card is in play
+  310086:triggered:2: Triggered (mandatory, not printed as Forced) after a card leaves play (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players lose the game
 
 ## 310087 Sarn Ford
 (the scenario deals it into the setAside pile; the piles place it, no record does)
