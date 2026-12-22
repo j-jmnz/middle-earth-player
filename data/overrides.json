@@ -2,6 +2,165 @@
   "cards": [
     {
       "match": {
+        "code": "307065"
+      },
+      "set": {
+        "back": {
+          "name": "Midday",
+          "typeName": "Objective",
+          "traits": [
+            "Time"
+          ],
+          "isUnique": false
+        }
+      },
+      "reason": "The B side of 307065 is a printed card of its own facts, and the build's Hall of Beorn shape keeps its text only. The picture prints the title Midday, the trait Time and the type Objective.",
+      "source": "scan 307065.B (data/printed/fell-summer.json)"
+    },
+    {
+      "match": {
+        "code": "307066"
+      },
+      "set": {
+        "back": {
+          "name": "Night",
+          "typeName": "Objective",
+          "traits": [
+            "Time"
+          ],
+          "isUnique": false
+        }
+      },
+      "reason": "The B side of 307066 is a printed card of its own facts, and the build's Hall of Beorn shape keeps its text only. The picture prints the title Night, the trait Time and the type Objective.",
+      "source": "scan 307066.B (data/printed/fell-summer.json)"
+    },
+    {
+      "match": {
+        "code": "308020"
+      },
+      "set": {
+        "back": {
+          "name": "Wolfsbane Jack",
+          "typeName": "Objective Ally",
+          "traits": [
+            "Bree",
+            "Ranger"
+          ],
+          "isUnique": true,
+          "willpower": 3,
+          "attack": 4,
+          "defense": 2,
+          "health": 5,
+          "keywords": {
+            "sentinel": true
+          }
+        }
+      },
+      "reason": "The B side of 308020 is a printed card of its own facts, and the build's Hall of Beorn shape keeps its text only. The picture prints the objective-ally Wolfsbane Jack: the unique mark, \"Bree. Ranger.\", Willpower 3, Attack 4, Defense 2, 5 hit points and Sentinel.",
+      "source": "scan 308020.B (data/printed/fell-summer.json)"
+    },
+    {
+      "match": {
+        "code": "308022"
+      },
+      "set": {
+        "back": {
+          "name": "Bree Crowd",
+          "typeName": "Enemy",
+          "traits": [
+            "Bree",
+            "Panicked"
+          ],
+          "isUnique": true,
+          "engagementCost": 35,
+          "attack": 4,
+          "keywords": {
+            "immune": true
+          }
+        },
+        "keywords": {
+          "immune": true
+        }
+      },
+      "reason": "The B side of 308022 is a printed card of its own facts, and the build's Hall of Beorn shape keeps its text only. The picture prints \"Bree. Panicked.\", engagement cost 35, Attack 4, X for Threat, no Defense or hit points and \"Immune to player card effects\". Bree Crowd prints \"Immune to player card effects\" after \"X is 1 Per Player.\" on the same line, where the build does not read it as a keyword.",
+      "source": "scan 308022.B (data/printed/fell-summer.json)"
+    },
+    {
+      "match": {
+        "code": "308023"
+      },
+      "set": {
+        "back": {
+          "name": "Control the Town",
+          "typeName": "Encounter Side Quest",
+          "traits": [
+            "Wolf-cult"
+          ],
+          "isUnique": false
+        }
+      },
+      "reason": "The B side of 308023 is a printed card of its own facts, and the build's Hall of Beorn shape keeps its text only. The picture prints the trait Wolf-cult and no quest points.",
+      "source": "scan 308023.B (data/printed/fell-summer.json)"
+    },
+    {
+      "match": {
+        "code": "309060"
+      },
+      "set": {
+        "back": {
+          "name": "Orc-eyes",
+          "typeName": "Enemy",
+          "traits": [
+            "Wolf-cult"
+          ],
+          "isUnique": true,
+          "engagementCost": 45,
+          "threat": 1,
+          "attack": 6,
+          "defense": 3,
+          "health": 9,
+          "victory": 5
+        }
+      },
+      "reason": "The B side of 309060 is a printed card of its own facts, and the build's Hall of Beorn shape keeps its text only. The picture prints the enemy Orc-eyes: the unique mark, \"Wolf-cult.\", engagement cost 45, Threat 1, Attack 6, Defense 3, 9 hit points and Victory 5.",
+      "source": "scan 309060.B (data/printed/fell-summer.json)"
+    },
+    {
+      "match": {
+        "code": "310086"
+      },
+      "set": {
+        "back": {
+          "name": "Drogo Baggins",
+          "typeName": "Objective Ally",
+          "traits": [
+            "Hobbit",
+            "Drowning"
+          ],
+          "isUnique": true,
+          "willpower": 2,
+          "attack": 0,
+          "defense": 0,
+          "health": 2
+        }
+      },
+      "reason": "The B side of 310086 is a printed card of its own facts, and the build's Hall of Beorn shape keeps its text only. The picture prints \"Hobbit. Drowning.\", the unique mark, Willpower 2, Attack 0, Defense 0 and 2 hit points.",
+      "source": "scan 310086.B (data/printed/fell-summer.json)"
+    },
+    {
+      "match": {
+        "code": "307071"
+      },
+      "set": {
+        "keywords": {
+          "restricted": true
+        }
+      },
+      "reason": "Duchess prints \"Restricted.\" in the middle of her attach line (\"When Duchess enters play, attach her to a hero you control. Restricted.\"), where no source lists it as a keyword.",
+      "source": "scan 307071.A (data/printed/fell-summer.json)"
+    },
+    {
+      "match": {
         "code": "307023"
       },
       "set": {
