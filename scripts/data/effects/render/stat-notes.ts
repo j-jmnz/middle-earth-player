@@ -100,6 +100,7 @@ export const FLAG_NOTES: Readonly<Record<string, string>> = {
   brandywineExcessToRaft: " (each point of this enemy's excess combat damage removes 1 token from the defending player's Raft, once for each card that holds this)",
   brandywineDamageToRaft: " (damage this enemy deals to a character is canceled and as many tokens are removed from its controller's Raft instead)",
   brandywineDamageCostsRaft: " (damage dealt to this enemy removes as many tokens from the Raft of the player it is engaged with)",
+  needsActiveToEngage: " (a player with no active location cannot optionally engage it)",
   progressBeforeActive: " (progress headed for an active location goes on this card first)",
   brandywineNoLocationProgress: " (no progress can be placed on any location)",
   brandywineRaftBecomesDamage: " (a removal of raft tokens is damage on a hero instead)",
