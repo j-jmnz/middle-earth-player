@@ -10,7 +10,6 @@ const LOSERS: Readonly<Record<string, string>> = {
 
 /** What a flag of the scenario means (stats.ts). */
 export const PIES_STAT_NOTES: Readonly<Record<string, string>> = {
-  engagementCostZero: " (its engagement cost is 0)",
   piesFoodShield: " (held by a hero: the next time a resource token would be discarded from its controller's Food objective, the hero takes 1 damage instead and Protector of the Pies is discarded)",
   piesFoodLossLoses: " (held by the table: the players lose the game at once when a resource token is discarded from any Food objective)",
   piesFoodForDamage: " (when its attack would damage a character of the engaged player, 1 token is discarded from that player's Food objective instead)",
