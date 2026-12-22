@@ -4,8 +4,11 @@
 // identity; nothing here sends an intent.
 import { GRAB_STEP } from "../hand-hover.ts";
 
-/** A press on the risen hand: the card it is on, where it started and the canvas it was on; `drag` once the phone's drag has it. */
-export type Press = { id: string; x: number; y: number; target: HTMLCanvasElement; pointerId: number; drag: boolean };
+/**
+ * A press on the risen hand: the card it is on, where it started and the canvas it was on; `on` says whether a point of the table is still on the card as it was
+ * drawn at the press; `drag` once the phone's drag has it.
+ */
+export type Press = { id: string; x: number; y: number; target: HTMLCanvasElement; pointerId: number; on: (x: number, y: number) => boolean; drag: boolean };
 
 /** Hands the press to the phone's drag from `home` (the card's resting place, canvas coordinates), following the pointer event `event`. */
 export function handToDrag(press: Press, home: { x: number; y: number }, event: PointerEvent): void {

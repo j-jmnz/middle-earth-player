@@ -67,6 +67,25 @@ export function nearRisenCard(spread: Spread, x: number, y: number, lifted: numb
   return (rect !== null && contains(grown(rect, margin), x, y)) || spread.slots.some((slot) => onFanned(slot, x, y, margin));
 }
 
+/** Whether a point is on risen card `card` as it is drawn: the lifted card's rectangle when it is the card `lifted`, else its turned spread card. */
+export function onRisenCard(spread: Spread, card: number, lifted: number, x: number, y: number): boolean {
+  const slot = spread.slots[card];
+  if (card !== lifted) return slot !== undefined && onFanned(slot, x, y, 0);
+  const rect = liftedRect(spread, card);
+  return rect !== null && contains(rect, x, y);
+}
+
+/**
+ * The area a wheel step leaves behind, or null: the lifted card's rectangle and its margin, when the pointer is on it as the wheel moves the lift off it. The card
+ * stepped to stands beside it, so the still pointer would else be on nothing; the hand holds while the pointer stays in the area.
+ */
+export function steppedFrom(spread: Spread, x: number, y: number, lifted: number, scale = 1): Rect | null {
+  const rect = liftedRect(spread, lifted);
+  if (!rect) return null;
+  const held = grown(rect, HOLD_MARGIN * scale);
+  return contains(held, x, y) ? held : null;
+}
+
 /**
  * The resting hand card under a pointer, as an index of the spread's cards, or -1: the hand card it is on, else (the strip between cards, cut to the resting
  * hand's width) the one whose center is nearest. Another zone's card on top of the strip is not the hand.
