@@ -149,8 +149,9 @@ Scenario piles that place cards with no record (quest: 307099 Journey to Woodhal
 (the scenario deals it into the setAside pile; the piles place it, no record does)
 
 307071:A:1 (front): When Duchess enters play, attach her to a hero you control. Restricted. Damage that would be dealt to Duchess is dealt to the attached hero instead.
+  (the keyword Restricted in the line is owned by the card's keywords)
   307071:constant:1: Constant
-    - this card: stat damageToSourceHost 1, while this card is in play
+    - this card: stat damageToSourceHost (damage that would be placed on it is placed on the card the record's card is attached to instead, while that card is in play) 1, while this card is in play
   307071:constant:2: Constant
     - this card counts as an attachment while it is attached
 
@@ -370,7 +371,7 @@ Scenario piles that place cards with no record (quest: 307099 Journey to Woodhal
 
 307101:B:1 (back): Packleader is considered to be engaged with the first player.
   307101:constant:1: Constant
-    - each enemy (any player controls) or in the staging area, named "Packleader": stat engagedWithFirst 1, while this card is in play
+    - each enemy (any player controls) or in the staging area, named "Packleader": stat engagedWithFirst (the card is considered engaged with the first player where it is, in the staging area or as an active location, read live as the token passes) 1, while this card is in play
 
 307101:B:2 (back): Forced: When a Chicken objective leaves play, remove it from the game and raise its controller's threat by 3.
   307101:forced:1: Forced after a card leaves play (heard about Chicken objective (any player controls))

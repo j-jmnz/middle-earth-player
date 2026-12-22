@@ -21,10 +21,8 @@ export const FIRST_STAGE = "505005";
 // The Scenario and Villain objectives of the box. The Wave objectives are the cards that print a Wave trait (their side B, faces.ts).
 const SCENARIOS: ReadonlySet<string> = new Set(["505020", "506069"]);
 const VILLAINS: ReadonlySet<string> = new Set(["505043", "506072"]);
-// The Wave objectives of encounter sets the app does not hold (The Shire's Reckoning): never offered (docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md, The Mirror of Galadriel).
-const UNOFFERED: ReadonlySet<string> = new Set(["505031", "505041", "505042"]);
 
-const waveCode = (ctx: ReduceContext, code: string, wave: string): boolean => waveOf(printedOf(ctx.cards, code).traits) === wave && !UNOFFERED.has(code);
+const waveCode = (ctx: ReduceContext, code: string, wave: string): boolean => waveOf(printedOf(ctx.cards, code).traits) === wave;
 const OF: Readonly<Record<Module, (ctx: ReduceContext, code: string) => boolean>> = {
   scenario: (_ctx, code) => SCENARIOS.has(code),
   villain: (_ctx, code) => VILLAINS.has(code),

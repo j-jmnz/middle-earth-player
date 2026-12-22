@@ -339,7 +339,7 @@ Scenario piles that place cards with no record (quest: 08035 The Trials Begin; q
 08052:A:3 (front): While Grim Foothills is in the staging area, progress must be placed on Grim Foothills before it can be placed on the active location.
   08052:constant:2: Constant
     only if this card is in the staging area
-    - this card: stat progressFirstRequired 1, while this card is in play
+    - this card: stat progressBeforeActive 1, while this card is in play
 
 ## 08053 Curse of the Wild Men
 (the scenario deals it into the encounter pile; the piles place it, no record does)
