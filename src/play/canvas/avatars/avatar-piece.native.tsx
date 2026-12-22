@@ -14,7 +14,7 @@ import { PICTURE_SAMPLING, type BackImages, type TokenImages } from "../pieces.n
 import { masterOf } from "./avatar-tint.ts";
 import type { AvatarImages } from "./avatar-tints.native.ts";
 import { artBoxOf, FRAME_FADED, FRAME_SPAN, glowOf, lookOf, markScale, marksOpacity, openingOf, PORTRAIT_FADED, portraitPlacement, stripCentre, type AvatarLook, type StripSize } from "./avatar-geometry.ts";
-import type { AvatarFonts } from "./avatar-fonts.native.ts";
+import { NAME_FOOT, NAME_LINE, type AvatarFonts } from "./avatar-fonts.native.ts";
 import { openingPath } from "./avatar-opening.native.ts";
 import { Marks, Strip } from "./avatar-marks.native.tsx";
 import { sameAvatar } from "./avatar-same.ts";
@@ -69,16 +69,16 @@ function GlowDisc({ box, art, t, s }: { box: Rect; art: Rect; t: TableTokens; s:
 }
 
 // A card with no picture: its name on raised night, as a card draws it.
-function NameInOpening({ art, name, fonts, t, s }: { art: Rect; name: string; fonts: AvatarFonts; t: TableTokens; s: number }) {
+function NameInOpening({ art, name, fonts, t }: { art: Rect; name: string; fonts: AvatarFonts; t: TableTokens }) {
   const width = art.w * 0.9;
   const lines = wrapName(name, width, (text) => fonts.name.getTextWidth(text), 3).map((line) => fit(line, width, (text) => fonts.name.getTextWidth(text), true));
-  const step = 10 * s;
+  const step = fonts.name.getSize() * NAME_LINE;
   const top = art.y + art.h / 2 - ((lines.length - 1) * step) / 2;
   return (
     <Group>
       <SkRect x={art.x} y={art.y} width={art.w} height={art.h} color={t.raised} />
       {lines.map((line, i) => (
-        <Text key={i} x={art.x + art.w / 2 - fonts.name.getTextWidth(line) / 2} y={top + i * step + 3 * s} text={line} font={fonts.name} color={t.bone} />
+        <Text key={i} x={art.x + art.w / 2 - fonts.name.getTextWidth(line) / 2} y={top + i * step + fonts.name.getSize() * NAME_FOOT} text={line} font={fonts.name} color={t.bone} />
       ))}
     </Group>
   );
@@ -123,7 +123,7 @@ function Piece(p: AvatarPieceProps) {
                 </Image>
               </Group>
             ) : (
-              <NameInOpening art={art} name={p.name} fonts={p.fonts} t={t} s={s} />
+              <NameInOpening art={art} name={p.name} fonts={p.fonts} t={t} />
             )}
           </Group>
         </Group>

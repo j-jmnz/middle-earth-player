@@ -17,4 +17,10 @@ describe("command column width", () => {
     // The share of the screen is the same until a bound is met.
     expect(commandWidth(800, 0.875)).toBe(commandWidth(800, 1));
   });
+
+  it("is 28% of a small phone's screen", () => {
+    expect(commandWidth(568, 0.875, true)).toBe(159);
+    expect(commandWidth(667, 0.875, true)).toBe(187);
+    expect(commandWidth(1200, 0.875, true)).toBe(245);
+  });
 });
