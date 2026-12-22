@@ -2,6 +2,7 @@
 // rr.quest-cards-quest-deck) shows its side B picture, bundled as `<code>.B` (scripts/build/pack-scans.ts); every other card its code's.
 // A build with no side B picture for the card falls back to side A (`pictureCode`). A hero that Fallen Into Evil made an enemy (`<code>~enemy`,
 // rules/core/printed.ts) shows the hero's own card.
+import { SIDE_B_SUFFIX } from "../../catalog/effect-index.ts";
 import { fallenBase } from "../../rules/core/printed.ts";
 import type { CardFace } from "../../rules/core/state.ts";
 
@@ -9,6 +10,8 @@ import type { CardFace } from "../../rules/core/state.ts";
 export function pictureKey(card: { code: string; face: CardFace }): string {
   // Twice: a side B card that turned coat holds two suffixes.
   const code = fallenBase(fallenBase(card.code));
+  // A side B card of its own (`<code>~back`, fellsummer/side-b.ts) is drawn with its card's side B picture and named by its back.
+  if (code.endsWith(SIDE_B_SUFFIX)) return `${code.slice(0, -SIDE_B_SUFFIX.length)}.B`;
   return card.face === "B" ? `${code}.B` : code;
 }
 

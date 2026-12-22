@@ -7,6 +7,7 @@ import { missingLetters } from "../../rules/families/alep-standalone/hobbit/ridd
 import type { ReduceContext } from "../../rules/interpret/interpret.ts";
 
 import type { ChoiceNames } from "./choice.ts";
+import { seatOwns } from "./seat.ts";
 
 type Values = Record<string, string | number | undefined>;
 
@@ -14,7 +15,7 @@ type Values = Record<string, string | number | undefined>;
 export function whoseWords(game: ScenarioState, cardId: string, seat: number): string {
   const card = game.cards[cardId];
   const owner = card?.owner ?? card?.controller ?? seat;
-  return game.seatCount > 1 ? `Player ${owner + 1}'s` : "your";
+  return game.seatCount > 1 ? seatOwns(game, owner) : "your";
 }
 
 /** The values about one card a choice is about: `whose` ("Player 1's", "your") and `pickedCost` (its printed cost, 0 with none). */

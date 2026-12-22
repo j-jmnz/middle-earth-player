@@ -38,7 +38,8 @@ export function sideBSource(source: PrintedSource): PrintedSource | null {
     questPoints: back.questPoints ?? null,
     victory: back.victory ?? null,
     engagementCost: back.engagementCost ?? null,
-    keywords: { ...source.keywords, ...back.keywords },
+    // Side B's own keywords: what side A prints stays with side A (Girdley Island's immunity is not Orc-eyes').
+    keywords: { ...back.keywords },
     text: back.text ?? null,
     upgraded: null,
     back: null,

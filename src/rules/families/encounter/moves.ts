@@ -33,6 +33,7 @@ import { timeOnReveal } from "../angmar/time.ts";
 import { stagingDest } from "../breaking/areas.ts";
 import { keptInPlay } from "../pelargir/vale/cannot-leave.ts";
 import { isVast } from "../eorl/vast.ts";
+import { fangsNeverActive } from "../fellsummer/fangs/active.ts";
 import { freeSlot, makeActiveIn } from "../south/locations.ts";
 
 type MoveInstruction = Extract<Instruction, { verb: "MoveEncounterCard" }>;
@@ -161,8 +162,8 @@ export function moveEncounter(
       return wasInPlay ? engaged : announceEntered(engaged, id, seat, ctx);
     }
     case "activeLocation": {
-      // Shared engine: Sandbank cannot become the active location (310103:A:1).
-      if (!isLocationId(next, id, ctx.cards) || flagged(next, id, "brandywineNeverActive")) return next;
+      // Shared engine: Sandbank cannot become the active location (310103:A:1); in the last stage of Fangs in the Dark nothing but Girdley Island can (309073:B:1).
+      if (!isLocationId(next, id, ctx.cards) || flagged(next, id, "brandywineNeverActive") || fangsNeverActive(next, id)) return next;
       // In a free active location slot, else in place of the last one (families/south/locations.ts).
       const placed = updateCard(makeActiveIn(next, id), id, { face: "up", controller: null });
       const active = queueEvent(placed, { trigger: "becameActive", seat: null, cardId: id });

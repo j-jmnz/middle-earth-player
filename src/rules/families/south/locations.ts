@@ -15,6 +15,7 @@ import { flagged, heldAmount, heldLeast, inPlay, updateCard } from "../../core/s
 import { moveCard } from "../../core/zones.ts";
 import { placeBeforeActive } from "../attachments/quest.ts";
 import { sandbankFirst } from "../fellsummer/brandywine/progress.ts";
+import { fangsNeverActive } from "../fellsummer/fangs/active.ts";
 import { exploring } from "../island/map.ts";
 import { redirectProgress } from "../quest/blizzard.ts";
 import { holdPlacement, holdsProgress } from "../long-dark/hold.ts";
@@ -48,6 +49,8 @@ export function activeLocations(state: ScenarioState): string[] {
 export function makeActiveIn(state: ScenarioState, id: string): ScenarioState {
   // Shared engine: Sandbank cannot become the active location (310103:A:1).
   if (flagged(state, id, "brandywineNeverActive")) return state;
+  // Shared engine: nothing but Girdley Island becomes active in the last stage of Fangs in the Dark (309073:B:1).
+  if (fangsNeverActive(state, id)) return state;
   const slot = freeSlot(state);
   if (slot) return moveCard(state, id, { zone: slot });
   const target: Slot = state.secondActiveLocation ? "secondActiveLocation" : "activeLocation";
