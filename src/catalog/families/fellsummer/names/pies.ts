@@ -2,4 +2,4 @@
 // src/rules/families/fellsummer/pies/ read them. A name starts with `pies` so that two scenarios never share one. No imports: the schema files read this one while they load.
 export const CONDITIONS = [] as const satisfies readonly string[];
 export const AMOUNTS = [] as const satisfies readonly string[];
-export const PICKS = [] as const satisfies readonly string[];
+export const PICKS = ["piesMostRestricted"] as const satisfies readonly string[];

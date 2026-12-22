@@ -11,7 +11,12 @@ export function hasSpectral(state: ScenarioState, enemyId: string, cards: Readon
   return printedOf(cards, enemy.code).keywords.spectral && !flagged(state, enemyId, "losesSpectral");
 }
 
-/** The stat a character attacking this enemy reads for its attack strength: its Willpower against a Spectral enemy, its Attack otherwise. */
-export function attackStatAgainst(state: ScenarioState, enemyId: string, cards: ReadonlyMap<string, PrintedCard>): "attack" | "willpower" {
+/** The stat a character attacking an enemy reads for its attack strength: `hitPoints` is the printed number, no damage taken off (rr.printed). */
+export type AttackStat = "attack" | "willpower" | "defense" | "hitPoints";
+
+/** The stat a character attacking this enemy reads for its attack strength: its Willpower against a Spectral enemy, the value an enemy's own text names (307058:A:1, 307059:A:1), its Attack otherwise. */
+export function attackStatAgainst(state: ScenarioState, enemyId: string, cards: ReadonlyMap<string, PrintedCard>): AttackStat {
+  if (flagged(state, enemyId, "attackedByDefense")) return "defense";
+  if (flagged(state, enemyId, "attackedByHitPoints")) return "hitPoints";
   return hasSpectral(state, enemyId, cards) || flagged(state, enemyId, "attackedByWillpower") ? "willpower" : "attack";
 }
