@@ -4,6 +4,7 @@ import { heldCopy, holdsCopy, resolutionResult } from "../rules/setup/resolution
 import { printedOf, type PrintedCard } from "../rules/core/printed.ts";
 import type { CampaignEnd } from "../catalog/campaign-record.ts";
 import type { ScenarioState } from "../rules/core/state.ts";
+import { humanSeats } from "../rules/families/fellsummer/fangs/seat.ts";
 import { reanimatedHeroes } from "../rules/families/angmar/reanimate/standing.ts";
 
 import type { AllyLine } from "../catalog/ally-lines.ts";
@@ -115,7 +116,7 @@ export function emptyLog(seatCount: number): CampaignLog {
 
 // The Ring-bearer may have moved to another seat with the first player token (mec109.multiplayer-the-one-ring).
 function ringBearerOf(state: ScenarioState, cards: ReadonlyMap<string, PrintedCard>): string | null {
-  for (const seat of state.seats.slice(0, state.seatCount)) {
+  for (const seat of state.seats.slice(0, humanSeats(state))) {
     for (const id of seat.heroes) {
       const code = state.cards[id]?.code;
       if (code && printedOf(cards, code).traits.includes("Ring-bearer")) return code;
@@ -127,8 +128,8 @@ function ringBearerOf(state: ScenarioState, cards: ReadonlyMap<string, PrintedCa
 // The heroes in play at the end, listed under the seat that owns them (rr.ownership-and-control): a Ring-bearer another
 // seat controls now is still its owner's hero on the log.
 function heroesByOwner(state: ScenarioState): string[][] {
-  const out = Array.from({ length: state.seatCount }, () => [] as string[]);
-  for (const seat of state.seats.slice(0, state.seatCount)) {
+  const out = Array.from({ length: humanSeats(state) }, () => [] as string[]);
+  for (const seat of state.seats.slice(0, humanSeats(state))) {
     for (const id of seat.heroes) {
       const card = state.cards[id];
       const owner = card?.owner ?? card?.controller;
@@ -153,7 +154,7 @@ export function applyResolution(log: CampaignLog, scenarioId: string, state: Sce
   // Resolution names.
   const fellBy = new Set<string>(result.fallen);
   // The Black Gate Opens' Resolution leaves a hero in its controller's discard pile off the list (146074:B:1).
-  for (const seat of result.discardedNotFallen ? [] : state.seats.slice(0, state.seatCount)) {
+  for (const seat of result.discardedNotFallen ? [] : state.seats.slice(0, humanSeats(state))) {
     for (const id of seat.discard) {
       const code = state.cards[id]?.code;
       if (code && printedOf(cards, code).type === "hero") fellBy.add(code);

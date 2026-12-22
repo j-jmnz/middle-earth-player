@@ -12,6 +12,7 @@ import { inPlay } from "../core/zones.ts";
 import { printedOf } from "../core/printed.ts";
 import { flaggedByClass, readiedThisPhase, readyPatch } from "../core/holder-classes.ts";
 import { regenerateEnemies } from "../families/encounter/regenerate.ts";
+import { withFirstPlayer } from "../families/fellsummer/fangs/seat.ts";
 
 export function doRefresh(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   // A Response to "After a character readies during the refresh phase" (02102:A:1) hears each card that readies here.
@@ -43,9 +44,9 @@ function passToken(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]
   if (flagged(state, "table", "firstPlayerLocked") && !state.seats[state.firstPlayer]?.eliminated) return state;
   for (let step = 1; step <= state.seatCount; step += 1) {
     const index = (state.firstPlayer + step) % state.seatCount;
-    if (state.seats[index]?.eliminated) continue;
+    if (state.seats[index]?.eliminated || index === state.ally) continue;
     if (index === state.firstPlayer) return state;
-    return fireForced({ ...state, firstPlayer: index }, { trigger: "firstPlayerTokenPassed", seat: index }, ctx, steps);
+    return fireForced(withFirstPlayer(state, index), { trigger: "firstPlayerTokenPassed", seat: index }, ctx, steps);
   }
   return state;
 }

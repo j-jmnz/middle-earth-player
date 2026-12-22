@@ -332,6 +332,15 @@ export function familyUndefendedTargets(state: ScenarioState, candidates: () => 
   return NONE;
 }
 
+/** The state a family leaves when it replaces the combat damage an enemy attack is about to deal, or null when none does (the first family's answer). */
+export function familyCombatInstead(state: ScenarioState, enemyId: string, assigned: string, raw: number, ctx: ReduceContext, steps: EngineStep[], families: readonly RulesFamily[] = active()): ScenarioState | null {
+  for (const family of hooked(families).combat) {
+    const next = family.combat?.instead?.(state, enemyId, assigned, raw, ctx, steps);
+    if (next) return next;
+  }
+  return null;
+}
+
 /** The state a family leaves when it places the progress or the threat of a resolved quest itself (the Defense keyword), or null when none does and the core resolves it (the first family's answer). */
 export function familyQuestResult(state: ScenarioState, totals: QuestTotals, cards: ReadonlyMap<string, PrintedCard>, steps: EngineStep[], canAdvance: (state: ScenarioState) => boolean, families: readonly RulesFamily[] = active()): ScenarioState | null {
   for (const family of hooked(families).questResult) {
