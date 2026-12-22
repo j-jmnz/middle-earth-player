@@ -318,7 +318,8 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
               actions(entry, item.archived),
               item.run?.heroes ?? item.game.loadout?.seats.map((seat) => seat.heroes) ?? null,
               item.run,
-              rail ? gameColumns(item.game, managing ? null : item.run, open?.word ?? null, item.archived, nameOf, w) : null,
+              // The columns are a run's: a game with none, and a card being managed, keep the plain head.
+              rail && !managing && item.run ? gameColumns(item.game, item.run, open?.word ?? null, item.archived, nameOf, w) : null,
             )}
             </Marked>
           </View>

@@ -32,8 +32,11 @@ export function PrebuiltGrid({ rows, width, deckRow }: { rows: readonly Prebuilt
   return (
     <ScrollView testID="deck-import-grid" style={{ width }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" stickyHeaderIndices={groups.map((_, at) => 2 * at)}>
       {groups.flatMap((group) => [
-        <View key={`head-${group.title}`} accessibilityRole="header" className="bg-night pb-1 pt-4">
-          <Section title={group.title} />
+        // The heading stays over the rows as they scroll under it, so it has a band of the ground's colour.
+        <View key={`head-${group.title}`} accessibilityRole="header" className="pb-1 pt-3">
+          <View className="rounded-item bg-night px-3">
+            <Section title={group.title} />
+          </View>
         </View>,
         <View key={group.title} className="flex-row flex-wrap" style={{ columnGap: GAP * s }}>
           {group.decks.map((deck) => (

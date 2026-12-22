@@ -136,15 +136,15 @@ export function runCells(run: RunRecord, nameOf: NameOf, w: Words = wordsNow()):
  * A game's card on a wide screen: its run's date, its seats and difficulty, and its score stand in the columns beside the scenario and
  * its status; `lines` are the rest of `gameWords`' lines.
  */
-export function gameColumns(game: ListedStandalone, run: RunRecord | null, opens: string | null, archived: boolean, nameOf: NameOf, w: Words = wordsNow()): { date: string; mode: string; score: string; lines: CardLine[] } {
+export function gameColumns(game: ListedStandalone, run: RunRecord, opens: string | null, archived: boolean, nameOf: NameOf, w: Words = wordsNow()): { date: string; mode: string; score: string; lines: CardLine[] } {
   const seats = game.loadout?.seats.map((seat) => seat.heroes) ?? [];
   const box = boxOf(game.scenarioId);
-  const cells = run ? runCells(run, nameOf, w) : null;
+  const cells = runCells(run, nameOf, w);
   const mode = [seatLabel(game.seatCount, w), ...(game.loadout ? difficultyParts(game.loadout.difficulty, game.loadout.startingResources, w) : [])].filter((part) => part != null).join(" · ");
   return {
-    date: cells?.date ?? "",
+    date: cells.date,
     mode,
-    score: cells?.score ?? "",
-    lines: [...line(box ? boxName(box.id) : null, "muted"), ...line(heroesWords(seats, nameOf), "muted"), ...(run ? causeLines(run, w) : []), ...line(cells?.detail ?? null, "muted"), ...line(opens, nextTone(archived))],
+    score: cells.score,
+    lines: [...line(box ? boxName(box.id) : null, "muted"), ...line(heroesWords(seats, nameOf), "muted"), ...causeLines(run, w), ...line(cells.detail, "muted"), ...line(opens, nextTone(archived))],
   };
 }

@@ -110,8 +110,4 @@ describe("a wide card's columns", () => {
     expect(columns.score).toBe("Score 44");
     expect(columns.lines.map((line) => line.text)).toEqual(["The Fellowship of the Ring Saga Expansion", "N1, N2", "4 rounds · threat 30 · 0 victory points", "See the outcome"]);
   });
-
-  it("leaves the date and the score empty with no run", () => {
-    expect(gameColumns(game(), null, "Resume", false, name)).toMatchObject({ date: "", score: "" });
-  });
 });
