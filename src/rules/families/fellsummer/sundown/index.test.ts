@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Instruction } from "../../../../catalog/boundary.ts";
-import { codesIn, idOf, zoneOf } from "../../../../../test/harness/scene-kit.ts";
+import { codesIn, idOf, statOf, zoneOf } from "../../../../../test/harness/scene-kit.ts";
 import { tableFromLayout, type Layout } from "../../../../../test/harness/layout.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import type { ScenarioState } from "../../../core/state.ts";
@@ -70,6 +70,14 @@ describe("the Wolf deck (alep.wolf-deck)", () => {
     const revealed = settle(startReveal({ ...flagged, window: null }, 0, made.ctx, steps), made.ctx, steps);
     expect(zoneOf(revealed, "307035")).toBe("staging");
     expect(zoneOf(revealed, "307034")).toBe("encounterDeck");
+  });
+
+  it("replaces reveals until the end of the phase only (307075:A:1)", () => {
+    const made = withDeck({ staging: ["307075"], deck: ["307034"] });
+    const steps: EngineStep[] = [];
+    const state = settle(startReveal({ ...made.state, window: null }, 0, made.ctx, steps, idOf(made.state, "307075")), made.ctx, steps);
+    expect(state.modifiers.filter((one) => one.stat === "sundownWolfReveals").map((one) => one.until)).toEqual(["endOfPhase"]);
+    expect(zoneOf(state, "307034")).toBe("encounterDeck");
   });
 
   it("makes the players discard a character when the deck and its discard pile are empty", () => {
@@ -169,6 +177,14 @@ describe("Packleader and the stages (307063, 307101, 307102)", () => {
   it("hunts at the end of a quest phase with little progress, but not in the phase he arrived", () => {
     expect(packed(false).after.pendingAttack?.enemyId).toBeDefined();
     expect(packed(true).after.pendingAttack).toBeFalsy();
+  });
+
+  it("gives every other Wolf enemy +1 attack, staged or engaged (307063:A:2)", () => {
+    const made = table({ staging: ["307063", "307035"], engaged: ["307036"] });
+    const state = syncConstants(made.state, made.ctx);
+    expect(statOf(state, made.ctx.cards, "307035", "attack")).toBe(3);
+    expect(statOf(state, made.ctx.cards, "307036", "attack")).toBe(4);
+    expect(statOf(state, made.ctx.cards, "307063", "attack")).toBe(6);
   });
 
   it("raises 3 threat and removes a Chicken lost on stage 3", () => {

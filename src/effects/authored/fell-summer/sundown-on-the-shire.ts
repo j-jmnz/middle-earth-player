@@ -166,7 +166,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     lines: ["307063:A:2"],
     timing: "constant",
     // The table also notes the quest phase's progress, which A:3 counts.
-    instructions: [{ verb: "ModifyStat", stat: "noteQuestProgress", amount: 1, until: "whileSourceInPlay", target: "table" }, ...(["threat", "attack", "defense"] as const).map((stat): Instruction => ({ verb: "ModifyStat", stat, amount: 1, until: "whileSourceInPlay", holders: { type: "enemy", control: "any", trait: "Wolf", other: true } }))],
+    instructions: [{ verb: "ModifyStat", stat: "noteQuestProgress", amount: 1, until: "whileSourceInPlay", target: "table" }, ...(["threat", "attack", "defense"] as const).map((stat): Instruction => ({ verb: "ModifyStat", stat, amount: 1, until: "whileSourceInPlay", holders: { type: "enemy", control: "any", trait: "Wolf", other: true, staging: true } }))],
   },
   {
     id: "307063:forced:1",

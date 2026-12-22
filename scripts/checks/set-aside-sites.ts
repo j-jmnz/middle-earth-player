@@ -19,6 +19,7 @@ export const ASIDE_SITES: Readonly<Record<string, AsideSite>> = {
   "setup/search.ts": { functions: ["searchSetup"], group: "public", why: "A card whose Setup effect runs waits set aside while it resolves; the Setup names it." },
   "setup/verbs.ts": { functions: ["runSetupVerb"], group: "public", why: "SetAside: the cards the scenario's Setup names. The engine's facedown default says nothing; a card the Setup hides is declared by the verb that hides it (HideSuspectAndHideout, ShuffleRandomSetAside)." },
   "interpret/verbs.ts": { functions: ["discardRandom", "runExtraVerb", "shuffleEncounterDeck"], group: "public", why: "AddSetAsideToStaging (with random, the seed picks the card) and the shuffles take set-aside cards out; none is put there." },
+  "families/fellsummer/sundown/chickens.ts": { functions: ["putAside", "takeChicken"], group: "public", why: "The Chickens left over are named by the Setup, and a traded Chicken goes back faceup." },
   "families/angmar/set-aside.ts": { functions: ["takeOrSpawnSetAside"], group: "public", why: "A named copy from the supply, faceup." },
   "families/angmar/burdens.ts": { functions: ["attachRandomBurden"], group: "public", why: "AttachRandomBurden attaches one of the named burdens faceup; the players see which, so the rest are known." },
   "families/angmar/ettenmoors.ts": { functions: ["stageRandomGuardedPair"], group: "public", why: "StageRandomGuardedPair reveals its pair; the safe locations and side quests left were named by the Setup." },
