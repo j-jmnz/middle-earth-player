@@ -13,6 +13,7 @@ const MY_HERO: PickSpec = { type: "hero", control: "you" };
 const MY_ALLY: PickSpec = { type: "ally", control: "you" };
 const MY_EVENT: PickSpec = { type: "card", control: "you", from: "hand", cardType: "event" };
 const MY_ATTACHMENT: PickSpec = { type: "attachment", control: "you" };
+const DEFENDER_PLAYER_ATTACHMENT: PickSpec = { type: "attachment", control: "any", controlled: true, attachedTo: "defender" };
 const CONDITION_ATTACHMENT: PickSpec = { type: "attachment", control: "any", trait: "Condition" };
 const WOUNDED_HERO: PickSpec = { type: "hero", control: "any", damaged: true };
 const ANY_LOCATION: PickSpec = { type: "location", control: "any" };
@@ -126,7 +127,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
 
   // 307090 Willow Scion.
   atRoundEnd("307090", 1, chosen({ ...MY_ATTACHMENT, who: "firstPlayer" }, (when) => ({ verb: "Discard", target: { kind: "picked" }, when }))),
-  againstThis("307090", 2, chosen({ type: "attachment", control: "any", attachedTo: "defender" }, (when) => ({ verb: "Discard", target: { kind: "picked" }, when }))),
+  againstThis("307090", 2, chosen(DEFENDER_PLAYER_ATTACHMENT, (when) => ({ verb: "Discard", target: { kind: "picked" }, when }))),
 
   // 307091 Old Tom Bombadil (Surge is its keyword).
   {

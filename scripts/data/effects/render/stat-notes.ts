@@ -13,6 +13,8 @@ export const FLAG_NOTES: Readonly<Record<string, string>> = {
   readyDiscards: " (each time the hero would ready its controller discards this many cards from the top of his deck, or it does not ready: the refresh phase asks him: yes discards and readies it, and a card effect that would ready it does nothing, he is never made to discard unasked; with too few cards it stays exhausted)",
   excessDiscards: " (each point of its combat damage beyond the remaining hit points of the character it damages makes the defending player discard 1 card from the top of his deck once the attack ends)",
   // Quest, locations and progress.
+  cannotBecomeActive: " (it cannot become the active location: it cannot be traveled to and no effect makes it active)",
+  engagedFromActive: " (what says it is considered engaged holds while it is the active location too: it stays active, and attacks from there)",
   progressRemovalToSelf: " (each instruction that removes progress from a quest stage places 1 progress on this card instead, whatever the amount)",
   damageIncreaseOffer: " (held by an enemy with a Response that increases its damage: the damage placed on it is offered to that Response, even when Toughness left none)",
   artifactsBound: " (no Artifact attachment can be attached to this card or unattached from it, by moving it, returning it to a hand or discarding it, except by this card's own effect; Restricted does not count or discard it)",
