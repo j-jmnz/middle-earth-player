@@ -72,7 +72,7 @@ describe("the Bree-landers and Wolfsbane Jack", () => {
     expect(offeredIds(empty)).not.toContain("309052:response:1");
   });
 
-  it("309052:A:2 readies Jack for 1 resource of his own pool, once each phase", () => {
+  it("309052:A:2 readies Jack for 1 resource of his own pool, and no second time in the phase", () => {
     holds("309052:A:2", [false, 1, false], (effects) => {
       let game = turn(give(bree({}, { effects, phase: "Planning" }), JACK, { exhausted: true, resources: 2 }));
       const offer = () => legal(game).find((intent) => intent.type === "Trigger" && intent.effectId === "309052:action:1");
