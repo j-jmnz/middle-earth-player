@@ -38,4 +38,17 @@ describe("the card under a resting pointer", () => {
     peek.dismiss();
     expect(peekedCard()).toBeNull();
   });
+
+  it("drops a card that left the list, shown or still resting, and keeps one still in it", () => {
+    peek.enter("01001");
+    vi.advanceTimersByTime(REST_MS);
+    peek.listed([{ code: "01001" }, { code: "01002" }]);
+    expect(peekedCard()).toBe("01001");
+    peek.listed([{ code: "01002" }]);
+    expect(peekedCard()).toBeNull();
+    peek.enter("01003");
+    peek.listed([{ code: "01002" }]);
+    vi.advanceTimersByTime(REST_MS);
+    expect(peekedCard()).toBeNull();
+  });
 });

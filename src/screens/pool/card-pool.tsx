@@ -228,6 +228,11 @@ export function CardPoolBody({
   // way back it can find.
   const screenReader = useScreenReader();
   const fold = useFilterFold(!adding && !screenReader, visible);
+  // A card that leaves the list under a resting pointer leaves the detail pane (peek.ts), and so does the whole grid.
+  useEffect(() => {
+    pointer?.listed(visible);
+  }, [pointer, visible]);
+  useEffect(() => () => pointer?.dismiss(), [pointer]);
   const allyNotes = motkOn ? motkNotes : null;
   const unownedShown = useMemo(() => (applied.owned || !collectionSet ? 0 : visible.filter((card) => unowned.has(card.code)).length), [applied.owned, collectionSet, visible, unowned]);
   const types = useMemo(() => (!adding && motkRows.length > 0 ? [...typeChoices(rows), MOTK_CHOICE] : typeChoices(rows)), [adding, motkRows, rows]);

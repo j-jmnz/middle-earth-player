@@ -7,6 +7,8 @@ export type Peek = {
   leave: () => void;
   stay: () => void;
   dismiss: () => void;
+  /** The grid's list changed: a card no longer in it gives no hover-out, so it leaves the pane here. */
+  listed: (cards: readonly { code: string }[]) => void;
 };
 
 export const peek: Peek | null = null;

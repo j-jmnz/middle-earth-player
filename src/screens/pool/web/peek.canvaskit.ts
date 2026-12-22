@@ -13,6 +13,8 @@ export const REST_MS = 200;
 export const GRACE_MS = 400;
 
 let shown: string | null = null;
+// The card the pointer is resting on, not yet shown.
+let resting: string | null = null;
 let rest: ReturnType<typeof setTimeout> | undefined;
 let grace: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
@@ -24,6 +26,7 @@ function show(code: string | null): void {
 }
 
 function hold(): void {
+  resting = null;
   clearTimeout(rest);
   clearTimeout(grace);
 }
@@ -31,7 +34,11 @@ function hold(): void {
 export const peek: Peek = {
   enter(code) {
     hold();
-    rest = setTimeout(() => show(code), REST_MS);
+    resting = code;
+    rest = setTimeout(() => {
+      resting = null;
+      show(code);
+    }, REST_MS);
   },
   leave() {
     hold();
@@ -41,6 +48,10 @@ export const peek: Peek = {
   dismiss() {
     hold();
     show(null);
+  },
+  listed(cards) {
+    const code = resting ?? shown;
+    if (code !== null && !cards.some((card) => card.code === code)) peek.dismiss();
   },
 };
 
