@@ -1,4 +1,9 @@
 // Rules: alep.river-deck, rr.forced, rr.response, rr.shadow-effects, rr.lasting-effects (data/rules/entries.json).
+import { expect } from "vitest";
+
+import { lineSpec } from "../../../../test/harness/line-spec.ts";
+import { drive, idOf, opened, resolveRecords, send, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
+import { addModifier } from "../../../rules/core/modified-stat.ts";
 import { announce, attack, answer, cardSpecs, count, damageOn, endPhase, endRound, exhausted, flag, handCount, progressOn, quest, resolve, resourcesOn, respond, stagingThreat, threat, won, zone, type Row } from "../../../../test/harness/card-spec.ts";
 
 // Card specs for The Brandywine Pursuit (fell-summer part 6): one row for each record whose behaviour needs a game moment. The multi-step lines are in rules.test.ts beside this file.
@@ -56,3 +61,42 @@ const ROWS: readonly Row[] = [
 ];
 
 cardSpecs("the-brandywine-pursuit", ROWS);
+
+const PURSUIT = "the-brandywine-pursuit";
+
+// Siege: the quest is made with Defense, which the hero has 5 more of than Willpower. The progress goes on Unmapped Falls, the active location.
+lineSpec("310095:A:1", "the heroes quest with Defense while Unmapped Falls is active", (effects) => {
+  const made = tableFromLayout(PURSUIT, { stage: "310108", phase: "Quest", active: "310095", play: [raft(9)], deck: ["f0", "f0"] }, { effects });
+  const state = opened(made).state;
+  const hero = idOf(state, "dh1");
+  const stout = addModifier(state, hero, hero, "defense", 1, "endOfRound");
+  const committed = send(opened(made, stout), { type: "Commit", cardIds: [hero] }, made.ctx);
+  const quested = drive(made, committed, (current) => current.phase !== "Quest");
+  const resolved = quested.steps.find((step) => step.kind === "quest");
+  expect(resolved?.kind === "quest" ? resolved.willpower : 0).toBe(3);
+});
+
+// The shadow card on an engaged enemy, as a player card's effect that discards shadow cards (08143) finds it at Sarn Ford.
+lineSpec("310087:A:1", "a player card's effect cannot discard a shadow card", (effects) => {
+  const made = tableFromLayout(PURSUIT, { stage: "310110", phase: "Encounter", active: "310087", engaged: ["310099"], deck: ["f0", "f0"] }, { effects, extra: ["08143"] });
+  const attacked = drive(made, opened(made), (state) => state.window?.kind === "defense").state;
+  const enemy = idOf(attacked, "310099");
+  const shadow = attacked.cards[enemy]?.shadowId;
+  expect(shadow).toBeTruthy();
+  const done = resolveRecords(attacked, made.ctx, "08143", "action").state;
+  expect(done.cards[enemy]?.shadowId).toBe(shadow);
+});
+
+// Agile Assailant has 2 Defense and 3 hit points: two heroes of 2 Attack do it no damage, a third attacker does.
+lineSpec("310097:A:1", "takes combat damage only from 3 or more attackers", (effects) => {
+  const struck = (attackers: readonly string[]): number => {
+    const made = tableFromLayout(PURSUIT, { stage: "310110", phase: "PlayerAttacks", engaged: ["310097"], play: ["ally"] }, { effects });
+    const state = opened(made).state;
+    const enemy = idOf(state, "310097");
+    const ended = send(opened(made, state), { type: "DeclareAttackers", enemyId: enemy, attackerIds: attackers.map((code) => idOf(state, code)) }, made.ctx);
+    const done = drive(made, ended, (current) => current.pendingStrike == null);
+    return done.steps.reduce((sum, step) => (step.kind === "damage" && step.targetId === enemy ? sum + step.amount : sum), 0);
+  };
+  expect(struck(["dh1", "dh2"])).toBe(0);
+  expect(struck(["dh1", "dh2", "ally"])).toBeGreaterThan(0);
+});

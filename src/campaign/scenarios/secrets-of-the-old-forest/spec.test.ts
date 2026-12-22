@@ -1,4 +1,8 @@
 // Rules: rr.forced, rr.reveal, rr.shadow-effects, rr.engaged, rr.damage, rr.explored, rr.travel, rr.the-word-choose, rr.attachment-cards, rr.quest-advancement.
+import { expect } from "vitest";
+
+import { lineSpec } from "../../../../test/harness/line-spec.ts";
+import { fightEnemy, idOf, resolveRecords, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
 import { answer, attachedTo, attack, cardSpecs, count, damageOn, endPhase, endRound, exhausted, flag, offers, resolve, reveal, resourcesOn, stat, threat, committed, won, zone, type Row } from "../../../../test/harness/card-spec.ts";
 
 // Card specs for Secrets of the Old Forest (fell-summer part 3): one row for each record whose behaviour needs a game moment (a line id, the table by zone, one action, what must hold afterwards).
@@ -64,3 +68,24 @@ const ROWS: readonly Row[] = [
 ];
 
 cardSpecs("secrets-of-the-old-forest", ROWS);
+
+// Veteran Eagle (302041) has the Creature trait: the heal is followed by a ready, which the ally without the trait does not get.
+lineSpec("307082:A:3", "a healed Creature readies, another character does not", (effects) => {
+  const healed = (code: string): { damage: number; exhausted: boolean } => {
+    const made = tableFromLayout("secrets-of-the-old-forest", { play: [MAGGOT!, { code, damage: 1 }], exhaustedCards: [code] }, { effects, extra: ["302041"] });
+    const done = resolveRecords(made.state, made.ctx, MAGGOT!, "action", idOf(made.state, MAGGOT!), () => idOf(made.state, code)).state;
+    const card = done.cards[idOf(done, code)]!;
+    return { damage: card.damage, exhausted: card.exhausted };
+  };
+  expect(healed("302041")).toEqual({ damage: 0, exhausted: false });
+  expect(healed("ally")).toEqual({ damage: 0, exhausted: true });
+});
+
+lineSpec("307086:A:3", "or the attacking enemy attacks again", (effects) => {
+  const made = (layout: NonNullable<Row["layout"]>) => {
+    const table = tableFromLayout("secrets-of-the-old-forest", layout, { effects });
+    return { ...table, hero: idOf(table.state, "dh1"), hero2: idOf(table.state, "dh2") };
+  };
+  const { run } = fightEnemy(made, PINES!, "f3", {}, { pick: () => "again" });
+  expect(run.steps.filter((step) => step.kind === "attack")).toHaveLength(2);
+});
