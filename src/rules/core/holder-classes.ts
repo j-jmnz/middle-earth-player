@@ -59,6 +59,9 @@ export function isClassHolder(id: string): id is ClassHolder {
 /** Whether the card has a Trait now, the ones it gained included (hasTrait, interpret/conditions.ts): the caller that has the printed cards builds it. Without one a class named by a Trait reads the printed Traits. */
 export type TraitCheck = (trait: string) => boolean;
 
+// A location by the classes named for locations: the type, or the second type of an enemy that is also a location (307081:A:1), engaged ones included.
+const isPlace = (instance: CardInstance, printed: PrintedCard): boolean => cardTypeOf(instance, printed) === "location" || printed.alsoLocation === true;
+
 // Whether a modifier is held by this card: by its id, or by a class it belongs to. `has`: the Traits the card has now, for a class named by a Trait.
 export function heldBy(modifier: { instanceId: string }, instance: CardInstance, printed: PrintedCard, has?: TraitCheck): boolean {
   if (modifier.instanceId === instance.id) return true;
@@ -67,11 +70,11 @@ export function heldBy(modifier: { instanceId: string }, instance: CardInstance,
   const traited = (trait: string): boolean => (has ?? ((name: string) => traitWords(name).some((word) => printed.traits.includes(word))))(trait);
   if (modifier.instanceId === ALLIES_CLASS) return cardTypeOf(instance, printed) === "ally";
   if (modifier.instanceId === HEROES_CLASS) return instance.zone === "heroes";
-  if (modifier.instanceId === STAGING_CLASS) return instance.zone === "staging" && (cardTypeOf(instance, printed) === "enemy" || cardTypeOf(instance, printed) === "location");
-  if (modifier.instanceId === STAGING_LOCATIONS_CLASS) return instance.zone === "staging" && cardTypeOf(instance, printed) === "location";
-  if (modifier.instanceId === DAMAGED_STAGING_LOCATIONS_CLASS) return instance.zone === "staging" && instance.damage > 0 && cardTypeOf(instance, printed) === "location";
-  if (isTraitedStaging(modifier.instanceId)) return instance.zone === "staging" && (cardTypeOf(instance, printed) === "enemy" || cardTypeOf(instance, printed) === "location") && traited(modifier.instanceId.slice(TRAITED_STAGING.length));
-  if (isTraitedLocations(modifier.instanceId)) return (instance.zone === "staging" || instance.zone === "activeLocation") && cardTypeOf(instance, printed) === "location" && (modifier.instanceId === TRAITED_LOCATIONS || traited(modifier.instanceId.slice(TRAITED_LOCATIONS.length)));
+  if (modifier.instanceId === STAGING_CLASS) return instance.zone === "staging" && (cardTypeOf(instance, printed) === "enemy" || isPlace(instance, printed));
+  if (modifier.instanceId === STAGING_LOCATIONS_CLASS) return instance.zone === "staging" && isPlace(instance, printed);
+  if (modifier.instanceId === DAMAGED_STAGING_LOCATIONS_CLASS) return instance.zone === "staging" && instance.damage > 0 && isPlace(instance, printed);
+  if (isTraitedStaging(modifier.instanceId)) return instance.zone === "staging" && (cardTypeOf(instance, printed) === "enemy" || isPlace(instance, printed)) && traited(modifier.instanceId.slice(TRAITED_STAGING.length));
+  if (isTraitedLocations(modifier.instanceId)) return (instance.zone === "staging" || instance.zone === "activeLocation" || (printed.alsoLocation === true && instance.zone === "engaged")) && isPlace(instance, printed) && (modifier.instanceId === TRAITED_LOCATIONS || traited(modifier.instanceId.slice(TRAITED_LOCATIONS.length)));
   if (modifier.instanceId === ENEMIES_CLASS) return cardTypeOf(instance, printed) === "enemy";
   if (isTraitedEnemies(modifier.instanceId)) return cardTypeOf(instance, printed) === "enemy" && traited(modifier.instanceId.slice(TRAITED_ENEMIES.length));
   if (modifier.instanceId.startsWith(OWN_CHARACTERS)) return instance.controller === Number(modifier.instanceId.slice(OWN_CHARACTERS.length)) && (instance.zone === "heroes" || isCharacterType(printed));

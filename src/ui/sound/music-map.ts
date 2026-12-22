@@ -142,6 +142,7 @@ const SCENARIO_MUSIC: Readonly<Record<string, Pair>> = {
   "the-battle-of-lake-town": DRAGONS,
   "the-stone-of-erech": { calm: "greycompany", combat: "deadpaths" },
   "the-old-forest": { calm: "fangorn", combat: "ents" },
+  "secrets-of-the-old-forest": { calm: "fangorn", combat: "ents" },
   "fog-on-the-barrow-downs": { calm: "morgul", combat: UNDEAD },
   "the-ruins-of-belegost": DRAGONS,
   "murder-at-the-prancing-pony": { calm: "bree", combat: "weathertop" },
@@ -155,6 +156,7 @@ const SCENARIO_MUSIC: Readonly<Record<string, Pair>> = {
   "alep-the-hobbit": { calm: "shire", combat: "chase" },
   // Galadriel's Mirror and the Ring's temptation: the elves' refuge for the calm loop, the fight at Amon Hen for combat.
   "the-mirror-of-galadriel": { calm: "rivendell", combat: "amonhen" },
+  "sundown-on-the-shire": { calm: "shire", combat: "chase" },
   "the-mines-of-moria": UNDERGROUND,
   "escape-from-khazad-dum": UNDERGROUND,
   "the-hunt-for-the-dreadnaught": SEA,
@@ -200,6 +202,7 @@ const SCENARIO_MUSIC: Readonly<Record<string, Pair>> = {
   "under-the-ash-mountains": UNDERGROUND,
   "the-land-of-sorrow": { calm: "morgul", combat: "uruk" },
   "the-fortress-of-nurn": { calm: "morgul", combat: "siege" },
+  "strange-news-in-bree": { calm: "bree", combat: "weathertop" },
 };
 
 /** The loop a table plays: its scenario's combat loop during the Combat phase, its calm loop otherwise, and the menu's for a scenario with no pair. */

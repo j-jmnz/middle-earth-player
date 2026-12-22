@@ -23,12 +23,12 @@ import { patchTop } from "../../windows/windows.ts";
 import type { Focus } from "../index.ts";
 import { effectData } from "../encounter/moves.ts";
 import { activeLocations } from "./locations.ts";
-import { engagedWithBySeatRule, hasSeatRuleEngagement } from "../../core/engaged.ts";
+import { engagedWithBySeatRule, engagesInPlace, hasSeatRuleEngagement } from "../../core/engaged.ts";
 
 // An enemy in the staging area that is considered engaged with each player (the Watcher in the Water), with the first player only (the
 // Balrog, `engagedWithFirst`, 142044:A:2) or with each player whose threat is 1 or greater (Durin's Bane, `engagedWithThreatening`, 04150:A:2): it stays in the staging area and attacks from there.
 export function engagedWithAll(state: ScenarioState, id: string): boolean {
-  return state.cards[id]?.zone === "staging" && (flagged(state, id, "engagedWithAll") || hasSeatRuleEngagement(state, id));
+  return engagesInPlace(state, id) && (flagged(state, id, "engagedWithAll") || hasSeatRuleEngagement(state, id));
 }
 
 
@@ -70,7 +70,7 @@ export function countsEachAttack(state: ScenarioState, id: string): boolean {
 
 // Whether the enemy in the staging area is considered engaged with this seat: every seat for the Watcher, the first player for the Balrog, the seats with a relaying enemy engaged for the Thing.
 export function engagedWithSeat(state: ScenarioState, id: string, seat: number): boolean {
-  if (state.cards[id]?.zone !== "staging") return false;
+  if (!engagesInPlace(state, id)) return false;
   return flagged(state, id, "engagedWithAll") || engagedWithBySeatRule(state, id, seat) || (viaRelay(state, id) && relayedTo(state, seat));
 }
 
@@ -83,7 +83,8 @@ export function attackHere(state: ScenarioState, enemyId: string): boolean {
   const making = state.pendingAttack?.enemyId === enemyId && state.pendingAttack.fromStaging === true;
   // Gollum attacks Bilbo from the riddle area (families/riddles/gollum.ts).
   if (enemy.zone === "riddleArea") return making;
-  return enemy.zone === "staging" && (engagedWithAll(state, enemyId) || viaRelay(state, enemyId) || making);
+  // An active location attacks while considered engaged, or in an attack an effect gave it (307093:A:2).
+  return (enemy.zone === "staging" || enemy.zone === "activeLocation" || enemy.zone === "secondActiveLocation") && (engagedWithAll(state, enemyId) || viaRelay(state, enemyId) || making);
 }
 
 // The key under which an attack is counted as made this combat phase: one per player for an enemy engaged with all of them.
@@ -93,7 +94,7 @@ export function attackKey(state: ScenarioState, enemyId: string, seat: number): 
 
 // The enemies in the staging area that still attack this seat in this combat phase.
 export function stagingAttackers(state: ScenarioState, seat: number): string[] {
-  return state.staging.filter((id) => engagedWithSeat(state, id, seat) && state.resolvedAttacks.filter((key) => key === `${id}@${seat}`).length < attacksOwed(state, id, seat) && !attackBarred(state, id, seat));
+  return [...state.staging, ...activeLocations(state)].filter((id) => engagedWithSeat(state, id, seat) && state.resolvedAttacks.filter((key) => key === `${id}@${seat}`).length < attacksOwed(state, id, seat) && !attackBarred(state, id, seat));
 }
 
 // An enemy that is not engaged is dealt a shadow card of its own when it attacks; one dealt for an earlier attack is discarded first.
@@ -136,7 +137,8 @@ export function attackFromStaging(state: ScenarioState, instruction: Extract<Ins
 // in progress (PendingAttack): the main quest card takes the damage left undefended, and the excess past a defender. `engaged`: an enemy engaged with a player attacks too, as an engaged enemy does (its shadow card stays).
 export function attackNowFromStaging(state: ScenarioState, id: string, seat: number, ctx: ReduceContext, steps: EngineStep[], flags: { shadow: boolean; shadows?: number; toStage?: boolean; excessToStage?: boolean; toLakeTown?: boolean; excessToLakeTown?: boolean; engaged?: boolean; raiseIfDestroys?: number; removeTimeIfDestroys?: boolean; tally?: boolean }): ScenarioState {
   const enemy = id ? state.cards[id] : undefined;
-  const placed = enemy?.zone === "staging" || (flags.engaged === true && enemy?.zone === "engaged");
+  const inPlace = enemy?.zone === "staging" || enemy?.zone === "activeLocation";
+  const placed = inPlace || (flags.engaged === true && enemy?.zone === "engaged");
   if (!id || !placed || attackBarred(state, id, seat) || state.seats[seat]?.eliminated) return flags.tally ? voidTally(state) : state;
   const { shadow, shadows, engaged: _engaged, raiseIfDestroys, removeTimeIfDestroys, tally, ...marks } = flags;
   const data = effectData(state);
@@ -144,7 +146,7 @@ export function attackNowFromStaging(state: ScenarioState, id: string, seat: num
   // "Deal and resolve 2 shadow cards for this attack" (143048:A:1): the first as any attack from the staging area, the others additional ones.
   let dealt = shadow ? dealForAttack(counted, id, steps, ctx) : counted;
   for (let more = 1; shadow && more < (shadows ?? 1); more += 1) dealt = dealAdditionalShadow(dealt, id, steps, ctx);
-  const begun = beginEnemyAttack(dealt, seat, id, ctx, steps, { fromStaging: enemy?.zone === "staging", shadow });
+  const begun = beginEnemyAttack(dealt, seat, id, ctx, steps, { fromStaging: inPlace, shadow });
   // `raiseIfDestroys`: the effect the attack leaves for its end, with X the characters it destroyed (146039:A:2).
   const attack = begun.pendingAttack;
   if (!attack) return begun;

@@ -115,7 +115,7 @@ Scenario piles that place cards with no record (quest: 300091 Thieves and Course
 
 300041:A:1 (front): Orc Battalion cannot take combat damage while being attacked by fewer than 3 characters.
   300041:constant:1: Constant
-    - this card: stat needsAttackers 3, while this card is in play
+    - this card: stat needsAttackers (it cannot take combat damage while attacked by fewer than 3 characters), while this card is in play
 
 300041:A:2 (front): Forced: After a character is declared as an attacker against Orc Battalion, deal 1 damage to that character.
   300041:forced:1: Forced after a character is declared as an attacker (heard about character (any player controls))

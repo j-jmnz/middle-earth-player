@@ -12,6 +12,7 @@ import type { EngineStep } from "../../../core/intents.ts";
 import { settle } from "../../../engine/machine.ts";
 import { pushEffectFrame } from "../../../interpret/effect-frames.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
+import { queueEvent } from "../../../windows/queue.ts";
 import { engageWith } from "../../../quest/quest.ts";
 import { archeryTotal } from "../../../combat/archery.ts";
 import { pushDue } from "../../../windows/delayed.ts";
@@ -151,6 +152,16 @@ describe("the Distracting locations and We've Got Time! (307028 to 307031)", () 
     expect(shadowed.cards[card(shadowed, "sam")]?.exhausted).toBe(true);
   });
 
+  it("307028:A:2, 307029:A:2: is offered only while some player has a damaged hero, or an exhausted character", () => {
+    const offered = (state: ScenarioState, id: string) => settle(queueEvent(state, { trigger: "becameActive", seat: null, cardId: id, subject: id }), ctx, []).window?.kind;
+    const hill028 = active(table(), "307028");
+    expect(offered(hill028.state, hill028.id)).not.toBe("response");
+    expect(offered(updateCard(hill028.state, card(hill028.state, "sam"), { damage: 1 }), hill028.id)).toBe("response");
+    const tavern = active(table(), "307029");
+    expect(offered(tavern.state, tavern.id)).not.toBe("response");
+    expect(offered(updateCard(tavern.state, card(tavern.state, "sam"), { exhausted: true }), tavern.id)).toBe("response");
+  });
+
   it("307031:A:1, 307031:A:2: puts a token on each Distracting location and one more on the active one, else surges", () => {
     const one = active(table(), "307028");
     const two = staged(one.state, "307029");
@@ -191,6 +202,20 @@ describe("the Shire's Edge locations (307032 to 307034)", () => {
     const hurt = updateCard(state, card(state, "sam"), { damage: 2 });
     const after = play({ ...hurt, pendingAttack: { ...hurt.pendingAttack!, defense: { defenderId: card(hurt, "sam") } as never } }, one.id, "307032:shadow:1");
     expect(after.pendingAttack?.after?.map((one) => one.verb)).toEqual(["Heal"]);
+  });
+});
+
+describe("Watchful Wood's shadow as the shadow cards change (307033)", () => {
+  it("307033:A:2: gives +1 Attack for each shadow card dealt to the attacker, counted again as they change, until the attack ends", () => {
+    const foe = engaged(table(), "orc");
+    const one = withShadow(foe.state, foe.id, "307033");
+    const done = play(attacking(one.state, foe.id), one.id, "307033:shadow:1");
+    const base = printedOf(cards, "orc").attack ?? 0;
+    expect(stat(done, foe.id, "attack")).toBe(base + 1);
+    const more = withShadow(done, foe.id, "307034");
+    expect(stat(more.state, foe.id, "attack")).toBe(base + 2);
+    expect(stat(moveCard(more.state, more.id, { zone: "encounterDiscard" }), foe.id, "attack")).toBe(base + 1);
+    expect(done.modifiers.filter((one) => one.stat === "attackPerShadow").map((one) => [one.instanceId, one.until])).toEqual([[foe.id, "endOfAttack"]]);
   });
 });
 

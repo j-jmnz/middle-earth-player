@@ -1,5 +1,6 @@
 // What a stat flag means where its bare name would not say it, each read from where the engine handles it (the family's flag comment in src/catalog/families/ names the file). The amount follows the note in the text.
 export const FLAG_NOTES: Readonly<Record<string, string>> = {
+  attackedByWillpower: " (a character attacking it uses its current Willpower instead of its Attack, attack bonuses not added)",
   damageToSourceHost: " (damage that would be placed on it is placed on the card the record's card is attached to instead, while that card is in play)",
   engagedWithFirst: " (the card is considered engaged with the first player where it is, in the staging area or as an active location, read live as the token passes)",
   engagedWithAll: " (the card is considered engaged with each player where it is, in the staging area or as an active location)",
@@ -17,6 +18,8 @@ export const FLAG_NOTES: Readonly<Record<string, string>> = {
   readyDiscards: " (each time the hero would ready its controller discards this many cards from the top of his deck, or it does not ready: the refresh phase asks him: yes discards and readies it, and a card effect that would ready it does nothing, he is never made to discard unasked; with too few cards it stays exhausted)",
   excessDiscards: " (each point of its combat damage beyond the remaining hit points of the character it damages makes the defending player discard 1 card from the top of his deck once the attack ends)",
   // Quest, locations and progress.
+  cannotBecomeActive: " (it cannot become the active location: it cannot be traveled to and no effect makes it active)",
+  engagedFromActive: " (what says it is considered engaged holds while it is the active location too: it stays active, and attacks from there)",
   progressRemovalToSelf: " (each instruction that removes progress from a quest stage places 1 progress on this card instead, whatever the amount)",
   damageIncreaseOffer: " (held by an enemy with a Response that increases its damage: the damage placed on it is offered to that Response, even when Toughness left none)",
   artifactsBound: " (no Artifact attachment can be attached to this card or unattached from it, by moving it, returning it to a hand or discarding it, except by this card's own effect; Restricted does not count or discard it)",
@@ -107,7 +110,7 @@ export const FLAG_NOTES: Readonly<Record<string, string>> = {
   excessDamagesShip: " (for each point of damage its attack deals beyond the hit points the character had left, the defending player deals 1 damage to a Ship objective he controls)",
   undefendedToHolder: " (the damage of undefended attacks against its controller is dealt to this card only)",
   undefendedToMinasTirith: " (the damage of its undefended attacks is placed on Minas Tirith through the City Wall while it is in play, and on no hero)",
-  damageFirst: " (damage that would be placed on it is placed on the source card first, up to the source's quest points, or an enemy source's hit points, less its damage, and the rest on it)",
+  damageFirst: " (damage that would be placed on it is placed on the source card first, up to the source's quest points, or an enemy source's hit points, less its damage, and the rest on it; a card with the source's own code is not redirected, so a copy takes no damage aimed at a copy; with several sources in play the most damaged takes it, then the oldest)",
   undefendedToMumak: " (the damage of undefended attacks against its controller, and only theirs, must all be assigned to this card, even past its hit points; a defended attack is not redirected)",
   orcsInStagingThreat: " (while it lasts the total Threat of the cards in the Orcs' area, read live, is added to the total Threat in the staging area; at the Orcs' stage those cards stand in the staging area and count there already)",
   cannotLeaveOrcsArea: " (the card is never engaged or moved out of the Orcs' area: it stays in the area zone, or in the staging area at the Orcs' stage)",
@@ -168,4 +171,9 @@ export const FLAG_NOTES: Readonly<Record<string, string>> = {
   treacheryRevealIgnored: " (the When Revealed effects of treachery cards are ignored; the treachery is still revealed and keeps its keywords)",
   pillage: " (it gains this much Pillage, added to its printed Pillage X: once its attack has resolved the attacked player discards the top X cards of his deck, one at a time)",
   shipFightable: " (Ship objectives may attack and defend against it though it is no ship)",
+  sundownWolfReveals: " (when a card would be revealed from the encounter deck, the top card of the Wolf deck is revealed instead)",
+  sundownDamageToChicken: " (the damage its attack deals to a character of the defending player is placed on a Chicken objective that player controls instead, on the attached hero for Duchess, if that player controls one)",
+  sundownChicken: " (the Chicken objective that takes the damage of such an attack on its controller)",
+  sundownChickenDefenders: " (only Chicken characters can be declared as defenders against it)",
+  sundownPackArrived: " (it arrived in this phase and makes no attack at its end, alep.errata.307101)",
 };

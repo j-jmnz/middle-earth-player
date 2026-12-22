@@ -9,6 +9,7 @@ import type { ReduceContext } from "../../rules/interpret/interpret.ts";
 import { effectsOf } from "../../rules/windows/listen.ts";
 
 import { asksPick, type AskedWords } from "./asks.ts";
+import { REPLACED_WOLF_REVEAL } from "./asks/sundown-on-the-shire.ts";
 import { pickWords, type ChoiceNames } from "./choice.ts";
 import { orderForcedWords } from "./forced-order.ts";
 import { grappleAsk, grappleFactsOf } from "./scenarios/grapple.ts";
@@ -69,7 +70,7 @@ export function askWords(a: {
   // Pies for the Party asks over two of its own verbs, whose rows are players and Food objectives (readouts/fell-summer/pies.ts).
   const pies = piesAsk(game, ctx, instruction, options, names.card);
   if (pies) return pies;
-  const written = asksPick({ game, ctx, names, instruction: asked, source, amountNow, options, ...(again ? { again } : {}), ...(effectId ? { effectId } : {}), ...(cause ? { cause } : {}) });
+  const written = asksPick({ game, ctx, names, instruction: asked, source, amountNow, options, ...(again ? { again } : {}), ...(effectId ? { effectId } : {}), ...(effectId === REPLACED_WOLF_REVEAL.id ? { at: REPLACED_WOLF_REVEAL } : {}), ...(cause ? { cause } : {}) });
   if (written) return a.place ? withPlace(written, a.place) : written;
   // The Burglar's Turn's Setup with more candidates than the loot deck takes (22024:A:2).
   if (instruction.verb === "BuildLootDeck") return lootLeaveOutWords(options.length, instruction.size);

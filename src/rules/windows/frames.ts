@@ -13,7 +13,7 @@ import { encounterRaised } from "../families/quest/threat.ts";
 import { raiseThreat } from "../core/keywords.ts";
 import { queueEvent } from "./queue.ts";
 import { offerResponses, responseStep } from "./responses.ts";
-import { printedOf } from "../core/printed.ts";
+import { printedOf, hasType } from "../core/printed.ts";
 import { flagged, heldAmount, inPlay, livingSeats, updateCard, withMode, type Frame, type ScenarioState } from "../core/state.ts";
 import { eventStep, fireForced } from "./triggers.ts";
 import { patchTop, popFrame, pushFrame, topFrame } from "./windows.ts";
@@ -26,6 +26,7 @@ import { sharing, stagingDest } from "../families/breaking/areas.ts";
 import { grapplesOnReveal, pushGrapple } from "../families/grapple/attach.ts";
 import { searchRevealed } from "../families/eorl/caves/search.ts";
 import { skipLoot } from "../families/wilderland/loot.ts";
+import { wolfRevealSource } from "../families/fellsummer/sundown/wolf-deck.ts";
 import { familyRevealSeats, familyRevealed } from "../interpret/family-hooks.ts";
 import { syncConstants } from "../interpret/constants.ts";
 import { gainedDoomed } from "../families/deck/gains-doomed.ts";
@@ -75,14 +76,15 @@ export function startReveal(
   // (SearchReveal): the `revealed` event says so, for "revealed from the encounter deck" (09016:A:3). `cave`: a clue a search of The Glittering Caves revealed: its staging done, the frame puts the damage token on the cave and announces the search (`searchRevealed`, 304142:B:3).
   { guards, engage, fromDiscard, cave }: RevealOptions = {},
 ): ScenarioState {
-  // A Loot card on top of the deck is discarded, not revealed (emce.loot).
-  const skipped = cardId ? { state, top: cardId } : skipLoot(resetEncounterDeck(state, steps, ctx), ctx, steps);
+  // A Loot card on top of the deck is discarded, not revealed (emce.loot). While a card says so, the top of the Wolf deck is revealed in place of the encounter deck's (307075:A:1, families/fellsummer/sundown/wolf-deck.ts).
+  const wolf = cardId ? null : wolfRevealSource(state, steps);
+  const skipped = cardId ? { state, top: cardId } : (wolf ?? skipLoot(resetEncounterDeck(state, steps, ctx), ctx, steps));
   const ready = skipped.state;
   const id = skipped.top;
   const instance = id ? ready.cards[id] : undefined;
   if (!id || !instance) return ready;
   const peril = printedOf(ctx.cards, instance.code).keywords.peril;
-  const fromDeck = cardId == null ? { fromDeck: true } : {};
+  const fromDeck = cardId == null && !wolf ? { fromDeck: true } : {};
   return pushFrame(ready, { frame: "reveal", cardId: id, seat, peril, data: { kind: "reveal", hide: null, surge: false, ...fromDeck, ...(fromDiscard ? { fromDiscard: true as const } : {}), ...(guards ? { guards } : {}), ...(engage ? { engage: true as const } : {}), ...(cave ? { cave: true as const } : {}) } }, steps);
 }
 
@@ -172,7 +174,7 @@ function revealStep(state: ScenarioState, frame: Frame, ctx: ReduceContext, step
       if (!engages && !offersRiddle(next, id, seat, ctx)) next = queueEvent(next, { trigger: "addedToStaging", seat, cardId: id });
       next = patchTop(next, { step: 1 });
       // A Forced effect on the reveal of a location (148004:B:1) resolves before the Responses to the reveal are offered; one that cancels the reveal leaves none to offer.
-      if (printed.type === "location" && listens(next, ctx, "locationRevealed")) {
+      if (hasType(printed, "location") && listens(next, ctx, "locationRevealed")) {
         const forced = fireForced(next, { trigger: "locationRevealed", seat, cardId: id }, ctx, steps);
         if (forced !== next) return forced;
       }

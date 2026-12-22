@@ -44,7 +44,7 @@ const ROWS: readonly Row[] = [
 
   // 08052 Grim Foothills.
   { line: "08052:A:2", name: "X is the number of players: its Threat is 2 with two players", layout: { seats: 2, staging: ["08052"] }, act: NOTHING, expect: stat("08052", "threat", 2) },
-  { line: "08052:A:3", name: "While it is in the staging area progress must be placed on it before the active location", layout: { staging: ["08052"] }, act: NOTHING, expect: flag("08052", "progressFirstRequired") },
+  { line: "08052:A:3", name: "While it is in the staging area progress must be placed on it before the active location", layout: { staging: ["08052"] }, act: NOTHING, expect: flag("08052", "progressBeforeActive") },
 
   // 08053 Curse of the Wild Men.
   { line: "08053:A:1", name: "When Revealed: 1 damage to each non-unique character in play", layout: { deck: ["08053", "f0"], play: ["ally"] }, act: reveal("08053"), expect: damageOn("ally", 1) },

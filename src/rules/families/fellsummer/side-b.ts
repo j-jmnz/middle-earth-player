@@ -11,6 +11,11 @@ export function sideBCode(code: string): string {
   return code.endsWith(SIDE_B_SUFFIX) ? code : code + SIDE_B_SUFFIX;
 }
 
+/** Whether the card's side B is a card of its own: a flip sets `sideBCode` with the face. */
+export function hasSideB(code: string): boolean {
+  return SIDE_B_CARDS.has(code);
+}
+
 /** Side B as a card of its own, from the data record's `back`, or null for a card with none here. */
 export function sideBSource(source: PrintedSource): PrintedSource | null {
   const back = source.back;

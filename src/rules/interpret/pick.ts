@@ -32,11 +32,10 @@ import type { ReduceContext } from "./interpret.ts";
 import { topmostMatching } from "./topmost.ts";
 import { hasKeyword, isPlayerCardEffect, modifiedStat, playerCardEffectCanChoose, shieldedSeat, sourcePrinted, uniqueBlocked } from "../core/keywords.ts";
 import { flaggedByClass } from "../core/holder-classes.ts";
-import { cardTypeOf, isCharacterType, isQuestCardType, isSideQuestType, isPlayerType, printedOf } from "../core/printed.ts";
+import { cardTypeOf, isCharacterType, isQuestCardType, isSideQuestType, isPlayerType, printedOf, hasType } from "../core/printed.ts";
 import { activeFor, firstPlayerFor, headOf, sharedStaging, sharing, stagingOf } from "../families/breaking/areas.ts";
 import { breakingPickMatches } from "../families/breaking/attack.ts";
-import type { ScenarioState } from "../core/state.ts";
-import { flagged, heldAmount, inPlay, isExhausted, livingSeats } from "../core/state.ts";
+import { flagged, heldAmount, inPlay, isExhausted, livingSeats, type ScenarioState } from "../core/state.ts";
 import { canDeclareDefender, isDefending } from "../families/defense/defenders.ts";
 import { facedownShadow } from "../families/defense/shadow.ts";
 import { deckPool, unchartedPickMatches } from "../families/uncharted/pick.ts";
@@ -58,6 +57,7 @@ import { swappable } from "../families/misc/collection.ts";
 import { pickBarred } from "../families/pelargir/progress-bar.ts";
 import { pickKeepsInPlay } from "../families/pelargir/vale/cannot-leave.ts";
 import { resourcesLocked } from "../families/pelargir/spending.ts";
+import { enemyLocationPool } from "../families/fellsummer/oldforest/pool.ts";
 
 // What a filter is read against: who is choosing or counting, the effect's source, what it has picked, its X, and the
 // characters of the attack a Response answers. `counting` reads every card that matches, immune ones too: a count or a
@@ -124,7 +124,7 @@ function pool(state: ScenarioState, spec: PickSpec, asking: number, ctx: ReduceC
   // The quest cards in play (families/quest/quest-card.ts).
   if (spec.questCard) return questCardPool(state, asking, ctx);
   // The captured cards (families/captured/values.ts), the cards of the riddle area (families/riddles/area.ts), every card in play of any kind (families/angmar/reanimate/pick.ts) and the cards of a loot pile (families/eorl/loot-pick.ts) a pick starts from.
-  const familial = spec.captured || spec.riddleArea || spec.allInPlay || spec.lootPile || spec.atAnyStage || spec.atSourceStage || spec.hobbit === "inBoons" ? familyPool(state, spec, asking, sourceId, ctx) : null;
+  const familial = spec.captured || spec.riddleArea || spec.allInPlay || spec.lootPile || spec.atAnyStage || spec.atSourceStage || spec.hobbit === "inBoons" || spec.fell ? familyPool(state, spec, asking, sourceId, ctx) : null;
   if (familial) return familial;
   // The Uruk-hai's Captives, alone or among the heroes (families/captives).
   if (spec.captive === "only" || spec.captive === "free") return captiveIds(state, spec.captive, ctx.cards);
@@ -181,7 +181,7 @@ function pool(state: ScenarioState, spec: PickSpec, asking: number, ctx: ReduceC
     // The locations a player controls lie in his play area, not in the staging area and not as the active location (families/pelargir/location-control.ts).
     for (const index of seats) raw.push(...(state.seats[index]?.play ?? []).filter((id) => printedOf(ctx.cards, state.cards[id]?.code ?? "").type === "location"));
   } else if (spec.type === "location") {
-    if (!spec.active) raw.push(...stagingFor(state, spec, asking).filter((id) => printedOf(ctx.cards, state.cards[id]?.code ?? "").type === "location"));
+    if (!spec.active) raw.push(...stagingFor(state, spec, asking).filter((id) => hasType(printedOf(ctx.cards, state.cards[id]?.code ?? ""), "location")));
     // Shared engine: in The Mirror of Galadriel a pick reads the active location of the asking player, and every player's with `control: "any"` (alep-standalone/mirror/active.ts).
     if (!spec.stagingOnly) raw.push(...activeFor(state, asking, spec.stagingArea === "any" || (state.mirror != null && spec.control === "any")));
     // The locations of the Island Map outside the staging area are in play too (families/island/pick.ts).
@@ -213,7 +213,7 @@ function pool(state: ScenarioState, spec: PickSpec, asking: number, ctx: ReduceC
     // An ally a guard holds in the staging area (Arwen under Goblin Gate, 901402:B:1) is an ally in play that no player controls: any player's filter sees it, `controlled` leaves it out.
     if (spec.control !== "you" && !spec.controlled && state.modifiers.length > 0) raw.push(...state.staging.filter((id) => flagged(state, id, "guardedAlly")));
   }
-  if (spec.captive === "include" && spec.control !== "you") raw.push(...captiveIds(state, "include", ctx.cards));
+  raw.push(...enemyLocationPool(state, spec, raw, ctx.cards, asking), ...(spec.captive === "include" && spec.control !== "you" ? captiveIds(state, "include", ctx.cards) : []));
   return raw;
 }
 
@@ -249,11 +249,11 @@ export function matchesPick(state: ScenarioState, id: string, plain: PickSpec, a
   if (spec.printedIcon && !(printed.sphere != null && shownSphere(state, id, printed.sphere, ctx) === spec.printedIcon)) return false;
   if (spec.nonNeutral && !spheres.some((sphere) => sphere !== "neutral")) return false;
   if (spec.exceptSphere && spheres.some((sphere) => [spec.exceptSphere].flat().includes(sphere))) return false;
-  if (spec.cardType && printed.type !== spec.cardType) return false;
+  if (spec.cardType && !hasType(printed, spec.cardType)) return false;
   if (spec.enemyOrLocation && printed.type !== "enemy" && printed.type !== "location") return false;
   if (spec.questCardType && !isQuestCardType(printed.type)) return false;
   if (spec.sideQuest && !isSideQuestType(printed.type)) return false;
-  if (spec.notCardType && printed.type === spec.notCardType) return false;
+  if (spec.notCardType && hasType(printed, spec.notCardType)) return false;
   if (spec.committed != null && (committedInStaging(state, id) || instance.committed) !== spec.committed) return false;
   if (spec.canQuest != null && flaggedByClass(state, instance, printed, "cannotQuest", (trait) => hasTrait(state, id, trait, ctx)) === spec.canQuest) return false;
   if (spec.participating && !(at.participants ?? []).includes(id)) return false;

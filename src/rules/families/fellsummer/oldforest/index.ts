@@ -1,5 +1,8 @@
-// The rules only Secrets of the Old Forest (secrets-of-the-old-forest) needs: its verbs (src/catalog/families/fellsummer/oldforest.ts) and its hooks. fellsummer/index.ts composes this part into the family (compose.ts); a hook is a field of `part` with the type the family manifest gives it
-// (interpret/family-manifest.ts), and returns null or the same state for what is not this scenario's. Name the rule ids a hook implements.
+// The rules only Secrets of the Old Forest (secrets-of-the-old-forest) needs: its verbs (src/catalog/families/fellsummer/oldforest.ts, verbs.ts). Its locations that are also enemies are marked on the printed card (printed.ts); the core calls their damage (damage.ts), their two pick pools (pool.ts)
+// and the text a card gains from its attachments (gained.ts) directly, each inert without the mark or the marker.
+import { oldforestPickMatches } from "./pool.ts";
 import type { FellPart } from "../compose.ts";
+import { run } from "./verbs.ts";
 
-export const part: FellPart = { verbs: [], run: () => null };
+export const part: FellPart = {
+  pick: oldforestPickMatches, verbs: ["OldforestEnemyLocations", "OldforestGainsAttachedText", "OldforestAttachExplored", "OldforestHoldAlly", "OldforestReturnAllies", "OldforestActiveAttacks"], run };

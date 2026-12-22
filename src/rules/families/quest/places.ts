@@ -17,7 +17,7 @@ import { pickCandidates } from "../../interpret/pick.ts";
 import { isLocationId } from "../../core/printed.ts";
 import { pickBarred } from "../pelargir/progress-bar.ts";
 import type { ScenarioState } from "../../core/state.ts";
-import { updateCard } from "../../core/state.ts";
+import { updateCard, flagged } from "../../core/state.ts";
 import { fireForced } from "../../windows/triggers.ts";
 import { effectsOfCard } from "../misc/text.ts";
 import { playerSource } from "./threat.ts";
@@ -38,7 +38,7 @@ export function makeActive(state: ScenarioState, instruction: Verb<"MakeActive">
   const staged = instruction.random === true ? state.staging.filter((candidate) => isLocationId(state, candidate, ctx.cards)) : [];
   const rolled = staged.length > 0 ? shuffleIds(staged, state.seed, state.seedCursor) : null;
   const id = instruction.random === true ? rolled?.ids[0] : refCard(state, instruction.target ?? "picked", frameScope(state, focus.seat, focus.sourceId));
-  if (!id || !isLocationId(state, id, ctx.cards) || state.cards[id]?.zone !== "staging" || playerMakeActiveBarred(state, ctx, focus.sourceId)) return state;
+  if (!id || !isLocationId(state, id, ctx.cards) || state.cards[id]?.zone !== "staging" || flagged(state, id, "cannotBecomeActive") || playerMakeActiveBarred(state, ctx, focus.sourceId)) return state;
   const next = makeActiveIn(rolled ? { ...state, seedCursor: rolled.cursor } : state, id);
   return fireForced(next, { trigger: "becameActive", seat: null, cardId: id }, ctx, steps);
 }

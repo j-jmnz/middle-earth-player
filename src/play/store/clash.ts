@@ -23,7 +23,7 @@ import { shadowCards } from "../../rules/core/zones.ts";
  * - `shadow`: the shadow card the attack turned face up, or null.
  * - `hitPoints`: the target's hit points as the strike found it (its modified stat in `prev`), for the spotlight's gauge.
  */
-export type Clash = { attackers: string[]; target: string; attack: number; defense: number; damage: number; destroyed: boolean; shadow: string | null; undefended: boolean; hitPoints: number };
+export type Clash = { attackers: string[]; target: string; attack: number; defense: number; damage: number; destroyed: boolean; shadow: string | null; undefended: boolean; hitPoints: number; marked?: number };
 
 // A strike ends where the next attack or strike of the same reduce begins.
 function endOf(steps: readonly EngineStep[], from: number): number {
@@ -66,11 +66,14 @@ export function clashesOf(prev: ScenarioState, next: ScenarioState, steps: reado
     if (step.kind !== "strike") return;
     // A location takes damage from the Watcher's shadow effect: not one of the three attacks the spotlight shows.
     const zone = prev.cards[step.targetId]?.zone ?? next.cards[step.targetId]?.zone;
-    if (zone === "activeLocation" || zone === "secondActiveLocation") return;
+    const code = (prev.cards[step.targetId] ?? next.cards[step.targetId])?.code;
+    // A location that is also an enemy (Secrets of the Old Forest) takes its damage as progress, and can be attacked while active.
+    const also = code != null && cards.get(code)?.alsoLocation === true;
+    if (!also && (zone === "activeLocation" || zone === "secondActiveLocation")) return;
     const range = steps.slice(index + 1, endOf(steps, index));
     // The combat damage is the step that follows the strike (the engine places it at once); no damage step, no spotlight.
-    const damage = range.find((later) => later.kind === "damage" && later.targetId === step.targetId);
-    if (damage?.kind !== "damage") return;
+    const damage = range.find((later) => later.kind === (also ? "progress" : "damage") && later.targetId === step.targetId);
+    if (damage?.kind !== "damage" && damage?.kind !== "progress") return;
     const attackers = step.side === "enemy" ? [step.enemyId] : attackersOf(prev, steps, index, step.enemyId);
     if (attackers.length === 0) return;
     const target = prev.cards[step.targetId] ?? next.cards[step.targetId];
@@ -84,6 +87,7 @@ export function clashesOf(prev: ScenarioState, next: ScenarioState, steps: reado
       shadow: step.side === "enemy" ? shadowOf(prev, next, step.enemyId) : null,
       undefended: step.undefended,
       hitPoints: target ? modifiedStat(prev.cards[step.targetId] ? prev : next, target, "hitPoints", cards) : 0,
+      ...(also ? { marked: prev.cards[step.targetId]?.progress ?? 0 } : {}),
     });
   });
   return out;

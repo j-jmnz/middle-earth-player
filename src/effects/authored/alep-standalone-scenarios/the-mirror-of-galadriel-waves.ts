@@ -22,6 +22,7 @@ export const WAVE_RECORDS: readonly Effect[] = [
   { id: "505029:setup:1", cardCode: "505029", lines: ["505029:A:1"], timing: "setup", instructions: [{ verb: "BuildWaveDeck", wave: "wave1", codes: ["300034","300034","300034","300035","300035","300035","300036","300036"], aside: ["300033"] }] },
   { id: "505030:setup:1", cardCode: "505030", lines: ["505030:A:1"], timing: "setup", instructions: [{ verb: "BuildWaveDeck", wave: "wave1", codes: ["146058","146058","146058","146059","146059","146059","146060","146060","146060"] }] },
   { id: "505030:constant:1", cardCode: "505030", lines: ["505030:B:1"], timing: "constant", instructions: [hitPoints(3, 2)] },
+  { id: "505031:setup:1", cardCode: "505031", lines: ["505031:A:1"], timing: "setup", instructions: [{ verb: "BuildWaveDeck", wave: "wave1", codes: ["307040","307040","307041","307041","307042","307042","307043","307043"] }] },
   { id: "505032:setup:1", cardCode: "505032", lines: ["505032:A:1"], timing: "setup", instructions: [{ verb: "BuildWaveDeck", wave: "wave2", codes: ["07042","07042","07042","07043","07043","07044","07044","07045","07045"] }] },
   { id: "505032:constant:1", cardCode: "505032", lines: ["505032:B:1"], timing: "constant", instructions: [hitPoints(6, 4)] },
   { id: "505033:setup:1", cardCode: "505033", lines: ["505033:A:1"], timing: "setup", instructions: [{ verb: "BuildWaveDeck", wave: "wave2", codes: ["09043","09043","09043","09044","09044","09044","09045","09045"] }] },
@@ -36,4 +37,6 @@ export const WAVE_RECORDS: readonly Effect[] = [
   { id: "505039:setup:1", cardCode: "505039", lines: ["505039:A:1"], timing: "setup", instructions: [{ verb: "BuildWaveDeck", wave: "wave2", codes: ["143036","143036","143036","143036","143063","143063","143063","143064","143064","143064"], aside: ["143023"] }] },
   { id: "505040:setup:1", cardCode: "505040", lines: ["505040:A:1"], timing: "setup", instructions: [{ verb: "BuildWaveDeck", wave: "wave2", codes: ["300042","300042","300042","300043","300043","300044","300044"], bottom: ["300041"] }] },
   { id: "505040:constant:1", cardCode: "505040", lines: ["505040:B:1"], timing: "constant", instructions: [hitPoints(6, 4)] },
+  { id: "505041:setup:1", cardCode: "505041", lines: ["505041:A:1"], timing: "setup", instructions: [{ verb: "BuildWaveDeck", wave: "wave2", codes: ["307035","307035","307035","307036","307036","307037","307037","307038","307038"], aside: ["307039"] }] },
+  { id: "505042:setup:1", cardCode: "505042", lines: ["505042:A:1"], timing: "setup", instructions: [{ verb: "BuildWaveDeck", wave: "wave2", codes: ["307044","307044","307045","307045","307046","307046","307047","307047"] }] },
 ];

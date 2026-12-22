@@ -7,9 +7,15 @@ import { flagged, heldAmount, livingSeats, type ScenarioState } from "./state.ts
 import { engagedByCost } from "../families/mordor/guard.ts";
 import { bolgEngages } from "../families/alep-standalone/hobbit/hooks.ts";
 
+/** Where an enemy can be considered engaged without being in an engagement area: the staging area, or the active location slot for a location that is also an enemy while a rule says so (`engagedFromActive`, 307104:B:1, 307105:B:1). */
+export function engagesInPlace(state: ScenarioState, id: string): boolean {
+  const zone = state.cards[id]?.zone;
+  return zone === "staging" || ((zone === "activeLocation" || zone === "secondActiveLocation") && flagged(state, id, "engagedFromActive"));
+}
+
 // The seats a staging enemy is considered engaged with, as the immediate attacks of an encounter card read them ("each enemy engaged with a player", 132064:A:1; rr.engaged): every seat for the Watcher, the first player for the Balrog and Bolg, the seats with a threat of 1 or more for Durin's Bane. An enemy that only attacks through a relay (viaRelay) is not engaged with anyone.
 export function consideredEngagedSeats(state: ScenarioState, id: string, among: number[]): number[] {
-  if (state.cards[id]?.zone !== "staging") return [];
+  if (!engagesInPlace(state, id)) return [];
   return among.filter((seat) => flagged(state, id, "engagedWithAll") || engagedWithBySeatRule(state, id, seat));
 }
 
@@ -18,7 +24,7 @@ const SEAT_RULE_FLAGS = ["engagedWithFirst", "engagedWithThreatening", "engagedW
 
 // The staging enemy carries a flag whose seats a rule picks (the Balrog, Durin's Bane, The Black Serpent): only those seats declare attackers against it, and an attack on it is not "the staging area only alone".
 export function hasSeatRuleEngagement(state: ScenarioState, id: string): boolean {
-  return state.cards[id]?.zone === "staging" && SEAT_RULE_FLAGS.some((flag) => flagged(state, id, flag));
+  return engagesInPlace(state, id) && SEAT_RULE_FLAGS.some((flag) => flagged(state, id, flag));
 }
 
 // Whether the staging enemy is considered engaged with this seat by a seat-rule flag.
