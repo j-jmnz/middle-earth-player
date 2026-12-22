@@ -181,6 +181,7 @@ export function BriefingScreen({
     </View>
   );
 
+  // Outside compact the choices stand on the bare backdrop, so the fog is dimmed under the page (READING_SCRIM, as Settings).
   // Expanded: the scene, Back, Booklet and the aside are the pane at the left (the shade and the buttons scoped to it); the choices
   // and the Deal bar are the pane at the right, the bar pinned at its foot.
   if (expanded) {
@@ -188,7 +189,7 @@ export function BriefingScreen({
     return (
       <RevealContext.Provider value={reveal}>
     <OpenCardContext.Provider value={preview.openCode}>
-      <Screen testID={testID} scene="moon" bleed>
+      <Screen testID={testID} scene="moon" scrim bleed>
         <TwoPane
           kind="supporting"
           range={BRIEFING_SCENE_RANGE}
@@ -230,7 +231,7 @@ export function BriefingScreen({
   return (
     <RevealContext.Provider value={reveal}>
     <OpenCardContext.Provider value={preview.openCode}>
-    <Screen testID={testID} scene="moon" bleed>
+    <Screen testID={testID} scene="moon" scrim={size !== "compact"} bleed>
       <ScrollView
         ref={scroller}
         onLayout={measured}
