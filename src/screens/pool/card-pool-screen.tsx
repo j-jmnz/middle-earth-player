@@ -116,10 +116,10 @@ export function CardPool({
         <ToastView />
         {adding && !toolbar ? (
           <ActionBar align="fill" testID="pool-deck-bar">
-            {/* On a phone the count and its bar are a line of their own over the two buttons, so neither the pile's word nor the count is cut;
-                outside compact they take a width of their own and the buttons stand after them. */}
-            <View className={size === "compact" ? "gap-2.5" : "flex-row items-center gap-3.5"}>
-              <View style={size === "compact" ? undefined : { width: 220 * scale }}>
+            {/* On a phone the two buttons stand beside the count where its words are whole there, else on a row of their own under it: the
+                count takes the room left on a shared row, and each line spreads over a row of its own. Outside compact the count has a width. */}
+            <View className={size === "compact" ? "flex-row flex-wrap items-center gap-x-3.5 gap-y-2.5" : "flex-row items-center gap-3.5"}>
+              <View style={size === "compact" ? { flexGrow: 1000 } : { width: 220 * scale }}>
                 <View className="flex-row items-center justify-between gap-3">
                   <Text className="text-label text-muted">{side ? w.dkSideDeck : w.plPileDeck}</Text>
                   <Text testID="pool-deck-count" className="text-label text-bone" numberOfLines={1}>
@@ -133,9 +133,9 @@ export function CardPool({
                 )}
               </View>
               {size === "compact" ? (
-                <View className="flex-row gap-2.5">
-                  <View className="flex-1">{showDeck}</View>
-                  <View className="flex-1">{doneAdding}</View>
+                <View className="grow flex-row gap-3.5">
+                  <View className="grow">{showDeck}</View>
+                  <View className="grow">{doneAdding}</View>
                 </View>
               ) : (
                 <>
