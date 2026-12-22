@@ -1,121 +1,117 @@
-// The mouse's way into the hand (docs/design-system-table.md, Pointer and keys; the web and desktop build only, hand-gestures.canvaskit.ts): a pointer resting over the
-// hand raises and spreads it as the press-and-hold scrub does, and lifts the card under it; the wheel steps the lifted card. Pure geometry on the scrub's own
-// (hand-scrub.ts); nothing here sends an intent or plays a haptic.
-import type { CardSlot, Rect } from "../layout/layout.ts";
+// The mouse's way into the hand (docs/design-system-table.md, Pointer and keys; the web and desktop build only, hand-gestures.canvaskit.ts): the hand stays where it
+// rests, the card under the pointer lifts in place, and the wheel steps the lifted card. Pure geometry on the table's own layout; nothing here sends an intent or
+// plays a haptic.
+import type { CardSlot, Rect, TableLayout } from "../layout/layout.ts";
 import { contains, hitSlot } from "../layout/hits.ts";
-import { cardAt, SCRUB_SLOP, type Spread, type SpreadSlot } from "./hand-scrub.ts";
-import { SHAPE } from "../../ui/motion-tokens.ts";
+import { SCRUB_SLOP } from "./hand-scrub.ts";
+
+// A lifted card keeps this far above the bottom edge and from the canvas's sides and top, and a lifted card keeps the pointer this far into the next card's
+// slice. Medium's points; the layout's UI scale multiplies them.
+const FOOT = 6;
+const EDGE = 8;
+export const HYSTERESIS = 3;
 
 /**
- * The rectangle the lifted copy of card `index` is drawn in once it has risen: the spread's slot grown by `room.lift` from its foot, the foot raised as
- * scrub-pose.ts raises it, and held inside the room the way an end card is moved in.
+ * The hand as the mouse reads it: the layout's slots, the hand cards' ids in hand order, where each stands lifted, the hand's zone, the strip between the resting
+ * cards (the zone cut to the resting hand's width) and the hysteresis at a slice's border.
  */
-export function liftedRect(spread: Spread, index: number): Rect | null {
-  const slot = spread.slots[index];
-  if (!slot) return null;
-  const { room } = spread;
-  const w = slot.w * room.lift;
-  const h = slot.h * room.lift;
-  const rise = Math.min(slot.h * SHAPE.scrubLiftRise, Math.max(0, slot.y + slot.h - h - room.top));
-  const centre = Math.min(Math.max(slot.x + slot.w / 2, room.left + w / 2), Math.max(room.left + w / 2, room.right - w / 2));
-  return { x: centre - w / 2, y: slot.y + slot.h - rise - h, w, h };
-}
-
-// Whether a point is on a spread card as it is drawn: the point turned back about the card's center by its fan tilt, against its rectangle grown by `grow`.
-function onFanned(slot: SpreadSlot, x: number, y: number, grow: number): boolean {
-  const cx = slot.x + slot.w / 2;
-  const cy = slot.y + slot.h / 2;
-  const cos = Math.cos(slot.tilt);
-  const sin = Math.sin(slot.tilt);
-  const at = { x: cx + (x - cx) * cos + (y - cy) * sin, y: cy - (x - cx) * sin + (y - cy) * cos };
-  return contains(grown(slot, grow), at.x, at.y);
-}
-
-const grown = (rect: Rect, by: number): Rect => ({ x: rect.x - by, y: rect.y - by, w: rect.w + 2 * by, h: rect.h + 2 * by });
+export type MouseHand = { slots: readonly CardSlot[]; ids: readonly string[]; places: readonly Rect[]; zone: Rect; strip: Rect; slack: number };
 
 /**
- * The card a pointer is on in the risen hand as it is drawn, or -1 when the pointer is on none: on the lifted card's rectangle (the card `lifted`, which stands
- * above the others and keeps the pointer while it is on it), else on the topmost spread card there, the whole card as it is drawn (above the hand's zone too) and,
- * below the zone's top, a gap's half either side and down to the foot of the hand's strip, else on the strip itself (the resting hand: the nearest center), where
- * the hand opened. A click, a right click and the Alt look take this card.
+ * Where a hand card stands lifted: straight up from its resting place, upright and at its own size, its whole face above the bottom edge (`canvas.bottom` is the
+ * bottom inset), held inside the canvas. A card already whole there (the one the table raised to be played) stays.
  */
-export function risenCardAt(spread: Spread, x: number, y: number, lifted: number): number {
-  const rect = lifted >= 0 ? liftedRect(spread, lifted) : null;
-  if (rect && contains(rect, x, y)) return lifted;
-  const slack = ((spread.slots[1]?.x ?? 0) - (spread.slots[0]?.x ?? 0) - (spread.slots[0]?.w ?? 0)) / 2;
-  const foot = spread.strip.y + spread.strip.h;
-  for (let index = spread.slots.length - 1; index >= 0; index -= 1) {
-    const slot = spread.slots[index];
-    if (!slot) continue;
-    const half = Math.max(0, slack);
-    const column = { x: slot.x - half, y: slot.y, w: slot.w + 2 * half, h: Math.max(slot.h, foot - slot.y) };
-    if (onFanned(slot, x, y, 0) || (y >= spread.strip.y && contains(column, x, y))) return index;
-  }
-  return spread.ids.length > 0 && contains(spread.strip, x, y) ? cardAt(spread, x) : -1;
+export function liftedPlace(slot: Rect, canvas: { width: number; height: number; bottom: number }, scale = 1): Rect {
+  const line = canvas.height - canvas.bottom;
+  const edge = EDGE * scale;
+  const y = slot.y + slot.h <= line ? slot.y : Math.max(edge, line - FOOT * scale - slot.h);
+  const x = Math.min(Math.max(slot.x, edge), Math.max(edge, canvas.width - edge - slot.w));
+  return { x, y, w: slot.w, h: slot.h };
 }
 
-/** How far around a risen card an open hand still holds, in pt at Medium; the layout's UI scale multiplies it. */
-export const HOLD_MARGIN = 12;
-
-/**
- * Whether a pointer on no risen card is still close enough to one to hold the open hand: within `HOLD_MARGIN` of the lifted card or of a spread card as drawn. The
- * lift stays where it is there, and a click there is the table's.
- */
-export function nearRisenCard(spread: Spread, x: number, y: number, lifted: number, scale = 1): boolean {
-  const margin = HOLD_MARGIN * scale;
-  const rect = lifted >= 0 ? liftedRect(spread, lifted) : null;
-  return (rect !== null && contains(grown(rect, margin), x, y)) || spread.slots.some((slot) => onFanned(slot, x, y, margin));
-}
-
-/** Whether a point is on risen card `card` as it is drawn: the lifted card's rectangle when it is the card `lifted`, else its turned spread card. */
-export function onRisenCard(spread: Spread, card: number, lifted: number, x: number, y: number): boolean {
-  const slot = spread.slots[card];
-  if (card !== lifted) return slot !== undefined && onFanned(slot, x, y, 0);
-  const rect = liftedRect(spread, card);
-  return rect !== null && contains(rect, x, y);
+/** The mouse's hand for a layout on a canvas. */
+export function mouseHand(layout: Pick<TableLayout, "slots" | "zones" | "scale">, canvas: { width: number; height: number; bottom: number }): MouseHand {
+  const scale = layout.scale ?? 1;
+  const cards = layout.slots.filter((slot) => slot.zone === "hand" && slot.kind === "card");
+  const zone = layout.zones.hand;
+  const left = cards.length > 0 ? Math.min(...cards.map((slot) => slot.x)) : zone.x;
+  const right = cards.length > 0 ? Math.max(...cards.map((slot) => slot.x + slot.w)) : zone.x;
+  return {
+    slots: layout.slots,
+    ids: cards.map((slot) => slot.id),
+    places: cards.map((slot) => liftedPlace(slot, canvas, scale)),
+    zone,
+    strip: { ...zone, x: left, w: right - left },
+    slack: HYSTERESIS * scale,
+  };
 }
 
 /**
- * The area a wheel step leaves behind, or null: the lifted card's rectangle and its margin, when the pointer is on it as the wheel moves the lift off it. The card
- * stepped to stands beside it, so the still pointer would else be on nothing; the hand holds while the pointer stays in the area.
+ * The resting hand card under a point, as an index of the hand's cards, or -1: the hand card it is on as drawn at rest, else (the strip between cards) the one whose
+ * center is nearest. Another zone's card on top of the strip is not the hand.
  */
-export function steppedFrom(spread: Spread, x: number, y: number, lifted: number, scale = 1): Rect | null {
-  const rect = liftedRect(spread, lifted);
-  if (!rect) return null;
-  const held = grown(rect, HOLD_MARGIN * scale);
-  return contains(held, x, y) ? held : null;
-}
-
-/**
- * The resting hand card under a pointer, as an index of the spread's cards, or -1: the hand card it is on, else (the strip between cards, cut to the resting
- * hand's width) the one whose center is nearest. Another zone's card on top of the strip is not the hand.
- */
-export function restingCardAt(spread: Spread, slots: readonly CardSlot[], x: number, y: number): number {
-  const hit = hitSlot(slots, x, y);
-  const slot = hit >= 0 ? slots[hit] : undefined;
-  if (slot) return slot.zone === "hand" && slot.kind === "card" ? spread.ids.indexOf(slot.id) : -1;
-  if (spread.ids.length === 0 || !contains(spread.strip, x, y)) return -1;
+export function restingCardAt(hand: MouseHand, x: number, y: number): number {
+  const hit = hitSlot(hand.slots, x, y);
+  const slot = hit >= 0 ? hand.slots[hit] : undefined;
+  if (slot) return slot.zone === "hand" && slot.kind === "card" ? hand.ids.indexOf(slot.id) : -1;
+  if (!contains(hand.strip, x, y)) return -1;
   let best = -1;
   let gap = Infinity;
-  for (const card of slots) {
+  for (const card of hand.slots) {
     if (card.zone !== "hand" || card.kind !== "card") continue;
     const away = Math.abs(card.x + card.w / 2 - x);
     if (away < gap) {
       gap = away;
-      best = spread.ids.indexOf(card.id);
+      best = hand.ids.indexOf(card.id);
     }
   }
   return best;
 }
 
 /**
- * The card the pointer lifts, or -1 for none. A hand that is not open opens only for a pointer on a resting hand card or on the strip between cards, and lifts that
- * resting card (`restingCardAt`). On an open hand it is the drawn card under the pointer (`risenCardAt`): the lifted card keeps the pointer
- * while it is on it, so a few pixels do not pass the lift to a neighbour, and the card under the pointer is lifted once it leaves.
+ * The card a pointer is on while card `lifted` is up (-1 for none), or -1. In the hand's zone the resting hand decides (`restingCardAt`), so a card's click area
+ * stays where it rests; the lifted card keeps the pointer a few points (`slack`) into the next card's slice. Above the zone only the lifted card's own rectangle
+ * counts, before a resting card that reaches up there (a turned corner, the card the table raised).
  */
-export function hoverCard(spread: Spread, slots: readonly CardSlot[], x: number, y: number, open: boolean, lifted = -1): number {
-  if (open) return risenCardAt(spread, x, y, lifted);
-  return restingCardAt(spread, slots, x, y);
+export function hoverCard(hand: MouseHand, x: number, y: number, lifted = -1): number {
+  const place = hand.places[lifted];
+  const onPlace = place !== undefined && contains(place, x, y);
+  if (y < hand.zone.y && onPlace) return lifted;
+  const resting = restingCardAt(hand, x, y);
+  if (resting < 0) return onPlace ? lifted : -1;
+  if (place !== undefined && resting !== lifted && (restingCardAt(hand, x - hand.slack, y) === lifted || restingCardAt(hand, x + hand.slack, y) === lifted)) return lifted;
+  return resting;
+}
+
+/**
+ * What a wheel or key step leaves behind: the lifted rectangle of the card stepped from and the resting card under the still pointer, or null when the pointer was
+ * on neither. The card stepped to stays lifted while the pointer is there.
+ */
+export type Stepped = { area: Rect | null; under: number };
+
+export function steppedFrom(hand: MouseHand, x: number, y: number, lifted: number): Stepped | null {
+  const place = hand.places[lifted];
+  const area = place !== undefined && contains(place, x, y) ? place : null;
+  const under = restingCardAt(hand, x, y);
+  return area === null && under < 0 ? null : { area, under };
+}
+
+/** Whether a step still holds at a point: the pointer is on the same resting card as then, or still in the rectangle stepped from and on no other card's slice. */
+export function stepHolds(step: Stepped, hand: MouseHand, x: number, y: number): boolean {
+  const resting = restingCardAt(hand, x, y);
+  if (resting >= 0) return resting === step.under;
+  return step.area !== null && contains(step.area, x, y);
+}
+
+/** The card a pointer acts on: the stepped-to card while the step holds, else `hoverCard`. The hover, a click, a right click, the cursor and the Alt look read it. */
+export function pointedCard(hand: MouseHand, step: Stepped | null, x: number, y: number, lifted: number): number {
+  return lifted >= 0 && step !== null && stepHolds(step, hand, x, y) ? lifted : hoverCard(hand, x, y, lifted);
+}
+
+/** Whether a point is on card `card` as drawn, or in its place in the resting hand: a press that slips there is still its click. */
+export function onHandCard(hand: MouseHand, card: number, lifted: number, x: number, y: number): boolean {
+  const place = hand.places[card];
+  return (card === lifted && place !== undefined && contains(place, x, y)) || restingCardAt(hand, x, y) === card;
 }
 
 // Where on a resting hand card a press is sure to land on that card: the top of its visible part, the card's own middle first. A later card of the fan covers

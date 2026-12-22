@@ -2,16 +2,15 @@
 // move, the press on the risen hand, the click, the drag hand-off, the wheel, the right click and the end of a finger's touch, over the phone's scrub values. A plain
 // function, not a hook: the hook passes what the events share (the scrub's values, the refs, the actions that raise, lower and lift the hand) and removes the events when
 // the table goes. Nothing here sends an intent but the tap a press is.
-import { grabPoint, hoverCard, nearRisenCard, onRisenCard, stepCard, steppedFrom, wheelAdvance } from "../hand-hover.ts";
-import { SCRUB_SLOP, type Spread } from "../hand-scrub.ts";
-import { openingAt } from "./hand-open.ts";
+import { grabPoint, onHandCard, pointedCard, restingCardAt, stepCard, stepHolds, steppedFrom, wheelAdvance, type MouseHand, type Stepped } from "../hand-hover.ts";
+import { SCRUB_SLOP } from "../hand-scrub.ts";
 import { handToDrag, type Press } from "./hand-drag.ts";
 import { hoverAct, holdsHover, leavesCanvas, underPointer } from "./hand-pointer.ts";
 import type { Rig } from "./hand-rig.ts";
 import { onTable } from "./on-table.ts";
 import { menuByTouch, moveByTouch, touchMarkAfter, type TouchMark } from "./touch-press.ts";
-import { contains, hitSlot } from "../../layout/hits.ts";
-import type { CardSlot, Rect, TableLayout } from "../../layout/layout.ts";
+import { hitSlot } from "../../layout/hits.ts";
+import type { CardSlot, TableLayout } from "../../layout/layout.ts";
 
 // A shared value, or the part of one the events use.
 type Box<T> = { get: () => T; set: (value: T) => void };
@@ -19,27 +18,26 @@ type Ref<T> = { current: T };
 
 export type HandEvents = {
   layout: TableLayout;
-  // The phone's spread (anchored over the resting hand), and the spread the mouse tests against, which a slide changes.
-  base: Spread;
-  aimed: Ref<Spread>;
+  // The hand the pointer is tested against (hand-hover.ts).
+  hand: Ref<MouseHand>;
   here: { width: number; height: number };
   draggable: readonly string[];
   rig: Rig;
-  // Playing now (a spotlight), the hand open because of the pointer, the lifted card's index, the hover held down, the wheel's unspent distance.
+  // Playing now (a spotlight), the lifted card's index (-1 for none), the hover held down, the wheel's unspent distance.
   live: Box<boolean>;
-  open: Box<boolean>;
   index: Box<number>;
   held: Box<boolean>;
   rest: Box<number>;
+  // What the last wheel or key step left behind, and where the pointer last was on the table (null off it).
+  stepped: Ref<Stepped | null>;
+  pointer: Ref<{ x: number; y: number } | null>;
   pressed: Ref<Press | null>;
   grab: Ref<{ x: number; y: number } | null>;
   tapped: Ref<{ id: string; before: readonly CardSlot[] } | null>;
   lastPress: Ref<string>;
   touch: Ref<TouchMark>;
   close: () => void;
-  raise: () => void;
   lifting: (next: number) => void;
-  slideTo: (shift: number) => void;
   onTap: (cardId: string) => void;
   onPreview: (cardId: string) => void;
   /** An online table: a right click on empty ground or a pile asks for the place menu at the point (the phone's long press does the same). */
@@ -50,19 +48,17 @@ const isCanvas = (node: unknown): boolean => node instanceof HTMLCanvasElement;
 
 /** Binds the page's pointer, wheel and context-menu events; returns their removal. */
 export function bindHandEvents(d: HandEvents): () => void {
-  const { layout, base, aimed, here, draggable, rig, live, open, index, held, rest, pressed, grab, tapped, lastPress, touch, close, raise, lifting, slideTo, onTap, onPreview, onHoldAt } = d;
+  const { layout, hand, here, draggable, rig, live, index, held, rest, stepped, pointer, pressed, grab, tapped, lastPress, touch, close, lifting, onTap, onPreview, onHoldAt } = d;
   const { grace } = rig;
-  // The lifted card's area a wheel step left the still pointer in (`steppedFrom`), until the pointer leaves it or the hand lowers.
-  let stepped: Rect | null = null;
-  // Whether a left click at a point of the table acts on something the pointer is over: a card of the open or resting hand, a card or a pile of the table.
-  const overSomething = (x: number, y: number) => !live.get() && (hoverCard(aimed.current, layout.slots, x, y, open.get(), index.get()) >= 0 || hitSlot(layout.slots, x, y) >= 0);
+  const pointed = (x: number, y: number) => pointedCard(hand.current, stepped.current, x, y, index.get());
+  // Whether a left click at a point of the table acts on something the pointer is over: a hand card, a card or a pile of the table.
+  const overSomething = (x: number, y: number) => !live.get() && (pointed(x, y) >= 0 || hitSlot(layout.slots, x, y) >= 0);
   // The cursor after a press ends (a drop or a click): where the pointer is now, not a drag's.
   const paintAt = (event: PointerEvent) => {
     const where = onTable(event.target, event.clientX, event.clientY, here);
     if (where && event.target instanceof HTMLCanvasElement) rig.paint(event.target, overSomething(where.x, where.y), false);
   };
-  // The pointer moved with no button down: open the hand on a hand card, follow the pointer while open, close it after the grace outside the drawn hand and the margin
-  // around its cards (at once off the table's canvas). A finger's move, and a mouse move Windows sends for a finger, do nothing to the hover: the phone's gesture has the finger.
+  // The pointer moved with no button down: lift the card under it, and lower the lifted one after the grace off the hand and that card (at once off the table's canvas). A finger's move, and a mouse move Windows sends for a finger, do nothing to the hover: the phone's gesture has the finger.
   const move = (event: PointerEvent) => {
     if (!event.isTrusted) return;
     tapped.current = null;
@@ -80,31 +76,20 @@ export function bindHandEvents(d: HandEvents): () => void {
     const where = onTable(event.target, event.clientX, event.clientY, here);
     const grabbing = event.buttons !== 0 && grab.current !== null && Math.hypot(event.clientX - grab.current.x, event.clientY - grab.current.y) > SCRUB_SLOP;
     const at = event.buttons !== 0 || live.get() ? null : where;
-    const next = at ? hoverCard(aimed.current, layout.slots, at.x, at.y, open.get(), index.get()) : -1;
+    pointer.current = where;
+    if (stepped.current && !(at && stepHolds(stepped.current, hand.current, at.x, at.y))) stepped.current = null;
+    const next = at ? pointed(at.x, at.y) : -1;
     if (where && event.target instanceof HTMLCanvasElement) rig.paint(event.target, next >= 0 || overSomething(where.x, where.y), grabbing);
     if (held.get()) {
       if (next >= 0) return;
       held.set(false);
     }
-    if (stepped && !(at && open.get() && contains(stepped, at.x, at.y))) stepped = null;
-    // On no risen card, an open hand still holds close to one, where a wheel step left the pointer, and on the resting hand, so every point that opens it holds it.
-    const near =
-      at !== null && next < 0 && open.get() && (stepped !== null || nearRisenCard(aimed.current, at.x, at.y, index.get(), layout.scale) || hoverCard(aimed.current, layout.slots, at.x, at.y, false) >= 0);
-    const act = hoverAct({ onCanvas: at !== null, next, open: open.get(), near });
+    const act = hoverAct({ onCanvas: at !== null, next, open: index.get() >= 0 });
     if (act === "close") close();
-    else if (act === "hold") grace.cancel();
     else if (act === "grace") grace.start(close);
-    else if (act === "raise" && at) {
+    else if (act === "lift") {
       grace.cancel();
-      // Opening: the spread slides so the resting card under the pointer is the spread card under it; while the hand stays open it does not slide again.
-      let card = next;
-      if (!open.get()) {
-        const opening = openingAt(base, layout, at.x, at.y);
-        slideTo(opening.shift);
-        card = opening.card;
-      }
-      raise();
-      if (card !== index.get()) lifting(card);
+      if (next !== index.get()) lifting(next);
     }
   };
   // The drag: the hand goes down as a drag from it does, and stays down until the pointer has left it.
@@ -115,8 +100,8 @@ export function bindHandEvents(d: HandEvents): () => void {
     close();
     if (home) handToDrag(press, home, event);
   };
-  // A press on the risen hand is a press on the card drawn under the pointer, above the hand's zone too; any other press (the margin around the cards included) closes
-  // the hand and goes on to the phone's gesture. A playing spotlight's skip is a press too, so it is left alone.
+  // A press while a card is lifted is a press on the card the pointer is on, above the hand's zone too; any other press lowers the lift and goes on to the phone's
+  // gesture. A playing spotlight's skip is a press too, so it is left alone.
   const down = (event: PointerEvent) => {
     if (event.isTrusted) lastPress.current = event.pointerType;
     if (event.isTrusted) touch.current = touchMarkAfter(event, touch.current);
@@ -124,11 +109,11 @@ export function bindHandEvents(d: HandEvents): () => void {
     grace.cancel();
     tapped.current = null;
     const place = onTable(event.target, event.clientX, event.clientY, here);
-    const at = open.get() && !live.get() ? place : null;
-    const card = at ? hoverCard(aimed.current, layout.slots, at.x, at.y, true, index.get()) : -1;
-    const id = aimed.current.ids[card];
-    // A press on the hand but not on a risen card (its strip, its cards, or an open hand's surroundings) holds the hand down until the pointer has left it.
-    if (place && holdsHover({ card, open: open.get(), onHand: hoverCard(aimed.current, layout.slots, place.x, place.y, false) >= 0 })) held.set(true);
+    const open = index.get() >= 0;
+    const card = open && place && !live.get() ? pointed(place.x, place.y) : -1;
+    const id = hand.current.ids[card];
+    // A press on the hand but on no lifted-hand card holds the lift down until the pointer has left the hand.
+    if (place && holdsHover({ card, open, onHand: restingCardAt(hand.current, place.x, place.y) >= 0 })) held.set(true);
     const under = place ? layout.slots[hitSlot(layout.slots, place.x, place.y)] : undefined;
     grab.current = place && (id !== undefined || (under !== undefined && draggable.includes(under.id))) ? { x: event.clientX, y: event.clientY } : null;
     if (id === undefined || !(event.target instanceof HTMLCanvasElement)) {
@@ -137,11 +122,11 @@ export function bindHandEvents(d: HandEvents): () => void {
     }
     event.preventDefault();
     event.stopPropagation();
-    const [spread, lifted] = [aimed.current, index.get()];
-    const on = (x: number, y: number) => onRisenCard(spread, card, lifted, x, y);
+    const [pressedHand, lifted] = [hand.current, index.get()];
+    const on = (x: number, y: number) => onHandCard(pressedHand, card, lifted, x, y);
     pressed.current = { id, x: event.clientX, y: event.clientY, target: event.target, pointerId: event.pointerId, on, drag: false };
   };
-  // Let go before a drag started (no move past the slop that left the card): a click on that card. The table answers it (`tapped`): what it did to the card says whether the hand stays risen.
+  // Let go before a drag started (no move past the slop that left the card): a click on that card. The table answers it (`tapped`): what it did to the card says whether the lift stays.
   const up = (event: PointerEvent) => {
     if (event.isTrusted) touch.current = touchMarkAfter(event, touch.current);
     grab.current = null;
@@ -168,25 +153,28 @@ export function bindHandEvents(d: HandEvents): () => void {
     if (!event.isTrusted || !event.cancelable) return;
     if (onTable(event.target, 0, 0, here)) event.preventDefault();
   };
-  // The pointer left the canvas for the window or for what slid over it (a sheet under a stationary pointer): the hand goes down without waiting for a move.
+  // The pointer left the canvas for the window or for what slid over it (a sheet under a stationary pointer): the lift goes down without waiting for a move.
   const leave = (event: PointerEvent) => {
-    if (leavesCanvas(event.target, event.relatedTarget, isCanvas) && !pressed.current) close();
+    if (!leavesCanvas(event.target, event.relatedTarget, isCanvas)) return;
+    pointer.current = null;
+    if (!pressed.current) close();
   };
-  // The wheel steps the lifted card; one card a notch of a mouse wheel.
+  // The wheel steps the lifted card, which lifts in place as the hover's does; one card a notch of a mouse wheel.
   const wheel = (event: WheelEvent) => {
     const at = onTable(event.target, event.clientX, event.clientY, here);
-    if (!open.get() || event.ctrlKey || !at) return;
+    if (index.get() < 0 || event.ctrlKey || !at) return;
     event.preventDefault();
     const along = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
     const { steps, rest: kept } = wheelAdvance(rest.get(), along, event.deltaMode);
     rest.set(kept);
-    const next = stepCard(index.get(), aimed.current.ids.length, steps);
+    const next = stepCard(index.get(), hand.current.ids.length, steps);
     if (steps === 0 || next === index.get()) return;
-    // Further notches keep the first area while the pointer is in it.
-    if (!(stepped && contains(stepped, at.x, at.y))) stepped = steppedFrom(aimed.current, at.x, at.y, index.get(), layout.scale);
+    // Further notches keep the first step's record while it holds.
+    if (!(stepped.current && stepHolds(stepped.current, hand.current, at.x, at.y))) stepped.current = steppedFrom(hand.current, at.x, at.y, index.get());
+    grace.cancel();
     lifting(next);
   };
-  // A right click lowers the hand and opens the card the open hand had lifted under the pointer, else what is under the pointer on the table (web/hand-pointer.ts,
+  // A right click lowers the lift and opens the hand card under the pointer, else what is under the pointer on the table (web/hand-pointer.ts,
   // `underPointer`). Not while a spotlight plays, whose skip is a left press, and not for a finger's long press, whose hold the phone's gesture has already answered.
   // The page's own menu is off over the table.
   const context = (event: MouseEvent) => {
@@ -194,7 +182,7 @@ export function bindHandEvents(d: HandEvents): () => void {
     if (!at) return;
     event.preventDefault();
     if (live.get() || menuByTouch(event, lastPress.current)) return;
-    const { target } = underPointer(aimed.current, layout.slots, at.x, at.y, open.get(), index.get());
+    const { target } = underPointer(hand.current, stepped.current, at.x, at.y, index.get());
     close();
     if (onHoldAt && (target.kind === "none" || target.kind === "pile")) onHoldAt(at.x, at.y);
     else if (target.kind === "pile") onTap(target.id);
