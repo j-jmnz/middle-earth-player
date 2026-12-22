@@ -36,7 +36,7 @@ function Rule({ number, text }: { number: number; text: string }) {
 export default function ProgressionSetup() {
   const router = useRouter();
   const w = useWords();
-  const { size, width, height, s } = useSizeClass();
+  const { size, width, height, s, rail } = useSizeClass();
   const [sagas, setSagas] = useState(true);
   const [start, setStart] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
@@ -54,9 +54,9 @@ export default function ProgressionSetup() {
   const first = path.steps[0] ?? null;
   const chosen = startStep ?? first;
   const columns = twoColumns({ width, height, s });
-  // Never with a rail: an expanded window that keeps one column is narrower than the reading column allows for two.
+  // One column keeps the reading width, at the start beside a rail or sidebar (an expanded window too narrow or too low for two).
   const cap = capWidth(size, "readable", s);
-  const column = cap == null ? undefined : ({ width: "100%", maxWidth: cap, alignSelf: "center" } as const);
+  const column = cap == null ? undefined : ({ width: "100%", maxWidth: cap, alignSelf: rail ? "flex-start" : "center" } as const);
 
   const renderStep = (item: StartItem) =>
     item.kind === "group" ? (

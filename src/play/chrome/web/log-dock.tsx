@@ -12,9 +12,9 @@ import { useUiScale } from "../../../ui/ui-scale.ts";
 import { useTableTokens } from "../../../ui/use-table-tokens.ts";
 import { useWords } from "../../../ui/words/index.ts";
 import { useSpotlightHold } from "../../spotlight/use-spotlight.ts";
-import { logLines, logLineSpeech, type LogNames } from "../../store/log.ts";
+import { logLines, type LogNames } from "../../store/log.ts";
 import type { TableStore } from "../../store/store.ts";
-import { LineMark } from "../table-chrome.tsx";
+import { LogEntry } from "../reading-panels.tsx";
 
 export function LogDock({ store, logNames, top, bottom, right, width }: { store: TableStore; logNames: LogNames; top: number; bottom: number; right: number; width: number }) {
   const t = useTableTokens();
@@ -36,13 +36,7 @@ export function LogDock({ store, logNames, top, bottom, right, width }: { store:
         <ScrollView ref={scroll} onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })} className="mt-2" style={{ flexGrow: 0, flexShrink: 1 }}>
           {lines.length === 0 ? <Text className="text-center text-body text-inkMuted">{w.logEmpty}</Text> : null}
           {lines.map((line) => (
-            <View key={line.key} testID={`log-dock-line-${line.key}`} accessible accessibilityLabel={logLineSpeech(line)} className="border-b py-2" style={{ borderColor: t.inkLine }}>
-              <View className="flex-row items-center gap-2">
-                <LineMark mark={line.mark} />
-                <Text className="shrink text-body text-ink">{line.text}</Text>
-              </View>
-              {line.cause ? <Text className="mt-0.5 text-label text-inkMuted">{line.cause}</Text> : null}
-            </View>
+            <LogEntry key={line.key} testID={`log-dock-line-${line.key}`} line={line} />
           ))}
         </ScrollView>
       </View>
