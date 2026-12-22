@@ -3,7 +3,7 @@
 // an objective's guard, the prisoner, an Orc Guard's card, Iron Shackles on a deck; and of A Storm on Cobas Haven, a tower the players control and the Ship enemy a location holds out of play. The engine decided each; nothing here changes one.
 import { capPreview, lockholesPreview } from "../readouts/standalone-scenarios/scouring.ts";
 import { mumakDetail } from "../readouts/haradrim/orcs.ts";
-import { breeDetail } from "../readouts/fellsummer/bree.ts";
+import { breeDetail } from "../readouts/fell-summer/bree.ts";
 import { serpentDetail } from "../readouts/haradrim/serpent.ts";
 import { carriesWords } from "../words/scenarios/haradrim/serpent-table.ts";
 import { poisonDetail } from "./poison-preview.ts";

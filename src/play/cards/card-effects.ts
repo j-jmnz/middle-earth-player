@@ -33,7 +33,7 @@ import { attackersMark } from "../readouts/eorl/mounts.ts";
 import { aldburgHeldMark } from "../readouts/eorl/aldburg.ts";
 import { valeShieldMark } from "../readouts/against-the-shadow/vale.ts";
 import { stagedSeatChip } from "../readouts/haradrim/staged.ts";
-import { breeStashMark } from "../readouts/fellsummer/bree.ts";
+import { breeStashMark } from "../readouts/fell-summer/bree.ts";
 import { consideredChip, guardedChip } from "../readouts/haradrim/serpent.ts";
 import { alsoLocationOf, willowMark } from "../readouts/fell-summer/oldforest.ts";
 import { stackMark } from "../readouts/against-the-shadow/stewards-fear.ts";
