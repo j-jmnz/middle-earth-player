@@ -4,7 +4,8 @@
 import { describe, expect, it } from "vitest";
 
 import { tableFromLayout, type Layout, type LayoutTable } from "../../../test/harness/layout.ts";
-import { idsOf } from "../../../test/harness/scene-kit.ts";
+import { idsOf, opened, run } from "../../../test/harness/scene-kit.ts";
+import type { Instruction } from "../../catalog/boundary.ts";
 import type { EngineStep } from "../../rules/core/intents.ts";
 import { updateCard, type ScenarioState } from "../../rules/core/state.ts";
 import { reduce, type PlayerIntent } from "../../rules/engine/reduce.ts";
@@ -273,5 +274,27 @@ describe("play facts", () => {
     };
     expect(run()).toEqual(run());
     expect(JSON.parse(JSON.stringify(run()))).toEqual(run());
+  });
+});
+
+describe("a location that is also an enemy (307081:A:1, alep.faq-secrets-of-the-old-forest)", () => {
+  const [WOODS, NAMELESS] = ["307081", "307089"];
+  // The Nameless Thing is engaged with 6 of its progress: 3 more fills it.
+  const factsOf = (instruction: Instruction): PlayFacts => {
+    const made = tableFromLayout("secrets-of-the-old-forest", { staging: [WOODS], engaged: [{ code: NAMELESS, progress: 6 }] });
+    const before = opened(made).state;
+    const steps: EngineStep[] = [];
+    const after = run(made, before, instruction, { sourceId: idsOf(before, NAMELESS)[0]!, steps });
+    const fold = factsFold(made.cards);
+    fold.observe(before, after, steps, { type: "Pass" });
+    return fold.facts();
+  };
+
+  it("counts as a destroyed enemy and an explored location when damage fills it", () => {
+    expect(factsOf({ verb: "DamageCard", amount: 3, target: "self" })).toMatchObject({ explored: 1, destroyed: 1 });
+  });
+
+  it("counts as an explored location only when progress fills it", () => {
+    expect(factsOf({ verb: "PlaceProgressOn", amount: 3, target: "self" })).toMatchObject({ explored: 1, destroyed: 0 });
   });
 });
