@@ -83,9 +83,11 @@ function known(ctx: ReduceContext, code: string): boolean {
 export function checkState(state: ScenarioState, ctx: ReduceContext, expected: ExpectedState = {}): string[] {
   const problems: string[] = [];
   if (expected.scenarioId != null && state.scenarioId !== expected.scenarioId) problems.push(`scenario ${state.scenarioId} is not ${expected.scenarioId}`);
-  const seatCount = expected.seatCount ?? state.seatCount;
-  if ((state.seatCount !== 1 && state.seatCount !== 2) || state.seatCount !== seatCount) problems.push(`seat count ${String(state.seatCount)} is not ${String(seatCount)}`);
-  if (!Array.isArray(state.seats) || state.seats.length !== 2) problems.push("seats are not two");
+  // The players are every seat but the Bree-landers' (alep.bree-landers-player).
+  const players: number = state.ally == null ? state.seatCount : state.seatCount - 1;
+  const seatCount = expected.seatCount ?? players;
+  if ((players !== 1 && players !== 2) || players !== seatCount) problems.push(`seat count ${String(players)} is not ${String(seatCount)}`);
+  if (!Array.isArray(state.seats) || state.seats.length !== Math.max(2, state.seatCount) || (state.ally != null && state.ally !== players)) problems.push("seats are not two");
   const cards = state.cards;
   const missingCodes = new Set<string>();
   const missingHosts = new Set<string>();

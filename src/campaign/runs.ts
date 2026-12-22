@@ -7,6 +7,7 @@ import { ENDED_BY_DEFEAT, endedInDefeat } from "../rules/core/eliminate.ts";
 import { resolutionResult } from "../rules/setup/resolution.ts";
 import type { PrintedCard } from "../rules/core/printed.ts";
 import type { ScenarioState } from "../rules/core/state.ts";
+import { humanSeats } from "../rules/families/fellsummer/fangs/seat.ts";
 
 import type { CampaignLog } from "./log.ts";
 import type { PlayFacts } from "./run-facts/play-facts.ts";
@@ -111,10 +112,10 @@ export function runOf(input: RunInput): RunRecord | null {
     result: won ? "won" : "lost",
     // A scenario that ends when its last player falls (The Black Gate Opens) is a run that went on to its Resolution: the cause says how it ended, and the run list words it as an end, not a win.
     lossCause: won ? (endedInDefeat(state) ? ENDED_BY_DEFEAT : null) : state.lossReason,
-    seatCount: state.seatCount === 2 ? 2 : 1,
+    seatCount: humanSeats(state),
     heroes: input.heroes.map((seat) => [...seat]),
     rounds: score ? score.rounds : completedRounds(state),
-    threats: state.seats.slice(0, state.seatCount).map((seat) => seat.threat),
+    threats: state.seats.slice(0, humanSeats(state)).map((seat) => seat.threat),
     victoryPoints: score ? score.victoryPoints : null,
     score: score ? score.score : null,
     reward: won && input.reward ? [...input.reward] : null,

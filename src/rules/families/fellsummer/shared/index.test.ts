@@ -51,9 +51,9 @@ const destroy = (state: ScenarioState, id: string): ScenarioState => {
   const steps: EngineStep[] = [];
   return settle(destroyAndAnnounce(state, card, printedOf(cards, card.code), cards, steps), ctx, steps);
 };
-const run = (state: ScenarioState, instructions: Instruction[], seat = 0): ScenarioState => {
+const run = (state: ScenarioState, instructions: Instruction[], seat = 0, sourceId: string | null = null): ScenarioState => {
   const steps: EngineStep[] = [];
-  return settle(pushEffectFrame(state, { frame: "forced", sourceId: null, actor: seat, peril: false, effectId: "test", instructions, cancel: null, blockCancel: null }, steps), ctx, steps);
+  return settle(pushEffectFrame(state, { frame: "forced", sourceId, actor: seat, peril: false, effectId: "test", instructions, cancel: null, blockCancel: null }, steps), ctx, steps);
 };
 
 describe("Last Gasp (alep.last-gasp)", () => {
@@ -167,5 +167,20 @@ describe("the decks with a discard pile of their own (alep.wolf-deck, alep.river
     const state = updateCard(moveCard(made.state, made.id, { zone: "staging" }), made.id, { deck: "river" });
     expect(moveCard(state, made.id, { zone: "encounterDiscard" }).cards[made.id]?.zone).toBe("riverDiscard");
     expect(moveCard(state, made.id, { zone: "victory" }).cards[made.id]?.zone).toBe("victory");
+  });
+});
+
+describe("an additional attack with no shadow card (faq.additional-attacks)", () => {
+  it("discards the shadow cards of the earlier attack and deals none, so the new attack cannot start itself again", () => {
+    const made = put(table(), "wolf", 0);
+    let state = spawn(made.state, "orc", { zone: "encounterDeck" }).state;
+    const dealt = spawn(state, "orc", { zone: "setAside" });
+    state = moveCard(dealt.state, dealt.id, { zone: "shadow", enemyId: made.id });
+    state = updateCard(state, made.id, { shadowId: dealt.id });
+    const after = run(state, [{ verb: "ImmediateAttack", shadow: false }], 0, made.id);
+    expect(after.cards[dealt.id]?.zone).toBe("encounterDiscard");
+    expect(after.cards[made.id]?.shadowId ?? null).toBeNull();
+    expect(after.encounterDeck).toHaveLength(1);
+    expect(after.pendingAttack?.enemyId).toBe(made.id);
   });
 });

@@ -39,6 +39,8 @@ import { markEnemyDamage } from "../families/encounter/patrol.ts";
 import { markSeatedRows } from "../families/encounter/seated.ts";
 import { dealRegions } from "../families/alep-standalone/regions/setup.ts";
 import { dealSiege } from "../families/alep-standalone/siege/setup.ts";
+import { dealBreeLanders } from "../families/fellsummer/fangs/deal.ts";
+import { handlessPasses } from "../families/fellsummer/fangs/seat.ts";
 import { dealDoubleSided, dealUnchartedDeck, type DoubleSidedCard } from "../families/uncharted/deal.ts";
 
 /** The prefix of an `afterMulligan` entry that is shuffled into the deck, not added to the hand, once the opening hands are final. */
@@ -162,6 +164,7 @@ export function dealScenario(input: StartScenario, ctx: ReduceContext): Scenario
   state = markSeatedRows(state, ctx);
   state = dealRegions(state, input.definition.setup, input.difficulty, ctx);
   state = dealSiege(state, input.difficulty);
+  state = dealBreeLanders(state);
   // The Nightmare setup card, side A faceup next to the quest deck: its lines stay active all game (docs/scenarios/nightmare.md, Nightmare).
   if (input.definition.nightmareCard) state = spawn(state, input.definition.nightmareCard, { zone: "nightmare" }, "A").state;
   const chosen = input.seats.slice(0, input.seatCount).flatMap((seat, at) => (seat.chosen ?? []).map((code) => ({ code, seat: at })));
@@ -241,7 +244,7 @@ export function openMulligan(state: ScenarioState, ctx: ReduceContext, steps: En
   const held = state.mode === "openingHands" ? livingSeats(state).flatMap((seat) => state.seats[seat]?.hand ?? []) : [];
   if (held.length > 0) next = { ...next, keptThroughMulligan: held };
   for (const seat of livingSeats(next)) next = drawOpeningHand(next, seat, steps, ctx);
-  return { ...withMode(next, "mulligan"), window: { kind: "mulligan" }, activeSeat: next.firstPlayer };
+  return { ...withMode(next, "mulligan"), window: { kind: "mulligan" }, activeSeat: next.firstPlayer, ...handlessPasses(next) };
 }
 
 export function finishSetup(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
