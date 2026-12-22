@@ -51,6 +51,7 @@ const TRIGGER: Readonly<Record<string, string>> = {
   brandywineOverRaft: "when a player has more characters, Item and Mount cards in play than their Raft has tokens (that player's; X is nothing)",
   brandywineRaftDamage: "when a player would remove raft tokens while Sarn Ford is in play, instead (that player's; X is the number of tokens)",
   lastGasp: "Last Gasp: when the enemy is destroyed, or an effect triggers it, resolved by the player engaged with it, else the first player (alep.last-gasp)",
+  piesFoodTaken: "after a resource token is discarded from this Food objective",
   attackDestroyedEngaged: "after the character that attacked destroys an enemy that was engaged with a player (the answered event happened to that player)",
   progressReplaced: "after progress that would be placed on the current quest is replaced by the stage's flag (X is that progress: the amount that would have gone on the quest)",
   progressPlaced: "after progress is placed on a card in play (X is the amount placed by that one placement)",

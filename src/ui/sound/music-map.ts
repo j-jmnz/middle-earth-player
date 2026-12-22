@@ -66,6 +66,8 @@ const SCENARIO_MUSIC: Readonly<Record<string, Pair>> = {
   "journey-in-the-dark": { calm: "moria", combat: "khazad" },
   "breaking-of-the-fellowship": { calm: "river", combat: "amonhen" },
   "the-brandywine-pursuit": { calm: "river", combat: "chase" },
+  // A day of pies in the Shire: the Shire's theme, and the chase when the hungry Hobbits attack.
+  "pies-for-the-party": { calm: "shire", combat: "chase" },
   "the-uruk-hai": { calm: "rohan", combat: "uruk" },
   "ambush-at-erelas": { calm: "rohan", combat: "uruk" },
   "the-battle-for-the-beacon": { calm: "rohan", combat: "helmsdeep" },

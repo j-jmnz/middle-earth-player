@@ -18,6 +18,7 @@ import { isObj, str, type Ctx, type Obj } from "./kit.ts";
 import { longDarkRestrict } from "./families/long-dark.ts";
 import { renderPick } from "./picks.ts";
 import { SMAUG_STAT_NOTES } from "./families/smaug.ts";
+import { PIES_STAT_NOTES } from "./fellsummer/pies.ts";
 
 type Made = { text: string; read: readonly string[] };
 type Template = (ins: Obj, ctx: Ctx) => Made | null;
@@ -73,6 +74,7 @@ const STAT_NOTE: Readonly<Record<string, string>> = {
   ...RUINS_STAT_NOTES,
   ...INVESTIGATION_STAT_NOTES,
   ...PELARGIR_STAT_NOTES,
+  ...PIES_STAT_NOTES,
   ...FLAG_NOTES,
   progressPlacementCap: " (each placement of progress on the card is cut to this number, whoever places it; a card in the staging area only, the active location is not cut)",
   treacheryUncancelable: " (the When Revealed and Shadow effects of a treachery card cannot be canceled; canceling the whole card, as a player card says, is not barred)",

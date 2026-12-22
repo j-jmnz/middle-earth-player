@@ -7,10 +7,10 @@ import type { EngineStep } from "../../core/intents.ts";
 import { placeDamage } from "../../core/keywords.ts";
 import type { PrintedCard } from "../../core/printed.ts";
 import { flagged, heldAmount, inPlay, updateCard, type ScenarioState } from "../../core/state.ts";
-import { attackStatAgainst } from "../attack/spectral.ts";
+import { attackStatAgainst, type AttackStat } from "../attack/spectral.ts";
 
 /** The stat a character attacking this enemy reads for its attack strength: its Willpower while the table holds `attackWithWillpower`, otherwise what `attackStatAgainst` says (Willpower against a Spectral enemy, Attack for the rest). */
-export function attackStatOf(state: ScenarioState, enemyId: string, cards: ReadonlyMap<string, PrintedCard>): "attack" | "willpower" {
+export function attackStatOf(state: ScenarioState, enemyId: string, cards: ReadonlyMap<string, PrintedCard>): AttackStat {
   if (state.modifiers.length > 0 && flagged(state, "table", "attackWithWillpower")) return "willpower";
   return attackStatAgainst(state, enemyId, cards);
 }
