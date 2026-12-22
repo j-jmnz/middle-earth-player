@@ -10,7 +10,9 @@ import type { ScenarioState } from "../../core/state.ts";
 import type { PlayerIntent } from "../../core/intents.ts";
 import { legalIntents, reduce, startScenario } from "../../engine/reduce.ts";
 import { playerCardEffectCanChoose } from "../../core/keywords.ts";
-import { spawn } from "../../core/zones.ts";
+import { attachTo, spawn } from "../../core/zones.ts";
+import { syncConstants } from "../../interpret/constants.ts";
+import { flagged } from "../../core/state.ts";
 import { attachBlocked } from "../../interpret/restrictions.ts";
 import { pickCandidates } from "../../interpret/pick.ts";
 import { attachmentHostIds } from "../../player/attach.ts";
@@ -49,6 +51,7 @@ const records: readonly Effect[] = [
   { id: "doomy:action:1", cardCode: "doomy", lines: [], timing: "action", instructions: [{ verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "Draw", amount: 1 }] }] },
 ];
 const ctx = { effects: records, cards };
+const BARS: Effect = { id: "snare:constant:1", cardCode: "snare", lines: [], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "cannotAttack", amount: 1, until: "whileSourceInPlay", target: "host" }] };
 
 function start(decks: readonly (readonly string[])[], heroes: readonly (readonly string[])[]): ScenarioState {
   return startScenario(
@@ -126,6 +129,17 @@ describe("310084:B:1, B:2 Masters of the Forest ignores 'immune to player card e
   it("a seat that never opted in to a Masters of the Forest still in the deck is not lifted", () => {
     const state = withEnemies(played(start([["310084", ...filler], filler], [["h-ranger"], ["h-ranger"]]), { 0: "stayOut", 1: "stayOut" }), foes);
     expect(chosen(state, 0)).toEqual(["plain"]);
+  });
+});
+
+describe("310084:B:1 Masters of the Forest, the publisher's FAQ (alep.faq-310084)", () => {
+  const foeOf = (state: ScenarioState) => Object.values(state.cards).find((card) => card.code === "foe")?.id ?? "";
+  // A Forest Snare of an opted-in seat on an immune enemy bars the enemy's attacks: the flag is on the enemy, so it covers the attack on every player.
+  it("310084:B:1 alep.faq-310084: an opted-in seat's Forest Snare on an immune enemy bars its attacks against every player", () => {
+    const placed = withEnemies(masters({ 0: "optIn", 1: "stayOut" }), ["foe"]);
+    const snare = spawn(placed, "snare", { zone: "attached" });
+    const state = syncConstants(attachTo(snare.state, snare.id, foeOf(snare.state)), { ...ctx, effects: [...records, BARS] });
+    expect(flagged(state, foeOf(state), "cannotAttack")).toBe(true);
   });
 });
 

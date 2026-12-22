@@ -9,10 +9,11 @@ import { ruleCause } from "../../rules/core/cause.ts";
 import { placeDamage } from "../../rules/core/keywords.ts";
 import { settle } from "../../rules/engine/machine.ts";
 import { updateCard } from "../../rules/core/state.ts";
+import { syncConstants } from "../../rules/interpret/constants.ts";
 import { legalIntents } from "../../rules/engine/reduce.ts";
-import { attach, enter, hosts, play, sendUnledgered, stat, triggers } from "../../../test/harness/player-table.ts";
+import { attach, attacking, enter, hosts, play, sendUnledgered, stat, triggers } from "../../../test/harness/player-table.ts";
 import { type Run, type Table, begin, idsOf, send } from "../../../test/harness/scene.ts";
-import { DARTS, DRU_BURI, FOE, LOC3, OBJECTIVE, PUKEL, SEER, TOUGH, WOSE, table } from "../../../test/player-cards/tbp-kit.ts";
+import { BLADE, CELADOR, DARTS, DRU_BURI, IMMUNE, MASTERS, FOE, LOC3, OBJECTIVE, PUKEL, SEER, TOUGH, WOSE, table } from "../../../test/player-cards/tbp-kit.ts";
 
 describe("Drû-buri-Drû (310078:A:1)", () => {
   // "Response: At the end of any phase, exhaust Drû-buri-Drû to move a lore card attached to an encounter card to another eligible encounter card.":
@@ -45,6 +46,36 @@ describe("Drû-buri-Drû (310078:A:1)", () => {
     expect(done.state.cards[loc]?.attachments ?? []).toEqual([]);
     const bare = table(effects, { heroes: [{ code: WOSE, seat: 0 }], allies: [{ code: DRU_BURI, seat: 0 }], staging: [FOE] });
     expect(triggers(sendUnledgered(begin(bare.state), { type: "Pass" }, bare.ctx).state, bare)).not.toContain("310078:response:1");
+  });
+});
+
+describe("Drû-buri-Drû (310078:A:1) and Celador (alep.faq-310078)", () => {
+  // alep.faq-310078: moving a Trap onto an enemy attaches it, so Celador's Response hears it.
+  it("310078:A:1 alep.faq-310078: a Trap moved to another enemy triggers Celador's Response", () => {
+    const tab0 = table(EFFECTS, { heroes: [{ code: CELADOR, seat: 0 }], allies: [{ code: DRU_BURI, seat: 0 }, { code: DARTS, seat: 0 }], staging: [FOE, FOE] });
+    const [first, second] = tab0.ids[FOE] ?? [];
+    const tab = attach(tab0, [[idsOf(tab0, DARTS), first ?? ""]]);
+    const pending = sendUnledgered(begin(tab.state), { type: "Pass" }, tab.ctx);
+    const used = send(pending, { type: "Trigger", cardId: idsOf(tab, DRU_BURI), effectId: "310078:response:1" }, tab.ctx);
+    // The other Foe is the only other card it may go to.
+    expect(used.state.cards[idsOf(tab, DARTS)]?.host).toBe(second);
+    expect(triggers(used.state, tab)).toContain("300002:response:1");
+  });
+});
+
+describe("Masters of the Forest and Rivendell Blade (310084:B:1, alep.faq-310084)", () => {
+  // alep.faq-310084: an opted-in seat's Rivendell Blade lowers the Defense of a non-unique "immune to player card effects" enemy.
+  it("310084:B:1 alep.faq-310084: the Blade lowers an immune enemy's Defense for a seat that opted in, and no other", () => {
+    const defense = (optedIn: boolean): number => {
+      const tab0 = table(EFFECTS, { heroes: [{ code: WOSE, seat: 0 }], allies: [{ code: BLADE, seat: 0 }, { code: MASTERS, seat: 0 }], engaged: [{ code: IMMUNE, seat: 0 }] });
+      const tab = attach(tab0, [[idsOf(tab0, BLADE), idsOf(tab0, WOSE)]]);
+      const masters = idsOf(tab, MASTERS);
+      const state = optedIn ? syncConstants(updateCard({ ...tab.state, modifiers: [...tab.state.modifiers, { instanceId: masters, sourceId: masters, stat: "optedIn" as const, amount: 1, until: "endOfGame" as const }] }, masters, { face: "B" }), tab.ctx) : tab.state;
+      const struck = send(begin(attacking(state)), { type: "DeclareAttackers", enemyId: idsOf(tab, IMMUNE), attackerIds: [idsOf(tab, WOSE)] }, tab.ctx);
+      return stat(struck.state, tab, idsOf(tab, IMMUNE), "defense");
+    };
+    expect(defense(false)).toBe(3);
+    expect(defense(true)).toBe(1);
   });
 });
 
