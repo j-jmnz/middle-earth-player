@@ -8,8 +8,8 @@ import { EFFECTS } from "../../effects/index.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { type Run, type Table, idsOf } from "../../../test/harness/scene.ts";
 import { drive } from "../../../test/harness/scene-kit.ts";
-import { ARCHET, BREEHERO, BRUTE, HOBBIT, PONY, STADDLER, WARDEN, WEAK, firstDefense, offeredLater, table, toDefense, used } from "../../../test/player-cards/tgor-kit.ts";
-import { atDefense, exhausted, fillers, hosts, passAll, sendUnledgered, stat, triggers } from "../../../test/harness/player-table.ts";
+import { ARCHET, BARLIMAN, BARLIMAN_ALLY, BREEHERO, BRUTE, HOBBIT, PONY, STADDLER, WARDEN, WEAK, firstDefense, offeredLater, table, toDefense, used } from "../../../test/player-cards/tgor-kit.ts";
+import { atDefense, attach, exhausted, fillers, hosts, passAll, sendUnledgered, stat, triggers } from "../../../test/harness/player-table.ts";
 
 const undefend = (run: Run, tab: Table, heroId: string): Run => sendUnledgered(run, { type: "Undefended", heroId }, tab.ctx);
 const damageOf = (run: Run, id: string): number => run.state.cards[id]?.damage ?? 0;
@@ -65,6 +65,25 @@ describe("Bree Pony (303075)", () => {
     const tired = exhausted(tab, idsOf(tab, PONY));
     const run = undefend(atDefense(tired, tired.state), tired, idsOf(tab, BREEHERO));
     expect(offeredLater(run, tired).offered).not.toContain("303075:response:1");
+  });
+
+  // alep.faq-303075: an ally like Barliman Butterbur is one more target for undefended damage, so the damage it takes is from an undefended attack.
+  it("303075:A:3 alep.faq-303075: Bree Pony on the ally Barliman answers the undefended damage he takes", () => {
+    const start = table(EFFECTS, { heroes: [{ code: HOBBIT, seat: 0 }], allies: [{ code: BARLIMAN_ALLY, seat: 0 }, { code: PONY, seat: 0 }], engaged: [{ code: BRUTE, seat: 0 }], playerDeck: fillers("card", 3) });
+    const [ally, pony] = [idsOf(start, BARLIMAN_ALLY), idsOf(start, PONY)];
+    const tab = attach(start, [[pony, ally]]);
+    const run = undefend(atDefense(tab), tab, ally);
+    const done = used(run, tab, pony, "303075:response:1");
+    expect(damageOf(done, ally)).toBe(1);
+  });
+
+  // alep.faq-303075: damage cancellation resolves before the damage is dealt, so a hit canceled to 0 does not let the hero Barliman draw.
+  it("303075:A:3 alep.faq-303075: a hit the Pony cancels to 0 does not offer the hero Barliman's draw", () => {
+    const tab = table(EFFECTS, { heroes: [{ code: BARLIMAN, seat: 0 }], attached: [{ code: PONY, host: BARLIMAN }], engaged: [{ code: WEAK, seat: 0 }], playerDeck: fillers("card", 3) });
+    const [barliman, pony] = [idsOf(tab, BARLIMAN), idsOf(tab, PONY)];
+    const done = used(undefend(atDefense(tab), tab, barliman), tab, pony, "303075:response:1");
+    expect(damageOf(done, barliman)).toBe(0);
+    expect(offeredLater(done, tab).offered).not.toContain("303071:response:1");
   });
 
   // 1 damage canceled by 1 leaves 0: the hero takes none.
