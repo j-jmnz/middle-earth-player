@@ -75,7 +75,7 @@ describe("a small phone's table", () => {
     }
   });
 
-  it("gives a band to the faceup cards of the rows alone, and leaves it out of the part of a card a mark may stand on", () => {
+  it("gives a band to the faceup cards it is asked for in the rows and the active location's place, and leaves it out of the part of a card a mark may stand on", () => {
     const { views, piles } = table({ play: 5 });
     const { slots } = tableLayout(409, 274, views, piles, small);
     expect(statBandHeight(SCALE)).toBe(STAT_BAND_MIN);
@@ -83,7 +83,7 @@ describe("a small phone's table", () => {
       expect(slot.statBand, slot.id).toBe(STAT_BAND_MIN);
       expect(shownBounds(slot).h).toBeLessThanOrEqual(slotBounds(slot).h - STAT_BAND_MIN + 0.001);
     }
-    expect(slots.filter((slot) => slot.statBand != null && !["play", "staging", "engaged"].includes(slot.zone))).toEqual([]);
+    expect(slots.filter((slot) => slot.statBand != null && !["play", "staging", "engaged", "activeLocation"].includes(slot.zone))).toEqual([]);
     expect(tableLayout(409, 274, views, piles, { scale: SCALE, small: { banded: new Set() } }).slots.some((slot) => slot.statBand != null)).toBe(false);
   });
 

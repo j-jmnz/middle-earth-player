@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { AVATAR_FRAMES, AVATAR_KINDS, frameAspect } from "../../../ui/art/avatar-frames.ts";
 import { portraitOf } from "../../../ui/art/portrait.ts";
-import { artBoxOf, avatarPictureBox, markScale, FRAME_SPAN, badgeSpots, badgeWidth, diamondPlan, hitPointsRoom, shadowDisc, stripRoom, glowOf, greyMatrix, marksOpacity, openingOf, portraitPlacement, stripCentre, stripPlan, STRIP } from "./avatar-geometry.ts";
+import { artBoxOf, avatarPictureBox, markScale, FRAME_SPAN, badgeSpots, badgeWidth, diamondPlan, hitPointsRoom, shadowDisc, stripRoom, glowOf, greyMatrix, marksOpacity, openingOf, portraitPlacement, stripCentre, stripPlan, wordSpots, STRIP } from "./avatar-geometry.ts";
 
 const box = (kind: (typeof AVATAR_KINDS)[number], w: number) => ({ x: 10, y: 20, w, h: w / frameAspect(kind) });
 
@@ -157,6 +157,18 @@ describe("the strip and the badges", () => {
     expect(plain.x).toBeLessThan(art.x + art.w / 2);
     expect(raised.y).toBeLessThan(plain.y);
     expect(raised.y + raised.r).toBeLessThanOrEqual(badgeSpots(art, 1).foot.y + 0.01);
+  });
+});
+
+describe("the word badges", () => {
+  const art = { x: 0, y: 0, w: 60, h: 60 };
+
+  it("stand one under the other at the portrait's top, clear of the hit points badge's line", () => {
+    const line = badgeSpots(art, 1).hitPoints.y;
+    const [first, second] = wordSpots(art, [34, 40], 1, "round");
+    expect(first!.x).toBe(13);
+    expect(second!.y - first!.y).toBe(15);
+    expect(second!.y + 14).toBeLessThanOrEqual(line);
   });
 });
 

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { TOKEN } from "./token-spots.ts";
 import { BADGE_TOP, NAME_LINE } from "./badge-room.ts";
-import { FOOT_ROW, NAME_BOTTOM, STRIP, countInStrip, stripCountBox, underMarkBox, underMarkText, underMarkTop, underRect } from "./under-mark.ts";
+import { FOOT_ROW, NAME_BOTTOM, STRIP, countInStrip, stripCountBox, underMarkBox, underMarkText, underMarkTop, underRect, snugNameLines, snugUnderBox } from "./under-mark.ts";
 
 const card = (w: number) => ({ x: 100, y: 50, w, h: w * 1.4 });
 // The badge font's width: about 5.5 pt a character at Medium.
@@ -220,5 +220,22 @@ describe("a pill that starts at the card's left edge (The Hobbit's poison and ba
     expect(left.x).toBe(102);
     expect(left.x + left.width).toBeLessThan(centred.x + centred.width);
     expect(left.y).toBe(centred.y);
+  });
+});
+
+describe("the snug pill of a turned ally on a small table", () => {
+  const rect = { x: 10, y: 20, w: 42, h: 44 };
+
+  it("says the whole word inside the card, above the stat band and below the name's lines", () => {
+    const box = snugUnderBox(rect, 40, 1)!;
+    expect(box.x).toBeGreaterThanOrEqual(rect.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(rect.x + rect.w);
+    expect(box.y + box.height).toBe(rect.y + rect.h);
+    expect(snugNameLines(rect.h, 1)).toBe(2);
+    expect(15 + (snugNameLines(rect.h, 1) - 1) * 14).toBeLessThanOrEqual(box.y - rect.y);
+  });
+
+  it("is not drawn on a card narrower than the word", () => {
+    expect(snugUnderBox(rect, 42, 1)).toBeNull();
   });
 });
