@@ -18,6 +18,7 @@ import type { HandMark } from "../isengard.ts";
 
 const SCENARIO = "pies-for-the-party";
 const STAGE_1 = "307097";
+const BURGLAR = "307058";
 
 const nameOfCard = (game: ScenarioState, ctx: ReduceContext, id: string): string => ctx.cards.get(game.cards[id]?.code ?? "")?.name ?? "Food";
 const foodName = (game: ScenarioState, ctx: ReduceContext, seat: number): string => {
@@ -28,7 +29,18 @@ const foodName = (game: ScenarioState, ctx: ReduceContext, seat: number): string
 const seatTag = (game: ScenarioState, seat: number): number | null => (game.seatCount > 1 ? seat : null);
 const anyLoses = (game: ScenarioState): boolean => flagged(game, "table", "piesFoodLossLoses");
 
-/** Each living seat's Food on its threat dial: near at 2 tokens, critical at 1 and, once stage 2B says any discard loses, at any number. */
+// Whether something on the table now takes a token from the seat's Food: the attack being resolved, a choice the seat is asked, or Hungry Burglar's Forced effect at the end of this combat phase. A hero with Protector of the Pies takes it instead.
+function takingFood(game: ScenarioState, seat: number): boolean {
+  if (shieldHero(game, seat)) return false;
+  const attack = game.pendingAttack;
+  if (attack && ((attack.seat === seat && flagged(game, attack.enemyId, "piesFoodForDamage") && !flagged(game, attack.enemyId, "piesFoodPaid")) || (game.firstPlayer === seat && takesFood(game)))) return true;
+  const data = game.stack.at(-1)?.data;
+  const wait = data?.kind === "effect" ? data.wait : undefined;
+  if (game.window?.kind === "choose" && game.window.seat === seat && wait?.kind === "branch" && wait.item.instruction.verb === "Choose" && wait.item.instruction.options.some((option) => option.instructions.some((step) => step.verb === "PiesLoseFood" && step.who === "actor"))) return true;
+  return game.phase === "Combat" && (game.seats[seat]?.engaged ?? []).some((id) => game.cards[id]?.code === BURGLAR);
+}
+
+/** Each living seat's Food on its threat dial: near at 2 tokens and critical at 1. Once stage 2B says any discard loses, near at any number and critical at 1 or while something takes a token. */
 export function piesHands(game: ScenarioState, ctx: ReduceContext): readonly HandMark[] {
   if (game.scenarioId !== SCENARIO) return [];
   const loses = anyLoses(game);
@@ -37,22 +49,23 @@ export function piesHands(game: ScenarioState, ctx: ReduceContext): readonly Han
     const count = foodTokens(game, seat, ctx);
     const tag = seatTag(game, seat);
     const warns = loses || count <= 2;
+    const critical = count <= 1 || (loses && takingFood(game, seat));
     return [{
       seat,
       label: w.markLabel(tag, count),
       short: w.markShort(tag, count),
       note: w.markNote(foodName(game, ctx, seat), tag, count, loses),
-      ...(warns ? { warn: { level: loses || count <= 1 ? ("critical" as const) : ("near" as const), words: w.markWarning(tag, count, loses) } } : {}),
+      ...(warns ? { warn: { level: critical ? ("critical" as const) : ("near" as const), words: w.markWarning(tag, count, loses) } } : {}),
     }];
   });
 }
 
-/** Stage 1B's time counters (Time 5): a countdown that warns at 2 and never reads as a loss. */
+/** Stage 1B's time counters (Time 5): a countdown. It never warns, since reaching 0 is progress; its note says when stage 2 is near. */
 export function piesDials(game: ScenarioState): readonly TableDial[] {
   const stage = game.scenarioId === SCENARIO ? game.cards[game.questStage ?? ""] : undefined;
   if (!stage || stage.code !== STAGE_1 || stage.face !== "B") return [];
   const count = stage.resources;
-  return [{ id: "pies-time", testID: "pies-time", label: "Time", name: "Time counters left on It's for the Party!:", value: count, ...(count <= 2 ? { warn: { level: "near" as const, words: w.timeWarning(count) } } : {}), note: w.timeNote(count), cardId: stage.id }];
+  return [{ id: "pies-time", testID: "pies-time", label: "Time", name: "Time counters left on It's for the Party!:", value: count, note: w.timeNote(count), cardId: stage.id }];
 }
 
 // Whether 1 token discarded from the seat's Food now loses the game or eliminates the seat; null when it does neither (or a card takes it instead).

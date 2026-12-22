@@ -7,8 +7,8 @@ import { flagged, inPlay, type CardInstance, type ScenarioState } from "../../..
 import { cardsUnder } from "../../../rules/core/zones.ts";
 import type { ReduceContext } from "../../../rules/engine/reduce.ts";
 
-import { JACK_LOSS, SCHEMES_NAME, schemesNote, stashDetail, stashSpeech, townName, townNear, townNote, turnedDetail } from "../../words/fell-summer/bree-table.ts";
-import type { TableDial } from "../dials.ts";
+import { JACK_LOSS, SCHEMES_NAME, schemesNote, stashDetail, stashSpeech, townLimitWords, townName, townNear, townNote, townWolf, turnedDetail } from "../../words/fell-summer/bree-table.ts";
+import { dialPanel, type TableDial } from "../dials.ts";
 
 const SCENARIO = "strange-news-in-bree";
 const TOWN = "308023";
@@ -39,6 +39,9 @@ function townDial(game: ScenarioState): readonly TableDial[] {
   const bree = town.face !== "B";
   const progress = town.progress;
   const locked = flagged(game, "table", "breeTownLocked");
+  // A goal dial keeps its accent look whatever it warns (`dialLook`, chrome/threat-dial.tsx), so the dial is a goal only while nothing is wrong: the Wolf-cult side always warns.
+  const warning = !bree ? townWolf(locked) : progress <= NEAR ? townNear(progress) : null;
+  const note = townNote(bree, progress, locked);
   return [{
     // Each side has its own id, so a flip mounts the dial fresh and shows no change badge for the progress the new side arrives with.
     id: bree ? "bree-town" : "bree-town-wolf",
@@ -47,10 +50,11 @@ function townDial(game: ScenarioState): readonly TableDial[] {
     name: townName(bree),
     value: progress,
     limit: 10,
-    // Both sides fill in the accent: 10 is the cap on Bree's side and the way back on the Wolf-cult's, never a loss.
-    goal: true,
-    ...(bree && progress <= NEAR ? { warn: { level: "near" as const, words: townNear(progress) } } : {}),
-    note: townNote(bree, progress, locked),
+    // 10 is the cap on Bree's side and the way back on the Wolf-cult's, never a loss.
+    limitWords: townLimitWords(bree),
+    ...(warning ? { warn: { level: "near" as const, words: warning } } : { goal: true as const }),
+    note,
+    ...dialPanel(note, warning ?? undefined),
     icon: "progress",
     cardId: town.id,
   }];

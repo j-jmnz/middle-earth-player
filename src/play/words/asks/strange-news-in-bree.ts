@@ -18,8 +18,13 @@ const JACK: When = { kind: "matches", card: "picked", pick: { type: "ally", cont
 const jackDies = (damage: number) => ({ when: { kind: "all", conditions: [JACK, DESTROYED_BY(damage)] } as When, text: "Tap again: the damage destroys Wolfsbane Jack, and the players lose the game" });
 const JACK_SUBJECT: When = { kind: "matches", card: "subject", pick: { type: "ally", control: "any", names: ["Wolfsbane Jack"] } };
 
+const ALONE: When = { kind: "not", condition: { kind: "otherPlayer" } };
+
 /** A raise of `raise` for the player who chooses. */
-const eliminates = (raise: number) => ({ when: { kind: "raiseEliminates", raise } as When, text: `Tap again: this takes your threat to ${ELIMINATION_LEVEL} and eliminates you. If you are the last player, the game is lost` });
+const eliminates = (raise: number) => ({
+  when: { kind: "raiseEliminates", raise } as When,
+  text: [{ when: ALONE, text: `Tap again: your threat reaches ${ELIMINATION_LEVEL} and the game is lost` }, { text: `Tap again: your threat reaches ${ELIMINATION_LEVEL} and you are eliminated` }],
+});
 
 export const ASKS: Readonly<Record<string, Ask>> = {
   // 308012:A:1 (Web of Lies): the first player picks among one player's allies tied for the highest printed cost.

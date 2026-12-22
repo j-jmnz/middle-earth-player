@@ -18,9 +18,7 @@ export const markWarning = (seat: number | null, count: number, anyLoses: boolea
   anyLoses ? "any discarded Food token loses the game" : count <= 1 ? `the next discarded Food token eliminates ${seat == null ? "you" : player(seat)}` : `2 Food tokens left for ${seat == null ? "you" : player(seat)}`;
 
 export const timeNote = (count: number): string =>
-  count === 0 ? "No time counters left: at the start of the next round the players advance to stage 2." : `${count} time counter${count === 1 ? "" : "s"} left on stage 1. At the start of a round with none, the players advance to stage 2.`;
-
-export const timeWarning = (count: number): string => (count === 0 ? "stage 2 begins next round" : `${count} time counter${count === 1 ? "" : "s"} left before stage 2`);
+  count === 0 ? "No time counters left: at the start of the next round the players advance to stage 2." : `${count} time counter${count === 1 ? "" : "s"} left on stage 1.${count <= 2 ? " Stage 2 is near." : ""} At the start of a round with none, the players advance to stage 2.`;
 
 /** Why a Food discard is dangerous now: it loses the game, or it is the seat's last token. `seat` null: one player is left. */
 export function foodCaution(seat: number | null, lost: boolean): string {

@@ -11,6 +11,11 @@ export const townName = (bree: boolean): string => (bree ? "Control the Town, Br
 
 export const townNear = (progress: number): string => (progress === 1 ? "1 progress left. Losing it flips Control the Town to the Wolf-cult side." : `${progress} progress left. At 0 Control the Town flips to the Wolf-cult side.`);
 
+/** The warning of the Wolf-cult side, which stands as long as that side is up. */
+export const townWolf = (locked: boolean): string => (locked ? "The Wolf-cult controls the town. Tribute to Gaur stops it from flipping back." : "The Wolf-cult controls the town.");
+
+export const townLimitWords = (bree: boolean): string => (bree ? "The town holds at most 10 progress" : "At 10 progress it can flip back");
+
 export const SCHEMES_NAME = "Scheme side quests defeated:";
 
 export function schemesNote(stage: 1 | 2, defeated: number, left: number): string {

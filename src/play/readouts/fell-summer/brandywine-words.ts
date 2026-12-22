@@ -6,15 +6,12 @@ const plural = (count: number, one: string): string => `${count} ${one}${count =
 /** The mark on a seat's threat dial: the cards the Raft counts against its tokens. */
 export const raftLabel = (seat: number | null, load: number, tokens: number): string => `${seat == null ? "" : `P${seat + 1} \u00b7 `}Raft ${load}/${tokens}`;
 
-/** The dial's caption: the seat and the count two-handed; solo the word too while it fits. */
-export function raftShort(seat: number | null, load: number, tokens: number): string {
-  if (seat != null) return `P${seat + 1} ${load}/${tokens}`;
-  return load < 10 && tokens < 10 ? `Raft ${load}/${tokens}` : `${load}/${tokens}`;
-}
+/** The dial's caption, under the ring where the row has no room beside it: the word and the count while they fit. The seats' dials stand in seat order. */
+export const raftShort = (load: number, tokens: number): string => (load < 10 && tokens < 100 ? `Raft ${load}/${tokens}` : `${load}/${tokens}`);
 
 /** The rule and the numbers: `loss` is what the Forced effects in play now remove at the end of this round. */
 export function raftNote(owner: string, load: number, tokens: number, loss: number, explored: boolean): string {
-  const counted = `${owner} Raft holds ${plural(tokens, "token")} and carries ${plural(load, "card")}: characters, Item cards and Mount cards, no more than the tokens.`;
+  const counted = `${owner} Raft holds ${plural(tokens, "token")} and carries ${plural(load, "card")}. You may have 1 character, Item or Mount for each token.`;
   const why = explored ? "An active location was explored this round. " : "";
   return `${counted} ${why}At the end of this round it loses ${plural(loss, "token")}. A card over the limit is discarded at once.`;
 }
@@ -29,7 +26,8 @@ export function raftWarning(load: number, tokens: number, loss: number): { level
   return null;
 }
 
-export const drogoBoatingNote = (holder: string): string => `${holder} Drogo Baggins. If he leaves play, the players lose. When a River location is revealed, he can cancel it and then drowns in the staging area.`;
+export const drogoBoatingNote = (holder: string, damage: number, hitPoints: number): string =>
+  `${holder} Drogo Baggins, who has ${damage} of ${hitPoints} damage. If he leaves play, the players lose. When a River location is revealed, he can cancel it and then drowns in the staging area.`;
 
 export const drogoDrowningNote = (damage: number, hitPoints: number): string =>
   `Drogo Baggins is drowning: ${damage} of ${hitPoints} damage. He takes 1 at the end of each round. In the refresh phase a player can exhaust a character to take him back.`;
@@ -48,8 +46,6 @@ export function riverNote(count: number, need: number, explored: boolean): strin
   const round = explored ? "An active location was explored this round." : "No active location was explored this round: with none at the end of the quest phase, each player discards 1 encounter card and Brigands join the staging area.";
   return `${count} of ${need} locations in the victory display. Each explored active location brings the next River location. ${round}`;
 }
-
-export const NOTHING_EXPLORED = "No active location explored yet: at the end of this phase each player discards 1 encounter card.";
 
 export const fordNote = (enemies: number): string =>
   `${enemies} ${enemies === 1 ? "enemy" : "enemies"} in play: with none, the players win. Resource, planning, quest and travel phases are skipped. A removal of Raft tokens is damage on a hero instead.`;
