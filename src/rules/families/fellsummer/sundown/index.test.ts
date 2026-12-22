@@ -151,7 +151,7 @@ describe("the Time objective (307065, 307066)", () => {
   });
 
   it("resolves the Fowl effects of the Chickens in play", () => {
-    const made = table({ staging: ["307065"], setAside: ["307070"], threat: 30 } as Layout);
+    const made = table({ staging: ["307065"], setAside: ["307070"] });
     const state = endOfRound(owned(made.state, "307070"), made.ctx);
     expect(state.seats[0]?.threat).toBe((made.state.seats[0]?.threat ?? 0) - 1);
   });

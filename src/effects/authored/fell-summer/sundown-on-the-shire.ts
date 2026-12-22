@@ -165,9 +165,9 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     cardCode: PACKLEADER,
     lines: ["307063:A:2"],
     timing: "constant",
-    instructions: (["threat", "attack", "defense"] as const).map((stat): Instruction => ({ verb: "ModifyStat", stat, amount: 1, until: "whileSourceInPlay", holders: { type: "enemy", control: "any", trait: "Wolf", other: true } })),
+    // The table also notes the quest phase's progress, which A:3 counts.
+    instructions: [{ verb: "ModifyStat", stat: "noteQuestProgress", amount: 1, until: "whileSourceInPlay", target: "table" }, ...(["threat", "attack", "defense"] as const).map((stat): Instruction => ({ verb: "ModifyStat", stat, amount: 1, until: "whileSourceInPlay", holders: { type: "enemy", control: "any", trait: "Wolf", other: true } }))],
   },
-  { id: "307063:constant:3", cardCode: PACKLEADER, lines: ["307063:A:3"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "noteQuestProgress", amount: 1, until: "whileSourceInPlay", target: "table" }] },
   {
     id: "307063:forced:1",
     cardCode: PACKLEADER,
@@ -321,7 +321,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
       },
     ],
   },
-  { id: "307077:shadow:1", cardCode: "307077", lines: ["307077:A:2"], timing: "shadow", condition: LATE, instructions: [{ verb: "Pick", pick: CHICKEN }, { verb: "DamageCard", amount: 1, target: "picked" }] },
+  { id: "307077:shadow:1", cardCode: "307077", lines: ["307077:A:2"], timing: "shadow", instructions: [{ verb: "Pick", pick: CHICKEN, when: LATE }, { verb: "DamageCard", amount: 1, target: "picked", when: LATE }] },
   // 307078 Peck and Scratch.
   { id: "307078:whenRevealed:1", cardCode: "307078", lines: ["307078:A:1"], timing: "whenRevealed", instructions: [eachPlayer(...damageOwn(2, NOT_LATE), ...damageOwn(3, LATE))] },
   { id: "307078:shadow:1", cardCode: "307078", lines: ["307078:A:2"], timing: "shadow", instructions: [{ verb: "Pick", pick: OWN_CHICKEN }, { verb: "DamageCard", amount: { stat: "attack", of: "picked" }, target: "attacker" }] },
