@@ -49,6 +49,10 @@ msgid "shortcutKeys.pauses"
 msgstr "S"
 
 #. js-lingui-explicit-id
+msgid "shortcutKeys.log"
+msgstr "L"
+
+#. js-lingui-explicit-id
 msgid "shortcutKeys.help"
 msgstr "?"
 
@@ -95,6 +99,10 @@ msgstr "Chiude il pannello, il menu o la carta in cima."
 #. js-lingui-explicit-id
 msgid "shortcutDoes.pauses"
 msgstr "Apre il pannello Pause, per scegliere dove si ferma il tavolo."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.log"
+msgstr "Apre o chiude il pannello Registro, con le mosse di questo round."
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.help"

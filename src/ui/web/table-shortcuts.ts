@@ -1,5 +1,5 @@
 // The table's keyboard shortcuts on the web and the desktop (docs/design-system-table.md, Pointer and keys). The phone's map (src/ui/key-shortcuts.ts) has Escape and
-// Undo; a computer adds Space for the dock's primary, 1 to 9 for its other answers in order, ? for the list of shortcuts, S for the Pauses panel, and the arrows for the hand: Left and Right
+// Undo; a computer adds Space for the dock's primary, 1 to 9 for its other answers in order, ? for the list of shortcuts, S for the Pauses panel, L for the Log panel, and the arrows for the hand: Left and Right
 // raise it and move along its cards, and while a key holds it open Enter does what a click on the raised card does (it opens the card's Play sheet, its payment
 // guessed), Up shows it large, and Down or Escape lowers the hand. The Enter after the one that opened a Play sheet is its confirm: it presses the dock's primary, so
 // Enter, Enter plays the card, a pick and a confirm as docs/brief.md (Screens, Table) asks, never one key that sends. Keyboard shortcuts off (key-prefs.ts) turns every one of them off but Escape and Ctrl+Z or Cmd+Z: WCAG 2.1.4 (Character Key Shortcuts) asks it of the single
@@ -9,7 +9,7 @@ import { keyAction, type KeyInput } from "../key-shortcuts.ts";
 
 // What a key does to the drawn hand (play/canvas/web/hand-keys.ts runs it).
 export type HandAct = "prev" | "next" | "play" | "look" | "close";
-export type TableKey = { kind: "escape" } | { kind: "undo" } | { kind: "unlook" } | { kind: "primary" } | { kind: "button"; index: number } | { kind: "help" } | { kind: "stops" } | { kind: "hand"; act: HandAct } | { kind: "confirm" };
+export type TableKey = { kind: "escape" } | { kind: "undo" } | { kind: "unlook" } | { kind: "primary" } | { kind: "button"; index: number } | { kind: "help" } | { kind: "stops" } | { kind: "log" } | { kind: "hand"; act: HandAct } | { kind: "confirm" };
 
 // While a key holds the hand open: the keys that act on its raised card or lower it.
 const HAND_OPEN: Readonly<Record<string, HandAct>> = { Enter: "play", ArrowUp: "look", ArrowDown: "close", Escape: "close" };
@@ -43,6 +43,7 @@ export function tableKey(event: KeyInput, shortcuts: boolean, handKeyed = false,
   if (event.key === "?") return { kind: "help" };
   if (event.shiftKey === true) return null;
   if (event.key === "s" || event.key === "S") return { kind: "stops" };
+  if (event.key === "l" || event.key === "L") return { kind: "log" };
   if (event.key === " ") return { kind: "primary" };
   const digit = /^[1-9]$/.test(event.key) ? Number(event.key) : 0;
   return digit > 0 ? { kind: "button", index: digit - 1 } : null;
@@ -80,6 +81,7 @@ export const SHORTCUTS: readonly Shortcut[] = [
   { id: "ctrlZ", switchable: false },
   { id: "escape", switchable: false },
   { id: "pauses", switchable: true },
+  { id: "log", switchable: true },
   { id: "help", switchable: true },
 ];
 

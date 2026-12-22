@@ -1,5 +1,5 @@
 // Where a key goes at the table on the web and the desktop (use-table-back.canvaskit.ts runs the answer; docs/design-system-table.md, Pointer and keys). Pure, so a test
-// reads every branch. Escape and Undo are the phone's handler's own. Space, 1 to 9, S and ? run only as play/canvas/table-keys.ts relays them, so a control's own Space is
+// reads every branch. Escape and Undo are the phone's handler's own. Space, 1 to 9, S, L and ? run only as play/canvas/table-keys.ts relays them, so a control's own Space is
 // never run twice, and nothing runs while the shortcut list or the first-game question is open (`sheetOpen`). A dock key runs only where a click could press the button: the quest advance screen's (Space is its
 // Progress when its stage asks nothing, and the numbers do nothing then) while it is up and no card preview, reading panel or menu stands over it; otherwise the
 // table's while no spotlight, scrub, menu, popover, preview or reading panel is over it (a question open over the table keeps its dock and its Cancel). The hand's
@@ -9,7 +9,7 @@ import { backStep, undoAllowed, type BackLayers } from "../../../play/chrome/bac
 import type { DockSlot } from "../../../play/choice/dock/web/dock-slots.ts";
 import type { HandAct, TableKey } from "../../../ui/web/table-shortcuts.ts";
 
-export type KeyRoute = { kind: "phone" } | { kind: "back" } | { kind: "help" } | { kind: "stops" } | { kind: "progress" } | { kind: "reveal" } | { kind: "dock"; slot: DockSlot } | { kind: "hand"; act: HandAct } | { kind: "confirm" };
+export type KeyRoute = { kind: "phone" } | { kind: "back" } | { kind: "help" } | { kind: "stops" } | { kind: "log" } | { kind: "progress" } | { kind: "reveal" } | { kind: "dock"; slot: DockSlot } | { kind: "hand"; act: HandAct } | { kind: "confirm" };
 
 export type KeyMoment = {
   // The relay sent this key (table-keys.ts, relayed).
@@ -21,6 +21,8 @@ export type KeyMoment = {
   revealWaits?: boolean;
   // The reading panel that is open is the Pauses panel (src/ui/pauses/panel-store.ts).
   pausesOpen?: boolean;
+  // The reading panel that is open is the Log panel.
+  logOpen?: boolean;
 };
 
 /** Whether the table's own dock and hand take keys: no quest advance screen and no spotlight, scrub, menu, popover, preview or reading panel over the table. */
@@ -40,6 +42,8 @@ export function routeKey(key: TableKey | null, now: KeyMoment): KeyRoute | null 
   const open = tableOpen(now);
   // S opens the Pauses panel on the dock's terms: not under the quest advance screen or a layer over the table. It closes the panel while the panel is the layer Back would close.
   if (key.kind === "stops") return open || (now.pausesOpen === true && backStep(now.layers) === "closeReading") ? { kind: "stops" } : null;
+  // L opens and closes the Log panel on the same terms.
+  if (key.kind === "log") return open || (now.logOpen === true && backStep(now.layers) === "closeReading") ? { kind: "log" } : null;
   if (key.kind === "hand") return open ? { kind: "hand", act: key.act } : null;
   // The Enter after the one that opened the raised card's sheet presses that sheet's primary, only while the sheet is still open over the table.
   if (key.kind === "confirm") return open && now.layers.overlayOpen ? { kind: "confirm" } : null;

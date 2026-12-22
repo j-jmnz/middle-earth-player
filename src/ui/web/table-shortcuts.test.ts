@@ -22,6 +22,12 @@ describe("tableKey", () => {
     expect(tableKey(key("s", { metaKey: true }), true)).toBeNull();
     expect(tableKey(key("s", { shiftKey: true }), true)).toBeNull();
     expect(tableKey(key("s"), false)).toBeNull();
+    expect(tableKey(key("l"), true)).toEqual({ kind: "log" });
+    expect(tableKey(key("L"), true)).toEqual({ kind: "log" });
+    expect(tableKey(key("l", { repeat: true }), true)).toBeNull();
+    expect(tableKey(key("l", { ctrlKey: true }), true)).toBeNull();
+    expect(tableKey(key("l", { shiftKey: true }), true)).toBeNull();
+    expect(tableKey(key("l"), false)).toBeNull();
   });
 
   it("keeps the phone's Escape and Undo", () => {

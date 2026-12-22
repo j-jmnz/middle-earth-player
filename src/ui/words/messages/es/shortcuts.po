@@ -49,6 +49,10 @@ msgid "shortcutKeys.pauses"
 msgstr "S"
 
 #. js-lingui-explicit-id
+msgid "shortcutKeys.log"
+msgstr "L"
+
+#. js-lingui-explicit-id
 msgid "shortcutKeys.help"
 msgstr "?"
 
@@ -95,6 +99,10 @@ msgstr "Cierra el panel, el menú o la carta de arriba."
 #. js-lingui-explicit-id
 msgid "shortcutDoes.pauses"
 msgstr "Abre el panel de Pausas, para elegir dónde se detiene la mesa."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.log"
+msgstr "Abre o cierra el panel Registro, con las jugadas de esta ronda."
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.help"

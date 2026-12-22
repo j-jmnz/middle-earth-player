@@ -214,6 +214,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
       overlay: choice.closeOverlay,
       panel: choice.fold,
     },
+    log: { open: reading?.kind === "log", show: () => setReading({ kind: "log" }) },
     undo: choice.undo,
     leave: leaveTable,
   });

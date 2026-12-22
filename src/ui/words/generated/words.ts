@@ -10,8 +10,8 @@ const GROUP_ftText: readonly string[] = ["the-road-goes-ever-on","a-light-in-dar
 const GROUP_phaseName: readonly string[] = ["Resource","Planning","Quest","Travel","Encounter","Combat","Refresh"];
 const GROUP_pauseShort: readonly string[] = ["resourceActions","plan","commit","3.3","3.4","4.2","5.2","5.3","6.2","defense","shadow","damage","end","strike","7.4"];
 const GROUP_pauseWord: readonly string[] = ["resourceActions","plan","commit","3.3","3.4","4.2","5.2","5.3","6.2","defense","shadow","damage","end","strike","7.4"];
-const GROUP_shortcutKeys: readonly string[] = ["space","digits","arrows","enter","up","down","alt","z","ctrlZ","escape","pauses","help"];
-const GROUP_shortcutDoes: readonly string[] = ["space","digits","arrows","enter","up","down","alt","z","ctrlZ","escape","pauses","help"];
+const GROUP_shortcutKeys: readonly string[] = ["space","digits","arrows","enter","up","down","alt","z","ctrlZ","escape","pauses","log","help"];
+const GROUP_shortcutDoes: readonly string[] = ["space","digits","arrows","enter","up","down","alt","z","ctrlZ","escape","pauses","log","help"];
 const GROUP_updateMonth: readonly string[] = ["0","1","2","3","4","5","6","7","8","9","10","11"];
 
 /** The words of one language: each key reads its message from that language's `I18n` instance when it is built or called. */
