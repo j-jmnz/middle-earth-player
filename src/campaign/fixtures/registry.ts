@@ -149,7 +149,7 @@ export const FIXTURE_REGISTRY = [
   { scenarioId: "secrets-of-the-old-forest", kind: "standalone", names: ["old-lost"] },
   { scenarioId: "strange-news-in-bree", kind: "standalone", names: ["bree-lost"] },
   { scenarioId: "fangs-in-the-dark", kind: "standalone", names: [] },
-  { scenarioId: "the-brandywine-pursuit", kind: "standalone", names: [] },
+  { scenarioId: "the-brandywine-pursuit", kind: "standalone", names: ["pursuit-lost"] },
 ] as const satisfies readonly { scenarioId: string; file?: string; kind?: "standalone"; names: readonly string[] }[];
 
 // The entries as plain data, for code that reads `kind` and `file` whichever entries carry them.
