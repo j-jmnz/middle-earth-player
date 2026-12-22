@@ -10,13 +10,11 @@ import { pileOf } from "../../../rules/core/piles.ts";
 import { modifiedStat } from "../../../rules/core/keywords.ts";
 import { flagged, type ScenarioState } from "../../../rules/core/state.ts";
 import { spawn } from "../../../rules/core/zones.ts";
-import { sideBCode } from "../../../rules/families/fellsummer/side-b.ts";
 
 const WOLF = "309062";
 const MATRIARCH = "309061";
 const CLOAK = "309057";
 const BITER = "309058";
-const POST = "309063";
 
 const stat = (game: Game, code: string, name: Parameters<typeof modifiedStat>[2]): number => modifiedStat(game.state, card(game.state, code), name, game.ctx.cards);
 // The Bree-landers' turn in a window of the round: the first player decides for them (alep.bree-landers-player).
@@ -24,7 +22,6 @@ const turn = (game: Game): Game => act(game, { type: "Pass" });
 const planning = (state: ScenarioState) => state.phase === "Planning" && state.window != null;
 const offeredIds = (game: Game): string[] => legal(game).flatMap((intent) => (intent.type === "Trigger" ? [intent.effectId] : []));
 const zoneOf = (state: ScenarioState, code: string) => card(state, code).zone;
-const onTable = (game: Game, code: string) => ids(game.state, code).filter((entry) => ["play", "heroes", "attached"].includes(game.state.cards[entry]!.zone)).length;
 
 // The next planning phase, from the end of the combat phase of the round before.
 const untilPlanning = (game: Game) => go({ ...game, state: { ...game.state, ...opening("Combat") } }, (state) => planning(state) && state.round > game.state.round);
@@ -32,7 +29,7 @@ const untilPlanning = (game: Game) => go({ ...game, state: { ...game.state, ...o
 // The enemy engaged with a seat attacks it, the defence window open.
 function attacked(game: Game, enemy: string, seat: number, shadow = false): Game {
   const spawned = spawn(game.state, enemy, { zone: "engaged", seat });
-  const next = effect({ ...game, state: spawned.state }, [{ verb: "ImmediateAttack", shadow }], spawned.id, seat);
+  const next = effect({ ...game, state: spawned.state }, [shadow ? { verb: "ImmediateAttack" } : { verb: "ImmediateAttack", shadow: false }], spawned.id, seat);
   return go(next, (state) => state.window?.kind === "defense");
 }
 
@@ -181,7 +178,7 @@ describe("the Bree-landers cards", () => {
 
   // Jack destroys a Wolf (a Creature) that was engaged with the Bree-landers, the Cloak on him.
   const slay = (effects: readonly Effect[], enemy: string): number => {
-    let game = printed(bree({ threat: { 0: 30 } }, { effects, play: [CLOAK] }), JACK, { attack: 30 });
+    let game = printed(bree({ threat: [30, 28] }, { effects, play: [CLOAK] }), JACK, { attack: 30 });
     const ally = game.state.ally!;
     const spawned = spawn(game.state, enemy, { zone: "engaged", seat: ally });
     game = { ...game, state: { ...spawned.state, ...opening("PlayerAttacks"), activeSeat: ally } };
