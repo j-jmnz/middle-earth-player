@@ -21,10 +21,13 @@ Scenario piles that place cards with no record (quest: 310108 Down the Brandywin
 
 310085:A:3 (front): Forced: At the end of the round, remove 1 resource token from Makeshift Raft (2 resource tokens instead if an active location was explored this round).
   310085:forced:2: Forced at the end of the round
+    only if no active location was explored this round
     who acts: the acting player is the first player (a phase has no player of its own)
-    (steps run in order; a step depends on an earlier one only through its own condition)
     - remove 1 resource token(s) from the card's controller's (for an engaged enemy, the engaged player's) Raft (down to 0; while Sarn Ford is in play that player assigns it as damage to a hero instead)
-    - then, if an active location was explored this round (checked when this step runs, after the steps above; not tied to whether they did anything): remove 1 resource token(s) from the card's controller's (for an engaged enemy, the engaged player's) Raft (down to 0; while Sarn Ford is in play that player assigns it as damage to a hero instead)
+  310085:forced:3: Forced at the end of the round
+    only if an active location was explored this round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - remove 2 resource token(s) from the card's controller's (for an engaged enemy, the engaged player's) Raft (down to 0; while Sarn Ford is in play that player assigns it as damage to a hero instead)
 
 ## 310086 Drogo Baggins
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -40,9 +43,8 @@ Scenario piles that place cards with no record (quest: 310108 Down the Brandywin
     - the players travel to the picked card without resolving its Travel effect (an active location already there returns to the staging area first; nothing happens if the players cannot travel there); they travel only when no location is active: an active location stays, and the location stays in the staging area
 
 310086:A:2 (front): If Drogo Baggins leaves play, the players lose the game.
-  310086:triggered:1: Triggered (mandatory, not printed as Forced) after a card leaves play (heard about this card)
-    who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - the players lose the game
+  310086:triggered:1: Constant
+    - this card: stat lossOnLeavingPlay 1, while this card is in play
 
 310086:B:1 (back): Refresh Action: Exhaust a character you control to flip Drogo Baggins and take control of him. Any player may trigger this effect.
   310086:action:1: Action (any player may use it)
@@ -51,8 +53,7 @@ Scenario piles that place cards with no record (quest: 310108 Down the Brandywin
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose ready character (you control)
     - exhaust the picked card
-    - flip this card back to side A
-    - the acting player takes control of this card (it enters play under that player, ready; a shadow card stops being its enemy's shadow card)
+    - flip this card back to side A and the acting player takes control of it (it keeps its damage, and stays ready or exhausted as it was)
 
 310086:B:2 (back): Forced: At the end of the round, deal 1 damage to Drogo Baggins.
   310086:forced:1: Forced at the end of the round
@@ -61,9 +62,8 @@ Scenario piles that place cards with no record (quest: 310108 Down the Brandywin
     - deal 1 damage to this card
 
 310086:B:3 (back): If Drogo Baggins leaves play, the players lose the game.
-  310086:triggered:2: Triggered (mandatory, not printed as Forced) after a card leaves play (heard about this card)
-    who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - the players lose the game
+  310086:triggered:2: Constant
+    - this card: stat lossOnLeavingPlay 1, while this card is in play
 
 ## 310087 Sarn Ford
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -95,8 +95,8 @@ Scenario piles that place cards with no record (quest: 310108 Down the Brandywin
         * option "raft" (only if there is a Raft card (you control) to choose):
           - choose Raft card (you control)
           - place 2 resource tokens on the picked card
-        * option "ally" (only if there is a ally (you control) in hand, with a printed cost of 3 or less to choose):
-          - the acting player may choose up to 1 ally (you control) in hand, with a printed cost of 3 or less card(s) in their hand and put each into play, one at a time (they may stop); each card is picked for the steps after it
+        * option "ally" (only if the player's hand holds an ally with printed cost 3 or lower that can enter play now (the Raft has room, no other copy of a unique card is in play)):
+          - the acting player must choose up to 1 ally (you control) in hand, with a printed cost of 3 or less card(s) in their hand and put it into play, one at a time (they may not stop while a card matches; nothing enters play with none that matches); each card is picked for the steps after it
 
 ## 310089 Buckland Waterfalls
 (the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
@@ -111,6 +111,8 @@ Scenario piles that place cards with no record (quest: 310108 Down the Brandywin
     (steps run in order; a step depends on an earlier one only through its own condition)
     - cards are discarded from the top of the encounter deck until an enemy with the trait Brigand is discarded, or the deck is empty; that card becomes the picked card
     - the picked card goes to the staging area (it is not revealed)
+    - then, if 2 is less than the number of players (checked when this step runs, after the steps above; not tied to whether they did anything): cards are discarded from the top of the encounter deck until an enemy with the trait Brigand is discarded, or the deck is empty; that card becomes the picked card
+    - then, if 2 is less than the number of players (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
 
 ## 310090 Congested Detour
 (the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
@@ -118,7 +120,7 @@ Scenario piles that place cards with no record (quest: 310108 Down the Brandywin
 310090:A:1 (front): While Congested Detour is the active location, the current quest gains battle.
   310090:constant:1: Constant
     only if this card is the active location
-    - the main quest card (also while a side quest is the current quest): stat battle 1, while this card is in play
+    - the table: stat currentQuestBattle (the table: the quest card that is the current quest, the main quest card or a side quest, has the Battle keyword) 1, while this card is in play
 
 310090:A:2 (front): When Revealed: Each player either exhausts a ready character they control, or raises their threat by 5.
   310090:whenRevealed:1: When revealed
@@ -142,7 +144,7 @@ Scenario piles that place cards with no record (quest: 310108 Down the Brandywin
     who acts: the acting player is the first player (a phase has no player of its own)
     - the first player chooses one of:
       * option "threat":
-        - the total Threat in the staging area is threat of this card higher until the end of the phase
+        - if not (this card is in the staging area): the total Threat in the staging area is threat of this card higher until the end of the phase
       * option "treachery":
         - cards are discarded from the top of the encounter deck until a treachery is discarded, or the deck is empty; that card becomes the picked card
         - then, if the picked card is a treachery (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): the When Revealed effects of the picked card resolve as if it had just been revealed
@@ -180,13 +182,17 @@ Scenario piles that place cards with no record (quest: 310108 Down the Brandywin
     (steps run in order; a step depends on an earlier one only through its own condition)
     - cards are discarded from the top of the encounter deck until an enemy with the trait Creature is discarded, or the deck is empty; that card becomes the picked card
     - the picked card goes to the staging area (it is not revealed)
+    - then, if 2 is less than the number of players (checked when this step runs, after the steps above; not tied to whether they did anything): cards are discarded from the top of the encounter deck until an enemy with the trait Creature is discarded, or the deck is empty; that card becomes the picked card
+    - then, if 2 is less than the number of players (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
 
 ## 310094 Tumultuous Waters
 (the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
 
 310094:A:1 (front): When Revealed: Reveal 1 encounter card (2 encounter cards instead if there are 3 or more players in the game).
   310094:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
     - the acting player reveals an encounter card
+    - then, if 2 is less than the number of players (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player reveals an encounter card
 
 310094:A:2 (front): Forced: After a character commits to the quest, either deal 1 damage to that character or it gets -1 Willpower until the end of the phase.
   310094:forced:1: Forced after a card is committed to the quest (heard about character (any player controls))
@@ -203,7 +209,7 @@ Scenario piles that place cards with no record (quest: 310108 Down the Brandywin
 310095:A:1 (front): While Unmapped Falls is the active location, the current quest gains siege.
   310095:constant:1: Constant
     only if this card is the active location
-    - the main quest card (also while a side quest is the current quest): stat siege 1, while this card is in play
+    - the table: stat brandywineCurrentQuestSiege (the table: the quest card that is the current quest, the main quest card or a side quest, has the Siege keyword) 1, while this card is in play
 
 310095:A:2 (front): When Revealed: Each player discards an ally, Item or Mount card they control.
   310095:whenRevealed:1: When revealed
@@ -237,7 +243,7 @@ Scenario piles that place cards with no record (quest: 310108 Down the Brandywin
   310097:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - choose enemy (any player controls) attacking
+    - choose enemy (any player controls) or in the staging area, that is the enemy making the attack in progress
     - later, at the end of this phase, acting on the card last picked:
       - if the picked card is in play now: remove 1 resource token(s) from the acting player's Raft (down to 0; while Sarn Ford is in play that player assigns it as damage to a hero instead)
 
@@ -324,14 +330,16 @@ Scenario piles that place cards with no record (quest: 310108 Down the Brandywin
 
 310103:A:1 (front): Sandbank cannot become the active location. While Sandbank is in the staging area, progress must be placed on Sandbank before it can be placed on the active location.
   310103:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
     - the players cannot travel to the location with code 310103 while this holds
+    - this card: stat brandywineNeverActive (nothing makes it an active location: not travel, not an effect that switches or moves it there) 1, while this card is in play
   310103:constant:2: Constant
     only if this card is in the staging area
     - this card: stat brandywineProgressFirst (progress headed for an active location goes on this card first) 1, while this card is in play
 
 310103:A:2 (front): Quest Action: Exhaust a character you control to place X progress on this location, where X is the exhausted character's Attack. Any player may trigger this effect.
   310103:action:1: Action (any player may use it)
-    only if all of: (it is the Quest phase) and (there is a ready character (you control) to choose)
+    only if all of: (it is the Quest phase) and (there is a ready character (you control) to choose) and (the table does not hold the flag brandywineNoLocationProgress)
     who acts: any player may trigger it; the acting player is the one who does
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose ready character (you control)
@@ -354,7 +362,7 @@ Scenario piles that place cards with no record (quest: 310108 Down the Brandywin
 310104:A:2 (shadow): Shadow: Until the end of the round, if any damage is dealt to the attacking enemy, an equal amount of resource tokens must be removed from a Raft objective you control.
   310104:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - the attacking enemy: stat brandywineDamageCostsRaft (damage dealt to this enemy removes as many tokens from the Raft of the player it is engaged with) 1, until the end of the round
+    - until the end of the round, each damage dealt to the attacking enemy removes as many tokens from the defending player's Raft, whoever the enemy is engaged with then
 
 ## 310105 Strong Current
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -452,6 +460,9 @@ Scenario piles that place cards with no record (quest: 310108 Down the Brandywin
     - the acting player reveals the top card of the river deck and resolves its staging, into the staging area, as if it was just revealed from the encounter deck (nothing with the deck empty)
     - the players travel to the picked card without resolving its Travel effect (an active location already there returns to the staging area first; nothing happens if the players cannot travel there); they travel only when no location is active: an active location stays, and the location stays in the staging area
     - then, if the number of location (any player controls) in the victory display is at least 3 (checked when this step runs, after the steps above; not tied to whether they did anything): advance to the next quest stage
+  310108:forced:3: Forced on the event exploredInStaging
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - if the number of location (any player controls) in the victory display is at least 3: advance to the next quest stage
 
 ## 310109 We Must Keep Moving
 (the scenario deals it into the quest pile; the piles place it, no record does)
@@ -490,6 +501,9 @@ Scenario piles that place cards with no record (quest: 310108 Down the Brandywin
     - the acting player reveals the top card of the river deck and resolves its staging, into the staging area, as if it was just revealed from the encounter deck (nothing with the deck empty)
     - the players travel to the picked card without resolving its Travel effect (an active location already there returns to the staging area first; nothing happens if the players cannot travel there); they travel only when no location is active: an active location stays, and the location stays in the staging area
     - then, if the number of location (any player controls) in the victory display is at least 6 (checked when this step runs, after the steps above; not tied to whether they did anything): advance to the next quest stage
+  310109:forced:3: Forced on the event exploredInStaging
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - if the number of location (any player controls) in the victory display is at least 6: advance to the next quest stage
 
 ## 310110 Battle at Sarn Ford
 (the scenario deals it into the quest pile; the piles place it, no record does)
@@ -519,4 +533,4 @@ Scenario piles that place cards with no record (quest: 310108 Down the Brandywin
     only if the number of enemy (any player controls) or in the staging area is at most 0
     - the players win the game
 
-(rendered pieces: 339 by template, 0 as JSON)
+(rendered pieces: 368 by template, 0 as JSON)
