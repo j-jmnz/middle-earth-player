@@ -1,7 +1,7 @@
 // The interface size a profile with none stored starts at (default-scale.ts): by the screen, and on the desktop by the window.
 import { describe, expect, it } from "vitest";
 
-import { defaultUiScale, handheldUiScale, hasStoredScale, screenUiScale } from "./default-scale.ts";
+import { defaultUiScale, hasStoredScale, screenUiScale } from "./default-scale.ts";
 
 describe("defaultUiScale", () => {
   it("starts a large window at Large and a very large one at Extra large", () => {
@@ -36,15 +36,5 @@ describe("hasStoredScale", () => {
     expect(hasStoredScale({ theme: "dark" })).toBe(false);
     expect(hasStoredScale({ uiScale: "huge" })).toBe(false);
     expect(hasStoredScale(null)).toBe(false);
-  });
-});
-
-describe("handheldUiScale", () => {
-  it("is one step over the window's own, never past Extra large", () => {
-    // A Steam Deck, a ROG Ally at 150% and a Legion Go at 200%; then one with no scaling set.
-    expect(handheldUiScale(1280, 800)).toBe("large");
-    expect(handheldUiScale(1280, 720)).toBe("large");
-    expect(handheldUiScale(1920, 1080)).toBe("xlarge");
-    expect(handheldUiScale(2560, 1600)).toBe("xlarge");
   });
 });

@@ -6,7 +6,8 @@ import { eq } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import { Dimensions } from "react-native";
 
-import { defaultUiScale, handheldUiScale, hasStoredScale } from "./default-scale";
+import { defaultUiScale, hasStoredScale } from "./default-scale";
+import { handheldUiScale } from "./web/handheld-scale";
 import { bindTableSettings as bindPhoneSettings, readTableSettings as readPhoneSettings, writeTableSettings } from "./store";
 import { parseSettings, tableSettings, type TableSettings, type UiScaleOption } from "../../ui/table-settings";
 import { handheld } from "../../ui/web/handheld";
