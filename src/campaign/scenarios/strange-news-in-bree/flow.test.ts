@@ -1,4 +1,4 @@
-// Rules: rr.forced, rr.advancing, rr.victory-and-defeat, rr.response, alep.turncoat-characters (data/rules/entries.json). The quest cards' lines, and the way from stage 2 to the win: the Town turns over at 3A, Tribute to Gaur turns into Wolfsbane Jack, and Bree's side comes back up.
+// Rules: rr.forced, rr.quest-advancement, rr.winning-the-game, rr.response, alep.turncoat-characters (data/rules/entries.json). The quest cards' lines, and the way from stage 2 to the win: the Town turns over at 3A, Tribute to Gaur turns into Wolfsbane Jack, and Bree's side comes back up.
 import { describe, expect } from "vitest";
 
 import { lineSpec } from "../../../../test/harness/line-spec.ts";

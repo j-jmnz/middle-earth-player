@@ -1,4 +1,4 @@
-// Rules: rr.travel, rr.cost, rr.response, rr.shadow-card, mec108.side-quests-in-play, faq.legolas-active-location, faq.1-44 (data/rules/entries.json). One test a line of the locations.
+// Rules: rr.travel, rr.cost, rr.response, rr.shadow-effects, mec108.side-quests-in-play, faq.legolas-active-location, rr.the-word-choose (data/rules/entries.json). One test a line of the locations.
 import { describe, expect } from "vitest";
 
 import { lineSpec } from "../../../../test/harness/line-spec.ts";

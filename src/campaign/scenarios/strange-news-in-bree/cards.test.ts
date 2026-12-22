@@ -1,4 +1,4 @@
-// Rules: alep.last-gasp, rr.surge, rr.forced, rr.the-word-then, faq.1-44, docs/brief.md (Considered to be engaged) (data/rules/entries.json). One test a line of Bree Crowd, the Bree enemies and the treacheries.
+// Rules: alep.last-gasp, rr.surge, rr.forced, rr.then, rr.the-word-choose, docs/brief.md (Considered to be engaged) (data/rules/entries.json). One test a line of Bree Crowd, the Bree enemies and the treacheries.
 import { describe, expect } from "vitest";
 
 import { lineSpec } from "../../../../test/harness/line-spec.ts";

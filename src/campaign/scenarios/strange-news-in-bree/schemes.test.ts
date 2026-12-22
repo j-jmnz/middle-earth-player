@@ -1,4 +1,4 @@
-// Rules: rr.forced, rr.first-player, rr.then, rr.the-letter-x, rr.played, mec108.side-quests-in-play (data/rules/entries.json). One test a line of the Scheme quests' round-end effects and the quest cards that answer them.
+// Rules: rr.forced, rr.first-player, rr.then, rr.the-letter-x, rr.play-and-put-into-play, mec108.side-quests-in-play (data/rules/entries.json). One test a line of the Scheme quests' round-end effects and the quest cards that answer them.
 import { describe, expect } from "vitest";
 
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
