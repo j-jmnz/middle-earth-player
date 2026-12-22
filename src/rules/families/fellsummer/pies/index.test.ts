@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { drive, fight, finish, first, idOf, opened, resolveRecords, revealFromTop, run, tableFromLayout, type Layout, type LayoutTable } from "../../../../../test/harness/scene-kit.ts";
+import { drive, fight, fightEnemy, finish, first, idOf, opened, resolveRecords, revealFromTop, run, tableFromLayout, type Layout, type LayoutTable } from "../../../../../test/harness/scene-kit.ts";
 import type { Instruction } from "../../../../catalog/boundary.ts";
 import { settle } from "../../../engine/machine.ts";
 import { pushEffectFrame } from "../../../interpret/effect-frames.ts";
@@ -176,3 +176,28 @@ describe("Waymeet Market and East Road Toll", () => {
   });
 });
 
+describe("Westfarthing Rascals (307051:A:2)", () => {
+  // The scene's heroes stand in the table's seat; the shadow card dealt is a stand-in with no effect.
+  const attack = (tweak?: (state: ScenarioState) => ScenarioState) => {
+    const rascals = (layout: Layout) => {
+      const made = table({ play: [food("307052")], ...layout });
+      return { ...made, hero: idOf(made.state, "dh1"), hero2: idOf(made.state, "dh2") };
+    };
+    return fightEnemy(rascals, "event", "307051", {}, { undefended: true, ...(tweak ? { tweak } : {}) });
+  };
+
+  it("discards 1 Food token in place of the damage its attack would deal", () => {
+    const { run: ended } = attack();
+    expect(ended.state.cards[idOf(ended.state, "dh1")]?.damage).toBe(0);
+    expect(tokens(ended.state, "307052")).toBe(4);
+  });
+
+  it("takes no token when the defense absorbs the whole attack", () => {
+    const rascals = (layout: Layout) => {
+      const made = table({ play: [food("307052")], ...layout });
+      return { ...made, hero: idOf(made.state, "dh1"), hero2: idOf(made.state, "dh2") };
+    };
+    const { run: ended } = fightEnemy(rascals, "event", "307051", {});
+    expect(tokens(ended.state, "307052")).toBe(5);
+  });
+});

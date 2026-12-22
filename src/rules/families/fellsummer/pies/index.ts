@@ -2,6 +2,7 @@
 // (interpret/family-manifest.ts), and returns null or the same state for what is not this scenario's. Rules: rr.player-elimination, rr.replacement-effects (data/rules/entries.json).
 import type { FellPart } from "../compose.ts";
 import { attackForFood } from "./attack.ts";
+import { foodForDamage } from "./combat.ts";
 import { exchangeFood, loseFoodVerb, refillFood, removeDeckTop, takeFood } from "./food.ts";
 import { piesPickMatches } from "./pick.ts";
 
@@ -25,5 +26,6 @@ export const part: FellPart = {
         return null;
     }
   },
+  combat: { instead: foodForDamage },
   pick: (state, id, spec, _at, ctx) => piesPickMatches(state, id, spec, ctx),
 };

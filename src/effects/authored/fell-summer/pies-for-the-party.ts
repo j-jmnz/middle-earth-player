@@ -57,12 +57,13 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     lines: [`${EAST_ROAD}:A:3`],
     timing: "shadow",
     instructions: [
-      { verb: "ImmediateAttack", afterThis: true, when: { kind: "matches", card: "attacker", pick: { type: "enemy", control: "any", trait: "Hungry" } } },
+      { verb: "ImmediateAttack", afterThis: true, shadow: false, when: { kind: "matches", card: "attacker", pick: { type: "enemy", control: "any", trait: "Hungry" } } },
       { verb: "ModifyStat", stat: "attack", amount: 2, until: "endOfAttack", target: "attacker", when: { kind: "not", condition: { kind: "matches", card: "attacker", pick: { type: "enemy", control: "any", trait: "Hungry" } } } },
     ],
   },
 
-  // Westfarthing Rascals: indestructible and immune are keywords (307051:A:1); the damage replacement (A:2) waits for the combat `instead` hook.
+  // Westfarthing Rascals: indestructible and immune are keywords (307051:A:1).
+  { id: `${RASCALS}:constant:1`, cardCode: RASCALS, lines: [`${RASCALS}:A:2`], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "piesFoodForDamage", amount: 1, ...WHILE, target: "self" }] },
 
   // The Food objectives.
   food("307052", [{ verb: "Pick", pick: MY_READY_CHARACTER }, { verb: "Exhaust", target: { kind: "picked" } }]),
