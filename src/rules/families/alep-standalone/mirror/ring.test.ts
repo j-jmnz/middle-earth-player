@@ -35,6 +35,16 @@ describe("the Ring-lord and Give Me the Ring (505043:B:2)", () => {
     expect(ringLordSeat(flagged)).toBe(0);
   });
 
+  it("keeps the character exhausted or ready through the turn (rr.ownership-and-control)", () => {
+    let state = table();
+    const sam = idOf(state, "sam");
+    const pip = idOf(state, "pip");
+    state = { ...state, cards: { ...state.cards, [sam]: { ...state.cards[sam]!, exhausted: true } } };
+    const turn = (before: ScenarioState, id: string): ScenarioState => runInstruction({ ...before, modifiers: [...before.modifiers, { instanceId: id, sourceId: id, stat: "ringLord" as const, amount: 1, until: "endOfGame" as const }] }, { verb: "TurnCharacter", target: "ringLord" }, { seat: 0, sourceId: null }, ctx, []);
+    expect(turn(state, sam).cards[sam]?.exhausted).toBe(true);
+    expect(turn(state, pip).cards[pip]?.exhausted).toBe(false);
+  });
+
   it("turns the Ring-lord into an enemy with Threat equal to its Willpower, engaged with its former controller, and puts the Ring on Sauron", () => {
     let state = table();
     const sam = idOf(state, "sam");
