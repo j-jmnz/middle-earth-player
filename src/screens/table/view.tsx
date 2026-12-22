@@ -4,7 +4,7 @@
 // the only writer of the game; how a tap becomes an intent is src/play/choice/use-table-choice.ts.
 import { useRouter, type Href } from "expo-router";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { useWindowDimensions, View, type LayoutChangeEvent } from "react-native";
+import { View, type LayoutChangeEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useStore } from "zustand";
 
@@ -75,6 +75,7 @@ import { useLogNames } from "./use-log-names";
 import { useImageRevision } from "../images/store";
 import type { World } from "../../campaign/world";
 import type { CardFacts } from "../session/open-game";
+import { useTableWindow } from "../../ui/use-size-class";
 import { commandWidth as commandWidthOf } from "./command";
 import { useDialSpots } from "./dial-boxes";
 import type { PlayClock } from "../session/play-clock";
@@ -117,7 +118,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
   usePlayClock(clock);
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const screen = useWindowDimensions();
+  const screen = useTableWindow();
   const s = useUiScale();
   const t = useTableTokens();
   // The canvas wrapper's size (the command column lies over its right edge), and its left edge in the row.
@@ -193,7 +194,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
   // A card shown large reads its picture from the cache, so it is described again when a file lands (pictureAt) while it is up.
   const revision = useImageRevision(preview != null || advance.shown != null);
   // The quiet pills: Undo and up to two others, or Undo and More, or every one behind More at a larger text size when the room is short (dock/extras.ts); More opens a popover (dock/more.tsx).
-  const aidsFolded = foldAids({ height: screen.height, s, text: screen.fontScale, insets, width: dockTextWidth(commandWidthOf(screen.width, s), s), trayOpen: choice.panelOpen, dock: choice.dock, readout: choice.readout, refusal, extras: choice.extras, w });
+  const aidsFolded = foldAids({ height: screen.height, s, text: screen.fontScale, insets, width: dockTextWidth(commandWidthOf(screen.width, s, screen.small), s), trayOpen: choice.panelOpen, dock: choice.dock, readout: choice.readout, refusal, extras: choice.extras, w });
   const pills = dockPills(choice.extras, aidsFolded);
   const request = online?.request ?? null;
   const line = request?.title ?? online?.line ?? null;

@@ -9,6 +9,7 @@ import { shownSeat, stacksUnder } from "../store/selectors.ts";
 import { useUiScale } from "../../ui/ui-scale.ts";
 import type { TableCanvasProps } from "./table-canvas-types.ts";
 import { useViews } from "./table-canvas-views.ts";
+import { useSmallOption } from "./band/use-small-option.ts";
 import { useAvatarOf, usePortraitFactor } from "./avatars/use-avatar-of.ts";
 
 // Until the screen has measured the command column and its dock (`reach` null) the table is not laid out: this only tells the screen the rows' feet, which
@@ -17,10 +18,11 @@ export function RowFeetProbe({ store, width, height, column, onRowFeet, facts, b
   const s = useUiScale();
   const avatarOf = useAvatarOf(store, avatars);
   const portraitFactor = usePortraitFactor();
+  const small = useSmallOption(store, avatars);
   const seat = useStore(store, (state) => shownSeat(state.game, state.viewedSeat, state.mySeat));
   const { views, piles } = useViews(store, seat, facts);
   const stacks = useStore(store, stacksUnder);
-  const feet = rowFeet(tableLayout(width, height, views, piles, { bottomInset, scale: s, stacks, column, ...(avatarOf ? { avatars: avatarOf, portraitFactor } : {}) }));
+  const feet = rowFeet(tableLayout(width, height, views, piles, { bottomInset, scale: s, stacks, column, small, ...(avatarOf ? { avatars: avatarOf, portraitFactor } : {}) }));
   useLayoutEffect(() => {
     onRowFeet?.({ staging: feet.staging, engaged: feet.engaged });
   }, [onRowFeet, feet.staging, feet.engaged]);

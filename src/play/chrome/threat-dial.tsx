@@ -1,7 +1,7 @@
 // The compact threat dial of the top bar: a round dial, the number alone on a dark disc ringed by the meter, with the change badge, the caption, the peek mark and the tap (table-chrome.tsx draws the wide ring and the Heading dial). Animations never gate a rule and snap under reduced
 // motion. Nothing here holds a number the engine did not compute (docs/design-system-table.md).
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
 
 import { ArcRing } from "../../ui/arc-ring";
@@ -18,7 +18,7 @@ import { playSound } from "../../ui/sound/sound.ts";
 import { withAlphaHex, type TableToken, type TableTokens } from "../../ui/tokens.ts";
 import { badgeFoot, CAPTION_LINE, CAPTION_OVER, CAPTION_PAD, captionOf, DIAL_PAD, DIAL_SIZE, spacedSeatMark } from "./top-bar-layout.ts";
 import { holdContextMenu, longPressA11y, mergeA11yActions } from "../../ui/long-press-action.ts";
-import { textSize, touch, useUiScale } from "../../ui/ui-scale.ts";
+import { shrinkFloor, textSize, touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { Text } from "../../ui/text.tsx";
 import { useWords } from "../../ui/words/index.ts";
@@ -121,6 +121,7 @@ export function ThreatDial({
   const speed = useMotionScale();
   const t = useTableTokens();
   const s = useUiScale();
+  const { fontScale } = useWindowDimensions();
   const w = useWords();
   const focus = useFocusRing();
   const badge = useMemo(() => ({ in: layoutAnim(FadeIn, MOTION.threatBadgeIn, speed), out: layoutAnim(FadeOut, MOTION.threatBadgeOut, speed) }), [speed]);
@@ -182,7 +183,7 @@ export function ThreatDial({
   const dialWords = `${spokenWord ? dialSpeech(spokenWord, threat.threat, label, role) : `${name} ${word ?? threat.threat}`}${threat.eliminated ? ", eliminated" : levelWords}${note ? `, ${note}` : ""}${limit != null ? `, ${limitWords ?? `the players lose at ${limit}`}` : ""}${tickWords}${ring ? `. ${ring}` : ""}${deltaWords ? `. ${deltaWords}` : ""}`;
   const tapHint = onPress ? (hint ?? w.tbEngagementHint) : undefined;
   const value = (
-    <Text testID={`${id}-value`} className="font-display" numberOfLines={shown == null ? undefined : 1} adjustsFontSizeToFit={shown != null} minimumFontScale={0.6} style={{ fontSize: shown == null ? 20 * s : textSize(s, 12), lineHeight: (shown == null ? 24 : 16) * s, color: valueColor }}>
+    <Text testID={`${id}-value`} className="font-display" numberOfLines={shown == null ? undefined : 1} adjustsFontSizeToFit={shown != null} minimumFontScale={shrinkFloor(textSize(s, 12), fontScale, 0.6)} style={{ fontSize: shown == null ? 20 * s : textSize(s, 12), lineHeight: (shown == null ? 24 : 16) * s, color: valueColor }}>
       {numeral}
     </Text>
   );
@@ -285,7 +286,7 @@ export function ThreatDial({
           {captioned === true && !delta ? (
             <View testID={`${id}-caption`} pointerEvents="none" style={{ position: "absolute", zIndex: 1, bottom: -badgeFoot(s), left: (DIAL_PAD - CAPTION_OVER) * s, width: (DIAL + 2 * CAPTION_OVER) * s, alignItems: "center" }}>
               <View style={{ maxWidth: "100%", borderRadius: 999, paddingHorizontal: CAPTION_PAD * s, backgroundColor: withAlphaHex(t.night, 0.88) }}>
-                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className={`text-micro ${captionDanger === true ? "text-danger" : role === "acting" ? "text-accent" : "text-bone"}`} style={{ lineHeight: CAPTION_LINE * s }}>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={shrinkFloor(textSize(s, 11), fontScale, 0.8)} className={`text-micro ${captionDanger === true ? "text-danger" : role === "acting" ? "text-accent" : "text-bone"}`} style={{ lineHeight: CAPTION_LINE * s }}>
                   {captionOf(label, short)}
                 </Text>
               </View>

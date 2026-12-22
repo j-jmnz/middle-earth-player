@@ -3,7 +3,7 @@
 // and the motion are the shared popover frame (popover-frame.tsx). A row closes the menu and then acts (the caller's onSelect).
 // Android Back closes it first (back.ts).
 import { useRef } from "react";
-import { useWindowDimensions, View } from "react-native";
+import { useWindowDimensions, View, type ViewStyle } from "react-native";
 import { useStore } from "zustand";
 
 import { GlassIconButton } from "../../ui/buttons.tsx";
@@ -11,11 +11,16 @@ import { PopoverFrame, PopoverRow, type PressableRef } from "../../ui/popover-fr
 import { tableSettings } from "../../ui/table-settings.ts";
 import { Text } from "../../ui/text.tsx";
 import { useUiScale } from "../../ui/ui-scale.ts";
+import { useSmallTable } from "../../ui/use-size-class.ts";
 import { useWords } from "../../ui/words/index.ts";
 import { presetOf, presetWord } from "../phases/stop-presets.ts";
-import { menuItems, type MenuItemId, type MenuNav } from "./table-menu-items.ts";
+import { menuItems, type MenuItem, type MenuItemId, type MenuNav } from "./table-menu-items.ts";
 
 const MENU_WIDTH = 240;
+// On a small phone the rows stand in two columns, and the two that end the visit share the last line, so the whole menu shows without a scroll.
+const TWO_COLUMNS = 380;
+const HALF = { width: "50%" } as const;
+const isParting = (item: MenuItem) => item.id === "resign" || item.id === "leave";
 
 /** Three dots drawn as views, in the colour the button gives them. */
 function DotsMark({ color }: { color: string }) {
@@ -45,14 +50,21 @@ export function TableMenu({ open, nav, without, update, setAside, top, right, bo
   const first = useRef<PressableRef>(null);
   const s = useUiScale();
   const w = useWords();
-  const { height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const small = useSmallTable();
   // The Pauses row names the preset in use, so a phone, which has no Pauses button, shows it too.
   const pauses = useStore(tableSettings, (state) => presetWord(presetOf(state.settings), w));
+  const items = menuItems(nav, without, update, setAside ?? 0, pauses, w);
+  const row = (item: MenuItem, style?: ViewStyle) => (
+    <View key={item.id} style={style}>
+      <PopoverRow item={item} rowRef={item === items[0] ? first : undefined} onPress={() => onSelect(item.id)} />
+    </View>
+  );
   return (
     <PopoverFrame
       open={open}
       place={{ top, right }}
-      width={MENU_WIDTH * s}
+      width={small ? Math.min(TWO_COLUMNS * s, width - 2 * right) : MENU_WIDTH * s}
       origin="100% 0%"
       ids={{ layer: "table-menu-layer", scrim: "table-menu-scrim", popover: "table-menu-popover" }}
       closeLabel={w.a11yCloseMenu}
@@ -66,12 +78,17 @@ export function TableMenu({ open, nav, without, update, setAside, top, right, bo
           {nav.heading}
         </Text>
       ) : null}
-      {menuItems(nav, without, update, setAside ?? 0, pauses, w).map((item, index) => (
+      {small ? (
+        <>
+          <View className="flex-row flex-wrap">{items.filter((item) => !isParting(item)).map((item) => row(item, HALF))}</View>
+          <View className="flex-row flex-wrap" style={{ marginTop: 4 * s }}>
+            {items.filter(isParting).map((item) => row(item, HALF))}
+          </View>
+        </>
+      ) : (
         // Leaving stands apart from the rows that open something over the table: 8 pt of space, and its word in danger.
-        <View key={item.id} style={item.id === "leave" ? { marginTop: 8 * s } : undefined}>
-          <PopoverRow item={item} rowRef={index === 0 ? first : undefined} onPress={() => onSelect(item.id)} />
-        </View>
-      ))}
+        items.map((item) => row(item, item.id === "leave" ? { marginTop: 8 * s } : undefined))
+      )}
     </PopoverFrame>
   );
 }

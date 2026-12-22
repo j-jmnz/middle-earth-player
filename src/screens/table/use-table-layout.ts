@@ -14,7 +14,7 @@ import { TOP_BAR } from "./top-bar";
 type Insets = { top: number; right: number; bottom: number; left: number };
 
 export type TableLayoutInput = {
-  screen: { width: number; height: number };
+  screen: { width: number; height: number; small?: boolean };
   insets: Insets;
   /** The UI scale. */
   s: number;
@@ -55,7 +55,7 @@ export type TableLayout = {
 
 export function useTableLayout(input: TableLayoutInput): TableLayout {
   const { screen, insets, s, canvasX, feet } = input;
-  const commandWidth = commandWidthOf(screen.width, s);
+  const commandWidth = commandWidthOf(screen.width, s, screen.small);
   // Once stage 2B has split the table a peek shows the other seat's staging row, which the pill would cover: the canvas leaves the pill its room above the row.
   const peekRoom = input.peekWords && input.separate ? (PEEK_ROOM - PEEK_TOP) * s : 0;
   const { footPad, reach, room, bare, meterShown, headMode } = columnPlan({ ...input, peekRoom });

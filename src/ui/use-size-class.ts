@@ -5,18 +5,32 @@
 import { createContext, createElement, useContext, useEffect, useState, type ReactNode } from "react";
 import { Dimensions, useWindowDimensions, type ScaledSize } from "react-native";
 
-import { fillsWidth, heightUnderKeyboard, isLargeWindow, isShortWindow, isSmallPhone, isTabletScreen, settingLineStyles, showsRail, sizeClass, type ControlSlot, type SettingLine, type SizeClass } from "./size-class.ts";
+import { fillsWidth, heightUnderKeyboard, isLargeWindow, isShortWindow, isSmallPhone, isSmallTable, isTabletScreen, settingLineStyles, showsRail, sizeClass, type ControlSlot, type SettingLine, type SizeClass } from "./size-class.ts";
 import { useUiScale } from "./ui-scale.ts";
 
 export type SizeInfo = { size: SizeClass; width: number; height: number; s: number; rail: boolean; large: boolean; short: boolean; small: boolean };
+
+// The page's own height on the web, which a keyboard does not change; 0 elsewhere.
+const pageHeight = (): number => (typeof document === "undefined" ? 0 : document.documentElement.clientHeight);
 
 /** The window's size class with its width, height and scale; it changes as the window does (rotation, Split View, a fold). */
 export function useSizeClass(): SizeInfo {
   const { width, height } = useWindowDimensions();
   const s = useUiScale();
   const size = sizeClass(width, s);
-  const page = typeof document === "undefined" ? 0 : document.documentElement.clientHeight;
-  return { size, width, height, s, rail: showsRail(size), large: isLargeWindow(width, height, s), short: isShortWindow(height, s), small: isSmallPhone(width, heightUnderKeyboard(height, page), s) };
+  return { size, width, height, s, rail: showsRail(size), large: isLargeWindow(width, height, s), short: isShortWindow(height, s), small: isSmallPhone(width, heightUnderKeyboard(height, pageHeight()), s) };
+}
+
+/** Whether the window is a small phone's on its side (size-class.ts, isSmallTable). */
+export function useSmallTable(): boolean {
+  const { height } = useWindowDimensions();
+  return isSmallTable(heightUnderKeyboard(height, pageHeight()));
+}
+
+/** The window the table lays out in: its size, the phone's text size and whether it is a small phone's. */
+export function useTableWindow(): { width: number; height: number; fontScale: number; small: boolean } {
+  const { width, height, fontScale } = useWindowDimensions();
+  return { width, height, fontScale, small: useSmallTable() };
 }
 
 /** Whether the screen is a tablet (its shorter side is 600 points or more); it follows a foldable opening and closing. */

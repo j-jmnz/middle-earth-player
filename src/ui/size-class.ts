@@ -41,6 +41,8 @@ export const BUTTON_MIN = 180;
 export const SHEET_MAX = 560;
 /** Under this height a window is short: a phone on its side. */
 export const SHORT_WINDOW = 480;
+/** Under this height, in screen points, a phone on its side is a small one: its table has its own layout. */
+export const SMALL_TABLE = 380;
 /** Under this height a compact window is a small phone's: 700 screen points at Small, where a phone starts. */
 export const SMALL_PHONE = 800;
 
@@ -112,6 +114,11 @@ export function isShortWindow(windowHeight: number, scale = 1): boolean {
  */
 export function isSmallPhone(windowWidth: number, windowHeight: number, scale = 1): boolean {
   return sizeClass(windowWidth, scale) === "compact" && !isShortWindow(windowHeight, scale) && windowHeight / scale < SMALL_PHONE;
+}
+
+/** A small phone on its side, or a window as low as one (docs/design-system-table.md, Small phones). By the screen's points: the table's card, not its words, sets the rows. */
+export function isSmallTable(windowHeight: number): boolean {
+  return windowHeight < SMALL_TABLE;
 }
 
 /**

@@ -61,7 +61,9 @@ const ALL: readonly Screen[] = [
   { name: "Standalone briefing", route: "/standalone/briefing/passage-through-mirkwood", ready: "deal", primary: "seat-fold-0" },
   { name: "Briefing, a long name", route: "/standalone/briefing/mustering-of-the-rohirrim", ready: "deal", primary: "seat-fold-0" },
   { name: "Briefing, the decks open", route: "/standalone/briefing/passage-through-mirkwood", ready: "deal", tap: ['[data-testid="seat-fold-0"]:visible'], primary: "deal" },
-  { name: "Table", route: "/table/save-e2e-duo", ready: "table", landscape: true },
+  { name: "Quest stage", route: "/table/save-e2e-duo", ready: "quest-advance", landscape: true },
+  { name: "Table", route: "/table/save-e2e-duo", ready: "quest-advance", tap: ['[data-testid="quest-advance"] >> text="Continue"'], primary: "table-menu", landscape: true },
+  { name: "Table menu", route: "/table/save-e2e-duo", ready: "quest-advance", tap: ['[data-testid="quest-advance"] >> text="Continue"', '[data-testid="table-menu"]:visible'], primary: "table-back", landscape: true },
 ];
 const only = process.argv.includes("--only") ? (process.argv[process.argv.indexOf("--only") + 1] ?? "") : "";
 const SCREENS = ALL.filter((screen) => screen.name.includes(only));

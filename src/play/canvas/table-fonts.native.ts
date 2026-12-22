@@ -8,6 +8,8 @@ import { useMemo } from "react";
 import { Platform } from "react-native";
 
 import type { Fonts } from "./pieces.native.tsx";
+import { BAND_NUMBER } from "./band/stat-band.ts";
+import { TEXT_FLOOR } from "../../ui/ui-scale.ts";
 import { SPOT } from "../spotlight/shape.ts";
 import { useSharedFont } from "./table-assets.native.ts";
 
@@ -37,16 +39,20 @@ export function useSpotFonts(scale = 1, plain = false): SpotFonts {
   return useMemo(() => ({ pill, count, word, result, matchup, note }), [pill, count, word, result, matchup, note]);
 }
 
+// A size on the canvas, never under the text floor (docs/design-system.md, Type).
+const size = (medium: number, scale: number): number => Math.max(TEXT_FLOOR, medium * scale);
+
 export function useTableFonts(scale = 1, plain = false): Fonts {
   const family = Platform.select({ ios: "Helvetica", default: "sans-serif" });
-  const systemNames = useMemo(() => matchFont({ fontFamily: family, fontSize: 11 * scale }), [family, scale]);
-  const systemSmall = useMemo(() => matchFont({ fontFamily: family, fontSize: 10 * scale, fontWeight: "bold" }), [family, scale]);
-  const systemBadge = useMemo(() => matchFont({ fontFamily: family, fontSize: 11 * scale, fontWeight: "bold" }), [family, scale]);
+  const systemNames = useMemo(() => matchFont({ fontFamily: family, fontSize: size(11, scale) }), [family, scale]);
+  const systemSmall = useMemo(() => matchFont({ fontFamily: family, fontSize: size(10, scale), fontWeight: "bold" }), [family, scale]);
+  const systemBadge = useMemo(() => matchFont({ fontFamily: family, fontSize: size(11, scale), fontWeight: "bold" }), [family, scale]);
   const systemLabel = useMemo(() => matchFont({ fontFamily: family, fontSize: 14 * scale }), [family, scale]);
-  const names = useSharedFont(BARLOW, 12 * scale);
+  const names = useSharedFont(BARLOW, size(12, scale));
   const label = useSharedFont(BARLOW, 15 * scale);
-  const small = useSharedFont(BARLOW_BOLD, 11 * scale);
-  const badge = useSharedFont(BARLOW_BOLD, 12 * scale);
-  const marcellus = useSharedFont(titleFile(plain), 12 * scale);
-  return { names: names ?? systemNames, numbers: marcellus ?? systemNames, small: small ?? systemSmall, badge: badge ?? systemBadge, label: label ?? systemLabel };
+  const small = useSharedFont(BARLOW_BOLD, size(11, scale));
+  const badge = useSharedFont(BARLOW_BOLD, size(12, scale));
+  const marcellus = useSharedFont(titleFile(plain), size(12, scale));
+  const stat = useSharedFont(BARLOW_BOLD, Math.max(BAND_NUMBER, BAND_NUMBER * scale));
+  return { names: names ?? systemNames, numbers: marcellus ?? systemNames, small: small ?? systemSmall, badge: badge ?? systemBadge, label: label ?? systemLabel, stat: stat ?? systemBadge };
 }

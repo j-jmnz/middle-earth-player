@@ -37,7 +37,7 @@ export const shadowOf = (t: TableTokens) => withAlphaHex(t.night, 0.5);
 export const stripOf = (t: TableTokens) => withAlphaHex(t.night, 0.72);
 
 // `label`: a sentence on the canvas, at the body size (a revealed card's line, motion/reveal-visit.native.tsx).
-export type Fonts = { names: SkFont; numbers: SkFont; small: SkFont; badge: SkFont; label: SkFont };
+export type Fonts = { names: SkFont; numbers: SkFont; small: SkFont; badge: SkFont; label: SkFont; stat: SkFont };
 export type TokenImages = { resource: SkImage | null; damage: SkImage | null; progress: SkImage | null; questPoints: SkImage | null; engagementCost: SkImage | null };
 // The printed card backs (src/ui/icons, CARD_BACKS), null while the file decodes.
 export type BackImages = { player: SkImage | null; encounter: SkImage | null };
