@@ -1,0 +1,522 @@
+Scenario piles that place cards with no record (quest: 310108 Down the Brandywine; quest: 310109 We Must Keep Moving; quest: 310110 Battle at Sarn Ford; activeLocation: 310088 Girdley Island Shores; setAside: 310085 Makeshift Raft; setAside: 310086 Drogo Baggins; setAside: 310087 Sarn Ford; encounterDeck2: 310089 Buckland Waterfalls; encounterDeck2: 310090 Congested Detour; encounterDeck2: 310091 Dangerous Rapids; encounterDeck2: 310092 Narrow Gorge; encounterDeck2: 310093 Swampy Passage; encounterDeck2: 310094 Tumultuous Waters; encounterDeck2: 310095 Unmapped Falls; encounterDeck2: 310096 White Water)
+
+## 310085 Makeshift Raft
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+310085:A:1 (front): You cannot have more than X total characters, Item cards, and Mount cards in play under your control. X is the number of resource tokens on Makeshift Raft.
+  310085:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - its controller has at most as many characters and Item and Mount cards in play as it has resource tokens: a card past that cannot enter play, and a player over it discards down
+    - the table: stat brandywineRaftInPlay (marks a Raft in play: its limit is checked) 1, while this card is in play
+  310085:forced:1: Forced when a player has more characters, Item and Mount cards in play than their Raft has tokens (that player's; X is nothing) (event happened to the controller)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose counted by the Raft's limit (Drogo Baggins only when nothing else is) card (you control)
+    - discard the picked card
+
+310085:A:2 (front): Response: After a Brigand enemy engaged with you is destroyed, place 2 resource tokens on Makeshift Raft. (Limit once per round.)
+  310085:response:1: Response after an enemy is destroyed (heard about Brigand enemy (any player controls); event happened to the controller; limit once per round)
+    only if not (the enemy of the answered event came from the staging area: an engagement from there (known only in a game with ships), or an enemy destroyed while it lay there)
+    - place 2 resource tokens on this card
+
+310085:A:3 (front): Forced: At the end of the round, remove 1 resource token from Makeshift Raft (2 resource tokens instead if an active location was explored this round).
+  310085:forced:2: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - remove 1 resource token(s) from the card's controller's (for an engaged enemy, the engaged player's) Raft (down to 0; while Sarn Ford is in play that player assigns it as damage to a hero instead)
+    - then, if an active location was explored this round (checked when this step runs, after the steps above; not tied to whether they did anything): remove 1 resource token(s) from the card's controller's (for an engaged enemy, the engaged player's) Raft (down to 0; while Sarn Ford is in play that player assigns it as damage to a hero instead)
+
+## 310086 Drogo Baggins
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+310086:A:1 (front): Response: Flip Drogo Baggins and add him to the staging area to cancel the effects of a location just revealed from the River deck. Shuffle that card back into the River deck and reveal another card from the River deck, immediately traveling to it.
+  310086:response:1: Response on the event whenRevealedPending (heard about Main Current location (any player controls))
+    only if this card shows side A
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the effect being resolved is canceled: nothing after this resolves
+    - flip this card to side B and add it to the staging area, under no player's control
+    - shuffle the River location this answers back into the River deck
+    - the acting player reveals the top card of the river deck and resolves its staging, into the staging area, as if it was just revealed from the encounter deck (nothing with the deck empty)
+    - the players travel to the picked card without resolving its Travel effect (an active location already there returns to the staging area first; nothing happens if the players cannot travel there); they travel only when no location is active: an active location stays, and the location stays in the staging area
+
+310086:A:2 (front): If Drogo Baggins leaves play, the players lose the game.
+  310086:triggered:1: Triggered (mandatory, not printed as Forced) after a card leaves play (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players lose the game
+
+310086:B:1 (back): Refresh Action: Exhaust a character you control to flip Drogo Baggins and take control of him. Any player may trigger this effect.
+  310086:action:1: Action (any player may use it)
+    only if all of: (it is the Refresh phase) and (this card shows side B) and (there is a ready character (you control) to choose) and (the player's Raft has room for one more character)
+    who acts: any player may trigger it; the acting player is the one who does
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose ready character (you control)
+    - exhaust the picked card
+    - flip this card back to side A
+    - the acting player takes control of this card (it enters play under that player, ready; a shadow card stops being its enemy's shadow card)
+
+310086:B:2 (back): Forced: At the end of the round, deal 1 damage to Drogo Baggins.
+  310086:forced:1: Forced at the end of the round
+    only if this card shows side B
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - deal 1 damage to this card
+
+310086:B:3 (back): If Drogo Baggins leaves play, the players lose the game.
+  310086:triggered:2: Triggered (mandatory, not printed as Forced) after a card leaves play (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players lose the game
+
+## 310087 Sarn Ford
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+310087:A:1 (front): Shadow cards are immune to player card effects.
+  310087:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the table: stat shadowCardsImmune (a player card effect cannot choose an enemy for the shadow card it holds or discard that shadow card; a Cancel of the shadow effect still works) 1, while this card is in play
+    - the table: stat brandywineRaftBecomesDamage (a removal of raft tokens is damage on a hero instead) 1, while this card is in play
+
+310087:A:2 (front): Forced: When a card effect would instruct a player to remove any amount of resource tokens from a Raft objective they control, that player instead assigns the same amount of damage to a hero they control.
+  310087:forced:1: Forced when a player would remove raft tokens while Sarn Ford is in play, instead (that player's; X is the number of tokens)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose hero (you control)
+    - deal X damage to the picked card
+
+## 310088 Girdley Island Shores
+(the scenario deals it into the activeLocation pile; the piles place it, no record does)
+
+310088:A:1 (front): Immune to card effects.
+  310088:constant:1: Constant
+    - this card: stat immuneToCardEffects 1, while this card is in play
+
+310088:A:2 (front): Response: When Girdley Island Shores is explored, each player either places 2 resource tokens on a Raft objective they control, or puts into play from their hand an ally with a printed cost 3 or lower.
+  310088:response:1: Response on the event activeExplored (heard about this card)
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "raft" (only if there is a Raft card (you control) to choose):
+          - choose Raft card (you control)
+          - place 2 resource tokens on the picked card
+        * option "ally" (only if there is a ally (you control) in hand, with a printed cost of 3 or less to choose):
+          - the acting player may choose up to 1 ally (you control) in hand, with a printed cost of 3 or less card(s) in their hand and put each into play, one at a time (they may stop); each card is picked for the steps after it
+
+## 310089 Buckland Waterfalls
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+310089:A:1 (front): While Buckland Waterfalls is the active location, Brigand enemies get -50 engagement cost.
+  310089:constant:1: Constant
+    only if this card is the active location
+    - each Brigand enemy (any player controls) or in the staging area: stat engagementCost -50, while this card is in play
+
+310089:A:2 (front): When Revealed: Discard cards from the encounter deck until 1 Brigand enemy is discarded (2 Brigand enemies instead if there are 3 or more players in the game). Add each discarded Brigand enemy to the staging area.
+  310089:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - cards are discarded from the top of the encounter deck until an enemy with the trait Brigand is discarded, or the deck is empty; that card becomes the picked card
+    - the picked card goes to the staging area (it is not revealed)
+
+## 310090 Congested Detour
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+310090:A:1 (front): While Congested Detour is the active location, the current quest gains battle.
+  310090:constant:1: Constant
+    only if this card is the active location
+    - the main quest card (also while a side quest is the current quest): stat battle 1, while this card is in play
+
+310090:A:2 (front): When Revealed: Each player either exhausts a ready character they control, or raises their threat by 5.
+  310090:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "exhaust" (only if there is a ready character (you control) to choose):
+          - choose ready character (you control)
+          - exhaust the picked card
+        * option "threat":
+          - raise threat by 5 (the acting player)
+
+## 310091 Dangerous Rapids
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+310091:A:1 (front): When Revealed: Each player discards 1 random card from their hand.
+  310091:whenRevealed:1: When revealed
+    - each player discards 1 random card(s) from hand
+
+310091:A:2 (front): Forced: After the players commit characters to the quest, either Dangerous Rapids contributes its Threat to the staging area until the end of the phase, or discard cards from the encounter deck until a treachery is discarded and resolve the "when revealed" effect on that treachery.
+  310091:forced:1: Forced when the staging step begins, before the first card is revealed
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - the first player chooses one of:
+      * option "threat":
+        - the total Threat in the staging area is threat of this card higher until the end of the phase
+      * option "treachery":
+        - cards are discarded from the top of the encounter deck until a treachery is discarded, or the deck is empty; that card becomes the picked card
+        - then, if the picked card is a treachery (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): the When Revealed effects of the picked card resolve as if it had just been revealed
+
+## 310092 Narrow Gorge
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+310092:A:1 (front): While Narrow Gorge is the active location, characters lose the sentinel and ranged keywords.
+  310092:constant:1: Constant
+    only if this card is the active location
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each character (any player controls): stat loseSentinel 1, while this card is in play
+    - each character (any player controls): stat loseRanged 1, while this card is in play
+
+310092:A:2 (front): When Revealed: Each player either exhausts a ready character they control, or deals 3 damage among characters they control.
+  310092:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "exhaust" (only if there is a ready character (you control) to choose):
+          - choose ready character (you control)
+          - exhaust the picked card
+        * option "damage":
+          - the acting player assigns 3 damage among the character (you control), one at a time
+
+## 310093 Swampy Passage
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+310093:A:1 (front): While Swampy Passage is the active location, Creature enemies cannot take damage.
+  310093:constant:1: Constant
+    only if this card is the active location
+    - each Creature enemy (any player controls) or in the staging area: stat cannotTakeDamage 1, while this card is in play
+
+310093:A:2 (front): When Revealed: Discard cards from the encounter deck until 1 Creature enemy is discarded (2 Creature enemies instead if there are 3 or more players in the game). Add each discarded Creature enemy to the staging area.
+  310093:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - cards are discarded from the top of the encounter deck until an enemy with the trait Creature is discarded, or the deck is empty; that card becomes the picked card
+    - the picked card goes to the staging area (it is not revealed)
+
+## 310094 Tumultuous Waters
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+310094:A:1 (front): When Revealed: Reveal 1 encounter card (2 encounter cards instead if there are 3 or more players in the game).
+  310094:whenRevealed:1: When revealed
+    - the acting player reveals an encounter card
+
+310094:A:2 (front): Forced: After a character commits to the quest, either deal 1 damage to that character or it gets -1 Willpower until the end of the phase.
+  310094:forced:1: Forced after a card is committed to the quest (heard about character (any player controls))
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player chooses one of:
+      * option "damage":
+        - deal 1 damage to the card the event is about
+      * option "willpower":
+        - the card the event is about: stat willpower -1, until the end of the phase
+
+## 310095 Unmapped Falls
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+310095:A:1 (front): While Unmapped Falls is the active location, the current quest gains siege.
+  310095:constant:1: Constant
+    only if this card is the active location
+    - the main quest card (also while a side quest is the current quest): stat siege 1, while this card is in play
+
+310095:A:2 (front): When Revealed: Each player discards an ally, Item or Mount card they control.
+  310095:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - choose that is an ally, an Item or a Mount card (you control)
+      - discard the picked card
+
+## 310096 White Water
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+310096:A:1 (front): When Revealed: Remove 1 resource token from each Raft objective in play.
+  310096:whenRevealed:1: When revealed
+    - for each Raft card (any player controls) or in the staging area or the active location:
+      - up to 1 resource token(s) come off the picked card
+
+310096:A:2 (front): Forced: At the beginning of the quest phase, remove 1 resource token from each Raft objective in play.
+  310096:forced:1: Forced when a phase begins
+    only if it is the Quest phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each Raft card (any player controls) or in the staging area or the active location:
+      - up to 1 resource token(s) come off the picked card
+
+## 310097 Agile Assailant
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+310097:A:1 (front): Agile Assailant cannot take combat damage while being attacked by fewer than 3 characters.
+  310097:constant:1: Constant
+    - this card: stat needsAttackers 3, while this card is in play
+
+310097:A:2 (shadow): Shadow: If the attacking enemy is still in play at the end of the combat phase, remove 1 resource token from a Raft objective you control.
+  310097:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) attacking
+    - later, at the end of this phase, acting on the card last picked:
+      - if the picked card is in play now: remove 1 resource token(s) from the acting player's Raft (down to 0; while Sarn Ford is in play that player assigns it as damage to a hero instead)
+
+## 310098 Brawny Outlaw
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+310098:A:1 (front): Forced: For each excess point of combat damage dealt by Brawny Outlaw, remove 1 resource token from a Raft objective you control.
+  310098:constant:1: Constant
+    - this card: stat brandywineExcessToRaft (each point of this enemy's excess combat damage removes 1 token from the defending player's Raft, once for each card that holds this) 1, while this card is in play
+
+310098:A:2 (shadow): Shadow: For each excess point of damage dealt by this attack, remove 1 resource token from a Raft objective you control.
+  310098:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat brandywineExcessToRaft (each point of this enemy's excess combat damage removes 1 token from the defending player's Raft, once for each card that holds this) 1, until the end of the attack
+
+## 310099 Torch Wielder
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+310099:A:1 (front): Forced: At the end of the round, if Torch Wielder is engaged with you, remove 1 resource token from a Raft objective you control.
+  310099:forced:1: Forced at the end of the round
+    only if this card is engaged with a player (that player is who "you" means in this record)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - remove 1 resource token(s) from the card's controller's (for an engaged enemy, the engaged player's) Raft (down to 0; while Sarn Ford is in play that player assigns it as damage to a hero instead)
+
+310099:A:2 (shadow): Shadow: Either discard a character you control, or remove 1 resource token from a Raft objective you control.
+  310099:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "discard" (only if there is a character (you control) to choose):
+        - choose character (you control)
+        - discard the picked card
+      * option "raft" (only if the player's Raft holds at least 1 token(s), or Sarn Ford turns the removal into damage):
+        - remove 1 resource token(s) from the acting player's Raft (down to 0; while Sarn Ford is in play that player assigns it as damage to a hero instead)
+
+## 310100 Overbourn Adder
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+310100:A:1 (front): Cannot be dealt shadow cards.
+  310100:constant:1: Constant
+    - this card: stat noShadowDealt 1, while this card is in play
+
+310100:A:2 (front): Forced: After Overbourn Adder attacks, discard an Item attachment from the defending character. If you cannot, discard the defending character instead.
+  310100:forced:1: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)
+    who acts: the acting player is the defending player (the player the attack is against)
+    - discard 1 Item attachment from the defending character (the defending player chooses); with none, discard the defending character; nothing after an undefended attack
+
+## 310101 Withywindle Rats
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+310101:A:1 (front): Surge. Cannot be dealt shadow cards.
+  (the keyword part is owned by the card's keywords; the records cover: Cannot be dealt shadow cards.)
+  310101:constant:1: Constant
+    - this card: stat noShadowDealt 1, while this card is in play
+
+310101:A:2 (front): Withywindle Rats makes 2 additional attacks against the engaged player during each combat phase.
+  310101:forced:1: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card; limit once per round)
+    only if it is the Combat phase
+    who acts: the acting player is the defending player (the player the attack is against)
+    - repeat 2 times:
+      - this enemy attacks the player it is engaged with now (the acting player when it attacks from the staging area), dealt no shadow card
+
+310101:A:3 (shadow): Shadow: Deal 1 damage to the attacking enemy and 1 damage to the defending character.
+  310101:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - deal 1 damage to the attacking enemy
+    - deal 1 damage to the defender
+
+## 310102 Zealous Beaver
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+310102:A:1 (front): Cannot be dealt shadow cards. Players cannot declare defenders against Zealous Beaver.
+  310102:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat noShadowDealt 1, while this card is in play
+    - no character can be declared as a defender against this card's attacks (only this card's, not another enemy's)
+
+310102:A:2 (front): Forced: When Zealous Beaver deals any amount of damage to a character you control, cancel that damage and remove X resource tokens from a Raft objective you control instead. X is the amount of damage just canceled.
+  310102:constant:2: Constant
+    - this card: stat brandywineDamageToRaft (damage this enemy deals to a character is canceled and as many tokens are removed from its controller's Raft instead) 1, while this card is in play
+
+## 310103 Sandbank
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+310103:A:1 (front): Sandbank cannot become the active location. While Sandbank is in the staging area, progress must be placed on Sandbank before it can be placed on the active location.
+  310103:constant:1: Constant
+    - the players cannot travel to the location with code 310103 while this holds
+  310103:constant:2: Constant
+    only if this card is in the staging area
+    - this card: stat brandywineProgressFirst (progress headed for an active location goes on this card first) 1, while this card is in play
+
+310103:A:2 (front): Quest Action: Exhaust a character you control to place X progress on this location, where X is the exhausted character's Attack. Any player may trigger this effect.
+  310103:action:1: Action (any player may use it)
+    only if all of: (it is the Quest phase) and (there is a ready character (you control) to choose)
+    who acts: any player may trigger it; the acting player is the one who does
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose ready character (you control)
+    - exhaust the picked card
+    - place attack of the picked card progress on this card
+
+## 310104 Enraged Swans
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+310104:A:1 (front): When Revealed: Either deal 1 damage to each character committed to the quest, or progress cannot be placed on locations until the end of the round.
+  310104:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    - the first player chooses one of:
+      * option "damage" (only if there is a character (any player controls) committed to the quest to choose):
+        - for each character (any player controls) committed to the quest:
+          - deal 1 damage to the picked card
+      * option "progress":
+        - the table: stat brandywineNoLocationProgress (no progress can be placed on any location) 1, until the end of the round
+
+310104:A:2 (shadow): Shadow: Until the end of the round, if any damage is dealt to the attacking enemy, an equal amount of resource tokens must be removed from a Raft objective you control.
+  310104:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat brandywineDamageCostsRaft (damage dealt to this enemy removes as many tokens from the Raft of the player it is engaged with) 1, until the end of the round
+
+## 310105 Strong Current
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+310105:A:1 (front): When Revealed: Until the end of the phase, add 3 Threat to the total Threat in the staging area. Move the active location to the bottom of the River deck. Reveal and immediately travel to the top card of the River deck.
+  310105:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the total Threat in the staging area is 3 higher until the end of the phase
+    - move the active location to the bottom of the River deck (nothing with no active location, or one immune to card effects)
+    - the acting player reveals the top card of the river deck and resolves its staging, into the staging area, as if it was just revealed from the encounter deck (nothing with the deck empty)
+    - the players travel to the picked card without resolving its Travel effect (an active location already there returns to the staging area first; nothing happens if the players cannot travel there); they travel only when no location is active: an active location stays, and the location stays in the staging area
+
+310105:A:2 (shadow): Shadow: Either remove X resource tokens from a Raft objective you control, or attacking enemy gets +X Attack. X is the active location's Threat.
+  310105:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "raft" (only if the player's Raft holds tokens equal to the active location's Threat, or Sarn Ford turns the removal into damage):
+        - remove threat of the active location resource token(s) from the acting player's Raft (down to 0; while Sarn Ford is in play that player assigns it as damage to a hero instead)
+      * option "attack":
+        - the attacking enemy: stat attack threat of the active location (read once, when this step resolves: it does not follow the stat afterwards), until the end of the attack
+
+## 310106 Submerged Rocks
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+310106:A:1 (front): When Revealed: Each player either removes 2 resource tokens from a Raft objective they control, or discards a character they control.
+  310106:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "raft" (only if the player's Raft holds at least 2 token(s), or Sarn Ford turns the removal into damage):
+          - remove 2 resource token(s) from the acting player's Raft (down to 0; while Sarn Ford is in play that player assigns it as damage to a hero instead)
+        * option "discard" (only if there is a character (you control) to choose):
+          - choose character (you control)
+          - discard the picked card
+
+310106:A:2 (shadow): Shadow: Remove 2 resource tokens from a Raft objective you control and discard the attacking enemy.
+  310106:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - remove 2 resource token(s) from the acting player's Raft (down to 0; while Sarn Ford is in play that player assigns it as damage to a hero instead)
+    - discard the attacking enemy
+
+## 310107 Unravelling Ropes
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+310107:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+310107:A:2 (front): Forced: At the end of the round, remove 2 resource tokens from each Raft objective in play.
+  310107:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each Raft card (any player controls) or in the staging area or the active location:
+      - up to 2 resource token(s) come off the picked card
+
+310107:A:3 (front): Response: When this quest is defeated, each player places 2 resource tokens on a Raft objective they control.
+  310107:response:1: Response after a side quest is defeated (its progress reached its quest points) (heard about this card only: with no subject, an event about one card is heard by that card alone)
+    - for each player, first player first:
+      - choose Raft card (you control)
+      - place 2 resource tokens on the picked card
+
+## 310108 Down the Brandywine
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+310108:A:1 (front): Setup: Each player takes control of 1 copy of Makeshift Raft and places 15 resource tokens on it. The first player takes control of Drogo Baggins (Boating side faceup). Set Sarn Ford aside, out of play. Make Girdley Island Shores the active location. Create the River deck (see rules) and set it next to the quest deck. Shuffle the encounter deck and discard cards until 1 Per Player Brigand enemies are discarded. Add each discarded Brigand enemy to the staging area.
+  310108:setup:1: Setup
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each player takes control of 1 set-aside copy of card 310085 and places 15 resource tokens on it
+    - the set-aside card with code 310086 enters play under the first player's control, ready
+    - every set-aside copy of the cards with codes 310089, 310090, 310091, 310092, 310093, 310094, 310095 and 310096 goes facedown into the river deck, and the deck's discard pile starts empty (the shuffle is a record's own)
+    - shuffle the river deck
+    - shuffle the encounter deck
+    - discard from the top of the encounter deck until 1 Brigand enemy for each player is discarded; add those enemies to the staging area
+
+310108:B:1 (back): Forced: After the active location is explored, reveal the top card of the River deck and immediately travel to it.
+  310108:forced:1: Forced on the event activeExplored (record also names 310108:B:3)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - note until the end of the round that an active location was explored
+    - the acting player reveals the top card of the river deck and resolves its staging, into the staging area, as if it was just revealed from the encounter deck (nothing with the deck empty)
+    - the players travel to the picked card without resolving its Travel effect (an active location already there returns to the staging area first; nothing happens if the players cannot travel there); they travel only when no location is active: an active location stays, and the location stays in the staging area
+    - then, if the number of location (any player controls) in the victory display is at least 3 (checked when this step runs, after the steps above; not tied to whether they did anything): advance to the next quest stage
+
+310108:B:2 (back): Forced: At the end of the quest phase, if no active location was explored this round, each player discards 1 card from the encounter deck. Add each Brigand enemy discarded this way to the staging area.
+  310108:forced:2: Forced at the end of the phase
+    only if all of: (it is the Quest phase) and (no active location was explored this round)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - discard the number of players card(s) from the top of the encounter deck
+    - add the discarded Brigand enemies to the staging area
+
+310108:B:3 (back): This stage cannot be defeated unless there are at least 3 locations in the victory display.
+  310108:forced:1: Forced on the event activeExplored (record also names 310108:B:1)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - note until the end of the round that an active location was explored
+    - the acting player reveals the top card of the river deck and resolves its staging, into the staging area, as if it was just revealed from the encounter deck (nothing with the deck empty)
+    - the players travel to the picked card without resolving its Travel effect (an active location already there returns to the staging area first; nothing happens if the players cannot travel there); they travel only when no location is active: an active location stays, and the location stays in the staging area
+    - then, if the number of location (any player controls) in the victory display is at least 3 (checked when this step runs, after the steps above; not tied to whether they did anything): advance to the next quest stage
+
+## 310109 We Must Keep Moving
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+310109:A:1 (front): When Revealed: Distribute 2 resource tokens among Raft objectives in play. Shuffle the encounter discard pile into the encounter deck. Discard cards from the encounter deck until 1 Per Player Brigand enemies are discarded. Add each discarded Brigand enemy to the staging area.
+  310109:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - repeat 2 times:
+      - choose Raft card (any player controls) or in the staging area or the active location
+      - place 1 resource tokens on the picked card
+    - shuffle the encounter discard pile into the encounter deck
+    - discard from the top of the encounter deck until 1 Brigand enemy for each player is discarded; add those enemies to the staging area
+
+310109:B:1 (back): Forced: After the active location is explored, reveal the top card of the River deck and immediately travel to it.
+  310109:forced:1: Forced on the event activeExplored (record also names 310109:B:3)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - note until the end of the round that an active location was explored
+    - the acting player reveals the top card of the river deck and resolves its staging, into the staging area, as if it was just revealed from the encounter deck (nothing with the deck empty)
+    - the players travel to the picked card without resolving its Travel effect (an active location already there returns to the staging area first; nothing happens if the players cannot travel there); they travel only when no location is active: an active location stays, and the location stays in the staging area
+    - then, if the number of location (any player controls) in the victory display is at least 6 (checked when this step runs, after the steps above; not tied to whether they did anything): advance to the next quest stage
+
+310109:B:2 (back): Forced: At the end of the quest phase, if no active location was explored this round, each player discards 1 card from the encounter deck. Add each Brigand enemy discarded this way to the staging area.
+  310109:forced:2: Forced at the end of the phase
+    only if all of: (it is the Quest phase) and (no active location was explored this round)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - discard the number of players card(s) from the top of the encounter deck
+    - add the discarded Brigand enemies to the staging area
+
+310109:B:3 (back): This stage cannot be defeated unless there are at least 6 locations in the victory display.
+  310109:forced:1: Forced on the event activeExplored (record also names 310109:B:1)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - note until the end of the round that an active location was explored
+    - the acting player reveals the top card of the river deck and resolves its staging, into the staging area, as if it was just revealed from the encounter deck (nothing with the deck empty)
+    - the players travel to the picked card without resolving its Travel effect (an active location already there returns to the staging area first; nothing happens if the players cannot travel there); they travel only when no location is active: an active location stays, and the location stays in the staging area
+    - then, if the number of location (any player controls) in the victory display is at least 6 (checked when this step runs, after the steps above; not tied to whether they did anything): advance to the next quest stage
+
+## 310110 Battle at Sarn Ford
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+310110:A:1 (front): When Revealed: End the current phase. Remove each Raft objective from the game and discard each encounter card from play. For each engaged Brigand enemy discarded this way, the engaged player assigns 1 damage among characters they control. Make Sarn Ford the active location, discarding any previous active location. Shuffle the encounter discard pile and any Brigand enemy in the victory display into the encounter deck. Each player discards cards from the encounter deck until they discard a Brigand enemy and puts it into play engaged with them, repeating this process until each player has 3 Brigand enemies engaged with them.
+  310110:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the phase in progress ends once this effect has finished (what is left of it is skipped: in the quest phase the characters stay exhausted and uncommitted and the quest is not resolved; in the combat phase no attack is made); its end-of-phase Forced effects resolve as it ends
+    - remove each Raft from the game, discard each encounter card in play but Drogo Baggins (not destroyed, not explored), shuffle the Brigand enemies of the victory display into the encounter deck, and each player assigns 1 damage for each Brigand that was engaged with them
+    - the set-aside card with code 310087 becomes the active location (not traveling: no Travel effect, nothing hears "traveled"); a location already active returns to the staging area, unless a second active location slot is free
+    - shuffle the encounter discard pile into the encounter deck
+    - in player order, one at a time, each player discards from the encounter deck until a Brigand enemy, which engages them, until each has 3 or none is left; an empty deck is reshuffled
+
+310110:B:1 (back): Skip the resource, planning, quest, and travel phases.
+  310110:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the table: stat skipPlanning (the planning phase is skipped: no window opens) 1, while this card is in play
+    - the table: stat skipTravel 1, while this card is in play
+    - the table: stat brandywineSkipQuest (the resource and quest phases are skipped) 1, while this card is in play
+
+310110:B:2 (back): If the encounter deck is empty at any time, shuffle the encounter discard pile back into the encounter deck.
+  310110:constant:2: Constant
+    - the table: stat brandywineReshuffle (an empty encounter deck is refilled from its discard pile in any phase) 1, while this card is in play
+
+310110:B:3 (back): If there are no enemies in play, the players win the game.
+  310110:constant:3: Constant
+    only if the number of enemy (any player controls) or in the staging area is at most 0
+    - the players win the game
+
+(rendered pieces: 339 by template, 0 as JSON)
