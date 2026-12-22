@@ -46,7 +46,7 @@ describe("the side B facts of the Fell Summer cards", () => {
     ["308022", { name: "Bree Crowd", typeName: "Enemy", traits: ["Bree", "Panicked"], isUnique: true, engagementCost: 35, attack: 4, keywords: { immune: true } }],
     ["308023", { name: "Control the Town", typeName: "Encounter Side Quest", traits: ["Wolf-cult"], isUnique: false, questPoints: null }],
     ["309060", { name: "Orc-eyes", typeName: "Enemy", traits: ["Wolf-cult"], isUnique: true, engagementCost: 45, threat: 1, attack: 6, defense: 3, health: 9, victory: 5 }],
-    ["310086", { name: "Drogo Baggins", typeName: "Objective Ally", traits: ["Hobbit", "Drowning"], isUnique: true, willpower: 2, attack: 0, defense: 0, health: 2 }],
+    ["310086", { name: "Drogo Baggins", typeName: "Objective Ally", traits: ["Hobbit", "Drowning"], isUnique: true, willpower: 2, attack: 0, defense: 0, health: 2, keywords: { leavesPlayLoses: true } }],
   ])("%s holds what its side B prints", (code, want) => {
     const { text, stage, ...facts } = card(code)?.back ?? { text: null, stage: null };
     expect(text).toBeTruthy();

@@ -127,7 +127,8 @@ describe("built catalog", () => {
       // Ered Mithrin: built and listed locked (phase 50 registers it), its cards tagged with it, a treasure carrying its campaign kind and no deck legality.
       expect(database.prepare("select name, scenario_count, playable from campaigns where id = ?").get("ered-mithrin")).toMatchObject({ name: "Ered Mithrin", scenario_count: 9, playable: 1 });
       // The Return of the King follows The Two Towers, at the Fellowship's place (`position`).
-      expect((database.prepare("select id from campaigns order by position").all() as { id: string }[]).map((row) => row.id).slice(12, 15)).toEqual(["fellowship-of-the-ring", "the-two-towers", "the-return-of-the-king"]);
+      const order = (database.prepare("select id from campaigns order by position").all() as { id: string }[]).map((row) => row.id);
+      expect(order.slice(order.indexOf("fellowship-of-the-ring")).slice(0, 3)).toEqual(["fellowship-of-the-ring", "the-two-towers", "the-return-of-the-king"]);
       // Angmar Awakened is built (nine scenario files) and playable from its first scenario; a cycle (part of no campaign) only the Scenarios tab lists, locked.
       expect(database.prepare("select name, kind, box, scenario_count, playable from campaigns where id = ?").get("angmar-awakened")).toMatchObject({ name: "Angmar Awakened", kind: "campaign", box: null, scenario_count: 9, playable: 1 });
       expect(database.prepare("select kind, box, scenario_count, playable from campaigns where id = ?").get("dwarrowdelf")).toMatchObject({ kind: "cycle", box: null, scenario_count: 9, playable: 1 });
