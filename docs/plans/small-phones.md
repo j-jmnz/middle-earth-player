@@ -2,13 +2,6 @@
 
 The app is fitted to the smallest phones: 320x568 in portrait, 568x320 for the table (user instruction, 2026-12-22). What counts as a small phone is in `docs/design-system.md` (Small phones); for the table it is a window under 380 points tall. Small stays the size a phone starts at. The sizes and the check are in `docs/agents/screen-standards.md` (Every window size, on every change); the text floor is in `docs/design-system.md` (Type). Each step below is a pull request of its own, for small phones only unless it says otherwise, and adds its screens to `pnpm test small`.
 
-## Briefing and path
-
-Not built.
-
-- The briefing's scene is 210 points tall. Each seat is one row that opens the deck list. The bar gives one reason, not three lines.
-- The campaign path has a start button at its foot. The Next stop still starts the scenario.
-
 ## Table
 
 Not built.

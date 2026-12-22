@@ -48,7 +48,9 @@ function difficultyNote(difficulty: Difficulty, w: Words, startingResources?: St
 // The Eye of Sauron marks Nightmare on the switch (the Scenarios list's game line and the table's top bar carry it too).
 const DIFFICULTY_ICONS: Partial<Record<Difficulty, "nightmare">> = { Nightmare: "nightmare" };
 
+// The scene's height, and on a small phone, where the choices would start under the first window.
 const BANNER_HEIGHT = 330;
+const SMALL_BANNER = 210;
 
 /** A saved deck's cards, or its side deck (which the loadout takes a loot deck from, src/catalog/loot.ts), one code per copy. */
 export function expand(cards: readonly { code: string; count: number }[] | undefined): string[] {
@@ -65,7 +67,8 @@ type ScrollHandle = InstanceOf<ComponentProps<typeof ScrollView>["ref"]>;
 export type ViewHandle = InstanceOf<ComponentProps<typeof View>["ref"]>;
 
 /** Scrolls the briefing's content so that a view of it shows whole at its foot (a panel that opens under a button): a screen's section asks, the frame holds the scroll. Nothing happens for a view that already shows. */
-export const RevealContext = createContext<(node: ViewHandle | null) => void>(() => {});
+// With "top" the view goes to the top of the page, under Back, for a long one that opens (a small phone's list of decks).
+export const RevealContext = createContext<(node: ViewHandle | null, to?: "top") => void>(() => {});
 
 /**
  * The briefing's frame. The scenario's scene runs to the screen's top edge (useTopInset clears a notch), with Back and Booklet floating over it so
@@ -128,7 +131,8 @@ export function BriefingScreen({
       {aside}
     </>
   );
-  const { size, s } = useSizeClass();
+  const { size, s, small } = useSizeClass();
+  const bannerHeight = small ? SMALL_BANNER : BANNER_HEIGHT;
   // Two panes: the scene is as tall as the window at most, so a short landscape window shows the name and stages at its foot.
   const { height: windowHeight } = useWindowDimensions();
   const side = { paddingLeft: 24 * s + insets.left, paddingRight: 24 * s + insets.right };
@@ -137,7 +141,8 @@ export function BriefingScreen({
   const expanded = size === "expanded";
   const [shade, setShade] = useState({ expanded, past: false });
   const past = shade.expanded === expanded && shade.past;
-  const threshold = (BANNER_HEIGHT - 80) * s;
+  // A small phone's scene is low, so its name reaches Back sooner.
+  const threshold = (small ? 60 : bannerHeight - 80) * s;
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const next = event.nativeEvent.contentOffset.y > threshold;
     if (next !== past) setShade({ expanded, past: next });
@@ -151,13 +156,17 @@ export function BriefingScreen({
   const measured = (event: LayoutChangeEvent) => {
     seen.current.height = event.nativeEvent.layout.height;
   };
-  const reveal = (node: ViewHandle | null) => {
+  const reveal = (node: ViewHandle | null, to?: "top") => {
     const scroll = scroller.current;
     const inner = scroll?.getInnerViewRef();
     if (!node || !scroll || !inner) return;
     node.measureLayout(
       inner,
       (_x: number, y: number, _width: number, height: number) => {
+        if (to === "top") {
+          scroll.scrollTo({ y: Math.max(0, y - top - 72 * s), animated: true });
+          return;
+        }
         const bottom = y + height + 16 * s;
         if (bottom > seen.current.y + seen.current.height) scroll.scrollTo({ y: Math.max(0, bottom - seen.current.height), animated: true });
       },
@@ -169,7 +178,7 @@ export function BriefingScreen({
   const column = cap == null || expanded ? undefined : ({ width: "100%", maxWidth: cap, alignSelf: "center" } as const);
   const scene = (
     // Faded out at its foot, and in two panes at its right edge too, so it ends in the fog with no line (GroundedScene).
-    <GroundedScene scenarioId={scenarioId} height={expanded ? Math.min(560 * s + top, windowHeight) : BANNER_HEIGHT * s + top} shade={0.4} fade={0.25} edge={expanded}>
+    <GroundedScene scenarioId={scenarioId} height={expanded ? Math.min(560 * s + top, windowHeight) : bannerHeight * s + top} shade={0.4} fade={0.25} edge={expanded}>
       <View className="absolute bottom-0 left-0 right-0 pb-2" style={expanded ? { ...side, paddingRight: 24 * s } : side}>
         {column ? <View style={column}>{banner}</View> : banner}
       </View>
@@ -278,8 +287,8 @@ export function BriefingScreen({
 function BannerWords({ eyebrow, name, titleTestID }: { eyebrow: string; name: string; titleTestID: string }) {
   const titleShadow = useTitleShadow();
   const light = useTheme() === "light";
-  const { size, s } = useSizeClass();
-  const big = size === "compact" ? 36 : 56;
+  const { size, s, small } = useSizeClass();
+  const big = small ? 28 : size === "compact" ? 36 : 56;
   return (
     <>
       {/* Every word over the scene carries the title's shadow: a long name pushes the overline up into the bright sky. */}
@@ -298,10 +307,12 @@ function BannerWords({ eyebrow, name, titleTestID }: { eyebrow: string; name: st
 export function ScenarioBanner({ facts, eyebrow, scenarioId }: { facts: ScenarioFacts; eyebrow: string; scenarioId?: string }) {
   const palette = usePalette();
   const w = useWords();
+  const { small } = useSizeClass();
   return (
     <>
       <BannerWords eyebrow={eyebrow} name={facts.name} titleTestID="briefing-title" />
-      <View testID="briefing-stages" accessible accessibilityLabel={w.briefingStages({ stages: facts.stages.join(", ") })} className="mt-3 flex-row flex-wrap items-center gap-x-1.5 gap-y-1.5">
+      {/* A small phone's scene has no room for them: the Quest cards rows under the seats open each stage. */}
+      {small ? null : <View testID="briefing-stages" accessible accessibilityLabel={w.briefingStages({ stages: facts.stages.join(", ") })} className="mt-3 flex-row flex-wrap items-center gap-x-1.5 gap-y-1.5">
         {facts.stages.map((stage, index) => (
           <View key={`${stage}:${index}`} className="flex-row items-center gap-1.5">
             {/* The chevron trails its chip, so a wrapped line never opens on one. */}
@@ -309,7 +320,7 @@ export function ScenarioBanner({ facts, eyebrow, scenarioId }: { facts: Scenario
             {index < facts.stages.length - 1 ? <Chevron direction="right" color={palette.faint} size={6} /> : null}
           </View>
         ))}
-      </View>
+      </View>}
       {scenarioId && fanMadeShown() ? <FanMadeNote scenarioId={scenarioId} /> : null}
     </>
   );
@@ -341,7 +352,7 @@ export function DifficultyPicker({
   onStartingResources?: (next: StartingResources) => void;
 }) {
   const w = useWords();
-  const { size } = useSizeClass();
+  const { size, small } = useSizeClass();
   const wide = size !== "compact";
   const options = nightmare ? DIFFICULTIES : DIFFICULTIES.filter((option) => option !== "Nightmare");
   const count = <Chip label={w.difficultyEncounterCards({ count: facts.deckSize })} />;
@@ -360,6 +371,19 @@ export function DifficultyPicker({
         <ChoiceLine title={<Section title={w.difficultyTitle} />} control={picker} help={note} aside={count} />
         {resources}
       </>
+    );
+  }
+  // On a small phone the switch says what it is by its choices, and the count stands beside the note.
+  if (small) {
+    return (
+      <View className="mt-3">
+        {picker}
+        {resources}
+        <View className="flex-row items-center gap-3">
+          <View className="min-w-0 flex-1">{note}</View>
+          {count}
+        </View>
+      </View>
     );
   }
   return (
@@ -436,13 +460,16 @@ export function DealBar({
 }) {
   const w = useWords();
   const note = waiting ?? dealSentence(dropsOpen, w);
-  const { size } = useSizeClass();
+  const { size, small } = useSizeClass();
+  // A small phone's bar gives one reason at a time, the first to put right, so the choices keep the window.
+  const said = small ? problems.slice(0, 1) : problems;
+  const settled = problems.length === 0 && !dealError;
   // Stacked over a phone's full-width button the lines are centred; elsewhere they start where the button does.
   const noteClass = size === "compact" ? "text-center" : "";
   const notes = (
     <>
-      {problems.map((problem, index) => (
-        <Label key={`${index}-${problem.message}`} tone="danger" testID={`briefing-error-${index}`}>
+      {said.map((problem, index) => (
+        <Label key={`${index}-${problem.message}`} tone="danger" className={small ? "text-center" : ""} testID={`briefing-error-${index}`}>
           {problemWords(problem, w)}
         </Label>
       ))}
@@ -452,7 +479,7 @@ export function DealBar({
         </Label>
       ) : null}
       {children}
-      {note ? (
+      {note && (settled || !small) ? (
         <Label tone="muted" testID="briefing-deal-note" className={noteClass}>
           {note}
         </Label>

@@ -7,7 +7,7 @@ import { campaignPath, openNode, soonNode, type PathNode } from "../../../campai
 import { rowSurface } from "../../../ui/surfaces";
 import { useTableTokens } from "../../../ui/use-table-tokens";
 import { SceneArt } from "../../art/art";
-import { BodyText, Chip, Eyebrow, IconButton, Label, NavBar, Panel, PrimaryButton, Screen, ScreenScroll, SecondaryButton, SideBySide, TextButton } from "../../kit/chrome";
+import { ActionBar, BodyText, Chip, Eyebrow, IconButton, Label, NavBar, Panel, PrimaryButton, Screen, ScreenScroll, SecondaryButton, SideBySide, TextButton } from "../../kit/chrome";
 import { Road, roadLayout } from "../../campaign/path-road";
 import { PathLog } from "../../campaign/path-log";
 import { CardLines } from "../../campaign/card-lines";
@@ -82,7 +82,7 @@ function WonRow({ node, rounds, rewards, onReplay }: { node: PathNode; rounds: n
 
 export default function CampaignPath() {
   const w = useWords();
-  const { size, large } = useSizeClass();
+  const { size, large, small } = useSizeClass();
   const router = useRouter();
   const params = useLocalSearchParams<{ saveId: string }>();
   const saveId = routeCode(params.saveId);
@@ -148,6 +148,7 @@ export default function CampaignPath() {
       backTestID="path-back"
       backLabel={w.tabCampaigns}
       title={campaign.name}
+      wrap={small}
       subtitle={w.pathSubtitle({ seats: seatLabel(save.seatCount, w), done, total: nodes.length })}
       right={<IconButton icon="lore" label={w.a11yOpenBooklet} testID="booklet-open" onPress={() => router.push({ pathname: "/booklet/[id]", params: bookletParams(save.campaignId, nodes[currentIndex]?.id ?? soon?.id) })} />}
     />
@@ -315,12 +316,13 @@ export default function CampaignPath() {
   }
 
   // A phone and a tablet in portrait: one page, nothing pinned at the foot (user request, 2026-10-29: Resume is the road's stop, and
-  // the log sits under the pool). A picked won stop's summary, or the campaign's end, stands under the road.
+  // the log sits under the pool). A picked won stop's summary, or the campaign's end, stands under the road. A small phone shows a few
+  // stops at a time, so it has a bar with the log, the cards and the next scenario's start (user decision, 2026-12-22).
   const footer = footPanel();
   return (
     <Screen scene="path" testID="campaign-path">
       {navBar}
-      <ScreenScroll bottom={24 + bottomInset / s} max={wide ? "wide" : "readable"}>
+      <ScreenScroll bottom={small ? 24 : 24 + bottomInset / s} max={wide ? "wide" : "readable"}>
         {noticeRow}
         {roadView}
         {footer ? <View className="mt-3">{footer}</View> : null}
@@ -328,8 +330,19 @@ export default function CampaignPath() {
         {wilderlandPool}
         {xpLine}
         {wilderlandLine}
-        {logButton}
+        {small ? null : logButton}
       </ScreenScroll>
+      {small ? (
+        <ActionBar testID="path-bar">
+          <View className="flex-row justify-center gap-2">
+            <TextButton label={w.hubCampaignLog} testID="log-open" tone="accent" onPress={openLog} />
+            <TextButton label={w.pathCards} testID="path-cards-open" tone="accent" onPress={openCards} />
+          </View>
+          {goNode && !complete ? (
+            <PrimaryButton testID="path-play" label={open ? w.actionResume : w.progPlay({ quest: goNode.name })} accessibilityLabel={open ? w.scnResumeLabel({ spoken: goNode.name }) : w.progPlay({ quest: goNode.name })} onPress={() => onStop(goNode)?.()} />
+          ) : null}
+        </ActionBar>
+      ) : null}
       {preview.overlay}
     </Screen>
   );
