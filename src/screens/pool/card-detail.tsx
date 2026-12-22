@@ -3,8 +3,8 @@
 // the Cards hub on a tablet in landscape draws them in the pane beside the pool (CardDetailPane), with no navigation.
 import { eq } from "drizzle-orm";
 import { useRouter } from "expo-router";
-import { useEffect, useMemo } from "react";
-import { Pressable, View } from "react-native";
+import { useEffect, useMemo, useState } from "react";
+import { Pressable, useWindowDimensions, View } from "react-native";
 
 import { cards, packs, type UpgradedStats } from "../../catalog/schema";
 import { Chevron, Eyebrow, FanMadeMark, sphereLabel, typeLabel, useTitleShadow } from "../kit/chrome";
@@ -32,6 +32,7 @@ import { Text } from "../../ui/text";
 import { motkAllyCode } from "../groups/motk";
 import { fanMadeShown, publisherName, setLine } from "../data/fan-made";
 import { leaveToTab } from "../nav/to-tab";
+import { STAT_PAD, statColumns, statWordSize } from "./stat-row";
 
 export type CardRow = {
   code: string;
@@ -162,19 +163,19 @@ function costOrThreat(row: { typeCode: string; cost: string | null; threat: numb
   return null;
 }
 
-// A number with the game's icon beside it in Marcellus SC, its word in small capitals under them, on the ground with no surface. The
-// word stays in the label.
-function Stat({ label, value, icon, spread }: { label: string; value: string; icon: IconName; spread: boolean }) {
+// A number with the game's icon beside it in Marcellus SC, its word in sentence case under them, on the ground with no surface. `width`
+// is its share of a row; without one it is as wide as its words.
+function Stat({ label, value, icon, width }: { label: string; value: string; icon: IconName; width?: `${number}%` }) {
   const s = useUiScale();
   return (
-    <View accessible accessibilityLabel={`${label} ${value}`} className={`min-w-14 ${spread ? "flex-1 " : ""}items-center px-1.5 py-1`}>
+    <View accessible accessibilityLabel={`${label} ${value}`} className="items-center py-1" style={{ paddingHorizontal: STAT_PAD * s, ...(width ? { width } : null) }}>
       <View className="flex-row items-center gap-1">
         <GameIcon name={icon} size={15 * s} tint="muted" />
         <Text className="font-display text-bone" style={{ fontSize: 22 * s, lineHeight: 27 * s }}>
           {value}
         </Text>
       </View>
-      <Text className="mt-0.5 font-bold uppercase text-faint" style={{ fontSize: 9 * s, lineHeight: 12 * s, letterSpacing: 1 * s, textAlign: "center" }} numberOfLines={2}>
+      <Text className="mt-0.5 text-center text-muted" style={{ fontSize: statWordSize(s), lineHeight: statWordSize(s) * 1.25 }}>
         {label}
       </Text>
     </View>
@@ -251,6 +252,9 @@ function FanMadeLines({ fanMade, centred }: { fanMade: NonNullable<CardRow["fanM
  */
 export function CardFacts({ row, noteUnapplied = true, align }: { row: CardRow; noteUnapplied?: boolean; align?: "start" }) {
   const w = useWords();
+  const s = useUiScale();
+  const { fontScale } = useWindowDimensions();
+  const [room, setRoom] = useState(0);
   const unapplied: NotApplied | null = noteUnapplied ? notApplied(row.code, row.typeCode, row.errata ?? row.text, undefined, w) : null;
   const cost = costOrThreat(row);
   const stats: { label: string; value: string; icon: IconName }[] = [
@@ -262,12 +266,15 @@ export function CardFacts({ row, noteUnapplied = true, align }: { row: CardRow; 
     ...(row.engagementCost != null ? [{ label: w.plStatEngagement, value: String(row.engagementCost), icon: "engagementCost" as const }] : []),
     ...(row.questPoints != null ? [{ label: w.plStatQuestPoints, value: String(row.questPoints), icon: "questPoints" as const }] : []),
   ];
+  // Centred stats share the row evenly; a row whose words do not all fit becomes two (stat-row.ts).
+  const columns = statColumns(stats.map((stat) => stat.label), room, s, fontScale);
+  const even = columns === stats.length;
   return (
-    <View>
+    <View onLayout={(event) => setRoom(event.nativeEvent.layout.width)}>
       {stats.length > 0 ? (
-        <View testID="card-stats" className={`mt-4 flex-row flex-wrap ${align === "start" ? "gap-x-2 " : "justify-center "}gap-y-2`}>
+        <View testID="card-stats" className={`mt-4 flex-row flex-wrap ${align === "start" ? "gap-x-2 " : even ? "justify-around " : "justify-center "}gap-y-2`}>
           {stats.map((stat) => (
-            <Stat key={stat.label} {...stat} spread={align !== "start"} />
+            <Stat key={stat.label} {...stat} {...(align === "start" || even ? {} : { width: `${100 / columns}%` as const })} />
           ))}
         </View>
       ) : null}
