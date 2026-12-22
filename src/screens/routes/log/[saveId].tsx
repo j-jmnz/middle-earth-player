@@ -176,8 +176,8 @@ export default function Log() {
           {campaign.xp ? <Row label="XP" value={xpWords(log, xpSay(w))} testID="log-xp" /> : null}
           {campaign.xp ? <Row label={w.xpScalable} lines={marked("scalable")} onCard={card} speech={markedSpeech(log, "scalable", xpSay(w))} testID="log-scalable" /> : null}
           {campaign.xp ? <Row label={w.xpUpgradable} lines={marked("upgradable")} onCard={card} speech={markedSpeech(log, "upgradable", xpSay(w))} testID="log-upgradable" /> : null}
-          <Row label="Boons" lines={pool("boon")} onCard={card} testID="log-boons" />
-          <Row label="Burdens" lines={pool("burden")} onCard={card} testID="log-burdens" />
+          <Row label={w.logBoons} lines={pool("boon")} onCard={card} testID="log-boons" />
+          <Row label={w.logBurdens} lines={pool("burden")} onCard={card} testID="log-burdens" />
           {angmar.map((row) => ("value" in row ? <Row key={row.id} label={row.label} value={row.value} testID={row.id} /> : <Row key={row.id} label={row.label} lines={row.lines.map(angmarLine)} onCard={card} testID={row.id} />))}
           {wilderland ? <Row label="Treasures" lines={namesOnLines(wilderland.treasures, nameOf)} onCard={card} testID="log-treasures" /> : null}
           {wilderland ? <Row label="Unique Allies Protecting Wilderland" lines={wilderland.lines.map((words): Line => [{ text: words }])} onCard={card} testID="log-ally-lines" /> : null}

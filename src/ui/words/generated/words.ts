@@ -1094,6 +1094,8 @@ export function makeWords(i18n: I18n) {
     logTitle: text("logTitle"),
     logHeroes: text("logHeroes"),
     logFallen: text("logFallen"),
+    logBoons: text("logBoons"),
+    logBurdens: text("logBurdens"),
     logThreat: text("logThreat"),
     logCaptives: text("logCaptives"),
     logPrisoner: text("logPrisoner"),

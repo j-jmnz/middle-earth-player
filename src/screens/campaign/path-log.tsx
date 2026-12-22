@@ -30,8 +30,8 @@ export function PathLog({ save, onCard }: { save: Save; onCard: (code: string) =
   const named: readonly (readonly [string, string, readonly Line[]])[] = [
     ["heroes", w.logHeroes, seatLines(log.heroesBySeat, seatCount, nameOf, w)],
     ["fallen", w.logFallen, seatLines(log.fallenHeroesBySeat, seatCount, nameOf, w)],
-    ["boons", "Boons", pool("boon")],
-    ["burdens", "Burdens", pool("burden")],
+    ["boons", w.logBoons, pool("boon")],
+    ["burdens", w.logBurdens, pool("burden")],
   ];
   const figures = [
     ["threat", w.logThreat, threatWords(log, seatCount, carryTable(w).threat)],
