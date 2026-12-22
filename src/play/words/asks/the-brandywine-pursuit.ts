@@ -95,7 +95,7 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   // 310095:A:2.
   "310095:whenRevealed:1 @0.0 Pick": { owned: true, note: "Unmapped Falls: choose an ally, Item or Mount you control to discard.", verb: "Discard", caution: LEAVES },
   // 310097:A:2 (shadow).
-  "310097:shadow:1 @0 Pick": { note: "Agile Assailant shadow: choose the attacking enemy. If it is in play at the end of the phase, you lose 1 Raft token.", verb: "Choose" },
+  "310097:shadow:1 @0 Pick": { note: "Agile Assailant shadow: choose the attacking enemy. If it is in play at the end of the combat phase, you lose 1 Raft token.", verb: "Choose" },
   // 310099:A:2 (shadow): the defending player.
   "310099:shadow:1 @0 Choose": { owned: true, note: "Torch Wielder shadow: discard a character you control, or remove 1 token from your Raft." },
   "310099:shadow:1 @0 discard": { label: "Discard a character you control" },

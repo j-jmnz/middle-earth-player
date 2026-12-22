@@ -246,7 +246,7 @@ Scenario piles that place cards with no record (quest: 310108 Down the Brandywin
     who acts: the acting player is the defending player (the player the attack is against)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose enemy (any player controls) or in the staging area, that is the enemy making the attack in progress
-    - later, at the end of this phase, acting on the card last picked:
+    - later, at the end of the combat phase (the next one, when this is not the combat phase), acting on the card last picked:
       - if the picked card is in play now: remove 1 resource token(s) from the acting player's Raft (down to 0; while Sarn Ford is in play that player assigns it as damage to a hero instead)
 
 ## 310098 Brawny Outlaw

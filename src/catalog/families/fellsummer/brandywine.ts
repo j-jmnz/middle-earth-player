@@ -39,8 +39,8 @@ export const TRIGGERS = ["brandywineOverRaft", "brandywineRaftDamage"] as const 
 export const FLAGS = [
   // Brawny Outlaw and its shadow card: the excess combat damage removes as many raft tokens (310098:A:1, A:2); the amount is how many times it counts.
   "brandywineExcessToRaft",
-  "brandywineDamageToRaft",
   // Zealous Beaver: damage it deals to a character is canceled and that many raft tokens are removed instead (310102:A:2).
+  "brandywineDamageToRaft",
   // Enraged Swans' shadow: damage dealt to the attacking enemy removes as many raft tokens from the defending player's Raft (310104:A:2); each amount is that player's seat plus 1 (BrandywineChargeRaft).
   "brandywineDamageCostsRaft",
   // Unmapped Falls: the current quest, the main quest card or a side quest, has the Siege keyword (310095:A:1); held by the table.

@@ -7,6 +7,7 @@ import { printedOf } from "../../../core/printed.ts";
 import { settle } from "../../../engine/machine.ts";
 import { syncConstants } from "../../../interpret/constants.ts";
 import { combatDamage } from "../../defense/excess.ts";
+import { turnCard } from "../../alep-standalone/mirror/ring.ts";
 import { morePayers } from "./market.ts";
 import { enemyAttacksFirstPlayer } from "../../grapple/cards.ts";
 import type { EngineStep } from "../../../core/intents.ts";
@@ -111,6 +112,17 @@ describe("Orc-eyes and the damage that would destroy", () => {
     const begun = settle(enemyAttacksFirstPlayer(frail, orc, table.ctx, steps), table.ctx, steps);
     const done = fight(table, { state: begun, steps }, (current) => current.pendingAttack == null, { defender: "ally" }).state;
     expect([done.cards[ally]?.code, done.seats[0]?.engaged]).toEqual(["ally~turned", [ally]]);
+  });
+});
+
+describe("an objective-ally that left play with turncoat", () => {
+  it("308020:B:3 loses the game when Wolfsbane Jack leaves play turned, in a game that can turn him", () => {
+    const table = made({ stage: "308036", staging: ["308019", { code: "308020", progress: 7 }] });
+    const arrived = run(table, syncConstants(table.state, table.ctx), { verb: "PlaceProgressOnNamed", name: "Tribute to Gaur", amount: 1 });
+    const jack = idOf(arrived, "308020~back");
+    const turned = turnCard(arrived, jack, table.ctx, []);
+    const killed = destroyAndAnnounce(turned, turned.cards[jack]!, printedOf(table.cards, "308020~back"), table.cards, []);
+    expect(settle(killed, table.ctx, []).lost).toBeTruthy();
   });
 });
 

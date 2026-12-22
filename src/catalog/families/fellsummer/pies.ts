@@ -26,7 +26,6 @@ export const VERBS = [
 // `piesFoodTaken`: a token was discarded from a Food objective; its subject is the Food and its seat the controller.
 export const TRIGGERS = ["piesFoodTaken"] as const satisfies readonly string[];
 // `piesFoodShield`: a hero who takes the next Food token discard instead (Protector of the Pies). `piesFoodLossLoses`: held by the table, a discarded Food token loses the game (stage 2B). `piesFoodForDamage`: an enemy whose combat damage
-// `piesFoodPaid`: held by that enemy until its attack ends, once a token has replaced its damage.
-// takes a Food token instead (Westfarthing Rascals). `piesNoRoadTravel`: held by the table, the Travel effects of Road locations are ignored. `attackedByDefense`, `attackedByHitPoints`: characters attacking this enemy use that printed value
+// takes a Food token instead (Westfarthing Rascals). `piesFoodPaid`: held by that enemy until its attack ends, once a token has replaced its damage. `piesNoRoadTravel`: held by the table, the Travel effects of Road locations are ignored. `attackedByDefense`, `attackedByHitPoints`: characters attacking this enemy use that printed value
 // instead of their Attack (src/rules/families/attack/spectral.ts).
 export const FLAGS = ["piesFoodShield", "piesFoodLossLoses", "piesFoodForDamage", "piesFoodPaid", "piesNoRoadTravel", "attackedByDefense", "attackedByHitPoints"] as const satisfies readonly string[];

@@ -130,17 +130,17 @@ export function attackFromStaging(state: ScenarioState, instruction: Extract<Ins
   const seat = instruction.who === "firstPlayer" ? state.firstPlayer : instruction.who === "eventSeat" ? seatsFor(state, "eventSeat", focus.seat)[0] : focus.seat;
   if (seat == null) return state;
   // "Undefended damage from this attack must be dealt to Hrogar's Hill" (19081:A:1): the main quest card takes it.
-  return attackNowFromStaging(state, id, seat, ctx, steps, { shadow: instruction.noShadow !== true, ...(instruction.shadows ? { shadows: instruction.shadows } : {}), ...(instruction.undefendedToStage ? { toStage: true } : {}), ...(instruction.excessToStage ? { excessToStage: true } : {}), ...(instruction.orEngaged ? { engaged: true } : {}), ...(instruction.raiseThreatIfDestroys ? { raiseIfDestroys: instruction.raiseThreatIfDestroys } : {}), ...(instruction.tallyDestroyed ? { tally: true } : {}), ...(instruction.removeTimeIfDestroys ? { removeTimeIfDestroys: true } : {}) });
+  return attackNowFromStaging(state, id, seat, ctx, steps, { shadow: instruction.noShadow !== true, ...(instruction.shadows ? { shadows: instruction.shadows } : {}), ...(instruction.undefendedToStage ? { toStage: true } : {}), ...(instruction.excessToStage ? { excessToStage: true } : {}), ...(instruction.orEngaged ? { engaged: true } : {}), ...(instruction.raiseThreatIfDestroys ? { raiseIfDestroys: instruction.raiseThreatIfDestroys } : {}), ...(instruction.tallyDestroyed ? { tally: true } : {}), ...(instruction.removeTimeIfDestroys ? { removeTimeIfDestroys: true } : {}), ...(instruction.attackBonus ? { attackBonus: instruction.attackBonus } : {}) });
 }
 
 // The enemy `id` in the staging area attacks `seat` outside the combat phase, now, and the running effect counts the attack (its frames wait for it). `shadow: false`: no shadow card is dealt. `toStage` and `excessToStage` mark the attack
 // in progress (PendingAttack): the main quest card takes the damage left undefended, and the excess past a defender. `engaged`: an enemy engaged with a player attacks too, as an engaged enemy does (its shadow card stays).
-export function attackNowFromStaging(state: ScenarioState, id: string, seat: number, ctx: ReduceContext, steps: EngineStep[], flags: { shadow: boolean; shadows?: number; toStage?: boolean; excessToStage?: boolean; toLakeTown?: boolean; excessToLakeTown?: boolean; engaged?: boolean; raiseIfDestroys?: number; removeTimeIfDestroys?: boolean; tally?: boolean }): ScenarioState {
+export function attackNowFromStaging(state: ScenarioState, id: string, seat: number, ctx: ReduceContext, steps: EngineStep[], flags: { shadow: boolean; shadows?: number; toStage?: boolean; excessToStage?: boolean; toLakeTown?: boolean; excessToLakeTown?: boolean; engaged?: boolean; raiseIfDestroys?: number; removeTimeIfDestroys?: boolean; tally?: boolean; attackBonus?: number }): ScenarioState {
   const enemy = id ? state.cards[id] : undefined;
   const inPlace = enemy?.zone === "staging" || enemy?.zone === "activeLocation";
   const placed = inPlace || (flags.engaged === true && enemy?.zone === "engaged");
   if (!id || !placed || attackBarred(state, id, seat) || state.seats[seat]?.eliminated) return flags.tally ? voidTally(state) : state;
-  const { shadow, shadows, engaged: _engaged, raiseIfDestroys, removeTimeIfDestroys, tally, ...marks } = flags;
+  const { shadow, shadows, engaged: _engaged, raiseIfDestroys, removeTimeIfDestroys, tally, attackBonus, ...marks } = flags;
   const data = effectData(state);
   const counted = data ? patchTop(state, { data: { ...data, returned: data.returned + 1 } }) : state;
   // "Deal and resolve 2 shadow cards for this attack" (143048:A:1): the first as any attack from the staging area, the others additional ones.
@@ -156,7 +156,9 @@ export function attackNowFromStaging(state: ScenarioState, id: string, seat: num
     ...(removeTimeIfDestroys ? [{ verb: "RemoveTimeFromQuest" as const, amount: 1, when: { kind: "x" as const, min: 1 } }] : []),
   ];
   const after = leaves.length > 0 ? { after: [...(attack.after ?? []), ...leaves], afterCause: attack.afterCause ?? currentCause(steps, UNATTRIBUTED) } : {};
-  return { ...begun, pendingAttack: { ...attack, immediate: true, ...(tally ? { tally: true as const } : {}), ...marks, ...after } };
+  // "It gets +2 Attack for this attack" (307079:A:1): held only once the attack is made, so it cannot wait on the enemy for a later one.
+  const stronger = attackBonus ? { ...begun, modifiers: [...begun.modifiers, { instanceId: id, sourceId: id, stat: "attack" as const, amount: attackBonus, until: "endOfAttack" as const }] } : begun;
+  return { ...stronger, pendingAttack: { ...attack, immediate: true, ...(tally ? { tally: true as const } : {}), ...marks, ...after } };
 }
 
 // An attack of a tallied part (`tallyDestroyed`) that is not made: the running effect's tally is void, so what reads it does nothing (903507:A:1, rr.then).

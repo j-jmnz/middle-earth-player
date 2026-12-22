@@ -77,7 +77,7 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "307066:forced:1 @1.0.wolf.0 SundownRevealWolf": WOLF_EMPTY,
   "307066:forced:2 @1.2 SundownRevealWolf": WOLF_EMPTY,
   "307075:whenRevealed:1 @0 SundownRevealWolf": WOLF_EMPTY,
-  "307079:whenRevealed:1 @4 SundownRevealWolf": WOLF_EMPTY,
+  "307079:whenRevealed:1 @3 SundownRevealWolf": WOLF_EMPTY,
   "307100:whenRevealed:1 @3.0 SundownRevealWolf": WOLF_EMPTY,
   "307101:whenRevealed:1 @1.0 SundownRevealWolf": WOLF_EMPTY,
   "307102:whenRevealed:1 @1.0 SundownRevealWolf": WOLF_EMPTY,

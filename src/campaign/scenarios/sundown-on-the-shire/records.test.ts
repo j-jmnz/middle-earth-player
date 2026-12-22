@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { answer, quest, reveal, type Act } from "../../../../test/harness/card-spec.ts";
 import { playedLayout } from "../../../../test/harness/card-spec-play.ts";
 import { tableFromLayout, type Layout } from "../../../../test/harness/layout.ts";
-import { codesIn, idOf, resolveRecords, zoneOf } from "../../../../test/harness/scene-kit.ts";
+import { codesIn, idOf, resolveRecords, statOf, zoneOf } from "../../../../test/harness/scene-kit.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import { spawn } from "../../../rules/core/zones.ts";
 import { settle } from "../../../rules/engine/machine.ts";
@@ -79,13 +79,22 @@ describe("307079:A:1 Fowl Attention", () => {
     const done = resolveRecords(barred, made.ctx, "307079", "whenRevealed");
     expect(zoneOf(done.state, "307036")).toBe("staging");
     expect(zoneOf(done.state, "307035")).toBe("staging");
+    // The +2 Attack is "for this attack": with none made it is not left on the Wolf for a later one.
+    expect(statOf(done.state, made.cards, "307036", "attack")).toBe(statOf(made.state, made.cards, "307036", "attack"));
+  });
+
+  it("307079:A:1 gives the Wolf +2 Attack for the attack it does make", () => {
+    const made = tableFromLayout(ID, { engaged: ["307036"], piles: { wolfDeck: ["307035"] }, deck: ["f0"] });
+    const done = resolveRecords(made.state, made.ctx, "307079", "whenRevealed");
+    expect(done.state.pendingAttack?.enemyId).toBe(idOf(done.state, "307036"));
+    expect(statOf(done.state, made.cards, "307036", "attack")).toBe(statOf(made.state, made.cards, "307036", "attack") + 2);
   });
 });
 
 // The Setup up to the departure the first player picks. The Chickens lie set aside: Pig, then Duchess.
 describe("307099:A:1 Journey to Woodhall, After Luncheon", () => {
   it("307099:A:1 offers the trade, then a card from the hand, and leaves Midday with 1 token", () => {
-    const made = tableFromLayout(ID, { stage: "307099", staging: ["307065"], setAside: ["307067", "307071"], hand: ["ally"] });
+    const made = tableFromLayout(ID, { stage: "307099", staging: ["307065"], setAside: ["307071", "307067"], hand: ["ally"] });
     const asked: string[][] = [];
     const done = resolveRecords(made.state, made.ctx, "307099", "setup", undefined, (at) => {
       if (at.window?.kind !== "choose") return "";
