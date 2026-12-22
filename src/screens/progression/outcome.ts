@@ -4,6 +4,7 @@ import type { Difficulty } from "../../catalog/scenario-data";
 import { countsAt, runCounts, type JudgedRun, type ProgressionProgress } from "../../campaign/progression/judge";
 import { stepOfScenario } from "../../campaign/progression/paths";
 import { packsBefore } from "../../campaign/progression/pool";
+import { stepParam } from "./step-pick";
 import type { Progression } from "../../campaign/progression/row";
 import type { ProgressionPath } from "../../campaign/progression/schema";
 import { progressionProgress } from "./progress";
@@ -14,8 +15,8 @@ export type NewCards = { names: readonly string[]; more: number };
 /** How many cards are named in the outcome before "and N more". */
 export const NAMED_CARDS = 3;
 
-/** The step that comes next: its name, its new cards and the packs the pool opens on to add them (empty for a step with no player cards). */
-export type OutcomeStep = { name: string; cards: NewCards; packs: readonly string[] };
+/** The step that comes next: its name, its new cards and the parameter the pool opens on them with (step-pick.ts). */
+export type OutcomeStep = { name: string; cards: NewCards; pick: string };
 
 export type ProgressionOutcome = {
   /** The win counts: its quest is won for the progression. The name of the step the quest is printed in. */
@@ -64,7 +65,7 @@ export function progressionOutcome(input: OutcomeInput): ProgressionOutcome {
   return {
     counted: counts && printedIn ? { stepName: printedIn.name } : null,
     next: counts && after.currentQuest !== null ? { scenarioId: after.currentQuest } : null,
-    stepDone: finished && printedIn ? { stepName: printedIn.name, following: following ? { name: following.name, cards: input.newCards(following.packs, packsBefore(path, following.id, { sagas: progression.sagas, fanMade: input.fanMade })), packs: following.packs } : null } : null,
+    stepDone: finished && printedIn ? { stepName: printedIn.name, following: following ? { name: following.name, cards: input.newCards(following.packs, packsBefore(path, following.id, { sagas: progression.sagas, fanMade: input.fanMade })), pick: stepParam(path.id, following.id, progression.sagas) } : null } : null,
     campaign: counts && input.campaignOpen,
     easyCounts: result === "lost" && difficulty === "Normal",
   };

@@ -37,7 +37,7 @@ function Rule({ number, text }: { number: number; text: string }) {
 export default function ProgressionSetup() {
   const router = useRouter();
   const w = useWords();
-  const { size, width, height, s, rail } = useSizeClass();
+  const { size, width, height, s, rail, short } = useSizeClass();
   const paths = progressionPaths();
   // The first path of the data (the original release order) is the one the screen opens on.
   const [order, setOrder] = useState(paths[0]?.id ?? "");
@@ -51,7 +51,7 @@ export default function ProgressionSetup() {
   const path = findProgressionPath(order);
   const back = () => goBack(router, "/");
   const steps = useMemo(() => (path ? startItems(path, sagas, fanMade, groupName) : []), [path, sagas, fanMade]);
-  // A step the sagas switch took away, or one the other release order does not have, is no start any more.
+  // A step the sagas switch took away is no start any more.
   const startStep = path?.steps.find((step) => step.id === start && (sagas || !step.saga) && (fanMade || step.origin === undefined));
 
   if (!path) return null;
@@ -133,7 +133,11 @@ export default function ProgressionSetup() {
       <Segmented
         options={paths.map((one) => one.id)}
         value={order}
-        onChange={setOrder}
+        onChange={(next) => {
+          // A step both orders have skips other quests in each, so the start is chosen again.
+          setOrder(next);
+          setStart(null);
+        }}
         testIDPrefix="progression-order"
         accessibilityLabel={w.progReleaseOrder}
         words={Object.fromEntries(paths.map((one) => [one.id, orderWords(one, w).name]))}
@@ -172,7 +176,15 @@ export default function ProgressionSetup() {
         <NavBar backLabel={w.tabCampaigns} backTestID="progression-setup-back" onBack={back} title={w.progTileName} />
         <ScreenScroll top={14} max="wide">
           <View className="flex-row items-start" style={{ gap: 32 * s }}>
-            <View className="min-w-0 flex-1">{rules}</View>
+            <View className="min-w-0 flex-1">
+              {rules}
+              {/* A phone on its side: under the choices Begin would start below the window. */}
+              {short && !picking ? (
+                <View className="mt-4" testID="progression-bar">
+                  {beginButton}
+                </View>
+              ) : null}
+            </View>
             <View className="min-w-0 flex-1" testID={picking ? "progression-start" : "progression-choices"}>
               {picking ? (
                 <>
@@ -188,9 +200,11 @@ export default function ProgressionSetup() {
               ) : (
                 <>
                   {choices}
-                  <View className="mt-4" testID="progression-bar">
-                    {beginButton}
-                  </View>
+                  {short ? null : (
+                    <View className="mt-4" testID="progression-bar">
+                      {beginButton}
+                    </View>
+                  )}
                 </>
               )}
             </View>

@@ -9,7 +9,7 @@ import { useUiScale } from "../../ui/ui-scale";
 import { useWords } from "../../ui/words";
 import { useDatabases } from "../data/databases";
 import { TextButton } from "../kit/chrome";
-import { coreDecks } from "../progression/core-decks";
+import { coreDecks } from "../progression/ready-decks";
 import { DeckOffers } from "../progression/deck-offers";
 import { deckFaces, writeDeck } from "./store";
 

@@ -1,5 +1,6 @@
 // The cards of a progression's time (docs/brief.md, Progression): the packs of the steps up to the current one, the gate that holds a deck to
 // them and the collection the deck editor reads. Pure; the engine and src/rules know nothing of it.
+import { printedIn, type PrintedRow } from "../../catalog/collection.ts";
 import type { Problem } from "../briefing.ts";
 import type { LoadoutSeat } from "../loadout.ts";
 import type { ProgressionPath, ProgressionStep } from "./schema.ts";
@@ -25,6 +26,16 @@ export function packsBefore(path: ProgressionPath, stepId: string, choices: Path
   const steps = stepsOf(path, choices);
   const at = steps.findIndex((step) => step.id === stepId);
   return new Set(steps.slice(0, Math.max(at, 0)).flatMap((step) => step.packs));
+}
+
+/** The deck-legal player cards the packs add to a pool that holds `held`: a card printed in one of the packs and in none the pool had. A reprint box (a Starter Deck, the Revised Core Set) adds
+ * the cards the player has not met, whichever product printed them first. */
+export function newCardsOf<T extends PrintedRow>(rows: readonly T[], packs: readonly string[], held: ReadonlySet<string>): T[] {
+  if (packs.length === 0) return [];
+  return rows.filter((row) => {
+    const printed = printedIn(row);
+    return printed.some((pack) => packs.includes(pack)) && !printed.some((pack) => held.has(pack));
+  });
 }
 
 /** The packs of a deck-legal card: `World.packs` (every printing). A code it does not hold is no pack at all. */

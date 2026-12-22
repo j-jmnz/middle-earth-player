@@ -64,7 +64,7 @@ msgstr "Orden de lanzamiento, {name}"
 
 #. js-lingui-explicit-id
 msgid "progRule1"
-msgstr "Juegas cada misión en el orden de lanzamiento que elijas."
+msgstr "Juegas cada misión en el orden de lanzamiento que elijas. Después no puedes cambiarlo."
 
 #. js-lingui-explicit-id
 msgid "progRule2"
@@ -492,7 +492,7 @@ msgstr "Cámbialo si ya has jugado algunas de estas misiones."
 
 #. js-lingui-explicit-id
 msgid "progDeckNext"
-msgstr "Después eliges tu mazo: uno de los cuatro mazos del Core Set o el tuyo."
+msgstr "Después eliges tu mazo: uno ya preparado o el tuyo."
 
 #. values: deck: string
 #. js-lingui-explicit-id
@@ -527,7 +527,7 @@ msgstr "Reedición"
 
 #. js-lingui-explicit-id
 msgid "progOrderRepackagedNote"
-msgstr "Las cajas a la venta desde 2022, empezando por el Core Set revisado. Los ciclos que no se reeditaron van al final, cuando tienes más cartas."
+msgstr "Primero las cajas a la venta desde 2022, luego los ciclos que nunca se reeditaron."
 
 #. js-lingui-explicit-id
 msgid "progSagasDetailRepackaged"

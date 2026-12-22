@@ -436,7 +436,6 @@ export function makeWords(i18n: I18n) {
     grCopiesSaid: (values: { count: number }): string => i18n._("grCopiesSaid", values),
     grNotInEasySaid: text("grNotInEasySaid"),
     grEasySaid: (values: { count: number }): string => i18n._("grEasySaid", values),
-    plPackCount: (values: { count: number }): string => i18n._("plPackCount", values),
     // choice
     chCommitTo: text("chCommitTo"),
     chCommitToSide: (values: { name: string }): string => i18n._("chCommitToSide", values),

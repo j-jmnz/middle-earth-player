@@ -138,7 +138,7 @@ export function releaseItems(input: ReleaseInput): { items: ReleaseItem[]; curre
   let group: string | null = null;
   const currentStep = input.progress.steps.findIndex((one) => one.step.id === input.progress.current);
   const walked = input.progress.steps.map((one) => one.step);
-  // The packs of the steps before the one being listed.
+  // The packs of the steps before the one being listed: `packsBefore` (src/campaign/progression/pool.ts) of each step, kept as the walk goes.
   const held = new Set<string>();
   for (const [at, progress] of input.progress.steps.entries()) {
     const { step } = progress;

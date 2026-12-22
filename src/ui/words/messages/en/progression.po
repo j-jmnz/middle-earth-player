@@ -65,7 +65,7 @@ msgstr "Release order, {name}"
 
 #. js-lingui-explicit-id
 msgid "progRule1"
-msgstr "You play every quest in the release order you choose."
+msgstr "You play every quest in the release order you choose. You cannot change the order later."
 
 #. js-lingui-explicit-id
 msgid "progRule2"
@@ -493,7 +493,7 @@ msgstr "Change it if you played some of these quests."
 
 #. js-lingui-explicit-id
 msgid "progDeckNext"
-msgstr "You choose your deck next: one of the four Core Set decks, or your own."
+msgstr "You choose your deck next: a ready deck, or your own."
 
 #. values: deck: string
 #. js-lingui-explicit-id
@@ -528,7 +528,7 @@ msgstr "Repackaged"
 
 #. js-lingui-explicit-id
 msgid "progOrderRepackagedNote"
-msgstr "The boxes sold from 2022, from the Revised Core Set. The cycles that were never repackaged come last, when you have more cards."
+msgstr "The boxes sold since 2022 first, then the cycles that were never repackaged."
 
 #. js-lingui-explicit-id
 msgid "progSagasDetailRepackaged"

@@ -7,7 +7,7 @@ import type { PrebuiltDeck } from "../../catalog/prebuilt-deck";
 import { useWords } from "../../ui/words";
 import { DeckRow, heroFace, type HeroFace } from "../art/hero-tile";
 import { Label, ListRow } from "../kit/chrome";
-import { STARTER_DECKS } from "./core-decks";
+import { STARTER_DECKS } from "./ready-decks";
 
 const READY = { ready: true, text: "" } as const;
 
@@ -40,7 +40,7 @@ export function DeckOffers({
     <View testID={`${testIDPrefix}-offers`}>
       {kinds.map(({ kind, heading, decks }) => (
         <View key={kind}>
-          <Label tone="muted" className="mb-2 mt-1">
+          <Label tone="muted" className="mb-2 mt-3">
             {heading}
           </Label>
           <View className="flex-row flex-wrap justify-between">

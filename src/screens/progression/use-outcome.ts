@@ -12,7 +12,7 @@ import { openCampaignIds } from "./data";
 import { useProgressions } from "../data/progression-store";
 import { poolOf } from "../pool/cache";
 import { useFanMadeOn } from "./computed";
-import { newCardsOf } from "./names";
+import { newCardsOf } from "../../campaign/progression/pool";
 import { namedCards, progressionOutcome, type ProgressionOutcome } from "./outcome";
 import { useWonRuns } from "./use-wins";
 

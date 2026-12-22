@@ -34,7 +34,6 @@ import { deckFaces, readDeck, type SavedDeck } from "../../../deck/store";
 import { keptReport, playedLine } from "../../../history/kept-report";
 import { goBack } from "../../../nav/go-back";
 import { routeCode } from "../../../nav/route-code";
-import { packParam } from "../../../pool/filter";
 import { comparisonLossNote } from "../../../../play/readouts/against-the-shadow/amon-din";
 import { massingLoss } from "../../../../play/readouts/eorl/massing";
 import { settleStandalone, unsettledRunOf } from "../../../session/standalone-open";
@@ -165,8 +164,8 @@ export default function StandaloneOutcome() {
     router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, held, next.scenarioId, finished.id) });
   };
 
-  // A win that finished a step: the next step's new cards go into a deck of the game. The editor opens on Add cards, on that step's packs, and comes back here.
-  const newPack = held && progressed?.outcome.stepDone?.following && progressed.outcome.stepDone.following.cards.names.length > 0 ? packParam(progressed.outcome.stepDone.following.packs) : null;
+  // A win that finished a step: the next step's new cards go into a deck of the game. The editor opens on Add cards, on those cards, and comes back here.
+  const newPack = held && progressed?.outcome.stepDone?.following && progressed.outcome.stepDone.following.cards.names.length > 0 ? progressed.outcome.stepDone.following.pick : null;
   const addCards = (deck: SavedDeck) => {
     if (!newPack) return;
     setLatched(progressed);

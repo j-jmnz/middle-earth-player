@@ -12,8 +12,6 @@ import {
   filterSheetAnimation,
   packChooserRows,
   packDetail,
-  packParam,
-  packRequest,
   packGroups,
   sourceRows,
   toggleSphere,
@@ -275,20 +273,13 @@ describe("the Source filter", () => {
   });
 });
 
-describe("the packs a New cards button asks for", () => {
+describe("the new cards of a step", () => {
   const groups = packGroups(sets, packs);
-  const rows = [card({ code: "01001", name: "Aragorn" }), card({ code: "141002", name: "Sam Gamgee", packCode: "TBR", packCodes: ["TBR"] }), card({ code: "142001", name: "Boromir", packCode: "TRD", packCodes: ["TRD"] })];
+  const rows = [card({ code: "01001", name: "Aragorn" }), card({ code: "141002", name: "Sam Gamgee", packCode: "TBR", packCodes: ["TBR"] }), card({ code: "01073", name: "Gandalf", packCodes: ["Core", "TRD"] })];
 
-  it("travel in one route parameter: one pack as the chooser picks it, several as one pick", () => {
-    expect(packRequest(packParam(["TBR"]))).toEqual({ kind: "pack", code: "TBR" });
-    expect(packRequest(packParam(["TBR", "TRD"]))).toEqual({ kind: "packs", codes: ["TBR", "TRD"] });
-    expect(packRequest(packParam([]))).toBeNull();
-    expect(packRequest(null)).toBeNull();
-  });
-
-  it("show the cards of each of them, under their count", () => {
-    const filter = { ...emptyPoolFilter, pack: packRequest("TBR,TRD") };
-    expect(filterPool(rows, "", filter, groups, new Set(), new Set()).map((row) => row.code)).toEqual(["141002", "142001"]);
-    expect(packDetail(filter, groups)).toBe("2 packs");
+  it("are the cards its packs print and the pool did not hold, under the step's name", () => {
+    const filter: PoolFilter = { ...emptyPoolFilter, pack: { kind: "step", name: "The Fellowship of the Ring", packs: ["TBR", "TRD"], held: new Set(["Core"]) } };
+    expect(filterPool(rows, "", filter, groups, new Set(), new Set()).map((row) => row.code)).toEqual(["141002"]);
+    expect(packDetail(filter, groups)).toBe("The Fellowship of the Ring");
   });
 });

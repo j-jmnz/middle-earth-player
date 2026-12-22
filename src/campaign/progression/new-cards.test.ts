@@ -1,11 +1,10 @@
-// The new cards of a step (names.ts), on the real paths and the real cards.
+// The new cards of a step (newCardsOf), on the real paths and the real cards.
 import { describe, expect, it } from "vitest";
 
 import { loadCards } from "../../../scripts/data/load-cards";
 import { DATA_DIR } from "../../../scripts/data/paths";
-import { progressionPath } from "../../campaign/progression/paths";
-import { packsBefore } from "../../campaign/progression/pool";
-import { newCardsOf } from "./names";
+import { progressionPath } from "./paths";
+import { newCardsOf, packsBefore } from "./pool.ts";
 
 const rows = loadCards(DATA_DIR)
   .filter((card) => card.deckLegal)
@@ -37,8 +36,12 @@ describe("the new cards of a step", () => {
   it("count a reprinted card on the repackaged path, where the player meets it for the first time", () => {
     // Every player card of the 2011 Core Set, which the Revised Core Set prints again.
     expect(newAt("repackaged", "revised-core-set")).toBe(rows.filter((row) => row.packCodes.includes("RevCore")).length);
-    // The four Starter Decks print cards of older packs: the step adds them with the cycle's own.
-    const cycle = rows.filter((row) => ["TLR", "TWoE", "EfMG", "AtE", "ToR", "TBoCD", "TDR"].includes(row.packCode)).length;
-    expect(newAt("repackaged", "angmar-awakened")).toBeGreaterThan(cycle);
+    // The cycle's own cards and every card of the four Starter Decks, less what the Revised Core Set and The Dark of Mirkwood gave.
+    const cycle = progressionPath("original").steps.filter((step) => step.campaign === "angmar-awakened").flatMap((step) => step.packs);
+    const packs = [...cycle, "DoD", "EoL", "DoG", "RoR"];
+    expect(cycle).toHaveLength(7);
+    const printed = rows.filter((row) => row.packCodes.some((pack) => packs.includes(pack)));
+    expect(newAt("repackaged", "angmar-awakened")).toBe(printed.filter((row) => !row.packCodes.includes("RevCore")).length);
+    for (const pack of packs) expect(printed.some((row) => row.packCodes.includes(pack)), pack).toBe(true);
   });
 });

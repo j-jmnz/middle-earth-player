@@ -13,7 +13,7 @@ import { deckReadiness, type DeckFace, type DeckReadiness } from "../deck/status
 import { deckFaces, listDecks, notAppliedIn, type SavedDeck } from "../deck/store";
 import { starterSeedReason, starterSeedStatus, subscribeStarterSeed, type StarterSeed } from "../deck/starter-decks";
 import { useDatabases } from "../data/databases";
-import { addReadyDeck, deckOffers, readyDecks } from "../progression/core-decks";
+import { addReadyDeck, deckOffers, readyDecks } from "../progression/ready-decks";
 import { useWords } from "../../ui/words";
 
 export type BriefingDecks = {
@@ -45,7 +45,7 @@ export type BriefingDecks = {
   typeOf: (code: string) => string | null;
   // Set while the briefing is a progression's (docs/design-system.md, Briefing): the one list the picker shows, the line that says up to which step its cards go, and for each deck the count of its
   // cards outside the pool (a deck with some is not ready: its row says so and offers Edit deck). Null on every other briefing.
-  // `offers` are the ready decks the list does not hold yet, and `add` copies one into the list and returns the copy's id (src/screens/progression/core-decks.ts).
+  // `offers` are the ready decks the list does not hold yet, and `add` copies one into the list and returns the copy's id (src/screens/progression/ready-decks.ts).
   progression: { id: string; list: string; note: string; later: ReadonlyMap<string, number>; offers: readonly PrebuiltDeck[]; add: (deck: PrebuiltDeck) => string } | null;
 };
 

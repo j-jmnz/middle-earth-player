@@ -1,4 +1,4 @@
-// The Release order screen (docs/design-system.md, Progression): a progression's steps in the order of their release, a group for each cycle or box, the current step open and scrolled to.
+// The Release order screen (docs/design-system.md, Progression): a progression's steps in the order of its path, a group for each cycle or box, the current step open and scrolled to.
 // A quest counts for the progression when it is started from here: Play opens the scenario's briefing with the progression's id (`progression`), which the briefing reads to deal from the progression.
 import { FlashList } from "@shopify/flash-list";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
@@ -12,18 +12,19 @@ import { progressionStore, useProgressions } from "../../data/progression-store"
 import { deckListsStore } from "../../deck/deck-lists-store";
 import { RunMenu, RunMoreButton, useRunMenu } from "../../campaign/run-menu";
 import { useFanMadeOn } from "../../progression/computed";
-import { groupName, newCardsOf, scenarioName } from "../../progression/names";
+import { groupName, scenarioName } from "../../progression/names";
 import { playParams } from "../../progression/play-link";
 import { progressionProgress } from "../../progression/progress";
 import { releaseItems, type ReleaseItem, type StepRow } from "../../progression/release-rows";
 import { RenameSheet } from "../../progression/release-sheets";
 import { ProgressionDecksBlock } from "../../progression/decks-block";
+import { newCardsOf } from "../../../campaign/progression/pool";
 import { StepCard, type StepActions } from "../../progression/step-card";
+import { stepParam } from "../../progression/step-pick";
 import { nameWithOrder } from "../../progression/order-words";
 import { twoColumns } from "../../progression/wide";
 import { useWonRuns } from "../../progression/use-wins";
 import { poolOf } from "../../pool/cache";
-import { packParam } from "../../pool/filter";
 import { AskInPlace } from "../../kit/ask-in-place";
 import { BodyText, Label, NavBar, PrimaryButton, Screen, Section } from "../../kit/chrome";
 import { goBack } from "../../nav/go-back";
@@ -82,7 +83,7 @@ export default function ReleaseOrder() {
   const pid = progression.id;
   const actions: StepActions = {
     onPlay: (scenarioId) => router.push({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, progression, scenarioId) }),
-    onNewCards: (row: StepRow) => router.push({ pathname: "/pool", params: { pack: packParam(row.step.packs) } }),
+    onNewCards: (row: StepRow) => router.push({ pathname: "/pool", params: { pack: stepParam(path.id, row.step.id, progression.sagas) } }),
     onSkip: (row: StepRow, skip: boolean) => progressionStore.getState().skip(path, pid, row.step.id, skip),
     placeName: (place) => (place.kind === "campaign" ? (campaignOf(place.campaignId)?.name ?? place.campaignId) : w.tabScenarios),
   };

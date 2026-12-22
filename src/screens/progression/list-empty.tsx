@@ -11,7 +11,7 @@ import { useDatabases } from "../data/databases";
 import { useProgressions } from "../data/progression-store";
 import { deckFaces } from "../deck/store";
 import { BodyText } from "../kit/chrome";
-import { addReadyDeck, readyDecks } from "./core-decks";
+import { addReadyDeck, readyDecks } from "./ready-decks";
 import { DeckOffers } from "./deck-offers";
 
 /** The progression a deck list belongs to, or undefined for the player's own lists. */

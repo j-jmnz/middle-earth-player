@@ -64,7 +64,7 @@ msgstr "Ordine di uscita, {name}"
 
 #. js-lingui-explicit-id
 msgid "progRule1"
-msgstr "Giochi ogni missione nell'ordine di uscita che scegli."
+msgstr "Giochi ogni missione nell'ordine di uscita che scegli. Non puoi cambiarlo in seguito."
 
 #. js-lingui-explicit-id
 msgid "progRule2"
@@ -492,7 +492,7 @@ msgstr "Cambiala se hai già giocato alcune di queste missioni."
 
 #. js-lingui-explicit-id
 msgid "progDeckNext"
-msgstr "Poi scegli il tuo mazzo: uno dei quattro mazzi del Set Base o il tuo."
+msgstr "Poi scegli il tuo mazzo: uno già pronto o il tuo."
 
 #. values: deck: string
 #. js-lingui-explicit-id
@@ -527,7 +527,7 @@ msgstr "Riedizione"
 
 #. js-lingui-explicit-id
 msgid "progOrderRepackagedNote"
-msgstr "Le scatole uscite dal 2022, a partire dal Set Base rivisto. I cicli mai ripubblicati vengono per ultimi, quando hai più carte."
+msgstr "Prima le scatole uscite dal 2022, poi i cicli mai ripubblicati."
 
 #. js-lingui-explicit-id
 msgid "progSagasDetailRepackaged"

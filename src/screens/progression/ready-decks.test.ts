@@ -1,4 +1,4 @@
-// The ready decks a progression offers (core-decks.ts) and the way a new deck comes back to the seat that asked for it (deck-handoff.ts).
+// The ready decks a progression offers (progression/ready-decks.ts) and the way a new deck comes back to the seat that asked for it (deck-handoff.ts).
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { afterEach, describe, expect, it } from "vitest";
@@ -12,7 +12,7 @@ import { collectionPacks } from "../collection/sets";
 import { deckListsStore } from "../deck/deck-lists-store";
 import { NO_DECK_LISTS } from "../deck/deck-lists";
 import { listDecks } from "../deck/store";
-import { addReadyDeck, coreDecks, deckOffers, readyDecks } from "./core-decks";
+import { addReadyDeck, coreDecks, deckOffers, readyDecks } from "./ready-decks";
 import { answerWithDeck, askForDeck, takeDeck } from "./deck-handoff";
 
 function openUser() {

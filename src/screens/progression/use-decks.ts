@@ -15,7 +15,7 @@ import { deckMinimum, useCasualDecks } from "../deck/minimum";
 import { deckCountLine, deckReadiness, deckSizeLine, type DeckFace, type DeckReadiness } from "../deck/status";
 import { deckFaces, listDecks, type SavedDeck } from "../deck/store";
 import { poolOf } from "../pool/cache";
-import { addReadyDeck, deckOffers, readyDecks } from "./core-decks";
+import { addReadyDeck, deckOffers, readyDecks } from "./ready-decks";
 import { useFanMadeOn } from "./computed";
 
 export type ProgressionDeck = { deck: SavedDeck; detail: string; short: string | null; status: DeckReadiness };

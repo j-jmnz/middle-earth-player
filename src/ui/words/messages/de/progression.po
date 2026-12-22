@@ -64,7 +64,7 @@ msgstr "Erscheinungsfolge, {name}"
 
 #. js-lingui-explicit-id
 msgid "progRule1"
-msgstr "Du spielst jedes Abenteuer in der Erscheinungsfolge, die du wählst."
+msgstr "Du spielst jedes Abenteuer in der Erscheinungsfolge, die du wählst. Später kannst du sie nicht mehr ändern."
 
 #. js-lingui-explicit-id
 msgid "progRule2"
@@ -492,7 +492,7 @@ msgstr "Ändere ihn, wenn du einige dieser Abenteuer schon gespielt hast."
 
 #. js-lingui-explicit-id
 msgid "progDeckNext"
-msgstr "Dein Deck wählst du als Nächstes: eines der vier Decks des Grundspiels oder dein eigenes."
+msgstr "Dein Deck wählst du als Nächstes: ein fertiges oder dein eigenes."
 
 #. values: deck: string
 #. js-lingui-explicit-id
@@ -527,7 +527,7 @@ msgstr "Neuauflage"
 
 #. js-lingui-explicit-id
 msgid "progOrderRepackagedNote"
-msgstr "Die Boxen ab 2022, beginnend mit dem überarbeiteten Grundspiel. Die Zyklen ohne Neuauflage kommen zuletzt, wenn du mehr Karten hast."
+msgstr "Zuerst die Boxen ab 2022, dann die Zyklen, die nie neu aufgelegt wurden."
 
 #. js-lingui-explicit-id
 msgid "progSagasDetailRepackaged"

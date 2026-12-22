@@ -1,6 +1,6 @@
 // Begin on the progression setup screen (docs/brief.md, Progression): makes the progression and its deck list, and says which quest the briefing opens on.
 // The list names the progression's computed collection, so the deck editor reads the pool of its time (src/screens/collection/collections.ts, collectionOf). The list starts with no deck:
-// the first briefing offers the Core Set decks and Build a new deck (src/screens/progression/core-decks.ts).
+// the first briefing offers the ready decks and Build a new deck (src/screens/progression/ready-decks.ts).
 import { findProgressionPath } from "../../campaign/progression/paths";
 import { progressionCollectionId } from "../../campaign/progression/pool";
 import { addProgression, nextProgressionName, type Progression } from "../../campaign/progression/row";
