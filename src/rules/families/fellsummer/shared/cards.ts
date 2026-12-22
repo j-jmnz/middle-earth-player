@@ -55,12 +55,16 @@ export function shadowTypeHolds(state: ScenarioState, condition: Condition, scop
   return shadowOfType(state, scope.sourceId ?? null, condition.name ?? "", ctx) !== undefined;
 }
 
-/** The `fell` pick filter `sharedMatchingDiscarded` (307042:A:1): a card whose printed cost equals that of the top card of the picking player's discard pile. A card with no printed cost matches nothing. */
-export function matchesDiscarded(state: ScenarioState, id: string, spec: PickSpec, at: PickContext, ctx: ReduceContext): boolean {
+/** The `fell` pick filters of the shared sets. `sharedMatchingDiscarded` (307042:A:1): a card whose printed cost equals that of the card the effect discarded from the deck (its picked card; none with an empty deck, and no printed cost matches nothing). `sharedEngagedWithDefender` (307043:A:1, rr.defending-player): an enemy engaged with the player the source is attacking; none while it is not attacking. */
+export function sharedPick(state: ScenarioState, id: string, spec: PickSpec, at: PickContext, ctx: ReduceContext): boolean {
+  if (spec.fell === "sharedEngagedWithDefender") {
+    const attack = state.pendingAttack;
+    return attack != null && attack.enemyId === at.sourceId && (state.seats[attack.seat]?.engaged ?? []).includes(id);
+  }
   if (spec.fell !== "sharedMatchingDiscarded") return true;
-  const top = state.seats[at.seat]?.discard.at(-1);
+  const discarded = state.cards[at.picked?.at(-1) ?? ""];
   const cost = printedOf(ctx.cards, state.cards[id]?.code ?? "").cost;
-  return top != null && cost != null && printedOf(ctx.cards, state.cards[top]?.code ?? "").cost === cost;
+  return discarded != null && cost != null && printedOf(ctx.cards, discarded.code).cost === cost;
 }
 
 const hasCost = (state: ScenarioState, id: string, ctx: ReduceContext): boolean => printedOf(ctx.cards, state.cards[id]?.code ?? "").cost != null;
