@@ -157,7 +157,8 @@ export function ListRow({
   selected,
   tone = "bone",
   chevron = true,
-  disabled = false, dense = false,
+  disabled = false,
+  dense = false,
   accessibilityHint,
 }: {
   label: string;

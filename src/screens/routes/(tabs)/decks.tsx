@@ -411,60 +411,60 @@ export default function Decks() {
     <Screen testID="decks" scene="calm">
       {/* The list and, in a large window with room, the pane beside it. The list keeps its place in the tree whether the pane shows or not. */}
       <View className="min-h-0 flex-1 flex-row" onLayout={split.measure}>
-      <View className="min-h-0 min-w-0 flex-1">
-      {header}
-      {seed === "pending" ? (
-        <View className="mt-10">
-          <RingLoader label={w.briefingLoading} />
+        <View className="min-h-0 min-w-0 flex-1">
+          {header}
+          {seed === "pending" ? (
+            <View className="mt-10">
+              <RingLoader label={w.briefingLoading} />
+            </View>
+          ) : (
+            // Its own key: without one React reuses the loader's View, and react-native-web never observes a View that gains onLayout after its mount, so the list would not mount outside compact.
+            <View
+              key="list"
+              className="min-h-0 flex-1"
+              onLayout={(event) => {
+                // A hidden screen reports 0: the width stays, so the list keeps its place.
+                const next = Math.floor(event.nativeEvent.layout.width);
+                setListWidth((current) => measuredWidth(current, next));
+              }}
+            >
+              {/* Outside compact it mounts once the width is measured, so the columns are known before the first cover draws; a new column count remounts it. */}
+              {listWidth > 0 || size === "compact" ? (
+              <LiftedRowProvider row={reorder.liftedRow}>
+              <FlashList
+                ref={listRef}
+                key={`${view}:${columns}`}
+                data={rows}
+                numColumns={columns}
+                // The empty, no-match and missing-starters lines and the group headings take the whole row, not one cover's share of it.
+                overrideItemLayout={(layout, item) => {
+                  layout.span = item.kind === "deck" ? 1 : columns;
+                }}
+                keyExtractor={(item) => item.key}
+                getItemType={(item) => `${item.kind}:${view}`}
+                renderItem={renderRow}
+                extraData={{ managing, asking, readiness, view, draggable, selected, paneSplit }}
+                CellRendererComponent={DeckCell}
+                onScroll={reorder.onScroll}
+                scrollEventThrottle={16}
+                scrollEnabled={!reorder.dragging}
+                keyboardShouldPersistTaps="handled"
+                keyboardDismissMode="on-drag"
+                ListHeaderComponent={<View className="h-3" />}
+                ListFooterComponent={<View className="h-6" />}
+                style={{ flex: 1, ...(columns > 1 ? { marginHorizontal: -(COVER_GAP / 2) * s } : {}) }}
+                contentContainerStyle={inset > 0 ? { paddingLeft: pads.left, paddingRight: pads.right } : undefined}
+              />
+              </LiftedRowProvider>
+              ) : null}
+            </View>
+          )}
         </View>
-      ) : (
-        // Its own key: without one React reuses the loader's View, and react-native-web never observes a View that gains onLayout after its mount, so the list would not mount outside compact.
-        <View
-          key="list"
-          className="min-h-0 flex-1"
-          onLayout={(event) => {
-            // A hidden screen reports 0: the width stays, so the list keeps its place.
-            const next = Math.floor(event.nativeEvent.layout.width);
-            setListWidth((current) => measuredWidth(current, next));
-          }}
-        >
-          {/* Outside compact it mounts once the width is measured, so the columns are known before the first cover draws; a new column count remounts it. */}
-          {listWidth > 0 || size === "compact" ? (
-          <LiftedRowProvider row={reorder.liftedRow}>
-          <FlashList
-            ref={listRef}
-            key={`${view}:${columns}`}
-            data={rows}
-            numColumns={columns}
-            // The empty, no-match and missing-starters lines and the group headings take the whole row, not one cover's share of it.
-            overrideItemLayout={(layout, item) => {
-              layout.span = item.kind === "deck" ? 1 : columns;
-            }}
-            keyExtractor={(item) => item.key}
-            getItemType={(item) => `${item.kind}:${view}`}
-            renderItem={renderRow}
-            extraData={{ managing, asking, readiness, view, draggable, selected, paneSplit }}
-            CellRendererComponent={DeckCell}
-            onScroll={reorder.onScroll}
-            scrollEventThrottle={16}
-            scrollEnabled={!reorder.dragging}
-            keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
-            ListHeaderComponent={<View className="h-3" />}
-            ListFooterComponent={<View className="h-6" />}
-            style={{ flex: 1, ...(columns > 1 ? { marginHorizontal: -(COVER_GAP / 2) * s } : {}) }}
-            contentContainerStyle={inset > 0 ? { paddingLeft: pads.left, paddingRight: pads.right } : undefined}
-          />
-          </LiftedRowProvider>
-          ) : null}
-        </View>
-      )}
-      </View>
-      {paneSplit ? (
-        <View style={{ width: paneSplit.side, marginLeft: paneSplit.gap }}>
-          <DeckPane deck={shownDeck} faces={faces} inactive={inactive} readiness={shownDeck ? readiness.get(shownDeck.id) : undefined} minimum={shownDeck ? deckMinimum(shownDeck, casual) : 0} onPreview={preview.open} onEdit={openDeck} />
-        </View>
-      ) : null}
+        {paneSplit ? (
+          <View style={{ width: paneSplit.side, marginLeft: paneSplit.gap }}>
+            <DeckPane deck={shownDeck} faces={faces} inactive={inactive} readiness={shownDeck ? readiness.get(shownDeck.id) : undefined} minimum={shownDeck ? deckMinimum(shownDeck, casual) : 0} onPreview={preview.open} onEdit={openDeck} />
+          </View>
+        ) : null}
       </View>
       <DeckListsSheet open={editingLists} onDismiss={() => setEditingLists(false)} />
       <MoveToListSheet deck={listing} onDismiss={() => setListing(null)} />
