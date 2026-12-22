@@ -26,7 +26,7 @@ import { DISABLED_OPACITY, nightFade, panelSurface, rowSurface, selectedWash, ti
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { withAlphaHex } from "../../ui/tokens";
 import { PAGE_INSET, barFrame, capWidth, type BarAlign, type ColumnCap } from "../../ui/size-class";
-import { touch, useUiScale } from "../../ui/ui-scale";
+import { touch, textSize, useUiScale } from "../../ui/ui-scale";
 import { ControlSlotContext, useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
 import { ThemeContext, useResolvedTheme } from "../../ui/theme";
@@ -288,7 +288,7 @@ export function StatTile({
   const s = useUiScale();
   return (
     <View testID={testID} accessible accessibilityLabel={`${label} ${value}${detail ? ` ${detail}` : ""}`} className="flex-1 items-center rounded-item px-2 py-2.5" style={tileSurface(false, t)}>
-      <Text className="font-bold uppercase text-faint" style={{ fontSize: 10 * s, lineHeight: 13 * s, letterSpacing: 1.4 * s, textAlign: "center" }} numberOfLines={2}>
+      <Text className="font-bold uppercase text-faint" style={{ fontSize: textSize(s, 10), lineHeight: 13 * s, letterSpacing: 1.4 * s, textAlign: "center" }} numberOfLines={2}>
         {label}
       </Text>
       <View className="flex-row items-center gap-1.5">

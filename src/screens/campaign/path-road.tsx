@@ -9,7 +9,7 @@ import { SceneArt } from "../art/art";
 import { useAheadLine } from "../kit/chrome";
 import { usePalette } from "../kit/palette-hook";
 import { withAlphaHex } from "../../ui/tokens";
-import { useUiScale } from "../../ui/ui-scale";
+import { textSize, useUiScale } from "../../ui/ui-scale";
 import { withSound } from "../../ui/sound/sound";
 import { Text } from "../../ui/text";
 import { useWords } from "../../ui/words";
@@ -120,7 +120,7 @@ export function Road({ stops, height, width, label, onStop, scores, go = null }:
               <Text className="text-center font-display" style={{ fontSize: 15 * s, lineHeight: 18 * s, color: node.status === "locked" || node.status === "soon" ? palette.faint : palette.bone }} numberOfLines={2}>
                 {node.name}
               </Text>
-              <Text testID={`node-${node.id}-status`} className="mt-1 font-bold uppercase" style={{ fontSize: 11 * s, lineHeight: 14 * s, letterSpacing: 1.6 * s, color: tone }}>
+              <Text testID={`node-${node.id}-status`} className="mt-1 font-bold uppercase" style={{ fontSize: textSize(s, 11), lineHeight: 14 * s, letterSpacing: 1.6 * s, color: tone }}>
                 {tag}
               </Text>
             </View>

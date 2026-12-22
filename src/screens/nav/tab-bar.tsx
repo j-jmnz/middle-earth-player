@@ -18,7 +18,7 @@ import { raisedEdgeOf } from "../../ui/surfaces";
 import { withAlphaHex } from "../../ui/tokens";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { RAIL } from "../../ui/size-class";
-import { useUiScale } from "../../ui/ui-scale";
+import { textSize, useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
 import { useWords } from "../../ui/words";
@@ -139,7 +139,7 @@ function DockTabBar(props: TabBarProps) {
                 </View>
                 <Text
                   className="font-display"
-                  style={{ fontSize: 12 * labelScale, lineHeight: 15 * labelScale, letterSpacing: 0.4 * labelScale, color: focused ? palette.bone : palette.faint }}
+                  style={{ fontSize: textSize(labelScale, 12), lineHeight: 15 * labelScale, letterSpacing: 0.4 * labelScale, color: focused ? palette.bone : palette.faint }}
                   numberOfLines={1}
                   // Kept: five equal slots across a narrow phone, so a word the phone's larger text would widen shrinks to its slot; the bar grows in height only.
                   adjustsFontSizeToFit
@@ -169,7 +169,7 @@ function RailTabBar(props: TabBarProps) {
   const s = useUiScale();
   const insets = useSafeAreaInsets();
   const labelScale = Math.min(s, 1);
-  const label = (focused: boolean) => ({ fontSize: 12 * labelScale, lineHeight: 15 * labelScale, letterSpacing: 0.4 * labelScale, color: focused ? palette.bone : palette.faint });
+  const label = (focused: boolean) => ({ fontSize: textSize(labelScale, 12), lineHeight: 15 * labelScale, letterSpacing: 0.4 * labelScale, color: focused ? palette.bone : palette.faint });
   const t = useTableTokens();
   const light = t.depth === "light";
   const item = (key: string, focused: boolean, icon: ReactElement | undefined, word: string, button: object, badge = 0) => (

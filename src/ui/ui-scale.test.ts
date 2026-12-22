@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { DEFAULT_SETTINGS, parseSettings, UI_SCALE_OPTIONS } from "./table-settings.ts";
-import { scaled, touch, touchSlop, uiFactor, UI_SCALES } from "./ui-scale.ts";
+import { scaled, TEXT_FLOOR, textSize, touch, touchSlop, uiFactor, UI_SCALES } from "./ui-scale.ts";
 
 describe("ui scale", () => {
   it("has a factor for every option, Medium being 1", () => {
@@ -19,6 +19,15 @@ describe("ui scale", () => {
     expect(scaled(1, 24)).toBe(24);
     expect(scaled(0.875, 24)).toBe(21);
     expect(scaled(1.15, 20)).toBeCloseTo(23);
+  });
+
+  it("keeps a text at 11 or more", () => {
+    expect(TEXT_FLOOR).toBe(11);
+    expect(textSize(0.875, 11)).toBe(11);
+    expect(textSize(0.875, 12)).toBe(11);
+    expect(textSize(0.875, 13)).toBe(11.375);
+    expect(textSize(1, 9)).toBe(11);
+    expect(textSize(1.3, 11)).toBeCloseTo(14.3);
   });
 
   it("keeps a hit target at 44 or more", () => {
