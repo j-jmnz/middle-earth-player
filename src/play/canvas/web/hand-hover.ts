@@ -5,11 +5,12 @@ import type { CardSlot, Rect, TableLayout } from "../../layout/layout.ts";
 import { contains, hitSlot } from "../../layout/hits.ts";
 import { SCRUB_SLOP } from "../hand-scrub.ts";
 
-// A lifted card keeps this far above the bottom edge and from the canvas's sides and top, and a lifted card keeps the pointer this far into the next card's
-// slice. Medium's points; the layout's UI scale multiplies them.
+// A lifted card keeps this far above the bottom edge and from the canvas's sides and top, rises at least `RISE` (so a hand that rests whole still shows the lift), and
+// keeps the pointer this far into the next card's slice. Medium's points; the layout's UI scale multiplies them.
 const FOOT = 6;
 const EDGE = 8;
-export const HYSTERESIS = 3;
+export const RISE = 24;
+const HYSTERESIS = 3;
 
 /**
  * The hand as the mouse reads it: the layout's slots, the hand cards' ids in hand order, where each stands lifted, the hand's zone, the strip between the resting
@@ -18,15 +19,22 @@ export const HYSTERESIS = 3;
 export type MouseHand = { slots: readonly CardSlot[]; ids: readonly string[]; places: readonly Rect[]; zone: Rect; strip: Rect; slack: number };
 
 /**
- * Where a hand card stands lifted: straight up from its resting place, upright and at its own size, its whole face above the bottom edge (`canvas.bottom` is the
- * bottom inset), held inside the canvas. A card already whole there (the one the table raised to be played) stays.
+ * Where a hand card stands lifted: straight up from its resting place, upright and at its own size, at least `RISE` higher and its whole face above the bottom edge
+ * (`canvas.bottom` is the bottom inset), held inside the canvas.
  */
 export function liftedPlace(slot: Rect, canvas: { width: number; height: number; bottom: number }, scale = 1): Rect {
-  const line = canvas.height - canvas.bottom;
   const edge = EDGE * scale;
-  const y = slot.y + slot.h <= line ? slot.y : Math.max(edge, line - FOOT * scale - slot.h);
+  const y = Math.max(edge, Math.min(slot.y - RISE * scale, canvas.height - canvas.bottom - FOOT * scale - slot.h));
   const x = Math.min(Math.max(slot.x, edge), Math.max(edge, canvas.width - edge - slot.w));
   return { x, y, w: slot.w, h: slot.h };
+}
+
+/**
+ * Whether hand card `index` of `count` is the one the table raised to be played: it is off its place in the resting fan (layout.ts), with no tilt away from the
+ * middle, and, for the middle card, off the zone's top.
+ */
+export function raisedCard(slot: CardSlot, index: number, count: number, zone: Rect): boolean {
+  return index * 2 === count - 1 ? Math.abs(slot.y - zone.y) > 0.5 : slot.tilt === 0;
 }
 
 /** The mouse's hand for a layout on a canvas. */
@@ -39,7 +47,8 @@ export function mouseHand(layout: Pick<TableLayout, "slots" | "zones" | "scale">
   return {
     slots: layout.slots,
     ids: cards.map((slot) => slot.id),
-    places: cards.map((slot) => liftedPlace(slot, canvas, scale)),
+    // The raised card stays where the table put it.
+    places: cards.map((slot, index) => (raisedCard(slot, index, cards.length, zone) ? { x: slot.x, y: slot.y, w: slot.w, h: slot.h } : liftedPlace(slot, canvas, scale))),
     zone,
     strip: { ...zone, x: left, w: right - left },
     slack: HYSTERESIS * scale,
