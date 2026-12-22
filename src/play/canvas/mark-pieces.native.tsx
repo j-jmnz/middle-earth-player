@@ -294,13 +294,12 @@ export function EngagementMark({ rect, cost, engages, fonts, images, t, s }: { r
 }
 
 /**
- * A location that is also an enemy (Secrets of the Old Forest, 307081:A:1): the Attack and Defense its printed card lacks, and its engagement cost where no engagement mark says it, on a night pill inside the card's top edge, icon then number.
+ * A location that is also an enemy (Secrets of the Old Forest, 307081:A:1): the Attack and Defense its printed card lacks, and its engagement cost (threat red when the shown seat's threat would engage it), on a night pill over the art, icon then number: low on the card, or higher when a held or seat pill stands there (`raised`).
  * `banded`: a small phone's stat band already says Attack and Defense, so only the cost is left.
  */
-export function AlsoEnemyMark({ rect, also, banded, fonts, images, t, s }: { rect: Rect; also: { attack: number; defense: number; cost: number | null }; banded: boolean; fonts: Fonts; images: TokenImages; t: TableTokens; s: number }) {
+export function AlsoEnemyMark({ rect, also, banded, raised, fonts, images, t, s }: { rect: Rect; also: { attack: number; defense: number; cost: number; engages: boolean }; banded: boolean; raised: boolean; fonts: Fonts; images: TokenImages; t: TableTokens; s: number }) {
   const stats: { icon: IconName; value: string; image: SkImage | null }[] = banded ? [] : [{ icon: "attack", value: String(also.attack), image: null }, { icon: "defense", value: String(also.defense), image: null }];
-  if (also.cost != null) stats.push({ icon: "threat", value: String(also.cost), image: images.engagementCost });
-  if (stats.length === 0) return null;
+  stats.push({ icon: "threat", value: String(also.cost), image: images.engagementCost });
   const icon = 9 * s;
   const gap = 4 * s;
   const widths = stats.map((one) => icon + 1.5 * s + fonts.badge.getTextWidth(one.value));
@@ -309,19 +308,19 @@ export function AlsoEnemyMark({ rect, also, banded, fonts, images, t, s }: { rec
   // The pill stays inside the card: on a narrow card it loses the space beside its ends.
   const width = Math.min(inner + 8 * s, rect.w);
   const left = rect.x + (rect.w - width) / 2;
-  const top = rect.y + 2 * s;
+  const top = rect.y + (raised ? Math.round(rect.h * 0.34) : rect.h - 32 * s);
   let at = rect.x + (rect.w - inner) / 2;
   return (
     <Group>
-      <RoundedRect x={left} y={top} width={width} height={height} r={height / 2} color={t.night} />
-      <RoundedRect x={left} y={top} width={width} height={height} r={height / 2} color={t.hairline} style="stroke" strokeWidth={1 * s} />
+      <RoundedRect x={left} y={top} width={width} height={height} r={height / 2} color={also.engages ? t.threat : t.night} />
+      <RoundedRect x={left} y={top} width={width} height={height} r={height / 2} color={also.engages ? t.danger : t.hairline} style="stroke" strokeWidth={1 * s} />
       {stats.map((one, index) => {
         const x = at;
         at += (widths[index] ?? 0) + gap;
         return (
           <Group key={one.icon}>
-            {one.image ? <Image image={one.image} x={x} y={top + (height - icon) / 2} width={icon} height={icon} fit="contain" /> : <CanvasIcon name={one.icon} x={x} y={top + (height - icon) / 2} size={icon} color={t.bone} />}
-            <Text x={x + icon + 1.5 * s} y={top + height - 3.5 * s} text={one.value} font={fonts.badge} color={t.bone} />
+            {one.image ? <Image image={one.image} x={x} y={top + (height - icon) / 2} width={icon} height={icon} fit="contain" /> : <CanvasIcon name={one.icon} x={x} y={top + (height - icon) / 2} size={icon} color={also.engages ? t.onThreatPill : t.bone} />}
+            <Text x={x + icon + 1.5 * s} y={top + height - 3.5 * s} text={one.value} font={fonts.badge} color={also.engages ? t.onThreatPill : t.bone} />
           </Group>
         );
       })}

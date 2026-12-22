@@ -174,7 +174,7 @@ function labelOf(game: ScenarioState, seat: number, card: CardInstance, deps: Ca
     if (cost) parts.push(cost);
   }
   if (info.engagement) parts.push(`engagement cost ${info.engagement.cost}, ${info.engagement.engages ? `engages ${whom(game, seat)}` : `does not engage ${whom(game, seat)}`}`);
-  if (info.also?.cost != null) parts.push(`engagement cost ${info.also.cost}`);
+  if (info.also && !info.engagement) parts.push(`engagement cost ${info.also.cost}`);
   for (const flag of info.effects.flags) parts.push(flag.word.toLowerCase());
   if (info.delayed) parts.push("an effect comes later");
   parts.push(...attachedWords(game, card, deps.nameOf));

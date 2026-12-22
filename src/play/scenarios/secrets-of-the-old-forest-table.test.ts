@@ -72,7 +72,7 @@ describe("the numbers on the card (307081:A:1)", () => {
     const staged = slotNumbers(state(made), made.ctx, id(made, WILLOW!));
     expect(staged.questPoints).toBeGreaterThan(0);
     expect(staged.engagement?.cost).toBe(50);
-    expect(staged.also).toMatchObject({ cost: null, defense: 0 });
+    expect(staged.also).toMatchObject({ cost: 50, defense: 0, engages: false });
     for (const code of [SEA!, PINES!]) {
       const numbers = slotNumbers(state(made), made.ctx, id(made, code));
       expect(numbers.questPoints).toBeGreaterThan(0);
@@ -87,6 +87,10 @@ describe("the numbers on the card (307081:A:1)", () => {
     expect(cardEffects(state(made), made.ctx, id(made, SEA!)).stats.map((one) => one.stat)).toEqual(["threat", "attack"]);
     const heart = built({ stage: "307105", staging: [WOODS!, SEA!] });
     expect(cardEffects(state(heart), heart.ctx, id(heart, SEA!)).stats.find((one) => one.stat === "engagementCost")?.value).toBe(30);
+    // On the table the pill says the cost, so no chip repeats the change.
+    const numbers = slotNumbers(state(heart), heart.ctx, id(heart, SEA!));
+    expect(numbers.also?.cost).toBe(30);
+    expect(numbers.effects.stats.map((one) => one.stat)).not.toContain("engagementCost");
   });
 });
 

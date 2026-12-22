@@ -329,7 +329,9 @@ function numbersOnSlot(game: ScenarioState, ctx: ReduceContext, cardId: string, 
   const committed = card != null && (card.committed || committedInStaging(game, cardId));
   const commitStat = committed ? questStatOf(game, cardId, ctx.cards) : "willpower";
   // A staged enemy's foot chip shows the engagement cost it has now, so a cost the effects took to 0 is not told a second time by a bare "0" among the +n and -n chips (the preview line still says "Engagement cost is 0").
-  const shown = cost == null ? effects : { ...effects, stats: effects.stats.filter((badge) => !(badge.stat === "engagementCost" && badge.floored)) };
+  // A location that is also an enemy says its Attack, Defense and engagement cost on its own pill, so no chip repeats a change to one of them.
+  const told = (badge: StatBadge): boolean => (also != null && (badge.stat === "attack" || badge.stat === "defense" || badge.stat === "engagementCost")) || (cost != null && badge.stat === "engagementCost" && badge.floored);
+  const shown = cost == null && also == null ? effects : { ...effects, stats: effects.stats.filter((badge) => !told(badge)) };
   return {
     effects: shown,
     willpower: card != null && committed ? modifiedStat(game, card, commitStat, ctx.cards) : null,
@@ -349,8 +351,8 @@ function numbersOnSlot(game: ScenarioState, ctx: ReduceContext, cardId: string, 
     side: sideQuestMark(game, ctx, cardId),
     determined: determinedMark(game, ctx, cardId) ?? championMark(game, ctx, cardId) ?? valeShieldMark(game, cardId) ?? surpriseMark(game, cardId) ?? attackersMark(game, cardId) ?? blankMark(game, ctx, cardId),
     dead: deadSpeech(game, ctx.cards, cardId),
-    // The cost stands in the engagement mark while the card is staged.
-    ...(also ? { also: { attack: also.attack, defense: also.defense, cost: cost == null ? also.cost : null, reach: also.reach } } : {}),
+    // The engagement mark is not drawn for it: it would cover the progress in the strip, so the pill holds the cost.
+    ...(also ? { also: { attack: also.attack, defense: also.defense, cost: also.cost, engages: cost != null && engagesAt(game, ctx).get(cardId) === seat, reach: also.reach } } : {}),
     combat: card != null ? combatNumber(game, ctx, card) : null,
     seat: stagedSeatChip(game, cardId) ?? heldSeatChip(game, cardId) ?? lootChip(game, cardId) ?? consideredChip(game, cardId) ?? guardedChip(game, ctx, cardId, (id) => printedOf(ctx.cards, game.cards[id]?.code ?? "").name),
   };
@@ -472,8 +474,8 @@ export type SlotNumbers = {
   determined: DeterminedMark | null;
   // A facedown Reanimated Dead (The Dread Realm): what it is and whose card it is, drawn as the small mark on its back and said by the reader and the reader table (realm-preview.ts). Null on every other card.
   dead: string | null;
-  // A location that is also an enemy (Secrets of the Old Forest): the numbers its printed card lacks. `cost` is null where the engagement mark says it.
-  also?: { attack: number; defense: number; cost: number | null; reach: string };
+  // A location that is also an enemy (Secrets of the Old Forest): the numbers its printed card lacks. `engages`: staged, and the shown seat's threat would engage it.
+  also?: { attack: number; defense: number; cost: number; engages: boolean; reach: string };
   // In the enemy attacks step: an engaged enemy's attack or a character's defense, drawn at the card's foot (combatNumber).
   combat: CombatNumber | null;
   // A hero lying in the staging area under no player's control, two-handed: whose it is, as a small chip ("P2") and the words the reader says (readouts/haradrim/staged.ts, stagedSeatChip).
