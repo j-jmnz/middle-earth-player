@@ -6,7 +6,7 @@ import type { EngineStep } from "../../../core/intents.ts";
 import { pileOf, withPile } from "../../../core/piles.ts";
 import { printedOf } from "../../../core/printed.ts";
 import { sideBCode } from "../side-b.ts";
-import { livingSeats, updateCard, type ScenarioState } from "../../../core/state.ts";
+import { flagged, livingSeats, updateCard, type ScenarioState } from "../../../core/state.ts";
 import { moveCard } from "../../../core/zones.ts";
 import { pushCardEffects } from "../../../interpret/effect-frames.ts";
 import type { Focus } from "../../../interpret/family-manifest.ts";
@@ -19,13 +19,16 @@ import { effectsOf } from "../../../windows/listen.ts";
 import { recordsOfFace } from "../../dreamchaser/faces.ts";
 import { markPicked } from "../../play/refs.ts";
 import { putBreeLanderIntoPlay } from "./deal.ts";
-import { decidingSeat, WOLFSBANE_JACK } from "./seat.ts";
+import { BREE_OBJECTIVE, decidingSeat, WOLFSBANE_JACK } from "./seat.ts";
+
+// The objective's marker (309051:A:1): the Bree-landers count as a player, with a deck to reveal from, while their objective says so.
+const objectiveStands = (state: ScenarioState): boolean => Object.values(state.cards).some((card) => card.code === BREE_OBJECTIVE && flagged(state, card.id, "fangsBreeLanders"));
 
 /** FangsRevealBree: the top card, or the one the first player takes of the top two (the other goes to the bottom), enters play for the Bree-landers. */
 export function revealBree(state: ScenarioState, instruction: InstructionOf<"FangsRevealBree">, focus: Focus, steps: EngineStep[]): ScenarioState {
   const deck = pileOf(state, "breeLandersDeck");
   const looked = deck.slice(0, instruction.look);
-  if (state.ally == null || looked.length === 0) return state;
+  if (state.ally == null || !objectiveStands(state) || looked.length === 0) return state;
   if (looked.length > 1 && !focus.chosen) return askTarget(state, { instruction, seat: decidingSeat(state, state.ally), chosen: null, cause: currentCause(steps, UNATTRIBUTED) }, looked);
   const chosen = focus.chosen ?? looked[0]!;
   const other = looked.find((id) => id !== chosen);
