@@ -1481,6 +1481,26 @@
         }
       },
       {
+        "id": "the-shires-reckoning",
+        "name": "The Shire's Reckoning",
+        "product": "The Shire's Reckoning",
+        "released": "2024-02-29",
+        "campaign": "fell-summer",
+        "scenarios": [
+          "pies-for-the-party",
+          "sundown-on-the-shire",
+          "secrets-of-the-old-forest"
+        ],
+        "packs": [
+          "TSR"
+        ],
+        "optional": false,
+        "saga": false,
+        "origin": {
+          "publisher": "alep"
+        }
+      },
+      {
         "id": "the-hobbit",
         "name": "The Hobbit",
         "product": "The Hobbit",
@@ -1499,6 +1519,42 @@
         }
       },
       {
+        "id": "strange-news-in-bree",
+        "name": "Strange News in Bree",
+        "product": "Strange News in Bree",
+        "released": "2025-01-30",
+        "campaign": "fell-summer",
+        "scenarios": [
+          "strange-news-in-bree"
+        ],
+        "packs": [
+          "SNiB"
+        ],
+        "optional": false,
+        "saga": false,
+        "origin": {
+          "publisher": "alep"
+        }
+      },
+      {
+        "id": "fangs-in-the-dark",
+        "name": "Fangs in the Dark",
+        "product": "Fangs in the Dark",
+        "released": "2025-06-30",
+        "campaign": "fell-summer",
+        "scenarios": [
+          "fangs-in-the-dark"
+        ],
+        "packs": [
+          "FitD"
+        ],
+        "optional": false,
+        "saga": false,
+        "origin": {
+          "publisher": "alep"
+        }
+      },
+      {
         "id": "the-mirror-of-galadriel",
         "name": "The Mirror of Galadriel",
         "product": "The Mirror of Galadriel",
@@ -1511,6 +1567,24 @@
           "TMoG"
         ],
         "optional": true,
+        "saga": false,
+        "origin": {
+          "publisher": "alep"
+        }
+      },
+      {
+        "id": "the-brandywine-pursuit",
+        "name": "The Brandywine Pursuit",
+        "product": "The Brandywine Pursuit",
+        "released": "2026-03-25",
+        "campaign": "fell-summer",
+        "scenarios": [
+          "the-brandywine-pursuit"
+        ],
+        "packs": [
+          "TBP"
+        ],
+        "optional": false,
         "saga": false,
         "origin": {
           "publisher": "alep"
@@ -1619,24 +1693,8 @@
         "reason": "The pack prints no deck-legal card: it gives a step no player card."
       },
       {
-        "pack": "TSR",
-        "reason": "A fan-made pack whose scenario the app does not build: the pack gives player cards only."
-      },
-      {
-        "pack": "SNiB",
-        "reason": "A fan-made pack whose scenario the app does not build: the pack gives player cards only."
-      },
-      {
-        "pack": "FitD",
-        "reason": "A fan-made pack whose scenario the app does not build: the pack gives player cards only."
-      },
-      {
         "pack": "TMoG2",
         "reason": "The pack prints no deck-legal card: it gives a step no player card."
-      },
-      {
-        "pack": "TBP",
-        "reason": "A fan-made pack whose scenario the app does not build: the pack gives player cards only."
       }
     ]
   }

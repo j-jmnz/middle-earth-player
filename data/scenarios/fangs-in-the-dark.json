@@ -1,0 +1,231 @@
+{
+  "id": "fangs-in-the-dark",
+  "name": "Fangs in the Dark",
+  "origin": {
+    "publisher": "alep"
+  },
+  "number": 2,
+  "stages": [
+    "309071",
+    "309072",
+    "309073"
+  ],
+  "encounterSets": [
+    {
+      "name": "Fangs in the Dark",
+      "count": 15
+    },
+    {
+      "name": "Bree-landers",
+      "count": 10
+    },
+    {
+      "name": "Wolves",
+      "count": 10
+    },
+    {
+      "name": "Shire’s Edge",
+      "count": 8
+    }
+  ],
+  "cards": [
+    {
+      "code": "309063",
+      "normal": 1,
+      "easy": 1,
+      "pile": "encounter"
+    },
+    {
+      "code": "309064",
+      "normal": 2,
+      "easy": 1,
+      "pile": "encounter"
+    },
+    {
+      "code": "309065",
+      "normal": 2,
+      "easy": 1,
+      "pile": "encounter"
+    },
+    {
+      "code": "309066",
+      "normal": 2,
+      "easy": 2,
+      "pile": "encounter"
+    },
+    {
+      "code": "309067",
+      "normal": 2,
+      "easy": 2,
+      "pile": "encounter"
+    },
+    {
+      "code": "309068",
+      "normal": 1,
+      "easy": 1,
+      "pile": "encounter"
+    },
+    {
+      "code": "309069",
+      "normal": 3,
+      "easy": 3,
+      "pile": "encounter"
+    },
+    {
+      "code": "309070",
+      "normal": 2,
+      "easy": 2,
+      "pile": "encounter"
+    },
+    {
+      "code": "307035",
+      "normal": 3,
+      "easy": 1,
+      "pile": "encounter"
+    },
+    {
+      "code": "307036",
+      "normal": 2,
+      "easy": 2,
+      "pile": "encounter"
+    },
+    {
+      "code": "307037",
+      "normal": 2,
+      "easy": 1,
+      "pile": "encounter"
+    },
+    {
+      "code": "307038",
+      "normal": 2,
+      "easy": 2,
+      "pile": "encounter"
+    },
+    {
+      "code": "307039",
+      "normal": 1,
+      "easy": 1,
+      "pile": "encounter"
+    },
+    {
+      "code": "307032",
+      "normal": 3,
+      "easy": 3,
+      "pile": "encounter"
+    },
+    {
+      "code": "307033",
+      "normal": 3,
+      "easy": 3,
+      "pile": "encounter"
+    },
+    {
+      "code": "307034",
+      "normal": 2,
+      "easy": 1,
+      "pile": "encounter"
+    },
+    {
+      "code": "309071",
+      "normal": 1,
+      "easy": 1,
+      "pile": "quest"
+    },
+    {
+      "code": "309072",
+      "normal": 1,
+      "easy": 1,
+      "pile": "quest"
+    },
+    {
+      "code": "309073",
+      "normal": 1,
+      "easy": 1,
+      "pile": "quest"
+    },
+    {
+      "code": "309059",
+      "normal": 1,
+      "easy": 1,
+      "pile": "staging"
+    },
+    {
+      "code": "309062",
+      "normal": 5,
+      "easy": 5,
+      "pile": "staging",
+      "searched": true
+    },
+    {
+      "code": "309060",
+      "normal": 1,
+      "easy": 1,
+      "pile": "setAside"
+    },
+    {
+      "code": "309061",
+      "normal": 1,
+      "easy": 1,
+      "pile": "setAside"
+    },
+    {
+      "code": "309051",
+      "normal": 1,
+      "easy": 1,
+      "pile": "setAside"
+    },
+    {
+      "code": "309052",
+      "normal": 1,
+      "easy": 1,
+      "pile": "setAside"
+    },
+    {
+      "code": "309053",
+      "normal": 2,
+      "easy": 2,
+      "pile": "encounterDeck2"
+    },
+    {
+      "code": "309054",
+      "normal": 2,
+      "easy": 2,
+      "pile": "encounterDeck2"
+    },
+    {
+      "code": "309055",
+      "normal": 2,
+      "easy": 2,
+      "pile": "encounterDeck2"
+    },
+    {
+      "code": "309056",
+      "normal": 2,
+      "easy": 2,
+      "pile": "encounterDeck2"
+    },
+    {
+      "code": "309057",
+      "normal": 1,
+      "easy": 1,
+      "pile": "encounterDeck2"
+    },
+    {
+      "code": "309058",
+      "normal": 1,
+      "easy": 1,
+      "pile": "encounterDeck2"
+    }
+  ],
+  "campaignPlaced": [],
+  "widgets": {
+    "hide": false,
+    "secondActiveLocation": false,
+    "perSeatStaging": false
+  },
+  "source": {
+    "dragnNormal": "QA2.5",
+    "dragnEasy": "EA2.5",
+    "hobSlug": "Fangs-in-the-Dark"
+  }
+}

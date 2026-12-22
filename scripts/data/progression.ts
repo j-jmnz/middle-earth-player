@@ -21,10 +21,6 @@ const UNPLACED_REASONS: Readonly<Record<string, string>> = {
   DoG: "A Starter Deck of the revised line, which the original path does not hold.",
   RoR: "A Starter Deck of the revised line, which the original path does not hold.",
   Starter: "The Two-Player Limited Edition Starter is a reprint box of Core Set cards, and the original path holds the Core Set.",
-  TSR: "A fan-made pack whose scenario the app does not build: the pack gives player cards only.",
-  SNiB: "A fan-made pack whose scenario the app does not build: the pack gives player cards only.",
-  FitD: "A fan-made pack whose scenario the app does not build: the pack gives player cards only.",
-  TBP: "A fan-made pack whose scenario the app does not build: the pack gives player cards only.",
 };
 const UNPLACED_NO_CARDS = "The pack prints no deck-legal card: it gives a step no player card.";
 

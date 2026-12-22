@@ -1,0 +1,490 @@
+{
+  "Title": "Sundown on the Shire",
+  "Slug": "Sundown-on-the-Shire",
+  "Product": "The Shire\u0027s Reckoning",
+  "Number": 2,
+  "QuestCards": [
+    {
+      "Title": "Journey to Woodhall",
+      "Slug": "Journey-to-Woodhall-TSR",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Shire\u0027s-Reckoning/Journey-to-Woodhall-1A.png",
+        "Stats": {
+          "StageNumber": "1A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Setup: Create the Wolf deck (see rules). Each player takes control of a random Chicken objective. Set the other Chicken objectives, Packleader, Woody End, and Sunset aside, out of play. Add Morning to the staging area and choose when to leave: After Breakfast: Deal 1 damage to each hero and exhaust 1 hero each player controls. After Second Breakfast: Flip Morning to Midday. After Luncheon: Each player may trade their Chicken objective for another (either in play or set aside) and put a card in their hand into play. Flip Morning to Midday and place 1 resource token on it.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Shire\u0027s-Reckoning/Journey-to-Woodhall-1B.png",
+        "Stats": {
+          "StageNumber": "1B",
+          "QuestPoints": "15"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Each player discards cards from the encounter deck until a location is discarded and adds it to the staging area.\nIf Night is in play, or if a Chicken objective leaves play, the players lose the game.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "It is a beautiful day as you make your way to Woodhall. You aim to get there as quickly as possible, hopefully before nightfall."
+      },
+      "CardSet": "The Shire\u0027s Reckoning",
+      "EncounterInfo": {
+        "EncounterSet": "Sundown on the Shire",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Distractions",
+          "Shire\u0027s Edge",
+          "Wolves"
+        ],
+        "StageNumber": 1,
+        "StageLetter": "A"
+      },
+      "Number": 99,
+      "Quantity": 1,
+      "Artist": "Midjourney",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "Searching Woody End",
+      "Slug": "Searching-Woody-End-TSR",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Shire\u0027s-Reckoning/Searching-Woody-End-2A.png",
+        "Stats": {
+          "StageNumber": "2A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Add Woody End to the staging area. If there are 3 or more players in the game, search the encounter deck or discard pile for a copy of Watchful Wood and reveal it. If Sunset is in play, reveal 1Per Player cards from the Wolf deck.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "As you near the edge of Woody End, a few hobbits flag you down. \u201CPlease help us,\u201D they beg. \u201CSome woodcutters went missing last night, and we\u2013re forming search parties to find them. We could use all the help we can get!\u201D You glance at the sun above; you have some time to assist."
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Shire\u0027s-Reckoning/Searching-Woody-End-2B.png",
+        "Stats": {
+          "StageNumber": "2B",
+          "QuestPoints": "10"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "If a Chicken objective leaves play, the players lose the game.\nThe players cannot advance while Woody End is in play.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "You begin searching the woods for the missing hobbits. You think you may have found a trail of footprints, but there are other tracks nearby\u2026 wolf tracks."
+      },
+      "CardSet": "The Shire\u0027s Reckoning",
+      "EncounterInfo": {
+        "EncounterSet": "Sundown on the Shire",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Distractions",
+          "Shire\u0027s Edge",
+          "Wolves"
+        ],
+        "StageNumber": 2,
+        "StageLetter": "A"
+      },
+      "Number": 100,
+      "Quantity": 1,
+      "Artist": "Midjourney",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "Ambushed at the Campsite",
+      "Slug": "Ambushed-at-the-Campsite-TSR",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Shire\u0027s-Reckoning/Ambushed-at-the-Campsite-3A.png",
+        "Stats": {
+          "StageNumber": "3A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Each player reveals a card from the Wolf deck and puts it into play engaged with them. Add Packleader to the staging area.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "Deep in the heart of the woods, you meet a sad sight: the missing hobbits, laying dead in their ransacked campsite. \u201CWho could have done this horrible thing?\u201D one hero asks. As if in answer, a baleful howl pierces the quiet as many lupine shapes burst from the underbrush."
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Shire\u0027s-Reckoning/Ambushed-at-the-Campsite-3B.png",
+        "Stats": {
+          "StageNumber": "3B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Packleader is considered engaged with the first player.\nForced: When a Chicken objective leaves play, remove it from the game and raise its controller\u2013s threat by 3.\nForced: At the end of the round, if Packleader is in the victory display, the players win the game. Otherwise, advance to stage 4A.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "An enormous wolf emerges from the forest. By the way the other wolves fall into line behind it, you know this is their leader."
+      },
+      "CardSet": "The Shire\u0027s Reckoning",
+      "EncounterInfo": {
+        "EncounterSet": "Sundown on the Shire",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Distractions",
+          "Shire\u0027s Edge",
+          "Wolves"
+        ],
+        "StageNumber": 3,
+        "StageLetter": "A"
+      },
+      "Number": 101,
+      "Quantity": 1,
+      "Artist": "Midjourney",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "Flight to Woodhall",
+      "Slug": "Flight-to-Woodhall-TSR",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Shire\u0027s-Reckoning/Flight-to-Woodhall-4A.png",
+        "Stats": {
+          "StageNumber": "4A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Shuffle the encounter discard pile into the encounter deck. Reveal 1Per Player cards from the Wolf deck.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "You hear more wolves coming from the forest. \u201CThere\u2013s too many of them! We can\u2013t possibly hope to fight them off!\u201D one hero shouts. \u201CWoodhall isn\u2013t far from here. We must flee!\u201D"
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Shire\u0027s-Reckoning/Flight-to-Woodhall-4B.png",
+        "Stats": {
+          "StageNumber": "4B",
+          "QuestPoints": "X"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "X is 15Per Player. When you would reveal a card from the encounter deck, reveal a card from the Wolf deck instead.\nForced: When a Chicken objective leaves play, remove it from the game.\nWhen this stage is defeated, the players win the game.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "CardSet": "The Shire\u0027s Reckoning",
+      "EncounterInfo": {
+        "EncounterSet": "Sundown on the Shire",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Distractions",
+          "Shire\u0027s Edge",
+          "Wolves"
+        ],
+        "StageNumber": 4,
+        "StageLetter": "A"
+      },
+      "Number": 102,
+      "Quantity": 1,
+      "Artist": "Midjourney",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    }
+  ],
+  "ScenarioCards": [
+    {
+      "EncounterSet": "Distractions",
+      "Title": "Perfect Smoke Spot",
+      "Slug": "Perfect-Smoke-Spot-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Distractions",
+      "Title": "Sleepy Hillside",
+      "Slug": "Sleepy-Hillside-TSR",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Distractions",
+      "Title": "Tookland Tavern",
+      "Slug": "Tookland-Tavern-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Distractions",
+      "Title": "We\u0027ve Got Time!",
+      "Slug": "We\u0027ve-Got-Time-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Shire\u0027s Edge",
+      "Title": "Brandy-stream",
+      "Slug": "Brandy-stream-TSR",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Shire\u0027s Edge",
+      "Title": "Buckland Homestead",
+      "Slug": "Buckland-Homestead-TSR",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Shire\u0027s Edge",
+      "Title": "Watchful Wood",
+      "Slug": "Watchful-Wood-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Sundown on the Shire",
+      "Title": "\u0027Short\u0027 Conversation",
+      "Slug": "\u0027Short\u0027-Conversation-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Sundown on the Shire",
+      "Title": "Biddy",
+      "Slug": "Biddy-TSR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Sundown on the Shire",
+      "Title": "Bloodfeather",
+      "Slug": "Bloodfeather-TSR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Sundown on the Shire",
+      "Title": "Duchess",
+      "Slug": "Duchess-TSR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Sundown on the Shire",
+      "Title": "Edith",
+      "Slug": "Edith-TSR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Sundown on the Shire",
+      "Title": "Fowl Attention",
+      "Slug": "Fowl-Attention-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Sundown on the Shire",
+      "Title": "Hungry Wolf",
+      "Slug": "Hungry-Wolf-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Sundown on the Shire",
+      "Title": "It Ate What?",
+      "Slug": "It-Ate-What-TSR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Sundown on the Shire",
+      "Title": "Mertle",
+      "Slug": "Mertle-TSR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Sundown on the Shire",
+      "Title": "Midday",
+      "Slug": "Midday-TSR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Sundown on the Shire",
+      "Title": "Morning",
+      "Slug": "Morning-TSR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Sundown on the Shire",
+      "Title": "Night",
+      "Slug": "Night-TSR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Sundown on the Shire",
+      "Title": "Packleader",
+      "Slug": "Packleader-TSR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Sundown on the Shire",
+      "Title": "Peck and Scratch",
+      "Slug": "Peck-and-Scratch-TSR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Sundown on the Shire",
+      "Title": "Pig",
+      "Slug": "Pig-TSR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Sundown on the Shire",
+      "Title": "Sly Fox",
+      "Slug": "Sly-Fox-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Sundown on the Shire",
+      "Title": "Sundown on the Shire (Treachery)",
+      "Slug": "Sundown-on-the-Shire-Treachery-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Sundown on the Shire",
+      "Title": "Sunset",
+      "Slug": "Sunset-TSR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Sundown on the Shire",
+      "Title": "Woody End",
+      "Slug": "Woody-End-TSR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Wolves",
+      "Title": "Great Wolf",
+      "Slug": "Great-Wolf-TSR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Wolves",
+      "Title": "Hunter Wolf",
+      "Slug": "Hunter-Wolf-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Wolves",
+      "Title": "Pack Defender",
+      "Slug": "Pack-Defender-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Wolves",
+      "Title": "Savage Pup",
+      "Slug": "Savage-Pup-TSR",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Wolves",
+      "Title": "Scout Wolf",
+      "Slug": "Scout-Wolf-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    }
+  ]
+}

@@ -1,0 +1,3462 @@
+{
+  "campaign": "fell-summer",
+  "conventions": [
+    "One entry per code and side. Side A is the front, side B the back of a double-sided card; a shadow effect is a line of side A.",
+    "lines are the ability text of the text box in print order, one ability per line: no title, traits, stats, flavor text, or Victory line. Keyword lines (Surge., Hide 2.) stay.",
+    "Icons are written as the words Hall of Beorn uses (Willpower, Attack, Defense, Threat, Lore, Fellowship). Apostrophes are straight.",
+    "A printed typo is written corrected in lines, and the printed wording is kept under misprints.",
+    "inert lists line numbers that need no effect record, with the reason. A line that is only keywords the engine reads is owned by the keyword."
+  ],
+  "entries": [
+    {
+      "code": "307028",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1S_6cp-4lewgDvz3Ne5gMFtAivX-OlZDl&export=download&confirm=t",
+        "sha256": "7039b2621750fbe2a12865185632aee8d8a86cc06ed13de2231d144ee08dfc1e"
+      },
+      "lines": [
+        "Sleepy Hillside gets +2 quest points for each resource token on it.",
+        "Response: After Sleepy Hillside becomes the active location, each player may choose to place 1 resource token on it to heal 1 damage from each hero they control.",
+        "Shadow: Exhaust a character you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307029",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1SZxQSb2tYN4M9aYDQNGqWQ0NG1zAWu5f&export=download&confirm=t",
+        "sha256": "6ca8b3ce545431dc6f35f6a59fedfaca00cd9d0bd2e55bc8f0d1d7a9bc0ca7c1"
+      },
+      "lines": [
+        "Tookland Tavern gets +2 quest points for each resource token on it.",
+        "Response: After Tookland Tavern becomes the active location, each player may choose to place 1 resource token on it to ready 1 character they control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307030",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1SZ0flWHMrGwFi1s8VRX4xQcosa0OWPeu&export=download&confirm=t",
+        "sha256": "adc1ac4835f52cf549fccd15dc786d19c87de9e5651ebab58ae9286becd49ac6"
+      },
+      "lines": [
+        "Perfect Smoke Spot gets +2 quest points for each resource token on it.",
+        "Response: After Perfect Smoke Spot becomes the active location, each player may choose to place 1 resource token on it to reduce their threat by 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307031",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1SViUsa9BGdnFV1fHLLSZhaJKpOD-v6rC&export=download&confirm=t",
+        "sha256": "82c292dec520d03cf7f5bfc0c5e0e8d845d0ffd7f39320972734e76ee3084b72"
+      },
+      "lines": [
+        "When Revealed: Place 1 resource token on each Distracting location in play. Place 1 additional resource token on each Distracting location that is active. If no resource tokens were placed this way, We've Got Time! gains surge.",
+        "Shadow: Either place 2 resource tokens on a Distracting location, or attacking enemy gets +2 Attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null,
+      "notes": "Picture has a comma after 'location' in the shadow effect; source text has none."
+    },
+    {
+      "code": "307044",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1SmpSuUzEbXaS3OrzvYvkATIjPNw71T-N&export=download&confirm=t",
+        "sha256": "0839209a942383cabadf91727bf6a442fe7586a02ca9c3239f211ce38507c450"
+      },
+      "lines": [
+        "X is the Threat of the active location. If there is no active location, X is 1.",
+        "Shadow: Raise your threat by 2 (by 4 instead if there is no active location)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307045",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1SeNrnKLG8wKqUCKdle85ORA4EUWDHYc6&export=download&confirm=t",
+        "sha256": "afcfff9830ed143c9b4e3b08a991db144ccccc163950f8ae31e0b87e75264c7f"
+      },
+      "lines": [
+        "Archery X. X is the Threat of the active location. If there is no active location, X is 1.",
+        "Shadow: Attacking enemy gets +1 Attack (+2 Attack instead if there is no active location)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307046",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1SaEfO1GjdrROFtAZHEl-h7RtxXBgLh1U&export=download&confirm=t",
+        "sha256": "4007f6b0083417ed0fe7eebbcd15965d6356c6fe45501b30b1c17b2d94093e54"
+      },
+      "lines": [
+        "Girded Gangster gets +X Attack. X is the Threat of the active location. If there is no active location, X is 1."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307047",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Tb6_u7ULeoLbKRFibDwV1jvfGWUDeQ_z&export=download&confirm=t",
+        "sha256": "c998d5b77495559b16febee811bca83f7092d58e72b5fc6bb7a7fcd7326b56cb"
+      },
+      "lines": [
+        "Burly Bouncer gets +X Defense. X is the Threat of the active location. If there is no active location, X is 1.",
+        "When Revealed: Discard cards from the encounter deck until a location is discarded. Attach it to Burly Bouncer as a facedown guarded attachment. When Burly Bouncer leaves play, reveal the facedown location."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307048",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1TZWQKR1NollI5Ybih_2eNSHs0A1d8aE4&export=download&confirm=t",
+        "sha256": "9af484a5d62a8a4316ba07d95d71ab1967c49344cf54311fe02d49dbf7876038"
+      },
+      "lines": [
+        "Each location gets +1 Threat (+2 Threat instead if it is active).",
+        "When Revealed: If there are fewer than 1 Per Player locations in the staging area, discard cards from the encounter deck until a location is discarded. Reveal that location."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307049",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1TYiMCcc5xPcpHvBNeHMNgh8-Vkhw9lIS&export=download&confirm=t",
+        "sha256": "4742871f38a45fcf95163bb8f558729defbc7361fc437a87ad294b812faae8aa"
+      },
+      "lines": [
+        "Immune to player card effects. Cannot leave play.",
+        "Hungry enemies have 0 engagement cost."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307050",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1TXj1kEqKa_U21Mf6xxxeIP8yjlVuZtr3&export=download&confirm=t",
+        "sha256": "b0b25a5026708ec03fbb4cf34417ad0d555cb9e7fd4a5e857e61c67cf118ebf5"
+      },
+      "lines": [
+        "The East Road gets +1 Threat for each other copy of The East Road in play.",
+        "Travel: Each Hungry enemy engaged with the first player makes an immediate attack.",
+        "Shadow: If the attacking enemy has the Hungry trait, it makes an additional attack against you. Otherwise, it gets +2 Attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307051",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1TTQQZVqUrT3wdIP5ZlYDkTbRFl7rYIuB&export=download&confirm=t",
+        "sha256": "4dca54d4556660f084240075dbea663cf4076e4536f37485887900ed81df93d6"
+      },
+      "lines": [
+        "Indestructible. Immune to player card effects.",
+        "Forced: When Westfarthing Rascals would deal damage to a character you control, discard 1 resource token from your Food objective instead."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307052",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1TPa1cDYqBlDmuaWzOiHIxM-rDX4jug5C&export=download&confirm=t",
+        "sha256": "e91d17bbda6f753753cb53d397605ad2a921f608fdbd6edee0861e3bd8eaa778"
+      },
+      "lines": [
+        "Forced: After a resource token is discarded from Mince Pies, exhaust a character you control.",
+        "After the last resource token is discarded from Mince Pies, its controller is eliminated from the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307053",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1TMFG4RjSLtGr1WewlvYBoCyF6mTrL_eh&export=download&confirm=t",
+        "sha256": "c30ff55002b4a5b4ea270dc14406b4be3abc6e1978be75f8ccb19b5762562be6"
+      },
+      "lines": [
+        "Forced: After a resource token is discarded from Berry Pies, discard a random card from your hand.",
+        "After the last resource token is discarded from Berry Pies, its controller is eliminated from the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307054",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1TLpD5oEbHGbb93sm_DpNbREoQZNvJbBr&export=download&confirm=t",
+        "sha256": "8bdd7a60c55b0d18d7457fa6c5e833fa5b11749a1d331f5b16634390cce62b4d"
+      },
+      "lines": [
+        "Forced: After a resource token is discarded from Pork Pies, distribute 2 damage among characters you control.",
+        "After the last resource token is discarded from Pork Pies, its controller is eliminated from the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307055",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1TGvqaxgxj8ekURz1lrtXlw76bVnhdFx1&export=download&confirm=t",
+        "sha256": "4f2c15084aa97b4aea04c78ca3baadb7791e3e9d50601d1040b0ba1f9984175d"
+      },
+      "lines": [
+        "Forced: After a resource token is discarded from Cottage Pies, raise your threat by 3.",
+        "After the last resource token is discarded from Cottage Pies, its controller is eliminated from the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307056",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1TGEJ42ELuBwewi2H2vmXf8_bEgetzwdL&export=download&confirm=t",
+        "sha256": "95379df4dcff787644f9fe632849576291556357e1fcd12bfc3c4c85e4f498f5"
+      },
+      "lines": [
+        "Forced: After a resource token is discarded from Mutton Pies, remove the top 8 cards of your deck from the game.",
+        "After the last resource token is discarded from Mutton Pies, its controller is eliminated from the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307057",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1UTw6fmHGi1TF4jpZYFnG4-m-DxEEJ96A&export=download&confirm=t",
+        "sha256": "955e506bd5c7ac47e27cfc5022ac8a2335dd83259e5491438c2241557718f0e8"
+      },
+      "lines": [
+        "Characters attacking Tattling Took use Willpower instead of Attack.",
+        "Forced: After you optionally engage Tattling Took, raise your threat by the number of resource tokens on your Food objective.",
+        "Shadow: Either discard 1 resource token from your Food objective, or raise your threat by 5."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null,
+      "notes": "Picture has a comma before 'or' in the shadow effect; source text has none."
+    },
+    {
+      "code": "307058",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1USi7SKlfNZQWorMsL9mEl4ujy00TgbiQ&export=download&confirm=t",
+        "sha256": "ae3917bdd4ae345c8675ac44e84ff756a138b494bd71e797ba91e7d2e9eff7f1"
+      },
+      "lines": [
+        "Characters attacking Bywater Burglar use Defense instead of Attack.",
+        "Forced: At the end of the combat phase, discard 1 resource token from the engaged player's Food objective.",
+        "Shadow: Either discard 1 resource token from your Food objective, or discard an attachment you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null,
+      "notes": "Picture has a comma before 'or' in the shadow effect; source text has none."
+    },
+    {
+      "code": "307059",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1URNe-hJL-Xvk7lv1pfT57V88iHaTnQEX&export=download&confirm=t",
+        "sha256": "c7f94dd0b37490d62e7fa3043f40e4d2dea1416c116359388d5ae4485d39b1ee"
+      },
+      "lines": [
+        "Characters attacking Hankering Hobbit use printed hit points instead of Attack.",
+        "When Revealed: Hankering Hobbit makes an immediate attack against the first player. If this attack deals damage, remove 1 resource token from that player's Food objective and discard Hankering Hobbit."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307060",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1UHi2V2gn-6Hq7z9z26NZrOYP30eQW3Z8&export=download&confirm=t",
+        "sha256": "8222992946ae960fd509a794ca465c833f69ac0aeed9d216beeeacd294004242"
+      },
+      "lines": [
+        "Surge.",
+        "Forced: After Waymeet Market leaves play as an explored location, any two players may exchange Food objectives with each other. If there is only one player, they may exchange their Food objective with a random set-aside Food objective (moving all tokens)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307061",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1U98m1WBEuGbxNL0gfikVkhKtaz9jfsDe&export=download&confirm=t",
+        "sha256": "a2475dca44fb07576d032a5e3bc7546cfc37d4ac0adda5b678c5dd09fd1c6100"
+      },
+      "lines": [
+        "While attached to a hero, counts as a Title and Condition attachment with the text: \"Attached hero cannot have restricted attachments. Forced: When a resource token would be discarded from your Food objective, deal 1 damage to attached hero instead and discard Protector of the Pies.\"",
+        "When Revealed: Attach to the hero with the most restricted attachments."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307062",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1TzIYBUjMVIm21SvJd9PLZRE4nM9IhuGk&export=download&confirm=t",
+        "sha256": "df3cf454a05e12ccafa71914d2bc12d1dd53d93321af56e3a7aa026b5562adff"
+      },
+      "lines": [
+        "When Revealed: Each player must discard 1 resource token from a hero or Food objective they control. Ignore all Travel effects on Road locations this round.",
+        "Shadow: Either discard 1 token from your Food objective or exhaust a character you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307097",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1WOEloc-Lz1lN-viBkyoiwnZiVjXrIs42&export=download&confirm=t",
+        "sha256": "5b6afbe1808f0fac8ad77d2a6a5e55fa32989b43bed0e3f297fa9dd145ef8c3f"
+      },
+      "lines": [
+        "Setup: Set The Party Tree aside, out of play. Add 1 copy of The East Road to the staging area (2 instead if there are 3 or more players). Each player searches the encounter deck for a copy of Westfarthing Rascals and engages it. Each player randomly selects a Food objective and puts it into play under their control with 5 resource tokens on it. Set any remaining Food objectives aside, out of play. Shuffle the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307097",
+      "side": "B",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1WNvI-Q9olADthjSskS3FZJ5uc-lwf1ou&export=download&confirm=t",
+        "sha256": "7a35992044e6e7409dc87bad11ace85ba9d8a2a83d388cf20181ef111efa8e5b"
+      },
+      "lines": [
+        "Time 5.",
+        "Forced: After questing successfully, reveal an encounter card.",
+        "Forced: After questing unsuccessfully, remove 1 resource token from each Food objective and discard 1 encounter card from the staging area.",
+        "At the beginning of the round, if there are no time tokens here, advance to the next stage."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307098",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1WL2RyDXwbJ8aJVSUPOu4J23v70TuD4_U&export=download&confirm=t",
+        "sha256": "0aa21172f73f2da380d4ec76cd2b38ceb444ec364a3841163686066f9268e9a0"
+      },
+      "lines": [
+        "When Revealed: Shuffle the encounter discard pile into the encounter deck. Continue resolving: \"Forced: The player with the fewest resources on their Food objective places 1 resource token on their Food objective and reveals an encounter card\" until all players have 5 resource tokens on their Food objective."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307098",
+      "side": "B",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1WI7bJYMvjabkxC0iBu47DFRqgIGW8O6D&export=download&confirm=t",
+        "sha256": "ce979229a7b42fbe4b897be554a72405b82bbda28ef4eb7e4fb59b2028edb07f"
+      },
+      "lines": [
+        "When Revealed: Make The Party Tree the active location (return any other active locations to the staging area).",
+        "If any player discards any number of resource tokens from their Food objective, the players lose the game. At the end of the round, the players win the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307032",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1SP5EhVkXHGmlcRFE1G4xPHd9uWUouxab&export=download&confirm=t",
+        "sha256": "fcf0de517c27bc4af0d04241fa2020f24da74e4f88a12f151896646a94c5ab6d"
+      },
+      "lines": [
+        "Forced: After Brandy-stream is explored, add it to the first player's play area facedown. The next time an enemy attacks that player, deal this card to that enemy as an additional shadow card.",
+        "Shadow: After this attack, heal 1 damage from the defending character."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307033",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1SLCZW1LQCzbHCRfRyLA9PqcFaa0n3dZ8&export=download&confirm=t",
+        "sha256": "58207ad9440f00f691944533266c159bb3e0e9dbf385d84ec6b7609f6d3d796c"
+      },
+      "lines": [
+        "Forced: After Buckland Homestead is explored, add it to the first player's play area facedown. The next time an enemy attacks that player, deal this card to that enemy as an additional shadow card.",
+        "Shadow: Attacking enemy gets +1 Attack for each shadow card dealt to it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307034",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1SKyYHJ04WzY4ki5LaApeypvIj4EPGG7K&export=download&confirm=t",
+        "sha256": "c8c02b4ddf69e7670a6a3e8563bf094cbd4dfd01302b48c0d5122d1294e67627"
+      },
+      "lines": [
+        "Forced: After Watchful Wood is explored, add it to the first player's play area facedown. The next time an enemy attacks that player, deal this card to that enemy as an additional shadow card.",
+        "Shadow: Raise your threat by 1 for each shadow card dealt to the attacking enemy."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307035",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1SKZjeWZEMKrlfiRmSEDBYuSLUXkZmrtF&export=download&confirm=t",
+        "sha256": "7abdce6e7ffbf6245252aca0d5ef79437ce345c00a389911a0361aff9b6e79dc"
+      },
+      "lines": [
+        "Forced: After Savage Pup attacks, if there is a shadow card dealt to it with no shadow effect, Savage Pup makes an additional attack. (Limit once per round.)"
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307036",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1SJj3EcolRstnNUs6-y7Ladb5zz_p3JVz&export=download&confirm=t",
+        "sha256": "27e64caf0d3a724ea9b50863f9119edc7e023bd1179e109694001242c0f603a2"
+      },
+      "lines": [
+        "Forced: After Scout Wolf attacks, if there is a shadow card dealt to it with the location card type, reveal that location. (Limit once per round.)"
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307037",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1TDdnRE-tIZb08X2jD4ZUq1ZhWBRaCkRW&export=download&confirm=t",
+        "sha256": "97aa43a876b56070e2a14c8f3744cb141cad927145d47947bd9b390cd7a3ea5d"
+      },
+      "lines": [
+        "Forced: After Hunter Wolf attacks, if there is a shadow card dealt to it with the enemy card type, reveal that enemy. (Limit once per round.)"
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307038",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1T7nIBvsenk3hAABNRj-6w4mxkr5AXd0U&export=download&confirm=t",
+        "sha256": "de48504be564f3663352927a416203069a1a135ae56094d3418bb8fa4f952f1f"
+      },
+      "lines": [
+        "Damage dealt to Wolf enemies must be placed on a copy of Pack Defender first.",
+        "Shadow: If attacking enemy has the Wolf trait, it cannot take damage until the end of the round."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307039",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1T7LNuiQDKbVR0K999lmdF8wXRH9i7pGz&export=download&confirm=t",
+        "sha256": "e9981b2a54f32b599cbdfe41d3a3fc47515726c789544ceb45af747894940f41"
+      },
+      "lines": [
+        "Forced: After Great Wolf attacks, if there is a shadow card dealt to it with the treachery card type, reveal that treachery. (Limit once per round.)"
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307063",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1TmVCb8ZGho1buGOun52acRWNKcd6cAKC&export=download&confirm=t",
+        "sha256": "c7cbbdb6c069caca132456cede3b4992e324654662b53b324bdf250134ccd8c5"
+      },
+      "lines": [
+        "Immune to player card effects. Cannot leave the staging area (except by being destroyed).",
+        "Other Wolf enemies get +1 Threat, +1 Attack and +1 Defense.",
+        "Forced: At the end of the quest phase, if less than 5 Per Player progress was placed on the main quest this phase, Packleader makes an immediate attack against each player in turn order."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307064",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Tm7Zox8X3bLy5azH_T5TUXNRdZitJjdf&export=download&confirm=t",
+        "sha256": "a0f501d4d607d5af29e7b8852495f87311de96f00529e0fa0fd38bae22991a4d"
+      },
+      "lines": [
+        "Travel: Each player not engaged with a Wolf enemy must reveal the top card of the Wolf deck and engage it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307065",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1TiSNuHvmTJ6lIhfaQgWQW6simOA6QiiS&export=download&confirm=t",
+        "sha256": "b47f98d8333c62c7996332e02d1a9a500c110e245fd0eb6b772cbbd787f45c0e"
+      },
+      "lines": [
+        "Locations in the staging area get –1 Threat.",
+        "Forced: At the end of the round, trigger all Fowl effects. Flip this card over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307065",
+      "side": "B",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Td1odILLDWohv53_rRwxVbpKaYpGd2Zb&export=download&confirm=t",
+        "sha256": "9b25e3eb6e852c25f329162032ec4ddd5fa094d015c4f3480b4722a73b103532"
+      },
+      "lines": [
+        "Forced: At the end of the round, trigger all Fowl effects. Place 1 resource token on Midday. Then, if there are 3 resource tokens on Midday, remove it from the game and add Sunset to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307066",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Ul_GNyHO4ulCxv1eLlLevQgTvewsaliy&export=download&confirm=t",
+        "sha256": "9d71f6251499dd3e43dda596da65f832e5fe0e3bd2dbdc68cee6359d916682f6"
+      },
+      "lines": [
+        "Forced: At the end of the round, trigger all Fowl effects. Each player either raises their threat by 3, or reveals a card from the Wolf deck and engages it. Place 1 resource token on Sunset. Then, if there are 3 resource tokens on Sunset, remove them and flip this card over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null,
+      "notes": "Picture has a comma after 'by 3'; the source text does not."
+    },
+    {
+      "code": "307066",
+      "side": "B",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1UjXu7cVu67wodPZh72-3S3wb3kyivQiY&export=download&confirm=t",
+        "sha256": "ebeee7f7f091a1eab5afe6f00cd53427c3dd3c537f7230f2449515d93dfe8675"
+      },
+      "lines": [
+        "Forced: At the end of the round, trigger all Fowl effects. Each player must: 1. Raise their threat by 2. 2. For each Wolf enemy engaged with that player, deal 2 damage to a character they control. 3. Reveal a card from the Wolf deck and engage it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307067",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Ui0TPI4Z4p1nl1L2E9mNe5kh_H4CmO2m&export=download&confirm=t",
+        "sha256": "47067502c907322eeb5ccfa39a0781ad104c5170523472a6f469182553b00927"
+      },
+      "lines": [
+        "Cannot have player card attachments.",
+        "Fowl: If the active location has the Distracting trait, place 1 resource token on it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307068",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Ug4oOwJ3DVBQtiTI5MOvGATMlQ3XfgYV&export=download&confirm=t",
+        "sha256": "442739f05b03db13f7fe4e254cc019c511de6aabdd462e65d92ae9ecb72901f7"
+      },
+      "lines": [
+        "Cannot have player card attachments.",
+        "Fowl: Discard the top card of the Wolf deck. If it is a Savage Pup, put it into play engaged with you."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307069",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1UeMA1_BzenZIb-sPfsK5voAOInOajaFP&export=download&confirm=t",
+        "sha256": "bf133c588fea403df5a550723a2be14cf0bffe60dded8f8c9538b25ca6217b0f"
+      },
+      "lines": [
+        "Cannot have player card attachments.",
+        "Fowl: Deal 1 damage to a character you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307070",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1UceAUBd9stMMrF56pjqg8iz9Pevl6Keu&export=download&confirm=t",
+        "sha256": "877d14e47c8dcabe8133f64aca530eba928b52578d99944e901b2d41e1589aef"
+      },
+      "lines": [
+        "Cannot have player card attachments.",
+        "Fowl: If Morning or Midday is in play, reduce your threat by 1. If Sunset is in play, reduce your threat by 1 and exhaust another character you control. If Night is in play, exhaust another character you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307071",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1UafRzJ2SdmZ2y9794pWogWRB2wc6kapg&export=download&confirm=t",
+        "sha256": "3f06db07a193631d16715f62df5187d3cfebc3f94540dd5a11735c7cf27f74df"
+      },
+      "lines": [
+        "When Duchess enters play, attach her to a hero you control. Restricted. Damage that would be dealt to Duchess is dealt to the attached hero instead.",
+        "Fowl: Name a card type and discard the top card of your deck. If it has the named type, add 1 resource to the attached hero's resource pool."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307072",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1U_pDH5iT6F92tPorYdd3ztG6fNfO8ntp&export=download&confirm=t",
+        "sha256": "421dd859e898f15b4bedda91978099f93f015c73a544f7d8c3525d456e2e6229"
+      },
+      "lines": [
+        "Cannot be optionally engaged. While Bloodfeather is in the staging area, he is considered to be engaged with each player.",
+        "Only Chicken characters can be declared as defenders against Bloodfeather."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307073",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1UVqgCq0jwPbDBTYFnT6meP1TJk6Xqaql&export=download&confirm=t",
+        "sha256": "b79f06d3fc025d6af04ad1c876563a3a7c5c9b29aa513b1cdfeb12e4fb103bdf"
+      },
+      "lines": [
+        "Damage dealt by Hungry Wolf must be placed on a Chicken objective you control, if able."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307074",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1UV7GENPXBl9WpE6H7PXX6duFOeAUbYR6&export=download&confirm=t",
+        "sha256": "cd97ab0d8500ca0601c318addc33ea1f5b152c9995b76e0cdf02e27b9e79a45f"
+      },
+      "lines": [
+        "When Revealed: If Morning, Midday or Sunset is in play, trigger the Forced effect on the Time objective as if it were the end of the round. If Night is in play, 'Short' Conversation gains surge and is added to the victory display."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307075",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1VZ1VglPoh82pxED6D9Sg2vwO-O4AQz4w&export=download&confirm=t",
+        "sha256": "6a9123ca699bb2dda90abee370dd292a6385ecc82eca1ef2a6f150b7655904b1"
+      },
+      "lines": [
+        "When Revealed: Reveal a card from the Wolf deck. Until the end of the phase, when you would reveal a card from the encounter deck, reveal a card from the Wolf deck instead. If Sunset or Night is in play, Sundown on the Shire gains surge."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307076",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1VXEL_qv1bGp1rLGlJVx9SNpp6c2l6dvH&export=download&confirm=t",
+        "sha256": "62c6cdb30dd8198ef8b122f1834422c6ba26398403f3e4305bd930d3e9d2ec74"
+      },
+      "lines": [
+        "When Revealed: Each player must choose: discard either the highest printed cost attachment you control or any 2 attachments you control.",
+        "Shadow: Discard an attachment from the defending character. If Night is in play, or if this attack is undefended, discard the attachment you control with the highest printed cost instead."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null,
+      "notes": "Picture: 'choose: discard either the highest'; source: 'choose: either discard the highest'."
+    },
+    {
+      "code": "307077",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1VXELP2hGpvUPeKCMsBwJzq8wIt0LUJP8&export=download&confirm=t",
+        "sha256": "13c3c2fe8e9d86e3111fab08deed197dc18638c2ce8f02082ebfb1a11adcb3c8"
+      },
+      "lines": [
+        "When Revealed: The first player either exhausts a character they control, or deals 1 damage to a Chicken objective they control. If Sunset or Night is in play, do both and discard Sly Fox.",
+        "Shadow: If Sunset or Night is in play, deal 1 damage to a Chicken objective controlled by a player."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307078",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1VVya4-q4Z-fv1eeJ0qF8Q3z0EEGZWXwr&export=download&confirm=t",
+        "sha256": "e269df16825fdd26905316f6f43f2078eb5aa36b9a0de82ec64b0aecd82c7b71"
+      },
+      "lines": [
+        "When Revealed: Each player deals 2 damage to a character they control (3 damage instead if Sunset or Night is in play).",
+        "Shadow: Deal damage to attacking enemy equal to your Chicken objective's Attack, if able."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307079",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1VTz1Fj4JE65WXpZOwMGDNBTeVlMfs2g5&export=download&confirm=t",
+        "sha256": "42d3f8e6738e1e69423514ff121a230ca3e891735919fe291153377fadeb714e"
+      },
+      "lines": [
+        "When Revealed: Choose a Wolf enemy engaged with a player and return it to the staging area. It makes an immediate attack against the first player and gets +2 Attack for this attack. If no attack was made this way, reveal the top card of the Wolf deck.",
+        "Shadow: Attacking enemy gets +1 Attack (+2 Attack instead if Sunset or Night is in play)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307099",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XNk3x5L8Tf92yngYqQmV0_t6lhi75kJa&export=download&confirm=t",
+        "sha256": "2b3b2bb50f0493de6c4112b785fbfe2b86fcdcd3e2fa9266f92013e18bfb64ae"
+      },
+      "lines": [
+        "Setup: Create the Wolf deck (see rules). Each player takes control of a random Chicken objective. Set the other Chicken objectives, Packleader, Woody End, and Sunset aside, out of play. Add Morning to the staging area and choose when to leave: After Breakfast: Deal 1 damage to each hero and exhaust 1 hero each player controls. After Second Breakfast: Flip Morning to Midday. After Luncheon: Each player may trade their Chicken objective for another (either in play or set aside) and put a card in their hand into play. Flip Morning to Midday and place 1 resource token on it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307099",
+      "side": "B",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XN1V8dSV7jS3wbllUgJ0NO8AbhRDTMhh&export=download&confirm=t",
+        "sha256": "e9d1c6a06697be11bff7c8485a3dc8f0da6d7da8053269e451bb5f9c922289bb"
+      },
+      "lines": [
+        "When Revealed: Each player discards cards from the encounter deck until a location is discarded and adds it to the staging area.",
+        "If Night is in play, or if a Chicken objective leaves play, the players lose the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307100",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XHfjNQhOCwxNFfrUBLDxZWIkicV9WhQ-&export=download&confirm=t",
+        "sha256": "b3823450648f62202639b619f0e71d518955b8b2324161b7c1d1b64d3c612de5"
+      },
+      "lines": [
+        "When Revealed: Add Woody End to the staging area. If there are 3 or more players in the game, search the encounter deck and discard pile for a copy of Watchful Wood and reveal it. If Sunset is in play, reveal 1 Per Player cards from the Wolf deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307100",
+      "side": "B",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XFufzdAqf0ha_8ievw14aiY-mYtEZrRf&export=download&confirm=t",
+        "sha256": "7c65208f9ce6f3266e7035a6142a44d24f00c54c5d81b309650df35c2b5e7e93"
+      },
+      "lines": [
+        "If a Chicken objective leaves play, the players lose the game.",
+        "The players cannot advance while Woody End is in play."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307101",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XA9nUCj16UcLyPNZXfwh9iV_p77RhBr7&export=download&confirm=t",
+        "sha256": "a39d1aba5ebedc527d1357809f26a73f8aa6078a3984b7fe441b5c87a0de430c"
+      },
+      "lines": [
+        "When Revealed: If it is the quest phase, end the phase. Each player reveals a card from the Wolf deck and puts it into play engaged with them. Add Packleader to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307101",
+      "side": "B",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1X5KqKbMPKPD73IBYFWhjUWu4xPKN5Yw5&export=download&confirm=t",
+        "sha256": "6d7599969b184cefdd4b584e42cecb7c83715e41e258d56858c3bf36a8cf284b"
+      },
+      "lines": [
+        "Packleader is considered to be engaged with the first player.",
+        "Forced: When a Chicken objective leaves play, remove it from the game and raise its controller's threat by 3.",
+        "Forced: At the end of the round, if Packleader is in the victory display, the players win the game. Otherwise, advance to stage 4A."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null,
+      "notes": "Picture: 'Packleader is considered to be engaged with the first player'; source: 'Packleader is considered engaged with the first player'."
+    },
+    {
+      "code": "307102",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1X15rTc39zdVNAhcZ2T4xKLQ0kIMJx_a2&export=download&confirm=t",
+        "sha256": "a9758f098c63e4cc70cd2fa42c4cd0601a7eb205b1e78bbc31b8027e62e2f34d"
+      },
+      "lines": [
+        "When Revealed: Shuffle the encounter discard pile into the encounter deck. Reveal 1 Per Player cards from the Wolf deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307102",
+      "side": "B",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1WvPQf0AepRLQqKZ8TBa0EHo_uMVbK6pX&export=download&confirm=t",
+        "sha256": "fa91668e84206cb1e52845b1bda1a6c63b9d9fb40def03eeeb73dd0aff57221a"
+      },
+      "lines": [
+        "X is 15 Per Player. When you would reveal a card from the encounter deck, reveal a card from the Wolf deck instead.",
+        "Forced: When a Chicken objective leaves play, remove it from the game.",
+        "When this stage is defeated, the players win the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307024",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1RgNuxOIdXECY1qKQbleBJx77NW4rX7FV&export=download&confirm=t",
+        "sha256": "c04652c5fd2f3e0bacc80181e3290f81d220bfeaaf57ec366f44f415333de577"
+      },
+      "lines": [
+        "When Revealed: Each player raises their threat by X, where X is 6 minus the tens digit of their threat.",
+        "Shadow: Raise your threat by 1. Then, if your threat is less than 40, raise your threat by 1."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307025",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1RgIoP5hapeDb5DKroGMpq8asF_y9CFes&export=download&confirm=t",
+        "sha256": "0f959cc223bb009c42a965063abc5be3b7a72984dfb43bcdf24e67373c1cd996"
+      },
+      "lines": [
+        "When Revealed: Each player deals X damage among characters they control, where X is the tens digit of their threat.",
+        "Shadow: Deal X damage among characters you control, where X is the number of enemies engaged with you."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307026",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1RfEhO-5r13zqNmOrEjkZm1t5-5MggNfs&export=download&confirm=t",
+        "sha256": "184fa6504a5bf758be32fbda7593a92e41b386dbc981e50342b31ff0bf719ab7"
+      },
+      "lines": [
+        "When Revealed: The first player must choose cards they control with a combined printed cost of at least X, where X is the tens digit of their threat. Discard those cards."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307027",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1SaB82h_MU-79zQb3yGrNO1O8e8ASNhsr&export=download&confirm=t",
+        "sha256": "3503cb4360d751953b5c30bf646810686872db2058a19c4c5700eae6a3372534"
+      },
+      "lines": [
+        "Surge.",
+        "Forced: At the end of the round, raise each player's threat by 1 and place 1 progress here. If this quest is defeated this way, raise each player's threat by 3 and place this quest in the discard pile."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307080",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1VFQ0vou1oAwA9WjYISqja5PhpLEww_gu&export=download&confirm=t",
+        "sha256": "82fa890930701b14175cb76ba0c0e13a0816f7a8defbf5e3a92eab53aa3b2206"
+      },
+      "lines": [
+        "Immune to player card effects. X is 20 Per Player.",
+        "Grey Lady Poplar gains the ability text of each Forest card attached to her."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307081",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1VD-RDMDsob_AdmDZaX80HI7SNH48tpKb&export=download&confirm=t",
+        "sha256": "222b8b1b82c3366d8ffd4a2602df3b206a217316cebef4cc99a121bd4f80cbd7"
+      },
+      "lines": [
+        "Each location card (in and out of play) also has the enemy card type, with an engagement cost of 50, Attack equal to its Threat, and 0 Defense. Any damage dealt to locations is instead placed as progress.",
+        "Forced: After an active location is explored, if there are 1 Per Player or fewer locations in the staging area, discard cards from the encounter deck until a location is discarded and add it to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307082",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1V6n28FT8xnLH8zzaekfEmcOn--Uc0n1X&export=download&confirm=t",
+        "sha256": "57a48ff1de2c40c9180ac186b1a777299a1aa24ebde9886e9d0b12332dc314ad"
+      },
+      "lines": [
+        "Surge.",
+        "The first player gains control of Farmer Maggot.",
+        "Action: Exhaust Farmer Maggot to choose a character you control and heal 1 damage from it. If that character has the Creature trait, ready it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307083",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1UyDtLU1iJu2GcwOHt1vmxV7JosJUTARC&export=download&confirm=t",
+        "sha256": "e7a76868cdb920936ea778856cc3571a5a7bb663c19b8dd21b164baa27b11a04"
+      },
+      "lines": [
+        "Forced: After Old Man Willow enters play, each player chooses an ally they control and attaches it facedown to Old Man Willow.",
+        "Forced: After Old Man Willow is explored, each player puts the attached ally they own into play under their control, faceup and exhausted.",
+        "Shadow: Discard an ally you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307084",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1UoDTTktwBq1UjwUNvKHIZ9JBEwn520Ro&export=download&confirm=t",
+        "sha256": "c0460922655b943d898a0e309216dbf75f1dbdd1212bcdd2d35c8e97adc7e36b"
+      },
+      "lines": [
+        "Forced: At the end of the round, if this location is in the staging area, each player must raise their threat by 1.",
+        "Forced: When this location attacks, the defending player must raise their threat by 1."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307085",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1WI5iFo5gzxVDfzPsiknzkORBWrgNMjg_&export=download&confirm=t",
+        "sha256": "b9bb4d542ca87e6c5d0d346b99047719e1692b1b92ef2beb3b08cebef700e3c4"
+      },
+      "lines": [
+        "Forced: At the end of the round, if this location is in the staging area, each player must discard 1 resource from a hero they control.",
+        "Forced: When this location attacks, if there are 1 Per Player or fewer locations in the staging area, discard the top card of the encounter deck. If it is a location, add it to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307086",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1WCDJy_iJB9CzsDBPWSMeT5FwMuXmXS9W&export=download&confirm=t",
+        "sha256": "2cd3cd172a2d1904eac0fb4c2086a190388fbb18bc4418c45f564ad53cff3352"
+      },
+      "lines": [
+        "Forced: At the end of the round, if this location is in the staging area, each player must exhaust a character they control.",
+        "Forced: When this location attacks, it gets +1 Attack for each location engaged with you.",
+        "Shadow: Either attacking enemy gets +2 Attack, or it makes an additional attack against you."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307087",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1W644_oYSU4491Wk4WjtzMxTY1LNvd_pO&export=download&confirm=t",
+        "sha256": "a663e061c8ccf86d8e5df1e5021c9e44cbfa45bbd0d8dee4f167c08ac4c30711"
+      },
+      "lines": [
+        "Forced: At the end of the round, if this location is in the staging area, the first player must deal X damage to an ally they control. X is the stage number of the main quest.",
+        "Forced: When this location attacks, deal X damage to an ally you control. X is the stage number of the main quest."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307088",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1W007sHDuyJ9U6UzrKkZZXEYkZFikfIrL&export=download&confirm=t",
+        "sha256": "4e1694d5e37faa96e286fb50215a64aaf7a98da994b36f9d13bf659ac7786f79"
+      },
+      "lines": [
+        "Forced: At the end of the round, if this location is in the staging area, each player deals 1 damage to a hero they control.",
+        "Forced: After a defender is declared against Choking Brambles, deal 1 damage to the defender.",
+        "Shadow: Deal X damage among characters you control. X is the stage number of the main quest."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307089",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1VoLHjxqW-UTbpj8ZULdszOVFHSK6sLTs&export=download&confirm=t",
+        "sha256": "fc810558832951b55e9171c5508deb45a6a151b38e6b49d78a38b7db1e6eb116"
+      },
+      "lines": [
+        "Forced: At the end of the round, if this location is in the staging area, each player must discard an event from their hand.",
+        "Forced: When this location attacks, discard an event from your hand.",
+        "Shadow: Attacking enemy gets +X Attack. X is the stage number of the main quest."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307090",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1VmpdISQRQRpQpcYRQHIf_2cxXUkYN66k&export=download&confirm=t",
+        "sha256": "d1dc7ba2a14474ac07704a2283f3c304ce184bb1ed2b84cff9981c92789a4e00"
+      },
+      "lines": [
+        "Forced: At the end of the round, if this location is in the staging area, the first player must discard an attachment they control.",
+        "Forced: When a character is declared as a defender against Willow Scion, discard a player attachment from that character."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307091",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1VhBfR-Ztxzw36ApmjXhgbTVr7vhmy5Tq&export=download&confirm=t",
+        "sha256": "df8585a7ce09ecd5894ea5b7f8e7aebc47ae134f09ebe2574714a5070d49a7bf"
+      },
+      "lines": [
+        "Surge.",
+        "When Revealed: The first player must choose: heal 1 damage from each hero in play, discard a Condition attachment from play, or place 10 progress on a location or side quest. Add Old Tom Bombadil to the victory display.",
+        "Shadow: Resolve this card's \"when revealed\" effect."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307092",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Vh93Y9BZ2nv3sLTJE9I_r38GhmD0qkDo&export=download&confirm=t",
+        "sha256": "a3418e3268722d46688d0e1002592ab557449b20bcf05a4efc09f1f9a4c64762"
+      },
+      "lines": [
+        "Surge.",
+        "While attached to a location, counts as a Condition attachment with the text: \"Attached location cannot become the active location and gets +2 Threat.\"",
+        "When Revealed: Attach Claw Marks to the non-active location in play with the lowest Threat."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307093",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Vh7bbuofaS6rUTYRCwoKSEnFfrxXeNRo&export=download&confirm=t",
+        "sha256": "42494a611ef83883bfa21b645004dc9e4c1ee3439eec1db1279dc5fc2389ff01"
+      },
+      "lines": [
+        "Surge.",
+        "When Revealed: The active location makes an immediate attack against the first player.",
+        "Shadow: Attacking enemy gets +1 Attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307094",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1W_WIrOKJmaZkHAoCAOxjFeU_dcoVKtpT&export=download&confirm=t",
+        "sha256": "126f6342fbc4c497109da6f41379ef1725669c967cbfae18b56cf780ab1f5ec6"
+      },
+      "lines": [
+        "While attached to a hero, counts as a Condition attachment with the text: \"Attached hero cannot ready during the refresh phase.\"",
+        "When Revealed: The first player attaches Song of Sleep to a hero they control and removes it from the quest, if able.",
+        "Shadow: Exhaust a hero you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307095",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1WWaB43BXygTWyzVgAe4tzADMgcgvvYYQ&export=download&confirm=t",
+        "sha256": "110dabcd3a10431ae15141b5b599b3ffe6ee1cd4bdf3c71a128eb9a53f18092e"
+      },
+      "lines": [
+        "Surge.",
+        "While attached to a location, counts as a Condition attachment with the text: \"Attached location cannot become the active location and gets +10 quest points.\"",
+        "When Revealed: Attach Wolf Tracks to the non-active location in play with the highest Threat."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307096",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1WQjjtc_IxuB8nLeFigzP3_MxhNz5KoAv&export=download&confirm=t",
+        "sha256": "f8f8d6bd87449f304a66a780a8a5c474d5a40535f3eb2d12a4dd46fb80612cb8"
+      },
+      "lines": [
+        "Surge.",
+        "Each location in play gets +1 Threat."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307103",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Wuc8UbqwJD6MdW-u4zSUKuQFvHvSvDdq&export=download&confirm=t",
+        "sha256": "744281f9757d55fbb223c500f3d7b59ec28b8283f2192a73c23056e454812113"
+      },
+      "lines": [
+        "Setup: Set Grey Lady Poplar aside, out of play. Add The Living Woods to the staging area. Each player adds a different non-unique location to the staging area. Shuffle the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307103",
+      "side": "B",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1WmctOjWpheMzRgSWiPBi12csqBIk9mN3&export=download&confirm=t",
+        "sha256": "4494202d7bc2ae930d8210f69ea3b21702780901d328abbb613b0a78a171f31c"
+      },
+      "lines": [
+        "The players must travel to a location during the travel phase, if able.",
+        "When a non-unique active location is explored, attach it to the set-aside Grey Lady Poplar. If there are at least 2 attachments on Grey Lady Poplar, advance to stage 2A."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307104",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1WmMcqT2p6mgq-ZN-XC6jcU4CY0Snff3M&export=download&confirm=t",
+        "sha256": "9168a891e55f0ae1542d5484896d4e82ad8667f6d29bdd81f27e864656469385"
+      },
+      "lines": [
+        "When Revealed: End the current phase. Shuffle the encounter discard pile into the encounter deck. Each player not currently engaged with a location must discard cards from the encounter deck until a non-unique location is discarded and put it into play engaged with them."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307104",
+      "side": "B",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Whi36_IOJZWErkXQoH6ORvT4wlykAKMf&export=download&confirm=t",
+        "sha256": "18819aeac59fa88e85da2673cbb019a2ce9e4d146152fce8807752821b00d23e"
+      },
+      "lines": [
+        "Each active location is considered to be engaged with the first player.",
+        "The players must travel to a location during the travel phase, if able.",
+        "When a non-unique active location is explored, attach it to the set-aside Grey Lady Poplar. If there are at least 4 attachments on Grey Lady Poplar, advance to stage 3A."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307105",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1WcZIeNNzr-hRR7AIJzHhCjKa_fAXIq9x&export=download&confirm=t",
+        "sha256": "bafee51aa86a9988ad486df61b7d3940b8da52ae0d32079ad01e787dfea37421"
+      },
+      "lines": [
+        "When Revealed: End the current phase. Shuffle the encounter discard pile into the encounter deck. Make Grey Lady Poplar the active location (keeping all locations currently attached to her)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307105",
+      "side": "B",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XbvGHYXwKBvHI069RjrWtScCumr__74z&export=download&confirm=t",
+        "sha256": "bdf16fef4467bbdbd32d3f82b68d457f277f0390bcf3a87954bcae25fdf309a0"
+      },
+      "lines": [
+        "Grey Lady Poplar is considered to be engaged with each player.",
+        "Non-unique enemies get –20 engagement cost and return to the staging area at the end of the combat phase.",
+        "After Grey Lady Poplar is explored, the players win the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307040",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1SycVsbOkYe9WT_MnqNaOG3ihc2LSPmn3&export=download&confirm=t",
+        "sha256": "8f66ae4458ab850dcd494b20671fb2272024ba2b4bd5d1a4cee18f0f77f53f18"
+      },
+      "lines": [
+        "Last Gasp: Raise your threat by 1 and discard 3 cards from the encounter deck. Choose and resolve a Last Gasp effect discarded in this way."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307041",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Stb3rrWmi3VGNdbQU4y7YIAhloOd_hP7&export=download&confirm=t",
+        "sha256": "26c382b3453eca91bbeabc7e4f08454772d307256af6246904abbf328d69f1e8"
+      },
+      "lines": [
+        "Forced: After you optionally engage Shire Stalker, it makes an immediate attack.",
+        "Last Gasp: Deal 2 damage to a hero you control.",
+        "Shadow: At the end of the combat phase, if the attacking enemy is in play, it makes an attack against you."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307042",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1SpNKljbLOftwIFo0we7X5r5kTuHW6sgF&export=download&confirm=t",
+        "sha256": "52bdf44890daba66fe9f046cc04c9240d2f522780754c08e0e6a33cbf708f110"
+      },
+      "lines": [
+        "Last Gasp: Discard the top card of your deck and discard a card you control from play with a matching printed cost.",
+        "Shadow: At the end of the combat phase, if the attacking enemy is still in play, you must discard a random card from your hand."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "307043",
+      "side": "A",
+      "printing": "The Shire's Reckoning",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1SouiWgnEGp7cUu5ivRvSgni9uKagCl2I&export=download&confirm=t",
+        "sha256": "9f972a219651b65d9a62047002ea0f8be4f3a51587ab4e63c1784f9681d28ed3"
+      },
+      "lines": [
+        "Wolf Priestess gets +1 Attack for each other Wolf-cult enemy engaged with the defending player.",
+        "Last Gasp: Reveal an encounter card."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308012",
+      "side": "A",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1fBN8U-3Ji0S5EZwFLQlaMIYpKHahzBz-&export=download&confirm=t",
+        "sha256": "deab1e588db62858d3304760da339649a0d1100d0a580161a42799deb32f0f9d"
+      },
+      "lines": [
+        "When Revealed: Add Susie the Spider to the staging area. The highest printed cost ally controlled by each player gains turncoat.",
+        "Forced: At the end of the round, remove X progress from Control the Town. X is equal to half of Susie the Spider's remaining hit points (rounded up).",
+        "When Susie the Spider is destroyed, the players defeat this quest."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308013",
+      "side": "A",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1gLL1LEM_L8qZzJbDZDk7u8R3PZHfWaYG&export=download&confirm=t",
+        "sha256": "a2dfa6baeb44dbee89b42261bcf6bdac03744ff5978f3e6b46e18316b5e62403"
+      },
+      "lines": [
+        "Forced: When a player plays a card from their hand, either raise that player's threat by 1, or increase the cost to play that card by 1.",
+        "Forced: At the end of the round, remove X progress from Control the Town. X is equal to the printed cost of the highest printed cost card controlled by the first player."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308014",
+      "side": "A",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1gAegY13FQD0NhiWq0f1-pXwWhVFyifqA&export=download&confirm=t",
+        "sha256": "bb0095e3843cbf4d318041c77a9a1b7120580ff62f04767d4970d81e1e6eb20e"
+      },
+      "lines": [
+        "Characters lose ranged and sentinel.",
+        "Forced: When an ally commits to the quest, either deal 1 damage to it, or it gets -1 Willpower until the end of the phase.",
+        "Forced: At the end of the round, remove X progress from Control the Town. X is equal to the tens digit of the threat of the player with the highest threat."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308015",
+      "side": "A",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1g6Z3xHe25yVY-nkLo-sY4rRMlVE3dvKB&export=download&confirm=t",
+        "sha256": "e4a592e428ad1ad4df241f0e5a99b57efec8bd3cee6a7815259bccb34135b92c"
+      },
+      "lines": [
+        "Forced: At the end of the round, each player discards the top card of their deck and raises their threat by the printed cost of the discarded card. The first player also removes progress from Control the Town equal to the printed cost of the card they discarded."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308016",
+      "side": "A",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1fxorPuiNB54MJaM0NTBKhiMdM4NSGYne&export=download&confirm=t",
+        "sha256": "97bafea0e4b7d0773dc4c52986723a3d218e0cf2c3ff78fdc9f6a182e2d0e036"
+      },
+      "lines": [
+        "Forced: At the end of the round, remove X progress from Control the Town. X is equal to the number of Wolf-cult enemies in play. Discard 1 Per Player cards from the encounter deck and add each Wolf-cult enemy discarded this way to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308017",
+      "side": "A",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ft9bp8EchV3M-XcFA5kcJIt0LoTZVDg2&export=download&confirm=t",
+        "sha256": "26bca252ef92db68505e669b01641d98415440fc7750e5ac7bdc20f4808f3f6f"
+      },
+      "lines": [
+        "Forced: At the end of the round, each player places 1 random card from their hand under this quest. Remove X progress from Control the Town. X is equal to the printed cost of the highest printed cost card under this quest.",
+        "Forced: When this quest is defeated, each player returns up to 2 of their cards from under this quest to their hand. Discard the rest."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308018",
+      "side": "A",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1fnFvWYDh-5FECT1KBHwKAUSOmlXvYnJc&export=download&confirm=t",
+        "sha256": "ae09807409a3878a19e1a4d037328bbbdd75c51d6e6db24f0c0a364268015c7a"
+      },
+      "lines": [
+        "Cannot have attachments. Cannot take damage while at least 1 printed ally with turncoat is in play."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308019",
+      "side": "A",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1fkYUyJljGRCpvJJ6wIFBjQTGSbuY2BVe&export=download&confirm=t",
+        "sha256": "34b3ba9c4e72e148605e91c37af3b33ce2b340723d4c9f74c22620c58206125b"
+      },
+      "lines": [
+        "Immune to player card effects. Cannot leave the staging area.",
+        "Forced: If an attack by Orc-eyes would destroy a printed ally, that character gains turncoat instead."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308020",
+      "side": "A",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1fiu4d8ReZOyRIxnSiVGyMGGVMWX_qG81&export=download&confirm=t",
+        "sha256": "20ff1c2e71b59b00eefa2715898613af29d8cfd015f0ae0c0a4ef0b0a1763165"
+      },
+      "lines": [
+        "Control the Town cannot be flipped.",
+        "Forced: When this quest is chosen as the current quest, trigger the Last Gasp effect of each Wolf-cult enemy in play.",
+        "Forced: When this quest would be defeated, flip it over instead."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308020",
+      "side": "B",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1gc-d0i2-tjFHY_hSuQrDxeDZMk3HD1Kc&export=download&confirm=t",
+        "sha256": "66448cd1635049caf8e51550795e46f1a18cc4b3bf2481176d58b19a51fbbae4"
+      },
+      "lines": [
+        "Sentinel.",
+        "The first player gains control of Wolfsbane Jack.",
+        "If Wolfsbane Jack leaves play, the players lose the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308021",
+      "side": "A",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1gbEOUGVmO48Wmuyt1rizBKsiXoD3d8VP&export=download&confirm=t",
+        "sha256": "1726559f3e82d040cd791ad0aa446e09864d13195b1c690f801ce7b5f5e909c7"
+      },
+      "lines": [
+        "Forced: At the end of the round, remove 2 progress from Control the Town.",
+        "Forced: When The Prancing Pony leaves play, reveal a card from the Scheme Deck. Each player searches the encounter deck and discard pile for a different Wolf-cult enemy and adds it to the staging area. Shuffle the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308022",
+      "side": "A",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1gahbNOZpUZxYPT4NnM1K-sGLjDCwVTGo&export=download&confirm=t",
+        "sha256": "6c7386f9ea6980e1b9ab08b7c8d5f5a32c04b15eafac0385864cd8baa90544b4"
+      },
+      "lines": [
+        "X is 1 Per Player. Immune to player card effects. Cannot leave the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308022",
+      "side": "B",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1gWydOTmh8fI7qjrMlwJiRnWwXFf7-7sr&export=download&confirm=t",
+        "sha256": "ab695d4c8f0f0bc719cfd00bd445225d90419c932189ca3a6b7d286e58d05d04"
+      },
+      "lines": [
+        "X is 2 Per Player. Immune to player card effects. Cannot leave the staging area.",
+        "Bree Crowd is considered to be engaged with each player with a threat of 35 or higher."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308023",
+      "side": "A",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1gUdkyyZ2kcBL_0_zAqcu_LtsBgksaLH0&export=download&confirm=t",
+        "sha256": "7f435bdbb1aa4d974201654fda82c260553a5129da419302ed316874310f9b0d"
+      },
+      "lines": [
+        "The people of Bree control the town. Cannot have more than 10 progress. After this side of Control the Town is flipped faceup, place 6 progress on it.",
+        "Forced: If there are no progress tokens on this quest, flip it and Bree Crowd."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308023",
+      "side": "B",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1gT4F0GtNS_LW4Egz1fY_oAB8xbjZwnyl&export=download&confirm=t",
+        "sha256": "87836f719195bbc102f4f08a79822e0139523d688e67d7a0586505e868ec6483"
+      },
+      "lines": [
+        "The Wolf-cult controls the town. After this side of Control the Town is flipped faceup, place 4 progress on it.",
+        "Forced: When a card effect would remove more progress tokens from this quest than there are on it, each player also raises their threat by 1.",
+        "Response: After placing progress on this quest, if there are 10 or more progress tokens on it, remove all progress from it and flip this quest and Bree Crowd."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308024",
+      "side": "A",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1gQj__3BB1mv29S3AH52_8RPTA7RlRDNF&export=download&confirm=t",
+        "sha256": "166e69320a2913ba7a8d3dc7314ce9f2e317aba2ce51a8f0d0f1af1a539e063f"
+      },
+      "lines": [
+        "Surge.",
+        "Forced: When Bree Vigilante engages you, deal 2 damage to either a Wolf-cult enemy engaged with you, or a character you control.",
+        "Shadow: Deal 1 damage to the attacking enemy and to the defending character."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308025",
+      "side": "A",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1gO8VMUTuga-KHYS6m83RLRO9ZnCwTb9k&export=download&confirm=t",
+        "sha256": "0d47a7e670de84761e67183b1565b453ab1e7ee8db5acda3b59ca25db725b685"
+      },
+      "lines": [
+        "Last Gasp: Discard 1 resource from a hero you control and remove 2 progress from Control the Town."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308026",
+      "side": "A",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1hBfidVLwE7RxjHoWPvHVF8f7NXJP0OkI&export=download&confirm=t",
+        "sha256": "63b9f318e05496eaf67f4b4b801fe006e8adc29350ad45bd097679acbafc71e9"
+      },
+      "lines": [
+        "While Dark Alleyway is the active location, place 1 progress on Control the Town (bypassing any active location) each time a Wolf-cult enemy is destroyed.",
+        "Travel: Discard 1 Per Player cards from the encounter deck. Add each enemy discarded in this way to the staging area.",
+        "Shadow: Either raise your threat by 3, or remove 1 progress from Control the Town."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308027",
+      "side": "A",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1h761Hnj5zedyUnItMUlRLznrFJWODXVF&export=download&confirm=t",
+        "sha256": "5b93247a522eae42633ab5ebfb21a3b0ec774277afad2601ff3ed2811aa36e16"
+      },
+      "lines": [
+        "Response: After you travel to Bree Market, place 1 Per Player progress on Control the Town (bypassing any active location).",
+        "Travel: Each player must pay 1 resource."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308028",
+      "side": "A",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1h6H4nz1WK0oldNc12DeqYcdp9WwJyNin&export=download&confirm=t",
+        "sha256": "57a31dc5410e759f56b2287073317698cb8296ac8257ae185111fde3de5dd858"
+      },
+      "lines": [
+        "Response: When Bree Guardhouse is explored, place 2 progress on Control the Town.",
+        "Shadow: Defending character gets +1 Defense."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308029",
+      "side": "A",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1h-eqELcy6SPOsZYFCOPxXiizeTXsOu_a&export=download&confirm=t",
+        "sha256": "0f6c3d2c41384fad961daf53b001b6177bbd712082ecdda0d791b9dad75e7e54"
+      },
+      "lines": [
+        "While Town Square is in the staging area, Wolf-cult enemies get +1 Threat and +1 Attack. This effect does not stack with other copies of Town Square.",
+        "Travel: Remove 2 progress from a side quest in play.",
+        "Shadow: Either remove 2 progress from Control the Town, or attacking enemy gets +2 Attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308030",
+      "side": "A",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1gwNSnF2kdFyL9K3Gd2sAlmey5Oit060N&export=download&confirm=t",
+        "sha256": "b65e79059b9975fad4c55abf84a15ea67e7c5c85babed13f18a82e2a92649e48"
+      },
+      "lines": [
+        "X is equal to the number of heroes committed to the quest.",
+        "Travel: Bree Crowd makes an immediate attack against the first player.",
+        "Shadow: Add Tavern to the staging area and place 2 progress on Control the Town."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308031",
+      "side": "A",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1gqvxJbEC93Wz9x71ZvZ82pt0E83eJd3b&export=download&confirm=t",
+        "sha256": "c5c3ed3506c2e8538eff6e2c20c9fe1c6dd3d3f2a373dd5d8fd5c94a70d12276"
+      },
+      "lines": [
+        "When Revealed: Bree Crowd makes an immediate attack against each player in turn order.",
+        "Shadow: Trigger the Last Gasp effect of the attacking enemy."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308032",
+      "side": "A",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1gi3sytfsGbkugi430NhzXMGNIHh1fl1b&export=download&confirm=t",
+        "sha256": "2e260281791d278586847cc00ca07fda20359ecd6d179ff957389a5f2105b4e7"
+      },
+      "lines": [
+        "When Revealed: Each player triggers the Last Gasp effect on each Wolf-cult enemy engaged with them. If no Last Gasp effects were triggered in this way, this card gains surge.",
+        "Shadow: Attacking enemy gets +1 Attack (+3 Attack if the Wolf-cult controls the town)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308033",
+      "side": "A",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1gcLOJeAxS5Eq51Yj3-Wtgnnfy6LLTT8T&export=download&confirm=t",
+        "sha256": "98fc34e517663d2154322d91e801f440f65925e890cfb85aa31fb7ad65e9b07d"
+      },
+      "lines": [
+        "When Revealed: The first player either removes X progress from Control the Town, or deals X damage among characters they control. X is the number of progress tokens on Control the Town.",
+        "Shadow: Remove 2 progress from Control the Town."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308034",
+      "side": "A",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1hx0BBDxANp8wEKD1JSRdErrjZn2PUkOk&export=download&confirm=t",
+        "sha256": "84e38e9bfd5eaf009ac19be8468f4e0bf7e2f44eed8565739384efc012cac12d"
+      },
+      "lines": [
+        "Setup: Search the encounter deck for the 6 Scheme side quests, shuffle them together, and place them next to the quest deck. This is the Scheme Deck. Place Susie the Spider, Orc-eyes, and Tribute to Gaur aside, out of play. Make The Prancing Pony the active location. Add Bree Crowd to the staging area, Nervous side faceup. Add Control the Town to the staging area, Bree side faceup, and place 6 progress tokens on it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308034",
+      "side": "B",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ht58J7Lanu58U5KkgJgN8TeRCMBFnudG&export=download&confirm=t",
+        "sha256": "cac79ac886b6bbd0fe393c726c48157f42b207edb0c30a7372ea27dce9cfd5f3"
+      },
+      "lines": [
+        "Forced: After a Scheme side quest is defeated, advance to stage 2A."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308035",
+      "side": "A",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1hlFL-i0l5D2KXoqWzw7E-RJVlbifzYDw&export=download&confirm=t",
+        "sha256": "9f8b03ae188f0650fa2cc1e3de833ad448a7a0198b7253a116dbede8e0fbcd3a"
+      },
+      "lines": [
+        "When Revealed: Reveal a card from the Scheme Deck. Add Orc-eyes to the staging area. If the people of Bree control the town, each player either reduces their threat by 3 or chooses 1 character they control and heals all damage from it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308035",
+      "side": "B",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1hj2KbtAA8-nKr3pjbs18sg9rjdMJA3EW&export=download&confirm=t",
+        "sha256": "c0d021a897db481e310b73e723b862f3966d6d3c90dc597f3f1dcd990c4d89f9"
+      },
+      "lines": [
+        "Forced: At the beginning of the combat phase, the first player must choose: either Orc-eyes makes an immediate attack against them or raise each player's threat by 2.",
+        "Forced: After a Scheme side quest is defeated, if there are 3 Scheme side quests in the victory display, advance to stage 3A. Otherwise, reveal a card from the Scheme Deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308036",
+      "side": "A",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1hdnGx_NgNPuv3lCniF6e4tYu4woqpJsS&export=download&confirm=t",
+        "sha256": "dc9b5beb4408283de078c5296ab39aeb5f834d33aa49467356bb7a48544b9f53"
+      },
+      "lines": [
+        "When Revealed: If the people of Bree control the town, remove all progress from Control the Town. Add Tribute to Gaur to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "308036",
+      "side": "B",
+      "printing": "Strange News in Bree",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1hatXcNdXf6uASVpMxMU0rGmGUts6LXMT&export=download&confirm=t",
+        "sha256": "b3659ef01dc643abc8eed0025fd0dfc2ba050a795e10f0b16a94a86ea409cafa"
+      },
+      "lines": [
+        "Orc-eyes is considered to be engaged with each player.",
+        "Forced: At the end of the round, each player who is not engaged with at least 1 non-unique enemy must discard cards from the encounter deck until a Wolf-cult enemy is discarded and puts that enemy into play engaged with them.",
+        "If the people of Bree control the town, the players have won the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309051",
+      "side": "A",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1LEp6J-uHFz3Yv-LOCshsvI2oaLuJ3glP&export=download&confirm=t",
+        "sha256": "e298b4b2b992533e011fa63ddd6310dea74e3113654a17c0a47c55c7736df01a"
+      },
+      "lines": [
+        "The Bree-landers counts as an additional player with threat equal to the first player's threat. Cannot become the first player. The first player makes decisions for the Bree-landers. See scenario rules for more details.",
+        "Forced: After a card from the Bree-landers deck leaves play, remove it from the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309052",
+      "side": "A",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1za_rDBq5DGx90COj3VIqlsxiR0AHe_sA&export=download&confirm=t",
+        "sha256": "9ca14060d4a1154d43cf5a0552bfd29adab9fe7e1eb7d3defa0b77b968c0deca"
+      },
+      "lines": [
+        "Response: At the beginning of the planning phase, look at the top 2 cards of the Bree-landers deck. Reveal one of them and put it into play. Put the other on the bottom of the deck.",
+        "Action: Spend 1 resource from Wolfsbane Jack's pool to ready him. (Limit once per phase.)",
+        "If Wolfsbane Jack leaves play, the players lose the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309053",
+      "side": "A",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1_zsqP8odN5EMiSUuCACcNrFxBICNeMST&export=download&confirm=t",
+        "sha256": "8fdaf3a01b4665e68fb70fac90b79c84eed77186475788c3ce71d1b61b96de10"
+      },
+      "lines": [
+        "Response: After Buckland Adventurer commits to the quest, place 1 progress on a location in play."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309054",
+      "side": "A",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1xFb78-5nqEp8KVNTPEDE91ZStlfdG7UE&export=download&confirm=t",
+        "sha256": "7cdb75049eca7b89d4ca7c0510bb0d2242e7ce8d6844ff085af1e1277cd73627"
+      },
+      "lines": [
+        "Ranged.",
+        "Response: After Northern Hunter attacks or defends, deal 1 damage to an enemy in play."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309055",
+      "side": "A",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1mOdBlotPFOsxfk9v-IvgcgYqOLVCZA4s&export=download&confirm=t",
+        "sha256": "ea1568d9ed9b0f064c6443d47f54793a8f1d1450033429356d19a90fd7f7af0c"
+      },
+      "lines": [
+        "Sentinel.",
+        "While Vigilant Road-warden is defending, it gains: \"Response: After a shadow effect is resolved, Vigilant Road-warden gets +2 Defense for this attack.\""
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309056",
+      "side": "A",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ziQYJEBjoXQhGz9AcEZqXPEmXd44naAw&export=download&confirm=t",
+        "sha256": "4366244b017a90be6478443a7726c802fb9119bd408631414376f911b5dfb6a6"
+      },
+      "lines": [
+        "Action: Exhaust Woman of the Woods to heal up to 2 damage from a character in play."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309057",
+      "side": "A",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1zc8wU0OyfagL4ZodTHFYCz9k9F8_RM2Z&export=download&confirm=t",
+        "sha256": "daeed7f28554e376f1c5732d8d58e99fef4f9a1dd48c584d90479799cd47e37d"
+      },
+      "lines": [
+        "Restricted.",
+        "Attach to Wolfsbane Jack. He gets +2 Defense and gains sentinel.",
+        "Response: After Wolfsbane Jack participates in an attack that destroys a Creature enemy, reduce the first player's threat by 1."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309058",
+      "side": "A",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1K6m5Ud4xm0fTcY5UE89fac9BcRY7ZWzG&export=download&confirm=t",
+        "sha256": "07fd8b9fe5c8db36a85b19305f8211e1aaa48ab1761d83a5bd9b8be2a10329be"
+      },
+      "lines": [
+        "Restricted.",
+        "Attach to Wolfsbane Jack. He gets +2 Attack and gains ranged.",
+        "When Wolfsbane Jack would take any amount of damage from an undefended attack, reduce that amount by 1."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309059",
+      "side": "A",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1OOFLG2DAq1FLu5wiX1BUlE_LX0DK1lxa&export=download&confirm=t",
+        "sha256": "4274f4cb67fa4035413365eadff4bad9381183bcbd559ed9f7e8335d3952817f"
+      },
+      "lines": [
+        "Time 3.",
+        "When the last time counter is removed from Follow the Trail, the players lose the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309060",
+      "side": "A",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1j8oEbwhKwDQwWdWrukd0CxnyNTs5IJzl&export=download&confirm=t",
+        "sha256": "54f9926550c703168a9a782526bbebd24392f6141a94150bfefc5e7a9a3f71aa"
+      },
+      "lines": [
+        "Immune to player card effects.",
+        "Forced: When Girdley Island is explored, flip it over, reveal Orc-eyes and add him to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309060",
+      "side": "B",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1YCvs4s6qZ9IrIS3sjq2ciYQQIXPJjvi-&export=download&confirm=t",
+        "sha256": "d7657c16eb3f41a4019266d247f91328bf040604bfc14fb73f4fc9a10c378ef8"
+      },
+      "lines": [
+        "Cannot have attachments.",
+        "When Revealed: Orc-eyes makes an immediate attack against the Bree-landers player.",
+        "Forced: After Orc-eyes attacks, if there is at least 1 shadow card dealt to him with no shadow effect, he makes an additional attack against the same player. Do not deal Orc-eyes a shadow card for this attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309061",
+      "side": "A",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13G3yy26w_xWr4G9fBjb2GI2dZHjJJQYt&export=download&confirm=t",
+        "sha256": "f0715e362d2796f3bc9b778f9d0e7436a46ff5e92be05513aa2546b08c375969"
+      },
+      "lines": [
+        "Toughness X. X is the number of Wolf enemies in play. Cannot have attachments.",
+        "Other Wolf enemies gain: \"Last Gasp: Deal 1 damage to a character you control.\""
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309062",
+      "side": "A",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=18iQ4kP32Iaj1ZBi6t1K8downuK4LEh_m&export=download&confirm=t",
+        "sha256": "58b3024ea09aa64bc8905cd929f0d14081829cde1271f37a225a1e586115c6aa"
+      },
+      "lines": [
+        "Forced: After Stalking Wolf engages you, exhaust a character you control.",
+        "Shadow: Exhaust a character you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309063",
+      "side": "A",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1SGB2vLpwb_gK6BQ0zsKg2pYFzZwXXp6J&export=download&confirm=t",
+        "sha256": "21d94b7e854255cf3460fd0cc017de3f1c779c79dd53e28fe228e875e28c5efe"
+      },
+      "lines": [
+        "While Ancient Dwarven Post is the active location, it gains: \"Response: When Ancient Dwarven Post is explored, reveal the top card of the Bree-landers deck.\"",
+        "Shadow: If the defending character has the Ranger trait, ready it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309064",
+      "side": "A",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1BcucTvIihUq5O-fmSiGNudl4-lsm7Ok8&export=download&confirm=t",
+        "sha256": "461f7403e98644795a12be1178d2aff5eb13432c4108e511eb99593b52bdab22"
+      },
+      "lines": [
+        "X is the number of allies controlled by the Bree-landers player.",
+        "Travel: Spend 2 resources from Wolfsbane Jack's resource pool.",
+        "Shadow: If the defending character has the Ranger trait, attacking enemy gets +1 Attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309065",
+      "side": "A",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1N4R9DQWMg7iIdbtj84iWVgzK3fKcgU4X&export=download&confirm=t",
+        "sha256": "0334dd733a30289d67da546701074b32f9fb6057970a9d4baa94bfe11c2c78b9"
+      },
+      "lines": [
+        "While Hunting Grounds is in the staging area, each Wolf enemy in play gets +1 Attack and +1 Defense. This ability does not stack with other copies of Hunting Grounds.",
+        "Travel: Put the topmost Wolf enemy in the encounter discard pile into play engaged with the Bree-landers player.",
+        "Shadow: Return attacking enemy to the staging area after this attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309066",
+      "side": "A",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XIQu2_sFwT6TnEUN009QvLursdF2plSw&export=download&confirm=t",
+        "sha256": "0748c99a0367abd4ef822a698e7a036e4ba949eb5cbe3febe72322d13c62918f"
+      },
+      "lines": [
+        "When Revealed: Each engaged Wolf enemy engages the previous player. The first player chooses a player not engaged with an enemy to search the encounter deck and discard pile for an enemy and put it into play engaged with them."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309067",
+      "side": "A",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1JKByTnTR7sGH3EKSHsr_zRtGwZQ85BJP&export=download&confirm=t",
+        "sha256": "cb66ce43ec771e49a6fa169a5ac0c432ade36872055c4a5852b1445ee4081272"
+      },
+      "lines": [
+        "Doomed 1.",
+        "When Revealed: Each player may exhaust any number of characters they control. Until the end of the phase, add X Threat to the staging area, where X is the number of ready characters controlled by the player with the most ready characters."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309068",
+      "side": "A",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ECyaDXp9Rt0B_tWuPCL-Qy1GB5Kq6109&export=download&confirm=t",
+        "sha256": "5c68ecf1e48d36524cfeba947d553d96fd2ac23d15be7a1fe38cab269809f01a"
+      },
+      "lines": [
+        "When Revealed: Deal X damage among characters in play, where X is the number of exhausted characters in play.",
+        "Shadow: Deal 1 damage to the defending character."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309069",
+      "side": "A",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1d7ihzG1Kj-4Jfhyy5uWnd-0nADdaeBEK&export=download&confirm=t",
+        "sha256": "384b76c9ee038bdefe9df4fdea0908e6c264cd02f8050686e56fd6e2372348e9"
+      },
+      "lines": [
+        "Doomed 1.",
+        "When Revealed: The enemy in the staging area with the highest Attack attacks the Bree-landers player. If no attack was made this way, search the encounter deck and discard pile for a copy of Stalking Wolf and put it into play engaged with the Bree-landers player."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309070",
+      "side": "A",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1YKYenuROyWEQnif6o8pIcluUHKOuMLAP&export=download&confirm=t",
+        "sha256": "87e7406740ea6892baec9e16a4353d8aac4cc01997626090ecf14d52679618d4"
+      },
+      "lines": [
+        "While attached to a hero, Tracked by Scent counts as a Condition attachment with the text: \"Forced: After you engage an enemy, either discard a card from your hand or deal 1 damage to attached hero.\"",
+        "When Revealed: The first player attaches Tracked by Scent to a hero they control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309071",
+      "side": "A",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1vplrykxIHr5qdsViKyHcPdcM5TNIb5gj&export=download&confirm=t",
+        "sha256": "c16ada8621e47b7f26179ccf07e5e03e43055d7479c9524d27bcc51b948a190e"
+      },
+      "lines": [
+        "Setup: Create the Bree-landers deck and the play area containing Wolfsbane Jack (see rules). Add Follow the Trail to the staging area. Set Girdley Island and Pack Matriarch aside, out of play. Each player (including the Bree-landers) searches the encounter deck for a copy of Stalking Wolf and adds it to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309071",
+      "side": "B",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Y9xG0EmH5C2MFPhsQEAlidf1VVfsQa5G&export=download&confirm=t",
+        "sha256": "cd34004d69187e69b01f7041836356f951d5cd0894be8941a696b77b718f3399"
+      },
+      "lines": [
+        "Forced: At the end of the quest phase, if no progress was placed here this phase, each player exhausts a character they control and deals 1 damage to it.",
+        "Forced: At the end of the round, raise each player's threat by 1 for each enemy in the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309072",
+      "side": "A",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1vcJLXJF6mnjIZOMF26HC2_U_iFOgVyxS&export=download&confirm=t",
+        "sha256": "65ffb1ec40067c846bc507fe65c3c01e766dd36df9bb3aff2b906bb1a1877a85"
+      },
+      "lines": [
+        "When Revealed: Add 4 time counters to Follow the Trail. Shuffle the encounter discard pile into the encounter deck. Each player discards cards until an enemy is discarded and adds it to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309072",
+      "side": "B",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=18hDMP_6FFnijA9J8Y25zhHUfu3jShWl7&export=download&confirm=t",
+        "sha256": "f56251f7028b33595827759cb347eed7b87ab3004286e2351cc4a582ef272a89"
+      },
+      "lines": [
+        "Forced: At the end of the quest phase, if this stage was in play for the entire phase and no progress was placed here this phase, each player discards an ally they control.",
+        "Forced: At the end of the round, raise each player's threat by 1 for each enemy in the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309073",
+      "side": "A",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1UZkG9_lKcrueiyG3YgTey3dMk8ETDVVq&export=download&confirm=t",
+        "sha256": "e7c6de1a688e412538548d9807fee1aaf7ad947a7bf4da496f3c7641cfa8db32"
+      },
+      "lines": [
+        "When Revealed: Add 3 time counters to Follow the Trail. Discard any active location and make Girdley Island the active location. The first player adds Pack Matriarch to the staging area. Each other player searches the encounter deck and discard pile for the enemy with the highest Attack and adds it to the staging area. The enemy in the staging area with the highest Attack makes an immediate attack against the Bree-landers player."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "309073",
+      "side": "B",
+      "printing": "Fangs in the Dark",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XnWGP3K4f3v3oHI1F3Bt0o7YVJHXVDvI&export=download&confirm=t",
+        "sha256": "6e149483d3c9562100e42c20abcce785e57b1c368bfbc79088ae619f732221fd"
+      },
+      "lines": [
+        "Locations other than Girdley Island cannot become the active location.",
+        "Forced: At the end of the quest phase, if this stage was in play the entire phase and no progress was placed here this phase, remove 1 time counter from Follow the Trail.",
+        "If both Orc-eyes and Pack Matriarch are in the victory display, the players win the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310085",
+      "side": "A",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1oGWWkLD3VZmMtIL7vaL7uVNLiYJ8e2Xh&export=download&confirm=t",
+        "sha256": "9981802861750d9579fa21e53103c8c4caf36d197a8b4549504e6966dc761e1c"
+      },
+      "lines": [
+        "You cannot have more than X total characters, Item cards, and Mount cards in play under your control. X is the number of resource tokens on Makeshift Raft.",
+        "Response: After a Brigand enemy engaged with you is destroyed, place 2 resource tokens on Makeshift Raft. (Limit once per round.)",
+        "Forced: At the end of the round, remove 1 resource token from Makeshift Raft (2 resource tokens instead if an active location was explored this round)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310086",
+      "side": "A",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Wo3V2u_RAEBkGqNmJuOGwCe1jDKPwV_x&export=download&confirm=t",
+        "sha256": "676943748f37eb865510ba0a4263910b58c2563deb0fa2f6e68f18cc96a71eca"
+      },
+      "lines": [
+        "Response: Flip Drogo Baggins and add him to the staging area to cancel the effects of a location just revealed from the River deck. Shuffle that card back into the River deck and reveal another card from the River deck, immediately traveling to it.",
+        "If Drogo Baggins leaves play, the players lose the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310086",
+      "side": "B",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ShzJxINjRaylylhxTjHJ311Rt9T0xknp&export=download&confirm=t",
+        "sha256": "cf9e374e23591adf735062efb8a307d8a9922b1e329f085482a90317092eb8e7"
+      },
+      "lines": [
+        "Refresh Action: Exhaust a character you control to flip Drogo Baggins and take control of him. Any player may trigger this effect.",
+        "Forced: At the end of the round, deal 1 damage to Drogo Baggins.",
+        "If Drogo Baggins leaves play, the players lose the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310087",
+      "side": "A",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1cCnWTqJm5YXMmNATvFGAgj_pyrQdGBZl&export=download&confirm=t",
+        "sha256": "c27731944c553f2a3cb425b7f844ead9eb319fa1160a6f22d17669821adfb363"
+      },
+      "lines": [
+        "Shadow cards are immune to player card effects.",
+        "Forced: When a card effect would instruct a player to remove any amount of resource tokens from a Raft objective they control, that player instead assigns the same amount of damage to a hero they control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310088",
+      "side": "A",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1xA6L9khYGIset6SSIr5b30rqgObuZM2P&export=download&confirm=t",
+        "sha256": "0db69e7701457ac2a1dffbcac3f6d4d4c071e37a9865efb414cb153b3c4ec66a"
+      },
+      "lines": [
+        "Immune to card effects.",
+        "Response: When Girdley Island Shores is explored, each player either places 2 resource tokens on a Raft objective they control, or puts into play from their hand an ally with a printed cost 3 or lower."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310089",
+      "side": "A",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1eJo9LjxKY8RjZgpC8ZgV4ms2jz__Pory&export=download&confirm=t",
+        "sha256": "8b5b1493fbba55bd187c50a4abed298185297765e94cf813055ca208a06a192c"
+      },
+      "lines": [
+        "While Buckland Waterfalls is the active location, Brigand enemies get -50 engagement cost.",
+        "When Revealed: Discard cards from the encounter deck until 1 Brigand enemy is discarded (2 Brigand enemies instead if there are 3 or more players in the game). Add each discarded Brigand enemy to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310090",
+      "side": "A",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1uYIgxAX26odk91J6Z_8G59ywr-YpcV4k&export=download&confirm=t",
+        "sha256": "14bdbfbe01a704af37c88e5174d61b3e954c16667d2007da8a489e4f6fdac38c"
+      },
+      "lines": [
+        "While Congested Detour is the active location, the current quest gains battle.",
+        "When Revealed: Each player either exhausts a ready character they control, or raises their threat by 5."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310091",
+      "side": "A",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1GLbxb9stdg49__Rsc-Tn-2cNMwMMyumP&export=download&confirm=t",
+        "sha256": "8f4faf0b108b7e77ce8bde0b4945f8a8d275248cf09be5a4a36839904eace886"
+      },
+      "lines": [
+        "When Revealed: Each player discards 1 random card from their hand.",
+        "Forced: After the players commit characters to the quest, either Dangerous Rapids contributes its Threat to the staging area until the end of the phase, or discard cards from the encounter deck until a treachery is discarded and resolve the \"when revealed\" effect on that treachery."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310092",
+      "side": "A",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1-MEhHneWIZ7wcoA0G94BQoJZb3ZVUE_z&export=download&confirm=t",
+        "sha256": "14db210d7ff9fd4714bd739493efb4dfc2bdc424376c24c98cadcf9f48b56672"
+      },
+      "lines": [
+        "While Narrow Gorge is the active location, characters lose the sentinel and ranged keywords.",
+        "When Revealed: Each player either exhausts a ready character they control, or deals 3 damage among characters they control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310093",
+      "side": "A",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1kkCmK_iIdgx1jLprpPaIGlk7gph448W5&export=download&confirm=t",
+        "sha256": "704e487ce94b9f25d4acbbf2d23803734fa97d80b5d61fd56592eeab37e8ea9d"
+      },
+      "lines": [
+        "While Swampy Passage is the active location, Creature enemies cannot take damage.",
+        "When Revealed: Discard cards from the encounter deck until 1 Creature enemy is discarded (2 Creature enemies instead if there are 3 or more players in the game). Add each discarded Creature enemy to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310094",
+      "side": "A",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1iRgW7rHhdwKeydkI2QIXgzj_uwyFRZJW&export=download&confirm=t",
+        "sha256": "160ca0c1ea1914cf063abb03b550571eae0e8cf20e6e2e183d4a11b50710ef91"
+      },
+      "lines": [
+        "When Revealed: Reveal 1 encounter card (2 encounter cards instead if there are 3 or more players in the game).",
+        "Forced: After a character commits to the quest, either deal 1 damage to that character or it gets -1 Willpower until the end of the phase."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310095",
+      "side": "A",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=11-1srAJh63N8srusyx6w30B-9zsQVxQi&export=download&confirm=t",
+        "sha256": "9801f98d3c0e658a68c3d46ad1371ed8fb2c220e0488bb897ed9819f8a89ff65"
+      },
+      "lines": [
+        "While Unmapped Falls is the active location, the current quest gains siege.",
+        "When Revealed: Each player discards an ally, Item or Mount card they control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310096",
+      "side": "A",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1aGXyujPy-3wqCBpNQ_VqslAYy8ykWeJO&export=download&confirm=t",
+        "sha256": "f43867b3dda134112b61d5b1e8ebe842df06d81bf98d29e59dcac5ceddf3d7d6"
+      },
+      "lines": [
+        "When Revealed: Remove 1 resource token from each Raft objective in play.",
+        "Forced: At the beginning of the quest phase, remove 1 resource token from each Raft objective in play."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310097",
+      "side": "A",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QDjVPk1KZrEnGOT-ejnE_u_-RftS-x-1&export=download&confirm=t",
+        "sha256": "6dab004ffdf0d481861d5905a5049614dc4d3ffedfb7b9222fd40c02286a9f66"
+      },
+      "lines": [
+        "Agile Assailant cannot take combat damage while being attacked by fewer than 3 characters.",
+        "Shadow: If the attacking enemy is still in play at the end of the combat phase, remove 1 resource token from a Raft objective you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310098",
+      "side": "A",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1W06Blo8DX9G2C979k4eAy8SA3vifIoC1&export=download&confirm=t",
+        "sha256": "4cff64e1dc7cc49169e083a06683f91cd6fd841bef5d444c9e09239041464af7"
+      },
+      "lines": [
+        "Forced: For each excess point of combat damage dealt by Brawny Outlaw, remove 1 resource token from a Raft objective you control.",
+        "Shadow: For each excess point of damage dealt by this attack, remove 1 resource token from a Raft objective you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310099",
+      "side": "A",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1fM4NZJ-3CVdgzpKbfzKOwnk0bL1yPTxr&export=download&confirm=t",
+        "sha256": "4121d9287cb9a28ba7478d52c5618195e57a70e020fbdd8552c41a2b54357166"
+      },
+      "lines": [
+        "Forced: At the end of the round, if Torch Wielder is engaged with you, remove 1 resource token from a Raft objective you control.",
+        "Shadow: Either discard a character you control, or remove 1 resource token from a Raft objective you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310100",
+      "side": "A",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QK_RbYb3x1PuDQPvet56mS2yGFx_BOX6&export=download&confirm=t",
+        "sha256": "604e9cd01b2ef41611a52f754031c3a48df62550dfd30c16b6e79ffc615d8d04"
+      },
+      "lines": [
+        "Cannot be dealt shadow cards.",
+        "Forced: After Overbourn Adder attacks, discard an Item attachment from the defending character. If you cannot, discard the defending character instead."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310101",
+      "side": "A",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Hm8jxVbSV6mQbi02cgiwvnMh5laJpjU4&export=download&confirm=t",
+        "sha256": "174fdf858aa802199193074a6ec8046335d4f25d7f3a3f21635595600a15399e"
+      },
+      "lines": [
+        "Surge. Cannot be dealt shadow cards.",
+        "Withywindle Rats makes 2 additional attacks against the engaged player during each combat phase.",
+        "Shadow: Deal 1 damage to the attacking enemy and 1 damage to the defending character."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310102",
+      "side": "A",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1u3ebbTBiMC-mmkSXLyjbY-cZ_ZPTKnTz&export=download&confirm=t",
+        "sha256": "6192d75ec38aef5501d69e6ce2136fa893c4ffb2fb4f2b6f910456c33da750e2"
+      },
+      "lines": [
+        "Cannot be dealt shadow cards. Players cannot declare defenders against Zealous Beaver.",
+        "Forced: When Zealous Beaver deals any amount of damage to a character you control, cancel that damage and remove X resource tokens from a Raft objective you control instead. X is the amount of damage just canceled."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310103",
+      "side": "A",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1hJhTEOgD2qqOcNOgsoAduu9Kz-Qo1wf_&export=download&confirm=t",
+        "sha256": "29a660d4df72206ec1aeac944352dce542d4816c94233c6875b8b36fd064cb2f"
+      },
+      "lines": [
+        "Sandbank cannot become the active location. While Sandbank is in the staging area, progress must be placed on Sandbank before it can be placed on the active location.",
+        "Quest Action: Exhaust a character you control to place X progress on this location, where X is the exhausted character's Attack. Any player may trigger this effect."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310104",
+      "side": "A",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1mW2YHlM5d1gDWbHDY2TmyYtdw8r-7907&export=download&confirm=t",
+        "sha256": "e324f7c9cf768b813c7bd0192ab983e242a2f930d79f1539eba97b2e6b8e92f5"
+      },
+      "lines": [
+        "When Revealed: Either deal 1 damage to each character committed to the quest, or progress cannot be placed on locations until the end of the round.",
+        "Shadow: Until the end of the round, if any damage is dealt to the attacking enemy, an equal amount of resource tokens must be removed from a Raft objective you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310105",
+      "side": "A",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1LlctQ6a6WXYKuGZVjUX8i64Crd-th_WN&export=download&confirm=t",
+        "sha256": "f3af24c0f11b1fef12ce083fc08d9b6f2900dd89bd08273d5c59e9c3e0ff99f4"
+      },
+      "lines": [
+        "When Revealed: Until the end of the phase, add 3 Threat to the total Threat in the staging area. Move the active location to the bottom of the River deck. Reveal and immediately travel to the top card of the River deck.",
+        "Shadow: Either remove X resource tokens from a Raft objective you control, or attacking enemy gets +X Attack. X is the active location's Threat."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310106",
+      "side": "A",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XbxmxLRFiHVZJiLeIiyUOcXHcafuw2ac&export=download&confirm=t",
+        "sha256": "d44ae424a06b9500b0fe8298b4cf37cd6db4b78a02036e8e828a76ad2b3c58e6"
+      },
+      "lines": [
+        "When Revealed: Each player either removes 2 resource tokens from a Raft objective they control, or discards a character they control.",
+        "Shadow: Remove 2 resource tokens from a Raft objective you control and discard the attacking enemy."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310107",
+      "side": "A",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1uZEqM7Gh9JNVbdAXyEaxdPG812NqCcEQ&export=download&confirm=t",
+        "sha256": "4ee22ff76704cfe1b95d74818326fbeaed9cf3e91b985cd96fb1608e6ff09f41"
+      },
+      "lines": [
+        "Surge.",
+        "Forced: At the end of the round, remove 2 resource tokens from each Raft objective in play.",
+        "Response: When this quest is defeated, each player places 2 resource tokens on a Raft objective they control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310108",
+      "side": "A",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=14DeEq5I5x3yg82Ovz7WISiXw391jW-cv&export=download&confirm=t",
+        "sha256": "09c815175498da7b489dc90d67d0c39739c3a3c7f13ec245a70e6fc0fc8d0eec"
+      },
+      "lines": [
+        "Setup: Each player takes control of 1 copy of Makeshift Raft and places 15 resource tokens on it. The first player takes control of Drogo Baggins (Boating side faceup). Set Sarn Ford aside, out of play. Make Girdley Island Shores the active location. Create the River deck (see rules) and set it next to the quest deck. Shuffle the encounter deck and discard cards until 1 Per Player Brigand enemies are discarded. Add each discarded Brigand enemy to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310108",
+      "side": "B",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1CM6nyC8WmNdt6It1ubOS0_vrdSH07hJ9&export=download&confirm=t",
+        "sha256": "f39ac80d4a7397c069662f4106ac8c64b14457a116a5021f121f42a42560f9a6"
+      },
+      "lines": [
+        "Forced: After the active location is explored, reveal the top card of the River deck and immediately travel to it.",
+        "Forced: At the end of the quest phase, if no active location was explored this round, each player discards 1 card from the encounter deck. Add each Brigand enemy discarded this way to the staging area.",
+        "This stage cannot be defeated unless there are at least 3 locations in the victory display."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310109",
+      "side": "A",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1lAghqZ2iXONnmdigKRTEd2Dy7SUg_OU7&export=download&confirm=t",
+        "sha256": "b4a5895f1087aa01f99d57d36277d9964e8237bc8f3c945fa223ebc2e2e5c87b"
+      },
+      "lines": [
+        "When Revealed: Distribute 2 resource tokens among Raft objectives in play. Shuffle the encounter discard pile into the encounter deck. Discard cards from the encounter deck until 1 Per Player Brigand enemies are discarded. Add each discarded Brigand enemy to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310109",
+      "side": "B",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1IJOQH_wtOUFTGE2WT7Z-j28Damy04Xfh&export=download&confirm=t",
+        "sha256": "ae79a11f8fac6ce2df6398522310c3ae5582106499616be85ac585e19434f761"
+      },
+      "lines": [
+        "Forced: After the active location is explored, reveal the top card of the River deck and immediately travel to it.",
+        "Forced: At the end of the quest phase, if no active location was explored this round, each player discards 1 card from the encounter deck. Add each Brigand enemy discarded this way to the staging area.",
+        "This stage cannot be defeated unless there are at least 6 locations in the victory display."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310110",
+      "side": "A",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1X-zGBjCGU_5jNGUmcVYRQgnqcxUr9Aki&export=download&confirm=t",
+        "sha256": "01f8a25c437d5b78ad3f85893ee3e721491376de923ff87128bef77e608be542"
+      },
+      "lines": [
+        "When Revealed: End the current phase. Remove each Raft objective from the game and discard each encounter card from play. For each engaged Brigand enemy discarded this way, the engaged player assigns 1 damage among characters they control. Make Sarn Ford the active location, discarding any previous active location. Shuffle the encounter discard pile and any Brigand enemy in the victory display into the encounter deck. Each player discards cards from the encounter deck until they discard a Brigand enemy and puts it into play engaged with them, repeating this process until each player has 3 Brigand enemies engaged with them."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    },
+    {
+      "code": "310110",
+      "side": "B",
+      "printing": "The Brandywine Pursuit",
+      "publisher": "alep",
+      "version": "2026-12-20",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1-ZQCVQwneMFvpnDiAOOZcnQH3VtPQmMm&export=download&confirm=t",
+        "sha256": "8320b899abae4dd2bc482399d12c604c54af3c69ce48192a475280d09a6ff561"
+      },
+      "lines": [
+        "Skip the resource, planning, quest, and travel phases.",
+        "If the encounter deck is empty at any time, shuffle the encounter discard pile back into the encounter deck.",
+        "If there are no enemies in play, the players win the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null
+    }
+  ]
+}
