@@ -144,15 +144,12 @@ describe("300071:A:2 Stolen Steeds: the progress at the end of the round (alep.f
   const progressOf = (state: ScenarioState, code: string): number => state.cards[idOf(state, code)]?.progress ?? 0;
   const claims = [{ code: FLINTHOOF, by: "dh1" }, { code: BRIGHTMANE, by: "dh1" }, { code: FELAROF, by: "dh2" }];
 
-  lineSpec("300071:A:2", "alep.faq-300071: the progress goes on the active location first and the leftover on the quest card", (effects) => {
-    // 3 Mounts held: 3 progress. The active location needs 2 more (2 quest points): it is explored and the third point is on the quest.
-    const split = playedLayout(ID, { staging: [STEEDS], active: "place", claimed: claims }, END_OF_ROUND, effects, true).run.state;
-    expect(split.cards[idOf(split, "place")]?.zone, "the location took its 2 and is explored").toBe("encounterDiscard");
-    expect(progressOf(split, "300091"), "the leftover is on the quest card").toBe(1);
-    // A location with room for all 3 takes all of them.
-    const whole = playedLayout(ID, { staging: [STEEDS], active: "300021", claimed: claims }, END_OF_ROUND, effects, true).run.state;
-    expect([progressOf(whole, "300021"), progressOf(whole, "300091")], "the Wild Country (6 quest points) takes the 3").toEqual([3, 0]);
-    // With no active location it all goes on the quest card.
+  lineSpec("300071:A:2", "alep.errata.300071: the progress goes on the main quest, bypassing the active location", (effects) => {
+    // 3 Mounts held: 3 progress on the quest card, none on the active location, even one with room for all of it.
+    for (const active of ["place", "300021"]) {
+      const after = playedLayout(ID, { staging: [STEEDS], active, claimed: claims }, END_OF_ROUND, effects, true).run.state;
+      expect([progressOf(after, active), progressOf(after, "300091")], `${active} takes nothing`).toEqual([0, 3]);
+    }
     const bare = playedLayout(ID, { staging: [STEEDS], claimed: claims }, END_OF_ROUND, effects, true).run.state;
     expect(progressOf(bare, "300091")).toBe(3);
   });

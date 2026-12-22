@@ -5,11 +5,11 @@ import { describe, expect, it } from "vitest";
 
 import { EFFECTS } from "../../effects/index.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
-import { atDefense, choices, passAll, combat, enter, hosts as hostsFor, stat, triggers } from "../../../test/harness/player-table.ts";
+import { atDefense, choices, passAll, combat, enter, hosts as hostsFor, stat, triggers, threatened } from "../../../test/harness/player-table.ts";
 import { begin, idsOf, send } from "../../../test/harness/scene.ts";
 import { eliminationLevel } from "../../rules/core/eliminate.ts";
 import { heldAmount, updateCard } from "../../rules/core/state.ts";
-import { FOE, ISENGARD_ALLY, ISTARI_HERO, LORD, SENTRY, EDRIK, STAFF_ATTACHMENT, CONDITION, THE_WHITE, WARRIOR, WILHELM, SARUMAN, ARTIFACT, PALANTIR, PALANTIR_ORTHANC, CARD, table, trigger } from "../../../test/player-cards/fitd-kit.ts";
+import { FOE, ISENGARD_ALLY, ISTARI_HERO, LORD, SENTRY, EDRIK, STAFF_ATTACHMENT, CONDITION, THE_WHITE, WARRIOR, WILHELM, SARUMAN, ARTIFACT, PALANTIR, PALANTIR_ORTHANC, CARD, table, trigger, pickEach } from "../../../test/player-cards/fitd-kit.ts";
 
 describe("Castellan Wilhelm (309037:A:1)", () => {
   // "Increase your threat elimination level by 2 for each ally you control with the word doomed in their text box.": the Sentry and Edrik print it, an ally that does not print it adds nothing.
@@ -75,20 +75,24 @@ describe("Ring Wall Sentry (309042:A:1, A:2)", () => {
 });
 
 describe("Edrik Ravenhelm (309043:A:1)", () => {
-  // "Action: Trigger doomed 1 to give X Isengard characters +1 Attack until the end of the phase. X is the tens digit of your threat. (Limit once per phase.)": at threat 29 X is 2, so two of three Isengard characters get +1.
-  lineSpec("309043:A:1", "Edrik Ravenhelm: doomed 1, X Isengard characters get +1 Attack until the end of the phase, X the tens digit of the threat, a second use again is refused", (effects) => {
-    const tab = table(effects, { heroes: [{ code: WARRIOR, seat: 0 }], allies: [{ code: EDRIK, seat: 0 }, { code: ISENGARD_ALLY, seat: 0 }, { code: ISENGARD_ALLY, seat: 0 }] });
+  // alep.errata.309043 (16 December 2026): "Action: Trigger doomed 1 to give up to X different Isengard characters +1 Attack until the end of the phase. X is the tens digit of your threat. (Limit once per phase.)":
+  // at threat 29 X is 2, so at most two of the three Isengard characters get +1, each once, and the player may stop before that.
+  lineSpec("309043:A:1", "Edrik Ravenhelm: doomed 1, up to X different Isengard characters get +1 Attack until the end of the phase, X the tens digit of the threat, a second use again is refused", (effects) => {
+    const tab = threatened(table(effects, { heroes: [{ code: WARRIOR, seat: 0 }], allies: [{ code: EDRIK, seat: 0 }, { code: ISENGARD_ALLY, seat: 0 }, { code: ISENGARD_ALLY, seat: 0 }] }), 28);
     const ids = [idsOf(tab, EDRIK), ...tab.ids[ISENGARD_ALLY]!];
     const before = ids.map((id) => stat(tab.state, tab, id, "attack"));
-    let run = trigger(begin(tab.state), tab, ids[0]!, "309043:action:1");
-    expect(run.state.seats[0]?.threat).toBe((tab.state.seats[0]?.threat ?? 0) + 1);
-    const tens = Math.floor((run.state.seats[0]?.threat ?? 0) / 10);
-    // "X Isengard characters" is exact: the player cannot stop before X are chosen.
-    expect(choices(run.state, tab)).not.toContain("done");
-    for (let guard = 0; guard < 6 && run.state.window?.kind === "choose"; guard += 1) run = send(run, { type: "Choose", optionId: choices(run.state, tab)[0] ?? "" }, tab.ctx);
-    const raised = ids.filter((id, index) => stat(run.state, tab, id, "attack") === before[index]! + 1);
-    expect(raised.length).toBe(Math.min(tens, 3));
+    const asked = trigger(begin(tab.state), tab, ids[0]!, "309043:action:1");
+    expect(asked.state.seats[0]?.threat).toBe((tab.state.seats[0]?.threat ?? 0) + 1);
+    const tens = Math.floor((asked.state.seats[0]?.threat ?? 0) / 10);
+    expect(tens).toBe(2);
+    const raisedBy = (run: typeof asked): string[] => ids.filter((id, index) => stat(run.state, tab, id, "attack") === before[index]! + 1);
+    let run = asked;
+    for (let guard = 0; guard < 6 && run.state.window?.kind === "choose"; guard += 1) run = send(run, { type: "Choose", optionId: choices(run.state, tab).find((id) => id !== "done") ?? "done" }, tab.ctx);
+    expect(raisedBy(run).length).toBe(tens);
     expect(() => trigger(run, tab, ids[0]!, "309043:action:1")).toThrow();
+    // Stopping at once is allowed: nobody gets the bonus.
+    expect(choices(asked.state, tab)).toContain("done");
+    expect(raisedBy(send(asked, { type: "Choose", optionId: "done" }, tab.ctx))).toEqual([]);
   });
 });
 
@@ -162,7 +166,7 @@ describe("the limits and durations of Fangs in the Dark", () => {
     const tab = table(EFFECTS, { heroes: [{ code: WARRIOR, seat: 0 }], allies: [{ code: EDRIK, seat: 0 }] });
     const edrik = idsOf(tab, EDRIK);
     const before = stat(tab.state, tab, edrik, "attack");
-    const run = trigger(begin(tab.state), tab, edrik, "309043:action:1");
+    const run = pickEach(trigger(begin(tab.state), tab, edrik, "309043:action:1"), tab, [edrik]);
     expect(() => trigger(run, tab, edrik, "309043:action:1")).toThrow();
     expect(stat(enter(run.state, tab, "refresh").state, tab, edrik, "attack")).toBe(before);
   });

@@ -1,4 +1,4 @@
-// Rules: alep.attribute-tokens, alep.faq-308010, alep.faq-505062 (data/rules/entries.json); ledger lines 308004:A:1, 308005:A:2, 308010:A:1, 505062:B:2.
+// Rules: alep.attribute-tokens, alep.faq-308010, alep.faq-310076, alep.faq-505062 (data/rules/entries.json); ledger lines 308004:A:1, 308005:A:2, 308010:A:1, 505062:B:2.
 // The conditions `fellAttributeRoom`, `fellMainQuestLeft`, `fellUnderLimit`, `fellActiveThreat`, `fellGiftedAttach` and `fellOtherControlsSubject`: room for another attribute token, quest points left on the main quest card, fewer copies in play than characters with the limiting trait.
 import type { Condition } from "../../../catalog/boundary.ts";
 import { printedOf } from "../../core/printed.ts";
@@ -6,6 +6,8 @@ import type { ScenarioState } from "../../core/state.ts";
 import { inPlay } from "../../core/state.ts";
 import { hasTrait } from "../../interpret/conditions.ts";
 import { modifiedStat } from "../../core/modified-stat.ts";
+import { mirrorActiveOf } from "../alep-standalone/mirror/active.ts";
+import { activeOf } from "../breaking/areas.ts";
 import type { Scope } from "../../interpret/conditions.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { questPointsOf } from "../../quest/quest.ts";
@@ -25,8 +27,13 @@ export function fellSummerHolds(state: ScenarioState, condition: Condition, scop
       return stage != null && points != null && points - stage.progress >= condition.min;
     }
     case "fellActiveThreat": {
-      const active = state.activeLocation ? state.cards[state.activeLocation] : undefined;
-      return active != null && inPlay(active.zone) && modifiedStat(state, active, "threat", ctx.cards) >= condition.min;
+      // alep.faq-310076: with several active locations only one is considered, the first player's choice, so any one that holds enough counts. Apart from that each player's own is theirs
+      // (separate stages, The Mirror of Galadriel).
+      const own = state.mirror ? [mirrorActiveOf(state, scope.actor)] : state.separate ? [activeOf(state, scope.actor)] : [state.activeLocation, state.secondActiveLocation];
+      return own.some((id) => {
+        const active = id ? state.cards[id] : undefined;
+        return active != null && inPlay(active.zone) && modifiedStat(state, active, "threat", ctx.cards) >= condition.min;
+      });
     }
     case "fellGiftedAttach":
       return giftedAttach(state, scope.subject, scope.other, scope.eventSeat, ctx);

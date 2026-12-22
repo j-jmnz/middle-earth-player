@@ -19,6 +19,11 @@ export const HUNTER = "310080";
 export const DARTS = "310081";
 export const PUKEL = "310082";
 export const STAFF = "310083";
+// Celador (Children of Eorl), whose Response hears a Trap attaching to an enemy.
+export const CELADOR = "300002";
+export const BLADE = "04031";
+export const MASTERS = "310084";
+export const IMMUNE = "immunefoe";
 // Stand-ins. The Foe stays where it is put (staging area); the locations differ in their Threat.
 export const FOE = "foe";
 export const TOUGH = "tough";
@@ -37,10 +42,11 @@ export const table = playerTableFor(() => base);
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const cards = new Map([...starter.cards, ...(await loadPrinted([GHAN, OSE, DRU, GATHERER, DRU_BURI, SEER, HUNTER, DARTS, PUKEL, STAFF]))]);
+  const cards = new Map([...starter.cards, ...(await loadPrinted([GHAN, OSE, DRU, GATHERER, DRU_BURI, SEER, HUNTER, DARTS, PUKEL, STAFF, CELADOR, BLADE, MASTERS]))]);
   cards.set("stage", definePrinted({ code: "stage", name: "Stage", type: "quest", questPoints: 5 }));
   cards.set(FOE, definePrinted({ code: FOE, name: "Foe", type: "enemy", threat: 2, engagementCost: 50, attack: 1, defense: 2, health: 9, traits: ["Orc"] }));
   cards.set(TOUGH, definePrinted({ code: TOUGH, name: "Tough", type: "enemy", threat: 2, engagementCost: 50, attack: 1, defense: 2, health: 9, keywords: { toughness: 1 } }));
+  cards.set(IMMUNE, definePrinted({ code: IMMUNE, name: "Immune Foe", type: "enemy", threat: 2, engagementCost: 50, attack: 1, defense: 3, health: 9, keywords: { immuneToPlayerCardEffects: true } }));
   cards.set(LOC1, definePrinted({ code: LOC1, name: "Loc One", type: "location", threat: 1, questPoints: 3 }));
   cards.set(OBJECTIVE, definePrinted({ code: OBJECTIVE, name: "Objective", type: "objective" }));
   cards.set(LOC3, definePrinted({ code: LOC3, name: "Loc Three", type: "location", threat: 3, questPoints: 3 }));
