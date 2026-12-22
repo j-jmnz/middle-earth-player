@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Instruction } from "../../../../catalog/boundary.ts";
-import { drive, idOf, idsOf, opened, run, tableFromLayout, where, type Layout } from "../../../../../test/harness/scene-kit.ts";
+import { drive, idOf, idsOf, opened, questOnto, run, tableFromLayout, where, type Layout } from "../../../../../test/harness/scene-kit.ts";
 import { sideBCode } from "../../../core/side-b.ts";
 import { flagged } from "../../../core/state.ts";
 import { sandbankFirst } from "./progress.ts";
@@ -101,5 +101,30 @@ describe("the Raft's records in a round", () => {
   it("310110:B:1 flags the quest and resource phases as skipped", () => {
     const made = table({ stage: "310110" });
     expect(flagged(opened(made).state, "table", "brandywineSkipQuest")).toBe(true);
+  });
+});
+
+describe("an explored River location", () => {
+  const explored = (victory: readonly string[]) => table({ play: [{ code: "310086" }, { code: "310085", resources: 9 }], staging: ["310096"], deck: ["310101"], victory: [...victory], piles: { riverDeck: ["310092", "310094"] } });
+  const explore = (made: ReturnType<typeof table>) => {
+    const state = opened(made).state;
+    return questOnto({ ...made, seat1Hero: null } as never, state, idOf(state, "310096"), { progress: 4 });
+  };
+
+  it("310108:B:1 travels to the next River location, and 310086:A:1 offers to cancel its reveal", () => {
+    const made = explored([]);
+    const { run: after, offered } = explore(made);
+    expect(offered).toContain("310086:response:1");
+    expect(where(after.state, "310096")).toBe("victory");
+  });
+
+  it("310108:B:3 advances only with 3 locations in the victory display", () => {
+    const stageOf = (victory: readonly string[]) => {
+      const made = explored(victory);
+      const { run: after } = explore(made);
+      return after.state.cards[after.state.questStage ?? ""]?.code;
+    };
+    expect(stageOf([])).toBe("310108");
+    expect(stageOf(["310089", "310090"])).toBe("310109");
   });
 });
