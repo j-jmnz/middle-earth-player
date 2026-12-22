@@ -1,7 +1,7 @@
 // The wide-window fit (table-fit.ts): the factor and the block's side margin for each window and Text size, and that nothing moves up to 1280 x 720 or with the switch off.
 import { describe, expect, it } from "vitest";
 
-import { FIT_HEIGHT, FIT_WIDTH, fitFactor, fitInsets, logDockWidth, tableFit } from "./table-fit.ts";
+import { FIT_HEIGHT, FIT_WIDTH, fitFactor, fitInsets, tableFit } from "./table-fit.ts";
 import { TEXT_SCALES, WINDOWS } from "../../../test/harness/wide-windows.ts";
 
 describe("fitFactor", () => {
@@ -68,22 +68,6 @@ describe("tableFit", () => {
         expect(height / s).toBeGreaterThanOrEqual(Math.min(height, FIT_HEIGHT) / scale - 1e-9);
         expect(block / s).toBeLessThanOrEqual(Math.max(width, FIT_WIDTH) / scale + 1e-9);
       }
-  });
-});
-
-describe("logDockWidth", () => {
-  it("is the trailing margin less a gap at each side, once the two margins hold 300 pt", () => {
-    expect(logDockWidth(0)).toBe(0);
-    expect(logDockWidth(149)).toBe(0);
-    expect(logDockWidth(150)).toBe(134);
-    expect(logDockWidth(440)).toBe(424);
-  });
-
-  it("is there on an ultrawide window and not on a 16:9 or a 4:3 one", () => {
-    expect(logDockWidth(tableFit(2560, 1080, true).side)).toBe(304);
-    expect(logDockWidth(tableFit(1920, 1080, true).side)).toBe(0);
-    expect(logDockWidth(tableFit(1440, 900, true).side)).toBe(0);
-    expect(logDockWidth(tableFit(2560, 1080, false).side)).toBe(0);
   });
 });
 

@@ -333,8 +333,8 @@ export function DialPanel({ title, lists, grid, pick, said, note, onRead, onCard
   );
 }
 
-/** One line of the log on its paper: the move and, under it, its cause. The Log panel and the docked log draw the same one. */
-export function LogEntry({ line, testID, ref }: { line: LogLine; testID: string; ref?: Ref<ComponentRef<typeof View>> }) {
+/** One line of the log on its paper: the move and, under it, its cause. */
+function LogEntry({ line, testID, ref }: { line: LogLine; testID: string; ref?: Ref<ComponentRef<typeof View>> }) {
   const t = useTableTokens();
   return (
     <View ref={ref} testID={testID} accessible accessibilityLabel={logLineSpeech(line)} className="border-b py-2" style={{ borderColor: t.inkLine }}>

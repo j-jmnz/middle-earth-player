@@ -173,7 +173,7 @@ function LogReading({ store, logNames, latest, onClose }: { store: TableStore; l
   // Only the round and its steps: the log does not rebuild on an intent that changes neither. The quest line names the stat the quest counted, which the table kept with the step (store/counted.ts).
   const round = useStore(store, (state) => state.game.round);
   const roundSteps = useStore(store, (state) => state.roundSteps);
-  // In a browser window with height the sheet opens at the newest line, as the docked log beside it stands (web/log-dock.tsx).
+  // In a browser window with height the sheet opens at the newest line.
   const short = useSizeClass().short;
   return <LogPanel round={round} lines={logLines(roundSteps, logNames)} latest={latest || (Platform.OS === "web" && !short)} onClose={onClose} />;
 }

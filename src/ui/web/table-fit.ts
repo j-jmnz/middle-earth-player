@@ -34,16 +34,6 @@ export function tableFit(width: number, height: number, on: boolean): TableFit {
   return { factor, side: Math.max(0, Math.floor((width - FIT_WIDTH * factor) / 2)) };
 }
 
-/** The side margins, both together, from which the log stands in the trailing one (docs/design-system-table.md, Wide window). */
-export const LOG_DOCK_MARGINS = 300;
-// Kept clear between the docked log and the block on one side and the window's edge on the other.
-export const LOG_DOCK_GAP = 8;
-
-/** The docked log's width in the trailing side margin, in points; 0 when the two margins are too narrow for it. */
-export function logDockWidth(side: number): number {
-  return 2 * side >= LOG_DOCK_MARGINS ? side - 2 * LOG_DOCK_GAP : 0;
-}
-
 type Insets = { top: number; right: number; bottom: number; left: number };
 
 /** The safe-area insets the table sees: the window's own, and at each side the fog's margin, so the block stands where the fit puts it. */
