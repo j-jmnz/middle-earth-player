@@ -71,6 +71,8 @@ export function CardPool({
   const backButton = <IconButton chevron testID="pool-back" label={w.a11yBackTo({ name: name.trim() || w.dkNewDeck })} onPress={done} />;
   const listButton = <DeckListButton testID="pool-deck-list-toggle" open={listOpen} onPress={() => setListOpen((open) => !open)} />;
   const doneButton = <SecondaryButton testID="pool-done" label={w.doneButton} onPress={done} />;
+  const showDeck = <SecondaryButton testID="pool-deck-list-toggle" label={listOpen ? w.dkHideDeck : w.dkShowDeck} onPress={() => setListOpen((open) => !open)} />;
+  const doneAdding = <PrimaryButton testID="pool-done" label={w.doneButton} onPress={done} />;
   return (
     <Screen scene="calm">
       <View className="min-h-0 flex-1" style={toolbar ? { paddingTop: 8 * scale } : undefined}>
@@ -114,10 +116,11 @@ export function CardPool({
         <ToastView />
         {adding && !toolbar ? (
           <ActionBar align="fill" testID="pool-deck-bar">
-            <View className="flex-row items-center gap-3.5">
-              {/* The count and its bar take the room on a phone; outside compact a width of their own, the buttons after them. */}
-              <View className={size === "compact" ? "flex-1" : undefined} style={size === "compact" ? undefined : { width: 220 * scale }}>
-                <View className="flex-row items-center justify-between">
+            {/* On a phone the count and its bar are a line of their own over the two buttons, so neither the pile's word nor the count is cut;
+                outside compact they take a width of their own and the buttons stand after them. */}
+            <View className={size === "compact" ? "gap-2.5" : "flex-row items-center gap-3.5"}>
+              <View style={size === "compact" ? undefined : { width: 220 * scale }}>
+                <View className="flex-row items-center justify-between gap-3">
                   <Text className="text-label text-muted">{side ? w.dkSideDeck : w.plPileDeck}</Text>
                   <Text testID="pool-deck-count" className="text-label text-bone" numberOfLines={1}>
                     {side ? sideDeckLine(sideCount, loot ? { found: lootFound, size: loot.size } : null, w) : deckCountLine({ heroes, cards: deckCards }, byCode, minimum, w)}
@@ -129,8 +132,17 @@ export function CardPool({
                   </View>
                 )}
               </View>
-              <SecondaryButton testID="pool-deck-list-toggle" label={listOpen ? w.dkHideDeck : w.dkShowDeck} onPress={() => setListOpen((open) => !open)} />
-              <PrimaryButton testID="pool-done" label={w.doneButton} onPress={done} />
+              {size === "compact" ? (
+                <View className="flex-row gap-2.5">
+                  <View className="flex-1">{showDeck}</View>
+                  <View className="flex-1">{doneAdding}</View>
+                </View>
+              ) : (
+                <>
+                  {showDeck}
+                  {doneAdding}
+                </>
+              )}
             </View>
           </ActionBar>
         ) : null}
