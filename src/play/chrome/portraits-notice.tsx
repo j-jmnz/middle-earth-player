@@ -9,6 +9,7 @@ import { noticeSurface } from "../../ui/surfaces.ts";
 import { tableSettings, type TableSettings } from "../../ui/table-settings.ts";
 import { Text } from "../../ui/text.tsx";
 import { useUiScale } from "../../ui/ui-scale.ts";
+import { useSmallTable } from "../../ui/use-size-class.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import type { TableStore } from "../store/store.ts";
 import { gameKey, HINT_LATER, HINT_TEXT, HINT_TRY, laterChange, mayOffer, opensNow, tryChange } from "./portraits-hint.ts";
@@ -24,7 +25,9 @@ export function PortraitsNotice({ store, quiet, top, left, width }: { store: Tab
   const key = useStore(store, (state) => gameKey(state.game));
   const record = useStore(tableSettings, (state) => state.settings.portraitsHint);
   const look = useStore(tableSettings, (state) => state.settings.tableLook);
-  const offer = mayOffer(record, look, key);
+  // On a small phone a full card says its stats in a band, and overlapped portraits hide theirs (docs/design-system-table.md, Small phones).
+  const small = useSmallTable();
+  const offer = !small && mayOffer(record, look, key);
   const opens = opensNow({ offer, crowded, shown: phase !== "idle", quiet });
   // The notice opens once in a game, and a look that is no longer Full cards ends it.
   useEffect(() => {
