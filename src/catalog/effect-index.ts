@@ -72,8 +72,12 @@ const NO_RECORDS: readonly Effect[] = [];
 /** The code suffix of the Villain side of Gandalf (506087): the card a hero-side Gandalf becomes when he is flipped (rules/core/derived-card.ts). */
 export const VILLAIN_SUFFIX = "~villain";
 
-/** The code whose records a card holds: Gandalf's Villain side (code `506087~villain`, core/derived-card.ts) holds the records of his card, whose side B lines are the ones that show. */
+/** The code suffix of the side B card of a two-sided encounter card (rules/core/side-b.ts). */
+export const SIDE_B_SUFFIX = "~back";
+
+/** The code whose records a card holds: Gandalf's Villain side (code `506087~villain`, core/derived-card.ts) and a side B card (`308020~back`) hold the records of their card, whose side B lines are the ones that show. */
 export function recordCode(code: string): string {
+  if (code.endsWith(SIDE_B_SUFFIX)) return code.slice(0, -SIDE_B_SUFFIX.length);
   return code.endsWith(VILLAIN_SUFFIX) ? code.slice(0, -VILLAIN_SUFFIX.length) : code;
 }
 
