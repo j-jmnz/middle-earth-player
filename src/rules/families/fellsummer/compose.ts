@@ -51,6 +51,7 @@ export function composeParts(name: string, parts: readonly FellPart[]): RulesFam
   const revealed = all(parts, (part) => part.revealed);
   const attached = all(parts, (part) => part.attached);
   const damaged = all(parts, (part) => part.combat?.damaged);
+  const instead = all(parts, (part) => part.combat?.instead);
   const defense = all(parts, (part) => part.combat?.defense);
   const attack = all(parts, (part) => part.combat?.attack);
   const undefended = all(parts, (part) => part.combat?.undefended);
@@ -59,6 +60,7 @@ export function composeParts(name: string, parts: readonly FellPart[]): RulesFam
     ...has("defense", first(defense)),
     ...has("attack", first(attack)),
     ...has("undefended", undefended.length === 0 ? undefined : (...args: Parameters<(typeof undefended)[number]>) => undefended.map((hook) => hook(...args)).find((found) => found.length > 0) ?? []),
+    ...has("instead", first(instead)),
     ...has("damaged", damaged.length === 0 ? undefined : (...[before, after, ctx, steps]: Parameters<(typeof damaged)[number]>) => damaged.reduce((current, hook) => hook(before, current, ctx, steps), after)),
   };
   const travel = {

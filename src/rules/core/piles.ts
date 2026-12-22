@@ -52,7 +52,7 @@ const PLAIN_PILES = {
   powerOfMordor: { deck: "powerOfMordorDeck", discard: null },
   // Murder at the Prancing Pony's Investigation deck (50701:A:1; docs/scenarios/standalone-scenarios/murder-at-the-prancing-pony.md, Murder at the Prancing Pony): eight Suspects and Hideouts and Taken by Surprise, facedown beside the quest deck, looked at and never drawn; a card of it that leaves goes to the encounter discard pile or into play.
   investigation: { deck: "investigationDeck", discard: null },
-  // Fangs in the Dark's Bree-landers deck (alep.bree-landers-deck): player cards; one that leaves play is removed from the game, an empty deck is ignored.
+  // Fangs in the Dark's Bree-landers deck (alep.bree-landers-deck): revealed into the Bree-landers play area; a card of it that leaves play is removed from the game, an empty deck is ignored.
   breeLanders: { deck: "breeLandersDeck", discard: null },
 } as const satisfies Record<string, DeckZones>;
 
