@@ -6,7 +6,7 @@ Scenario piles that place cards with no record (quest: 132075 The Gathering of t
 132052:A:1 (front): Action: The first player may spend 2 Baggins resources to (choose one): take control of Misty Mountain Eagle, or discard this ally to discard a non-unique enemy in the staging area.
   132052:action:1: Action (cost: pay 2 baggins resource(s))
     only if all of: (this card is in the staging area) and (the actor holds the first player token)
-    who acts: any player may trigger it; the acting player is the one who does
+    who acts: while a player controls it, only that player may trigger it, as for any ally; while no player does, any player may; the acting player is the one who does
     - the acting player chooses one of:
       * option "control":
         - the acting player takes control of this card (it enters play under that player, ready; a shadow card stops being its enemy's shadow card)
@@ -314,7 +314,7 @@ Scenario piles that place cards with no record (quest: 132075 The Gathering of t
   132079:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card: stat noProgressPlaced 1, while this card is in play
-    - each enemy (any player controls) in the staging area only, named "Bolg": stat engagedWithFirst 1, while this card is in play
+    - each enemy (any player controls) in the staging area only, named "Bolg": stat engagedWithFirst (the card is considered engaged with the first player where it is, in the staging area or as an active location, read live as the token passes) 1, while this card is in play
     - each enemy (any player controls) in the staging area only, named "Bolg": stat cannotBeEngaged (no player engages it: not optionally, not by an engagement check, not by an effect) 1, while this card is in play
 
 132079:B:3 (back): If Bolg is destroyed, the players win the game.

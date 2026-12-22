@@ -101,7 +101,7 @@ Scenario piles that place cards with no record (activeLocation: 145047 Pelennor 
 145046:A:1 (front): While City Wall is the active location, damage that would be placed on Minas Tirith must be placed here first.
   145046:constant:1: Constant
     only if this card is the active location
-    - each objective (any player controls) named "Minas Tirith": stat damageFirst (damage that would be placed on it is placed on the source card first, up to the source's quest points, and the rest on it) 1, while this card is in play
+    - each objective (any player controls) named "Minas Tirith": stat damageFirst (damage that would be placed on it is placed on the source card first, up to the source's quest points, or an enemy source's hit points, less its damage, and the rest on it; a card with the source's own code is not redirected, so a copy takes no damage aimed at a copy; with several sources in play the most damaged takes it, then the oldest) 1, while this card is in play
 
 145046:A:2 (front): Forced: When City Wall has damage equal to its quest points, discard it. Then, each player raises his threat by 3.
   145046:forced:1: Forced after a card takes damage (heard about this card)

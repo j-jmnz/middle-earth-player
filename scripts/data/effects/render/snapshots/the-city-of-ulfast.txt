@@ -15,7 +15,7 @@ Scenario piles that place cards with no record (staging: 22041 The King's Lawn; 
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card: stat cannotLeaveStaging (nothing moves it out of the staging area: not an engagement, a return, a discard or an effect) 1, while this card is in play
     - this card: stat cannotBeEngaged (no player engages it: not optionally, not by an engagement check, not by an effect) 1, while this card is in play
-    - this card: stat engagedByCost printed engagement cost of this card, while this card is in play
+    - this card: stat engagedByCost (in the staging area it is considered engaged with each player with a threat of printed engagement cost of this card or higher, read live; engagement cost modifiers change that number), while this card is in play
 
 ## 22038 Ulfast Sentry
 (the scenario deals it into the encounter pile; the piles place it, no record does)
