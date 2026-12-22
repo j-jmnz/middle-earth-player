@@ -19,5 +19,5 @@ export function typeMatches(state: ScenarioState, id: string, instance: CardInst
   const type = objectiveAlly && ((instance.zone === "play" && instance.host == null) || leftPlay || committedInStaging(state, id)) ? "ally" : base;
   if (spec.type === "character") return type === "hero" || type === "ally";
   // An Objective-Location counts as a location as the active location, travelled to, explored or in the victory display, and stays an objective in the staging area (docs/scenarios/ered-mithrin/lost-in-mirkwood.md, Lost in Mirkwood): revealing one is no "revealed location".
-  return type === spec.type || (spec.type === "location" && printed.objectiveLocation && type === "objective" && instance.zone !== "staging") || (spec.type === "objective" && printed.type === "objective") || (spec.type === "attachment" && countsAsAttachment(state, id, ctx));
+  return type === spec.type || (spec.type === "location" && printed.alsoLocation === true) || (spec.type === "location" && printed.objectiveLocation && type === "objective" && instance.zone !== "staging") || (spec.type === "objective" && printed.type === "objective") || (spec.type === "attachment" && countsAsAttachment(state, id, ctx));
 }

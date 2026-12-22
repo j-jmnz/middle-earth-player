@@ -13,7 +13,7 @@ import type { ReduceContext } from "../../interpret/interpret.ts";
 import { placeDamage } from "../../core/keywords.ts";
 import { effectsOf } from "../../windows/listen.ts";
 import { exhaustCard, readyCard } from "../../interpret/player-verbs.ts";
-import { printedOf } from "../../core/printed.ts";
+import { printedOf, hasType } from "../../core/printed.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import type { Frame, Modifier, ScenarioState } from "../../core/state.ts";
 import { flagged, heldAmount, inPlay, modifierActive, updateCard } from "../../core/state.ts";
@@ -134,7 +134,7 @@ export function addedToStaging(state: ScenarioState, id: string, ctx: ReduceCont
 // The first location revealed by the encounter deck this round is announced (Warden of Arnor, 08031:A:2). A marker on the
 // table remembers that one was revealed until the round ends; it is kept only in a game where some card hears it.
 function firstLocation(state: ScenarioState, id: string, seat: number, fromDeck: boolean, ctx: ReduceContext): ScenarioState {
-  if (!fromDeck || printedOf(ctx.cards, state.cards[id]?.code ?? "").type !== "location" || !listens(state, ctx, "firstLocationRevealed")) return state;
+  if (!fromDeck || !hasType(printedOf(ctx.cards, state.cards[id]?.code ?? ""), "location") || !listens(state, ctx, "firstLocationRevealed")) return state;
   if (state.modifiers.some((modifier) => modifier.stat === "locationRevealed" && modifierActive(state, modifier))) return state;
   const marked: ScenarioState = { ...state, modifiers: [...state.modifiers, { instanceId: "table", sourceId: id, stat: "locationRevealed", amount: 1, until: "endOfRound" }] };
   return queueEvent(marked, { trigger: "firstLocationRevealed", seat, subject: id });
