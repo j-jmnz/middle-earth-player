@@ -1,1 +1,31 @@
 # Fangs in the Dark
+
+Readings of the scenario's own cards (`fangs-in-the-dark`); what the cycle's scenarios share is in `docs/scenarios/fell-summer.md`. The rules are the sheet's spans `alep.bree-landers-deck`, `alep.bree-landers-player` and `alep.previous-player`. Readings not listed are literal.
+
+Marks: `span-settled` names the span or rule; `recommended` is the agent's recommendation, made after the sources below named no answer. Sources of the `recommended` rows: E https://alongextendedparty.com/alep-errata-faq/ , F https://alongextendedparty.com/semi-official-errata-faq-1-10/ , P https://alongextendedparty.com/2025/07/01/fangs-in-the-dark-is-now-available/ and https://alongextendedparty.com/2025/06/11/fangs-in-the-dark/ , C https://public-api.wordpress.com/rest/v1.1/sites/alongextendedparty.com/comments/ , H https://hallofbeorn.com/LotR/Scenarios/Fangs-in-the-Dark . BoardGameGeek thread 3525865 answered 403.
+
+## The Bree-landers player
+
+- **Turn order.** The Bree-landers player is last, and is not scored (recommended: E, F, P, C, H).
+- **Elimination.** It stays when the first player is eliminated: the token passes it, and its threat follows the new first player's. With no human player left the players lose (recommended: E, F, P, C, H).
+- **Its cards.** Jack's resources pay only its own costs, and its cards are player cards (`span-settled`, `rr.ownership-and-control`, the sheet).
+- **Bree-landers Response (309052).** Optional; with 1 card left that card enters play; with none, nothing (`span-settled`, `rr.response`, `alep.bree-landers-deck`).
+- **Wolf-biter (309058).** It cancels 1 damage of an undefended attack as the damage is dealt (`literal`).
+
+## The quest
+
+- **Follow the Trail (309059).** Its 3 time counters are placed when it enters play at Setup, though it is added, not revealed: without them "Time 3" does nothing (recommended: E, F, P, C, H).
+- **Stage 1B (309071).** Each player, the Bree-landers too, chooses a ready character; with none ready, nothing (recommended: E, F, P, C, H). "Here" means progress on the stage card only (`span-settled`).
+- **Stage 2 (309072).** A stage reached during the quest phase does not punish that phase (`literal`). Each player discards from the encounter deck (recommended: E, F, P, C, H).
+- **Stage 3 (309073).** "The highest Attack" is printed Attack in the encounter deck and discard pile, the player choosing among equals; "each other player" is every player but the first, the Bree-landers too. No effect can make another location the active one (`literal`). Progress on Girdley Island does not count as progress here (`span-settled`).
+
+## Encounter cards
+
+- **Girdley Island and Orc-eyes (309060).** The card turns over into the staging area before he attacks (recommended: E, F, P, C, H). His additional attack is dealt no shadow card, and the earlier ones are discarded first, so it cannot repeat (`span-settled`, `faq.additional-attacks`). A cancelled shadow effect is still a shadow effect (recommended: F, E, P, C). No limit per round (`literal`).
+- **Pack Matriarch (309061).** X counts herself (`span-settled`). A Wolf destroyed with her keeps the Last Gasp she gave it (recommended: E, F, P, C, H).
+- **Cover of Darkness (309066).** Every engaged Wolf goes to one player: the player before the one who reveals the card (`span-settled`, `alep.previous-player`).
+- **Eyes in the Moonlight (309067).** X is fixed when the effect resolves (`span-settled`, `rr.lasting-effects`).
+- **Ambush (309069).** With no attack made, a cancelled one too, Stalking Wolf is fetched (recommended: E, F, P, C, H).
+- **Tracked by Scent (309070).** It goes to one of the first player's own heroes, never Jack (`span-settled`, the sheet). The hero's controller chooses the discard or the damage; with no card it is the damage (researched: F).
+- **Hunting Grounds (309065).** With no Wolf enemy in the discard pile it cannot be travelled to (`span-settled`, `rr.travel`).
+- **Bone-white Cliffs (309064).** X counts the Bree-landers' allies in play; an ally turned enemy does not count (`span-settled`, `alep.turncoat-characters`).

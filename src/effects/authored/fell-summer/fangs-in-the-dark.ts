@@ -1,5 +1,5 @@
 // Records for Fangs in the Dark (fell-summer cycle part 5, no campaign card), from the scan ledger (data/printed/fell-summer.json). Readings: docs/scenarios/fell-summer/fangs-in-the-dark.md.
-// Templates write 309052:A:3, 309060:B:1 and 309065:A:3. Rules: alep.bree-landers-deck, alep.bree-landers-player, alep.previous-player, alep.last-gasp, rr.time-x, rr.travel (data/rules/entries.json).
+// Templates write 309052:A:3, 309060:B:1 and 309065:A:3. Rules: alep.bree-landers-deck, alep.bree-landers-player, alep.previous-player, alep.last-gasp, mec108.time-x, rr.travel (data/rules/entries.json).
 import type { Condition, Effect, Instruction, PickSpec } from "../../../catalog/boundary.ts";
 
 const JACK = "Wolfsbane Jack";

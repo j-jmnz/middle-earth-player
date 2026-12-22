@@ -5,7 +5,7 @@ import { currentCause, UNATTRIBUTED } from "../../../core/cause.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import { pileOf, withPile } from "../../../core/piles.ts";
 import { printedOf } from "../../../core/printed.ts";
-import { sideBCode } from "../../../core/side-b.ts";
+import { sideBCode } from "../side-b.ts";
 import { livingSeats, updateCard, type ScenarioState } from "../../../core/state.ts";
 import { moveCard } from "../../../core/zones.ts";
 import { pushCardEffects } from "../../../interpret/effect-frames.ts";

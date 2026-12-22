@@ -1,8 +1,8 @@
 // Rules: rr.printed (data/rules/entries.json). A two-sided encounter card whose side B is another card (another type, name, traits or stats): the Fell Summer cards. Turned to side B the instance takes the code `<code>~back`
 // (derived-card.ts), and `printedOf` answers with side B's facts, so every reader of types, traits, stats and keywords sees the side that is up. The records stay under the card's own code and are filtered by the face (dreamchaser/faces.ts),
 // so a flip sets both: `updateCard(state, id, { code: sideBCode(code), face: "B" })`. Only the codes listed here have such a card; a Fell Summer scenario that flips another adds it.
-import { SIDE_B_SUFFIX } from "../../catalog/effect-index.ts";
-import type { PrintedSource } from "./printed.ts";
+import { SIDE_B_SUFFIX } from "../../../catalog/effect-index.ts";
+import type { PrintedSource } from "../../core/printed.ts";
 
 const SIDE_B_CARDS: ReadonlySet<string> = new Set(["308020", "308022", "309060", "310086"]);
 

@@ -7,7 +7,7 @@ import type { Instruction } from "../../../../catalog/boundary.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import { pileOf } from "../../../core/piles.ts";
 import { printedOf } from "../../../core/printed.ts";
-import { sideBCode } from "../../../core/side-b.ts";
+import { sideBCode } from "../side-b.ts";
 import { updateCard, type GameEvent, type ScenarioState } from "../../../core/state.ts";
 import { spawn } from "../../../core/zones.ts";
 import { settle } from "../../../engine/machine.ts";
