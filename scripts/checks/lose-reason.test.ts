@@ -10,6 +10,7 @@ import { walk } from "../../test/harness/record-walk.ts";
 const SUBJECT_IS_THE_CARD: Readonly<Record<string, string>> = {
   "01129:triggered:1": "The subject is Mendor: \"If Mendor leaves play\" (the log names him, the card the rule is about).",
   "01130:triggered:1": "The subject is Mendor: \"If Mendor leaves play\" (the log names him, the card the rule is about).",
+  "308020:triggered:1": "The subject is Wolfsbane Jack: \"If Wolfsbane Jack leaves play\" (the log names him, the card the rule is about).",
 };
 
 const KNOWN_WRONG: Readonly<Record<string, string>> = {
