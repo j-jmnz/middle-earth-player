@@ -284,9 +284,10 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 105, scenarios: ["the-mirror-of-galadriel"], note: "The attachments of a character that turned coat go to their owner's discard pile when it leaves play, not to the encounter discard pile." },
   { version: 105, scenarios: ["the-horse-lords-ire"], note: "Stolen Steeds' progress at the end of the round goes on the main quest and bypasses the active location, as the publisher's newest erratum says." },
   { version: 105, scenarios: "all", note: "Cards follow A Long-extended Party's newest errata and answers: Devoted ignores objective heroes, Edrik Ravenhelm gives up to X characters his bonus, Sharp-eyed Drû and similar cards read any one active location, Drû-buri-Drû can move a Trap to another enemy, a Ship that turns is a Ship objective and Born Aloft shuffles a turned enemy into the encounter deck." },
+  { version: 106, scenarios: ["the-three-trials"], note: "Grim Foothills takes progress before the active location, also progress a card places there, and takes none while there is no active location." },
 ];
 
-export const ENGINE_VERSION = 105;
+export const ENGINE_VERSION = 106;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

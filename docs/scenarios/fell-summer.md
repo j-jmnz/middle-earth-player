@@ -24,7 +24,11 @@ The data and readings of A Long-extended Party's second cycle, `fell-summer` (pu
 
 ## The Mirror of Galadriel's Wave sets
 
-Three Wave objectives of The Mirror of Galadriel name sets of The Shire's Reckoning: Wolf-cult (`505031`), Wolves (`505041`) and Ruffians (`505042`). Their cards are now in `data/cards`, and they are not dealt to the Mirror. To deal them, the Mirror's scenario needs the three sets as added cards (`scripts/data/campaign-defs.ts`), with Great Wolf set aside for `505041` and Ruffians on the Rise removed for `505042`. The Wolf and Wolf-cult cards also need the cycle's rules (`alep.wolf-deck`, `alep.last-gasp`), which no family runs yet.
+Three Wave objectives of The Mirror of Galadriel take a set of The Shire's Reckoning: Wolf-cult (`505031`), Wolves (`505041`, with Great Wolf set aside) and Ruffians (`505042`, without Ruffians on the Rise). The records are with the other Waves in `src/effects/authored/alep-standalone-scenarios/the-mirror-of-galadriel-*.ts`; Perp Lewis's Forced follows `alep.errata.505042`. Readings not listed are literal.
+
+- **Salone Wolf-claw (`505031:B:1`).** Every enemy in play, Salone included, has the second "Last Gasp: Retreat 2." while he is in play; an enemy in a discard pile does not (`rr.in-play-and-out-of-play`). With a Last Gasp of its own, the first player orders the two (`rr.forced`). An enemy destroyed at the same time as Salone does not get it (recommended: agent recommendation; no rule or ruling covers a gained Last Gasp).
+- **Perp Lewis (`505042:B:1`).** "Cannot optionally engage" also bars the offer to engage a revealed wave card (`alep.faq-the-mirror-of-galadriel-decks`), which is an engagement the player chooses (recommended: agent recommendation; no source settles it).
+- **Ruffians beside two active locations (`307044:A:1` and its twins).** "The active location" is that of the player engaged with the enemy, the first player's for one in the staging area (recommended: agent recommendation; `alep.the-mirror-of-galadriel-active-location` speaks of player card effects only, and a web search found no ruling: https://alongextendedparty.com/alep-errata-faq/).
 
 ## Shared encounter sets
 

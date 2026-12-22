@@ -28,6 +28,9 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "506084:whenRevealed:1 @0.1.shadow.0 Pick": { owned: true, note: "{card}: choose an enemy with no shadow card to be dealt one. This is the second of 3 times.", verb: "Deal" },
   "506084:whenRevealed:1 @0.2.shadow.0 Pick": { owned: true, note: "{card}: choose an enemy with no shadow card to be dealt one. This is the last of 3 times.", verb: "Deal" },
   "506086:whenRevealed:1 @0.0.0 Pick": { owned: true, note: "{card}: choose an enemy to take 1 resource from a hero you control. Each hero with resources moves 1.", verb: "Give" },
+  // Perp Lewis (505042:B:2): after engaging a Brigand enemy, the player retreats or raises the Threat of their active location.
+  "505042:forced:1 @0 threat": { label: "Give your active location +2 Threat for this round" },
+  "505042:forced:1 @0.threat.0 Pick": { owned: true, note: "{card}: choose your active location. It gets +2 Threat until the end of the round.", verb: "Raise" },
   // The Wight's Forced: the two ways to answer an attack that destroyed nothing.
   "506070:forced:1 @0 protect": { label: "The Wight cannot take damage this round" },
 };
