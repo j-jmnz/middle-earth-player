@@ -156,6 +156,16 @@ function foldedOf(entry: GlossaryEntry): Folded {
   return found;
 }
 
+/** Where each initial letter first stands in title-ordered rows (`glossary()`), by the sort key: the letter index beside the list. */
+export function letterStarts(rows: readonly GlossaryEntry[]): { letter: string; at: number }[] {
+  const starts = new Map<string, number>();
+  rows.forEach((entry, at) => {
+    const letter = foldedOf(entry).title.charAt(0).toUpperCase();
+    if (/^[A-Z]$/.test(letter) && !starts.has(letter)) starts.set(letter, at);
+  });
+  return [...starts].map(([letter, at]) => ({ letter, at }));
+}
+
 /** The entries whose title or term holds the query, title starts first; from three letters, the text is searched too. */
 export function searchGlossary(rows: readonly GlossaryEntry[], query: string): GlossaryEntry[] {
   const needle = fold(query);

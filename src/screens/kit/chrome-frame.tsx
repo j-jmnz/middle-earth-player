@@ -224,7 +224,7 @@ export function ListRow({
   selected,
   tone = "bone",
   chevron = true,
-  disabled = false,
+  disabled = false, dense = false,
   accessibilityHint,
 }: {
   label: string;
@@ -247,6 +247,7 @@ export function ListRow({
   // Dimmed while another action runs; the row keeps its place.
   disabled?: boolean;
   accessibilityHint?: string;
+  dense?: boolean; // 44 pt high, for the rules lists beside the rail.
 }) {
   const palette = usePalette();
   const t = useTableTokens();
@@ -270,13 +271,13 @@ export function ListRow({
     >
       {/* The surface is on a view inside: NativeWind drops a style function on a Pressable that also has a className. */}
       {({ pressed }) => (
-        <View className="min-h-14 flex-row items-center overflow-hidden rounded-item py-2" style={{ paddingLeft: 14 * s, paddingRight: 10 * s, ...(selected ? selectedWash(t) : rowSurface(pressed && !disabled, t)), ...(disabled ? { opacity: DISABLED_OPACITY } : {}) }}>
+        <View className={`flex-row items-center overflow-hidden rounded-item ${dense ? "" : "min-h-14 py-2"}`} style={{ ...(dense ? { minHeight: touch(s, 44) } : {}), paddingLeft: 14 * s, paddingRight: 10 * s, ...(selected ? selectedWash(t) : rowSurface(pressed && !disabled, t)), ...(disabled ? { opacity: DISABLED_OPACITY } : {}) }}>
           {selected ? <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 3 * s, backgroundColor: palette.accentHigh }} /> : null}
           {leading ? <View className="mr-3">{leading}</View> : null}
           <View className="flex-1">
             <Text className={`font-display text-heading ${selected ? "text-accentHigh" : tone === "danger" ? "text-danger" : "text-bone"}`}>{label}</Text>
             {detail ? (
-              <View className="mt-0.5 flex-row items-center gap-1.5">
+              <View className={`${dense ? "" : "mt-0.5 "}flex-row items-center gap-1.5`}>
                 {detailIcons}
                 <Text className="shrink text-label text-muted">{detail}</Text>
               </View>

@@ -2,10 +2,10 @@
 // and the UI scale. Read it once per screen and branch on `size`, never on the device.
 // Also where a control stands (docs/design-system.md, Tablets): outside compact a button or a filling Segmented is as wide as its words,
 // unless a parent that sets its width (an action bar, a primary plate, the briefing's bar, the table) says to fill it.
-import { createContext, createElement, useEffect, useState, type ReactNode } from "react";
+import { createContext, createElement, useContext, useEffect, useState, type ReactNode } from "react";
 import { Dimensions, useWindowDimensions, type ScaledSize } from "react-native";
 
-import { isLargeWindow, isShortWindow, isTabletScreen, showsRail, sizeClass, type ControlSlot, type SizeClass } from "./size-class.ts";
+import { fillsWidth, isLargeWindow, isShortWindow, isTabletScreen, settingLineStyles, showsRail, sizeClass, type ControlSlot, type SettingLine, type SizeClass } from "./size-class.ts";
 import { useUiScale } from "./ui-scale.ts";
 
 export type SizeInfo = { size: SizeClass; width: number; height: number; s: number; rail: boolean; large: boolean; short: boolean };
@@ -36,4 +36,11 @@ export const ControlSlotContext = createContext<ControlSlot>("page");
 /** Everything inside keeps the width its parent gives it, at every window size. */
 export function ParentWidth({ children }: { children: ReactNode }) {
   return createElement(ControlSlotContext.Provider, { value: "parent" }, children);
+}
+
+/** A setting row's styles outside compact and outside the table's panel, else null: the control stays under its words. */
+export function useSettingLine(controlWidth?: number): SettingLine | null {
+  const { size, s } = useSizeClass();
+  const slot = useContext(ControlSlotContext);
+  return fillsWidth(size, slot) ? null : settingLineStyles(s, controlWidth);
 }

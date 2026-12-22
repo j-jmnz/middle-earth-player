@@ -1,11 +1,10 @@
 // The Online save section when nobody is signed in, when a session ended and while a sign-in waits (docs/architecture.md, Accounts; docs/design-system.md, Settings). Every word is the account module's (words.ts).
 import { useState } from "react";
-import { View } from "react-native";
 
 import { PROVIDERS, type Provider } from "../../account/facts";
 import type { SessionState } from "../../account/session";
 import { codeWaitingLine, signInLabel, signingInLine, type Say } from "../../account/words";
-import { BodyText, Label, PrimaryButton, SearchField, SecondaryButton, TitledSection } from "../../kit/chrome";
+import { BodyText, Label, PrimaryButton, SearchField, SecondaryButton, SideBySide, TitledSection } from "../../kit/chrome";
 import { useUiScale } from "../../../ui/ui-scale";
 import { useWords } from "../../../ui/words";
 import { Said } from "./said";
@@ -50,12 +49,12 @@ export function SignedOutRow({ state, said, busy, onSignIn, onCancel, onCode }: 
       {state.kind === "ended" ? <Label testID="app-settings-online-ended">{w.acctEndedLine}</Label> : null}
       <BodyText>{w.acctSignedOutLine}</BodyText>
       {/* Google is the lit button and Discord the secondary one: the file backup is a section of its own, so no button here has to be the quiet one. */}
-      <View style={{ gap: 8 * s }}>
+      <SideBySide gap={8 * s}>
         {PROVIDERS.map((provider, at) => {
           const props = { label: signInLabel(provider, w), testID: `app-settings-online-sign-in-${provider}`, accessibilityHint: w.a11ySignInHint, disabled: busy, onPress: () => onSignIn(provider) };
           return at === 0 ? <PrimaryButton key={provider} {...props} /> : <SecondaryButton key={provider} {...props} tone="bone" />;
         })}
-      </View>
+      </SideBySide>
       <Label>{w.acctPrivacyLine}</Label>
       <Said said={said} />
     </TitledSection>

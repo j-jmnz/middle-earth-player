@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { TextButton } from "../../ui/buttons.tsx";
 import { Segmented } from "../../ui/segmented.tsx";
 import { SettingSwitch } from "../../ui/setting-switch.tsx";
+import { useSettingLine } from "../../ui/use-size-class.ts";
 import { confirmTimeWords, featsWords, fogLine, fullCardWords, markColorWords, onOffWords, portraitSizeWords, qualityWords, reduceMotionWords, revealWaitWords, scaleWords, speedWords, strongOutlinesWords, tableListWords, tableLookWords, themeLabels, themeWords, titleFaceWords, contrastLine, type AlwaysRow } from "./settings-words.ts";
 import { drawnFor, settingTitles, type SettingId } from "./settings-catalog.ts";
 import { PLATFORM_CLAUSES, tableListDetail, useShortcutsOn } from "./settings-platform.ts";
@@ -23,13 +24,14 @@ import { useTheme } from "../../ui/theme.ts";
 import { useUiScale } from "../../ui/ui-scale.ts";
 import { Text } from "../../ui/text.tsx";
 
-/** A choice row: its name and what it does over the control, which keeps the full width so three words fit at Large. */
+/** A choice row: its name and what it does over the control, or, on a Settings page outside compact, beside it (size-class.ts). */
 export function SettingChoice({ title, detail, children, testID, dim = false }: { title: string; detail?: string | undefined; children: ReactNode; testID: string; dim?: boolean }) {
   const s = useUiScale();
+  const line = useSettingLine();
   // `dim`: the setting has no effect now (as a switch's, setting-switch.tsx); it still saves.
   return (
-    <View testID={testID} className="min-h-touch" style={{ paddingVertical: 10 * s, gap: 8 * s, opacity: dim ? 0.75 : 1 }}>
-      <View>
+    <View testID={testID} className="min-h-touch" style={{ paddingVertical: 10 * s, opacity: dim ? 0.75 : 1, ...(line ? line.box : { gap: 8 * s }) }}>
+      <View style={line?.words}>
         <Text className="text-body font-semibold text-bone">{title}</Text>
         {detail ? (
           <Text className="text-label text-muted" style={{ marginTop: 2 * s }}>
@@ -37,7 +39,7 @@ export function SettingChoice({ title, detail, children, testID, dim = false }: 
           </Text>
         ) : null}
       </View>
-      {children}
+      {line ? <View style={line.control}>{children}</View> : children}
     </View>
   );
 }

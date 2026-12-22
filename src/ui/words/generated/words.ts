@@ -1948,6 +1948,8 @@ export function makeWords(i18n: I18n) {
     ruMissing: text("ruMissing"),
     a11yOpenBook: (values: { name: string }): string => i18n._("a11yOpenBook", values),
     a11yOpenBookFanMade: (values: { name: string; publisher: string }): string => i18n._("a11yOpenBookFanMade", values),
+    ruSearchAll: text("ruSearchAll"),
+    a11yRulesLetter: (values: { letter: string }): string => i18n._("a11yRulesLetter", values),
     // settings
     languageTitle: text("languageTitle"),
     languageLine: text("languageLine"),

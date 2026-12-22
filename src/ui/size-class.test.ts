@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ACTION_GROUP, BUTTON_MIN, EXPANDED_MIN, LARGE_MIN, MEDIUM_MIN, READABLE, SIDEBAR, WIDE, capWidth, columnsFor, fillsWidth, gutter, isLargeWindow, isShortWindow, isTabletScreen, measuredWidth, paneWidths, roomWidth, showsRail, sidePads, sizeClass } from "./size-class.ts";
+import { ACTION_GROUP, BUTTON_MIN, EXPANDED_MIN, LARGE_MIN, MEDIUM_MIN, READABLE, SIDEBAR, WIDE, capWidth, columnsFor, fillsWidth, gutter, isLargeWindow, isShortWindow, isTabletScreen, measuredWidth, paneWidths, roomWidth, showsRail, sidePads, sizeClass, settingLineStyles, SETTING_WORDS_MIN } from "./size-class.ts";
 
 describe("size class", () => {
   it("tells a tablet by its shorter side", () => {
@@ -178,5 +178,18 @@ describe("control widths", () => {
   it("keeps the minimum under the group's cap and a compact window", () => {
     expect(BUTTON_MIN).toBeLessThan(ACTION_GROUP);
     expect(BUTTON_MIN).toBeLessThan(MEDIUM_MIN / 2);
+  });
+});
+
+describe("settingLineStyles", () => {
+  it("is a wrapping row whose words keep a minimum, at the UI scale", () => {
+    const line = settingLineStyles(1.5);
+    expect(line.box).toMatchObject({ flexDirection: "row", flexWrap: "wrap" });
+    expect(line.words.flexBasis).toBe(SETTING_WORDS_MIN * 1.5);
+    expect(line.control.width).toBeUndefined();
+  });
+
+  it("gives a control with no width of its own the one asked for", () => {
+    expect(settingLineStyles(2, 280).control.width).toBe(560);
   });
 });

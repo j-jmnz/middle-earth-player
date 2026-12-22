@@ -2,6 +2,7 @@
 // window size classes on the window's width in logical points (its points over the UI scale), so Split View, Stage Manager and a
 // foldable lay out by the room they have, and the same code serves a phone and a tablet. Pure, so a test reads it in Node; the hooks
 // that feed it are use-size-class.ts.
+import type { ViewStyle } from "react-native";
 
 export type SizeClass = "compact" | "medium" | "expanded";
 
@@ -140,4 +141,21 @@ export function paneWidths(kind: PaneKind, width: number, scale = 1, range?: { m
 export function columnsFor(width: number, target: number, gap: number, scale = 1, min = 1): number {
   const logical = width / scale;
   return Math.max(min, Math.floor((logical + gap) / (target + gap)));
+}
+
+/** The narrowest a setting's words get beside their control, in logical points. */
+export const SETTING_WORDS_MIN = 220;
+
+export type SettingLine = { box: ViewStyle; words: ViewStyle; control: ViewStyle };
+
+/**
+ * A Settings page row outside compact: the words at the start, the control unstretched at the end, the control wrapping under them in a
+ * narrower pane. `controlWidth` (logical points) is for a control with no width of its own (the volume track).
+ */
+export function settingLineStyles(s: number, controlWidth?: number): SettingLine {
+  return {
+    box: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 20 * s, rowGap: 8 * s },
+    words: { flexGrow: 1, flexShrink: 1, flexBasis: SETTING_WORDS_MIN * s },
+    control: { maxWidth: "100%", ...(controlWidth == null ? {} : { width: controlWidth * s }) },
+  };
 }

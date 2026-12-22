@@ -99,3 +99,13 @@ export function ButtonPair({ children }: { children: ReactNode }) {
     </View>
   );
 }
+
+/**
+ * Buttons that stand one over the other in compact and side by side outside it, so two answers of different lengths read as a pair.
+ * `gap` (screen points) is the stack's own; without it the buttons are the parent's children in compact.
+ */
+export function SideBySide({ gap, children }: { gap?: number; children: ReactNode }) {
+  const { size, s } = useSizeClass();
+  if (size !== "compact") return <View className="flex-row flex-wrap items-center" style={{ gap: 8 * s }}>{children}</View>;
+  return gap == null ? <>{children}</> : <View style={{ gap }}>{children}</View>;
+}
