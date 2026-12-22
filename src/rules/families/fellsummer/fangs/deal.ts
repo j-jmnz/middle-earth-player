@@ -1,5 +1,6 @@
 // Rules: alep.bree-landers-deck, alep.bree-landers-player (data/rules/entries.json). The deal of the Bree-landers player: its seat, its deck (the zone `breeDeck`) and what it puts into play.
-// Each card it holds is `temporary`: "When a card from the Bree-landers deck leaves play, it is removed from the game."
+// A card of the deck is `temporary`: "When a card from the Bree-landers deck leaves play, it is removed from the game." Jack and the objective are not of the deck, and stay unmarked: a card removed from the
+// game is never read as having left play (core/eliminate.ts loseWhenLeftPlay), which would undo "if Wolfsbane Jack leaves play, the players lose".
 import { pileOf, shufflePile } from "../../../core/piles.ts";
 import { printedOf } from "../../../core/printed.ts";
 import { emptySeat, updateCard, type ScenarioState, type Seat } from "../../../core/state.ts";
@@ -18,7 +19,7 @@ export function dealBreeLanders(state: ScenarioState): ScenarioState {
 
 // A card of the Bree-landers goes into its play area, faceup and under its control.
 function into(state: ScenarioState, id: string, dest: Destination): ScenarioState {
-  return updateCard(moveCard(state, id, dest), id, { face: "up", temporary: true });
+  return updateCard(moveCard(state, id, dest), id, { face: "up" });
 }
 
 const asHero = (state: ScenarioState, id: string): ScenarioState => ({ ...state, modifiers: [...state.modifiers, { instanceId: id, sourceId: id, stat: "heroType", amount: 1, until: "endOfGame" }] });

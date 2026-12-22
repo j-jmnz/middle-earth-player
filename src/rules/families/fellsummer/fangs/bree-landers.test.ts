@@ -8,7 +8,7 @@ import { setupInstructions } from "../../../../catalog/scenario-data.ts";
 import { byCode, cardMap, expectOk, fixtureDefinition, hero } from "../../../core/test-fixture.ts";
 import { ruleCause } from "../../../core/cause.ts";
 import { destroyCard } from "../../../core/destroy.ts";
-import { eliminateEmpties, eliminateSeat, eliminationLevel, NO_SEATS_REMAIN, raiseEliminates } from "../../../core/eliminate.ts";
+import { eliminateEmpties, eliminateSeat, eliminationLevel, loseWhenLeftPlay, NO_SEATS_REMAIN, raiseEliminates } from "../../../core/eliminate.ts";
 import { pileOf } from "../../../core/piles.ts";
 import { definePrinted, isPlayerCard, printedOf } from "../../../core/printed.ts";
 import { livingSeats, type ScenarioState } from "../../../core/state.ts";
@@ -96,6 +96,13 @@ describe.each(BOTH)("alep.bree-landers-deck with %i player(s)", (players) => {
     expect(moveCard(state, second, { zone: "encounterDiscard" }).removed).toContain(second);
   });
 
+  it("keeps Wolfsbane Jack, who is not of the deck, out of the removal: his leaving play can lose the game", () => {
+    const made = table(players);
+    const jack = byCode(made, JACK)[0]!;
+    const state: ScenarioState = { ...made, modifiers: [...made.modifiers, { instanceId: jack, sourceId: jack, stat: "lossOnLeavingPlay", amount: 1, until: "whileSourceInPlay" }] };
+    expect(loseWhenLeftPlay(state, destroyCard(state, jack, CARDS, []), CARDS).lost).toBe(true);
+  });
+
   it("has no discard pile that refills an empty Bree-landers deck", () => {
     let state = table(players);
     for (const id of pileOf(state, "breeDeck")) state = moveCard(putBreeLanderIntoPlay(state, id), id, { zone: "removed" });
@@ -164,6 +171,7 @@ describe.each(BOTH)("alep.bree-landers-player with %i player(s)", (players) => {
     const top = pileOf(made, "breeDeck")[0]!;
     const state = putBreeLanderIntoPlay(made, top);
     expect(state.cards[top]).toMatchObject({ zone: "play", controller: ally, face: "up", temporary: true });
+    expect(state.cards[byCode(state, JACK)[0]!]?.temporary).toBeUndefined();
     expect(state.seats[ally]?.play).toContain(top);
     // A card seen: the table's Undo does not take it back.
     expect(showedHidden(made, state)).toBe(true);
