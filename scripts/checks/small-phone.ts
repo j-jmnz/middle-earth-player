@@ -1,10 +1,11 @@
 // `pnpm test small`: the web build opened at the smallest phone sizes the app supports (docs/agents/screen-standards.md, Every window size, on every
-// change), each screen read for four faults: a text under 11 points, a word broken inside itself, a text past the window's side, and a main button that is
-// off the first window or under something else. The static export and Chromium are those of `pnpm browser shot`; nothing leaves localhost.
+// change), each screen read for five faults: a text under 11 points, a word broken inside itself, a text past the window's side, a main button that is
+// off the first window or under something else, and a list whose first item starts under the top 40% of the window. The static export and Chromium are those of `pnpm browser shot`; nothing leaves localhost.
 //
 // A screen joins SCREENS when it has been fitted to these sizes. The table's cards are drawn on a canvas, so only the words around them are read.
 //
-// Flags: --skip-export reuses the last export even when its inputs changed (an unchanged one is always reused).
+// Flags: --skip-export reuses the last export even when its inputs changed (an unchanged one is always reused); --only <words> reads the screens whose name
+// holds the words.
 import path from "node:path";
 
 import { TEXT_FLOOR } from "../../src/ui/ui-scale.ts";
@@ -21,10 +22,12 @@ type Screen = {
   route: string;
   /** The testID that says the screen has settled. */
   ready: string;
-  /** A tap that opens the state to read, as a Playwright selector. */
-  tap?: string;
+  /** Taps that open the state to read, as Playwright selectors. */
+  tap?: readonly string[];
   /** The testID of the button that must be whole in the first window. */
   primary?: string;
+  /** A list: the selector of its items, the first of which must start in the top 40% of the window. */
+  first?: string;
   /** A save fixture opened before the screen, which makes it the run Campaigns opens on. */
   seed?: string;
   /** The table: read on its side. */
@@ -32,46 +35,59 @@ type Screen = {
 };
 
 // `duo` is a campaign with two seats of four heroes, the one saved last; `lost` one with one seat of four, whose first scenario is lost.
-const SCREENS: readonly Screen[] = [
+const ALL: readonly Screen[] = [
   // Two seats of four and a next stop whose name takes two lines: the least room Resume has.
   { name: "Campaigns, a long name", route: "/", ready: "continue", primary: "continue", seed: "company-lost" },
   { name: "Campaigns, two seats", route: "/", ready: "continue", primary: "continue", seed: "duo" },
   // Its Resolution files the run History, Profile and Feats read, and makes `lost` the run Campaigns opens on.
   { name: "Resolution", route: "/resolution/save-e2e-lost", ready: "resolution" },
   { name: "Campaigns", route: "/", ready: "continue", primary: "continue" },
-  { name: "History", route: "/history", ready: "history" },
+  { name: "History", route: "/history", ready: "history", first: '[data-testid^="entry-"]' },
+  { name: "Scenarios", route: "/scenarios", ready: "scenarios", first: '[data-testid="scenarios"] [data-testid^="box-"]' },
+  { name: "Decks", route: "/decks", ready: "decks-search", first: '[data-testid="decks"] [data-testid^="deck-"]:not([data-testid="deck-new"])' },
+  { name: "Decks filter", route: "/decks", ready: "decks-search", tap: ['[data-testid="decks-filter"]:visible'] },
+  { name: "Cards", route: "/cards", ready: "pool-search", first: '[data-testid^="card-"]' },
+  // The app keeps the side of the Cards tab, so this one picks its own.
+  { name: "Cards filter", route: "/cards", ready: "cards-view-player", tap: ['[data-testid="cards-view-player"]:visible', '[data-testid="pool-filter"]:visible'], primary: "pool-apply" },
+  { name: "Encounter cards", route: "/cards", ready: "cards-view-encounter", tap: ['[data-testid="cards-view-encounter"]:visible'], first: '[data-testid^="section-cards-product-"]' },
+  { name: "Hero choice", route: "/hero-swap/save-e2e-lost?scenarioId=mec109-01&seat=0&party=01001,01002&others=&out=01001", ready: "hero-choice-search", first: '[data-testid^="hero-choice-"]:not([data-testid="hero-choice-back"], [data-testid="hero-choice-search"])' },
   { name: "Profile", route: "/profile", ready: "profile-games" },
   { name: "Feats", route: "/feats", ready: "feats" },
   { name: "Card", route: "/card/01001", ready: "card-stats" },
-  { name: "Adding cards", route: "/deck/wisdom-and-wizardry", ready: "deck-editor", tap: '[data-testid^="deck-add-"]:visible', primary: "pool-done" },
+  { name: "Adding cards", route: "/deck/wisdom-and-wizardry", ready: "deck-editor", tap: ['[data-testid^="deck-add-"]:visible'], primary: "pool-done", first: '[data-testid^="card-"]' },
   { name: "Table", route: "/table/save-e2e-duo", ready: "table", landscape: true },
 ];
+const only = process.argv.includes("--only") ? (process.argv[process.argv.indexOf("--only") + 1] ?? "") : "";
+const SCREENS = ALL.filter((screen) => screen.name.includes(only));
 // The screens whose words are longest in German, the longest of the menu languages (docs/design-system.md, Type).
-const GERMAN = new Set(["Campaigns", "Card", "Adding cards"]);
+const GERMAN = new Set(["Campaigns", "Card", "Adding cards", "Scenarios", "Decks", "Cards filter"]);
 
 async function readScreen(app: App, screen: Screen, size: Size, language: string): Promise<string[]> {
   if (screen.seed) await app.seed(screen.seed);
   const page = await app.open(screen.route, { wait: screen.ready, settle: 900 });
   if (screen.tap) {
-    await page.locator(screen.tap).first().click();
+    for (const tap of screen.tap) await page.locator(tap).first().click();
     await page.waitForSelector(`[data-testid="${screen.primary ?? screen.ready}"]`);
     await page.waitForTimeout(500);
   }
   const at = `${screen.name}${language} ${size.width}x${size.height}`;
-  return (await page.evaluate(readPage, { floor: TEXT_FLOOR, primary: screen.primary ?? null })).map((fault) => `${at}: ${fault}`);
+  return (await page.evaluate(readPage, { floor: TEXT_FLOOR, primary: screen.primary ?? null, first: screen.first ?? null })).map((fault) => `${at}: ${fault}`);
 }
 
-async function readSize(base: string, size: Size, log: Log): Promise<string[]> {
+async function readSize(base: string, size: Size, language: "English" | "German", log: Log): Promise<string[]> {
   const app = await openApp({ base, size, out: path.join(ROOT, ".agent", "shots") });
   const found: string[] = [];
   try {
     await app.seed("lost");
-    for (const screen of SCREENS.filter((item) => !item.landscape)) found.push(...(await readScreen(app, screen, size, "")));
-    const page = await app.open("/settings/language");
-    await page.locator("text=Deutsch").first().click();
-    await page.waitForTimeout(700);
-    for (const screen of SCREENS.filter((item) => GERMAN.has(item.name))) found.push(...(await readScreen(app, screen, size, " (German)")));
-    log.debug(`${size.width}x${size.height}: ${found.length} faults`);
+    if (language === "German") {
+      const page = await app.open("/settings/language");
+      await page.locator("text=Deutsch").first().click();
+      await page.waitForTimeout(700);
+      for (const screen of SCREENS.filter((item) => GERMAN.has(item.name))) found.push(...(await readScreen(app, screen, size, " (German)")));
+    } else {
+      for (const screen of SCREENS.filter((item) => !item.landscape)) found.push(...(await readScreen(app, screen, size, "")));
+    }
+    log.debug(`${size.width}x${size.height} ${language}: ${found.length} faults`);
   } finally {
     await app.close();
   }
@@ -93,12 +109,13 @@ async function readTable(base: string, { width, height }: Size): Promise<string[
 }
 
 async function main(log: Log): Promise<void> {
+  if (SCREENS.length === 0) throw new Error(`no screen's name holds "${only}"`);
   const { server, base } = await serveExport(ensureExport(log, { reuse: process.argv.includes("--skip-export") }));
   try {
-    const found = (await Promise.all([...PORTRAITS.map((size) => readSize(base, size, log)), ...PORTRAITS.map((size) => readTable(base, size))])).flat();
+    const found = (await Promise.all([...PORTRAITS.flatMap((size) => [readSize(base, size, "English", log), readSize(base, size, "German", log)]), ...PORTRAITS.map((size) => readTable(base, size))])).flat();
     for (const fault of found) log.error(fault);
     if (found.length > 0) throw new Error(`${found.length} fault${found.length === 1 ? "" : "s"} on a small phone`);
-    log.notice(`${SCREENS.length} screens at ${PORTRAITS.length} sizes: no small text, broken word, text past the side or covered button`);
+    log.notice(`${SCREENS.length} screens at ${PORTRAITS.length} sizes: no small text, broken word, text past the side, covered button or low first item`);
   } finally {
     server.close();
   }

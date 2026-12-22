@@ -1,15 +1,6 @@
 # Small phones
 
-The app is fitted to the smallest phones: 320x568 in portrait, 568x320 for the table (user instruction, 2026-12-22). A small phone is a window under 700 points tall in portrait, or under 380 in landscape. Small stays the size a phone starts at. The sizes and the check are in `docs/agents/screen-standards.md` (Every window size, on every change); the text floor is in `docs/design-system.md` (Type). Each step below is a pull request of its own, for small phones only unless it says otherwise, and adds its screens to `pnpm test small`. The goal of the lists: the first item starts in the top 40% of the window.
-
-## Lists
-
-Not built.
-
-- The head is one line: History and Feats are icon buttons beside the gear.
-- One row of controls: Search and Filter. Sort order, sphere, type, In deck and the grid or list switch are in the Filter sheet, and Filter shows how many are on.
-- A History card names a run's heroes once: not in its head when the run's faces under it are the same heroes.
-- Screens: Scenarios, Decks, Cards, Adding cards, Hero choice, Card pool.
+The app is fitted to the smallest phones: 320x568 in portrait, 568x320 for the table (user instruction, 2026-12-22). What counts as a small phone is in `docs/design-system.md` (Small phones); for the table it is a window under 380 points tall. Small stays the size a phone starts at. The sizes and the check are in `docs/agents/screen-standards.md` (Every window size, on every change); the text floor is in `docs/design-system.md` (Type). Each step below is a pull request of its own, for small phones only unless it says otherwise, and adds its screens to `pnpm test small`.
 
 ## Briefing and path
 

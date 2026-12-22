@@ -5,7 +5,7 @@ import { useStore } from "zustand";
 import { tableSettings } from "../../ui/table-settings";
 import { useSizeClass } from "../../ui/use-size-class";
 import { useWords } from "../../ui/words";
-import { PillButton } from "../kit/chrome";
+import { HeadButton } from "../kit/chrome";
 
 export function FeatsCapsule() {
   const router = useRouter();
@@ -14,5 +14,5 @@ export function FeatsCapsule() {
   const { large } = useSizeClass();
   // In a large window the sidebar holds Feats.
   if (!shown || large) return null;
-  return <PillButton label={w.hubFeats} testID="feats-open" accessibilityLabel={w.hubFeatsLabel} onPress={() => router.push("/feats")} />;
+  return <HeadButton icon="trophy" label={w.hubFeats} testID="feats-open" accessibilityLabel={w.hubFeatsLabel} onPress={() => router.push("/feats")} />;
 }

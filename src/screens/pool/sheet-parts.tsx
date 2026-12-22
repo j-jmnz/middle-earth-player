@@ -16,7 +16,7 @@ import { usePalette } from "../kit/palette-hook";
 import { poolStat, type PoolStat } from "./stats";
 
 /** Filter, with a round count of the filters on beside the word. */
-export function FilterButton({ count, onPress, testID }: { count: number; onPress: () => void; testID: string }) {
+export function FilterButton({ count, onPress, testID, hint }: { count: number; onPress: () => void; testID: string; hint?: string }) {
   const palette = usePalette();
   const s = useUiScale();
   const w = useWords();
@@ -28,7 +28,7 @@ export function FilterButton({ count, onPress, testID }: { count: number; onPres
         </Text>
       </View>
     ) : null;
-  return <SecondaryButton testID={testID} label={w.plFilter} accessibilityLabel={count > 0 ? w.a11yFilterOn({ count }) : w.plFilter} trailing={badge} onPress={onPress} />;
+  return <SecondaryButton testID={testID} label={w.plFilter} accessibilityLabel={count > 0 ? w.a11yFilterOn({ count }) : w.plFilter} accessibilityHint={hint} trailing={badge} onPress={onPress} />;
 }
 
 /** A chip on a paper sheet: ink when on, ink at 8% when off. A sphere chip has its pip; `stretch` shares a row's width (in a wider window it keeps its own). */

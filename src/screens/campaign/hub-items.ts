@@ -2,7 +2,7 @@
 // the search field (unless the head row holds it), Collapse all, a heading over each group's first box (Cycles, Sagas, Standalone), each box's fold header and the rows of
 // its tiles, then Coming later's header and its locked tiles; on the Fan-made side, one fold for each source that holds all of that source. A folded box adds
 // its header alone, so its tiles are never mounted. A row holds one tile on a phone (`posters` 0) and `posters` tiles across on a
-// tablet. A search (`searchHub`) keeps the boxes, scenarios and locked tiles whose words loosely hold every word typed, opens every
+// tablet. On a small phone the search leads, Play online follows and Collapse all shares the first heading's line. A search (`searchHub`) keeps the boxes, scenarios and locked tiles whose words loosely hold every word typed, opens every
 // fold and leaves Collapse all out; when it keeps nothing the list says so. Pure, so a test reads it in Node.
 import { holdsWords, looselyAnswers, searchWords } from "../kit/fold";
 
@@ -21,9 +21,10 @@ export type HubItem =
   | { type: "pictures"; id: string; publisher: string; place: PicturesPlace }
   | { type: "empty"; id: "scenarios-empty" }
   | { type: "fold-all"; id: "scenarios-fold-all" }
-  | { type: "group"; id: string; title: string }
-  // `plain`: the only box of its source, a heading that does not fold.
-  | { type: "box"; id: string; boxId: string; name: string; count: number; folded: boolean; plain: boolean }
+  // `foldAll`: Collapse all stands at the end of this heading's line (a small phone's first group), not on a line of its own.
+  | { type: "group"; id: string; title: string; foldAll?: boolean }
+  // `plain`: the only box of its source, a heading that does not fold. `headed`: right under its group's heading.
+  | { type: "box"; id: string; boxId: string; name: string; count: number; folded: boolean; plain: boolean; headed?: boolean }
   | { type: "tiles"; id: string; boxId: string; entries: readonly HubEntry[]; first: boolean }
   | { type: "coming"; id: string; publisher?: string; count: number; folded: boolean; defaultFolded: boolean }
   | { type: "locked"; id: string; publisher?: string };
@@ -52,6 +53,8 @@ export type HubItemsInput = {
   posters: number;
   // Whether the fold with this id is folded now; `defaultFolded` is what it is until the viewer changes it (false when left out).
   folded: (id: string, defaultFolded?: boolean) => boolean;
+  // A small phone: the search comes before the Play online row, which a search leaves out, and Collapse all shares the first group heading's line.
+  small?: boolean;
   // True while a search narrows the list: every fold is open and Collapse all is left out.
   searching?: boolean;
 };
@@ -83,16 +86,16 @@ export const boxFoldId = (boxId: string) => `box-${boxId}`;
 export const sourceFoldId = (publisher: string) => `publisher-${publisher}`;
 export const sourceComingId = (publisher: string) => `scenarios-coming-${publisher}`;
 
-export function hubItems({ boxes, waiting, posters, folded, groups = [], searching = false, source = false, publishers, online = false, search = true }: HubItemsInput): HubItem[] {
+export function hubItems({ boxes, waiting, posters, folded, groups = [], searching = false, source = false, publishers, online = false, search = true, small = false }: HubItemsInput): HubItem[] {
   const across = Math.max(1, posters);
-  const items: HubItem[] = online ? [{ type: "online", id: "scenarios-online" }] : [];
-  if (search) items.push({ type: "search", id: "scenarios-search" });
+  const head: HubItem[] = [...(online && !(small && searching) ? [{ type: "online", id: "scenarios-online" } as const] : []), ...(search ? [{ type: "search", id: "scenarios-search" } as const] : [])];
+  const items: HubItem[] = small ? head.reverse() : head;
   if (source) items.push({ type: "source", id: "scenarios-source" });
   // A box's header, then the rows of its tiles unless it is folded.
-  const addBox = ({ box, playable }: HubItemsInput["boxes"][number], plain: boolean) => {
+  const addBox = ({ box, playable }: HubItemsInput["boxes"][number], plain: boolean, headed = false) => {
     const id = boxFoldId(box.id);
     const shut = !plain && !searching && folded(id);
-    items.push({ type: "box", id, boxId: box.id, name: box.name, count: playable.length, folded: shut, plain });
+    items.push({ type: "box", id, boxId: box.id, name: box.name, count: playable.length, folded: shut, plain, ...(headed ? { headed } : {}) });
     if (shut) return;
     for (let start = 0; start < playable.length; start += across) {
       const entries = playable.slice(start, start + across);
@@ -126,14 +129,20 @@ export function hubItems({ boxes, waiting, posters, folded, groups = [], searchi
   }
   const folds = boxes.length + (waiting > 0 ? 1 : 0);
   if (folds === 0 && searching) items.push({ type: "empty", id: "scenarios-empty" });
-  if (folds > 1 && !searching) items.push({ type: "fold-all", id: "scenarios-fold-all" });
+  let foldAll = folds > 1 && !searching;
+  const headed = groups.some((each) => each.id === boxes[0]?.box.group);
+  if (foldAll && !(small && headed)) {
+    items.push({ type: "fold-all", id: "scenarios-fold-all" });
+    foldAll = false;
+  }
   let group: string | undefined;
   for (const entry of boxes) {
     // The boxes come grouped (the campaigns table's order), so a group's heading goes before its first box, a search's kept ones included.
     const heading = entry.box.group !== group ? groups.find((each) => each.id === entry.box.group) : undefined;
     group = entry.box.group;
-    if (heading) items.push({ type: "group", id: `group-${heading.id}`, title: heading.title });
-    addBox(entry, false);
+    if (heading) items.push({ type: "group", id: `group-${heading.id}`, title: heading.title, ...(foldAll ? { foldAll } : {}) });
+    foldAll = false;
+    addBox(entry, false, heading != null);
   }
   if (waiting > 0) {
     const shut = !searching && folded("scenarios-coming");
