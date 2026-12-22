@@ -1,7 +1,7 @@
 import type { Condition, Effect, Instruction, PickSpec } from "../../../catalog/boundary.ts";
 
 // Records for the shared encounter sets of the Fell Summer cycle (Distractions, Drawing Attention, Wolves, Wolf-cult, Ruffians, Shire's Edge; 307024 to 307048). Ledger: data/printed/fell-summer.json; readings in docs/scenarios/fell-summer.md (Shared encounter sets).
-// Rules: rr.when-revealed, rr.shadow-effects, rr.forced, alep.last-gasp, faq.additional-attacks, rr.guarded, rr.modifiers (data/rules/entries.json).
+// Rules: rr.reveal, rr.shadow-effects, rr.forced, alep.last-gasp, faq.additional-attacks, rr.guarded, rr.modifiers (data/rules/entries.json).
 
 type OptionInstructions = Extract<Instruction, { verb: "Choose" }>["options"][number]["instructions"];
 
@@ -53,7 +53,7 @@ const activeX = (code: string, line: number, stat: "threat" | "attack" | "defens
   { id: `${code}:constant:2`, cardCode: code, lines: [`${code}:A:${line}`], timing: "constant", condition: NO_ACTIVE, instructions: [{ verb: "ModifyStat", stat, amount: 1, until: "whileSourceInPlay", target: "self" }] },
 ];
 
-const lastGasp = (code: string, line: number, instructions: readonly Instruction[]): Effect => ({ id: `${code}:forced:lastGasp`, cardCode: code, lines: [`${code}:A:${line}`], timing: "forced", trigger: "lastGasp", subject: "self", instructions: [...instructions] });
+const lastGasp = (code: string, line: number, instructions: readonly Instruction[], n = 1): Effect => ({ id: `${code}:forced:${n}`, cardCode: code, lines: [`${code}:A:${line}`], timing: "forced", trigger: "lastGasp", subject: "self", instructions: [...instructions] });
 
 export const AUTHORED_EFFECTS: readonly Effect[] = [
   // 307024 Drawing Attention: each player raises their threat by 6 less its tens digit. Shadow: 1, and 1 more while below 40.
@@ -140,11 +140,11 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   // 307040 to 307043, the Wolf-cult.
   lastGasp("307040", 1, [{ verb: "RaiseThreat", amount: 1, who: "actor" }, { verb: "DiscardForLastGasp", count: 3 }]),
   { id: "307041:forced:1", cardCode: "307041", lines: ["307041:A:1"], timing: "forced", trigger: "optionallyEngaged", subject: "self", instructions: [{ verb: "ImmediateAttack" }] },
-  lastGasp("307041", 2, [{ verb: "Pick", pick: { type: "hero", control: "you" } }, { verb: "DamageCard", amount: 2, target: "picked" }]),
-  { id: "307041:shadow:1", cardCode: "307041", lines: ["307041:A:3"], timing: "shadow", instructions: [{ verb: "Pick", pick: ATTACKING }, { verb: "Delay", until: "endOfPhase", subject: "picked", instructions: [{ verb: "ImmediateAttack", target: "subject" }] }] },
-  lastGasp("307042", 1, [{ verb: "DiscardFromDeck", amount: 1 }, { verb: "Pick", pick: { type: "card", control: "you", fell: "sharedMatchingDiscarded" } }, { verb: "DiscardPicked" }]),
-  { id: "307042:shadow:1", cardCode: "307042", lines: ["307042:A:2"], timing: "shadow", instructions: [{ verb: "Pick", pick: ATTACKING }, { verb: "Delay", until: "endOfPhase", subject: "picked", instructions: [{ verb: "DiscardRandomFromHand", amount: 1, when: { kind: "matches", card: "picked", inPlay: true } }] }] },
-  { id: "307043:constant:1", cardCode: "307043", lines: ["307043:A:1"], timing: "constant", condition: { kind: "sourceIn", zone: "engaged" }, instructions: [{ verb: "ModifyStat", stat: "attack", amount: { count: { type: "enemy", control: "any", engaged: "you", other: true, trait: "Wolf-cult" } }, until: "whileSourceInPlay", target: "self" }] },
+  lastGasp("307041", 2, [{ verb: "Pick", pick: { type: "hero", control: "you" } }, { verb: "DamageCard", amount: 2, target: "picked" }], 2),
+  { id: "307041:shadow:1", cardCode: "307041", lines: ["307041:A:3"], timing: "shadow", instructions: [{ verb: "Pick", pick: ATTACKING }, { verb: "Delay", until: "endOfPhase", phase: "Combat", subject: "picked", instructions: [{ verb: "AttackActor", anywhere: true, target: "picked" }] }] },
+  lastGasp("307042", 1, [{ verb: "DiscardFromDeck", amount: 1, count: { type: "card", control: "any" } }, { verb: "Pick", pick: { type: "card", control: "you", fell: "sharedMatchingDiscarded" } }, { verb: "DiscardPicked" }]),
+  { id: "307042:shadow:1", cardCode: "307042", lines: ["307042:A:2"], timing: "shadow", instructions: [{ verb: "Pick", pick: ATTACKING }, { verb: "Delay", until: "endOfPhase", phase: "Combat", subject: "picked", instructions: [{ verb: "DiscardRandomFromHand", amount: 1, when: { kind: "matches", card: "picked", inPlay: true } }] }] },
+  { id: "307043:constant:1", cardCode: "307043", lines: ["307043:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "attack", amount: { count: { type: "enemy", control: "any", other: true, trait: "Wolf-cult", fell: "sharedEngagedWithDefender" } }, until: "whileSourceInPlay", target: "self" }] },
   lastGasp("307043", 2, [{ verb: "RevealEncounter" }]),
 
   // 307044 to 307048, the Ruffians. X is the Threat of the active location, 1 with none.
