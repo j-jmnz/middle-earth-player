@@ -6252,6 +6252,20 @@
       "from": "quest",
       "reason": "DragnCards loads one copy of The Desolation of Smaug with quest card 3A in its extra group (Q99.18). Quest card 3A (502003) prints \"When Revealed: Make 1 copy of The Desolation of Smaug this stage's active location.\", and the Setup of 502001 resolves that effect, so the copy is set aside until then.",
       "source": "scan 502001.A and 502003.A; dragncards preBuiltDecks (Q99.18)"
+    },
+    {
+      "scenario": "fangs-in-the-dark",
+      "code": "309051",
+      "pile": "setAside",
+      "reason": "DragnCards loads Bree-landers in the staging area (Q/EA2.5). Stage 1A prints \"Create the Bree-landers deck and the play area containing Wolfsbane Jack (see rules)\", so it goes to the Bree-landers' play area, not the staging area.",
+      "source": "the stage 1A card of Fangs in the Dark (ALeP picture); data/raw/dragncards/alep (QA2.5, EA2.5)"
+    },
+    {
+      "scenario": "fangs-in-the-dark",
+      "code": "309052",
+      "pile": "setAside",
+      "reason": "DragnCards loads Wolfsbane Jack in the staging area (Q/EA2.5). Stage 1A prints \"Create the Bree-landers deck and the play area containing Wolfsbane Jack (see rules)\", so it goes to the Bree-landers' play area, not the staging area.",
+      "source": "the stage 1A card of Fangs in the Dark (ALeP picture); data/raw/dragncards/alep (QA2.5, EA2.5)"
     }
   ],
   "scenarioRemovals": [
@@ -6892,6 +6906,165 @@
       "easy": 0,
       "reason": "Hall of Beorn and DragnCards (EA1.9) disagree on the Easy count of Wild Ravager; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). The load list stages 1 copy, but the Setup finds it by a search of the encounter deck (the copy is marked searched and dealt in the deck), so the encounter pile holds 0 of Hall of Beorn's total of 1. Normal mode is unaffected.",
       "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
+    },
+    {
+      "scenario": "pies-for-the-party",
+      "code": "307030",
+      "easy": 1,
+      "reason": "Perfect Smoke Spot: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Pies-for-the-Party.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "pies-for-the-party",
+      "code": "307031",
+      "easy": 1,
+      "reason": "We've Got Time!: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Pies-for-the-Party.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "pies-for-the-party",
+      "code": "307062",
+      "easy": 1,
+      "reason": "East Road Toll: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Pies-for-the-Party.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "pies-for-the-party",
+      "code": "307057",
+      "easy": 1,
+      "reason": "Tattling Took: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Pies-for-the-Party.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "pies-for-the-party",
+      "code": "307047",
+      "easy": 1,
+      "reason": "Burly Bouncer: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Pies-for-the-Party.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "pies-for-the-party",
+      "code": "307050",
+      "pile": "staging",
+      "easy": 1,
+      "reason": "The East Road: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected. The one Easy copy is the one the Setup stages.",
+      "source": "data/raw/hallofbeorn/Scenarios/Pies-for-the-Party.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "pies-for-the-party",
+      "code": "307050",
+      "easy": 0,
+      "reason": "The East Road: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected. The one Easy copy is the one the Setup stages.",
+      "source": "data/raw/hallofbeorn/Scenarios/Pies-for-the-Party.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "sundown-on-the-shire",
+      "code": "307030",
+      "easy": 1,
+      "reason": "Perfect Smoke Spot: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Sundown-on-the-Shire.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "sundown-on-the-shire",
+      "code": "307031",
+      "easy": 1,
+      "reason": "We've Got Time!: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Sundown-on-the-Shire.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "sundown-on-the-shire",
+      "code": "307034",
+      "easy": 1,
+      "reason": "Watchful Wood: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Sundown-on-the-Shire.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "sundown-on-the-shire",
+      "code": "307074",
+      "easy": 1,
+      "reason": "'Short' Conversation: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Sundown-on-the-Shire.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "sundown-on-the-shire",
+      "code": "307037",
+      "pile": "encounterDeck2",
+      "easy": 1,
+      "reason": "Hunter Wolf: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Sundown-on-the-Shire.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "sundown-on-the-shire",
+      "code": "307035",
+      "pile": "encounterDeck2",
+      "easy": 1,
+      "reason": "Savage Pup: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Sundown-on-the-Shire.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "secrets-of-the-old-forest",
+      "code": "307026",
+      "easy": 1,
+      "reason": "Hasty Retreat: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Secrets-of-the-Old-Forest.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "secrets-of-the-old-forest",
+      "code": "307086",
+      "pile": "staging",
+      "easy": 1,
+      "reason": "Pines and Firs: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Secrets-of-the-Old-Forest.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "secrets-of-the-old-forest",
+      "code": "307085",
+      "pile": "staging",
+      "easy": 1,
+      "reason": "Sea of Trees: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Secrets-of-the-Old-Forest.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "secrets-of-the-old-forest",
+      "code": "307093",
+      "easy": 1,
+      "reason": "Swaying Without Wind: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Secrets-of-the-Old-Forest.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "strange-news-in-bree",
+      "code": "308031",
+      "easy": 1,
+      "reason": "Riot!: Hall of Beorn and DragnCards' Easy deck (EA2.4) disagree on the Easy count; Hall of Beorn's is taken, as for the earlier ALeP scenarios (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Strange-News-in-Bree.json (EasyQuantity); data/raw/dragncards/alep (EA2.4); agent recommendation"
+    },
+    {
+      "scenario": "strange-news-in-bree",
+      "code": "308030",
+      "easy": 1,
+      "reason": "Tavern: Hall of Beorn and DragnCards' Easy deck (EA2.4) disagree on the Easy count; Hall of Beorn's is taken, as for the earlier ALeP scenarios (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Strange-News-in-Bree.json (EasyQuantity); data/raw/dragncards/alep (EA2.4); agent recommendation"
+    },
+    {
+      "scenario": "fangs-in-the-dark",
+      "code": "309065",
+      "easy": 1,
+      "reason": "Hunting Grounds: Hall of Beorn and DragnCards' Easy deck (EA2.5) disagree on the Easy count; Hall of Beorn's is taken, as for the earlier ALeP scenarios (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Fangs-in-the-Dark.json (EasyQuantity); data/raw/dragncards/alep (EA2.5); agent recommendation"
+    },
+    {
+      "scenario": "fangs-in-the-dark",
+      "code": "307039",
+      "easy": 1,
+      "reason": "Great Wolf: Hall of Beorn and DragnCards' Easy deck (EA2.5) disagree on the Easy count; Hall of Beorn's is taken, as for the earlier ALeP scenarios (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Fangs-in-the-Dark.json (EasyQuantity); data/raw/dragncards/alep (EA2.5); agent recommendation"
+    },
+    {
+      "scenario": "fangs-in-the-dark",
+      "code": "307035",
+      "easy": 1,
+      "reason": "Savage Pup: Hall of Beorn and DragnCards' Easy deck (EA2.5) disagree on the Easy count; Hall of Beorn's is taken, as for the earlier ALeP scenarios (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Fangs-in-the-Dark.json (EasyQuantity); data/raw/dragncards/alep (EA2.5); agent recommendation"
     }
   ],
   "campaigns": [],

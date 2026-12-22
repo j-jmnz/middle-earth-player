@@ -11603,9 +11603,9 @@
       "site": "https://hallofbeorn.com",
       "pin": {
         "kind": "sha256",
-        "value": "abc68051bcc908244d4ea39f1268647898c6afbb34c499c8bcc7b09f820c174b"
+        "value": "22ade508aed6aeab8720723932bb90683d191af721d9e3255b46462c80024f35"
       },
-      "fetchedAt": "2026-12-20T16:29:05.752Z",
+      "fetchedAt": "2026-12-22T15:45:45.126Z",
       "files": [
         {
           "path": "raw/hallofbeorn/EncounterCards.json",
@@ -12434,6 +12434,36 @@
           "url": "https://hallofbeorn.com/Export/Scenarios/The-Hobbit",
           "sha256": "f3c71f0d05df8ee96c0ca93672677334445b69019c46ac90bbcce4b026b1e52b",
           "bytes": 27299
+        },
+        {
+          "path": "raw/hallofbeorn/Scenarios/Pies-for-the-Party.json",
+          "url": "https://hallofbeorn.com/Export/Scenarios/Pies-for-the-Party",
+          "sha256": "b96304f1676ed19723141fa904007e1eb6692277dc59b8b52f9629fef68c87d1",
+          "bytes": 9676
+        },
+        {
+          "path": "raw/hallofbeorn/Scenarios/Sundown-on-the-Shire.json",
+          "url": "https://hallofbeorn.com/Export/Scenarios/Sundown-on-the-Shire",
+          "sha256": "4feda6e52a15664e4107c62b4b4ec0a105b95478622b5d5f7d7ac104a23edae5",
+          "bytes": 15876
+        },
+        {
+          "path": "raw/hallofbeorn/Scenarios/Secrets-of-the-Old-Forest.json",
+          "url": "https://hallofbeorn.com/Export/Scenarios/Secrets-of-the-Old-Forest",
+          "sha256": "5b63106076078f6048b54d7329d4f3b8a39548b191159128443ce2799ee6d10c",
+          "bytes": 12320
+        },
+        {
+          "path": "raw/hallofbeorn/Scenarios/Strange-News-in-Bree.json",
+          "url": "https://hallofbeorn.com/Export/Scenarios/Strange-News-in-Bree",
+          "sha256": "b6a15d4e0a9da16f6d915efcd24a7efb25423f6e79a1f7d03fd637f99f4f67c2",
+          "bytes": 13819
+        },
+        {
+          "path": "raw/hallofbeorn/Scenarios/Fangs-in-the-Dark.json",
+          "url": "https://hallofbeorn.com/Export/Scenarios/Fangs-in-the-Dark",
+          "sha256": "8b13e5c0a2c5c3300571b47ca9b5e351923218404765939749a69d454c41f0f0",
+          "bytes": 13513
         }
       ]
     },

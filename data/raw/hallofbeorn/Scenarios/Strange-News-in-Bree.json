@@ -1,0 +1,429 @@
+{
+  "Title": "Strange News in Bree",
+  "Slug": "Strange-News-in-Bree",
+  "Product": "Strange News in Bree",
+  "Number": 1,
+  "QuestCards": [
+    {
+      "Title": "Something\u0027s Amiss",
+      "Slug": "Something\u0027s-Amiss-SNiB",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Strange-News-in-Bree/Something\u0027s-Amiss-1A.png",
+        "Stats": {
+          "StageNumber": "1A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Setup: Search the encounter deck for the 6 Scheme side quests, shuffle them together, and place them next to the quest deck. This is the Scheme Deck. Place Susie the Spider, Orc-eyes, and Tribute to Gaur aside, out of play. Make The Prancing Pony the active location. Add Bree Crowd to the staging area, Nervous side faceup. Add Control the Town to the staging area, Bree side faceup, and place 6 progress tokens on it.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Strange-News-in-Bree/Something\u0027s-Amiss-1B.png",
+        "Stats": {
+          "StageNumber": "1B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Forced: After a Scheme side quest is defeated, advance to stage 2A.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "You arrive at the Prancing Pony hoping for a quiet night to rest and recover from your adventures in the Old Forest. However, as soon as you start sipping your drinks you realize that something feels\u2026 off. The locals speak in hushed tones, and tension hangs in the air. You get the sense that something foul is brewing just beneath the surface here in Bree."
+      },
+      "CardSet": "Strange News in Bree",
+      "EncounterInfo": {
+        "EncounterSet": "Strange News in Bree",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Drawing Attention",
+          "Wolf-cult"
+        ],
+        "StageNumber": 1,
+        "StageLetter": "A"
+      },
+      "Number": 34,
+      "Quantity": 1,
+      "Artist": "Midjourney",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "Creeping Shadow",
+      "Slug": "Creeping-Shadow-SNiB",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Strange-News-in-Bree/Creeping-Shadow-2A.png",
+        "Stats": {
+          "StageNumber": "2A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Reveal a card from the Scheme Deck. Add Orc-eyes to the staging area. If the people of Bree control the town, each player either reduces their threat by 3 or chooses 1 character they control and heals all damage from it.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "Your investigation has led you to a man known as \u201COrc-eyes\u201D, a high-ranking official in some sort of secret organization. \u201CYou\u2019re poking your nose where it doesn\u2019t belong, stranger,\u201D he snarls, with a dangerous look in his eye."
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Strange-News-in-Bree/Creeping-Shadow-2B.png",
+        "Stats": {
+          "StageNumber": "2B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Forced: At the beginning of the combat phase, the first player must choose: either Orc-eyes makes an immediate attack against them or raise each player\u2019s threat by 2.\nForced: After a Scheme side quest is defeated, if there are 3 Scheme side quests in the victory display, advance to stage 3A. Otherwise, reveal a card from the Scheme Deck.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "CardSet": "Strange News in Bree",
+      "EncounterInfo": {
+        "EncounterSet": "Strange News in Bree",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Drawing Attention",
+          "Wolf-cult"
+        ],
+        "StageNumber": 2,
+        "StageLetter": "A"
+      },
+      "Number": 35,
+      "Quantity": 1,
+      "Artist": "Midjourney",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "The Final Plot",
+      "Slug": "The-Final-Plot-SNiB",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Strange-News-in-Bree/The-Final-Plot-3A.png",
+        "Stats": {
+          "StageNumber": "3A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: If the people of Bree control the town, remove all progress from Control the Town. Add Tribute to Gaur to the staging area.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "You push through a large frightened crowd that has gathered in the town square. Several men in purple hooded cloaks stand at the center, leading another man bound in chains. Orc-eyes, his blade drawn, shouts at the gathered masses. \u201CWe told you not to meddle in our holy affairs. See now what happens to those who oppose us!\u201D"
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Strange-News-in-Bree/The-Final-Plot-3B.png",
+        "Stats": {
+          "StageNumber": "3B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Orc-eyes is considered to be engaged with each player.\nForced: At the end of the round, each player who is not engaged with at least 1 non-unique enemy must discard cards from the encounter deck until a Wolf-cult enemy is discarded and puts that enemy into play engaged with them.\nIf the people of Bree control the town, the players have won the game.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "Chaos breaks in the square as the hooded figures close in from all sides."
+      },
+      "CardSet": "Strange News in Bree",
+      "EncounterInfo": {
+        "EncounterSet": "Strange News in Bree",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Drawing Attention",
+          "Wolf-cult"
+        ],
+        "StageNumber": 3,
+        "StageLetter": "A"
+      },
+      "Number": 36,
+      "Quantity": 1,
+      "Artist": "Midjourney",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    }
+  ],
+  "ScenarioCards": [
+    {
+      "EncounterSet": "Drawing Attention",
+      "Title": "Drawing Attention (Treachery)",
+      "Slug": "Drawing-Attention-Treachery-TSR",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Drawing Attention",
+      "Title": "Droppin\u0027 Eaves",
+      "Slug": "Droppin\u0027-Eaves-TSR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Drawing Attention",
+      "Title": "Get Off the Road!",
+      "Slug": "Get-Off-the-Road-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Drawing Attention",
+      "Title": "Hasty Retreat",
+      "Slug": "Hasty-Retreat-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Strange News in Bree",
+      "Title": "A Web of Lies",
+      "Slug": "A-Web-of-Lies-SNiB",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Strange News in Bree",
+      "Title": "All According to Plan",
+      "Slug": "All-According-to-Plan-SNiB",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Strange News in Bree",
+      "Title": "Bree Crowd",
+      "Slug": "Bree-Crowd-SNiB",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Strange News in Bree",
+      "Title": "Bree Guardhouse",
+      "Slug": "Bree-Guardhouse-SNiB",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Strange News in Bree",
+      "Title": "Bree Market",
+      "Slug": "Bree-Market-SNiB",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Strange News in Bree",
+      "Title": "Bree Vigilante",
+      "Slug": "Bree-Vigilante-SNiB",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Strange News in Bree",
+      "Title": "Control the Market",
+      "Slug": "Control-the-Market-SNiB",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Strange News in Bree",
+      "Title": "Control the Town",
+      "Slug": "Control-the-Town-SNiB",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Strange News in Bree",
+      "Title": "Dark Alleyway",
+      "Slug": "Dark-Alleyway-SNiB",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Strange News in Bree",
+      "Title": "Isolated and Lost",
+      "Slug": "Isolated-and-Lost-SNiB",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Strange News in Bree",
+      "Title": "Orc-eyes",
+      "Slug": "Orc-eyes-SNiB",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Strange News in Bree",
+      "Title": "Riot!",
+      "Slug": "Riot-SNiB",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Strange News in Bree",
+      "Title": "Rumors of Gaur",
+      "Slug": "Rumors-of-Gaur-SNiB",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Strange News in Bree",
+      "Title": "Seditious Rumors",
+      "Slug": "Seditious-Rumors-SNiB",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Strange News in Bree",
+      "Title": "Shady Collector",
+      "Slug": "Shady-Collector-SNiB",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Strange News in Bree",
+      "Title": "Susie the Spider",
+      "Slug": "Susie-the-Spider-SNiB",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Strange News in Bree",
+      "Title": "Tavern",
+      "Slug": "Tavern-SNiB",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Strange News in Bree",
+      "Title": "The Prancing Pony",
+      "Slug": "The-Prancing-Pony-SNiB",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Strange News in Bree",
+      "Title": "They\u0027re Everywhere!",
+      "Slug": "They\u0027re-Everywhere-SNiB",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Strange News in Bree",
+      "Title": "Thieves in the Night",
+      "Slug": "Thieves-in-the-Night-SNiB",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Strange News in Bree",
+      "Title": "Town Square",
+      "Slug": "Town-Square-SNiB",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Strange News in Bree",
+      "Title": "Tribute to Gaur",
+      "Slug": "Tribute-to-Gaur-SNiB",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Strange News in Bree",
+      "Title": "Wolfsbane Jack",
+      "Slug": "Wolfsbane-Jack-SNiB",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Wolf-cult",
+      "Title": "Barrow-thief",
+      "Slug": "Barrow-thief-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Wolf-cult",
+      "Title": "Shire Stalker",
+      "Slug": "Shire-Stalker-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Wolf-cult",
+      "Title": "Twilight Harbinger",
+      "Slug": "Twilight-Harbinger-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Wolf-cult",
+      "Title": "Wolf Priestess",
+      "Slug": "Wolf-Priestess-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    }
+  ]
+}

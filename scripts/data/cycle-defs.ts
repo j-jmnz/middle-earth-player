@@ -23,6 +23,8 @@ const vengeanceOfMordor = (n: number, id: string, product: string, extra: Partia
 const alepStandalone = (n: number, id: string, title: string, extra: Partial<ScenarioDef> = {}, easyTwin = false): ScenarioDef => ({ id, product: title, deck: { normal: `Q99.${n}`, easy: `${easyTwin ? "E" : "Q"}99.${n}`, label: `ALeP ${title}` }, ...extra });
 // An ALeP scenario of Oaths of the Rohirrim: the DragnCards `alep` decks QA1.<n> and EA1.<n>, labelled "ALeP <title>" (the Easy deck "ALeP <title> (Easy)").
 const alep = (n: number, id: string, product: string, title: string, extra: Partial<ScenarioDef> = {}): ScenarioDef => ({ id, product, deck: { normal: `QA1.${n}`, easy: `EA1.${n}`, label: `ALeP ${title}` }, ...extra });
+// An ALeP scenario of Fell Summer: the DragnCards `alep` decks QA2.<n> and, where DragnCards has one, EA2.<n> (the others load the Normal deck for Easy), labelled "ALeP <title>".
+const fellSummer = (n: number, id: string, product: string, title: string, extra: Partial<ScenarioDef> = {}, easyTwin = false): ScenarioDef => ({ id, product, deck: { normal: `QA2.${n}`, easy: `${easyTwin ? "E" : "Q"}A2.${n}`, label: `ALeP ${title}` }, groups: { sharedEncounterDeck2: "encounterDeck2" }, ...extra });
 const hobbit = (n: number, id: string, product: string, extra: Partial<ScenarioDef> = {}): ScenarioDef => cycleScenario("0A", n, id, product, extra);
 
 export const CYCLE_DEFS: readonly CampaignDef[] = [
@@ -214,6 +216,31 @@ export const CYCLE_DEFS: readonly CampaignDef[] = [
     later: [],
     saga: false,
     ledger: "oaths-of-the-rohirrim",
+  },
+  // A Long-extended Party's Fell Summer: the four Adventure Packs and six scenarios. DragnCards' `alep` branch numbers the decks QA2.n / EA2.n; The Shire's Reckoning has no Easy deck. Hall of Beorn lists five of the
+  // six (not The Brandywine Pursuit). The second shared deck of the load lists is the Wolf deck (Sundown), the Scheme deck (Strange News), the Bree-landers deck (Fangs) and the River deck (Brandywine):
+  // the scenario's Setup takes each out of `encounterDeck2`. released is RingsDB's date for the ALeP - The Shire's Reckoning pack.
+  {
+    id: "fell-summer",
+    name: "Fell Summer",
+    publisher: "alep",
+    kind: "cycle",
+    released: "2024-02-29",
+    group: "cycle",
+    products: ["The Shire's Reckoning", "Strange News in Bree", "Fangs in the Dark", "The Brandywine Pursuit"],
+    // Orc-eyes, Farmer Maggot and Old Man Willow share their names with cards of other cycles: a record reads a card of its own cycle by name (CampaignDef.ownTitles).
+    ownTitles: true,
+    scenarios: [
+      fellSummer(1, "pies-for-the-party", "The Shire's Reckoning", "Pies for the Party"),
+      fellSummer(2, "sundown-on-the-shire", "The Shire's Reckoning", "Sundown on the Shire"),
+      fellSummer(3, "secrets-of-the-old-forest", "The Shire's Reckoning", "Secrets of the Old Forest"),
+      fellSummer(4, "strange-news-in-bree", "Strange News in Bree", "Strange News in Bree", {}, true),
+      fellSummer(5, "fangs-in-the-dark", "Fangs in the Dark", "Fangs in the Dark", {}, true),
+      fellSummer(6, "the-brandywine-pursuit", "The Brandywine Pursuit", "The Brandywine Pursuit", { encounterSets: ["The Brandywine Pursuit", "Ruffians"] }, true),
+    ],
+    later: [],
+    saga: false,
+    ledger: "fell-summer",
   },
   // A Long-extended Party's standalone scenarios (RingsDB's cycle 50 packs "ALeP - ..."), built in release order: one box each, no Campaign Mode here (The Scouring of the Shire's saga campaign deck Q0C.19
   // is not built, docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md). DragnCards' `alep` branch numbers the decks Q99.16 to Q99.20. released is RingsDB's date for the ALeP - The Scouring of
