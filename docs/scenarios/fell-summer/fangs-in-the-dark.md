@@ -8,6 +8,7 @@ Marks: `span-settled` names the span or rule; `recommended` is the agent's recom
 
 - **Turn order.** The Bree-landers player is last, and is not scored (recommended: E, F, P, C, H).
 - **Elimination.** It stays when the first player is eliminated: the token passes it, and its threat follows the new first player's. With no human player left the players lose (recommended: E, F, P, C, H).
+- **Jack leaving play.** The loss holds while his text is blank or he is turned (`span-settled`, `alep.faq-307014`; main session ruling), and so does the loss to Follow the Trail.
 - **Its cards.** Jack's resources pay only its own costs, and its cards are player cards (`span-settled`, `rr.ownership-and-control`, the sheet).
 - **Bree-landers Response (309052).** Optional; with 1 card left that card enters play; with none, nothing (`span-settled`, `rr.response`, `alep.bree-landers-deck`).
 - **Wolf-biter (309058).** It cancels 1 damage of an undefended attack as the damage is dealt (`literal`).

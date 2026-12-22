@@ -1,4 +1,4 @@
-// Rules: alep.bree-landers-deck, alep.bree-landers-player, alep.previous-player, rr.travel, rr.search, rr.printed, rr.shadow-effects (data/rules/entries.json). The verbs of Fangs in the Dark and the records that lean on engine behaviour, on the
+// Rules: alep.faq-307014, alep.bree-landers-deck, alep.bree-landers-player, alep.previous-player, rr.travel, rr.search, rr.printed, rr.shadow-effects (data/rules/entries.json). The verbs of Fangs in the Dark and the records that lean on engine behaviour, on the
 // scenario's real cards.
 import { describe, expect, it } from "vitest";
 
@@ -6,6 +6,7 @@ import { tableFromLayout, type Layout } from "../../../../../test/harness/layout
 import type { Instruction } from "../../../../catalog/boundary.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import { pileOf } from "../../../core/piles.ts";
+import { destroyCard } from "../../../core/destroy.ts";
 import { printedOf } from "../../../core/printed.ts";
 import { sideBCode } from "../side-b.ts";
 import { updateCard, type GameEvent, type ScenarioState } from "../../../core/state.ts";
@@ -170,6 +171,13 @@ describe("the Bree-landers cards and the clock", () => {
       return result.state.cards[jack(result.state)]!.damage;
     };
     expect(hit(false) - hit(true)).toBe(1);
+  });
+
+  it("is lost when a blanked Wolfsbane Jack leaves play (alep.faq-307014)", () => {
+    const made = table();
+    const bree = jack(made.state);
+    const blank: ScenarioState = { ...made.state, modifiers: [...made.state.modifiers, { instanceId: bree, sourceId: bree, stat: "blankText", amount: 1, until: "endOfRound" }] };
+    expect(destroyCard(blank, bree, made.ctx.cards, [])).toMatchObject({ lost: true, lossReason: "Wolfsbane Jack left play" });
   });
 
   it("is lost when the last time counter leaves Follow the Trail", () => {
