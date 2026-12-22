@@ -16,6 +16,8 @@ export const MIN_TARGET = 44;
 // Characters fighting the same enemy, and a guard over the objective it guards, overlap by this much of a card.
 export const PAIR_STEP = 0.72;
 
+export const PEEK = 10;
+
 // The sizes the layout works in, at one UI scale.
 export type Metrics = { scale: number; gutter: number; gap: number; peek: number; handMin: number; mark: number };
 

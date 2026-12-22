@@ -16,7 +16,7 @@ import { footOf, type PickShare } from "./avatar-foot.ts";
 type Look = { t: TableTokens; s: number };
 
 // The strip's ground: night on the dark themes, the raised paper on Light, a hair under opaque, with a faint edge.
-const groundOf = (t: TableTokens): string => withAlphaHex(t.depth === "light" ? t.raised : t.night, 0.94);
+export const groundOf = (t: TableTokens): string => withAlphaHex(t.depth === "light" ? t.raised : t.night, 0.94);
 const edgeOf = (t: TableTokens): string => withAlphaHex(t.bone, 0.15);
 
 /** The colour of a sphere's mark: its token, or a neutral ink for neutral and for a sphere with none. */

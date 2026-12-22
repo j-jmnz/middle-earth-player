@@ -47,6 +47,11 @@ export function textSize(s: number, n: number): number {
   return Math.max(TEXT_FLOOR, n * s);
 }
 
+/** The least a shrink-to-fit text `size` points tall (already scaled, before the phone's text size `fontScale`) may shrink to, as a fraction: `least`, but never under the text floor. */
+export function shrinkFloor(size: number, fontScale: number, least: number): number {
+  return Math.min(1, Math.max(least, TEXT_FLOOR / (size * fontScale)));
+}
+
 /** The hit slop on each side that makes a visible `size` (points, already scaled) reach a 44 pt target at scale `s`; 0 when it already does. */
 export function touchSlop(s: number, size: number): number {
   return Math.max(0, (touch(s, TOUCH_FLOOR) - size) / 2);

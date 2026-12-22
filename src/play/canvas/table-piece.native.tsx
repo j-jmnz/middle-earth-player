@@ -14,6 +14,7 @@ import { CHAMPION_WORD } from "../words/scenarios/haradrim/umbar-table.ts";
 import { SHIELD_WORD } from "../words/scenarios/against-the-shadow/vale.ts";
 import { badgeReach, BandChip, BlankMarkView, CombatPill, CurrentQuestMark, DelayedMark, DeterminedMarkView, EngagementMark, FireMarkView, FootCount, OptionMarkView, PlaceMarkView, SeatChipView, ShipLossView, StackMark, StageMarks, SuccessMedallion, UnderMarkView, underBoxOf } from "./mark-pieces.native.tsx";
 import { badgeRoom, coveredBand, footPillSpan, type FootBox } from "./badge-room.ts";
+import { StatBand } from "./band/stat-band.native.tsx";
 import { TOKEN } from "./token-spots.ts";
 import { countInStrip, underRect } from "./under-mark.ts";
 import { sphereIcon } from "../../ui/icon-map.ts";
@@ -34,7 +35,7 @@ export function drawBody(p: BodyProps, slot: CardSlot, dim: boolean) {
     // A discard pile holding a card the seat may play from it (Elven-light) glows and wears the play mark; its list plays the card. A
     // playable deck top glows and wears it too, so it reads apart from a faceup top that cannot be played now (142002:A:1).
     const playable = p.tappable;
-    const pile = <Pile slot={slot.zone === "deck" && slot.kind === "card" ? { ...slot, faceDown: false } : slot} image={image} fan={p.fan} name={name} fonts={fonts} label playable={playable} backs={backs} t={t} s={s} />;
+    const pile = <Pile slot={slot.zone === "deck" && slot.kind === "card" ? { ...slot, faceDown: false } : slot} image={image} fan={p.fan} name={name} fonts={fonts} label={slot.bare !== true} playable={playable} backs={backs} t={t} s={s} />;
     return playable ? (
       <Group>
         <Glow slot={slot} picked={false} t={t} s={s} />
@@ -107,13 +108,18 @@ function drawOverlay(p: PieceProps) {
   // An upright card in a stacked area's covered band stands its effect column under the title and right of its resource token, so its name shows; `coveredStep` is the width the next card in its row leaves.
   const covered = coveredBand(slot.coveredFrom != null, slot.exhausted, slot.resources, s, slot.coveredStep ?? rect.w);
   const foot = covered ? null : footBoxOf(p, rect, stripRow, stripRight);
+  const effectCount = info ? info.effects.stats.length + info.effects.flags.length : 0;
+  // Effects with no row on a sideways card over its stat band: their count stands between the resource and the damage token.
+  const bandCount = !covered && foot == null && slot.statBand != null && effectCount > 0 && badgeRoom(rect.h, s, BADGE_H * s, { stop, titleRows: p.titleRows, pills: effectCount }) === 0;
   const footCountEnd = covered && info && info.effects.stats.length + info.effects.flags.length > 0 && badgeRoom(rect.h, s, BADGE_H * s, { stop, covered, titleRows: p.titleRows, pills: info.effects.stats.length + info.effects.flags.length }) === 0 ? footEnd(info, rect, covered.width, slot.resources, fonts, s) : null;
   return (
     <Group>
       <Group opacity={veiled ? 0.55 : 1}>
         {info ? <Badges slot={slot} rect={rect} foot={foot} effects={info.effects} willpower={info.willpower} commitStat={info.commitStat} questPoints={info.questPoints} stripCount={stripCount} stripRight={stripRight} stop={stop} covered={covered} stageLoses={info.stageLoses} titleRows={p.titleRows} owner={p.owner} fonts={fonts} images={tokens} t={t} s={s} contrast={contrast} /> : null}
+        {p.stats && slot.statBand != null ? <StatBand rect={rect} height={slot.statBand} left={slot.statLeft ?? 0} room={slot.statRoom ?? null} stats={p.stats} lit={p.litStat} fonts={fonts} images={tokens} t={t} s={s} /> : null}
         {info?.combat ? <CombatPill rect={rect} combat={info.combat} resources={slot.resources} visible={covered?.width ?? rect.w} fonts={fonts} t={t} s={s} /> : null}
         {covered && info && footCountEnd != null ? <FootCount rect={rect} count={info.effects.stats.length + info.effects.flags.length} end={footCountEnd} visible={covered.width} fonts={fonts} t={t} s={s} /> : null}
+        {bandCount ? <FootCount rect={rect} count={effectCount} end={rect.x + (TOKEN + 5) * s} visible={rect.w} fonts={fonts} t={t} s={s} /> : null}
         {info?.engagement ? <EngagementMark rect={rect} cost={info.engagement.cost} engages={info.engagement.engages} fonts={fonts} images={tokens} t={t} s={s} /> : null}
         {info?.fire ? <FireMarkView rect={rect} mark={info.fire} fonts={fonts} images={tokens} t={t} s={s} /> : null}
         {info?.side?.loses ? <FireMarkView rect={rect} mark={info.side.loses} fonts={fonts} images={tokens} t={t} s={s} /> : null}

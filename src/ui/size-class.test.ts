@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ACTION_GROUP, BUTTON_MIN, EXPANDED_MIN, LARGE_MIN, MEDIUM_ACTION_GROUP, MEDIUM_MIN, READABLE, SIDEBAR, WIDE, barFrame, capWidth, columnsFor, fieldCap, SEARCH_WIDTH, fillsWidth, gutter, isLargeWindow, heightUnderKeyboard, isShortWindow, isSmallPhone, isTabletScreen, measuredWidth, paneWidths, roomWidth, rowPads, showsRail, sidePads, sizeClass, settingLineStyles, SETTING_WORDS_MIN } from "./size-class.ts";
+import { ACTION_GROUP, BUTTON_MIN, EXPANDED_MIN, LARGE_MIN, MEDIUM_ACTION_GROUP, MEDIUM_MIN, READABLE, SIDEBAR, WIDE, barFrame, capWidth, columnsFor, fieldCap, SEARCH_WIDTH, fillsWidth, gutter, isLargeWindow, heightUnderKeyboard, isShortWindow, isSmallPhone, isSmallTable, isTabletScreen, measuredWidth, paneWidths, roomWidth, rowPads, showsRail, sidePads, sizeClass, settingLineStyles, SETTING_WORDS_MIN } from "./size-class.ts";
 
 describe("size class", () => {
   it("tells a tablet by its shorter side", () => {
@@ -63,6 +63,11 @@ describe("size class", () => {
     expect(isSmallPhone(412, heightUnderKeyboard(500, 800), 0.875)).toBe(false);
     expect(isSmallPhone(375, heightUnderKeyboard(367, 667), 0.875)).toBe(true);
     expect(heightUnderKeyboard(667, 0)).toBe(667);
+  });
+
+  it("calls a table small under 380 points tall, however wide", () => {
+    expect([320, 360, 375, 379].map((height) => isSmallTable(height))).toEqual([true, true, true, true]);
+    expect([380, 390, 744].map((height) => isSmallTable(height))).toEqual([false, false, false]);
   });
 
   it("shows the rail only when expanded", () => {

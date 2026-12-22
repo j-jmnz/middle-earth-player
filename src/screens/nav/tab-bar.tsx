@@ -2,7 +2,7 @@
 // expanded window. Five hubs: Campaigns, Scenarios, Decks, Cards, Rules. Settings is a pushed screen, opened by the gear at the top
 // right of each hub (`GearButton`) or, beside the rail, by the rail's own Settings at its foot. Re-exported by chrome.tsx.
 import { type ComponentProps, type ReactElement, type ReactNode } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter, type Tabs } from "expo-router";
 
@@ -18,7 +18,7 @@ import { raisedEdgeOf } from "../../ui/surfaces";
 import { withAlphaHex } from "../../ui/tokens";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { RAIL } from "../../ui/size-class";
-import { textSize, useUiScale } from "../../ui/ui-scale";
+import { shrinkFloor, textSize, useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
 import { useWords } from "../../ui/words";
@@ -104,6 +104,7 @@ function DockTabBar(props: TabBarProps) {
   const s = useUiScale();
   // The words stay at Medium's size at Large and Extra large, so five fit across a narrow phone.
   const labelScale = Math.min(s, 1);
+  const { fontScale } = useWindowDimensions();
   const t = useTableTokens();
   const light = t.depth === "light";
   return (
@@ -143,7 +144,7 @@ function DockTabBar(props: TabBarProps) {
                   numberOfLines={1}
                   // Kept: five equal slots across a narrow phone, so a word the phone's larger text would widen shrinks to its slot; the bar grows in height only.
                   adjustsFontSizeToFit
-                  minimumFontScale={0.8}
+                  minimumFontScale={shrinkFloor(textSize(labelScale, 12), fontScale, 0.8)}
                 >
                   {word}
                 </Text>
@@ -169,6 +170,7 @@ function RailTabBar(props: TabBarProps) {
   const s = useUiScale();
   const insets = useSafeAreaInsets();
   const labelScale = Math.min(s, 1);
+  const { fontScale } = useWindowDimensions();
   const label = (focused: boolean) => ({ fontSize: textSize(labelScale, 12), lineHeight: 15 * labelScale, letterSpacing: 0.4 * labelScale, color: focused ? palette.bone : palette.faint });
   const t = useTableTokens();
   const light = t.depth === "light";
@@ -188,7 +190,7 @@ function RailTabBar(props: TabBarProps) {
             {badge > 0 ? <TabBadge count={badge} /> : null}
           </View>
           {/* Kept: the rail's tab is a fixed-width slot, as the dock's tabs are. */}
-          <Text className="font-display" style={label(focused)} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+          <Text className="font-display" style={label(focused)} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={shrinkFloor(textSize(labelScale, 12), fontScale, 0.85)}>
             {word}
           </Text>
         </>

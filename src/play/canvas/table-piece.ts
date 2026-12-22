@@ -13,6 +13,8 @@ import type { Clock } from "../motion/card-motion.native.tsx";
 import type { BackImages, Fonts, TokenImages } from "./pieces.native.tsx";
 import type { CardSlot } from "../layout/layout.ts";
 import { shownBounds } from "../layout/hits.ts";
+import type { AvatarStats } from "../cards/avatar/avatar-stats.ts";
+import { besideBand, litStat } from "./band/stat-band.ts";
 import { footStop } from "./badge-room.ts";
 import { nameRows, placeholderName } from "./placeholder-name.ts";
 import { underRect } from "./under-mark.ts";
@@ -68,6 +70,10 @@ export type PieceProps = BodyProps & {
   stageMarks: StageMarksView | null;
   /** The engine's numbers on the card, or null where none are drawn (a hand card, the deck, a face-down card). */
   info: SlotNumbers | null;
+  /** What the stat band at the foot of a small phone's card shows (stat-band.ts), or null on a card with none. */
+  stats: AvatarStats | null;
+  // The stat of that band which counts in the open moment (stat-band.ts).
+  litStat: string | null;
   optionMark: OptionMark | undefined;
   /** A face-up card with a printed line the app does not apply. */
   inactive: boolean;
@@ -105,6 +111,7 @@ export type PieceContext = {
   sphereOf: (code: string) => string | null;
   inactive: (key: string) => boolean;
   info: (game: ScenarioState, seat: number, cardId: string) => SlotNumbers;
+  stats: (game: ScenarioState, cardId: string) => AvatarStats | null;
   fonts: Fonts;
   backs: BackImages;
   tokens: TokenImages;
@@ -174,7 +181,9 @@ export function pieceProps(slot: CardSlot, ctx: PieceContext): PieceProps {
   const card = slot.kind === "card";
   // A staging card with more than one card under it shows one peek and how many: "×2" (layout.ts, placeStaging).
   const numbered = card && !slot.faceDown && slot.zone !== "hand" && slot.zone !== "deck";
-  const info = numbered ? ctx.info(ctx.game, ctx.seat, slot.id) : handInfo(slot, ctx);
+  const stats = slot.statBand != null ? ctx.stats(ctx.game, slot.id) : null;
+  const known = numbered ? ctx.info(ctx.game, ctx.seat, slot.id) : handInfo(slot, ctx);
+  const info = known && stats ? besideBand(known, stats) : known;
   const pills = info ? info.effects.stats.length + info.effects.flags.length : 0;
   const body = bodyProps(slot, ctx);
   // A card lying sideways has its tokens and foot pills upright over the turned name: the name stops above the highest foot pill.
@@ -199,6 +208,8 @@ export function pieceProps(slot: CardSlot, ctx: PieceContext): PieceProps {
     veiledHand: card && ((ctx.peeking && slot.zone === "hand") || slot.stormcaller === "apart"),
     stageMarks: slot.stormcaller === "stage" ? ctx.stageMarks : null,
     info,
+    stats,
+    litStat: known && stats ? litStat(known, stats) : null,
     optionMark: ctx.highlight.marks.get(slot.id),
     inactive: card && !slot.faceDown && ctx.inactive(slot.picture ?? slot.code),
     owner: slot.zone === "questStage" ? ctx.owner : null,
@@ -253,6 +264,10 @@ const SLOT_FIELDS = Object.keys({
   faded: true,
   covered: true,
   underRow: true,
+  bare: true,
+  statBand: true,
+  statLeft: true,
+  statRoom: true,
 } satisfies Record<keyof CardSlot, true>) as (keyof CardSlot)[];
 
 /** True when two slots are the same card in the same place and state: layout makes a new object for every slot whenever it runs. */
@@ -348,6 +363,8 @@ const SAME: { readonly [K in keyof PieceProps]-?: (a: PieceProps[K], b: PiecePro
   veiledHand: same,
   stageMarks: sameData,
   info: sameNumbers,
+  stats: sameData,
+  litStat: Object.is,
   optionMark: sameData,
   inactive: same,
   owner: same,

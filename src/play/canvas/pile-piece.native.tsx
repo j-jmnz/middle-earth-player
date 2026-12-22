@@ -140,6 +140,8 @@ export function Pile({
           <DashPathEffect intervals={[4 * s, 4 * s]} />
         </RoundedRect>
         {label ? <PileWord word={word} x={x} y={y + h / 2 + 4 * s} w={w} fonts={fonts} t={t} s={s} /> : null}
+        {/* A small phone's pile has no word (small-table.ts): an empty one says 0. */}
+        {slot.bare ? <Text x={x + (w - fonts.badge.getTextWidth("0")) / 2} y={y + h / 2 + 4 * s} text="0" font={fonts.badge} color={t.muted} /> : null}
       </Group>
     );
   }

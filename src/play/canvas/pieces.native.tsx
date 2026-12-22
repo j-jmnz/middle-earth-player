@@ -16,6 +16,7 @@ import { badgeLayout, badgeShown, type CoveredBand, type FootBox, footChipPlan, 
 import { sphereTokenParts, TOKEN, tokenSpot } from "./token-spots.ts";
 import { stripCountBox } from "./under-mark.ts";
 import { placeholderName } from "./placeholder-name.ts";
+import { TEXT_FLOOR } from "../../ui/ui-scale.ts";
 import { withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
 import { fit } from "./wrap.ts";
 
@@ -37,7 +38,7 @@ export const shadowOf = (t: TableTokens) => withAlphaHex(t.night, 0.5);
 export const stripOf = (t: TableTokens) => withAlphaHex(t.night, 0.72);
 
 // `label`: a sentence on the canvas, at the body size (a revealed card's line, motion/reveal-visit.native.tsx).
-export type Fonts = { names: SkFont; numbers: SkFont; small: SkFont; badge: SkFont; label: SkFont };
+export type Fonts = { names: SkFont; numbers: SkFont; small: SkFont; badge: SkFont; label: SkFont; stat: SkFont };
 export type TokenImages = { resource: SkImage | null; damage: SkImage | null; progress: SkImage | null; questPoints: SkImage | null; engagementCost: SkImage | null };
 // The printed card backs (src/ui/icons, CARD_BACKS), null while the file decodes.
 export type BackImages = { player: SkImage | null; encounter: SkImage | null };
@@ -210,8 +211,10 @@ export function CardBody({
   );
 }
 
-// The name on an attachment's visible band is the names face at this share of its size, so it fits the band's 10 pt.
+// The name on an attachment's visible band is the names face at this share of its size, and never under the text floor (docs/design-system.md, Type).
 const BAND_NAME = 0.68;
+// The height of a capital, as a share of the type size: the name stands with it centred in the band's 10 pt.
+const CAP = 0.7;
 
 /**
  * The short name of an attachment on the band that shows below its host (an objective a hero holds, one that hangs on an enemy): night under bone text at the left, clipped before the count pill at the right end.
@@ -220,14 +223,15 @@ const BAND_NAME = 0.68;
 export function BandName({ slot, name, clear, fonts, t, s }: { slot: CardSlot; name: string; clear?: number; fonts: Fonts; t: TableTokens; s: number }) {
   const strip = slot.strip ?? 1;
   const band = PEEK * s * strip;
-  const size = strip > 1 ? 1 : BAND_NAME;
+  const face = fonts.names.getSize();
+  const size = strip > 1 ? 1 : Math.min(1, Math.max(BAND_NAME, TEXT_FLOOR / face));
   const x = slot.x;
   const y = slot.y + slot.h - band;
   // `clear`: what a loot card keeps free at its right end, for its sphere glyph and its owner chip.
   const width = slot.w - (slot.stack != null ? COUNT_ROOM * s : 0) - (clear ?? 0);
   const text = fit(name, (width - 6 * s) / size, (line) => fonts.names.getTextWidth(line));
-  // The strip's name stands in its upper part, over the owner chip's row; the one-peek band's at its foot.
-  const base = strip > 1 ? 10.5 * s : band - 2 * s;
+  // The strip's name stands in its upper part, over the owner chip's row; the one-peek band's in its middle.
+  const base = strip > 1 ? 10.5 * s : (band + face * size * CAP) / 2;
   return (
     <Group clip={{ x, y, width, height: band }}>
       <Group transform={[{ translateX: x + 3 * s }, { translateY: y + base }, { scale: size }]}>
