@@ -44,7 +44,7 @@ export function brandywineHands(game: ScenarioState, ctx: ReduceContext): readon
     const loss = roundLoss(game, seat);
     const warn = words.raftWarning(load, raft.tokens, loss);
     const note = words.raftNote(ownerWords(game.seatCount, seat, true), load, raft.tokens, loss, explored(game));
-    return [{ seat, label: words.raftLabel(game.seatCount > 1 ? seat : null, load, raft.tokens), note: warn ? `${warn.words} ${note}` : note, panel: note, ...(warn ? { warn } : {}) }];
+    return [{ seat, label: words.raftLabel(game.seatCount > 1 ? seat : null, load, raft.tokens), short: words.raftShort(game.seatCount > 1 ? seat : null, load, raft.tokens), note: warn ? `${warn.words} ${note}` : note, panel: note, ...(warn ? { warn } : {}) }];
   });
 }
 

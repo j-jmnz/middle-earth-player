@@ -6,6 +6,12 @@ const plural = (count: number, one: string): string => `${count} ${one}${count =
 /** The mark on a seat's threat dial: the cards the Raft counts against its tokens. */
 export const raftLabel = (seat: number | null, load: number, tokens: number): string => `${seat == null ? "" : `P${seat + 1} \u00b7 `}Raft ${load}/${tokens}`;
 
+/** The dial's caption: the seat and the count two-handed; solo the word too while it fits. */
+export function raftShort(seat: number | null, load: number, tokens: number): string {
+  if (seat != null) return `P${seat + 1} ${load}/${tokens}`;
+  return load < 10 && tokens < 10 ? `Raft ${load}/${tokens}` : `${load}/${tokens}`;
+}
+
 /** The rule and the numbers: `loss` is what the Forced effects in play now remove at the end of this round. */
 export function raftNote(owner: string, load: number, tokens: number, loss: number, explored: boolean): string {
   const counted = `${owner} Raft holds ${plural(tokens, "token")} and carries ${plural(load, "card")}: characters, Item cards and Mount cards, no more than the tokens.`;
