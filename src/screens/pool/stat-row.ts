@@ -19,8 +19,10 @@ export function statWordSize(s: number): number {
 /** How many stats stand on a row of `room` points: all of them, or the most that leaves even rows with the longest word whole. */
 export function statColumns(words: readonly string[], room: number, s: number, fontScale = 1): number {
   if (words.length <= 1 || room <= 0) return Math.max(1, words.length);
-  const widths = words.map((word) => word.length * LETTER * statWordSize(s) * fontScale + 2 * STAT_PAD * s);
+  const width = (text: string) => text.length * LETTER * statWordSize(s) * fontScale + 2 * STAT_PAD * s;
+  const widths = words.map(width);
   if (widths.reduce((sum, width) => sum + width, 0) <= room) return words.length;
-  const fit = Math.max(1, Math.floor(room / Math.max(...widths)));
+  // A stat of several words (Puntos de impacto) may wrap between them, so a column holds the longest one alone.
+  const fit = Math.max(1, Math.floor(room / Math.max(...words.flatMap((word) => word.split(" ")).map(width))));
   return Math.min(Math.ceil(words.length / 2), fit);
 }
