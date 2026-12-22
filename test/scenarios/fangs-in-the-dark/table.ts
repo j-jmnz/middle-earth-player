@@ -39,7 +39,7 @@ export function onTop(state: ScenarioState, codes: readonly string[]): ScenarioS
 export function bree(layout: Layout = {}, options: BreeOptions = {}): Game {
   // The Bree-landers' seat is the last (seat 1 solo, seat 2 two-handed): the layout knows no third seat, so what engages it is put there after the deal.
   const bree = layout.seats ?? 1;
-  const theirs = (layout.engaged ?? []).filter((item) => typeof item === "object" && item.seat === bree);
+  const theirs = (layout.engaged ?? []).filter((item) => typeof item === "object" && "seat" in item && item.seat === bree);
   const made = tableFromLayout("fangs-in-the-dark", { ...layout, engaged: (layout.engaged ?? []).filter((item) => !theirs.includes(item)), setAside: ["309051", JACK, ...BREE_DECK, ...(layout.setAside ?? [])] }, { extra: BREE_DECK, ...(options.effects ? { effects: options.effects } : {}) });
   let state: ScenarioState = { ...createBreeLandersDeck(dealBreeLanders(made.state), made.ctx), window: null };
   const ctx = made.ctx;

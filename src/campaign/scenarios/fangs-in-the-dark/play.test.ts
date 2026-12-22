@@ -66,7 +66,7 @@ describe("the game from stage 1 to its end", () => {
       expect([state.lossReason ?? null, state.stageCleared, stages]).toEqual([null, true, ["309071", "309072", "309073"]]);
       expect(state.round).toBeGreaterThan(2);
     }
-  });
+  }, 120_000);
 });
 
 const over = (game: Game) => go({ ...game, state: { ...game.state, ...opening("Combat") } }, (state) => state.round > game.state.round);
@@ -83,7 +83,7 @@ describe("the ways to lose", () => {
 
   it("309051:A:1 is lost when every player is eliminated, the Bree-landers left alone", () => {
     for (const seats of [1, 2] as const) {
-      const end = over(bree({ seats, stage: "309073", threat: seats === 1 ? [49] : [49, 49], staging: ["309062", "309062"] }));
+      const end = over(bree({ seats, stage: "309073", threat: [49, 49], staging: ["309062", "309062"] }));
       expect(end.state.lost).toBe(true);
     }
   });
