@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { VerbSchema } from "../../family-manifest.ts";
 import { when } from "../../effect-schema-conditions.ts";
 import { pickSchema } from "../../effect-schema-pick.ts";
+import { verbFlags } from "../../verb-flags.ts";
 
 export const VERBS = [
   // A constant marker on Control the Town ("After this side of Control the Town is flipped faceup, place 6 progress on it", 308023:A:1; B:1 places 4): read from the side that comes up as the card flips. The run does nothing.
@@ -28,7 +29,8 @@ export const VERBS = [
   // "Trigger the Last Gasp effect of each ... enemy" (308020:A:2, 308032:A:1): the set of enemies that match `each` and print a Last Gasp is fixed when the trigger starts (`remaining`, the verb's own note) and each resolves only while it still matches. The chooser, the first player or with `by: "actor"` the acting player, who then resolves them, picks which is next.
   z.strictObject({ verb: z.literal("BreeLastGasps"), each: pickSchema, by: z.literal("actor").optional(), remaining: z.array(z.string()).optional(), ...when }),
   // "Place X progress on Control the Town" with no "(bypassing any active location)" (308028:A:1, 308030:A:3): the active location takes what it can first, the rest goes on the Town.
-  z.strictObject({ verb: z.literal("BreePlaceOnTown"), amount: z.number().int().positive(), ...when }),
+  // A Shadow effect with it runs in a frame: The Prancing Pony it explores has a Forced effect that waits for a player (308021:A:2).
+  verbFlags(z.strictObject({ verb: z.literal("BreePlaceOnTown"), amount: z.number().int().positive(), ...when }), { runsInFrame: true }),
 ] as const satisfies readonly VerbSchema[];
 export const TRIGGERS = [] as const satisfies readonly string[];
 // `breeTownLocked`: held by the table, Control the Town cannot be flipped (Tribute to Gaur, 308020:A:1). `breeShortfall`: held by Control the Town's Wolf-cult side, each player raises their threat by 1 when a card effect would remove more progress than is on it (308023:B:2; core/progress.ts). `breeTurnsSlain`: an ally an attack by the holder would destroy turns coat instead (308019:A:2). `breeTurnsWhenDestroyed`: the engine's mark on the ally such an attack is damaging, never a record's (rules/families/fellsummer/bree/orc-eyes.ts).

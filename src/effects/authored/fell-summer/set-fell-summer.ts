@@ -127,7 +127,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   keepShadow("307032"),
   keepShadow("307033"),
   keepShadow("307034"),
-  { id: "307032:shadow:1", cardCode: "307032", lines: ["307032:A:2"], timing: "shadow", instructions: [{ verb: "AfterAttack", instructions: [{ verb: "Heal", amount: 1, target: "defender" }] }] },
+  // Once the attack is over the defender is the frame's "other"; an undefended attack has no defending character.
+  { id: "307032:shadow:1", cardCode: "307032", lines: ["307032:A:2"], timing: "shadow", instructions: [{ verb: "AfterAttack", when: { kind: "undefended", is: false }, instructions: [{ verb: "Heal", amount: 1, target: "other" }] }] },
   { id: "307033:shadow:1", cardCode: "307033", lines: ["307033:A:2"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "attackPerShadow", amount: 1, until: "endOfAttack", target: "attacker" }] },
   { id: "307034:shadow:1", cardCode: "307034", lines: ["307034:A:2"], timing: "shadow", instructions: [{ verb: "RaiseThreat", amount: { stat: "shadowCards", of: "attacker" }, who: "actor" }] },
 

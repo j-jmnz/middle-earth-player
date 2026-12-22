@@ -141,5 +141,11 @@ describe("308030 Tavern", () => {
     const busy = shadowed(effects, "308030", { staging: [town(3)], active: "308027" }).run.state;
     expect([card(busy, "308027").progress, progressOfTown(busy)]).toEqual([2, 3]);
   });
+
+  lineSpec("308030:A:3", "its Shadow can explore The Prancing Pony, whose Forced effect then waits for the player before the attack goes on", (effects) => {
+    const after = shadowed(effects, "308030", { staging: [town(3)], active: { code: "308021", progress: 2 }, discard: ["307040"] }).run.state;
+    expect([card(after, "308021").zone, card(after, "308030").zone, progressOfTown(after), after.pendingAttack]).toEqual(["victory", "staging", 4, null]);
+    expect(card(after, "307040").zone).toBe("staging");
+  });
 });
 

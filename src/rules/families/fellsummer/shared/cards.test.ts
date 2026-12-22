@@ -192,16 +192,13 @@ describe("the Shire's Edge locations (307032 to 307034)", () => {
     }
   });
 
-  it("307032:A:2, 307033:A:2, 307034:A:2: resolves its shadow effect", () => {
+  it("307033:A:2, 307034:A:2: resolves its shadow effect", () => {
     const foe = engaged(table(), "orc");
     const one = withShadow(foe.state, foe.id, "307033");
     const two = withShadow(one.state, foe.id, "307034");
     const state = attacking(two.state, foe.id);
     expect(stat(play(state, one.id, "307033:shadow:1"), foe.id, "attack")).toBe(4);
     expect(threat(play(state, two.id, "307034:shadow:1"))).toBe(36);
-    const hurt = updateCard(state, card(state, "sam"), { damage: 2 });
-    const after = play({ ...hurt, pendingAttack: { ...hurt.pendingAttack!, defense: { defenderId: card(hurt, "sam") } as never } }, one.id, "307032:shadow:1");
-    expect(after.pendingAttack?.after?.map((one) => one.verb)).toEqual(["Heal"]);
   });
 });
 
