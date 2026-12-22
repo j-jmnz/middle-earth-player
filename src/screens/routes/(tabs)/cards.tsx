@@ -73,7 +73,7 @@ export default function Cards() {
       <Screen scene="calm">
         {header}
         {expanded ? (
-          <View className="min-h-0 flex-1 flex-row" style={{ gap: 28 * s }}>
+          <View className="min-h-0 flex-1 flex-row" style={{ gap: COLUMN_GAP * s }}>
             <View className="min-w-0" style={{ width: DETAIL_PANE * s }}>
               {list}
             </View>

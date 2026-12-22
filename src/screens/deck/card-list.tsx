@@ -1,6 +1,6 @@
 // The deck's card list (docs/design-system.md, Deck builder): the deck as short rows of names, shown beside the pool while the player adds
 // cards, so the deck stays in view. Each row has the card's cost (a hero's threat), its sphere, its name and − count +; a
-// hero has its ✕. A tap shows the card large; with a mouse, a hover shows its picture where `HoveredCard` stands. It reads the one draft
+// hero has its ✕. A tap shows the card large; with a mouse, a hover shows its picture where `HoveredCardLayer` stands. It reads the one draft
 // store, so a + in the pool shows here at once.
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
@@ -46,7 +46,7 @@ const hoveredNow = () => hovered;
  * The picture of the row the pointer is over, at `width`, level with the row and kept between `top` and the window's foot; nothing
  * while no row is. It takes no touch. Its parent fills the height it may use, from the window's top.
  */
-export function HoveredCard({ width, top }: { width: number; top: number }) {
+function HoveredCard({ width, top }: { width: number; top: number }) {
   const card = useSyncExternalStore(subscribeHovered, hoveredNow, hoveredNow);
   const { height: windowHeight } = useWindowDimensions();
   if (!card) return null;
@@ -55,6 +55,19 @@ export function HoveredCard({ width, top }: { width: number; top: number }) {
   return (
     <View testID="deck-list-hovered" pointerEvents="none" style={{ position: "absolute", right: 0, top: at }}>
       <CardThumb code={card.code} imagesrc={card.imagesrc} width={width} height={height} />
+    </View>
+  );
+}
+
+// The picture's width, in points.
+const HOVER_CARD_WIDTH = 240;
+
+/** Where a hovered row's picture stands: the trailing edge of the pane this sits in, the whole height of it. */
+export function HoveredCardLayer({ top }: { top: number }) {
+  const s = useUiScale();
+  return (
+    <View pointerEvents="none" className="absolute bottom-0 right-0 top-0" style={{ width: HOVER_CARD_WIDTH * s }}>
+      <HoveredCard width={HOVER_CARD_WIDTH * s} top={top} />
     </View>
   );
 }
@@ -211,7 +224,7 @@ export type DeckCardListProps = {
 /**
  * The deck's cards as a list, scrolling on its own. `padding` is the list's side padding and `top` the room over its first line.
  * `count` heads it with the deck's count line beside the threat (the pool's bar already says the count, so there it is the threat
- * alone). `hover` shows the row's picture where `HoveredCard` stands, in the deck editor, which draws one.
+ * alone). `hover` shows the row's picture where `HoveredCardLayer` stands, in the deck editor, which draws one.
  */
 export function DeckCardList({ onPreview, padding, top = 0, count = false, hover = false, move = false, noteOf, sideNote = null }: DeckCardListProps) {
   const w = useWords();

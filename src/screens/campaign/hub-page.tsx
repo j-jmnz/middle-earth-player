@@ -6,19 +6,15 @@ import { FlashList, type FlashListRef, type ListRenderItem } from "@shopify/flas
 import { useState, type ComponentRef, type ReactNode, type RefObject } from "react";
 import { Platform, View, type LayoutChangeEvent, type ScrollView } from "react-native";
 
-import { PAGE_INSET, WIDE, capWidth, roomWidth, sidePads } from "../../ui/size-class";
+import { HUB_WIDE, PAGE_INSET, WIDE, capWidth, roomWidth, sidePads } from "../../ui/size-class";
 import { useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
 import { HeroArt } from "../art/art";
 import { HubHeader, Screen, ScreenScroll } from "../kit/chrome";
 import { ToastView } from "../kit/toast-view";
 import { useFirstAward } from "../feats/use-first-award";
-import { seedWidth } from "../nav/split-columns";
+import { SIDE_PANE, seedWidth } from "../nav/split-columns";
 import { useSplitColumns } from "../nav/use-split-columns";
-import { HUB_WIDE } from "./use-grid-width";
-
-// The right column of the two-column hub (docs/design-system.md, Tablets).
-const SIDE_RANGE = { min: 360, max: 440 };
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
@@ -47,7 +43,7 @@ type HeadProps = {
 function useHubHead({ testID, title, actions, hero, heroAction, heroTestID, sceneId, others, headOnly = false }: HeadProps): { head: ReactNode; art: ReactNode; wide: boolean } {
   const s = useUiScale();
   const { width, height } = useSizeClass();
-  const columns = useSplitColumns(SIDE_RANGE);
+  const columns = useSplitColumns(SIDE_PANE);
   const { size } = columns;
   const split = size === "expanded" && hero && others ? columns.side : null;
   const twoColumns = split != null;

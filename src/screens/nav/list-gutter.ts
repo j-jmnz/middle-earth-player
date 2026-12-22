@@ -7,7 +7,7 @@
 import { useState } from "react";
 import type { LayoutChangeEvent } from "react-native";
 
-import { PAGE_INSET, gutter, measuredWidth, roomWidth, sidePads, type ColumnCap } from "../../ui/size-class";
+import { PAGE_INSET, gutter, measuredWidth, roomWidth, rowPads, sidePads, type ColumnCap } from "../../ui/size-class";
 import { useSizeClass } from "../../ui/use-size-class";
 import { seedWidth } from "./split-columns";
 
@@ -20,6 +20,8 @@ export function useListGutter(max: ColumnCap = "readable", pageInset = PAGE_INSE
   inset: number;
   /** The padding each side of the column: for a list whose full-width bands pad their own text (a sticky header). */
   pads: { left: number; right: number };
+  /** For a list that is not inset (`pageInset` 0): the padding each of its rows takes. Undefined for an inset one. */
+  rowPad: ReturnType<typeof rowPads>;
 } {
   const { size, s, width: windowWidth, rail, large } = useSizeClass();
   const [width, setWidth] = useState(() => seed ?? seedWidth(size, roomWidth(windowWidth, large, s), s, pageInset));
@@ -28,6 +30,7 @@ export function useListGutter(max: ColumnCap = "readable", pageInset = PAGE_INSE
   return {
     inset,
     pads,
+    rowPad: pageInset === 0 ? rowPads(inset, rail, PAGE_INSET * s) : undefined,
     width,
     onLayout: (event) => {
       const next = event.nativeEvent.layout.width;

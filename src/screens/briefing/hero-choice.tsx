@@ -49,10 +49,10 @@ export function HeroChoice({
   const router = useRouter();
   const w = useWords();
   const list = useListGutter("readable", 0);
-  // Beside a rail or sidebar the rows start at the page inset (docs/design-system.md, Tablets).
+  const pad = list.rowPad;
+  // Beside a rail or sidebar Back is at the page inset too (docs/design-system.md, Tablets).
   const { rail, s } = useSizeClass();
   const edge = PAGE_INSET * s;
-  const pad = rail ? { paddingLeft: edge, paddingRight: Math.max(2 * list.inset - edge, edge) } : list.inset > 0 ? { paddingHorizontal: Math.max(list.inset, 24) } : undefined;
   const { catalog } = useDatabases();
   const { save, loaded, update } = useSave(saveId);
   // The React Compiler memoizes these on their inputs (the pool's rows are the same objects for a catalog's life).

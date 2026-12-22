@@ -19,7 +19,7 @@ import { describe, nextSummary, partyCodes, partySeats, saveLine, type SaveLine 
 import { NextStop } from "../../campaign/save-panels";
 import { CatalogGrid, CatalogTile, LockedTiles, OtherRuns, RunHero, RunRow } from "../../campaign/hub-parts";
 import { HubPage } from "../../campaign/hub-page";
-import { CATALOG_TILE, useGridWidth } from "../../campaign/use-grid-width";
+import { CATALOG_POSTER, CATALOG_TILE, useGridWidth } from "../../campaign/use-grid-width";
 import { RunMenu, runMenuItems, useRunMenu } from "../../campaign/run-menu";
 import { actWithUndo } from "../../history/put-away";
 import { splitRuns } from "../../campaign/hub-runs";
@@ -206,7 +206,7 @@ export default function CampaignList() {
     </View>
   ) : null;
   // The Progression tile leads New playthrough on the Official side (docs/design-system.md, Progression).
-  const progressionTile = source === "Official" ? <ProgressionTile has={hasProgression} posters={posters} {...(rail ? { posterHeight: 176 } : {})} tone={palette.muted} onPress={() => router.push("/progression/new")} /> : null;
+  const progressionTile = source === "Official" ? <ProgressionTile has={hasProgression} posters={posters} {...(rail ? { posterHeight: CATALOG_POSTER } : {})} tone={palette.muted} onPress={() => router.push("/progression/new")} /> : null;
   const newBlock =
     startable.length > 0 || sourceBlock || progressionTile ? (
       <View testID="new-playthrough-tiles">
@@ -227,7 +227,7 @@ export default function CampaignList() {
                     tone={palette.muted}
                     accessibilityLabel={w.hubNewPlaythroughOf({ name, scenarios: words })}
                     posters={posters}
-                    {...(rail ? { posterHeight: 176 } : {})}
+                    {...(rail ? { posterHeight: CATALOG_POSTER } : {})}
                     onPress={() => router.push({ pathname: "/campaign/[campaignId]", params: { campaignId: id } })}
                   />
                 );

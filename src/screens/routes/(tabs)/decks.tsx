@@ -28,6 +28,7 @@ import { DeckCover, DeckRow, heroFace, type HeroFace } from "../../art/hero-tile
 import { DeckPane } from "../../deck/deck-pane";
 import { EmptyDeckOffers } from "../../deck/empty-offers";
 import { useListPreview } from "../../pool/list-preview";
+import { SIDE_PANE } from "../../nav/split-columns";
 import { useSplitColumns } from "../../nav/use-split-columns";
 import {
   starterSeedReason,
@@ -64,9 +65,6 @@ function useSeedReason(): string | null {
   return useSyncExternalStore(subscribeStarterSeed, starterSeedReason, () => null);
 }
 
-// The supporting pane of a large window (docs/design-system.md, Decks).
-const PANE_RANGE = { min: 360, max: 440 };
-
 // One list in the player's order, the favourites first (listDecks), with a heading over each group (deckListGroups); the starters
 // are ordinary rows. `listOpen`: a deck list is open, so an empty one says how to fill it.
 function listRows(shown: readonly SavedDeck[], total: number, seed: StarterSeed, listOpen: boolean, w: Words): Row[] {
@@ -83,7 +81,7 @@ export default function Decks() {
   const w = useWords();
   const s = useUiScale();
   const { size, rail, large } = useSizeClass();
-  const split = useSplitColumns(PANE_RANGE);
+  const split = useSplitColumns(SIDE_PANE);
   const paneSplit = large ? split.side : null;
   // The deck the pane shows. It stays through a resize; the pane itself shows only in a large window with room.
   const [selected, setSelected] = useState<string | null>(null);

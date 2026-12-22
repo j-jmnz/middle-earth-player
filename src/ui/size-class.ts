@@ -38,7 +38,7 @@ export const SHEET_MAX = 560;
 export const SHORT_WINDOW = 480;
 
 /**
- * The width a layout event leaves a measured view with. A screen under the one on top is hidden (React Activity,
+ * The width (or height) a layout event leaves a measured view with. A screen under the one on top is hidden (React Activity,
  * docs/architecture.md, Screens) and its views then report 0: the last measured width stays, so the view keeps its children, and
  * with them the state the player set (a pool's filters, a list's place).
  */
@@ -97,6 +97,18 @@ export function roomWidth(windowWidth: number, large: boolean, scale = 1): numbe
 export function sidePads(inset: number, start: boolean): { left: number; right: number } {
   return start ? { left: 0, right: 2 * inset } : { left: inset, right: inset };
 }
+
+/**
+ * The padding of the rows of a list that is not inset (each row pads itself): beside a rail or sidebar (`start`) from the page inset
+ * (`edge`), in a centred column by the spare room but never less than the inset, and none where the column is the screen.
+ */
+export function rowPads(inset: number, start: boolean, edge: number): { paddingLeft: number; paddingRight: number } | { paddingHorizontal: number } | undefined {
+  if (start) return { paddingLeft: edge, paddingRight: Math.max(2 * inset - edge, edge) };
+  return inset > 0 ? { paddingHorizontal: Math.max(inset, edge) } : undefined;
+}
+
+/** The widest a hub's content gets beside a rail or sidebar, in logical points: six catalogue tiles across. */
+export const HUB_WIDE = 1680;
 
 /** How wide a column may get: a reading column (640), a wide one (1040), or a screen's own cap in logical points (the Feats grid's 860). */
 export type ColumnCap = "readable" | "wide" | number;

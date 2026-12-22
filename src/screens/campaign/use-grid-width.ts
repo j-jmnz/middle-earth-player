@@ -3,13 +3,13 @@
 import { useState } from "react";
 import type { LayoutChangeEvent } from "react-native";
 
-import { PAGE_INSET, RAIL, measuredWidth, roomWidth } from "../../ui/size-class";
+import { HUB_WIDE, PAGE_INSET, RAIL, measuredWidth, roomWidth } from "../../ui/size-class";
 import { useSizeClass } from "../../ui/use-size-class";
 
-/** The widest a hub's content gets beside a rail or sidebar, in logical points: six catalogue tiles across. */
-export const HUB_WIDE = 1680;
 /** The target width of a campaign's tile, and of a locked tile under it. */
 export const CATALOG_TILE = 260;
+/** A campaign tile's poster height beside a rail or sidebar. */
+export const CATALOG_POSTER = 176;
 /** The target width of a scenario's poster tile. */
 export const SCENARIO_TILE = 150;
 

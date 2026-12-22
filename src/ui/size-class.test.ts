@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ACTION_GROUP, BUTTON_MIN, EXPANDED_MIN, LARGE_MIN, MEDIUM_MIN, READABLE, SIDEBAR, WIDE, capWidth, columnsFor, fillsWidth, gutter, isLargeWindow, isShortWindow, isTabletScreen, measuredWidth, paneWidths, roomWidth, showsRail, sidePads, sizeClass, settingLineStyles, SETTING_WORDS_MIN } from "./size-class.ts";
+import { ACTION_GROUP, BUTTON_MIN, EXPANDED_MIN, LARGE_MIN, MEDIUM_MIN, READABLE, SIDEBAR, WIDE, capWidth, columnsFor, fillsWidth, gutter, isLargeWindow, isShortWindow, isTabletScreen, measuredWidth, paneWidths, roomWidth, rowPads, showsRail, sidePads, sizeClass, settingLineStyles, SETTING_WORDS_MIN } from "./size-class.ts";
 
 describe("size class", () => {
   it("tells a tablet by its shorter side", () => {
@@ -158,6 +158,11 @@ describe("measured width", () => {
     expect(measuredWidth(1280, 0)).toBe(1280);
     expect(measuredWidth(0, 0)).toBe(0);
   });
+
+  it("keeps a height the same way, less a bottom inset that leaves none", () => {
+    expect(measuredWidth(700, 0 - 34)).toBe(700);
+    expect(measuredWidth(700, 500 - 34)).toBe(466);
+  });
 });
 
 describe("control widths", () => {
@@ -191,5 +196,18 @@ describe("settingLineStyles", () => {
 
   it("gives a control with no width of its own the one asked for", () => {
     expect(settingLineStyles(2, 280).control.width).toBe(560);
+  });
+});
+
+describe("rowPads", () => {
+  it("starts an un-inset row at the page inset beside a rail or sidebar", () => {
+    expect(rowPads(0, true, 24)).toEqual({ paddingLeft: 24, paddingRight: 24 });
+    expect(rowPads(200, true, 24)).toEqual({ paddingLeft: 24, paddingRight: 376 });
+  });
+
+  it("centres a capped column elsewhere, never under the page inset", () => {
+    expect(rowPads(80, false, 24)).toEqual({ paddingHorizontal: 80 });
+    expect(rowPads(10, false, 36)).toEqual({ paddingHorizontal: 36 });
+    expect(rowPads(0, false, 24)).toBeUndefined();
   });
 });

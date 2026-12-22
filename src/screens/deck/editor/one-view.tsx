@@ -11,11 +11,10 @@ import { useTopInset } from "../../nav/use-top-inset";
 import { CardPoolBody, type PoolTypeRequest } from "../../pool/card-pool";
 import type { PictureSource } from "../../../play/canvas/table-canvas-types";
 import { useUiScale } from "../../../ui/ui-scale";
-import { DeckCardList, HoveredCard, type DeckCardListProps } from "../card-list";
+import { DeckCardList, HoveredCardLayer, type DeckCardListProps } from "../card-list";
 import type { OneViewColumns } from "./editor-columns";
 
 // The picture a hover on the deck list shows over the pool, in points.
-const HOVER_CARD_WIDTH = 240;
 
 export function OneViewEditor({
   columns,
@@ -59,9 +58,7 @@ export function OneViewEditor({
           <CardPoolBody adding startType={typeRequest?.type ?? null} typeRequest={typeRequest} onPreview={onPreview} />
         </View>
         {/* With a mouse, the picture of the deck list's row under the pointer, at the pool's right edge, level with the row. */}
-        <View pointerEvents="none" className="absolute bottom-0 right-0 top-0" style={{ width: HOVER_CARD_WIDTH * s }}>
-          <HoveredCard width={HOVER_CARD_WIDTH * s} top={under} />
-        </View>
+        <HoveredCardLayer top={under} />
         <View style={{ paddingBottom: insets.bottom }}>
           <ToastView />
         </View>

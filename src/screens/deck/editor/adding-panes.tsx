@@ -11,7 +11,7 @@ import { usePalette } from "../../kit/palette-hook";
 import { ToastView } from "../../kit/toast-view";
 import { CardPoolBody, type PoolTypeRequest } from "../../pool/card-pool";
 import type { PictureSource } from "../../../play/canvas/table-canvas-types";
-import { DeckCardList, HoveredCard } from "../card-list";
+import { DeckCardList, HoveredCardLayer } from "../card-list";
 import { DeckListButton } from "../deck-list-button";
 import { useDeckDraft } from "../draft";
 import { useTopInset } from "../../nav/use-top-inset";
@@ -25,8 +25,6 @@ export const DECK_SIDE_RANGE = { min: 360, max: 420 };
 const SHORT_SIDE_RANGE = { min: 300, max: 420 };
 // The room the floating Back takes at the top of a pane, under the top inset, in points.
 export const BACK_ROOM = 56 + 8;
-// The picture a hover on the deck list shows over the pool, in points.
-const HOVER_CARD_WIDTH = 240;
 
 export function AddingPanes({
   typeRequest,
@@ -78,11 +76,7 @@ export function AddingPanes({
             <CardPoolBody adding startType={typeRequest?.type ?? null} typeRequest={typeRequest} onPreview={onPreview} short={short} pileLead={short ? backButton : null} pileEnd={pileEnd} />
           </View>
           {/* With a mouse, the picture of the deck list's row under the pointer, at the pool's right edge, level with the row. */}
-          {listOpen ? (
-            <View pointerEvents="none" className="absolute bottom-0 right-0 top-0" style={{ width: HOVER_CARD_WIDTH * s }}>
-              <HoveredCard width={HOVER_CARD_WIDTH * s} top={poolTop} />
-            </View>
-          ) : null}
+          {listOpen ? <HoveredCardLayer top={poolTop} /> : null}
           {short ? null : navBar}
           {/* The toasts of + and −, with Undo, at the pool's foot: one view in one place, so the list button never drops a toast. */}
           <View style={{ paddingLeft: 24 * s + insets.left, paddingRight: listOpen ? 0 : 24 * s + insets.right, paddingBottom: insets.bottom }}>

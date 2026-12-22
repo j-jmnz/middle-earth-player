@@ -16,11 +16,10 @@ import { pickDeckFile } from "../deck/pick-deck-file";
 import { useDatabases } from "../data/databases";
 import { poolOf } from "../pool/cache";
 import type { PrebuiltDeck } from "../../catalog/prebuilt-deck";
-import { PAGE_INSET } from "../../ui/size-class";
+import { HUB_WIDE, PAGE_INSET, gutter } from "../../ui/size-class";
 import { useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
 import { PrebuiltGrid } from "../deck/prebuilt-grid";
-import { HUB_WIDE } from "../campaign/use-grid-width";
 import { goBack } from "../nav/go-back";
 import { sideSplit } from "../nav/split-columns";
 import { useListGutter } from "../nav/list-gutter";
@@ -116,13 +115,14 @@ export default function DeckImportScreen() {
   const router = useRouter();
   const w = useWords();
   // Beside a rail or sidebar, where the width holds both, the form is a start column and the pre-built decks a grid beside it.
-  const list = useListGutter(HUB_WIDE, 0);
+  // Without the two columns the screen keeps a reading column.
+  const list = useListGutter("readable", 0);
   const scale = useUiScale();
-  const { rail } = useSizeClass();
+  const { rail, size } = useSizeClass();
   // Beside a rail or sidebar the rows start at the page inset (docs/design-system.md, Tablets).
   const edge = PAGE_INSET * scale;
-  const split = rail ? sideSplit(list.width - 2 * Math.max(list.inset, edge), scale, FORM_PANE) : null;
-  const pad = rail ? { paddingLeft: edge, paddingRight: Math.max(2 * list.inset - edge, edge) } : list.inset > 0 ? { paddingHorizontal: Math.max(list.inset, edge) } : undefined;
+  const split = rail ? sideSplit(list.width - 2 * Math.max(gutter(list.width, size, HUB_WIDE, scale), edge), scale, FORM_PANE) : null;
+  const pad = list.rowPad;
   const { catalog, user } = useDatabases();
   // The deck-legal pool and the cards with a line the app does not apply: read once per catalog (pool/cache.ts), shared with the Cards tab and the
   // deck editor. A pre-built deck row says how many of its cards the app does not fully apply (docs/brief.md, Three layers), so the

@@ -54,7 +54,7 @@ export default function Collection() {
   const t = useTableTokens();
   // Beside a rail or sidebar the rows start at the page inset, the Back button with them (docs/design-system.md, Tablets).
   const edge = PAGE_INSET * scale;
-  const pad = rail ? { paddingLeft: edge, paddingRight: Math.max(2 * list.inset - edge, edge) } : list.inset > 0 ? { paddingHorizontal: Math.max(list.inset, edge) } : undefined;
+  const pad = list.rowPad;
   const gap = GAP * scale;
   const wide = size !== "compact";
   const room = Math.max(0, list.width - 2 * Math.max(list.inset, edge));

@@ -26,6 +26,7 @@ import { boxFoldId, hubItems, searchHub, type HubEntry, type HubItem } from "../
 import { HubListPage } from "../../campaign/hub-page";
 import { ScenarioPane } from "../../campaign/scenario-pane";
 import { SCENARIO_TILE, useGridWidth } from "../../campaign/use-grid-width";
+import { SIDE_PANE } from "../../nav/split-columns";
 import { useSplitColumns } from "../../nav/use-split-columns";
 import { RunMenu, runMenuItems, useRunMenu } from "../../campaign/run-menu";
 import { actWithUndo } from "../../history/put-away";
@@ -36,7 +37,7 @@ import { gameCaption, statusWord } from "../../history/standalone-words";
 import { difficultyParts } from "../../data/difficulty-words";
 import { archiveStandalone, listStandalone, restoreStandalone } from "../../data/standalone-store";
 import { announce } from "../../../ui/announce";
-import { columnsFor } from "../../../ui/size-class";
+import { columnsFor, SEARCH_WIDTH } from "../../../ui/size-class";
 import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { useWords, type Words } from "../../../ui/words";
@@ -49,9 +50,6 @@ import { useProgressions } from "../../data/progression-store";
 // are the items of one FlashList under the head (HubListPage). The Fan-made side is one fold for each source, with that source's line, pictures, boxes and Coming later inside it. Finished and archived games
 // are in History. In a large window with room, a pane beside the list shows the scenario a first press selects; a second press opens its
 // briefing. Reads the scenario files, user.db and the campaigns and heroes the catalog names.
-// The supporting pane (docs/design-system.md, Scenarios).
-const PANE_RANGE = { min: 360, max: 440 };
-
 export default function Scenarios() {
   const palette = usePalette();
   const w = useWords();
@@ -62,7 +60,7 @@ export default function Scenarios() {
   const [games, setGames] = useState<ListedStandalone[]>([]);
   // The tile the pane shows. It stays through a resize; the pane itself shows only in a large window with room.
   const [selected, setSelected] = useState<string | null>(null);
-  const split = useSplitColumns(PANE_RANGE);
+  const split = useSplitColumns(SIDE_PANE);
   const paneSplit = large ? split.side : null;
   const content = useGridWidth();
   const progressions = useProgressions();
@@ -345,7 +343,7 @@ export default function Scenarios() {
       actions={
         <>
           {rail ? (
-            <View className="flex-row" style={{ width: 360 * s, maxWidth: "100%" }}>
+            <View className="flex-row" style={{ width: SEARCH_WIDTH * s, maxWidth: "100%" }}>
               {searchField}
             </View>
           ) : null}
