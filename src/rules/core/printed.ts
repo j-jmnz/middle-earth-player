@@ -1,4 +1,4 @@
-import { sideBSource } from "./side-b.ts";
+import { sideBSource } from "../families/fellsummer/side-b.ts";
 import type { Card } from "../../catalog/card-facts.ts";
 import type { UpgradedStats } from "../../catalog/schema.ts";
 import { clueType } from "../families/eorl/clues.ts";
