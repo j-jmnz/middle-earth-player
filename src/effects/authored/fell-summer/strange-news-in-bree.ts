@@ -70,7 +70,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   // 308017 Thieves in the Night.
   atRoundEnd("308017", "308017:A:1", [{ verb: "BreeStashRandom" }, removeFromTown({ fell: "breeStashCost" })]),
   {
-    id: "308017:forced:2", cardCode: "308017", lines: ["308017:A:2"], timing: "forced", trigger: "questDefeating",
+    // After the defeat, so that each player may choose; the cards stay under the card in the victory display.
+    id: "308017:forced:2", cardCode: "308017", lines: ["308017:A:2"], timing: "forced", trigger: "questDefeated", subject: "self",
     instructions: [{ verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "Each", pick: { type: "card", control: "any", fell: "breeStash" }, upTo: 2, instructions: [{ verb: "BreeReturnStashed" }] }] }, { verb: "BreeDiscardStash" }],
   },
 

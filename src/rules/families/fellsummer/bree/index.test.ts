@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { idOf, run, zoneOf } from "../../../../../test/harness/scene-kit.ts";
+import { answer, idOf, run, zoneOf } from "../../../../../test/harness/scene-kit.ts";
 import { tableFromLayout, type Layout } from "../../../../../test/harness/layout.ts";
 import { destroyAndAnnounce } from "../../../core/destroy.ts";
 import { printedOf } from "../../../core/printed.ts";
@@ -51,6 +51,18 @@ describe("the Scheme quests", () => {
     expect([zoneOf(under, "event"), under.cards[idOf(under, "event")]?.owner]).toEqual(["under", 0]);
     const after = run(table, under, { verb: "BreeDiscardStash" }, { sourceId: source });
     expect(zoneOf(after, "event")).toBe("discard");
+  });
+});
+
+describe("Thieves in the Night", () => {
+  it("308017:A:2 asks each player for up to 2 of their cards once the quest is defeated", () => {
+    const table = made({ staging: ["308017"], hand: ["event"] });
+    const under = run(table, table.state, { verb: "BreeStashRandom" }, { sourceId: idOf(table.state, "308017") });
+    const asked = run(table, under, { verb: "PlaceProgressOnNamed", name: "Thieves in the Night", amount: 8 });
+    expect([zoneOf(asked, "308017"), asked.window?.kind]).toEqual(["victory", "choose"]);
+    console.log(JSON.stringify(asked.window), zoneOf(asked, "event"), asked.cards[idOf(asked, "event")]?.owner);
+    const done = answer({ state: asked, steps: [] }, table.ctx).state;
+    expect(zoneOf(done, "event")).toBe("hand");
   });
 });
 
