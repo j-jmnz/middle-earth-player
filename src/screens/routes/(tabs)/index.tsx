@@ -2,7 +2,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useRef, useState, type ComponentRef } from "react";
 import { ScrollView, View } from "react-native";
 
-import { PillButton, PublisherPanel, SourceControl } from "../../kit/chrome";
+import { HeadButton, PublisherPanel, SourceControl } from "../../kit/chrome";
 import { FeatsCapsule } from "../../feats/capsule";
 import { FoldSection, useFolds } from "../../kit/fold-section";
 import { heroFace } from "../../art/hero-tile";
@@ -252,7 +252,7 @@ export default function CampaignList() {
       actions={
         <>
           {/* In a large window the sidebar holds History and Feats. */}
-          {large ? null : <PillButton label={w.hubHistory} testID="history-open" accessibilityLabel={w.hubHistoryCampaigns} onPress={() => router.push({ pathname: "/history", params: { kind: "campaign" } })} />}
+          {large ? null : <HeadButton icon="clock" label={w.hubHistory} testID="history-open" accessibilityLabel={w.hubHistoryCampaigns} onPress={() => router.push({ pathname: "/history", params: { kind: "campaign" } })} />}
           <FeatsCapsule />
         </>
       }

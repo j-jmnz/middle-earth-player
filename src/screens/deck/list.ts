@@ -101,9 +101,10 @@ export function deckListThreats(decks: readonly ListedDeck[], heroes: HeroFacts)
   return [...threats].sort((left, right) => left - right);
 }
 
-/** How many of the sheet's fields are set, for the Filter button's badge. */
-export function deckFilterCount(filter: DeckListFilter): number {
-  return (filter.threat.min != null || filter.threat.max != null ? 1 : 0) + (filter.trait ? 1 : 0) + (filter.applied ? 1 : 0);
+/** How many of the sheet's fields are set, for the Filter button's badge. On a `small` phone the sheet holds the sphere and the source too. */
+export function deckFilterCount(filter: DeckListFilter, small = false): number {
+  const moved = small ? (filter.sphere !== null ? 1 : 0) + (filter.source !== "any" ? 1 : 0) : 0;
+  return moved + (filter.threat.min != null || filter.threat.max != null ? 1 : 0) + (filter.trait ? 1 : 0) + (filter.applied ? 1 : 0);
 }
 
 /** The spheres of the heroes in these decks, in the game's order, with their printed names: the list's sphere chips. */

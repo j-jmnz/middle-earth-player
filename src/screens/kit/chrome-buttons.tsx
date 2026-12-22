@@ -16,6 +16,7 @@ import { Text, TextInput } from "../../ui/text";
 import { GlassIconButton } from "../../ui/buttons";
 import { useFocusRing } from "../../ui/focus-ring.ts";
 import { withSound } from "../../ui/sound/sound";
+import { useSizeClass } from "../../ui/use-size-class";
 import { useWords } from "../../ui/words";
 import type { SoundSlot } from "../../ui/sound/slots";
 
@@ -85,6 +86,16 @@ export function IconButton({
       }
     />
   );
+}
+
+/**
+ * A hub's own control in its head (History, Feats, Collection): the glass capsule with its word, or on a small phone the round button with
+ * its icon, so the head stays one line. The word is its spoken name either way.
+ */
+export function HeadButton({ icon, ...button }: { icon: IconName; label: string; onPress: () => void; testID: string; accessibilityLabel?: string; accessibilityHint?: string }) {
+  const { small } = useSizeClass();
+  if (!small) return <PillButton {...button} />;
+  return <IconButton icon={icon} label={button.accessibilityLabel ?? button.label} testID={button.testID} onPress={button.onPress} />;
 }
 
 /** The glass capsule for a word (History, Manage, Import, Packs): 44 pt tall, body type in muted. */

@@ -1,10 +1,10 @@
 // What `pnpm test small` (small-phone.ts) reads in the page. Playwright sends the function's source to the browser, so everything it uses is inside it.
 
 /**
- * The faults of the page: a text under `floor` points, a word broken inside itself, a text past the window's side, and `primary` cut or
- * covered in the first window. The texts are read down the whole page, as far as its lists have drawn.
+ * The faults of the page: a text under `floor` points, a word broken inside itself, a text past the window's side, `primary` cut or
+ * covered in the first window, and a list whose first item (`first`, a selector) starts under the top 40% of the window. The texts are read down the whole page, as far as its lists have drawn.
  */
-export function readPage({ floor, primary }: { floor: number; primary: string | null }): string[] {
+export function readPage({ floor, primary, first }: { floor: number; primary: string | null; first: string | null }): string[] {
   const faults: string[] = [];
   const shown = (element: Element): boolean => {
     const box = element.getBoundingClientRect();
@@ -29,6 +29,12 @@ export function readPage({ floor, primary }: { floor: number; primary: string | 
       range.setEnd(node, match.index + match[0].length);
       if (new Set([...range.getClientRects()].filter((box) => box.width > 0).map((box) => Math.round(box.top))).size > 1) faults.push(`"${match[0]}" breaks inside the word`);
     }
+  }
+  if (first != null) {
+    const item = [...document.querySelectorAll(first)].find(inWindow);
+    const top = item?.getBoundingClientRect().top;
+    if (top == null) faults.push(`no ${first} in the first window`);
+    else if (top > innerHeight * 0.4) faults.push(`the first item (${first}) starts at ${Math.round((100 * top) / innerHeight)}% of the window, not in its top 40%`);
   }
   if (primary != null) {
     const button = [...document.querySelectorAll(`[data-testid="${primary}"]`)].find(inWindow);

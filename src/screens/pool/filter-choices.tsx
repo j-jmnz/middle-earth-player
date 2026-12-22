@@ -21,14 +21,19 @@ import {
   toggleSphere,
   type PoolFilter,
 } from "./filter";
-import { pickBound, POOL_STATS, rangeWords, statLabel, statOptions, type PoolStat } from "./stats";
+import { pickBound, POOL_STATS, rangeWords, sortedBy, statLabel, statOptions, type PoolSort, type PoolStat } from "./stats";
+import { SortChoices } from "./sort-sheet";
+import type { PoolView } from "./view";
 import { PaperChip, StatMark } from "./sheet-parts";
 import { withSound } from "../../ui/sound/sound";
 import { Text } from "../../ui/text";
 
 export type FilterRow = PoolCard & { typeName: string; sphereName: string | null };
 
-export type Chooser = "pack" | "trait" | PoolStat | null;
+export type Chooser = "sort" | "pack" | "trait" | PoolStat | null;
+
+/** How the pool lists its cards, chosen with the filters where they are all in the sheet (a small phone). */
+export type PoolOrder = { sort: PoolSort; view: PoolView };
 
 export type FilterContent = {
   rows: readonly FilterRow[];
@@ -52,6 +57,8 @@ export function FilterChoices({
   listHeight,
   scrollStyle,
   types = null,
+  order = null,
+  onOrder,
   sphereRow = true,
   rows,
   groups,
@@ -68,12 +75,23 @@ export function FilterChoices({
   scrollStyle: StyleProp<ViewStyle>;
   // The card types to choose from here, or null where the pool's type chips choose them.
   types?: readonly { code: string; name: string }[] | null;
+  // The order and the view, over the filters; null where the pool has its own Sort and Grid / List.
+  order?: PoolOrder | null;
+  onOrder?: (next: PoolOrder) => void;
   // False where the pool's own sphere toggles stand beside these filters.
   sphereRow?: boolean;
 }) {
   const w = useWords();
   const spheres = useMemo(() => sphereChoices(rows, w), [rows, w]);
   const traits = useMemo(() => traitChoices(rows), [rows]);
+  if (chooser === "sort") {
+    return (
+      <ScrollView style={scrollStyle} keyboardShouldPersistTaps="handled">
+        <TextButton testID="pool-chooser-back" label={w.plBack} tone="ink" onPress={() => onChooser(null)} />
+        {order ? <SortChoices sort={order.sort} onChange={(sort) => onOrder?.({ ...order, sort })} /> : null}
+      </ScrollView>
+    );
+  }
   if (chooser === "pack") {
     return (
       <OptionList
@@ -103,6 +121,8 @@ export function FilterChoices({
   return (
     <ScrollView style={scrollStyle} keyboardShouldPersistTaps="handled">
       {chooser === null ? (
+        <>
+        {order ? <OrderRows order={order} onOrder={onOrder} onChoose={onChooser} /> : null}
         <FilterBody
           filter={filter}
           spheres={sphereRow ? spheres : null}
@@ -114,6 +134,7 @@ export function FilterChoices({
           onChange={onChange}
           onChoose={onChooser}
         />
+        </>
       ) : (
         <StatChooser
           stat={chooser}
@@ -149,7 +170,27 @@ function OptionRow({ label, detail, onPress, stat, opens = false, testID }: { la
   );
 }
 
+// Sort, a row that opens its choices, then Grid or List.
+function OrderRows({ order, onOrder, onChoose }: { order: PoolOrder; onOrder?: (next: PoolOrder) => void; onChoose: (chooser: "sort") => void }) {
+  const w = useWords();
+  const views = [
+    { view: "Grid", label: w.plViewGrid },
+    { view: "List", label: w.dlViewList },
+  ] as const;
+  return (
+    <View className="mb-3">
+      <OptionRow testID="pool-sort" opens label={w.plSort} detail={sortedBy(order.sort, w)} onPress={() => onChoose("sort")} />
+      <View className="flex-row gap-2" accessibilityRole="radiogroup" accessibilityLabel={w.a11yCardView}>
+        {views.map(({ view, label }) => (
+          <PaperChip key={view} stretch testID={`pool-view-${view.toLowerCase()}`} label={label} selected={order.view === view} onPress={() => onOrder?.({ ...order, view })} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
 export function chooserTitle(chooser: Chooser, w: Words): string {
+  if (chooser === "sort") return w.plSort;
   if (chooser === "pack") return w.plPackOrCycle;
   if (chooser === "trait") return w.plTrait;
   if (chooser === null) return w.plFilter;

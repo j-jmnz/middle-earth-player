@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { emptyLog } from "../../campaign/log";
 import type { RunRecord } from "../../campaign/runs";
 import type { ListedStandalone, StandaloneLoadout } from "../../campaign/standalone";
-import { deleteGameSentence, gameColumns, gameDestination, gameWords, runCells, saveWords } from "./entries";
+import { deleteGameSentence, gameColumns, gameDestination, gameWords, runCells, linesOnce, saveWords } from "./entries";
 import type { LibrarySave } from "./read";
 import type { SaveLine } from "./save-line";
 
@@ -61,6 +61,15 @@ describe("history cards", () => {
     const words = gameWords(lost, run("g", { kind: "standalone", result: "lost", lossCause: "No seats remain", rounds: 3, threats: [50], score: null }), "See the outcome", false, name);
     expect(words.lines).toContainEqual({ text: "Every player is eliminated", tone: "danger" });
     expect(JSON.stringify(words)).not.toContain("No seats remain");
+  });
+
+  it("leaves the heroes line out where the party under it names them all, with or without the Ring-bearer", () => {
+    const { lines, seats } = saveWords(save({ kind: "begin", node }), [], null, false, name);
+    const texts = (below: string[][][]) => linesOnce(lines, seats, below, name).map((line) => line.text);
+    expect(texts([])).toContain("N1, N2");
+    expect(texts([[["1", "2", "frodo"]]])).toEqual(["True solo · 2 of 6 completed", "Next: Flight to the Ford"]);
+    // A run with other heroes says nothing of the ones who play now.
+    expect(texts([[["1", "3"]]])).toContain("N1, N2");
   });
 
   it("words a game with its status, setup, run and where it leads", () => {

@@ -28,14 +28,14 @@ import { useDeckCollection } from "../deck/deck-lists-store";
 import { openFanMadeCollection } from "../collection/open";
 import { PoolFilterSheet } from "./filter-sheet";
 import type { PoolMemory } from "./memory";
-import { sphereChoices } from "./filter-choices";
+import { sphereChoices, type PoolOrder } from "./filter-choices";
 import { FilterColumn } from "./filter-column";
 import { COLUMN_GAP } from "./cards-layout";
 import type { Peek } from "./peek";
 import { SphereToggles, TypeChips } from "./filter-rows";
 import { PoolSortSheet, SortButton } from "./sort-sheet";
 import { FilterButton } from "./sheet-parts";
-import { nameSort, sortCards, sortedStat, type PoolSort } from "./stats";
+import { nameSort, sortCards, sortedBy, sortedStat, sortWords, type PoolSort } from "./stats";
 import { FilterFold, useFilterFold } from "./filter-fold";
 import { SEARCH_WIDTH, gutter, measuredWidth, sidePads } from "../../ui/size-class";
 import type { PictureSource } from "../../play/canvas/table-canvas-types";
@@ -133,7 +133,9 @@ export function CardPoolBody({
   // (a phone's exact counts), and more where a tablet's list has the room (pool/grid.ts).
   const [listWidth, setListWidth] = useState(0);
   const scale = useUiScale();
-  const { size, height: windowHeight, rail } = useSizeClass();
+  const { size, height: windowHeight, rail, small } = useSizeClass();
+  // On a small phone the spheres, the types, the order and the view are in the filter sheet too, so the cards start high.
+  const inSheet = small && !short;
   const columns = poolColumns(listWidth, adding, scale);
   const cellWidth = gridCardWidth(listWidth, columns, scale);
   // FlashList keeps every cell it has ever mounted in its recycle pool unless told otherwise: a screen's worth (and two rows each
@@ -216,6 +218,8 @@ export function CardPoolBody({
   // The order the kept cards show in (Sort, pool/stats.ts), and whether its sheet is open.
   const [sort, setSort] = useState<PoolSort>(nameSort);
   const [sorting, setSorting] = useState(false);
+  // The order and the view as the sheet edits them on a small phone; Apply keeps them, as it does the filters.
+  const [draftOrder, setDraftOrder] = useState<PoolOrder>({ sort, view });
   // The Messenger of the King's heroes (browse only) are a chip of their own while browsing: picked, the pool lists them in place of the
   // deck-legal cards, searched and narrowed by sphere and the sheet as those are, and each says on its strip which ally it stands for.
   const motkOn = !adding && applied.typeCode === MOTK_TYPE;
@@ -245,8 +249,8 @@ export function CardPoolBody({
   // Other printings of a title share its copy limit: the deck's codes are named from the loaded rows.
   const lookup = useMemo<TitleLookup>(() => (code) => byCode.get(code), [byCode]);
   // With the heroes picked, the badge counts only what narrows them.
-  // On a short window the sheet also holds the type, so the badge counts it.
-  const filters = filterBadge(applied, start, motkOn, short);
+  // On a short window and a small phone the sheet also holds the type, so the badge counts it.
+  const filters = filterBadge(applied, start, motkOn, short || inSheet);
   const openCard = useCallback((code: string) => (onOpen ? onOpen(code) : router.push({ pathname: "/card/[code]", params: { code } })), [router, onOpen]);
   const previewCard = onPreview;
   // One function while nothing it reads changes, so FlashList and the memoized cards skip the cards a render did not touch.
@@ -292,6 +296,7 @@ export function CardPoolBody({
 
   function openSheet(): void {
     setDraftFilter(applied);
+    setDraftOrder({ sort, view });
     setOpen(true);
   }
 
@@ -301,6 +306,10 @@ export function CardPoolBody({
 
   function apply(): void {
     setApplied(draftFilter);
+    if (inSheet) {
+      setSort(draftOrder.sort);
+      if (draftOrder.view !== view) viewSetting.set(draftOrder.view);
+    }
     setOpen(false);
   }
 
@@ -310,7 +319,7 @@ export function CardPoolBody({
     <TypeChips types={types} value={applied.typeCode} onChange={(typeCode) => setApplied({ ...applied, typeCode })} request={typeRequest} wrap={size !== "compact"} />
   );
   const countLine = (
-    <Text testID="pool-shown" className="shrink text-label text-muted" numberOfLines={short ? 1 : undefined}>
+    <Text testID="pool-shown" className="shrink text-label text-muted" numberOfLines={short || inSheet ? 1 : undefined}>
       {motkOn ? w.plBrowseOnly({ cards: cardsWord(visible.length, w) }) : limited && !held ? (through ? w.progInPoolStep({ cards: cardsWord(visible.length, w), step: through }) : w.progInPool({ cards: cardsWord(visible.length, w) })) : poolCountLine(visible.length, applied.owned && !held, collectionSet, unownedShown, w)}
     </Text>
   );
@@ -323,12 +332,13 @@ export function CardPoolBody({
   const pickedName = pickedType ? typeLabel(pickedType.code, pickedType.name, w) : null;
   // Each chip on the short window's line is a control: In deck turns its switch off, the type's ✕ clears the type.
   const named = useMemo(() => (docked ? sphereChoices(rows, w) : null), [docked, rows, w]);
-  const filterRows = short ? (
-    <View className="flex-row items-center gap-2">
-      {inDeck ? <ToggleChip testID="pool-in-deck-on" label={w.plInDeck} selected asSwitch accessibilityLabel={target === "side" ? w.a11yOnlySideCards : w.a11yOnlyDeckCards} onPress={() => toggleInDeck(false)} /> : null}
+  // On a small phone the line has no switch, and says the stat the cards are sorted by.
+  const filterRows = short || inSheet ? (
+    <View className={`flex-row items-center gap-2${inSheet ? " mt-2" : ""}`}>
+      {short && inDeck ? <ToggleChip testID="pool-in-deck-on" label={w.plInDeck} selected asSwitch accessibilityLabel={target === "side" ? w.a11yOnlySideCards : w.a11yOnlyDeckCards} onPress={() => toggleInDeck(false)} /> : null}
       {pickedName ? <ToggleChip testID="pool-type-picked" label={pickedName} selected leading={<CrossMark color={palette.accentHigh} />} accessibilityLabel={w.a11yClearType({ type: pickedName })} onPress={() => setApplied({ ...applied, typeCode: null })} /> : null}
       <View className="min-w-0 flex-1">{countLine}</View>
-      {viewSwitch}
+      {short ? viewSwitch : sort.key === "name" ? null : <Text testID="pool-sorted" className="text-label text-accent" accessibilityLabel={sortWords(sort, w)}>{sortedBy(sort, w)}</Text>}
     </View>
   ) : (
     <>
@@ -345,9 +355,11 @@ export function CardPoolBody({
   // Sort and Filter shrink to the width the search field leaves (one line each), so a longer word never runs off the screen.
   const sortAndFilter = (
     <>
-      <View className="shrink">
-        <SortButton sort={sort} onPress={() => setSorting(true)} />
-      </View>
+      {inSheet ? null : (
+        <View className="shrink">
+          <SortButton sort={sort} onPress={() => setSorting(true)} />
+        </View>
+      )}
       {docked ? null : (
         <View className="shrink">
           <FilterButton testID="pool-filter" count={filters} onPress={openSheet} />
@@ -445,7 +457,7 @@ export function CardPoolBody({
             />
           ) : null}
         </View>
-        <PoolFilterSheet {...content} open={open} notOwned={unownedPacks(draftFilter)} types={short ? types : null} filter={draftFilter} onChange={setDraftFilter} onDismiss={dismiss} onApply={apply} />
+        <PoolFilterSheet {...content} open={open} notOwned={unownedPacks(draftFilter)} types={short || inSheet ? types : null} order={inSheet ? draftOrder : null} onOrder={setDraftOrder} filter={draftFilter} onChange={setDraftFilter} onDismiss={dismiss} onApply={apply} />
         <PoolSortSheet open={sorting} sort={sort} onChange={setSort} onDismiss={() => setSorting(false)} />
       </View>
     </View>

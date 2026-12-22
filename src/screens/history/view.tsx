@@ -238,6 +238,7 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
       fanMade={words.fanMade && fanMadeShown()}
       progression={words.progression}
       lead={words.firstSeat.map((code) => heroFace(faces, code))}
+      seats={words.seats}
       runs={managing ? [] : listed}
       nameOf={nameOf}
       faces={faces}

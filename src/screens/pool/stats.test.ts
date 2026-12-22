@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { inRanges, pickBound, rangeCount, rangeWords, sortBy, sortCards, sortedStat, sortWords, statOf, statOptions, type StatCard } from "./stats.ts";
+import { inRanges, pickBound, rangeCount, rangeWords, sortBy, sortCards, sortedBy, sortedStat, sortWords, statOf, statOptions, type StatCard } from "./stats.ts";
 
 function row(code: string, stats: Partial<StatCard>): StatCard & { code: string } {
   return { code, cost: null, threat: null, ...stats };
@@ -75,5 +75,8 @@ describe("sort", () => {
     expect(sortedStat(rows[0] as StatCard, sortBy("name"))).toBeNull();
     expect(sortWords(sortBy("name"))).toBe("Sort, by name");
     expect(sortWords(sortBy("health"))).toBe("Sort, by hit points, high first");
+    expect(sortedBy(sortBy("name"))).toBe("Name");
+    expect(sortedBy(sortBy("cost"))).toBe("Cost ↑");
+    expect(sortedBy(sortBy("health"))).toBe("Hit points ↓");
   });
 });

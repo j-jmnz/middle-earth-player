@@ -26,6 +26,17 @@ describe("hubItems", () => {
     expect(shape(hubItems(input())).includes("online")).toBe(false);
   });
 
+  it("puts the search first on a small phone, and Collapse all on the first group heading's line", () => {
+    const boxes = input().boxes.map(({ box, playable }) => ({ box: { ...box, group: "cycle" }, playable }));
+    const small = (over: Partial<HubItemsInput> = {}) => hubItems(input({ boxes, groups: [{ id: "cycle", title: "Cycles" }], small: true, online: true, ...over }));
+    expect(shape(small()).slice(0, 4)).toEqual(["search", "online", "group", "box"]);
+    expect(small()[2]).toMatchObject({ type: "group", foldAll: true });
+    // With no heading to share, Collapse all keeps its own line; a search and a list of one fold have none.
+    expect(shape(small({ groups: [] })).slice(0, 3)).toEqual(["search", "online", "fold-all"]);
+    expect(small({ searching: true })[2]).not.toHaveProperty("foldAll");
+    expect(small({ boxes: boxes.slice(0, 1), waiting: 0 })[2]).not.toHaveProperty("foldAll");
+  });
+
   it("leaves the search out where the head row holds it", () => {
     expect(shape(hubItems(input({ search: false, source: true, waiting: 0 })))[0]).toBe("source");
     expect(shape(hubItems(input({ search: false, online: true }))).includes("search")).toBe(false);

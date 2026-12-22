@@ -15,6 +15,16 @@ type NameOf = (code: string) => string;
 /** A line under a card's title: what it is (muted), where it stands (accent), or why it was lost (danger). */
 export type CardLine = { text: string; tone: "muted" | "accent" | "danger" };
 
+/**
+ * The lines of a card's head without its heroes line, where a party under it (`below`, the seats of the game or of each run) names every one of
+ * them: a small phone says a run's heroes once. The Ring-bearer a run holds beside them changes nothing.
+ */
+export function linesOnce(lines: readonly CardLine[], heads: readonly (readonly string[])[], below: readonly (readonly (readonly string[])[])[], nameOf: NameOf): readonly CardLine[] {
+  const words = heroesWords(heads, nameOf);
+  const named = below.some((seats) => heads.every((seat, at) => seat.every((code) => seats[at]?.includes(code))));
+  return words && named ? lines.filter((line) => line.text !== words) : lines;
+}
+
 export type CardChip = { label: string; tone: "accent" | "danger" | "neutral" | "faint" };
 
 /** How a card stands: a live one on the row's fill, an archived one marked Archived. */
@@ -42,7 +52,7 @@ export function deleteGameSentence(described: string, w: Words = wordsNow()): st
 }
 
 // `progression`: the name of the progression a game was dealt for (its mark and name beside the status), when the player still has it.
-export type CardWords = { title: string; lines: CardLine[]; chip: CardChip | null; fanMade: boolean; spoken: string; firstSeat: readonly string[]; progression?: string };
+export type CardWords = { title: string; lines: CardLine[]; chip: CardChip | null; fanMade: boolean; spoken: string; firstSeat: readonly string[]; seats: readonly (readonly string[])[]; progression?: string };
 
 function statusChip(status: StandaloneStatus, w: Words): CardChip {
   switch (status) {
@@ -100,6 +110,7 @@ export function saveWords(ref: LibrarySave, runs: readonly RunRecord[], started:
     fanMade: publisherOfCampaign(save.campaignId) != null,
     spoken: [describe(worded, w), next, runsSpoken(runs, nameOf, w)].join(". "),
     firstSeat: seats[0] ?? [],
+    seats,
   };
 }
 
@@ -119,6 +130,7 @@ export function gameWords(game: ListedStandalone, run: RunRecord | null, opens: 
     fanMade: scenarioOf(game.scenarioId)?.origin != null,
     spoken: [`${scenarioName(game.scenarioId)}, ${gameCaption(game, w)}`, ...(tagged !== null ? [w.progHistorySpoken({ name: tagged })] : []), ...(run ? [runLabel(run, scenarioName(run.scenarioId), nameOf, w)] : [])].join(". "),
     firstSeat: seats[0] ?? [],
+    seats,
     ...(tagged !== null ? { progression: tagged } : {}),
   };
 }

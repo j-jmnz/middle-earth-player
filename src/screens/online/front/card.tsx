@@ -2,10 +2,13 @@
 // Join with a code and Public tables. Shown only where online play is live. A signed-out player sees the same actions: each asks for the sign-in where it needs one, as the briefing and the invite do.
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { scenarioName } from "../../data/campaign-data";
-import { Chip, Label, Panel, PrimaryButton, SecondaryButton, TextButton } from "../../kit/chrome";
+import { Chevron, Chip, Label, Panel, PrimaryButton, SecondaryButton, TextButton } from "../../kit/chrome";
+import { useFolds } from "../../kit/fold-section";
+import { usePalette } from "../../kit/palette-hook";
+import { withSound } from "../../../ui/sound/sound";
 import { Text } from "../../../ui/text";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { JoinSheet } from "./join-sheet";
@@ -15,6 +18,8 @@ import { doorOf } from "./waiting";
 import { allTablesLabel, allTablesSpoken, decisionLine, goHint } from "./words";
 import { useWords } from "../../../ui/words";
 
+const FOLD = "play-online";
+
 /**
  * `boxes` are the scenarios the tab lists (the Official or Fan-made side in force), which the picker groups the same way. `secondary`:
  * the screen already holds a primary (the pane's Set up beside the list), so Open a table takes the quieter button.
@@ -22,10 +27,15 @@ import { useWords } from "../../../ui/words";
 export function PlayOnlineCard({ boxes, secondary = false }: { boxes: readonly PickBox[]; secondary?: boolean }) {
   const w = useWords();
   const router = useRouter();
-  const { s, rail } = useSizeClass();
+  const { s, rail, small } = useSizeClass();
+  const palette = usePalette();
+  const folds = useFolds();
   const { rows } = useTables();
   const [sheet, setSheet] = useState<"pick" | "join" | null>(null);
   const door = doorOf(rows);
+  // On a small phone the card is one row that a tap opens, so the scenarios start high; a table that waits for the player opens it.
+  const defaultFolded = door == null;
+  const folded = small && folds.folded(FOLD, defaultFolded);
   const doorName = door ? scenarioName(door.scenarioId) : null;
   const first = rows.length === 0;
   const OpenButton = secondary ? SecondaryButton : PrimaryButton;
@@ -85,16 +95,36 @@ export function PlayOnlineCard({ boxes, secondary = false }: { boxes: readonly P
           </View>
         ) : (
           <>
-            <View className="flex-row items-center justify-between gap-3">{heading}</View>
-            {line ? (
+            {small ? (
+              <Pressable
+                testID="play-online-fold"
+                collapsable={false}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: !folded }}
+                accessibilityLabel={`${w.onFrFrontTitle}, ${w.onPubPublicBeta}`}
+                onPress={withSound(() => folds.setFolded(FOLD, !folded, defaultFolded), folded ? "ui.unfold" : "ui.fold")}
+                className="-my-4 min-h-touch flex-row items-center gap-3"
+              >
+                {heading}
+                <View className="flex-1" />
+                <Chevron direction={folded ? "right" : "down"} color={palette.faint} size={8} />
+              </Pressable>
+            ) : (
+              <View className="flex-row items-center justify-between gap-3">{heading}</View>
+            )}
+            {folded ? null : line ? (
               <View className="mt-3 flex-row items-center gap-3">{line}</View>
             ) : (
               <Label testID="play-online-line" className="mt-3">
                 {quiet}
               </Label>
             )}
-            <View className="mt-4 flex-row flex-wrap items-center gap-3">{buttons}</View>
-            <View className="-mx-3 mt-2 flex-row flex-wrap items-center">{links}</View>
+            {folded ? null : (
+              <>
+                <View className="mt-4 flex-row flex-wrap items-center gap-3">{buttons}</View>
+                <View className="-mx-3 mt-2 flex-row flex-wrap items-center">{links}</View>
+              </>
+            )}
           </>
         )}
       </Panel>

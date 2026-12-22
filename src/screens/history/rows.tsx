@@ -15,7 +15,7 @@ import { AskInPlace } from "../kit/ask-in-place";
 import { Chevron, Chip, FanMadeMark, Label, RingMark, TextButton } from "../kit/chrome";
 import { HeroTile, heroFace, PARTY_TILE_HEIGHT, type HeroFace } from "../art/hero-tile";
 import { Columns } from "./columns";
-import { runCells, type CardChip, type CardLine, type CardState } from "./entries";
+import { linesOnce, runCells, type CardChip, type CardLine, type CardState } from "./entries";
 import { HeroTrio } from "../art/hero-trio";
 import { runDate, runDetail } from "./words";
 import { usePalette } from "../kit/palette-hook";
@@ -45,6 +45,7 @@ export function HistoryCard({
   fanMade,
   progression,
   lead,
+  seats,
   runs,
   nameOf,
   faces,
@@ -69,6 +70,8 @@ export function HistoryCard({
   progression?: string | undefined;
   // The first seat's heroes, shown as three small cards before the title.
   lead: readonly HeroFace[];
+  // Every seat's heroes, whose names one of the lines says.
+  seats: readonly (readonly string[])[];
   runs: readonly RunRecord[];
   nameOf: (code: string) => string;
   // The heroes' faces, for the party tiles under each run.
@@ -91,10 +94,13 @@ export function HistoryCard({
 }) {
   const palette = usePalette();
   const t = useTableTokens();
+  const { small } = useSizeClass();
   const w = useWords();
   // The runs a Share button is for: a game's one run, or each run of a playthrough.
   const shares = gameRun ? [gameRun] : runs;
   const status = chip ? <Chip label={chip.label} tone={chip.tone} /> : null;
+  // On a small phone the head leaves out the heroes that a run or the party under it names.
+  const shownLines = small ? linesOnce(lines, seats, [party ?? [], ...runs.map((run) => run.heroes)], nameOf) : lines;
   const heading = (
     <>
       <Text className={`shrink font-display text-heading text-bone`} numberOfLines={2}>
@@ -133,7 +139,7 @@ export function HistoryCard({
                     {status}
                   </View>
                 )}
-                {lines.map((line, at) => (
+                {shownLines.map((line, at) => (
                   <Text key={at} className={`text-label ${LINE_CLASS[line.tone]}`}>
                     {line.text}
                   </Text>

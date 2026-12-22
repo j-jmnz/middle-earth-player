@@ -11,7 +11,7 @@ import { CardGroupBody, useCardGroup } from "../../groups/group-body";
 import { EncounterList, rowKey } from "../../groups/encounter-list";
 import type { EncounterRow } from "../../groups/encounter-tree";
 import { CARDS_VIEWS, viewOf, viewWrites, type CardsView } from "../../groups/view";
-import { BodyText, HubHeader, PillButton, Screen, SearchField, Segmented } from "../../kit/chrome";
+import { BodyText, HeadButton, HubHeader, Screen, SearchField, Segmented } from "../../kit/chrome";
 import { useFolds } from "../../kit/fold-section";
 import { useListPreview } from "../../pool/list-preview";
 import { ToastView } from "../../kit/toast-view";
@@ -52,7 +52,7 @@ export default function Cards() {
     <>
       <HubHeader title={w.tabCards} beside={compact ? undefined : views}>
         {/* In a large window the sidebar holds the Collection. */}
-        {large ? null : <PillButton label={w.coTitle} testID="collection-open" accessibilityHint={w.a11yChooseCycles} onPress={() => router.push("/collection")} />}
+        {large ? null : <HeadButton icon="box" label={w.coTitle} testID="collection-open" accessibilityHint={w.a11yChooseCycles} onPress={() => router.push("/collection")} />}
       </HubHeader>
       {compact ? <View className="mb-1 mt-2">{views}</View> : null}
     </>

@@ -51,7 +51,7 @@ export function HeroChoice({
   const list = useListGutter("readable", 0);
   const pad = list.rowPad;
   // Beside a rail or sidebar Back is at the page inset too (docs/design-system.md, Tablets).
-  const { rail, s } = useSizeClass();
+  const { rail, s, small } = useSizeClass();
   const edge = PAGE_INSET * s;
   const { catalog } = useDatabases();
   const { save, loaded, update } = useSave(saveId);
@@ -105,7 +105,9 @@ export function HeroChoice({
     );
   }
 
-  const nav = <NavBar backLabel={w.navBriefing} backTestID="hero-choice-back" title={w.partyChooseHero} subtitle={w.seatTitleSeat({ seat: seat + 1 })} onBack={back} />;
+  const title = out ? w.heroInPlaceOf({ name: nameOf(out) }) : w.partyTrade;
+  // A small phone says the title once, in the bar.
+  const nav = <NavBar backLabel={w.navBriefing} backTestID="hero-choice-back" title={small ? title : w.partyChooseHero} subtitle={w.seatTitleSeat({ seat: seat + 1 })} onBack={back} />;
   if (loaded && !save) {
     return (
       <Screen scene="calm">
@@ -119,23 +121,39 @@ export function HeroChoice({
 
   const head = (
     <View className="px-6 pb-2" style={pad}>
-      <ScreenTitle>{out ? w.heroInPlaceOf({ name: nameOf(out) }) : w.partyTrade}</ScreenTitle>
+      {small ? null : <ScreenTitle>{title}</ScreenTitle>}
       <BodyText tone="muted" className="mt-1">
         {`${out ? w.heroWordsFell({ name: nameOf(out) }) : w.heroWordsTrade} ${w.heroWordsPenalty}`}
       </BodyText>
       {out ? null : (
         <View testID="hero-trade-out" className="mt-4 gap-2" accessibilityRole="radiogroup" accessibilityLabel={w.heroToTrade}>
           <Section title={w.heroToTrade} />
-          {tradable.map((code) => (
-            <RadioTile key={code} selected={traded === code} testID={`hero-trade-out-${code}`} label={`${nameOf(code)}, ${detailOf(code)}`} onPress={() => setTraded(code)} className="min-h-14 flex-row items-center gap-3 px-3 py-2">
-              <HeroPainting face={faceOf(code)} />
-              <View className="min-w-0 flex-1">
-                <Text className="font-display text-heading text-bone">{nameOf(code)}</Text>
-                <Text className="text-label text-muted">{detailOf(code)}</Text>
-              </View>
-              {traded === code ? <Text className="text-label font-semibold text-accent">{w.selectedMark}</Text> : null}
-            </RadioTile>
-          ))}
+          {small ? (
+            // Two to a row, by face and name, so the heroes to choose from start on the first screen.
+            <View className="flex-row flex-wrap justify-between gap-y-2">
+              {tradable.map((code) => (
+                <View key={code} className="flex-row" style={{ width: "48.5%" }}>
+                  <RadioTile selected={traded === code} testID={`hero-trade-out-${code}`} label={`${nameOf(code)}, ${detailOf(code)}`} onPress={() => setTraded(code)} className="min-h-touch flex-1 flex-row items-center gap-2 px-2 py-1">
+                    <HeroPainting face={faceOf(code)} />
+                    <Text className="min-w-0 flex-1 font-display text-body text-bone" numberOfLines={2}>
+                      {nameOf(code)}
+                    </Text>
+                  </RadioTile>
+                </View>
+              ))}
+            </View>
+          ) : (
+            tradable.map((code) => (
+              <RadioTile key={code} selected={traded === code} testID={`hero-trade-out-${code}`} label={`${nameOf(code)}, ${detailOf(code)}`} onPress={() => setTraded(code)} className="min-h-14 flex-row items-center gap-3 px-3 py-2">
+                <HeroPainting face={faceOf(code)} />
+                <View className="min-w-0 flex-1">
+                  <Text className="font-display text-heading text-bone">{nameOf(code)}</Text>
+                  <Text className="text-label text-muted">{detailOf(code)}</Text>
+                </View>
+                {traded === code ? <Text className="text-label font-semibold text-accent">{w.selectedMark}</Text> : null}
+              </RadioTile>
+            ))
+          )}
         </View>
       )}
       <View className="mt-4 flex-row flex-wrap items-center gap-2">

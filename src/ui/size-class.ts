@@ -41,6 +41,8 @@ export const BUTTON_MIN = 180;
 export const SHEET_MAX = 560;
 /** Under this height a window is short: a phone on its side. */
 export const SHORT_WINDOW = 480;
+/** Under this height a compact window is a small phone's: 700 screen points at Small, where a phone starts. */
+export const SMALL_PHONE = 800;
 
 /**
  * The width (or height) a layout event leaves a measured view with. A screen under the one on top is hidden (React Activity,
@@ -102,6 +104,14 @@ export function sizeClass(windowWidth: number, scale = 1): SizeClass {
 /** A window too short for the tall layouts (a phone in landscape), by its height in screen points. */
 export function isShortWindow(windowHeight: number, scale = 1): boolean {
   return windowHeight / scale < SHORT_WINDOW;
+}
+
+/**
+ * A small phone upright, or a compact window as low as one (docs/design-system.md, Small phones): a list's head is one line and its
+ * filters are in the Filter sheet, so the first item starts high. By the room, so a taller phone at a large UI scale is one too.
+ */
+export function isSmallPhone(windowWidth: number, windowHeight: number, scale = 1): boolean {
+  return sizeClass(windowWidth, scale) === "compact" && !isShortWindow(windowHeight, scale) && windowHeight / scale < SMALL_PHONE;
 }
 
 /** Whether the tabs sit in a rail at the left rather than a dock at the foot. */
