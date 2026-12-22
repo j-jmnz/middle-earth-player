@@ -81,7 +81,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   },
 
   // The River locations.
-  { id: "310089:constant:1", cardCode: "310089", lines: ["310089:A:1"], timing: "constant", condition: ACTIVE, instructions: [{ verb: "ModifyStat", stat: "engagementCost", amount: -50, until: "whileSourceInPlay", holders: { type: "enemy", control: "any", trait: "Brigand" } }] },
+  { id: "310089:constant:1", cardCode: "310089", lines: ["310089:A:1"], timing: "constant", condition: ACTIVE, instructions: [{ verb: "ModifyStat", stat: "engagementCost", amount: -50, until: "whileSourceInPlay", holders: { type: "enemy", control: "any", staging: true, trait: "Brigand" } }] },
   { id: "310089:whenRevealed:1", cardCode: "310089", lines: ["310089:A:2"], timing: "whenRevealed", instructions: discardUntilToStaging("Brigand") },
   { id: "310090:constant:1", cardCode: "310090", lines: ["310090:A:1"], timing: "constant", condition: ACTIVE, instructions: [{ verb: "ModifyStat", stat: "battle", amount: 1, until: "whileSourceInPlay", target: "currentQuest" }] },
   { id: "310090:whenRevealed:1", cardCode: "310090", lines: ["310090:A:2"], timing: "whenRevealed", instructions: [exhaustOr("threat", [{ verb: "RaiseThreat", amount: 5 }])] },
@@ -98,7 +98,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     instructions: [{ verb: "ModifyStat", stat: "loseSentinel", amount: 1, until: "whileSourceInPlay", holders: { type: "character", control: "any" } }, { verb: "ModifyStat", stat: "loseRanged", amount: 1, until: "whileSourceInPlay", holders: { type: "character", control: "any" } }],
   },
   { id: "310092:whenRevealed:1", cardCode: "310092", lines: ["310092:A:2"], timing: "whenRevealed", instructions: [exhaustOr("damage", [{ verb: "AssignDamage", amount: 3, pick: MY_CHARACTER }])] },
-  { id: "310093:constant:1", cardCode: "310093", lines: ["310093:A:1"], timing: "constant", condition: ACTIVE, instructions: [{ verb: "ModifyStat", stat: "cannotTakeDamage", amount: 1, until: "whileSourceInPlay", holders: { type: "enemy", control: "any", trait: "Creature" } }] },
+  { id: "310093:constant:1", cardCode: "310093", lines: ["310093:A:1"], timing: "constant", condition: ACTIVE, instructions: [{ verb: "ModifyStat", stat: "cannotTakeDamage", amount: 1, until: "whileSourceInPlay", holders: { type: "enemy", control: "any", staging: true, trait: "Creature" } }] },
   { id: "310093:whenRevealed:1", cardCode: "310093", lines: ["310093:A:2"], timing: "whenRevealed", instructions: discardUntilToStaging("Creature") },
   { id: "310094:whenRevealed:1", cardCode: "310094", lines: ["310094:A:1"], timing: "whenRevealed", instructions: [{ verb: "RevealEncounter" }] },
   {
@@ -141,7 +141,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   },
   { id: "310101:shadow:1", cardCode: "310101", lines: ["310101:A:3"], timing: "shadow", instructions: [{ verb: "DamageCard", amount: 1, target: "attacker" }, { verb: "DamageCard", amount: 1, target: "defender" }] },
   { id: "310102:constant:1", cardCode: "310102", lines: ["310102:A:1"], timing: "constant", instructions: [constantFlag("noShadowDealt"), { verb: "Restrict", what: "defend", anyDefender: true }] },
-  { id: "310102:constant:2", cardCode: "310102", lines: ["310102:A:2"], timing: "constant", instructions: [constantFlag("brandywineDamageToRaft")] },
+  // 310102:A:2 (cancel combat damage and take it off the Raft instead) has no record: it waits for the shared combat-damage hook.
 
   // The locations of the encounter deck and the treacheries.
   { id: "310103:constant:1", cardCode: "310103", lines: ["310103:A:1"], timing: "constant", instructions: [{ verb: "Restrict", what: "travel", location: "310103" }] },
@@ -204,7 +204,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   },
   { id: "310110:constant:1", cardCode: "310110", lines: ["310110:B:1"], timing: "constant", instructions: [constantFlag("skipPlanning", "table"), constantFlag("skipTravel", "table"), constantFlag("brandywineSkipQuest", "table")] },
   { id: "310110:constant:2", cardCode: "310110", lines: ["310110:B:2"], timing: "constant", instructions: [constantFlag("brandywineReshuffle", "table")] },
-  { id: "310110:constant:3", cardCode: "310110", lines: ["310110:B:3"], timing: "constant", condition: { kind: "count", pick: { type: "enemy", control: "any" }, max: 0 }, instructions: [{ verb: "WinGame" }] },
+  { id: "310110:constant:3", cardCode: "310110", lines: ["310110:B:3"], timing: "constant", condition: { kind: "count", pick: { type: "enemy", control: "any", staging: true }, max: 0 }, instructions: [{ verb: "WinGame" }] },
 ];
 
 export const AUTHORED_REPLACES: readonly string[] = [];
