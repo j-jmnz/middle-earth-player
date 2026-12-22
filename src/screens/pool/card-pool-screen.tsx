@@ -32,7 +32,7 @@ const SPLIT_MIN_HEIGHT = 760;
 // deck and Done, and every change is said in a toast with Undo. Show deck opens the deck's cards under the pool, or in its place on a
 // short window, so the deck stays in view while the player adds. On a short window (a phone on its side) the header and the bar give
 // their height to the cards: the pool's controls are one toolbar that Back starts and the deck's button and Done end, as in the deck
-// editor's Add cards (deck/adding-panes.tsx).
+// editor's Add cards (deck/editor/adding-panes.tsx).
 export function CardPool({
   adding,
   header,

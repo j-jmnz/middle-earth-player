@@ -1,7 +1,7 @@
 // The columns of the deck editor outside compact (docs/design-system.md, Deck builder): how many cards its grid holds across, and how a
 // large window with room splits into one view. Pure, so a test reads it in Node.
-import { PANE_GAP, columnsFor, type SizeClass } from "../../ui/size-class";
-import { MIN_MAIN } from "../nav/split-columns";
+import { PANE_GAP, columnsFor, type SizeClass } from "../../../ui/size-class";
+import { MIN_MAIN } from "../../nav/split-columns";
 
 /** The target width of a card in the editor's grid beside the deck's head, and the gap between two, in logical points. */
 const CARD_TARGET = 150;

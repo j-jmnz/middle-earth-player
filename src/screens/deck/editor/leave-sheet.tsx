@@ -1,12 +1,12 @@
 // The deck editor's sheet when Back would lose unsaved changes (docs/design-system.md, Deck builder): Save, Discard or keep editing.
 import { View } from "react-native";
 
-import { PaperSheet, PrimaryButton, TextButton } from "../kit/chrome";
-import { SheetModal } from "../kit/sheet-modal";
-import { Text } from "../../ui/text";
-import { useWords } from "../../ui/words";
-import type { DeckDraft } from "./draft";
-import { deckContentsPhrase, type DeckReadiness } from "./status";
+import { PaperSheet, PrimaryButton, TextButton } from "../../kit/chrome";
+import { SheetModal } from "../../kit/sheet-modal";
+import { Text } from "../../../ui/text";
+import { useWords } from "../../../ui/words";
+import type { DeckDraft } from "../draft";
+import { deckContentsPhrase, type DeckReadiness } from "../status";
 
 export function LeaveSheet({ visible, draft, readiness, onSave, onDiscard, onKeep }: { visible: boolean; draft: DeckDraft; readiness: DeckReadiness; onSave: () => void; onDiscard: () => void; onKeep: () => void }) {
   const w = useWords();

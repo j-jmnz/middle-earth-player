@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { SIDEBAR } from "../../ui/size-class";
-import { MIN_MAIN } from "../nav/split-columns";
+import { SIDEBAR } from "../../../ui/size-class";
+import { MIN_MAIN } from "../../nav/split-columns";
 import { editorGridColumns, oneViewColumns } from "./editor-columns";
 
 describe("editorGridColumns", () => {

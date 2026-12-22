@@ -6,18 +6,18 @@ import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { SecondaryButton, TwoPane } from "../kit/chrome";
-import { usePalette } from "../kit/palette-hook";
-import { ToastView } from "../kit/toast-view";
-import { CardPoolBody, type PoolTypeRequest } from "../pool/card-pool";
-import type { PictureSource } from "../../play/canvas/table-canvas-types";
-import { DeckCardList, HoveredCard } from "./card-list";
-import { DeckListButton } from "./deck-list-button";
-import { useDeckDraft } from "./draft";
-import { useTopInset } from "../nav/use-top-inset";
-import { useSizeClass } from "../../ui/use-size-class";
-import { Text } from "../../ui/text";
-import { useWords } from "../../ui/words";
+import { SecondaryButton, TwoPane } from "../../kit/chrome";
+import { usePalette } from "../../kit/palette-hook";
+import { ToastView } from "../../kit/toast-view";
+import { CardPoolBody, type PoolTypeRequest } from "../../pool/card-pool";
+import type { PictureSource } from "../../../play/canvas/table-canvas-types";
+import { DeckCardList, HoveredCard } from "../card-list";
+import { DeckListButton } from "../deck-list-button";
+import { useDeckDraft } from "../draft";
+import { useTopInset } from "../../nav/use-top-inset";
+import { useSizeClass } from "../../../ui/use-size-class";
+import { Text } from "../../../ui/text";
+import { useWords } from "../../../ui/words";
 
 // The deck's side pane, in Medium's points, in the editor and while adding: the other pane takes the rest.
 export const DECK_SIDE_RANGE = { min: 360, max: 420 };

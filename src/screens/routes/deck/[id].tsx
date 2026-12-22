@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ActionBar, Chip, FloatingBarShade, IconButton, NavBar, PrimaryButton, Screen, SecondaryButton, TwoPane } from "../../kit/chrome";
 import type { PoolTypeRequest } from "../../pool/card-pool";
-import { AddingPanes, BACK_ROOM, DECK_SIDE_RANGE } from "../../deck/adding-panes";
+import { AddingPanes, BACK_ROOM, DECK_SIDE_RANGE } from "../../deck/editor/adding-panes";
 import { BANNER_HEIGHT, DeckGlance } from "../../deck/glance";
 import { DeckCardCell, DeckSectionHeader, gridRows, JumpChips, sideRows, typeNoun, type EditorRow, type Jump } from "../../deck/grid";
 import { refusedKey, type EditorCard } from "../../deck/editor-cards";
@@ -35,12 +35,12 @@ import { useWords } from "../../../ui/words";
 import { useTopInset } from "../../nav/use-top-inset";
 import { fanMadeShown } from "../../data/fan-made";
 import { placeNewDeck } from "../../deck/deck-lists-store";
-import { useCollectionNotes } from "../../deck/collection-notes";
-import { editorGridColumns, oneViewColumns } from "../../deck/editor-columns";
-import { LeaveSheet } from "../../deck/leave-sheet";
-import { OneViewEditor } from "../../deck/one-view";
+import { useCollectionNotes } from "../../deck/editor/collection-notes";
+import { editorGridColumns, oneViewColumns } from "../../deck/editor/editor-columns";
+import { LeaveSheet } from "../../deck/editor/leave-sheet";
+import { OneViewEditor } from "../../deck/editor/one-view";
 import { answerWithDeck } from "../../progression/deck-handoff";
-import { useAddOnOpen } from "../../deck/use-add-on-open";
+import { useAddOnOpen } from "../../deck/editor/use-add-on-open";
 
 const viewabilityConfig = { itemVisiblePercentThreshold: 10 };
 

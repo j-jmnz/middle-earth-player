@@ -4,17 +4,17 @@ import { useRouter } from "expo-router";
 import { useMemo } from "react";
 import { useStore } from "zustand";
 
-import { unownedCodes, unownedFanMade } from "../../catalog/collection";
-import { isProgressionCollection } from "../../campaign/progression/pool";
-import { useWords } from "../../ui/words";
-import { collectionPacks } from "../collection/sets";
-import { collectionStore, useCollections, useFanMadePacksOn, useNotOwned } from "../collection/store";
-import { laterPackNote, notOwnedNote } from "../collection/view";
-import { useDatabases } from "../data/databases";
-import { showToast } from "../kit/toast";
-import { poolOf } from "../pool/cache";
-import { useDeckCollection } from "./deck-lists-store";
-import type { DeckFace } from "./status";
+import { unownedCodes, unownedFanMade } from "../../../catalog/collection";
+import { isProgressionCollection } from "../../../campaign/progression/pool";
+import { useWords } from "../../../ui/words";
+import { collectionPacks } from "../../collection/sets";
+import { collectionStore, useCollections, useFanMadePacksOn, useNotOwned } from "../../collection/store";
+import { laterPackNote, notOwnedNote } from "../../collection/view";
+import { useDatabases } from "../../data/databases";
+import { showToast } from "../../kit/toast";
+import { poolOf } from "../../pool/cache";
+import { useDeckCollection } from "../deck-lists-store";
+import type { DeckFace } from "../status";
 
 /** `codeKey` is the draft's codes joined with NUL (draft-cards.ts). The notes are words only: the deck stays ready and keeps every card. */
 export function useCollectionNotes(draftId: string, codeKey: string, faces: ReadonlyMap<string, DeckFace>) {
