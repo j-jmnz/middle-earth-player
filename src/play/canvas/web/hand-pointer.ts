@@ -1,7 +1,7 @@
 // The mouse's hand decisions on the web and the desktop, pure so a test reads each one (docs/design-system-table.md, Pointer and keys; hand-gestures.canvaskit.ts runs them):
 // what a pointer move does to the hand, which press holds the hover down, what a tap on a risen card did to the table, when the pointer has left the canvas, where the
 // lift goes when the hand's cards change, and what a right click opens. Nothing here sends an intent.
-import { pointedCard, type MouseHand, type Stepped } from "../hand-hover.ts";
+import { pointedCard, type MouseHand, type Stepped } from "./hand-hover.ts";
 import { hitSlot } from "../../layout/hits.ts";
 import type { CardSlot } from "../../layout/layout.ts";
 

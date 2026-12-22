@@ -7,7 +7,7 @@
 // pointer leaving the canvas for the window or for what covers it, a press of any button, a right click, a spotlight (`live`) and the shortcuts being off; a touch never
 // opens it. A pointer on no card (the gap between two) keeps the last card for `GAP_MS` before it goes. After a press it waits for a pointer move or a new Alt.
 // On hover skips the hand's cards, which the hand lifts itself.
-import type { MouseHand, Stepped } from "../hand-hover.ts";
+import type { MouseHand, Stepped } from "./hand-hover.ts";
 import { slotBounds } from "../../layout/hits.ts";
 import type { Rect, TableLayout } from "../../layout/layout.ts";
 import { altAlone, bareAlt } from "../../../ui/web/table-shortcuts.ts";

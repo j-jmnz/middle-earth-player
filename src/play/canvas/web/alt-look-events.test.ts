@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { underPointer } from "./hand-pointer.ts";
-import { mouseHand, type Stepped } from "../hand-hover.ts";
+import { mouseHand, type Stepped } from "./hand-hover.ts";
 import { bindAltLookEvents, boundsOf, endAltLook, GAP_MS, HOVER_MS, newAltLookState, type AltLookEvents } from "./alt-look-events.ts";
 import { sameAltLook, type AltLookRequest } from "./alt-look-store.ts";
 import { restingHand, restingPoints } from "../../../../test/harness/web/hand-layout.ts";

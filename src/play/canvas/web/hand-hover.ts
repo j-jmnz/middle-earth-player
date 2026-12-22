@@ -1,9 +1,9 @@
 // The mouse's way into the hand (docs/design-system-table.md, Pointer and keys; the web and desktop build only, hand-gestures.canvaskit.ts): the hand stays where it
 // rests, the card under the pointer lifts in place, and the wheel steps the lifted card. Pure geometry on the table's own layout; nothing here sends an intent or
 // plays a haptic.
-import type { CardSlot, Rect, TableLayout } from "../layout/layout.ts";
-import { contains, hitSlot } from "../layout/hits.ts";
-import { SCRUB_SLOP } from "./hand-scrub.ts";
+import type { CardSlot, Rect, TableLayout } from "../../layout/layout.ts";
+import { contains, hitSlot } from "../../layout/hits.ts";
+import { SCRUB_SLOP } from "../hand-scrub.ts";
 
 // A lifted card keeps this far above the bottom edge and from the canvas's sides and top, and a lifted card keeps the pointer this far into the next card's
 // slice. Medium's points; the layout's UI scale multiplies them.

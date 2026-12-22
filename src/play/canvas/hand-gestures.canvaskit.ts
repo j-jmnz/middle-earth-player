@@ -24,7 +24,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react"
 import { cancelAnimation, useAnimatedReaction, useDerivedValue, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { mouseHand, steppedFrom, stepHolds, type Stepped } from "./hand-hover.ts";
+import { mouseHand, steppedFrom, stepHolds, type Stepped } from "./web/hand-hover.ts";
 import { useTableGestures as usePhoneGestures, type Scrub } from "./hand-gestures.native";
 import type { Press } from "./web/hand-drag.ts";
 import { arrowLift, registerHand, type HandAct } from "./web/hand-keys.ts";

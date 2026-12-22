@@ -3,9 +3,9 @@
 import { describe, expect, it } from "vitest";
 
 import { GRAB_STEP, grabPoint, hoverCard, mouseHand, onHandCard, pointedCard, restingCardAt, stepCard, steppedFrom, stepHolds, WHEEL_STEP, wheelAdvance, wheelPixels, wheelSteps } from "./hand-hover.ts";
-import { restingHand, restingPoints } from "../../../test/harness/web/hand-layout.ts";
-import { hitSlot } from "../layout/hits.ts";
-import type { CardSlot, Rect, TableLayout } from "../layout/layout.ts";
+import { restingHand, restingPoints } from "../../../../test/harness/web/hand-layout.ts";
+import { hitSlot } from "../../layout/hits.ts";
+import type { CardSlot, Rect, TableLayout } from "../../layout/layout.ts";
 
 const handLayout = (count: number) => restingHand(count, 1280, 640);
 const handOf = (layout: TableLayout) => mouseHand(layout, { width: layout.width, height: layout.height, bottom: 0 });

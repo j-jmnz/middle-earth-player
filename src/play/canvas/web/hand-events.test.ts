@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { bindHandEvents, type HandEvents } from "./hand-events.ts";
 import type { Press } from "./hand-drag.ts";
 import { GRACE_MS } from "./hand-pointer.ts";
-import { hoverCard, mouseHand, type Stepped } from "../hand-hover.ts";
+import { hoverCard, mouseHand, type Stepped } from "./hand-hover.ts";
 import { createRig } from "./hand-rig.ts";
 import { restingHand, restingPoints } from "../../../../test/harness/web/hand-layout.ts";
 import type { CardSlot, Rect, TableLayout } from "../../layout/layout.ts";

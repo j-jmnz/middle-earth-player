@@ -2,7 +2,7 @@
 // move, the press on the risen hand, the click, the drag hand-off, the wheel, the right click and the end of a finger's touch, over the phone's scrub values. A plain
 // function, not a hook: the hook passes what the events share (the scrub's values, the refs, the actions that raise, lower and lift the hand) and removes the events when
 // the table goes. Nothing here sends an intent but the tap a press is.
-import { grabPoint, onHandCard, pointedCard, restingCardAt, stepCard, stepHolds, steppedFrom, wheelAdvance, type MouseHand, type Stepped } from "../hand-hover.ts";
+import { grabPoint, onHandCard, pointedCard, restingCardAt, stepCard, stepHolds, steppedFrom, wheelAdvance, type MouseHand, type Stepped } from "./hand-hover.ts";
 import { SCRUB_SLOP } from "../hand-scrub.ts";
 import { handToDrag, type Press } from "./hand-drag.ts";
 import { hoverAct, holdsHover, leavesCanvas, underPointer } from "./hand-pointer.ts";

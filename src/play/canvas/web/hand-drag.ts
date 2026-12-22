@@ -2,7 +2,7 @@
 // press on the card's resting place (`grabPoint`), a first move past the slop that is still on the card (its pan picks the card up where it has gone past the slop, and
 // counts the pointer's travel from there) and a move to where the pointer is, so the card is picked up and follows the pointer. Page events, with the pointer's own
 // identity; nothing here sends an intent.
-import { GRAB_STEP } from "../hand-hover.ts";
+import { GRAB_STEP } from "./hand-hover.ts";
 
 /**
  * A press while a card is lifted: the card it is on, where it started and the canvas it was on; `on` says whether a point of the table is still on the card as it was
