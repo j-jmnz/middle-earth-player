@@ -8,8 +8,8 @@ const LOSERS: Readonly<Record<string, string>> = {
   engaged: "the player this enemy is engaged with (nobody while it is not engaged)",
 };
 
-/** What a flag of the scenario means (stats.ts). */
-export const PIES_STAT_NOTES: Readonly<Record<string, string>> = {
+/** What a flag of the scenario means. */
+const PIES_STAT_NOTES: Readonly<Record<string, string>> = {
   piesFoodShield: " (held by a hero: the next time a resource token would be discarded from its controller's Food objective, the hero takes 1 damage instead and Protector of the Pies is discarded)",
   piesFoodLossLoses: " (held by the table: the players lose the game at once when a resource token is discarded from any Food objective)",
   piesFoodPaid: " (1 token has replaced this attack's damage)",
@@ -39,6 +39,7 @@ export const WORDS: FellWords = {
   conditions: {},
   conditionSamples: [],
   amounts: { piesFoodTokens: "the number of resource tokens on the acting player's Food objective" },
+  statNotes: PIES_STAT_NOTES,
   picks: { piesMostRestricted: "with the most restricted attachments among all heroes (a tie, none anywhere included, offers each)" },
   pickSamples: [{ type: "hero", control: "any", fell: "piesMostRestricted" }],
 };
