@@ -33,6 +33,9 @@ import { usePictureHold } from "../../ui/showcase/use-picture-hold";
 
 export type ArtCard = { code: string; imagesrc: string | null };
 
+/** A picture the app ships that is no card's (the Progression tile's): `key` names it as a card's code names a card's picture. */
+export type BundledPicture = { key: string; source: number; aspect: number; region: Region };
+
 /** How Carved Stone dims a scene behind words: less colour, a little more contrast, darker. Not drawn inside a list row. */
 export const ART_FILTER = "saturate(0.62) contrast(1.12) brightness(0.8)";
 // ART_FILTER as a colour matrix, for a scene drawn on a canvas (GroundedScene on a phone).
@@ -44,6 +47,7 @@ const ART_MATRIX = filterMatrix(0.62, 1.12, 0.8);
  */
 export function CroppedArt({
   card,
+  bundled,
   region,
   aspect = PLAYER_CARD_ASPECT,
   width,
@@ -54,6 +58,8 @@ export function CroppedArt({
   children,
 }: {
   card: ArtCard | null;
+  // The picture's asset module, drawn in place of the card's picture (BundledPicture).
+  bundled?: number;
   region: Region;
   aspect?: number;
   width?: number;
@@ -69,7 +75,8 @@ export function CroppedArt({
   const palette = usePalette();
   const [measured, setMeasured] = useState(0);
   const boxWidth = width ?? measured;
-  const source = useCardPreview(card?.code ?? "", card?.imagesrc ?? null);
+  const preview = useCardPreview(card?.code ?? "", card?.imagesrc ?? null);
+  const source = bundled ?? preview;
   useEffect(() => {
     if (!card?.imagesrc) return;
     enqueueImageDownloads([{ code: card.code, imagesrc: card.imagesrc }]);
@@ -147,10 +154,11 @@ function useSceneBand(scenarioId: string | null | undefined, width: number, heig
 /**
  * A scenario's scene, cropped from its first quest card (or its bundled scene), filling a box. `shade` lays a soft night over its top (for Back,
  * or chips), `fade` night rising from that fraction of its height to solid at its foot, in `fadeTo` (the surface the
- * words below it sit on).
+ * words below it sit on). `picture` is drawn in place of a scenario's scene.
  */
 export function SceneArt({
   scenarioId,
+  picture,
   height,
   width,
   radius = 0,
@@ -162,6 +170,7 @@ export function SceneArt({
   children,
 }: {
   scenarioId: string | null | undefined;
+  picture?: BundledPicture;
   height: number;
   width?: number;
   radius?: number;
@@ -174,10 +183,12 @@ export function SceneArt({
   bare?: boolean;
   children?: ReactNode;
 }) {
-  const { card, region, aspect } = useScenePicture(scenarioId);
+  const scene = useScenePicture(scenarioId);
+  const { region, aspect } = picture ?? scene;
+  const card = picture ? { code: picture.key, imagesrc: null } : scene.card;
   const t = useTableTokens();
   return (
-    <CroppedArt card={card} region={region} aspect={aspect} height={height} width={width} radius={radius} dim={!vivid} bare={bare}>
+    <CroppedArt card={card} bundled={picture?.source} region={region} aspect={aspect} height={height} width={width} radius={radius} dim={!vivid} bare={bare}>
       {shade != null ? <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, ...topShade(shade, t) }} /> : null}
       {fade != null ? <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, ...nightFade(fade, 1, fadeTo, t) }} /> : null}
       {children}
