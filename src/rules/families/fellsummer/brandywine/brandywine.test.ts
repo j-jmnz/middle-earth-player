@@ -14,13 +14,13 @@ const tokens = (made: ReturnType<typeof table>, state = made.state) => state.car
 const act = (made: ReturnType<typeof table>, instruction: Instruction, source: string | null = null) => run(made, opened(made).state, instruction, { seat: 0, sourceId: source });
 
 describe("Makeshift Raft (310085)", () => {
-  it("310085:A:1 310085:B:1 loses tokens from the player's Raft, down to 0", () => {
+  it("310085:A:1 loses tokens from the player's Raft, down to 0", () => {
     const made = table();
     expect(tokens(made, act(made, { verb: "BrandywineRemoveRaftTokens", amount: 2 }))).toBe(1);
     expect(tokens(made, act(made, { verb: "BrandywineRemoveRaftTokens", amount: 9 }))).toBe(0);
   });
 
-  it("310085:A:2 bars a character past the number of tokens", () => {
+  it("310085:A:1 bars a character past the number of tokens", () => {
     const full = table({ play: [{ code: "310085", resources: 2 }] });
     const room = table({ play: [{ code: "310085", resources: 9 }] });
     const hero = idOf(full.state, "dh1");
@@ -91,7 +91,7 @@ describe("Battle at Sarn Ford (310110)", () => {
 });
 
 describe("the Raft's records in a round", () => {
-  it("310085:B:3 has a player over the Raft's tokens discard down to them", () => {
+  it("310085:A:1 has a player over the Raft's tokens discard down to them", () => {
     const made = table({ play: [{ code: "310085", resources: 2 }] });
     const after = run(made, opened(made).state, { verb: "BrandywineRemoveRaftTokens", amount: 1 }, { seat: 0 });
     const over = drive(made, { state: after, steps: [] }, (state) => state.window?.kind !== "choose" && state.stack.length === 0);
@@ -134,7 +134,7 @@ describe("combat", () => {
     const made = table({ phase: "Combat", engaged: ["310102"], play: [{ code: "310085", resources: 9 }] });
     const hurt = fight(made, opened(made), (state) => state.pendingAttack == null && state.phase !== "Combat", { heroCode: "dh1" });
     expect(hurt.state.cards[idOf(hurt.state, "dh1")]?.damage).toBe(0);
-    // 1 for the attack, 1 at the end of the round (310085:B:2).
+    // 1 for the attack, 1 at the end of the round (310085:A:3).
     expect(tokens(made, hurt.state)).toBe(7);
   });
 

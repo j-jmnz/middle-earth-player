@@ -22,7 +22,7 @@ import { travelBlocked } from "../../interpret/restrictions.ts";
 import { effectsOf } from "../../windows/listen.ts";
 import { fireForced } from "../../windows/triggers.ts";
 import type { EffectData, ScenarioState } from "../../core/state.ts";
-import { inPlay, updateCard } from "../../core/state.ts";
+import { flagged, inPlay, updateCard } from "../../core/state.ts";
 import { travelNow } from "../../quest/travel.ts";
 import { shuffleEncounterDeck, shuffleIntoEncounterDeck } from "../../interpret/verbs.ts";
 import { patchTop, topFrame } from "../../windows/windows.ts";
@@ -155,7 +155,8 @@ export function moveEncounter(
       return wasInPlay ? engaged : announceEntered(engaged, id, seat, ctx);
     }
     case "activeLocation": {
-      if (!isLocationId(next, id, ctx.cards)) return next;
+      // Shared engine: Sandbank cannot become the active location (310103:A:1).
+      if (!isLocationId(next, id, ctx.cards) || flagged(next, id, "brandywineNeverActive")) return next;
       // In a free active location slot, else in place of the last one (families/south/locations.ts).
       const placed = updateCard(makeActiveIn(next, id), id, { face: "up", controller: null });
       const active = queueEvent(placed, { trigger: "becameActive", seat: null, cardId: id });

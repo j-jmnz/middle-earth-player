@@ -52,8 +52,9 @@ export function currentQuestHas(state: ScenarioState, keyword: "battle" | "siege
   const id = currentQuestId(state);
   const stage = id ? state.cards[id] : undefined;
   if (!stage) return false;
-  // The table flag gives Battle to whichever card is the current quest, the main quest card or a side quest (Contested Battleground, 306200:A:2).
-  const tabled = keyword === "battle" && flagged(state, "table", "currentQuestBattle");
+  // The table flag gives the keyword to whichever card is the current quest, the main quest card or a side quest (Contested Battleground, 306200:A:2).
+  // Shared engine: Unmapped Falls gives Siege the same way (310095:A:1).
+  const tabled = flagged(state, "table", keyword === "battle" ? "currentQuestBattle" : "brandywineCurrentQuestSiege");
   return (printedOf(cards, stage.code).keywords[keyword] || flagged(state, stage.id, keyword) || tabled) && !losesKeyword(state, stage.id, keyword);
 }
 

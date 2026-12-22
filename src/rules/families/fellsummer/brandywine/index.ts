@@ -8,8 +8,9 @@ import { resolveAmount, frameScope } from "../../../interpret/amounts.ts";
 import { reshuffleDiscard } from "../../../interpret/verbs.ts";
 import type { FellPart } from "../compose.ts";
 import { adderDiscard } from "./adder.ts";
-import { damageToRaft } from "./progress.ts";
+import { chargeRaft, chooseBank, damageToRaft } from "./progress.ts";
 import { announceOverRaft, canRemoveTokens, raftBars, raftFodder, raftRoom, removeRaftTokensVerb, takeRafts } from "./raft.ts";
+import { canEnter } from "../../play/enter.ts";
 import { flip, riverReturn, riverSink } from "./river.ts";
 import { clearForSarnFord, engageBrigands } from "./sarn-ford.ts";
 
@@ -20,7 +21,7 @@ function reshuffleAnyTime(state: ScenarioState, steps: Parameters<typeof reshuff
 }
 
 export const part: FellPart = {
-  verbs: ["BrandywineTakeRafts", "BrandywineRemoveRaftTokens", "BrandywineRaftLimit", "BrandywineNoteExplored", "BrandywineRiverReturn", "BrandywineRiverSink", "BrandywineClearForSarnFord", "BrandywineEngageBrigands", "BrandywineAdderDiscard", "BrandywineFlip"],
+  verbs: ["BrandywineTakeRafts", "BrandywineRemoveRaftTokens", "BrandywineRaftLimit", "BrandywineNoteExplored", "BrandywineRiverReturn", "BrandywineRiverSink", "BrandywineClearForSarnFord", "BrandywineEngageBrigands", "BrandywineAdderDiscard", "BrandywineFlip", "BrandywineChargeRaft", "BrandywineSandbank"],
   run: (state, instruction, focus, ctx, steps) => {
     switch (instruction.verb) {
       case "BrandywineTakeRafts":
@@ -36,6 +37,10 @@ export const part: FellPart = {
         return riverReturn(state, focus);
       case "BrandywineFlip":
         return flip(state, instruction.to, focus);
+      case "BrandywineChargeRaft":
+        return chargeRaft(state, focus.seat, focus.sourceId);
+      case "BrandywineSandbank":
+        return chooseBank(state, instruction, focus, ctx, steps);
       case "BrandywineRiverSink":
         return riverSink(state);
       case "BrandywineClearForSarnFord":
@@ -70,6 +75,8 @@ export const part: FellPart = {
         return canRemoveTokens(state, scope.actor, resolveAmount(state, { stat: "threat", of: "activeLocation" }, scope, ctx), ctx);
       case "brandywineRaftRoom":
         return raftRoom(state, scope.actor, ctx);
+      case "brandywineAllyCanEnter":
+        return (state.seats[scope.actor]?.hand ?? []).some((id) => isAllyLike(printedOf(ctx.cards, state.cards[id]?.code ?? "")) && (printedOf(ctx.cards, state.cards[id]?.code ?? "").cost ?? 0) <= 3 && canEnter(state, id, ctx));
       default:
         return null;
     }

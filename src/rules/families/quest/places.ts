@@ -40,6 +40,8 @@ export function makeActive(state: ScenarioState, instruction: Verb<"MakeActive">
   const id = instruction.random === true ? rolled?.ids[0] : refCard(state, instruction.target ?? "picked", frameScope(state, focus.seat, focus.sourceId));
   if (!id || !isLocationId(state, id, ctx.cards) || state.cards[id]?.zone !== "staging" || playerMakeActiveBarred(state, ctx, focus.sourceId)) return state;
   const next = makeActiveIn(rolled ? { ...state, seedCursor: rolled.cursor } : state, id);
+  // Shared engine: a location that cannot become active (Sandbank) was not moved.
+  if (next.cards[id]?.zone === "staging") return state;
   return fireForced(next, { trigger: "becameActive", seat: null, cardId: id }, ctx, steps);
 }
 

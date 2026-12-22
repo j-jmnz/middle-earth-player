@@ -157,7 +157,7 @@ export function placeProgress(state: ScenarioState, id: string, amount: number, 
   }
   // Shared engine: progress headed for an active location goes on Sandbank first (fellsummer/brandywine/progress.ts).
   if (state.activeLocation === id && !held) {
-    ({ state, remaining: amount } = sandbankFirst(state, amount, ctx.cards, steps));
+    ({ state, remaining: amount } = sandbankFirst(state, amount, ctx.cards, steps, "location"));
     if (amount <= 0) return state;
   }
   // "Progress that would be placed on Doors of Durin is instead placed on the current quest card" (04065:A:1, families/quest/doors.ts).

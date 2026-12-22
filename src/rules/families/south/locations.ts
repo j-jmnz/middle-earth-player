@@ -45,6 +45,8 @@ export function activeLocations(state: ScenarioState): string[] {
 // The location becomes an active location in the free slot. With none free the one in the last slot goes back to the staging area
 // and the new one takes its place (rr.active-location): an active location is replaced, never added to, without a second slot.
 export function makeActiveIn(state: ScenarioState, id: string): ScenarioState {
+  // Shared engine: Sandbank cannot become the active location (310103:A:1).
+  if (flagged(state, id, "brandywineNeverActive")) return state;
   const slot = freeSlot(state);
   if (slot) return moveCard(state, id, { zone: slot });
   const target: Slot = state.secondActiveLocation ? "secondActiveLocation" : "activeLocation";

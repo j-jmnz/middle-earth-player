@@ -33,6 +33,11 @@ const stageRecords = (code: string, victory: number): Effect[] => [
     id: `${code}:forced:1`, cardCode: code, lines: [`${code}:B:1`, `${code}:B:3`], timing: "forced", trigger: "activeExplored",
     instructions: [{ verb: "BrandywineNoteExplored" }, ...NEXT_RIVER, { verb: "AdvanceStage", when: { kind: "count", pick: { type: "location", control: "any", from: "victory" }, min: victory } }],
   },
+  // A location explored in the staging area counts too (a Victory River location staged by the immune Girdley Island Shores, or Sandbank with Leave No Trace).
+  {
+    id: `${code}:forced:3`, cardCode: code, lines: [`${code}:B:3`], timing: "forced", trigger: "exploredInStaging",
+    instructions: [{ verb: "AdvanceStage", when: { kind: "count", pick: { type: "location", control: "any", from: "victory" }, min: victory } }],
+  },
   {
     id: `${code}:forced:2`, cardCode: code, lines: [`${code}:B:2`], timing: "forced", trigger: "endOfPhase",
     condition: { kind: "all", conditions: [{ kind: "phase", is: "Quest" }, { kind: "fell", is: "brandywineNoneExplored" }] },
@@ -40,8 +45,16 @@ const stageRecords = (code: string, victory: number): Effect[] => [
   },
 ];
 
-// "Discard cards from the encounter deck until 1 [trait] enemy is discarded ... Add each discarded enemy to the staging area" (310089:A:2, 310093:A:2); the app has at most 2 players, so never 2 enemies.
-const discardUntilToStaging = (trait: string): Instruction[] => [{ verb: "DiscardUntil", type: "enemy", trait }, { verb: "MoveEncounterCard", card: "picked", to: "staging" }];
+// "(2 ... instead if there are 3 or more players in the game)" (310089:A:2, 310093:A:2, 310094:A:1): the second copy of the step.
+const MANY_PLAYERS: Condition = { kind: "less", left: 2, right: { players: true } };
+
+// "Discard cards from the encounter deck until 1 [trait] enemy is discarded ... Add each discarded enemy to the staging area" (310089:A:2, 310093:A:2), twice with 3 or more players.
+const discardUntilToStaging = (trait: string): Instruction[] => [
+  { verb: "DiscardUntil", type: "enemy", trait },
+  { verb: "MoveEncounterCard", card: "picked", to: "staging" },
+  { verb: "DiscardUntil", type: "enemy", trait, when: MANY_PLAYERS },
+  { verb: "MoveEncounterCard", card: "picked", to: "staging", when: MANY_PLAYERS },
+];
 
 const exhaustOr = (id: string, instructions: Extract<Instruction, { verb: "Choose" }>["options"][number]["instructions"], requires?: Condition): Instruction =>
   eachPlayer([{ verb: "Choose", who: "actor", options: [{ id: "exhaust", requires: CAN_PICK_READY, instructions: [{ verb: "Pick", pick: MY_READY }, { verb: "Exhaust", target: PICKED }] }, { id, ...(requires ? { requires } : {}), instructions }] }]);
@@ -51,7 +64,9 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "310085:constant:1", cardCode: RAFT, lines: ["310085:A:1"], timing: "constant", instructions: [{ verb: "BrandywineRaftLimit", traits: ["Item", "Mount"] }, constantFlag("brandywineRaftInPlay", "table")] },
   { id: "310085:forced:1", cardCode: RAFT, lines: ["310085:A:1"], timing: "forced", trigger: "brandywineOverRaft", eventSeat: "you", instructions: discardPicked({ type: "card", control: "you", fell: "brandywineRaftFodder" }) },
   { id: "310085:response:1", cardCode: RAFT, lines: ["310085:A:2"], timing: "response", trigger: "enemyDestroyed", subject: { type: "enemy", control: "any", trait: "Brigand" }, eventSeat: "you", limit: "oncePerRound", condition: { kind: "not", condition: { kind: "fromStaging" } }, instructions: [{ verb: "PlaceResourceTokens", amount: 2, on: "self" }] },
-  { id: "310085:forced:2", cardCode: RAFT, lines: ["310085:A:3"], timing: "forced", trigger: "endOfRound", instructions: [removeTokens(1, "controller"), { verb: "BrandywineRemoveRaftTokens", amount: 1, who: "controller", when: { kind: "fell", is: "brandywineActiveExplored" } }] },
+  // Two records, one of which holds: the note that a location was explored is read as the Forced effect initiates, since it lapses with the round.
+  { id: "310085:forced:2", cardCode: RAFT, lines: ["310085:A:3"], timing: "forced", trigger: "endOfRound", condition: { kind: "fell", is: "brandywineNoneExplored" }, instructions: [removeTokens(1, "controller")] },
+  { id: "310085:forced:3", cardCode: RAFT, lines: ["310085:A:3"], timing: "forced", trigger: "endOfRound", condition: { kind: "fell", is: "brandywineActiveExplored" }, instructions: [removeTokens(2, "controller")] },
 
   // Drogo Baggins. Cancel a River location just revealed; take him back in the refresh phase; 1 damage a round while drowning.
   {
@@ -61,8 +76,11 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   {
     id: "310086:action:1", cardCode: DROGO, lines: ["310086:B:1"], timing: "action", anyPlayer: true,
     condition: { kind: "all", conditions: [{ kind: "phase", is: "Refresh" }, { kind: "faceUp", side: "B" }, CAN_PICK_READY, { kind: "fell", is: "brandywineRaftRoom" }] },
-    instructions: [{ verb: "Pick", pick: MY_READY }, { verb: "Exhaust", target: PICKED }, { verb: "BrandywineFlip", to: "A" }, { verb: "TakeControl", who: "actor" }],
+    instructions: [{ verb: "Pick", pick: MY_READY }, { verb: "Exhaust", target: PICKED }, { verb: "BrandywineFlip", to: "A" }],
   },
+  // Leaving play loses however he leaves it, destroyed while drowning in the staging area too: the flag is read by the engine's own sweep (core/eliminate.ts), and the
+  // generated records, which hear only the announced leaving, are replaced (AUTHORED_REPLACES).
+  { id: "310086:constant:1", cardCode: DROGO, lines: ["310086:A:2", "310086:B:3"], timing: "constant", instructions: [constantFlag("lossOnLeavingPlay")] },
   { id: "310086:forced:1", cardCode: DROGO, lines: ["310086:B:2"], timing: "forced", trigger: "endOfRound", condition: { kind: "faceUp", side: "B" }, instructions: [{ verb: "DamageCard", amount: 1, target: "self" }] },
 
   // Sarn Ford: shadow cards cannot be touched by player cards; a removal of raft tokens is damage on a hero.
@@ -76,20 +94,21 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     id: "310088:response:1", cardCode: "310088", lines: ["310088:A:2"], timing: "response", trigger: "activeExplored", subject: "self",
     instructions: [eachPlayer([{ verb: "Choose", who: "actor", options: [
       { id: "raft", requires: { kind: "canPick", pick: MY_RAFT }, instructions: [{ verb: "Pick", pick: MY_RAFT }, { verb: "PlaceResourceTokens", amount: 2, on: "picked" }] },
-      { id: "ally", requires: { kind: "canPick", pick: ALLY_IN_HAND }, instructions: [{ verb: "PutIntoPlayFromHand", pick: ALLY_IN_HAND }] },
+      { id: "ally", requires: { kind: "fell", is: "brandywineAllyCanEnter" }, instructions: [{ verb: "PutIntoPlayFromHand", pick: ALLY_IN_HAND, required: true }] },
     ] }])],
   },
 
   // The River locations.
   { id: "310089:constant:1", cardCode: "310089", lines: ["310089:A:1"], timing: "constant", condition: ACTIVE, instructions: [{ verb: "ModifyStat", stat: "engagementCost", amount: -50, until: "whileSourceInPlay", holders: { type: "enemy", control: "any", staging: true, trait: "Brigand" } }] },
   { id: "310089:whenRevealed:1", cardCode: "310089", lines: ["310089:A:2"], timing: "whenRevealed", instructions: discardUntilToStaging("Brigand") },
-  { id: "310090:constant:1", cardCode: "310090", lines: ["310090:A:1"], timing: "constant", condition: ACTIVE, instructions: [{ verb: "ModifyStat", stat: "battle", amount: 1, until: "whileSourceInPlay", target: "currentQuest" }] },
+  { id: "310090:constant:1", cardCode: "310090", lines: ["310090:A:1"], timing: "constant", condition: ACTIVE, instructions: [constantFlag("currentQuestBattle", "table")] },
   { id: "310090:whenRevealed:1", cardCode: "310090", lines: ["310090:A:2"], timing: "whenRevealed", instructions: [exhaustOr("threat", [{ verb: "RaiseThreat", amount: 5 }])] },
   { id: "310091:whenRevealed:1", cardCode: "310091", lines: ["310091:A:1"], timing: "whenRevealed", instructions: [{ verb: "DiscardRandomFromHand", who: "eachSeat" }] },
   {
     id: "310091:forced:1", cardCode: "310091", lines: ["310091:A:2"], timing: "forced", trigger: "stagingStepBegins",
     instructions: [{ verb: "Choose", who: "firstPlayer", options: [
-      { id: "threat", instructions: [{ verb: "RaiseStagingThreat", amount: { stat: "threat", of: "self" }, until: "endOfPhase" }] },
+      // In the staging area its Threat is in the total already.
+      { id: "threat", instructions: [{ verb: "RaiseStagingThreat", amount: { stat: "threat", of: "self" }, until: "endOfPhase", when: { kind: "not", condition: IN_STAGING } }] },
       { id: "treachery", instructions: [{ verb: "DiscardUntil", type: "treachery" }, { verb: "ResolveWhenRevealed", when: { kind: "matches", card: "picked", pick: { type: "treachery", control: "any" } } }] },
     ] }],
   },
@@ -100,7 +119,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "310092:whenRevealed:1", cardCode: "310092", lines: ["310092:A:2"], timing: "whenRevealed", instructions: [exhaustOr("damage", [{ verb: "AssignDamage", amount: 3, pick: MY_CHARACTER }])] },
   { id: "310093:constant:1", cardCode: "310093", lines: ["310093:A:1"], timing: "constant", condition: ACTIVE, instructions: [{ verb: "ModifyStat", stat: "cannotTakeDamage", amount: 1, until: "whileSourceInPlay", holders: { type: "enemy", control: "any", staging: true, trait: "Creature" } }] },
   { id: "310093:whenRevealed:1", cardCode: "310093", lines: ["310093:A:2"], timing: "whenRevealed", instructions: discardUntilToStaging("Creature") },
-  { id: "310094:whenRevealed:1", cardCode: "310094", lines: ["310094:A:1"], timing: "whenRevealed", instructions: [{ verb: "RevealEncounter" }] },
+  { id: "310094:whenRevealed:1", cardCode: "310094", lines: ["310094:A:1"], timing: "whenRevealed", instructions: [{ verb: "RevealEncounter" }, { verb: "RevealEncounter", when: MANY_PLAYERS }] },
   {
     id: "310094:forced:1", cardCode: "310094", lines: ["310094:A:2"], timing: "forced", trigger: "committed", subject: { type: "character", control: "any" },
     instructions: [{ verb: "Choose", who: "actor", options: [
@@ -108,7 +127,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
       { id: "willpower", instructions: [{ verb: "ModifyStat", stat: "willpower", amount: -1, until: "endOfPhase", target: "subject" }] },
     ] }],
   },
-  { id: "310095:constant:1", cardCode: "310095", lines: ["310095:A:1"], timing: "constant", condition: ACTIVE, instructions: [{ verb: "ModifyStat", stat: "siege", amount: 1, until: "whileSourceInPlay", target: "currentQuest" }] },
+  { id: "310095:constant:1", cardCode: "310095", lines: ["310095:A:1"], timing: "constant", condition: ACTIVE, instructions: [constantFlag("brandywineCurrentQuestSiege", "table")] },
   {
     id: "310095:whenRevealed:1", cardCode: "310095", lines: ["310095:A:2"], timing: "whenRevealed",
     instructions: [eachPlayer([{ verb: "Pick", pick: { type: "card", control: "you", fell: "brandywineAllyItemMount" } }, { verb: "Discard", target: PICKED }])],
@@ -120,7 +139,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "310097:constant:1", cardCode: "310097", lines: ["310097:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "needsAttackers", amount: 3, until: "whileSourceInPlay", target: "self" }] },
   {
     id: "310097:shadow:1", cardCode: "310097", lines: ["310097:A:2"], timing: "shadow",
-    instructions: [{ verb: "Pick", pick: { type: "enemy", control: "any", attacking: true } }, { verb: "Delay", until: "endOfPhase", subject: "picked", instructions: [{ verb: "BrandywineRemoveRaftTokens", amount: 1, when: { kind: "matches", card: "picked", inPlay: true } }] }],
+    instructions: [{ verb: "Pick", pick: { type: "enemy", control: "any", staging: true, attackingEnemy: true } }, { verb: "Delay", until: "endOfPhase", subject: "picked", instructions: [{ verb: "BrandywineRemoveRaftTokens", amount: 1, when: { kind: "matches", card: "picked", inPlay: true } }] }],
   },
   { id: "310098:constant:1", cardCode: "310098", lines: ["310098:A:1"], timing: "constant", instructions: [constantFlag("brandywineExcessToRaft")] },
   { id: "310098:shadow:1", cardCode: "310098", lines: ["310098:A:2"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "brandywineExcessToRaft", amount: 1, until: "endOfAttack", target: "attacker" }] },
@@ -144,10 +163,10 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "310102:constant:2", cardCode: "310102", lines: ["310102:A:2"], timing: "constant", instructions: [constantFlag("brandywineDamageToRaft")] },
 
   // The locations of the encounter deck and the treacheries.
-  { id: "310103:constant:1", cardCode: "310103", lines: ["310103:A:1"], timing: "constant", instructions: [{ verb: "Restrict", what: "travel", location: "310103" }] },
+  { id: "310103:constant:1", cardCode: "310103", lines: ["310103:A:1"], timing: "constant", instructions: [{ verb: "Restrict", what: "travel", location: "310103" }, constantFlag("brandywineNeverActive")] },
   { id: "310103:constant:2", cardCode: "310103", lines: ["310103:A:1"], timing: "constant", condition: IN_STAGING, instructions: [constantFlag("brandywineProgressFirst")] },
   {
-    id: "310103:action:1", cardCode: "310103", lines: ["310103:A:2"], timing: "action", anyPlayer: true, condition: { kind: "all", conditions: [{ kind: "phase", is: "Quest" }, CAN_PICK_READY] },
+    id: "310103:action:1", cardCode: "310103", lines: ["310103:A:2"], timing: "action", anyPlayer: true, condition: { kind: "all", conditions: [{ kind: "phase", is: "Quest" }, CAN_PICK_READY, { kind: "flag", stat: "brandywineNoLocationProgress", holder: "table", is: false }] },
     instructions: [{ verb: "Pick", pick: MY_READY }, { verb: "Exhaust", target: PICKED }, { verb: "PlaceProgressOn", target: "self", amount: { stat: "attack", of: "picked" } }],
   },
   {
@@ -157,7 +176,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
       { id: "progress", instructions: [{ verb: "ModifyStat", stat: "brandywineNoLocationProgress", amount: 1, until: "endOfRound", target: "table" }] },
     ] }],
   },
-  { id: "310104:shadow:1", cardCode: "310104", lines: ["310104:A:2"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "brandywineDamageCostsRaft", amount: 1, until: "endOfRound", target: "attacker" }] },
+  { id: "310104:shadow:1", cardCode: "310104", lines: ["310104:A:2"], timing: "shadow", instructions: [{ verb: "BrandywineChargeRaft" }] },
   {
     id: "310105:whenRevealed:1", cardCode: "310105", lines: ["310105:A:1"], timing: "whenRevealed",
     instructions: [{ verb: "RaiseStagingThreat", amount: 3, until: "endOfPhase" }, { verb: "BrandywineRiverSink" }, ...NEXT_RIVER],
@@ -207,4 +226,4 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "310110:constant:3", cardCode: "310110", lines: ["310110:B:3"], timing: "constant", condition: { kind: "count", pick: { type: "enemy", control: "any", staging: true }, max: 0 }, instructions: [{ verb: "WinGame" }] },
 ];
 
-export const AUTHORED_REPLACES: readonly string[] = [];
+export const AUTHORED_REPLACES: readonly string[] = ["310086:triggered:1", "310086:triggered:2"];

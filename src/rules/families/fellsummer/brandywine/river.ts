@@ -25,12 +25,12 @@ export function riverSink(state: ScenarioState): ScenarioState {
   return id && !flagged(state, id, "immuneToCardEffects") ? intoRiver(state, id) : state;
 }
 
-/** BrandywineFlip: the source turns to side B and goes to the staging area with no controller, or back to side A (the TakeControl after it gives him a player). */
+/** BrandywineFlip: the source turns to side B and goes to the staging area with no controller, or back to side A under the acting player, ready or exhausted as it was (rr.ownership-and-control). */
 export function flip(state: ScenarioState, to: "A" | "B", focus: Focus): ScenarioState {
   const id = focus.sourceId;
   const card = id ? state.cards[id] : undefined;
   if (!id || !card || !inPlay(card.zone)) return state;
-  if (to === "A") return updateCard(state, id, { code: fallenBase(card.code), face: "A" });
+  if (to === "A") return updateCard(moveCard(state, id, { zone: "play", seat: focus.seat }), id, { code: fallenBase(card.code), face: "A" });
   return updateCard(moveCard(state, id, { zone: "staging" }), id, { code: sideBCode(card.code), face: "B", controller: null });
 }
 
