@@ -2,26 +2,26 @@
 
 ## Readings
 
-Card text is `data/printed/fell-summer.json`. Sources: E https://alongextendedparty.com/alep-errata-faq/ ; F https://alongextendedparty.com/semi-official-errata-faq-1-10/ ; P https://alongextendedparty.com/2025/01/15/strange-news-in-bree/ ; C https://public-api.wordpress.com/rest/v1.1/sites/alongextendedparty.com/comments/ ; H https://hallofbeorn.com/LotR/Scenarios/Strange-News-in-Bree . "None of E F P C H" means none of the five settles the point.
+Card text is `data/printed/fell-summer.json`. Sources: E https://alongextendedparty.com/alep-errata-faq/ ; F https://alongextendedparty.com/semi-official-errata-faq-1-10/ ; P https://alongextendedparty.com/2025/01/15/strange-news-in-bree/ ; C https://public-api.wordpress.com/rest/v1.1/sites/alongextendedparty.com/comments/ ; H https://hallofbeorn.com/LotR/Scenarios/Strange-News-in-Bree . E, F, P, C and H were read for every point below.
 
 ### Control the Town and Bree Crowd
 
-- 308023:A:2 flips as soon as the count is 0, also inside another effect: at stage 3A the removal flips the Town before Tribute to Gaur is added. The rest of a removal is lost. Waiting would leave Bree in control with the Town locked, and stage 3 would be won at once. Recommended (rr.forced, 308036:A:1, 308036:B:3; none of E F P C H).
+- 308023:A:2 flips as soon as the count is 0, also inside another effect: at stage 3A the removal flips the Town before Tribute to Gaur is added. The rest of a removal is lost. Waiting would leave Bree in control with the Town locked, and stage 3 would be won at once. (recommended, rr.forced, 308036:A:1, 308036:B:3; agent recommendation: no source settles it).
 - 308023:A:1: the cap of 10 is the Bree side only; progress over it is lost (span-settled, rr.cannot). Setup places 6 once; a later flip to this side places 6, to the Wolf-cult side 4.
 - 308023:B:1 has no quest points: it can be the current quest and is never defeated (span-settled).
-- 308023:B:2 costs each player 1 threat once for each removal that asks for more progress than the quest holds, player cards included (span-settled, literal). An effect that moves progress off it is a removal (recommended).
-- 308023:B:3 is optional. It is not offered while the Town cannot be flipped: progress stays and accumulates (recommended, rr.cannot; none of E F P C H).
-- 308022:B:2: Bree Crowd follows `docs/brief.md`, Considered to be engaged.
-- 308022:A:1, 308019:A:1: with "-" defense or hit points, Bree Crowd and Orc-eyes never take damage (recommended, rr.hit-points; none of E F P C H).
+- 308023:B:2 costs each player 1 threat once for each removal that asks for more progress than the quest holds, player cards included (span-settled, literal). An effect that moves progress off it is a removal (recommended; agent recommendation: no source settles it).
+- 308023:B:3 is optional. It is not offered while the Town cannot be flipped: progress stays and accumulates (recommended, rr.cannot; agent recommendation: no source settles it).
+- 308022:B:2: Bree Crowd follows the rule of `docs/brief.md` (Considered to be engaged).
+- 308022:A:1, 308019:A:1: with "-" defense or hit points, Bree Crowd and Orc-eyes never take damage (recommended, rr.hit-points; agent recommendation: no source settles it).
 
 ### Scheme quests and allies
 
 - 308012:A:1: one printed ally for each player; the first player picks among a tie; a cost of X or none counts 0 (span-settled, rr.first-player, rr.the-letter-x). The ally leaves the quest and engages its controller for real (alep.turncoat-characters).
 - 308012:A:3: Web of Lies goes to the victory display and counts as a defeated Scheme; turned allies stay turned.
-- 308013:A:1: the player who played the card chooses, after the play: raise threat by 1, or spend 1 more resource that could pay the card, offered only when a hero has it (recommended; none of E F P C H).
-- 308014:A:2: the ally's controller chooses each time; an ally with 0 willpower may take the -1 (recommended).
-- 308017:A:1: the cards under the quest are faceup, and X reads their printed cost (recommended, rr.the-letter-x; H checked).
-- 308019:A:2: combat damage of Orc-eyes on a printed ally that would destroy it turns it instead, objective-allies too; damage from a shadow effect destroys as usual (recommended for the second part; none of E F P C H).
+- 308013:A:1: the player who played the card chooses, after the play: raise threat by 1, or spend 1 more resource that could pay the card, offered only when a hero has it (recommended; agent recommendation: no source settles it).
+- 308014:A:2: the ally's controller chooses each time; an ally with 0 willpower may take the -1 (recommended; agent recommendation: no source settles it).
+- 308017:A:1: the cards under the quest are faceup, and X reads their printed cost (recommended, rr.the-letter-x; agent recommendation: no source settles it).
+- 308019:A:2: combat damage of Orc-eyes on a printed ally that would destroy it turns it instead, objective-allies too; damage from a shadow effect destroys as usual (recommended for the second part; agent recommendation: no source settles it).
 
 ### Wolfsbane Jack
 
@@ -30,11 +30,11 @@ Card text is `data/printed/fell-summer.json`. Sources: E https://alongextendedpa
 
 ### Other cards
 
-- 308021:A:2: each player takes a Wolf-cult enemy of a different title from the others (recommended; none of E F P C H).
-- 308026:A:3, 308029:A:3, 308033:A:1: an "either" option that can be done in full is taken over one that cannot (researched, FAQ 1.44, F). The Town removal of 308029:A:3 needs 2 progress.
+- 308021:A:2: each player takes a Wolf-cult enemy of a different title from the others (recommended; agent recommendation: no source settles it).
+- 308026:A:3, 308029:A:3, 308033:A:1: an "either" option that can be done in full is taken over one that cannot (researched, FAQ 1.44, https://alongextendedparty.com/semi-official-errata-faq-1-10/). The Town removal of 308029:A:3 needs 2 progress.
 - 308029:A:2: travel needs one side quest with at least 2 progress (span-settled, rr.travel).
 - 308027:A:2: every player pays 1, or nobody travels.
 - 308032:A:1: each player triggers the Last Gasp of each engaged Wolf-cult enemy, in the order they choose; a triggered effect that changes nothing still counts, so no surge.
-- 308032:A:2: +3 Attack in all with the Wolf-cult in control, not +4 (recommended).
+- 308032:A:2: +3 Attack in all with the Wolf-cult in control, not +4 (recommended; agent recommendation: no source settles it).
 - 308035:A:1: each player chooses their own option.
-- 308036:B:2: a turned non-unique ally is an enemy and counts; when the encounter deck runs out, shuffle the discard pile back and go on (researched, F).
+- 308036:B:2: a turned non-unique ally is an enemy and counts; when the encounter deck runs out, shuffle the discard pile back and go on (researched, https://alongextendedparty.com/semi-official-errata-faq-1-10/).
