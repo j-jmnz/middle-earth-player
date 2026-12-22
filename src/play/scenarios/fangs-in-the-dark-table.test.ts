@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { tableFromLayout } from "../../../test/harness/layout.ts";
 import { screens } from "../../../test/scenarios/fangs-in-the-dark/screens.ts";
 import { offTurnPlanning } from "../phases/planning-turn.ts";
+import { guideLine } from "../phases/reference.ts";
 import { headerOf } from "../choice/table-choice.ts";
 import { engagedWords, option } from "../choice/sheet-parts.ts";
 import { chooseEnemyNote } from "../choice/sheet-notes.ts";
@@ -85,6 +86,7 @@ describe("the Bree-landers' seat on the table", () => {
     const asked = { ...at(state, 0), mode: "planning" as const, window: { kind: "pass" } as never, planningSeat: state.ally! };
     const off = offTurnPlanning(asked, words);
     expect(off?.title).toBe("Actions in the Bree-landers' planning turn");
+    expect(guideLine({ ...at(state, state.ally!), window: { kind: "pass" } as never, planningSeat: state.ally! }, false)).toBeNull();
   });
 
   it("309052:A:3 and 309059:A:2 the dials say what loses the game", () => {
