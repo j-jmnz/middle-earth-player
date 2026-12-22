@@ -9,7 +9,7 @@ import { WORDS as oldforest } from "../fell-summer/oldforest.ts";
 import { WORDS as pies } from "../fell-summer/pies.ts";
 import { WORDS as shared } from "../fell-summer/shared.ts";
 import { WORDS as sundown } from "../fell-summer/sundown.ts";
-import type { ChooseInstruction, FellPlayerWords } from "../fell-summer/types.ts";
+import type { ChooseInstruction, FellPick, FellPlayerWords } from "../fell-summer/types.ts";
 
 const PARTS: readonly FellPlayerWords[] = [shared, pies, sundown, oldforest, bree, fangs, brandywine];
 
@@ -53,6 +53,6 @@ export function fellSummerVerbWords(instruction: Instruction): string | null {
 }
 
 /** The sentence over a Pick of a Fell Summer card, or null. */
-export function fellSummerPickWords(pick: Instruction, next: Instruction | undefined): { verb: string; prompt: string } | null {
-  return PARTS.reduce<{ verb: string; prompt: string } | null>((said, part) => said ?? part.pick?.(pick, next) ?? null, null);
+export function fellSummerPickWords(pick: Instruction, next: Instruction | undefined): FellPick | null {
+  return PARTS.reduce<FellPick | null>((said, part) => said ?? part.pick?.(pick, next) ?? null, null);
 }

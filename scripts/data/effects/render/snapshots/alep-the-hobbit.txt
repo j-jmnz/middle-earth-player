@@ -899,19 +899,19 @@ Scenario piles that place cards with no record (quest: 503001 An Unexpected Part
 503058:A:4 (front): Action: Ready Men of the Lake. (Limit 1 Per Player times per round.)
   503058:action:1: Action (limit once per round)
     only if the number of player (any player controls) is at least 1 and at most 1
-    who acts: any player may trigger it; the acting player is the one who does
+    who acts: while a player controls it, only that player may trigger it, as for any ally; while no player does, any player may; the acting player is the one who does
     - ready this card
   503058:action:2: Action (limit twice per round)
     only if the number of player (any player controls) is at least 2 and at most 2
-    who acts: any player may trigger it; the acting player is the one who does
+    who acts: while a player controls it, only that player may trigger it, as for any ally; while no player does, any player may; the acting player is the one who does
     - ready this card
   503058:action:3: Action (limit thricePerRound)
     only if the number of player (any player controls) is at least 3 and at most 3
-    who acts: any player may trigger it; the acting player is the one who does
+    who acts: while a player controls it, only that player may trigger it, as for any ally; while no player does, any player may; the acting player is the one who does
     - ready this card
   503058:action:4: Action (limit four times per round (any player's use counts))
     only if the number of player (any player controls) is at least 4 and at most 4
-    who acts: any player may trigger it; the acting player is the one who does
+    who acts: while a player controls it, only that player may trigger it, as for any ally; while no player does, any player may; the acting player is the one who does
     - ready this card
 
 ## 503059 Elves of Mirkwood

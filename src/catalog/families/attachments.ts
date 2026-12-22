@@ -91,6 +91,8 @@ const FLAGS = [
   // On a location: progress from questing successfully may be placed on it after the active location and before the current
   // quest (Explorer's Almanac). The players answer once each quest phase (QuestProgressFirst).
   "takesProgressFirst",
+  // While held in the staging area, progress headed for an active location goes on this location first (08052:A:3); with no active location it bars nothing.
+  "progressBeforeActive",
   // Held by the table until the end of the phase: the players' answer (1: yes, 0: no) for takesProgressFirst.
   "progressFirst",
   // On a card that does not ready (`doesNotReady`): the resources its pool may pay to ready it in the refresh phase after all ("does not

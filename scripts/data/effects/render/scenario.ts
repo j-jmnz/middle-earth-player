@@ -9,7 +9,7 @@ import type { Card } from "../../../../src/catalog/card-facts.ts";
 import { EFFECTS } from "../../../../src/effects/index.ts";
 import type { Log } from "../../../log.ts";
 import { loadCards } from "../../load-cards.ts";
-import { questDeckCodes } from "../../../../src/catalog/scenario-data.ts";
+import { questDeckCodes, type Placement } from "../../../../src/catalog/scenario-data.ts";
 import { dealtCodes, loadCampaigns, loadAnyScenario, loadLedgeredScenarios, nightmareCodes } from "../../load-scenarios.ts";
 import { ROOT } from "../../paths.ts";
 import { keyOf, lineId, loadLedger } from "../../printed/ledger.ts";
@@ -78,10 +78,20 @@ function finalStageCodes(): ReadonlySet<string> {
 
 // `piles`: where the scenario deals each code, so a card the piles place says so.
 // `nightmare`: the scenario's Nightmare deck cards, printed after the others under their own heading.
-export function renderCodes(env: RenderEnv, codes: readonly string[], piles: ReadonlyMap<string, string> = new Map(), nightmare: readonly string[] = [], checks = false, perPlayer: ReadonlyMap<string, number> = new Map()): Rendered {
+// The copies a staging pile places, when that is not one: two numbers where the Setup counts the players ("2 instead if there are 3 or more"). A searched card is left out: it stays in the encounter deck until the Setup finds it.
+export function stagingCopies(cards: readonly Placement[]): Map<string, string> {
+  const words = (n: number): string => `${n} cop${n === 1 ? "y" : "ies"}`;
+  return new Map(cards.flatMap((card): [string, string][] => {
+    if (card.pile !== "staging" || card.searched || card.perPlayer != null) return [];
+    if (card.byPlayers) return [[card.code, `${words(card.byPlayers.few)}, ${card.byPlayers.many} with ${card.byPlayers.from} or more players`]];
+    return card.normal > 1 ? [[card.code, words(card.normal)]] : [];
+  }));
+}
+
+export function renderCodes(env: RenderEnv, codes: readonly string[], piles: ReadonlyMap<string, string> = new Map(), nightmare: readonly string[] = [], checks = false, perPlayer: ReadonlyMap<string, number> = new Map(), copies: ReadonlyMap<string, string> = new Map()): Rendered {
   const sections: string[] = [];
   // The cards the scenario's piles place with no record (the staging and quest piles), so a Setup line that says "Add X to the staging area" is seen to be done by the piles.
-  const placed = [...piles].filter(([, pile]) => pile !== "encounter").map(([code, pile]) => `${pile}: ${code} ${env.byCode.get(code)?.name ?? ""}${perPlayer.has(code) ? ` (${perPlayer.get(code)} per player)` : ""}`);
+  const placed = [...piles].filter(([, pile]) => pile !== "encounter").map(([code, pile]) => `${pile}: ${code} ${env.byCode.get(code)?.name ?? ""}${perPlayer.has(code) ? ` (${perPlayer.get(code)} per player)` : copies.has(code) ? ` (${copies.get(code)})` : ""}`);
   if (placed.length > 0) sections.push(`Scenario piles that place cards with no record (${placed.join("; ")})`);
   const total = { template: 0, json: 0 };
   const heading = nightmare.length > 0 ? codes.length : -1;
@@ -90,7 +100,7 @@ export function renderCodes(env: RenderEnv, codes: readonly string[], piles: Rea
     const card = env.byCode.get(code);
     if (!card) continue;
     const rawLines = (["A", "B"] as const).flatMap((side) => (env.ledger.byKey.get(keyOf(code, side))?.lines ?? []).map((line, at) => ({ lineId: lineId(code, side, at + 1), line })));
-    const rendered = renderCard(card, segmentsOf(card, env.ledger), EFFECTS, env.inertIds, { nameOf: (named: string) => env.byCode.get(named)?.name, ...(rawLines.length > 0 ? { rawLines } : {}), ...(piles.has(code) ? { pile: piles.get(code) } : {}), ...(perPlayer.has(code) ? { perPlayer: perPlayer.get(code) } : {}), ...(finalStageCodes().has(code) ? { finalStage: true } : {}), ...(checks ? { checks: true } : {}) });
+    const rendered = renderCard(card, segmentsOf(card, env.ledger), EFFECTS, env.inertIds, { nameOf: (named: string) => env.byCode.get(named)?.name, ...(rawLines.length > 0 ? { rawLines } : {}), ...(piles.has(code) ? { pile: piles.get(code) } : {}), ...(perPlayer.has(code) ? { perPlayer: perPlayer.get(code) } : {}), ...(copies.has(code) ? { copies: copies.get(code) } : {}), ...(finalStageCodes().has(code) ? { finalStage: true } : {}), ...(checks ? { checks: true } : {}) });
     total.template += rendered.tally.template;
     total.json += rendered.tally.json;
     const rulings = rulingLines(env.rulings?.get(code) ?? []);
@@ -111,5 +121,5 @@ export async function renderScenario(env: RenderEnv, scenarioId: string, allDeal
   const setup = ownedDeck !== null && ownedDeck.size > 0 ? scenario.nightmare?.setupCard : undefined;
   const deckCodes = [...deck].filter((code) => (ownedDeck === null || ownedDeck.has(code) || code === setup) && dealt.includes(code)).sort();
   log.info(`scenario ${scenario.id}: ${codes.length + deckCodes.length} cards`);
-  return renderCodes(env, codes, new Map(scenario.cards.map((card) => [card.code, card.pile])), deckCodes, checks, new Map(scenario.cards.flatMap((card) => (card.perPlayer != null ? [[card.code, card.perPlayer] as const] : []))));
+  return renderCodes(env, codes, new Map(scenario.cards.map((card) => [card.code, card.pile])), deckCodes, checks, new Map(scenario.cards.flatMap((card) => (card.perPlayer != null ? [[card.code, card.perPlayer] as const] : []))), stagingCopies(scenario.cards));
 }

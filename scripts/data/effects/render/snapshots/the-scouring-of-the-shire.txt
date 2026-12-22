@@ -42,11 +42,11 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
   500002:constant:3: Constant
     - the table: stat noteQuestingProgress (the table notes the progress placed on the main quest stage by questing successfully, to the end of the round: the condition questProgressNoted reads it) 1, while this card is in play
   500002:forced:1: Forced at the end of the phase
-    only if all of: (it is the Quest phase) and (no progress was placed on the current quest card this quest phase (the quest card itself; progress an active location took does not count))
+    only if all of: (it is the Quest phase) and (no progress was placed on this stage this quest phase (only what the stage card takes is noted: not progress an active location or a side quest took))
     who acts: the acting player is the first player (a phase has no player of its own)
     - raise threat by 3 (the first player)
   500002:forced:2: Forced at the end of the phase
-    only if all of: (it is the Quest phase) and (4 or more progress was placed on the current quest card this quest phase in all (the quest card itself; progress an active location took does not count))
+    only if all of: (it is the Quest phase) and (4 or more progress was placed on this stage this quest phase in all (only what the stage card takes is noted: not progress an active location or a side quest took; the overflow of an explored active location counts))
     who acts: the acting player is the first player (a phase has no player of its own)
     - for each player, first player first:
       - the acting player chooses one of:
