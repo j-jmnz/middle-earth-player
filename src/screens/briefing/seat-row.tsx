@@ -15,14 +15,14 @@ import { usePalette } from "../kit/palette-hook";
 import { HeroPainting } from "./card-thumb";
 import type { SeatState } from "./seat-state";
 
-export function SeatRow({ index, title, deck, face, state, open, onOpen }: { index: number; title: string; deck: string | null; face: HeroFace | null; state: SeatState; open: boolean; onOpen: ((open: boolean) => void) | null }) {
+export function SeatRow({ index, title, deck, spoken, face, state, open, onOpen }: { index: number; title: string; deck: string | null; spoken: string | null; face: HeroFace | null; state: SeatState; open: boolean; onOpen: ((open: boolean) => void) | null }) {
   const palette = usePalette();
   const t = useTableTokens();
   const s = useUiScale();
   const w = useWords();
   const name = deck ?? w.onNoDeckRule;
-  // "Choose a deck" says what is missing already; a picked deck that needs the player says why.
-  const wants = deck != null && state.attention;
+  // "Choose a deck" says what is missing already; a picked deck says why it needs the player, or how short it is.
+  const line = deck != null && state.text !== w.seatReady ? state.text : null;
   return (
     // The heading is the row, so screen-reader heading navigation lands on it and the button stays inside (FoldHeader).
     <View accessibilityRole="header">
@@ -32,7 +32,7 @@ export function SeatRow({ index, title, deck, face, state, open, onOpen }: { ind
         accessibilityRole="button"
         disabled={!onOpen}
         accessibilityState={onOpen ? { expanded: open } : { disabled: true }}
-        accessibilityLabel={[title, name, deck != null ? state.text : null].filter((part) => part != null).join(", ")}
+        accessibilityLabel={[title, name, spoken, deck != null && state.text !== spoken ? state.text : null].filter((part) => part != null).join(", ")}
         onPress={() => {
           playSound(open ? "ui.fold" : "ui.unfold");
           onOpen?.(!open);
@@ -54,7 +54,7 @@ export function SeatRow({ index, title, deck, face, state, open, onOpen }: { ind
               <Text className="font-display text-heading text-bone" numberOfLines={open ? undefined : 1}>
                 {name}
               </Text>
-              {wants ? <Label tone="danger">{state.text}</Label> : null}
+              {line ? <Label tone={state.attention ? "danger" : "muted"}>{line}</Label> : null}
             </View>
             {onOpen ? <Chevron direction={open ? "down" : "right"} color={palette.faint} size={8} /> : null}
           </View>

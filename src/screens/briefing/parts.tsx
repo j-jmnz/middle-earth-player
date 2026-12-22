@@ -66,8 +66,7 @@ type ScrollHandle = InstanceOf<ComponentProps<typeof ScrollView>["ref"]>;
 /** What a ref to a `View` holds. */
 export type ViewHandle = InstanceOf<ComponentProps<typeof View>["ref"]>;
 
-/** Scrolls the briefing's content so that a view of it shows whole at its foot (a panel that opens under a button): a screen's section asks, the frame holds the scroll. Nothing happens for a view that already shows. */
-// With "top" the view goes to the top of the page, under Back, for a long one that opens (a small phone's list of decks).
+/** Scrolls the briefing's content so that a view of it shows whole at its foot (a panel that opens under a button): a screen's section asks, the frame holds the scroll. Nothing happens for a view that already shows. With "top" the view goes to the top of the page, under Back (a small phone's seat, as it opens). */
 export const RevealContext = createContext<(node: ViewHandle | null, to?: "top") => void>(() => {});
 
 /**
@@ -256,6 +255,7 @@ export function BriefingScreen({
       >
         {scene}
         <View style={side}>
+          {small && banner && scenarioId && fanMadeShown() ? <FanMadeNote scenarioId={scenarioId} /> : null}
           {column ? (
             <View style={column}>
               {children}
@@ -303,25 +303,32 @@ function BannerWords({ eyebrow, name, titleTestID }: { eyebrow: string; name: st
   );
 }
 
-/** Over the scene: an overline with the scenario's number and its campaign, its name large, and its stages in order as chips. */
-export function ScenarioBanner({ facts, eyebrow, scenarioId }: { facts: ScenarioFacts; eyebrow: string; scenarioId?: string }) {
+function StageChips({ stages }: { stages: readonly string[] }) {
   const palette = usePalette();
   const w = useWords();
+  return (
+    <View testID="briefing-stages" accessible accessibilityLabel={w.briefingStages({ stages: stages.join(", ") })} className="mt-3 flex-row flex-wrap items-center gap-x-1.5 gap-y-1.5">
+      {stages.map((stage, index) => (
+        <View key={`${stage}:${index}`} className="flex-row items-center gap-1.5">
+          {/* The chevron trails its chip, so a wrapped line never opens on one. */}
+          <Chip label={`${index + 1} ${stage}`} onArt />
+          {index < stages.length - 1 ? <Chevron direction="right" color={palette.faint} size={6} /> : null}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Over the scene: an overline with the scenario's number and its campaign, its name large, and its stages in order as chips. */
+export function ScenarioBanner({ facts, eyebrow, scenarioId }: { facts: ScenarioFacts; eyebrow: string; scenarioId?: string }) {
   const { small } = useSizeClass();
   return (
     <>
       <BannerWords eyebrow={eyebrow} name={facts.name} titleTestID="briefing-title" />
-      {/* A small phone's scene has no room for them: the Quest cards rows under the seats open each stage. */}
-      {small ? null : <View testID="briefing-stages" accessible accessibilityLabel={w.briefingStages({ stages: facts.stages.join(", ") })} className="mt-3 flex-row flex-wrap items-center gap-x-1.5 gap-y-1.5">
-        {facts.stages.map((stage, index) => (
-          <View key={`${stage}:${index}`} className="flex-row items-center gap-1.5">
-            {/* The chevron trails its chip, so a wrapped line never opens on one. */}
-            <Chip label={`${index + 1} ${stage}`} onArt />
-            {index < facts.stages.length - 1 ? <Chevron direction="right" color={palette.faint} size={6} /> : null}
-          </View>
-        ))}
-      </View>}
-      {scenarioId && fanMadeShown() ? <FanMadeNote scenarioId={scenarioId} /> : null}
+      {/* A small phone's scene has no room for them; a briefing's Quest cards rows open each stage. */}
+      {small ? null : <StageChips stages={facts.stages} />}
+      {/* The frame puts it under a small phone's scene, which is too low for it. */}
+      {scenarioId && fanMadeShown() && !small ? <FanMadeNote scenarioId={scenarioId} /> : null}
     </>
   );
 }
@@ -463,7 +470,6 @@ export function DealBar({
   const { size, small } = useSizeClass();
   // A small phone's bar gives one reason at a time, the first to put right, so the choices keep the window.
   const said = small ? problems.slice(0, 1) : problems;
-  const settled = problems.length === 0 && !dealError;
   // Stacked over a phone's full-width button the lines are centred; elsewhere they start where the button does.
   const noteClass = size === "compact" ? "text-center" : "";
   const notes = (
@@ -473,13 +479,13 @@ export function DealBar({
           {problemWords(problem, w)}
         </Label>
       ))}
-      {dealError ? (
-        <Label tone="danger" testID="briefing-deal-error">
+      {dealError && (problems.length === 0 || !small) ? (
+        <Label tone="danger" testID="briefing-deal-error" className={small ? "text-center" : ""}>
           {dealError}
         </Label>
       ) : null}
       {children}
-      {note && (settled || !small) ? (
+      {note && (problems.length === 0 || !small) ? (
         <Label tone="muted" testID="briefing-deal-note" className={noteClass}>
           {note}
         </Label>

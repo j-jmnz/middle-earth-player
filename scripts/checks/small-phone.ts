@@ -59,6 +59,7 @@ const ALL: readonly Screen[] = [
   // Two seats, each a row, both over the bar.
   { name: "Briefing", route: "/briefing/save-e2e-duo/a-shadow-of-the-past", ready: "deal", primary: "seat-fold-1", seed: "duo" },
   { name: "Standalone briefing", route: "/standalone/briefing/passage-through-mirkwood", ready: "deal", primary: "seat-fold-0" },
+  { name: "Briefing, a long name", route: "/standalone/briefing/mustering-of-the-rohirrim", ready: "deal", primary: "seat-fold-0" },
   { name: "Briefing, the decks open", route: "/standalone/briefing/passage-through-mirkwood", ready: "deal", tap: ['[data-testid="seat-fold-0"]:visible'], primary: "deal" },
   { name: "Table", route: "/table/save-e2e-duo", ready: "table", landscape: true },
 ];

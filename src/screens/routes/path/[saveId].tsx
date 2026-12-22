@@ -129,8 +129,8 @@ export default function CampaignPath() {
   const current = currentIndex >= 0 ? nodes[currentIndex] : null;
   // The path stops at a scenario the app cannot deal yet: "Coming soon", no Begin, no briefing.
   const soon = soonNode(nodes);
-  // The stop a tap begins or resumes the game from: the open scenario, else the current one. The path has no Begin or Resume button
-  // (user request, 2026-10-29): a tap on that stop on the road does it.
+  // The stop a tap begins or resumes the game from: the open scenario, else the current one. Only a small phone has a button
+  // for it too (user request, 2026-10-29; user decision, 2026-12-22): a tap on that stop on the road does it.
   const goNode = open ?? current;
   const go = goNode ? { id: goNode.id, action: open ? w.pathResumes : w.pathOpensBriefing } : null;
 
@@ -338,7 +338,7 @@ export default function CampaignPath() {
             <TextButton label={w.hubCampaignLog} testID="log-open" tone="accent" onPress={openLog} />
             <TextButton label={w.pathCards} testID="path-cards-open" tone="accent" onPress={openCards} />
           </View>
-          {goNode && !complete ? (
+          {goNode && (open || !complete) ? (
             <PrimaryButton testID="path-play" label={open ? w.actionResume : w.progPlay({ quest: goNode.name })} accessibilityLabel={open ? w.scnResumeLabel({ spoken: goNode.name }) : w.progPlay({ quest: goNode.name })} onPress={() => onStop(goNode)?.()} />
           ) : null}
         </ActionBar>

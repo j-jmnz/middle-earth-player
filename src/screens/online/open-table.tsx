@@ -135,13 +135,13 @@ export function OnlineBar({ scenarioId, world, difficulty, startingResources, se
       {(small ? problems.slice(0, 1) : problems).map((problem, index) => {
         const hint = problem.rule === w.onNoDeckRule && !tried;
         return (
-          <Label key={`${index}-${problem.message}`} tone={hint ? "muted" : "danger"} testID={`briefing-error-${index}`}>
+          <Label key={`${index}-${problem.message}`} tone={hint ? "muted" : "danger"} className={small ? "text-center" : ""} testID={`briefing-error-${index}`}>
             {problem.rule === w.onNoDeckRule ? w.onChooseDeck : problemWords(problem)}
           </Label>
         );
       })}
       {said ? (
-        <Label tone="danger" testID="online-open-said">
+        <Label tone="danger" testID="online-open-said" className={small ? "text-center" : ""}>
           {said}
         </Label>
       ) : null}
