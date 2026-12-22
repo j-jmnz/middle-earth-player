@@ -13,7 +13,7 @@ export const FOOT_ROW = 4;
 export const STRIP = 15;
 
 /** What the pill's place depends on besides the card: see `underMarkBox`. */
-export type UnderOptions = { counted?: boolean; atEnd?: boolean; strip?: boolean; belowName?: boolean; nameRows?: number; stripRow?: boolean; stripRight?: number | null; startAt?: boolean };
+export type UnderOptions = { counted?: boolean; atEnd?: boolean; strip?: boolean; belowName?: boolean; nameRows?: number; stripRow?: boolean; stripRight?: number | null; stripBare?: boolean; startAt?: boolean };
 
 /**
  * `wordWidth` and `countWidth` are the text's width in the badge font ("3 captured" and "3"), `s` the UI scale. A pill that counts captured cards (`counted`) stands one row above the foot row, as the open pick's number does, clear of the engagement cost, the combat number and the
@@ -25,8 +25,8 @@ export type UnderOptions = { counted?: boolean; atEnd?: boolean; strip?: boolean
  * `atEnd`: the pill of an exhausted character (its sideways footprint) stands at the right end of the card, clear of the name and the stat chip at its left, and keeps to the glyph and count so it stays short.
  */
 export function underMarkBox(rect: Rect, wordWidth: number, countWidth: number, s: number, options: UnderOptions = {}): UnderBox {
-  const { counted = false, atEnd = false, strip = false, belowName = false, nameRows = 2, stripRow = false, stripRight = null, startAt = false } = options;
-  if (countInStrip(rect.h, s, counted, stripRow, belowName, nameRows)) return stripCountBox(rect, countWidth, s, stripRight);
+  const { counted = false, atEnd = false, strip = false, belowName = false, nameRows = 2, stripRow = false, stripRight = null, stripBare = false, startAt = false } = options;
+  if (countInStrip(rect.h, s, counted, stripRow, belowName, nameRows)) return stripCountBox(rect, countWidth, s, stripRight, stripBare);
   const token = TOKEN * s;
   const room = rect.w - 4 * s;
   const top = rect.y + underMarkTop(rect.h, s, counted, strip, belowName, nameRows);
@@ -71,12 +71,12 @@ export function countInStrip(height: number, s: number, counted: boolean, stripR
 
 /**
  * The count of a pill that stands in the strip's row: the facedown-card glyph and the number ("count"), the bare number on a card too narrow for both ("number"), 2 pt inside the strip and its card's right end, or left of `right` (the left edge of the progress token that stands there).
- * The strip's "0 / 12" text keeps clear of its left edge (`Badges`).
+ * The strip's "0 / 12" text keeps clear of its left edge (`Badges`). `bare`: the number alone, on a strip whose text needs the room (also-mark.ts).
  */
-export function stripCountBox(rect: Rect, countWidth: number, s: number, right: number | null = null): UnderBox {
+export function stripCountBox(rect: Rect, countWidth: number, s: number, right: number | null = null, bare = false): UnderBox {
   const room = rect.w - 4 * s;
   const glyph = 7 * s + 2 * s + countWidth + 8 * s;
-  const kind = glyph <= room ? "count" : "number";
+  const kind = !bare && glyph <= room ? "count" : "number";
   const width = kind === "count" ? glyph : Math.min(room, countWidth + 10 * s);
   const end = Math.min(rect.x + rect.w - 2 * s, right == null ? Number.POSITIVE_INFINITY : right - 2 * s);
   const height = (STRIP - 2) * s;

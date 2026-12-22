@@ -305,6 +305,7 @@ export function Badges({
   questPoints,
   stripCount,
   stripRight,
+  stripPlan,
   stop,
   covered,
   owner,
@@ -326,6 +327,8 @@ export function Badges({
   // The count of the cards under this card when its pill stands in the strip's row (countInStrip), and the left edge of the progress token at the strip's right end: the strip's text keeps left of both.
   stripCount?: string | null;
   stripRight?: number | null;
+  // The strip of a location that is also an enemy, set inside its card (also-mark.ts); null on any other card, whose text stripCenterX places.
+  stripPlan?: { label: string; x: number; k: number } | null;
   // How far below the rect's top the highest pill at the foot stands (footStop in badge-room.ts); the rows stop above it.
   stop: number | null;
   // The column of an upright card in a stacked area's covered band (coveredBand in badge-room.ts): under the title and right of its resource token, so its name shows.
@@ -475,7 +478,13 @@ export function Badges({
       {questPoints != null ? (
         <Group>
           <RoundedRect x={x} y={y + h - strip} width={w} height={strip} r={0} color={stripOf(t)} />
-          <Outlined x={stripCenterX(x, w, fonts.numbers.getTextWidth(label) / 2, stripLimit, slot.resources > 0, TOKEN, s)} y={y + h - 3 * s} text={label} font={fonts.numbers} t={t} s={s} {...(stageLoses ? { color: t.threat } : {})} />
+          {stripPlan ? (
+            <Group transform={[{ translateX: stripPlan.x }, { translateY: y + h - 3 * s }, { scale: stripPlan.k }]}>
+              <Outlined x={0} y={0} text={stripPlan.label} font={fonts.numbers} t={t} s={s} />
+            </Group>
+          ) : (
+            <Outlined x={stripCenterX(x, w, fonts.numbers.getTextWidth(label) / 2, stripLimit, slot.resources > 0, TOKEN, s)} y={y + h - 3 * s} text={label} font={fonts.numbers} t={t} s={s} {...(stageLoses ? { color: t.threat } : {})} />
+          )}
         </Group>
       ) : null}
     </Group>
