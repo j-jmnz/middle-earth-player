@@ -1,7 +1,7 @@
 // The numbers of the rail's seven names (all-phases.tsx), pure so a test reads them in Node.
 
 /** The room between two names, in points at Medium. */
-export const PHASE_GAP = 14;
+export const PHASE_GAP = 8;
 // Kept clear at each end of the rail, so the outer names never stand against the dials or the menu.
 const END_ROOM = 8;
 

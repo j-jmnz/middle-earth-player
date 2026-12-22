@@ -78,7 +78,7 @@ export function useAllPhases(rail: Rail): { shown: boolean; onRail: (event: Layo
   const plain = usePlainTitles();
   const w = useWords();
   const names = ROUND_PHASES.map((phase) => groupWord(w.phaseName, phase));
-  // What the line's width depends on: it is measured once for each.
+  // What the line's width depends on: a new measure for each.
   const key = [s, plain, ...names].join("|");
   const [slot, setSlot] = useState(0);
   const [line, setLine] = useState({ key: "", width: 0 });
@@ -92,17 +92,17 @@ export function useAllPhases(rail: Rail): { shown: boolean; onRail: (event: Layo
   };
   const measured = line.key === key;
   const shown = !short && ROUND_PHASES.includes(rail.phase) && measured && allPhasesFit(slot, line.width, s);
-  // The line is measured with the longest name as the phase that runs, so the rail does not change its layout from one phase to the next.
-  const measure =
-    short || measured ? null : (
-      <View aria-hidden pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: 0, overflow: "hidden", opacity: 0 }}>
-        <View style={{ width: 4000 }}>
-          <View style={{ alignSelf: "flex-start" }} onLayout={onLine}>
-            <Line names={names} current={longestAt(names)} rail={null} stopAhead={false} />
-          </View>
+  // The line is measured with the longest name as the phase that runs, so the rail does not change its layout from one phase to the next. It stays mounted, hidden, so it is heard again
+  // when the faces load and the names change width.
+  const measure = short ? null : (
+    <View aria-hidden pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: 0, overflow: "hidden", opacity: 0 }}>
+      <View style={{ width: 4000 }}>
+        <View key={key} style={{ alignSelf: "flex-start" }} onLayout={onLine}>
+          <Line names={names} current={longestAt(names)} rail={null} stopAhead={false} />
         </View>
       </View>
-    );
+    </View>
+  );
   return { shown, onRail, measure };
 }
 
