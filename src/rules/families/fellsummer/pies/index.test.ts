@@ -5,7 +5,8 @@ import type { Instruction } from "../../../../catalog/boundary.ts";
 import { settle } from "../../../engine/machine.ts";
 import { pushEffectFrame } from "../../../interpret/effect-frames.ts";
 import type { EngineStep } from "../../../core/intents.ts";
-import type { ScenarioState } from "../../../core/state.ts";
+import { updateCard, type ScenarioState } from "../../../core/state.ts";
+import { moveCard } from "../../../core/zones.ts";
 import { attackStrength } from "../../../combat/combat.ts";
 import { modifiedStat } from "../../../core/keywords.ts";
 import { engagementCostOf } from "../../../quest/quest.ts";
@@ -149,6 +150,18 @@ describe("Hankering Hobbit", () => {
     const revealed = revealFromTop(made.state, made.ctx, "307059", steps);
     const done = fight(made, { state: revealed.state, steps }, (state) => state.pendingAttack == null && state.stack.length === 0).state;
     expect(tokens(done, "307053")).toBe(4);
+    expect(done.cards[revealed.id]?.zone).toBe("encounterDiscard");
+  });
+
+  it("takes the token from the attacked player, not from the next first player when the attack eliminates them", () => {
+    const made = table({ seats: 2, play: [food("307053", 3, 0), food("307055", 3, 1)], deck: ["307059"], phase: "Quest" });
+    const [only, ...others] = made.state.seats[0]!.heroes;
+    const doomed = others.reduce((state, id) => moveCard(state, id, { zone: "removed" }), updateCard(made.state, only!, { damage: modifiedStat(made.state, made.state.cards[only!]!, "hitPoints", made.cards) - 1 }));
+    const steps: EngineStep[] = [];
+    const revealed = revealFromTop(doomed, made.ctx, "307059", steps);
+    const done = fight(made, { state: revealed.state, steps }, (state) => state.pendingAttack == null && state.stack.length === 0).state;
+    expect(done.seats[0]?.eliminated).toBe(true);
+    expect(tokens(done, "307055")).toBe(3);
     expect(done.cards[revealed.id]?.zone).toBe("encounterDiscard");
   });
 });

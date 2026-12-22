@@ -11,7 +11,8 @@ import type { Focus } from "../../index.ts";
 
 const DEALT = { kind: "dealt" } as const;
 const AFTER: readonly Instruction[] = [
-  { verb: "PiesLoseFood", who: "firstPlayer", when: DEALT },
+  // The actor of the attack's end is the player it was made against, who is "that player" even when the attack eliminates them and the first player token moves on.
+  { verb: "PiesLoseFood", who: "actor", when: DEALT },
   { verb: "MoveEncounterCard", card: "self", to: "discard", when: DEALT },
 ];
 
