@@ -98,6 +98,24 @@ describe("the Chickens (307099:A:1)", () => {
     expect(run(pig.state, pig.ctx, [{ verb: "SundownTakeChicken" }]).cards[idOf(pig.state, "307067")]).toMatchObject({ zone: "play", controller: 0, claimed: true });
   });
 
+  it("lets It Ate What? discard Duchess as an attachment (rr.attachment-cards)", () => {
+    const made = table({ stage: "307099", staging: ["307065", "307076"], setAside: ["307071"], deck: ["307034"] });
+    const hero = choose(run(made.state, made.ctx, [{ verb: "SundownTakeChicken" }]), made.ctx, "dh1");
+    const steps: EngineStep[] = [];
+    const revealed = settle(startReveal({ ...syncConstants(hero, made.ctx), window: null }, 0, made.ctx, steps, idOf(hero, "307076")), made.ctx, steps);
+    const after = choose(revealed, made.ctx, "costliest");
+    expect(zoneOf(after, "307071")).not.toBe("attached");
+    expect(after.lost).toBeTruthy();
+  });
+
+  it("loses when Duchess's hero leaves play on stage 1", () => {
+    const made = table({ stage: "307099", staging: ["307065"], setAside: ["307071"] });
+    const held = choose(run(made.state, made.ctx, [{ verb: "SundownTakeChicken" }]), made.ctx, "dh1");
+    const after = run(syncConstants(held, made.ctx), made.ctx, [{ verb: "Pick", pick: { type: "hero", control: "you" } }, { verb: "Discard", target: { kind: "picked" } }]);
+    const done = after.window?.kind === "choose" ? choose(after, made.ctx, "dh1") : after;
+    expect(done.lost).toBeTruthy();
+  });
+
   it("trades one for a set aside one without any leaving play", () => {
     const made = table({ stage: "307099", staging: ["307065"], setAside: ["307067", "307068"] });
     const held = syncConstants(owned(made.state, "307067"), made.ctx);

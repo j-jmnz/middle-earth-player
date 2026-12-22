@@ -235,6 +235,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   ]),
   // 307071 Duchess. A:1: she is attached to a hero as she enters play (SundownTakeChicken and the trade), is Restricted (the keyword), and damage to her is dealt to him. A:2 Fowl: name a card type and discard the top card of your deck; a match gives her hero 1 resource.
   { id: "307071:constant:1", cardCode: "307071", lines: ["307071:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "damageToSourceHost", amount: 1, until: "whileSourceInPlay", target: "self" }] },
+  { id: "307071:constant:2", cardCode: "307071", lines: ["307071:A:1"], timing: "constant", instructions: [{ verb: "CountsAs", cardType: "attachment" }] },
   { id: "307071:triggered:1", cardCode: "307071", lines: ["307071:A:2"], timing: "triggered", trigger: "fowl", subject: "self", instructions: [{ verb: "NameCardType" }, { verb: "DiscardTopMatching" }, { verb: "AddResources", amount: 1, to: "host", when: { kind: "hobbit", is: "typeMatched" } }] },
 
   // 307072 Bloodfeather.
