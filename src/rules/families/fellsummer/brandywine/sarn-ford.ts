@@ -3,7 +3,7 @@
 import type { InstructionOf } from "../../../../catalog/boundary.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import { isQuestCardType, isSideQuestType, printedOf, scenarioOwned } from "../../../core/printed.ts";
-import { flagged, livingSeats, type ScenarioState, updateCard } from "../../../core/state.ts";
+import { livingSeats, type ScenarioState, updateCard } from "../../../core/state.ts";
 import { moveCard } from "../../../core/zones.ts";
 import { hasTrait } from "../../../interpret/conditions.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
@@ -11,6 +11,7 @@ import { reshuffleDiscard } from "../../../interpret/verbs.ts";
 import { moveEncounter } from "../../encounter/moves.ts";
 import { queueFront } from "../../eorl/isen/queue.ts";
 import { raftOf } from "./raft.ts";
+import { isDrogo } from "./river.ts";
 
 const IN_PLAY: ReadonlySet<string> = new Set(["staging", "activeLocation", "secondActiveLocation", "engaged", "play", "attached"]);
 
@@ -18,11 +19,11 @@ const isBrigand = (state: ScenarioState, id: string, trait: string, ctx: ReduceC
 
 const engagedBrigands = (state: ScenarioState, seat: number, trait: string, ctx: ReduceContext): number => (state.seats[seat]?.engaged ?? []).filter((id) => isBrigand(state, id, trait, ctx)).length;
 
-/** The encounter cards in play that are discarded, attachments first: not a quest stage, not Drogo (`lossOnLeavingPlay`). */
+/** The encounter cards in play that are discarded, attachments first: not a quest stage, not Drogo. */
 function encounterCardsInPlay(state: ScenarioState, ctx: ReduceContext): string[] {
   return Object.values(state.cards)
     .filter((card) => {
-      if (!IN_PLAY.has(card.zone) || flagged(state, card.id, "lossOnLeavingPlay")) return false;
+      if (!IN_PLAY.has(card.zone) || isDrogo(state, card.id)) return false;
       const printed = printedOf(ctx.cards, card.code);
       return scenarioOwned(printed) && (!isQuestCardType(printed.type) || isSideQuestType(printed.type));
     })

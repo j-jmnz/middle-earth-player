@@ -9,7 +9,7 @@ import { reshuffleDiscard } from "../../../interpret/verbs.ts";
 import type { FellPart } from "../compose.ts";
 import { adderDiscard } from "./adder.ts";
 import { announceOverRaft, canRemoveTokens, raftBars, raftFodder, raftRoom, removeRaftTokensVerb, takeRafts } from "./raft.ts";
-import { riverReturn, riverSink } from "./river.ts";
+import { flip, riverReturn, riverSink } from "./river.ts";
 import { clearForSarnFord, engageBrigands } from "./sarn-ford.ts";
 
 /** "If the encounter deck is empty at any time, shuffle the encounter discard pile back into the encounter deck" (310110:B:2): in any phase, not only the quest phase. */
@@ -19,7 +19,7 @@ function reshuffleAnyTime(state: ScenarioState, steps: Parameters<typeof reshuff
 }
 
 export const part: FellPart = {
-  verbs: ["BrandywineTakeRafts", "BrandywineRemoveRaftTokens", "BrandywineRaftLimit", "BrandywineNoteExplored", "BrandywineRiverReturn", "BrandywineRiverSink", "BrandywineClearForSarnFord", "BrandywineEngageBrigands", "BrandywineAdderDiscard"],
+  verbs: ["BrandywineTakeRafts", "BrandywineRemoveRaftTokens", "BrandywineRaftLimit", "BrandywineNoteExplored", "BrandywineRiverReturn", "BrandywineRiverSink", "BrandywineClearForSarnFord", "BrandywineEngageBrigands", "BrandywineAdderDiscard", "BrandywineFlip"],
   run: (state, instruction, focus, ctx, steps) => {
     switch (instruction.verb) {
       case "BrandywineTakeRafts":
@@ -33,6 +33,8 @@ export const part: FellPart = {
         return { ...state, modifiers: [...state.modifiers, { instanceId: "table", sourceId: focus.sourceId ?? "table", stat: "brandywineActiveExplored", amount: 1, until: "endOfRound" }] };
       case "BrandywineRiverReturn":
         return riverReturn(state, focus);
+      case "BrandywineFlip":
+        return flip(state, instruction.to, focus);
       case "BrandywineRiverSink":
         return riverSink(state);
       case "BrandywineClearForSarnFord":

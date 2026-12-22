@@ -18,6 +18,8 @@ export const VERBS = [
   z.strictObject({ verb: z.literal("BrandywineRaftLimit"), traits: z.array(z.string().min(1)).min(1), ...when }),
   // Notes until the end of the round that an active location was explored (310085:A:3, 310108:B:2), read by the condition `brandywineActiveExplored`.
   z.strictObject({ verb: z.literal("BrandywineNoteExplored"), ...when }),
+  // "Flip Drogo Baggins and add him to the staging area" (310086:A:1, `to: "B"`) and "flip Drogo Baggins" (310086:B:1, `to: "A"`): the source card turns to that side, which is a card of its own (core/side-b.ts); side B lies in the staging area with no controller. Its damage stays.
+  z.strictObject({ verb: z.literal("BrandywineFlip"), to: z.enum(["A", "B"]), ...when }),
   // The River location the Response answers (the event's subject) goes back into the River deck, which is shuffled (310086:A:1).
   z.strictObject({ verb: z.literal("BrandywineRiverReturn"), ...when }),
   // "Move the active location to the bottom of the River deck" (310105:A:1); nothing with no active location or one immune to card effects.
@@ -49,6 +51,7 @@ export const FLAGS = [
   "brandywineSkipQuest",
   // Battle at Sarn Ford: an empty encounter deck is refilled from its discard pile in any phase (310110:B:2); held by the table.
   "brandywineReshuffle",
+  "brandywineRaftInPlay",
   // A note held by the table: an active location was explored this round (BrandywineNoteExplored).
   "brandywineActiveExplored",
 ] as const satisfies readonly string[];

@@ -8,6 +8,7 @@ import { moveCard } from "../../../core/zones.ts";
 import { hasTrait } from "../../../interpret/conditions.ts";
 import type { Focus, PlayHow } from "../../../interpret/family-manifest.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
+import { isDrogo } from "./river.ts";
 import { effectsOf } from "../../../windows/listen.ts";
 import { queueEvent } from "../../../windows/queue.ts";
 
@@ -61,17 +62,17 @@ export function raftBars(state: ScenarioState, cardId: string, ctx: ReduceContex
   return raft != null && raft.load.length >= raft.tokens && countedKind(state, cardId, raft.traits, ctx);
 }
 
-/** The pick `brandywineRaftFodder`: a counted card its controller may discard; Drogo (`lossOnLeavingPlay`) only when nothing else is counted. */
+/** The pick `brandywineRaftFodder`: a counted card its controller may discard; Drogo (whose leaving loses the game) only when nothing else is counted. */
 export function raftFodder(state: ScenarioState, id: string, ctx: ReduceContext): boolean {
   const seat = state.cards[id]?.controller;
   const raft = seat == null ? null : raftLoad(state, seat, ctx);
   if (!raft?.load.includes(id)) return false;
-  return !flagged(state, id, "lossOnLeavingPlay") || raft.load.every((other) => flagged(state, other, "lossOnLeavingPlay"));
+  return !isDrogo(state, id) || raft.load.every((other) => isDrogo(state, other));
 }
 
 /** The settle sweep: a player with more counted cards than tokens is told to discard one; it runs again until the player is within the limit. */
 export function announceOverRaft(state: ScenarioState, ctx: ReduceContext): ScenarioState {
-  if (state.modifiers.length === 0 || state.stack.length > 0 || (state.pendingEvents ?? []).length > 0) return state;
+  if (!flagged(state, "table", "brandywineRaftInPlay") || state.stack.length > 0 || (state.pendingEvents ?? []).length > 0) return state;
   for (const seat of livingSeats(state)) {
     const raft = raftLoad(state, seat, ctx);
     if (raft && raft.load.length > raft.tokens) return queueEvent(state, { trigger: "brandywineOverRaft", seat });

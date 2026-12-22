@@ -1,7 +1,7 @@
 import type { Condition, Effect, Instruction, PickSpec } from "../../../catalog/boundary.ts";
 
 // Records for The Brandywine Pursuit (fell-summer cycle part 6, no campaign card). Every line is read from the scan ledger (data/printed/fell-summer.json); the readings are in docs/scenarios/fell-summer/the-brandywine-pursuit.md.
-// The two "leaves play" lines of Drogo Baggins also come from a template (the generated LoseGame records); the Ruffians set's records are with the shared sets (pies-for-the-party.ts).
+// The two "leaves play" lines of Drogo Baggins come from a template (the generated LoseGame records); the Ruffians set's records are with the shared sets (pies-for-the-party.ts).
 // Rules: alep.river-deck, rr.active-location, rr.restricted, rr.in-player-order, rr.running-out-of-cards.
 const DROGO = "310086";
 const RAFT = "310085";
@@ -48,27 +48,26 @@ const exhaustOr = (id: string, instructions: Extract<Instruction, { verb: "Choos
 
 export const AUTHORED_EFFECTS: readonly Effect[] = [
   // Makeshift Raft. The limit; the discard when a player is over it; 2 tokens after a Brigand engaged with you dies; 1 (or 2) off at the end of the round.
-  { id: "310085:constant:1", cardCode: RAFT, lines: ["310085:A:1"], timing: "constant", instructions: [{ verb: "BrandywineRaftLimit", traits: ["Item", "Mount"] }] },
+  { id: "310085:constant:1", cardCode: RAFT, lines: ["310085:A:1"], timing: "constant", instructions: [{ verb: "BrandywineRaftLimit", traits: ["Item", "Mount"] }, constantFlag("brandywineRaftInPlay", "table")] },
   { id: "310085:forced:1", cardCode: RAFT, lines: ["310085:A:1"], timing: "forced", trigger: "brandywineOverRaft", eventSeat: "you", instructions: discardPicked({ type: "card", control: "you", fell: "brandywineRaftFodder" }) },
   { id: "310085:response:1", cardCode: RAFT, lines: ["310085:A:2"], timing: "response", trigger: "enemyDestroyed", subject: { type: "enemy", control: "any", trait: "Brigand" }, eventSeat: "you", limit: "oncePerRound", condition: { kind: "not", condition: { kind: "fromStaging" } }, instructions: [{ verb: "PlaceResourceTokens", amount: 2, on: "self" }] },
   { id: "310085:forced:2", cardCode: RAFT, lines: ["310085:A:3"], timing: "forced", trigger: "endOfRound", instructions: [removeTokens(1, "controller"), { verb: "BrandywineRemoveRaftTokens", amount: 1, who: "controller", when: { kind: "fell", is: "brandywineActiveExplored" } }] },
 
-  // Drogo Baggins. Cancel a River location just revealed; take him back in the refresh phase; 1 damage a round while drowning; the loss when he leaves play with an eliminated player.
+  // Drogo Baggins. Cancel a River location just revealed; take him back in the refresh phase; 1 damage a round while drowning.
   {
     id: "310086:response:1", cardCode: DROGO, lines: ["310086:A:1"], timing: "response", trigger: "whenRevealedPending", subject: { type: "location", control: "any", trait: "Main Current" }, condition: { kind: "faceUp", side: "A" },
-    instructions: [{ verb: "CancelEffect" }, { verb: "FlipIntoStaging" }, { verb: "BrandywineRiverReturn" }, ...NEXT_RIVER],
+    instructions: [{ verb: "CancelEffect" }, { verb: "BrandywineFlip", to: "B" }, { verb: "BrandywineRiverReturn" }, ...NEXT_RIVER],
   },
   {
     id: "310086:action:1", cardCode: DROGO, lines: ["310086:B:1"], timing: "action", anyPlayer: true,
     condition: { kind: "all", conditions: [{ kind: "phase", is: "Refresh" }, { kind: "faceUp", side: "B" }, CAN_PICK_READY, { kind: "fell", is: "brandywineRaftRoom" }] },
-    instructions: [{ verb: "Pick", pick: MY_READY }, { verb: "Exhaust", target: PICKED }, { verb: "FlipCard" }, { verb: "TakeControl", who: "actor" }],
+    instructions: [{ verb: "Pick", pick: MY_READY }, { verb: "Exhaust", target: PICKED }, { verb: "BrandywineFlip", to: "A" }, { verb: "TakeControl", who: "actor" }],
   },
   { id: "310086:forced:1", cardCode: DROGO, lines: ["310086:B:2"], timing: "forced", trigger: "endOfRound", condition: { kind: "faceUp", side: "B" }, instructions: [{ verb: "DamageCard", amount: 1, target: "self" }] },
-  { id: "310086:constant:1", cardCode: DROGO, lines: ["310086:A:2", "310086:B:3"], timing: "constant", instructions: [constantFlag("lossOnLeavingPlay")] },
 
   // Sarn Ford: shadow cards cannot be touched by player cards; a removal of raft tokens is damage on a hero.
-  { id: "310087:constant:1", cardCode: "310087", lines: ["310087:A:1"], timing: "constant", instructions: [constantFlag("shadowCardsImmune", "table")] },
-  { id: "310087:constant:2", cardCode: "310087", lines: ["310087:A:2"], timing: "constant", instructions: [constantFlag("brandywineRaftBecomesDamage", "table")] },
+  // `brandywineRaftBecomesDamage` marks Sarn Ford in play, for the removal verb; what the replacement does is the Forced record on line A:2.
+  { id: "310087:constant:1", cardCode: "310087", lines: ["310087:A:1"], timing: "constant", instructions: [constantFlag("shadowCardsImmune", "table"), constantFlag("brandywineRaftBecomesDamage", "table")] },
   { id: "310087:forced:1", cardCode: "310087", lines: ["310087:A:2"], timing: "forced", trigger: "brandywineRaftDamage", instructions: [{ verb: "Pick", pick: { type: "hero", control: "you" } }, { verb: "DamageCard", amount: { x: true }, target: "picked" }] },
 
   // Girdley Island Shores.

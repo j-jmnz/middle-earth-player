@@ -65,6 +65,7 @@ const SCENARIO_MUSIC: Readonly<Record<string, Pair>> = {
   "the-ring-goes-south": { calm: "rivendell", combat: "isengard" },
   "journey-in-the-dark": { calm: "moria", combat: "khazad" },
   "breaking-of-the-fellowship": { calm: "river", combat: "amonhen" },
+  "the-brandywine-pursuit": { calm: "river", combat: "chase" },
   "the-uruk-hai": { calm: "rohan", combat: "uruk" },
   "ambush-at-erelas": { calm: "rohan", combat: "uruk" },
   "the-battle-for-the-beacon": { calm: "rohan", combat: "helmsdeep" },
