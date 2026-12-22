@@ -17,6 +17,9 @@ import type { TableDial } from "../dials.ts";
 const SCENARIO = "secrets-of-the-old-forest";
 const [POPLAR, WILLOW] = ["307080", "307083"];
 
+/** Damage on the enemies of this scenario is placed as progress, so an attack's progress is what it dealt (307081:A:1). */
+export const damageIsProgress = (game: ScenarioState): boolean => game.scenarioId === SCENARIO;
+
 export type AlsoLocation = AlsoNumbers & { zone: "staging" | "engaged" | "active"; reach: string };
 
 const zoneOf = (card: CardInstance): AlsoLocation["zone"] | null =>

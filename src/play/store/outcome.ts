@@ -29,6 +29,7 @@ import { discoverLines, discoverTitle, POOL_COPY } from "../words/scenarios/wild
 import { poisonLine, unconsciousLine } from "../words/scenarios/the-hobbit/poison.ts";
 import { STAT_WORD } from "../cards/card-effects.ts";
 import { progressAttack, willpowerAttack } from "../readouts/against-the-shadow/druadan.ts";
+import { damageIsProgress } from "../readouts/fell-summer/oldforest.ts";
 import { controlChanges, changeWords } from "../readouts/against-the-shadow/osgiliath.ts";
 import { stateBeats } from "./state-beats.ts";
 import { leftPlayVerb } from "./left-play.ts";
@@ -53,7 +54,6 @@ export const MOST = 5;
 // stage that say how it is won or held (not its When Revealed effects), or null.
 // `revealed` gives the printed When Revealed lines of a card (the Stormcaller's stage the C side of which was just revealed), or null.
 const SIDE_QUEST_TITLE = "End of the planning phase";
-
 type Names = { spotlit?: (targetId: string) => boolean; seat?: number; card: (cardId: string) => string; typeOf?: (cardId: string) => string | null; back?: (cardId: string) => { name: string | null; typeName?: string; traits?: readonly string[] } | undefined; questStat?: (before: ScenarioState) => "willpower" | "attack" | "defense"; passes?: (cardId: string) => boolean; shadow?: (cardId: string) => string | null; stage?: (cardId: string) => string | null; revealed?: (cardId: string) => string | null; stageName?: (cardId: string) => string | null; mustBypass?: (cardId: string) => string | null; atStaging?: (cardId: string) => boolean; fate?: FateNames; forestAdvance?: (before: ScenarioState, after: ScenarioState, stageId: string) => string | null; immuneProgress?: (before: ScenarioState, step: Extract<EngineStep, { kind: "progress" }>) => string | null };
 
 // "stage 3 of 4" for the Stormcaller's stage `cardId` (the area's current stage once it has advanced), or "its next stage" for a state that moved on.
@@ -238,8 +238,8 @@ export function momentsOf(before: ScenarioState, after: ScenarioState, steps: re
         // The damage the strike placed comes before the next attack: say so when there is none.
         const rest = steps.slice(index + 1);
         const end = rest.findIndex((later) => later.kind === "strike" || later.kind === "attack");
-        // Progress the attack placed on the enemy (stage 3 of The Drúadan Forest) is what it dealt: no "No damage" line after it.
-        const placed = (end < 0 ? rest : rest.slice(0, end)).some((later) => (later.kind === "damage" || (later.kind === "progress" && (progressAttack(before) || later.targetId === step.targetId))) && later.amount > 0 && (later.targetId === step.targetId || valeOf(later)?.for === step.targetId));
+        // Progress the attack placed on the enemy (stage 3 of The Drúadan Forest, Secrets of the Old Forest) is what it dealt: no "No damage" line after it.
+        const placed = (end < 0 ? rest : rest.slice(0, end)).some((later) => (later.kind === "damage" || (later.kind === "progress" && (progressAttack(before) || damageIsProgress(before)))) && later.amount > 0 && (later.targetId === step.targetId || valeOf(later)?.for === step.targetId));
         // An undefended attack on Rescued Villagers (06067:B:1) damages no hero: the villager tokens it discards come in their own beat below.
         if (!placed) line(onVillagers(before, step.targetId) ? NO_HERO_DAMAGE : "No damage", null, [], spot && !onVillagers(before, step.targetId));
         // The enemy that takes no damage until he has attacked says why (The Fate of Wilderland).
