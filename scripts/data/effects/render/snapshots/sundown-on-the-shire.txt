@@ -171,6 +171,7 @@ Scenario piles that place cards with no record (quest: 307099 Journey to Woodhal
     only if this card is in the staging area
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card: stat engagedWithAll (it stays in the staging area but is considered engaged with each player: it attacks each of them in turn in the combat phase, dealt a shadow card for each attack, and none engages it) 1, while this card is in play
+    - this card: stat attackableByAny (any character may be declared as an attacker against it) 1, while this card is in play
     - this card: stat showsConsidered (the table marks it as engaged with the seats it is considered engaged with) 1, while this card is in play
   307072:constant:2: Constant
     - this card: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
@@ -416,4 +417,4 @@ Scenario piles that place cards with no record (quest: 307099 Journey to Woodhal
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the players win the game
 
-(rendered pieces: 332 by template, 1 as JSON)
+(rendered pieces: 333 by template, 1 as JSON)

@@ -240,8 +240,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "307071:constant:2", cardCode: "307071", lines: ["307071:A:1"], timing: "constant", instructions: [{ verb: "CountsAs", cardType: "attachment" }] },
   { id: "307071:triggered:1", cardCode: "307071", lines: ["307071:A:2"], timing: "triggered", trigger: "fowl", subject: "self", instructions: [{ verb: "NameCardType" }, { verb: "DiscardTopMatching" }, { verb: "AddResources", amount: 1, to: "host", when: { kind: "hobbit", is: "typeMatched" } }] },
 
-  // 307072 Bloodfeather.
-  { id: "307072:constant:1", cardCode: "307072", lines: ["307072:A:1"], timing: "constant", condition: { kind: "sourceIn", zone: "staging" }, instructions: [{ verb: "ModifyStat", stat: "engagedWithAll", amount: 1, until: "whileSourceInPlay", target: "self" }, { verb: "ModifyStat", stat: "showsConsidered", amount: 1, until: "whileSourceInPlay", target: "self" }] },
+  // 307072 Bloodfeather. In the staging area any character may attack him (rr.engaged; docs/brief.md, Considered to be engaged). No `cannotBeEngaged`: the card bars the optional engagement alone, so an engagement check can still engage him.
+  { id: "307072:constant:1", cardCode: "307072", lines: ["307072:A:1"], timing: "constant", condition: { kind: "sourceIn", zone: "staging" }, instructions: [{ verb: "ModifyStat", stat: "engagedWithAll", amount: 1, until: "whileSourceInPlay", target: "self" }, { verb: "ModifyStat", stat: "attackableByAny", amount: 1, until: "whileSourceInPlay", target: "self" }, { verb: "ModifyStat", stat: "showsConsidered", amount: 1, until: "whileSourceInPlay", target: "self" }] },
   { id: "307072:constant:2", cardCode: "307072", lines: ["307072:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "cannotBeOptionallyEngaged", amount: 1, until: "whileSourceInPlay", target: "self" }] },
   { id: "307072:constant:3", cardCode: "307072", lines: ["307072:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "sundownChickenDefenders", amount: 1, until: "whileSourceInPlay", target: "self" }] },
 
