@@ -14,7 +14,7 @@ export const progressionStepSchema = z.strictObject({
   // ("Angmar Awakened Campaign Expansion").
   product: z.string().min(1),
   // When the product came out (YYYY-MM-DD): RingsDB's `available` of its pack, or an override with its reason (data/overrides.json, progressionDates); a repackaged box has its
-  // own date (scripts/data/repackaged-releases.ts).
+  // own date (docs/brief.md, Progression).
   released: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   // The id of the campaign or cycle the product belongs to (data/campaigns/index.json): the group a list files the step under.
   campaign: z.string().min(1),
