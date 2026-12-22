@@ -8,22 +8,28 @@ import type { CardSlot } from "../../layout/layout.ts";
 
 describe("hoverAct", () => {
   it("raises the hand for a pointer on it, open or not", () => {
-    expect(hoverAct({ onCanvas: true, next: 2, open: false })).toBe("raise");
-    expect(hoverAct({ onCanvas: true, next: 0, open: true })).toBe("raise");
+    expect(hoverAct({ onCanvas: true, next: 2, open: false, near: false })).toBe("raise");
+    expect(hoverAct({ onCanvas: true, next: 0, open: true, near: false })).toBe("raise");
   });
 
   it("gives an open hand a grace when the pointer slips outside it, as the grace is a gesture threshold and stays under reduced motion", () => {
-    expect(hoverAct({ onCanvas: true, next: -1, open: true })).toBe("grace");
+    expect(hoverAct({ onCanvas: true, next: -1, open: true, near: false })).toBe("grace");
     expect(GRACE_MS).toBeGreaterThan(0);
   });
 
+  it("holds an open hand as it is while the pointer is close to a risen card, and opens nothing for a hand that is down", () => {
+    expect(hoverAct({ onCanvas: true, next: -1, open: true, near: true })).toBe("hold");
+    expect(hoverAct({ onCanvas: true, next: -1, open: false, near: true })).toBe("idle");
+    expect(hoverAct({ onCanvas: false, next: -1, open: true, near: true })).toBe("close");
+  });
+
   it("closes at once when the canvas is not what the pointer is over: a sheet, the command column, or a spotlight that plays", () => {
-    expect(hoverAct({ onCanvas: false, next: -1, open: true })).toBe("close");
+    expect(hoverAct({ onCanvas: false, next: -1, open: true, near: false })).toBe("close");
   });
 
   it("does nothing to a hand that is down", () => {
-    expect(hoverAct({ onCanvas: true, next: -1, open: false })).toBe("idle");
-    expect(hoverAct({ onCanvas: false, next: -1, open: false })).toBe("idle");
+    expect(hoverAct({ onCanvas: true, next: -1, open: false, near: false })).toBe("idle");
+    expect(hoverAct({ onCanvas: false, next: -1, open: false, near: false })).toBe("idle");
   });
 });
 

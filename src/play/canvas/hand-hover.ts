@@ -3,7 +3,7 @@
 // (hand-scrub.ts); nothing here sends an intent or plays a haptic.
 import type { CardSlot, Rect } from "../layout/layout.ts";
 import { contains, hitSlot } from "../layout/hits.ts";
-import { cardAt, SCRUB_SLOP, type Spread } from "./hand-scrub.ts";
+import { cardAt, SCRUB_SLOP, type Spread, type SpreadSlot } from "./hand-scrub.ts";
 import { SHAPE } from "../../ui/motion-tokens.ts";
 
 /**
@@ -21,15 +21,25 @@ export function liftedRect(spread: Spread, index: number): Rect | null {
   return { x: centre - w / 2, y: slot.y + slot.h - rise - h, w, h };
 }
 
+// Whether a point is on a spread card as it is drawn: the point turned back about the card's center by its fan tilt, against its rectangle grown by `grow`.
+function onFanned(slot: SpreadSlot, x: number, y: number, grow: number): boolean {
+  const cx = slot.x + slot.w / 2;
+  const cy = slot.y + slot.h / 2;
+  const cos = Math.cos(slot.tilt);
+  const sin = Math.sin(slot.tilt);
+  const at = { x: cx + (x - cx) * cos + (y - cy) * sin, y: cy - (x - cx) * sin + (y - cy) * cos };
+  return contains(grown(slot, grow), at.x, at.y);
+}
+
+const grown = (rect: Rect, by: number): Rect => ({ x: rect.x - by, y: rect.y - by, w: rect.w + 2 * by, h: rect.h + 2 * by });
+
 /**
- * The card a pointer is on in the risen hand as it is drawn, or -1 when the pointer is outside it: on the lifted card's rectangle (the card `lifted`, which
- * stands above the others and keeps the pointer while it is on it), else on the topmost spread card there, a gap's half either side included, down to the foot of
- * the hand's strip, else on the strip itself (the resting hand: the nearest center), where the hand opened. Above the strip's top, the top of the hand's zone, the
- * pointer is over a row of the table and outside the hand, on the lifted card too, so the hand never covers the rows over it: only the part of a card in the zone takes
- * the pointer.
+ * The card a pointer is on in the risen hand as it is drawn, or -1 when the pointer is on none: on the lifted card's rectangle (the card `lifted`, which stands
+ * above the others and keeps the pointer while it is on it), else on the topmost spread card there, the whole card as it is drawn (above the hand's zone too) and,
+ * below the zone's top, a gap's half either side and down to the foot of the hand's strip, else on the strip itself (the resting hand: the nearest center), where
+ * the hand opened. A click, a right click and the Alt look take this card.
  */
 export function risenCardAt(spread: Spread, x: number, y: number, lifted: number): number {
-  if (y < spread.strip.y) return -1;
   const rect = lifted >= 0 ? liftedRect(spread, lifted) : null;
   if (rect && contains(rect, x, y)) return lifted;
   const slack = ((spread.slots[1]?.x ?? 0) - (spread.slots[0]?.x ?? 0) - (spread.slots[0]?.w ?? 0)) / 2;
@@ -38,9 +48,23 @@ export function risenCardAt(spread: Spread, x: number, y: number, lifted: number
     const slot = spread.slots[index];
     if (!slot) continue;
     const half = Math.max(0, slack);
-    if (contains({ x: slot.x - half, y: slot.y, w: slot.w + 2 * half, h: Math.max(slot.h, foot - slot.y) }, x, y)) return index;
+    const column = { x: slot.x - half, y: slot.y, w: slot.w + 2 * half, h: Math.max(slot.h, foot - slot.y) };
+    if (onFanned(slot, x, y, 0) || (y >= spread.strip.y && contains(column, x, y))) return index;
   }
   return spread.ids.length > 0 && contains(spread.strip, x, y) ? cardAt(spread, x) : -1;
+}
+
+/** How far around a risen card an open hand still holds, in pt at Medium; the layout's UI scale multiplies it. */
+export const HOLD_MARGIN = 12;
+
+/**
+ * Whether a pointer on no risen card is still close enough to one to hold the open hand: within `HOLD_MARGIN` of the lifted card or of a spread card as drawn. The
+ * lift stays where it is there, and a click there is the table's.
+ */
+export function nearRisenCard(spread: Spread, x: number, y: number, lifted: number, scale = 1): boolean {
+  const margin = HOLD_MARGIN * scale;
+  const rect = lifted >= 0 ? liftedRect(spread, lifted) : null;
+  return (rect !== null && contains(grown(rect, margin), x, y)) || spread.slots.some((slot) => onFanned(slot, x, y, margin));
 }
 
 /**
@@ -67,7 +91,7 @@ export function restingCardAt(spread: Spread, slots: readonly CardSlot[], x: num
 
 /**
  * The card the pointer lifts, or -1 for none. A hand that is not open opens only for a pointer on a resting hand card or on the strip between cards, and lifts that
- * resting card (`restingCardAt`). An open hand stays open only while the pointer is inside the drawn risen hand (`risenCardAt`): the lifted card keeps the pointer
+ * resting card (`restingCardAt`). On an open hand it is the drawn card under the pointer (`risenCardAt`): the lifted card keeps the pointer
  * while it is on it, so a few pixels do not pass the lift to a neighbour, and the card under the pointer is lifted once it leaves.
  */
 export function hoverCard(spread: Spread, slots: readonly CardSlot[], x: number, y: number, open: boolean, lifted = -1): number {

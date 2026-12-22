@@ -2,7 +2,7 @@
 // move, the press on the risen hand, the click, the drag hand-off, the wheel, the right click and the end of a finger's touch, over the phone's scrub values. A plain
 // function, not a hook: the hook passes what the events share (the scrub's values, the refs, the actions that raise, lower and lift the hand) and removes the events when
 // the table goes. Nothing here sends an intent but the tap a press is.
-import { grabPoint, hoverCard, stepCard, wheelAdvance } from "../hand-hover.ts";
+import { grabPoint, hoverCard, nearRisenCard, stepCard, wheelAdvance } from "../hand-hover.ts";
 import { SCRUB_SLOP, type Spread } from "../hand-scrub.ts";
 import { openingAt } from "./hand-open.ts";
 import { handToDrag, type Press } from "./hand-drag.ts";
@@ -59,8 +59,8 @@ export function bindHandEvents(d: HandEvents): () => void {
     const where = onTable(event.target, event.clientX, event.clientY, here);
     if (where && event.target instanceof HTMLCanvasElement) rig.paint(event.target, overSomething(where.x, where.y), false);
   };
-  // The pointer moved with no button down: open the hand on a hand card, follow the pointer while open, close it after the grace outside the drawn hand (at once off the
-  // table's canvas). A finger's move, and a mouse move Windows sends for a finger, do nothing to the hover: the phone's gesture has the finger.
+  // The pointer moved with no button down: open the hand on a hand card, follow the pointer while open, close it after the grace outside the drawn hand and the margin
+  // around its cards (at once off the table's canvas). A finger's move, and a mouse move Windows sends for a finger, do nothing to the hover: the phone's gesture has the finger.
   const move = (event: PointerEvent) => {
     if (!event.isTrusted) return;
     tapped.current = null;
@@ -82,8 +82,10 @@ export function bindHandEvents(d: HandEvents): () => void {
       if (next >= 0) return;
       held.set(false);
     }
-    const act = hoverAct({ onCanvas: at !== null, next, open: open.get() });
+    const near = at !== null && next < 0 && open.get() && nearRisenCard(aimed.current, at.x, at.y, index.get(), layout.scale);
+    const act = hoverAct({ onCanvas: at !== null, next, open: open.get(), near });
     if (act === "close") close();
+    else if (act === "hold") grace.cancel();
     else if (act === "grace") grace.start(close);
     else if (act === "raise" && at) {
       grace.cancel();
@@ -106,8 +108,8 @@ export function bindHandEvents(d: HandEvents): () => void {
     close();
     if (home) handToDrag(press, home, event);
   };
-  // A press on the risen hand is a press on the card drawn under the pointer; any other press (above the hand's zone included) closes the hand and goes on to the phone's
-  // gesture. A playing spotlight's skip is a press too, so it is left alone.
+  // A press on the risen hand is a press on the card drawn under the pointer, above the hand's zone too; any other press (the margin around the cards included) closes
+  // the hand and goes on to the phone's gesture. A playing spotlight's skip is a press too, so it is left alone.
   const down = (event: PointerEvent) => {
     if (event.isTrusted) lastPress.current = event.pointerType;
     if (event.isTrusted) touch.current = touchMarkAfter(event, touch.current);
