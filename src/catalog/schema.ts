@@ -4,7 +4,7 @@ import type { PrintedKeywords } from "./boundary.ts";
 
 /** The stats the other side of a double-sided card prints in place of its front's: the Upgraded side of a ship-objective (dcce.scalable-upgradable), the Stormcaller's Campaign Mode only side, which adds its Victory and prints no Willpower (an enemy has none). */
 // What side B prints when it is a card of another type than side A: a Wave objective of The Mirror of Galadriel flips to a Commander enemy or a Title treachery (card-facts.ts, `back`).
-export type BackFace = { typeName: string; traits: string[]; isUnique: boolean; threat?: number; engagementCost?: number; attack?: number; defense?: number; victory?: number; statsX?: boolean };
+export type BackFace = { typeName: string; traits: string[]; isUnique: boolean; threat?: number; engagementCost?: number; attack?: number; defense?: number; victory?: number; statsX?: boolean; willpower?: number; health?: number; keywords?: Partial<PrintedKeywords> };
 export type UpgradedStats = { willpower?: number; threat?: number; engagementCost?: number; attack: number; defense: number; health: number; victory?: number };
 
 export const packs = sqliteTable("packs", {
@@ -79,7 +79,7 @@ export const cards = sqliteTable("cards", {
   backImagesrc: text("back_imagesrc"),
   // The title side B prints when it differs from side A's (the four Storm the Castle stages); null where the source gives none.
   backName: text("back_name"),
-  // The type, traits and stats side B prints when it is an enemy or a treachery (BackFace); null elsewhere.
+  // The type, traits and stats side B prints when it is an enemy or a treachery, or a card of its own (BackFace); null elsewhere.
   backFace: text("back_face", { mode: "json" }).$type<BackFace>(),
   deckLegal: integer("deck_legal", { mode: "boolean" }).notNull(),
   campaignId: text("campaign_id").references(() => campaigns.id),
