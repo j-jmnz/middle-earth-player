@@ -2,12 +2,13 @@
 // scene, a row for each other run, a tile for each catalog entry and the locked tiles. The page frame that sets them in order is hub-page.tsx.
 import { Children, type ReactNode } from "react";
 import { Pressable, StyleSheet, View, type LayoutChangeEvent } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { dropShadowOf, lapShadowOf, rowSurface, tileSurface } from "../../ui/surfaces";
 import { withAlphaHex } from "../../ui/tokens";
 import { useTheme } from "../../ui/theme";
 import { useTableTokens } from "../../ui/use-table-tokens";
-import { useUiScale } from "../../ui/ui-scale";
+import { textSize, useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
 import { columnsFor } from "../../ui/size-class";
 import { useWords } from "../../ui/words";
@@ -19,6 +20,7 @@ import { FoldSection } from "../kit/fold-section";
 import { HeroTile, type HeroFace } from "../art/hero-tile";
 import { HeroTrio } from "../art/hero-trio";
 import { usePalette } from "../kit/palette-hook";
+import { ROW_GAP, paintingHeight } from "./hub-fit";
 import { Text } from "../../ui/text";
 import { RunMoreButton, type Frame } from "./run-menu";
 import { CATALOG_TILE, useGridWidth } from "./use-grid-width";
@@ -37,16 +39,19 @@ export function RunHero({ title, detail, overline, seats, testID }: { title: str
   const t = useTableTokens();
   const palette = usePalette();
   const theme = useTheme();
-  const { size, s, short } = useSizeClass();
+  const { size, s, short, height } = useSizeClass();
+  const insets = useSafeAreaInsets();
   const shadow = useTitleShadow();
   const w = useWords();
   const big = size === "compact" ? 38 : 60;
   const rows = seats.filter((seat) => seat.length > 0);
   // Two seats take two shorter, denser rows; a tight window (Large or Extra large scale, a short phone) shorter tiles still, so the hero's primary
-  // stays on the first screen.
+  // stays on the first screen; a compact window too short for them all takes them shorter still (hub-fit.ts).
   const two = rows.length > 1;
   const tight = short || s > 1;
-  const tile = (size === "compact" ? (two ? (tight ? 80 : 92) : tight ? 112 : 140) : two ? 130 : 180) * s;
+  const usual = size === "compact" ? (two ? (tight ? 80 : 92) : tight ? 112 : 140) : two ? 130 : 180;
+  const inset = (insets.top + Math.max(insets.bottom, 12)) / s;
+  const tile = (size === "compact" ? paintingHeight({ tall: height / s, rows: rows.length, usual, inset, extra: overline ? 16 : 0 }) : usual) * s;
   const slots = Math.max(3, ...rows.map((row) => row.length));
   const names = (row: readonly HeroFace[]) => row.map((hero) => hero.name).join(", ");
   const spoken = two ? rows.map((row, seat) => w.hubPlayerNames({ seat: seat + 1, names: names(row) })).join("; ") : names(rows[0] ?? []);
@@ -71,14 +76,14 @@ export function RunHero({ title, detail, overline, seats, testID }: { title: str
         ) : null}
       </View>
       {rows.length > 0 ? (
-        <View className="mt-4" style={{ gap: 14 * s }} accessible accessibilityLabel={w.hubFellowship({ spoken })}>
+        <View className="mt-4" style={{ gap: ROW_GAP * s }} accessible accessibilityLabel={w.hubFellowship({ spoken })}>
           {rows.map((row, index) => (
             <View key={index} className="flex-row">
-              {/* Each painting laps a little over the right edge of the one before it, so no hero's name (on its left) is covered, and
+              {/* Each painting laps a little over the right edge of the one before it, whose name keeps clear of that edge (`lapped`), and
                   casts a shadow on it, so the row reads as cards laid one on another. The lapping edge draws no line. */}
               {row.map((hero, at) => (
                 <View key={`${hero.code}:${at}`} className="flex-1 flex-row" style={{ marginLeft: at === 0 ? 0 : -OVERLAP * s }}>
-                  <HeroTile hero={hero} height={tile} crop={COVER} dense={two} shadow={at === 0 ? dropShadowOf(t, 10, 22, 0.8) : lapShadowOf(t)} />
+                  <HeroTile hero={hero} height={tile} crop={COVER} dense={two} lapped={at < row.length - 1 ? OVERLAP : 0} shadow={at === 0 ? dropShadowOf(t, 10, 22, 0.8) : lapShadowOf(t)} />
                 </View>
               ))}
               {/* A short row keeps its tiles the width of a full one. */}
@@ -204,7 +209,7 @@ function NumberBadge({ number }: { number: number }) {
       className="items-center justify-center rounded-control"
       style={{ minWidth: 24 * s, height: 24 * s, paddingHorizontal: 6 * s, backgroundColor: t.depth === "light" ? palette.raisedTop : withAlphaHex(palette.night, 0.82), boxShadow: dropShadowOf(t, 2, 6, 0.8) }}
     >
-      <Text className="font-display" style={{ fontSize: 12 * s, lineHeight: 15 * s, color: palette.accentHigh }}>
+      <Text className="font-display" style={{ fontSize: textSize(s, 12), lineHeight: 15 * s, color: palette.accentHigh }}>
         {String(number)}
       </Text>
     </View>
