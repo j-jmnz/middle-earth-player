@@ -27,7 +27,7 @@ import { SIEGE_RUNS, runSiege } from "./siege/index.ts";
 import { askStages, siegeRevealSeats } from "./siege/choose.ts";
 import { placeByMark } from "./siege/mark.ts";
 import { MIRROR_RUNS, faceOnReveal, mirrorAmount, mirrorCondition, runMirror } from "./mirror/index.ts";
-import { mirrorTravelUnpayable } from "./mirror/active.ts";
+import { mirrorEngageBarred, mirrorTravelUnpayable } from "./mirror/active.ts";
 import { deckTopSweep } from "./mirror/deck-top.ts";
 import { mirrorPick } from "./mirror/pick.ts";
 import { HOBBIT_RUNS, runHobbit } from "./hobbit/index.ts";
@@ -92,7 +92,7 @@ export const manifest: RulesFamily = {
   triggerBar: (state, effect, sourceId, seat) => boonTriggerBar(state, sourceId, seat) ?? siegeTriggerBar(state, effect, sourceId, seat),
   travel: { ...regionTravel, unpayable: mirrorTravelUnpayable },
   revealed: (state, id, ctx) => placeByMark(placeOnReveal(faceOnReveal(state, id, ctx), id, ctx), id, ctx),
-  optionalEngage: (state, enemyId) => offRegionBar(state, enemyId),
+  optionalEngage: (state, enemyId, seat) => offRegionBar(state, enemyId) || mirrorEngageBarred(state, enemyId, seat),
   settle: { sweep: (state, ctx, steps) => deckTopSweep(termsReshuffle(notePuts(longingSweep(clearLeft(siegeSweep(regionSweep(state, ctx), ctx)), ctx, steps), ctx), steps), ctx, steps) },
   play: (state, cardId, _ctx, how) => twoByTwoBars(state, cardId, how.seat ?? state.activeSeat),
   playReason: (state, cardId) => twoByTwoRefusal(state, cardId),
