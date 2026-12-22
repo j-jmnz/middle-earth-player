@@ -210,8 +210,8 @@ const delaySchema = z.strictObject({
   until: z.enum(["endOfPhase", "endOfRound", "questSucceeded", "questFailed", "endOfAttack", "beforeOpeningHand", "beginningOfTravel"]),
   uncancelable: conditionSchema.optional(),
   // With `endOfPhase`: the named phase, not the one running now ("At the end of the quest phase", 131073:A:1; revealed in another phase it waits for the next quest phase).
-  // `Travel`: "At the end of the travel phase" (505055:A:2).
-  phase: z.enum(["Quest", "Travel"]).optional(),
+  // `Travel`: "At the end of the travel phase" (505055:A:2). `Combat`: "At the end of the combat phase" (307041:A:3).
+  phase: z.enum(["Quest", "Travel", "Combat"]).optional(),
   // The delayed instructions act on the card the last Pick chose (Sneak Attack's ally).
   subject: z.literal("picked").optional(),
   instructions: z.array(simpleInstructionSchema),

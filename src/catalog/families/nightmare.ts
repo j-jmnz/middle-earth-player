@@ -23,7 +23,8 @@ const VERBS = [
   // The source enemy attacks the actor now, as an attack outside the combat phase: from the staging area though it is not engaged, or while
   // it is engaged with the actor ("Southern Spy makes an immediate attack against you", 906203:A:1). It is dealt a shadow card of its own.
   // Nothing happens when it is engaged with another player or out of play, unless `anywhere`: then it attacks the actor from wherever it is in play, engaged with another player too ("Jailor Gornákh attacks that player", 904102:A:2).
-  z.strictObject({ verb: z.literal("AttackActor"), anywhere: z.literal(true).optional(), ...when }),
+  // `target: picked`: the picked enemy attacks in place of the source (a delayed effect of a shadow card, 307041:A:3).
+  z.strictObject({ verb: z.literal("AttackActor"), anywhere: z.literal(true).optional(), target: z.literal("picked").optional(), ...when }),
   // A shadow effect: once the attack in progress ends, the source (the shadow card) is attached faceup to the defending character if this
   // attack dealt it damage ("If the defending character is damaged by this attack, attach Blade Tip to that character", 906209:A:2). An
   // undefended attack has no defending character. `card`, `to` and `dealt` are engine use: the instruction the shadow effect leaves for the

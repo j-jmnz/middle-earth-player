@@ -5,7 +5,7 @@ import { frameScope } from "../../../interpret/amounts.ts";
 import type { ScenarioState } from "../../../core/state.ts";
 import type { Focus } from "../../../interpret/family-manifest.ts";
 import type { FellPart } from "../compose.ts";
-import { dealHeldShadows, discardCostAtLeast, guardFacedown, keepForShadow, matchesDiscarded, pickShadowOf, revealFacedownGuard, shadowTypeHolds } from "./cards.ts";
+import { dealHeldShadows, discardCostAtLeast, guardFacedown, keepForShadow, sharedPick, pickShadowOf, revealFacedownGuard, shadowTypeHolds } from "./cards.ts";
 import { discardForLastGasp, triggerLastGasp } from "./last-gasp.ts";
 import { loseTurncoat } from "./turncoat.ts";
 
@@ -38,5 +38,5 @@ export const part: FellPart = {
   // "Whenever the Wolf deck is empty, immediately shuffle the Wolf deck discard pile into the Wolf deck" (alep.wolf-deck), and the River deck the same (alep.river-deck). A game that did not deal the deck is left alone.
   settle: { sweep: (state, _ctx, steps) => dealHeldShadows(state.piles ? refillDeck(refillDeck(state, DECKS.wolf, steps), DECKS.river, steps) : state) },
   condition: shadowTypeHolds,
-  pick: matchesDiscarded,
+  pick: sharedPick,
 };
