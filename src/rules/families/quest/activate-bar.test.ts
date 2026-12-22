@@ -1,0 +1,92 @@
+// Rules: rr.cannot, rr.the-word-choose, rr.triggered-ability, rr.travel (data/rules/entries.json); ledger lines 310103:A:1, 309073:B:1, 131013:A:2, 02121:A:1, 19034:A:1, 145007:A:2, 02009:A:1.
+// A location that cannot become the active location is no target of an ability that would make it so: the ability is not offered for it and its cost is not paid.
+import { describe, expect, it } from "vitest";
+
+import { idOf, legalIntents, opened, send, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
+import type { EngineStep, PlayerIntent } from "../../core/intents.ts";
+import { startReveal } from "../../windows/frames.ts";
+import { settle } from "../../engine/machine.ts";
+
+const SANDBANK = "310103"; // "Sandbank cannot become the active location."
+const ACTIVE = "310096";
+const OPEN = "01099"; // A location with no bar.
+const TRAP = "309073"; // Caught in the Trap: only Girdley Island can become active.
+const MAP = "131013";
+const TRAVELLER = "02121";
+const SOUTH = "19034";
+const GHAN = "145007";
+const PATH = "02009";
+const KEY = "132016";
+const HIDDEN = "19007";
+const SPIRIT = { code: "01007", resources: 6 }; // Éowyn pays for the Spirit cards.
+const LORE = { code: "01012", resources: 6 }; // Beravor pays for Strider's Path.
+
+const table = (scenario: string, code: string, staging: readonly string[], more: Partial<Layout> = {}) => {
+  const made = tableFromLayout(scenario, { phase: "Travel", staging: [...staging], active: ACTIVE, heroes: [SPIRIT, LORE], ...more }, { extra: [code, SPIRIT.code, LORE.code, ...staging, ...(more.deck ?? []), ...(more.attached ?? []).map((one) => one.code)], round: 1 });
+  return { ...made, state: opened(made).state };
+};
+
+/** The intents that use the card; in the travel phase, those of the action window that follows declining to travel. */
+const offers = (made: ReturnType<typeof table>, code: string) => {
+  const state = made.state.window?.kind === "travel" ? send(opened(made), { type: "DeclineTravel" }, made.ctx).state : made.state;
+  return legalIntents(state, made.ctx).filter((intent) => "cardId" in intent && intent.cardId === idOf(state, code));
+};
+
+const CASES: readonly { name: string; code: string; more: (on: string) => Partial<Layout> }[] = [
+  { name: "Thrór's Map", code: MAP, more: () => ({ attached: [{ code: MAP, to: "dh1" }] }) },
+  { name: "South Away!", code: SOUTH, more: (on) => ({ hand: [SOUTH], attached: [{ code: KEY, to: on }] }) },
+  // Ghân's action is offered in the travel phase with no active location.
+  { name: "Ghân-buri-Ghân", code: GHAN, more: () => ({ play: [GHAN], active: undefined }) },
+];
+
+describe("a location that cannot become the active location is no target (rr.cannot, rr.the-word-choose)", () => {
+  for (const { name, code, more } of CASES) {
+    it(`${name}: not offered with only Sandbank in the staging area, offered with another location`, () => {
+      expect(offers(table("the-brandywine-pursuit", code, [SANDBANK], more(SANDBANK)), code)).toEqual([]);
+      expect(offers(table("the-brandywine-pursuit", code, [OPEN, SANDBANK], more(OPEN)), code)).not.toEqual([]);
+    });
+  }
+
+  it("Thrór's Map: not offered in the third stage of Fangs in the Dark, where only Girdley Island can become active", () => {
+    expect(offers(table("fangs-in-the-dark", MAP, ["309064"], { attached: [{ code: MAP, to: "dh1" }], stage: TRAP, active: "309062" }), MAP)).toEqual([]);
+  });
+
+  it("West Road Traveller: no Response with only Sandbank in the staging area, and Sandbank is not offered beside another location", () => {
+    const play = (staging: readonly string[]) => {
+      const made = table("the-brandywine-pursuit", TRAVELLER, staging, { phase: "Planning", hand: [TRAVELLER] });
+      const card = idOf(made.state, TRAVELLER);
+      const payments = [{ heroId: idOf(made.state, SPIRIT.code), amount: Number(made.cards.get(TRAVELLER)!.cost) }];
+      let played = send(opened(made), { type: "PlayCard", cardId: card, payments }, made.ctx);
+      while (played.state.window?.kind === "choose") played = send(played, { type: "Choose", optionId: played.state.window.options[0]! }, made.ctx);
+      return { made, played, trigger: legalIntents(played.state, made.ctx).find((intent) => intent.type === "Trigger" && intent.cardId === card) };
+    };
+    expect(play([SANDBANK]).trigger).toBeUndefined();
+    const both = play([OPEN, "01095", SANDBANK]);
+    const asked = send(both.played, both.trigger as PlayerIntent, both.made.ctx).state;
+    const options = asked.window?.kind === "choose" ? asked.window.options : [];
+    expect(options).toContain(idOf(asked, OPEN));
+    expect(options).not.toContain(idOf(asked, SANDBANK));
+  });
+
+  it("Strider's Path: not offered for a revealed Sandbank, offered for another revealed location", () => {
+    const reveal = (code: string) => {
+      const made = table("the-brandywine-pursuit", PATH, [], { phase: "Quest", hand: [PATH], deck: [code] });
+      const steps: EngineStep[] = [];
+      const state = settle(startReveal({ ...made.state, window: null }, 0, made.ctx, steps), made.ctx, steps);
+      expect(state.cards[idOf(state, code)]?.zone).toBe("staging");
+      return legalIntents(state, made.ctx).filter((intent) => "cardId" in intent && intent.cardId === idOf(state, PATH));
+    };
+    expect(reveal(SANDBANK)).toEqual([]);
+    expect(reveal(OPEN)).not.toEqual([]);
+  });
+
+  it("The Hidden Way: in the third stage of Fangs in the Dark it finds no location to make active and reveals no card fewer", () => {
+    const made = table("fangs-in-the-dark", HIDDEN, [], { phase: "Planning", stage: TRAP, active: "309062", deck: ["309064"], hand: [HIDDEN] });
+    const asked = send(opened(made), { type: "Pass" }, made.ctx);
+    const trigger = legalIntents(asked.state, made.ctx).find((intent) => intent.type === "Trigger" && intent.cardId === idOf(asked.state, HIDDEN))!;
+    const payments = [{ heroId: idOf(asked.state, LORE.code), amount: Number(made.cards.get(HIDDEN)!.cost) }];
+    const done = send(asked, { ...trigger, payments } as PlayerIntent, made.ctx).state;
+    expect(done.cards[idOf(done, "309064")]?.zone).toBe("encounterDeck");
+    expect(done.modifiers.filter((modifier) => modifier.stat === "revealFewer")).toEqual([]);
+  });
+});

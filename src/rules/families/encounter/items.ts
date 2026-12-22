@@ -3,6 +3,7 @@
 //
 // The encounter family's verbs that ask a player to choose: they run from the effect frame (effect-frames.ts hands them the
 // queue item, so the choice comes back to them), and from anywhere else take the first option.
+import { activationBarred, activationPicked } from "../quest/activate-bar.ts";
 import { askShuffleSide } from "../eorl/fote.ts";
 import { announceLooked } from "./looked.ts";
 import type { Effect, Instruction } from "../../../catalog/boundary.ts";
@@ -93,7 +94,9 @@ export function encounterCandidates(state: ScenarioState, instruction: PickEncou
 function pickEncounter(state: ScenarioState, item: QueueItem, sourceId: string | null, ctx: ReduceContext): ScenarioState {
   const instruction = item.instruction;
   if (instruction.verb !== "PickEncounter") return state;
-  const options = encounterCandidates(state, instruction, item.seat, sourceId, ctx);
+  // A location the next instruction could not make active is none it may pick (families/quest/activate-bar.ts).
+  const how = activationPicked(effectData(state)?.queue[0]?.instruction);
+  const options = encounterCandidates(state, instruction, item.seat, sourceId, ctx).filter((id) => !how || !activationBarred(state, id, sourceId, how, ctx));
   if (!item.chosen && options.length > 1 && effectData(state)) return askTarget(state, item, options);
   const picked = pushPicked(state, item.chosen ?? options[0] ?? "");
   // A search of the encounter deck looks at its cards (901506:A:1, looked.ts).
