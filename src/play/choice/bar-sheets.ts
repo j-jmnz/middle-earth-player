@@ -28,6 +28,7 @@ import { triggerOptions } from "./sheets.ts";
 import { currentSideQuest } from "../../rules/families/wilderland/night-quest.ts";
 import { listWords, wordsNow, type Words } from "../../ui/words/index.ts";
 import { offTurnPlanning } from "../phases/planning-turn.ts";
+import { ALLY_PLAN_NOTE, ALLY_PLAN_TITLE, ALLY_SOLO_PASS_NOTE, isAllySeat } from "../words/seat.ts";
 
 // The Response keyword, as printed on the cards (it stays English in every language).
 const RESPONSE = "Response";
@@ -151,6 +152,7 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
       ...(offTurn.endsPhase ? { passReach: "phase" as const } : {}),
     };
   }
+  if (game.mode === "planning" && isAllySeat(game, game.activeSeat)) return { ...base, ...allyPlanning(w) };
   if (game.mode === "planning") {
     return {
       ...base,
@@ -174,10 +176,22 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
     note: [drowning?.note, travelActionsNote(game, triggers), point?.note, noFight, tapToUse, pileNote].filter((part) => part != null).join(" ") || null,
     readerNote: [drowning?.note, travelActionsNote(game, triggers), point?.note, noFight, readerUsable, pileNote].filter((part) => part != null).join(" ") || null,
     pass: w.dockPass,
-    passNote: game.seatCount > 1 ? w.chBothPass : w.chPassMoves({ pass: w.dockPass }),
+    passNote: windowPassNote(game, w),
     armed: drowning?.armed ?? w.dockPassArmed,
     ...(drowning ? { loses: true as const } : {}),
   };
+}
+
+// The Bree-landers' own planning turn: they have no hand, so it is not one to play cards in (alep.bree-landers-player).
+function allyPlanning(w: Words) {
+  return { title: ALLY_PLAN_TITLE, note: ALLY_PLAN_NOTE, readerNote: ALLY_PLAN_NOTE, pass: w.chEndPlanning, passNote: w.chEndPlanningNote({ end: w.chEndPlanning }), armed: w.chPlanningEnds, passReach: "phase" as const };
+}
+
+// What a pass of the window does, by who else is at the table. With the Bree-landers' seat there are two or three seats and one or two people.
+function windowPassNote(game: ScenarioState, w: Words): string {
+  if (game.seatCount === 1) return w.chPassMoves({ pass: w.dockPass });
+  if (game.ally == null) return w.chBothPass;
+  return game.seatCount > 2 ? w.chAllPass : ALLY_SOLO_PASS_NOTE;
 }
 
 // Some character of the acting seat could attack an enemy this combat phase, exhausted or not (it may be readied first).
@@ -232,7 +246,7 @@ export function playSheet(game: ScenarioState, ctx: ReduceContext, legal: readon
     kind: "pick",
     key: `play:${cardId}:${hostId ?? ""}`,
     step: step(game),
-    title: hostId ? playWords(name, hostName(names.card, hostId), hostId, playIntoRule(ctx, instance.code)?.into, game.seatCount, false) : w.chPlay({ name }),
+    title: hostId ? playWords(name, hostName(names.card, hostId, game.ally), hostId, playIntoRule(ctx, instance.code)?.into, game.seatCount, false, game.ally) : w.chPlay({ name }),
     note: said(w.chCostsNothing),
     verb: "",
     options: [],

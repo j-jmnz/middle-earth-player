@@ -19,6 +19,7 @@ import { effectsOf } from "../../rules/windows/listen.ts";
 import { eliminatesWhenLeaving } from "../readouts/haradrim/staged.ts";
 import { lossWaits } from "../readouts/against-the-shadow/amon-din.ts";
 import { alcaronHeldWords } from "../words/scenarios/against-the-shadow/amon-din.ts";
+import { seatInText } from "../words/seat.ts";
 
 export type DamageOutcome = {
   damage: number;
@@ -182,8 +183,8 @@ export function threatRows(game: ScenarioState, ctx: ReduceContext, seat?: numbe
 }
 
 /** What the checks do with a staging enemy, for a seat's threat panel: "Engages", "Engages Player 2", "Stays", "Cannot be engaged". */
-export function threatVerdict(row: ThreatRow, seat: number): { word: string; engages: boolean } {
+export function threatVerdict(row: ThreatRow, seat: number, ally?: number): { word: string; engages: boolean } {
   if (row.blocked) return { word: "Cannot be engaged", engages: false };
   if (row.engagesSeat == null) return { word: "Stays", engages: false };
-  return row.engagesSeat === seat ? { word: "Engages", engages: true } : { word: `Engages Player ${row.engagesSeat + 1}`, engages: false };
+  return row.engagesSeat === seat ? { word: "Engages", engages: true } : { word: `Engages ${seatInText(ally != null ? { ally } : {}, row.engagesSeat)}`, engages: false };
 }

@@ -7,6 +7,7 @@
 import type { ScenarioState } from "../../rules/core/state.ts";
 import { nextPlanningSeat, planningTurn, seatAfterPass } from "../../rules/windows/pass.ts";
 import { wordsNow, type Words } from "../../ui/words/index.ts";
+import { ALLY_NEXT_TURN, ALLY_PLANNING_LEAD, ALLY_PLANNING_TITLE, isAllySeat } from "../words/seat.ts";
 
 export type OffTurnWords = {
   title: string;
@@ -31,15 +32,18 @@ export function offTurnPlanning(game: ScenarioState, w: Words = wordsNow()): Off
   const turn = offTurnPlanner(game);
   if (turn == null) return null;
   const planner = w.seatLabel({ player: turn + 1 });
-  const title = w.chOffTurnTitle({ planner });
+  const ally = isAllySeat(game, turn);
+  const title = ally ? ALLY_PLANNING_TITLE : w.chOffTurnTitle({ planner });
   // A planner eliminated in their own window plays nothing more (rr.step-2-3 still gives the next player theirs).
-  const lead = game.seats[turn]?.eliminated ? w.chOffTurnOut({ planner }) : w.chOffTurnLead({ planner });
+  const others = game.seats[turn]?.eliminated ? w.chOffTurnOut({ planner }) : w.chOffTurnLead({ planner });
+  const lead = ally ? ALLY_PLANNING_LEAD : others;
   // What this pass leads to: another player is asked, the next planning turn opens, or the phase ends.
   const passed = game.passed.includes(game.activeSeat) ? game.passed : [...game.passed, game.activeSeat];
   const pass = { pass: w.dockPass, armed: w.dockPassArmed, endsPhase: false };
   if (seatAfterPass(game, passed) != null) return { title, lead, ...pass, passNote: w.chAllPass };
   const next = nextPlanningSeat(game);
   if (next == null) return { title, lead, pass: w.chEndPlanning, passNote: w.chPassEndsPlanning({ pass: w.dockPass }), armed: w.chPlanningEnds, endsPhase: true };
-  const whose = next === game.activeSeat ? w.chYourPlanningTurn : w.chSeatPlanningTurn({ seat: w.seatLabel({ player: next + 1 }) });
+  const theirs = isAllySeat(game, next) ? ALLY_NEXT_TURN : w.chSeatPlanningTurn({ seat: w.seatLabel({ player: next + 1 }) });
+  const whose = next === game.activeSeat && !isAllySeat(game, next) ? w.chYourPlanningTurn : theirs;
   return { title, lead, ...pass, passNote: w.chPassStarts({ pass: w.dockPass, turn: whose }) };
 }

@@ -24,8 +24,11 @@ import { poisonLine, unconsciousLine } from "../words/scenarios/the-hobbit/poiso
 import { fordsStepWords } from "../words/scenarios/blood-in-the-isen/steps.ts";
 import type { Cause } from "../../rules/core/cause.ts";
 import type { EngineStep } from "../../rules/core/intents.ts";
+import { seatInText, seatName, seatSubject } from "../words/seat.ts";
 
 export type LogNames = {
+  // The game's extra seat (ScenarioState.ally), named by its title in place of "Player N".
+  ally?: number;
   // A card instance by id.
   card: (cardId: string) => string;
   // A card code (the card an effect record belongs to).
@@ -82,9 +85,8 @@ function markOf(step: EngineStep, stat: LogMark = null): LogMark {
   }
 }
 
-function player(seat: number): string {
-  return `Player ${seat + 1}`;
-}
+// The seats by name: "Player 2", "Bree-landers". The Bree-landers are plural, so a sentence they open takes an article and its own verb.
+const table = (names: Pick<LogNames, "ally">) => (names.ally != null ? { ally: names.ally } : {});
 
 function signed(amount: number): string {
   return amount >= 0 ? `+${amount}` : String(amount);
@@ -110,14 +112,14 @@ function words(step: EngineStep, names: LogNames, questStat: string | null): str
     case "pop":
       return null;
     case "draw":
-      return `${player(step.seat)} draws a card`;
+      return `${seatName(table(names), step.seat)} draws a card`;
     case "gainResource":
       return `${names.card(step.heroId)} gains 1 resource`;
     case "damage":
       // A heal is a damage step with a negative amount (rr.damage).
       return valeQuiet(step) ? null : valeStepWords(step, names.card) ?? (step.amount < 0 ? `${-step.amount} damage healed on ${names.card(step.targetId)}` : `${step.amount} damage on ${names.card(step.targetId)}`);
     case "threat":
-      return `${player(step.seat)} threat ${signed(step.amount)}`;
+      return `${seatName(table(names), step.seat)} threat ${signed(step.amount)}`;
     case "life":
       return `The Ring-bearer's life ${signed(step.amount)}`;
     case "progress":
@@ -128,11 +130,11 @@ function words(step: EngineStep, names: LogNames, questStat: string | null): str
       // A location leaves play explored or discarded, never destroyed (rr.destroy: a hero, ally or enemy).
       return step.under ? "A location burns and is placed facedown underneath The Havens Burn" : names.typeOf?.(step.targetId) === "location" ? `${names.card(step.targetId)} leaves play` : `${names.card(step.targetId)} is destroyed`;
     case "eliminate":
-      return `${player(step.seat)} is eliminated`;
+      return `${seatName(table(names), step.seat)} is eliminated`;
     case "reveal":
-      return valeQuiet(step) ? null : valeStepWords(step, names.card) ?? `${player(step.seat)} reveals ${names.card(step.cardId)}`;
+      return valeQuiet(step) ? null : valeStepWords(step, names.card) ?? `${seatSubject(table(names), step.seat)} ${names.ally === step.seat ? "reveal" : "reveals"} ${names.card(step.cardId)}`;
     case "engage":
-      return valeStepWords(step, names.card, null, { count: 2 }) ?? `${names.card(step.enemyId)} engages ${player(step.seat)}`;
+      return valeStepWords(step, names.card, null, { count: 2 }) ?? `${names.card(step.enemyId)} engages ${seatInText(table(names), step.seat)}`;
     case "returnToStaging":
       return valeStepWords(step, names.card) ?? `${names.card(step.enemyId)} returns to the staging area`;
     case "commit":
@@ -152,7 +154,7 @@ function words(step: EngineStep, names: LogNames, questStat: string | null): str
     case "fortitudeTest":
       return `Fortitude test ${step.success ? "passed" : "failed"}: willpower ${step.willpower} against ${plural(step.eyes, "Sauron's Eye icon")}`;
     case "raceTest":
-      return raceTestLine(step, names.card, player(step.seat));
+      return raceTestLine(step, names.card, seatName(table(names), step.seat));
     case "hideTest":
       return `Hide test ${step.success ? "passed" : "failed"}: willpower ${step.willpower} against threat ${step.threat}`;
     case "quest":
@@ -167,7 +169,7 @@ function words(step: EngineStep, names: LogNames, questStat: string | null): str
     case "controlPasses":
       return stageStepLine(step, names.card);
     case "attack":
-      return step.side === "enemy" ? `${names.card(step.enemyId)} attacks ${player(step.seat)}` : `${player(step.seat)} attacks ${names.card(step.enemyId)}`;
+      return step.side === "enemy" ? `${names.card(step.enemyId)} attacks ${seatInText(table(names), step.seat)}` : `${seatSubject(table(names), step.seat)} ${names.ally === step.seat ? "attack" : "attacks"} ${names.card(step.enemyId)}`;
     case "cancel":
       return step.by ? `${names.card(step.by)}: ${names.card(step.cardId)} is canceled and discarded` : `${names.card(step.cardId)} is canceled`;
     // The enemy was faceup when it was revealed: the line names it and the location it is facedown under now (dcce.grapple).
@@ -180,7 +182,7 @@ function words(step: EngineStep, names: LogNames, questStat: string | null): str
     case "detach":
       return detachLine(names.card(step.enemyId), names.card(step.locationId));
     case "flip":
-      return `${names.card(step.cardId)} flips to its objective side, and ${player(step.seat)} takes it`;
+      return `${names.card(step.cardId)} flips to its objective side, and ${seatName(table(names), step.seat)} takes it`;
     case "removeSet":
       return step.count === 0 ? null : `${step.count} ${step.count === 1 ? "card" : "cards"} of ${step.set} ${step.count === 1 ? "leaves" : "leave"} the game`;
     case "shuffleSet":
@@ -188,21 +190,21 @@ function words(step: EngineStep, names: LogNames, questStat: string | null): str
     case "setAsideForPool":
       return setAsideLine(names.card(step.sourceId), names.card(step.cardId));
     case "placeUnder":
-      return step.count != null ? `${player(step.seat)} places ${step.count} ${step.count === 1 ? "card" : "cards"} facedown under ${names.card(step.hostId)}` : `${player(step.seat)} puts a card from their hand facedown underneath ${names.card(step.hostId)}`;
+      return step.count != null ? `${seatName(table(names), step.seat)} places ${step.count} ${step.count === 1 ? "card" : "cards"} facedown under ${names.card(step.hostId)}` : `${seatName(table(names), step.seat)} puts a card from their hand facedown underneath ${names.card(step.hostId)}`;
     case "poison":
       return poisonLine(names.card(step.targetId), step.count, step.of);
     case "unconscious":
       return unconsciousLine(names.card(step.targetId), step.ready === true);
     case "discardedRandom":
-      return discardedRandomWords(names.card(step.cardId), player(step.seat));
+      return discardedRandomWords(names.card(step.cardId), seatName(table(names), step.seat));
     case "deckDiscard":
-      return deckDiscardWords(step.count, player(step.seat));
+      return deckDiscardWords(step.count, seatName(table(names), step.seat));
     case "flipsOver":
       return `${names.card(step.cardId)} flips over`;
     case "exhaust":
       return `${names.card(step.cardId)} is exhausted`;
     case "caveMove":
-      return `${player(step.seat)} moves from ${names.card(step.from)} to ${names.card(step.to)}`;
+      return `${seatName(table(names), step.seat)} moves from ${names.card(step.from)} to ${names.card(step.to)}`;
     case "fordsTokens":
       return fordsStepWords(step, names.card(step.cardId), step.to ? names.card(step.to) : null);
     case "resetEncounterDeck":
