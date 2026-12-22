@@ -159,7 +159,8 @@ export function RunRow({
 export function OtherRuns({ testID, title, fold, children }: { testID: string; title: string; fold?: { id: string; folded: boolean; onFold: (folded: boolean) => void }; children: ReactNode }) {
   const s = useUiScale();
   const { size } = useSizeClass();
-  const grid = size === "medium";
+  // A lone row takes the whole column: half of one would cut its words beside an empty half.
+  const grid = size === "medium" && Children.count(children) > 1;
   const rows = (
     <View className={grid ? "flex-row flex-wrap" : undefined} style={grid ? { rowGap: 8 * s, marginHorizontal: -4 * s } : { gap: 8 * s }}>
       {Children.map(children, (child) => (
