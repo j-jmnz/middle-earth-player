@@ -2,6 +2,7 @@ import { sideBSource } from "./side-b.ts";
 import type { Card } from "../../catalog/card-facts.ts";
 import type { UpgradedStats } from "../../catalog/schema.ts";
 import { clueType } from "../families/eorl/clues.ts";
+import { isBreeLanderCard } from "../families/fellsummer/fangs/seat.ts";
 import { derivedPrinted } from "./derived-card.ts";
 import { mirrorFace, mirrorVillain } from "../families/alep-standalone/mirror/faces.ts";
 import { isTurncoatCode, turncoatOf } from "./turncoat-card.ts";
@@ -333,6 +334,7 @@ export function isPlayerType(printed: PrintedCard): boolean {
 // A card with an encounter back is an encounter card (dcce.encounter-cards), and so is every objective ally, with an encounter set or not (Farin, Faramir, Mendor, Gwaihir): the scenario owns it even while a player controls it
 // (rr.ownership-and-control, rr.objective-cards), and no rule span makes it a hero.
 export function isPlayerCard(printed: PrintedCard): boolean {
+  if (isBreeLanderCard(printed)) return true;
   if (printed.type === "objective") return printed.typeName === "Objective Hero" && isPlayerType(printed);
   return isPlayerType(printed) && printed.backType !== "encounter";
 }

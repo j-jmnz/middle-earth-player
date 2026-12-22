@@ -19,6 +19,7 @@ import { lastPickedCard } from "../play/refs.ts";
 import { listens } from "../encounter/reveal.ts";
 import { currentSideQuest } from "../wilderland/night-quest.ts";
 import { stepCursor } from "../../interpret/new-steps.ts";
+import { withFirstPlayer } from "../fellsummer/fangs/seat.ts";
 
 // The quest phase ends at once (141064:A:2): the staging step reveals no more cards, the committed characters stay exhausted but
 // are no longer committed, and the quest is not resolved, so no progress is placed and no threat is raised. The cards already
@@ -50,9 +51,9 @@ export function passFirstPlayer(state: ScenarioState): ScenarioState {
   if (flagged(state, "table", "firstPlayerLocked") && !state.seats[state.firstPlayer]?.eliminated) return state;
   for (let step = 1; step <= state.seatCount; step += 1) {
     const index = (state.firstPlayer + step) % state.seatCount;
-    if (state.seats[index]?.eliminated) continue;
+    if (state.seats[index]?.eliminated || index === state.ally) continue;
     if (index === state.firstPlayer) return state;
-    return queueEvent({ ...state, firstPlayer: index }, { trigger: "firstPlayerTokenPassed", seat: index });
+    return queueEvent(withFirstPlayer(state, index), { trigger: "firstPlayerTokenPassed", seat: index });
   }
   return state;
 }

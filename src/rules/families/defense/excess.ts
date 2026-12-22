@@ -12,6 +12,7 @@ import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { modifiedStat, placeDamage, raiseThreat } from "../../core/keywords.ts";
 import { effectsOf } from "../../windows/listen.ts";
+import { familyCombatInstead } from "../../interpret/family-hooks.ts";
 import { effectCause, ruleCause, type Cause } from "../../core/cause.ts";
 import { isCharacterType, printedOf } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
@@ -97,6 +98,9 @@ export function combatDamage(
   // An ally the attack would damage is captured instead (Cruel Torturer, Captives of Gornákh's shadow; families/captured/play.ts).
   const captured = captureInstead(state, enemyId, assigned, raw, ctx);
   if (captured) return captured;
+  // A card that replaces the damage an attack would deal (Orc-eyes turns an ally it would destroy): the family hook does the replacement (combat.instead).
+  const replaced = familyCombatInstead(state, enemyId, assigned, raw, ctx, steps);
+  if (replaced) return replaced;
   const logged = steps.length;
   const targetId = damageGoesTo(state, assigned, "combat");
   const damaged = placeDamage(state, assigned, raw, ctx.cards, steps, "combat", cause);
