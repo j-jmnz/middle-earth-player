@@ -173,7 +173,8 @@ export function useLastMove(store: TableStore, ctx: ReduceContext, names: SheetN
  * the line stays up for the whole moment it explains.
  */
 export function useGuide(settings: Pick<TableSettings, "guide" | "guideSeen">, game: ScenarioState, sheet: Sheet, legal: readonly LegalIntent[], opened: boolean, note: string | null, stat?: QuestStat): string | null {
-  const line = settings.guide && !opened ? guideLine(game, sheet.kind === "window" && passableWindow(game, sheet, legal), stat, sheet.kind === "window" ? caveActionCount(game, sheet.triggers) : 0) : null;
+  // A window whose Pass loses the game keeps its own note: the warning is not replaced by the guide's line.
+  const line = settings.guide && !opened && !(sheet.kind === "window" && sheet.loses) ? guideLine(game, sheet.kind === "window" && passableWindow(game, sheet, legal), stat, sheet.kind === "window" ? caveActionCount(game, sheet.triggers) : 0) : null;
   const guide = line && (settings.guideSeen[line.key] ?? 0) < 2 && !(note ?? "").includes(line.text) ? line : null;
   const guideKey = guide ? `${guide.key}:${sheet.key}` : "";
   const showing = useRef<string | null>(null);
