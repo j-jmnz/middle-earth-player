@@ -6,10 +6,10 @@ import { fixtureViews } from "../../../src/play/store/fixture-views.ts";
 import { zoneFactsOf } from "../../../src/play/store/zone-facts.ts";
 
 /** The table's layout for a canvas `width` pt wide (height 0.56 of it, at most 1440) with `count` cards in the hand; `raised` is the id of the hand card the table has raised to be played. */
-export function restingHand(count: number, width: number, height = Math.min(1440, Math.round(width * 0.56)), raised: string | null = null): TableLayout {
+export function restingHand(count: number, width: number, height = Math.min(1440, Math.round(width * 0.56)), raised: string | null = null, scale = 1): TableLayout {
   const t = tableFromLayout("lost-in-mirkwood", { phase: "Quest", hand: Array.from({ length: count }, () => "filler") });
   const { views, piles } = fixtureViews({ state: t.state, facts: zoneFactsOf(t.ctx.cards) }, 0);
-  return tableLayout(width, height, views, piles, { scale: 1, raised });
+  return tableLayout(width, height, views, piles, { scale, raised });
 }
 
 /** The points on the canvas where a press lands on that resting hand card (the card's foot is below the canvas's edge). */
