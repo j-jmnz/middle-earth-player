@@ -140,6 +140,7 @@ const SCENARIO_MUSIC: Readonly<Record<string, Pair>> = {
   "the-battle-of-lake-town": DRAGONS,
   "the-stone-of-erech": { calm: "greycompany", combat: "deadpaths" },
   "the-old-forest": { calm: "fangorn", combat: "ents" },
+  "secrets-of-the-old-forest": { calm: "fangorn", combat: "ents" },
   "fog-on-the-barrow-downs": { calm: "morgul", combat: UNDEAD },
   "the-ruins-of-belegost": DRAGONS,
   "murder-at-the-prancing-pony": { calm: "bree", combat: "weathertop" },
