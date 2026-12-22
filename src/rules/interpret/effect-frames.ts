@@ -280,7 +280,7 @@ function runItemNow(
     case "HideTest":
       return pushHide(state, { cardId: frame.cardId, seat: item.seat, peril: frame.peril }, instruction.x, steps);
     case "ImmediateAttack":
-      return instruction.afterThis ? attackAfterThis(state, frame.cardId, steps) : immediateAttack(state, instruction.target === "subject" ? (frameScope(state, item.seat, frame.cardId).subject ?? null) : frame.cardId, item.seat, ctx, steps, { shadow: instruction.shadow !== false, keep: instruction.keepShadows === true, ...(instruction.ownShadow === true ? { ownShadow: true } : {}), ...(instruction.blankBonus != null ? { blankBonus: instruction.blankBonus } : {}) });
+      return instruction.afterThis ? attackAfterThis(state, frame.cardId, steps, instruction.shadow !== false) : immediateAttack(state, instruction.target === "subject" ? (frameScope(state, item.seat, frame.cardId).subject ?? null) : frame.cardId, item.seat, ctx, steps, { shadow: instruction.shadow !== false, keep: instruction.keepShadows === true, ...(instruction.ownShadow === true ? { ownShadow: true } : {}), ...(instruction.blankBonus != null ? { blankBonus: instruction.blankBonus } : {}) });
     case "ReadyHero":
     case "BarAttack":
     case "PlaceProgressOnLocation":
@@ -377,15 +377,15 @@ function expandDiscards(state: ScenarioState, item: QueueItem, frame: Frame, ctx
   return patchTop(state, { data: { ...data, queue: [...expanded, ...data.queue] } });
 }
 
-// "Makes an additional attack after this one" (143052:A:1, faq.additional-attacks): the attack in progress is the source enemy's own, or the one its shadow card (the source of a Shadow effect, 144039:A:2) was dealt for, and the new one is left for its end, dealt a shadow card of its own.
-function attackAfterThis(state: ScenarioState, sourceId: string | null, steps: EngineStep[]): ScenarioState {
+// "Makes an additional attack after this one" (143052:A:1, faq.additional-attacks): the attack in progress is the source enemy's own, or the one its shadow card (the source of a Shadow effect, 144039:A:2) was dealt for, and the new one is left for its end, dealt a shadow card of its own unless the instruction says `shadow: false` (the earlier ones are discarded then, faq.additional-attacks).
+function attackAfterThis(state: ScenarioState, sourceId: string | null, steps: EngineStep[], shadow: boolean): ScenarioState {
   const attack = state.pendingAttack;
   const source = sourceId ? state.cards[sourceId] : undefined;
   // The source is the attacking enemy, or the shadow card dealt to it for this attack (144039:A:2, 144057:A:2).
   const isItsShadowCard = source?.zone === "shadow" && source.host === attack?.enemyId;
   if (!attack || !sourceId || (attack.enemyId !== sourceId && !isItsShadowCard)) return state;
   // Smaug's attack against Lake-town (50211:A:1) is followed by another against Lake-town (Esgaroth Wharf's Shadow, 50224:A:3; docs/scenarios/standalone-scenarios/the-battle-of-lake-town.md, The Battle of Lake-town).
-  const next: Instruction = attack.toLakeTown === true ? { verb: "AttackLakeTown" } : { verb: "ImmediateAttack" };
+  const next: Instruction = attack.toLakeTown === true ? { verb: "AttackLakeTown" } : { verb: "ImmediateAttack", ...(shadow ? {} : { shadow: false as const }) };
   return { ...state, pendingAttack: { ...attack, after: [...(attack.after ?? []), next], afterCause: currentCause(steps, UNATTRIBUTED) } };
 }
 
