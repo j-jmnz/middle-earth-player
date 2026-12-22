@@ -158,6 +158,17 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
     edits: [["function RowFeetProbe", "export function RowFeetProbe"]],
   },
   {
+    // A hand card is also posed by the mouse's lift, in place (the header of hand-scrub.canvaskit.tsx).
+    phone: "src/play/canvas/hand-scrub.native.tsx",
+    web: "src/play/canvas/hand-scrub.canvaskit.tsx",
+    edits: [
+      ["import { cardFrame } from \"./frame.ts\";\nimport type { Scrub } from \"./hand-gestures.native.ts\";\nimport type { CardSlot } from \"../layout/layout.ts\";\n", "import { cardFrame } from \"./frame.ts\";\nimport type { Scrub as PhoneScrub } from \"./hand-gestures.native.ts\";\nimport type { CardSlot } from \"../layout/layout.ts\";\n"],
+      ["import { scrubPose } from \"./scrub-pose.ts\";\nimport type { TableTokens } from \"../../ui/tokens.ts\";\n\n", "import { scrubPose } from \"./scrub-pose.ts\";\nimport { mousePose, type MouseLift } from \"./web/scrub-under.ts\";\nimport type { TableTokens } from \"../../ui/tokens.ts\";\n\ntype Scrub = PhoneScrub & { mouse?: MouseLift };\n\n"],
+      ["  const room = scrub.spread.room;\n  const { cx, cy } = cardFrame(slot);\n", "  const room = scrub.spread.room;\n  const mouse = scrub.mouse;\n  const place = mouse?.places[at];\n  const { cx, cy } = cardFrame(slot);\n"],
+      ["    const pose = scrubPose(slot, target, { rise: scrub.rise.get(), apart: scrub.apart.get(), lift: scrub.lift.get() }, lifted, room, drop);\n    return [{ translateX: pose.dx }, { translateY: pose.dy }, { scale: pose.scale }, { rotate: pose.rot }];\n  }, [slot, target, top, at, room]);\n  return (\n", "    const pose = scrubPose(slot, target, { rise: scrub.rise.get(), apart: scrub.apart.get(), lift: scrub.lift.get() }, lifted, room, drop);\n    // The mouse's card stands straight up from its resting place; the one it left, in its own place, falls back.\n    const up = !mouse ? 0 : at === mouse.index.get() ? mouse.lift.get() : !top && at === mouse.left.get() ? mouse.drop.get() : 0;\n    const own = place && up > 0 ? mousePose(slot, place, up) : { dx: 0, dy: 0, rot: 0 };\n    return [{ translateX: pose.dx + own.dx }, { translateY: pose.dy + own.dy }, { scale: pose.scale }, { rotate: pose.rot + own.rot }];\n  }, [slot, target, top, at, room, mouse, place]);\n  return (\n"],
+    ],
+  },
+  {
     // The browser decodes and resizes each card picture off the main thread (createImageBitmap) in place of CanvasKit's decode and halving steps,
     // a few at once.
     phone: "src/play/canvas/table-images.native.ts",

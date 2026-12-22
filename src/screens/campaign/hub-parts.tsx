@@ -13,7 +13,7 @@ import { useSizeClass } from "../../ui/use-size-class";
 import { PAGE_INSET, columnsFor } from "../../ui/size-class";
 import { useWords } from "../../ui/words";
 import { withSound } from "../../ui/sound/sound";
-import { SceneArt } from "../art/art";
+import { SceneArt, type BundledPicture } from "../art/art";
 import { FACES } from "../../ui/art/crop";
 import { Chevron, Eyebrow, RingMark, useTitleShadow } from "../kit/chrome";
 import { FoldSection } from "../kit/fold-section";
@@ -248,6 +248,7 @@ export function CatalogGrid({ posters, onLayout, children }: { posters: number; 
 export function CatalogTile({
   testID,
   sceneId,
+  picture,
   number,
   name,
   line,
@@ -261,7 +262,9 @@ export function CatalogTile({
   onPress,
 }: {
   testID: string;
-  sceneId: string;
+  // The scenario whose scene the tile shows; null for a tile with a `picture` of its own.
+  sceneId: string | null;
+  picture?: BundledPicture;
   number?: number;
   name: string;
   line: string;
@@ -295,7 +298,7 @@ export function CatalogTile({
       {({ pressed }) =>
         posters ? (
           <View className="overflow-hidden rounded-item" style={listed ? rowSurface(pressed, t) : tileSurface(pressed, t)}>
-            <SceneArt scenarioId={sceneId} height={(posterHeight ?? (size === "expanded" ? 270 : 300)) * s} fade={0.55} fadeTo={palette.dusk} vivid={listed}>
+            <SceneArt scenarioId={sceneId} picture={picture} height={(posterHeight ?? (size === "expanded" ? 270 : 300)) * s} fade={0.55} fadeTo={palette.dusk} vivid={listed}>
               {/* Under the fade's words, the wash darkens the scene about as ART_FILTER's brightness does, with no filter to draw. */}
               {listed ? <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: withAlphaHex(palette.night, LISTED_WASH) }} /> : null}
               {badge ? (
@@ -319,7 +322,7 @@ export function CatalogTile({
         ) : (
           <View className="flex-row items-center gap-3.5 overflow-hidden rounded-item pr-3" style={rowSurface(pressed, t)}>
             <View style={{ width: artWidth, height: artHeight }}>
-              <SceneArt scenarioId={sceneId} width={artWidth} height={artHeight} vivid>
+              <SceneArt scenarioId={sceneId} picture={picture} width={artWidth} height={artHeight} vivid>
                 <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: withAlphaHex(palette.night, 0.15) }} />
               </SceneArt>
               {badge ? (

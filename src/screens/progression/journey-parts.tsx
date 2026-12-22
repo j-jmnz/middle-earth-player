@@ -4,7 +4,6 @@
 import { useRouter } from "expo-router";
 import { View } from "react-native";
 
-import { progressionPaths } from "../../campaign/progression/paths";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
 import { useWords } from "../../ui/words";
@@ -17,6 +16,7 @@ import type { Journey } from "./hub";
 import { journeyLine, journeySpoken } from "./journeys";
 import { scenarioName } from "./names";
 import { playParams } from "./play-link";
+import { TILE_PICTURE } from "./tile-picture";
 
 export function ProgressionStop({ id, name, quest, kindNamed, onResume, onReleaseOrder }: { id: string; name: string; quest: string; kindNamed: boolean; onResume: () => void; onReleaseOrder: () => void }) {
   const s = useUiScale();
@@ -86,10 +86,8 @@ export function ProgressionRunRow({ journey, kinds, heroes, menu, onReleaseOrder
   );
 }
 
-/** The tile that leads New playthrough: its scene is the first quest's. Once the player has a progression it reads "New progression", so it is not taken for the one in play. Null where the path has no first quest. */
+/** The tile that leads New playthrough: its picture is its own (tile-scene.ts), so no campaign's tile shows it too. Once the player has a progression it reads "New progression", so it is not taken for the one in play. */
 export function ProgressionTile({ has, posters, posterHeight, tone, onPress }: { has: boolean; posters: number; posterHeight?: number; tone: string; onPress: () => void }) {
   const w = useWords();
-  const scene = progressionPaths()[0]?.steps[0]?.scenarios[0] ?? null;
-  if (!scene) return null;
-  return <CatalogTile testID="new-progression" sceneId={scene} name={has ? w.progTileNameNew : w.progTileName} line={w.progTileLine} tone={tone} accessibilityLabel={w.progTileLabel} posters={posters} {...(posterHeight == null ? {} : { posterHeight })} onPress={onPress} />;
+  return <CatalogTile testID="new-progression" sceneId={null} picture={TILE_PICTURE} name={has ? w.progTileNameNew : w.progTileName} line={w.progTileLine} tone={tone} accessibilityLabel={w.progTileLabel} posters={posters} {...(posterHeight == null ? {} : { posterHeight })} onPress={onPress} />;
 }

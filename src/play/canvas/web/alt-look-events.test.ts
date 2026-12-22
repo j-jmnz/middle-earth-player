@@ -3,12 +3,10 @@
 // the canvas, a press, a right click, a spotlight, the shortcuts off, a finger), the bounds less the command column, the gap between two cards, a rebind after a press, and the removal of every listener.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { anchorSpread, restingStrip } from "./hand-anchor.ts";
 import { underPointer } from "./hand-pointer.ts";
-import { liftedRect } from "../hand-hover.ts";
+import { mouseHand, type Stepped } from "./hand-hover.ts";
 import { bindAltLookEvents, boundsOf, endAltLook, GAP_MS, HOVER_MS, newAltLookState, type AltLookEvents } from "./alt-look-events.ts";
 import { sameAltLook, type AltLookRequest } from "./alt-look-store.ts";
-import { spreadLayout, type Spread } from "../hand-scrub.ts";
 import { restingHand, restingPoints } from "../../../../test/harness/web/hand-layout.ts";
 import type { CardSlot, Rect, TableLayout } from "../../layout/layout.ts";
 
@@ -46,17 +44,16 @@ const layout: TableLayout = { ...base, slots: [...base.slots, ...table] };
 const hand = layout.slots.filter((candidate) => candidate.zone === "hand" && candidate.kind === "card") as CardSlot[];
 
 function rig(over: Partial<AltLookEvents> = {}) {
-  const spread: Spread = anchorSpread(spreadLayout(layout, { width: layout.width, height: layout.height, bottom: 0 }), layout);
   const canvas = new FakeCanvas({ width: layout.width, height: layout.height });
-  const aimed = { current: restingStrip(spread, layout) };
+  const mouse = { current: mouseHand(layout, { width: layout.width, height: layout.height, bottom: 0 }) };
   const shown: (AltLookRequest | null)[] = [];
-  const flags = { open: false, index: -1, live: false, shortcuts: true, hover: false };
+  const flags = { index: -1, live: false, shortcuts: true, hover: false };
   const state = newAltLookState();
   const events: AltLookEvents = {
     layout,
-    aimed,
+    hand: mouse,
+    stepped: { current: null as Stepped | null },
     here: { width: layout.width, height: layout.height },
-    open: () => flags.open,
     index: () => flags.index,
     live: () => flags.live,
     touch: { current: null },
@@ -72,7 +69,7 @@ function rig(over: Partial<AltLookEvents> = {}) {
   const unbind = bindAltLookEvents(events);
   const now = () => shown.at(-1) ?? null;
   const at = (x: number, y: number, extra: Record<string, unknown> = {}) => ({ target: canvas, clientX: x + 100, clientY: y + 50, ...extra });
-  return { events, canvas, aimed, flags, shown, state, unbind, now, at };
+  return { events, canvas, mouse, flags, shown, state, unbind, now, at };
 }
 
 beforeEach(() => {
@@ -193,29 +190,18 @@ describe("holding Alt", () => {
     h.unbind();
   });
 
-  it("shows a resting hand card, and the risen card under the pointer while the hand is open", () => {
+  it("shows a resting hand card, and the lifted card under the pointer", () => {
     const h = rig();
     const resting = restingPoints(layout, hand[2] as CardSlot)[0] as { x: number; y: number };
     fire("pointermove", h.at(resting.x, resting.y, { altKey: true }));
     expect(h.now()?.id).toBe((hand[2] as CardSlot).id);
-    // Open: the card the spread draws under the pointer, which is the lifted one at its own rectangle.
-    h.flags.open = true;
+    // Lifted: its rectangle above the hand's zone is that card's.
     h.flags.index = 1;
-    const lifted = h.aimed.current.slots[1] as { x: number; w: number };
-    const y = layout.zones.hand.y + 4;
-    fire("pointermove", h.at(lifted.x + Math.min(lifted.w, 20) / 2, y, { altKey: true }));
-    expect(h.now()?.id).toBe(h.aimed.current.ids[1]);
-    h.unbind();
-  });
-
-  it("shows the risen card under a pointer above the hand's zone", () => {
-    const h = rig();
-    h.flags.open = true;
-    h.flags.index = 1;
-    const rect = liftedRect(h.aimed.current, 1) as Rect;
-    expect(rect.y + 4).toBeLessThan(layout.zones.hand.y);
-    fire("pointermove", h.at(rect.x + rect.w / 2, rect.y + 4, { altKey: true }));
-    expect(h.now()?.id).toBe(h.aimed.current.ids[1]);
+    const place = h.mouse.current.places[1] as Rect;
+    expect(place.y + 4).toBeLessThan(layout.zones.hand.y);
+    fire("pointermove", h.at(place.x + place.w / 2, place.y + 4, { altKey: true }));
+    expect(h.now()?.id).toBe(h.mouse.current.ids[1]);
+    expect(h.now()?.anchor).toEqual({ x: place.x + 100, y: place.y + 50, w: place.w, h: place.h });
     h.unbind();
   });
 
@@ -448,20 +434,19 @@ describe("Show the full card set to On hover", () => {
     h.unbind();
   });
 
-  it("shows nothing over a card of the hand, resting or risen, which the hand lifts itself, while Alt still shows it", () => {
+  it("shows nothing over a card of the hand, resting or lifted, which the hand lifts itself, while Alt still shows it", () => {
     const h = rig();
     h.flags.hover = true;
     const resting = restingPoints(layout, hand[2] as CardSlot)[0] as { x: number; y: number };
     fire("pointermove", h.at(resting.x, resting.y));
     vi.advanceTimersByTime(HOVER_MS * 2);
     expect(h.now()).toBeNull();
-    h.flags.open = true;
     h.flags.index = 1;
-    // A point where the risen card is under the pointer and no resting hand slot is, so the risen card alone is what On hover skips.
+    // A point where the lifted card is under the pointer and no resting hand slot is, so the lifted card alone is what On hover skips.
     const cells = Array.from({ length: 60 * 60 }, (_, at) => ({ x: (at % 60) * (layout.width / 60), y: Math.floor(at / 60) * (layout.height / 60) }));
     const point = cells.find((cell) => {
-      const under = underPointer(h.aimed.current, layout.slots, cell.x, cell.y, true, 1);
-      return under.risen === 1 && under.slot?.zone !== "hand";
+      const under = underPointer(h.mouse.current, null, cell.x, cell.y, 1);
+      return under.card === 1 && under.slot?.zone !== "hand";
     });
     expect(point).toBeDefined();
     const { x, y } = point ?? { x: 0, y: 0 };
@@ -469,7 +454,7 @@ describe("Show the full card set to On hover", () => {
     vi.advanceTimersByTime(HOVER_MS * 2);
     expect(h.now()).toBeNull();
     fire("pointermove", h.at(x, y, { altKey: true }));
-    expect(h.now()?.id).toBe(h.aimed.current.ids[1]);
+    expect(h.now()?.id).toBe(h.mouse.current.ids[1]);
     // Back on a table card, On hover shows it again.
     fire("pointermove", h.at(onHero1.x, onHero1.y));
     vi.advanceTimersByTime(HOVER_MS);
