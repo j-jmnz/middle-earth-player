@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { fight, finish, first, idOf, opened, resolveRecords, revealFromTop, run, tableFromLayout, type Layout, type LayoutTable } from "../../../../../test/harness/scene-kit.ts";
+import { drive, fight, finish, first, idOf, opened, resolveRecords, revealFromTop, run, tableFromLayout, type Layout, type LayoutTable } from "../../../../../test/harness/scene-kit.ts";
 import type { Instruction } from "../../../../catalog/boundary.ts";
 import { settle } from "../../../engine/machine.ts";
 import { pushEffectFrame } from "../../../interpret/effect-frames.ts";
@@ -67,6 +67,16 @@ describe("Protector of the Pies", () => {
     expect(done.cards[revealed.id]?.zone).toBe("attached");
   });
 
+  it("discards the restricted attachments of its hero", () => {
+    // Citadel Plate (01040) is restricted: the hero that holds one is the only one with the most.
+    const made = tableFromLayout("pies-for-the-party", { play: [food("307052")], attached: [{ code: "01040", to: "dh2" }] }, { extra: ["01040"] });
+    const steps: EngineStep[] = [];
+    const revealed = revealFromTop(made.state, made.ctx, "307061", steps);
+    const done = finish({ state: revealed.state, steps }, made.ctx).state;
+    expect(done.cards[revealed.id]?.host).toBe(idOf(done, "dh2"));
+    expect(at(done, "01040")).toBe("discard");
+  });
+
   it("takes the next token on its hero instead and is discarded", () => {
     const made = table({ play: [food("307052")], attached: [{ code: "307061", to: "dh1", encounter: true }] });
     const after = lose(made);
@@ -88,6 +98,23 @@ describe("stage 2 and the losses", () => {
     const made = table({ stage: "307098", side: "A", play: [food("307053")], setAside: ["307049"] });
     const stage = resolveRecords(made.state, made.ctx, "307098", "whenRevealed", made.state.questStage ?? "").state;
     expect(lose(made, stage).lost).toBe(true);
+  });
+
+  it("advances at the start of the round after the last time counter and wins stage 2B at the end of the round", () => {
+    const made = table({ stage: "307097", play: [food("307053")], setAside: ["307049"], timeCounters: 0 });
+    const state = made.state;
+    const advanced = drive(made, { state: settle({ ...state, pendingEvents: [{ trigger: "beginningOfPhase", seat: null }], phase: "Resource" }, made.ctx, []), steps: [] }, (next) => next.cards[next.questStage ?? ""]?.code === "307098" && next.stack.length === 0).state;
+    expect(advanced.cards[advanced.questStage ?? ""]?.code).toBe("307098");
+    const stage2 = table({ stage: "307098", play: [food("307053")] });
+    const ended = settle({ ...stage2.state, pendingEvents: [{ trigger: "endOfRound", seat: null }] }, stage2.ctx, []);
+    expect(ended.stageCleared).toBe(true);
+  });
+
+  it("takes a token from each Food and discards a staged card after a failed quest", () => {
+    const made = table({ seats: 2, stage: "307097", play: [food("307055", 5, 0), food("307053", 5, 1)], staging: ["307050"] });
+    const done = finish({ state: settle({ ...made.state, mode: "stopped", window: null, pendingEvents: [{ trigger: "questFailed", seat: 0 }, { trigger: "questFailed", seat: 1 }] }, made.ctx, []), steps: [] }, made.ctx).state;
+    expect([tokens(done, "307055"), tokens(done, "307053")]).toEqual([4, 4]);
+    expect(at(done, "307050")).toBe("encounterDiscard");
   });
 
   it("gives Hungry enemies an engagement cost of 0 with The Party Tree in play", () => {

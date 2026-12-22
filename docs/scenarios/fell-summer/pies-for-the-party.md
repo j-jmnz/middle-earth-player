@@ -1,1 +1,31 @@
 # Pies for the Party
+
+Fell Summer, part 1 (The Shire's Reckoning; `alep.setup-pies-for-the-party`): the Pies for the Party, Distractions and Ruffians sets and the two stages 307097 and 307098, neither with quest points. Code: `src/catalog/families/fellsummer/pies.ts`, `src/rules/families/fellsummer/pies/`, records `src/effects/authored/fell-summer/pies-for-the-party.ts`; the shared sets are in the cycle's shared files (`docs/scenarios/fell-summer.md`).
+
+## Food tokens
+
+Each player controls one Food objective; its resource tokens are the Food. Every discard of one goes through `loseFood`: Protector of the Pies may take it on its hero, the Food's Forced effect hears it (the last one eliminates its controller), and in stage 2B it loses the game at once. Stage 1B lasts 5 rounds (Time 5); at the start of round 6 stage 2 refills every Food to 5 tokens, one token and one reveal at a time, and the players win at the end of that round.
+
+## Readings
+
+`literal` readings follow the card. URLs read for every recommended reading: https://alongextendedparty.com/alep-errata-faq/, https://alongextendedparty.com/2024/03/01/the-shires-reckoning-is-now-available/, https://hallofbeorn.com/LotR/Scenarios/Pies-for-the-Party (no ruling or thread; BoardGameGeek and reddit not reachable).
+
+1. "Remove 1 resource token" (Westfarthing Rascals, Hankering Hobbit) is a discard: it is heard by the Food's Forced effect, eliminates, loses stage 2B, and Protector replaces it. Alternative: it takes a token silently. Recommended.
+2. Westfarthing Rascals replaces only damage the attack would really deal: 1 token for each attack, "you" the engaged player (`rr.replacement-effects`, `rr.step-6-4-3`; 1 per attack with several defenders is recommended).
+3. An eliminated player's cards follow `rr.player-elimination`: the Food objective goes to the encounter discard pile (where 307098:A:1 can shuffle it in as a dead objective); elimination is immediate (`rr.player-elimination`, `faq.first-player-elimination`). Span-settled.
+4. A Food token is still discarded when its Forced effect can do nothing (`rr.effects`). Span-settled.
+5. Protector of the Pies replaces the discard, mandatory, "remove" included (`rr.replacement-effects`). Recommended.
+6. Protector discards the restricted attachments already on the hero; the first player breaks a tie, none anywhere included (`rr.first-player`; `rr.restricted` covers only the limit). Recommended.
+7. East Road Toll: each player chooses a hero with a resource or their Food; the Food only when no hero has one. The Road Travel effect ignored is The East Road's (the only Road with a Travel effect dealt here). Literal.
+8. Setup takes a random Food by the game seed, no two alike; Rascals is engaged without an attack. Span-settled (card text).
+9. A tie in questing is neither success nor failure (`rr.step-3-4`). Span-settled.
+10. The first player discards any encounter card from the staging area in stage 1B; a discard is not a defeat, so no Victory (`rr.first-player`, `rr.immune`). Span-settled.
+11. Stage 1B advances at the start of the next round, not at the last counter (`mec108.time-x`; the card wins on the moment). Span-settled.
+12. Stage 2A's loop is inside When Revealed, each reveal resolved in full; the first player breaks a tie for fewest (`rr.first-player`, `rr.reveal`). Span-settled.
+13. The Party Tree becomes active without travel; the old active location returns to staging (`rr.active-location`). Span-settled.
+14. In stage 2B every discard of a Food token loses, at once, and a discard Protector replaces is none. Recommended.
+15. Characters attacking Tattling Took, Bywater Burglar and Hankering Hobbit use the named value instead of Attack: no Attack bonuses; printed hit points with no damage taken off (`rr.printed`, `rr.modifiers`). Span-settled.
+16. Hankering Hobbit's attack is immediate, with a shadow card, against the first player; "that player" is the first player (`faq.enemy-attacks-outside-combat`, `rr.defending-player`). Span-settled.
+17. Waymeet Market: the players choose or nobody (the first player has the last word) and tokens move with the card (`rr.may`); a lone player decides before seeing the card. Recommended.
+18. The Party Tree's Hungry cost applies while it is in play, from stage 2; enemies engage at the next check (`rr.engagement-check`). Span-settled.
+19. The East Road can be traveled to with no Hungry enemy engaged (`rr.travel`). Span-settled.
