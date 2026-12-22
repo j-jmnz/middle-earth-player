@@ -100,7 +100,8 @@ export type Layout = {
   attached?: readonly { code: string; to: string; encounter?: true; guard?: true; side?: "B" }[];
   // Objectives a hero holds, as ClaimObjective leaves them: `code` lies attached to the first card of `by` (zone attached, faceup, claimed, controlled by that hero's player).
   // `clue`: a double-sided card of The Aldburg Plot that lies on the hero showing its Clue side, face B (301018 to 301025).
-  claimed?: readonly { code: string; by: string; clue?: true }[];
+  // With no `by`, the objective lies claimed in the first seat's play area, as an objective a player takes control of does (the Chickens of Sundown on the Shire).
+  claimed?: readonly { code: string; by?: string; clue?: true }[];
   // The codes of the cards committed to the quest (a hero stand-in, an ally of `play`).
   committed?: readonly string[];
   // The codes of the cards that lie exhausted (every card of the code: a hero stand-in, an ally of `play`).
@@ -328,8 +329,8 @@ export function tableFromLayout(scenarioId: string, layout: Layout = {}, options
     if (cards.get(attachment.code)?.type === "objective" && hostCard?.controller != null && hostPrinted != null && isCharacterType(hostPrinted)) state = updateCard(state, spawned.id, { claimed: true, controller: hostCard.controller, face: "up" });
   }
   for (const claim of layout.claimed ?? []) {
-    const spawned = spawn(state, claim.code, { zone: "staging" });
-    state = claimedBy(spawned.state, spawned.id, idOf(spawned.state, claim.by));
+    const spawned = spawn(state, claim.code, claim.by == null ? { zone: "play", seat: 0 } : { zone: "staging" });
+    state = claim.by == null ? updateCard(spawned.state, spawned.id, { claimed: true }) : claimedBy(spawned.state, spawned.id, idOf(spawned.state, claim.by));
     if (claim.clue) state = updateCard(state, spawned.id, { face: "B" });
   }
   for (const [index, hidden] of (layout.under ?? []).entries()) {
