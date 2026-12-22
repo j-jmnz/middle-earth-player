@@ -96,7 +96,7 @@ describe("the Bree-landers' seat on the table", () => {
     const state = made.state;
     const trail = (count: number) => fangsDials({ ...state, cards: Object.fromEntries(Object.entries(state.cards).map(([id, card]) => [id, card.code === "309059" ? { ...card, resources: count } : card])) })[0]!;
     expect(trail(3).warn).toBeUndefined();
-    expect(trail(2).warn).toBeUndefined();
+    expect(trail(2).warn?.level).toBe("near");
     expect(trail(1).warn?.level).toBe("critical");
     expect(scenarioDials(state, made.ctx, (code) => code).map((dial) => dial.id)).toContain("fangs-trail");
     const mark = seatMarks(state, made.ctx).find((one) => one.seat === state.ally)!;

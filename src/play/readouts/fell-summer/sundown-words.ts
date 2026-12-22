@@ -5,6 +5,12 @@ export type TimeFace = "morning" | "midday" | "sunset" | "night";
 
 export const TIME_LABEL: Readonly<Record<TimeFace, string>> = { morning: "Morning", midday: "Midday", sunset: "Sunset", night: "Night" };
 
+/** Morning on the dial's disc, which holds five letters. */
+export const MORNING_DISC = "Morn";
+
+/** What a screen reader calls the Time dial on a face that counts nothing. */
+export const TIME_NAME = "Time of day:";
+
 /** The tokens at which Midday gives way to Sunset and Sunset flips to Night. */
 export const TIME_TOKENS = 3;
 
@@ -30,6 +36,9 @@ export function huntNote(placed: number, limit: number, arrived: boolean): strin
   if (arrived) return "Packleader arrived in this quest phase and does not attack at its end.";
   return `${placed} of ${limit} progress placed on the main quest this quest phase. With less at its end, Packleader attacks each player.`;
 }
+
+/** The quest readout's words while the quest has not yet placed what holds Packleader back. */
+export const huntShort = (need: number): string => `Packleader needs ${need} progress`;
 
 /** The Reveals dial: how long the Wolf deck stands in for the encounter deck. */
 export const revealsNote = (stage: boolean): string => `${stage ? "While stage 4 is in play" : "Until the end of the phase"}, a card revealed from the encounter deck comes from the Wolf deck instead. Shadow cards still come from the encounter deck.`;

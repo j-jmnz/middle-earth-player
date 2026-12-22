@@ -11,7 +11,7 @@ import { raftLoad, raftOf, raftRoom } from "../../../rules/families/fellsummer/b
 import { windowPoint } from "../../phases/rail.ts";
 import { ownerWords } from "../../words/owner.ts";
 
-import type { TableDial } from "../dials.ts";
+import { dialPanel, type TableDial } from "../dials.ts";
 import type { HandMark } from "../isengard.ts";
 import * as words from "./brandywine-words.ts";
 
@@ -43,7 +43,7 @@ export function brandywineHands(game: ScenarioState, ctx: ReduceContext): readon
     const loss = roundLoss(game, seat);
     const warn = words.raftWarning(load, raft.tokens, loss);
     const note = words.raftNote(ownerWords(game.seatCount, seat, true), load, raft.tokens, loss, explored(game));
-    return [{ seat, label: words.raftLabel(game.seatCount > 1 ? seat : null, load, raft.tokens), short: words.raftShort(game.seatCount > 1 ? seat : null, load, raft.tokens), note: warn ? `${warn.words} ${note}` : note, panel: note, ...(warn ? { warn } : {}) }];
+    return [{ seat, label: words.raftLabel(game.seatCount > 1 ? seat : null, load, raft.tokens), short: words.raftShort(load, raft.tokens), note: warn ? `${warn.words} ${note}` : note, panel: note, ...(warn ? { warn } : {}) }];
   });
 }
 
@@ -63,6 +63,8 @@ function drogoDial(game: ScenarioState, ctx: ReduceContext): TableDial | null {
   const state = drogoState(game, ctx);
   if (!state) return null;
   const { card, hitPoints, drowning, last } = state;
+  // Boating with no damage there is nothing to count, and the room goes to the Raft marks.
+  if (!drowning && card.damage === 0) return null;
   const holder = card.controller == null ? "" : game.seatCount > 1 ? `Player ${card.controller + 1} controls` : "You control";
   const warn = drowning
     ? last
@@ -71,6 +73,7 @@ function drogoDial(game: ScenarioState, ctx: ReduceContext): TableDial | null {
     : last
       ? { level: "near" as const, words: words.DROGO_HURT }
       : null;
+  const note = drowning ? words.drogoDrowningNote(card.damage, hitPoints) : words.drogoBoatingNote(holder, card.damage, hitPoints);
   return {
     id: "brandywine-drogo",
     testID: "brandywine-drogo",
@@ -81,7 +84,9 @@ function drogoDial(game: ScenarioState, ctx: ReduceContext): TableDial | null {
     limitWords: "At that much damage Drogo leaves play and the players lose",
     ...(drowning ? { warms: true as const } : {}),
     ...(warn ? { warn } : {}),
-    note: drowning ? words.drogoDrowningNote(card.damage, hitPoints) : words.drogoBoatingNote(holder),
+    note,
+    ...dialPanel(note, warn?.words),
+    icon: "damage",
     cardId: card.id,
   };
 }
@@ -93,12 +98,13 @@ function riverDial(game: ScenarioState, ctx: ReduceContext): TableDial | null {
   const stage = game.questStage ?? undefined;
   if (code === SARN_FORD) {
     const enemies = game.staging.concat(game.seats.flatMap((seat) => seat.engaged)).filter((id) => printedOf(ctx.cards, game.cards[id]?.code ?? "").type === "enemy").length;
-    return { id: "brandywine-ford", testID: "brandywine-ford", label: "Enemies", name: "Enemies in play. With none, the players win:", value: enemies, note: words.fordNote(enemies), ...(stage ? { cardId: stage } : {}) };
+    const note = words.fordNote(enemies);
+    return { id: "brandywine-ford", testID: "brandywine-ford", label: "Enemies", name: "Enemies in play. With none, the players win:", value: enemies, note, ...dialPanel(note), ...(stage ? { cardId: stage } : {}) };
   }
   const need = STAGES[code];
   if (!need) return null;
   const count = victoryLocations(game, ctx);
-  const none = game.phase === "Quest" && !explored(game);
+  const note = words.riverNote(count, need, explored(game));
   return {
     id: "brandywine-river",
     testID: "brandywine-river",
@@ -108,16 +114,17 @@ function riverDial(game: ScenarioState, ctx: ReduceContext): TableDial | null {
     limit: need,
     goal: true,
     limitWords: words.riverLimitWords(need),
-    ...(none ? { warn: { level: "near" as const, words: words.NOTHING_EXPLORED } } : {}),
-    note: words.riverNote(count, need, explored(game)),
+    note,
+    ...dialPanel(note),
     ...(stage ? { cardId: stage } : {}),
   };
 }
 
-/** The top-bar dials, in the order they are drawn: the River stages' count (Sarn Ford's enemies), then Drogo. None in any other scenario. */
+/** The top-bar dials, in the order they are drawn: the River stages' count (Sarn Ford's enemies), then Drogo; Drogo stands first while he drowns. None in any other scenario. */
 export function brandywineDials(game: ScenarioState, ctx: ReduceContext): readonly TableDial[] {
   if (game.scenarioId !== SCENARIO) return [];
-  return [riverDial(game, ctx), drogoDial(game, ctx)].filter((dial) => dial != null);
+  const dials = [riverDial(game, ctx), drogoDial(game, ctx)];
+  return (drogo(game)?.zone === "staging" ? dials.reverse() : dials).filter((dial) => dial != null);
 }
 
 /** At the window before the round ends, with Drowning Drogo one damage from leaving play: what the Pass must say, and the sentence over the window. Else null. */

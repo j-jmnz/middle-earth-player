@@ -67,9 +67,9 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   // 307099:A:1 (Setup of Journey to Woodhall): Duchess goes on a hero, then the first player chooses when to leave.
   "307099:setup:1 @1.0 SundownTakeChicken": { owned: true, note: "Your Chicken is Duchess: choose a hero you control to carry her.", verb: "Attach" },
   "307099:setup:1 @2 Choose": { note: "Journey to Woodhall: choose when the players leave." },
-  "307099:setup:1 @2 breakfast": { label: "After Breakfast: 1 damage on each hero", detail: "Deal 1 damage to each hero. Each player also exhausts 1 hero they control. Morning stays faceup." },
-  "307099:setup:1 @2 secondBreakfast": { label: "After Second Breakfast: start at Midday", detail: "Morning flips to Midday." },
-  "307099:setup:1 @2 luncheon": { label: "After Luncheon: Midday with 1 token", detail: "Each player may trade their Chicken and put a card from their hand into play. Morning flips to Midday with 1 resource token." },
+  "307099:setup:1 @2 breakfast": { label: "After Breakfast", detail: "Deal 1 damage to each hero. Each player also exhausts 1 hero they control. Morning stays faceup." },
+  "307099:setup:1 @2 secondBreakfast": { label: "After Second Breakfast", detail: "Morning flips to Midday." },
+  "307099:setup:1 @2 luncheon": { label: "After Luncheon", detail: "Each player may trade their Chicken and put a card from their hand into play. Morning flips to Midday with 1 resource token." },
   "307099:setup:1 @4.0 Pick": { owned: true, note: "After Breakfast: choose a hero you control to exhaust.", verb: "Exhaust" },
 
   // The Wolf deck reveals of the stages, the locations and the treacheries: a question only when both Wolf piles are empty.

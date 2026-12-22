@@ -12,6 +12,9 @@ import { settle } from "../../rules/engine/machine.ts";
 import { syncConstants } from "../../rules/interpret/constants.ts";
 import { startReveal } from "../../rules/windows/frames.ts";
 import { consideredChip } from "../readouts/haradrim/serpent.ts";
+import { dialTap } from "../readouts/dials.ts";
+import { huntWords } from "../readouts/fell-summer/sundown.ts";
+import { readoutFor } from "../readouts/readout.ts";
 import { scenarioDials } from "../readouts/scenario-dials.ts";
 import { secondPilesOf } from "../store/pile-ids.ts";
 import { pickWords } from "../words/choice.ts";
@@ -29,9 +32,9 @@ const names = (made: Made) => ({ card: (id: string) => nameOf(made)(made.state.c
 
 describe("the Time dial (307065, 307066)", () => {
   it("names the face in play and counts its tokens", () => {
-    expect(dial(built({ stage: "307099", staging: ["307065"] }), "sundown-time")).toMatchObject({ label: "Morning", value: 0 });
+    expect(dial(built({ stage: "307099", staging: ["307065"] }), "sundown-time")).toMatchObject({ label: "Time", word: "Morn" });
     expect(dial(built({ stage: "307100", staging: [{ code: "307065", upgraded: true, resources: 1 }] }), "sundown-time")).toMatchObject({ label: "Midday", value: 1, limit: 3 });
-    expect(dial(built({ stage: "307100", staging: [{ code: "307066", upgraded: true }] }), "sundown-time")?.label).toBe("Night");
+    expect(dial(built({ stage: "307100", staging: [{ code: "307066", upgraded: true }] }), "sundown-time")).toMatchObject({ label: "Time", word: "Night" });
   });
 
   it("warns one token before Night, as a loss on stage 1B alone", () => {
@@ -47,6 +50,18 @@ describe("the Hunt and Reveals dials", () => {
   it("307063:A:3 counts the quest phase's progress against 5 for each player while Packleader is in the staging area", () => {
     expect(dial(built({ stage: "307101", seats: 2, staging: ["307063"] }), "sundown-hunt")).toMatchObject({ value: 0, limit: 10, goal: true });
     expect(dial(built({ stage: "307101", staging: ["307065"] }), "sundown-hunt")).toBeUndefined();
+  });
+
+  it("307063:A:3 opens a panel, and the quest readout says the progress Packleader needs", () => {
+    const made = built({ stage: "307101", seats: 2, staging: ["307063"] });
+    const hunted = dial(made, "sundown-hunt")!;
+    expect(dialTap(hunted)).toBe("panel");
+    expect(hunted.said).toContain("With less at its end, Packleader attacks each player.");
+    const result = (mode: "questCommit" | "staging") => readoutFor({ ...made.state, mode }, made.ctx, null, null, nameOf(made))?.result;
+    expect(result("questCommit")).toMatch(/^Packleader needs 10 progress\. Staging reveals/);
+    expect(result("staging")).toContain("; Packleader needs 10 progress");
+    expect(huntWords(made.state, made.ctx, 30)).toBeNull();
+    expect(huntWords(built({ stage: "307101", staging: ["307065"] }).state, made.ctx, 0)).toBeNull();
   });
 
   it("307102:B:1 says a reveal comes from the Wolf deck, on stage 4B only", () => {
@@ -118,6 +133,11 @@ describe("the words of the choices", () => {
     const pig = idOf(made.state, "307067");
     expect(rows.find((row) => row.id === pig)?.caution).toContain("a Chicken leaves play");
     expect(rows.find((row) => row.id !== pig)?.caution).toBeUndefined();
+  });
+
+  it("307099:setup names the three departures by their meal (307099:A:1)", () => {
+    const rows = ["breakfast", "secondBreakfast", "luncheon"].map((id) => ASKS[`307099:setup:1 @2 ${id}`]?.label);
+    expect(rows).toEqual(["After Breakfast", "After Second Breakfast", "After Luncheon"]);
   });
 
   it("307099:A:1 asks for the trade, then Duchess's hero, and labels the row that is no card", () => {

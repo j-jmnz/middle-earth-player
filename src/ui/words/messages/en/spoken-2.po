@@ -465,6 +465,11 @@ msgstr "round {round}"
 msgid "a11yPauseAhead"
 msgstr "A pause is ahead"
 
+#. values: phases: string
+#. js-lingui-explicit-id
+msgid "a11ySkipped"
+msgstr "Skipped: {phases}"
+
 #. values: phase: string, short: string, title: string
 #. js-lingui-explicit-id
 msgid "a11yPauseStepSaid"

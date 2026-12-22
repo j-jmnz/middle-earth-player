@@ -37,8 +37,27 @@ describe("the Food on each seat's threat dial (307052:A:2, 307098:B:2)", () => {
     expect(piesHands(made.state, made.ctx)[0]).toMatchObject({ label: "Food 5" });
     expect(piesHands(made.state, made.ctx)[0]?.warn).toBeUndefined();
     const [mark] = piesHands(losing(made.state), made.ctx);
-    expect(mark?.warn?.level).toBe("critical");
+    expect(mark?.warn?.level).toBe("near");
     expect(mark?.note).toBe("5 Food tokens on your Berry Pies. Any Food token discarded now loses the game.");
+  });
+
+  it("is critical in stage 2B at 1 token, and while an attack takes one (307098:B:2)", () => {
+    const made = table({ engaged: ["307051"], play: [food("307053", 3)], phase: "Combat" });
+    const attacked = { ...losing(made.state), pendingAttack: { enemyId: idOf(made.state, "307051"), seat: 0 } as never };
+    expect(piesHands(losing(made.state), made.ctx)[0]?.warn?.level).toBe("near");
+    expect(piesHands(attacked, made.ctx)[0]?.warn?.level).toBe("critical");
+    const last = table({ play: [food("307053", 1)] });
+    expect(piesHands(losing(last.state), last.ctx)[0]?.warn?.level).toBe("critical");
+  });
+
+  it("is critical in stage 2B while Hungry Burglar is engaged in the combat phase (307058:A:2)", () => {
+    const made = table({ engaged: ["307058"], play: [food("307053", 3)], phase: "Combat" });
+    expect(piesHands(losing(made.state), made.ctx)[0]?.warn?.level).toBe("critical");
+  });
+
+  it("is critical in stage 2B while a choice asked can take a token (307062:A:1)", () => {
+    const { made, state } = revealed({ play: [food("307053", 4)], heroResources: 1, deck: ["treachery"] }, "307062");
+    expect(piesHands(losing(state), made.ctx)[0]?.warn?.level).toBe("critical");
   });
 
   it("is in no other scenario", () => {
@@ -49,11 +68,14 @@ describe("the Food on each seat's threat dial (307052:A:2, 307098:B:2)", () => {
 });
 
 describe("the Time dial of stage 1B (307097:B:1, 307097:B:4)", () => {
-  it("counts the time counters and warns from 2", () => {
+  it("counts the time counters, never warns, and says from 2 that stage 2 is near", () => {
     const made = table({ stage: "307097", timeCounters: 5 });
     expect(scenarioDials(made.state, made.ctx, (code) => code)).toMatchObject([{ id: "pies-time", value: 5 }]);
     expect(piesDials(made.state)[0]?.warn).toBeUndefined();
-    expect(piesDials(table({ stage: "307097", timeCounters: 1 }).state)[0]?.warn?.level).toBe("near");
+    const one = piesDials(table({ stage: "307097", timeCounters: 1 }).state)[0];
+    expect(one?.warn).toBeUndefined();
+    expect(one?.note).toContain("Stage 2 is near.");
+    expect(piesDials(made.state)[0]?.note).not.toContain("near");
     expect(piesDials(table({ stage: "307098" }).state)).toEqual([]);
   });
 });

@@ -9,7 +9,7 @@ import { FANGS_SCENARIO, WOLFSBANE_JACK } from "../../../rules/families/fellsumm
 import { BREE_DIAL_NAME } from "../../words/seat.ts";
 import { cardsOf, type TableDial } from "../dials.ts";
 import type { HandMark } from "../isengard.ts";
-import { BREE_MARK, jackNearWords, trailNearWords, trailNote } from "./fangs-words.ts";
+import { BREE_MARK, jackNearWords, trailNearWords, trailTwoWords, trailNote } from "./fangs-words.ts";
 
 const TRAIL = "309059";
 // The hit points Jack has left at which his seat's dial warns.
@@ -23,7 +23,8 @@ export function fangsDials(game: ScenarioState): readonly TableDial[] {
     label: "Trail",
     name: "Time counters left on Follow the Trail:",
     value: card.resources,
-    ...(card.resources <= 1 ? { warn: { level: "critical" as const, words: trailNearWords } } : {}),
+    // Near from 2, so a bar that scrolls keeps the dial in view before the last counter.
+    ...(card.resources <= 1 ? { warn: { level: "critical" as const, words: trailNearWords } } : card.resources === 2 ? { warn: { level: "near" as const, words: trailTwoWords } } : {}),
     note: trailNote(card.resources),
     cardId: card.id,
   }));

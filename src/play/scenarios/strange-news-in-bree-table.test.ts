@@ -7,6 +7,7 @@ import { idOf, tableFromLayout, type Layout } from "../../../test/harness/scene-
 import { dungeonDetail } from "../cards/dungeon-preview.ts";
 import { mirrorMark } from "../cards/alep/mirror-mark.ts";
 import { breeDials, breeStashMark } from "../readouts/fell-summer/bree.ts";
+import { dialTap } from "../readouts/dials.ts";
 import { consideredChip } from "../readouts/haradrim/serpent.ts";
 import { ASKS } from "../words/asks/strange-news-in-bree.ts";
 import { asksOption, asksPick, type AskFacts } from "../words/asks.ts";
@@ -30,8 +31,15 @@ describe("Control the Town", () => {
   it("shows the side that is up and its progress of 10, and warns near the flip", () => {
     const t = set(at({ staging: ["308023"] }), "308023", { progress: 2 });
     const [town] = breeDials(t.state, t.ctx);
-    expect(town).toMatchObject({ testID: "bree-town", label: "Bree", value: 2, limit: 10, goal: true });
+    expect(town).toMatchObject({ testID: "bree-town", label: "Bree", value: 2, limit: 10 });
     expect(town?.warn?.words).toContain("At 0 Control the Town flips");
+    // A goal dial keeps the accent whatever it warns, so it is no goal dial while the warning is due.
+    expect(town?.goal).toBeUndefined();
+    expect(town?.lists?.[0]).toEqual({ heading: "Warning", lines: [town?.warn?.words] });
+    expect(dialTap(town!)).toBe("panel");
+    const calm = set(at({ staging: ["308023"] }), "308023", { progress: 8 });
+    expect(breeDials(calm.state, calm.ctx)[0]).toMatchObject({ goal: true, limitWords: "The town holds at most 10 progress" });
+    expect(breeDials(calm.state, calm.ctx)[0]?.warn).toBeUndefined();
     expect(breeDials({ ...t.state, scenarioId: "other" }, t.ctx)).toEqual([]);
   });
 
@@ -40,6 +48,8 @@ describe("Control the Town", () => {
     const [town] = breeDials(settle(t.state, t.ctx, []), t.ctx);
     expect(town).toMatchObject({ label: "Wolf-cult", value: 11 });
     expect(town?.note).toContain("cannot be flipped while Tribute to Gaur is in play");
+    expect(town?.goal).toBeUndefined();
+    expect(town?.warn?.words).toBe("The Wolf-cult controls the town. Tribute to Gaur stops it from flipping back.");
   });
 });
 
@@ -107,6 +117,11 @@ describe("the choices on the real windows", () => {
     const jack = idOf(t.state, "308020~back");
     const words = asksPick({ ...a, options: [jack] }, ASKS);
     expect(words?.cautions?.[jack]).toContain("the players lose the game");
+    const high = (made: Table) => ({ ...made.state, seats: made.state.seats.map((seat) => ({ ...seat, threat: 49 })) as unknown as Table["state"]["seats"] });
+    const solo = at({ play: ["308020"] });
+    expect(asksOption({ ...facts(solo, "308013:forced:1", 0, "308020"), game: high(solo) }, "threat", ASKS)?.caution).toBe("Tap again: your threat reaches 50 and the game is lost");
+    const two = at({ seats: 2, play: ["308020"] });
+    expect(asksOption({ ...facts(two, "308013:forced:1", 0, "308020"), game: high(two) }, "threat", ASKS)?.caution).toBe("Tap again: your threat reaches 50 and you are eliminated");
     expect(asksOption({ ...facts(t, "308035:forced:1", 0, "308035"), game: { ...t.state, seats: t.state.seats.map((seat) => ({ ...seat, threat: 49 })) as unknown as Table["state"]["seats"] } }, "threat", ASKS)?.caution).toContain("eliminates you");
   });
 });

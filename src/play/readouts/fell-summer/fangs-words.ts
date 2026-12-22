@@ -8,6 +8,9 @@ export const trailNote = (count: number): string => `Follow the Trail has ${coun
 /** The warning at the last counter. */
 export const trailNearWords = "The next time counter removed loses the game.";
 
+/** The warning at 2 counters. */
+export const trailTwoWords = "2 time counters left. When the last one is removed, the players lose.";
+
 /** What the Bree-landers' dial says besides the number: whose threat it is, and the loss that hangs on their hero. */
 export const BREE_MARK = "The Bree-landers' threat is always the first player's, and an enemy in staging with an engagement cost at or below it engages them. If Wolfsbane Jack leaves play, the players lose.";
 

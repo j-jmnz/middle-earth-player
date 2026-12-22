@@ -431,6 +431,10 @@ msgid "a11yPauseAhead"
 msgstr "Eine Pause kommt"
 
 #. js-lingui-explicit-id
+msgid "a11ySkipped"
+msgstr "Übersprungen: {phases}"
+
+#. js-lingui-explicit-id
 msgid "a11yPauseStepSaid"
 msgstr "{phase}, {short}. {title}"
 

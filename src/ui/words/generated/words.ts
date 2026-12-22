@@ -2711,6 +2711,7 @@ export function makeWords(i18n: I18n) {
     a11yAdditional: (values: { head: string }): string => i18n._("a11yAdditional", values),
     a11yRoundNumber: (values: { round: number }): string => i18n._("a11yRoundNumber", values),
     a11yPauseAhead: text("a11yPauseAhead"),
+    a11ySkipped: (values: { phases: string }): string => i18n._("a11ySkipped", values),
     a11yPauseStepSaid: (values: { phase: string; short: string; title: string }): string => i18n._("a11yPauseStepSaid", values),
     a11yPauseLockedSaid: (values: { phase: string; title: string }): string => i18n._("a11yPauseLockedSaid", values),
     a11yActionMoveUp: text("a11yActionMoveUp"),

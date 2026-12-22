@@ -5,12 +5,16 @@ import { describe, expect, it } from "vitest";
 import { idOf, legalIntents, opened, run, tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";
 import { screens } from "../../../test/scenarios/the-brandywine-pursuit/screens.ts";
 import { settle } from "../../rules/engine/machine.ts";
+import { syncConstants } from "../../rules/interpret/constants.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
 import { dockFor } from "../choice/table-choice.ts";
 import { windowSheet } from "../choice/bar-sheets.ts";
 import { stopDecision } from "../phases/stops.ts";
 import { sheetFor } from "../choice/sheets.ts";
+import { dialTap } from "../readouts/dials.ts";
+import { raftShort } from "../readouts/fell-summer/brandywine-words.ts";
 import { brandywineRowLabel } from "../readouts/fell-summer/brandywine.ts";
+import { railFor } from "../phases/rail.ts";
 import { scenarioDials, seatMarks } from "../readouts/scenario-dials.ts";
 import { secondPilesOf } from "../store/pile-ids.ts";
 import { DEFAULT_SETTINGS } from "../../ui/table-settings.ts";
@@ -41,9 +45,12 @@ describe("the Raft marks (310085:A:1, A:3)", () => {
 });
 
 describe("the River and Drogo dials", () => {
-  it("310108:B:3 and 310109:B:3 count the locations in the victory display, and the quest phase with none explored", () => {
+  it("310108:B:3 and 310109:B:3 count the locations in the victory display and never warn, with a panel that says what none explored costs", () => {
     const made = built({ victory: ["310089"] });
-    expect(dial(made, "brandywine-river")).toMatchObject({ value: 1, limit: 3, goal: true, warn: { level: "near" } });
+    expect(dial(made, "brandywine-river")).toMatchObject({ value: 1, limit: 3, goal: true });
+    expect(dial(made, "brandywine-river")?.warn).toBeUndefined();
+    expect(dialTap(dial(made, "brandywine-river")!)).toBe("panel");
+    expect(dial(made, "brandywine-river")?.said).toContain("No active location was explored this round");
     expect(dial(built({ stage: "310109", phase: "Combat" }), "brandywine-river")).toMatchObject({ value: 0, limit: 6 });
     expect(dial(built({ stage: "310109", phase: "Combat" }), "brandywine-river")?.warn).toBeUndefined();
   });
@@ -51,7 +58,33 @@ describe("the River and Drogo dials", () => {
   it("310086:B:2 warms as Drogo drowns and is critical at the last point", () => {
     expect(dial(built({ staging: [drowning(0)] }), "brandywine-drogo")).toMatchObject({ label: "Drowning", value: 0, limit: 2, warms: true, warn: { level: "near" } });
     expect(dial(built({ staging: [drowning(1)] }), "brandywine-drogo")?.warn?.level).toBe("critical");
-    expect(dial(built({ play: [{ code: "310086" }] }), "brandywine-drogo")).toMatchObject({ label: "Drogo" });
+    expect(dial(built({ play: [{ code: "310086", damage: 1 }] }), "brandywine-drogo")).toMatchObject({ label: "Drogo", icon: "damage" });
+  });
+
+  it("310086:A:2 draws no Drogo dial while he is Boating with no damage", () => {
+    expect(dial(built({ play: [{ code: "310086" }] }), "brandywine-drogo")).toBeUndefined();
+    expect(dial(built({ staging: [drowning(0)] }), "brandywine-drogo")).toMatchObject({ icon: "damage" });
+  });
+
+  it("lists Drogo before the River while he drowns, after it while he boats", () => {
+    const order = (made: Made) => scenarioDials(made.state, made.ctx, nameOf(made)).map((one) => one.id);
+    expect(order(built({ staging: [drowning(0)] }))).toEqual(["brandywine-drogo", "brandywine-river"]);
+    expect(order(built({ play: [{ code: "310086", damage: 1 }] }))).toEqual(["brandywine-river", "brandywine-drogo"]);
+  });
+
+  it("a tap opens the panel, the warning first", () => {
+    const hurt = dial(built({ staging: [drowning(1)] }), "brandywine-drogo")!;
+    expect(dialTap(hurt)).toBe("panel");
+    expect(hurt.lists?.map((list) => list.heading)).toEqual(["Warning", "Now"]);
+    expect(hurt.cardId).toBeDefined();
+  });
+
+  it("captions a Raft mark with the word while the count fits", () => {
+    expect(raftShort(3, 15)).toBe("Raft 3/15");
+    expect(raftShort(12, 15)).toBe("12/15");
+    const two = built({ seats: 2, play: [raft(12), raft(9, 1)] });
+    expect(seatMarks(two.state, two.ctx).map((mark) => mark.short)).toEqual(["Raft 2/12", "Raft 1/9"]);
+    expect(seatMarks(two.state, two.ctx)[0]?.panel).toContain("You may have 1 character, Item or Mount for each token.");
   });
 
   it("310110:B:1 says the skipped phases at Sarn Ford, with the enemies left", () => {
@@ -109,5 +142,23 @@ describe("the choice between two Sandbanks (310103:A:1)", () => {
     const sheet = sheetFor(asked, made.ctx, legalIntents(asked, made.ctx), { ...names(made), card: (id) => nameOf(made)(asked.cards[id]?.code ?? id) });
     expect(sheet).toMatchObject({ kind: "pick" });
     expect(sheet?.kind === "pick" ? [sheet.note, ...sheet.options.map((option) => option.label)] : []).toEqual(["Choose the location that takes progress first.", "Sandbank · 2 progress", "Sandbank · 0 progress"]);
+  });
+});
+
+describe("the phase rail at Sarn Ford (310110:B:1)", () => {
+  const rail = (stage: string, phase: "Encounter" | "Combat" | "Refresh", mode: ScenarioState["mode"]) => {
+    const made = built({ stage, phase });
+    return railFor({ ...settle(syncConstants(made.state, made.ctx), made.ctx, []), phase, mode });
+  };
+
+  it("names only the phases the round runs beside the one running, and lists the skipped ones", () => {
+    expect(rail("310110", "Encounter", "optionalEngage")).toMatchObject({ previousPhase: "Refresh", nextPhase: "Combat", skipped: ["Resource", "Planning", "Quest", "Travel"] });
+    expect(rail("310110", "Refresh", "refresh")).toMatchObject({ previousPhase: "Combat", nextPhase: "Encounter" });
+  });
+
+  it("is the round's own order on any other stage", () => {
+    const river = rail("310108", "Encounter", "optionalEngage");
+    expect(river).toMatchObject({ previousPhase: "Travel", nextPhase: "Combat" });
+    expect(river.skipped).toBeUndefined();
   });
 });
