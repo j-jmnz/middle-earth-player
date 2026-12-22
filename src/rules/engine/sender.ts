@@ -3,7 +3,7 @@
 // first player, who is `activeSeat`), and no other seat sends. A local game passes no sender and plays as before. Pure.
 import type { PlayerIntent } from "../core/intents.ts";
 import type { ScenarioState } from "../core/state.ts";
-import { decidingSeat } from "../families/fellsummer/fangs/seat.ts";
+import { decidingSeat } from "../core/seats.ts";
 
 /** What an online game adds to a reduce call: the seat the server put on the intent, and whether the room's log holds an agreed proposal to resign before it. */
 export type OnlineContext = { sender: number; resignAgreed?: boolean };

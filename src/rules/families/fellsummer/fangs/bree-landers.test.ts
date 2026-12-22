@@ -22,7 +22,8 @@ import { passFirstPlayer } from "../../burden/effects.ts";
 import { doomed, takeFirstPlayer } from "../../play/control.ts";
 import { seatThreat } from "../../play/hooks.ts";
 import { createBreeLandersDeck, putBreeLanderIntoPlay } from "./deal.ts";
-import { BREE_OBJECTIVE as OBJECTIVE, BREE_SET, humanSeats, WOLFSBANE_JACK as JACK } from "./seat.ts";
+import { humanSeats } from "../../../core/seats.ts";
+import { BREE_OBJECTIVE as OBJECTIVE, BREE_SET, WOLFSBANE_JACK as JACK } from "./seat.ts";
 
 // What the scenario's Setup sets aside of the Bree-landers set, copy by copy, as its data deals it.
 const PRINTED = await loadPrinted(["309051", "309052", "309053", "309054", "309055", "309056", "309057", "309058"]);

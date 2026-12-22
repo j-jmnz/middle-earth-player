@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { expectOk } from "../../../rules/core/test-fixture.ts";
 import { reduce, startScenario, type ReduceContext, type ScenarioState } from "../../../rules/engine/reduce.ts";
-import { humanSeats } from "../../../rules/families/fellsummer/fangs/seat.ts";
+import { humanSeats } from "../../../rules/core/seats.ts";
 import { lairStart, lairWorld } from "../../../../test/scenarios/shelobs-lair/game.ts";
 import { loadCampaign, loadScenario } from "../../../../scripts/data/load-scenarios.ts";
 import { roadsWonLog } from "../../../../scripts/e2e/shelobs-lair.ts";
