@@ -134,6 +134,12 @@ import * as abroad from "../scenarios/the-nine-are-abroad/game.ts";
 import * as erebor from "../scenarios/the-siege-of-erebor/game.ts";
 import * as hobbit from "../scenarios/alep-the-hobbit/game.ts";
 import * as galadriel from "../scenarios/the-mirror-of-galadriel/game.ts";
+// import * as pursuit from "../scenarios/the-brandywine-pursuit/game.ts";
+// import * as fangs from "../scenarios/fangs-in-the-dark/game.ts";
+// import * as bree from "../scenarios/strange-news-in-bree/game.ts";
+// import * as old from "../scenarios/secrets-of-the-old-forest/game.ts";
+// import * as sundown from "../scenarios/sundown-on-the-shire/game.ts";
+// import * as party from "../scenarios/pies-for-the-party/game.ts";
 
 import type { PlayedGame } from "./game-kit.ts";
 
@@ -294,4 +300,10 @@ export const GOLDEN_REGISTRY: readonly GoldenEntry[] = [
   entry("the-mines-of-moria", "The Mines of Moria", mines.MINES_GOLDENS, mines.minesWorld, mines.playGolden),
   entry("escape-from-khazad-dum", "Escape from Khazad-dûm", khazad.KHAZAD_GOLDENS, khazad.khazadWorld, khazad.playGolden),
   entry("the-hunt-for-the-dreadnaught", "The Hunt for the Dreadnaught", dreadnaught.DREADNAUGHT_GOLDENS, dreadnaught.dreadnaughtWorld, dreadnaught.playGolden),
+  // entry("pies-for-the-party", "Pies for the Party", party.PARTY_GOLDENS, party.partyWorld, party.playGolden),
+  // entry("sundown-on-the-shire", "Sundown on the Shire", sundown.SUNDOWN_GOLDENS, sundown.sundownWorld, sundown.playGolden),
+  // entry("secrets-of-the-old-forest", "Secrets of the Old Forest", old.OLD_GOLDENS, old.oldWorld, old.playGolden),
+  // entry("strange-news-in-bree", "Strange News in Bree", bree.BREE_GOLDENS, bree.breeWorld, bree.playGolden),
+  // entry("fangs-in-the-dark", "Fangs in the Dark", fangs.FANGS_GOLDENS, fangs.fangsWorld, fangs.playGolden),
+  // entry("the-brandywine-pursuit", "The Brandywine Pursuit", pursuit.PURSUIT_GOLDENS, pursuit.pursuitWorld, pursuit.playGolden),
 ];
