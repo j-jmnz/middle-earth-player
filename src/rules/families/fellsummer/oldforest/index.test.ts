@@ -149,6 +149,14 @@ describe("the other encounter cards", () => {
     expect(modifiedStat(state, card(state, WILLOW!), "engagementCost", made.ctx.cards)).toBe(50);
   });
 
+  it("stage 3B returns each engaged non-unique enemy to the staging area", () => {
+    const { made, state } = table({ seats: 2, stage: FOREST_HEART, staging: [WOODS], active: POPLAR, engaged: [{ code: SEA!, seat: 0 }, { code: OAKS!, seat: 1 }] });
+    const forced = made.ctx.effects.find((effect) => effect.id === "307105:forced:1")!;
+    const after = resolve(made, state, [...forced.instructions]);
+    for (const code of [SEA, OAKS]) expect(card(after, code!).zone, code).toBe("staging");
+    expect(after.activeLocation).toBe(idOf(after, POPLAR!));
+  });
+
   it("Old Tom Bombadil places 10 progress and goes to the victory display", () => {
     const { made, state } = table({ staging: [WOODS, SEA!], deck: [OAKS!, PINES!] });
     const after = revealedTop({ state, ctx: made.ctx }, TOM!);

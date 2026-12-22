@@ -197,7 +197,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "307105:constant:2", cardCode: "307105", lines: ["307105:B:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "engagementCost", amount: -20, until: "whileSourceInPlay", holders: { type: "enemy", control: "any", staging: true, nonUnique: true } }] },
   {
     id: "307105:forced:1", cardCode: "307105", lines: ["307105:B:2"], timing: "forced", trigger: "endOfPhase", condition: { kind: "phase", is: "Combat" },
-    instructions: [{ verb: "Each", pick: { type: "enemy", control: "any", nonUnique: true }, instructions: [{ verb: "ReturnToStaging", target: { kind: "picked" } }] }],
+    instructions: [eachPlayer([{ verb: "Each", pick: { type: "enemy", control: "any", engaged: "you", nonUnique: true }, instructions: [{ verb: "ReturnToStaging", target: { kind: "picked" } }] }])],
   },
   { id: "307105:forced:2", cardCode: "307105", lines: ["307105:B:3"], timing: "forced", trigger: "activeExplored", subject: { type: "location", control: "any", names: [POPLAR] }, instructions: [{ verb: "WinGame" }] },
 ];
