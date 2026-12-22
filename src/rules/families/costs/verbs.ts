@@ -26,6 +26,10 @@ import { updateCard } from "../../core/state.ts";
 import { patchTop, topFrame } from "../../windows/windows.ts";
 import { attachTo } from "../../core/zones.ts";
 import { sharing } from "../breaking/areas.ts";
+import { playIntoRule } from "../attachments/play.ts";
+import { pickCandidates } from "../../interpret/pick.ts";
+import { attachBlocked } from "../../interpret/restrictions.ts";
+import { playerCardEffectCanChoose } from "../../core/keywords.ts";
 import { addDiscount } from "./discounts.ts";
 import { noteSpent, spentThisRound, spheresOf } from "./pay.ts";
 import { chooseXCap } from "../nightmare/hobbit.ts";
@@ -178,13 +182,24 @@ export function heroesGain(state: ScenarioState, instruction: Extract<Instructio
 
 const isEncounterCardType = (type: string): boolean => type === "enemy" || type === "location" || type === "objective";
 
+/** The enemies in play a Trap may be on: those a player card effect can choose that may have it. */
+function trapHosts(state: ScenarioState, seat: number, code: string, cardId: string, ctx: ReduceContext): string[] {
+  const trap = printedOf(ctx.cards, code);
+  return pickCandidates(state, { type: "enemy", control: "any", staging: true }, seat, [], cardId, ctx).filter(
+    (id) => playerCardEffectCanChoose(printedOf(ctx.cards, state.cards[id]?.code ?? ""), state, id, trap, cardId) && !attachBlocked(state, ctx, id, code, seat),
+  );
+}
+
 // Reattach: the source attachment (the last picked one with `card: picked`) leaves its host for another card it may be attached to, which the actor chooses.
 export function reattach(state: ScenarioState, instruction: Extract<Instruction, { verb: "Reattach" }>, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const movedId = instruction.card === "picked" ? lastPicked(state) : focus.sourceId;
   const source = movedId ? state.cards[movedId] : undefined;
   if (!source?.host || artifactBound(state, source.id, ctx)) return state;
   // "Attach to another hero" / "move it to an eligible character" name no player, so a character of any seat may take it.
-  const options = attachmentHostIds(state, focus.seat, source.code, ctx, { byEffect: true, anySeat: true }).filter((id) => id !== source.host && (instruction.to !== "encounterCard" || isEncounterCardType(printedOf(ctx.cards, state.cards[id]?.code ?? "").type)));
+  // A Trap played unattached prints no "Attach to" line, so its hosts are the enemies it can be on ("move a Lore card ... to another eligible encounter card", 310078:A:1; alep.faq-310078).
+  const into = instruction.to === "encounterCard" ? playIntoRule(ctx, source.code)?.into : undefined;
+  const hosts = into === "staging" || into === "playArea" ? trapHosts(state, focus.seat, source.code, source.id, ctx) : attachmentHostIds(state, focus.seat, source.code, ctx, { byEffect: true, anySeat: true });
+  const options = hosts.filter((id) => id !== source.host && (instruction.to !== "encounterCard" || isEncounterCardType(printedOf(ctx.cards, state.cards[id]?.code ?? "").type)));
   const target = focus.chosen && options.includes(focus.chosen) ? focus.chosen : options.length === 1 ? options[0] : undefined;
   if (!target) return options.length > 1 ? askTarget(state, { instruction, seat: focus.seat, chosen: null }, options) : state;
   const old = state.cards[source.host];

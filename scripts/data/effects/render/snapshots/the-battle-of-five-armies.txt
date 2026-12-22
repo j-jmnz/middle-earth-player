@@ -314,7 +314,7 @@ Scenario piles that place cards with no record (quest: 132075 The Gathering of t
   132079:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card: stat noProgressPlaced 1, while this card is in play
-    - each enemy (any player controls) in the staging area only, named "Bolg": stat engagedWithFirst 1, while this card is in play
+    - each enemy (any player controls) in the staging area only, named "Bolg": stat engagedWithFirst (the card is considered engaged with the first player where it is, in the staging area or as an active location, read live as the token passes) 1, while this card is in play
     - each enemy (any player controls) in the staging area only, named "Bolg": stat cannotBeEngaged (no player engages it: not optionally, not by an engagement check, not by an effect) 1, while this card is in play
 
 132079:B:3 (back): If Bolg is destroyed, the players win the game.

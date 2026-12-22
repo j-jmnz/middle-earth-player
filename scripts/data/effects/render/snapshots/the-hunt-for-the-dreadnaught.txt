@@ -868,7 +868,7 @@ Scenario piles that place cards with no record (quest: 40004 Searching the High 
   40042:constant:1: Constant
     - this card counts as a Condition attachment while it is attached
   40042:constant:2: Constant
-    - its host: stat doesNotReady 1, while this card is in play
+    - its host: stat doesNotReady (while this holds the holder stays exhausted at the refresh phase; a card effect that readies it still does) 1, while this card is in play
   40042:action:1: Action
     only if the number of ready character (you control) is at least 3
     (steps run in order; a step depends on an earlier one only through its own condition)

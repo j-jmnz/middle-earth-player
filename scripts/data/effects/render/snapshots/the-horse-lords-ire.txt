@@ -231,7 +231,7 @@ Scenario piles that place cards with no record (quest: 300091 Thieves and Course
   300071:forced:1: Forced at the end of the round
     who acts: the acting player is the first player (a phase has no player of its own)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - if the number of Mount objective (any player controls) that is claimed (attached to a character a player controls) is at least 1: place the number of Mount objective (any player controls) that is claimed (attached to a character a player controls) progress on the current quest (the active location takes it first)
+    - if the number of Mount objective (any player controls) that is claimed (attached to a character a player controls) is at least 1: progress equal to the number of Mount objective (any player controls) that is claimed (attached to a character a player controls) is placed on the main quest stage (a quest effect: a full stage advances)
     - then, if the number of Mount objective (any player controls) in the staging area only is at least 1 (checked when this step runs, after the steps above; not tied to whether they did anything): raise threat by the number of Mount objective (any player controls) in the staging area only (each player)
 
 ## 300072 Flinthoof
