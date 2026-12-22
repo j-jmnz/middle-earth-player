@@ -51,3 +51,8 @@ export function fellSummerBranchDetail(choose: ChooseInstruction, optionId: stri
 export function fellSummerVerbWords(instruction: Instruction): string | null {
   return PARTS.reduce<string | null>((said, part) => said ?? part.verb?.(instruction) ?? null, null);
 }
+
+/** The sentence over a Pick of a Fell Summer card, or null. */
+export function fellSummerPickWords(pick: Instruction, next: Instruction | undefined): { verb: string; prompt: string } | null {
+  return PARTS.reduce<{ verb: string; prompt: string } | null>((said, part) => said ?? part.pick?.(pick, next) ?? null, null);
+}
