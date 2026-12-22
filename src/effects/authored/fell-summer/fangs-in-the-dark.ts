@@ -11,6 +11,8 @@ const BREE_SEAT: Instruction[] = [{ verb: "FangsPickSeat", which: "breeLanders" 
 const HIGHEST_STAGED: Instruction = { verb: "Pick", pick: { type: "enemy", control: "any", stagingOnly: true, highestAttack: true, who: "firstPlayer" } };
 const RANGER_DEFENDS: Condition = { kind: "matches", card: "defender", pick: { type: "character", control: "any", trait: "Ranger" } };
 const NO_PROGRESS: Condition = { kind: "questProgressNoted", is: false };
+const DECK_HAS_CARDS: Condition = { kind: "fell", is: "fangsBreeDeckHasCards" };
+const SEAT_PICKED: Condition = { kind: "fell", is: "fangsSeatPicked" };
 const WHOLE_PHASE: Condition = { kind: "all", conditions: [{ kind: "phase", is: "Quest" }, { kind: "flag", stat: "fangsPresentAtQuest", holder: "self" }, NO_PROGRESS] };
 
 // "If this stage was in play for the entire phase": the stage notes itself as the quest phase begins.
@@ -30,7 +32,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "309051:constant:1", cardCode: "309051", lines: ["309051:A:1", "309051:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "fangsBreeLanders", amount: 1, until: "whileSourceInPlay" }] },
 
   // 309052 Wolfsbane Jack.
-  { id: "309052:response:1", cardCode: "309052", lines: ["309052:A:1"], timing: "response", trigger: "beginningOfPhase", condition: { kind: "phase", is: "Planning" }, instructions: [{ verb: "FangsRevealBree", look: 2 }] },
+  { id: "309052:response:1", cardCode: "309052", lines: ["309052:A:1"], timing: "response", trigger: "beginningOfPhase", condition: { kind: "all", conditions: [{ kind: "phase", is: "Planning" }, DECK_HAS_CARDS] }, instructions: [{ verb: "FangsRevealBree", look: 2 }] },
   { id: "309052:action:1", cardCode: "309052", lines: ["309052:A:2"], timing: "action", limit: "oncePerPhase", cost: { kind: "resources", amount: 1, from: "self" }, condition: { kind: "matches", card: "self", pick: { type: "hero", control: "any", state: "exhausted" } }, instructions: [{ verb: "Ready", target: "self" }] },
 
   // 309053 to 309058: the Bree-landers cards.
@@ -44,7 +46,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "309057:response:1", cardCode: "309057", lines: ["309057:A:3"], timing: "response", trigger: "attackDestroyed", subject: "host", condition: { kind: "matches", card: "other", pick: { type: "enemy", control: "any", trait: "Creature" } }, instructions: [{ verb: "ActAs", who: "firstPlayer" }, { verb: "LowerThreat", amount: 1, who: "actor" }] },
   { id: "309058:forced:1", cardCode: "309058", lines: ["309058:A:2"], timing: "forced", trigger: "enteredPlay", subject: "self", instructions: [{ verb: "AttachSelfToNamed", name: JACK }] },
   { id: "309058:constant:1", cardCode: "309058", lines: ["309058:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "attack", amount: 2, until: "whileSourceInPlay", target: "host" }, { verb: "ModifyStat", stat: "ranged", amount: 1, until: "whileSourceInPlay", target: "host" }] },
-  { id: "309058:forced:2", cardCode: "309058", lines: ["309058:A:3"], timing: "forced", trigger: "damageDealt", subject: "host", condition: { kind: "undefended" }, instructions: [{ verb: "CancelDamage", amount: 1 }] },
+  { id: "309058:forced:2", cardCode: "309058", lines: ["309058:A:3"], timing: "forced", trigger: "damageDealt", subject: "host", condition: { kind: "all", conditions: [{ kind: "undefended" }, { kind: "matches", card: "other", pick: { type: "enemy", control: "any" } }] }, instructions: [{ verb: "CancelDamage", amount: 1 }] },
 
   // 309059 Follow the Trail. Its counters are the Setup's (309071:A:1).
   { id: "309059:constant:1", cardCode: TRAIL, lines: ["309059:A:1"], timing: "constant", instructions: [{ verb: "Time", amount: 3 }] },
@@ -67,7 +69,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "309062:shadow:1", cardCode: "309062", lines: ["309062:A:2"], timing: "shadow", instructions: EXHAUST_ONE },
 
   // 309063 Ancient Dwarven Post.
-  { id: "309063:response:1", cardCode: "309063", lines: ["309063:A:1"], timing: "response", trigger: "activeExplored", subject: "self", instructions: [{ verb: "FangsRevealBree", look: 1 }] },
+  { id: "309063:response:1", cardCode: "309063", lines: ["309063:A:1"], timing: "response", trigger: "activeExplored", subject: "self", condition: DECK_HAS_CARDS, instructions: [{ verb: "FangsRevealBree", look: 1 }] },
   { id: "309063:shadow:1", cardCode: "309063", lines: ["309063:A:2"], timing: "shadow", instructions: [{ verb: "Ready", target: "defender", when: RANGER_DEFENDS }] },
 
   // 309064 Cliffs of Girdley.
@@ -87,10 +89,11 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     id: "309066:whenRevealed:1", cardCode: "309066", lines: ["309066:A:1"], timing: "whenRevealed",
     instructions: [
       { verb: "FangsEngagePrevious", trait: "Wolf" },
-      { verb: "FangsPickSeat", which: "unengaged", when: { kind: "playerUnengaged" } },
-      { verb: "ActAs", who: "pickedPlayer", when: { kind: "playerUnengaged" } },
-      { verb: "SearchMove", type: "enemy", to: "engaged", when: { kind: "playerUnengaged" } },
-      { verb: "ShuffleEncounterDeck" },
+      // No player is picked when every one is engaged with an enemy: nobody searches then, and nothing is shuffled.
+      { verb: "FangsPickSeat", which: "unengaged" },
+      { verb: "ActAs", who: "pickedPlayer", when: SEAT_PICKED },
+      { verb: "SearchMove", type: "enemy", to: "engaged", when: SEAT_PICKED },
+      { verb: "ShuffleEncounterDeck", when: SEAT_PICKED },
     ],
   },
   {
@@ -115,9 +118,9 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "309070:constant:1", cardCode: "309070", lines: ["309070:A:1"], timing: "constant", instructions: [{ verb: "CountsAs", cardType: "attachment", trait: "Condition" }] },
   {
     id: "309070:forced:1", cardCode: "309070", lines: ["309070:A:1"], timing: "forced", trigger: "engaged", eventSeat: "you",
-    instructions: [{ verb: "Choose", who: "actor", options: [{ id: "discard", requires: { kind: "not", condition: { kind: "handSize", max: 0 } }, instructions: [{ verb: "DiscardFromHand", amount: 1 }] }, { id: "damage", instructions: [{ verb: "DamageCard", amount: 1, target: "host" }] }] }],
+    instructions: [{ verb: "Choose", who: "actor", options: [{ id: "discard", requires: { kind: "not", condition: { kind: "handSize", max: 0, actor: true } }, instructions: [{ verb: "DiscardFromHand", amount: 1 }] }, { id: "damage", instructions: [{ verb: "DamageCard", amount: 1, target: "host" }] }] }],
   },
-  { id: "309070:whenRevealed:1", cardCode: "309070", lines: ["309070:A:2"], timing: "whenRevealed", instructions: [{ verb: "ActAs", who: "firstPlayer" }, { verb: "Pick", pick: { type: "hero", control: "you" } }, { verb: "AttachSelfToPicked" }] },
+  { id: "309070:whenRevealed:1", cardCode: "309070", lines: ["309070:A:2"], timing: "whenRevealed", instructions: [{ verb: "ActAs", who: "firstPlayer" }, { verb: "Pick", pick: { type: "hero", control: "you" } }, { verb: "AttachSelfToPicked", unlimited: true }] },
 
   // 309071: stage 1, The Hunt Begins.
   {
@@ -161,7 +164,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
       { verb: "AttackFromStaging" },
     ],
   },
-  { id: "309073:constant:1", cardCode: "309073", lines: ["309073:B:1"], timing: "constant", instructions: [{ verb: "Restrict", what: "travel", exceptTitle: "Girdley Island" }, { verb: "Restrict", what: "makeActive" }] },
+  { id: "309073:constant:1", cardCode: "309073", lines: ["309073:B:1"], timing: "constant", instructions: [{ verb: "Restrict", what: "travel", exceptTitle: "Girdley Island" }, { verb: "ModifyStat", stat: "fangsOnlyGirdley", amount: 1, until: "whileSourceInPlay", target: "table" }] },
   notedAtQuest("309073", "309073:B:2", 1),
   { id: "309073:forced:2", cardCode: "309073", lines: ["309073:B:2"], timing: "forced", trigger: "endOfPhase", condition: WHOLE_PHASE, instructions: [{ verb: "Pick", pick: { type: "objective", control: "any", staging: true, names: ["Follow the Trail"] } }, { verb: "RemoveTimeCounters", target: "picked", amount: 1 }] },
   { id: "309073:constant:2", cardCode: "309073", lines: ["309073:B:3"], timing: "constant", condition: { kind: "all", conditions: [{ kind: "inVictory", code: "309061", is: true }, { kind: "inVictory", code: "309060~back", is: true }] }, instructions: [{ verb: "WinGame" }] },

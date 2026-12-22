@@ -25,6 +25,7 @@ import { patchTop, topFrame } from "../../windows/windows.ts";
 import { shuffleIds } from "../../core/seed.ts";
 import type { Focus } from "../index.ts";
 import { removeProgressFromEachQuest } from "../angmar/excess.ts";
+import { fangsNeverActive } from "../fellsummer/fangs/active.ts";
 import { makeActiveIn } from "../south/locations.ts";
 import { currentQuestId } from "../wilderland/night-quest.ts";
 
@@ -38,7 +39,7 @@ export function makeActive(state: ScenarioState, instruction: Verb<"MakeActive">
   const staged = instruction.random === true ? state.staging.filter((candidate) => isLocationId(state, candidate, ctx.cards)) : [];
   const rolled = staged.length > 0 ? shuffleIds(staged, state.seed, state.seedCursor) : null;
   const id = instruction.random === true ? rolled?.ids[0] : refCard(state, instruction.target ?? "picked", frameScope(state, focus.seat, focus.sourceId));
-  if (!id || !isLocationId(state, id, ctx.cards) || state.cards[id]?.zone !== "staging" || playerMakeActiveBarred(state, ctx, focus.sourceId)) return state;
+  if (!id || !isLocationId(state, id, ctx.cards) || state.cards[id]?.zone !== "staging" || playerMakeActiveBarred(state, ctx, focus.sourceId) || fangsNeverActive(state, id)) return state;
   const next = makeActiveIn(rolled ? { ...state, seedCursor: rolled.cursor } : state, id);
   return fireForced(next, { trigger: "becameActive", seat: null, cardId: id }, ctx, steps);
 }

@@ -24,11 +24,16 @@ import { BREE_OBJECTIVE, decidingSeat, WOLFSBANE_JACK } from "./seat.ts";
 // The objective's marker (309051:A:1): the Bree-landers count as a player, with a deck to reveal from, while their objective says so.
 const objectiveStands = (state: ScenarioState): boolean => Object.values(state.cards).some((card) => card.code === BREE_OBJECTIVE && flagged(state, card.id, "fangsBreeLanders"));
 
+/** The Bree-landers deck can be revealed from (alep.bree-landers-deck: an empty one is ignored). */
+export function breeDeckStands(state: ScenarioState): boolean {
+  return state.ally != null && objectiveStands(state) && pileOf(state, "breeLandersDeck").length > 0;
+}
+
 /** FangsRevealBree: the top card, or the one the first player takes of the top two (the other goes to the bottom), enters play for the Bree-landers. */
 export function revealBree(state: ScenarioState, instruction: InstructionOf<"FangsRevealBree">, focus: Focus, steps: EngineStep[]): ScenarioState {
   const deck = pileOf(state, "breeLandersDeck");
   const looked = deck.slice(0, instruction.look);
-  if (state.ally == null || !objectiveStands(state) || looked.length === 0) return state;
+  if (!breeDeckStands(state) || state.ally == null) return state;
   if (looked.length > 1 && !focus.chosen) return askTarget(state, { instruction, seat: decidingSeat(state, state.ally), chosen: null, cause: currentCause(steps, UNATTRIBUTED) }, looked);
   const chosen = focus.chosen ?? looked[0]!;
   const other = looked.find((id) => id !== chosen);

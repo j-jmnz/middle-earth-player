@@ -5,18 +5,18 @@ Scenario piles that place cards with no record (quest: 309071 The Hunt Begins; q
 
 309051:A:1 (front): The Bree-landers counts as an additional player with threat equal to the first player's threat. Cannot become the first player. The first player makes decisions for the Bree-landers. See scenario rules for more details.
   309051:constant:1: Constant (record also names 309051:A:2)
-    - this card: stat fangsBreeLanders 1, while this card is in play
+    - this card: stat fangsBreeLanders (the Bree-landers are an additional player: threat equal to the first player's, never the first player, the first player decides for them, and a card of their deck that leaves play is removed from the game) 1, while this card is in play
 
 309051:A:2 (front): Forced: After a card from the Bree-landers deck leaves play, remove it from the game.
   309051:constant:1: Constant (record also names 309051:A:1)
-    - this card: stat fangsBreeLanders 1, while this card is in play
+    - this card: stat fangsBreeLanders (the Bree-landers are an additional player: threat equal to the first player's, never the first player, the first player decides for them, and a card of their deck that leaves play is removed from the game) 1, while this card is in play
 
 ## 309052 Wolfsbane Jack
 (the scenario deals it into the setAside pile; the piles place it, no record does)
 
 309052:A:1 (front): Response: At the beginning of the planning phase, look at the top 2 cards of the Bree-landers deck. Reveal one of them and put it into play. Put the other on the bottom of the deck.
   309052:response:1: Response when a phase begins
-    only if it is the Planning phase
+    only if all of: (it is the Planning phase) and (the Bree-landers deck holds a card)
     who acts: the acting player is the first player (a phase has no player of its own)
     - look at the top 2 cards of the Bree-landers deck; the first player puts 1 of them into play and the other goes to the bottom (1 left: that card; none: nothing)
 
@@ -118,7 +118,7 @@ Scenario piles that place cards with no record (quest: 309071 The Hunt Begins; q
 
 309058:A:3 (front): When Wolfsbane Jack would take any amount of damage from an undefended attack, reduce that amount by 1.
   309058:forced:2: Forced on the event damageDealt (heard about the host)
-    only if the attack has no defender
+    only if all of: (the attack has no defender) and (the event's other card is a enemy (any player controls))
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - cancel up to 1 point(s) of the damage just dealt
 
@@ -200,6 +200,7 @@ Scenario piles that place cards with no record (quest: 309071 The Hunt Begins; q
 
 309063:A:1 (front): While Ancient Dwarven Post is the active location, it gains: "Response: When Ancient Dwarven Post is explored, reveal the top card of the Bree-landers deck."
   309063:response:1: Response on the event activeExplored (heard about this card)
+    only if the Bree-landers deck holds a card
     - reveal the top card of the Bree-landers deck and put it into play (none: nothing)
 
 309063:A:2 (shadow): Shadow: If the defending character has the Ranger trait, ready it.
@@ -255,10 +256,10 @@ Scenario piles that place cards with no record (quest: 309071 The Hunt Begins; q
   309066:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
     - each engaged Wolf enemy engages the player before the acting player (alep.previous-player)
-    - then, if some living player has no enemy engaged with them (checked when this step runs, after the steps above; not tied to whether they did anything): the first player chooses a player not engaged with an enemy (none: nothing)
-    - then, if some living player has no enemy engaged with them (checked when this step runs, after the steps above; not tied to whether they did anything): the rest of the effect is carried out by the last player picked
-    - then, if some living player has no enemy engaged with them (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player finds one enemy in the encounter deck or its discard pile and puts it into play engaged with them (it is not revealed)
-    - shuffle the encounter deck
+    - the first player chooses a player not engaged with an enemy (none: nothing)
+    - then, if a player was chosen by the step above (checked when this step runs, after the steps above; not tied to whether they did anything): the rest of the effect is carried out by the last player picked
+    - then, if a player was chosen by the step above (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player finds one enemy in the encounter deck or its discard pile and puts it into play engaged with them (it is not revealed)
+    - then, if a player was chosen by the step above (checked when this step runs, after the steps above; not tied to whether they did anything): shuffle the encounter deck
 
 ## 309067 Eyes in the Moonlight
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -314,7 +315,7 @@ Scenario piles that place cards with no record (quest: 309071 The Hunt Begins; q
   309070:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (event happened to the controller)
     who acts: the acting player is the player the enemy engaged
     - the acting player chooses one of:
-      * option "discard" (only if not (no player holds more than 0 cards in hand)):
+      * option "discard" (only if not (the acting player (the defending player, in a Shadow effect) holds at most 0 cards in hand)):
         - the player the enemy engaged discards 1 card from their hand
       * option "damage":
         - deal 1 damage to its host
@@ -325,7 +326,7 @@ Scenario piles that place cards with no record (quest: 309071 The Hunt Begins; q
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the rest of the effect is carried out by the first player
     - choose hero (you control)
-    - this card attaches to the picked card (nowhere if that card carries one of its title already)
+    - this card attaches to the picked card (any number of copies may be attached to one card)
 
 ## 309071 The Hunt Begins
 (the scenario deals it into the quest pile; the piles place it, no record does)
@@ -370,7 +371,7 @@ Scenario piles that place cards with no record (quest: 309071 The Hunt Begins; q
   309072:forced:1: Forced when a phase begins
     only if it is the Quest phase
     who acts: the acting player is the first player (a phase has no player of its own)
-    - this card: stat fangsPresentAtQuest 1, until the end of the round
+    - this card: stat fangsPresentAtQuest (this stage was in play when the quest phase began) 1, until the end of the round
   309072:forced:2: Forced at the end of the phase
     only if all of: (it is the Quest phase) and (this card holds the flag fangsPresentAtQuest) and (no progress was placed on the current quest card this quest phase (the quest card itself; progress an active location took does not count))
     who acts: the acting player is the first player (a phase has no player of its own)
@@ -405,13 +406,13 @@ Scenario piles that place cards with no record (quest: 309071 The Hunt Begins; q
   309073:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the players cannot travel to a location whose title is not Girdley Island while this holds (the Trait is no title; another copy of the title may be traveled to)
-    - player card effects cannot make a location the active location while this holds (an encounter card effect still can)
+    - the table: stat fangsOnlyGirdley (no location but Girdley Island can become the active location: not by travel, a player card or an encounter card) 1, while this card is in play
 
 309073:B:2 (back): Forced: At the end of the quest phase, if this stage was in play the entire phase and no progress was placed here this phase, remove 1 time counter from Follow the Trail.
   309073:forced:1: Forced when a phase begins
     only if it is the Quest phase
     who acts: the acting player is the first player (a phase has no player of its own)
-    - this card: stat fangsPresentAtQuest 1, until the end of the round
+    - this card: stat fangsPresentAtQuest (this stage was in play when the quest phase began) 1, until the end of the round
   309073:forced:2: Forced at the end of the phase
     only if all of: (it is the Quest phase) and (this card holds the flag fangsPresentAtQuest) and (no progress was placed on the current quest card this quest phase (the quest card itself; progress an active location took does not count))
     who acts: the acting player is the first player (a phase has no player of its own)
@@ -424,4 +425,4 @@ Scenario piles that place cards with no record (quest: 309071 The Hunt Begins; q
     only if all of: (the card with code 309061 is in the victory display) and (the card with code 309060~back is in the victory display)
     - the players win the game
 
-(rendered pieces: 244 by template, 1 as JSON)
+(rendered pieces: 255 by template, 1 as JSON)

@@ -25,8 +25,11 @@ export const WORDS: FellWords = {
     FangsSpendFromJack: [{ verb: "FangsSpendFromJack", amount: 2 }],
     FangsSearchHighestAttack: [{ verb: "FangsSearchHighestAttack" }],
   },
-  conditions: {},
-  conditionSamples: [],
+  conditions: {
+    fangsBreeDeckHasCards: () => ({ text: "the Bree-landers deck holds a card", read: [] }),
+    fangsSeatPicked: () => ({ text: "a player was chosen by the step above", read: [] }),
+  },
+  conditionSamples: [{ kind: "fell", is: "fangsBreeDeckHasCards" }, { kind: "fell", is: "fangsSeatPicked" }],
   amounts: { fangsBreeAllies: "the number of allies the Bree-landers player controls" },
   picks: {},
   pickSamples: [],

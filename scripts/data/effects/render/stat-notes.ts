@@ -167,4 +167,7 @@ export const FLAG_NOTES: Readonly<Record<string, string>> = {
   treacheryRevealIgnored: " (the When Revealed effects of treachery cards are ignored; the treachery is still revealed and keeps its keywords)",
   pillage: " (it gains this much Pillage, added to its printed Pillage X: once its attack has resolved the attacked player discards the top X cards of his deck, one at a time)",
   shipFightable: " (Ship objectives may attack and defend against it though it is no ship)",
+  fangsBreeLanders: " (the Bree-landers are an additional player: threat equal to the first player's, never the first player, the first player decides for them, and a card of their deck that leaves play is removed from the game)",
+  fangsPresentAtQuest: " (this stage was in play when the quest phase began)",
+  fangsOnlyGirdley: " (no location but Girdley Island can become the active location: not by travel, a player card or an encounter card)",
 };
