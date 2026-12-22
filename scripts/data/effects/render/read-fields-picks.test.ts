@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { newCtx, type Obj } from "./kit.ts";
 import { renderPick } from "./picks.ts";
 import { checkPiece, type Render } from "./read-fields-piece.ts";
+import { FELL_PICK_SAMPLES } from "./fellsummer/index.ts";
 
 describe("effects render read fields, picks", () => {
   // Every key renderPick words, spread over samples because `captive` replaces the control words.
@@ -197,6 +198,7 @@ describe("effects render read fields, picks", () => {
     { type: "enemy", control: "any", sharesTraitWithVictory: true },
     { type: "location", control: "any", stagingOnly: true, travelable: true },
     { type: "card", control: "you", from: "hand", sameTitleAs: "subject" },
+    ...FELL_PICK_SAMPLES,
   ];
   const render: Render = (value, ctx) => renderPick(value, ctx);
 

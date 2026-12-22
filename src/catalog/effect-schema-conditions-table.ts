@@ -1,6 +1,7 @@
 // Rules: rr.effects (data/rules/entries.json). The conditions that read the round's and the table's progress, the players' hands and the scenario families' own state (circuits, captives, Gollum's guard, poison),
 // split from effect-schema-conditions.ts, whose atom union spreads them.
 import { z } from "zod";
+import { FELL_CONDITIONS } from "./families/fellsummer/names.ts";
 
 export const tableAtomSchema = z.discriminatedUnion("kind", [
   // The sole attacker: exactly one character was declared as an attacker in the attack in progress ("declared as the only attacker", 143015:A:3; rr.step-6-8b). Read by the attack family.
@@ -64,6 +65,8 @@ export const tableAtomSchema = z.discriminatedUnion("kind", [
   // `fellUnderLimit`: fewer copies of the source's title are in play than characters with the trait of its `LimitPerTrait` are in play (308010:A:1).
   // `fellActiveThreat`: an active location is in play and its Threat is at least `min` ("while the active location has at least 4 Threat", 310076:A:1).
   // `fellGiftedAttach`: the answered "attached" event's attachment went on a host that is ineligible only by Traits or resource icons (505062:B:2; the source's `AttachBeyondTraits`). `fellOtherControlsSubject`: the answered event's card is controlled by another player than the source's controller ("if another player now controls that attachment").
+  // A condition of one Fell Summer scenario, or of the cycle's shared sets (families/fellsummer/names.ts): the `condition` hook that owns `is` reads the other keys.
+  z.strictObject({ kind: z.literal("fell"), is: z.enum(FELL_CONDITIONS), min: z.number().int().min(0).optional(), max: z.number().int().min(0).optional(), code: z.string().min(1).optional(), name: z.string().min(1).optional(), trait: z.string().min(1).optional(), card: z.enum(["self", "picked", "subject", "attacker"]).optional() }),
   z.strictObject({ kind: z.literal("fellAttributeRoom"), stat: z.enum(["willpower", "attack", "defense"]) }),
   z.strictObject({ kind: z.literal("fellMainQuestLeft"), min: z.number().int().positive() }),
   z.strictObject({ kind: z.literal("fellUnderLimit") }),

@@ -24,7 +24,7 @@ export const familyOnlyHandlers = {
   // The player-objectives family's hook answers optedIn.
   optedIn: no, eachInSecrecy: no,
   // The fellsummer family's hook answers the fell* kinds (families/fellsummer/conditions.ts).
-  fellAttributeRoom: no, fellMainQuestLeft: no, fellUnderLimit: no, fellActiveThreat: no, fellGiftedAttach: no, fellOtherControlsSubject: no,
+  fellAttributeRoom: no, fellMainQuestLeft: no, fellUnderLimit: no, fellActiveThreat: no, fellGiftedAttach: no, fellOtherControlsSubject: no, fell: no,
   // The alliance family's hook answers allianceMore (families/alliance/index.ts).
   allianceMore: no,
 } satisfies Partial<ConditionHandlers>;

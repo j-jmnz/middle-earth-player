@@ -8,6 +8,8 @@ import { mirrorOf } from "./types.ts";
 import { TURNED_SUFFIX } from "../../../core/derived-card.ts";
 import { eliminateEmpties } from "../../../core/eliminate.ts";
 import { isCharacterType, isTurnedCode, printedOf } from "../../../core/printed.ts";
+import { dropAttributeTokens } from "../../fellsummer/tokens.ts";
+import { hasEncounterKeyword } from "../../sidequests/encounter.ts";
 import type { ScenarioState } from "../../../core/state.ts";
 import { flagged, inPlay, updateCard } from "../../../core/state.ts";
 import { attachTo, moveCard } from "../../../core/zones.ts";
@@ -43,9 +45,11 @@ export function turnCard(state: ScenarioState, id: string, ctx: ReduceContext, s
   const card = state.cards[id];
   if (!card || card.controller == null || isTurnedCode(card.code) || !isCharacterType(printedOf(ctx.cards, card.code)) || state.seats[card.controller]?.eliminated) return state;
   const seat = card.controller;
-  // The attached cards pass to the encounter deck with it; the tokens are discarded.
-  const cleared = updateCard(state, id, { code: card.code + TURNED_SUFFIX, owner: card.owner ?? seat, damage: 0, progress: 0, resources: 0, exhausted: false, committed: false });
-  const released = card.attachments.reduce((next, attached) => (next.cards[attached] ? updateCard(next, attached, { controller: null }) : next), cleared);
+  // An objective-ally that leaves play with turncoat is removed from the game (alep.turncoat-characters), and so is an ally with the Encounter keyword (alep.faq-turncoat-encounter-keyword).
+  const removed = printedOf(ctx.cards, card.code).type === "objective" || hasEncounterKeyword(ctx, card.code);
+  // The attached cards pass to the encounter deck with it, each still its owner's; the tokens are discarded, attribute tokens too (alep.attribute-tokens).
+  const cleared = updateCard(dropAttributeTokens(state, id), id, { code: card.code + TURNED_SUFFIX, owner: card.owner ?? seat, damage: 0, progress: 0, resources: 0, exhausted: false, committed: false, ...(removed ? { temporary: true as const } : {}) });
+  const released = card.attachments.reduce((next, attached) => (next.cards[attached] ? updateCard(next, attached, { controller: null, owner: next.cards[attached]?.owner ?? next.cards[attached]?.controller ?? undefined }) : next), cleared);
   const engaged = engageWith(released, seat, id, steps);
   // A player left with no hero is eliminated (rr.player-elimination).
   return eliminateEmpties(engaged, steps);
