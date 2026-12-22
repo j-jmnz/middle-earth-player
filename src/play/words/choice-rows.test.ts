@@ -95,6 +95,7 @@ describe("the branches of a choice that differ in cost, card kind or the enemies
     "18027:forced:1": "requires: the attachment itself only when no other is there",
     "05060:whenRevealed:1": "asks: src/play/words/asks/the-siege-of-cair-andros.ts",
     "06091:setup:1": "asks: src/play/words/asks/assault-on-osgiliath.ts",
+    "307099:setup:1": "asks: src/play/words/asks/sundown-on-the-shire.ts",
     "132037:whenRevealed:1": "asks: src/play/words/wilderland-asks.ts",
     "902408:whenRevealed:1": "requires: 2 or more villager tokens, or fewer and no enemy to search for",
     "506077:shadow:1": "requires: damage and retreat with an active location, both with none",

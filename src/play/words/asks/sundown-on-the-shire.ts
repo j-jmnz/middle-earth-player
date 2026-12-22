@@ -33,7 +33,7 @@ const damageCaution = (damage: number): NonNullable<Ask["caution"]> => ({
   ],
 });
 
-/** The warning of a row that discards Duchess, an attachment too (307071:A:1, faq.1.23 in the scenario's doc). */
+/** The warning of a row that discards Duchess, an attachment too (307071:A:1; the scenario's doc, Chickens). */
 const DUCHESS_DISCARD: NonNullable<Ask["caution"]> = {
   when: DUCHESS,
   text: [
