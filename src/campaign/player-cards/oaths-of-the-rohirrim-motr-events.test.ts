@@ -98,6 +98,16 @@ describe("Descendants of Beorn (305151:A:1)", () => {
     expect(triggers(destroyedAlly(noBear, idsOf(noBear, CUB)).state, noBear)).not.toContain("305151:response:1");
   });
 
+  // alep.faq-305151: an ally with 3 damage that takes 1 more and is destroyed gives 4: the total damage on it when it leaves play, not the last damage.
+  it("305151:A:1 alep.faq-305151: Descendants of Beorn counts all the damage on the ally, the earlier damage too", () => {
+    const tab = scene(EFFECTS);
+    const elder = idsOf(tab, ELDERBEAR);
+    const hurt = { ...tab, state: updateCard(tab.state, elder, { damage: 3 }) };
+    const hit = sendUnledgered(begin(placeDamage(hurt.state, elder, 1, hurt.ctx.cards, [], "framework", ruleCause("rr.damage"))), { type: "Pass" }, hurt.ctx);
+    const run = used(hit, hurt, idsOf(hurt, DESCENDANTS), "305151:response:1");
+    expect(chooseIfAsked(run, hurt, idsOf(hurt, BEORN)).state.cards[idsOf(hurt, BEORN)]?.resources).toBe(4);
+  });
+
   // "a Beorning hero's pool": any player's Beorning hero is a choice.
   it("305151:A:1 Descendants of Beorn: a Beorning hero of another player may take the resources", () => {
     const tab = table(EFFECTS, { seats: 2, heroes: [{ code: WARRIOR, seat: 0 }, { code: BEORN, seat: 1 }], allies: [{ code: CUB, seat: 0 }], hand: [{ code: DESCENDANTS, seat: 0 }] }, 0);

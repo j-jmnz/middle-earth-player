@@ -25,6 +25,8 @@ import { destroyCard, isPlayerCardEffect, placeDamage } from "../core/keywords.t
 import type { CardInstance, ScenarioState } from "../core/state.ts";
 import { flagged, inPlay, livingSeats, updateCard, withSeat, withThreat } from "../core/state.ts";
 import { printedOf, scenarioOwned, type PrintedCard } from "../core/printed.ts";
+import { isTurncoatCode } from "../core/turncoat-card.ts";
+import { shuffleIntoEncounterDeck } from "./verbs.ts";
 import { readyBarred, readyPatch } from "../core/holder-classes.ts";
 import { readyAfterDiscard, readyDiscardPrice } from "../families/nightmare/ready-discard.ts";
 import { titleBarred } from "../families/nightmare/guards.ts";
@@ -285,7 +287,8 @@ export function runPlayerVerb(
       const card = state.cards[id];
       if (!card || !inPlay(card.zone) || card.controller == null || artifactBound(state, id, ctx)) return state;
       // The scenario owns an encounter card (an objective-ally: Wilyador, Iârion), so it has no hand to return to: it leaves play into the encounter discard pile, the area the scenario owns (rr.ownership-and-control).
-      const returned = scenarioOwned(printedOf(ctx.cards, card.code)) ? toEncounterDiscard(state, card) : moveCard(state, id, { zone: "hand", seat: card.owner ?? card.controller });
+      // A turned enemy's owner is the encounter deck: "shuffled back into the encounter deck itself", the closest thing it has to a hand (alep.faq-turncoat-born-aloft).
+      const returned = isTurncoatCode(card.code) ? shuffleIntoEncounterDeck(state, id) : scenarioOwned(printedOf(ctx.cards, card.code)) ? toEncounterDiscard(state, card) : moveCard(state, id, { zone: "hand", seat: card.owner ?? card.controller });
       return announceAllyLeft(returned, card, ctx.cards);
     }
     case "ShuffleSelfIntoDeck": {

@@ -97,7 +97,7 @@ Scenario piles that place cards with no record (staging: 142052 Mines of Moria; 
   142044:constant:2: Constant
     only if this card is in the staging area
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - this card: stat engagedWithFirst 1, while this card is in play
+    - this card: stat engagedWithFirst (the card is considered engaged with the first player where it is, in the staging area or as an active location, read live as the token passes) 1, while this card is in play
     - this card: stat cannotBeEngaged (no player engages it: not optionally, not by an engagement check, not by an effect) 1, while this card is in play
 
 ## 142045 Orc-chieftain
