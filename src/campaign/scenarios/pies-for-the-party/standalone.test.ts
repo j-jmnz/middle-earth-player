@@ -12,9 +12,12 @@ import { buildStart } from "../../start.ts";
 const ID = "pies-for-the-party";
 const FOODS = ["307052", "307053", "307054", "307055", "307056"];
 
+// The printed cards are read once for the file.
+const world = partyWorld();
+
 // The scenario's own Setup from data/, a seeded standalone game of `seats` players, past the opening hands.
 async function setUp(seats: 1 | 2, effects: readonly Effect[]): Promise<ScenarioState> {
-  const { cards } = await partyWorld();
+  const { cards } = await world;
   const ctx = { cards, effects };
   const start = buildStart({ campaign: loadCampaign("fell-summer"), scenario: loadAnyScenario(ID), seatCount: seats, seed: 7, threatModifier: 0, seats: partyLoadout(seats), effects, difficulty: "Normal", mode: "standalone" });
   let state = startScenario(start, ctx);
