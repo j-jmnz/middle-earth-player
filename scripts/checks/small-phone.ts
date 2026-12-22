@@ -53,6 +53,8 @@ const ALL: readonly Screen[] = [
   { name: "Hero choice", route: "/hero-swap/save-e2e-lost?scenarioId=mec109-01&seat=0&party=01001,01002&others=&out=01001", ready: "hero-choice-search", first: '[data-testid^="hero-choice-"]:not([data-testid="hero-choice-back"], [data-testid="hero-choice-search"])' },
   { name: "Profile", route: "/profile", ready: "profile-games" },
   { name: "Feats", route: "/feats", ready: "feats" },
+  { name: "News", route: "/news", ready: "news-versions" },
+  { name: "The hubs' menu", route: "/", ready: "continue", tap: ['[data-testid="hub-menu-open"]:visible'], primary: "settings-open" },
   { name: "Card", route: "/card/01001", ready: "card-stats" },
   { name: "Adding cards", route: "/deck/wisdom-and-wizardry", ready: "deck-editor", tap: ['[data-testid^="deck-add-"]:visible'], primary: "pool-done", first: '[data-testid^="card-"]' },
   { name: "Campaign path", route: "/path/save-e2e-lost", ready: "path-play", primary: "path-play" },
@@ -68,7 +70,7 @@ const ALL: readonly Screen[] = [
 const only = process.argv.includes("--only") ? (process.argv[process.argv.indexOf("--only") + 1] ?? "") : "";
 const SCREENS = ALL.filter((screen) => screen.name.includes(only));
 // The screens whose words are longest in German, the longest of the menu languages (docs/design-system.md, Type).
-const GERMAN = new Set(["Campaigns", "Card", "Adding cards", "Scenarios", "Decks", "Cards filter", "Campaign path", "Briefing", "Standalone briefing"]);
+const GERMAN = new Set(["Campaigns", "Card", "Adding cards", "Scenarios", "Decks", "Cards filter", "Campaign path", "Briefing", "Standalone briefing", "News", "The hubs' menu"]);
 
 async function readScreen(app: App, screen: Screen, size: Size, language: string): Promise<string[]> {
   if (screen.seed) await app.seed(screen.seed);

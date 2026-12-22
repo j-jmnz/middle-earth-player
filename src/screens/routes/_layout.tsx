@@ -32,6 +32,7 @@ import { useDocumentLanguage } from "../../ui/words/use-document-language";
 import { useIsTablet } from "../../ui/use-size-class";
 import { PicturesReady } from "../../ui/showcase/pictures-ready";
 import { SplashGlow } from "../kit/splash-glow";
+import { bindNews } from "../news/store";
 import { startUpdateChecks } from "../update/check";
 import { startInstaller } from "../update/installer";
 import { UpdateReturn } from "../update/return-mount";
@@ -198,6 +199,12 @@ export default function RootLayout() {
   useEffect(() => {
     if (!databases) return;
     return bindCollection(databases.user, (message) => console.warn(message), fanMadePackPublishers(databases.catalog));
+  }, [databases]);
+
+  // What the News screen has shown (src/screens/news/store.ts): loaded once, written when the screen shows.
+  useEffect(() => {
+    if (!databases) return;
+    return bindNews(databases.user, (message) => console.warn(message));
   }, [databases]);
 
   // The player's deck lists (the named groups of decks, and the one open): loaded once, every change written back.

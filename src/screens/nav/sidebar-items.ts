@@ -2,13 +2,13 @@
 // Pure, from the pathname, so a test reads it in Node; sidebar.tsx draws it.
 import type { IconName } from "../../ui/icon-map";
 
-export type SidebarKey = "campaigns" | "scenarios" | "online" | "decks" | "cards" | "collection" | "rules" | "history" | "feats" | "profile" | "settings";
+export type SidebarKey = "campaigns" | "scenarios" | "online" | "decks" | "cards" | "collection" | "rules" | "news" | "history" | "feats" | "profile" | "settings";
 
 export type SidebarItem = {
   key: SidebarKey;
   // The path the item goes to, and the root stack's name of its screen; a hub has no name, being a tab under every pushed screen.
-  path: "/" | "/scenarios" | "/online/tables" | "/decks" | "/cards" | "/collection" | "/rules" | "/history" | "/feats" | "/profile" | "/settings";
-  screen?: "online/tables" | "collection" | "history" | "feats/index" | "profile" | "settings/index";
+  path: "/" | "/scenarios" | "/online/tables" | "/decks" | "/cards" | "/collection" | "/rules" | "/news" | "/history" | "/feats" | "/profile" | "/settings";
+  screen?: "online/tables" | "collection" | "news" | "history" | "feats/index" | "profile" | "settings/index";
   testID: string;
   // A hub's printed icon, as its tab has, or one drawn for the sidebar. Settings has none: it draws the gear.
   icon?: IconName;
@@ -36,6 +36,7 @@ export const SIDEBAR_GROUPS: readonly { heading: "play" | "build" | "reference" 
   {
     heading: null,
     items: [
+      { key: "news", path: "/news", screen: "news", testID: "news-open", icon: "news" },
       { key: "history", path: "/history", screen: "history", testID: "history-open", icon: "clock" },
       { key: "feats", path: "/feats", screen: "feats/index", testID: "feats-open", icon: "trophy" },
       { key: "profile", path: "/profile", screen: "profile", testID: "sidebar-profile", icon: "person" },
@@ -62,6 +63,7 @@ const OWNERS: readonly (readonly [RegExp, SidebarKey])[] = [
   [/^\/(cards$|card\/|card-group\/)/, "cards"],
   [/^\/collection$/, "collection"],
   [/^\/(rules$|rule\/|glossary$|booklet\/)/, "rules"],
+  [/^\/news$/, "news"],
   [/^\/history$/, "history"],
   [/^\/feats(\/|$)/, "feats"],
   [/^\/profile$/, "profile"],

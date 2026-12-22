@@ -1,4 +1,4 @@
-// The icons drawn for the app, where no source has a mark: the Nightmare eye and the sidebar's five (docs/design-system.md,
+// The icons drawn for the app, where no source has a mark: the Nightmare eye and the sidebar's six (docs/design-system.md,
 // Icons). Each is an SVG path drawn y down on a 512 grid with nonzero fill (an outline turns clockwise, a hole the other way) in
 // moves, lines and curves only, since icons.ts flips it into a font glyph's y up and an arc would not survive that.
 
@@ -40,6 +40,12 @@ export const DRAWN_ICONS: readonly { name: string; d: string; source: string }[]
     name: "box",
     source: "drawn for the app (scripts/data/icons-drawn.ts)",
     d: "M40 76H472V188H40Z" + "M72 220H440V444H72Z" + "M192 260V316H320V260Z",
+  },
+  // News: a horn, its call beside the bell.
+  {
+    name: "news",
+    source: "drawn for the app (scripts/data/icons-drawn.ts)",
+    d: "M40 176H140L340 64V416L140 304H40Z" + "M100 332H176L212 456H136Z" + "M384 152C444 184 444 296 384 328Z",
   },
   // History: a clock.
   {

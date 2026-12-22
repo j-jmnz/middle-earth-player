@@ -1,6 +1,6 @@
-// The rail in a short window (docs/design-system.md, Tablets): the full rail's items are 72 pt tall with 36 pt above them and 24 below, so six of them need about
-// 490 pt. A window shorter than `isShortWindow` (size-class.ts) is a desktop window dragged low (a phone never shows a root screen that short), and the rail
-// there takes the height the window has so every tab and Settings are on screen; each item keeps at least 44 pt, a touch target.
+// The rail in a short window (docs/design-system.md, Tablets): the full rail's items are 72 pt tall with 36 pt above them and 24 below, so seven of them (the tabs, News, Settings) need
+// about 560 pt. A window shorter than `isShortWindow` (size-class.ts) is a desktop window dragged low (a phone never shows a root screen that short), and the rail
+// there takes the height the window has so every tab, News and Settings are on screen; each item keeps at least 44 pt, a touch target.
 import { MIN_TARGET } from "../../play/layout/slots.ts";
 
 /** The room the compact rail keeps above and below its items, in points. */

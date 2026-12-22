@@ -1,17 +1,18 @@
 // The tabs on the web and the desktop (the phone's are tab-bar.tsx, unchanged; metro.config.js serves this file in its place on the web platform only, and it imports
 // the phone's without the file extension, so the phone's bundle never sees it). It adds one rule (docs/design-system.md, Tablets): in a window shorter than 480 pt,
-// which only a desktop window can be, the rail's items are compacted to the height the window has (rail-fit.ts), so every tab and Settings are on screen with no scroll.
+// which only a desktop window can be, the rail's items are compacted to the height the window has (rail-fit.ts), so every tab, News and Settings are on screen with no scroll.
 // Otherwise it is the phone's bar.
 import { type ComponentProps, type ReactElement } from "react";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter, type Tabs } from "expo-router";
 
-import { AppTabBar as PhoneTabBar, pressSettings, tabItem } from "./tab-bar";
+import { AppTabBar as PhoneTabBar, pressSettings, tabItem, useRailNews } from "./tab-bar";
 import { TabBadge } from "./tab-badge";
 import { compactItemHeight, COMPACT_PAD } from "./rail-fit";
 import { GearMark } from "../kit/chrome-marks";
 import { usePalette } from "../kit/palette-hook";
+import { NewsIcon } from "../news/news-icon";
 import { RAIL } from "../../ui/size-class";
 import { Text } from "../../ui/text";
 import { useWords } from "../../ui/words";
@@ -19,7 +20,7 @@ import { useSizeClass } from "../../ui/use-size-class";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { withAlphaHex } from "../../ui/tokens";
 
-export { dockIcon, GearButton, HubHeader } from "./tab-bar";
+export { dockIcon, HubHeader } from "./tab-bar";
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
 
@@ -61,11 +62,12 @@ function CompactRail(props: TabBarProps) {
   const palette = usePalette();
   const router = useRouter();
   const w = useWords();
+  const news = useRailNews();
   const insets = useSafeAreaInsets();
   const { height, s } = useSizeClass();
   const t = useTableTokens();
   const light = t.depth === "light";
-  const each = compactItemHeight(height, s, state.routes.length + 1);
+  const each = compactItemHeight(height, s, state.routes.length + 2);
   return (
     <View
       accessibilityRole="tablist"
@@ -85,6 +87,7 @@ function CompactRail(props: TabBarProps) {
         return <RailItem key={route.key} badge={badge} height={each} focused={focused} icon={options.tabBarIcon?.({ focused, color: focused ? palette.bone : palette.faint, size: 22 }) as ReactElement | undefined} word={word} button={button} />;
       })}
       <View style={{ marginTop: "auto" }}>
+        <RailItem height={each} focused={false} icon={<NewsIcon size={22} tint="faint" />} word={w.newsTitle} button={news} />
         <RailItem
           height={each}
           focused={false}

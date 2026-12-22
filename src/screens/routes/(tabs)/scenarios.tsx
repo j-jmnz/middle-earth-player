@@ -10,7 +10,7 @@ import { boxOf, listedBoxes, publisherOfCampaign, scenarioName, scenarioOf } fro
 import { publisherName, publisherShortName, sourceLine } from "../../data/fan-made";
 import { scenariosSource } from "../../data/source-view";
 import { campaignListQueries } from "../../campaign/list";
-import { BodyText, Eyebrow, HeadButton, PrimaryButton, SearchField, SourceControl, TextButton } from "../../kit/chrome";
+import { BodyText, Eyebrow, PillButton, PrimaryButton, SearchField, SourceControl, TextButton } from "../../kit/chrome";
 import { onlinePlayLive } from "../../online/gate";
 import { PlayOnlineCard } from "../../online/front/card";
 import { FeatsCapsule } from "../../feats/capsule";
@@ -349,8 +349,8 @@ export default function Scenarios() {
               {searchField}
             </View>
           ) : null}
-          {/* In a large window the sidebar holds History and Feats. */}
-          {large ? null : <HeadButton icon="clock" label={w.hubHistory} testID="history-open" accessibilityLabel={w.hubHistoryGames} onPress={() => router.push({ pathname: "/history", params: { kind: "standalone" } })} />}
+          {/* Beside the rail only: in a narrower window the menu holds History and Feats, in a large one the sidebar. */}
+          {!rail || large ? null : <PillButton label={w.hubHistory} testID="history-open" accessibilityLabel={w.hubHistoryGames} onPress={() => router.push({ pathname: "/history", params: { kind: "standalone" } })} />}
           <FeatsCapsule />
         </>
       }

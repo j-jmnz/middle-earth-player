@@ -22,7 +22,7 @@ const clamp = (value: number, low: number, high: number) => Math.min(high, Math.
 
 type HeadProps = {
   testID: string;
-  // The head's title and its own controls (History); the gear follows them.
+  // The head's title and its own controls (History); the menu follows them.
   title: string;
   actions?: ReactNode;
   hero?: ReactNode;

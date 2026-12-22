@@ -16,7 +16,6 @@ import { Text, TextInput } from "../../ui/text";
 import { GlassIconButton } from "../../ui/buttons";
 import { useFocusRing } from "../../ui/focus-ring.ts";
 import { withSound } from "../../ui/sound/sound";
-import { useSizeClass } from "../../ui/use-size-class";
 import { useWords } from "../../ui/words";
 import type { SoundSlot } from "../../ui/sound/slots";
 
@@ -33,7 +32,7 @@ export function usePressedNight() {
 }
 
 /**
- * The round glass button (Back, the gear, the book): 44 pt, a dark disc (a pale one on Light) and one mark in the
+ * The round glass button (Back, the book): 44 pt, a dark disc (a pale one on Light) and one mark in the
  * accent: a chevron, a printed game icon or a glyph. It always carries a label, which a screen reader says. It is the table's
  * `GlassIconButton` (src/ui/buttons.tsx) with a mark built from its icon, glyph or chevron.
  */
@@ -43,7 +42,6 @@ export function IconButton({
   testID,
   icon,
   glyph,
-  mark,
   chevron = false,
   tone = "accent",
   expanded,
@@ -54,8 +52,6 @@ export function IconButton({
   testID: string;
   icon?: IconName;
   glyph?: string;
-  // A mark the chrome draws (the gear), in the button's colour.
-  mark?: (props: { color: string; size?: number }) => ReactNode;
   chevron?: boolean;
   tone?: "bone" | "accent";
   // Set for a button that shows and hides something (Manage): a screen reader hears whether it is open.
@@ -76,8 +72,6 @@ export function IconButton({
       mark={(color) =>
         chevron ? (
           <Chevron color={color} />
-        ) : mark ? (
-          mark({ color, size: 20 })
         ) : icon ? (
           <GameIcon name={icon} size={18 * s} tint={tone === "accent" ? "accent" : "bone"} />
         ) : (
@@ -86,16 +80,6 @@ export function IconButton({
       }
     />
   );
-}
-
-/**
- * A hub's own control in its head (History, Feats): the glass capsule with its word, or on a small phone the round button with
- * its icon, so the head stays one line. The word is its spoken name either way.
- */
-export function HeadButton({ icon, ...button }: { icon: IconName; label: string; onPress: () => void; testID: string; accessibilityLabel?: string }) {
-  const { small } = useSizeClass();
-  if (!small) return <PillButton {...button} />;
-  return <IconButton icon={icon} label={button.accessibilityLabel ?? button.label} testID={button.testID} onPress={button.onPress} />;
 }
 
 /** The glass capsule for a word (History, Manage, Import, Packs): 44 pt tall, body type in muted. */
