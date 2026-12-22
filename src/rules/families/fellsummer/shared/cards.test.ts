@@ -13,11 +13,14 @@ import { settle } from "../../../engine/machine.ts";
 import { pushEffectFrame } from "../../../interpret/effect-frames.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { engageWith } from "../../../quest/quest.ts";
+import { archeryTotal } from "../../../combat/archery.ts";
+import { pushDue } from "../../../windows/delayed.ts";
+import { startReveal } from "../../../windows/frames.ts";
 import { wallRoom } from "../../pelennor/wall.ts";
 import { fireForced } from "../../../windows/triggers.ts";
 import { applyChoice } from "../../../windows/choices.ts";
 
-// Rules: rr.when-revealed, rr.shadow-effects, rr.forced, alep.last-gasp, rr.modifiers, faq.additional-attacks (data/rules/entries.json). One test for every record of the Fell Summer shared encounter sets (set-fell-summer.ts), with the real printed cards.
+// Rules: rr.reveal, rr.shadow-effects, rr.forced, alep.last-gasp, rr.modifiers, faq.additional-attacks (data/rules/entries.json). One test for every record of the Fell Summer shared encounter sets (set-fell-summer.ts), with the real printed cards.
 
 const CODES = Array.from({ length: 25 }, (_, index) => String(307024 + index));
 const EXTRA = ["307047", "307048"];
@@ -137,6 +140,13 @@ describe("the Distracting locations and We've Got Time! (307028 to 307031)", () 
     const low = play(smoke.state, smoke.id, "307030:response:1", yes);
     const lowered = low;
     expect(threat(lowered)).toBe(32);
+    // With nothing to gain the player is not asked and pays nothing.
+    const whole = active(table(), "307028");
+    const idle = play(whole.state, whole.id, "307028:response:1");
+    expect([idle.window?.kind, idle.cards[whole.id]?.resources]).toEqual([undefined, 0]);
+    const rested = active(table(), "307029");
+    const unasked = play(rested.state, rested.id, "307029:response:1");
+    expect([unasked.window?.kind, unasked.cards[rested.id]?.resources]).toEqual([undefined, 0]);
     const shadowed = play(smoke.state, smoke.id, "307028:shadow:1");
     expect(shadowed.cards[card(shadowed, "sam")]?.exhausted).toBe(true);
   });
@@ -151,9 +161,10 @@ describe("the Distracting locations and We've Got Time! (307028 to 307031)", () 
     const attacker = engaged(made.state, "orc");
     const tokens = play(attacking(attacker.state, attacker.id), made.id, "307031:shadow:1", (options) => (options.includes("tokens") ? "tokens" : (options[0] ?? "")));
     expect([one.id, two.id].map((id) => tokens.cards[id]?.resources).sort()).toEqual([0, 2]);
-    const lone = staged(table(), "307031");
-    expect(ctx.effects.some((effect) => effect.id === "307031:whenRevealed:1")).toBe(true);
-    expect(play(lone.state, lone.id, "307031:whenRevealed:1").cards[lone.id]?.resources).toBe(0);
+    const deck = spawn(spawn(table(), "hill", { zone: "encounterDeck" }).state, "307031", { zone: "encounterDeck" });
+    const steps: EngineStep[] = [];
+    const revealed = settle(startReveal(deck.state, 0, ctx, steps, deck.id), ctx, steps);
+    expect(revealed.staging.map((id) => revealed.cards[id]?.code)).toContain("hill");
   });
 });
 
@@ -214,6 +225,11 @@ describe("the Wolves (307035 to 307039)", () => {
     expect(wallRoom(state, cub.id, cards)?.wall).toBe(two.id);
     expect(wallRoom(ready(updateCard(cub.state, one.id, { damage: 1 })), cub.id, cards)?.wall).toBe(one.id);
     expect(wallRoom(state, one.id, cards)).toBeNull();
+    // Damage aimed at the cub goes on the Defender; damage aimed at a Defender stays there.
+    const record = ctx.effects.find((effect) => effect.id === "307038:constant:1")!;
+    const hit = (target: string) => settle(pushEffectFrame(state, { frame: "forced", sourceId: one.id, actor: 0, peril: false, effectId: record.id, instructions: [{ verb: "DamageCard", amount: 1, target: "picked" }], picked: [target], cancel: null, blockCancel: null }, []), ctx, []);
+    expect([hit(cub.id).cards[cub.id]?.damage, hit(cub.id).cards[two.id]?.damage]).toEqual([0, 2]);
+    expect(hit(one.id).cards[one.id]?.damage).toBe(1);
   });
 
   it("307038:A:2: a Wolf attacker takes no damage until the end of the round", () => {
@@ -243,9 +259,14 @@ describe("the Wolf-cult (307040 to 307043)", () => {
     const made = engaged(table(), "307041");
     expect(kill(made.state, made.id).cards[card(made.state, "sam")]?.damage).toBe(2);
     expect(fire(made.state, "optionallyEngaged", made.id).pendingAttack?.enemyId).toBe(made.id);
-    const foe = attacking(made.state, made.id);
-    const delayed = play(foe, made.id, "307041:shadow:1");
-    expect(delayed.delayed?.length).toBeGreaterThan(0);
+    // The shadow effect comes after the attack of an enemy that has since returned to the staging area: it still attacks the defending player, at the end of the combat phase whatever the phase now.
+    const delayed = play(attacking(made.state, made.id), made.id, "307041:shadow:1");
+    expect(delayed.delayed.map((entry) => [entry.until, entry.phase, entry.seat])).toEqual([["endOfPhase", "Combat", 0]]);
+    const moved = moveCard({ ...delayed, pendingAttack: null }, made.id, { zone: "staging" });
+    const steps: EngineStep[] = [];
+    expect(settle(pushDue(moved, "Quest", "endOfPhase", steps), ctx, steps).pendingAttack).toBeNull();
+    const due = settle(pushDue(moved, "Combat", "endOfPhase", steps), ctx, steps);
+    expect(due.pendingAttack).toMatchObject({ enemyId: made.id, seat: 0 });
   });
 
   it("307042:A:1, 307042:A:2: discards a card of the matching cost (Barrow-thief) and delays its shadow", () => {
@@ -254,14 +275,21 @@ describe("the Wolf-cult (307040 to 307043)", () => {
     const deck = spawn(mine.state, "ally", { zone: "deck", seat: 0 });
     const done = kill(deck.state, made.id);
     expect(done.cards[mine.id]?.zone).toBe("discard");
-    const delayed = play(attacking(made.state, made.id), made.id, "307042:shadow:1");
-    expect(delayed.delayed?.length).toBeGreaterThan(0);
+    // With an empty deck nothing is discarded, so an older card of the discard pile is not read.
+    const old = spawn(mine.state, "ally", { zone: "discard", seat: 0 });
+    expect(kill(old.state, made.id).cards[mine.id]?.zone).toBe("play");
+    const held = spawn(made.state, "hill", { zone: "hand", seat: 0 });
+    const delayed = play(attacking(held.state, made.id), made.id, "307042:shadow:1");
+    const steps: EngineStep[] = [];
+    expect(settle(pushDue(delayed, "Combat", "endOfPhase", steps), ctx, steps).cards[held.id]?.zone).toBe("discard");
   });
 
   it("307043:A:1, 307043:A:2: gets +1 Attack per other Wolf-cult enemy engaged and reveals a card when destroyed (Wolf Priestess)", () => {
     const one = engaged(table(), "307043");
     const two = engaged(one.state, "307040");
-    expect(stat(ready(two.state), one.id, "attack")).toBe(4);
+    const base = printedOf(cards, "307043").attack ?? 0;
+    expect(stat(ready(two.state), one.id, "attack")).toBe(base);
+    expect(stat(ready(attacking(two.state, one.id)), one.id, "attack")).toBe(base + 1);
     const stacked = spawn(two.state, "hill", { zone: "encounterDeck" }).state;
     const gone = kill(stacked, one.id);
     expect(gone.staging.map((id) => gone.cards[id]?.code)).toContain("hill");
@@ -279,7 +307,8 @@ describe("the Ruffians (307044 to 307048)", () => {
     }
     const thrower = staged(active(table(), "hill").state, "307045");
     const lit = ready(thrower.state);
-    expect(lit.modifiers.length).toBeGreaterThanOrEqual(0);
+    expect(archeryTotal(lit, cards)).toBe(3);
+    expect(archeryTotal(ready(staged(table(), "307045").state), cards)).toBe(1);
     expect(modifiedStat(lit, lit.cards[thrower.id]!, "threat", cards)).toBe(2);
   });
 

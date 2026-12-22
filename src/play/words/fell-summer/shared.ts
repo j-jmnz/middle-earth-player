@@ -15,7 +15,7 @@ export const WORDS: FellPlayerWords = {
     if (pick.pick.trait === "Distracting" && next?.verb === "PlaceResourceTokens") return { verb: "Choose", prompt: `Choose a Distracting location to place ${next.amount === 1 ? "1 resource token" : `${String(next.amount)} resource tokens`} on.` };
     const [later] = next?.verb === "Delay" && next.subject === "picked" ? next.instructions : [];
     if (pick.pick.attackingEnemy !== true) return null;
-    if (later?.verb === "ImmediateAttack") return { verb: "Choose", prompt: "Choose the attacking enemy. It attacks you again at the end of the combat phase if it is still in play." };
+    if (later?.verb === "AttackActor") return { verb: "Choose", prompt: "Choose the attacking enemy. It attacks you again at the end of the combat phase if it is still in play." };
     if (later?.verb === "DiscardRandomFromHand") return { verb: "Choose", prompt: "Choose the attacking enemy. You discard a random card at the end of the combat phase if it is still in play." };
     return null;
   },
