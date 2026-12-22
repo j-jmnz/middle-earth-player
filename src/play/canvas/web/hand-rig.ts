@@ -1,5 +1,5 @@
 // What the mouse's hover holds outside React (docs/design-system-table.md, Pointer and keys; hand-gestures.canvaskit.ts): the grace timer before a pointer that slipped
-// out of the risen hand lowers it, and the cursor painted on the table's canvas element (so the Skia canvas does not render again for a move). `dispose` ends both when
+// off the lifted card lowers it, and the cursor painted on the table's canvas element (so the Skia canvas does not render again for a move). `dispose` ends both when
 // the table goes (a hidden Activity, an unmount): the timer is cleared and the cursor goes back to the browser's own. A rig can be used again after `dispose`.
 
 export type Cursor = "pointer" | "default" | "grabbing";
