@@ -153,7 +153,7 @@ export function RulesView({ header, books, testID }: { header: ReactNode; books:
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         ListHeaderComponent={
-          <View testID="rules-list-head">
+          <View testID="rules-list-head" className={columns ? "pt-2" : undefined}>
             {books && expanded && !columns ? <ListRow dense testID="rules-books-row" label={w.ruBooks} detail={w.ruBooksDetail} selected={picked === null} onPress={() => setPicked(null)} /> : null}
             {books && !expanded && search.trim() === "" ? (
               <View className="mt-4">
