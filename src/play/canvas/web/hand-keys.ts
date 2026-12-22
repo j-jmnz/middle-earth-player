@@ -1,10 +1,10 @@
 // The hand by key on the web and the desktop (docs/design-system-table.md, Pointer and keys): the drawn table's mouse hook (hand-gestures.canvaskit.ts) registers what
-// the arrows, Enter and the others do to its hand here, on the same raise, spread and lift the hover uses, and the table's key route (screens/table/web/table-key-route.ts)
+// the arrows, Enter and the others do to its hand here, on the same lift the hover uses, and the table's key route (screens/table/web/table-key-route.ts)
 // runs them. No hand is registered while the table is a list (Show the table as a list, or CanvasKit not loaded yet), so the keys then do what the page does with them.
 //
 // A hand takes keys only while the key would run on it: it has cards and no spotlight plays (the hook's `ready`), and the table screen's gate says nothing stands over
 // the table (use-table-back.canvaskit.ts registers it). Otherwise the relay leaves every key to the page: Escape goes to the table's Back, and the arrows to a volume
-// slider in a panel. The latest hand and gate mounted are the ones the keys reach, as the docks' (dock-slots.ts). The Enter that opens the raised card's sheet
+// slider in a panel. The latest hand and gate mounted are the ones the keys reach, as the docks' (dock-slots.ts). The Enter that opens the lifted card's sheet
 // leaves the next Enter to confirm it (table-shortcuts.ts).
 import type { HandAct } from "../../../ui/web/table-shortcuts.ts";
 
@@ -42,7 +42,7 @@ export function registerHandGate(open: () => boolean): () => void {
   return push(gates, open);
 }
 
-// Enter opened the raised card's sheet (a Play sheet), so the next Enter confirms it. Ended by that Enter, by the sheet closing, by a press of the pointer and by
+// Enter opened the lifted card's sheet (a Play sheet), so the next Enter confirms it. Ended by that Enter, by the sheet closing, by a press of the pointer and by
 // the next key on the hand.
 let confirming = false;
 

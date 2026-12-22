@@ -1,5 +1,5 @@
 // The mouse's hand decisions on the web and the desktop, pure so a test reads each one (docs/design-system-table.md, Pointer and keys; hand-gestures.canvaskit.ts runs them):
-// what a pointer move does to the hand, which press holds the hover down, what a tap on a risen card did to the table, when the pointer has left the canvas, where the
+// what a pointer move does to the lift, which press holds the hover down, what a tap on a lifted card did to the table, when the pointer has left the canvas, where the
 // lift goes when the hand's cards change, and what a right click opens. Nothing here sends an intent.
 import { pointedCard, type MouseHand, type Stepped } from "./hand-hover.ts";
 import { hitSlot } from "../../layout/hits.ts";
@@ -30,7 +30,7 @@ export function holdsHover(press: { card: number; open: boolean; onHand: boolean
 
 /**
  * What a click on the card `id` did, read from the hand's slots before and after the table answered it: `lowers` when the card is still in the hand and has moved
- * (the table raised it to be played, its sheet or its question is open), so the hand goes down and stays down until the pointer has left the hand's strip; `stays` for
+ * (the table raised it to be played, its sheet or its question is open), so the lift goes down and stays down until the pointer has left the hand; `stays` for
  * a pick inside the hand, a card that left the hand and a tap that changed nothing, where the next click is again on the hand.
  */
 export function afterTap(before: readonly CardSlot[], after: readonly CardSlot[], id: string): "lowers" | "stays" {
@@ -57,6 +57,15 @@ export function liftAfter(before: readonly string[], index: number, after: reado
   const id = before[index];
   const same = id === undefined ? -1 : after.indexOf(id);
   return same >= 0 ? { index: same, kept: true } : { index: Math.min(index, after.length - 1), kept: false };
+}
+
+/**
+ * What the pointer says of a lifted card after the hand's cards changed under it (lift `index`, at `at`): the card to lift, -1 to lower after the grace, or null to
+ * leave the lift as it is (a key's lift, nothing lifted, or a pointer whose place is not known).
+ */
+export function followHand(lift: { hand: MouseHand; at: { x: number; y: number } | null; index: number; keyed: boolean }): number | null {
+  const { hand, at, index, keyed } = lift;
+  return keyed || index < 0 || !at ? null : pointedCard(hand, null, at.x, at.y, index);
 }
 
 export type Context = { kind: "preview"; id: string } | { kind: "pile"; id: string } | { kind: "none" };

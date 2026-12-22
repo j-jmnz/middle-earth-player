@@ -1,10 +1,11 @@
 // The mouse's page events over the table on the web and the desktop (docs/design-system-table.md, Pointer and keys; hand-gestures.canvaskit.ts binds them): the hover's
-// move, the press on the risen hand, the click, the drag hand-off, the wheel, the right click and the end of a finger's touch, over the phone's scrub values. A plain
-// function, not a hook: the hook passes what the events share (the scrub's values, the refs, the actions that raise, lower and lift the hand) and removes the events when
-// the table goes. Nothing here sends an intent but the tap a press is.
+// move, the press on a hand card, the click, the drag hand-off, the wheel, the right click and the end of a finger's touch, and an arrow key's step of the lift. Plain
+// functions, not a hook: the hook passes what they share (the lift's values, the refs, the actions that lower and lift a card) and removes the events when the table
+// goes. Nothing here sends an intent but the tap a press is.
 import { grabPoint, onHandCard, pointedCard, restingCardAt, stepCard, stepHolds, steppedFrom, wheelAdvance, type MouseHand, type Stepped } from "./hand-hover.ts";
 import { SCRUB_SLOP } from "../hand-scrub.ts";
 import { handToDrag, type Press } from "./hand-drag.ts";
+import { arrowLift } from "./hand-keys.ts";
 import { hoverAct, holdsHover, leavesCanvas, underPointer } from "./hand-pointer.ts";
 import type { Rig } from "./hand-rig.ts";
 import { onTable } from "./on-table.ts";
@@ -43,6 +44,20 @@ export type HandEvents = {
   /** An online table: a right click on empty ground or a pile asks for the place menu at the point (the phone's long press does the same). */
   onHoldAt?: (x: number, y: number) => void;
 };
+
+/** An arrow key's step of the lift: the first or last card with none lifted, else the next along. */
+export function arrowStep(d: Pick<HandEvents, "hand" | "index" | "held" | "stepped" | "pointer" | "rig" | "lifting">, act: "prev" | "next"): void {
+  const now = d.index.get();
+  const next = arrowLift(act, d.hand.current.ids.length, now >= 0, now);
+  // The key takes the hand over, so a press that held the hover down holds it no longer.
+  d.held.set(false);
+  d.rig.grace.cancel();
+  if (next === now) return;
+  // The still pointer keeps the card stepped to, as after a wheel step.
+  const at = d.pointer.current;
+  if (at && !(d.stepped.current && stepHolds(d.stepped.current, d.hand.current, at.x, at.y))) d.stepped.current = steppedFrom(d.hand.current, at.x, at.y, now);
+  d.lifting(next);
+}
 
 const isCanvas = (node: unknown): boolean => node instanceof HTMLCanvasElement;
 
