@@ -8,6 +8,8 @@ export type FellPlayerWords = {
   readonly branch?: (choose: ChooseInstruction, optionId: string, card: string | null) => string | null;
   /** The sentence under a row whose label is short. */
   readonly detail?: (choose: ChooseInstruction, optionId: string) => string | null;
+  /** The sentence over a Pick the plain chain would leave bare; `next` is the instruction after it. */
+  readonly pick?: (pick: Instruction, next: Instruction | undefined) => { readonly verb: string; readonly prompt: string } | null;
   /** A verb of the part inside a sentence ("trigger its Last Gasp effect"). */
   readonly verb?: (instruction: Instruction) => string | null;
 };
