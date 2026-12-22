@@ -3,7 +3,7 @@ import { consideredEngaged } from "../considered-engaged.ts";
 
 // Records for Secrets of the Old Forest (fell-summer cycle part 3, no campaign card). Every line is read from the scan ledger (data/printed/); a line a template already writes (pnpm data build) needs no record here.
 // The readings: docs/scenarios/fell-summer/secrets-of-the-old-forest.md.
-// Rules: rr.engaged, rr.immediate-attacks, rr.attachment-cards, rr.quest-advancement, rr.forced.
+// Rules: rr.engaged, faq.enemy-attacks-outside-combat, rr.attachment-cards, rr.quest-advancement, rr.forced.
 const POPLAR = "Grey Lady Poplar";
 const STAGE = { stage: true } as const;
 const ACTIVE_UNIQUE_NOT: PickSpec = { type: "location", control: "any", nonUnique: true };
@@ -30,7 +30,7 @@ const chosen = (pick: PickSpec, then: (when: { kind: "canPick"; pick: PickSpec }
 const atRoundEnd = (code: string, line: number, instructions: Instruction[]): Effect => ({
   id: `${code}:forced:${line}`, cardCode: code, lines: [`${code}:A:${line}`], timing: "forced", trigger: "endOfRound", condition: { kind: "sourceIn", zone: "staging" }, instructions,
 });
-// "Forced: When this location attacks, ..." (rr.immediate-attacks: an attack in the combat phase or outside it).
+// "Forced: When this location attacks, ..." (faq.enemy-attacks-outside-combat: an attack in the combat phase or outside it).
 const whenAttacks = (code: string, line: number, instructions: Instruction[]): Effect => ({ id: `${code}:forced:${line}`, cardCode: code, lines: [`${code}:A:${line}`], timing: "forced", trigger: "attacks", subject: "self", instructions });
 const shadow = (code: string, line: number, instructions: Instruction[]): Effect => ({ id: `${code}:shadow:1`, cardCode: code, lines: [`${code}:A:${line}`], timing: "shadow", instructions });
 // A character declared as a defender against this enemy (`other` is the attacker).
@@ -147,9 +147,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   ...marks("307092", "threat", 2, "lowestThreat"),
   ...marks("307095", "questPoints", 10, "highestThreat"),
 
-  // 307093 Swaying Without Wind (Surge is its keyword).
+  // 307093 Swaying Without Wind (Surge is its keyword; a template writes its Shadow line).
   { id: "307093:whenRevealed:1", cardCode: "307093", lines: ["307093:A:2"], timing: "whenRevealed", instructions: [{ verb: "OldforestActiveAttacks" }] },
-  shadow("307093", 3, [{ verb: "ModifyStat", stat: "attack", amount: 1, until: "endOfAttack", target: "attacker" }]),
 
   // 307094 Song of Sleep.
   {
