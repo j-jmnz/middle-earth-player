@@ -1,0 +1,308 @@
+{
+  "Title": "Pies for the Party",
+  "Slug": "Pies-for-the-Party",
+  "Product": "The Shire\u0027s Reckoning",
+  "Number": 1,
+  "QuestCards": [
+    {
+      "Title": "It\u0027s for the Party!",
+      "Slug": "It\u0027s-for-the-Party-TSR",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Shire\u0027s-Reckoning/It\u0027s-for-the-Party-1A.png",
+        "Stats": {
+          "StageNumber": "1A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Setup: Set The Party Tree aside, out of play. Add 1 copy of The East Road to the staging area (2 instead if there are 3 or more players). Each player searches the encounter deck for a copy of Westfarthing Rascals and engages it. Each player randomly selects a Food objective and puts it into play under their control with 5 resource tokens on it. Set any remaining Food objectives aside, out of play. Shuffle the encounter deck.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "Lobelia has asked each of you to bring five pies from the bakery in Michel Delving to the Overlithe festival in Hobbiton. It sounds easy, but all manner of ravenous folk wait along the road for a chance to swipe your delectables."
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Shire\u0027s-Reckoning/It\u0027s-for-the-Party-1B.png",
+        "Stats": {
+          "StageNumber": "1B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Forced: After questing successfully, reveal an encounter card.\nForced: After questing unsuccessfully, remove 1 resource token from each Food objective and discard 1 encounter card from the staging area.\nAt the beginning of the round, if there are no time tokens here, advance to the next stage.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "CardSet": "The Shire\u0027s Reckoning",
+      "EncounterInfo": {
+        "EncounterSet": "Pies for the Party",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Ruffians",
+          "Distractions"
+        ],
+        "StageNumber": 1,
+        "StageLetter": "A"
+      },
+      "Number": 97,
+      "Quantity": 1,
+      "Artist": "Midjourney",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "Hobbiton Bakery",
+      "Slug": "Hobbiton-Bakery-TSR",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Shire\u0027s-Reckoning/Hobbiton-Bakery-2A.png",
+        "Stats": {
+          "StageNumber": "2A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Shuffle the encounter discard pile into the encounter deck. Continue resolving: \u201CForced: The player with the fewest resources on their Food objective places 1 resource token on their Food objective and reveals an encounter card\u201D until all players have 5 resource tokens on their Food objective.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "Lobelia demanded five pies! No less! As you near the Party Tree, you decide to stop at the Hobbiton Bakery to fill up your basket and avoid Lobelia\u2013s wrath."
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Shire\u0027s-Reckoning/Hobbiton-Bakery-2B.png",
+        "Stats": {
+          "StageNumber": "2B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Make The Party Tree the active location (return any other active locations to the staging area).\nIf any player discards any number of resource tokens from their Food objective, the players lose the game. At the end of the round, the players win the game.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "CardSet": "The Shire\u0027s Reckoning",
+      "EncounterInfo": {
+        "EncounterSet": "Pies for the Party",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Ruffians",
+          "Distractions"
+        ],
+        "StageNumber": 2,
+        "StageLetter": "A"
+      },
+      "Number": 98,
+      "Quantity": 1,
+      "Artist": "Midjourney",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    }
+  ],
+  "ScenarioCards": [
+    {
+      "EncounterSet": "Distractions",
+      "Title": "Perfect Smoke Spot",
+      "Slug": "Perfect-Smoke-Spot-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Distractions",
+      "Title": "Sleepy Hillside",
+      "Slug": "Sleepy-Hillside-TSR",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Distractions",
+      "Title": "Tookland Tavern",
+      "Slug": "Tookland-Tavern-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Distractions",
+      "Title": "We\u0027ve Got Time!",
+      "Slug": "We\u0027ve-Got-Time-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Pies for the Party",
+      "Title": "Berry Pies",
+      "Slug": "Berry-Pies-TSR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Pies for the Party",
+      "Title": "Bywater Burglar",
+      "Slug": "Bywater-Burglar-TSR",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Pies for the Party",
+      "Title": "Cottage Pies",
+      "Slug": "Cottage-Pies-TSR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Pies for the Party",
+      "Title": "East Road Toll",
+      "Slug": "East-Road-Toll-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Pies for the Party",
+      "Title": "Hankering Hobbit",
+      "Slug": "Hankering-Hobbit-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Pies for the Party",
+      "Title": "Mince Pies",
+      "Slug": "Mince-Pies-TSR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Pies for the Party",
+      "Title": "Mutton Pies",
+      "Slug": "Mutton-Pies-TSR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Pies for the Party",
+      "Title": "Pork Pies",
+      "Slug": "Pork-Pies-TSR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Pies for the Party",
+      "Title": "Protector of the Pies",
+      "Slug": "Protector-of-the-Pies-TSR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Pies for the Party",
+      "Title": "Tattling Took",
+      "Slug": "Tattling-Took-TSR",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Pies for the Party",
+      "Title": "The East Road",
+      "Slug": "The-East-Road-TSR",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Pies for the Party",
+      "Title": "The Party Tree",
+      "Slug": "The-Party-Tree-TSR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Pies for the Party",
+      "Title": "Waymeet Market",
+      "Slug": "Waymeet-Market-TSR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Pies for the Party",
+      "Title": "Westfarthing Rascals",
+      "Slug": "Westfarthing-Rascals-TSR",
+      "NormalQuantity": 4,
+      "EasyQuantity": 4,
+      "NightmareQuantity": 4
+    },
+    {
+      "EncounterSet": "Ruffians",
+      "Title": "Burly Bouncer",
+      "Slug": "Burly-Bouncer-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Ruffians",
+      "Title": "Girded Gangster",
+      "Slug": "Girded-Gangster-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Ruffians",
+      "Title": "Ruffians on the Rise",
+      "Slug": "Ruffians-on-the-Rise-TSR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Ruffians",
+      "Title": "Sneering Snooper",
+      "Slug": "Sneering-Snooper-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Ruffians",
+      "Title": "Thuggish Thrower",
+      "Slug": "Thuggish-Thrower-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    }
+  ]
+}

@@ -76,7 +76,7 @@ function sideOf(row: DragnRow): HobCard["Front"] {
 
 // The products whose scenario Hall of Beorn does not list (docs/scenarios/alep-standalone-scenarios.md, Data), with the scenario's title and number in its product: the build gives each a scenario of
 // its own whose quest cards are its DragnCards rows and that lists no other card (the load list deals them all), so the cross-checks that need Hall of Beorn's counts have none to compare.
-export const UNLISTED_SCENARIOS: Readonly<Record<string, { title: string; number: number }>> = { "The Mirror of Galadriel": { title: "The Mirror of Galadriel", number: 1 } };
+export const UNLISTED_SCENARIOS: Readonly<Record<string, { title: string; number: number }>> = { "The Mirror of Galadriel": { title: "The Mirror of Galadriel", number: 1 }, "The Brandywine Pursuit": { title: "The Brandywine Pursuit", number: 1 } };
 
 /** The scenarios of the products Hall of Beorn lists none for, as Hall of Beorn's scenario file would give them: the quest cards (both sides) from the DragnCards rows, the stage number the rows' `cost` cell. */
 export function unlistedScenarios(raw: Pick<RawData, "dragnSides">): HobScenario[] {
@@ -124,29 +124,26 @@ function slugsOf(raw: Pick<RawData, "scenarios">, product: ProductDef): Map<stri
   return slugs;
 }
 
-/** The uuids RingsDB lists in a product's packs with the collector number it gives each: the player cards of a product whose scenario is not built (ProductDef.playerCardsOnly). RingsDB's number is the one the code is made of, where DragnCards numbers a hero "0.A". */
+/** The uuids RingsDB lists in a product's packs with the collector number it gives each. RingsDB's number is the one the code is made of, where DragnCards numbers a hero "0.A". */
 function listedUuids(raw: Raw, product: ProductDef): Map<string, number> {
   return new Map(product.packs.flatMap((pack) => (raw.ringsdb?.get(pack) ?? []).flatMap((card): [string, number][] => (card.octgnid ? [[card.octgnid.toLowerCase(), card.position]] : []))));
 }
 
-/** The Hall of Beorn card of each non-rules card of every fan-made product whose table is in the DragnCards `alep` branch; of a player-cards-only product, each card RingsDB lists. */
+/** The Hall of Beorn card of each non-rules card of every fan-made product whose table is in the DragnCards `alep` branch. */
 export function alepCards(raw: Raw): HobCard[] {
   const cards: HobCard[] = [];
   for (const product of PRODUCTS.filter((item) => item.publisher !== undefined && item.load === "dragncards")) {
     const slugs = slugsOf(raw, product);
-    // The cards RingsDB lists in the product's packs (official reprints are already out of it, load-raw.ts withoutOfficialReprints): a player-cards-only product builds only these; any other product
-    // builds them too, and skips a DragnCards row with no encounter set that RingsDB does not list, which is the pack's printing of an official card (the "0.n" promo heroes: Frodo Baggins, Dáin Ironfoot, Brand son of Bain).
+    // The cards RingsDB lists in the product's packs (official reprints are already out of it, load-raw.ts withoutOfficialReprints) are built, and the build skips a DragnCards row with no encounter set that RingsDB does not list, which is the pack's printing of an official card (the "0.n" promo heroes: Frodo Baggins, Dáin Ironfoot, Brand son of Bain).
     const inRingsDb = listedUuids(raw, product);
-    const playerUuids = product.playerCardsOnly ? inRingsDb : null;
     const quests = [...raw.scenarios, ...unlistedScenarios(raw)].filter((scenario) => scenario.Product === product.name).flatMap((scenario) => scenario.QuestCards);
     for (const [id, sides] of raw.dragnSides) {
       const front = sides.a;
       if (!front || straight(front.packName) !== `ALeP - ${product.name}` || front.type === "Rules") continue;
       const listedNumber = inRingsDb.get(id.toLowerCase());
-      if (playerUuids !== null && listedNumber === undefined) continue;
       if (listedNumber === undefined && !front.encounterSet && raw.ringsdb !== undefined && PLAYER_ROW_TYPES.has(front.type ?? "")) continue;
-      // DragnCards files a player side quest (Fulfil Your Oath) as a "Side Quest" too: in a player-cards-only product every card is RingsDB's player card, so it is the player kind.
-      const type = front.type === "Side Quest" && front.encounterSet === CAVE_SET ? "Cave" : front.type === "Side Quest" && front.encounterSet === REGION_SET ? "Region" : front.type === "Side Quest" && playerUuids !== null ? "Player_Side_Quest" : HOB_TYPE[front.type ?? ""];
+      // DragnCards files a player side quest (Fulfil Your Oath) as a "Side Quest" too: one with no encounter set that RingsDB lists is the player kind.
+      const type = front.type === "Side Quest" && front.encounterSet === CAVE_SET ? "Cave" : front.type === "Side Quest" && front.encounterSet === REGION_SET ? "Region" : front.type === "Side Quest" && !front.encounterSet && listedNumber !== undefined ? "Player_Side_Quest" : HOB_TYPE[front.type ?? ""];
       if (!type) throw new Error(`${product.name} ${front.name}: the DragnCards type ${front.type} has no Hall of Beorn type (scripts/data/normalize/fan-made/alep-cards.ts)`);
       const number = listedNumber ?? Number(front.numberInPack);
       if (!Number.isInteger(number) || number < 1) throw new Error(`${product.name} ${front.name}: no collector number (${front.numberInPack})`);

@@ -8,7 +8,7 @@
     "box": null,
     "group": "saga",
     "released": "2013-09-20",
-    "position": 13
+    "position": 14
   },
   {
     "id": "mirkwood-paths",
@@ -30,7 +30,7 @@
     "box": null,
     "group": "standalone",
     "released": "2018-08-28",
-    "position": 17
+    "position": 18
   },
   {
     "id": "dream-chaser",
@@ -74,7 +74,7 @@
     "box": null,
     "group": "saga",
     "released": "2015-04-23",
-    "position": 14
+    "position": 15
   },
   {
     "id": "the-return-of-the-king",
@@ -85,7 +85,7 @@
     "box": null,
     "group": "saga",
     "released": "2016-08-04",
-    "position": 15
+    "position": 16
   },
   {
     "id": "shadows-of-mirkwood",
@@ -118,7 +118,7 @@
     "box": null,
     "group": "saga",
     "released": "2012-08-17",
-    "position": 12
+    "position": 13
   },
   {
     "id": "against-the-shadow",
@@ -179,6 +179,20 @@
     "position": 11
   },
   {
+    "id": "fell-summer",
+    "name": "Fell Summer",
+    "origin": {
+      "publisher": "alep"
+    },
+    "scenarioCount": 6,
+    "playable": false,
+    "kind": "cycle",
+    "box": null,
+    "group": "cycle",
+    "released": "2024-02-29",
+    "position": 12
+  },
+  {
     "id": "alep-standalone-scenarios",
     "name": "ALeP standalone scenarios",
     "origin": {
@@ -190,7 +204,7 @@
     "box": null,
     "group": "standalone",
     "released": "2021-08-06",
-    "position": 18
+    "position": 19
   },
   {
     "id": "standalone-scenarios",
@@ -201,6 +215,6 @@
     "box": null,
     "group": "standalone",
     "released": "2011-09-21",
-    "position": 16
+    "position": 17
   }
 ]

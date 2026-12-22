@@ -1,9 +1,11 @@
 import type { AlepStandaloneStep } from "../fan-made/setup-steps-alep.ts";
+import type { FellSummerStep } from "../fan-made/setup-steps-fell-summer.ts";
 
 // Dream-chaser (docs/scenarios/dream-chaser.md, Dream-chaser): the Setup steps of its stage 1A and campaign cards. Every one is quoted from a
 // ledger line (data/printed/dream-chaser.json) and names the cards (and, for the deck steps, the encounter sets) it moves; the build checks
 // that each card the load list puts in a pile is placed by one of them, the engine families of phases 39 to 48 run them.
 export type SetupStep = AlepStandaloneStep
+  | FellSummerStep
   | "prepareCorsairDeck" // dcce.corsair-deck
   | "prepareUnchartedDeck" // dcce.uncharted-deck
   | "prepareGrottoDeck" // dcce.grotto-deck
