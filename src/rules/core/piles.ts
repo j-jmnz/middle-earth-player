@@ -57,7 +57,7 @@ const PLAIN_PILES = {
 } as const satisfies Record<string, DeckZones>;
 
 /** The piles a record names (`pile` of the wilderland verbs): every deck of `piles`. */
-export const NAMED_PILES = { evilCreatures: DECKS.evilCreatures, raven: DECKS.raven, smaug: DECKS.smaug, ...PLAIN_PILES } as const;
+export const NAMED_PILES = { evilCreatures: DECKS.evilCreatures, raven: DECKS.raven, smaug: DECKS.smaug, river: DECKS.river, ...PLAIN_PILES } as const;
 
 /** The decks a card remembers it was dealt into (CardInstance.deck), so it goes back to that deck's own discard pile. */
 const MARK: Readonly<Partial<Record<DeckZone, CardInstance["deck"]>>> = { evilCreaturesDeck: "evilCreatures", evilCreaturesDiscard: "evilCreatures", balrogDeck: "balrog", balrogDiscard: "balrog", ravenDeck: "raven", ravenDiscard: "raven", smaugDeck: "smaug", smaugDiscard: "smaug", sackDeck: "sack", sharkeyDeck: "sharkey", wolfDeck: "wolf", wolfDiscard: "wolf", riverDeck: "river", riverDiscard: "river" };

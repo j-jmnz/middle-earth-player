@@ -15,6 +15,7 @@ import { hostName, playWords } from "../cards/host-words.ts";
 import { playIntoRule } from "../../rules/families/attachments/play.ts";
 import { lonePreselect, playRequest, type PayRequest, type Share } from "./pay.ts";
 import { travelActionsNote } from "../words/scenarios/glittering-caves/arrival.ts";
+import { brandywineRoundEnd } from "../readouts/fell-summer/brandywine.ts";
 import { fatePassCaution } from "../words/scenarios/fate.ts";
 import { gundabadPassCaution } from "../words/scenarios/gundabad.ts";
 import { topFrame } from "../../rules/windows/windows.ts";
@@ -165,14 +166,17 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
   }
   // The window is named by what comes next, so the player knows what an action here can still change (rail.ts).
   const point = windowPoint(game, questStatNow(game, ctx));
+  // A Pass that lets the round end with Drogo drowning loses the game (310086:A:2, B:2): the window says so and its Pass is armed with it.
+  const drowning = brandywineRoundEnd(game, ctx);
   return {
     ...base,
     title: point?.title ?? w.chActionWindow,
-    note: [travelActionsNote(game, triggers), point?.note, noFight, tapToUse, pileNote].filter((part) => part != null).join(" ") || null,
-    readerNote: [travelActionsNote(game, triggers), point?.note, noFight, readerUsable, pileNote].filter((part) => part != null).join(" ") || null,
+    note: [drowning?.note, travelActionsNote(game, triggers), point?.note, noFight, tapToUse, pileNote].filter((part) => part != null).join(" ") || null,
+    readerNote: [drowning?.note, travelActionsNote(game, triggers), point?.note, noFight, readerUsable, pileNote].filter((part) => part != null).join(" ") || null,
     pass: w.dockPass,
     passNote: game.seatCount > 1 ? w.chBothPass : w.chPassMoves({ pass: w.dockPass }),
-    armed: w.dockPassArmed,
+    armed: drowning?.armed ?? w.dockPassArmed,
+    ...(drowning ? { loses: true as const } : {}),
   };
 }
 

@@ -130,6 +130,9 @@
         "code": "310086"
       },
       "set": {
+        "keywords": {
+          "leavesPlayLoses": true
+        },
         "back": {
           "name": "Drogo Baggins",
           "typeName": "Objective Ally",
@@ -144,7 +147,7 @@
           "health": 2
         }
       },
-      "reason": "The B side of 310086 is a printed card of its own facts, and the build's Hall of Beorn shape keeps its text only. The picture prints \"Hobbit. Drowning.\", the unique mark, Willpower 2, Attack 0, Defense 0 and 2 hit points.",
+      "reason": "The B side of 310086 is a printed card of its own facts, and the build's Hall of Beorn shape keeps its text only. The picture prints \"Hobbit. Drowning.\", the unique mark, Willpower 2, Attack 0, Defense 0 and 2 hit points. Both sides print that the players lose if Drogo leaves play; destroyed on side B in the staging area he announces no leaving, so the loss is read from the card (keywords.leavesPlayLoses).",
       "source": "scan 310086.B (data/printed/fell-summer.json)"
     },
     {

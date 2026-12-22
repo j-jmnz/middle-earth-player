@@ -1,4 +1,5 @@
 // Rules: rr.damage, rr.cancel, mec109.toughness, mec109.indestructible, hob.indestructible (data/rules/entries.json). Placing damage on a card: the guards, the cancels and the events it queues; and the hold on a character's destruction while its damage is answered.
+import { damageCostsRaft } from "../families/fellsummer/brandywine/progress.ts";
 import type { Cause } from "./cause.ts";
 import type { EngineStep } from "./intents.ts";
 import { isCharacterType, printedOf, type PrintedCard } from "./printed.ts";
@@ -77,6 +78,8 @@ function placeDamageHere(state: ScenarioState, assigned: string, amount: number,
   const damage = instance.damage + dealt;
   steps.push({ kind: "damage", targetId: id, amount: dealt, cause });
   let next = updateCard(cap > 0 ? { ...shield.state, roundDamage: { ...state.roundDamage, [id]: taken + dealt } } : shield.state, id, { damage });
+  // Shared engine: Enraged Swans' shadow (310104:A:2): damage dealt to the attacking enemy removes as many Raft tokens (fellsummer/brandywine/progress.ts).
+  if (dealt > 0 && state.modifiers.length > 0 && flagged(state, id, "brandywineDamageCostsRaft")) next = damageCostsRaft(next, id, dealt, cards);
   // An enemy that carries a Response which increases the damage it takes (Poisoned Darts, 310081:A:3) is offered it even when Toughness took the damage down to nothing: the increase comes first (`damageIncreaseOffer`).
   const offersIncrease = printed.type === "enemy" && flagged(state, id, "damageIncreaseOffer");
   const hurt = dealt > 0 && inPlay(instance.zone);

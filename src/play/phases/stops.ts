@@ -60,7 +60,7 @@ export function noEnemyEngaged(game: ScenarioState): boolean {
 /** "pass" when the table answers this window for the player, "ask" otherwise. */
 export function stopDecision(input: StopInput): "pass" | "ask" {
   const { game, sheet, legal, settings, running, held, seen } = input;
-  if (held || !passableWindow(game, sheet, legal)) return "ask";
+  if (held || !passableWindow(game, sheet, legal) || (sheet.kind === "window" && sheet.loses)) return "ask";
   const point = windowPoint(game);
   if (!point) return "ask";
   // With no enemy engaged with any seat, the combat windows are passed, Stops on or off, unless the player made one a stop (Stops on)
