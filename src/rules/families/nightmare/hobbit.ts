@@ -8,6 +8,7 @@ import type { Instruction } from "../../../catalog/boundary.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { isLocationId, printedOf, type PrintedCard } from "../../core/printed.ts";
+import { cannotBecomeActive } from "../../core/active-bar.ts";
 import { pileOf, withPile } from "../../core/piles.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { heldLeast, updateCard } from "../../core/state.ts";
@@ -51,6 +52,7 @@ export function addActiveLocation(state: ScenarioState, ctx: ReduceContext, step
   const id = lastPicked(state);
   if (!id || state.cards[id]?.zone !== "staging" || !isLocationId(state, id, ctx.cards)) return state;
   if (state.activeLocation != null && state.secondActiveLocation != null) return state;
+  if (cannotBecomeActive(state, id)) return state;
   const slot = state.activeLocation == null ? "activeLocation" : "secondActiveLocation";
   return fireForced(moveCard(state, id, { zone: slot }), { trigger: "becameActive", seat: null, cardId: id }, ctx, steps);
 }

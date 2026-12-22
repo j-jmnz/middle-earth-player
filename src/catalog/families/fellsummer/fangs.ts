@@ -24,5 +24,5 @@ export const VERBS = [
   verbFlags(z.strictObject({ verb: z.literal("FangsSearchHighestAttack"), ...when }), { runsInFrame: true }),
 ] as const satisfies readonly VerbSchema[];
 export const TRIGGERS = [] as const satisfies readonly string[];
-// `fangsOnlyGirdley` (held by the table): no location but Girdley Island can become the active location (309073:B:1). `fangsBreeLanders`: the marker of the Bree-landers objective (309051:A:1), whose rules the engine holds in the Bree-landers seat. `fangsPresentAtQuest`: the quest stage was in play when the quest phase began ("if this stage was in play for the entire phase", 309072:B:1, 309073:B:2).
-export const FLAGS = ["fangsBreeLanders", "fangsPresentAtQuest", "fangsOnlyGirdley"] as const satisfies readonly string[];
+// `fangsBreeLanders`: the marker of the Bree-landers objective (309051:A:1), whose rules the engine holds in the Bree-landers seat. `fangsPresentAtQuest`: the quest stage was in play when the quest phase began ("if this stage was in play for the entire phase", 309072:B:1, 309073:B:2).
+export const FLAGS = ["fangsBreeLanders", "fangsPresentAtQuest"] as const satisfies readonly string[];

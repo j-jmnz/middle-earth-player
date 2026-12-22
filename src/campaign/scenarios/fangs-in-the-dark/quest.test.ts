@@ -194,7 +194,7 @@ describe("stage 3, Caught in the Trap (309073)", () => {
   it("309073:B:1 still lets Girdley Island be the active location", () => {
     const game = revealed(1);
     expect(game.state.cards[game.state.activeLocation!]!.code).toBe(GIRDLEY);
-    expect(heldAmount(game.state, "table", "fangsOnlyGirdley")).toBe(1);
+    expect(heldAmount(game.state, "table", "cannotBecomeActive")).toBe(1);
   });
 
   it("309073:B:2 removes a time counter after a whole quest phase with no progress here, progress on Girdley Island not counting", () => {

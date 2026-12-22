@@ -22,6 +22,7 @@ import { compareText } from "../core/compare.ts";
 import { cannotLeaveStaging } from "../core/staging-bar.ts";
 import { placeQuestingProgress, type QuestDamageCause } from "../families/defense/damage.ts";
 import { travelsOverActive } from "../families/grapple/travel.ts";
+import { cannotBecomeActive } from "../core/active-bar.ts";
 import { exploreIfFull, freeSlot, makeActiveIn, placeOnActive } from "../families/south/locations.ts";
 import { capMainOnly, noteQuestPlaced, questRoom } from "../families/caves/progress.ts";
 import { noteStageCapPlaced, stageCapRoom } from "../families/mordor/stage-cap.ts";
@@ -354,6 +355,7 @@ export function clearCommitted(state: ScenarioState): ScenarioState {
 }
 
 export function travelTo(state: ScenarioState, locationId: string, cards: Cards, steps: EngineStep[] = []): ScenarioState | null {
+  if (cannotBecomeActive(state, locationId)) return null;
   // Exploration: the active location stays where it lies and the players travel from it to the next (families/island/travel.ts).
   const mapped = islandTravelTo(state, locationId, cards, steps);
   if (mapped !== undefined) return mapped;

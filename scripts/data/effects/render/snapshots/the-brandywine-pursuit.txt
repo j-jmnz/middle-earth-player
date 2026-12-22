@@ -334,7 +334,7 @@ Scenario piles that place cards with no record (quest: 310108 Down the Brandywin
   310103:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the players cannot travel to the location with code 310103 while this holds
-    - this card: stat brandywineNeverActive (nothing makes it an active location: not travel, not an effect that switches or moves it there) 1, while this card is in play
+    - this card: stat cannotBecomeActive (it cannot become the active location: not by travel, a player card or an encounter card; held by the table, no location but Girdley Island can) 1, while this card is in play
   310103:constant:2: Constant
     only if this card is in the staging area
     - this card: stat progressBeforeActive (progress headed for an active location goes on this card first) 1, while this card is in play
