@@ -3,7 +3,7 @@
 import { fallenBase } from "../../../core/derived-card.ts";
 import { DECKS, shufflePile } from "../../../core/piles.ts";
 import { flagged, inPlay, type ScenarioState, updateCard } from "../../../core/state.ts";
-import { sideBCode } from "../../../core/side-b.ts";
+import { sideBCode } from "../side-b.ts";
 import { moveCard } from "../../../core/zones.ts";
 import { frameScope, refCard } from "../../../interpret/amounts.ts";
 import type { Focus } from "../../../interpret/family-manifest.ts";

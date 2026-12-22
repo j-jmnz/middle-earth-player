@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Instruction } from "../../../../catalog/boundary.ts";
 import { drive, fight, idOf, idsOf, opened, questOnto, run, tableFromLayout, where, type Layout } from "../../../../../test/harness/scene-kit.ts";
-import { sideBCode } from "../../../core/side-b.ts";
+import { sideBCode } from "../side-b.ts";
 import { flagged } from "../../../core/state.ts";
 import { sandbankFirst } from "./progress.ts";
 import { raftBars } from "./raft.ts";

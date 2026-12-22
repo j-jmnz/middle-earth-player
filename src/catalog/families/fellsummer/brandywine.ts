@@ -22,7 +22,7 @@ export const VERBS = [
   z.strictObject({ verb: z.literal("BrandywineRaftLimit"), traits: z.array(z.string().min(1)).min(1), ...when }),
   // Notes until the end of the round that an active location was explored (310085:A:3, 310108:B:2), read by the condition `brandywineActiveExplored`.
   z.strictObject({ verb: z.literal("BrandywineNoteExplored"), ...when }),
-  // "Flip Drogo Baggins and add him to the staging area" (310086:A:1, `to: "B"`) and "flip Drogo Baggins and take control of him" (310086:B:1, `to: "A"`): the source card turns to that side, which is a card of its own (core/side-b.ts); side B lies in the staging area with no controller, side A under the acting player. Its damage stays, and ready or exhausted.
+  // "Flip Drogo Baggins and add him to the staging area" (310086:A:1, `to: "B"`) and "flip Drogo Baggins and take control of him" (310086:B:1, `to: "A"`): the source card turns to that side, which is a card of its own (families/fellsummer/side-b.ts); side B lies in the staging area with no controller, side A under the acting player. Its damage stays, and ready or exhausted.
   z.strictObject({ verb: z.literal("BrandywineFlip"), to: z.enum(["A", "B"]), ...when }),
   // The River location the Response answers (the event's subject) goes back into the River deck, which is shuffled (310086:A:1).
   z.strictObject({ verb: z.literal("BrandywineRiverReturn"), ...when }),
