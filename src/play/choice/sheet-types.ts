@@ -178,6 +178,8 @@ export type WindowSheet = {
   note: string | null;
   // What a screen reader hears in place of `note`, where the note names a glow or a drag; read only under useReaderMode (use-table-choice.ts).
   readerNote?: string | null;
+  // This window's Pass loses the game (`armed` says why): One tap does not send it, and the table never passes the window for the player.
+  loses?: true;
   // The quest commit in the commit window: a tap on a character puts it in or takes it out.
   commit: MultiSheet | null;
   // Cards the player can play now, from the hand or the top of the deck.

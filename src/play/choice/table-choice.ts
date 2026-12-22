@@ -400,10 +400,10 @@ export function dockFor(
       } else if (sheet.pass != null && sheet.armed != null) {
         // Nothing picked: Pass is the filled button. In the commit window it sends no one on the quest.
         // In planning it ends the player's phase, so it is the gold End planning.
-        const pass: DockButton = { ...PASS(sheet.pass, "table-pass", sheet.armed), plain: true };
+        const pass: DockButton = { ...PASS(sheet.pass, "table-pass", sheet.armed), ...(sheet.loses ? {} : { plain: true as const }) };
         primary = sheet.passReach ? { ...pass, reach: sheet.passReach } : pass;
       }
-      if (options.stopPass && count === 0) secondary.push({ label: options.stopWord ? w.dockSkipTo({ word: options.stopWord }) : w.dockSkipNext, action: { kind: "passToStop" }, arm: true, armed: options.stopPass, testID: "table-pass-to-stop", reach: "run", plain: true });
+      if (options.stopPass && count === 0 && sheet.loses !== true) secondary.push({ label: options.stopWord ? w.dockSkipTo({ word: options.stopWord }) : w.dockSkipNext, action: { kind: "passToStop" }, arm: true, armed: options.stopPass, testID: "table-pass-to-stop", reach: "run", plain: true });
       break;
     }
     case "outcome":

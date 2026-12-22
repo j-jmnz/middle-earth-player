@@ -40,7 +40,7 @@ function countedKind(state: ScenarioState, id: string, traits: readonly string[]
 }
 
 /** The seat's Raft with the cards in play under its control that count against it, or null with no Raft. */
-function raftLoad(state: ScenarioState, seat: number, ctx: ReduceContext): { tokens: number; traits: readonly string[]; load: string[] } | null {
+export function raftLoad(state: ScenarioState, seat: number, ctx: ReduceContext): { tokens: number; traits: readonly string[]; load: string[] } | null {
   const raft = raftOf(state, seat, ctx.cards);
   if (!raft) return null;
   const traits = limitedTraits(ctx, raft.code);
@@ -103,6 +103,19 @@ export function removeRaftTokens(state: ScenarioState, seat: number, amount: num
 /** Whether the seat can have `amount` tokens removed in full, or takes it as damage. */
 export function canRemoveTokens(state: ScenarioState, seat: number, amount: number, ctx: ReduceContext): boolean {
   return amount <= 0 || flagged(state, "table", "brandywineRaftBecomesDamage") || (raftOf(state, seat, ctx.cards)?.tokens ?? 0) >= amount;
+}
+
+/** Removing `amount` tokens takes the seat's Raft to 0 (never at Sarn Ford, where the removal is damage). */
+export function raftEmpties(state: ScenarioState, seat: number, amount: number, ctx: ReduceContext): boolean {
+  if (amount <= 0 || flagged(state, "table", "brandywineRaftBecomesDamage")) return false;
+  const raft = raftOf(state, seat, ctx.cards);
+  return raft != null && raft.tokens <= amount;
+}
+
+/** The card is Drogo, or the only hero of its controller: discarding or destroying it loses the game or eliminates the player. */
+export function leavesAtACost(state: ScenarioState, id: string): boolean {
+  const seat = state.cards[id]?.controller;
+  return isDrogo(state, id) || (seat != null && state.seats[seat]?.heroes.length === 1 && state.seats[seat]?.heroes[0] === id);
 }
 
 /** BrandywineRemoveRaftTokens for the players `who` names. `controller`: the source card's controller, the Raft's own player or the player an enemy is engaged with. */

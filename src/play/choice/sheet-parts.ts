@@ -202,3 +202,6 @@ export function has(legal: readonly LegalIntent[], type: LegalIntent["type"]): b
 export function firstOf(options: readonly string[], first: string | undefined): readonly string[] {
   return first != null && options.includes(first) ? [first, ...options.filter((id) => id !== first)] : options;
 }
+
+// The Brandywine Pursuit's rows that say whose Raft, and which Sandbank (readouts/fell-summer/brandywine.ts).
+export { brandywineRowLabel } from "../readouts/fell-summer/brandywine.ts";

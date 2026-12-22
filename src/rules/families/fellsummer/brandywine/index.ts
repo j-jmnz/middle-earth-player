@@ -9,7 +9,7 @@ import { reshuffleDiscard } from "../../../interpret/verbs.ts";
 import type { FellPart } from "../compose.ts";
 import { adderDiscard } from "./adder.ts";
 import { chargeRaft, chooseBank, damageToRaft } from "./progress.ts";
-import { announceOverRaft, canRemoveTokens, raftBars, raftFodder, raftRoom, removeRaftTokensVerb, takeRafts } from "./raft.ts";
+import { announceOverRaft, canRemoveTokens, leavesAtACost, raftBars, raftEmpties, raftFodder, raftRoom, removeRaftTokensVerb, takeRafts } from "./raft.ts";
 import { canEnter } from "../../play/enter.ts";
 import { flip, riverReturn, riverSink } from "./river.ts";
 import { clearForSarnFord, engageBrigands } from "./sarn-ford.ts";
@@ -59,6 +59,7 @@ export const part: FellPart = {
   playReason: (state, cardId, ctx) => (raftBars(state, cardId, ctx) ? "Makeshift Raft has no room for another character, Item or Mount" : null),
   pick: (state, id, spec, _at, ctx) => {
     if (spec.fell === "brandywineRaftFodder") return raftFodder(state, id, ctx);
+    if (spec.fell === "brandywineLeaves") return leavesAtACost(state, id);
     if (spec.fell !== "brandywineAllyItemMount") return true;
     return isAllyLike(printedOf(ctx.cards, state.cards[id]?.code ?? "")) || ["Item", "Mount"].some((trait) => hasTrait(state, id, trait, ctx));
   },
@@ -73,6 +74,10 @@ export const part: FellPart = {
         return canRemoveTokens(state, scope.actor, condition.min ?? 1, ctx);
       case "brandywineCanRemoveActive":
         return canRemoveTokens(state, scope.actor, resolveAmount(state, { stat: "threat", of: "activeLocation" }, scope, ctx), ctx);
+      case "brandywineRaftEmpties":
+        return raftEmpties(state, scope.actor, condition.min ?? 1, ctx);
+      case "brandywineRaftEmptiesActive":
+        return raftEmpties(state, scope.actor, resolveAmount(state, { stat: "threat", of: "activeLocation" }, scope, ctx), ctx);
       case "brandywineRaftRoom":
         return raftRoom(state, scope.actor, ctx);
       case "brandywineAllyCanEnter":

@@ -16,6 +16,18 @@ For each `recommended` line, E, F, P and C were read or searched and none names 
 - **Drogo Baggins** (310086). His Boating side is controlled; to replace a River location he flips to his Drowning side in the staging area. A character must be exhausted to take him back. If he leaves play the players lose.
 - **Sarn Ford** (310110, 310087). Stage 3 removes the Rafts, clears the table and engages 3 Brigands with each player. Resource, planning, quest and travel phases are skipped, and a removal of Raft tokens is damage on a hero.
 
+## Table
+
+The dials and marks are `src/play/readouts/fell-summer/brandywine.ts`, the choice words `src/play/words/asks/the-brandywine-pursuit.ts`, the moments `test/scenarios/the-brandywine-pursuit/screens.ts`.
+
+- **Raft marks** (`310085:A:1`, `A:3`, `310099:A:1`, `310107:A:2`). Each seat's threat dial says the cards its Raft counts against its tokens ("P1 · Raft 5/12"). It warns near when the Raft is full or nearly empty, and critical when the loss at the end of this round would put it over the limit or take its last token. The note says that loss.
+- **River dial** (`310108:B:3`, `310109:B:3`, `B:2`). The locations in the victory display against 3, then 6. In the quest phase it warns while no active location was explored.
+- **Drogo dial** (`310086:A:2`, `B:2`). His damage against his hit points, "Drogo" on his Boating side (the note names the player who controls him) and "Drowning" in the staging area, where it warms and is critical at the last point.
+- **The armed Pass** (`310086:A:2`, `B:2`). At the window before the round ends, with Drowning Drogo at his last point, the dock says he drowns, its Pass takes two taps in every setting, the table never passes that window for the player and no run to the next pause starts from it.
+- **Sarn Ford** (`310110:B:1` to `B:3`). An Enemies dial: the enemies in play, the skipped phases and the damage that replaces a token removal.
+- **River deck and discard** (`310108:A:1`): the second slot's piles.
+- **Rows** (`310103:A:1`, `310109:A:1`). Two Sandbanks say their progress; two-handed, a Raft row says whose it is and its tokens.
+
 ## Readings
 
 - `310085:A:1` ("You cannot have more than X total characters, Item cards, and Mount cards") (count falls) (`recommended`). When tokens drop below the count, that player at once discards cards of their choice among these until within the limit (not Drogo unless nothing else). Not taken: cards stay; only new ones are blocked. Basis: rr.cannot, rr.restricted (excess leaves at once); P ("losing too many can be disastrous"); agent recommendation. Read: P, F, C, E.
