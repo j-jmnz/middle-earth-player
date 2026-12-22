@@ -1,5 +1,6 @@
 // What a stat flag means where its bare name would not say it, each read from where the engine handles it (the family's flag comment in src/catalog/families/ names the file). The amount follows the note in the text.
 export const FLAG_NOTES: Readonly<Record<string, string>> = {
+  attackedByWillpower: " (a character attacking it uses its current Willpower instead of its Attack, attack bonuses not added)",
   damageToSourceHost: " (damage that would be placed on it is placed on the card the record's card is attached to instead, while that card is in play)",
   engagedWithFirst: " (the card is considered engaged with the first player where it is, in the staging area or as an active location, read live as the token passes)",
   engagedWithAll: " (the card is considered engaged with each player where it is, in the staging area or as an active location)",

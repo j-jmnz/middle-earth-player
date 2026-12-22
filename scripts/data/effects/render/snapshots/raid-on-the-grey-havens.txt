@@ -360,7 +360,7 @@ Scenario piles that place cards with no record (staging: 11041 Sahír's Ravager;
 11077:A:3 (front): Action: Spend 1 resource from a hero you control to place 1 resource on Captain Sahír. (Limit once per round.)
   11077:action:1: Action (limit once per round)
     only if there is a hero (you control) with resources on it to choose
-    who acts: any player may trigger it; the acting player is the one who does
+    who acts: while a player controls it, only that player may trigger it, as for any ally; while no player does, any player may; the acting player is the one who does
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose hero (you control) with resources on it
     - 1 resource(s) come off the resource pool of the picked card (discarded, not spent)
@@ -411,7 +411,7 @@ Scenario piles that place cards with no record (staging: 11041 Sahír's Ravager;
 11079:A:2 (front): Action: While Na'asiyah is attacking or defending, spend 1 resource from her to give her +2 Attack or +2 Defense for this attack.
   11079:action:2: Action (cost: pay 1 resource(s) from this card's pool)
     only if any of: (this card is attacking) or (this card is a character (any player controls) defending)
-    who acts: any player may trigger it; the acting player is the one who does
+    who acts: while a player controls it, only that player may trigger it, as for any ally; while no player does, any player may; the acting player is the one who does
     - the acting player chooses one of:
       * option "attack" (only if this card is attacking):
         - this card: stat attack 2, until the end of the attack
@@ -421,7 +421,7 @@ Scenario piles that place cards with no record (staging: 11041 Sahír's Ravager;
 11079:A:3 (front): Action: Spend 1 resource from a hero you control to place 1 resource on Na'asiyah. (Limit once per round.)
   11079:action:1: Action (limit once per round)
     only if there is a hero (you control) with resources on it to choose
-    who acts: any player may trigger it; the acting player is the one who does
+    who acts: while a player controls it, only that player may trigger it, as for any ally; while no player does, any player may; the acting player is the one who does
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose hero (you control) with resources on it
     - 1 resource(s) come off the resource pool of the picked card (discarded, not spent)

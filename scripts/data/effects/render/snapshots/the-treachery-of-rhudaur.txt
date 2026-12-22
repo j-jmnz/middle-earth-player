@@ -1,4 +1,4 @@
-Scenario piles that place cards with no record (quest: 10094 Secrets of Rhudaur; quest: 10095 Thaurdir's Pursuit; staging: 10109 Quiet the Spirits; staging: 10111 Sift through the Debris; staging: 10113 Decipher Ancient Texts; staging: 09057 Ancient Causeway; activeLocation: 10097 The Great Hall; setAside: 10096 Amarthiúl; setAside: 10098 Thaurdir)
+Scenario piles that place cards with no record (quest: 10094 Secrets of Rhudaur; quest: 10095 Thaurdir's Pursuit; staging: 10109 Quiet the Spirits; staging: 10111 Sift through the Debris; staging: 10113 Decipher Ancient Texts; staging: 09057 Ancient Causeway (1 copy, 2 with 3 or more players); activeLocation: 10097 The Great Hall; setAside: 10096 Amarthiúl; setAside: 10098 Thaurdir)
 
 ## 10094 Secrets of Rhudaur
 (the scenario deals it into the quest pile; the piles place it, no record does)

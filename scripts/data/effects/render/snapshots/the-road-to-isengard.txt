@@ -1,4 +1,4 @@
-Scenario piles that place cards with no record (quest: 143078 Rouse the Ents; quest: 143079 Breaking Isengard; quest: 143080 The Voice of Saruman; staging: 143046 Ent of Fangorn; setAside: 143047 Saruman; setAside: 143048 Saruman's Staff; setAside: 143053 Orthanc; setAside: 143054 Gates of Isengard)
+Scenario piles that place cards with no record (quest: 143078 Rouse the Ents; quest: 143079 Breaking Isengard; quest: 143080 The Voice of Saruman; staging: 143046 Ent of Fangorn (4 copies); setAside: 143047 Saruman; setAside: 143048 Saruman's Staff; setAside: 143053 Orthanc; setAside: 143054 Gates of Isengard)
 
 ## 143020 Palantír of Orthanc
 
@@ -20,7 +20,7 @@ Scenario piles that place cards with no record (quest: 143078 Rouse the Ents; qu
       * option "skip":
 
 ## 143046 Ent of Fangorn
-(the scenario deals it into the staging pile; the piles place it, no record does)
+(the scenario deals it into the staging pile, 4 copies; the piles place it, no record does)
 
 143046:A:1 (front): While Ent of Fangorn is in the staging area, it gains: "Quest Action: Exhaust a hero you control to discard the top card of the encounter deck. If that hero's Willpower is greater than the discarded card's Threat, place 1 resource here. Then, if there are 3 resources here, discard them to take control of Ent of Fangorn. Any player may trigger this effect."
   143046:action:1: Action (any player may use it)

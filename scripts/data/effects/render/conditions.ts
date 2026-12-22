@@ -98,7 +98,12 @@ const OWN_TEMPLATES: Readonly<Record<string, Template>> = {
   canAttachToDial: (c) => ({ text: `a copy of the card with code ${str(c.code)} is set aside and the actor's threat dial holds none`, read: ["code"] }),
   pursuit: (c) => ({ text: `the pursuit value is ${range(c.min, c.max)}`, read: ["min", "max"] }),
   currentQuest: (c) => ({ text: c.is === "side" ? "the current quest is a side quest" : c.is === "self" ? "this card is the current quest" : c.is === "host" ? "the card this card is attached to is the side quest that is the current quest" : "there is a quest card besides the current quest that could be chosen to be the current quest (the main quest card, or an encounter side quest in the staging area)", read: ["is"] }),
-  questProgressNoted: (c) => ({ text: typeof c.min === "number" ? `${c.is === false ? "fewer than " : ""}${c.min} or more progress was placed on the current quest card this quest phase in all (the quest card itself; progress an active location took does not count)` : c.is === false ? "no progress was placed on the current quest card this quest phase (the quest card itself; progress an active location took does not count)" : "progress was placed on the current quest card this quest phase (the quest card itself, the overflow of an explored active location included)", read: ["is", "min"] }),
+  questProgressNoted: (c, ctx) => {
+    const where = ctx.cardType === "quest" ? "this stage" : "the main quest stage";
+    const only = "only what the stage card takes is noted: not progress an active location or a side quest took";
+    const over = typeof c.min === "number" ? `${c.is === false ? "fewer than " : ""}${c.min} or more progress was placed on ${where} this quest phase in all` : `${c.is === false ? "no " : ""}progress was placed on ${where} this quest phase`;
+    return { text: `${over} (${only}${c.is === false ? "" : "; the overflow of an explored active location counts"})`, read: ["is", "min"] };
+  },
   currentQuestProgress: (c) => ({ text: c.is === "some" ? "the current quest card holds 1 or more progress" : "the current quest card holds no progress (neither is true while there is no current quest)", read: ["is"] }),
   holderEngaged: (c) => ({ text: c.seat == null ? "the card holding this stat is engaged with the acting player" : `the card holding this stat is engaged with the player in seat ${str(c.seat)} (the acting player's seat, filled in when the effect resolves)`, read: ["seat"] }),
   codeExhausted: (c) => ({ text: `the card with code ${str(c.code)} in play is ${c.is === true ? "exhausted" : "ready"} now (read each time the stat is read)`, read: ["code", "is"] }),

@@ -58,7 +58,7 @@ Scenario piles that place cards with no record (quest: 08035 The Trials Begin; q
   08037:constant:2: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
     - each Guardian enemy (any player controls) or in the staging area: stat cannotTakeDamage 1, while this card is in play
-    - each Guardian enemy (any player controls) or in the staging area: stat cannotLeavePlay (held by a Captain enemy while its stage is current: it cannot leave play unless destroyed; a pick that feeds a discard, a shuffle, a return to a hand or deck, the victory display or a removal from the game does not offer it, the staging area shuffled into the encounter deck leaves it where it is, and a settle sweep puts it back in the staging area if an effect with no pick moved it out of play) 1, while this card is in play
+    - each Guardian enemy (any player controls) or in the staging area: stat cannotLeavePlay (it cannot leave play unless destroyed: a pick that feeds a discard, a shuffle, a return to a hand or deck, the victory display or a removal from the game does not offer it, and the staging area shuffled into the encounter deck leaves it where it is) 1, while this card is in play
 
 08037:B:2 (back): When the players control the current trial's Key objective, add all Guardian enemies in play to the victory display and immediately advance to a stage 2A of the players' choice. If all stage 2 quests have been defeated, advance to stage 3A, instead.
   08037:triggered:1: Triggered (mandatory, not printed as Forced) on the event trialKeyControlled
