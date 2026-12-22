@@ -37,6 +37,8 @@ export function modifiedStat(
   if (instead) return modifiedStat(state, instance, instead, cards, against);
   // "During the encounter phase, treat each enemy's engagement cost as if it were 0" (41005:B:1).
   if (stat === "engagementCost" && state.phase === "Encounter" && flagged(state, "table", "engagementCostZero")) return 0;
+  // "Hungry enemies have 0 engagement cost" (The Party Tree, 307049:A:2): the enemy itself holds the flag, in every phase.
+  if (stat === "engagementCost" && state.modifiers.length > 0 && flagged(state, instance.id, "engagementCostZero")) return 0;
   const printed = printedOf(cards, instance.code);
   // The Threat of the enemies grappled with a location is added to it (dcce.grapple).
   // An enemy that is also a location has Attack equal to its current Threat, and its quest points stand for hit points (307081:A:1).

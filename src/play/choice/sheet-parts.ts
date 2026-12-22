@@ -17,13 +17,14 @@ export function step(game: ScenarioState): string {
   return STEP_WORDS[game.mode] ?? game.phase;
 }
 
-type StatName = "willpower" | "attack" | "defense" | "threat";
-const STAT_WORDS: Record<StatName, string> = { willpower: "Willpower", attack: "Attack", defense: "Defense", threat: "Threat" };
+type StatName = "willpower" | "attack" | "defense" | "threat" | "hitPoints";
+const STAT_WORDS: Record<StatName, string> = { willpower: "Willpower", attack: "Attack", defense: "Defense", threat: "Threat", hitPoints: "Printed hit points" };
 
 /** One of a card's stats as the engine reads it now (modifiers applied), for a sheet tile or header. */
 export function statOf(game: ScenarioState, ctx: ReduceContext, id: string, stat: StatName): SheetStat[] {
   const card = game.cards[id];
-  return card ? [{ icon: stat, value: modifiedStat(game, card, stat, ctx.cards), word: STAT_WORDS[stat] }] : [];
+  // `hitPoints` is the printed number: an attack that reads it reads no damage or modifier (307059:A:1).
+  return card ? [{ icon: stat, value: stat === "hitPoints" ? (printedOf(ctx.cards, card.code).health ?? 0) : modifiedStat(game, card, stat, ctx.cards), word: STAT_WORDS[stat] }] : [];
 }
 
 /** The stats an asks entry's `rowStats` puts on each row of its pick: the Threat and the engagement cost of an enemy the players choose among (17132:A:1), the Threat and quest points of a location (21077:A:1), each as the engine reads it now, and the Willpower, Attack or Defense a racing test counts (22075:B:2). */

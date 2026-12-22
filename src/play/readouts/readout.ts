@@ -21,6 +21,7 @@ import { livingSeats } from "../../rules/core/state.ts";
 import { syncConstants } from "../../rules/interpret/constants.ts";
 import { topFrame } from "../../rules/windows/windows.ts";
 
+import { piesDockWords, piesStrength, piesUndefended } from "./fell-summer/pies.ts";
 import { damageOutcome, enemiesToFace, lossWords, outcomeWords } from "../store/foresight.ts";
 import { defenseQuestResult } from "../words/scenarios/fortress.ts";
 import { defenseOutcome, stageHasDefense } from "./fortress.ts";
@@ -114,6 +115,8 @@ function pickedInAttack(game: ScenarioState, sheet: Sheet | null, choice: Choice
 // Ring-bearer takes The One Ring with him); while the shadow card is still to come, how much more would destroy it.
 function destroyedWords(game: ScenarioState, ctx: ReduceContext, cardId: string, damage: number, cardName: (cardId: string) => string, shadowNext: boolean): string {
   if (!game.cards[cardId]) return "";
+  const food = piesDockWords(game, ctx, cardId, damage, cardName);
+  if (food != null) return food;
   const words = outcomeWords(damageOutcome(game, ctx, cardId, damage), cardName(cardId), shadowNext);
   return words ? `; ${words}` : "";
 }
@@ -173,6 +176,8 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
     // The one hero the damage may go on (Gollum's attack from the riddle area, a shadow effect that names the hero) is named before it is picked.
     const only = attack.onlyHeroes?.length === 1 && !attack.undefended ? attack.onlyHeroes[0] : undefined;
     if (only && game.cards[only]) return { kind: "defense", stats: [ATTACK(strength)], result: `Undefended, ${cardName(only)} takes ${strength}${shadowNote}` };
+    const food = piesUndefended(game, ctx, strength, cardName);
+    if (food) return { kind: "defense", stats: [ATTACK(strength)], result: food };
     return { kind: "defense", stats: [ATTACK(strength)], result: attack.undefended ? `Undefended: ${strength} damage${shadowNote}${undefendedLocationsReadout(game, ctx)}` : `Undefended, a hero takes ${strength}${undefendedLocationsReadout(game, ctx)}` };
   }
   // The players attack: the attackers picked (or declared) against the enemy's defense.
@@ -207,7 +212,7 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
     // The Escort of The Gap of Rohan: the damage goes to the Snowbanks as progress, or is not dealt yet (readouts/eorl/gap.ts).
     const escort = escortAttackResult(game, ctx, enemyId, Math.max(0, total - defense));
     if (escort) return { kind: "attack", stats: [ATTACK(total), DEFENSE(defense)], result: escort };
-    return { kind: "attack", stats: [spectral ? WILL(total) : ATTACK(total), DEFENSE(defense)], result: `${spectralNote}${damageWords(total, defense, placed, toughness)}${after}` };
+    return { kind: "attack", stats: [piesStrength(game, ctx, enemyId, total) ?? (spectral ? WILL(total) : ATTACK(total)), DEFENSE(defense)], result: `${spectralNote}${damageWords(total, defense, placed, toughness)}${after}` };
   }
   // Travel: the staging threat now and after the picked location leaves staging, and the progress it takes first (rr.travel).
   if (sheet?.kind === "pick" && game.window?.kind === "travel") {

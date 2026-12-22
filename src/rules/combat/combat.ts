@@ -371,7 +371,7 @@ export function attackStrength(state: ScenarioState, attackerIds: readonly strin
   for (const attackerId of attackerIds) {
     const attacker = state.cards[attackerId];
     if (attacker && strike && rangedAttack(strike, attacker)) continue;
-    if (attacker) attack += modifiedStat(state, attacker, stat, cards, enemyId);
+    if (attacker) attack += stat === "hitPoints" ? (printedOf(cards, attacker.code).health ?? 0) : modifiedStat(state, attacker, stat, cards, enemyId);
   }
   return attack;
 }
