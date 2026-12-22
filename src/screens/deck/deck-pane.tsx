@@ -8,6 +8,7 @@ import { useUiScale } from "../../ui/ui-scale";
 import type { PictureSource } from "../../play/canvas/table-canvas-types";
 import { heroFace, Readiness } from "../art/hero-tile";
 import { BodyText, Panel, PrimaryButton } from "../kit/chrome";
+import { SHADOW_ROOM } from "../kit/chrome-frame";
 import { DeckGlance } from "./glance";
 import { deckCountLine, notAppliedLine, startingThreat, type DeckFace, type DeckReadiness } from "./status";
 import { isStarterDeck, type SavedDeck } from "./store";
@@ -33,7 +34,7 @@ export function DeckPane({
   const w = useWords();
   const s = useUiScale();
   return (
-    <ScrollView testID="deck-pane" className="min-h-0 flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 8 * s, paddingBottom: 32 * s }}>
+    <ScrollView testID="deck-pane" className="min-h-0 flex-1" showsVerticalScrollIndicator={false} style={{ marginHorizontal: -SHADOW_ROOM * s }} contentContainerStyle={{ paddingHorizontal: SHADOW_ROOM * s, paddingTop: 8 * s, paddingBottom: 32 * s }}>
       <Panel padded={false}>
         {deck ? (
           <View style={{ padding: 16 * s, gap: 12 * s }}>

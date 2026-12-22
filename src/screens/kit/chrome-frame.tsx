@@ -92,7 +92,7 @@ export function Screen({
 }
 
 // How far the scroll area reaches past the screen's padding on each side, so the long soft shadow of a floating panel is not cut at the padding (a hard-edged band beside and under a panel). The content keeps its place: the padding gives back what the margin takes.
-const SHADOW_ROOM = 20;
+export const SHADOW_ROOM = 20;
 
 /**
  * The scrolling body of a screen. It reaches 20 pt past the page inset on each side, with the same padding inside, so a floating

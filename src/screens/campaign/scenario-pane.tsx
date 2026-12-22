@@ -10,6 +10,7 @@ import { cardNames } from "../data/card-names";
 import { boxOf, scenarioName, scenarioOf } from "../data/campaign-data";
 import { useDatabases } from "../data/databases";
 import { BodyText, Chip, Panel, PrimaryButton } from "../kit/chrome";
+import { SHADOW_ROOM } from "../kit/chrome-frame";
 
 /** `status` is the line and colour of the latest game, null for a scenario never dealt. */
 export function ScenarioPane({ scenarioId, width, status, onSetUp }: { scenarioId: string | null; width: number; status: { line: string; tone: string } | null; onSetUp: (scenarioId: string) => void }) {
@@ -21,7 +22,7 @@ export function ScenarioPane({ scenarioId, width, status, onSetUp }: { scenarioI
   const box = scenarioId ? boxOf(scenarioId) : null;
   const place = box && scenarioId ? `${box.name} · ${w.scnNumber({ number: box.scenarios.indexOf(scenarioId) + 1 })}` : null;
   return (
-    <ScrollView testID="scenario-pane" className="min-h-0 flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 8 * s, paddingBottom: 32 * s }}>
+    <ScrollView testID="scenario-pane" className="min-h-0 flex-1" showsVerticalScrollIndicator={false} style={{ marginHorizontal: -SHADOW_ROOM * s }} contentContainerStyle={{ paddingHorizontal: SHADOW_ROOM * s, paddingTop: 8 * s, paddingBottom: 32 * s }}>
       <Panel padded={false}>
         {scenarioId ? (
           <>

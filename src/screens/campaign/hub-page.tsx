@@ -11,6 +11,7 @@ import { useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
 import { HeroArt } from "../art/art";
 import { HubHeader, Screen, ScreenScroll } from "../kit/chrome";
+import { SHADOW_ROOM } from "../kit/chrome-frame";
 import { ToastView } from "../kit/toast-view";
 import { useFirstAward } from "../feats/use-first-award";
 import { SIDE_PANE, seedWidth } from "../nav/split-columns";
@@ -143,7 +144,7 @@ export function HubPage({
 /**
  * The hub as one FlashList: the head is its header and `items` the catalog under it, so only the rows in view are mounted and a row
  * scrolled away is recycled. `renderItem` is handed `lead`, true for the first item, which sits 18 pt under the hero or the other runs
- * (none without either), as `HubPage`'s catalog does. The list keeps `ScreenScroll`'s frame: it reaches 8 pt past the page inset, and
+ * (none without either), as `HubPage`'s catalog does. The list keeps `ScreenScroll`'s frame: it reaches past the page inset (8 pt on a phone), and
  * outside compact its content is a column at the cap, placed as `ScreenScroll`'s. `listRef` lets the screen scroll an item to the top (its search on
  * focus); `pane` stands beside the list, from the head's top, `onPageLayout` gives the room the two share and `onContentLayout` the width of
  * the list's content; `fill` adds a window's height under the items, so a list a search made short still holds that item at the top. A drag
@@ -176,13 +177,15 @@ export function HubListPage<T extends { id: string; type: string }>({
   const { head, art, wide } = useHubHead(headProps);
   const { hero, others, testID, headOnly } = headProps;
   useFirstAward();
-  // Outside compact the first frame takes the window less the page inset, plus the 8 the list reaches past it, so it opens in the column.
-  const [listWidth, setListWidth] = useState(() => (size === "compact" ? 0 : seedWidth(size, roomWidth(windowWidth, large, s), s, PAGE_INSET) + 16 * s));
+  // How far the list reaches past the page inset, so a panel's shadow is not cut at its edge: outside compact ScreenScroll's room.
+  const bleed = (size === "compact" ? 8 : SHADOW_ROOM) * s;
+  // Outside compact the first frame takes the window less the page inset, plus what the list reaches past it, so it opens in the column.
+  const [listWidth, setListWidth] = useState(() => (size === "compact" ? 0 : seedWidth(size, roomWidth(windowWidth, large, s), s, PAGE_INSET) + 2 * bleed));
   const [listHeight, setListHeight] = useState(0);
   const cap = capWidth(size, wide ? HUB_WIDE : "readable", s);
-  // ScreenScroll's content is min(the list's width, the cap plus 16) wide, padded 8 inside, at the start beside a rail or sidebar
+  // As ScreenScroll, the content is min(the list's width, the cap plus twice the bleed) wide, padded by the bleed inside, at the start beside a rail or sidebar
   // and centred else: the same padding here.
-  const pads = sidePads(cap == null || listWidth === 0 ? 0 : Math.max(0, Math.floor((listWidth - 16 * s - cap) / 2)), rail);
+  const pads = sidePads(cap == null || listWidth === 0 ? 0 : Math.max(0, Math.floor((listWidth - 2 * bleed - cap) / 2)), rail);
   // The web ScrollView takes "on-drag" to mean any scroll, so a search in the head row would lose focus as its results shorten the list.
   const keepsFocus = rail && Platform.OS === "web";
   const first = items[0]?.id;
@@ -194,7 +197,7 @@ export function HubListPage<T extends { id: string; type: string }>({
     <Screen testID={testID} scene={art ? "hero" : "moon"} art={art}>
       {/* The list and, where a screen has one, the pane beside it. The list keeps its place in the tree whether the pane shows or not. */}
       <View className="min-h-0 flex-1 flex-row" onLayout={onPageLayout}>
-        <View className="min-h-0 flex-1" style={{ marginHorizontal: -8 * s }} 
+        <View className="min-h-0 flex-1" style={{ marginHorizontal: -bleed }}
           onLayout={(event) => {
             setListWidth(event.nativeEvent.layout.width);
             setListHeight(event.nativeEvent.layout.height);
@@ -208,7 +211,7 @@ export function HubListPage<T extends { id: string; type: string }>({
             getItemType={(item) => item.type}
             renderItem={render}
             style={{ flex: 1 }}
-            contentContainerStyle={{ paddingLeft: 8 * s + pads.left, paddingRight: 8 * s + pads.right, paddingBottom: 32 * s }}
+            contentContainerStyle={{ paddingLeft: bleed + pads.left, paddingRight: bleed + pads.right, paddingBottom: 32 * s }}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode={keepsFocus ? "none" : "on-drag"}
