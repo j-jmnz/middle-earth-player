@@ -19,12 +19,13 @@
         "sha256": "7039b2621750fbe2a12865185632aee8d8a86cc06ed13de2231d144ee08dfc1e"
       },
       "lines": [
-        "Sleepy Hillside gets +2 quest points for each resource token on it. Response: After Sleepy Hillside becomes the active location, each player may choose to place 1 resource token on it to heal 1 damage from each hero they control.",
+        "Sleepy Hillside gets +2 quest points for each resource token on it.",
+        "Response: After Sleepy Hillside becomes the active location, each player may choose to place 1 resource token on it to heal 1 damage from each hero they control.",
         "Shadow: Exhaust a character you control."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -38,11 +39,12 @@
         "sha256": "6ca8b3ce545431dc6f35f6a59fedfaca00cd9d0bd2e55bc8f0d1d7a9bc0ca7c1"
       },
       "lines": [
-        "Tookland Tavern gets +2 quest points for each resource token on it. Response: After Tookland Tavern becomes the active location, each player may choose to place 1 resource token on it to ready 1 character they control."
+        "Tookland Tavern gets +2 quest points for each resource token on it.",
+        "Response: After Tookland Tavern becomes the active location, each player may choose to place 1 resource token on it to ready 1 character they control."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -56,11 +58,12 @@
         "sha256": "adc1ac4835f52cf549fccd15dc786d19c87de9e5651ebab58ae9286becd49ac6"
       },
       "lines": [
-        "Perfect Smoke Spot gets +2 quest points for each resource token on it. Response: After Perfect Smoke Spot becomes the active location, each player may choose to place 1 resource token on it to reduce their threat by 2."
+        "Perfect Smoke Spot gets +2 quest points for each resource token on it.",
+        "Response: After Perfect Smoke Spot becomes the active location, each player may choose to place 1 resource token on it to reduce their threat by 2."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -75,12 +78,13 @@
       },
       "lines": [
         "When Revealed: Place 1 resource token on each Distracting location in play. Place 1 additional resource token on each Distracting location that is active. If no resource tokens were placed this way, We've Got Time! gains surge.",
-        "Shadow: Either place 2 resource tokens on a Distracting location or attacking enemy gets +2 Attack."
+        "Shadow: Either place 2 resource tokens on a Distracting location, or attacking enemy gets +2 Attack."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
-      "confirmedBy": null
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null,
+      "notes": "Picture has a comma after 'location' in the shadow effect; source text has none."
     },
     {
       "code": "307044",
@@ -98,7 +102,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -112,12 +116,12 @@
         "sha256": "afcfff9830ed143c9b4e3b08a991db144ccccc163950f8ae31e0b87e75264c7f"
       },
       "lines": [
-        "X is the Threat of the active location. If there is no active location, X is 1.",
+        "Archery X. X is the Threat of the active location. If there is no active location, X is 1.",
         "Shadow: Attacking enemy gets +1 Attack (+2 Attack instead if there is no active location)."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -135,7 +139,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -149,11 +153,12 @@
         "sha256": "c998d5b77495559b16febee811bca83f7092d58e72b5fc6bb7a7fcd7326b56cb"
       },
       "lines": [
-        "Burly Bouncer gets +X Defense. X is the Threat of the active location. If there is no active location, X is 1. When Revealed: Discard cards from the encounter deck until a location is discarded. Attach it to Burly Bouncer as a facedown guarded attachment. When Burly Bouncer leaves play, reveal the facedown location."
+        "Burly Bouncer gets +X Defense. X is the Threat of the active location. If there is no active location, X is 1.",
+        "When Revealed: Discard cards from the encounter deck until a location is discarded. Attach it to Burly Bouncer as a facedown guarded attachment. When Burly Bouncer leaves play, reveal the facedown location."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -167,11 +172,12 @@
         "sha256": "9af484a5d62a8a4316ba07d95d71ab1967c49344cf54311fe02d49dbf7876038"
       },
       "lines": [
-        "Each location gets +1 Threat (+2 Threat instead if it is active). When Revealed: If there are fewer than 1Pp locations in the staging area, discard cards from the encounter deck until a location is discarded. Reveal that location."
+        "Each location gets +1 Threat (+2 Threat instead if it is active).",
+        "When Revealed: If there are fewer than 1 Per Player locations in the staging area, discard cards from the encounter deck until a location is discarded. Reveal that location."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -185,11 +191,12 @@
         "sha256": "4742871f38a45fcf95163bb8f558729defbc7361fc437a87ad294b812faae8aa"
       },
       "lines": [
-        "Immune to player card effects. Cannot leave play. Hungry enemies have 0 engagement cost."
+        "Immune to player card effects. Cannot leave play.",
+        "Hungry enemies have 0 engagement cost."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -203,12 +210,13 @@
         "sha256": "b0b25a5026708ec03fbb4cf34417ad0d555cb9e7fd4a5e857e61c67cf118ebf5"
       },
       "lines": [
-        "The East Road gets +1 Threat for each other copy of The East Road in play. Travel: Each Hungry enemy engaged with the first player makes an immediate attack.",
+        "The East Road gets +1 Threat for each other copy of The East Road in play.",
+        "Travel: Each Hungry enemy engaged with the first player makes an immediate attack.",
         "Shadow: If the attacking enemy has the Hungry trait, it makes an additional attack against you. Otherwise, it gets +2 Attack."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -222,11 +230,12 @@
         "sha256": "4dca54d4556660f084240075dbea663cf4076e4536f37485887900ed81df93d6"
       },
       "lines": [
-        "Immune to player card effects. Forced: When Westfarthing Rascals would deal damage to a character you control, discard 1 resource token from your Food objective instead."
+        "Indestructible. Immune to player card effects.",
+        "Forced: When Westfarthing Rascals would deal damage to a character you control, discard 1 resource token from your Food objective instead."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -240,11 +249,12 @@
         "sha256": "e91d17bbda6f753753cb53d397605ad2a921f608fdbd6edee0861e3bd8eaa778"
       },
       "lines": [
-        "Forced: After a resource token is discarded from Mince Pies, exhaust a character you control. After the last resource token is discarded from Mince Pies, its controller is eliminated from the game."
+        "Forced: After a resource token is discarded from Mince Pies, exhaust a character you control.",
+        "After the last resource token is discarded from Mince Pies, its controller is eliminated from the game."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -258,11 +268,12 @@
         "sha256": "c30ff55002b4a5b4ea270dc14406b4be3abc6e1978be75f8ccb19b5762562be6"
       },
       "lines": [
-        "Forced: After a resource token is discarded from Berry Pies, discard a random card from your hand. After the last resource token is discarded from Berry Pies, its controller is eliminated from the game."
+        "Forced: After a resource token is discarded from Berry Pies, discard a random card from your hand.",
+        "After the last resource token is discarded from Berry Pies, its controller is eliminated from the game."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -276,11 +287,12 @@
         "sha256": "8bdd7a60c55b0d18d7457fa6c5e833fa5b11749a1d331f5b16634390cce62b4d"
       },
       "lines": [
-        "Forced: After a resource token is discarded from Pork Pies, distribute 2 damage among characters you control. After the last resource token is discarded from Pork Pies, its controller is eliminated from the game."
+        "Forced: After a resource token is discarded from Pork Pies, distribute 2 damage among characters you control.",
+        "After the last resource token is discarded from Pork Pies, its controller is eliminated from the game."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -294,11 +306,12 @@
         "sha256": "4f2c15084aa97b4aea04c78ca3baadb7791e3e9d50601d1040b0ba1f9984175d"
       },
       "lines": [
-        "Forced: After a resource token is discarded from Cottage Pies, raise your threat by 3. After the last resource token is discarded from Cottage Pies, its controller is eliminated from the game."
+        "Forced: After a resource token is discarded from Cottage Pies, raise your threat by 3.",
+        "After the last resource token is discarded from Cottage Pies, its controller is eliminated from the game."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -312,11 +325,12 @@
         "sha256": "95379df4dcff787644f9fe632849576291556357e1fcd12bfc3c4c85e4f498f5"
       },
       "lines": [
-        "Forced: After a resource token is discarded from Mutton Pies, remove the top 8 cards of your deck from the game. After the last resource token is discarded from Mutton Pies, its controller is eliminated from the game."
+        "Forced: After a resource token is discarded from Mutton Pies, remove the top 8 cards of your deck from the game.",
+        "After the last resource token is discarded from Mutton Pies, its controller is eliminated from the game."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -330,13 +344,15 @@
         "sha256": "955e506bd5c7ac47e27cfc5022ac8a2335dd83259e5491438c2241557718f0e8"
       },
       "lines": [
-        "Characters attacking Tattling Took use Willpower instead of Attack. Forced: After you optionally engage Tattling Took, raise your threat by the number of resource tokens on your Food objective.",
-        "Shadow: Either discard 1 resource token from your Food objective or raise your threat by 5."
+        "Characters attacking Tattling Took use Willpower instead of Attack.",
+        "Forced: After you optionally engage Tattling Took, raise your threat by the number of resource tokens on your Food objective.",
+        "Shadow: Either discard 1 resource token from your Food objective, or raise your threat by 5."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
-      "confirmedBy": null
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null,
+      "notes": "Picture has a comma before 'or' in the shadow effect; source text has none."
     },
     {
       "code": "307058",
@@ -349,13 +365,15 @@
         "sha256": "ae3917bdd4ae345c8675ac44e84ff756a138b494bd71e797ba91e7d2e9eff7f1"
       },
       "lines": [
-        "Characters attacking Bywater Burglar use Defense instead of Attack. Forced: At the end of the combat phase, discard 1 resource token from the engaged player's Food objective.",
-        "Shadow: Either discard 1 resource token from your Food objective or discard an attachment you control."
+        "Characters attacking Bywater Burglar use Defense instead of Attack.",
+        "Forced: At the end of the combat phase, discard 1 resource token from the engaged player's Food objective.",
+        "Shadow: Either discard 1 resource token from your Food objective, or discard an attachment you control."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
-      "confirmedBy": null
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null,
+      "notes": "Picture has a comma before 'or' in the shadow effect; source text has none."
     },
     {
       "code": "307059",
@@ -368,11 +386,12 @@
         "sha256": "c7f94dd0b37490d62e7fa3043f40e4d2dea1416c116359388d5ae4485d39b1ee"
       },
       "lines": [
-        "Characters attacking Hankering Hobbit use printed hit points instead of Attack. When Revealed: Hankering Hobbit makes an immediate attack against the first player. If this attack deals damage, remove 1 resource token from that player's Food objective and discard Hankering Hobbit."
+        "Characters attacking Hankering Hobbit use printed hit points instead of Attack.",
+        "When Revealed: Hankering Hobbit makes an immediate attack against the first player. If this attack deals damage, remove 1 resource token from that player's Food objective and discard Hankering Hobbit."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -386,11 +405,12 @@
         "sha256": "8222992946ae960fd509a794ca465c833f69ac0aeed9d216beeeacd294004242"
       },
       "lines": [
+        "Surge.",
         "Forced: After Waymeet Market leaves play as an explored location, any two players may exchange Food objectives with each other. If there is only one player, they may exchange their Food objective with a random set-aside Food objective (moving all tokens)."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -404,11 +424,12 @@
         "sha256": "a2475dca44fb07576d032a5e3bc7546cfc37d4ac0adda5b678c5dd09fd1c6100"
       },
       "lines": [
-        "While attached to a hero, counts as a Title and Condition attachment with the text: \"Attached hero cannot have restricted attachments. Forced: When a resource token would be discarded from your Food objective, deal 1 damage to attached hero instead and discard Protector of the Pies.\" When Revealed: Attach to the hero with the most restricted attachments."
+        "While attached to a hero, counts as a Title and Condition attachment with the text: \"Attached hero cannot have restricted attachments. Forced: When a resource token would be discarded from your Food objective, deal 1 damage to attached hero instead and discard Protector of the Pies.\"",
+        "When Revealed: Attach to the hero with the most restricted attachments."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -427,7 +448,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -445,7 +466,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -459,13 +480,14 @@
         "sha256": "7a35992044e6e7409dc87bad11ace85ba9d8a2a83d388cf20181ef111efa8e5b"
       },
       "lines": [
+        "Time 5.",
         "Forced: After questing successfully, reveal an encounter card.",
         "Forced: After questing unsuccessfully, remove 1 resource token from each Food objective and discard 1 encounter card from the staging area.",
         "At the beginning of the round, if there are no time tokens here, advance to the next stage."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -483,7 +505,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -502,7 +524,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -521,7 +543,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -540,7 +562,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -559,7 +581,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -577,7 +599,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -595,7 +617,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -613,7 +635,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -632,7 +654,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -650,7 +672,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -664,11 +686,13 @@
         "sha256": "c7cbbdb6c069caca132456cede3b4992e324654662b53b324bdf250134ccd8c5"
       },
       "lines": [
-        "Immune to player card effects. Cannot leave the staging area (except by being destroyed). Other Wolf enemies get +1 Threat, +1 Attack and +1 Defense. Forced: At the end of the quest phase, if less than 5Pp progress was placed on the main quest this phase, Packleader makes an immediate attack against each player in turn order."
+        "Immune to player card effects. Cannot leave the staging area (except by being destroyed).",
+        "Other Wolf enemies get +1 Threat, +1 Attack and +1 Defense.",
+        "Forced: At the end of the quest phase, if less than 5 Per Player progress was placed on the main quest this phase, Packleader makes an immediate attack against each player in turn order."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -686,7 +710,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -700,11 +724,12 @@
         "sha256": "b47f98d8333c62c7996332e02d1a9a500c110e245fd0eb6b772cbbd787f45c0e"
       },
       "lines": [
-        "Locations in the staging area get –1 Threat. Forced: At the end of the round, trigger all Fowl effects. Flip this card over."
+        "Locations in the staging area get –1 Threat.",
+        "Forced: At the end of the round, trigger all Fowl effects. Flip this card over."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -722,7 +747,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -736,12 +761,13 @@
         "sha256": "9d71f6251499dd3e43dda596da65f832e5fe0e3bd2dbdc68cee6359d916682f6"
       },
       "lines": [
-        "Forced: At the end of the round, trigger all Fowl effects. Each player either raises their threat by 3 or reveals a card from the Wolf deck and engages it. Place 1 resource token on Sunset. Then, if there are 3 resource tokens on Sunset, remove them and flip this card over."
+        "Forced: At the end of the round, trigger all Fowl effects. Each player either raises their threat by 3, or reveals a card from the Wolf deck and engages it. Place 1 resource token on Sunset. Then, if there are 3 resource tokens on Sunset, remove them and flip this card over."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
-      "confirmedBy": null
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null,
+      "notes": "Picture has a comma after 'by 3'; the source text does not."
     },
     {
       "code": "307066",
@@ -758,7 +784,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -772,11 +798,12 @@
         "sha256": "47067502c907322eeb5ccfa39a0781ad104c5170523472a6f469182553b00927"
       },
       "lines": [
-        "Cannot have player card attachments. Fowl: If the active location has the Distracting trait, place 1 resource token on it."
+        "Cannot have player card attachments.",
+        "Fowl: If the active location has the Distracting trait, place 1 resource token on it."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -790,11 +817,12 @@
         "sha256": "442739f05b03db13f7fe4e254cc019c511de6aabdd462e65d92ae9ecb72901f7"
       },
       "lines": [
-        "Cannot have player card attachments. Fowl: Discard the top card of the Wolf deck. If it is a Savage Pup, put it into play engaged with you."
+        "Cannot have player card attachments.",
+        "Fowl: Discard the top card of the Wolf deck. If it is a Savage Pup, put it into play engaged with you."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -808,11 +836,12 @@
         "sha256": "bf133c588fea403df5a550723a2be14cf0bffe60dded8f8c9538b25ca6217b0f"
       },
       "lines": [
-        "Cannot have player card attachments. Fowl: Deal 1 damage to a character you control."
+        "Cannot have player card attachments.",
+        "Fowl: Deal 1 damage to a character you control."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -826,11 +855,12 @@
         "sha256": "877d14e47c8dcabe8133f64aca530eba928b52578d99944e901b2d41e1589aef"
       },
       "lines": [
-        "Cannot have player card attachments. Fowl: If Morning or Midday is in play, reduce your threat by 1. If Sunset is in play, reduce your threat by 1 and exhaust another character you control. If Night is in play, exhaust another character you control."
+        "Cannot have player card attachments.",
+        "Fowl: If Morning or Midday is in play, reduce your threat by 1. If Sunset is in play, reduce your threat by 1 and exhaust another character you control. If Night is in play, exhaust another character you control."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -844,11 +874,12 @@
         "sha256": "3f06db07a193631d16715f62df5187d3cfebc3f94540dd5a11735c7cf27f74df"
       },
       "lines": [
-        "When Duchess enters play, attach her to a hero you control. Restricted. Damage that would be dealt to Duchess is dealt to the attached hero instead. Fowl: Name a card type and discard the top card of your deck. If it has the named type, add 1 resource to the attached hero's resource pool."
+        "When Duchess enters play, attach her to a hero you control. Restricted. Damage that would be dealt to Duchess is dealt to the attached hero instead.",
+        "Fowl: Name a card type and discard the top card of your deck. If it has the named type, add 1 resource to the attached hero's resource pool."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -862,11 +893,12 @@
         "sha256": "421dd859e898f15b4bedda91978099f93f015c73a544f7d8c3525d456e2e6229"
       },
       "lines": [
-        "Cannot be optionally engaged. While Bloodfeather is in the staging area, he is considered to be engaged with each player. Only Chicken characters can be declared as defenders against Bloodfeather."
+        "Cannot be optionally engaged. While Bloodfeather is in the staging area, he is considered to be engaged with each player.",
+        "Only Chicken characters can be declared as defenders against Bloodfeather."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -884,7 +916,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -902,7 +934,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -920,7 +952,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -934,13 +966,14 @@
         "sha256": "62c6cdb30dd8198ef8b122f1834422c6ba26398403f3e4305bd930d3e9d2ec74"
       },
       "lines": [
-        "When Revealed: Each player must choose: either discard the highest printed cost attachment you control or any 2 attachments you control.",
+        "When Revealed: Each player must choose: discard either the highest printed cost attachment you control or any 2 attachments you control.",
         "Shadow: Discard an attachment from the defending character. If Night is in play, or if this attack is undefended, discard the attachment you control with the highest printed cost instead."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
-      "confirmedBy": null
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null,
+      "notes": "Picture: 'choose: discard either the highest'; source: 'choose: either discard the highest'."
     },
     {
       "code": "307077",
@@ -958,7 +991,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -977,7 +1010,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -996,7 +1029,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1014,7 +1047,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1033,7 +1066,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1047,11 +1080,11 @@
         "sha256": "b3823450648f62202639b619f0e71d518955b8b2324161b7c1d1b64d3c612de5"
       },
       "lines": [
-        "When Revealed: Add Woody End to the staging area. If there are 3 or more players in the game, search the encounter deck or discard pile for a copy of Watchful Wood and reveal it. If Sunset is in play, reveal 1Per Player cards from the Wolf deck."
+        "When Revealed: Add Woody End to the staging area. If there are 3 or more players in the game, search the encounter deck and discard pile for a copy of Watchful Wood and reveal it. If Sunset is in play, reveal 1 Per Player cards from the Wolf deck."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1070,7 +1103,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1084,11 +1117,11 @@
         "sha256": "a39d1aba5ebedc527d1357809f26a73f8aa6078a3984b7fe441b5c87a0de430c"
       },
       "lines": [
-        "When Revealed: Each player reveals a card from the Wolf deck and puts it into play engaged with them. Add Packleader to the staging area."
+        "When Revealed: If it is the quest phase, end the phase. Each player reveals a card from the Wolf deck and puts it into play engaged with them. Add Packleader to the staging area."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1102,14 +1135,15 @@
         "sha256": "6d7599969b184cefdd4b584e42cecb7c83715e41e258d56858c3bf36a8cf284b"
       },
       "lines": [
-        "Packleader is considered engaged with the first player.",
-        "Forced: When a Chicken objective leaves play, remove it from the game and raise its controller–s threat by 3.",
+        "Packleader is considered to be engaged with the first player.",
+        "Forced: When a Chicken objective leaves play, remove it from the game and raise its controller's threat by 3.",
         "Forced: At the end of the round, if Packleader is in the victory display, the players win the game. Otherwise, advance to stage 4A."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
-      "confirmedBy": null
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
+      "confirmedBy": null,
+      "notes": "Picture: 'Packleader is considered to be engaged with the first player'; source: 'Packleader is considered engaged with the first player'."
     },
     {
       "code": "307102",
@@ -1122,11 +1156,11 @@
         "sha256": "a9758f098c63e4cc70cd2fa42c4cd0601a7eb205b1e78bbc31b8027e62e2f34d"
       },
       "lines": [
-        "When Revealed: Shuffle the encounter discard pile into the encounter deck. Reveal 1Per Player cards from the Wolf deck."
+        "When Revealed: Shuffle the encounter discard pile into the encounter deck. Reveal 1 Per Player cards from the Wolf deck."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1140,13 +1174,13 @@
         "sha256": "fa91668e84206cb1e52845b1bda1a6c63b9d9fb40def03eeeb73dd0aff57221a"
       },
       "lines": [
-        "X is 15Per Player. When you would reveal a card from the encounter deck, reveal a card from the Wolf deck instead.",
+        "X is 15 Per Player. When you would reveal a card from the encounter deck, reveal a card from the Wolf deck instead.",
         "Forced: When a Chicken objective leaves play, remove it from the game.",
         "When this stage is defeated, the players win the game."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1165,7 +1199,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1184,7 +1218,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1202,7 +1236,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1216,11 +1250,12 @@
         "sha256": "3503cb4360d751953b5c30bf646810686872db2058a19c4c5700eae6a3372534"
       },
       "lines": [
+        "Surge.",
         "Forced: At the end of the round, raise each player's threat by 1 and place 1 progress here. If this quest is defeated this way, raise each player's threat by 3 and place this quest in the discard pile."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1234,11 +1269,12 @@
         "sha256": "82fa890930701b14175cb76ba0c0e13a0816f7a8defbf5e3a92eab53aa3b2206"
       },
       "lines": [
-        "Immune to player card effects. X is 20Pp. Grey Lady Poplar gains the ability text of each Forest card attached to her."
+        "Immune to player card effects. X is 20 Per Player.",
+        "Grey Lady Poplar gains the ability text of each Forest card attached to her."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1252,11 +1288,12 @@
         "sha256": "222b8b1b82c3366d8ffd4a2602df3b206a217316cebef4cc99a121bd4f80cbd7"
       },
       "lines": [
-        "Each location card (in and out of play) also has the enemy card type, with an engagement cost of 50, Attack equal to its Threat, and 0 Defense. Any damage dealt to locations is instead placed as progress. Forced: After an active location is explored, if there are 1Pp or fewer locations in the staging area, discard cards from the encounter deck until a location is discarded and add it to the staging area."
+        "Each location card (in and out of play) also has the enemy card type, with an engagement cost of 50, Attack equal to its Threat, and 0 Defense. Any damage dealt to locations is instead placed as progress.",
+        "Forced: After an active location is explored, if there are 1 Per Player or fewer locations in the staging area, discard cards from the encounter deck until a location is discarded and add it to the staging area."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1270,11 +1307,13 @@
         "sha256": "57a48ff1de2c40c9180ac186b1a777299a1aa24ebde9886e9d0b12332dc314ad"
       },
       "lines": [
-        "The first player gains control of Farmer Maggot. Action: Exhaust Farmer Maggot to choose a character you control and heal 1 damage from it. If that character has the Creature trait, ready it."
+        "Surge.",
+        "The first player gains control of Farmer Maggot.",
+        "Action: Exhaust Farmer Maggot to choose a character you control and heal 1 damage from it. If that character has the Creature trait, ready it."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1288,12 +1327,13 @@
         "sha256": "e7a76868cdb920936ea778856cc3571a5a7bb663c19b8dd21b164baa27b11a04"
       },
       "lines": [
-        "Forced: After Old Man Willow enters play, each player chooses an ally they control and attaches it facedown to Old Man Willow. Forced: After Old Man Willow is explored, each player puts the attached ally they own into play under their control, faceup and exhausted.",
+        "Forced: After Old Man Willow enters play, each player chooses an ally they control and attaches it facedown to Old Man Willow.",
+        "Forced: After Old Man Willow is explored, each player puts the attached ally they own into play under their control, faceup and exhausted.",
         "Shadow: Discard an ally you control."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1307,11 +1347,12 @@
         "sha256": "c0460922655b943d898a0e309216dbf75f1dbdd1212bcdd2d35c8e97adc7e36b"
       },
       "lines": [
-        "Forced: At the end of the round, if this location is in the staging area, each player must raise their threat by 1. Forced: When this location attacks, the defending player must raise their threat by 1."
+        "Forced: At the end of the round, if this location is in the staging area, each player must raise their threat by 1.",
+        "Forced: When this location attacks, the defending player must raise their threat by 1."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1325,11 +1366,12 @@
         "sha256": "b9bb4d542ca87e6c5d0d346b99047719e1692b1b92ef2beb3b08cebef700e3c4"
       },
       "lines": [
-        "Forced: At the end of the round, if this location is in the staging area, each player must discard 1 resource from a hero they control. Forced: When this location attacks, if there are 1Pp or fewer locations in the staging area, discard the top card of the encounter deck. If it is a location, add it to the staging area."
+        "Forced: At the end of the round, if this location is in the staging area, each player must discard 1 resource from a hero they control.",
+        "Forced: When this location attacks, if there are 1 Per Player or fewer locations in the staging area, discard the top card of the encounter deck. If it is a location, add it to the staging area."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1343,12 +1385,13 @@
         "sha256": "2cd3cd172a2d1904eac0fb4c2086a190388fbb18bc4418c45f564ad53cff3352"
       },
       "lines": [
-        "Forced: At the end of the round, if this location is in the staging area, each player must exhaust a character they control. Forced: When this location attacks, it gets +1 Attack for each location engaged with you.",
+        "Forced: At the end of the round, if this location is in the staging area, each player must exhaust a character they control.",
+        "Forced: When this location attacks, it gets +1 Attack for each location engaged with you.",
         "Shadow: Either attacking enemy gets +2 Attack, or it makes an additional attack against you."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1362,11 +1405,12 @@
         "sha256": "a663e061c8ccf86d8e5df1e5021c9e44cbfa45bbd0d8dee4f167c08ac4c30711"
       },
       "lines": [
-        "Forced: At the end of the round, if this location is in the staging area, the first player must deal X damage to an ally they control. X is the stage number of the main quest. Forced: When this location attacks, deal X damage to an ally you control. X is the stage number of the main quest."
+        "Forced: At the end of the round, if this location is in the staging area, the first player must deal X damage to an ally they control. X is the stage number of the main quest.",
+        "Forced: When this location attacks, deal X damage to an ally you control. X is the stage number of the main quest."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1380,12 +1424,13 @@
         "sha256": "4e1694d5e37faa96e286fb50215a64aaf7a98da994b36f9d13bf659ac7786f79"
       },
       "lines": [
-        "Forced: At the end of the round, if this location is in the staging area, each player deals 1 damage to a hero they control. Forced: After a defender is declared against Choking Brambles, deal 1 damage to the defender.",
+        "Forced: At the end of the round, if this location is in the staging area, each player deals 1 damage to a hero they control.",
+        "Forced: After a defender is declared against Choking Brambles, deal 1 damage to the defender.",
         "Shadow: Deal X damage among characters you control. X is the stage number of the main quest."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1399,12 +1444,13 @@
         "sha256": "fc810558832951b55e9171c5508deb45a6a151b38e6b49d78a38b7db1e6eb116"
       },
       "lines": [
-        "Forced: At the end of the round, if this location is in the staging area, each player must discard an event from their hand. Forced: When this location attacks, discard an event from your hand.",
+        "Forced: At the end of the round, if this location is in the staging area, each player must discard an event from their hand.",
+        "Forced: When this location attacks, discard an event from your hand.",
         "Shadow: Attacking enemy gets +X Attack. X is the stage number of the main quest."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1418,11 +1464,12 @@
         "sha256": "d1dc7ba2a14474ac07704a2283f3c304ce184bb1ed2b84cff9981c92789a4e00"
       },
       "lines": [
-        "Forced: At the end of the round, if this location is in the staging area, the first player must discard an attachment they control. Forced: When a character is declared as a defender against Willow Scion, discard a player attachment from that character."
+        "Forced: At the end of the round, if this location is in the staging area, the first player must discard an attachment they control.",
+        "Forced: When a character is declared as a defender against Willow Scion, discard a player attachment from that character."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1436,12 +1483,13 @@
         "sha256": "df8585a7ce09ecd5894ea5b7f8e7aebc47ae134f09ebe2574714a5070d49a7bf"
       },
       "lines": [
+        "Surge.",
         "When Revealed: The first player must choose: heal 1 damage from each hero in play, discard a Condition attachment from play, or place 10 progress on a location or side quest. Add Old Tom Bombadil to the victory display.",
         "Shadow: Resolve this card's \"when revealed\" effect."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1455,11 +1503,13 @@
         "sha256": "a3418e3268722d46688d0e1002592ab557449b20bcf05a4efc09f1f9a4c64762"
       },
       "lines": [
-        "While attached to a location, counts as a Condition attachment with the text: \"Attached location cannot become the active location and gets +2 Threat.\" When Revealed: Attach Claw Marks to the non-active location in play with the lowest Threat."
+        "Surge.",
+        "While attached to a location, counts as a Condition attachment with the text: \"Attached location cannot become the active location and gets +2 Threat.\"",
+        "When Revealed: Attach Claw Marks to the non-active location in play with the lowest Threat."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1473,12 +1523,13 @@
         "sha256": "42494a611ef83883bfa21b645004dc9e4c1ee3439eec1db1279dc5fc2389ff01"
       },
       "lines": [
+        "Surge.",
         "When Revealed: The active location makes an immediate attack against the first player.",
         "Shadow: Attacking enemy gets +1 Attack."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1492,12 +1543,13 @@
         "sha256": "126f6342fbc4c497109da6f41379ef1725669c967cbfae18b56cf780ab1f5ec6"
       },
       "lines": [
-        "While attached to a hero, counts as a Condition attachment with the text: \"Attached hero cannot ready during the refresh phase.\" When Revealed: The first player attaches Song of Sleep to a hero they control and removes it from the quest, if able.",
+        "While attached to a hero, counts as a Condition attachment with the text: \"Attached hero cannot ready during the refresh phase.\"",
+        "When Revealed: The first player attaches Song of Sleep to a hero they control and removes it from the quest, if able.",
         "Shadow: Exhaust a hero you control."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1511,11 +1563,13 @@
         "sha256": "110dabcd3a10431ae15141b5b599b3ffe6ee1cd4bdf3c71a128eb9a53f18092e"
       },
       "lines": [
-        "While attached to a location, counts as a Condition attachment with the text: \"Attached location cannot become the active location and gets +10 quest points.\" When Revealed: Attach Wolf Tracks to the non-active location in play with the highest Threat."
+        "Surge.",
+        "While attached to a location, counts as a Condition attachment with the text: \"Attached location cannot become the active location and gets +10 quest points.\"",
+        "When Revealed: Attach Wolf Tracks to the non-active location in play with the highest Threat."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1529,11 +1583,12 @@
         "sha256": "f8f8d6bd87449f304a66a780a8a5c474d5a40535f3eb2d12a4dd46fb80612cb8"
       },
       "lines": [
+        "Surge.",
         "Each location in play gets +1 Threat."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1551,7 +1606,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1570,7 +1625,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1588,7 +1643,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1608,7 +1663,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1626,7 +1681,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1641,12 +1696,12 @@
       },
       "lines": [
         "Grey Lady Poplar is considered to be engaged with each player.",
-        "Non-unique enemies get ΓÇô20 engagement cost and return to the staging area at the end of the combat phase.",
+        "Non-unique enemies get –20 engagement cost and return to the staging area at the end of the combat phase.",
         "After Grey Lady Poplar is explored, the players win the game."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1664,7 +1719,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1678,12 +1733,13 @@
         "sha256": "26c382b3453eca91bbeabc7e4f08454772d307256af6246904abbf328d69f1e8"
       },
       "lines": [
-        "Forced: After you optionally engage Shire Stalker, it makes an immediate attack. Last Gasp: Deal 2 damage to a hero you control.",
+        "Forced: After you optionally engage Shire Stalker, it makes an immediate attack.",
+        "Last Gasp: Deal 2 damage to a hero you control.",
         "Shadow: At the end of the combat phase, if the attacking enemy is in play, it makes an attack against you."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1702,7 +1758,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1716,11 +1772,12 @@
         "sha256": "9f972a219651b65d9a62047002ea0f8be4f3a51587ab4e63c1784f9681d28ed3"
       },
       "lines": [
-        "Wolf Priestess gets +1 Attack for each other Wolf-cult enemy engaged with the defending player. Last Gasp: Reveal an encounter card."
+        "Wolf Priestess gets +1 Attack for each other Wolf-cult enemy engaged with the defending player.",
+        "Last Gasp: Reveal an encounter card."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1734,11 +1791,13 @@
         "sha256": "deab1e588db62858d3304760da339649a0d1100d0a580161a42799deb32f0f9d"
       },
       "lines": [
-        "When Revealed: Add Susie the Spider to the staging area. The highest printed cost ally controlled by each player gains turncoat. Forced: At the end of the round, remove X progress from Control the Town. X is equal to half of Susie the Spider's remaining hit points (rounded up). When Susie the Spider is destroyed, the players defeat this quest."
+        "When Revealed: Add Susie the Spider to the staging area. The highest printed cost ally controlled by each player gains turncoat.",
+        "Forced: At the end of the round, remove X progress from Control the Town. X is equal to half of Susie the Spider's remaining hit points (rounded up).",
+        "When Susie the Spider is destroyed, the players defeat this quest."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1752,11 +1811,12 @@
         "sha256": "a2dfa6baeb44dbee89b42261bcf6bdac03744ff5978f3e6b46e18316b5e62403"
       },
       "lines": [
-        "Forced: When a player plays a card from their hand, either raise that player's threat by 1, or increase the cost to play that card by 1. Forced: At the end of the round, remove X progress from Control the Town. X is equal to the printed cost of the highest printed cost card controlled by the first player."
+        "Forced: When a player plays a card from their hand, either raise that player's threat by 1, or increase the cost to play that card by 1.",
+        "Forced: At the end of the round, remove X progress from Control the Town. X is equal to the printed cost of the highest printed cost card controlled by the first player."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1770,11 +1830,13 @@
         "sha256": "bb0095e3843cbf4d318041c77a9a1b7120580ff62f04767d4970d81e1e6eb20e"
       },
       "lines": [
-        "Characters lose ranged and sentinel. Forced: When an ally commits to the quest, either deal 1 damage to it, or it gets –1 Willpower until the end of the phase. Forced: At the end of the round, remove X progress from Control the Town. X is equal to the tens digit of the threat of the player with the highest threat."
+        "Characters lose ranged and sentinel.",
+        "Forced: When an ally commits to the quest, either deal 1 damage to it, or it gets -1 Willpower until the end of the phase.",
+        "Forced: At the end of the round, remove X progress from Control the Town. X is equal to the tens digit of the threat of the player with the highest threat."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1792,7 +1854,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1806,11 +1868,11 @@
         "sha256": "97bafea0e4b7d0773dc4c52986723a3d218e0cf2c3ff78fdc9f6a182e2d0e036"
       },
       "lines": [
-        "Forced: At the end of the round, remove X progress from Control the Town. X is equal to the number of Wolf-cult enemies in play. Discard 1Pp cards from the encounter deck and add each Wolf-cult enemy discarded this way to the staging area."
+        "Forced: At the end of the round, remove X progress from Control the Town. X is equal to the number of Wolf-cult enemies in play. Discard 1 Per Player cards from the encounter deck and add each Wolf-cult enemy discarded this way to the staging area."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1824,11 +1886,12 @@
         "sha256": "26bca252ef92db68505e669b01641d98415440fc7750e5ac7bdc20f4808f3f6f"
       },
       "lines": [
-        "Forced: At the end of the round, each player places 1 random card from their hand under this quest. Remove X progress from Control the Town. X is equal to the printed cost of the highest printed cost card under this quest. Forced: When this quest is defeated, each player returns up to 2 of their cards from under this quest to their hand. Discard the rest."
+        "Forced: At the end of the round, each player places 1 random card from their hand under this quest. Remove X progress from Control the Town. X is equal to the printed cost of the highest printed cost card under this quest.",
+        "Forced: When this quest is defeated, each player returns up to 2 of their cards from under this quest to their hand. Discard the rest."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1846,7 +1909,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1860,11 +1923,12 @@
         "sha256": "34b3ba9c4e72e148605e91c37af3b33ce2b340723d4c9f74c22620c58206125b"
       },
       "lines": [
-        "Immune to player card effects. Cannot leave the staging area. Forced: If an attack by Orc-eyes would destroy a printed ally, that character gains turncoat instead."
+        "Immune to player card effects. Cannot leave the staging area.",
+        "Forced: If an attack by Orc-eyes would destroy a printed ally, that character gains turncoat instead."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1878,11 +1942,13 @@
         "sha256": "20ff1c2e71b59b00eefa2715898613af29d8cfd015f0ae0c0a4ef0b0a1763165"
       },
       "lines": [
-        "Control the Town cannot be flipped. Forced: When this quest is chosen as the current quest, trigger the Last Gasp effect of each Wolf-cult enemy in play. Forced: When this quest would be defeated, flip it over instead."
+        "Control the Town cannot be flipped.",
+        "Forced: When this quest is chosen as the current quest, trigger the Last Gasp effect of each Wolf-cult enemy in play.",
+        "Forced: When this quest would be defeated, flip it over instead."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1896,11 +1962,13 @@
         "sha256": "66448cd1635049caf8e51550795e46f1a18cc4b3bf2481176d58b19a51fbbae4"
       },
       "lines": [
-        "The first player gains control of Wolfsbane Jack. If Wolfsbane Jack leaves play, the players lose the game."
+        "Sentinel.",
+        "The first player gains control of Wolfsbane Jack.",
+        "If Wolfsbane Jack leaves play, the players lose the game."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1914,11 +1982,12 @@
         "sha256": "1726559f3e82d040cd791ad0aa446e09864d13195b1c690f801ce7b5f5e909c7"
       },
       "lines": [
-        "Forced: At the end of the round, remove 2 progress from Control the Town. Forced: When The Prancing Pony leaves play, reveal a card from the Scheme Deck. Each player searches the encounter deck and discard pile for a different Wolf-cult enemy and adds it to the staging area. Shuffle the encounter deck."
+        "Forced: At the end of the round, remove 2 progress from Control the Town.",
+        "Forced: When The Prancing Pony leaves play, reveal a card from the Scheme Deck. Each player searches the encounter deck and discard pile for a different Wolf-cult enemy and adds it to the staging area. Shuffle the encounter deck."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1932,11 +2001,11 @@
         "sha256": "6c7386f9ea6980e1b9ab08b7c8d5f5a32c04b15eafac0385864cd8baa90544b4"
       },
       "lines": [
-        "X is 1Pp. Immune to player card effects. Cannot leave the staging area."
+        "X is 1 Per Player. Immune to player card effects. Cannot leave the staging area."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1950,11 +2019,12 @@
         "sha256": "ab695d4c8f0f0bc719cfd00bd445225d90419c932189ca3a6b7d286e58d05d04"
       },
       "lines": [
-        "X is 2Pp. Immune to player card effects. Cannot leave the staging area. Bree Crowd is considered to be engaged with each player with a threat of 35 or higher."
+        "X is 2 Per Player. Immune to player card effects. Cannot leave the staging area.",
+        "Bree Crowd is considered to be engaged with each player with a threat of 35 or higher."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1973,7 +2043,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -1987,11 +2057,13 @@
         "sha256": "87836f719195bbc102f4f08a79822e0139523d688e67d7a0586505e868ec6483"
       },
       "lines": [
-        "The Wolf-cult controls the town. After this side of Control the Town is flipped faceup, place 4 progress on it. Forced: When a card effect would remove more progress tokens from this quest than there are on it, each player also raises their threat by 1. Response: After placing progress on this quest, if there are 10 or more progress tokens on it, remove all progress from it and flip this quest and Bree Crowd."
+        "The Wolf-cult controls the town. After this side of Control the Town is flipped faceup, place 4 progress on it.",
+        "Forced: When a card effect would remove more progress tokens from this quest than there are on it, each player also raises their threat by 1.",
+        "Response: After placing progress on this quest, if there are 10 or more progress tokens on it, remove all progress from it and flip this quest and Bree Crowd."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2005,12 +2077,13 @@
         "sha256": "166e69320a2913ba7a8d3dc7314ce9f2e317aba2ce51a8f0d0f1af1a539e063f"
       },
       "lines": [
+        "Surge.",
         "Forced: When Bree Vigilante engages you, deal 2 damage to either a Wolf-cult enemy engaged with you, or a character you control.",
         "Shadow: Deal 1 damage to the attacking enemy and to the defending character."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2028,7 +2101,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2042,12 +2115,13 @@
         "sha256": "63b9f318e05496eaf67f4b4b801fe006e8adc29350ad45bd097679acbafc71e9"
       },
       "lines": [
-        "While Dark Alleyway is the active location, place 1 progress on Control the Town (bypassing any active location) each time a Wolf-cult enemy is destroyed. Travel: Discard 1Pp cards from the encounter deck. Add each enemy discarded in this way to the staging area.",
+        "While Dark Alleyway is the active location, place 1 progress on Control the Town (bypassing any active location) each time a Wolf-cult enemy is destroyed.",
+        "Travel: Discard 1 Per Player cards from the encounter deck. Add each enemy discarded in this way to the staging area.",
         "Shadow: Either raise your threat by 3, or remove 1 progress from Control the Town."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2061,11 +2135,12 @@
         "sha256": "5b93247a522eae42633ab5ebfb21a3b0ec774277afad2601ff3ed2811aa36e16"
       },
       "lines": [
-        "Response: After you travel to Bree Market, place 1Pp progress on Control the Town (bypassing any active location). Travel: Each player must pay 1 resource."
+        "Response: After you travel to Bree Market, place 1 Per Player progress on Control the Town (bypassing any active location).",
+        "Travel: Each player must pay 1 resource."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2084,7 +2159,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2098,12 +2173,13 @@
         "sha256": "0f6c3d2c41384fad961daf53b001b6177bbd712082ecdda0d791b9dad75e7e54"
       },
       "lines": [
-        "While Town Square is in the staging area, Wolf-cult enemies get +1 Threat and +1 Attack. This effect does not stack with other copies of Town Square. Travel: Remove 2 progress from a side quest in play.",
+        "While Town Square is in the staging area, Wolf-cult enemies get +1 Threat and +1 Attack. This effect does not stack with other copies of Town Square.",
+        "Travel: Remove 2 progress from a side quest in play.",
         "Shadow: Either remove 2 progress from Control the Town, or attacking enemy gets +2 Attack."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2117,12 +2193,13 @@
         "sha256": "b65e79059b9975fad4c55abf84a15ea67e7c5c85babed13f18a82e2a92649e48"
       },
       "lines": [
-        "X is equal to the number of heroes committed to the quest. Travel: Bree Crowd makes an immediate attack against the first player.",
+        "X is equal to the number of heroes committed to the quest.",
+        "Travel: Bree Crowd makes an immediate attack against the first player.",
         "Shadow: Add Tavern to the staging area and place 2 progress on Control the Town."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2141,7 +2218,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2160,7 +2237,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2179,7 +2256,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2197,7 +2274,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2215,7 +2292,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2233,7 +2310,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2252,7 +2329,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2270,7 +2347,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2290,7 +2367,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2304,11 +2381,12 @@
         "sha256": "e298b4b2b992533e011fa63ddd6310dea74e3113654a17c0a47c55c7736df01a"
       },
       "lines": [
-        "The Bree-landers counts as an additional player with threat equal to the first player's threat. Cannot become the first player. The first player makes decisions for the Bree-landers. See scenario rules for more details. Forced: After a card from the Bree-landers deck leaves play, remove it from the game."
+        "The Bree-landers counts as an additional player with threat equal to the first player's threat. Cannot become the first player. The first player makes decisions for the Bree-landers. See scenario rules for more details.",
+        "Forced: After a card from the Bree-landers deck leaves play, remove it from the game."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2322,11 +2400,13 @@
         "sha256": "9ca14060d4a1154d43cf5a0552bfd29adab9fe7e1eb7d3defa0b77b968c0deca"
       },
       "lines": [
-        "Response: At the beginning of the planning phase, look at the top 2 cards of the Bree-landers deck. Reveal one of them and put it into play. Put the other on the bottom of the deck. Action: Spend 1 resource from Wolfsbane Jack's pool to ready him. (Limit once per phase.) If Wolfsbane Jack leaves play, the players lose the game."
+        "Response: At the beginning of the planning phase, look at the top 2 cards of the Bree-landers deck. Reveal one of them and put it into play. Put the other on the bottom of the deck.",
+        "Action: Spend 1 resource from Wolfsbane Jack's pool to ready him. (Limit once per phase.)",
+        "If Wolfsbane Jack leaves play, the players lose the game."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2344,7 +2424,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2358,11 +2438,12 @@
         "sha256": "7cdb75049eca7b89d4ca7c0510bb0d2242e7ce8d6844ff085af1e1277cd73627"
       },
       "lines": [
+        "Ranged.",
         "Response: After Northern Hunter attacks or defends, deal 1 damage to an enemy in play."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2376,11 +2457,12 @@
         "sha256": "ea1568d9ed9b0f064c6443d47f54793a8f1d1450033429356d19a90fd7f7af0c"
       },
       "lines": [
+        "Sentinel.",
         "While Vigilant Road-warden is defending, it gains: \"Response: After a shadow effect is resolved, Vigilant Road-warden gets +2 Defense for this attack.\""
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2398,7 +2480,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2412,11 +2494,13 @@
         "sha256": "daeed7f28554e376f1c5732d8d58e99fef4f9a1dd48c584d90479799cd47e37d"
       },
       "lines": [
-        "Attach to Wolfsbane Jack. He gets +2 Defense and gains sentinel. Response: After Wolfsbane Jack participates in an attack that destroys a Creature enemy, reduce the first player's threat by 1."
+        "Restricted.",
+        "Attach to Wolfsbane Jack. He gets +2 Defense and gains sentinel.",
+        "Response: After Wolfsbane Jack participates in an attack that destroys a Creature enemy, reduce the first player's threat by 1."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2430,11 +2514,13 @@
         "sha256": "07fd8b9fe5c8db36a85b19305f8211e1aaa48ab1761d83a5bd9b8be2a10329be"
       },
       "lines": [
-        "Attach to Wolfsbane Jack. He gets +2 Attack and gains ranged. When Wolfsbane Jack would take any amount of damage from an undefended attack, reduce that amount by 1."
+        "Restricted.",
+        "Attach to Wolfsbane Jack. He gets +2 Attack and gains ranged.",
+        "When Wolfsbane Jack would take any amount of damage from an undefended attack, reduce that amount by 1."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2448,11 +2534,12 @@
         "sha256": "4274f4cb67fa4035413365eadff4bad9381183bcbd559ed9f7e8335d3952817f"
       },
       "lines": [
+        "Time 3.",
         "When the last time counter is removed from Follow the Trail, the players lose the game."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2466,11 +2553,12 @@
         "sha256": "54f9926550c703168a9a782526bbebd24392f6141a94150bfefc5e7a9a3f71aa"
       },
       "lines": [
-        "Immune to player card effects. Forced: When Girdley Island is explored, flip it over, reveal Orc-eyes and add him to the staging area."
+        "Immune to player card effects.",
+        "Forced: When Girdley Island is explored, flip it over, reveal Orc-eyes and add him to the staging area."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2484,11 +2572,13 @@
         "sha256": "d7657c16eb3f41a4019266d247f91328bf040604bfc14fb73f4fc9a10c378ef8"
       },
       "lines": [
-        "Cannot have attachments. When Revealed: Orc-eyes makes an immediate attack against the Bree-landers player. Forced: After Orc-eyes attacks, if there is at least 1 shadow card dealt to him with no shadow effect, he makes an additional attack against the same player. Do not deal Orc-eyes a shadow card for this attack."
+        "Cannot have attachments.",
+        "When Revealed: Orc-eyes makes an immediate attack against the Bree-landers player.",
+        "Forced: After Orc-eyes attacks, if there is at least 1 shadow card dealt to him with no shadow effect, he makes an additional attack against the same player. Do not deal Orc-eyes a shadow card for this attack."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2502,11 +2592,12 @@
         "sha256": "f0715e362d2796f3bc9b778f9d0e7436a46ff5e92be05513aa2546b08c375969"
       },
       "lines": [
-        "X is the number of Wolf enemies in play. Cannot have attachments. Other Wolf enemies gain: \"Last Gasp: Deal 1 damage to a character you control.\""
+        "Toughness X. X is the number of Wolf enemies in play. Cannot have attachments.",
+        "Other Wolf enemies gain: \"Last Gasp: Deal 1 damage to a character you control.\""
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2525,7 +2616,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2544,7 +2635,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2558,12 +2649,13 @@
         "sha256": "461f7403e98644795a12be1178d2aff5eb13432c4108e511eb99593b52bdab22"
       },
       "lines": [
-        "X is the number of allies controlled by the Bree-landers player. Travel: Spend 2 resources from Wolfsbane Jack's resource pool.",
+        "X is the number of allies controlled by the Bree-landers player.",
+        "Travel: Spend 2 resources from Wolfsbane Jack's resource pool.",
         "Shadow: If the defending character has the Ranger trait, attacking enemy gets +1 Attack."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2577,12 +2669,13 @@
         "sha256": "0334dd733a30289d67da546701074b32f9fb6057970a9d4baa94bfe11c2c78b9"
       },
       "lines": [
-        "While Hunting Grounds is in the staging area, each Wolf enemy in play gets +1 Attack and +1 Defense. This ability does not stack with other copies of Hunting Grounds. Travel: Put the topmost Wolf enemy in the encounter discard pile into play engaged with the Bree-landers player.",
+        "While Hunting Grounds is in the staging area, each Wolf enemy in play gets +1 Attack and +1 Defense. This ability does not stack with other copies of Hunting Grounds.",
+        "Travel: Put the topmost Wolf enemy in the encounter discard pile into play engaged with the Bree-landers player.",
         "Shadow: Return attacking enemy to the staging area after this attack."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2600,7 +2693,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2614,11 +2707,12 @@
         "sha256": "cb66ce43ec771e49a6fa169a5ac0c432ade36872055c4a5852b1445ee4081272"
       },
       "lines": [
+        "Doomed 1.",
         "When Revealed: Each player may exhaust any number of characters they control. Until the end of the phase, add X Threat to the staging area, where X is the number of ready characters controlled by the player with the most ready characters."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2637,7 +2731,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2651,11 +2745,12 @@
         "sha256": "384b76c9ee038bdefe9df4fdea0908e6c264cd02f8050686e56fd6e2372348e9"
       },
       "lines": [
+        "Doomed 1.",
         "When Revealed: The enemy in the staging area with the highest Attack attacks the Bree-landers player. If no attack was made this way, search the encounter deck and discard pile for a copy of Stalking Wolf and put it into play engaged with the Bree-landers player."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2669,11 +2764,12 @@
         "sha256": "87e7406740ea6892baec9e16a4353d8aac4cc01997626090ecf14d52679618d4"
       },
       "lines": [
-        "While attached to a hero, Tracked by Scent counts as a Condition attachment with the text: \"Forced: After you engage an enemy, either discard a card from your hand or deal 1 damage to attached hero.\" When Revealed: The first player attaches Tracked by Scent to a hero they control."
+        "While attached to a hero, Tracked by Scent counts as a Condition attachment with the text: \"Forced: After you engage an enemy, either discard a card from your hand or deal 1 damage to attached hero.\"",
+        "When Revealed: The first player attaches Tracked by Scent to a hero they control."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2691,7 +2787,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2706,11 +2802,11 @@
       },
       "lines": [
         "Forced: At the end of the quest phase, if no progress was placed here this phase, each player exhausts a character they control and deals 1 damage to it.",
-        "Forced: At the end of the round, raise each player-s threat by 1 for each enemy in the staging area."
+        "Forced: At the end of the round, raise each player's threat by 1 for each enemy in the staging area."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2728,7 +2824,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2743,11 +2839,11 @@
       },
       "lines": [
         "Forced: At the end of the quest phase, if this stage was in play for the entire phase and no progress was placed here this phase, each player discards an ally they control.",
-        "Forced: At the end of the round, raise each player-s threat by 1 for each enemy in the staging area."
+        "Forced: At the end of the round, raise each player's threat by 1 for each enemy in the staging area."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2765,7 +2861,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2785,7 +2881,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2799,11 +2895,13 @@
         "sha256": "9981802861750d9579fa21e53103c8c4caf36d197a8b4549504e6966dc761e1c"
       },
       "lines": [
-        "You cannot have more than X total characters, Item cards, and Mount cards in play under your control. X is the number of resource tokens on Makeshift Raft. Response: After a Brigand enemy engaged with you is destroyed, place 2 resource tokens on Makeshift Raft. (Limit once per round.) Forced: At the end of the round, remove 1 resource token from Makeshift Raft (2 resource tokens instead if an active location was explored this round)."
+        "You cannot have more than X total characters, Item cards, and Mount cards in play under your control. X is the number of resource tokens on Makeshift Raft.",
+        "Response: After a Brigand enemy engaged with you is destroyed, place 2 resource tokens on Makeshift Raft. (Limit once per round.)",
+        "Forced: At the end of the round, remove 1 resource token from Makeshift Raft (2 resource tokens instead if an active location was explored this round)."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2817,11 +2915,12 @@
         "sha256": "676943748f37eb865510ba0a4263910b58c2563deb0fa2f6e68f18cc96a71eca"
       },
       "lines": [
-        "Response: Flip Drogo Baggins and add him to the staging area to cancel the effects of a location just revealed from the River deck. Shuffle that card back into the River deck and reveal another card from the River deck, immediately traveling to it. If Drogo Baggins leaves play, the players lose the game."
+        "Response: Flip Drogo Baggins and add him to the staging area to cancel the effects of a location just revealed from the River deck. Shuffle that card back into the River deck and reveal another card from the River deck, immediately traveling to it.",
+        "If Drogo Baggins leaves play, the players lose the game."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2835,11 +2934,13 @@
         "sha256": "cf9e374e23591adf735062efb8a307d8a9922b1e329f085482a90317092eb8e7"
       },
       "lines": [
-        "Refresh Action: Exhaust a character you control to flip Drogo Baggins and take control of him. Any player may trigger this effect. Forced: At the end of the round, deal 1 damage to Drogo Baggins. If Drogo Baggins leaves play, the players lose the game."
+        "Refresh Action: Exhaust a character you control to flip Drogo Baggins and take control of him. Any player may trigger this effect.",
+        "Forced: At the end of the round, deal 1 damage to Drogo Baggins.",
+        "If Drogo Baggins leaves play, the players lose the game."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2853,11 +2954,12 @@
         "sha256": "c27731944c553f2a3cb425b7f844ead9eb319fa1160a6f22d17669821adfb363"
       },
       "lines": [
-        "Shadow cards are immune to player card effects. Forced: When a card effect would instruct a player to remove any amount of resource tokens from a Raft objective they control, that player instead assigns the same amount of damage to a hero they control."
+        "Shadow cards are immune to player card effects.",
+        "Forced: When a card effect would instruct a player to remove any amount of resource tokens from a Raft objective they control, that player instead assigns the same amount of damage to a hero they control."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2871,11 +2973,12 @@
         "sha256": "0db69e7701457ac2a1dffbcac3f6d4d4c071e37a9865efb414cb153b3c4ec66a"
       },
       "lines": [
-        "Immune to card effects. Response: When Girdley Island Shores is explored, each player either places 2 resource tokens on a Raft objective they control, or puts into play from their hand an ally with a printed cost 3 or lower."
+        "Immune to card effects.",
+        "Response: When Girdley Island Shores is explored, each player either places 2 resource tokens on a Raft objective they control, or puts into play from their hand an ally with a printed cost 3 or lower."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2889,11 +2992,12 @@
         "sha256": "8b5b1493fbba55bd187c50a4abed298185297765e94cf813055ca208a06a192c"
       },
       "lines": [
-        "While Buckland Waterfalls is the active location, Brigand enemies get –50 engagement cost. When Revealed: Discard cards from the encounter deck until 1 Brigand enemy is discarded (2 Brigand enemies instead if there are 3 or more players in the game). Add each discarded Brigand enemy to the staging area."
+        "While Buckland Waterfalls is the active location, Brigand enemies get -50 engagement cost.",
+        "When Revealed: Discard cards from the encounter deck until 1 Brigand enemy is discarded (2 Brigand enemies instead if there are 3 or more players in the game). Add each discarded Brigand enemy to the staging area."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2907,11 +3011,12 @@
         "sha256": "14bdbfbe01a704af37c88e5174d61b3e954c16667d2007da8a489e4f6fdac38c"
       },
       "lines": [
-        "While Congested Detour is the active location, the current quest gains battle. When Revealed: Each player either exhausts a ready character they control, or raises their threat by 5."
+        "While Congested Detour is the active location, the current quest gains battle.",
+        "When Revealed: Each player either exhausts a ready character they control, or raises their threat by 5."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2925,11 +3030,12 @@
         "sha256": "8f4faf0b108b7e77ce8bde0b4945f8a8d275248cf09be5a4a36839904eace886"
       },
       "lines": [
-        "When Revealed: Each player discards 1 random card from their hand. Forced: After the players commit characters to the quest, either Dangerous Rapids contributes its Threat to the staging area until the end of the phase, or discard cards from the encounter deck until a treachery is discarded and resolve the \"when revealed\" effect on that treachery."
+        "When Revealed: Each player discards 1 random card from their hand.",
+        "Forced: After the players commit characters to the quest, either Dangerous Rapids contributes its Threat to the staging area until the end of the phase, or discard cards from the encounter deck until a treachery is discarded and resolve the \"when revealed\" effect on that treachery."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2943,11 +3049,12 @@
         "sha256": "14db210d7ff9fd4714bd739493efb4dfc2bdc424376c24c98cadcf9f48b56672"
       },
       "lines": [
-        "While Narrow Gorge is the active location, characters lose the sentinel and ranged keywords. When Revealed: Each player either exhausts a ready character they control, or deals 3 damage among characters they control."
+        "While Narrow Gorge is the active location, characters lose the sentinel and ranged keywords.",
+        "When Revealed: Each player either exhausts a ready character they control, or deals 3 damage among characters they control."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2961,11 +3068,12 @@
         "sha256": "704e487ce94b9f25d4acbbf2d23803734fa97d80b5d61fd56592eeab37e8ea9d"
       },
       "lines": [
-        "While Swampy Passage is the active location, Creature enemies cannot take damage. When Revealed: Discard cards from the encounter deck until 1 Creature enemy is discarded (2 Creature enemies instead if there are 3 or more players in the game). Add each discarded Creature enemy to the staging area."
+        "While Swampy Passage is the active location, Creature enemies cannot take damage.",
+        "When Revealed: Discard cards from the encounter deck until 1 Creature enemy is discarded (2 Creature enemies instead if there are 3 or more players in the game). Add each discarded Creature enemy to the staging area."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2979,11 +3087,12 @@
         "sha256": "160ca0c1ea1914cf063abb03b550571eae0e8cf20e6e2e183d4a11b50710ef91"
       },
       "lines": [
-        "When Revealed: Reveal 1 encounter card (2 encounter cards instead if there are 3 or more players in the game). Forced: After a character commits to the quest, either deal 1 damage to that character or it gets –1 Willpower until the end of the phase."
+        "When Revealed: Reveal 1 encounter card (2 encounter cards instead if there are 3 or more players in the game).",
+        "Forced: After a character commits to the quest, either deal 1 damage to that character or it gets -1 Willpower until the end of the phase."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -2997,11 +3106,12 @@
         "sha256": "9801f98d3c0e658a68c3d46ad1371ed8fb2c220e0488bb897ed9819f8a89ff65"
       },
       "lines": [
-        "While Unmapped Falls is the active location, the current quest gains siege. When Revealed: Each player discards an ally, Item or Mount card they control."
+        "While Unmapped Falls is the active location, the current quest gains siege.",
+        "When Revealed: Each player discards an ally, Item or Mount card they control."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -3015,11 +3125,12 @@
         "sha256": "f43867b3dda134112b61d5b1e8ebe842df06d81bf98d29e59dcac5ceddf3d7d6"
       },
       "lines": [
-        "When Revealed: Remove 1 resource token from each Raft objective in play. Forced: At the beginning of the quest phase, remove 1 resource token from each Raft objective in play."
+        "When Revealed: Remove 1 resource token from each Raft objective in play.",
+        "Forced: At the beginning of the quest phase, remove 1 resource token from each Raft objective in play."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -3038,7 +3149,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -3057,7 +3168,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -3076,7 +3187,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -3090,11 +3201,12 @@
         "sha256": "604e9cd01b2ef41611a52f754031c3a48df62550dfd30c16b6e79ffc615d8d04"
       },
       "lines": [
-        "Cannot be dealt shadow cards. Forced: After Overbourn Adder attacks, discard an Item attachment from the defending character. If you cannot, discard the defending character instead."
+        "Cannot be dealt shadow cards.",
+        "Forced: After Overbourn Adder attacks, discard an Item attachment from the defending character. If you cannot, discard the defending character instead."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -3108,12 +3220,13 @@
         "sha256": "174fdf858aa802199193074a6ec8046335d4f25d7f3a3f21635595600a15399e"
       },
       "lines": [
-        "Cannot be dealt shadow cards. Withywindle Rats makes 2 additional attacks against the engaged player during each combat phase.",
+        "Surge. Cannot be dealt shadow cards.",
+        "Withywindle Rats makes 2 additional attacks against the engaged player during each combat phase.",
         "Shadow: Deal 1 damage to the attacking enemy and 1 damage to the defending character."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -3127,11 +3240,12 @@
         "sha256": "6192d75ec38aef5501d69e6ce2136fa893c4ffb2fb4f2b6f910456c33da750e2"
       },
       "lines": [
-        "Cannot be dealt shadow cards. Players cannot declare defenders against Zealous Beaver. Forced: When Zealous Beaver deals any amount of damage to a character you control, cancel that damage and remove X resource tokens from a Raft objective you control instead. X is the amount of damage just canceled."
+        "Cannot be dealt shadow cards. Players cannot declare defenders against Zealous Beaver.",
+        "Forced: When Zealous Beaver deals any amount of damage to a character you control, cancel that damage and remove X resource tokens from a Raft objective you control instead. X is the amount of damage just canceled."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -3145,11 +3259,12 @@
         "sha256": "29a660d4df72206ec1aeac944352dce542d4816c94233c6875b8b36fd064cb2f"
       },
       "lines": [
-        "Sandbank cannot become the active location. While Sandbank is in the staging area, progress must be placed on Sandbank before it can be placed on the active location. Quest Action: Exhaust a character you control to place X progress on this location, where X is the exhausted character's Attack. Any player may trigger this effect."
+        "Sandbank cannot become the active location. While Sandbank is in the staging area, progress must be placed on Sandbank before it can be placed on the active location.",
+        "Quest Action: Exhaust a character you control to place X progress on this location, where X is the exhausted character's Attack. Any player may trigger this effect."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -3168,7 +3283,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -3187,7 +3302,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -3206,7 +3321,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -3220,11 +3335,13 @@
         "sha256": "4ee22ff76704cfe1b95d74818326fbeaed9cf3e91b985cd96fb1608e6ff09f41"
       },
       "lines": [
-        "Forced: At the end of the round, remove 2 resource tokens from each Raft objective in play. Response: When this quest is defeated, each player places 2 resource tokens on a Raft objective they control."
+        "Surge.",
+        "Forced: At the end of the round, remove 2 resource tokens from each Raft objective in play.",
+        "Response: When this quest is defeated, each player places 2 resource tokens on a Raft objective they control."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -3238,11 +3355,11 @@
         "sha256": "09c815175498da7b489dc90d67d0c39739c3a3c7f13ec245a70e6fc0fc8d0eec"
       },
       "lines": [
-        "Setup: Each player takes control of 1 copy of Makeshift Raft and places 15 resource tokens on it. The first player takes control of Drogo Baggins (Boating side faceup). Set Sarn Ford aside, out of play. Make Girdley Island Shores the active location. Create the River deck (see rules) and set it next to the quest deck. Shuffle the encounter deck and discard cards until 1Pp Brigand enemies are discarded. Add each discarded Brigand enemy to the staging area."
+        "Setup: Each player takes control of 1 copy of Makeshift Raft and places 15 resource tokens on it. The first player takes control of Drogo Baggins (Boating side faceup). Set Sarn Ford aside, out of play. Make Girdley Island Shores the active location. Create the River deck (see rules) and set it next to the quest deck. Shuffle the encounter deck and discard cards until 1 Per Player Brigand enemies are discarded. Add each discarded Brigand enemy to the staging area."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -3256,11 +3373,13 @@
         "sha256": "f39ac80d4a7397c069662f4106ac8c64b14457a116a5021f121f42a42560f9a6"
       },
       "lines": [
-        "Forced: After the active location is explored, reveal the top card of the River deck and immediately travel to it. Forced: At the end of the quest phase, if no active location was explored this round, each player discards 1 card from the encounter deck. Add each Brigand enemy discarded this way to the staging area. This stage cannot be defeated unless there are at least 3 locations in the victory display."
+        "Forced: After the active location is explored, reveal the top card of the River deck and immediately travel to it.",
+        "Forced: At the end of the quest phase, if no active location was explored this round, each player discards 1 card from the encounter deck. Add each Brigand enemy discarded this way to the staging area.",
+        "This stage cannot be defeated unless there are at least 3 locations in the victory display."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -3274,11 +3393,11 @@
         "sha256": "b4a5895f1087aa01f99d57d36277d9964e8237bc8f3c945fa223ebc2e2e5c87b"
       },
       "lines": [
-        "When Revealed: Distribute 2 resource tokens among Raft objectives in play. Shuffle the encounter discard pile into the encounter deck. Discard cards from the encounter deck until 1Pp Brigand enemies are discarded. Add each discarded Brigand enemy to the staging area."
+        "When Revealed: Distribute 2 resource tokens among Raft objectives in play. Shuffle the encounter discard pile into the encounter deck. Discard cards from the encounter deck until 1 Per Player Brigand enemies are discarded. Add each discarded Brigand enemy to the staging area."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -3292,11 +3411,13 @@
         "sha256": "ae79a11f8fac6ce2df6398522310c3ae5582106499616be85ac585e19434f761"
       },
       "lines": [
-        "Forced: After the active location is explored, reveal the top card of the River deck and immediately travel to it. Forced: At the end of the quest phase, if no active location was explored this round, each player discards 1 card from the encounter deck. Add each Brigand enemy discarded this way to the staging area. This stage cannot be defeated unless there are at least 6 locations in the victory display."
+        "Forced: After the active location is explored, reveal the top card of the River deck and immediately travel to it.",
+        "Forced: At the end of the quest phase, if no active location was explored this round, each player discards 1 card from the encounter deck. Add each Brigand enemy discarded this way to the staging area.",
+        "This stage cannot be defeated unless there are at least 6 locations in the victory display."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -3314,7 +3435,7 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     },
     {
@@ -3328,11 +3449,13 @@
         "sha256": "8320b899abae4dd2bc482399d12c604c54af3c69ce48192a475280d09a6ff561"
       },
       "lines": [
-        "Skip the resource, planning, quest, and travel phases. If the encounter deck is empty at any time, shuffle the encounter discard pile back into the encounter deck. If there are no enemies in play, the players win the game."
+        "Skip the resource, planning, quest, and travel phases.",
+        "If the encounter deck is empty at any time, shuffle the encounter discard pile back into the encounter deck.",
+        "If there are no enemies in play, the players win the game."
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "",
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-20)",
       "confirmedBy": null
     }
   ]
