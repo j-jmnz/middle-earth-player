@@ -24,14 +24,14 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react"
 import { cancelAnimation, useAnimatedReaction, useDerivedValue, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { mouseHand, steppedFrom, stepHolds, type Stepped } from "./web/hand-hover.ts";
+import { mouseHand, type Stepped } from "./web/hand-hover.ts";
 import { useTableGestures as usePhoneGestures, type Scrub } from "./hand-gestures.native";
 import type { Press } from "./web/hand-drag.ts";
-import { arrowLift, registerHand, type HandAct } from "./web/hand-keys.ts";
-import { bindHandEvents } from "./web/hand-events.ts";
+import { registerHand, type HandAct } from "./web/hand-keys.ts";
+import { arrowStep, bindHandEvents } from "./web/hand-events.ts";
 import { bindAltLookEvents, endAltLook, newAltLookState } from "./web/alt-look-events.ts";
 import { altLookStore, type AltLookRequest } from "./web/alt-look-store.ts";
-import { afterTap, GRACE_MS, liftAfter } from "./web/hand-pointer.ts";
+import { afterTap, followHand, GRACE_MS, liftAfter } from "./web/hand-pointer.ts";
 import { createRig } from "./web/hand-rig.ts";
 import { setScrubUnder, type MouseLift } from "./web/scrub-under.ts";
 import type { TouchMark } from "./web/touch-press.ts";
@@ -139,15 +139,8 @@ function useMouse({ layout, canvas, k, live, draggable, onTap, onPreview, onHold
       const count = handNow.current.ids.length;
       if (live.get() || count === 0) return;
       if (act === "prev" || act === "next") {
-        const now = index.get();
-        const next = arrowLift(act, count, now >= 0, now);
         keyed.set(true);
-        grace.cancel();
-        if (next === now) return;
-        // The still pointer keeps the card stepped to, as after a wheel step.
-        const at = pointer.current;
-        if (at && !(stepped.current && stepHolds(stepped.current, handNow.current, at.x, at.y))) stepped.current = steppedFrom(handNow.current, at.x, at.y, now);
-        lifting(next);
+        arrowStep({ hand: handNow, index, held, stepped, pointer, rig, lifting }, act);
         return;
       }
       // A card the pointer lifted takes Up only (shown large); a key's takes them all.
@@ -158,7 +151,7 @@ function useMouse({ layout, canvas, k, live, draggable, onTap, onPreview, onHold
       if (act === "play") onTap(id);
       else onPreview(id);
     },
-    [live, index, keyed, grace, lifting, close, onTap, onPreview],
+    [live, index, keyed, held, rig, lifting, close, onTap, onPreview],
   );
   useEffect(() => registerHand({ ready: () => !live.get() && handNow.current.ids.length > 0, keyed: () => keyed.get() && index.get() >= 0, open: () => index.get() >= 0, run: onKey }), [live, keyed, index, onKey]);
 
@@ -179,14 +172,19 @@ function useMouse({ layout, canvas, k, live, draggable, onTap, onPreview, onHold
       return;
     }
     const { index: next, kept } = liftAfter(before, index.get(), hand.ids);
-    if (next === index.get()) return;
-    if (!kept) {
-      lifting(next);
-      return;
+    if (next !== index.get() && kept) {
+      index.set(next);
+      setScrubUnder(next);
+    } else if (next !== index.get()) lifting(next);
+    // The pointer may now be on another card, or on none: the lift follows it.
+    const seen = followHand({ hand, at: pointer.current, index: next, keyed: keyed.get() });
+    if (seen === null) return;
+    if (seen < 0) grace.start(close);
+    else {
+      grace.cancel();
+      if (seen !== next) lifting(seen);
     }
-    index.set(next);
-    setScrubUnder(next);
-  }, [hand, index, left, drop, lifting, close]);
+  }, [hand, index, left, drop, keyed, grace, lifting, close]);
   // The table's answer to a click on a lifted card: when it raised the card to be played (its sheet or its question is open over the table), the lift goes down and stays
   // down until the pointer has left the hand, so the rows the next choice needs are not covered; a pick inside the hand leaves it up.
   useLayoutEffect(() => {

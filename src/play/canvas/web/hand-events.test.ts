@@ -3,7 +3,7 @@
 // press over a row goes to the table, a wheel step holds, a right click lowers the card and opens it, the drop gives the cursor back, and unbinding removes all.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { bindHandEvents, type HandEvents } from "./hand-events.ts";
+import { arrowStep, bindHandEvents, type HandEvents } from "./hand-events.ts";
 import type { Press } from "./hand-drag.ts";
 import { GRACE_MS } from "./hand-pointer.ts";
 import { hoverCard, mouseHand, type Stepped } from "./hand-hover.ts";
@@ -259,6 +259,25 @@ describe("the wheel", () => {
     fire("pointerdown", h.at(p.x, p.y));
     fire("pointerup", h.at(p.x, p.y));
     expect(h.calls.tap).toEqual([h.mouse.current.ids[2]]);
+    h.unbind();
+  });
+});
+
+describe("an arrow key's step", () => {
+  it("takes over a hand a press held down, so the pointer moves the lift again", () => {
+    const h = rig(layout);
+    const p = onResting(2);
+    // A press with no card lifted holds the hover down.
+    fire("pointerdown", h.at(p.x, p.y));
+    fire("pointerup", h.at(p.x, p.y));
+    fire("pointermove", h.at(p.x, p.y));
+    expect(h.state.held.get()).toBe(true);
+    expect(up(h)).toBe(false);
+    arrowStep(h.events, "next");
+    expect(h.state.index.get()).toBe(0);
+    const q = onResting(3);
+    fire("pointermove", h.at(q.x, q.y));
+    expect(h.state.index.get()).toBe(3);
     h.unbind();
   });
 });
