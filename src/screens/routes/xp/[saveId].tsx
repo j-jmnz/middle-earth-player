@@ -17,6 +17,7 @@ import { usePalette } from "../../kit/palette-hook";
 import { routeCode } from "../../nav/route-code";
 import { useSave } from "../../data/use-save";
 import { useUiScale } from "../../../ui/ui-scale";
+import { useSizeClass } from "../../../ui/use-size-class";
 import { Text } from "../../../ui/text";
 import { RingLoader } from "../../kit/ring-loader";
 
@@ -128,6 +129,7 @@ export default function SpendXp() {
   const [refused, setRefused] = useState<string | null>(null);
   const s = useUiScale();
   const w = useWords();
+  const { size } = useSizeClass();
 
   const campaign = save ? campaignOf(save.campaignId) : null;
   const back = () => goBack(router, saveId ? { pathname: "/path/[saveId]", params: { saveId } } : "/");
@@ -215,14 +217,14 @@ export default function SpendXp() {
         <Section title={w.xpUpgradable} className="mt-5" />
         {rows(view.upgradable)}
       </ScreenScroll>
-      <ActionBar>
+      <ActionBar align="sheet">
         <View className="gap-2">
           <Label tone={refused != null ? "danger" : "muted"} className="text-center" testID="xp-sentence">
             {refused ?? pickSentence(view, say)}
           </Label>
-          <View className="flex-row items-center gap-2">
+          <View className="flex-row items-center justify-center gap-2">
             {view.picked > 0 ? <TextButton label={w.xpClear} testID="xp-clear" tone="muted" onPress={clear} /> : null}
-            <View className="min-w-0 flex-1">
+            <View className={size === "compact" ? "min-w-0 flex-1" : "min-w-0"}>
               <PrimaryButton compact label={view.picked === 0 ? w.xpMarkNone : w.xpMark({ picked: view.picked })} testID="xp-commit" disabled={view.picked === 0 || open} onPress={mark} />
             </View>
           </View>

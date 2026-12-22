@@ -25,9 +25,9 @@ import { SheetCornersContext, SheetFrame } from "../../play/choice/sheet-paper";
 import { DISABLED_OPACITY, nightFade, panelSurface, rowSurface, selectedWash, tileSurface } from "../../ui/surfaces";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { withAlphaHex } from "../../ui/tokens";
-import { ACTION_GROUP, MEDIUM_ACTION_GROUP, PAGE_INSET, capWidth, type ColumnCap } from "../../ui/size-class";
+import { PAGE_INSET, barFrame, capWidth, type BarAlign, type ColumnCap } from "../../ui/size-class";
 import { touch, useUiScale } from "../../ui/ui-scale";
-import { ParentWidth, useSizeClass } from "../../ui/use-size-class";
+import { ControlSlotContext, useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
 import { ThemeContext, useResolvedTheme } from "../../ui/theme";
 import { READING_SCRIM } from "./reading-scrim";
@@ -305,14 +305,14 @@ export function StatTile({
 /**
  * The bar pinned at the foot of a screen, in thumb reach: the screen's primary and what sits beside it. The content scrolls
  * under a fade to the ground above it. `safe` keeps it above the home indicator on a screen with no tab bar. The band stays full width;
- * outside compact its buttons sit in a group: 480 centred in medium (narrower than the 640 reading column), 420 at the trailing edge in expanded, where the thumb is; the primary is the last child, so it is the rightmost.
- * `align="fill"` keeps the buttons full width, for a bar inside a pane (docs/design-system.md, Tablets).
+ * outside compact each button is as wide as its words and the group (at most 480 in medium, 420 in expanded) stands where `align` says
+ * (docs/design-system.md, Tablets).
  */
-export function ActionBar({ children, safe = true, testID, align = "auto" }: { children: ReactNode; safe?: boolean; testID?: string; align?: "auto" | "fill" }) {
+export function ActionBar({ children, safe = true, testID, align }: { children: ReactNode; safe?: boolean; testID?: string; align?: BarAlign }) {
   const palette = usePalette();
   const t = useTableTokens();
-  const { size, s } = useSizeClass();
-  const group = align === "fill" || size === "compact" ? null : size === "medium" ? { width: "100%" as const, maxWidth: MEDIUM_ACTION_GROUP * s, alignSelf: "center" as const } : { width: "100%" as const, maxWidth: ACTION_GROUP * s, alignSelf: "flex-end" as const };
+  const { size, s, rail } = useSizeClass();
+  const frame = barFrame(size, rail, align, s);
   // The bottom inset is measured by the native view itself and, as well, never less than the portrait one seen before
   // (bottom-inset.ts): back from the landscape table, the provider's insets can still be the landscape ones, and the bar would sit
   // under the phone's own buttons.
@@ -331,7 +331,15 @@ export function ActionBar({ children, safe = true, testID, align = "auto" }: { c
     >
       <View pointerEvents="none" style={{ position: "absolute", left: -24 * s, right: -24 * s, top: -24 * s, height: 24 * s, ...nightFade(0, 1, undefined, t) }} />
       <View pointerEvents="none" style={{ position: "absolute", left: -24 * s, right: -24 * s, top: 0, bottom: 0, backgroundColor: palette.night }} />
-      <ParentWidth>{group ? <View style={group}>{children}</View> : children}</ParentWidth>
+      {frame == null ? (
+        children
+      ) : (
+        <View style={frame.column}>
+          <View style={frame.group}>
+            <ControlSlotContext.Provider value={frame.slot}>{children}</ControlSlotContext.Provider>
+          </View>
+        </View>
+      )}
     </SafeAreaView>
   );
 }

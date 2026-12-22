@@ -103,7 +103,7 @@ export default function CampaignSetup() {
       bar={
         <DealLayout
           notes={
-            <Label tone="muted" className={size === "expanded" ? "" : "text-center"}>
+            <Label tone="muted" className={size === "compact" ? "text-center" : ""}>
               {w.setupLock}
             </Label>
           }

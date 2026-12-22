@@ -125,7 +125,7 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
             </View>
           ) : null}
         </ScreenScroll>
-        <ActionBar>
+        <ActionBar align="sheet">
           <PrimaryButton label={w.resBackToPath} testID="resolution-back" onPress={close} />
           <View className="mt-1 items-center">{undo}</View>
         </ActionBar>
@@ -271,7 +271,7 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
             ) : null}
           </ScreenScroll>
         )}
-        <ActionBar safe={view.kind !== "choosing"}>
+        <ActionBar align="sheet" safe={view.kind !== "choosing"}>
           {refusal ? (
             <BodyText tone="danger" className="mb-2">
               {refusal}

@@ -27,7 +27,7 @@ import { EmptyHeroSlot, HeroTile, heroFace, Readiness, type HeroFace } from "../
 import { showToast } from "../../kit/toast";
 import { ToastView } from "../../kit/toast-view";
 import { goBack } from "../../nav/go-back";
-import { BUTTON_MIN, MEDIUM_ACTION_GROUP, measuredWidth, roomWidth } from "../../../ui/size-class";
+import { MEDIUM_ACTION_GROUP, measuredWidth, roomWidth } from "../../../ui/size-class";
 import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { Text } from "../../../ui/text";
@@ -332,16 +332,16 @@ export default function DeckEditor() {
     <Readiness testID="deck-error" status={readiness} lines={2} />
   );
   // The bar: Add cards (opens the pool) on a phone and in portrait, whether the deck is ready, and Save deck, the one primary.
-  // Outside compact each button is as wide as its words (docs/agents/screen-standards.md, Controls keep their size): centred under a
-  // portrait tablet's page, at the start of a pane.
+  // Outside compact each button is as wide as its words, at the start of the page or of a pane (docs/design-system.md, Tablets): the bar
+  // has no reading column, as the deck's grid has none.
   const saveButton = <PrimaryButton testID="deck-save" label={w.dkSaveDeck} onPress={onSave} disabled={!dirty} />;
   const addButton = <SecondaryButton testID="deck-add" label={w.dkAddCards} onPress={() => addOfType(null)} />;
-  const actionBar = (align: "auto" | "fill") => (
-    <ActionBar align={align}>
-      {align === "fill" ? (
-        <View className="items-start gap-1.5" style={{ paddingLeft: insets.left }}>
+  const actionBar = (pane: boolean) => (
+    <ActionBar align="fill">
+      {pane ? (
+        <View className="gap-1.5" style={{ paddingLeft: insets.left }}>
           {status}
-          <View style={{ minWidth: BUTTON_MIN * s }}>{saveButton}</View>
+          {saveButton}
         </View>
       ) : size === "compact" ? (
         // Whether it is ready over both buttons, which stand on one centre line (Add cards 44 pt, Save deck 52 pt).
@@ -355,9 +355,9 @@ export default function DeckEditor() {
       ) : (
         <View className="gap-1.5">
           {status}
-          <View className="flex-row items-center justify-center gap-2.5">
+          <View className="flex-row items-center gap-2.5">
             {addButton}
-            <View style={{ minWidth: BUTTON_MIN * s }}>{saveButton}</View>
+            {saveButton}
           </View>
         </View>
       )}
@@ -390,7 +390,7 @@ export default function DeckEditor() {
         <OneViewEditor
           columns={oneView}
           header={header}
-          foot={actionBar("fill")}
+          foot={actionBar(true)}
           navBar={navBar({ paddingLeft: 16 * s + insets.left, paddingRight: 16 * s })}
           onHeadScroll={(offset) => {
             const next = offset > (BANNER_HEIGHT - 80) * s;
@@ -409,7 +409,7 @@ export default function DeckEditor() {
           backButton={<IconButton chevron testID="deck-back" label={w.a11yBackTo({ name: w.tabDecks })} onPress={leave} />}
           unsaved={unsavedChip}
           navBar={navBar({ paddingLeft: 16 * s + insets.left, paddingRight: 0 })}
-          actionBar={actionBar("fill")}
+          actionBar={actionBar(true)}
         />
       ) : expanded ? (
         // Two panes (docs/design-system.md, Deck builder): the deck's head and Save at the left; its cards at the right, under the
@@ -426,7 +426,7 @@ export default function DeckEditor() {
                 <View style={{ paddingLeft: insets.left }}>
                   <ToastView />
                 </View>
-                {actionBar("fill")}
+                {actionBar(true)}
               </View>
               {navBar({ paddingLeft: 16 * s + insets.left, paddingRight: 16 * s })}
             </>
@@ -456,10 +456,10 @@ export default function DeckEditor() {
           <View className="min-h-0 flex-1">{deckList(true, side)}</View>
           <View style={base}>
             {/* Medium: the toast lines up with the bar's 480 group. */}
-            <View style={size === "medium" ? { width: "100%", maxWidth: MEDIUM_ACTION_GROUP * s, alignSelf: "center" } : undefined}>
+            <View style={size === "medium" ? { width: "100%", maxWidth: MEDIUM_ACTION_GROUP * s } : undefined}>
               <ToastView />
             </View>
-            {actionBar("auto")}
+            {actionBar(false)}
           </View>
           {navBar({ paddingLeft: 16 * s + insets.left, paddingRight: 16 * s + insets.right })}
         </View>

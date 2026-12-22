@@ -31,7 +31,7 @@ function PicturedBriefingScreen(props: Props) {
   const line = useOfflineLine(setupId ? null : scenarioId);
   const bar = props.bar != null && line ? (
     <>
-      <Label tone="muted" testID="briefing-offline-line" className={size === "expanded" ? "mb-2" : "mb-2 text-center"}>
+      <Label tone="muted" testID="briefing-offline-line" className={size === "compact" ? "mb-2 text-center" : "mb-2"}>
         {line}
       </Label>
       {props.bar}

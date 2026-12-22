@@ -436,8 +436,8 @@ export function DealBar({
   const w = useWords();
   const note = waiting ?? dealSentence(dropsOpen, w);
   const { size } = useSizeClass();
-  // Beside the button the lines start at their own edge; stacked over it they are centred.
-  const noteClass = size === "expanded" ? "" : "text-center";
+  // Stacked over a phone's full-width button the lines are centred; elsewhere they start where the button does.
+  const noteClass = size === "compact" ? "text-center" : "";
   const notes = (
     <>
       {problems.map((problem, index) => (

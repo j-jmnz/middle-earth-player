@@ -8,7 +8,7 @@ import { withAlphaHex } from "../../ui/tokens";
 import { useTheme } from "../../ui/theme";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { useUiScale } from "../../ui/ui-scale";
-import { ParentWidth, useSizeClass } from "../../ui/use-size-class";
+import { useSizeClass } from "../../ui/use-size-class";
 import { columnsFor } from "../../ui/size-class";
 import { useWords } from "../../ui/words";
 import { withSound } from "../../ui/sound/sound";
@@ -184,15 +184,11 @@ export function OtherRuns({ testID, title, fold, children }: { testID: string; t
   );
 }
 
-/** The hero's primary: full width on a phone, a 320 pt plate on its left outside one. */
+/** The hero's primary: full width on a phone, as wide as its words on its left outside one. */
 export function PrimaryPlate({ children }: { children: ReactNode }) {
-  const { size, s } = useSizeClass();
+  const { size } = useSizeClass();
   if (size === "compact") return children;
-  return (
-    <View style={{ alignSelf: "flex-start", width: 320 * s }}>
-      <ParentWidth>{children}</ParentWidth>
-    </View>
-  );
+  return <View style={{ alignSelf: "flex-start" }}>{children}</View>;
 }
 
 // The number in a small capsule on a scenario's art: the pool's count badge (`pool/cards.tsx`, h-6 min-w-6, rounded-control, a drop

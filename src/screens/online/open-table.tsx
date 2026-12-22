@@ -144,7 +144,7 @@ export function OnlineBar({ scenarioId, world, difficulty, startingResources, se
           {said}
         </Label>
       ) : null}
-      <Label tone="muted" testID="online-open-note" className={size === "expanded" ? "" : "text-center"}>
+      <Label tone="muted" testID="online-open-note" className={size === "compact" ? "text-center" : ""}>
         {opening ? w.onOpeningLine : options.isPublic ? w.onOpenPublicNote : w.onOpenNote}
       </Label>
     </>

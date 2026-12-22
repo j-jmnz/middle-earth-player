@@ -206,11 +206,11 @@ export default function StandaloneBriefing() {
     return (
       <BriefingScreen {...frame} banner={<ScenarioBanner facts={facts} eyebrow={held ? w.progBriefingEyebrow({ name: held.progression.name, step: held.stepName }) : w.briefingEyebrowStandalone({ number: facts.number })} scenarioId={world.scenario.id} />}
         bar={
-          // In the expanded right pane the button is capped and starts the bar, as Deal's is (DealLayout).
+          // In the expanded right pane the button starts the bar, as Deal's does (DealLayout).
           size === "expanded" && primary ? (
             <DealLayout notes={<View className="items-start">{release}</View>} action={primary} />
           ) : (
-            <View className="gap-1">
+            <View className={size === "compact" ? "gap-1" : "items-start gap-1"}>
               {primary}
               {release}
             </View>

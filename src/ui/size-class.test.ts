@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ACTION_GROUP, BUTTON_MIN, EXPANDED_MIN, LARGE_MIN, MEDIUM_MIN, READABLE, SIDEBAR, WIDE, capWidth, columnsFor, fillsWidth, gutter, isLargeWindow, isShortWindow, isTabletScreen, measuredWidth, paneWidths, roomWidth, rowPads, showsRail, sidePads, sizeClass, settingLineStyles, SETTING_WORDS_MIN } from "./size-class.ts";
+import { ACTION_GROUP, BUTTON_MIN, EXPANDED_MIN, LARGE_MIN, MEDIUM_ACTION_GROUP, MEDIUM_MIN, READABLE, SIDEBAR, WIDE, barFrame, capWidth, columnsFor, fillsWidth, gutter, isLargeWindow, isShortWindow, isTabletScreen, measuredWidth, paneWidths, roomWidth, rowPads, showsRail, sidePads, sizeClass, settingLineStyles, SETTING_WORDS_MIN } from "./size-class.ts";
 
 describe("size class", () => {
   it("tells a tablet by its shorter side", () => {
@@ -209,5 +209,22 @@ describe("rowPads", () => {
     expect(rowPads(80, false, 24)).toEqual({ paddingHorizontal: 80 });
     expect(rowPads(10, false, 36)).toEqual({ paddingHorizontal: 36 });
     expect(rowPads(0, false, 24)).toBeUndefined();
+  });
+});
+
+describe("barFrame", () => {
+  it("leaves a compact window's bar as it was", () => {
+    expect(barFrame("compact", false, undefined)).toBeNull();
+    expect(barFrame("compact", false, "sheet")).toBeNull();
+  });
+
+  it("stands the group at the start of the page's column, as wide as what it holds", () => {
+    expect(barFrame("medium", false, undefined)).toEqual({ column: { width: "100%", maxWidth: READABLE, alignSelf: "center" }, group: { alignSelf: "flex-start", maxWidth: MEDIUM_ACTION_GROUP }, slot: "page" });
+    expect(barFrame("expanded", true, undefined, 2)).toEqual({ column: { width: "100%", maxWidth: 2 * READABLE, alignSelf: "flex-start" }, group: { alignSelf: "flex-start", maxWidth: 2 * ACTION_GROUP }, slot: "page" });
+    expect(barFrame("expanded", true, "fill")?.column).toEqual({});
+  });
+
+  it("centres the group under a floating sheet", () => {
+    expect(barFrame("expanded", true, "sheet")).toEqual({ column: {}, group: { alignSelf: "center", maxWidth: ACTION_GROUP }, slot: "sheet" });
   });
 });

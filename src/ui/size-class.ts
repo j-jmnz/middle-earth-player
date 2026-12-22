@@ -57,6 +57,30 @@ export function fillsWidth(size: SizeClass, slot: ControlSlot, fill = false): bo
   return fill || size === "compact" || slot === "parent";
 }
 
+/**
+ * Where an action bar's buttons stand outside compact: in the page's reading column (the default), at the start of a pane or of a page
+ * whose content has no column ("fill"), or centred under a floating sheet ("sheet").
+ */
+export type BarAlign = "fill" | "sheet";
+
+export type BarFrame = { column: ViewStyle; group: ViewStyle; slot: ControlSlot };
+
+/**
+ * An action bar's frame outside compact, or null in compact, where its buttons fill the width. `column` is where the bar's group stands
+ * (the reading column, start-aligned beside a rail or sidebar and centred in medium, as the page's), and `group` is as wide as what it
+ * holds, capped at ACTION_GROUP (MEDIUM_ACTION_GROUP in medium).
+ */
+export function barFrame(size: SizeClass, rail: boolean, align: BarAlign | undefined, scale = 1): BarFrame | null {
+  if (size === "compact") return null;
+  const sheet = align === "sheet";
+  const cap = (size === "medium" ? MEDIUM_ACTION_GROUP : ACTION_GROUP) * scale;
+  return {
+    column: align == null ? { width: "100%", maxWidth: READABLE * scale, alignSelf: rail ? "flex-start" : "center" } : {},
+    group: { alignSelf: sheet ? "center" : "flex-start", maxWidth: cap },
+    slot: sheet ? "sheet" : "page",
+  };
+}
+
 /** Whether the screen (not the window) is a tablet: the shorter of its sides is at least 600 points. */
 export function isTabletScreen(width: number, height: number): boolean {
   return Math.min(width, height) >= TABLET_MIN_SIDE;

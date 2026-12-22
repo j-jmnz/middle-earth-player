@@ -49,8 +49,8 @@ export function LobbyBar({ store, lobby, ready, dropped, seconds }: { store: Onl
         </Label>
       ) : null}
       {line ? (
-        // Beside the button in the expanded pane the line starts with it, as the briefing's note does.
-        <Label tone="muted" testID="online-waiting" className={seated && size === "expanded" ? "" : "text-center"}>
+        // Outside a phone the line starts where the button does, as the briefing's note does.
+        <Label tone="muted" testID="online-waiting" className={size === "compact" ? "text-center" : ""}>
           {line}
         </Label>
       ) : null}

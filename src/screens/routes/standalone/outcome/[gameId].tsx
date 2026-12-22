@@ -206,6 +206,10 @@ export default function StandaloneOutcome() {
       </View>
     );
 
+  const twoPane = size === "expanded" && report != null;
+  // Under a sheet's button the words are centred; in the report's pane they start where it does.
+  const rows = twoPane ? "justify-start" : "justify-center";
+  const column = twoPane ? "items-start" : "items-center";
   const undo = opened ? <ResultUndo store={opened.store} testID="outcome-undo" onUndone={undone} /> : null;
   const again = <TextButton label={w.outcomePlayAgain} testID="outcome-again" tone="accent" onPress={playAgain} />;
   // A short window (a phone on its side) puts Play again and Undo side by side under Done: stacked, the three buttons fill half the screen.
@@ -213,25 +217,24 @@ export default function StandaloneOutcome() {
     <>
       {next ? <PrimaryButton label={w.progPlay({ quest: scenarioName(next.scenarioId) })} testID="outcome-next" onPress={playNext} /> : <PrimaryButton label={w.doneButton} testID="outcome-done" onPress={done} />}
       {next ? (
-        <View className={short ? "mt-1 flex-row flex-wrap items-center justify-center gap-x-4" : "mt-1 items-center"}>
+        <View className={short ? `mt-1 flex-row flex-wrap items-center ${rows} gap-x-4` : `mt-1 ${column}`}>
           {newPack ? seatDecks.map((deck) => <TextButton key={deck.id} label={w.progOutcomeAddCards({ deck: deck.name })} testID={`outcome-add-cards-${deck.id}`} tone="accent" onPress={() => addCards(deck)} />) : null}
           <TextButton label={w.progReleaseOrder} testID="outcome-release" tone={newPack && seatDecks.length > 0 ? "muted" : "accent"} onPress={done} />
         </View>
       ) : null}
       {short ? (
-        <View className="mt-1 flex-row items-center justify-center gap-4">
+        <View className={`mt-1 flex-row items-center ${rows} gap-4`}>
           {again}
           {undo}
         </View>
       ) : (
-        <View className="mt-1 items-center">
+        <View className={`mt-1 ${column}`}>
           {again}
           {undo}
         </View>
       )}
     </>
   );
-  const twoPane = size === "expanded" && report != null;
   const feats =
     ended || kept?.run ? (
       <>
@@ -280,7 +283,7 @@ export default function StandaloneOutcome() {
           ) : null}
         </ScreenScroll>
       )}
-      {twoPane ? null : <ActionBar>{actions}</ActionBar>}
+      {twoPane ? null : <ActionBar align="sheet">{actions}</ActionBar>}
     </Screen>
   );
 }

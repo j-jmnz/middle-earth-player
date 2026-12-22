@@ -186,7 +186,7 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
           </View>
         ) : null}
       </ScreenScroll>
-      <ActionBar>
+      <ActionBar align="sheet">
         {offered !== null && other ? (
           <View className="gap-1" testID="online-again-offer">
             <View className="flex-row flex-wrap items-center justify-center">
