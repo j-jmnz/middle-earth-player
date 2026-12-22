@@ -1,3 +1,4 @@
+import { sideBSource } from "./side-b.ts";
 import type { Card } from "../../catalog/card-facts.ts";
 import type { UpgradedStats } from "../../catalog/schema.ts";
 import { clueType } from "../families/eorl/clues.ts";
@@ -286,7 +287,7 @@ export function spherePays(pool: Sphere | null, cost: Sphere | null): boolean {
 
 // An objective ally with printed combat stats (Gildor Inglorion) acts as an ally once a player controls it.
 export function isAllyLike(printed: PrintedCard): boolean {
-  return printed.type === "ally" || ((printed.type === "objective" || printed.type === "treasure") && printed.health != null) || printed.back?.typeName === "Objective Ally";
+  return printed.type === "ally" || ((printed.type === "objective" || printed.type === "treasure") && printed.health != null) || (printed.back?.typeName === "Objective Ally" && printed.flipped == null);
 }
 
 export function isCharacterType(printed: PrintedCard): boolean {
@@ -355,11 +356,13 @@ export function printedFromCard(source: PrintedSource): PrintedCard {
   }
   const keywords = card.keywords ?? {};
   const villain = mirrorVillain(source);
+  // A Fell Summer card whose side B is another card (side-b.ts).
+  const other = villain ?? sideBSource(source);
   return definePrinted({
     code: card.code,
     name: card.name,
     type,
-    ...(villain ? { flipped: printedFromCard(villain) } : {}),
+    ...(other ? { flipped: printedFromCard(other) } : {}),
     traits: card.traits,
     sphere,
     // A variable cost prints as "X" and is not a number.
