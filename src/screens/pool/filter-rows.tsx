@@ -21,12 +21,15 @@ export function TypeChips({
   value,
   onChange,
   request,
+  wrap,
 }: {
   types: { code: string; name: string }[];
   value: string | null;
   onChange: (next: string | null) => void;
   // A request from outside the pool: the row scrolls to the chip it chose.
   request: { type: string | null } | null;
+  // Every chip on as many lines as they need, not one row that scrolls sideways.
+  wrap?: boolean;
 }) {
   const row = useRef<ComponentRef<typeof ScrollView>>(null);
   const chipX = useRef(new Map<string, number>());
@@ -37,18 +40,20 @@ export function TypeChips({
   }, [request]);
   const w = useWords();
   const options = typeOptions(types, w);
+  const chips = options.map((option) => (
+    <ToggleChip
+      key={option.code ?? "all"}
+      testID={`pool-type-${option.code ?? "all"}`}
+      label={option.name}
+      selected={value === option.code}
+      onPress={() => onChange(option.code)}
+      onLayout={(event) => chipX.current.set(option.code ?? "all", event.nativeEvent.layout.x)}
+    />
+  ));
+  if (wrap) return <View className="mt-1 flex-row flex-wrap gap-1.5">{chips}</View>;
   return (
     <ScrollView ref={row} horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" className="-mx-6 mt-1 grow-0" contentContainerClassName="gap-1.5 px-6">
-      {options.map((option) => (
-        <ToggleChip
-          key={option.code ?? "all"}
-          testID={`pool-type-${option.code ?? "all"}`}
-          label={option.name}
-          selected={value === option.code}
-          onPress={() => onChange(option.code)}
-          onLayout={(event) => chipX.current.set(option.code ?? "all", event.nativeEvent.layout.x)}
-        />
-      ))}
+      {chips}
     </ScrollView>
   );
 }

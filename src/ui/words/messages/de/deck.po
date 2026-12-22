@@ -545,3 +545,15 @@ msgstr "Held"
 #. js-lingui-explicit-id
 msgid "dkListThreat"
 msgstr "Bedrohung {threat}"
+
+#. js-lingui-explicit-id
+msgid "dkPaneEmpty"
+msgstr "Wähle ein Deck, um es hier zu sehen."
+
+#. js-lingui-explicit-id
+msgid "dkAllPrebuilt"
+msgstr "Alle vorgefertigten Decks"
+
+#. js-lingui-explicit-id
+msgid "dkMoveCards"
+msgstr "Karten verschieben"

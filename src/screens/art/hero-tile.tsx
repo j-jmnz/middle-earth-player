@@ -268,10 +268,12 @@ type DeckSummary = {
   // cannot be picked (the status line says why).
   selected?: boolean;
   disabled?: boolean;
+  // The Decks tab beside its pane (a large window): a first press shows the deck there, a second opens it. The one shown is ringed.
+  beside?: { shown: boolean };
 };
 
 // The press props of a deck in the list (a button) or in the briefing's picker (a radio).
-function pressProps({ name, heroes, detail, status, note, onPress, onLongPress, onMove, canMove, testID, selected, disabled }: DeckSummary, w: Words = wordsNow()) {
+function pressProps({ name, heroes, detail, status, note, onPress, onLongPress, onMove, canMove, testID, selected, disabled, beside }: DeckSummary, w: Words = wordsNow()) {
   const picker = selected !== undefined;
   const moves = onMove && canMove ? [...(canMove.up ? [{ name: "moveUp", label: w.a11yActionMoveUp }] : []), ...(canMove.down ? [{ name: "moveDown", label: w.a11yActionMoveDown }] : [])] : [];
   const said = status.ready ? "" : `, ${status.text}`;
@@ -291,9 +293,9 @@ function pressProps({ name, heroes, detail, status, note, onPress, onLongPress, 
     testID,
     collapsable: false,
     accessibilityRole: picker ? ("radio" as const) : ("button" as const),
-    accessibilityState: picker ? { selected, disabled: disabled ?? false } : undefined,
+    accessibilityState: picker ? { selected, disabled: disabled ?? false } : beside ? { selected: beside.shown } : undefined,
     accessibilityLabel: `${name}, ${heroNames(heroes, w)}, ${detail}${said}${note ? `, ${note}` : ""}`,
-    accessibilityHint: picker ? undefined : w.a11yOpensDeck,
+    accessibilityHint: picker ? undefined : beside && !beside.shown ? w.scnShowsBeside : w.a11yOpensDeck,
     accessibilityActions: actions && actions.accessibilityActions && actions.accessibilityActions.length > 0 ? actions.accessibilityActions : undefined,
     onAccessibilityAction: actions?.onAccessibilityAction,
     disabled: disabled ?? false,
@@ -348,12 +350,12 @@ export function DeckCover(props: DeckSummary & { height: number }) {
   const palette = usePalette();
   const t = useTableTokens();
   const s = useUiScale();
-  const { name, heroes, short, status, note, height, testID, children, selected, disabled, favourite } = props;
+  const { name, heroes, short, status, note, height, testID, children, selected, disabled, favourite, beside } = props;
   const w = useWords();
   const count = shortToShow(short, status, w);
   const foot = t.depth === "light" ? palette.raised : palette.dusk;
   return (
-    <View className="overflow-hidden rounded-item" style={{ backgroundColor: foot, ...(selected ? { boxShadow: selectedRingOf(t) } : {}) }}>
+    <View className="overflow-hidden rounded-item" style={{ backgroundColor: foot, ...(selected || beside?.shown ? { boxShadow: selectedRingOf(t) } : {}) }}>
       <Pressable {...pressProps(props)}>
         {({ pressed }) => (
           <View style={pressed && !disabled ? rowSurface(true, t) : undefined}>
@@ -418,9 +420,9 @@ export function Readiness({ testID, status, lines = 1 }: { testID: string; statu
 export function DeckRow(props: DeckSummary) {
   const palette = usePalette();
   const t = useTableTokens();
-  const { name, heroes, short, status, note, testID, children, selected, disabled, favourite, threat } = props;
+  const { name, heroes, short, status, note, testID, children, selected, disabled, favourite, threat, beside } = props;
   return (
-    <View className="mb-1.5 overflow-hidden rounded-item" style={selected ? { boxShadow: selectedRingOf(t) } : undefined}>
+    <View className="mb-1.5 overflow-hidden rounded-item" style={selected || beside?.shown ? { boxShadow: selectedRingOf(t) } : undefined}>
       <View>
         {/* The surface is on a view inside: NativeWind drops a style function on a Pressable that also has a className. */}
         <Pressable {...pressProps(props)}>

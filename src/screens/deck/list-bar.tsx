@@ -10,6 +10,8 @@ import { Text } from "../../ui/text";
 import { sphereLabel } from "../kit/sphere-mark";
 import { useWords, type Words } from "../../ui/words";
 import { useUiScale } from "../../ui/ui-scale";
+import { SEARCH_WIDTH } from "../../ui/size-class";
+import { useSizeClass } from "../../ui/use-size-class";
 
 // The deck list's search, Filter (the sheet of starting threat, hero trait and Applied only), Cards / List switch and filter chips,
 // shared by the Decks tab and the briefing's deck picker. Favourites leads the chips, always there, so no chip moves when the first
@@ -68,6 +70,8 @@ export function DeckListBar({
   const s = useUiScale();
   const w = useWords();
   const [open, setOpen] = useState(false);
+  const compact = useSizeClass().size === "compact";
+  const search = <SearchField testID={`${testIDPrefix}-search`} value={filter.query} onChangeText={(query) => onFilter({ ...filter, query })} placeholder={w.dlSearch} accessibilityLabel={w.a11ySearchDecks} minWidth={160 * s} />;
   const chips = (
     <>
       <FilterChip testID={`${testIDPrefix}-favourites`} label={w.dlFavourites} star selected={filter.favourites} onPress={() => onFilter({ ...filter, favourites: !filter.favourites })} />
@@ -106,7 +110,14 @@ export function DeckListBar({
   return (
     <View className="mt-2">
       <View className="flex-row flex-wrap items-center gap-2">
-        <SearchField testID={`${testIDPrefix}-search`} value={filter.query} onChangeText={(query) => onFilter({ ...filter, query })} placeholder={w.dlSearch} accessibilityLabel={w.a11ySearchDecks} minWidth={160 * s} />
+        {/* Outside compact the field is capped, so the bar's controls stand together at the start. */}
+        {compact ? (
+          search
+        ) : (
+          <View className="flex-row" style={{ width: SEARCH_WIDTH * s, maxWidth: "100%" }}>
+            {search}
+          </View>
+        )}
         <FilterButton testID={`${testIDPrefix}-filter`} count={deckFilterCount(filter)} onPress={() => setOpen(true)} />
         <Segmented options={VIEWS} value={view} onChange={setDeckListView} testIDPrefix={`${testIDPrefix}-view`} accessibilityLabel={w.a11yDeckView} words={{ Cards: w.dlViewCards, List: w.dlViewList }} />
       </View>

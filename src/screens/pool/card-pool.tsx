@@ -32,7 +32,7 @@ import { PoolSortSheet, SortButton } from "./sort-sheet";
 import { FilterButton } from "./sheet-parts";
 import { nameSort, sortCards, sortedStat, type PoolSort } from "./stats";
 import { FilterFold, useFilterFold } from "./filter-fold";
-import { gutter, measuredWidth, sidePads } from "../../ui/size-class";
+import { SEARCH_WIDTH, gutter, measuredWidth, sidePads } from "../../ui/size-class";
 import type { PictureSource } from "../../play/canvas/table-canvas-types";
 import { useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
@@ -280,7 +280,7 @@ export function CardPoolBody({
   // The sphere toggles, the type chips and the count with Grid / List: in the page's flow, or over the top of the list while they fold.
   // On a short window: In deck while it is on, the picked type, the count and Grid / List, under the toolbar.
   const typeChips = (
-    <TypeChips types={types} value={applied.typeCode} onChange={(typeCode) => setApplied({ ...applied, typeCode })} request={typeRequest} />
+    <TypeChips types={types} value={applied.typeCode} onChange={(typeCode) => setApplied({ ...applied, typeCode })} request={typeRequest} wrap={adding && size !== "compact"} />
   );
   const countLine = (
     <Text testID="pool-shown" className="shrink text-label text-muted" numberOfLines={short ? 1 : undefined}>
@@ -349,7 +349,14 @@ export function CardPoolBody({
       ) : null}
       {short ? null : (
         <View className="mt-3 flex-row items-center gap-2">
-          {searchField}
+          {/* Adding to a deck outside compact the field is capped, so Sort and Filter stand beside it; the Cards tab's is its own. */}
+          {adding && size !== "compact" ? (
+            <View className="min-w-0 shrink flex-row" style={{ width: SEARCH_WIDTH * scale }}>
+              {searchField}
+            </View>
+          ) : (
+            searchField
+          )}
           {sortAndFilter}
         </View>
       )}

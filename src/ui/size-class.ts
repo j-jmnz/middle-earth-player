@@ -27,6 +27,8 @@ export const PAGE_INSET = 24;
 export const ACTION_GROUP = 420;
 /** The action bar's button group in a medium window: centred, and narrower than the 640 reading column. */
 export const MEDIUM_ACTION_GROUP = 480;
+/** The widest a search field gets in a row of controls outside compact. */
+export const SEARCH_WIDTH = 360;
 /** The narrowest a button sized to its words gets outside compact: wider than a short word, well under ACTION_GROUP. */
 export const BUTTON_MIN = 180;
 /** The widest a floating paper sheet gets outside compact. */

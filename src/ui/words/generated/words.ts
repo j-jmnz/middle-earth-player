@@ -735,6 +735,9 @@ export function makeWords(i18n: I18n) {
     dkListCost: (values: { cost: string }): string => i18n._("dkListCost", values),
     dkListHero: text("dkListHero"),
     dkListThreat: (values: { threat: number }): string => i18n._("dkListThreat", values),
+    dkPaneEmpty: text("dkPaneEmpty"),
+    dkAllPrebuilt: text("dkAllPrebuilt"),
+    dkMoveCards: text("dkMoveCards"),
     // deck-list
     dlSearch: text("dlSearch"),
     dlStatusAll: text("dlStatusAll"),
