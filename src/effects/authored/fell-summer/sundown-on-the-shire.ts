@@ -123,7 +123,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   },
   // B:1 Packleader is engaged with the first player. B:2 a Chicken that leaves is removed and its controller raises threat by 3. B:3 the end of the round wins with Packleader in the victory display, else stage 4A.
   { id: "307101:constant:1", cardCode: "307101", lines: ["307101:B:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "engagedWithFirst", amount: 1, until: "whileSourceInPlay", holders: { type: "enemy", control: "any", names: ["Packleader"], staging: true } }, { verb: "ModifyStat", stat: "showsConsidered", amount: 1, until: "whileSourceInPlay", holders: { type: "enemy", control: "any", names: ["Packleader"], staging: true } }] },
-  { id: "307101:forced:1", cardCode: "307101", lines: ["307101:B:2"], timing: "forced", trigger: "leftPlay", subject: CHICKEN, instructions: [{ verb: "MoveCard", card: "subject", to: "removed" }, { verb: "RaiseThreat", amount: 3, who: "eventSeat" }] },
+  { id: "307101:forced:1", cardCode: "307101", lines: ["307101:B:2"], timing: "forced", trigger: "leftPlay", subject: CHICKEN, instructions: [{ verb: "MoveEncounterCard", card: "subject", to: "removed" }, { verb: "RaiseThreat", amount: 3, who: "eventSeat" }] },
   {
     id: "307101:forced:2",
     cardCode: "307101",
@@ -148,7 +148,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
       { verb: "ModifyStat", stat: "sundownWolfReveals", amount: 1, until: "whileSourceInPlay", target: "table" },
     ],
   },
-  { id: "307102:forced:1", cardCode: "307102", lines: ["307102:B:2"], timing: "forced", trigger: "leftPlay", subject: CHICKEN, instructions: [{ verb: "MoveCard", card: "subject", to: "removed" }] },
+  { id: "307102:forced:1", cardCode: "307102", lines: ["307102:B:2"], timing: "forced", trigger: "leftPlay", subject: CHICKEN, instructions: [{ verb: "MoveEncounterCard", card: "subject", to: "removed" }] },
   { id: "307102:forced:2", cardCode: "307102", lines: ["307102:B:3"], timing: "forced", trigger: "questCardDefeated", subject: "self", instructions: [{ verb: "WinGame" }] },
 
   // 307063 Packleader. A:1 stays in the staging area unless destroyed (Immune is the keyword). A:2 other Wolves get +1 each. A:3 the end of a quest phase with less than 5 progress per player: an attack against each player.

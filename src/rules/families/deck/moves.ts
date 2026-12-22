@@ -66,11 +66,11 @@ function leavePlay(state: ScenarioState, id: string, ctx: ReduceContext, steps: 
   return announceAllyLeft(released, card, ctx.cards);
 }
 
-// MoveCard: a player card goes to its owner's hand, deck or discard pile. Any card can be removed from the game, an encounter card too (a Chicken objective, 307101:B:2).
+// MoveCard: the card goes to its owner's hand, deck or discard pile, or is removed from the game.
 export function moveCardVerb(state: ScenarioState, instruction: Verb<"MoveCard">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const id = refCard(state, instruction.card ?? "picked", frameScope(state, focus.seat, focus.sourceId)) ?? "";
   const card = state.cards[id];
-  if (!card || (instruction.to !== "removed" && !isPlayerType(printedOf(ctx.cards, card.code)))) return state;
+  if (!card || !isPlayerType(printedOf(ctx.cards, card.code))) return state;
   const group = zoneGroup(card);
   if (instruction.from && (group == null || !instruction.from.includes(group))) return state;
   const owner = ownerOf(card);

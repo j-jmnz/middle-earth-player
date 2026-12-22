@@ -164,7 +164,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
       { verb: "AttackFromStaging" },
     ],
   },
-  { id: "309073:constant:1", cardCode: "309073", lines: ["309073:B:1"], timing: "constant", instructions: [{ verb: "Restrict", what: "travel", exceptTitle: "Girdley Island" }, { verb: "ModifyStat", stat: "cannotBecomeActive", amount: 1, until: "whileSourceInPlay", target: "table" }] },
+  { id: "309073:constant:1", cardCode: "309073", lines: ["309073:B:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "cannotBecomeActive", amount: 1, until: "whileSourceInPlay", target: "table" }] },
   notedAtQuest("309073", "309073:B:2", 1),
   { id: "309073:forced:2", cardCode: "309073", lines: ["309073:B:2"], timing: "forced", trigger: "endOfPhase", condition: WHOLE_PHASE, instructions: [{ verb: "Pick", pick: { type: "objective", control: "any", staging: true, names: ["Follow the Trail"] } }, { verb: "RemoveTimeCounters", target: "picked", amount: 1 }] },
   { id: "309073:constant:2", cardCode: "309073", lines: ["309073:B:3"], timing: "constant", condition: { kind: "all", conditions: [{ kind: "inVictory", code: "309061", is: true }, { kind: "inVictory", code: "309060~back", is: true }] }, instructions: [{ verb: "WinGame" }] },

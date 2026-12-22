@@ -1,7 +1,7 @@
 // Rules: rr.destroy, rr.hit-points, rr.attachment-cards, rr.discard-pile-and-victory-display, rr.victory, ltp.victory-x (data/rules/entries.json). A card leaving play: its destruction by damage, the attachments it releases and the zone it goes to.
 import { announceHostLeaving, isGuarded, noteHostDefeated, noteLeavingBlank, releaseGuarded } from "../families/attachments/hold.ts";
 import type { EngineStep } from "./intents.ts";
-import { cardTypeOf, fromEncounterDeck, isCharacterType, isTurnedCode, isLocationCard, printedOf, type PrintedCard } from "./printed.ts";
+import { cardTypeOf, fromEncounterDeck, isCharacterType, isLocationCard, printedOf, type PrintedCard } from "./printed.ts";
 import { queueEvent } from "../windows/queue.ts";
 import type { CardInstance, ScenarioState } from "./state.ts";
 import { flagged, heldAmount, updateCard } from "./state.ts";
@@ -74,10 +74,11 @@ function heroHostInPlay(state: ScenarioState, instance: CardInstance): boolean {
 }
 
 /** The seat whose discard pile a discarded player card goes to, or null for a card that goes to the encounter discard pile: a card goes to the discard pile of its originating deck (rr.discard-pile-and-victory-display).
- * An ally in the staging area under nobody's control (Retreat from Osgiliath, 145074:B:2), a player card lying on a Nameless enemy (families/nameless) and one on an enemy that lost turncoat (alep.turncoat-enemies) are still their owner's: they go to that discard pile. */
+ * A player card under nobody's control is still its owner's and goes to that discard pile when it is a captive, an ally in the staging area (Retreat from Osgiliath, 145074:B:2) or lies on a host: on a Nameless enemy (families/nameless), on an enemy that lost turncoat or
+ * on a character that turned coat (alep.turncoat-enemies, alep.turncoat-characters). A card held for its owner (`held`, Guarded) is not discarded to a player's pile here. */
 export function playerDiscardSeat(instance: CardInstance, printed: PrintedCard): number | null {
   if (fromEncounterDeck(printed)) return null;
-  if (instance.controller != null || ((instance.captive === true || instance.zone === "staging" || (instance.zone === "attached" && !instance.held) || instance.nameless === true) && instance.owner != null)) return instance.owner ?? instance.controller ?? 0;
+  if (instance.controller != null || ((instance.captive === true || instance.zone === "staging" || (instance.host != null && !instance.held)) && instance.owner != null)) return instance.owner ?? instance.controller ?? 0;
   return null;
 }
 
@@ -150,8 +151,7 @@ export function releaseAttachments(
     const dest: Destination =
       (cardTypeOf(host, hostPrinted) === "hero" && printed.keywords.permanent) || flagged(next, attachmentId, "removedWithHost")
         ? { zone: "removed" }
-        : // The attachments of a character that turned coat are the encounter deck's to control, still their owners' cards (alep.turncoat-characters).
-          defeatedDestination(isTurnedCode(host.code) ? { ...attachment, controller: attachment.controller ?? attachment.owner ?? null } : attachment, printed, next, true);
+        : defeatedDestination(attachment, printed, next, true);
     next = moveCard(next, attachmentId, dest);
     steps.push({ kind: "destroy", targetId: attachmentId });
     if (printed.leavesPlayLoses) next = markLoss(next, `${printed.name} left play`);
