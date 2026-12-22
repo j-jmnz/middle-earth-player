@@ -5,6 +5,8 @@ import { tableFromLayout, type Layout } from "../../../../../test/harness/layout
 import { destroyAndAnnounce } from "../../../core/destroy.ts";
 import { printedOf } from "../../../core/printed.ts";
 import { settle } from "../../../engine/machine.ts";
+import { syncConstants } from "../../../interpret/constants.ts";
+import { combatDamage } from "../../defense/excess.ts";
 import { morePayers } from "./market.ts";
 
 // Rules: rr.forced, rr.cannot, rr.cost (data/rules/entries.json); ledger lines 308012:A:3, 308017:A:1, 308020:A:1, 308023:A:1 to B:3.
@@ -51,6 +53,17 @@ describe("the Scheme quests", () => {
     expect([zoneOf(under, "event"), under.cards[idOf(under, "event")]?.owner]).toEqual(["under", 0]);
     const after = run(table, under, { verb: "BreeDiscardStash" }, { sourceId: source });
     expect(zoneOf(after, "event")).toBe("discard");
+  });
+});
+
+describe("Orc-eyes", () => {
+  it("308019:A:2 turns an ally its attack would destroy, and leaves a hero alone", () => {
+    const table = made({ staging: ["308019"], play: ["ally"] });
+    const state = syncConstants(table.state, table.ctx);
+    const [orc, ally, hero] = [idOf(state, "308019"), idOf(state, "ally"), idOf(state, "dh1")];
+    const after = combatDamage(state, orc, ally, 99, table.ctx, []);
+    expect([after.cards[ally]?.code, after.cards[ally]?.damage, after.seats[0]?.engaged]).toEqual(["ally~turned", 0, [ally]]);
+    expect(combatDamage(state, orc, hero, 1, table.ctx, []).cards[hero]?.damage).toBe(1);
   });
 });
 

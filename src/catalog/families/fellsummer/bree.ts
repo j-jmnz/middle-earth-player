@@ -24,5 +24,5 @@ export const VERBS = [
   z.strictObject({ verb: z.literal("BreeMarketPay"), ...when }),
 ] as const satisfies readonly VerbSchema[];
 export const TRIGGERS = [] as const satisfies readonly string[];
-// `breeTownLocked`: held by the table, Control the Town cannot be flipped (Tribute to Gaur, 308020:A:1). `breeShortfall`: held by Control the Town's Wolf-cult side, each player raises their threat by 1 when a card effect would remove more progress than is on it (308023:B:2; core/progress.ts).
-export const FLAGS = ["breeTownLocked", "breeShortfall"] as const satisfies readonly string[];
+// `breeTownLocked`: held by the table, Control the Town cannot be flipped (Tribute to Gaur, 308020:A:1). `breeShortfall`: held by Control the Town's Wolf-cult side, each player raises their threat by 1 when a card effect would remove more progress than is on it (308023:B:2; core/progress.ts). `breeTurnsSlain`: an ally an attack by the holder would destroy turns coat instead (308019:A:2).
+export const FLAGS = ["breeTownLocked", "breeShortfall", "breeTurnsSlain"] as const satisfies readonly string[];

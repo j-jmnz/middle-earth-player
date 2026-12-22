@@ -18,7 +18,7 @@ const WOLF_ENEMY: PickSpec = { type: "enemy", control: "any", staging: true, tra
 const CROWD_PICK: PickSpec = { type: "enemy", control: "any", stagingOnly: true, names: [CROWD] };
 const SCHEMES: PickSpec = { type: "card", control: "any", trait: "Scheme" };
 
-const flag = (stat: "cannotHaveAttachments" | "cannotTakeDamage" | "cannotLeaveStaging" | "cannotBeEngaged" | "breeShortfall"): Instruction => ({ verb: "ModifyStat", stat, amount: 1, until: "whileSourceInPlay" });
+const flag = (stat: "cannotHaveAttachments" | "cannotTakeDamage" | "cannotLeaveStaging" | "cannotBeEngaged" | "breeShortfall" | "breeTurnsSlain"): Instruction => ({ verb: "ModifyStat", stat, amount: 1, until: "whileSourceInPlay" });
 const threatIs = (times?: number): Instruction => ({ verb: "ModifyStat", stat: "threat", amount: { players: true, ...(times ? { times } : {}) }, until: "whileSourceInPlay" });
 type Amount = Extract<Instruction, { verb: "RemoveProgressFrom" }>["amount"];
 const removeFromTown = (amount: Amount) => ({ verb: "RemoveProgressFrom" as const, amount, named: TOWN });
@@ -81,6 +81,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
 
   // 308019 Orc-eyes. He prints "-" for defense and hit points, so no damage is placed on him.
   { id: "308019:constant:1", cardCode: "308019", lines: ["308019:A:1"], timing: "constant", instructions: [flag("cannotLeaveStaging"), flag("cannotBeEngaged"), flag("cannotTakeDamage")] },
+  { id: "308019:constant:2", cardCode: "308019", lines: ["308019:A:2"], timing: "constant", instructions: [flag("breeTurnsSlain")] },
 
   // 308020 Tribute to Gaur, and Wolfsbane Jack on its side B.
   { id: "308020:constant:1", cardCode: "308020", lines: ["308020:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "breeTownLocked", amount: 1, until: "whileSourceInPlay", target: "table" }] },

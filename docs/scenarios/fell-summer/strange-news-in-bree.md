@@ -21,7 +21,7 @@ Card text is `data/printed/fell-summer.json`. Sources: E https://alongextendedpa
 - 308013:A:1: the player who played the card chooses, after the play: raise threat by 1, or spend 1 more resource that could pay the card, offered only when a hero has it (recommended; none of E F P C H).
 - 308014:A:2: the ally's controller chooses each time; an ally with 0 willpower may take the -1 (recommended).
 - 308017:A:1: the cards under the quest are faceup, and X reads their printed cost (recommended, rr.the-letter-x; H checked).
-- 308019:A:2: combat damage of Orc-eyes on a printed ally that would destroy it turns it instead, objective-allies too; damage from a shadow effect destroys as usual (recommended for the second part; none of E F P C H). Open: it has no record.
+- 308019:A:2: combat damage of Orc-eyes on a printed ally that would destroy it turns it instead, objective-allies too; damage from a shadow effect destroys as usual (recommended for the second part; none of E F P C H).
 
 ### Wolfsbane Jack
 

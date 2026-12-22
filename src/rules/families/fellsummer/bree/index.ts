@@ -9,6 +9,7 @@ import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { defeatSideQuest } from "../../sidequests/quest.ts";
 import type { FellPart } from "../compose.ts";
 import { marketPay, morePayers } from "./market.ts";
+import { turnSlain } from "./orc-eyes.ts";
 import { discardStash, returnStashed, stashCost, stashRandom, stashedBy } from "./stash.ts";
 import { flipEmptyTown, flipTown } from "./town.ts";
 
@@ -46,6 +47,7 @@ export const part: FellPart = {
         return null;
     }
   },
+  combat: { instead: turnSlain },
   settle: { sweep: (state, ctx, steps) => flipEmptyTown(state, ctx, steps) },
   amount: (state, amount, scope, ctx) => {
     switch (amount.fell) {
