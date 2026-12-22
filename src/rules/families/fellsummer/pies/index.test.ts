@@ -154,7 +154,7 @@ describe("Hankering Hobbit", () => {
   });
 
   it("takes the token from the attacked player, not from the next first player when the attack eliminates them", () => {
-    const made = table({ seats: 2, play: [food("307053", 3, 0), food("307055", 3, 1)], deck: ["307059"], phase: "Quest" });
+    const made = table({ seats: 2, play: [food("307053", 3, 0), food("307055", 3, 1)], deck: ["307060", "307060"], phase: "Quest" });
     const [only, ...others] = made.state.seats[0]!.heroes;
     const doomed = others.reduce((state, id) => moveCard(state, id, { zone: "removed" }), updateCard(made.state, only!, { damage: modifiedStat(made.state, made.state.cards[only!]!, "hitPoints", made.cards) - 1 }));
     const steps: EngineStep[] = [];
