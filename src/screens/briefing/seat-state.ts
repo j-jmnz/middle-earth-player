@@ -50,6 +50,30 @@ export function seatFolded(stored: boolean, state: SeatState): boolean {
   return stored && !state.attention;
 }
 
+export type SeatRowInput = {
+  /** The seat has a picked deck. */
+  picked: boolean;
+  /** The player asked for another deck for the seat (Change). */
+  changing: boolean;
+  /** The list of a seat with no deck was opened from its row. */
+  listOpen: boolean;
+  /** There is a saved deck to pick. */
+  hasDecks: boolean;
+  /** The stored fold of a picked deck's party. */
+  stored: boolean;
+  state: SeatState;
+};
+
+/**
+ * A small phone's seat row (seat-row.tsx): whether its body is folded, and whether a tap on the row folds it. A seat with no deck keeps its list folded until the
+ * row is tapped, or shows it at once where no deck is saved; a picked deck keeps its stored fold, and stays open while it is being changed or needs the player.
+ */
+export function seatRowFold({ picked, changing, listOpen, hasDecks, stored, state }: SeatRowInput): { folded: boolean; toggles: boolean } {
+  if (!picked) return hasDecks ? { folded: !listOpen, toggles: true } : { folded: false, toggles: false };
+  if (changing || state.attention) return { folded: false, toggles: false };
+  return { folded: stored, toggles: true };
+}
+
 /** Whether a waiting room offers Master Burglar: both seats are seated and each one's app reads the deck's `masterBurglar` (`RoomView.burglar`, the `burglar=1` word; docs/architecture.md, Protocol). An older app refuses a deck that holds the field, so the table hides the control and sends none. */
 export function burglarOffered(reads: readonly boolean[] | undefined, seats: number): boolean {
   return seats === 2 && reads?.length === 2 && reads.every(Boolean);

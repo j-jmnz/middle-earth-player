@@ -1,13 +1,13 @@
 // One seat's fellowship on a briefing (docs/design-system.md, Briefing): the saved decks to choose from, then the picked deck as its
 // name and Change over its heroes, on the ground, with the Ring-bearer's rows when it needs one. Shared by the campaign briefing and the standalone briefing.
 import { useRouter } from "expo-router";
-import { useContext, useState } from "react";
+import { useContext, useRef, useState, type ComponentProps } from "react";
 import { View, type LayoutChangeEvent } from "react-native";
 
 import { swappedHeroes } from "../../campaign/heroes/hero-swaps";
 import { notAppliedWords } from "../../play/cards/not-applied";
 import type { BriefingDecks } from "./briefing-decks";
-import { OpenCardContext } from "./parts";
+import { OpenCardContext, RevealContext, type ViewHandle } from "./parts";
 import { BodyText, Label, Section, TextButton } from "../kit/chrome";
 import { editSavedDeck, startNewDeck } from "../deck/draft";
 import { emptyDeckListFilter, useDeckListView } from "../deck/list";
@@ -26,13 +26,19 @@ import { HeroRow } from "./hero-row";
 import { MasterBurglar, type MasterBurglarChoice } from "./master-burglar";
 import { MirrorLog, type MirrorLogChoice } from "./mirror-log";
 import { PartyHeroes, type SeatSwaps } from "./party-heroes";
-import { fallenWords, seatFolded, seatState } from "./seat-state";
+import { SeatRow } from "./seat-row";
+import { fallenWords, seatFolded, seatRowFold, seatState } from "./seat-state";
 import { COVER_GAP, coverColumns, coverWidth } from "./layout";
 import { useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
 import { RingLoader } from "../kit/ring-loader";
 import { useWords } from "../../ui/words";
+
+// The deck list's own fold; on a small phone the seat's row folds it, so the list stands alone (`plain`).
+function DecksFold({ plain, children, ...fold }: ComponentProps<typeof FoldSection> & { plain: boolean }) {
+  return plain ? <View className="pt-1">{children}</View> : <FoldSection {...fold}>{children}</FoldSection>;
+}
 
 const COVER_HEIGHT = 112;
 // A progression's list up to this many decks shows no search, filter or view switch.
@@ -97,11 +103,13 @@ export function SeatPicker({
   const w = useWords();
   const router = useRouter();
   const openCard = useContext(OpenCardContext);
-  const { size, large } = useSizeClass();
+  const { size, large, small } = useSizeClass();
   // A large window has the room for rows, so they show until the player picks a view.
   const fallbackView = large ? "List" : "Cards";
   const view = useDeckListView(fallbackView);
   const [changing, setChanging] = useState(startChanging);
+  // A small phone's empty seat shows its list once its row is tapped (seat-row.tsx).
+  const [listOpen, setListOpen] = useState(startChanging);
   // Expanded, the deck list is in the briefing's right pane: from 600 pt wide the covers go two to a row (briefing/layout.ts).
   const [listWidth, setListWidth] = useState(0);
   const { savedDecks, seeded, seedReason, candidates, faces, readiness, inList, openList, savedIds, filter, setFilter, spheres, threats, traits, shown, fanMade, inactive, typeOf, progression } = briefingDecks;
@@ -139,40 +147,69 @@ export function SeatPicker({
     short,
     missingRingBearer: slot && !ringBearer,
   }, w);
-  const folded = seatFolded(folds.folded(foldId), state);
+  const missing = pickedDeck ? notAppliedCards(pickedDeck, inactive) : [];
+  // On a small phone the seat is one row (seat-row.tsx) and a picked deck starts folded, unless its body has something to say or to ask before the deal.
+  const startsFolded = small && missing.length === 0 && !burglar && !mirror;
+  const row = seatRowFold({ picked: pickedDeck != null, changing, listOpen, hasDecks: seeded !== "pending" && savedDecks.length > 0, stored: folds.folded(foldId, startsFolded), state });
+  const folded = small ? row.folded : seatFolded(folds.folded(foldId), state);
+  // The opened seat goes to the top of the page once its list or party is laid out, so what the tap opened is what the player sees.
+  const reveal = useContext(RevealContext);
+  const seat = useRef<ViewHandle>(null);
+  const opened = useRef(false);
+  const showOpened = () => {
+    if (!opened.current) return;
+    opened.current = false;
+    reveal(seat.current, "top");
+  };
+  const openSeat = (open: boolean) => {
+    opened.current = open;
+    if (pickedDeck) folds.setFolded(foldId, !open, startsFolded);
+    else setListOpen(open);
+  };
+  // The body stays open as the Ring-bearer is picked, so the pick shows as the party's last tile.
+  const pickRingBearer = (code: string | null) => {
+    if (small) folds.setFolded(foldId, false, startsFolded);
+    onRingBearer(code);
+  };
   // The deck list's own fold, stored per seat index like the seat's.
   const decksFoldId = `briefing-decks-${index}`;
   const decksFolded = folds.folded(decksFoldId);
   // A Ring-bearer the deck brings itself is one of the candidates (a Fellowship hero with the Ring-bearer trait).
   const carries = (code: string) => candidates.some((candidate) => candidate.code === code);
 
-  function keep(): void {
+  // The list goes away: the page is much shorter then, so the seat is brought back into view.
+  function closeList(): void {
+    opened.current = true;
     setChanging(false);
+    setListOpen(false);
     onClose?.();
   }
 
   function choose(deckId: string): void {
     onPick(deckId);
-    setChanging(false);
-    onClose?.();
+    closeList();
   }
 
   return (
-    <View className="mt-5">
-      <FoldHeader
-        id={foldId}
-        title={title}
-        folded={folded}
-        onFold={(next) => folds.setFolded(foldId, next)}
-        lead={pickedDeck?.name}
-        summary={state.text}
-        attention={state.attention}
-        testID={`seat-fold-${index}`}
-      />
+    <View ref={seat} className={small ? "mt-2" : "mt-5"} onLayout={small ? showOpened : undefined}>
+      {small ? (
+        <SeatRow index={index} title={title} deck={pickedDeck?.name ?? null} spoken={pickedDeck ? deckCountLine(pickedDeck, faces, pickedMinimum ?? undefined, w) : null} face={pickedDeck && heroes[0] ? faceOf(heroes[0]) : null} state={state} open={!folded} onOpen={row.toggles ? openSeat : null} />
+      ) : (
+        <FoldHeader
+          id={foldId}
+          title={title}
+          folded={folded}
+          onFold={(next) => folds.setFolded(foldId, next)}
+          lead={pickedDeck?.name}
+          summary={state.text}
+          attention={state.attention}
+          testID={`seat-fold-${index}`}
+        />
+      )}
       <View testID={`seat-body-${index}`} style={folded ? { display: "none" } : undefined} accessibilityElementsHidden={folded} importantForAccessibility={folded ? "no-hide-descendants" : "auto"}>
         {pickedDeck && changing ? (
           <View className="items-end">
-            <TextButton label={w.doneButton} testID={`deck-choose-done-${index}`} tone="muted" accessibilityLabel={w.a11yKeepNamed({ name: pickedDeck.name })} onPress={keep} />
+            <TextButton label={w.doneButton} testID={`deck-choose-done-${index}`} tone="muted" accessibilityLabel={w.a11yKeepNamed({ name: pickedDeck.name })} onPress={closeList} />
           </View>
         ) : null}
         {seeded === "pending" ? (
@@ -190,7 +227,7 @@ export function SeatPicker({
           </View>
         ) : choosing ? (
           // The list folds on its own, so a long one never keeps the player from what is under it: the seat itself stays open while it needs a deck.
-          <FoldSection id={decksFoldId} title={w.tabDecks} folded={decksFolded} onFold={(next) => folds.setFolded(decksFoldId, next)} count={listed.length} unit={(count) => w.unitDeck({ count })}>
+          <DecksFold plain={small} id={decksFoldId} title={w.tabDecks} folded={decksFolded} onFold={(next) => folds.setFolded(decksFoldId, next)} count={listed.length} unit={(count) => w.unitDeck({ count })}>
             {pickedDeck ? <Label>{w.seatPickAnother}</Label> : null}
 
             {/* A progression's briefing lists its own deck list and no other: no chips, and a line that says up to which step its cards go. */}
@@ -309,15 +346,18 @@ export function SeatPicker({
                 }}
               />
             ) : null}
-          </FoldSection>
+          </DecksFold>
         ) : (
           <View testID={`briefing-party-${index}`}>
             {/* The name gets the row's width less Change (a long one never breaks inside a word). The hero tiles show the heroes, so the count
                 shows only when the deck is short; a screen reader hears the full count with the name. */}
-            <View className="flex-row items-center justify-between gap-3">
-              <Text accessibilityLabel={`${pickedDeck.name}, ${deckCountLine(pickedDeck, faces, pickedMinimum ?? undefined, w)}`} className="min-w-0 flex-1 font-display text-title text-bone">
-                {pickedDeck.name}
-              </Text>
+            <View className={`flex-row items-center gap-3 ${small ? "justify-end" : "justify-between"}`}>
+              {/* On a small phone the row over it says the name. */}
+              {small ? null : (
+                <Text accessibilityLabel={`${pickedDeck.name}, ${deckCountLine(pickedDeck, faces, pickedMinimum ?? undefined, w)}`} className="min-w-0 flex-1 font-display text-title text-bone">
+                  {pickedDeck.name}
+                </Text>
+              )}
               <TextButton label={w.briefingChange} testID={`deck-change-${index}`} tone="accent" accessibilityLabel={w.a11yChangeDeck({ title, name: pickedDeck.name })} onPress={() => setChanging(true)} />
             </View>
             {short ? <Label>{short}</Label> : null}
@@ -333,16 +373,16 @@ export function SeatPicker({
               faceOf={faceOf}
               nameOf={nameOf}
               openCard={openCard}
-              onRingBearer={onRingBearer}
+              onRingBearer={pickRingBearer}
             />
             {burglar ? <MasterBurglar index={index} choice={burglar} nameOf={nameOf} /> : null}
             {mirror ? <MirrorLog index={index} choice={mirror} nameOf={nameOf} /> : null}
             {/* The picked deck names each card whose text the app does not apply, and what that costs: say it before the deal. */}
-            {notAppliedCards(pickedDeck, inactive).length > 0 ? (
+            {missing.length > 0 ? (
               <View testID={`briefing-not-applied-${index}`} className="mt-3">
                 <Label tone="muted">{w.seatNotApplied}</Label>
                 <Label tone="muted" className="mt-0.5">
-                  {notAppliedCards(pickedDeck, inactive)
+                  {missing
                     .map((card) => `${nameOf(card.code)}: ${notAppliedWords(card.code, typeOf(card.code), undefined, w).toLowerCase()}`)
                     .join(" · ")}
                 </Label>
@@ -362,7 +402,7 @@ export function SeatPicker({
                   detail={candidate.packName}
                   reason={null}
                   spoken={w.a11yChooseHero({ name: candidate.name, pack: candidate.packName ? candidate.packName : null })}
-                  onPress={() => onRingBearer(candidate.code)}
+                  onPress={() => pickRingBearer(candidate.code)}
                   onShow={() => openCard(candidate.code)}
                 />
               ))}

@@ -63,7 +63,7 @@ function takenBy(seats: readonly BriefingSeat[], seat: number): ReadonlyMap<stri
 export default function StandaloneBriefing() {
   const router = useRouter();
   const w = useWords();
-  const { size } = useSizeClass();
+  const { size, small } = useSizeClass();
   const wide = size !== "compact";
   const params = useLocalSearchParams<{ scenarioId: string; from?: string; table?: string; progression?: string; deck?: string }>();
   const scenarioId = routeCode(params.scenarioId);
@@ -295,8 +295,10 @@ export default function StandaloneBriefing() {
         <ChoiceLine title={<Section title={w.briefingPlayers} />} control={players} aside={beta} />
       ) : (
         <>
-          <Section title={w.briefingPlayers} className="mt-4" right={beta} />
+          {/* On a small phone the switch says what it is by its choices. */}
+          {small ? <View className="mt-3" /> : <Section title={w.briefingPlayers} className="mt-4" right={beta} />}
           {players}
+          {small && online && beta ? <View className="mt-2 flex-row">{beta}</View> : null}
         </>
       )}
       {live ? <OnlineReturn scenarioId={world.scenario.id} restore={restoreOnline} /> : null}
