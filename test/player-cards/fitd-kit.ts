@@ -27,6 +27,7 @@ export const WALL_B = "309047";
 export const THE_WHITE = "309048";
 export const OATH = "309049";
 export const TOWER = "309050";
+export const CROWS = "01115";
 // Stand-ins. The Foe stays where it is put; the Brute engages the player; the Isengard ally has the trait; the Artifact is an attachment with the trait.
 export const FOE = "foe";
 export const BRUTE = "brute";
@@ -51,7 +52,7 @@ export const table = playerTableFor(() => base);
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const cards = new Map([...starter.cards, ...(await loadPrinted([WILHELM, SARUMAN, DWELLER, MAN_OF_MOUNTAIN, KING, SENTRY, EDRIK, ARMY, LORD, WALL_A, WALL_B, THE_WHITE, OATH, TOWER, PALANTIR, "01001"]))]);
+  const cards = new Map([...starter.cards, ...(await loadPrinted([WILHELM, SARUMAN, DWELLER, MAN_OF_MOUNTAIN, KING, SENTRY, EDRIK, ARMY, LORD, WALL_A, WALL_B, THE_WHITE, OATH, TOWER, PALANTIR, "01001", CROWS]))]);
   cards.set("stage", definePrinted({ code: "stage", name: "Stage", type: "quest", questPoints: 5 }));
   cards.set(FOE, definePrinted({ code: FOE, name: "Foe", type: "enemy", threat: 2, engagementCost: 50, attack: 1, defense: 2, health: 9 }));
   cards.set(BRUTE, definePrinted({ code: BRUTE, name: "Brute", type: "enemy", threat: 2, engagementCost: 50, attack: 3, defense: 1, health: 5, traits: ["Orc"] }));

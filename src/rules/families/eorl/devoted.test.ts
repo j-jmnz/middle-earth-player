@@ -68,6 +68,12 @@ describe("Devoted (alep.devoted)", () => {
     expect(hasResourceMatch(t.state, 0, "lore", t.ctx, t.card)).toBe(true);
   });
 
+  it("ignores an objective hero too (alep.errata.devoted, 16 December 2026): a Fellowship-free objective hero sharing no Trait does not keep the match", () => {
+    const t = table(["300003", "300004"], DEFENDER);
+    retag(t.ctx, HERO, () => ({ type: "objective", typeName: "Objective Hero", sphere: undefined, traits: ["Hobbit"] }));
+    expect(hasResourceMatch(t.state, 0, "lore", t.ctx, t.card)).toBe(true);
+  });
+
   it("is not a free card: it is played by paying its printed cost with the resources of any hero", () => {
     const t = table(["300003", "300004"], DEFENDER);
     const thengel = idOf(t.state, "300003");

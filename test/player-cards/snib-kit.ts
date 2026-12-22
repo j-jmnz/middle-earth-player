@@ -24,6 +24,8 @@ export const EMISSARY = "308008";
 export const CANNOT_PASS = "308009";
 export const PERSUASION = "308010";
 export const RODS = "308011";
+export const BORN_ALOFT = "02029";
+export const CORSAIR = "corsairship";
 // Stand-ins. The Foe is an enemy that stays where it is put; the Brute has its highest printed attribute (Attack 3) and engages the player; the Spell is an event with the Spell trait.
 export const FOE = "foe";
 export const TAKING_INITIATIVE = "04002";
@@ -43,10 +45,11 @@ export const table = playerTableFor(() => base);
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const cards = new Map([...starter.cards, ...(await loadPrinted([ALATAR, PALLANDO, LUIN, VARIAG, RACER, EAST_HELPER, STAFF, EMISSARY, CANNOT_PASS, PERSUASION, RODS, TAKING_INITIATIVE]))]);
+  const cards = new Map([...starter.cards, ...(await loadPrinted([ALATAR, PALLANDO, LUIN, VARIAG, RACER, EAST_HELPER, STAFF, EMISSARY, CANNOT_PASS, PERSUASION, RODS, TAKING_INITIATIVE, BORN_ALOFT]))]);
   cards.set("stage", definePrinted({ code: "stage", name: "Stage", type: "quest", questPoints: 5 }));
   cards.set(FOE, definePrinted({ code: FOE, name: "Foe", type: "enemy", threat: 2, engagementCost: 50, attack: 1, defense: 2, health: 9 }));
   cards.set(BRUTE, definePrinted({ code: BRUTE, name: "Brute", type: "enemy", threat: 2, engagementCost: 50, attack: 3, defense: 1, health: 2, traits: ["Orc"] }));
+  cards.set(CORSAIR, definePrinted({ code: CORSAIR, name: "Corsair Ship", type: "enemy", ship: "enemy", threat: 2, engagementCost: 50, attack: 3, defense: 1, health: 3, traits: ["Corsair", "Ship"] }));
   cards.set(CARD, definePrinted({ code: CARD, name: "Card", type: "event", sphere: "leadership", cost: 0 }));
   cards.set(EASTERLING, definePrinted({ code: EASTERLING, name: "Easterling", type: "ally", sphere: "neutral", cost: 1, willpower: 0, attack: 1, defense: 1, health: 3, traits: ["Easterling"] }));
   cards.set(EASTER_HERO, definePrinted({ code: EASTER_HERO, name: "Easter Hero", type: "hero", sphere: "tactics", threat: 8, willpower: 1, attack: 2, defense: 1, health: 4, traits: ["Easterling"], isUnique: true }));

@@ -24,7 +24,7 @@ export const guardedLine = (guard: string): string => `Guarded by ${guard}: no p
 
 /** What Stolen Steeds does at the end of the round (300071:A:2), read now, as one line: progress for each Mount the players control and threat for each one they do not. */
 export function roundEndLine(held: number, uncontrolled: number): string {
-  const progress = held > 0 ? `${held} progress goes on the active location first, the excess on the quest card` : "No progress";
+  const progress = held > 0 ? `${held} progress goes on the quest card` : "No progress";
   const threat = uncontrolled > 0 ? `each player's threat rises by ${uncontrolled}` : "no threat rise";
   return `${progress}; ${threat}`;
 }
