@@ -27,6 +27,10 @@ import { collectionStore, useNotOwned } from "../collection/store";
 import { useDeckCollection } from "../deck/deck-lists-store";
 import { openFanMadeCollection } from "../collection/open";
 import { PoolFilterSheet } from "./filter-sheet";
+import { sphereChoices } from "./filter-choices";
+import { FilterColumn } from "./filter-column";
+import { COLUMN_GAP } from "./cards-layout";
+import type { Peek } from "./peek";
 import { SphereToggles, TypeChips } from "./filter-rows";
 import { PoolSortSheet, SortButton } from "./sort-sheet";
 import { FilterButton } from "./sheet-parts";
@@ -73,7 +77,8 @@ const NONE: ReadonlySet<string> = new Set();
 // screen's long-press preview. `short` is the deck editor on a short window (a phone on its side): the controls are one toolbar (the
 // pile's menu, the search, Sort and Filter) over a line with the picked type, the count and Grid / List, and the spheres and the types
 // are chosen in the filter sheet, so the cards get the height. `pileLead` and `pileEnd` are the editor's controls at the two ends of
-// the pile's row, or of that toolbar (Back; the deck list's button and Done).
+// the pile's row, or of that toolbar (Back; the deck list's button and Done). `docked` (the Cards tab in a large window) stands the
+// filters in a column at the start, in place of Filter and its sheet; `pointer` hears the pointer on the grid's cards (peek.ts).
 export function CardPoolBody({
   adding,
   startType = null,
@@ -85,6 +90,8 @@ export function CardPoolBody({
   short = false,
   pileLead,
   pileEnd,
+  docked = false,
+  pointer = null,
 }: {
   adding: boolean;
   startType?: string | null;
@@ -99,6 +106,8 @@ export function CardPoolBody({
   short?: boolean;
   pileLead?: ReactNode;
   pileEnd?: ReactNode;
+  docked?: boolean;
+  pointer?: Peek | null;
 }) {
   // Only the heroes, the cards and the side deck: typing the deck's name in the editor does not render the pool. While adding, − and +
   // change the pile the editor chose (the deck, or the side deck), and the switch above the search moves between them.
@@ -255,12 +264,13 @@ export function CardPoolBody({
           onOpen={openCard}
           onPreview={previewCard}
           selected={selected === item.code}
+          pointer={pointer}
           stat={stat}
           statKey={sort.key}
         />
       );
     },
-    [grid, cellWidth, columns, scale, adding, allyNotes, inactiveCodes, marked, draft, target, lookup, openCard, previewCard, selected, sort, w],
+    [grid, cellWidth, columns, scale, adding, allyNotes, inactiveCodes, marked, draft, target, lookup, openCard, previewCard, selected, pointer, sort, w],
   );
 
   function openSheet(): void {
@@ -280,7 +290,7 @@ export function CardPoolBody({
   // The sphere toggles, the type chips and the count with Grid / List: in the page's flow, or over the top of the list while they fold.
   // On a short window: In deck while it is on, the picked type, the count and Grid / List, under the toolbar.
   const typeChips = (
-    <TypeChips types={types} value={applied.typeCode} onChange={(typeCode) => setApplied({ ...applied, typeCode })} request={typeRequest} wrap={adding && size !== "compact"} />
+    <TypeChips types={types} value={applied.typeCode} onChange={(typeCode) => setApplied({ ...applied, typeCode })} request={typeRequest} wrap={size !== "compact"} />
   );
   const countLine = (
     <Text testID="pool-shown" className="shrink text-label text-muted" numberOfLines={short ? 1 : undefined}>
@@ -295,6 +305,7 @@ export function CardPoolBody({
   const pickedType = types.find((type) => type.code === applied.typeCode);
   const pickedName = pickedType ? typeLabel(pickedType.code, pickedType.name, w) : null;
   // Each chip on the short window's line is a control: In deck turns its switch off, the type's ✕ clears the type.
+  const named = useMemo(() => (docked ? sphereChoices(rows, w) : null), [docked, rows, w]);
   const filterRows = short ? (
     <View className="flex-row items-center gap-2">
       {inDeck ? <ToggleChip testID="pool-in-deck-on" label={w.plInDeck} selected asSwitch accessibilityLabel={target === "side" ? w.a11yOnlySideCards : w.a11yOnlyDeckCards} onPress={() => toggleInDeck(false)} /> : null}
@@ -304,7 +315,7 @@ export function CardPoolBody({
     </View>
   ) : (
     <>
-      <SphereToggles value={applied.spheres} onChange={(spheres) => setApplied({ ...applied, spheres })} />
+      <SphereToggles value={applied.spheres} onChange={(spheres) => setApplied({ ...applied, spheres })} named={named} />
       {typeChips}
       <View className="mt-1 flex-row items-center justify-between">
         {countLine}
@@ -320,98 +331,106 @@ export function CardPoolBody({
       <View className="shrink">
         <SortButton sort={sort} onPress={() => setSorting(true)} />
       </View>
-      <View className="shrink">
-        <FilterButton testID="pool-filter" count={filters} onPress={openSheet} />
-      </View>
+      {docked ? null : (
+        <View className="shrink">
+          <FilterButton testID="pool-filter" count={filters} onPress={openSheet} />
+        </View>
+      )}
     </>
   );
 
+  const content = { rows, groups, collection: collectionSet && !limited, heroes: motkOn, sources: sourced };
+  const unownedPacks = (chosen: PoolFilter) => (chosen.owned && collectionSet ? notOwned : null);
+
   return (
-    <View className="min-h-0 flex-1">
-      {short ? (
-        <View className="flex-row items-center gap-2">
-          {pileLead}
-          <PileMenu target={target} inDeck={inDeck} onInDeck={toggleInDeck} />
-          {searchField}
-          {sortAndFilter}
-          {pileEnd}
-        </View>
-      ) : null}
-      {adding && !short ? (
-        <View className="mt-3 flex-row items-center gap-2">
-          {pileLead}
-          <View className={size === "compact" ? "flex-1" : undefined}>
-            <Segmented options={PILE_WORDS} value={pileWord(target)} onChange={(word) => setDraftTarget(word === "Side deck" ? "side" : "deck")} testIDPrefix="pool-pile" stretch accessibilityLabel={w.a11yAddCardsTo} words={{ Deck: w.plPileDeck, "Side deck": w.plPileSide }} />
+    <View className="min-h-0 flex-1 flex-row" style={{ gap: docked ? COLUMN_GAP * scale : 0 }}>
+      {docked ? <FilterColumn {...content} notOwned={unownedPacks(applied)} filter={applied} onChange={setApplied} /> : null}
+      <View className="min-h-0 min-w-0 flex-1">
+        {short ? (
+          <View className="flex-row items-center gap-2">
+            {pileLead}
+            <PileMenu target={target} inDeck={inDeck} onInDeck={toggleInDeck} />
+            {searchField}
+            {sortAndFilter}
+            {pileEnd}
           </View>
-          <ToggleChip testID="pool-in-deck" label={w.plInDeck} selected={inDeck} onPress={() => toggleInDeck(!inDeck)} asSwitch accessibilityLabel={target === "side" ? w.a11yOnlySideCards : w.a11yOnlyDeckCards} />
-          {pileEnd}
-        </View>
-      ) : null}
-      {short ? null : (
-        <View className="mt-3 flex-row items-center gap-2">
-          {/* Adding to a deck outside compact the field is capped, so Sort and Filter stand beside it; the Cards tab's is its own. */}
-          {adding && size !== "compact" ? (
-            <View className="min-w-0 shrink flex-row" style={{ width: SEARCH_WIDTH * scale }}>
-              {searchField}
+        ) : null}
+        {adding && !short ? (
+          <View className="mt-3 flex-row items-center gap-2">
+            {pileLead}
+            <View className={size === "compact" ? "flex-1" : undefined}>
+              <Segmented options={PILE_WORDS} value={pileWord(target)} onChange={(word) => setDraftTarget(word === "Side deck" ? "side" : "deck")} testIDPrefix="pool-pile" stretch accessibilityLabel={w.a11yAddCardsTo} words={{ Deck: w.plPileDeck, "Side deck": w.plPileSide }} />
             </View>
-          ) : (
-            searchField
-          )}
-          {sortAndFilter}
+            <ToggleChip testID="pool-in-deck" label={w.plInDeck} selected={inDeck} onPress={() => toggleInDeck(!inDeck)} asSwitch accessibilityLabel={target === "side" ? w.a11yOnlySideCards : w.a11yOnlyDeckCards} />
+            {pileEnd}
+          </View>
+        ) : null}
+        {short ? null : (
+          <View className="mt-3 flex-row items-center gap-2">
+            {/* Adding to a deck outside compact the field is capped, so Sort and Filter stand beside it; the Cards tab's is its own. */}
+            {adding && size !== "compact" ? (
+              <View className="min-w-0 shrink flex-row" style={{ width: SEARCH_WIDTH * scale }}>
+                {searchField}
+              </View>
+            ) : (
+              searchField
+            )}
+            {sortAndFilter}
+          </View>
+        )}
+        {fold.enabled ? null : filterRows}
+        <View
+          className={`${fold.enabled ? "" : "mt-2 "}min-h-0 flex-1`}
+          onLayout={(event) => {
+            // A hidden screen reports 0: the width stays, so the list is not keyed again and keeps its place.
+            const next = Math.floor(event.nativeEvent.layout.width);
+            setListWidth((current) => measuredWidth(current, next));
+          }}
+        >
+          {/* Before the list, so a keyboard reaches the filters first; drawn over it by its zIndex. */}
+          {fold.enabled ? (
+            <FilterFold fold={fold} column={size === "expanded"}>
+              {filterRows}
+            </FilterFold>
+          ) : null}
+          {/* Mounted once the width is measured, never before: a grid cell drawn at no width is no height, and FlashList then lays
+              out every card of the pool as on screen and mounts all of them (852 at once), which it never gives back. */}
+          {cellWidth > 0 ? (
+            <FlashList
+              ref={list}
+              key={`${view}:${grid ? columns : 1}`}
+              data={visible}
+              keyExtractor={poolKey}
+              numColumns={grid ? columns : 1}
+              style={{ flex: 1 }}
+              contentContainerStyle={{ paddingLeft: pads.left, paddingRight: pads.right, paddingTop: fold.enabled ? fold.height : 0 }}
+              extraData={{ draft, selected }}
+              keyboardShouldPersistTaps="handled"
+              onScroll={fold.onScroll}
+              scrollEventThrottle={16}
+              onViewableItemsChanged={onViewableItemsChanged}
+              viewabilityConfig={viewabilityConfig}
+              ListFooterComponent={<View className={adding ? "h-4" : "pb-safe"} />}
+              ListEmptyComponent={
+                <>
+                  <BodyText testID="pool-empty" tone="muted" className="mt-6">
+                    {noSet ? w.plNoSetOn : emptyWords(held, target, w)}
+                  </BodyText>
+                  {noSet ? (
+                    <View className="mt-1 flex-row">
+                      <TextButton testID="pool-open-collection" label={w.actionOpenCollection} tone="accent" onPress={() => openFanMadeCollection((href) => router.push(href))} />
+                    </View>
+                  ) : null}
+                </>
+              }
+              renderItem={renderItem}
+              maxItemsInRecyclePool={recycle}
+            />
+          ) : null}
         </View>
-      )}
-      {fold.enabled ? null : filterRows}
-      <View
-        className={`${fold.enabled ? "" : "mt-2 "}min-h-0 flex-1`}
-        onLayout={(event) => {
-          // A hidden screen reports 0: the width stays, so the list is not keyed again and keeps its place.
-          const next = Math.floor(event.nativeEvent.layout.width);
-          setListWidth((current) => measuredWidth(current, next));
-        }}
-      >
-        {/* Before the list, so a keyboard reaches the filters first; drawn over it by its zIndex. */}
-        {fold.enabled ? (
-          <FilterFold fold={fold} column={size === "expanded"}>
-            {filterRows}
-          </FilterFold>
-        ) : null}
-        {/* Mounted once the width is measured, never before: a grid cell drawn at no width is no height, and FlashList then lays
-            out every card of the pool as on screen and mounts all of them (852 at once), which it never gives back. */}
-        {cellWidth > 0 ? (
-          <FlashList
-            ref={list}
-            key={`${view}:${grid ? columns : 1}`}
-            data={visible}
-            keyExtractor={poolKey}
-            numColumns={grid ? columns : 1}
-            style={{ flex: 1 }}
-            contentContainerStyle={{ paddingLeft: pads.left, paddingRight: pads.right, paddingTop: fold.enabled ? fold.height : 0 }}
-            extraData={{ draft, selected }}
-            keyboardShouldPersistTaps="handled"
-            onScroll={fold.onScroll}
-            scrollEventThrottle={16}
-            onViewableItemsChanged={onViewableItemsChanged}
-            viewabilityConfig={viewabilityConfig}
-            ListFooterComponent={<View className={adding ? "h-4" : "pb-safe"} />}
-            ListEmptyComponent={
-              <>
-                <BodyText testID="pool-empty" tone="muted" className="mt-6">
-                  {noSet ? w.plNoSetOn : emptyWords(held, target, w)}
-                </BodyText>
-                {noSet ? (
-                  <View className="mt-1 flex-row">
-                    <TextButton testID="pool-open-collection" label={w.actionOpenCollection} tone="accent" onPress={() => openFanMadeCollection((href) => router.push(href))} />
-                  </View>
-                ) : null}
-              </>
-            }
-            renderItem={renderItem}
-            maxItemsInRecyclePool={recycle}
-          />
-        ) : null}
+        <PoolFilterSheet {...content} open={open && !docked} notOwned={unownedPacks(draftFilter)} types={short ? types : null} filter={draftFilter} onChange={setDraftFilter} onDismiss={dismiss} onApply={apply} />
+        <PoolSortSheet open={sorting} sort={sort} onChange={setSort} onDismiss={() => setSorting(false)} />
       </View>
-      <PoolFilterSheet open={open} rows={rows} groups={groups} notOwned={draftFilter.owned && collectionSet ? notOwned : null} collection={collectionSet && !limited} heroes={motkOn} sources={sourced} types={short ? types : null} filter={draftFilter} onChange={setDraftFilter} onDismiss={dismiss} onApply={apply} />
-      <PoolSortSheet open={sorting} sort={sort} onChange={setSort} onDismiss={() => setSorting(false)} />
     </View>
   );
 }

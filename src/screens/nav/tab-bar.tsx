@@ -242,9 +242,10 @@ export function GearButton() {
 
 /**
  * The head of a hub: its title in Marcellus SC (24 pt on a phone, 30 on a tablet) on the left, the hub's own controls and the gear on
- * the right. No line under the title (user request, 2026-11-08: no filler subtitles).
+ * the right. `beside` is a control that stands right after the title (the Cards tab's switch outside compact). No line under the title
+ * (user request, 2026-11-08: no filler subtitles).
  */
-export function HubHeader({ title, children }: { title: string; children?: ReactNode }) {
+export function HubHeader({ title, beside, children }: { title: string; beside?: ReactNode; children?: ReactNode }) {
   const { size, s } = useSizeClass();
   const shadow = useTitleShadow();
   const big = size === "compact" ? 24 : 30;
@@ -254,6 +255,7 @@ export function HubHeader({ title, children }: { title: string; children?: React
         <Text accessibilityRole="header" numberOfLines={1} className="shrink-0 font-display text-bone" style={{ fontSize: big * s, lineHeight: big * 1.25 * s, letterSpacing: 0.5 * s, ...shadow }}>
           {title}
         </Text>
+        {beside == null ? null : <View style={{ marginLeft: 16 * s }}>{beside}</View>}
         {/* The hub's controls wrap among themselves; the gear stays beside them, never alone on a row of its own. */}
         <View className="ml-auto max-w-full shrink flex-row items-center justify-end" style={{ gap: 8 * s }}>
           {children == null ? null : (
