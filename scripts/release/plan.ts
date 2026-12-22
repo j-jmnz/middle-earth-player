@@ -51,8 +51,9 @@ function previousTag(): string | undefined {
   return tryGit(["describe", "--tags", "--abbrev=0", "--match", RELEASE_TAGS, "HEAD"]);
 }
 
-export function changesSince(tag: string | undefined): Change[] {
-  const range = tag ? [`${tag}..HEAD`] : ["HEAD"];
+/** The changes of the commits after `tag` (every commit without one), up to `until`. */
+export function changesSince(tag: string | undefined, until = "HEAD"): Change[] {
+  const range = tag ? [`${tag}..${until}`] : [until];
   const log = git(["log", "--no-merges", `--format=%s${FIELD}%b${RECORD}`, ...range]);
   return log
     .split(RECORD)

@@ -152,6 +152,7 @@ export const GROUPS: Record<string, Record<string, Command>> = {
   },
   release: {
     plan: { steps: [{ script: "release/plan.ts" }], about: "prints the next tag and its notes (--dry-run)" },
+    news: { steps: [{ script: "release/news.ts" }], about: "writes the versions the app's News screen lists from the release tags (--planned <tag> adds the one being cut)" },
     source: { steps: [{ script: "release/sideload-source.ts" }], about: "writes a release's SideStore and AltStore source" },
     issues: { steps: [{ script: "release/issue-comments.ts" }], about: "writes the comment each issue a release names gets (--tag, --out)" },
     installs: { steps: [{ script: "release/installs.ts" }], about: "writes the README's installs badge from a dump of the releases (--releases, --out)" },

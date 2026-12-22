@@ -36,12 +36,23 @@ appId: com.middleearth.player
           timeout: 2000
           optional: true
 # A link sent while the app is still opening its databases is dropped, so the flow waits for the app to be running (the Campaigns screen's
-# Settings gear, a button whose id iOS always shows Maestro) and reaches Settings through it, as features/settings.yaml does; the shot's own
+# menu, or beside the iPad's rail Settings itself, buttons whose ids iOS always shows Maestro) and reaches Settings through it, as features/settings.yaml does; the shot's own
 # link is sent once the app is running.
 - extendedWaitUntil:
     visible:
-      id: settings-open
+      id: "hub-menu-open|settings-open"
     timeout: 90000
+- runFlow:
+    when:
+      visible:
+        id: hub-menu-open
+    commands:
+      - tapOn:
+          id: hub-menu-open
+      - extendedWaitUntil:
+          visible:
+            id: settings-open
+          timeout: 10000
 - tapOn:
     id: settings-open
 - extendedWaitUntil:

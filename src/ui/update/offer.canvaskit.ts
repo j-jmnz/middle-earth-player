@@ -23,6 +23,7 @@ export {
   RELEASE_REPOSITORY,
   releasedLine,
   releasePageUrl,
+  RELEASES_PAGE,
   ribbonShows,
   updateStore,
 } from "./offer";

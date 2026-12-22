@@ -9,6 +9,8 @@ import { useStore } from "zustand";
 
 import { GearMark } from "../kit/chrome-marks";
 import { usePalette } from "../kit/palette-hook";
+import { NewsIcon } from "../news/news-icon";
+import { useNewsLine } from "../news/store";
 import { onlinePlayLive } from "../online/gate";
 import { useWaitingCount } from "../online/front/use-tables";
 import { tabLabel } from "../online/front/words";
@@ -38,6 +40,7 @@ function wordOf(key: SidebarKey, w: Words): string {
     cards: w.tabCards,
     collection: w.coTitle,
     rules: w.tabRules,
+    news: w.newsTitle,
     history: w.hubHistory,
     feats: w.hubFeats,
     profile: w.pfProfile,
@@ -83,7 +86,7 @@ function Item({ item, word, current, badge, label, onPress }: { item: SidebarIte
           ) : null}
           {pressed ? <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: withAlphaHex(palette.pressed, 0.5) }} /> : null}
           <View className="items-center justify-center" style={{ width: ICON_BOX * s, height: ICON_BOX * s }} importantForAccessibility="no-hide-descendants">
-            {item.icon ? <GameIcon name={item.icon} size={Math.round(Math.min(ICON * s, (ICON_BOX * s) / iconAspect(item.icon)))} tint={current ? "bone" : "faint"} /> : null}
+            {item.icon === "news" ? <NewsIcon size={ICON * s} tint={current ? "bone" : "faint"} /> : item.icon ? <GameIcon name={item.icon} size={Math.round(Math.min(ICON * s, (ICON_BOX * s) / iconAspect(item.icon)))} tint={current ? "bone" : "faint"} /> : null}
             {item.key === "settings" ? <GearMark color={tint} size={ICON * s} /> : null}
             {badge > 0 ? <TabBadge count={badge} /> : null}
           </View>
@@ -109,6 +112,7 @@ function Sidebar({ pathname }: { pathname: string }) {
   const stored = useWaitingCount();
   const waiting = live ? stored : 0;
   const feats = useStore(tableSettings, (state) => state.settings.feats !== "off");
+  const news = useNewsLine();
   const light = t.depth === "light";
   const headings = { play: w.navGroupPlay, build: w.navGroupBuild, reference: w.navGroupReference };
   // History opens on the kind of the side the player is on, as the hubs' own History does.
@@ -117,7 +121,7 @@ function Sidebar({ pathname }: { pathname: string }) {
     if ((item.key === "online" && !live) || (item.key === "feats" && !feats)) return null;
     const word = wordOf(item.key, w);
     const badge = item.key === "scenarios" ? waiting : 0;
-    const label = badge > 0 ? tabLabel(badge, w) : word;
+    const label = badge > 0 ? tabLabel(badge, w) : item.key === "news" && news ? `${word}, ${news}` : word;
     return <Item key={item.key} item={item} word={word} label={label} current={current === item.key} badge={badge} onPress={() => press(item, pathname, item.key === "history" ? { kind } : undefined)} />;
   };
   return (

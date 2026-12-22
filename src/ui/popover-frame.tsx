@@ -39,6 +39,11 @@ export type PopoverRowItem = {
   icon?: IconName | null;
   // A mark drawn as views when no printed icon fits: the door of Leave the table.
   glyph?: "leave";
+  // A mark the caller draws in the colour it is given, where no printed icon fits (the hub menu's gear).
+  mark?: (color: string) => ReactNode;
+  // A second line under the word, in the row's 48 pt; `dot` marks the row as holding something new.
+  detail?: string;
+  dot?: boolean;
   // Leave the table: the word and its mark in danger. The update offer: the word and its icon in the accent.
   tone?: "danger" | "accent";
 };
@@ -77,13 +82,29 @@ export function PopoverRow({ item, onPress, rowRef }: { item: PopoverRowItem; on
         >
           {item.icon ? <GameIcon name={item.icon} size={18 * s} tint={item.tone === "accent" ? "accent" : "bone"} /> : null}
           {item.glyph === "leave" ? <LeaveMark color={item.tone === "danger" ? t.danger : t.muted} s={s} /> : null}
-          <Text className="flex-1 text-body font-medium" style={{ color: item.tone === "danger" ? t.danger : item.tone === "accent" ? t.accent : t.bone, minWidth: 0 }} numberOfLines={1}>
-            {item.label}
-          </Text>
+          {item.mark?.(t.bone)}
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text className="text-body font-medium" style={{ color: item.tone === "danger" ? t.danger : item.tone === "accent" ? t.accent : t.bone }} numberOfLines={1}>
+              {item.label}
+            </Text>
+            {item.detail ? (
+              <Text className="text-label" style={{ color: t.muted }} numberOfLines={1}>
+                {item.detail}
+              </Text>
+            ) : null}
+          </View>
+          {item.dot ? <NewDot /> : null}
         </View>
       )}
     </Pressable>
   );
+}
+
+/** The mark of something new: an accent disc of 8 pt. The control it marks says so to a screen reader. */
+export function NewDot() {
+  const t = useTableTokens();
+  const s = useUiScale();
+  return <View testID="new-dot" importantForAccessibility="no" style={{ width: 8 * s, height: 8 * s, borderRadius: 4 * s, backgroundColor: t.accent }} />;
 }
 
 /** A door with an arrow leaving it, 18 pt, drawn as views (no printed icon fits): the frame open at its right, the arrow out through it. */

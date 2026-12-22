@@ -33,7 +33,7 @@ export function FloatingBarShade({ shown, top }: { shown: boolean; top: number }
 
 /**
  * The top of a screen: a round glass Back on the left, an optional title in Marcellus SC (and a muted line under it), centred, or
- * after Back beside a rail or sidebar, and one optional control on the right (the book, the gear). Back goes to the screen below; its label names that screen to a screen reader ("Back to Decks").
+ * after Back beside a rail or sidebar, and one optional control on the right (the book). Back goes to the screen below; its label names that screen to a screen reader ("Back to Decks").
  */
 export function NavBar({
   onBack,

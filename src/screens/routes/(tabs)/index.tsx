@@ -251,8 +251,8 @@ export default function CampaignList() {
       title={w.tabCampaigns}
       actions={
         <>
-          {/* In a large window the sidebar holds History and Feats. */}
-          {large ? null : <PillButton label={w.hubHistory} testID="history-open" accessibilityLabel={w.hubHistoryCampaigns} onPress={() => router.push({ pathname: "/history", params: { kind: "campaign" } })} />}
+          {/* Beside the rail only: in a narrower window the menu holds History and Feats, in a large one the sidebar. */}
+          {!rail || large ? null : <PillButton label={w.hubHistory} testID="history-open" accessibilityLabel={w.hubHistoryCampaigns} onPress={() => router.push({ pathname: "/history", params: { kind: "campaign" } })} />}
           <FeatsCapsule />
         </>
       }

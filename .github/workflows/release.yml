@@ -145,7 +145,10 @@ jobs:
       # The downloaded pictures and their packed copies need more room than the runner leaves free.
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/node_modules /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL "$AGENT_TOOLSDIRECTORY/PyPy"
+      # The whole history: the News screen's versions are read from the release tags and the commits between them.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       # The pack reads the fan-made files from that bucket through Wrangler, so the builds list them before this release's web deploy makes the site serve them. Without the secrets it asks the site.
       # The token goes to the pack step alone: the install step and every other step of the job never hold it (docs/releasing.md, Web app).
       - id: pack
@@ -153,6 +156,11 @@ jobs:
         with:
           cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # The News screen of this release's builds starts with this release (docs/releasing.md, News in the app).
+      - name: Write the versions the News screen lists
+        env:
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: pnpm --silent release news --planned "$TAG"
       # Seven days, so a build re-run after it waited for a macOS runner (runner-retry.yml) still finds it.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -164,6 +172,7 @@ jobs:
             assets/sounds/
             assets/music/
             src/catalog/version.ts
+            src/screens/news/releases.ts
             src/screens/images/scan-map.ts
             src/screens/images/fan-made/list.ts
             src/screens/images/language/es.ts

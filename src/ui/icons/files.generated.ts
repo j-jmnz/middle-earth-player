@@ -35,6 +35,7 @@ export const ICON_FILES: Record<IconName, number> = {
   "nightmare": require("../../../assets/icons/nightmare.svg") as number,
   "players": require("../../../assets/icons/players.svg") as number,
   "box": require("../../../assets/icons/box.svg") as number,
+  "news": require("../../../assets/icons/news.svg") as number,
   "clock": require("../../../assets/icons/clock.svg") as number,
   "trophy": require("../../../assets/icons/trophy.svg") as number,
   "person": require("../../../assets/icons/person.svg") as number,
