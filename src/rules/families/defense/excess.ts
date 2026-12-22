@@ -15,7 +15,7 @@ import { effectsOf } from "../../windows/listen.ts";
 import { effectCause, ruleCause, type Cause } from "../../core/cause.ts";
 import { isCharacterType, printedOf } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
-import { flagged, inPlay } from "../../core/state.ts";
+import { flagged, heldAmount, inPlay } from "../../core/state.ts";
 import { readsAmount, readsCondition } from "../../interpret/amounts.ts";
 import { gameReads, gameReadsOnTrigger } from "../../core/game-reads.ts";
 import { removeQuestProgress } from "../caves/progress.ts";
@@ -110,7 +110,7 @@ export function combatDamage(
   // Cave-troll (03020:A:1): each point of excess is damage the defending player assigns to another character once the attack ends (excessDamageAfter).
   // The One Ring, Corrupted side (505044:B:3): a Forced effect that answers an attack with a retreat by its excess damage reads the amount noted here (the event of shadow.ts carries it).
   const retreats = gameReadsOnTrigger(state, ctx, "attackResolved", '"verb":"Retreat"');
-  const toDamage = flagged(state, enemyId, "excessToDamage") || flagged(state, enemyId, "excessDamagesShip") || flagged(state, enemyId, "excessDiscardsResources") || flagged(state, enemyId, "excessDiscards") || flagged(state, enemyId, "excessToResources") || flagged(state, enemyId, "excessDamagesAflame") || retreats;
+  const toDamage = flagged(state, enemyId, "excessToDamage") || flagged(state, enemyId, "excessDamagesShip") || flagged(state, enemyId, "excessDiscardsResources") || flagged(state, enemyId, "excessDiscards") || flagged(state, enemyId, "excessToResources") || flagged(state, enemyId, "excessDamagesAflame") || flagged(state, enemyId, "brandywineExcessToRaft") || retreats;
   // "Excess damage must be dealt to Hrogar's Hill" (19083:B:1, 19080:A:3): an attack that the quest card or a Shadow effect marked sends the damage beyond the defender's remaining hit points to the main quest card.
   const toStage = state.pendingAttack?.excessToStage === true && state.questStage != null && state.questStage !== targetId;
   // Cruel Mountain-troll (10074:A:1): each point of excess takes a progress token off each quest card in play.
@@ -199,6 +199,9 @@ export function excessDamageAfter(state: ScenarioState, attack: NonNullable<Scen
     const horde = flagRecord(ctx, enemy.code, "excessDiscards");
     return { instructions: [{ verb: "DiscardFromDeck", amount: excess }], cause: horde ? effectCause(horde) : ruleCause("rr.damage") };
   }
+  // Shared engine: Brawny Outlaw and its shadow (310098:A:1, A:2): each point of excess takes a token off the defending player's Raft, once for each of the two that holds.
+  const toRaft = heldAmount(state, attack.enemyId, "brandywineExcessToRaft");
+  if (toRaft > 0) return { instructions: [{ verb: "BrandywineRemoveRaftTokens", amount: excess * toRaft }], cause: ruleCause("rr.damage") };
   if (!flagged(state, attack.enemyId, "excessToDamage")) return null;
   const record = flagRecord(ctx, enemy.code, "excessToDamage");
   return {

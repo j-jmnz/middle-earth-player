@@ -1,5 +1,9 @@
 // The words The Brandywine Pursuit adds to the shared schemas (names.ts gathers them): `CONDITIONS` are the `is` of the condition `fell`, `AMOUNTS` the amount key `fell`, `PICKS` the pick filter `fell`. The hooks `condition`, `amount`, `pick` and `pool` of
 // src/rules/families/fellsummer/brandywine/ read them. A name starts with `brandywine` so that two scenarios never share one. No imports: the schema files read this one while they load.
-export const CONDITIONS = [] as const satisfies readonly string[];
+// `brandywineActiveExplored`: an active location was explored this round; `brandywineNoneExplored`: none was. `brandywineCanRemove` (`min`): the acting player's Raft holds that many tokens, or Sarn Ford turns the removal into damage. `brandywineCanRemoveActive`: the same for the active location's Threat.
+// `brandywineRaftRoom`: the acting player can take one more character without passing the Raft's limit.
+export const CONDITIONS = ["brandywineActiveExplored", "brandywineNoneExplored", "brandywineCanRemove", "brandywineCanRemoveActive", "brandywineRaftRoom"] as const satisfies readonly string[];
 export const AMOUNTS = [] as const satisfies readonly string[];
-export const PICKS = [] as const satisfies readonly string[];
+// `brandywineRaftFodder`: a card counted by the Raft's limit that its controller can discard to get under it; Drogo only when nothing else is.
+// `brandywineAllyItemMount`: an ally, or a card with the Item or Mount trait (310095:A:2).
+export const PICKS = ["brandywineRaftFodder", "brandywineAllyItemMount"] as const satisfies readonly string[];

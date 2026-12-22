@@ -235,6 +235,8 @@ function automatic(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]
       return openPass(state);
     // The Sailing test comes before the characters are committed to the quest (dcce.sailing).
     case "questCommit":
+      // Shared engine: Battle at Sarn Ford skips the quest phase (310110:B:1), from whatever phase the stage was reached in.
+      if (flagged(state, "table", "brandywineSkipQuest")) return withMode(state, "optionalEngage");
       return askCurrentQuest(state, ctx, steps) ?? askSmaug(state, ctx, steps) ?? continueSailing(state, ctx) ?? sailingStep(state, ctx) ?? openPass(state);
     case "planning": {
       // "Each player skips the next planning phase" (50302:B:1): no window opens and no card is played from the hand.

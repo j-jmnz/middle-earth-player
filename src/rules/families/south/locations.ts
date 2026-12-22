@@ -13,6 +13,7 @@ import { questPointsOf } from "../../quest/quest.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { flagged, heldAmount, heldLeast, inPlay, updateCard } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
+import { sandbankFirst } from "../fellsummer/brandywine/progress.ts";
 import { exploring } from "../island/map.ts";
 import { redirectProgress } from "../quest/blizzard.ts";
 import { holdPlacement, holdsProgress } from "../long-dark/hold.ts";
@@ -69,7 +70,8 @@ export function progressRoom(state: ScenarioState, id: string, cards: Cards): nu
   const location = state.cards[id];
   if (!location) return 0;
   // "Progress cannot be placed on Cracked Pillar while it is in the staging area" (41006:B:2, 41037:A:1).
-  if (flagged(state, id, "noProgressPlaced")) return 0;
+  // Enraged Swans stops progress on every location (310104:A:1): the table holds it.
+  if (flagged(state, id, "noProgressPlaced") || flagged(state, "table", "brandywineNoLocationProgress")) return 0;
   const points = questPointsOf(state, location, cards);
   let room = points == null ? Number.MAX_SAFE_INTEGER : Math.max(0, points - location.progress);
   const cap = heldAmount(state, id, "progressCap");
@@ -140,8 +142,8 @@ export function exploreIfFull(state: ScenarioState, id: string, cards: Cards, st
 // Progress from questing goes on the active locations first (rr.active-location): each takes what it can, a location that is held
 // back goes after the ones that are not, and a full one is explored. Returns the progress left for the quest card.
 export function placeOnActive(state: ScenarioState, amount: number, cards: Cards, steps: EngineStep[]): { state: ScenarioState; remaining: number } {
-  let next = state;
-  let remaining = amount;
+  // Shared engine: Sandbank takes the progress before the active location (fellsummer/brandywine/progress.ts).
+  let { state: next, remaining } = sandbankFirst(state, amount, cards, steps);
   for (let guard = 0; guard < 4 && remaining > 0; guard += 1) {
     const id = activeLocations(next).find((candidate) => hasQuestPoints(printedOf(cards, next.cards[candidate]?.code ?? "")) && progressRoom(next, candidate, cards) > 0);
     const location = id ? next.cards[id] : undefined;
