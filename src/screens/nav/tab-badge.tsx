@@ -5,14 +5,14 @@ import { View } from "react-native";
 import { badgeText } from "./tab-badge-text";
 import { usePalette } from "../kit/palette-hook";
 import { Text } from "../../ui/text";
-import { useUiScale } from "../../ui/ui-scale";
+import { textSize, useUiScale } from "../../ui/ui-scale";
 
 export function TabBadge({ count }: { count: number }) {
   const palette = usePalette();
   const s = useUiScale();
   return (
     <View pointerEvents="none" testID="tab-badge" style={{ position: "absolute", top: -6 * s, right: -12 * s, minWidth: 18 * s, height: 18 * s, borderRadius: 9 * s, paddingHorizontal: 4 * s, alignItems: "center", justifyContent: "center", backgroundColor: palette.accent, borderWidth: 2 * s, borderColor: palette.night }}>
-      <Text className="font-semibold" style={{ color: palette.night, fontSize: 11 * Math.min(s, 1.3), lineHeight: 13 * Math.min(s, 1.3) }}>
+      <Text className="font-semibold" style={{ color: palette.night, fontSize: textSize(Math.min(s, 1.3), 11), lineHeight: 13 * Math.min(s, 1.3) }}>
         {badgeText(count)}
       </Text>
     </View>

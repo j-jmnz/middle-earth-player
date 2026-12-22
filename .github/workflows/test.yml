@@ -95,6 +95,8 @@ jobs:
       - run: pnpm exec playwright install chromium
       - run: .github/scripts/linux-browser-deps.sh "$(node -e 'console.log(require("playwright").chromium.executablePath())')"
       - run: pnpm test a11y
+      # The same export at the smallest phone sizes (docs/development.md, Checking a screen in a browser).
+      - run: pnpm test small --skip-export
 
   # The desktop app launched through Playwright's Electron driver under xvfb (docs/development.md, Commands): isolation, the drawn table, a save dialog for the backup, no request
   # off app://, and a relaunch that finds the save. Catalog only, no scans: the picture assertion is skipped here, and the booklets are packed only when present, so the release

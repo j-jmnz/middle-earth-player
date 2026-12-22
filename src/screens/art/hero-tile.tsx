@@ -14,7 +14,7 @@ import { useTableTokens } from "../../ui/use-table-tokens";
 import type { PictureSource } from "../../play/canvas/table-canvas-types";
 import { withAlphaHex } from "../../ui/tokens";
 import { usePalette } from "../kit/palette-hook";
-import { useUiScale } from "../../ui/ui-scale";
+import { textSize, useUiScale } from "../../ui/ui-scale";
 import { withSound } from "../../ui/sound/sound";
 import { Text } from "../../ui/text";
 import { useWords, wordsNow, type Words } from "../../ui/words";
@@ -50,6 +50,7 @@ export function HeroTile({
   ringBearer = false,
   card,
   crop,
+  lapped,
   shadow,
 }: {
   hero: HeroFace;
@@ -75,6 +76,8 @@ export function HeroTile({
   // The region of the picture the tile fills, when not the default (the painting; the cover for a bare tile): a tile taller than
   // it is wide takes the cover, which leaves out the card's frame (the Campaigns fellowship).
   crop?: Region;
+  // The width of this tile's right edge the next one laps over, in Medium's points: its name stays clear of it (the Campaigns fellowship).
+  lapped?: number;
   // The tile's depth in place of its own drop: the Campaigns fellowship's lap shadow, cast onto the painting before it.
   shadow?: string;
 }) {
@@ -118,7 +121,7 @@ export function HeroTile({
           <>
             {/* Night rises from the foot, so the name reads on the painting; it grows past a third of the tile rather than lose the name. */}
             <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: height * 0.62, ...nightFade(0, 0.78, undefined, t) }} />
-            <View pointerEvents="none" className="justify-end px-2 pb-2" style={{ position: "absolute", left: 0, right: 0, bottom: 0, minHeight: height / 3 }}>
+            <View pointerEvents="none" className={`justify-end pb-2 ${lapped == null ? "px-2" : "pl-1.5"}`} style={{ position: "absolute", left: 0, right: 0, bottom: 0, minHeight: height / 3, ...(lapped == null ? null : { paddingRight: (lapped + 1) * s }) }}>
               {/* A dense tile (four to a row in the briefing) gives the name the tile's whole width on two lines, its marks on a
                   line above it: the sphere's printed icon, and the Ring for the Ring-bearer. */}
               {dense && (mark || ringBearer) ? (
@@ -127,7 +130,7 @@ export function HeroTile({
                   {ringBearer ? <RingMark size={10} state="current" /> : null}
                 </View>
               ) : null}
-              <Text className={`font-display ${dense ? "" : "text-heading"} ${ringBearer ? "text-accentHigh" : "text-bone"}`} style={dense ? { fontSize: 12 * s, lineHeight: 15 * s } : undefined} numberOfLines={2}>
+              <Text className={`font-display ${dense ? "" : "text-heading"} ${ringBearer ? "text-accentHigh" : "text-bone"}`} style={dense ? { fontSize: textSize(s, 12), lineHeight: 15 * s } : undefined} numberOfLines={2}>
                 {hero.name}
               </Text>
               {dense ? null : (

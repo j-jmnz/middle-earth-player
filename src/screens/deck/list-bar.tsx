@@ -70,7 +70,8 @@ export function DeckListBar({
   const s = useUiScale();
   const w = useWords();
   const [open, setOpen] = useState(false);
-  const compact = useSizeClass().size === "compact";
+  const { size, small } = useSizeClass();
+  const compact = size === "compact";
   const search = <SearchField testID={`${testIDPrefix}-search`} value={filter.query} onChangeText={(query) => onFilter({ ...filter, query })} placeholder={w.dlSearch} accessibilityLabel={w.a11ySearchDecks} minWidth={160 * s} />;
   const chips = (
     <>
@@ -84,7 +85,8 @@ export function DeckListBar({
           onPress={() => onFilter({ ...filter, status: status.key })}
         />
       ))}
-      {spheres.map((sphere) => (
+      {/* On a small phone these and the view are in the sheet. */}
+      {small ? null : spheres.map((sphere) => (
         <FilterChip
           key={sphere.code}
           testID={`${testIDPrefix}-sphere-${sphere.code}`}
@@ -94,7 +96,7 @@ export function DeckListBar({
           onPress={() => onFilter({ ...filter, sphere: filter.sphere === sphere.code ? null : sphere.code })}
         />
       ))}
-      {fanMade
+      {fanMade && !small
         ? sources(w).map((source) => (
             <FilterChip
               key={source.key}
@@ -118,8 +120,8 @@ export function DeckListBar({
             {search}
           </View>
         )}
-        <FilterButton testID={`${testIDPrefix}-filter`} count={deckFilterCount(filter)} onPress={() => setOpen(true)} />
-        <Segmented options={VIEWS} value={view} onChange={setDeckListView} testIDPrefix={`${testIDPrefix}-view`} accessibilityLabel={w.a11yDeckView} words={{ Cards: w.dlViewCards, List: w.dlViewList }} />
+        <FilterButton testID={`${testIDPrefix}-filter`} count={deckFilterCount(filter, small)} onPress={() => setOpen(true)} />
+        {small ? null : <Segmented options={VIEWS} value={view} onChange={setDeckListView} testIDPrefix={`${testIDPrefix}-view`} accessibilityLabel={w.a11yDeckView} words={{ Cards: w.dlViewCards, List: w.dlViewList }} />}
       </View>
       {wrap ? (
         <View className="mt-2 flex-row flex-wrap gap-1.5">{chips}</View>
@@ -128,7 +130,7 @@ export function DeckListBar({
           {chips}
         </ScrollView>
       )}
-      <DeckFilterSheet open={open} filter={filter} threats={threats} traits={traits} onFilter={onFilter} onDismiss={() => setOpen(false)} testIDPrefix={testIDPrefix} />
+      <DeckFilterSheet {...(small ? { spheres, sources: fanMade ? sources(w) : [], view } : {})} open={open} filter={filter} threats={threats} traits={traits} onFilter={onFilter} onDismiss={() => setOpen(false)} testIDPrefix={testIDPrefix} />
       {deckListFiltered(filter) ? <Text testID={`${testIDPrefix}-count`} className="mt-2 text-label text-muted">{w.dlShownOf({ shown, total })}</Text> : null}
     </View>
   );

@@ -15,16 +15,18 @@ import { AskInPlace } from "../kit/ask-in-place";
 import { Chevron, Chip, FanMadeMark, Label, RingMark, TextButton } from "../kit/chrome";
 import { HeroTile, heroFace, PARTY_TILE_HEIGHT, type HeroFace } from "../art/hero-tile";
 import { Columns } from "./columns";
-import { runCells, type CardChip, type CardLine, type CardState } from "./entries";
+import { linesOnce, runCells, type CardChip, type CardLine, type CardState } from "./entries";
 import { HeroTrio } from "../art/hero-trio";
 import { runDate, runDetail } from "./words";
 import { usePalette } from "../kit/palette-hook";
-import { useUiScale } from "../../ui/ui-scale";
+import { useSizeClass } from "../../ui/use-size-class";
 import { useTheme } from "../../ui/theme";
 import { useWords } from "../../ui/words";
 
 // A party tile's width on a wide card, in logical points.
 const WIDE_TILE = 112;
+// A party face on a phone's card, in logical points: small enough that five stand side by side at 320 pt wide.
+const FACE = 52;
 
 const LINE_CLASS: Record<CardLine["tone"], string> = { muted: "text-muted", accent: "text-accentHigh", danger: "text-danger" };
 
@@ -43,6 +45,7 @@ export function HistoryCard({
   fanMade,
   progression,
   lead,
+  seats,
   runs,
   nameOf,
   faces,
@@ -67,6 +70,8 @@ export function HistoryCard({
   progression?: string | undefined;
   // The first seat's heroes, shown as three small cards before the title.
   lead: readonly HeroFace[];
+  // Every seat's heroes, whose names one of the lines says.
+  seats: readonly (readonly string[])[];
   runs: readonly RunRecord[];
   nameOf: (code: string) => string;
   // The heroes' faces, for the party tiles under each run.
@@ -89,10 +94,13 @@ export function HistoryCard({
 }) {
   const palette = usePalette();
   const t = useTableTokens();
+  const { small } = useSizeClass();
   const w = useWords();
   // The runs a Share button is for: a game's one run, or each run of a playthrough.
   const shares = gameRun ? [gameRun] : runs;
   const status = chip ? <Chip label={chip.label} tone={chip.tone} /> : null;
+  // On a small phone the head leaves out the heroes that a run or the party under it names.
+  const shownLines = small ? linesOnce(lines, seats, [party ?? [], ...runs.map((run) => run.heroes)], nameOf, (code) => faces.get(code)?.sphereCode === "fellowship") : lines;
   const heading = (
     <>
       <Text className={`shrink font-display text-heading text-bone`} numberOfLines={2}>
@@ -131,7 +139,7 @@ export function HistoryCard({
                     {status}
                   </View>
                 )}
-                {lines.map((line, at) => (
+                {shownLines.map((line, at) => (
                   <Text key={at} className={`text-label ${LINE_CLASS[line.tone]}`}>
                     {line.text}
                   </Text>
@@ -233,20 +241,42 @@ function RunShare({ run, named, onShare }: { run: RunRecord; named: boolean; onS
 }
 
 /**
- * A run's heroes as the briefing shows the picked fellowship (user request, 2026-11-02): their pictures as dense hero tiles, three to a
- * row, each seat on a row of its own under "Player 1" in two-handed play. Seen, not tapped: the card's press goes through them.
+ * A run's heroes as the briefing shows the picked fellowship (user request, 2026-11-02): their pictures as dense hero tiles,
+ * and on a phone small faces with the names as text under them, so no name breaks. Each seat is a row of its own under
+ * "Player 1" in two-handed play. Seen, not tapped: the card's press goes through them.
  */
 function RunParty({ heroes, faces, nameOf, testID, wide }: { heroes: readonly (readonly string[])[]; faces: ReadonlyMap<string, HeroFace>; nameOf: (code: string) => string; testID: string; wide: boolean }) {
-  const s = useUiScale();
+  const { size, s } = useSizeClass();
   const w = useWords();
   const seats = heroes.filter((seat) => seat.length > 0);
   if (seats.length === 0) return null;
+  const player = (at: number) => (seats.length > 1 ? <Label tone="faint">{w.histPlayer({ seat: at + 1 })}</Label> : null);
+  if (size === "compact") {
+    // Four or five tiles to a phone's row are too narrow for a name on each, so the faces stand alone and the names run under them.
+    return (
+      <View testID={testID} pointerEvents="none" className="mt-2.5 gap-2.5">
+        {seats.map((seat, at) => (
+          <View key={at}>
+            {player(at)}
+            <View className="mt-1 flex-row gap-1.5">
+              {seat.map((code) => (
+                <View key={code} className="flex-1 flex-row" style={{ maxWidth: FACE * s }}>
+                  <HeroTile hero={heroFace(faces, code, nameOf(code))} height={FACE * s} bare />
+                </View>
+              ))}
+            </View>
+            <Text className="mt-1 text-label text-muted">{seat.map(nameOf).join(", ")}</Text>
+          </View>
+        ))}
+      </View>
+    );
+  }
   return (
     <View testID={testID} pointerEvents="none" className={wide ? "mt-2.5 flex-row flex-wrap gap-x-4 gap-y-2" : "mt-2.5 gap-2"}>
       {seats.map((seat, at) => (
         // On a wide card a tile keeps its own width, and the seats stand side by side where they fit.
         <View key={at} style={wide ? { width: seat.length * (WIDE_TILE + 8) * s, maxWidth: "100%" } : undefined}>
-          {seats.length > 1 ? <Label tone="faint">{w.histPlayer({ seat: at + 1 })}</Label> : null}
+          {player(at)}
           <View className="mt-1 flex-row gap-2">
             {seat.map((code) => (
               <HeroTile key={code} hero={heroFace(faces, code, nameOf(code))} height={PARTY_TILE_HEIGHT * s} dense />

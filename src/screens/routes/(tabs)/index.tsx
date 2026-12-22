@@ -127,9 +127,9 @@ export default function CampaignList() {
   const campaignScene = heroLine && heroLine.next.kind !== "finished" ? heroLine.next.node.id : null;
   const heroScene = heroStanding ? heroStanding.scenarioId : campaignScene;
   const heroBlock = hero && heroLine ? (
-    <RunHero title={heroLine.name} {...(kinds ? { overline: w.progKindCampaign } : {})} seats={fellowshipOf(hero)} testID="continue-campaign" />
+    <RunHero title={heroLine.name} {...(kinds ? { overline: w.progKindCampaign } : {})} next={heroLine.next.kind === "finished" ? undefined : heroLine.next.node.name} seats={fellowshipOf(hero)} testID="continue-campaign" />
   ) : heroJourney && heroQuest ? (
-    <RunHero title={heroJourney.progression.name} {...(kinds ? { overline: w.progKindProgression } : {})} seats={journeyHeroes(heroJourney)} testID="continue-campaign" />
+    <RunHero title={heroJourney.progression.name} {...(kinds ? { overline: w.progKindProgression } : {})} next={heroQuest} seats={journeyHeroes(heroJourney)} testID="continue-campaign" />
   ) : null;
   // Under its words the hero holds the screen's one primary, Resume.
   const heroAction =

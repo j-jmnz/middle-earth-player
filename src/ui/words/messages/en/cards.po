@@ -100,6 +100,11 @@ msgstr "Back"
 msgid "plFilter"
 msgstr "Filter"
 
+#. The filter sheet's title on a small phone, where it holds the sort order too, and what the Filter button's hint says there.
+#. js-lingui-explicit-id
+msgid "plFilterSort"
+msgstr "Filter and sort"
+
 #. js-lingui-explicit-id
 msgid "plClose"
 msgstr "Close"

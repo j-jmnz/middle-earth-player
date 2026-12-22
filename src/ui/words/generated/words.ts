@@ -351,6 +351,7 @@ export function makeWords(i18n: I18n) {
     plCard: text("plCard"),
     plBack: text("plBack"),
     plFilter: text("plFilter"),
+    plFilterSort: text("plFilterSort"),
     plClose: text("plClose"),
     plApply: text("plApply"),
     plPackOrCycle: text("plPackOrCycle"),

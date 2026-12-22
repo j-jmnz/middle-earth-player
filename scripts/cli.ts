@@ -93,6 +93,7 @@ export const GROUPS: Record<string, Record<string, Command>> = {
     engines: { steps: [{ script: "checks/engine-digests.ts" }], about: "replays seeded random games on Node, Chromium, WebKit, Firefox and Hermes and compares the online digest after each intent (--engines=a,b --scenarios=<id>,... --games=<n> --steps=<n>)" },
     "phone-bundle": { steps: [{ script: "checks/phone-bundle.ts" }], about: "exports the Android and iOS bundles here and at the merge base with origin/main and fails unless each is byte-identical (--base <ref>, --keep, --if-desktop-work)" },
     a11y: { steps: [catalog, canvaskit, { script: "checks/a11y-web.ts" }], about: "audits the web screens with axe-core in Chromium" },
+    small: { steps: [catalog, canvaskit, { script: "checks/small-phone.ts" }], about: "opens the web screens at the smallest phone sizes in Chromium and fails on text under 11 points, a broken word, a text past the window's side, a covered main button or a list that starts low" },
   },
   desktop: {
     dev: { steps: [{ script: "desktop/dev.ts" }], about: "opens Electron on the Metro web server (desktop/policy.ts allows localhost:8081 in this mode only)" },

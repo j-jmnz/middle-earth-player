@@ -10,7 +10,7 @@ import { featSeatSurface, tileSurface } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
 import { useTheme } from "../../ui/theme";
 import { withAlphaHex } from "../../ui/tokens";
-import { capLines, useUiScale } from "../../ui/ui-scale";
+import { capLines, textSize, useUiScale } from "../../ui/ui-scale";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { useWords } from "../../ui/words";
 import { usePalette } from "../kit/palette-hook";
@@ -133,7 +133,7 @@ export function LatestStrip({ feats, onOpen }: { feats: readonly { feat: Feat; a
         {feats.map(({ feat, at }) => (
           <Pressable key={feat.id} testID={`feats-latest-${feat.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={badgeLabel(feat, at, w)} accessibilityHint={w.a11yOpensFeat} onPress={withSound(() => onOpen(feat), "ui.pick")} className="min-w-0 flex-1 items-center" style={{ minHeight: 44 * s, paddingVertical: 2 * s }}>
             <FeatPicture id={feat.id} tier={feat.tier} size={52} bare={light && readsBare(feat.tier, "ground")} />
-            <Text numberOfLines={capLines(2, fontScale)} className="mt-1 text-center font-display text-bone" style={{ fontSize: 12 * s, lineHeight: 16 * s, minHeight: 32 * s }}>
+            <Text numberOfLines={capLines(2, fontScale)} className="mt-1 text-center font-display text-bone" style={{ fontSize: textSize(s, 12), lineHeight: 16 * s, minHeight: 32 * s }}>
               {featName(feat, w)}
             </Text>
           </Pressable>

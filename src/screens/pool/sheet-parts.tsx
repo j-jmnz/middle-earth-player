@@ -8,7 +8,7 @@ import { fillsWidth } from "../../ui/size-class";
 import { withSound } from "../../ui/sound/sound";
 import { Text } from "../../ui/text";
 import { withAlphaHex } from "../../ui/tokens";
-import { useUiScale } from "../../ui/ui-scale";
+import { textSize, useUiScale } from "../../ui/ui-scale";
 import { ControlSlotContext, useSizeClass } from "../../ui/use-size-class";
 import { useWords } from "../../ui/words";
 import { SecondaryButton, SphereMark, markedSphere } from "../kit/chrome";
@@ -16,19 +16,19 @@ import { usePalette } from "../kit/palette-hook";
 import { poolStat, type PoolStat } from "./stats";
 
 /** Filter, with a round count of the filters on beside the word. */
-export function FilterButton({ count, onPress, testID }: { count: number; onPress: () => void; testID: string }) {
+export function FilterButton({ count, onPress, testID, hint }: { count: number; onPress: () => void; testID: string; hint?: string }) {
   const palette = usePalette();
   const s = useUiScale();
   const w = useWords();
   const badge =
     count > 0 ? (
       <View className="items-center justify-center rounded-control" style={{ minWidth: 20 * s, height: 20 * s, paddingHorizontal: 5 * s, backgroundColor: palette.accent }}>
-        <Text className="font-display" style={{ fontSize: 12 * s, lineHeight: 15 * s, color: palette.onAccent }}>
+        <Text className="font-display" style={{ fontSize: textSize(s, 12), lineHeight: 15 * s, color: palette.onAccent }}>
           {String(count)}
         </Text>
       </View>
     ) : null;
-  return <SecondaryButton testID={testID} label={w.plFilter} accessibilityLabel={count > 0 ? w.a11yFilterOn({ count }) : w.plFilter} trailing={badge} onPress={onPress} />;
+  return <SecondaryButton testID={testID} label={w.plFilter} accessibilityLabel={count > 0 ? w.a11yFilterOn({ count }) : w.plFilter} accessibilityHint={hint} trailing={badge} onPress={onPress} />;
 }
 
 /** A chip on a paper sheet: ink when on, ink at 8% when off. A sphere chip has its pip; `stretch` shares a row's width (in a wider window it keeps its own). */
@@ -79,7 +79,7 @@ export function StatMark({ stat, size, tint }: { stat: PoolStat; size: number; t
   const icon = poolStat(stat).icon;
   if (icon) return <GameIcon name={icon} size={size * s} tint={tint} />;
   return (
-    <Text accessibilityElementsHidden importantForAccessibility="no" className={`font-semibold ${TINT_CLASS[tint]}`} style={{ fontSize: size * 0.8 * s, lineHeight: size * s }}>
+    <Text accessibilityElementsHidden importantForAccessibility="no" className={`font-semibold ${TINT_CLASS[tint]}`} style={{ fontSize: textSize(s, size * 0.8), lineHeight: textSize(s, size) }}>
       HP
     </Text>
   );

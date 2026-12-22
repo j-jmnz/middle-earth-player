@@ -69,15 +69,16 @@ export function typeOptions(types: readonly { code: string; name: string }[], w:
 // `named` (the Cards tab with its filters docked) lists these spheres instead, each with its word beside the icon, on as many lines as they need.
 const SPHERES = ["leadership", "tactics", "spirit", "lore", "neutral"] as const;
 
-export function SphereToggles({ value, onChange, named }: { value: readonly string[]; onChange: (next: string[]) => void; named?: readonly { code: string; name: string }[] | null }) {
+// `only` (a small phone, whose filter sheet holds the rest) lists the spheres that are on, so each is seen and turned off without the sheet.
+export function SphereToggles({ value, onChange, named, only }: { value: readonly string[]; onChange: (next: string[]) => void; named?: readonly { code: string; name: string }[] | null; only?: readonly string[] }) {
   const palette = usePalette();
   const t = useTableTokens();
   const s = useUiScale();
   const w = useWords();
   const box = touch(s, 44);
-  const spheres = named ? named.map((entry) => entry.code) : SPHERES;
+  const spheres = only ?? (named ? named.map((entry) => entry.code) : SPHERES);
   return (
-    <View className={`mt-2 flex-row${named ? " flex-wrap" : ""}`} style={{ gap: 6 * s }} accessibilityLabel={w.plSphere}>
+    <View className={`flex-row${only ? "" : " mt-2"}${named || only ? " flex-wrap" : ""}`} style={{ gap: 6 * s }} accessibilityLabel={w.plSphere}>
       {spheres.map((sphere) => {
         const on = value.includes(sphere);
         const tint = SPHERE_TINT[sphere] ?? "faint";

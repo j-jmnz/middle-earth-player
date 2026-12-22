@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { cropFrame, MAX_UPSCALE, MAX_ZOOM, PAINTING, PLAYER_CARD_ASPECT, QUEST_CARD_ASPECT, SCENE, sceneBand } from "./crop.ts";
+import { COVER, cropFrame, FACES, MAX_UPSCALE, MAX_ZOOM, PAINTING, PLAYER_CARD_ASPECT, QUEST_CARD_ASPECT, SCENE, sceneBand } from "./crop.ts";
 
 describe("art crop", () => {
   it("covers the box with the region, with no gap at any edge", () => {
@@ -17,6 +17,15 @@ describe("art crop", () => {
       // The region fills the box on its tighter side.
       expect(Math.min(crop.width * region.w - box.width, crop.height * region.h - box.height)).toBeLessThanOrEqual(1);
     }
+  });
+
+  it("holds a face region at its top in a box wider than the region, and is the cover in a taller one", () => {
+    const wide = cropFrame({ width: 76, height: 58 }, PLAYER_CARD_ASPECT, FACES);
+    expect(wide.top).toBe(Math.round(-FACES.y * wide.height));
+    expect(wide.top).toBeGreaterThan(cropFrame({ width: 76, height: 58 }, PLAYER_CARD_ASPECT, COVER).top);
+    expect(wide.top + wide.height).toBeGreaterThanOrEqual(58);
+    const tall = { width: 76, height: 120 };
+    expect(cropFrame(tall, PLAYER_CARD_ASPECT, FACES)).toEqual(cropFrame(tall, PLAYER_CARD_ASPECT, COVER));
   });
 
   it("keeps the picture's own proportions", () => {

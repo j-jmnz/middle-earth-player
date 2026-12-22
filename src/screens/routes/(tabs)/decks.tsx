@@ -3,7 +3,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { View } from "react-native";
 
-import { BodyText, HubHeader, IconButton, PillButton, Screen, TextButton } from "../../kit/chrome";
+import { BodyText, HubHeader, IconButton, Screen, TextButton } from "../../kit/chrome";
 import { SectionHeading } from "../../../ui/section-heading";
 import { editSavedDeck, startNewDeck } from "../../deck/draft";
 import { ProgressionListEmpty, useListProgression } from "../../progression/list-empty";
@@ -15,6 +15,7 @@ import { deckFaces, deleteDeck, duplicateDeck, isStarterDeck, listDecks, notAppl
 import { useDatabases } from "../../data/databases";
 import { keepSame } from "../../data/keep-same";
 import { COVER_GAP, deckListFiltered, deckListGroups, deckListHasFanMade, deckListLayout, deckListSpheres, deckListThreats, deckListTraits, emptyDeckListFilter, filterDecks, useDeckListView, type DeckListFilter } from "../../deck/list";
+import { DeckHeadActions } from "../../deck/head-actions";
 import { DeckListBar } from "../../deck/list-bar";
 import { DeckActions, type Asking } from "../../deck/deck-actions";
 import { listOfDeck } from "../../deck/deck-lists";
@@ -43,6 +44,7 @@ import { measuredWidth, sidePads } from "../../../ui/size-class";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { announce } from "../../../ui/announce";
 import { useReduceMotion } from "../../../ui/motion-run";
+import { RunMenu, useRunMenu } from "../../campaign/run-menu";
 import { useWords, type Words } from "../../../ui/words";
 import { RingLoader } from "../../kit/ring-loader";
 
@@ -81,11 +83,14 @@ export default function Decks() {
   const w = useWords();
   const s = useUiScale();
   const { size, rail, large } = useSizeClass();
+  // The head's More menu on a small phone (head-actions.tsx).
+  const menu = useRunMenu();
   const split = useSplitColumns(SIDE_PANE);
   const paneSplit = large ? split.side : null;
   // The deck the pane shows. It stays through a resize; the pane itself shows only in a large window with room.
   const [selected, setSelected] = useState<string | null>(null);
   const preview = useListPreview();
+  const closeMenu = menu.close;
   const seed = useSeedStatus();
   const seedReason = useSeedReason();
   const { catalog, user } = useDatabases();
@@ -119,10 +124,11 @@ export default function Decks() {
     useCallback(() => {
       refresh();
       return () => {
+        closeMenu();
         setManaging(false);
         setAsking(null);
       };
-    }, [refresh]),
+    }, [refresh, closeMenu]),
   );
 
   const faces = useMemo(() => deckFaces(catalog, saved.flatMap((deck) => [...deck.heroes, ...deck.cards.map((card) => card.code), ...deck.side.map((card) => card.code)])), [catalog, saved]);
@@ -378,24 +384,22 @@ export default function Decks() {
       </>
     ) : null;
 
-  // The title with the list's own actions beside it: Import and Manage (glass capsules) and New deck (+, a round glass button), so the decks start high.
+  // The title with the list's own actions beside it: Import and Manage (head-actions.tsx) and New deck (+, a round glass button), so the decks start high.
   const header = (
     <View>
       <HubHeader title={w.tabDecks}>
         {seed !== "pending" ? (
           <>
-            <PillButton testID="deck-import" label={w.dkImport} accessibilityLabel={w.a11yImportDeck} onPress={() => router.push("/deck-import")} />
-            {saved.length > 0 ? (
-              <PillButton
-                testID="decks-manage"
-                label={managing ? w.doneButton : w.histManage}
-                accessibilityLabel={managing ? w.a11yDoneManaging : w.a11yManageDecks}
-                onPress={() => {
-                  setManaging(!managing);
-                  setAsking(null);
-                }}
-              />
-            ) : null}
+            <DeckHeadActions
+              menu={menu}
+              decks={saved.length > 0}
+              managing={managing}
+              onManage={() => {
+                setManaging(!managing);
+                setAsking(null);
+              }}
+              onLists={() => setEditingLists(true)}
+            />
             <IconButton testID="deck-new" label={w.dkNewDeck} glyph="+" onPress={newDeck} />
           </>
         ) : null}
@@ -466,6 +470,7 @@ export default function Decks() {
           </View>
         ) : null}
       </View>
+      <RunMenu menu={menu} idPrefix="decks" />
       <DeckListsSheet open={editingLists} onDismiss={() => setEditingLists(false)} />
       <MoveToListSheet deck={listing} onDismiss={() => setListing(null)} />
       <ToastView />

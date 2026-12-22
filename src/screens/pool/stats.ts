@@ -128,6 +128,11 @@ export function sortBy(key: PoolSortKey): PoolSort {
   return { key, desc: key !== "name" && key !== "cost" && key !== "threat" };
 }
 
+/** The sort in a word, as the filter sheet's Sort row and a small phone's count line say it: "Name", or "Cost ↑". */
+export function sortedBy(sort: PoolSort, w: Words = wordsNow()): string {
+  return sort.key === "name" ? statLabel(sort.key, w) : `${statLabel(sort.key, w)} ${sort.desc ? "↓" : "↑"}`;
+}
+
 /** What a screen reader hears on the Sort button: "Sort, by attack, high first", or "Sort, by name". */
 export function sortWords(sort: PoolSort, w: Words = wordsNow()): string {
   if (sort.key === "name") return w.a11ySortByName;

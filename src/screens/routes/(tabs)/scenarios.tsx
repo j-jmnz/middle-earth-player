@@ -55,7 +55,7 @@ export default function Scenarios() {
   const palette = usePalette();
   const w = useWords();
   const s = useUiScale();
-  const { size, rail, large } = useSizeClass();
+  const { size, rail, large, small } = useSizeClass();
   const router = useRouter();
   const { catalog, user } = useDatabases();
   const [games, setGames] = useState<ListedStandalone[]>([]);
@@ -198,7 +198,7 @@ export default function Scenarios() {
   // On focus the field goes to the top of the list, over what it finds: under a game in progress it sits low on the first screen.
   const list = useRef<FlashListRef<HubItem>>(null);
   const live = onlinePlayLive();
-  const toSearch = () => void list.current?.scrollToIndex({ index: live ? 1 : 0, animated: true, viewOffset: -8 * s });
+  const toSearch = () => void list.current?.scrollToIndex({ index: live && !small ? 1 : 0, animated: true, viewOffset: -8 * s });
   // The catalog is the list's items (hub-items.ts): a folded box mounts its header alone.
   const items = hubItems({
     boxes: found.boxes,
@@ -210,6 +210,7 @@ export default function Scenarios() {
     source: sourced,
     online: live,
     search: !rail,
+    small,
     publishers: publishers?.map((id) => ({ id, waiting: found.waiting.filter((tile) => tile.publisher === id).length })),
   });
   // The scenarios list's folds, each box and Coming later: Collapse all folds every one while any is open, else Expand all opens them.
@@ -232,6 +233,16 @@ export default function Scenarios() {
   const searchField = (
     <SearchField testID="scenarios-search" value={search} onChangeText={setSearch} {...(rail ? {} : { onFocus: toSearch })} placeholder={publishers ? w.scnSearchFans : w.scnSearch} accessibilityLabel={w.scnSearchLabel} accessibilityHint={publishers ? w.scnSearchHintFans : w.scnSearchHint} />
   );
+  const foldAll = (
+    <TextButton
+      label={offer.label}
+      tone="accent"
+      small
+      testID="scenarios-fold-all"
+      accessibilityHint={offer.folds ? w.scnFoldAllHintFold : w.scnFoldAllHintOpen}
+      onPress={() => folds.setAll(listFolds, offer.folds)}
+    />
+  );
   // Each item's space above it: 18 between sections, 8 between a phone's rows and 12 between posters. The search is the list's first
   // item (`lead`), which HubListPage sets under the hero or the other runs.
   const renderItem = (item: HubItem, lead: boolean) => {
@@ -239,7 +250,11 @@ export default function Scenarios() {
     const section = lead ? undefined : { paddingTop: 18 * s };
     switch (item.type) {
       case "online":
-        return <PlayOnlineCard boxes={boxes} secondary={paneSplit != null && chosen != null} />;
+        return (
+          <View style={lead ? undefined : { paddingTop: 10 * s }}>
+            <PlayOnlineCard boxes={boxes} secondary={paneSplit != null && chosen != null} />
+          </View>
+        );
       case "search":
         return (
           <View className="flex-row" style={{ ...section, ...fieldCap(size, s) }}>
@@ -277,28 +292,24 @@ export default function Scenarios() {
       case "fold-all":
         return (
           <View className="-mx-3 flex-row justify-end" style={section}>
-            <TextButton
-              label={offer.label}
-              tone="accent"
-              small
-              testID="scenarios-fold-all"
-              accessibilityHint={offer.folds ? w.scnFoldAllHintFold : w.scnFoldAllHintOpen}
-              onPress={() => folds.setAll(listFolds, offer.folds)}
-            />
+            {foldAll}
           </View>
         );
       case "group":
         // The group's heading over its boxes (Cycles, Sagas, Standalone), a little more space above it than a box has.
         return (
-          <View testID={item.id} style={{ paddingTop: 28 * s }}>
-            <Eyebrow rule header>
-              {item.title}
-            </Eyebrow>
+          <View testID={item.id} className="flex-row items-center" style={{ paddingTop: (item.foldAll ? 10 : 28) * s }}>
+            <View className="flex-1">
+              <Eyebrow rule header>
+                {item.title}
+              </Eyebrow>
+            </View>
+            {item.foldAll ? <View className="-mr-3">{foldAll}</View> : null}
           </View>
         );
       case "box":
         return (
-          <View testID={item.id} style={section}>
+          <View testID={item.id} style={small && item.headed ? undefined : section}>
             <FoldHeader id={item.id} title={item.name} count={item.count} unit={(count) => w.unitScenario({ count })} {...(item.plain ? { folded: false } : listFold(item.id))} />
           </View>
         );

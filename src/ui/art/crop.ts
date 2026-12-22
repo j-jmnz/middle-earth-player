@@ -2,13 +2,18 @@
 // text. The card pictures are printed cards, so each crop is a region of the printed layout, the same on every card of a kind.
 // Pure, so a test reads it; art.tsx draws the picture at the size and offset this returns.
 
-/** A region of a picture, as fractions of its width and height. */
-export type Region = { x: number; y: number; w: number; h: number };
+/**
+ * A region of a picture, as fractions of its width and height. A box wider than the region shows a slice of it: the middle one, or with
+ * `hold` the one at its top.
+ */
+export type Region = { x: number; y: number; w: number; h: number; hold?: "top" };
 
 /** The painting of a player card: right of the stat column, above the name banner. */
 export const PAINTING: Region = { x: 0.2, y: 0.03, w: 0.78, h: 0.55 };
 /** The heart of the painting, clear of the stat column and the gold border: a deck cover's slice, often wider than it is tall. */
 export const COVER: Region = { x: 0.3, y: 0.06, w: 0.62, h: 0.45 };
+/** The cover for a tile that may be wider than it is tall and has a name over its foot: held at the top, so the face stays in it. */
+export const FACES: Region = { ...COVER, hold: "top" };
 /** The scene of a quest card: under its two title banners, above its text box and clear of the encounter-set badge. */
 export const SCENE: Region = { x: 0.02, y: 0.21, w: 0.8, h: 0.36 };
 
@@ -45,7 +50,7 @@ export type Crop = { width: number; height: number; left: number; top: number };
 
 /**
  * The size and offset of a picture of `aspect` (width over height) that make `region` cover a box of `box`, centred on the
- * region, and never leave a gap at the box's edge.
+ * region (or held at its top), and never leave a gap at the box's edge.
  */
 export function cropFrame(box: { width: number; height: number }, aspect: number, region: Region): Crop {
   // Scale so the region covers the box; the picture's own height is 1 unit before scaling.
@@ -56,11 +61,12 @@ export function cropFrame(box: { width: number; height: number }, aspect: number
   const width = scale * aspect;
   const centreX = (region.x + region.w / 2) * width;
   const centreY = (region.y + region.h / 2) * height;
+  const top = region.hold === "top" ? -region.y * height : box.height / 2 - centreY;
   const clamp = (value: number, least: number) => Math.min(0, Math.max(least, value));
   return {
     width: Math.round(width),
     height: Math.round(height),
     left: Math.round(clamp(box.width / 2 - centreX, box.width - width)),
-    top: Math.round(clamp(box.height / 2 - centreY, box.height - height)),
+    top: Math.round(clamp(top, box.height - height)),
   };
 }

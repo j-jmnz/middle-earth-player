@@ -7,38 +7,32 @@ import { restingHand } from "../../../../test/harness/web/hand-layout.ts";
 import type { CardSlot } from "../../layout/layout.ts";
 
 describe("hoverAct", () => {
-  it("raises the hand for a pointer on it, open or not", () => {
-    expect(hoverAct({ onCanvas: true, next: 2, open: false, near: false })).toBe("raise");
-    expect(hoverAct({ onCanvas: true, next: 0, open: true, near: false })).toBe("raise");
+  it("lifts the card for a pointer on it, with a card lifted or not", () => {
+    expect(hoverAct({ onCanvas: true, next: 2, open: false })).toBe("lift");
+    expect(hoverAct({ onCanvas: true, next: 0, open: true })).toBe("lift");
   });
 
-  it("gives an open hand a grace when the pointer slips outside it, as the grace is a gesture threshold and stays under reduced motion", () => {
-    expect(hoverAct({ onCanvas: true, next: -1, open: true, near: false })).toBe("grace");
+  it("gives a lifted card a grace when the pointer slips off it, as the grace is a gesture threshold and stays under reduced motion", () => {
+    expect(hoverAct({ onCanvas: true, next: -1, open: true })).toBe("grace");
     expect(GRACE_MS).toBeGreaterThan(0);
   });
 
-  it("holds an open hand as it is while the pointer is close to a risen card, and opens nothing for a hand that is down", () => {
-    expect(hoverAct({ onCanvas: true, next: -1, open: true, near: true })).toBe("hold");
-    expect(hoverAct({ onCanvas: true, next: -1, open: false, near: true })).toBe("idle");
-    expect(hoverAct({ onCanvas: false, next: -1, open: true, near: true })).toBe("close");
+  it("lowers at once when the canvas is not what the pointer is over: a sheet, the command column, or a spotlight that plays", () => {
+    expect(hoverAct({ onCanvas: false, next: -1, open: true })).toBe("close");
   });
 
-  it("closes at once when the canvas is not what the pointer is over: a sheet, the command column, or a spotlight that plays", () => {
-    expect(hoverAct({ onCanvas: false, next: -1, open: true, near: false })).toBe("close");
-  });
-
-  it("does nothing to a hand that is down", () => {
-    expect(hoverAct({ onCanvas: true, next: -1, open: false, near: false })).toBe("idle");
-    expect(hoverAct({ onCanvas: false, next: -1, open: false, near: false })).toBe("idle");
+  it("does nothing with no card lifted", () => {
+    expect(hoverAct({ onCanvas: true, next: -1, open: false })).toBe("idle");
+    expect(hoverAct({ onCanvas: false, next: -1, open: false })).toBe("idle");
   });
 });
 
 describe("holdsHover", () => {
-  it("holds nothing for a click on a risen card, so what the table did with the tap decides", () => {
+  it("holds nothing for a click on a card, so what the table did with the tap decides", () => {
     expect(holdsHover({ card: 3, open: true, onHand: true })).toBe(false);
   });
 
-  it("holds the hover down after a press on the resting hand, or on an open hand but off its cards", () => {
+  it("holds the hover down after a press on the resting hand, or with a card lifted but off the cards", () => {
     expect(holdsHover({ card: -1, open: false, onHand: true })).toBe(true);
     expect(holdsHover({ card: -1, open: true, onHand: false })).toBe(true);
   });
@@ -52,16 +46,16 @@ describe("afterTap", () => {
   const before = restingHand(5, 1280).slots;
   const id = (before.filter((slot) => slot.zone === "hand")[2] as CardSlot).id;
 
-  it("lowers the hand when the table raised the clicked card to be played (a sheet or a question is open)", () => {
+  it("lowers the lift when the table raised the clicked card to be played (a sheet or a question is open)", () => {
     const after = restingHand(5, 1280, undefined, id).slots;
     expect(afterTap(before, after, id)).toBe("lowers");
   });
 
-  it("keeps the hand risen after a pick inside the hand, where the cards stay where they were", () => {
+  it("keeps the lift after a pick inside the hand, where the cards stay where they were", () => {
     expect(afterTap(before, restingHand(5, 1280).slots, id)).toBe("stays");
   });
 
-  it("keeps the hand risen when the clicked card left the hand, or the table did not answer", () => {
+  it("keeps the lift when the clicked card left the hand, or the table did not answer", () => {
     expect(afterTap(before, before.filter((slot) => slot.id !== id), id)).toBe("stays");
     expect(afterTap(before, before, id)).toBe("stays");
     expect(afterTap([], before, id)).toBe("stays");
@@ -115,7 +109,7 @@ describe("liftAfter", () => {
 describe("contextTarget", () => {
   const slot = (over: Partial<CardSlot>): CardSlot => ({ id: "s", code: "c", zone: "play", kind: "card", exhausted: false, faceDown: false, landscape: false, resources: 0, damage: 0, progress: 0, tilt: 0, count: 0, committed: false, x: 0, y: 0, w: 1, h: 1, ...over });
 
-  it("opens the risen card under the pointer first", () => {
+  it("opens the hand card under the pointer first", () => {
     expect(contextTarget("r", slot({ id: "t" }))).toEqual({ kind: "preview", id: "r" });
     expect(contextTarget("r", undefined)).toEqual({ kind: "preview", id: "r" });
   });

@@ -16,11 +16,13 @@ import { deckListsStore, useDeckLists, useOpenDeckList } from "./deck-lists-stor
 export function DeckListChips({ saved, onEdit, testIDPrefix, wrap }: { saved: ReadonlySet<string>; onEdit?: () => void; testIDPrefix: string; wrap?: boolean }) {
   const w = useWords();
   const router = useRouter();
-  const compact = useSizeClass().size === "compact";
+  const { size, small } = useSizeClass();
+  const compact = size === "compact";
   const lists = useDeckLists();
   const open = useOpenDeckList();
   const computed = useStore(collectionStore, (state) => state.computed);
-  if (lists.length === 0 && !onEdit) return null;
+  // On a small phone the row waits for the first list: New list is in the head's More menu, so the decks start higher.
+  if (lists.length === 0 && (!onEdit || small)) return null;
   const choose = (list: string | null) => deckListsStore.getState().setOpen(list);
   // A progression's deck list wears a mark, and while it is open a line says up to which step its cards go.
   const progressive = (collection: string | null): boolean => collection !== null && isProgressionCollection(collection);

@@ -7,7 +7,7 @@ import { CHAT_PILL as PILL_WIDTH } from "../../../play/chrome/top-bar-layout";
 import { CONTROL_RADIUS } from "../../../ui/radius";
 import { glassSurface } from "../../../ui/surfaces";
 import { Text } from "../../../ui/text";
-import { touch, useUiScale } from "../../../ui/ui-scale";
+import { touch, textSize, useUiScale } from "../../../ui/ui-scale";
 import { useTableTokens } from "../../../ui/use-table-tokens";
 import { mutedOf, previewOf, unreadOf, useChat } from "./use-chat";
 import { chatPillHint, lineWords, unreadBadge } from "./words";
@@ -19,7 +19,7 @@ export function UnreadBadge({ unread, testID }: { unread: number; testID: string
   const s = useUiScale();
   return (
     <View testID={testID} style={{ minWidth: 20 * s, height: 20 * s, borderRadius: 10 * s, paddingHorizontal: 5 * s, alignItems: "center", justifyContent: "center", backgroundColor: t.spiritInk, borderWidth: 2 * s, borderColor: t.night }}>
-      <Text testID={`${testID}-count`} className="font-semibold" style={{ color: t.night, fontSize: 12 * s, lineHeight: 14 * s }}>
+      <Text testID={`${testID}-count`} className="font-semibold" style={{ color: t.night, fontSize: textSize(s, 12), lineHeight: 14 * s }}>
         {unreadBadge(unread)}
       </Text>
     </View>
