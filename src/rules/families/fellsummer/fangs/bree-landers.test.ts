@@ -80,8 +80,8 @@ describe.each(BOTH)("alep.bree-landers-deck with %i player(s)", (players) => {
     expect(state.ally).toBe(ally);
     expect(codesIn(state, state.seats[ally]?.heroes ?? [])).toEqual([JACK]);
     expect(codesIn(state, state.seats[ally]?.play ?? [])).toEqual([OBJECTIVE]);
-    expect(codesIn(state, pileOf(state, "breeDeck"))).toEqual(DECK_CODES);
-    expect(pileOf(state, "breeDeck").map((id) => state.cards[id]?.code)).not.toEqual(DECK_CODES);
+    expect(codesIn(state, pileOf(state, "breeLandersDeck"))).toEqual(DECK_CODES);
+    expect(pileOf(state, "breeLandersDeck").map((id) => state.cards[id]?.code)).not.toEqual(DECK_CODES);
     expect(state.seats[ally]?.deck).toEqual([]);
     expect(state.setAside).toEqual([]);
     expect(createBreeLandersDeck(state, CTX)).toBe(state);
@@ -89,7 +89,7 @@ describe.each(BOTH)("alep.bree-landers-deck with %i player(s)", (players) => {
 
   it("removes a card of the Bree-landers from the game when it leaves play", () => {
     const made = table(players);
-    const [first, second] = pileOf(made, "breeDeck").filter((id) => printedOf(CARDS, made.cards[id]?.code ?? "").health != null) as [string, string];
+    const [first, second] = pileOf(made, "breeLandersDeck").filter((id) => printedOf(CARDS, made.cards[id]?.code ?? "").health != null) as [string, string];
     const state = putBreeLanderIntoPlay(putBreeLanderIntoPlay(made, first), second);
     expect(destroyCard(state, first, CARDS, []).cards[first]?.zone).toBe("removed");
     expect(moveCard(state, second, { zone: "hand", seat: ally }).cards[second]?.zone).toBe("removed");
@@ -105,8 +105,8 @@ describe.each(BOTH)("alep.bree-landers-deck with %i player(s)", (players) => {
 
   it("has no discard pile that refills an empty Bree-landers deck", () => {
     let state = table(players);
-    for (const id of pileOf(state, "breeDeck")) state = moveCard(putBreeLanderIntoPlay(state, id), id, { zone: "removed" });
-    expect(pileOf(state, "breeDeck")).toEqual([]);
+    for (const id of pileOf(state, "breeLandersDeck")) state = moveCard(putBreeLanderIntoPlay(state, id), id, { zone: "removed" });
+    expect(pileOf(state, "breeLandersDeck")).toEqual([]);
     expect(until(state, (at) => at.round === 2).lost).toBe(false);
   });
 });
@@ -168,7 +168,7 @@ describe.each(BOTH)("alep.bree-landers-player with %i player(s)", (players) => {
 
   it("puts a card revealed from its deck into its play area, under its control", () => {
     const made = table(players);
-    const top = pileOf(made, "breeDeck")[0]!;
+    const top = pileOf(made, "breeLandersDeck")[0]!;
     const state = putBreeLanderIntoPlay(made, top);
     expect(state.cards[top]).toMatchObject({ zone: "play", controller: ally, face: "up", temporary: true });
     expect(state.cards[byCode(state, JACK)[0]!]?.temporary).toBeUndefined();

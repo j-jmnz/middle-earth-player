@@ -1,4 +1,4 @@
-// Rules: alep.bree-landers-deck, alep.bree-landers-player (data/rules/entries.json). The deal of the Bree-landers player: its seat, its deck (the zone `breeDeck`) and what it puts into play.
+// Rules: alep.bree-landers-deck, alep.bree-landers-player (data/rules/entries.json). The deal of the Bree-landers player: its seat, its deck (the zone `breeLandersDeck`) and what it puts into play.
 // A card of the deck is `temporary`: "When a card from the Bree-landers deck leaves play, it is removed from the game." Jack and the objective are not of the deck, and stay unmarked: a card removed from the
 // game is never read as having left play (core/eliminate.ts loseWhenLeftPlay), which would undo "if Wolfsbane Jack leaves play, the players lose".
 import { pileOf, shufflePile } from "../../../core/piles.ts";
@@ -34,14 +34,14 @@ export function putBreeLanderIntoPlay(state: ScenarioState, id: string): Scenari
  * The cards are the set-aside ones the scenario's Setup dealt.
  */
 export function createBreeLandersDeck(state: ScenarioState, ctx: ReduceContext): ScenarioState {
-  if (state.ally == null || pileOf(state, "breeDeck").length > 0) return state;
+  if (state.ally == null || pileOf(state, "breeLandersDeck").length > 0) return state;
   let next = state;
   for (const id of state.setAside) {
     const code = state.cards[id]?.code ?? "";
     // Jack is no hero by his printed type, so he holds the flag that keeps him among his seat's heroes, as an objective-hero does (hrd.objective-heroes; families/play/sweep.ts).
     if (code === WOLFSBANE_JACK) next = asHero(into(next, id, { zone: "heroes", seat: state.ally }), id);
     else if (code === BREE_OBJECTIVE) next = into(next, id, { zone: "play", seat: state.ally });
-    else if (printedOf(ctx.cards, code).encounterSet === BREE_SET) next = updateCard(moveCard(next, id, { zone: "breeDeck" }), id, { face: "down", temporary: true });
+    else if (printedOf(ctx.cards, code).encounterSet === BREE_SET) next = updateCard(moveCard(next, id, { zone: "breeLandersDeck" }), id, { face: "down", temporary: true });
   }
-  return mirrorThreat(shufflePile(next, "breeDeck"));
+  return mirrorThreat(shufflePile(next, "breeLandersDeck"));
 }

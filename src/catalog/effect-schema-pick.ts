@@ -3,6 +3,7 @@
 import { z } from "zod";
 
 import { alepPickFields } from "./pick/alep-fields.ts";
+import { FELL_PICKS } from "./families/fellsummer/names.ts";
 
 // "guardian": the player guarding Gollum (Return to Mirkwood, sotm.guarding-gollum; src/rules/families/guardian/). Resolved by `seatFor` (src/rules/interpret/verbs.ts) and by a Choose (src/rules/windows/choices.ts).
 export const whoSchema = z.enum(["actor", "firstPlayer", "guardian", "ringLord"]);
@@ -486,6 +487,8 @@ export const pickSchema = z.strictObject({
   exchangePair: z.literal("hand").optional(),
   // `guardsSource`: a card that holds the source as its guard (an attachment waiting on it, "the location guarding Elendilmir", 306187:A:4): the source's own guard, not the guard of another copy.
   guardsSource: z.literal(true).optional(),
+  // A filter, or a pool, of a Fell Summer scenario (families/fellsummer/names.ts), read by its `pick` and `pool` hooks.
+  fell: z.enum(FELL_PICKS).optional(),
 });
 
 export type PickSpec = z.infer<typeof pickSchema>;

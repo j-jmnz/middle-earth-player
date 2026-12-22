@@ -124,26 +124,23 @@ function slugsOf(raw: Pick<RawData, "scenarios">, product: ProductDef): Map<stri
   return slugs;
 }
 
-/** The uuids RingsDB lists in a product's packs with the collector number it gives each: the player cards of a product whose scenario is not built (ProductDef.playerCardsOnly). RingsDB's number is the one the code is made of, where DragnCards numbers a hero "0.A". */
+/** The uuids RingsDB lists in a product's packs with the collector number it gives each. RingsDB's number is the one the code is made of, where DragnCards numbers a hero "0.A". */
 function listedUuids(raw: Raw, product: ProductDef): Map<string, number> {
   return new Map(product.packs.flatMap((pack) => (raw.ringsdb?.get(pack) ?? []).flatMap((card): [string, number][] => (card.octgnid ? [[card.octgnid.toLowerCase(), card.position]] : []))));
 }
 
-/** The Hall of Beorn card of each non-rules card of every fan-made product whose table is in the DragnCards `alep` branch; of a player-cards-only product, each card RingsDB lists. */
+/** The Hall of Beorn card of each non-rules card of every fan-made product whose table is in the DragnCards `alep` branch. */
 export function alepCards(raw: Raw): HobCard[] {
   const cards: HobCard[] = [];
   for (const product of PRODUCTS.filter((item) => item.publisher !== undefined && item.load === "dragncards")) {
     const slugs = slugsOf(raw, product);
-    // The cards RingsDB lists in the product's packs (official reprints are already out of it, load-raw.ts withoutOfficialReprints): a player-cards-only product builds only these; any other product
-    // builds them too, and skips a DragnCards row with no encounter set that RingsDB does not list, which is the pack's printing of an official card (the "0.n" promo heroes: Frodo Baggins, Dáin Ironfoot, Brand son of Bain).
+    // The cards RingsDB lists in the product's packs (official reprints are already out of it, load-raw.ts withoutOfficialReprints) are built, and the build skips a DragnCards row with no encounter set that RingsDB does not list, which is the pack's printing of an official card (the "0.n" promo heroes: Frodo Baggins, Dáin Ironfoot, Brand son of Bain).
     const inRingsDb = listedUuids(raw, product);
-    const playerUuids = product.playerCardsOnly ? inRingsDb : null;
     const quests = [...raw.scenarios, ...unlistedScenarios(raw)].filter((scenario) => scenario.Product === product.name).flatMap((scenario) => scenario.QuestCards);
     for (const [id, sides] of raw.dragnSides) {
       const front = sides.a;
       if (!front || straight(front.packName) !== `ALeP - ${product.name}` || front.type === "Rules") continue;
       const listedNumber = inRingsDb.get(id.toLowerCase());
-      if (playerUuids !== null && listedNumber === undefined) continue;
       if (listedNumber === undefined && !front.encounterSet && raw.ringsdb !== undefined && PLAYER_ROW_TYPES.has(front.type ?? "")) continue;
       // DragnCards files a player side quest (Fulfil Your Oath) as a "Side Quest" too: one with no encounter set that RingsDB lists is the player kind.
       const type = front.type === "Side Quest" && front.encounterSet === CAVE_SET ? "Cave" : front.type === "Side Quest" && front.encounterSet === REGION_SET ? "Region" : front.type === "Side Quest" && !front.encounterSet && listedNumber !== undefined ? "Player_Side_Quest" : HOB_TYPE[front.type ?? ""];

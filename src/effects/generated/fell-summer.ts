@@ -8,8 +8,6 @@ export const GENERATED_EFFECTS: readonly Effect[] = [
   {"id":"307069:constant:1","cardCode":"307069","lines":["307069:A:1"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"noPlayerAttachments","amount":1,"until":"whileSourceInPlay"}]},
   {"id":"307070:constant:1","cardCode":"307070","lines":["307070:A:1"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"noPlayerAttachments","amount":1,"until":"whileSourceInPlay"}]},
   {"id":"307093:shadow:1","cardCode":"307093","lines":["307093:A:3"],"timing":"shadow","instructions":[{"verb":"ModifyStat","stat":"attack","amount":1,"until":"endOfAttack","target":"attacker"}]},
-  {"id":"307099:triggered:1","cardCode":"307099","lines":["307099:B:2"],"timing":"triggered","trigger":"leftPlay","subject":{"type":"card","control":"any","names":["Night is in play, or if a Chicken objective"]},"instructions":[{"verb":"LoseGame"}]},
-  {"id":"307100:triggered:1","cardCode":"307100","lines":["307100:B:1"],"timing":"triggered","trigger":"leftPlay","subject":{"type":"card","control":"any","names":["a Chicken objective"]},"instructions":[{"verb":"LoseGame"}]},
   {"id":"307100:constant:1","cardCode":"307100","lines":["307100:B:2"],"timing":"constant","condition":{"kind":"inPlay","code":"307064","is":true},"instructions":[{"verb":"Restrict","what":"advance"}]},
   {"id":"308020:triggered:1","cardCode":"308020","lines":["308020:B:3"],"timing":"triggered","trigger":"leftPlay","subject":{"type":"card","control":"any","names":["Wolfsbane Jack"]},"instructions":[{"verb":"LoseGame"}]},
   {"id":"309052:triggered:1","cardCode":"309052","lines":["309052:A:3"],"timing":"triggered","trigger":"leftPlay","subject":"self","instructions":[{"verb":"LoseGame"}]},

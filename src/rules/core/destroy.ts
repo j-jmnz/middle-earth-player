@@ -1,7 +1,7 @@
 // Rules: rr.destroy, rr.hit-points, rr.attachment-cards, rr.discard-pile-and-victory-display, rr.victory, ltp.victory-x (data/rules/entries.json). A card leaving play: its destruction by damage, the attachments it releases and the zone it goes to.
 import { announceHostLeaving, isGuarded, noteHostDefeated, noteLeavingBlank, releaseGuarded } from "../families/attachments/hold.ts";
 import type { EngineStep } from "./intents.ts";
-import { cardTypeOf, fromEncounterDeck, isCharacterType, isLocationCard, printedOf, type PrintedCard } from "./printed.ts";
+import { cardTypeOf, fromEncounterDeck, isCharacterType, isTurnedCode, isLocationCard, printedOf, type PrintedCard } from "./printed.ts";
 import { queueEvent } from "../windows/queue.ts";
 import type { CardInstance, ScenarioState } from "./state.ts";
 import { flagged, heldAmount, updateCard } from "./state.ts";
@@ -146,7 +146,8 @@ export function releaseAttachments(
     const dest: Destination =
       (cardTypeOf(host, hostPrinted) === "hero" && printed.keywords.permanent) || flagged(next, attachmentId, "removedWithHost")
         ? { zone: "removed" }
-        : defeatedDestination(attachment, printed, next, true);
+        : // The attachments of a character that turned coat are the encounter deck's to control, still their owners' cards (alep.turncoat-characters).
+          defeatedDestination(isTurnedCode(host.code) ? { ...attachment, controller: attachment.controller ?? attachment.owner ?? null } : attachment, printed, next, true);
     next = moveCard(next, attachmentId, dest);
     steps.push({ kind: "destroy", targetId: attachmentId });
     if (printed.leavesPlayLoses) next = markLoss(next, `${printed.name} left play`);

@@ -26,9 +26,6 @@ export type ProductDef = {
   // campaigns, and its records live once, with the box it is printed in.
   // A product whose scenario is not built (a player-cards-only pack of A Long-extended Party) has none: its cards belong to no campaign until it is.
   home: string | null;
-  // The box's scenario is not built: only its player cards are, the DragnCards rows that RingsDB lists in the product's pack (normalize/fan-made/alep-cards.ts), so no
-  // encounter or quest card is built and no scenario is demanded of Hall of Beorn's list. The scenario's phase removes the flag, with the product's `home`.
-  playerCardsOnly?: boolean;
   // Where a scenario's piles come from. "dragncards": the Q0C load list, with the quest card's Setup text as the check
   // (phase 8d). "setup": Hall of Beorn's counts lead and the printed Setup text places them (DragnCards has no such deck).
   load: "dragncards" | "setup";
@@ -191,11 +188,11 @@ export const PRODUCTS: readonly ProductDef[] = [
   { name: "The Mirror of Galadriel", publisher: "alep", packs: ["TMoG"], home: "alep-standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
   // The second Mirror of Galadriel set: more modules for the same scenario (docs/scenarios/alep-standalone-scenarios.md, Data), the boons of its deck among them.
   { name: "The Mirror of Galadriel 2", publisher: "alep", packs: ["TMoG2"], home: "alep-standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
-  // The ALeP packs whose scenarios are not built (docs/scenarios/alep-player-cards.md): their player cards only, as RingsDB lists them.
-  { name: "The Shire's Reckoning", publisher: "alep", packs: ["TSR"], home: "fell-summer", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
-  { name: "Strange News in Bree", publisher: "alep", packs: ["SNiB"], home: "fell-summer", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
-  { name: "Fangs in the Dark", publisher: "alep", packs: ["FitD"], home: "fell-summer", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
-  { name: "The Brandywine Pursuit", publisher: "alep", packs: ["TBP"], home: "fell-summer", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
+  // The four packs of Fell Summer (docs/scenarios/fell-summer.md).
+  { name: "The Shire's Reckoning", publisher: "alep", packs: ["TSR"], home: "fell-summer", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, sidedDragnRows: true },
+  { name: "Strange News in Bree", publisher: "alep", packs: ["SNiB"], home: "fell-summer", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, sidedDragnRows: true },
+  { name: "Fangs in the Dark", publisher: "alep", packs: ["FitD"], home: "fell-summer", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, sidedDragnRows: true },
+  { name: "The Brandywine Pursuit", publisher: "alep", packs: ["TBP"], home: "fell-summer", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, sidedDragnRows: true },
 ];
 
 // Every saga box's reprint, once each, in campaign order.
