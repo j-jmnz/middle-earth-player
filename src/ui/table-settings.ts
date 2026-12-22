@@ -86,7 +86,7 @@ export type TableSettings = {
   timingTips: boolean;
   // Sphere totals: a row above the player deck with each sphere's glyph and the resources on that seat's cards of that sphere (user request, 2026-12-15).
   sphereTally: boolean;
-  // Check for updates: once a day the app asks GitHub for its latest release and offers a later one (src/ui/update/offer.ts). On by default (user decision, 2026-11-17).
+  // Check for updates: each time it opens the app asks GitHub for its latest release and offers a later one (src/ui/update/offer.ts). On by default (user decision, 2026-11-17).
   checkUpdates: boolean;
   // Bug report tools: the table menu gains Copy game state, which copies the whole game, hidden cards included, as text for a bug report
   // (src/play/store/debug-snapshot.ts). Off by default.

@@ -1,9 +1,9 @@
-// The update check (docs/architecture.md, Update check; user request, 2026-11-17): once a day, while Check for updates is on and the build is a
-// release, one GET of GitHub's latest-release endpoint, with no header, cookie or identifier of the app's own. The answer's version and date are kept
-// in user.db (`settings`, key "update") with the time of the answer and the version whose ribbon was closed; the offer itself is src/ui/update/offer.ts.
-// It runs a few seconds after the app opens and again when the app comes back to the foreground, each time only when a check is due, and at once when
-// Settings' Check now is pressed (checkNow), whether or not the switch is on. No network, a refused request or an odd answer changes nothing the
-// player sees but Check now's line.
+// The update check (docs/architecture.md, Update check; user requests, 2026-11-17 and 2026-12-22): each time the app opens, while Check for updates is
+// on and the build is a release, one GET of GitHub's latest-release endpoint, with no header, cookie or identifier of the app's own. The answer's version
+// and date are kept in user.db (`settings`, key "update") with the time of the answer and the version whose ribbon was closed; the offer itself is
+// src/ui/update/offer.ts. The launch's check runs a few seconds after the app opens, however recent the last answer is. The app checks again when it comes
+// back to the foreground, but only when the launch got no answer or the last answer is a day old. Settings' Check now (checkNow) asks at once, whether or
+// not the switch is on. No network, a refused request or an odd answer changes nothing the player sees but Check now's line.
 import { eq } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import { AppState } from "react-native";
@@ -35,7 +35,7 @@ export function writeStoredUpdate<TRun>(user: Db<TRun>, value: StoredUpdate): vo
 
 /**
  * The stored row after one answer: a 200 names the latest release (or none, for a body that is not one), a 404 says the repository has none yet, and
- * any other status (a rate limit, a server error) keeps what was known. Every answer counts as the day's check, so a refusal is not asked again at once.
+ * any other status (a rate limit, a server error) keeps what was known. Every answer counts as the launch's check, so a refusal is not asked again at once.
  */
 export function afterAnswer(stored: StoredUpdate, status: number, body: unknown, now: number): StoredUpdate {
   if (status === 200) return { ...stored, checkedAt: now, latest: parseLatestRelease(body) };
@@ -84,14 +84,15 @@ const defaultFetch: UpdateFetch = (url, init) => fetch(url, init);
 // The running check's ask-now, set while startUpdateChecks runs; null before the databases open, so Check now does nothing then.
 let askNow: (() => void) | null = null;
 
-/** Settings' Check now: asks GitHub at once, past the daily wait and the switch, and leaves the outcome in `updateStore.manual`. */
+/** Settings' Check now: asks GitHub at once, however recent the last answer is and whether or not the switch is on, and leaves the outcome in `updateStore.manual`. */
 export function checkNow(): void {
   askNow?.();
 }
 
 /**
- * Loads the stored row into the update store, writes each later change back, and checks whenever one is due: a few seconds after this call, when the
- * app comes back to the foreground and when Check for updates is turned on. Returns the stop, which also drops a request in flight.
+ * Loads the stored row into the update store, writes each later change back, and checks a few seconds after this call. It checks again when the app
+ * comes back to the foreground or Check for updates is turned on, if this launch has no answer yet or the last one is a day old. Returns the stop, which
+ * also drops a request in flight.
  */
 export function startUpdateChecks<TRun>(user: Db<TRun>, options: UpdateCheckOptions): () => void {
   const fetcher = options.fetch ?? defaultFetch;
@@ -115,6 +116,8 @@ export function startUpdateChecks<TRun>(user: Db<TRun>, options: UpdateCheckOpti
   // while one is in flight waits for that one's answer.
   let inFlight: AbortController | null = null;
   let stopped = false;
+  // Whether a request of this launch was answered: until one is, every moment to check asks, however recent the stored answer of an earlier launch is.
+  let answered = false;
   const request = (): void => {
     const controller = new AbortController();
     inFlight = controller;
@@ -124,13 +127,16 @@ export function startUpdateChecks<TRun>(user: Db<TRun>, options: UpdateCheckOpti
       inFlight = null;
       if (stopped) return;
       const { stored, manual, set, setManual } = updateStore.getState();
-      if (answer) set(afterAnswer(stored, answer.status, answer.body, now()));
+      if (answer) {
+        answered = true;
+        set(afterAnswer(stored, answer.status, answer.body, now()));
+      }
       if (manual === "checking") setManual(answer && (answer.status === 200 || answer.status === 404) ? "answered" : "failed");
     });
   };
   const check = (): void => {
     if (stopped || inFlight || !tableSettings.getState().settings.checkUpdates) return;
-    if (checkDue(updateStore.getState().stored.checkedAt, now())) request();
+    if (!answered || checkDue(updateStore.getState().stored.checkedAt, now())) request();
   };
   askNow = () => {
     if (stopped) return;
