@@ -60,6 +60,7 @@ import { touch, useUiScale } from "../../ui/ui-scale.ts";
 import type { TableChoice } from "../choice/use-table-choice.ts";
 import { Text } from "../../ui/text.tsx";
 import { useWords, type Words } from "../../ui/words/index.ts";
+import { ALLY_THREAT_TITLE, BREE_SEAT_NAME, isAllySeat } from "../words/seat.ts";
 
 // The menu button's zone at the top bar's right (at the UI scale, `menuZone`). A tap there is the menu's, never the tray's.
 const READING_MIN = 300;
@@ -165,7 +166,8 @@ function ThreatSourceReading({ store, ctx, names, picture, onRead, onClose }: { 
     const made = listCard(source.id, card?.code ?? "", card && !hidesFace(card) ? pictureKey(card) : "", names, picture, ctx.cards, null, w);
     return { ...made, detail: threatSourceWords(made.detail ?? null, source.threat, source.from, source.area), said: threatSourceSaid(made.detail ?? null, source.threat, source.from, source.area) };
   });
-  const title = read.seat == null ? w.threatSourcesTitle : w.threatSourcesSeat({ player: read.seat + 1 });
+  const person = read.seat == null ? w.threatSourcesTitle : w.threatSourcesSeat({ player: read.seat + 1 });
+  const title = read.seat != null && isAllySeat(game, read.seat) ? ALLY_THREAT_TITLE : person;
   return <ThreatSourceList title={title} total={read.total} cards={cards} adjust={adjustWords(read.adjust)} onRead={onRead} onClose={onClose} />;
 }
 
@@ -201,12 +203,14 @@ function DialReading({ store, ctx, nameOf, id, choice, onRead, onClose }: { stor
 function ThreatReading({ store, ctx, names, seat, onClose }: { store: TableStore; ctx: ReduceContext; names: SheetNames; seat: number; onClose: () => void }) {
   const w = useWords();
   const game = useStore(store, (state) => state.game);
+  const person = game.seatCount > 1 ? w.seatLabel({ player: seat + 1 }) : null;
+  const dialName = isAllySeat(game, seat) ? BREE_SEAT_NAME : person;
   return (
     <ThreatPanel
-      seatLabel={game.seatCount > 1 ? w.seatLabel({ player: seat + 1 }) : null}
+      seatLabel={dialName} copied={isAllySeat(game, seat)}
       threat={game.seats[seat]?.threat ?? 0}
       limit={seatDialLimit(game, seat)}
-      rows={threatRows(game, ctx, seat).map((row) => ({ id: row.id, name: names.card(row.id), cost: row.cost, verdict: threatVerdict(row, seat) }))}
+      rows={threatRows(game, ctx, seat).map((row) => ({ id: row.id, name: names.card(row.id), cost: row.cost, verdict: threatVerdict(row, seat, game.ally) }))}
       held={heldDials(game, (code) => ctx.cards.get(code)?.name ?? code, (code) => ctx.cards.get(code)?.type === "enemy").filter((dial) => dial.seat === seat).map((dial) => dial.words)}
       marks={seatMarks(game, ctx).filter((mark) => mark.seat === seat && mark.panel != null).map((mark) => mark.panel ?? "")}
       onClose={onClose}

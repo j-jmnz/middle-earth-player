@@ -9,6 +9,7 @@ import { live as erelas, lootUnder as erelasLoot } from "../readouts/eorl/erelas
 import { underAlleyway } from "../readouts/haradrim/umbar.ts";
 import { BLACK_GATE } from "../../rules/families/harad/under.ts";
 import { live as stewardsFear, stackUnder } from "../readouts/against-the-shadow/stewards-fear.ts";
+import { homeSeat } from "../words/seat.ts";
 import { isReanimatedCode } from "../../rules/core/printed.ts";
 import type { ReduceContext } from "../../rules/engine/reduce.ts";
 import { flagged, hostsCaptives, inPlay, type CardInstance, type ScenarioState } from "../../rules/core/state.ts";
@@ -386,7 +387,7 @@ export function questSeat(game: ScenarioState): number | undefined {
  * sends reads `actingSeat`. At an online table `home` is the player's own seat and stands where the acting seat does.
  */
 export function shownSeat(game: ScenarioState, viewed: number | null, home?: number | null): number {
-  return viewed != null && viewed >= 0 && viewed < game.seatCount ? viewed : (home ?? actingSeat(game));
+  return viewed != null && viewed >= 0 && viewed < game.seatCount ? viewed : home != null ? homeSeat(game, home) : actingSeat(game);
 }
 
 /**

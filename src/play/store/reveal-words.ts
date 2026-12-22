@@ -13,6 +13,7 @@ import { STAT_WORD, type BadgeStat } from "../cards/card-effects.ts";
 import { statChangeOf } from "../words/instruction.ts";
 import { UNTIL } from "../words/list.ts";
 import { momentOf } from "./outcome.ts";
+import { seatInText } from "../words/seat.ts";
 
 /**
  * A revealed card's When Revealed: `text`, its printed paragraphs (null for a card with none); `lasting`, each lasting effect its records add ("+1 Threat to
@@ -119,7 +120,7 @@ function placeWords(reveal: Revealed): string {
     case "staging":
       return "Added to the staging area";
     case "engaged":
-      return reveal.after.seatCount > 1 && card.controller != null ? `Engages Player ${card.controller + 1}` : "Engages you";
+      return reveal.after.seatCount > 1 && card.controller != null ? `Engages ${seatInText(reveal.after, card.controller)}` : "Engages you";
     case "activeLocation":
     case "secondActiveLocation":
       return "Becomes the active location";

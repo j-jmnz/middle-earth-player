@@ -14,9 +14,9 @@ export function undefendedDamaged(before: ScenarioState, after: ScenarioState, c
   return announceAttackDamage(before, after, ctx, "undefendedDamaged", attack.enemyId);
 }
 
-// Harry Goatleaf (303073) and Bree Pony (303075) read the attacking enemy of the combat damage dealt to a character ("combat damage just dealt", "damage from an undefended attack"): a record that answers `damageDealt` and asks about the event's other card.
+// Harry Goatleaf (303073), Bree Pony (303075) and Wolf-biter (309058:A:3, a Forced record) read the attacking enemy of the combat damage dealt to a character ("combat damage just dealt", "damage from an undefended attack"): a record that answers `damageDealt` and asks about the event's other card.
 // The state carries `damageOtherRead` only while a card in the game has one, so the damage step (core/damage.ts) stamps the enemy on the event only then and every other game's state stays as it was.
-const readsOther = (node: Readonly<Record<string, unknown>>): boolean => node.trigger === "damageDealt" && node.timing === "response" && JSON.stringify(node.condition ?? null).includes('"card":"other"');
+const readsOther = (node: Readonly<Record<string, unknown>>): boolean => node.trigger === "damageDealt" && (node.timing === "response" || node.timing === "forced") && JSON.stringify(node.condition ?? null).includes('"card":"other"');
 
 /** Settle keeps `damageOtherRead` current: set while a card of the game has a record that reads the enemy of a damage dealt to a character. */
 export function syncDamageOther(state: ScenarioState, ctx: ReduceContext): ScenarioState {

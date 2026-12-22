@@ -12,6 +12,7 @@ import { islandTell } from "../words/scenarios/uncharted.ts";
 import { STEP_WORDS } from "../phases/rail.ts";
 import type { SheetNames, SheetOption, SheetStat } from "./sheet-types.ts";
 import { pseudoHostWords } from "../cards/host-words.ts";
+import { seatInText, seatName, seatOwns } from "../words/seat.ts";
 
 export function step(game: ScenarioState): string {
   return STEP_WORDS[game.mode] ?? game.phase;
@@ -55,7 +56,7 @@ export function cardLabel(game: ScenarioState, names: SheetNames, id: string): s
 
 /** "engaged with Player 2" (a game of several players) or "engaged with you", for an enemy engaged with `seat`. */
 export function engagedWords(game: ScenarioState, seat: number): string {
-  return game.seatCount > 1 && seat >= 0 ? `engaged with Player ${seat + 1}` : "engaged with you";
+  return game.seatCount > 1 && seat >= 0 ? `engaged with ${seatInText(game, seat)}` : "engaged with you";
 }
 
 /** The seat a card belongs to for a row: its owner, or its controller where no owner is set (an attachment's or a card's owner is `owner ?? controller`). Null when it has neither. */
@@ -67,7 +68,7 @@ export function belongsTo(card: CardInstance): number | null {
 export function ownerTag(game: ScenarioState, card: CardInstance, options: readonly string[]): string | null {
   const seat = belongsTo(card);
   const seats = new Set(options.map((other) => (game.cards[other] ? belongsTo(game.cards[other]) : null)).filter((one) => one != null));
-  return seat != null && seats.size > 1 ? `Player ${seat + 1}` : null;
+  return seat != null && seats.size > 1 ? seatName(game, seat) : null;
 }
 
 /** Where a Captive lies: "guarded by Uruk of Mordor" (a hero an Orc guards), "staging area" (a hero no card holds), "Captive" (a hero a card holds under it). */
@@ -97,7 +98,7 @@ export function stagedAllyLabel(game: ScenarioState, ctx: ReduceContext, names: 
   const card = game.cards[id];
   if (card?.zone !== "staging" || card.controller != null || card.owner == null || printedOf(ctx.cards, card.code).type !== "ally") return undefined;
   const owners = new Set(options.map((other) => game.cards[other]?.owner).filter((owner) => owner != null));
-  return owners.size > 1 ? `${names.card(id)} · Player ${card.owner + 1}'s ally` : undefined;
+  return owners.size > 1 ? `${names.card(id)} · ${seatOwns(game, card.owner)} ally` : undefined;
 }
 
 /** The seat a card of a pick belongs to: the player an enemy is engaged with, the player who controls a character in play, or the owner of a captured or rescued card. Null when it belongs to no seat. */
@@ -123,7 +124,7 @@ function seatOfCard(game: ScenarioState, id: string): number | null {
  */
 export function seatedLabel(game: ScenarioState, ctx: ReduceContext, names: SheetNames, id: string, options: readonly string[]): string | undefined {
   // Sundown on the Shire picks Chickens and Wolves across players (307077:A:2, 307079:A:1).
-  if ((game.sideQuests !== true && game.seatedRows !== true && game.scenarioId !== "sundown-on-the-shire") || game.seatCount < 2) return undefined;
+  if ((game.sideQuests !== true && game.seatedRows !== true && game.scenarioId !== "sundown-on-the-shire" && game.ally == null) || game.seatCount < 2) return undefined;
   const seat = seatOfCard(game, id);
   if (seat == null || seat < 0) return undefined;
   const seats = new Set(options.map((other) => seatOfCard(game, other)).filter((other) => other != null && other >= 0));
@@ -134,13 +135,13 @@ export function seatedLabel(game: ScenarioState, ctx: ReduceContext, names: Shee
   if (host) {
     const hostName = names.card(host.id);
     const hostType = printedOf(ctx.cards, host.code).type;
-    const on = isReanimatedCode(host.code) ? `${hostName}, Player ${seat + 1}'s card` : hostType === "enemy" ? `${hostName}, enemy engaged with Player ${seat + 1}` : `${hostName}, Player ${seat + 1}'s ${hostType}`;
+    const on = isReanimatedCode(host.code) ? `${hostName}, ${seatOwns(game, seat)} card` : hostType === "enemy" ? `${hostName}, enemy engaged with ${seatInText(game, seat)}` : `${hostName}, ${seatOwns(game, seat)} ${hostType}`;
     return `${names.card(id)} \u00b7 on ${on}`;
   }
   // An objective-hero (printed type objective) among a seat's heroes is a hero (The Long Arm of Mordor).
   const amongHeroes = game.cards[id]?.zone === "heroes";
   const kind = type === "hero" || type === "attachment" || type === "event" || type === "treasure" ? type : type === "player-side-quest" ? "side quest" : amongHeroes ? "hero" : "ally";
-  return type === "enemy" ? `${names.card(id)} \u00b7 engaged with Player ${seat + 1}` : `${names.card(id)} \u00b7 Player ${seat + 1}'s ${kind}`;
+  return type === "enemy" ? `${names.card(id)} \u00b7 engaged with ${seatInText(game, seat)}` : `${names.card(id)} \u00b7 ${seatOwns(game, seat)} ${kind}`;
 }
 
 /**
@@ -187,7 +188,7 @@ export function copyLabel(game: ScenarioState, names: SheetNames, id: string, op
 
 export function option(game: ScenarioState, names: SheetNames, id: string): SheetOption {
   // The staging area, where a Trap or a Guarded attachment is played, and a seat's play area (src/rules/families/attachments/play.ts).
-  const place = pseudoHostWords(id, false);
+  const place = pseudoHostWords(id, false, game.ally);
   if (place) return { id, label: place, code: null };
   const card = game.cards[id];
   // Lost Islands share one name: what tells them apart (progress, place in staging) follows it.

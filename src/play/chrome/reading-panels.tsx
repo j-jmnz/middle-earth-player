@@ -385,8 +385,11 @@ export function ThreatPanel({
   rows,
   held,
   marks,
+  copied,
   onClose,
 }: {
+  // The seat's threat is a copy of another's (the Bree-landers'): the rules for a player's own threat are left out, and `marks` says what is true of this one.
+  copied?: boolean;
   // "Player 2" in two-handed play, else null.
   seatLabel: string | null;
   threat: number;
@@ -412,7 +415,7 @@ export function ThreatPanel({
       </View>
       <PanelClose testID="threat-panel-close" onPress={onClose} />
       <ScrollView className="mt-3" style={{ flexGrow: 0, flexShrink: 1 }}>
-        <Text className="text-body text-inkMuted">{w.threatRule({ limit: of })}</Text>
+        {copied ? null : <Text className="text-body text-inkMuted">{w.threatRule({ limit: of })}</Text>}
         {(held ?? []).map((words) => (
           <Text key={words} testID="threat-held" className="mt-2 text-body text-ink">{`${words}.`}</Text>
         ))}
@@ -434,7 +437,7 @@ export function ThreatPanel({
             <Text className={`font-display text-body ${row.verdict.engages ? "text-ink" : "text-inkMuted"}`}>{`${row.cost} · ${row.verdict.word}`}</Text>
           </View>
         ))}
-        <Text className="mt-2 text-label text-inkMuted">{w.threatRefresh}</Text>
+        {copied ? null : <Text className="mt-2 text-label text-inkMuted">{w.threatRefresh}</Text>}
       </ScrollView>
     </View>
   );
