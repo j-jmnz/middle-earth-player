@@ -116,7 +116,8 @@ export function RulesView({ header, books, testID }: { header: ReactNode; books:
   const query = useDeferredValue(search);
   const visible = useMemo(() => searchGlossary(glossary(), query), [query]);
   const expanded = size === "expanded";
-  // The width the three columns share, seeded from the window so the first frame has them.
+  // The width the three columns share, seeded from the window so the first frame has them. A view both expanded layouts have measures it,
+  // so a window resized out of two panes finds the three again.
   const [room, setRoom] = useState(() => Math.max(0, roomWidth(windowWidth, large, s) - 2 * PAGE_INSET * s));
   const columns = books && large ? rulesColumns(room, s) : null;
   const cover = size === "medium" ? "min-w-[22%] max-w-[25%] flex-1" : "min-w-[45%] max-w-[50%] flex-1";
@@ -134,6 +135,11 @@ export function RulesView({ header, books, testID }: { header: ReactNode; books:
     if (!expanded || !picked) return;
     reveal(picked);
   }, [picked, expanded]);
+
+  const measureRoom = (event: LayoutChangeEvent) => {
+    const next = event.nativeEvent.layout.width;
+    setRoom((current) => measuredWidth(current, next));
+  };
 
   const searchWords = columns ? w.ruSearchAll : w.ruSearch;
   // Medium caps the field; a pane's column is its width.
@@ -212,10 +218,7 @@ export function RulesView({ header, books, testID }: { header: ReactNode; books:
     return (
       <Screen testID={testID} scene="calm">
         {header}
-        <View className="min-h-0 flex-1 flex-row" style={{ gap: columns.gap }} onLayout={(event: LayoutChangeEvent) => {
-          const next = event.nativeEvent.layout.width;
-          setRoom((current) => measuredWidth(current, next));
-        }}>
+        <View className="min-h-0 flex-1 flex-row" style={{ gap: columns.gap }} onLayout={measureRoom}>
           <ScrollView testID="rules-books" className="min-h-0" style={{ width: columns.books, flexGrow: 0 }} contentContainerStyle={{ paddingTop: 4 * s, paddingBottom: 32 * s }} showsVerticalScrollIndicator={false}>
             <BookList />
             {query.trim() === "" ? (
@@ -239,16 +242,18 @@ export function RulesView({ header, books, testID }: { header: ReactNode; books:
     return (
       <Screen testID={testID} scene="calm">
         {header}
-        <TwoPane
-          kind="list-detail"
-          start={
-            <>
-              {searchRow}
-              {list}
-            </>
-          }
-          end={detail}
-        />
+        <View className="min-h-0 flex-1" onLayout={measureRoom}>
+          <TwoPane
+            kind="list-detail"
+            start={
+              <>
+                {searchRow}
+                {list}
+              </>
+            }
+            end={detail}
+          />
+        </View>
       </Screen>
     );
   }

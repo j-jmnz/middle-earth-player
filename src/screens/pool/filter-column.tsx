@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { View } from "react-native";
 
+import { measuredWidth } from "../../ui/size-class";
 import { parchmentSurface } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
@@ -24,7 +25,10 @@ export function FilterColumn(content: FilterContent) {
       <Text accessibilityRole="header" className="text-center font-display text-title text-ink">
         {chooserTitle(chooser, w)}
       </Text>
-      <View className="mt-3 min-h-0 flex-1" onLayout={(event) => setHeight(Math.floor(event.nativeEvent.layout.height))}>
+      <View className="mt-3 min-h-0 flex-1" onLayout={(event) => {
+        const next = Math.floor(event.nativeEvent.layout.height);
+        setHeight((current) => measuredWidth(current, next));
+      }}>
         <FilterChoices {...content} sphereRow={false} chooser={chooser} onChooser={setChooser} listHeight={height} scrollStyle={{ flex: 1 }} />
       </View>
     </View>

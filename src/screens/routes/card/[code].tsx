@@ -171,9 +171,8 @@ export default function CardScreen() {
           style={{ maxWidth: CARD_SPREAD * s, gap: PANE_GAP * s }}
           onLayout={(event: LayoutChangeEvent) => {
             const { width, height: outer } = event.nativeEvent.layout;
-            const height = outer - insets.bottom;
             setSpread((current) => {
-              const next = { width: measuredWidth(current?.width ?? 0, width), height };
+              const next = { width: measuredWidth(current?.width ?? 0, width), height: measuredWidth(current?.height ?? 0, outer - insets.bottom) };
               return current && current.width === next.width && current.height === next.height ? current : next;
             });
           }}
