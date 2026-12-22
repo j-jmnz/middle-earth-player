@@ -312,5 +312,5 @@ describe("standalone fixtures (a cycle's scenarios)", () => {
 function standaloneFixtureCycle(entry: { scenarioId: string; names: readonly string[] }): string {
   const first = (entry.names as readonly FixtureName[]).find((name) => hasFixture(name));
   if (first) return standaloneFixture(first).campaignId;
-  return ["shadows-of-mirkwood", "dwarrowdelf", "oaths-of-the-rohirrim", "alep-standalone-scenarios"].find((id) => loadCampaign(id).scenarios.includes(entry.scenarioId)) ?? "shadows-of-mirkwood";
+  return ["shadows-of-mirkwood", "dwarrowdelf", "oaths-of-the-rohirrim", "alep-standalone-scenarios", "fell-summer"].find((id) => loadCampaign(id).scenarios.includes(entry.scenarioId)) ?? "shadows-of-mirkwood";
 }
