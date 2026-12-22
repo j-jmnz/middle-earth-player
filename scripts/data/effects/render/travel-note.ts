@@ -20,6 +20,8 @@ function reason(step: Obj, steps: readonly Obj[]): string | null {
       return target?.kind === "byCode" || target?.kind === "byName" ? `no ready copy of the card it exhausts is in play${step.who === "firstPlayer" ? " under the first player's control" : ""}` : null;
     case "DiscardPicked":
       return pickBefore ? "no card matches the line's choose step" : null;
+    case "RemoveProgressFrom":
+      return step.target === "picked" && pickBefore ? "no card matches the line's choose step (read by the fellsummer family)" : null;
     case "PickDiscardTop":
       return "the encounter discard pile holds no card of the kind (read by the angmar family)";
     case "SearchReveal":

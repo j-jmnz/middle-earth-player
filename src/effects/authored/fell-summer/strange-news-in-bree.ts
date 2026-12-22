@@ -15,6 +15,7 @@ const WOLVES_RULE: Condition = { kind: "count", pick: BREE_TOWN, max: 0 };
 const townHolds = (progress: number): Condition => ({ kind: "count", pick: { type: "card", control: "any", names: [TOWN], minProgress: progress }, min: 1 });
 const TOWN_PROGRESS = { stat: "progress", ofNamed: TOWN } as const;
 const WOLF_ENEMY: PickSpec = { type: "enemy", control: "any", staging: true, trait: "Wolf-cult" };
+const WOLF_ENGAGED: PickSpec = { type: "enemy", control: "any", engaged: "you", trait: "Wolf-cult", fell: "breeDamageable" };
 const CROWD_PICK: PickSpec = { type: "enemy", control: "any", stagingOnly: true, names: [CROWD] };
 const SCHEMES: PickSpec = { type: "card", control: "any", trait: "Scheme" };
 
@@ -31,13 +32,13 @@ const atRoundEnd = (code: string, line: string, instructions: Instruction[], n =
 
 export const AUTHORED_EFFECTS: readonly Effect[] = [
   // 308012 A Web of Lies. The first player picks among one player's tied allies.
-  { id: "308012:whenRevealed:1", cardCode: "308012", lines: ["308012:A:1"], timing: "whenRevealed", instructions: [{ verb: "AddSetAsideToStaging", code: "308018" }, { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "Pick", pick: { type: "ally", control: "you", highestCost: true } }, { verb: "TurnCharacter", target: "picked" }] }] },
+  { id: "308012:whenRevealed:1", cardCode: "308012", lines: ["308012:A:1"], timing: "whenRevealed", instructions: [{ verb: "AddSetAsideToStaging", code: "308018" }, { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "BreeTurnCostliest" }] }] },
   atRoundEnd("308012", "308012:A:2", [removeFromTown({ fell: "breeHalfSusie" })]),
   { id: "308012:forced:2", cardCode: "308012", lines: ["308012:A:3"], timing: "forced", trigger: "enemyDestroyed", subject: { type: "enemy", control: "any", names: ["Susie the Spider"] }, instructions: [{ verb: "BreeDefeatQuest" }] },
 
   // 308013 Control the Market. The 1 resource more is asked after the play.
   {
-    id: "308013:forced:1", cardCode: "308013", lines: ["308013:A:1"], timing: "forced", trigger: "played", subject: { type: "card", control: "any" },
+    id: "308013:forced:1", cardCode: "308013", lines: ["308013:A:1"], timing: "forced", trigger: "played", subject: { type: "card", control: "any" }, condition: { kind: "not", condition: { kind: "fell", is: "breePlayedElsewhere" } },
     instructions: [{ verb: "Choose", who: "actor", options: [
       { id: "threat", instructions: [{ verb: "RaiseThreat", amount: 1, who: "actor" }] },
       { id: "resource", requires: { kind: "fell", is: "breeCanPayMore" }, instructions: [{ verb: "BreeMarketPay" }] },
@@ -56,12 +57,12 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   },
   atRoundEnd("308014", "308014:A:3", [removeFromTown({ highestThreat: true, every: 10 })], 2),
 
-  // 308015 Seditious Rumors.
+  // 308015 Seditious Rumors. Only the card this player's discard put there is read, so an empty deck changes nothing for that player alone.
   atRoundEnd("308015", "308015:A:1", [{ verb: "ForEachPlayer", order: "firstFirst", instructions: [
     { verb: "DiscardFromDeck", amount: 1 },
-    { verb: "Pick", pick: { type: "card", control: "you", from: "discard", topOfDiscard: true }, when: { kind: "thenResolves" } },
-    { verb: "RaiseThreat", amount: { stat: "cost", of: "picked", printed: true }, who: "actor", when: { kind: "thenResolves" } },
-    { verb: "RemoveProgressFrom", amount: { stat: "cost", of: "picked", printed: true }, named: TOWN, when: { kind: "all", conditions: [{ kind: "thenResolves" }, { kind: "firstPlayer" }] } },
+    { verb: "Pick", pick: { type: "card", control: "you", from: "discard", discardedHere: true } },
+    { verb: "RaiseThreat", amount: { stat: "cost", of: "picked", printed: true }, who: "actor" },
+    { verb: "RemoveProgressFrom", amount: { stat: "cost", of: "picked", printed: true }, named: TOWN, when: { kind: "firstPlayer" } },
   ] }]),
 
   // 308016 They're Everywhere!
@@ -87,7 +88,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "308020:constant:1", cardCode: "308020", lines: ["308020:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "breeTownLocked", amount: 1, until: "whileSourceInPlay", target: "table" }] },
   {
     id: "308020:forced:1", cardCode: "308020", lines: ["308020:A:2"], timing: "forced", trigger: "becameCurrentQuest", subject: "self",
-    instructions: [{ verb: "Repeat", times: { count: WOLF_ENEMY }, instructions: [{ verb: "Pick", pick: { ...WOLF_ENEMY, different: true, who: "firstPlayer" } }, { verb: "TriggerLastGasp", of: "picked" }] }],
+    instructions: [{ verb: "BreeLastGasps", each: WOLF_ENEMY }],
   },
   { id: "308020:forced:2", cardCode: "308020", lines: ["308020:A:3"], timing: "forced", trigger: "questDefeating", instructions: [{ verb: "FlipToBackWhenDefeated" }] },
   { id: "308020:constant:2", cardCode: "308020", lines: ["308020:B:2"], timing: "constant", instructions: [{ verb: "ControlledBy", who: "firstPlayer", card: "self", intoPlay: true, follows: true }] },
@@ -120,7 +121,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   {
     id: "308024:forced:1", cardCode: "308024", lines: ["308024:A:2"], timing: "forced", trigger: "engaged", subject: "self",
     instructions: [{ verb: "Choose", who: "actor", options: [
-      { id: "enemy", requires: { kind: "canPick", pick: { type: "enemy", control: "any", engaged: "you", trait: "Wolf-cult" } }, instructions: [{ verb: "Pick", pick: { type: "enemy", control: "any", engaged: "you", trait: "Wolf-cult" } }, { verb: "DamageCard", amount: 2 }] },
+      { id: "enemy", requires: { kind: "canPick", pick: WOLF_ENGAGED }, instructions: [{ verb: "Pick", pick: WOLF_ENGAGED }, { verb: "DamageCard", amount: 2 }] },
       { id: "character", instructions: [{ verb: "Pick", pick: { type: "character", control: "you" } }, { verb: "DamageCard", amount: 2 }] },
     ] }],
   },
@@ -141,11 +142,11 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   },
 
   // 308027 Bree Market.
-  { id: "308027:response:1", cardCode: "308027", lines: ["308027:A:1"], timing: "response", trigger: "traveled", subject: "self", instructions: [placeOnTown({ players: true })] },
+  { id: "308027:response:1", cardCode: "308027", lines: ["308027:A:1"], timing: "response", trigger: "traveled", subject: "self", condition: { kind: "fell", is: "breeTownTakes" }, instructions: [placeOnTown({ players: true })] },
   { id: "308027:travel:1", cardCode: "308027", lines: ["308027:A:2"], timing: "travel", instructions: [{ verb: "EachPlayerSpends", amount: 1 }] },
 
   // 308028 Bree Guardhouse.
-  { id: "308028:response:1", cardCode: "308028", lines: ["308028:A:1"], timing: "response", trigger: "locationExplored", subject: "self", instructions: [placeOnTown(2)] },
+  { id: "308028:response:1", cardCode: "308028", lines: ["308028:A:1"], timing: "response", trigger: "locationExplored", subject: "self", condition: { kind: "fell", is: "breeTownOrLocationTakes" }, instructions: [{ verb: "BreePlaceOnTown", amount: 2 }] },
   { id: "308028:shadow:1", cardCode: "308028", lines: ["308028:A:2"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "defense", amount: 1, until: "endOfAttack", target: "defender" }] },
 
   // 308029 Town Square.
@@ -162,7 +163,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   // 308030 Tavern.
   { id: "308030:constant:1", cardCode: "308030", lines: ["308030:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: { count: { type: "hero", control: "any", committed: true } }, until: "whileSourceInPlay" }] },
   { id: "308030:travel:1", cardCode: "308030", lines: ["308030:A:2"], timing: "travel", instructions: crowdAttacks("firstPlayer") },
-  { id: "308030:shadow:1", cardCode: "308030", lines: ["308030:A:3"], timing: "shadow", instructions: [{ verb: "MoveEncounterCard", card: "self", to: "staging" }, placeOnTown(2)] },
+  { id: "308030:shadow:1", cardCode: "308030", lines: ["308030:A:3"], timing: "shadow", instructions: [{ verb: "MoveEncounterCard", card: "self", to: "staging" }, { verb: "BreePlaceOnTown", amount: 2 }] },
 
   // 308031 Riot!
   { id: "308031:whenRevealed:1", cardCode: "308031", lines: ["308031:A:1"], timing: "whenRevealed", instructions: [{ verb: "ForEachPlayer", order: "firstFirst", instructions: crowdAttacks() }] },
@@ -172,7 +173,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   {
     id: "308032:whenRevealed:1", cardCode: "308032", lines: ["308032:A:1"], timing: "whenRevealed",
     instructions: [
-      { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "TriggerLastGasp", each: { type: "enemy", control: "any", engaged: "you", trait: "Wolf-cult" }, by: "actor" }] },
+      { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "BreeLastGasps", each: { type: "enemy", control: "any", engaged: "you", trait: "Wolf-cult" }, by: "actor" }] },
       { verb: "GainSurge", when: { kind: "not", condition: { kind: "optionTaken", id: "lastGasp" } } },
     ],
   },

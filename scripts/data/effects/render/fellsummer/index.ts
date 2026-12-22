@@ -15,6 +15,7 @@ export const FELL_TEMPLATES: Templates = Object.assign({}, ...PARTS.map((part) =
 export const FELL_SAMPLES: Samples = Object.assign({}, ...PARTS.map((part) => part.samples));
 export const FELL_AMOUNT_WORDS: Readonly<Record<string, string>> = Object.assign({}, ...PARTS.map((part) => part.amounts));
 export const FELL_PICK_WORDS: Readonly<Record<string, string>> = Object.assign({}, ...PARTS.map((part) => part.picks));
+export const FELL_STAT_NOTES: Readonly<Record<string, string>> = Object.assign({}, ...PARTS.map((part) => part.statNotes));
 export const FELL_PICK_SAMPLES: readonly Obj[] = PARTS.flatMap((part) => part.pickSamples);
 
 const BY_NAME: ConditionTemplates = Object.assign({}, ...PARTS.map((part) => part.conditions));

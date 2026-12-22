@@ -5,6 +5,9 @@ import { raiseThreat } from "../../../core/keywords.ts";
 import { recordCode } from "../../../../catalog/effect-index.ts";
 import { sideBCode } from "../side-b.ts";
 import { flagged, livingSeats, updateCard, type CardInstance, type ScenarioState } from "../../../core/state.ts";
+import { placeProgress } from "../../../interpret/effect-verbs.ts";
+import { namedInPlay } from "../../misc/amounts.ts";
+import { progressRoom } from "../../south/locations.ts";
 import { constantVerbCodes } from "../../../interpret/constant-records.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { effectsOfCard } from "../../misc/text.ts";
@@ -61,3 +64,20 @@ export function flipEmptyTown(state: ScenarioState, ctx: ReduceContext, steps: E
   return id ? flipTown(state, id, ctx, steps) : state;
 }
 
+
+const TOWN_NAME = "Control the Town";
+
+/** Whether Control the Town can hold more progress: the Bree side keeps at most 10 (308023:A:1), the Wolf-cult side has no cap. */
+export function townTakes(state: ScenarioState, ctx: ReduceContext): boolean {
+  const id = namedInPlay(state, TOWN_NAME, ctx);
+  return id != null && progressRoom(state, id, ctx.cards) > 0;
+}
+
+/** BreePlaceOnTown: the active location takes what it can, the rest goes on the Town (mec108.side-quests-in-play, faq.legolas-active-location; 308028:A:1, 308030:A:3). */
+export function placeOnTown(state: ScenarioState, amount: number, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  const active = state.activeLocation;
+  const onLocation = active ? Math.min(amount, progressRoom(state, active, ctx.cards)) : 0;
+  const next = active && onLocation > 0 ? placeProgress(state, active, onLocation, ctx, steps) : state;
+  const id = namedInPlay(next, TOWN_NAME, ctx);
+  return id != null && amount > onLocation ? placeProgress(next, id, amount - onLocation, ctx, steps) : next;
+}

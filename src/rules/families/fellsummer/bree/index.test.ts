@@ -73,7 +73,6 @@ describe("Thieves in the Night", () => {
     const under = run(table, table.state, { verb: "BreeStashRandom" }, { sourceId: idOf(table.state, "308017") });
     const asked = run(table, under, { verb: "PlaceProgressOnNamed", name: "Thieves in the Night", amount: 8 });
     expect([zoneOf(asked, "308017"), asked.window?.kind]).toEqual(["victory", "choose"]);
-    console.log(JSON.stringify(asked.window), zoneOf(asked, "event"), asked.cards[idOf(asked, "event")]?.owner);
     const done = answer({ state: asked, steps: [] }, table.ctx).state;
     expect(zoneOf(done, "event")).toBe("hand");
   });
