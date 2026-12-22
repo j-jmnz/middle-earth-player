@@ -1,11 +1,11 @@
-// The hand-off of a press on the risen hand to the phone's drag (docs/design-system-table.md, Pointer and keys; hand-gestures.canvaskit.ts): the phone's gesture is handed a
+// The hand-off of a press on the lifted card to the phone's drag (docs/design-system-table.md, Pointer and keys; hand-gestures.canvaskit.ts): the phone's gesture is handed a
 // press on the card's resting place (`grabPoint`), a first move past the slop that is still on the card (its pan picks the card up where it has gone past the slop, and
 // counts the pointer's travel from there) and a move to where the pointer is, so the card is picked up and follows the pointer. Page events, with the pointer's own
 // identity; nothing here sends an intent.
-import { GRAB_STEP } from "../hand-hover.ts";
+import { GRAB_STEP } from "./hand-hover.ts";
 
 /**
- * A press on the risen hand: the card it is on, where it started and the canvas it was on; `on` says whether a point of the table is still on the card as it was
+ * A press while a card is lifted: the card it is on, where it started and the canvas it was on; `on` says whether a point of the table is still on the card as it was
  * drawn at the press; `drag` once the phone's drag has it.
  */
 export type Press = { id: string; x: number; y: number; target: HTMLCanvasElement; pointerId: number; on: (x: number, y: number) => boolean; drag: boolean };

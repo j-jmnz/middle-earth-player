@@ -9,6 +9,7 @@ import { useDatabases } from "../data/databases";
 import { releaseLine } from "../data/fan-made";
 import { releaseOf } from "../data/fan-made-catalog";
 import { open } from "../settings/links";
+import { useSizeClass } from "../../ui/use-size-class";
 import { useWords } from "../../ui/words";
 
 /** Null for an official scenario. */
@@ -16,6 +17,7 @@ export function FanMadeNote({ scenarioId }: { scenarioId: string }) {
   const { catalog } = useDatabases();
   const titleShadow = useTitleShadow();
   const w = useWords();
+  const { small } = useSizeClass();
   const publisher = scenarioOf(scenarioId)?.origin?.publisher;
   if (publisher === undefined || !isPublisherId(publisher)) return null;
   const { rulesUrl, name } = FAN_MADE_PUBLISHERS[publisher];
@@ -25,7 +27,10 @@ export function FanMadeNote({ scenarioId }: { scenarioId: string }) {
       <Text className="text-label text-bone" style={titleShadow}>
         {releaseLine(publisher, releaseOf(catalog, publisher))}
       </Text>
-      <TextButton label={w.briefRulesSheet} tone="accent" small testID="briefing-rules-sheet" accessibilityLabel={w.a11yRulesSheet({ name })} onPress={open(rulesUrl)} />
+      {/* On a small phone the link takes a line of its own, where its word starts level with the line above. */}
+      <View className={small ? "-ml-3" : ""}>
+        <TextButton label={w.briefRulesSheet} tone="accent" small testID="briefing-rules-sheet" accessibilityLabel={w.a11yRulesSheet({ name })} onPress={open(rulesUrl)} />
+      </View>
     </View>
   );
 }
