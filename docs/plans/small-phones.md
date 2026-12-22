@@ -8,6 +8,7 @@ Not built.
 
 - The head is one line: History and Feats are icon buttons beside the gear.
 - One row of controls: Search and Filter. Sort order, sphere, type, In deck and the grid or list switch are in the Filter sheet, and Filter shows how many are on.
+- A History card names a run's heroes once: not in its head when the run's faces under it are the same heroes.
 - Screens: Scenarios, Decks, Cards, Adding cards, Hero choice, Card pool.
 
 ## Briefing and path
@@ -23,6 +24,6 @@ Not built.
 
 - The four piles leave the characters' row and are drawn as counts.
 - A character takes a step of 47 points or more, its stats on a strip at 12 points. Full cards stays the default look.
-- The words and numbers the canvas draws keep the text floor.
+- The words and numbers the canvas draws, and the words that shrink to fit on iOS and Android, keep the text floor.
 - The command column takes 26% of the width in place of 30%.
 - The menu is in two columns.

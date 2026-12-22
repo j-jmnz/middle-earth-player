@@ -1,6 +1,6 @@
 // `pnpm test small`: the web build opened at the smallest phone sizes the app supports (docs/agents/screen-standards.md, Every window size, on every
-// change), each screen read for four faults: a text under 11 points, a word broken inside itself, a main button that is off the window or under
-// something else, and a page that scrolls sideways. The static export and Chromium are those of `pnpm browser shot`; nothing leaves localhost.
+// change), each screen read for four faults: a text under 11 points, a word broken inside itself, a text past the window's side, and a main button that is
+// off the first window or under something else. The static export and Chromium are those of `pnpm browser shot`; nothing leaves localhost.
 //
 // A screen joins SCREENS when it has been fitted to these sizes. The table's cards are drawn on a canvas, so only the words around them are read.
 //
@@ -25,13 +25,17 @@ type Screen = {
   tap?: string;
   /** The testID of the button that must be whole in the first window. */
   primary?: string;
+  /** A save fixture opened before the screen, which makes it the run Campaigns opens on. */
+  seed?: string;
   /** The table: read on its side. */
   landscape?: boolean;
 };
 
 // `duo` is a campaign with two seats of four heroes, the one saved last; `lost` one with one seat of four, whose first scenario is lost.
 const SCREENS: readonly Screen[] = [
-  { name: "Campaigns, two seats", route: "/", ready: "continue", primary: "continue" },
+  // Two seats of four and a next stop whose name takes two lines: the least room Resume has.
+  { name: "Campaigns, a long name", route: "/", ready: "continue", primary: "continue", seed: "company-lost" },
+  { name: "Campaigns, two seats", route: "/", ready: "continue", primary: "continue", seed: "duo" },
   // Its Resolution files the run History, Profile and Feats read, and makes `lost` the run Campaigns opens on.
   { name: "Resolution", route: "/resolution/save-e2e-lost", ready: "resolution" },
   { name: "Campaigns", route: "/", ready: "continue", primary: "continue" },
@@ -46,6 +50,7 @@ const SCREENS: readonly Screen[] = [
 const GERMAN = new Set(["Campaigns", "Card", "Adding cards"]);
 
 async function readScreen(app: App, screen: Screen, size: Size, language: string): Promise<string[]> {
+  if (screen.seed) await app.seed(screen.seed);
   const page = await app.open(screen.route, { wait: screen.ready, settle: 900 });
   if (screen.tap) {
     await page.locator(screen.tap).first().click();
@@ -61,7 +66,6 @@ async function readSize(base: string, size: Size, log: Log): Promise<string[]> {
   const found: string[] = [];
   try {
     await app.seed("lost");
-    await app.seed("duo");
     for (const screen of SCREENS.filter((item) => !item.landscape)) found.push(...(await readScreen(app, screen, size, "")));
     const page = await app.open("/settings/language");
     await page.locator("text=Deutsch").first().click();
@@ -94,7 +98,7 @@ async function main(log: Log): Promise<void> {
     const found = (await Promise.all([...PORTRAITS.map((size) => readSize(base, size, log)), ...PORTRAITS.map((size) => readTable(base, size))])).flat();
     for (const fault of found) log.error(fault);
     if (found.length > 0) throw new Error(`${found.length} fault${found.length === 1 ? "" : "s"} on a small phone`);
-    log.notice(`${SCREENS.length} screens at ${PORTRAITS.length} sizes: no small text, broken word, covered button or sideways scroll`);
+    log.notice(`${SCREENS.length} screens at ${PORTRAITS.length} sizes: no small text, broken word, text past the side or covered button`);
   } finally {
     server.close();
   }
