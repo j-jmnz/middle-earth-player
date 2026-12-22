@@ -23,7 +23,7 @@ Scenario piles that place cards with no record (quest: 309071 The Hunt Begins; q
 309052:A:2 (front): Action: Spend 1 resource from Wolfsbane Jack's pool to ready him. (Limit once per phase.)
   309052:action:1: Action (limit once per phase; cost: pay 1 resource(s) from this card's pool)
     only if this card is a exhausted hero (any player controls)
-    who acts: any player may trigger it; the acting player is the one who does
+    who acts: while a player controls it, only that player may trigger it, as for any ally; while no player does, any player may; the acting player is the one who does
     - ready this card
 
 309052:A:3 (front): If Wolfsbane Jack leaves play, the players lose the game.
@@ -74,7 +74,7 @@ Scenario piles that place cards with no record (quest: 309071 The Hunt Begins; q
 309056:A:1 (front): Action: Exhaust Woman of the Woods to heal up to 2 damage from a character in play.
   309056:action:1: Action (cost: exhaust this card)
     only if there is a damaged character (any player controls) to choose
-    who acts: any player may trigger it; the acting player is the one who does
+    who acts: while a player controls it, only that player may trigger it, as for any ally; while no player does, any player may; the acting player is the one who does
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose damaged character (any player controls)
     - heal 2 damage from the picked card
@@ -343,7 +343,7 @@ Scenario piles that place cards with no record (quest: 309071 The Hunt Begins; q
 
 309071:B:1 (back): Forced: At the end of the quest phase, if no progress was placed here this phase, each player exhausts a character they control and deals 1 damage to it.
   309071:forced:1: Forced at the end of the phase
-    only if all of: (it is the Quest phase) and (no progress was placed on the current quest card this quest phase (the quest card itself; progress an active location took does not count))
+    only if all of: (it is the Quest phase) and (no progress was placed on this stage this quest phase (only what the stage card takes is noted: not progress an active location or a side quest took))
     who acts: the acting player is the first player (a phase has no player of its own)
     - for each player, first player first:
       - choose ready character (you control)
@@ -373,7 +373,7 @@ Scenario piles that place cards with no record (quest: 309071 The Hunt Begins; q
     who acts: the acting player is the first player (a phase has no player of its own)
     - this card: stat fangsPresentAtQuest (this stage was in play when the quest phase began) 1, until the end of the round
   309072:forced:2: Forced at the end of the phase
-    only if all of: (it is the Quest phase) and (this card holds the flag fangsPresentAtQuest) and (no progress was placed on the current quest card this quest phase (the quest card itself; progress an active location took does not count))
+    only if all of: (it is the Quest phase) and (this card holds the flag fangsPresentAtQuest) and (no progress was placed on this stage this quest phase (only what the stage card takes is noted: not progress an active location or a side quest took))
     who acts: the acting player is the first player (a phase has no player of its own)
     - for each player, first player first:
       - choose ally (you control)
@@ -414,7 +414,7 @@ Scenario piles that place cards with no record (quest: 309071 The Hunt Begins; q
     who acts: the acting player is the first player (a phase has no player of its own)
     - this card: stat fangsPresentAtQuest (this stage was in play when the quest phase began) 1, until the end of the round
   309073:forced:2: Forced at the end of the phase
-    only if all of: (it is the Quest phase) and (this card holds the flag fangsPresentAtQuest) and (no progress was placed on the current quest card this quest phase (the quest card itself; progress an active location took does not count))
+    only if all of: (it is the Quest phase) and (this card holds the flag fangsPresentAtQuest) and (no progress was placed on this stage this quest phase (only what the stage card takes is noted: not progress an active location or a side quest took))
     who acts: the acting player is the first player (a phase has no player of its own)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose objective (any player controls) or in the staging area, named "Follow the Trail"

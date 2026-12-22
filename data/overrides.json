@@ -134,6 +134,9 @@
           "leavesPlayLoses": true
         },
         "back": {
+          "keywords": {
+            "leavesPlayLoses": true
+          },
           "name": "Drogo Baggins",
           "typeName": "Objective Ally",
           "traits": [
