@@ -10,7 +10,7 @@ const cycle = loadCampaign("fell-summer");
 const bree = loadAnyScenario("strange-news-in-bree");
 
 // Test helper. A whole standalone game of Strange News in Bree played by the auto-player, true solo or two-handed. The heroes are big numbers (or too small to quest, or too brittle to survive an attack) and the decks free
-// events, so the outcome depends on the engine, the seed and the encounter deck, not on player card play. There is no campaign: no checklist, no log, no earlier part, no Resolution. TODO: say how the players travel, engage and answer the choices this scenario asks.
+// events, so the outcome depends on the engine, the seed and the encounter deck, not on player card play. There is no campaign: no checklist, no log, no earlier part, no Resolution. The players chase the Scheme side quests, then Tribute to Gaur, then give Bree the town back.
 export const BREE_POLICY: PolicyOptions = { scout: "", prefer: "", protect: "", play: false, act: false };
 // "strong": big-number heroes that win; "weak": heroes too small to quest, so the players lose on threat; "brittle": strong questers that die to an attack.
 export type BreeDecks = "strong" | "weak" | "brittle";
