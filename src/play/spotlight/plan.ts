@@ -89,13 +89,14 @@ export function buildPlan(input: PlanInput): SpotlightPlan {
     const known = cardOf(next, prev, id);
     return known ? { id, code: known.code, ...placeOf(layouts, place, card, canvas, area.origin) } : null;
   };
-  const isEnemy = (id: string) => prev.staging.includes(id) || prev.seats.some((seat) => seat.engaged.includes(id));
+  // The active location attacks only when it is also an enemy (Secrets of the Old Forest).
+  const isEnemy = (id: string) => prev.activeLocation === id || prev.staging.includes(id) || prev.seats.some((seat) => seat.engaged.includes(id));
   const entries: Omit<ClashPlan, "shape" | "seed">[] = [];
   const scale = input.scale ?? 1;
   // The damage each target took from the attacks before this one, so two attacks on one target count up in turn.
   const taken = new Map<string, number>();
   for (const clash of input.clashes) {
-    const before = (prev.cards[clash.target]?.damage ?? 0) + (taken.get(clash.target) ?? 0);
+    const before = (clash.marked ?? prev.cards[clash.target]?.damage ?? 0) + (taken.get(clash.target) ?? 0);
     taken.set(clash.target, (taken.get(clash.target) ?? 0) + clash.damage);
     const everyone = clash.attackers.flatMap((id) => spot(id) ?? []);
     const target = spot(clash.target);

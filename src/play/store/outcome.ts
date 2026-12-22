@@ -239,7 +239,7 @@ export function momentsOf(before: ScenarioState, after: ScenarioState, steps: re
         const rest = steps.slice(index + 1);
         const end = rest.findIndex((later) => later.kind === "strike" || later.kind === "attack");
         // Progress the attack placed on the enemy (stage 3 of The Drúadan Forest) is what it dealt: no "No damage" line after it.
-        const placed = (end < 0 ? rest : rest.slice(0, end)).some((later) => (later.kind === "damage" || (later.kind === "progress" && progressAttack(before))) && later.amount > 0 && (later.targetId === step.targetId || valeOf(later)?.for === step.targetId));
+        const placed = (end < 0 ? rest : rest.slice(0, end)).some((later) => (later.kind === "damage" || (later.kind === "progress" && (progressAttack(before) || later.targetId === step.targetId))) && later.amount > 0 && (later.targetId === step.targetId || valeOf(later)?.for === step.targetId));
         // An undefended attack on Rescued Villagers (06067:B:1) damages no hero: the villager tokens it discards come in their own beat below.
         if (!placed) line(onVillagers(before, step.targetId) ? NO_HERO_DAMAGE : "No damage", null, [], spot && !onVillagers(before, step.targetId));
         // The enemy that takes no damage until he has attacked says why (The Fate of Wilderland).

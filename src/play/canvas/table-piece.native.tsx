@@ -12,7 +12,7 @@ import { SURPRISE_MARK } from "../readouts/eorl/beacon-words.ts";
 import { ATTACKERS_PILL } from "../readouts/eorl/mounts-words.ts";
 import { CHAMPION_WORD } from "../words/scenarios/haradrim/umbar-table.ts";
 import { SHIELD_WORD } from "../words/scenarios/against-the-shadow/vale.ts";
-import { badgeReach, BandChip, BlankMarkView, CombatPill, CurrentQuestMark, DelayedMark, DeterminedMarkView, EngagementMark, FireMarkView, FootCount, OptionMarkView, PlaceMarkView, SeatChipView, ShipLossView, StackMark, StageMarks, SuccessMedallion, UnderMarkView, underBoxOf } from "./mark-pieces.native.tsx";
+import { AlsoEnemyMark, badgeReach, BandChip, BlankMarkView, CombatPill, CurrentQuestMark, DelayedMark, DeterminedMarkView, EngagementMark, FireMarkView, FootCount, OptionMarkView, PlaceMarkView, SeatChipView, ShipLossView, StackMark, StageMarks, SuccessMedallion, UnderMarkView, underBoxOf } from "./mark-pieces.native.tsx";
 import { badgeRoom, coveredBand, footPillSpan, type FootBox } from "./badge-room.ts";
 import { StatBand } from "./band/stat-band.native.tsx";
 import { TOKEN } from "./token-spots.ts";
@@ -130,6 +130,7 @@ function drawOverlay(p: PieceProps) {
         {info?.loss ? <ShipLossView rect={rect} mark={info.loss} fonts={fonts} t={t} s={s} /> : null}
         {info?.place ? <PlaceMarkView rect={rect} mark={info.place} t={t} s={s} /> : null}
         {info?.under ? <UnderMarkView rect={underRect(rect, slot.zone === "hand", s)} mark={info.under} sideways={slot.exhausted} strip={underLifted(info, slot.resources)} stripRow={stripRow} stripRight={stripRight} nameRows={p.underNameRows} fonts={fonts} t={t} s={s} /> : null}
+        {info?.also ? <AlsoEnemyMark rect={rect} also={info.also} banded={slot.statBand != null} fonts={fonts} images={tokens} t={t} s={s} /> : null}
         {info?.delayed ? <DelayedMark rect={rect} t={t} s={s} /> : null}
         {p.stageMarks ? <StageMarks rect={rect} pill={p.stageMarks.pill} apart={p.stageMarks.apart} fonts={fonts} t={t} s={s} /> : null}
         <Tokens slot={slot} rect={rect} images={tokens} fonts={fonts} t={t} s={s} sphere={slot.resources > 0 ? resourceMark(p.sphere, t) : null} contrast={contrast} progressInStrip={progressInStrip(slot.progress, info?.questPoints ?? null) || info?.under?.progress === true} resourcesHidden={slot.shown != null && info?.seat != null} />

@@ -141,7 +141,7 @@ function labelOf(game: ScenarioState, seat: number, card: CardInstance, deps: Ca
   // The Stormcaller's stage says its name, numbers, area and reach in one sentence of its own (stormcaller-table.ts).
   const stage = areaRoleOf(game, card.id) === "stage" ? areaSpeech(game, card.id, (other) => deps.nameOf(pictureKey(other)), info.questPoints) : null;
   const type = typeWord(name, deps.facts.typeOf(card.code));
-  const parts: string[] = [stage ?? (type ? `${name}, ${type}` : name)];
+  const parts: string[] = [stage ?? (type ? `${name}, ${type}${info.also ? " and enemy" : ""}` : name)];
 
   // The controller is told only when it is not the seat the zone is listed for.
   if (game.seatCount > 1 && card.controller != null && card.controller !== seat && (card.zone === "heroes" || card.zone === "play" || card.zone === "engaged")) {
@@ -174,6 +174,7 @@ function labelOf(game: ScenarioState, seat: number, card: CardInstance, deps: Ca
     if (cost) parts.push(cost);
   }
   if (info.engagement) parts.push(`engagement cost ${info.engagement.cost}, ${info.engagement.engages ? `engages ${whom(game, seat)}` : `does not engage ${whom(game, seat)}`}`);
+  if (info.also?.cost != null) parts.push(`engagement cost ${info.also.cost}`);
   for (const flag of info.effects.flags) parts.push(flag.word.toLowerCase());
   if (info.delayed) parts.push("an effect comes later");
   parts.push(...attachedWords(game, card, deps.nameOf));
@@ -190,7 +191,7 @@ function labelOf(game: ScenarioState, seat: number, card: CardInstance, deps: Ca
     controlSpeech(game, card.id),
     deps.facts.typeOf(card.code) === "treasure" ? treasureSpeech(game, card.id, (id) => nameOfCard(game.cards, id, deps.nameOf)) : null,
   ].filter((part): part is string => part != null);
-  return [parts.join(", "), ...said].join(". ");
+  return [parts.join(", "), ...(info.also ? [info.also.reach.replace(/\.$/, "")] : []), ...said].join(". ");
 }
 
 // The word for a mark the open pick draws on a card: "takes 3 damage", and ", destroyed" when it does.

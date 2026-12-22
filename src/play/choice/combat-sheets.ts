@@ -5,6 +5,9 @@
 // players' attack. Each option carries what the engine says it would do (foresight.ts), and a choice that loses the game
 // asks twice.
 import { defenseAsDefender, modifiedStat } from "../../rules/core/keywords.ts";
+import { hasType } from "../../rules/core/printed.ts";
+import { alsoLocationOf } from "../readouts/fell-summer/oldforest.ts";
+import { attackNote } from "../words/fell-summer/oldforest-table.ts";
 import { attackStrength } from "../../rules/combat/combat.ts";
 import { countsDefenseIfDeclared } from "../../rules/families/attack/preview.ts";
 import { attackStatOf } from "../../rules/families/pelargir/stage-attack.ts";
@@ -88,6 +91,8 @@ function attackersSheet(game: ScenarioState, ctx: ReduceContext, names: SheetNam
   const morgahk = morgahkAttackWarning(game, ctx, enemyId);
   const escort = morgahk ? null : escortAttackWarning(game, ctx, enemyId);
   const caution = morgahk ?? escort;
+  const also = alsoLocationOf(game, ctx, enemyId);
+  const explored = also ? ` ${attackNote(also.progress, also.questPoints)}` : "";
   // The Escort's warning is about damage: it arms while the attackers picked exceed its Defense (the engine's attackStrength).
   const over = escort ? { defense: countsDefenseIfDeclared(game, enemyId, [], ctx) ? defense : 0, strengths: Object.fromEntries(characters.map((id) => [id, attackStrength(game, [id], enemyId, ctx.cards)])), uncounted: characters.filter((id) => !countsDefenseIfDeclared(game, enemyId, [id], ctx)) } : null;
   return {
@@ -95,7 +100,7 @@ function attackersSheet(game: ScenarioState, ctx: ReduceContext, names: SheetNam
     key: `attackers:${enemyId}`,
     step: "Combat",
     title: `Attack ${names.card(enemyId)}`,
-    note: fateTargetNote(game, ctx, enemyId, defense, names.card(enemyId)) ?? (willpowerAttack(game) ? `${willpowerAttackWords(defense)} Choose the characters that attack it.` : `${valeAttackNote(game, ctx, enemyId).trim()} Defense ${defense}.${rule ? ` ${rule}` : ""} Choose the characters that attack it.`.trim()),
+    note: fateTargetNote(game, ctx, enemyId, defense, names.card(enemyId)) ?? (willpowerAttack(game) ? `${willpowerAttackWords(defense)} Choose the characters that attack it.` : `${valeAttackNote(game, ctx, enemyId).trim()} Defense ${defense}.${explored}${rule ? ` ${rule}` : ""} Choose the characters that attack it.`.trim()),
     verb: "Attack",
     stats: statOf(game, ctx, enemyId, "defense"),
     options: characters.map((id) => ({ ...option(game, names, id), stats: statOf(game, ctx, id, read) })),
@@ -222,7 +227,10 @@ export function playerAttackSheet(game: ScenarioState, ctx: ReduceContext, legal
     for (const enemyId of legalTargets(game, { type: "DeclareAttackers", cardId: id }, ctx)) enemies.add(enemyId);
   }
   // A location in the staging area a card lets the first player attack as if engaged (Cracked Pillar, 41028:A:1) is among the options.
-  const location = [...enemies].some((id) => ctx.cards.get(game.cards[id]?.code ?? "")?.type === "location");
+  const location = [...enemies].some((id) => {
+    const printed = ctx.cards.get(game.cards[id]?.code ?? "");
+    return printed != null && hasType(printed, "location");
+  });
   return {
     kind: "pick",
     key: `playerAttack:${game.round}:${[...enemies].join(",")}`,
