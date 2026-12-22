@@ -7,7 +7,7 @@ import { moveCard } from "../../../rules/core/zones.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { answering, drive, fight, fightEnemy, finish, idOf, opened, revealFromTop, send, statOf, tableFromLayout, zoneOf, type Layout, type LayoutTable, type Run } from "../../../../test/harness/scene-kit.ts";
 
-// Audit of the shared sets Pies for the Party deals: Distractions (307028 to 307031) and Ruffians (307044 to 307048), from data/printed/fell-summer.json and docs/scenarios/fell-summer.md, Shared encounter sets.
+// Audit of the shared sets Pies for the Party deals: Distractions (307028 to 307031) and Ruffians (307044 to 307048), from data/printed/fell-summer.json and docs/scenarios/fell-summer.md
 
 const [HILLSIDE, TAVERN, SMOKE, TIME] = ["307028", "307029", "307030", "307031"];
 const [SNOOPER, THROWER, GANGSTER, BOUNCER, RISE, ROAD, HANKERING] = ["307044", "307045", "307046", "307047", "307048", "307050", "307059"];
