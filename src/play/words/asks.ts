@@ -271,8 +271,8 @@ function found(a: AskFacts, tail: string | undefined, table?: AsksTable): Hit | 
   return at && entry ? { entry, ...askValues(a, entry) } : null;
 }
 
-// What a condition of the entry reads: the seat asked, the card the record is on, and the row a caution is about.
-const scopeOf = (a: AskFacts, hit: Hit, picked?: string) => ({ actor: hit.scope.actor, sourceId: a.source, returned: 0, ...(hit.scope.subject ? { subject: hit.scope.subject } : {}), ...(picked ? { picked: [picked] } : hit.scope.picked ? { picked: hit.scope.picked } : {}) });
+// What a condition of the entry reads: the seat asked, the card the record is on, the X of the frame and the row a caution is about.
+const scopeOf = (a: AskFacts, hit: Hit, picked?: string) => ({ actor: hit.scope.actor, sourceId: a.source, returned: 0, ...(hit.scope.x != null ? { x: hit.scope.x } : {}), ...(hit.scope.subject ? { subject: hit.scope.subject } : {}), ...(picked ? { picked: [picked] } : hit.scope.picked ? { picked: hit.scope.picked } : {}) });
 
 // A `Text` as it reads now: the first variant whose condition holds, filled. `picked` is the row a caution is about. Null when no variant holds or a placeholder has no value.
 function said(a: AskFacts, hit: Hit, text: Text, picked?: string, more?: Values): string | null {
