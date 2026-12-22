@@ -58,8 +58,8 @@ export type PileZone = Extract<Destination, { area?: number }>["zone"];
  */
 export type Layout = {
   seats?: 1 | 2;
-  // Fangs in the Dark: the Bree-landers' seat (the one after the players'), with Jack, the objective and the deck made as the Setup makes them; `play` names cards of the deck put into their play area (an Item is attached to Jack with `attached`), `asked` makes the engine ask their seat.
-  bree?: { play?: readonly string[]; asked?: boolean };
+  // Fangs in the Dark: the Bree-landers' seat (the one after the players'), with Jack, the objective and the deck made as the Setup makes them; `play` names cards of the deck put into their play area (an Item is attached to Jack with `attached`), `asked` makes the engine ask their seat, `resources` are Jack's.
+  bree?: { play?: readonly string[]; asked?: boolean; resources?: number };
   // The first player (the first seat by default): an effect that says "the first player" reads this seat, not the seat an event happened to.
   firstPlayer?: 0 | 1;
   seed?: number;
@@ -418,6 +418,7 @@ function withBree(initial: ScenarioState, bree: NonNullable<Layout["bree"]>, car
   }
   state = createBreeLandersDeck(state, ctx);
   for (const code of bree.play ?? []) state = putBreeLanderIntoPlay(state, idOf(state, code));
+  if (bree.resources) state = updateCard(state, idOf(state, WOLFSBANE_JACK), { resources: bree.resources });
   return state;
 }
 

@@ -30,3 +30,17 @@ Marks: `span-settled` names the span or rule; `recommended` is the agent's recom
 - **Tracked by Scent (309070).** It goes to one of the first player's own heroes, never Jack (`span-settled`, the sheet). The hero's controller chooses the discard or the damage; with no card it is the damage (researched: https://alongextendedparty.com/semi-official-errata-faq-1-10/).
 - **Hunting Grounds (309065).** With no Wolf enemy in the discard pile it cannot be travelled to (`span-settled`, `rr.travel`).
 - **Bone-white Cliffs (309064).** X counts the Bree-landers' allies in play; an ally turned enemy does not count (`span-settled`, `alep.turncoat-characters`).
+
+## Table
+
+Code: `src/play/words/seat.ts` (the seat's name and whose decision it is), `src/play/readouts/fell-summer/fangs.ts`, `fangs-words.ts`, `words/asks/fangs-in-the-dark.ts`, `words/fell-summer/fangs.ts`; test `src/play/scenarios/fangs-in-the-dark-table.test.ts`; moments `test/scenarios/fangs-in-the-dark/screens.ts`.
+
+| Piece | On the table | Lines |
+| --- | --- | --- |
+| Bree-landers player | A seat of its own, named "Bree-landers" in titles, rows, the log and the outcome and never "Player N". Its threat dial reads "Bree"; a tap shows its area (Wolfsbane Jack and his resources, its Items and allies, its engaged enemies), and a second tap its threat panel, which says whose threat it is and that losing Jack loses the game. Its dial warns when Jack has 2 hit points or fewer left. | 309051:A:1, 309052:A:3 |
+| Its decisions | The dock's title opens "For the Bree-landers", with two players "Player 1 for the Bree-landers" (the first player). Its planning turn says it has no hand. At an online table the first player sees its area while asked for it. | 309051:A:1 |
+| Its deck | A pile under "Bree-landers" with its count. It opens no list. | 309052:A:1 |
+| Follow the Trail | The **Trail dial**: the time counters left; critical at 1, since the next one removed loses the game. A tap shows the card. | 309059:A:1, 309059:A:2 |
+| Orc-eyes | Girdley Island turned over: the name and stats of its back in the staging area, drawn with the card's side B picture. | 309060:A:2 |
+
+A row whose damage destroys Wolfsbane Jack, or that removes the last time counter, arms a second tap that names the loss.

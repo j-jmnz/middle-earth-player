@@ -18,7 +18,7 @@ export const screens: ScreenMoment[] = [
   },
   {
     name: "bree-decides",
-    layout: { stage: "309071", bree: { ...SOLO, asked: true }, attached: ITEMS, staging: [{ code: "309059", resources: 3 }], phase: "Planning" },
+    layout: { stage: "309071", bree: { ...SOLO, asked: true, resources: 3 }, attached: ITEMS, staging: [{ code: "309059", resources: 3 }], phase: "Planning" },
     note: "309051:A:1: the first player decides for the Bree-landers: the dock's title says for whom, and the table draws their area.",
   },
   {
