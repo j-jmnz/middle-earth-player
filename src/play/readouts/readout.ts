@@ -21,7 +21,7 @@ import { livingSeats } from "../../rules/core/state.ts";
 import { syncConstants } from "../../rules/interpret/constants.ts";
 import { topFrame } from "../../rules/windows/windows.ts";
 
-import { piesDockWords, piesStrength } from "./fell-summer/pies.ts";
+import { piesDockWords, piesStrength, piesUndefended } from "./fell-summer/pies.ts";
 import { damageOutcome, enemiesToFace, lossWords, outcomeWords } from "../store/foresight.ts";
 import { defenseQuestResult } from "../words/scenarios/fortress.ts";
 import { defenseOutcome, stageHasDefense } from "./fortress.ts";
@@ -176,6 +176,8 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
     // The one hero the damage may go on (Gollum's attack from the riddle area, a shadow effect that names the hero) is named before it is picked.
     const only = attack.onlyHeroes?.length === 1 && !attack.undefended ? attack.onlyHeroes[0] : undefined;
     if (only && game.cards[only]) return { kind: "defense", stats: [ATTACK(strength)], result: `Undefended, ${cardName(only)} takes ${strength}${shadowNote}` };
+    const food = piesUndefended(game, ctx, strength, cardName);
+    if (food) return { kind: "defense", stats: [ATTACK(strength)], result: food };
     return { kind: "defense", stats: [ATTACK(strength)], result: attack.undefended ? `Undefended: ${strength} damage${shadowNote}${undefendedLocationsReadout(game, ctx)}` : `Undefended, a hero takes ${strength}${undefendedLocationsReadout(game, ctx)}` };
   }
   // The players attack: the attackers picked (or declared) against the enemy's defense.

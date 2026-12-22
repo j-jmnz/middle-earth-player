@@ -11,6 +11,7 @@ import { idOf, legalIntents, opened, revealFromTop, tableFromLayout, type Layout
 import { sheetFor } from "../choice/sheets.ts";
 import type { PickSheet, SheetNames } from "../choice/sheet-types.ts";
 import { piesAsk, piesAttackersNote, piesBranchCaution, piesBranchDetail, piesDials, piesDockWords, piesForeseen, piesHands, piesStrength } from "../readouts/fell-summer/pies.ts";
+import { readoutFor } from "../readouts/readout.ts";
 import { scenarioDials, seatMarks } from "../readouts/scenario-dials.ts";
 
 const ID = "pies-for-the-party";
@@ -103,6 +104,11 @@ describe("the attack that costs Food (307051:A:2)", () => {
     expect(piesForeseen(solo.state, solo.made.ctx, idOf(solo.state, "dh1"), 2, nameIn(solo.made, solo.state), PLAIN).caution).toBe("Tap again: your last Food token is discarded and the game is lost");
     const two = rascals(1, 2);
     expect(piesForeseen(two.state, two.made.ctx, idOf(two.state, "dh1"), 2, nameIn(two.made, two.state), PLAIN).caution).toBe("Tap again: Player 1's last Food token is discarded and Player 1 is eliminated");
+  });
+
+  it("the dock says it before a defender or a hero is picked", () => {
+    const { made, state } = rascals(3);
+    expect(readoutFor(state, made.ctx, null, null, nameIn(made, state))?.result).toBe("Undefended; you discard 1 token from Berry Pies instead");
   });
 
   it("no damage, or a character of the other player, costs none", () => {

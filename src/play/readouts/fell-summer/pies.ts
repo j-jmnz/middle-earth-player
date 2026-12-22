@@ -105,6 +105,15 @@ export function piesDockWords(game: ScenarioState, ctx: ReduceContext, targetId:
   return takesFood(game) ? w.extraDock(seatTag(game, game.firstPlayer), foodName(game, ctx, game.firstPlayer)) : null;
 }
 
+/** The dock's line before a defender or a hero is named, when the attack's damage costs Food in place of it (307051:A:2): null leaves the dock's own. */
+export function piesUndefended(game: ScenarioState, ctx: ReduceContext, damage: number, name: (id: string) => string): string | null {
+  const attack = game.pendingAttack;
+  const hero = attack ? game.seats[attack.seat]?.heroes[0] : undefined;
+  if (game.scenarioId !== SCENARIO || !attack || !hero || !flagged(game, attack.enemyId, "piesFoodForDamage")) return null;
+  const words = piesDockWords(game, ctx, hero, damage, name);
+  return words ? `Undefended${words}` : null;
+}
+
 /** The sentence the defense sheet adds for an attack that costs Food; "" for any other. */
 export function piesAttackNote(game: ScenarioState): string {
   const attack = game.pendingAttack;
