@@ -21,13 +21,15 @@ const DEFEATED_NOW = { kind: "not", condition: SHORT_STILL } as const;
 const moreQuest = (code: string): Effect => ({ id: `${code}:constant:1`, cardCode: code, lines: [`${code}:A:1`], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "questPoints", amount: { stat: "resources", of: "self", times: 2 }, until: "whileSourceInPlay", target: "self" }] });
 
 // "After ~ becomes the active location, each player may choose to place 1 resource token on it to ...": each player in turn, and only when it would change something for him (`requires`).
-const distract = (code: string, requires: Condition, then: OptionInstructions): Effect => ({
+const distract = (code: string, requires: Condition, then: OptionInstructions, offered?: Condition): Effect => ({
   id: `${code}:response:1`,
   cardCode: code,
   lines: [`${code}:A:2`],
   timing: "response",
   trigger: "becameActive",
   subject: "self",
+  // An encounter card's Response is offered only while some player has something to gain (docs/agents/effect-authoring.md, "An optional ability that can change nothing").
+  ...(offered ? { condition: offered } : {}),
   instructions: [{ verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "Choose", who: "actor", options: [{ id: "pay", requires, instructions: [{ verb: "PlaceResourceTokens", amount: 1, on: "self" }, ...then] }, { id: "pass", instructions: [] }] }] }],
 });
 
@@ -87,8 +89,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   moreQuest("307028"),
   moreQuest("307029"),
   moreQuest("307030"),
-  distract("307028", { kind: "canPick", pick: { type: "hero", control: "you", damaged: true } }, [{ verb: "Each", pick: { type: "hero", control: "you" }, instructions: [{ verb: "Heal", amount: 1, target: "picked" }] }]),
-  distract("307029", { kind: "canPick", pick: { type: "character", control: "you", state: "exhausted" } }, [{ verb: "Pick", pick: { type: "character", control: "you", state: "exhausted" } }, { verb: "Ready", target: "picked" }]),
+  distract("307028", { kind: "canPick", pick: { type: "hero", control: "you", damaged: true } }, [{ verb: "Each", pick: { type: "hero", control: "you" }, instructions: [{ verb: "Heal", amount: 1, target: "picked" }] }], { kind: "canPick", pick: { type: "hero", control: "any", damaged: true } }),
+  distract("307029", { kind: "canPick", pick: { type: "character", control: "you", state: "exhausted" } }, [{ verb: "Pick", pick: { type: "character", control: "you", state: "exhausted" } }, { verb: "Ready", target: "picked" }], { kind: "canPick", pick: { type: "character", control: "any", state: "exhausted" } }),
   distract("307030", { kind: "threat", min: 1 }, [{ verb: "LowerThreat", amount: 2, who: "actor" }]),
   { id: "307028:shadow:1", cardCode: "307028", lines: ["307028:A:3"], timing: "shadow", instructions: [{ verb: "Pick", pick: { type: "character", control: "you", state: "ready" } }, { verb: "Exhaust", target: { kind: "picked" } }] },
 
@@ -126,7 +128,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   keepShadow("307033"),
   keepShadow("307034"),
   { id: "307032:shadow:1", cardCode: "307032", lines: ["307032:A:2"], timing: "shadow", instructions: [{ verb: "AfterAttack", instructions: [{ verb: "Heal", amount: 1, target: "defender" }] }] },
-  { id: "307033:shadow:1", cardCode: "307033", lines: ["307033:A:2"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "attack", amount: { stat: "shadowCards", of: "attacker" }, until: "endOfAttack", target: "attacker" }] },
+  { id: "307033:shadow:1", cardCode: "307033", lines: ["307033:A:2"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "attackPerShadow", amount: 1, until: "endOfAttack", target: "attacker" }] },
   { id: "307034:shadow:1", cardCode: "307034", lines: ["307034:A:2"], timing: "shadow", instructions: [{ verb: "RaiseThreat", amount: { stat: "shadowCards", of: "attacker" }, who: "actor" }] },
 
   // 307035 to 307039, the Wolves.
