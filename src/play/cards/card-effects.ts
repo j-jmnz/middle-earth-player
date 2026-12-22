@@ -33,6 +33,7 @@ import { attackersMark } from "../readouts/eorl/mounts.ts";
 import { aldburgHeldMark } from "../readouts/eorl/aldburg.ts";
 import { valeShieldMark } from "../readouts/against-the-shadow/vale.ts";
 import { stagedSeatChip } from "../readouts/haradrim/staged.ts";
+import { breeStashMark } from "../readouts/fellsummer/bree.ts";
 import { consideredChip, guardedChip } from "../readouts/haradrim/serpent.ts";
 import { stackMark } from "../readouts/against-the-shadow/stewards-fear.ts";
 import { campMark, captiveMark } from "../readouts/mordor/camp.ts";
@@ -401,7 +402,7 @@ function heldMark(game: ScenarioState, ctx: ReduceContext, cardId: string): Unde
   const owners = capturedOwners(game, cardId);
   if (owners.length > 0) return capturedPill(owners, capturedAllies(game, ctx, cardId));
   // The player cards Carried Away, Necromancer's Pass and Nameless Thing hold faceup under them, and the cards Hidden Threat lays facedown under the main quest (readouts/standalone-scenarios/wizards-quest.ts): a card with both shows both.
-  const facedown = aldburgHeldMark(game, ctx, cardId);
+  const facedown = aldburgHeldMark(game, ctx, cardId) ?? breeStashMark(game, ctx, cardId);
   if (facedown) return facedown;
   const kept = keptMark(game, ctx, cardId, isHeldFaceup);
   const hidden = hiddenMark(game, cardId);

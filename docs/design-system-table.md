@@ -291,6 +291,10 @@ Code: `src/screens/table/top-bar.tsx`, `src/play/chrome/top-bar-layout.ts`.
 - **The pills** (`mirrorMark`) stand at the card's left edge (`startAt`): "Ring-lord" on the hero that bears The One Ring, "Deserter" on a character whose Traits Sauron's text blanks and "Turncoat" on a character that fights for the Enemy.
 - **Two active locations.** The scenario's data sets the second active location widget (Siege of Middle-earth: "Each player can have an active location"), so the second player's active location lies beside the first player's. Between two players a small "P1" or "P2" stands centred under each slot (`SlotTag`, `activeSlotTag`, `words/scenarios/area.ts`), and the reader table calls the zones "Player 1's active location" and "Player 2's active location".
 
+### Strange News in Bree's table pieces
+
+The Town and Schemes dials, the held pill on Thieves in the Night and the Turncoat pill (`docs/scenarios/fell-summer/strange-news-in-bree.md`, Table).
+
 ### Standalone scenario dials
 
 - **The Lake-town dials** (`readouts/standalone-scenarios/lake-town.ts`; The Battle of Lake-town, `docs/scenarios/standalone-scenarios/the-battle-of-lake-town.md`, The Battle of Lake-town; test ids `town-damage`, `town-score`, `town-smaug`): three scenario dials after the seat dials. "Lake-town" counts the damage on Lake-town toward the 50 that loses the game (a warming dial: near within 10, critical within 3, its note "Lake-town holds 12 of 50 damage. At 50 the players lose the game."). On stage 3 "Points" counts the Victory points in the victory display toward one more than that damage (a goal dial that never warms: more points wins, a tie loses). "Smaug" counts the damage on the Smaug in play toward the cap his stage gives him (6, 12) or, on stage 3, toward his hit points (a goal dial). A Burn question names the player on each row and arms the share that destroys a character, and Done when Lake-town would reach 50 (`words/scenarios/standalone-scenarios/smaug.ts`).

@@ -14,4 +14,6 @@ export type FellWords = {
   readonly picks: Readonly<Record<string, string>>;
   /** A pick of each name, for the read-fields check (read-fields-picks.test.ts). */
   readonly pickSamples: readonly Obj[];
+  /** By a stat flag of the part: what it means, after the bare name (stat-notes.ts). */
+  readonly statNotes?: Readonly<Record<string, string>>;
 };

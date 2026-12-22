@@ -28,7 +28,8 @@ const ENGINE_ASKING = [
   "RevealChosenFromDiscard", "RiddleStep", "SearchAflame", "SearchNemesis", "SearchQuestDeck", "SearchShips", "ShuffleHighestCostIntoDeck", "ShuffleIntoPlayerDeck",
   "ShuffleOutOfPlayIntoEncounterDeck", "SpreadHeroResources", "SplitProgress", "StageLooked", "SundownPutFromHand", "SundownRevealWolf", "SundownTakeChicken", "SundownTradeChicken", "SwapHero", "TakeAttachmentFromCollection", "TakeCardFromCollection", "TakeFromUnderPicked", "TakeObjectiveAlly", "TakeObjectiveHero", "TradeDamageForResources",
   "TradeDamageForThreat", "TradeShipDamage", "TriggerLost",
-  "PickOutOfPlayEnemy", "ResolveGrappleEach", "SwitchActiveLocation", "ExhaustMountOrHero", "PlaceVastProgress"
+  "PickOutOfPlayEnemy", "ResolveGrappleEach", "SwitchActiveLocation", "ExhaustMountOrHero", "PlaceVastProgress",
+  "BreeTurnCostliest", "BreeLastGasps", "BreeMarketPay"
 ] as const satisfies readonly Instruction["verb"][];
 for (const verb of ENGINE_ASKING) ASKING.add(verb);
 
