@@ -42,6 +42,24 @@ export function underMarkBox(rect: Rect, wordWidth: number, countWidth: number, 
   return { kind, inStrip: false, x: atEnd ? rect.x + rect.w - width - 2 * s : rect.x + (rect.w - width) / 2, y: top, width, height: token };
 }
 
+/** The height of a `snug` pill, in points at Medium. */
+const SNUG = 14;
+
+/**
+ * The pill of a `snug` mark ("Turncoat") on a small table's card with a stat band, where the card is too narrow for the word with its usual room: the word with less room at its sides, low on the card above the
+ * band, clear of the lines the name takes there (`snugNameLines`). Null when not even that fits, and the card says the short form.
+ */
+export function snugUnderBox(rect: Rect, wordWidth: number, s: number): UnderBox | null {
+  if (wordWidth + 1 * s > rect.w) return null;
+  const width = Math.min(rect.w, wordWidth + 10 * s);
+  return { kind: "words", inStrip: false, x: rect.x + (rect.w - width) / 2, y: rect.y + rect.h - SNUG * s, width, height: SNUG * s };
+}
+
+/** The lines of a name that stand above a `snug` pill on a card `height` tall above its band (the first line's baseline at 15 pt, each next 14 pt down; CardBody, pieces.native.tsx). */
+export function snugNameLines(height: number, s: number): number {
+  return Math.max(1, Math.floor((height - SNUG * s - 15 * s) / (EXTRA_LINE * s)) + 1);
+}
+
 /** The bottom of a name of two lines on an upright card, in points at Medium: `BADGE_TOP` (17) plus `NAME_LINE` (14) of badge-room.ts, which imports this file. */
 export const NAME_BOTTOM = 31;
 /** The height of one more line of the name, in points at Medium (`NAME_LINE` of badge-room.ts). */

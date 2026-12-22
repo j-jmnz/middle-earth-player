@@ -24,7 +24,7 @@ import { badgeRoom, type CoveredBand, type FootBox, hiddenBadges, footPillSpan, 
 import { ALSO_PILL, alsoPillPlan } from "./also/also-mark.ts";
 import { TOKEN } from "./token-spots.ts";
 import { UnderGlyph } from "./glyphs/under-glyph.native.tsx";
-import { STRIP, underMarkBox, underMarkText, type UnderBox } from "./under-mark.ts";
+import { STRIP, snugUnderBox, underMarkBox, underMarkText, type UnderBox } from "./under-mark.ts";
 import { withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
 import { CanvasIcon, BADGE_H, type Fonts, type TokenImages } from "./pieces.native.tsx";
 
@@ -104,13 +104,15 @@ export function OptionMarkView({ rect, mark, fonts, images, t, s }: { rect: Rect
   return <FootPill rect={rect} image={mark.icon === "damage" ? images.damage : null} icon={mark.icon} value={mark.value} danger={mark.danger} lift fonts={fonts} t={t} s={s} />;
 }
 
-type UnderMarkProps = { text: string; loses: boolean; count?: number; countText?: string; clearName?: true; startAt?: true; belowName?: true; short?: string; glyph?: "frost" };
+type UnderMarkProps = { text: string; loses: boolean; count?: number; countText?: string; clearName?: true; startAt?: true; belowName?: true; short?: string; glyph?: "frost"; snug?: true };
 
 /** The words and the box of a card's held or counted pill (`UnderMarkView`; the effect pills read the box to stand beside it, `footChipPlan`), or null when no words fit the card. */
-export function underBoxOf(rect: Rect, mark: UnderMarkProps, sideways: boolean, strip: boolean, stripRow: boolean, stripRight: number | null, nameRows: number | undefined, fonts: Fonts, s: number, stripBare?: boolean): { words: string; count: string; box: UnderBox } | null {
+export function underBoxOf(rect: Rect, mark: UnderMarkProps, sideways: boolean, strip: boolean, stripRow: boolean, stripRight: number | null, nameRows: number | undefined, fonts: Fonts, s: number, stripBare?: boolean, banded?: boolean): { words: string; count: string; box: UnderBox } | null {
   // Captured cards (a `count`) stand a row above the foot, clear of the engagement cost, the combat number and the quest strip; where "3 captured" does not fit, a facedown-card glyph and the bare count stand in.
   const counted = mark.count != null;
   const count = mark.countText ?? String(mark.count ?? "");
+  const snug = banded === true && mark.snug === true ? snugUnderBox(rect, fonts.badge.getTextWidth(mark.text), s) : null;
+  if (snug != null) return { words: mark.text, count, box: snug };
   // A pill with no count whose words are wider than the card says the short form (a name alone), or nothing, so the text stays inside its outline.
   const words = underMarkText(mark, fonts.badge.getTextWidth(mark.text), fonts.badge.getTextWidth(mark.short ?? ""), rect.w, s);
   if (words == null) return null;
@@ -122,8 +124,8 @@ export function underBoxOf(rect: Rect, mark: UnderMarkProps, sideways: boolean, 
  * The cards underneath The Havens Burn against the number that loses the game: a night pill at the card's foot with the short count ("2/5"), threat red when the next card placed under it loses (11038:A:2).
  * The count is short on purpose: it stays inside the card at every size (the full sentence is in the preview and the screen reader's line). Only the count is shown, never which cards are underneath.
  */
-export function UnderMarkView({ rect, mark, sideways, strip, stripRow, stripRight, stripBare, nameRows, fonts, t, s }: { rect: Rect; mark: UnderMarkProps; sideways: boolean; strip: boolean; stripRow: boolean; stripRight: number | null; stripBare?: boolean; nameRows?: number; fonts: Fonts; t: TableTokens; s: number }) {
-  const under = underBoxOf(rect, mark, sideways, strip, stripRow, stripRight, nameRows, fonts, s, stripBare);
+export function UnderMarkView({ rect, mark, sideways, strip, stripRow, stripRight, stripBare, banded, nameRows, fonts, t, s }: { rect: Rect; mark: UnderMarkProps; sideways: boolean; strip: boolean; stripRow: boolean; stripRight: number | null; stripBare?: boolean; banded?: boolean; nameRows?: number; fonts: Fonts; t: TableTokens; s: number }) {
+  const under = underBoxOf(rect, mark, sideways, strip, stripRow, stripRight, nameRows, fonts, s, stripBare, banded);
   if (under == null) return null;
   const { words, count, box } = under;
   // A count in the strip's row (countInStrip) is a pill 2 pt shorter than the strip, its text on the strip's own baseline.

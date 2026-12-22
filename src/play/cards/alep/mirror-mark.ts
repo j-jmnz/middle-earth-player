@@ -15,5 +15,5 @@ export function mirrorMark(game: ScenarioState, cardId: string): UnderMark | nul
   const mirrored = game.mirror != null;
   const parts = [...(mirrored && flagged(game, cardId, "ringLord") ? ["Ring-lord"] : []), ...(mirrored && flagged(game, cardId, "blanksTraits") ? ["Deserter"] : []), ...(isTurnedCode(card.code) ? ["Turncoat"] : [])];
   if (parts.length === 0) return null;
-  return { text: parts.join(" · "), loses: false, speech: parts.map((part) => SPEECH[part] ?? part).join(", "), short: parts.map((part) => part.slice(0, 1)).join(" "), clearName: true, startAt: true };
+  return { text: parts.join(" · "), loses: false, speech: parts.map((part) => SPEECH[part] ?? part).join(", "), short: parts.map((part) => part.slice(0, 1)).join(" "), clearName: true, startAt: true, ...(parts.join() === "Turncoat" ? { snug: true as const } : {}) };
 }

@@ -83,7 +83,7 @@ function footEnd(info: NonNullable<PieceProps["info"]>, rect: Rect, visible: num
 function footBoxOf(p: PieceProps, rect: Rect, stripRow: boolean, stripRight: number | null, stripBare: boolean): FootBox | null {
   const { slot, info, fonts, s } = p;
   if (!info?.under || slot.zone === "hand") return null;
-  const under = underBoxOf(rect, info.under, slot.exhausted, underLifted(info, slot.resources), stripRow, stripRight, p.underNameRows, fonts, s, stripBare);
+  const under = underBoxOf(rect, info.under, slot.exhausted, underLifted(info, slot.resources), stripRow, stripRight, p.underNameRows, fonts, s, stripBare, slot.statBand != null);
   const box = under?.box;
   return box && !box.inStrip ? { left: box.x - rect.x, width: box.width, top: box.y - rect.y, height: box.height } : null;
 }
@@ -145,7 +145,7 @@ function drawOverlay(p: PieceProps) {
         {info?.seat ? <SeatChipView rect={rect} text={info.seat.chip} lifted={info.engagement != null || info.also != null} top={places?.chip ?? null} fonts={fonts} t={t} s={s} /> : null}
         {info?.loss ? <ShipLossView rect={rect} mark={info.loss} fonts={fonts} t={t} s={s} /> : null}
         {info?.place ? <PlaceMarkView rect={rect} mark={info.place} t={t} s={s} /> : null}
-        {info?.under ? <UnderMarkView rect={underRect(rect, slot.zone === "hand", s)} mark={info.under} sideways={slot.exhausted} strip={underLifted(info, slot.resources)} stripRow={stripRow} stripRight={stripRight} stripBare={stripBare} nameRows={p.underNameRows} fonts={fonts} t={t} s={s} /> : null}
+        {info?.under ? <UnderMarkView rect={underRect(rect, slot.zone === "hand", s)} mark={info.under} sideways={slot.exhausted} strip={underLifted(info, slot.resources)} stripRow={stripRow} stripRight={stripRight} stripBare={stripBare} banded={slot.statBand != null} nameRows={p.underNameRows} fonts={fonts} t={t} s={s} /> : null}
         {info?.also && places ? <AlsoEnemyMark rect={rect} also={info.also} banded={slot.statBand != null} top={places.pill} fonts={fonts} images={tokens} t={t} s={s} /> : null}
         {info?.delayed ? <DelayedMark rect={rect} t={t} s={s} /> : null}
         {p.stageMarks ? <StageMarks rect={rect} pill={p.stageMarks.pill} apart={p.stageMarks.apart} fonts={fonts} t={t} s={s} /> : null}
