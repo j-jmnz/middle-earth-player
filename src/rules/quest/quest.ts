@@ -19,10 +19,9 @@ import { askSplit } from "../families/smaug/split.ts";
 import { queueEvent } from "../windows/queue.ts";
 import { moveCard } from "../core/zones.ts";
 import { compareText } from "../core/compare.ts";
-import { cannotLeaveStaging } from "../core/staging-bar.ts";
+import { cannotBecomeActive, cannotLeaveStaging } from "../core/zone-bars.ts";
 import { placeQuestingProgress, type QuestDamageCause } from "../families/defense/damage.ts";
 import { travelsOverActive } from "../families/grapple/travel.ts";
-import { cannotBecomeActive } from "../core/active-bar.ts";
 import { exploreIfFull, freeSlot, makeActiveIn, placeOnActive } from "../families/south/locations.ts";
 import { capMainOnly, noteQuestPlaced, questRoom } from "../families/caves/progress.ts";
 import { noteStageCapPlaced, stageCapRoom } from "../families/mordor/stage-cap.ts";
@@ -355,7 +354,6 @@ export function clearCommitted(state: ScenarioState): ScenarioState {
 }
 
 export function travelTo(state: ScenarioState, locationId: string, cards: Cards, steps: EngineStep[] = []): ScenarioState | null {
-  if (cannotBecomeActive(state, locationId)) return null;
   // Exploration: the active location stays where it lies and the players travel from it to the next (families/island/travel.ts).
   const mapped = islandTravelTo(state, locationId, cards, steps);
   if (mapped !== undefined) return mapped;
@@ -363,7 +361,7 @@ export function travelTo(state: ScenarioState, locationId: string, cards: Cards,
   const slot = freeSlot(state, locationId);
   if (!slot && !travelsOverActive(state)) return null;
   const instance = state.cards[locationId];
-  if (!instance || instance.zone !== "staging") return null;
+  if (!instance || instance.zone !== "staging" || cannotBecomeActive(state, locationId)) return null;
   if (!isLocationCard(printedOf(cards, instance.code))) return null;
   const traveled = slot ? moveCard(state, locationId, { zone: slot }) : makeActiveIn(state, locationId);
   // Progress placed in the staging area may already fill the location's quest points once they drop to the printed value: it is explored on arrival (rr.explored).

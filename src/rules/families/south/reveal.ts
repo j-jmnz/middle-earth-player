@@ -22,7 +22,7 @@ import { attachTo, moveCard } from "../../core/zones.ts";
 import type { Focus } from "../index.ts";
 import { announceEntered } from "../encounter/reveal.ts";
 import { markPicked, queueFront } from "../play/refs.ts";
-import { cannotBecomeActive } from "../../core/active-bar.ts";
+import { cannotBecomeActive } from "../../core/zone-bars.ts";
 import { activeLocations, makeActiveIn } from "./locations.ts";
 
 type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;

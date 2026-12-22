@@ -25,7 +25,7 @@ import { patchTop, topFrame } from "../../windows/windows.ts";
 import { shuffleIds } from "../../core/seed.ts";
 import type { Focus } from "../index.ts";
 import { removeProgressFromEachQuest } from "../angmar/excess.ts";
-import { cannotBecomeActive } from "../../core/active-bar.ts";
+import { cannotBecomeActive } from "../../core/zone-bars.ts";
 import { makeActiveIn } from "../south/locations.ts";
 import { currentQuestId } from "../wilderland/night-quest.ts";
 

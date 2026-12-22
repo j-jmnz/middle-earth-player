@@ -6,7 +6,7 @@ import { shuffleIds } from "../../core/seed.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { heldAmount, updateCard } from "../../core/state.ts";
 import { syncConstants } from "../../interpret/constants.ts";
-import { cannotBecomeActive } from "../../core/active-bar.ts";
+import { cannotBecomeActive } from "../../core/zone-bars.ts";
 import { moveCard } from "../../core/zones.ts";
 import type { IslandState } from "../uncharted/types.ts";
 

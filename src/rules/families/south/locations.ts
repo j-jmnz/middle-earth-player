@@ -14,7 +14,7 @@ import type { ScenarioState } from "../../core/state.ts";
 import { flagged, heldAmount, heldLeast, inPlay, updateCard } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
 import { placeBeforeActive } from "../attachments/before-active.ts";
-import { cannotBecomeActive } from "../../core/active-bar.ts";
+import { cannotBecomeActive } from "../../core/zone-bars.ts";
 import { exploring } from "../island/map.ts";
 import { redirectProgress } from "../quest/blizzard.ts";
 import { holdPlacement, holdsProgress } from "../long-dark/hold.ts";

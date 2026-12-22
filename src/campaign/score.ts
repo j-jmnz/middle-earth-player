@@ -3,7 +3,7 @@ import { printedOf, type PrintedCard } from "../rules/core/printed.ts";
 import { victoryPointsOf } from "../rules/core/printed-stat.ts";
 import { endedInDefeat } from "../rules/core/eliminate.ts";
 import type { ScenarioState } from "../rules/core/state.ts";
-import { humanSeats } from "../rules/core/seats.ts";
+import { humanSeats } from "../rules/core/state.ts";
 import { reanimatedHeroes } from "../rules/families/angmar/reanimate/standing.ts";
 
 export type ScenarioScore = { rounds: number; victoryPoints: number; score: number };

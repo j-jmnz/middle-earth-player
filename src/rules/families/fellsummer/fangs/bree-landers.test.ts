@@ -11,7 +11,7 @@ import { destroyCard } from "../../../core/destroy.ts";
 import { eliminateEmpties, eliminateSeat, eliminationLevel, loseWhenLeftPlay, NO_SEATS_REMAIN, raiseEliminates } from "../../../core/eliminate.ts";
 import { pileOf } from "../../../core/piles.ts";
 import { definePrinted, isPlayerCard, printedOf } from "../../../core/printed.ts";
-import { livingSeats, type ScenarioState } from "../../../core/state.ts";
+import { livingSeats, type ScenarioState, humanSeats } from "../../../core/state.ts";
 import { lowerThreat, raiseThreat } from "../../../core/threat-dial.ts";
 import { moveCard, spawn } from "../../../core/zones.ts";
 import { checkState } from "../../../engine/state-version.ts";
@@ -22,7 +22,6 @@ import { passFirstPlayer } from "../../burden/effects.ts";
 import { doomed, takeFirstPlayer } from "../../play/control.ts";
 import { seatThreat } from "../../play/hooks.ts";
 import { createBreeLandersDeck, putBreeLanderIntoPlay } from "./deal.ts";
-import { humanSeats } from "../../../core/seats.ts";
 import { BREE_OBJECTIVE as OBJECTIVE, BREE_SET, WOLFSBANE_JACK as JACK } from "./seat.ts";
 
 // What the scenario's Setup sets aside of the Bree-landers set, copy by copy, as its data deals it.

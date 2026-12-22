@@ -11,7 +11,7 @@ import { recordsOfFace } from "../families/dreamchaser/faces.ts";
 import { grantedTravel } from "../families/grapple/travel.ts";
 import { familyForcedTravel, familyTravelUnpayable } from "./family-hooks.ts";
 import { modifiedStat } from "../core/keywords.ts";
-import { cannotBecomeActive } from "../core/active-bar.ts";
+import { cannotBecomeActive } from "../core/zone-bars.ts";
 import { countMatching, matchesPick, pickCandidates } from "./pick.ts";
 import { spendablePools } from "../families/costs/verbs.ts";
 import { guardsTitled } from "../families/objectives/pick.ts";

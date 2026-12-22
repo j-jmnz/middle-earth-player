@@ -5,7 +5,7 @@
 import { stagePlace } from "../rules/families/quest/branch.ts";
 import { printedOf, type PrintedCard } from "../rules/core/printed.ts";
 import type { ScenarioState } from "../rules/core/state.ts";
-import { humanSeats } from "../rules/core/seats.ts";
+import { humanSeats } from "../rules/core/state.ts";
 import { reanimatedHeroes } from "../rules/families/angmar/reanimate/standing.ts";
 
 import { allHeroesDestroyed, lossText, lossWithCauses } from "../rules/core/elimination-words.ts";

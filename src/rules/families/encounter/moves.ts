@@ -33,7 +33,7 @@ import { timeOnReveal } from "../angmar/time.ts";
 import { stagingDest } from "../breaking/areas.ts";
 import { keptInPlay } from "../pelargir/vale/cannot-leave.ts";
 import { isVast } from "../eorl/vast.ts";
-import { cannotBecomeActive } from "../../core/active-bar.ts";
+import { cannotBecomeActive } from "../../core/zone-bars.ts";
 import { freeSlot, makeActiveIn } from "../south/locations.ts";
 
 type MoveInstruction = Extract<Instruction, { verb: "MoveEncounterCard" }>;

@@ -8,7 +8,7 @@ import { z } from "zod";
 import type { EngineStep } from "../../rules/core/intents.ts";
 import { isCharacterType, isLocationCard, printedOf, type PrintedCard } from "../../rules/core/printed.ts";
 import type { CardInstance, ScenarioState } from "../../rules/core/state.ts";
-import { humanSeats } from "../../rules/core/seats.ts";
+import { humanSeats } from "../../rules/core/state.ts";
 
 import type { ReplayObserver } from "../replay.ts";
 import { marksFold, type Marks } from "./marks.ts";

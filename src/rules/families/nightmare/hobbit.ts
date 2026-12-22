@@ -8,7 +8,7 @@ import type { Instruction } from "../../../catalog/boundary.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { isLocationId, printedOf, type PrintedCard } from "../../core/printed.ts";
-import { cannotBecomeActive } from "../../core/active-bar.ts";
+import { cannotBecomeActive } from "../../core/zone-bars.ts";
 import { pileOf, withPile } from "../../core/piles.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { heldLeast, updateCard } from "../../core/state.ts";

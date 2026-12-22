@@ -355,3 +355,14 @@ export function card(state: ScenarioState, id: string): CardInstance {
   if (!found) throw new Error(`Missing card instance ${id}`);
   return found;
 }
+
+// Which seats are people's: a game may have a seat no person plays (`ally`, the Bree-landers of Fangs in the Dark: families/fellsummer/fangs/seat.ts), the last in turn order (alep.bree-landers-player).
+/** How many players are people: every seat but one with no player. That seat is the last, so `seats.slice(0, humanSeats(state))` is the players. */
+export function humanSeats(state: Pick<ScenarioState, "ally" | "seatCount">): 1 | 2 {
+  return state.seatCount === 1 || state.ally === 1 ? 1 : 2;
+}
+
+/** "The first player makes all decisions that would normally be made by the Bree-landers player": who answers for `seat`. */
+export function decidingSeat(state: Pick<ScenarioState, "ally" | "firstPlayer">, seat: number): number {
+  return seat === state.ally ? state.firstPlayer : seat;
+}
