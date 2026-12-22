@@ -67,6 +67,8 @@ describe("the pieces on the table", () => {
   it("307079:A:1 names the player on each engaged Wolf of a pick that spans both", () => {
     const made = built({ stage: "307101", seats: 2, engaged: [{ code: "307036", seat: 0 }, { code: "307035", seat: 1 }] });
     const wolves = [idOf(made.state, "307036"), idOf(made.state, "307035")];
+    // The scenario's Setup record says its picks span seats (seatedRows); the table reads that and never the scenario.
+    expect(made.state.seatedRows).toBe(true);
     expect(wolves.map((id) => seatedLabel(made.state, made.ctx, names(made), id, wolves))).toEqual(["Scout Wolf · engaged with Player 1", "Savage Pup · engaged with Player 2"]);
   });
 
