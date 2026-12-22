@@ -35,6 +35,8 @@ import { loadCards } from "../../scripts/data/load-cards.ts";
 import { collectionTaken } from "../../src/campaign/world.ts";
 
 import { addStandIns, entry, fillerRecord, HERO, HERO2, HERO3, idOf, idsOf, opening, type Entry, type ScenePhase } from "./scene-kit.ts";
+import { createBreeLandersDeck, dealBreeLanders, putBreeLanderIntoPlay } from "../../src/rules/families/fellsummer/fangs/deal.ts";
+import { BREE_OBJECTIVE, WOLFSBANE_JACK } from "../../src/rules/families/fellsummer/fangs/seat.ts";
 
 // Test helper. A table built from a layout (cards by zone) for any scenario, from data/ alone: the data loading and `tableFromLayout`, which test/harness/card-spec.ts runs its rows on. scene-kit.ts re-exports
 // everything here, so a scenario's tests import it from there.
@@ -55,6 +57,8 @@ export type PileZone = Extract<Destination, { area?: number }>["zone"];
  */
 export type Layout = {
   seats?: 1 | 2;
+  // Fangs in the Dark: the Bree-landers' seat (the one after the players'), with Jack, the objective and the deck made as the Setup makes them; `play` names cards of the deck put into their play area (an Item is attached to Jack with `attached`).
+  bree?: { play?: readonly string[] };
   // The first player (the first seat by default): an effect that says "the first player" reads this seat, not the seat an event happened to.
   firstPlayer?: 0 | 1;
   seed?: number;
@@ -269,6 +273,7 @@ export function tableFromLayout(scenarioId: string, layout: Layout = {}, options
     state = other.state;
     seat1Hero = other.id;
   }
+  if (layout.bree) state = dealBreeLanders(state);
   for (let seat = 0; seat < seats; seat += 1) state = withThreat(state, seat, layout.threat?.[seat] ?? 28);
   for (let seat = 0; seat < seats; seat += 1) {
     for (const item of layout.hand ?? []) if (dealtTo(item, seat)) state = spawn(state, dealtCode(item), { zone: "hand", seat }).state;
@@ -304,6 +309,7 @@ export function tableFromLayout(scenarioId: string, layout: Layout = {}, options
     const spawned = spawn(state, modeCode, { zone: "modeCard" });
     state = updateCard(spawned.state, spawned.id, { face: "B" });
   }
+  if (layout.bree) state = withBree(state, layout.bree, cards, ctx);
   for (const [zone, items] of Object.entries(layout.piles ?? {}) as [PileZone, readonly Entry[]][]) for (const item of items) put(entry(item).code, { zone }, item, zone === "outOfPlay0" || zone === "outOfPlay1" ? "down" : undefined);
   for (const attachment of layout.attached ?? []) {
     const host = idOf(state, attachment.to);
@@ -395,6 +401,19 @@ export function tableFromLayout(scenarioId: string, layout: Layout = {}, options
   if (layout.mirror) state = withMirror(state, layout.mirror);
   if (options.round != null) state = { ...state, round: options.round };
   return { state: syncConstants(state, ctx), ctx, hero: first.id, hero2: secondHero.id, seat1Hero, definition, cards };
+}
+
+// The Bree-landers' cards of a layout, dealt set aside and then put where the Setup puts them.
+const BREE_CODES = [BREE_OBJECTIVE, WOLFSBANE_JACK, "309053", "309054", "309055", "309056", "309057", "309058"];
+function withBree(initial: ScenarioState, bree: NonNullable<Layout["bree"]>, cards: Map<string, PrintedCard>, ctx: ReduceContext): ScenarioState {
+  let state = initial;
+  for (const code of BREE_CODES) {
+    if (!cards.has(code)) cards.set(code, printedFromCard(cardsByCode().get(code)!));
+    state = spawn(state, code, { zone: "setAside" }, "up").state;
+  }
+  state = createBreeLandersDeck(state, ctx);
+  for (const code of bree.play ?? []) state = putBreeLanderIntoPlay(state, idOf(state, code));
+  return state;
 }
 
 // The Island Map of a layout: every cell spawned on the map (a covered one on its Uncharted side, B), the map and its explored cells noted as the Setup leaves them, then the active location set.

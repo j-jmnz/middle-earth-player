@@ -308,6 +308,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
         <TableTopBar
           threats={threats}
           seatNames={seatNames}
+          ally={game.ally}
           mySeat={mySeat}
           acting={peek.acting}
           viewed={peek.viewed}

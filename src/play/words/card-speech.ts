@@ -25,6 +25,7 @@ import { REANIMATED_DEAD } from "./scenarios/angmar/dread-realm-table.ts";
 import { grappleDetail } from "./scenarios/grapple.ts";
 import { areaWordsOf } from "./area-words.ts";
 import { islandTell } from "./scenarios/uncharted.ts";
+import { BREE_SEAT_NAME, isAllySeat, seatInText } from "./seat.ts";
 
 /** Everything the speech reads besides the state, so the function stays pure: the table's lookups, the engine's numbers, what the open moment marks. */
 export type CardSpeechDeps = {
@@ -49,11 +50,13 @@ const capital = (word: string): string => `${word.slice(0, 1).toUpperCase()}${wo
 
 // "you" for the seat the engine is asking, "player 2" for another seat of a table with several.
 function whom(game: ScenarioState, seat: number): string {
+  if (isAllySeat(game, seat)) return `the ${BREE_SEAT_NAME}`;
   return game.seatCount > 1 && seat !== actingSeat(game) ? `player ${seat + 1}` : "you";
 }
 
 // "Your" or "Player 2's".
 function whose(game: ScenarioState, seat: number): string {
+  if (isAllySeat(game, seat)) return `The ${BREE_SEAT_NAME}'`;
   return game.seatCount > 1 && seat !== actingSeat(game) ? `Player ${seat + 1}'s` : "Your";
 }
 
@@ -145,7 +148,7 @@ function labelOf(game: ScenarioState, seat: number, card: CardInstance, deps: Ca
 
   // The controller is told only when it is not the seat the zone is listed for.
   if (game.seatCount > 1 && card.controller != null && card.controller !== seat && (card.zone === "heroes" || card.zone === "play" || card.zone === "engaged")) {
-    parts.push(card.zone === "engaged" && printed.type === "enemy" ? `engaged with player ${card.controller + 1}` : `controlled by player ${card.controller + 1}`);
+    parts.push(card.zone === "engaged" && printed.type === "enemy" ? `engaged with ${isAllySeat(game, card.controller) ? seatInText(game, card.controller) : `player ${card.controller + 1}`}` : `controlled by ${isAllySeat(game, card.controller) ? seatInText(game, card.controller) : `player ${card.controller + 1}`}`);
   } else if (game.seatCount > 1 && card.controller != null && card.zone === "staging" && printed.type === "player-side-quest") {
     // A player side quest lies in the shared staging area, so it always says whose it is.
     parts.push(`controlled by player ${card.controller + 1}`);

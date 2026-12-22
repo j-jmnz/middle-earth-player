@@ -5,7 +5,8 @@
 // reads `shownSeat`.
 import type { ScenarioState } from "../../rules/core/state.ts";
 
-import { actingSeat, shownSeat } from "./selectors.ts";
+import { actingSeat, homeSeat, shownSeat } from "./selectors.ts";
+import { BREE_SEAT_NAME, isAllySeat, seatInText, seatName, seatOwns } from "../words/seat.ts";
 import type { TableHighlight } from "../canvas/table-canvas-types.ts";
 
 /**
@@ -14,7 +15,7 @@ import type { TableHighlight } from "../canvas/table-canvas-types.ts";
  */
 export function peekSeat(game: ScenarioState, seat: number | null, home?: number | null): number | null {
   if (seat == null || game.seatCount < 2 || seat < 0 || seat >= game.seatCount) return null;
-  return seat === (home ?? actingSeat(game)) ? null : seat;
+  return seat === (home != null ? homeSeat(game, home) : actingSeat(game)) ? null : seat;
 }
 
 /**
@@ -38,10 +39,10 @@ export type DialRole = "acting" | "viewing" | null;
  * ring and an eye mark), any other none. A dial that is not shown says what a tap does ("Shows Player 2's cards", "Shows Player 2's area" once stage 2B
  * has split the table); the shown one, and a solo dial, keep their own hint (null).
  */
-export function seatDial(count: number, acting: number, viewed: number | null, seat: number, areas?: boolean): { role: DialRole; hint: string | null } {
+export function seatDial(count: number, acting: number, viewed: number | null, seat: number, areas?: boolean, ally?: number): { role: DialRole; hint: string | null } {
   if (count < 2) return { role: null, hint: null };
   const shown = viewed ?? acting;
-  return { role: seat === acting ? "acting" : seat === viewed ? "viewing" : null, hint: seat === shown ? null : `Shows Player ${seat + 1}'s ${areas ? "area" : "cards"}` };
+  return { role: seat === acting ? "acting" : seat === viewed ? "viewing" : null, hint: seat === shown ? null : `Shows ${seatOwns(ally != null ? { ally } : {}, seat)} ${areas || ally === seat ? "area" : "cards"}` };
 }
 
 /**
@@ -67,15 +68,23 @@ export function peekWords(game: ScenarioState, viewed: number | null, home?: num
   const seat = peekSeat(game, viewed, home);
   if (seat == null) return null;
   if (home != null) {
-    const name = names?.[seat] ?? `Player ${seat + 1}`;
-    // Open hands off: the hand is not drawn, so the banner says how many cards it holds. Open hands on: the hand is drawn and the banner says so.
-    const tail = openHands === true ? " \u00B7 Open hands" : ` \u00B7 ${handSizeLine(name, handSize(game, seat))}`;
-    return { text: `Viewing ${name}'s area${tail}`, back: spectating === true ? `Back to ${names?.[home] ?? `Player ${home + 1}`}'s area` : "Back to your area" };
+    const at = homeSeat(game, home);
+    const name = isAllySeat(game, seat) ? BREE_SEAT_NAME : (names?.[seat] ?? `Player ${seat + 1}`);
+    // Open hands off: the hand is not drawn, so the banner says how many cards it holds. Open hands on: the hand is drawn and the banner says so. The Bree-landers have no hand to speak of.
+    const hand = openHands === true ? " \u00B7 Open hands" : ` \u00B7 ${handSizeLine(name, handSize(game, seat))}`;
+    const tail = isAllySeat(game, seat) ? "" : hand;
+    const back = spectating === true ? `Back to ${seatOrName(game, at, names)}'s area` : "Back to your area";
+    return { text: `Viewing ${name}'s area${tail}`, back: at != null && isAllySeat(game, at) ? `Back to the ${BREE_SEAT_NAME}` : back };
   }
   const acting = actingSeat(game);
   const out = game.seats[seat]?.eliminated === true;
-  return { text: out ? `Player ${seat + 1} is out of the game` : `Viewing Player ${seat + 1} · Player ${acting + 1} is acting`, back: `Back to Player ${acting + 1}` };
+  if (out) return { text: `${seatName(game, seat)} is out of the game`, back: `Back to ${seatInText(game, acting)}` };
+  const doing = isAllySeat(game, acting) ? `the ${BREE_SEAT_NAME} are acting` : `${seatName(game, acting)} is acting`;
+  return { text: `Viewing ${seatInText(game, seat)} \u00B7 ${doing}`, back: `Back to ${seatInText(game, acting)}` };
 }
+
+// A seat at an online table by its person's name; the Bree-landers have none.
+const seatOrName = (game: ScenarioState, seat: number, names?: readonly string[]): string => (isAllySeat(game, seat) ? `the ${BREE_SEAT_NAME}` : (names?.[seat] ?? `Player ${seat + 1}`));
 
 /** What the canvas marks while peeking: nothing glows, picks nothing and dims nothing (a tap on any card only opens its preview). The canvas also shows no banner beat while peeking (table-canvas.native.tsx). */
 export const NO_HIGHLIGHT: TableHighlight = { tappable: new Set(), picked: new Map(), share: null, dimOthers: false, marks: new Map(), muted: new Set(), keep: new Set() };

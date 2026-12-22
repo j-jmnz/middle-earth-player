@@ -27,6 +27,7 @@ import { triggerOptions } from "./sheets.ts";
 import { currentSideQuest } from "../../rules/families/wilderland/night-quest.ts";
 import { listWords, wordsNow, type Words } from "../../ui/words/index.ts";
 import { offTurnPlanning } from "../phases/planning-turn.ts";
+import { ALLY_SOLO_PASS_NOTE } from "../words/seat.ts";
 
 // The Response keyword, as printed on the cards (it stays English in every language).
 const RESPONSE = "Response";
@@ -171,9 +172,16 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
     note: [travelActionsNote(game, triggers), point?.note, noFight, tapToUse, pileNote].filter((part) => part != null).join(" ") || null,
     readerNote: [travelActionsNote(game, triggers), point?.note, noFight, readerUsable, pileNote].filter((part) => part != null).join(" ") || null,
     pass: w.dockPass,
-    passNote: game.seatCount > 1 ? w.chBothPass : w.chPassMoves({ pass: w.dockPass }),
+    passNote: windowPassNote(game, w),
     armed: w.dockPassArmed,
   };
+}
+
+// What a pass of the window does, by who else is at the table. With the Bree-landers' seat there are two or three seats and one or two people.
+function windowPassNote(game: ScenarioState, w: Words): string {
+  if (game.seatCount === 1) return w.chPassMoves({ pass: w.dockPass });
+  if (game.ally == null) return w.chBothPass;
+  return game.seatCount > 2 ? w.chAllPass : ALLY_SOLO_PASS_NOTE;
 }
 
 // Some character of the acting seat could attack an enemy this combat phase, exhausted or not (it may be readied first).
@@ -228,7 +236,7 @@ export function playSheet(game: ScenarioState, ctx: ReduceContext, legal: readon
     kind: "pick",
     key: `play:${cardId}:${hostId ?? ""}`,
     step: step(game),
-    title: hostId ? playWords(name, hostName(names.card, hostId), hostId, playIntoRule(ctx, instance.code)?.into, game.seatCount, false) : w.chPlay({ name }),
+    title: hostId ? playWords(name, hostName(names.card, hostId, game.ally), hostId, playIntoRule(ctx, instance.code)?.into, game.seatCount, false, game.ally) : w.chPlay({ name }),
     note: said(w.chCostsNothing),
     verb: "",
     options: [],

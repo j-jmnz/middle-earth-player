@@ -24,7 +24,7 @@ import { ASKS_BY_SCENARIO } from "./asks/index.ts";
 import type { ChoiceNames, PickWords } from "./choice.ts";
 import { matchOf, repeatTimesOf, walk, type PathMatch } from "./record-path.ts";
 import { holdsProwl, prowlForced, prowlLeft } from "./group-steps.ts";
-import { askedSeat, seatSays } from "./seat.ts";
+import { askedSeat, isAllySeat, seatInText, seatSays } from "./seat.ts";
 import { discardValues, pickedValues, riddleValues } from "./asks-held.ts";
 
 /**
@@ -34,7 +34,7 @@ import { discardValues, pickedValues, riddleValues } from "./asks-held.ts";
 export type Text = string | readonly { when?: Condition; text: string }[];
 
 /**
- * One entry of an asks file. Templates hold `{card}` (the card the record is on), `{owner}` ("Player N", the seat asked), `{picked}` (the card an Each or an earlier Pick of the record chose, in a note too; in a caution, the card of the row it is about), `{host}` (the card the record's card lies on), `{subject}` (the card that triggered the record: the ally that entered play), `{attacker}` (the enemy making the attack a shadow effect answers), `{pair}` (the Embassy's pair being decided: the player card with its owner and the encounter card it is paired with) and `{ringBearer}` (the hero with the Ring-bearer trait), `{hero}` (the hero in the staging area the Orc chosen now will guard), `{n}` (what the instruction after a Pick deals or places, read now: a Pick's entry only, a Choose
+ * One entry of an asks file. Templates hold `{card}` (the card the record is on), `{owner}` ("Player N", the seat asked; "the Bree-landers"), `{theirs}` ("your", or "their" where the seat asked is the Bree-landers', whom the first player decides for), `{picked}` (the card an Each or an earlier Pick of the record chose, in a note too; in a caution, the card of the row it is about), `{host}` (the card the record's card lies on), `{subject}` (the card that triggered the record: the ally that entered play), `{attacker}` (the enemy making the attack a shadow effect answers), `{pair}` (the Embassy's pair being decided: the player card with its owner and the encounter card it is paired with) and `{ringBearer}` (the hero with the Ring-bearer trait), `{hero}` (the hero in the staging area the Orc chosen now will guard), `{n}` (what the instruction after a Pick deals or places, read now: a Pick's entry only, a Choose
  * has none), `{left}` (the damage an AssignDamage still has to place, the time counters a RemoveTimeCounters with `distribute` still has to take off, the resources a Prowl still has to discard, or the characters a CapRefresh still keeps exhausted, counting the step asked: its note only), `{ready}` (a CapRefresh's characters that would still ready), `{forced}` (a Prowl's hero Pick: the words that say no Stop row was offered because later players cannot discard the rest, or nothing), `{countdown}` (an entry with `countdown`: "2 of 4"), `{pursuitLimit}` (the value at which the players lose, in a scenario with a pursuit tracker) `{riddle}` and `{lacking}` (The Hobbit's riddle in progress: its title, and the letters of it the cards exhausted so far lack) and a `{name}` for each key of `bind`. Every `Text` below is a template or variants.
  * - `note`: the sentence over a Pick or a Choose (the entry keyed with the instruction's verb).
  * - `why`: the reason the window opened. It is said after the card's title and before the note, "Card: why note" ("Player 1, Card: why note" when owned and two-handed).
@@ -121,7 +121,7 @@ export function templatesOf(entry: Ask): string[] {
 
 /** The placeholders of an entry that no value answers: none of `card`, `owner`, `picked`, `host`, `subject`, `ringBearer`, `n` (only where `withN`: a Pick has what its next instruction deals, a Choose has nothing), `pursuitLimit` and its `bind` and `named` names. */
 export function unknownPlaceholders(entry: Ask, withN = true): string[] {
-  const known = new Set(["card", "owner", "x", "picked", "whose", "pickedCost", "discarded", "threat", "eliminated", "host", "subject", "attacker", "ringBearer", "hero", "pair", "left", "ready", "forced", "dealt", "need", "pursuitLimit", "riddle", "lacking", ...(entry.countdown != null ? ["countdown"] : []), ...(withN ? ["n"] : []), ...Object.keys(entry.bind ?? {}), ...(entry.xRows?.less ? [entry.xRows.less.name] : []), ...Object.keys(entry.named ?? {}), ...Object.keys(entry.named ?? {}).flatMap((name) => [`${name}Cost`, `${name}Attack`, `${name}Defense`, `${name}Tied`])]);
+  const known = new Set(["card", "owner", "theirs", "x", "picked", "whose", "pickedCost", "discarded", "threat", "eliminated", "host", "subject", "attacker", "ringBearer", "hero", "pair", "left", "ready", "forced", "dealt", "need", "pursuitLimit", "riddle", "lacking", ...(entry.countdown != null ? ["countdown"] : []), ...(withN ? ["n"] : []), ...Object.keys(entry.bind ?? {}), ...(entry.xRows?.less ? [entry.xRows.less.name] : []), ...Object.keys(entry.named ?? {}), ...Object.keys(entry.named ?? {}).flatMap((name) => [`${name}Cost`, `${name}Attack`, `${name}Defense`, `${name}Tied`])]);
   return [...new Set(templatesOf(entry).flatMap(placeholdersOf))].filter((name) => !known.has(name));
 }
 
@@ -175,7 +175,7 @@ function askAtBy(a: AskFacts, table: AsksTable | undefined, find: (instructions:
 export function askValues(a: AskFacts, entry: Ask): { values: Values; scope: ReturnType<typeof frameScope> } {
   const seat = askedSeat(a.game);
   const scope = frameScope(a.game, seat, a.source);
-  const values: Values = { card: a.source ? a.names.card(a.source) : "This card", owner: `Player ${seat + 1}`, picked: "The picked card", whose: "the player's", pickedCost: 0, n: a.amountNow, pursuitLimit: a.game.widgets.pursuitTracker };
+  const values: Values = { card: a.source ? a.names.card(a.source) : "This card", owner: seatInText(a.game, seat), theirs: isAllySeat(a.game, seat) ? "their" : "your", picked: "The picked card", whose: "the player's", pickedCost: 0, n: a.amountNow, pursuitLimit: a.game.widgets.pursuitTracker };
   // The card the record's card lies on ("Exhaust Frodo Baggins, who carries A Heavy Burden") and the Ring-bearer, named only where an entry says them.
   const hostId = hostOf(a.game, a.source);
   // An AssignDamage not yet split into steps holds all of its amount.

@@ -83,6 +83,7 @@ import { crownRow } from "./crown-sheets.ts";
 import { fordsTimeCount, withCount } from "./ring-maker-sheets.ts";
 import { TIMING_WORDS, type SheetStat, type PickOption, type Sheet, type SheetNames, type TriggerOption } from "./sheet-types.ts";
 import { wordsNow, type Words } from "../../ui/words/index.ts";
+import { forAlly, isAllySeat, LED_SENTENCE } from "../words/seat.ts";
 
 function lineOf(effect: Effect | undefined, names: SheetNames): string | null {
   const id = effect?.lines[0];
@@ -280,7 +281,8 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
       const words: ChoiceNames = { card: names.card, code: (code) => ctx.cards.get(code)?.name ?? code, traits: (code) => ctx.cards.get(code)?.traits ?? [], line: names.line };
       const line = lineOf(effect, names);
       // Two-handed, the sheet says whose decision it is: the first player's for "the first player must either" (rr.first-player).
-      const who = game.seatCount > 1 ? ` Player ${window.seat + 1} chooses.` : "";
+      const chooser = isAllySeat(game, window.seat) ? ` ${forAlly(game)}.` : ` Player ${window.seat + 1} chooses.`;
+      const who = game.seatCount > 1 ? chooser : "";
       const wait = data?.wait;
       const defending = data?.effectId === DEFENDERS_FRAME;
       const base = {
@@ -317,7 +319,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         const ask = isenChooseNote(choose, game, ctx, source ? names.card(source) : "This card", data?.effectId) ?? chosen?.note ?? trials?.note ?? torch?.note ?? xAsk?.note ?? smaugChooseNote(choose, game, ctx, words, window.seat) ?? wilderlandChooseNote(choose, game, ctx, words, window.seat, source, data?.subject ?? null) ?? commandNote(game, ctx, choose, window.seat, source, data?.picked?.at(-1) ?? null, names.card) ?? (source ? unchartedNote(choose, names.card(source)) : null) ?? burgleChooseNote(choose, game, ctx, words, window.seat) ?? seatChoiceNote(choose, game, source ? names.card(source) : null) ?? keepChooseNote(choose, source ? names.card(source) : null) ?? sideChoiceNote(choose, source ? names.card(source) : null) ?? stageChoiceNote(choose, game) ?? "Choose one.";
         return {
           ...base,
-          note: [`${ask}${/^Player \d+[:,] /.test(ask) ? "" : who}`, chosen?.bare ? null : lineOf(asker ?? effect, names)].filter((part) => part != null).join(" "),
+          note: [`${ask}${LED_SENTENCE.test(ask) ? "" : who}`, chosen?.bare ? null : lineOf(asker ?? effect, names)].filter((part) => part != null).join(" "),
           printed: chosen?.bare ? null : lineOf(asker ?? effect, names),
           ...(chosen?.bare ? { bare: true as const } : {}),
           verb: "Choose",

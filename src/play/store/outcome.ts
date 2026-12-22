@@ -41,6 +41,7 @@ import { tellEngage } from "../words/engage-line.ts";
 import { HIDDEN_TITLE } from "../words/scenarios/against-the-shadow/blood.ts";
 import { NO_HERO_DAMAGE, VILLAGERS_TITLE } from "../words/scenarios/against-the-shadow/amon-din.ts";
 import { releasedWords, UNDERWORLD_TITLE } from "../words/scenarios/against-the-shadow/stewards-fear.ts";
+import { seatInText, seatName, seatOwns } from "../words/seat.ts";
 
 // `cards`: the cards a line touches (the shadow card, the card damaged or destroyed), ringed on the table while the last move's line shows it.
 export type MomentLine = { text: string; mark: LogMark; cards?: readonly string[] };
@@ -63,7 +64,7 @@ function stormcallerStageWords(state: ScenarioState, cardId: string): string {
 }
 
 function seatWord(state: ScenarioState, seat: number): string {
-  return state.seatCount > 1 ? `Player ${seat + 1} threat` : "Threat";
+  return state.seatCount > 1 ? `${seatName(state, seat)} threat` : "Threat";
 }
 
 // `whole`: the group's lines are kept together, uncut, and come last (Discover's, whose last line lays the look strip). `firm`: the group's lines are never cut, the cut falls on the other lines (a location taken or lost in Assault on Osgiliath).
@@ -318,7 +319,7 @@ export function momentsOf(before: ScenarioState, after: ScenarioState, steps: re
       case "engage": {
         if (joined.has(index) || turnedEngaged.has(step.enemyId)) return;
         const valeEngage = valeStepWords(step, names.card, null, { count: after.seatCount });
-        tellEngage({ id: step.enemyId, name: names.card(step.enemyId), seat: step.seat }, after.seatCount, manyEngaged, valeEngage, valeOf(step)?.by != null, { open, line: (text, mark, cards) => line(text, mark, cards, valeEngage == null && onTable(step.enemyId)), title: () => current?.title });
+        tellEngage({ id: step.enemyId, name: names.card(step.enemyId), seat: step.seat, ...(after.ally === step.seat ? { ally: true as const } : {}) }, after.seatCount, manyEngaged, valeEngage, valeOf(step)?.by != null, { open, line: (text, mark, cards) => line(text, mark, cards, valeEngage == null && onTable(step.enemyId)), title: () => current?.title });
         const count = boarded.get(index);
         // The ship's ring follows this beat.
         if (count) line(boardingWords({ ship: names.card(step.enemyId), count, seat: step.seat, seats: after.seatCount }), null, [step.enemyId]);
@@ -425,7 +426,7 @@ export function momentsOf(before: ScenarioState, after: ScenarioState, steps: re
       for (const id of after.seats[seat]?.staging ?? []) {
         const was = before.cards[id];
         if (was?.zone !== "engaged" || was.controller == null || was.controller === seat) continue;
-        groups.push({ rank: 5, title: `${names.card(id)} leaves Player ${was.controller + 1}`, tone: "plain", lines: [{ text: after.seatCount > 1 ? `It is in Player ${seat + 1}'s staging area now` : "It is in the staging area now", mark: null }], ...(drawn(seat) ? { seen: true as const } : {}) });
+        groups.push({ rank: 5, title: `${names.card(id)} leaves ${seatInText(after, was.controller)}`, tone: "plain", lines: [{ text: after.seatCount > 1 ? `It is in ${seatOwns(after, seat)} staging area now` : "It is in the staging area now", mark: null }], ...(drawn(seat) ? { seen: true as const } : {}) });
       }
     }
   } else if (after.activeLocation && after.activeLocation !== before.activeLocation && after.activeLocation !== before.secondActiveLocation && before.staging.includes(after.activeLocation)) {

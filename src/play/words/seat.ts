@@ -1,6 +1,47 @@
 // Rules: rr.first-player (data/rules/entries.json). Whose choice the open window is, as the sentence over it says it (docs/design-system-table.md, Choice tray): the player's number leads two-handed, nothing leads solo. Pure.
 import type { ScenarioState } from "../../rules/core/state.ts";
 
+/** What the table calls the extra seat of Fangs in the Dark (`ScenarioState.ally`, alep.bree-landers-player), in place of "Player N". */
+export const BREE_SEAT_NAME = "Bree-landers";
+/** The same on a threat dial, where the room is that of "P1". */
+export const BREE_DIAL_NAME = "Bree";
+
+type Table = Pick<ScenarioState, "ally">;
+
+export const isAllySeat = (game: Table, seat: number): boolean => game.ally === seat;
+
+/** A seat as a title or a label: "Player 2", or "Bree-landers". */
+export const seatName = (game: Table, seat: number): string => (isAllySeat(game, seat) ? BREE_SEAT_NAME : `Player ${seat + 1}`);
+
+/** A seat inside a sentence: "Player 2", or "the Bree-landers". */
+export const seatInText = (game: Table, seat: number): string => (isAllySeat(game, seat) ? `the ${BREE_SEAT_NAME}` : seatName(game, seat));
+
+/** A seat as the subject that opens a sentence: "Player 2", or "The Bree-landers". */
+export const seatSubject = (game: Table, seat: number): string => (isAllySeat(game, seat) ? `The ${BREE_SEAT_NAME}` : seatName(game, seat));
+
+/** Whose: "Player 2's", or "the Bree-landers'". */
+export const seatOwns = (game: Table, seat: number): string => (isAllySeat(game, seat) ? `the ${BREE_SEAT_NAME}'` : `${seatName(game, seat)}'s`);
+
+/**
+ * What leads a decision of the Bree-landers' seat: "For the Bree-landers", and with two people "Player 2 for the Bree-landers", since the first player makes it (alep.bree-landers-player). `decider` is how the table names that player (an online table says "You").
+ * `seatCount` counts the extra seat, so three seats are two people.
+ */
+export function forAlly(game: Pick<ScenarioState, "seatCount" | "firstPlayer">, decider?: string): string {
+  return game.seatCount > 2 ? `${decider ?? `Player ${game.firstPlayer + 1}`} for the ${BREE_SEAT_NAME}` : `For the ${BREE_SEAT_NAME}`;
+}
+
+/** A sentence that already leads with whose choice it is, so a sheet adds no "Player N chooses." after it. */
+export const LED_SENTENCE = /^(Player \d+([:,]| for the )|For the Bree-landers[:,])/;
+
+// The sentences only a game with the Bree-landers' seat says. Game words, so English like the rest of the table's.
+export const ALLY_THREAT_TITLE = `The ${BREE_SEAT_NAME}' staging threat`;
+/** The window's pass with one person at the table, who also answers for the Bree-landers. */
+export const ALLY_SOLO_PASS_NOTE = `The game moves on once you and the ${BREE_SEAT_NAME} pass.`;
+/** The Bree-landers' planning turn, over the window in which a player is asked for actions: they have no hand to play from. */
+export const ALLY_PLANNING_TITLE = `Actions in the ${BREE_SEAT_NAME}' planning turn`;
+export const ALLY_PLANNING_LEAD = `The ${BREE_SEAT_NAME} have no hand. You can play events and use Actions.`;
+export const ALLY_NEXT_TURN = `the ${BREE_SEAT_NAME}' planning turn`;
+
 // The seat whose decision the open choice is: the one the window asks (a choice, or the look that precedes one), else the first player.
 export function askedSeat(game: ScenarioState): number {
   return game.window?.kind === "choose" || game.window?.kind === "look" ? game.window.seat : game.firstPlayer;
@@ -11,11 +52,12 @@ export function askedSeat(game: ScenarioState): number {
 // `titled`: a sentence led by the card that asks, with the one colon: "Player 1, Crypt Key: choose ...", solo "Crypt Key: choose ...".
 export function seatSays(game: ScenarioState, at?: number): { seat: number; owned: { owned?: true }; say: (text: string) => string; titled: (name: string, text: string) => string } {
   const seat = at ?? askedSeat(game);
-  const lead = game.seatCount > 1 ? `Player ${seat + 1}: ` : "";
+  const who = isAllySeat(game, seat) ? forAlly(game) : `Player ${seat + 1}`;
+  const lead = game.seatCount > 1 ? `${who}: ` : "";
   return {
     seat,
     owned: game.seatCount > 1 ? { owned: true as const } : {},
     say: (text) => (lead ? `${lead}${text}` : `${text.charAt(0).toUpperCase()}${text.slice(1)}`),
-    titled: (name, text) => (game.seatCount > 1 ? `Player ${seat + 1}, ${name}: ${text}` : `${name}: ${text}`),
+    titled: (name, text) => (game.seatCount > 1 ? `${who}, ${name}: ${text}` : `${name}: ${text}`),
   };
 }

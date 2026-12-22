@@ -2,6 +2,7 @@
 // threat and a number the table holds that has words for players (WORDS: the temperature of Desert Crossing, held as a modifier of the table). The reducer decided each number; this only compares.
 import type { CardInstance, ScenarioState } from "../../rules/core/state.ts";
 import { tableFacts } from "../../rules/quest/surge-chain.ts";
+import { seatName } from "./seat.ts";
 
 const zoneWords = (zone: string): string => zone.replace(/([A-Z])/g, " $1").toLowerCase();
 
@@ -49,7 +50,7 @@ export function reachOf(before: ScenarioState, after: ScenarioState, nameOf: (ca
   });
   after.seats.forEach((seat, at) => {
     const from = before.seats[at]?.threat ?? seat.threat;
-    if (from !== seat.threat) parts.push(`${before.seatCount > 1 ? `Player ${at + 1} threat` : "Threat"} ${from} to ${seat.threat}`);
+    if (from !== seat.threat) parts.push(`${before.seatCount > 1 ? `${seatName(before, at)} threat` : "Threat"} ${from} to ${seat.threat}`);
   });
   const was = tableNumbers(before);
   const now = tableNumbers(after);

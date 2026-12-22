@@ -386,7 +386,12 @@ export function questSeat(game: ScenarioState): number | undefined {
  * sends reads `actingSeat`. At an online table `home` is the player's own seat and stands where the acting seat does.
  */
 export function shownSeat(game: ScenarioState, viewed: number | null, home?: number | null): number {
-  return viewed != null && viewed >= 0 && viewed < game.seatCount ? viewed : (home ?? actingSeat(game));
+  return viewed != null && viewed >= 0 && viewed < game.seatCount ? viewed : home != null ? homeSeat(game, home) : actingSeat(game);
+}
+
+/** The area an online table's player stands at: their own seat, or the Bree-landers' while that seat is asked and they are the first player, who decides for it (alep.bree-landers-player). */
+export function homeSeat(game: ScenarioState, home: number): number {
+  return game.ally != null && actingSeat(game) === game.ally && game.firstPlayer === home ? game.ally : home;
 }
 
 /**
