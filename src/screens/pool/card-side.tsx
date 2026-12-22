@@ -22,11 +22,11 @@ export function useCardSide(row: CardRow | undefined, first: CardSide) {
   return { twoSided, side: back ? ("B" as const) : ("A" as const), setSide, shown, picture };
 }
 
-/** The Side A / Side B switch, centred. */
-export function CardSideSwitch({ side, onSide }: { side: CardSide; onSide: (next: CardSide) => void }) {
+/** The Side A / Side B switch, centred, or at the start of a column that reads from it. */
+export function CardSideSwitch({ side, onSide, align }: { side: CardSide; onSide: (next: CardSide) => void; align?: "start" }) {
   const w = useWords();
   return (
-    <View className="mb-5 flex-row justify-center">
+    <View className={align === "start" ? "mb-5 flex-row" : "mb-5 flex-row justify-center"}>
       <Segmented options={CARD_SIDES} value={side} onChange={onSide} words={{ A: w.plSideA, B: w.plSideB }} testIDPrefix="card-side" accessibilityLabel={w.a11yCardSide} />
     </View>
   );
