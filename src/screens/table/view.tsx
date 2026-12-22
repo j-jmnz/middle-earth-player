@@ -307,8 +307,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
         {seatNotice ? <SeatNoticeBand notice={seatNotice} compact top={insets.top + connectionRoom} left={0} right={0} /> : null}
         <TableTopBar
           threats={threats}
-          seatNames={seatNames}
-          ally={game.ally}
+          seatNames={seatNames} ally={game.ally}
           mySeat={mySeat}
           acting={peek.acting}
           viewed={peek.viewed}

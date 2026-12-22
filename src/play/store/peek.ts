@@ -5,8 +5,8 @@
 // reads `shownSeat`.
 import type { ScenarioState } from "../../rules/core/state.ts";
 
-import { actingSeat, homeSeat, shownSeat } from "./selectors.ts";
-import { BREE_SEAT_NAME, isAllySeat, seatInText, seatName, seatOwns } from "../words/seat.ts";
+import { actingSeat, shownSeat } from "./selectors.ts";
+import { BREE_SEAT_NAME, homeSeat, isAllySeat, seatInText, seatName, seatOwns } from "../words/seat.ts";
 import type { TableHighlight } from "../canvas/table-canvas-types.ts";
 
 /**

@@ -83,7 +83,7 @@ import { crownRow } from "./crown-sheets.ts";
 import { fordsTimeCount, withCount } from "./ring-maker-sheets.ts";
 import { TIMING_WORDS, type SheetStat, type PickOption, type Sheet, type SheetNames, type TriggerOption } from "./sheet-types.ts";
 import { wordsNow, type Words } from "../../ui/words/index.ts";
-import { forAlly, isAllySeat, LED_SENTENCE } from "../words/seat.ts";
+import { chooserWords, LED_SENTENCE } from "../words/seat.ts";
 
 function lineOf(effect: Effect | undefined, names: SheetNames): string | null {
   const id = effect?.lines[0];
@@ -280,9 +280,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
       const source = frame?.cardId ?? null;
       const words: ChoiceNames = { card: names.card, code: (code) => ctx.cards.get(code)?.name ?? code, traits: (code) => ctx.cards.get(code)?.traits ?? [], line: names.line };
       const line = lineOf(effect, names);
-      // Two-handed, the sheet says whose decision it is: the first player's for "the first player must either" (rr.first-player).
-      const chooser = isAllySeat(game, window.seat) ? ` ${forAlly(game)}.` : ` Player ${window.seat + 1} chooses.`;
-      const who = game.seatCount > 1 ? chooser : "";
+      const who = chooserWords(game, window.seat);
       const wait = data?.wait;
       const defending = data?.effectId === DEFENDERS_FRAME;
       const base = {

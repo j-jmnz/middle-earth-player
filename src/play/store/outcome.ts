@@ -63,9 +63,7 @@ function stormcallerStageWords(state: ScenarioState, cardId: string): string {
   return area && area.stage === cardId ? `stage ${area.number} of ${area.number + area.deck.length}` : "its next stage";
 }
 
-function seatWord(state: ScenarioState, seat: number): string {
-  return state.seatCount > 1 ? `${seatName(state, seat)} threat` : "Threat";
-}
+const seatWord = (state: ScenarioState, seat: number): string => (state.seatCount > 1 ? `${seatName(state, seat)} threat` : "Threat");
 
 // `whole`: the group's lines are kept together, uncut, and come last (Discover's, whose last line lays the look strip). `firm`: the group's lines are never cut, the cut falls on the other lines (a location taken or lost in Assault on Osgiliath).
 // `early`: the group is told right after the lead, ahead of the other groups (the villager tokens of Encounter at Amon Dîn, which the quest result moved).

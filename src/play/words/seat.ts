@@ -22,12 +22,23 @@ export const seatSubject = (game: Table, seat: number): string => (isAllySeat(ga
 /** Whose: "Player 2's", or "the Bree-landers'". */
 export const seatOwns = (game: Table, seat: number): string => (isAllySeat(game, seat) ? `the ${BREE_SEAT_NAME}'` : `${seatName(game, seat)}'s`);
 
+/** The area an online table's player stands at: their own seat, or the Bree-landers' while that seat is asked and they are the first player, who decides for it (alep.bree-landers-player). */
+export function homeSeat(game: Pick<ScenarioState, "ally" | "activeSeat" | "firstPlayer">, home: number): number {
+  return game.ally != null && game.activeSeat === game.ally && game.firstPlayer === home ? game.ally : home;
+}
+
 /**
  * What leads a decision of the Bree-landers' seat: "For the Bree-landers", and with two people "Player 2 for the Bree-landers", since the first player makes it (alep.bree-landers-player). `decider` is how the table names that player (an online table says "You").
  * `seatCount` counts the extra seat, so three seats are two people.
  */
 export function forAlly(game: Pick<ScenarioState, "seatCount" | "firstPlayer">, decider?: string): string {
   return game.seatCount > 2 ? `${decider ?? `Player ${game.firstPlayer + 1}`} for the ${BREE_SEAT_NAME}` : `For the ${BREE_SEAT_NAME}`;
+}
+
+/** Two-handed, the sheet says whose decision it is: the first player's for "the first player must either" (rr.first-player), or for the Bree-landers. Empty with one seat. */
+export function chooserWords(game: Pick<ScenarioState, "seatCount" | "firstPlayer" | "ally">, seat: number): string {
+  if (game.seatCount <= 1) return "";
+  return isAllySeat(game, seat) ? ` ${forAlly(game)}.` : ` Player ${seat + 1} chooses.`;
 }
 
 /** A sentence that already leads with whose choice it is, so a sheet adds no "Player N chooses." after it. */

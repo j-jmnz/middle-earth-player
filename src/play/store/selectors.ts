@@ -9,6 +9,7 @@ import { live as erelas, lootUnder as erelasLoot } from "../readouts/eorl/erelas
 import { underAlleyway } from "../readouts/haradrim/umbar.ts";
 import { BLACK_GATE } from "../../rules/families/harad/under.ts";
 import { live as stewardsFear, stackUnder } from "../readouts/against-the-shadow/stewards-fear.ts";
+import { homeSeat } from "../words/seat.ts";
 import { isReanimatedCode } from "../../rules/core/printed.ts";
 import type { ReduceContext } from "../../rules/engine/reduce.ts";
 import { flagged, hostsCaptives, inPlay, type CardInstance, type ScenarioState } from "../../rules/core/state.ts";
@@ -387,11 +388,6 @@ export function questSeat(game: ScenarioState): number | undefined {
  */
 export function shownSeat(game: ScenarioState, viewed: number | null, home?: number | null): number {
   return viewed != null && viewed >= 0 && viewed < game.seatCount ? viewed : home != null ? homeSeat(game, home) : actingSeat(game);
-}
-
-/** The area an online table's player stands at: their own seat, or the Bree-landers' while that seat is asked and they are the first player, who decides for it (alep.bree-landers-player). */
-export function homeSeat(game: ScenarioState, home: number): number {
-  return game.ally != null && actingSeat(game) === game.ally && game.firstPlayer === home ? game.ally : home;
 }
 
 /**
