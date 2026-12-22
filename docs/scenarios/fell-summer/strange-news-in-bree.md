@@ -43,3 +43,13 @@ Card text is `data/printed/fell-summer.json`. Sources: E https://alongextendedpa
 - 308032:A:2: +3 Attack in all with the Wolf-cult in control, not +4 (recommended; agent recommendation: no source settles it).
 - 308035:A:1: each player chooses their own option.
 - 308036:B:2: a turned non-unique ally is an enemy and counts; when the encounter deck runs out, shuffle the discard pile back and go on (researched, https://alongextendedparty.com/semi-official-errata-faq-1-10/).
+
+## Table
+
+Code: `src/play/readouts/fellsummer/bree.ts`, `src/play/words/fell-summer/bree-table.ts`; test `src/play/scenarios/strange-news-in-bree-table.test.ts`; moments `test/scenarios/strange-news-in-bree/screens.ts`.
+
+- Control the Town (308023:A:1 to B:3, 308020:A:1): the card shows its side and its progress. One dial after the seat dials, test id `bree-town`, is labelled "Bree" or "Wolf-cult" and counts the progress against 10. Both sides are goal dials: 10 is Bree's cap and the Wolf-cult's way back, never a loss. It warns on the Bree side at 3 or less, since the card flips at 0. Its panel says what 10, 0 and Tribute to Gaur do. A tap shows the card.
+- Schemes (308034:A:1, 308034:B:1, 308035:B:2): a dial `bree-schemes` on stages 1 and 2 counts the Scheme side quests in the victory display against 3; its note says how many cards are left in the Scheme Deck. A tap opens the victory display. The deck is not drawn as a pile, and it has no discard pile.
+- Thieves in the Night (308017:A:1, 308017:A:2): the quest wears the "held" pill; its preview names each card and, two-handed, its owner.
+- Turned allies (308012:A:1, 308019:A:2, alep.turncoat-characters): the "Turncoat" pill, and a preview that says whom it fights. A turned Wolfsbane Jack's preview keeps the loss (308020:B:3).
+- Bree Crowd (308022:B:2) wears the considered-engaged chip for each player at 35 threat or more. Orc-eyes on stage 3 (308036:B:1) says it in the preview, as other enemies considered engaged with each player do. No dial for them.
