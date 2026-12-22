@@ -104,6 +104,8 @@ assets/scans/.packed.json
 !assets/images/**/*.png
 # Mordor's backdrop pictures (docs/design-system.md, Backdrops) ship with the app
 !assets/images/mordor/*.webp
+# the Progression tile's picture (docs/design-system.md, Card art)
+!assets/images/progression/*.webp
 !assets/expo.icon/**/*.png
 # the README hero's app icon and the screen animations
 !.github/readme/*.png
