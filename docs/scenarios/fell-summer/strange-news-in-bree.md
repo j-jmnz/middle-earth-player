@@ -16,7 +16,7 @@ Card text is `data/printed/fell-summer.json`. Sources: E https://alongextendedpa
 
 ### Scheme quests and allies
 
-- 308012:A:1: one printed ally for each player; the first player picks among a tie; a cost of X or none counts 0 (span-settled, rr.first-player, rr.the-letter-x). The ally leaves the quest and engages its controller for real (alep.turncoat-characters).
+- 308012:A:1: one printed ally for each player; the first player picks among a tie; a cost of X or none counts 0 (span-settled, rr.first-player, rr.the-letter-x). The ally leaves the quest and engages its controller for real, and stays ready or exhausted as it was (alep.turncoat-characters, rr.ownership-and-control).
 - 308012:A:3: Web of Lies goes to the victory display and counts as a defeated Scheme; turned allies stay turned.
 - 308013:A:1: the player who played the card chooses, after the play: raise threat by 1, or spend 1 more resource that could pay the card, offered only when a hero has it (recommended; agent recommendation: no source settles it).
 - 308014:A:2: the ally's controller chooses each time; an ally with 0 willpower may take the -1 (recommended; agent recommendation: no source settles it).
@@ -26,7 +26,7 @@ Card text is `data/printed/fell-summer.json`. Sources: E https://alongextendedpa
 ### Wolfsbane Jack
 
 - 308020:A:2: each time the quest is chosen as the current quest; the engaged player, or the first player, resolves each Last Gasp.
-- 308020:B:3 with turncoat: a turned Jack's text box is blank, so destroying him does not lose the game (span-settled, alep.turncoat-characters). The "players lose the game" answer of E is about another card.
+- 308020:B:3 with turncoat: a turned Jack who leaves play loses the game. "Players lose the game" text cannot be modified by any card effect, and the answer extends it to every such case; this holds for every card with that text (researched, alep.faq-307014, E).
 
 ### Other cards
 
@@ -34,6 +34,11 @@ Card text is `data/printed/fell-summer.json`. Sources: E https://alongextendedpa
 - 308026:A:3, 308029:A:3, 308033:A:1: an "either" option that can be done in full is taken over one that cannot (researched, FAQ 1.44, https://alongextendedparty.com/semi-official-errata-faq-1-10/). The Town removal of 308029:A:3 needs 2 progress.
 - 308029:A:2: travel needs one side quest with at least 2 progress (span-settled, rr.travel).
 - 308027:A:2: every player pays 1, or nobody travels.
+- 308027:A:1, 308028:A:1: the Response is not offered when the progress can go nowhere (rr.triggered-ability).
+- 308028:A:1, 308030:A:3: the progress goes on an active location first, and only the excess on Control the Town: neither line prints "(bypassing any active location)" as 308026:A:1 and 308027:A:1 do (researched, mec108.side-quests-in-play, faq.legolas-active-location).
+- 308013:A:1: a card played from the discard pile or a deck does not trigger it ("from their hand").
+- 308015:A:1: each player raises their threat by their own discard; an empty deck stops nothing for the others.
+- 308024:A:2: the enemy option needs a Wolf-cult enemy that can take damage (FAQ 1.44).
 - 308032:A:1: each player triggers the Last Gasp of each engaged Wolf-cult enemy, in the order they choose; a triggered effect that changes nothing still counts, so no surge.
 - 308032:A:2: +3 Attack in all with the Wolf-cult in control, not +4 (recommended; agent recommendation: no source settles it).
 - 308035:A:1: each player chooses their own option.

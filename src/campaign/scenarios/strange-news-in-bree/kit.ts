@@ -12,9 +12,9 @@ export const TOWN = "308023";
 
 export type Made = ReturnType<typeof bree>;
 
-/** The table: stage 1B (or the layout's), round 1, constants synced. */
-export function bree(effects: readonly Effect[], layout: Layout = {}, extra: readonly string[] = []) {
-  const made = tableFromLayout("strange-news-in-bree", { stage: "308034", ...layout }, { round: 1, effects, extra });
+/** The table: stage 1B (or the layout's), round 1 unless said, constants synced. */
+export function bree(effects: readonly Effect[], layout: Layout = {}, extra: readonly string[] = [], round = 1) {
+  const made = tableFromLayout("strange-news-in-bree", { stage: "308034", ...layout }, { round, effects, extra });
   return { ...made, state: opened(made).state };
 }
 

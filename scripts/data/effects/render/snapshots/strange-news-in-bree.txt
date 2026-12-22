@@ -8,8 +8,7 @@ Scenario piles that place cards with no record (quest: 308034 Something's Amiss;
     (steps run in order; a step depends on an earlier one only through its own condition)
     - one set-aside card with code 308018 joins the staging area (it is not revealed)
     - for each player, first player first:
-      - choose ally (you control) with the highest printed cost of those (no printed cost counts as 0; ties: the chooser decides)
-      - [json TurnCharacter {"verb":"TurnCharacter","target":"picked"}]
+      - the acting player's ally of the highest printed cost (no cost or X counts 0) gains turncoat; the first player picks among a tie
 
 308012:A:2 (front): Forced: At the end of the round, remove X progress from Control the Town. X is equal to half of Susie the Spider's remaining hit points (rounded up).
   308012:forced:1: Forced at the end of the round
@@ -26,6 +25,7 @@ Scenario piles that place cards with no record (quest: 308034 Something's Amiss;
 
 308013:A:1 (front): Forced: When a player plays a card from their hand, either raise that player's threat by 1, or increase the cost to play that card by 1.
   308013:forced:1: Forced after this card is played (heard about card (any player controls) or in the staging area or the active location)
+    only if not (the card was played from somewhere else than a hand)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the acting player chooses one of:
       * option "threat":
@@ -69,9 +69,9 @@ Scenario piles that place cards with no record (quest: 308034 Something's Amiss;
     who acts: the acting player is the first player (a phase has no player of its own)
     - for each player, first player first:
       - the top 1 card(s) of the acting player's deck go to their discard pile
-      - then, if every draw, every discard from a deck, every discard of resources and every ready this effect ran so far resolved in full: a draw or a discard that found fewer cards or tokens than it named, and a ready that did not happen (the card was ready already, or cannot ready), did not (what follows "then" is attempted only when they all did) (checked when this step runs, after the steps above; not tied to whether they did anything): choose card (you control) in the discard pile [also {"topOfDiscard":true}]
-      - then, if every draw, every discard from a deck, every discard of resources and every ready this effect ran so far resolved in full: a draw or a discard that found fewer cards or tokens than it named, and a ready that did not happen (the card was ready already, or cannot ready), did not (what follows "then" is attempted only when they all did) (checked when this step runs, after the steps above; not tied to whether they did anything): raise threat by printed cost of the picked card (the acting player)
-      - then, if all of: (every draw, every discard from a deck, every discard of resources and every ready this effect ran so far resolved in full: a draw or a discard that found fewer cards or tokens than it named, and a ready that did not happen (the card was ready already, or cannot ready), did not (what follows "then" is attempted only when they all did)) and (the actor holds the first player token) (checked when this step runs, after the steps above; not tied to whether they did anything): remove printed cost of the picked card progress from "Control the Town"
+      - choose card (you control) in the discard pile [also {"discardedHere":true}]
+      - raise threat by printed cost of the picked card (the acting player)
+      - then, if the actor holds the first player token (checked when this step runs, after the steps above; not tied to whether they did anything): remove printed cost of the picked card progress from "Control the Town"
 
 ## 308016 They’re Everywhere!
 (the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
@@ -126,21 +126,19 @@ Scenario piles that place cards with no record (quest: 308034 Something's Amiss;
 
 308019:A:2 (front): Forced: If an attack by Orc-eyes would destroy a printed ally, that character gains turncoat instead.
   308019:constant:2: Constant
-    - this card: stat breeTurnsSlain 1, while this card is in play
+    - this card: stat breeTurnsSlain (when an attack by this enemy would destroy a printed ally or objective-ally, no damage is placed: it gains turncoat instead) 1, while this card is in play
 
 ## 308020 Tribute to Gaur
 (the scenario deals it into the setAside pile; the piles place it, no record does)
 
 308020:A:1 (front): Control the Town cannot be flipped.
   308020:constant:1: Constant
-    - the table: stat breeTownLocked 1, while this card is in play
+    - the table: stat breeTownLocked (Control the Town cannot be flipped, by its Forced effect or by its Response) 1, while this card is in play
 
 308020:A:2 (front): Forced: When this quest is chosen as the current quest, trigger the Last Gasp effect of each Wolf-cult enemy in play.
   308020:forced:1: Forced on the event becameCurrentQuest (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - repeat the number of Wolf-cult enemy (any player controls) or in the staging area times:
-      - choose Wolf-cult enemy (any player controls) or in the staging area, chosen by the first player, other than the cards this effect already picked
-      - trigger the Last Gasp effect (alep.last-gasp) of the picked card, with the player engaged with it resolving it, else the first player; the card stays where it is, and the effect notes the option lastGasp when any was triggered
+    - trigger the Last Gasp of each of Wolf-cult enemy (any player controls) or in the staging area, the set fixed as this starts, one after another in the order the first player chooses; the engaged player, else the first player, resolves each
 
 308020:A:3 (front): Forced: When this quest would be defeated, flip it over instead.
   308020:forced:2: Forced when a side quest is defeated, while it is still in play (what it holds in force still holds) (heard about this card only: with no subject, an event about one card is heard by that card alone)
@@ -218,7 +216,7 @@ Scenario piles that place cards with no record (quest: 308034 Something's Amiss;
 
 308023:B:2 (back): Forced: When a card effect would remove more progress tokens from this quest than there are on it, each player also raises their threat by 1.
   308023:constant:4: Constant
-    - this card: stat breeShortfall 1, while this card is in play
+    - this card: stat breeShortfall (when a card effect would remove more progress than this card holds, each player raises their threat by 1) 1, while this card is in play
 
 308023:B:3 (back): Response: After placing progress on this quest, if there are 10 or more progress tokens on it, remove all progress from it and flip this quest and Bree Crowd.
   308023:response:1: Response after progress is placed on this card, the placement that explores it included (X is the amount placed; the card may have left play) (heard about this card)
@@ -235,8 +233,8 @@ Scenario piles that place cards with no record (quest: 308034 Something's Amiss;
   308024:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
     - the acting player chooses one of:
-      * option "enemy" (only if there is a Wolf-cult enemy (any player controls) engaged with you to choose):
-        - choose Wolf-cult enemy (any player controls) engaged with you
+      * option "enemy" (only if there is a Wolf-cult that can take damage enemy (any player controls) engaged with you to choose):
+        - choose Wolf-cult that can take damage enemy (any player controls) engaged with you
         - deal 2 damage to the picked card
       * option "character":
         - choose character (you control)
@@ -289,6 +287,7 @@ Scenario piles that place cards with no record (quest: 308034 Something's Amiss;
 
 308027:A:1 (front): Response: After you travel to Bree Market, place 1 Per Player progress on Control the Town (bypassing any active location).
   308027:response:1: Response after the players travel (heard about this card)
+    only if Control the Town can take more progress
     - the number of players progress token(s) are placed on the card in play with the title Control the Town (the staging area counts as play), in one placement: the cards that hear progress placed hear it once; with no such card in play nothing happens
 
 308027:A:2 (front): Travel: Each player must pay 1 resource.
@@ -300,7 +299,8 @@ Scenario piles that place cards with no record (quest: 308034 Something's Amiss;
 
 308028:A:1 (front): Response: When Bree Guardhouse is explored, place 2 progress on Control the Town.
   308028:response:1: Response on the event locationExplored (heard about this card)
-    - 2 progress token(s) are placed on the card in play with the title Control the Town (the staging area counts as play), in one placement: the cards that hear progress placed hear it once; with no such card in play nothing happens
+    only if there is an active location or Control the Town can take more progress
+    - place 2 progress on Control the Town, on the active location first as far as it can take it
 
 308028:A:2 (shadow): Shadow: Defending character gets +1 Defense.
   308028:shadow:1: Shadow
@@ -319,6 +319,7 @@ Scenario piles that place cards with no record (quest: 308034 Something's Amiss;
 
 308029:A:2 (front): Travel: Remove 2 progress from a side quest in play.
   308029:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when no card matches the line's choose step (read by the fellsummer family)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose card (any player controls) or in the staging area or the active location, a side quest of either kind (player or encounter), with at least 2 progress on it
     - remove 2 progress from the picked card
@@ -351,7 +352,7 @@ Scenario piles that place cards with no record (quest: 308034 Something's Amiss;
     who acts: the acting player is the defending player (the player the attack is against)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card goes to the staging area (it is not revealed)
-    - 2 progress token(s) are placed on the card in play with the title Control the Town (the staging area counts as play), in one placement: the cards that hear progress placed hear it once; with no such card in play nothing happens
+    - place 2 progress on Control the Town, on the active location first as far as it can take it
 
 ## 308031 Riot!
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -374,7 +375,7 @@ Scenario piles that place cards with no record (quest: 308034 Something's Amiss;
   308032:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
     - for each player, first player first:
-      - trigger the Last Gasp effect (alep.last-gasp) of every Wolf-cult enemy (any player controls) engaged with you, one after the other, each with the acting player resolving it; the card stays where it is, and the effect notes the option lastGasp when any was triggered
+      - trigger the Last Gasp of each of Wolf-cult enemy (any player controls) engaged with you, the set fixed as this starts, one after another in the order that player chooses, who resolves them
     - then, if not (the running effect took the option "lastGasp" (a choice made earlier in it, or the stage picked at random)) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
 
 308032:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack (+3 Attack if the Wolf-cult controls the town).
@@ -480,4 +481,4 @@ Scenario piles that place cards with no record (quest: 308034 Something's Amiss;
     only if the number of card (any player controls) or in the staging area or the active location, named "Control the Town", showing side A is at least 1
     - the players win the game
 
-(rendered pieces: 303 by template, 3 as JSON)
+(rendered pieces: 301 by template, 2 as JSON)

@@ -2,7 +2,7 @@
 import { describe, expect } from "vitest";
 
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
-import { codesIn, engagedCodes, idOf, legalIntents, opened, opening, resolveRecords, send, zoneOf, type Run } from "../../../../test/harness/scene-kit.ts";
+import { answering, codesIn, engagedCodes, idOf, legalIntents, opened, opening, resolveRecords, send, zoneOf, type Run } from "../../../../test/harness/scene-kit.ts";
 import { printedOf } from "../../../rules/core/printed.ts";
 import { updateCard } from "../../../rules/core/state.ts";
 import { destroyAndAnnounce } from "../../../rules/core/destroy.ts";
