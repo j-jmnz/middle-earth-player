@@ -16,7 +16,7 @@ Each player controls one Food objective; its resource tokens are the Food. Every
 4. A Food token is still discarded when its Forced effect can do nothing (`rr.effects`). Span-settled.
 5. Protector of the Pies replaces the discard, mandatory, "remove" included (`rr.replacement-effects`). Recommended.
 6. Protector discards the restricted attachments already on the hero; the first player breaks a tie, none anywhere included (`rr.first-player`; `rr.restricted` covers only the limit). The publisher's `alep.faq-305145` discards the restricted attachments a card holds when it gains "Cannot have restricted attachments". Recommended, with that publisher's source.
-7. East Road Toll: each player chooses a hero with a resource or their Food; the Food only when no hero has one. The Road Travel effect ignored is The East Road's (the only Road with a Travel effect dealt here). Literal.
+7. East Road Toll: each player chooses a hero with a resource or their Food (with no resource on a hero, the Food is taken with no question). The Road Travel effect ignored is The East Road's (the only Road with a Travel effect dealt here). Literal.
 8. Setup takes a random Food by the game seed, no two alike; Rascals is engaged without an attack. Span-settled (card text).
 9. A tie in questing is neither success nor failure (`rr.step-3-4`). Span-settled.
 10. The first player discards any encounter card from the staging area in stage 1B (`rr.first-player`, `rr.immune`); a side quest goes to the discard pile, its Victory unused: only an enemy or a location goes to the victory display (`rr.victory`, `ltp.victory-x`), and none dealt here prints Victory. Span-settled.
@@ -30,6 +30,7 @@ Each player controls one Food objective; its resource tokens are the Food. Every
 18. The Party Tree's Hungry cost applies while it is in play, from stage 2; enemies engage at the next check (`rr.engagement-check`). Span-settled.
 19. The East Road can be traveled to with no Hungry enemy engaged (`rr.travel`). Span-settled.
 20. The East Road's additional attack is dealt a new shadow card, the earlier ones discarded first (`faq.additional-attacks`). Span-settled.
+21. Protector of the Pies on a hero is a card of the scenario, not "an attachment you control" for Bywater Burglar's shadow (`rr.ownership-and-control`). Span-settled.
 
 ## Table
 

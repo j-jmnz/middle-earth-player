@@ -52,6 +52,8 @@ const ROWS: readonly Row[] = [
   // Bywater Burglar.
   { line: "307058:A:2", layout: { phase: "Combat", play: [food("307053")], engaged: ["307058"], deck: QUIET, timeCounters: 5 }, act: endPhase, expect: resourcesOn("307053", 4) },
   { line: "307058:A:3", name: "food", layout: { play: [food("307053")] }, act: [attack("f0", { shadow: "307058" }), answer("food")], expect: resourcesOn("307053", 4) },
+  // Protector of the Pies is the scenario's card, not an attachment the player controls (rr.ownership-and-control): there is no choice, and it takes the token on its hero.
+  { line: "307058:A:3", name: "Protector of the Pies alone", layout: { play: [food("307053")], attached: [{ code: "307061", to: "dh2" }] }, act: attack("f0", { shadow: "307058" }), expect: [resourcesOn("307053", 5), damageOn("dh2", 1), count("307061", "encounterDiscard", 1)] },
   { line: "307058:A:3", name: "attachment", layout: { play: [food("307053")], attached: [{ code: "attachment", to: "dh2" }] }, act: [attack("f0", { shadow: "307058" }), answer("attachment")], expect: [zone("attachment", "discard"), resourcesOn("307053", 5)] },
 
   // Hankering Hobbit: 3 Attack against Defense 2 of an undefended hero.
