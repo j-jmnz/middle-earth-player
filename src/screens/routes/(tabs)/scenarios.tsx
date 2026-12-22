@@ -239,7 +239,7 @@ export default function Scenarios() {
     const section = lead ? undefined : { paddingTop: 18 * s };
     switch (item.type) {
       case "online":
-        return <PlayOnlineCard boxes={boxes} />;
+        return <PlayOnlineCard boxes={boxes} secondary={paneSplit != null && chosen != null} />;
       case "search":
         return (
           <View className="flex-row" style={{ ...section, ...fieldCap(size, s) }}>

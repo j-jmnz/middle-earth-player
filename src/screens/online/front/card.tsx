@@ -15,8 +15,11 @@ import { doorOf } from "./waiting";
 import { allTablesLabel, allTablesSpoken, decisionLine, goHint } from "./words";
 import { useWords } from "../../../ui/words";
 
-/** `boxes` are the scenarios the tab lists (the Official or Fan-made side in force), which the picker groups the same way. */
-export function PlayOnlineCard({ boxes }: { boxes: readonly PickBox[] }) {
+/**
+ * `boxes` are the scenarios the tab lists (the Official or Fan-made side in force), which the picker groups the same way. `secondary`:
+ * the screen already holds a primary (the pane's Set up beside the list), so Open a table takes the quieter button.
+ */
+export function PlayOnlineCard({ boxes, secondary = false }: { boxes: readonly PickBox[]; secondary?: boolean }) {
   const w = useWords();
   const router = useRouter();
   const { s, rail } = useSizeClass();
@@ -25,6 +28,7 @@ export function PlayOnlineCard({ boxes }: { boxes: readonly PickBox[] }) {
   const door = doorOf(rows);
   const doorName = door ? scenarioName(door.scenarioId) : null;
   const first = rows.length === 0;
+  const OpenButton = secondary ? SecondaryButton : PrimaryButton;
   const open = (
     <TextButton testID="play-online-open" label={w.onFrOpenTable} tone="bone" accessibilityHint={w.onFrOpenTableHint} onPress={() => setSheet("pick")} />
   );
@@ -51,7 +55,7 @@ export function PlayOnlineCard({ boxes }: { boxes: readonly PickBox[] }) {
       {door && doorName ? (
         <PrimaryButton testID="play-online-go" label={w.onFrGoToTable} compact accessibilityHint={goHint(doorName, w)} onPress={() => router.push({ pathname: "/online/[code]", params: { code: door.code } })} />
       ) : first ? (
-        <PrimaryButton testID="play-online-open" label={w.onFrOpenTable} compact accessibilityHint={w.onFrOpenTableHint} onPress={() => setSheet("pick")} />
+        <OpenButton testID="play-online-open" label={w.onFrOpenTable} compact accessibilityHint={w.onFrOpenTableHint} onPress={() => setSheet("pick")} />
       ) : null}
       {first ? null : <SecondaryButton testID="online-tables" label={allTablesLabel(rows.length, w)} accessibilityLabel={allTablesSpoken(rows.length, w)} accessibilityHint={w.onFrAllTablesHint} onPress={() => router.push("/online/tables")} />}
     </>
