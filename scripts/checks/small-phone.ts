@@ -109,6 +109,7 @@ async function readTable(base: string, { width, height }: Size): Promise<string[
 }
 
 async function main(log: Log): Promise<void> {
+  if (SCREENS.length === 0) throw new Error(`no screen's name holds "${only}"`);
   const { server, base } = await serveExport(ensureExport(log, { reuse: process.argv.includes("--skip-export") }));
   try {
     const found = (await Promise.all([...PORTRAITS.flatMap((size) => [readSize(base, size, "English", log), readSize(base, size, "German", log)]), ...PORTRAITS.map((size) => readTable(base, size))])).flat();

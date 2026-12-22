@@ -21,7 +21,7 @@ import {
   toggleSphere,
   type PoolFilter,
 } from "./filter";
-import { pickBound, POOL_STATS, rangeWords, sortedBy, statLabel, statOptions, type PoolSort, type PoolStat } from "./stats";
+import { pickBound, POOL_STATS, rangeWords, sortedBy, sortWords, statLabel, statOptions, type PoolSort, type PoolStat } from "./stats";
 import { SortChoices } from "./sort-sheet";
 import type { PoolView } from "./view";
 import { PaperChip, StatMark } from "./sheet-parts";
@@ -122,18 +122,18 @@ export function FilterChoices({
     <ScrollView style={scrollStyle} keyboardShouldPersistTaps="handled">
       {chooser === null ? (
         <>
-        {order ? <OrderRows order={order} onOrder={onOrder} onChoose={onChooser} /> : null}
-        <FilterBody
-          filter={filter}
-          spheres={sphereRow ? spheres : null}
-          groups={groups}
-          collection={collection}
-          heroes={heroes}
-          sources={sources}
-          types={types}
-          onChange={onChange}
-          onChoose={onChooser}
-        />
+          {order ? <OrderRows order={order} onOrder={onOrder} onChoose={onChooser} /> : null}
+          <FilterBody
+            filter={filter}
+            spheres={sphereRow ? spheres : null}
+            groups={groups}
+            collection={collection}
+            heroes={heroes}
+            sources={sources}
+            types={types}
+            onChange={onChange}
+            onChoose={onChooser}
+          />
         </>
       ) : (
         <StatChooser
@@ -149,12 +149,13 @@ export function FilterChoices({
 }
 
 // `opens` is a row that opens a list of choices (its hint says so); the rows in that list pick one.
-function OptionRow({ label, detail, onPress, stat, opens = false, testID }: { label: string; detail: string; onPress: () => void; stat?: PoolStat; opens?: boolean; testID?: string }) {
+function OptionRow({ label, detail, spoken, onPress, stat, opens = false, testID }: { label: string; detail: string; spoken?: string; onPress: () => void; stat?: PoolStat; opens?: boolean; testID?: string }) {
   const w = useWords();
   return (
     <Pressable
       testID={testID}
       accessibilityRole="button"
+      accessibilityLabel={spoken}
       accessibilityHint={opens ? w.a11yOpensChoice : undefined}
       onPress={withSound(onPress, "ui.confirm")}
       className="min-h-14 flex-row items-center justify-between"
@@ -179,7 +180,7 @@ function OrderRows({ order, onOrder, onChoose }: { order: PoolOrder; onOrder?: (
   ] as const;
   return (
     <View className="mb-3">
-      <OptionRow testID="pool-sort" opens label={w.plSort} detail={sortedBy(order.sort, w)} onPress={() => onChoose("sort")} />
+      <OptionRow testID="pool-sort" opens label={w.plSort} detail={sortedBy(order.sort, w)} spoken={sortWords(order.sort, w)} onPress={() => onChoose("sort")} />
       <View className="flex-row gap-2" accessibilityRole="radiogroup" accessibilityLabel={w.a11yCardView}>
         {views.map(({ view, label }) => (
           <PaperChip key={view} stretch testID={`pool-view-${view.toLowerCase()}`} label={label} selected={order.view === view} onPress={() => onOrder?.({ ...order, view })} />

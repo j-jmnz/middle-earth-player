@@ -2,7 +2,7 @@
 // the search field (unless the head row holds it), Collapse all, a heading over each group's first box (Cycles, Sagas, Standalone), each box's fold header and the rows of
 // its tiles, then Coming later's header and its locked tiles; on the Fan-made side, one fold for each source that holds all of that source. A folded box adds
 // its header alone, so its tiles are never mounted. A row holds one tile on a phone (`posters` 0) and `posters` tiles across on a
-// tablet. A search (`searchHub`) keeps the boxes, scenarios and locked tiles whose words loosely hold every word typed, opens every
+// tablet. On a small phone the search leads, Play online follows and Collapse all shares the first heading's line. A search (`searchHub`) keeps the boxes, scenarios and locked tiles whose words loosely hold every word typed, opens every
 // fold and leaves Collapse all out; when it keeps nothing the list says so. Pure, so a test reads it in Node.
 import { holdsWords, looselyAnswers, searchWords } from "../kit/fold";
 
@@ -53,7 +53,7 @@ export type HubItemsInput = {
   posters: number;
   // Whether the fold with this id is folded now; `defaultFolded` is what it is until the viewer changes it (false when left out).
   folded: (id: string, defaultFolded?: boolean) => boolean;
-  // A small phone: the search comes before the Play online row, and Collapse all shares the first group heading's line.
+  // A small phone: the search comes before the Play online row, which a search leaves out, and Collapse all shares the first group heading's line.
   small?: boolean;
   // True while a search narrows the list: every fold is open and Collapse all is left out.
   searching?: boolean;
@@ -88,7 +88,7 @@ export const sourceComingId = (publisher: string) => `scenarios-coming-${publish
 
 export function hubItems({ boxes, waiting, posters, folded, groups = [], searching = false, source = false, publishers, online = false, search = true, small = false }: HubItemsInput): HubItem[] {
   const across = Math.max(1, posters);
-  const head: HubItem[] = [...(online ? [{ type: "online", id: "scenarios-online" } as const] : []), ...(search ? [{ type: "search", id: "scenarios-search" } as const] : [])];
+  const head: HubItem[] = [...(online && !(small && searching) ? [{ type: "online", id: "scenarios-online" } as const] : []), ...(search ? [{ type: "search", id: "scenarios-search" } as const] : [])];
   const items: HubItem[] = small ? head.reverse() : head;
   if (source) items.push({ type: "source", id: "scenarios-source" });
   // A box's header, then the rows of its tiles unless it is folded.

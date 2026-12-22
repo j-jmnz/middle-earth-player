@@ -89,6 +89,10 @@ msgid "plFilter"
 msgstr "Filtro"
 
 #. js-lingui-explicit-id
+msgid "plFilterSort"
+msgstr "Filtrar y ordenar"
+
+#. js-lingui-explicit-id
 msgid "plClose"
 msgstr "Cerrar"
 

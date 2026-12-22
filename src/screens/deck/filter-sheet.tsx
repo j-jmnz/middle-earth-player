@@ -60,71 +60,31 @@ export function DeckFilterSheet({
             </View>
           ) : null}
           {spheres.length > 0 ? (
-            <View className="mb-2">
-              <Text accessibilityRole="header" className="mb-2 text-label text-inkLabel">
-                {w.plSphere}
-              </Text>
-              <View className="flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel={w.plSphere}>
-                <PaperChip testID={`${testIDPrefix}-sphere-any`} label={w.dlAny} selected={filter.sphere === null} onPress={() => onFilter({ ...filter, sphere: null })} />
-                {spheres.map((sphere) => (
-                  <PaperChip key={sphere.code} testID={`${testIDPrefix}-sphere-${sphere.code}`} label={sphereLabel(sphere.name, w)} sphere={sphere.code} selected={filter.sphere === sphere.code} onPress={() => onFilter({ ...filter, sphere: sphere.code })} />
-                ))}
-              </View>
-            </View>
+            <ChipSection
+              title={w.plSphere}
+              testIDPrefix={`${testIDPrefix}-sphere`}
+              options={[{ key: null, label: w.dlAny }, ...spheres.map((sphere) => ({ key: sphere.code, label: sphereLabel(sphere.name, w), sphere: sphere.code }))]}
+              picked={filter.sphere}
+              onPick={(sphere) => onFilter({ ...filter, sphere })}
+            />
           ) : null}
           {sources.length > 0 ? (
-            <View className="mb-2">
-              <Text accessibilityRole="header" className="mb-2 text-label text-inkLabel">
-                {w.sourceLabel}
-              </Text>
-              <View className="flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel={w.sourceLabel}>
-                <PaperChip testID={`${testIDPrefix}-source-any`} label={w.dlAny} selected={filter.source === "any"} onPress={() => onFilter({ ...filter, source: "any" })} />
-                {sources.map((source) => (
-                  <PaperChip key={source.key} testID={`${testIDPrefix}-source-${source.key}`} label={source.label} selected={filter.source === source.key} onPress={() => onFilter({ ...filter, source: source.key })} />
-                ))}
-              </View>
-            </View>
+            <ChipSection title={w.sourceLabel} testIDPrefix={`${testIDPrefix}-source`} options={[{ key: "any", label: w.dlAny }, ...sources]} picked={filter.source} onPick={(source) => onFilter({ ...filter, source })} />
           ) : null}
           {threats.length > 0
-            ? bounds.map(({ bound, title }) => {
-                const picked = filter.threat[bound];
-                return (
-                  <View key={bound} className="mb-2">
-                    <Text accessibilityRole="header" className="mb-2 text-label text-inkLabel">
-                      {title}
-                    </Text>
-                    <View className="flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel={title}>
-                      {[null, ...threats].map((value) => (
-                        <PaperChip
-                          key={value ?? "any"}
-                          testID={`${testIDPrefix}-threat-${bound}-${value ?? "any"}`}
-                          label={value == null ? w.dlAny : String(value)}
-                          selected={picked === value}
-                          onPress={() => onFilter({ ...filter, threat: pickBound(filter.threat, bound, value) })}
-                        />
-                      ))}
-                    </View>
-                  </View>
-                );
-              })
+            ? bounds.map(({ bound, title }) => (
+                <ChipSection
+                  key={bound}
+                  title={title}
+                  testIDPrefix={`${testIDPrefix}-threat-${bound}`}
+                  options={[null, ...threats].map((value) => ({ key: value, label: value == null ? w.dlAny : String(value) }))}
+                  picked={filter.threat[bound] ?? null}
+                  onPick={(value) => onFilter({ ...filter, threat: pickBound(filter.threat, bound, value) })}
+                />
+              ))
             : null}
           {traits.length > 0 ? (
-            <View className="mb-2">
-              <Text accessibilityRole="header" className="mb-2 text-label text-inkLabel">
-                {w.dlHeroTrait}
-              </Text>
-              <View className="flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel={w.dlHeroTrait}>
-                {[null, ...traits].map((trait) => (
-                  <PaperChip
-                    key={trait ?? "any"}
-                    testID={`${testIDPrefix}-trait-${trait ?? "any"}`}
-                    label={trait ?? w.dlAny}
-                    selected={filter.trait === trait}
-                    onPress={() => onFilter({ ...filter, trait })}
-                  />
-                ))}
-              </View>
-            </View>
+            <ChipSection title={w.dlHeroTrait} testIDPrefix={`${testIDPrefix}-trait`} options={[null, ...traits].map((trait) => ({ key: trait, label: trait ?? w.dlAny }))} picked={filter.trait} onPick={(trait) => onFilter({ ...filter, trait })} />
           ) : null}
           <SettingSwitch
             surface="paper"
@@ -141,5 +101,21 @@ export function DeckFilterSheet({
         </View>
       </PaperSheet>
     </SheetModal>
+  );
+}
+
+// A heading over chips of which one is picked; a null key is Any.
+function ChipSection<K extends string | number | null>({ title, testIDPrefix, options, picked, onPick }: { title: string; testIDPrefix: string; options: readonly { key: K; label: string; sphere?: string }[]; picked: K; onPick: (key: K) => void }) {
+  return (
+    <View className="mb-2">
+      <Text accessibilityRole="header" className="mb-2 text-label text-inkLabel">
+        {title}
+      </Text>
+      <View className="flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel={title}>
+        {options.map(({ key, label, sphere }) => (
+          <PaperChip key={key ?? "any"} testID={`${testIDPrefix}-${key ?? "any"}`} label={label} sphere={sphere} selected={picked === key} onPress={() => onPick(key)} />
+        ))}
+      </View>
+    </View>
   );
 }

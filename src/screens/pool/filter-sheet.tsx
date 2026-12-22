@@ -3,7 +3,9 @@ import { useWindowDimensions, View } from "react-native";
 
 import { useReduceMotion } from "../../ui/motion-run";
 import { PaperSheet, PrimaryButton, TextButton } from "../kit/chrome";
+import { withAlphaHex } from "../../ui/tokens";
 import { useWords } from "../../ui/words";
+import { usePalette } from "../kit/palette-hook";
 import { SheetModal } from "../kit/sheet-modal";
 import { filterSheetAnimation } from "./filter";
 import { chooserTitle, FilterChoices, type Chooser, type FilterContent, type PoolOrder } from "./filter-choices";
@@ -37,7 +39,10 @@ export function PoolFilterSheet({
   // window (a phone on its side, of any width) 62% of the height is too little to choose from, or too much to fit: it leaves the 160 pt
   // the title and the one row of Close and Apply need, and no more. A small phone has that one row too, and leaves 200.
   const listHeight = short ? height - 160 * s : small ? height - 200 * s : size === "compact" ? height * 0.62 : Math.min(height * 0.62, height - 280 * s);
-  const [chooser, setChooser] = useState<Chooser>(null);
+  const [picked, setChooser] = useState<Chooser>(null);
+  // A window that grows while Sort is open has its own Sort button, so the sheet goes back to its filters.
+  const chooser = picked === "sort" && !order ? null : picked;
+  const palette = usePalette();
   const reduceMotion = useReduceMotion();
   const w = useWords();
 
@@ -53,9 +58,14 @@ export function PoolFilterSheet({
 
   return (
     <SheetModal visible={open} animationType={filterSheetAnimation(reduceMotion)} onRequestClose={dismiss} scrimLabel={w.dlCloseFilter}>
-      <PaperSheet title={chooserTitle(chooser, w)}>
-        <FilterChoices {...content} types={types} order={order} onOrder={onOrder} chooser={chooser} onChooser={setChooser} listHeight={listHeight} scrollStyle={{ maxHeight: listHeight }} />
-        {chooser === null ? (
+      <PaperSheet title={chooser === null && order ? w.plFilterSort : chooserTitle(chooser, w)}>
+        <View>
+          <FilterChoices {...content} types={types} order={order} onOrder={onOrder} chooser={chooser} onChooser={setChooser} listHeight={listHeight} scrollStyle={{ maxHeight: listHeight }} />
+          {/* The rows fade out at the foot, so a list that goes on never looks finished. */}
+          {small && chooser === null ? <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 28 * s, backgroundImage: `linear-gradient(180deg, ${withAlphaHex(palette.paper, 0)} 0%, ${palette.paper} 100%)` }} /> : null}
+        </View>
+        {/* Sort keeps them too: a sort picked here waits for Apply, as every filter does. */}
+        {chooser === null || chooser === "sort" ? (
           // On a short window and a small phone Close and Apply share one row, so the list keeps the height.
           oneRow ? (
             <View className="mt-3 flex-row items-center gap-3">

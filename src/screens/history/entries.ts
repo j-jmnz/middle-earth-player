@@ -17,11 +17,11 @@ export type CardLine = { text: string; tone: "muted" | "accent" | "danger" };
 
 /**
  * The lines of a card's head without its heroes line, where a party under it (`below`, the seats of the game or of each run) names every one of
- * them: a small phone says a run's heroes once. The Ring-bearer a run holds beside them changes nothing.
+ * them and no other hero: a small phone says a run's heroes once. The Ring-bearer (`bears`) a run holds beside them changes nothing.
  */
-export function linesOnce(lines: readonly CardLine[], heads: readonly (readonly string[])[], below: readonly (readonly (readonly string[])[])[], nameOf: NameOf): readonly CardLine[] {
+export function linesOnce(lines: readonly CardLine[], heads: readonly (readonly string[])[], below: readonly (readonly (readonly string[])[])[], nameOf: NameOf, bears: (code: string) => boolean): readonly CardLine[] {
   const words = heroesWords(heads, nameOf);
-  const named = below.some((seats) => heads.every((seat, at) => seat.every((code) => seats[at]?.includes(code))));
+  const named = below.some((seats) => heads.length === seats.length && heads.every((seat, at) => seat.every((code) => seats[at]?.includes(code)) && (seats[at] ?? []).every((code) => seat.includes(code) || bears(code))));
   return words && named ? lines.filter((line) => line.text !== words) : lines;
 }
 

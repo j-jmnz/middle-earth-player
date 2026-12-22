@@ -15,9 +15,11 @@ import { useNotOwned } from "../collection/store";
 import { useDatabases } from "../data/databases";
 import { useSave } from "../data/use-save";
 import { BodyText, NavBar, Screen, ScreenTitle, SearchField, Section, ToggleChip, sphereLabel } from "../kit/chrome";
+import { usePalette } from "../kit/palette-hook";
 import { RadioTile } from "../kit/radio-tile";
 import { goBack } from "../nav/go-back";
 import { useListGutter } from "../nav/list-gutter";
+import { textSize } from "../../ui/ui-scale";
 import { PAGE_INSET } from "../../ui/size-class";
 import { useSizeClass } from "../../ui/use-size-class";
 import { poolOf, type PoolEntry } from "../pool/cache";
@@ -52,6 +54,7 @@ export function HeroChoice({
   const pad = list.rowPad;
   // Beside a rail or sidebar Back is at the page inset too (docs/design-system.md, Tablets).
   const { rail, s, small } = useSizeClass();
+  const palette = usePalette();
   const edge = PAGE_INSET * s;
   const { catalog } = useDatabases();
   const { save, loaded, update } = useSave(saveId);
@@ -107,7 +110,7 @@ export function HeroChoice({
 
   const title = out ? w.heroInPlaceOf({ name: nameOf(out) }) : w.partyTrade;
   // A small phone says the title once, in the bar.
-  const nav = <NavBar backLabel={w.navBriefing} backTestID="hero-choice-back" title={small ? title : w.partyChooseHero} subtitle={w.seatTitleSeat({ seat: seat + 1 })} onBack={back} />;
+  const nav = <NavBar backLabel={w.navBriefing} backTestID="hero-choice-back" title={small ? title : w.partyChooseHero} wrap={small} subtitle={w.seatTitleSeat({ seat: seat + 1 })} onBack={back} />;
   if (loaded && !save) {
     return (
       <Screen scene="calm">
@@ -134,7 +137,15 @@ export function HeroChoice({
               {tradable.map((code) => (
                 <View key={code} className="flex-row" style={{ width: "48.5%" }}>
                   <RadioTile selected={traded === code} testID={`hero-trade-out-${code}`} label={`${nameOf(code)}, ${detailOf(code)}`} onPress={() => setTraded(code)} className="min-h-touch flex-1 flex-row items-center gap-2 px-2 py-1">
-                    <HeroPainting face={faceOf(code)} />
+                    <View>
+                      <HeroPainting face={faceOf(code)} />
+                      {/* On the painting's corner: beside the name it would leave too little room for one word. */}
+                      {traded === code ? (
+                        <View className="absolute items-center justify-center rounded-full bg-accent" style={{ right: 0, bottom: 0, width: 20 * s, height: 20 * s }}>
+                          <Text style={{ color: palette.onAccent, fontSize: textSize(s, 13), lineHeight: 17 * s, fontWeight: "700" }}>✓</Text>
+                        </View>
+                      ) : null}
+                    </View>
                     <Text className="min-w-0 flex-1 font-display text-body text-bone" numberOfLines={2}>
                       {nameOf(code)}
                     </Text>

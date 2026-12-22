@@ -6,6 +6,7 @@ import { Pressable, View } from "react-native";
 
 import { scenarioName } from "../../data/campaign-data";
 import { Chevron, Chip, Label, Panel, PrimaryButton, SecondaryButton, TextButton } from "../../kit/chrome";
+import { announce } from "../../../ui/announce";
 import { useFolds } from "../../kit/fold-section";
 import { usePalette } from "../../kit/palette-hook";
 import { withSound } from "../../../ui/sound/sound";
@@ -34,17 +35,24 @@ export function PlayOnlineCard({ boxes, secondary = false }: { boxes: readonly P
   const [sheet, setSheet] = useState<"pick" | "join" | null>(null);
   const door = doorOf(rows);
   // On a small phone the card is one row that a tap opens, so the scenarios start high; a table that waits for the player opens it.
-  const defaultFolded = door == null;
-  const folded = small && folds.folded(FOLD, defaultFolded);
+  // Folding that table's card lasts while the screen does and for that table alone, so the next one opens it again.
+  const [shut, setShut] = useState<string | null>(null);
+  const folded = small && (door ? shut === door.code : folds.folded(FOLD, true));
+  const toggleFold = () => {
+    if (door) setShut(folded ? null : door.code);
+    else folds.setFolded(FOLD, !folded, true);
+    announce(w.foldToggled({ title: w.onFrFrontTitle, nowFolded: !folded }));
+  };
   const doorName = door ? scenarioName(door.scenarioId) : null;
   const first = rows.length === 0;
   const OpenButton = secondary ? SecondaryButton : PrimaryButton;
   const open = (
     <TextButton testID="play-online-open" label={w.onFrOpenTable} tone="bone" accessibilityHint={w.onFrOpenTableHint} onPress={() => setSheet("pick")} />
   );
+  // On a small phone the heading is the row and the button stands inside it, as in every fold (FoldHeader).
   const heading = (
     <>
-      <Text accessibilityRole="header" className="shrink font-display text-title text-bone">
+      <Text accessibilityRole={small ? undefined : "header"} className="shrink font-display text-title text-bone">
         {w.onFrFrontTitle}
       </Text>
       <Chip testID="play-online-beta" label={w.onPubPublicBeta} tone="accent" />
@@ -96,19 +104,23 @@ export function PlayOnlineCard({ boxes, secondary = false }: { boxes: readonly P
         ) : (
           <>
             {small ? (
-              <Pressable
-                testID="play-online-fold"
-                collapsable={false}
-                accessibilityRole="button"
-                accessibilityState={{ expanded: !folded }}
-                accessibilityLabel={`${w.onFrFrontTitle}, ${w.onPubPublicBeta}`}
-                onPress={withSound(() => folds.setFolded(FOLD, !folded, defaultFolded), folded ? "ui.unfold" : "ui.fold")}
-                className="-my-4 min-h-touch flex-row items-center gap-3"
-              >
-                {heading}
-                <View className="flex-1" />
-                <Chevron direction={folded ? "right" : "down"} color={palette.faint} size={8} />
-              </Pressable>
+              <View accessibilityRole="header">
+                <Pressable
+                  testID="play-online-fold"
+                  collapsable={false}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: !folded }}
+                  accessibilityLabel={[w.onFrFrontTitle, w.onPubPublicBeta, folded && !first ? allTablesSpoken(rows.length, w) : null].filter((part) => part != null).join(", ")}
+                  onPress={withSound(toggleFold, folded ? "ui.unfold" : "ui.fold")}
+                  className="-my-4 min-h-touch flex-row items-center gap-3"
+                >
+                  {heading}
+                  <View className="flex-1" />
+                  {folded && door ? <View className="size-2.5 rounded-full bg-accent" /> : null}
+                  {folded && !first ? <Label testID="play-online-count">{allTablesLabel(rows.length, w)}</Label> : null}
+                  <Chevron direction={folded ? "right" : "down"} color={palette.faint} size={8} />
+                </Pressable>
+              </View>
             ) : (
               <View className="flex-row items-center justify-between gap-3">{heading}</View>
             )}

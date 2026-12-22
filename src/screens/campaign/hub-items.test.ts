@@ -33,7 +33,8 @@ describe("hubItems", () => {
     expect(small()[2]).toMatchObject({ type: "group", foldAll: true });
     // With no heading to share, Collapse all keeps its own line; a search and a list of one fold have none.
     expect(shape(small({ groups: [] })).slice(0, 3)).toEqual(["search", "online", "fold-all"]);
-    expect(small({ searching: true })[2]).not.toHaveProperty("foldAll");
+    expect(shape(small({ searching: true })).slice(0, 3)).toEqual(["search", "group", "box"]);
+    expect(small({ searching: true })[1]).not.toHaveProperty("foldAll");
     expect(small({ boxes: boxes.slice(0, 1), waiting: 0 })[2]).not.toHaveProperty("foldAll");
   });
 

@@ -100,7 +100,7 @@ export function HistoryCard({
   const shares = gameRun ? [gameRun] : runs;
   const status = chip ? <Chip label={chip.label} tone={chip.tone} /> : null;
   // On a small phone the head leaves out the heroes that a run or the party under it names.
-  const shownLines = small ? linesOnce(lines, seats, [party ?? [], ...runs.map((run) => run.heroes)], nameOf) : lines;
+  const shownLines = small ? linesOnce(lines, seats, [party ?? [], ...runs.map((run) => run.heroes)], nameOf, (code) => faces.get(code)?.sphereCode === "fellowship") : lines;
   const heading = (
     <>
       <Text className={`shrink font-display text-heading text-bone`} numberOfLines={2}>

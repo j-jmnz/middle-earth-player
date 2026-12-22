@@ -32,24 +32,24 @@ export function SortChoices({ sort, onChange }: { sort: PoolSort; onChange: (nex
   const w = useWords();
   return (
     <>
-    <View accessibilityRole="radiogroup" accessibilityLabel={w.a11ySortBy}>
-      {SORT_KEYS.map((entry) => (
-        <SortRow
-          key={entry.key}
-          testID={`pool-sort-${entry.key}`}
-          label={statLabel(entry.key, w)}
-          selected={sort.key === entry.key}
-          onPress={() => onChange(sort.key === entry.key ? sort : sortBy(entry.key))}
-        />
-      ))}
-    </View>
-    {/* Name order has no direction: best match first while searching, else A to Z. */}
-    {sort.key === "name" ? null : (
-      <View className="mt-3 flex-row gap-2" accessibilityRole="radiogroup" accessibilityLabel={w.a11yOrder}>
-        <PaperChip stretch testID="pool-sort-low" label={w.plLowFirst} selected={!sort.desc} onPress={() => onChange(sort.desc ? { ...sort, desc: false } : sort)} />
-        <PaperChip stretch testID="pool-sort-high" label={w.plHighFirst} selected={sort.desc} onPress={() => onChange(sort.desc ? sort : { ...sort, desc: true })} />
+      <View accessibilityRole="radiogroup" accessibilityLabel={w.a11ySortBy}>
+        {SORT_KEYS.map((entry) => (
+          <SortRow
+            key={entry.key}
+            testID={`pool-sort-${entry.key}`}
+            label={statLabel(entry.key, w)}
+            selected={sort.key === entry.key}
+            onPress={() => onChange(sort.key === entry.key ? sort : sortBy(entry.key))}
+          />
+        ))}
       </View>
-    )}
+      {/* Name order has no direction: best match first while searching, else A to Z. */}
+      {sort.key === "name" ? null : (
+        <View className="mt-3 flex-row gap-2" accessibilityRole="radiogroup" accessibilityLabel={w.a11yOrder}>
+          <PaperChip stretch testID="pool-sort-low" label={w.plLowFirst} selected={!sort.desc} onPress={() => onChange(sort.desc ? { ...sort, desc: false } : sort)} />
+          <PaperChip stretch testID="pool-sort-high" label={w.plHighFirst} selected={sort.desc} onPress={() => onChange(sort.desc ? sort : { ...sort, desc: true })} />
+        </View>
+      )}
     </>
   );
 }
@@ -78,7 +78,7 @@ function SortRow({ label, selected, onPress, testID }: { label: string; selected
       accessibilityState={{ checked: selected }}
       aria-checked={selected}
       onPress={withSound(onPress, "ui.select")}
-      className="min-h-12 flex-row items-center justify-between"
+      className="min-h-touch flex-row items-center justify-between"
     >
       <Text className={selected ? "text-body font-semibold text-ink" : "text-body text-ink"}>{label}</Text>
       {selected ? <Text className="text-body font-semibold text-ink">✓</Text> : null}

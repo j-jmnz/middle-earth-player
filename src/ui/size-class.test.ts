@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ACTION_GROUP, BUTTON_MIN, EXPANDED_MIN, LARGE_MIN, MEDIUM_ACTION_GROUP, MEDIUM_MIN, READABLE, SIDEBAR, WIDE, barFrame, capWidth, columnsFor, fieldCap, SEARCH_WIDTH, fillsWidth, gutter, isLargeWindow, isShortWindow, isSmallPhone, isTabletScreen, measuredWidth, paneWidths, roomWidth, rowPads, showsRail, sidePads, sizeClass, settingLineStyles, SETTING_WORDS_MIN } from "./size-class.ts";
+import { ACTION_GROUP, BUTTON_MIN, EXPANDED_MIN, LARGE_MIN, MEDIUM_ACTION_GROUP, MEDIUM_MIN, READABLE, SIDEBAR, WIDE, barFrame, capWidth, columnsFor, fieldCap, SEARCH_WIDTH, fillsWidth, gutter, isLargeWindow, heightUnderKeyboard, isShortWindow, isSmallPhone, isTabletScreen, measuredWidth, paneWidths, roomWidth, rowPads, showsRail, sidePads, sizeClass, settingLineStyles, SETTING_WORDS_MIN } from "./size-class.ts";
 
 describe("size class", () => {
   it("tells a tablet by its shorter side", () => {
@@ -59,6 +59,10 @@ describe("size class", () => {
     // The room decides: the same phone at a large UI scale has a small one's.
     expect(isSmallPhone(390, 844, 1.15)).toBe(true);
     expect(isSmallPhone(700, 700, 0.875)).toBe(false);
+    // A browser's keyboard hides the foot of the page and changes neither phone.
+    expect(isSmallPhone(412, heightUnderKeyboard(500, 800), 0.875)).toBe(false);
+    expect(isSmallPhone(375, heightUnderKeyboard(367, 667), 0.875)).toBe(true);
+    expect(heightUnderKeyboard(667, 0)).toBe(667);
   });
 
   it("shows the rail only when expanded", () => {

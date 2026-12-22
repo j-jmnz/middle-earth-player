@@ -114,6 +114,14 @@ export function isSmallPhone(windowWidth: number, windowHeight: number, scale = 
   return sizeClass(windowWidth, scale) === "compact" && !isShortWindow(windowHeight, scale) && windowHeight / scale < SMALL_PHONE;
 }
 
+/**
+ * The window's height without the on-screen keyboard. A browser's keyboard shortens the visible height (`visible`, which useWindowDimensions gives on
+ * the web) and not the page's (`page`, 0 off the web), so a taller phone stays one while the player types.
+ */
+export function heightUnderKeyboard(visible: number, page: number): number {
+  return Math.max(visible, page);
+}
+
 /** Whether the tabs sit in a rail at the left rather than a dock at the foot. */
 export function showsRail(size: SizeClass): boolean {
   return size === "expanded";

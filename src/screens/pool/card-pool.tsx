@@ -306,10 +306,8 @@ export function CardPoolBody({
 
   function apply(): void {
     setApplied(draftFilter);
-    if (inSheet) {
-      setSort(draftOrder.sort);
-      if (draftOrder.view !== view) viewSetting.set(draftOrder.view);
-    }
+    setSort(draftOrder.sort);
+    if (draftOrder.view !== view) viewSetting.set(draftOrder.view);
     setOpen(false);
   }
 
@@ -334,11 +332,12 @@ export function CardPoolBody({
   const named = useMemo(() => (docked ? sphereChoices(rows, w) : null), [docked, rows, w]);
   // On a small phone the line has no switch, and says the stat the cards are sorted by.
   const filterRows = short || inSheet ? (
-    <View className={`flex-row items-center gap-2${inSheet ? " mt-2" : ""}`}>
+    <View className={`flex-row items-center gap-2${inSheet ? " mt-2 flex-wrap" : ""}`}>
       {short && inDeck ? <ToggleChip testID="pool-in-deck-on" label={w.plInDeck} selected asSwitch accessibilityLabel={target === "side" ? w.a11yOnlySideCards : w.a11yOnlyDeckCards} onPress={() => toggleInDeck(false)} /> : null}
       {pickedName ? <ToggleChip testID="pool-type-picked" label={pickedName} selected leading={<CrossMark color={palette.accentHigh} />} accessibilityLabel={w.a11yClearType({ type: pickedName })} onPress={() => setApplied({ ...applied, typeCode: null })} /> : null}
+      {inSheet && applied.spheres.length > 0 ? <SphereToggles value={applied.spheres} onChange={(spheres) => setApplied({ ...applied, spheres })} only={applied.spheres} /> : null}
       <View className="min-w-0 flex-1">{countLine}</View>
-      {short ? viewSwitch : sort.key === "name" ? null : <Text testID="pool-sorted" className="text-label text-accent" accessibilityLabel={sortWords(sort, w)}>{sortedBy(sort, w)}</Text>}
+      {short ? viewSwitch : sort.key === "name" ? null : <Text testID="pool-sorted" className="text-label text-muted" accessibilityLabel={sortWords(sort, w)}>{sortedBy(sort, w)}</Text>}
     </View>
   ) : (
     <>
@@ -362,13 +361,15 @@ export function CardPoolBody({
       )}
       {docked ? null : (
         <View className="shrink">
-          <FilterButton testID="pool-filter" count={filters} onPress={openSheet} />
+          <FilterButton testID="pool-filter" count={filters} hint={inSheet ? w.plFilterSort : undefined} onPress={openSheet} />
         </View>
       )}
     </>
   );
 
-  const content = { rows, groups, collection: collectionSet && !limited, heroes: motkOn, sources: sourced };
+  // Where the sheet holds the types, its draft says whether the Messenger of the King heroes are picked.
+  const heroesPicked = !adding && (short || inSheet ? draftFilter : applied).typeCode === MOTK_TYPE;
+  const content = { rows, groups, collection: collectionSet && !limited, heroes: heroesPicked, sources: sourced };
   const unownedPacks = (chosen: PoolFilter) => (chosen.owned && collectionSet ? notOwned : null);
 
   return (

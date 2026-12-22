@@ -65,11 +65,13 @@ describe("history cards", () => {
 
   it("leaves the heroes line out where the party under it names them all, with or without the Ring-bearer", () => {
     const { lines, seats } = saveWords(save({ kind: "begin", node }), [], null, false, name);
-    const texts = (below: string[][][]) => linesOnce(lines, seats, below, name).map((line) => line.text);
+    const texts = (below: string[][][]) => linesOnce(lines, seats, below, name, (code) => code === "frodo").map((line) => line.text);
     expect(texts([])).toContain("N1, N2");
     expect(texts([[["1", "2", "frodo"]]])).toEqual(["True solo · 2 of 6 completed", "Next: Flight to the Ford"]);
     // A run with other heroes says nothing of the ones who play now.
     expect(texts([[["1", "3"]]])).toContain("N1, N2");
+    expect(texts([[["1", "2", "3"]]])).toContain("N1, N2");
+    expect(texts([[["1", "2"], ["4"]]])).toContain("N1, N2");
   });
 
   it("words a game with its status, setup, run and where it leads", () => {

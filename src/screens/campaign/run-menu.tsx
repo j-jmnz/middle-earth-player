@@ -1,5 +1,6 @@
 // The More menu of a hub's other runs (docs/design-system.md, Campaigns (campaign list), Other journeys): a 44 pt button of three dots at the
 // end of each `RunRow` opens a popover under it, in the table menu's frame (popover-frame.tsx), with the row's open action and Archive.
+// Decks opens the same popover from its head on a small phone (HeadMoreButton, deck/head-actions.tsx).
 // The popover draws in a layer over the hub's page (HubPage `overlay`), placed from the button's window frame less the layer's own; a tap
 // outside closes it and does nothing else, a row closes it and then acts, and Android Back and leaving the screen close it too.
 import { useCallback, useEffect, useRef, useState, type ComponentRef, type RefObject } from "react";
