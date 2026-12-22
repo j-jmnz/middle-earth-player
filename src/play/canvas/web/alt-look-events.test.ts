@@ -5,11 +5,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { anchorSpread, restingStrip } from "./hand-anchor.ts";
 import { underPointer } from "./hand-pointer.ts";
+import { liftedRect } from "../hand-hover.ts";
 import { bindAltLookEvents, boundsOf, endAltLook, GAP_MS, HOVER_MS, newAltLookState, type AltLookEvents } from "./alt-look-events.ts";
 import { sameAltLook, type AltLookRequest } from "./alt-look-store.ts";
 import { spreadLayout, type Spread } from "../hand-scrub.ts";
 import { restingHand, restingPoints } from "../../../../test/harness/web/hand-layout.ts";
-import type { CardSlot, TableLayout } from "../../layout/layout.ts";
+import type { CardSlot, Rect, TableLayout } from "../../layout/layout.ts";
 
 type Listener = (event: unknown) => void;
 
@@ -203,6 +204,17 @@ describe("holding Alt", () => {
     const lifted = h.aimed.current.slots[1] as { x: number; w: number };
     const y = layout.zones.hand.y + 4;
     fire("pointermove", h.at(lifted.x + Math.min(lifted.w, 20) / 2, y, { altKey: true }));
+    expect(h.now()?.id).toBe(h.aimed.current.ids[1]);
+    h.unbind();
+  });
+
+  it("shows the risen card under a pointer above the hand's zone", () => {
+    const h = rig();
+    h.flags.open = true;
+    h.flags.index = 1;
+    const rect = liftedRect(h.aimed.current, 1) as Rect;
+    expect(rect.y + 4).toBeLessThan(layout.zones.hand.y);
+    fire("pointermove", h.at(rect.x + rect.w / 2, rect.y + 4, { altKey: true }));
     expect(h.now()?.id).toBe(h.aimed.current.ids[1]);
     h.unbind();
   });

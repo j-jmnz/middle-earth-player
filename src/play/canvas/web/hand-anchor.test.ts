@@ -1,6 +1,6 @@
 // The risen hand on the web and the desktop (hand-anchor.ts, hand-hover.ts, docs/design-system-table.md, Pointer and keys), read on the layout layout.ts really makes at
 // the widths the web draws and with hands of 1, 3, 7 and 12 cards: the spread stands over the resting hand; a hover lifts the resting card under the pointer and slides the
-// spread to put that card under it; the part of the spread over the table's rows is outside the hand; the lower part of every spread card takes the click.
+// spread to put that card under it; the part of a risen card over the table's rows is the card's, as is its lower part.
 import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
@@ -142,10 +142,10 @@ describe("a hover on the last resting card of a wide canvas", () => {
   });
 });
 
-describe("the part of the spread over the table's rows (rule: the hand is the strip and the cards below the zone's top)", () => {
+describe("the part of the spread over the table's rows (rule: an open hand is every risen card as drawn)", () => {
   for (const width of WIDTHS) {
     for (const count of COUNTS) {
-      it(`is outside the hand, on the lifted card too, and a pointer below the zone's top takes the card under it: ${count} cards at ${width} pt`, () => {
+      it(`takes the card under a pointer above the zone's top and below it, and nothing over the lifted card: ${count} cards at ${width} pt`, () => {
         const layout = laid(count, width);
         const risen = restingStrip(drawn(layout), layout);
         const top = layout.zones.hand.y;
@@ -153,13 +153,13 @@ describe("the part of the spread over the table's rows (rule: the hand is the st
           const rect = liftedRect(risen, at);
           const slot = risen.slots[at];
           if (!rect || !slot) throw new Error("no card");
-          // Above the zone's top is a row of the table, on the lifted card or over the spread cards.
-          expect(risenCardAt(risen, rect.x + rect.w / 2, Math.min(top - 1, rect.y + 2), at), `lifted ${at} above the zone`).toBe(-1);
-          expect(risenCardAt(risen, slot.x + slot.w / 2, top - 1, -1), `card ${at} above the zone`).toBe(-1);
-          expect(hoverCard(risen, layout.slots, slot.x + slot.w / 2, top - 1, true, at)).toBe(-1);
-          // The lower part of the card inside the zone takes the click: its visible slice, a few points under the top.
+          expect(risenCardAt(risen, rect.x + rect.w / 2, rect.y + 2, at), `lifted ${at} above the zone`).toBe(at);
+          expect(risenCardAt(risen, rect.x + rect.w / 2, rect.y - 2, at), `over lifted ${at}`).toBe(-1);
+          // The card's visible slice, a few points over and under the zone's top.
           const next = risen.slots[at + 1];
           const sliceX = slot.x + Math.min(next ? next.x - slot.x : slot.w, slot.w) / 2;
+          expect(risenCardAt(risen, sliceX, top - 1, -1), `card ${at} above the zone`).toBe(at);
+          expect(hoverCard(risen, layout.slots, sliceX, top - 1, true, -1)).toBe(at);
           expect(risenCardAt(risen, sliceX, top + 3, -1), `card ${at} in the zone`).toBe(at);
         }
       });

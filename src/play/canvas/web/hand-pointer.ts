@@ -9,16 +9,17 @@ import type { CardSlot } from "../../layout/layout.ts";
 /** How long a pointer may stay outside the risen hand before it settles, in ms: a gesture threshold, not motion, so it stays out of motionScale (as SCRUB_HOLD_MS) and holds under reduced motion. */
 export const GRACE_MS = 150;
 
-export type HoverAct = "raise" | "grace" | "close" | "idle";
+export type HoverAct = "raise" | "hold" | "grace" | "close" | "idle";
 
 /**
- * What a pointer move does: on the hand (`next` is the card it lifts, -1 for none) the hand rises and lifts; outside the hand an open hand closes after the grace;
- * off the table's canvas (a sheet, the command column, another page) it closes at once.
+ * What a pointer move does: on the hand (`next` is the card it lifts, -1 for none) the hand rises and lifts; close to a risen card (`near`, `nearRisenCard`) an open
+ * hand holds as it is; outside the hand an open hand closes after the grace; off the table's canvas (a sheet, the command column, another page) it closes at once.
  */
-export function hoverAct(move: { onCanvas: boolean; next: number; open: boolean }): HoverAct {
+export function hoverAct(move: { onCanvas: boolean; next: number; open: boolean; near: boolean }): HoverAct {
   if (!move.onCanvas) return move.open ? "close" : "idle";
   if (move.next >= 0) return "raise";
-  return move.open ? "grace" : "idle";
+  if (!move.open) return "idle";
+  return move.near ? "hold" : "grace";
 }
 
 /**

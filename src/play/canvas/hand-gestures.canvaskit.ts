@@ -3,7 +3,7 @@
 // keeps one answer for a specifier a folder asks twice), so the phone's bundle never sees it. The mouse adds to what a press already does (the drag, the tap, the 350 ms
 // hold and the 150 ms scrub stay):
 //   - a pointer resting over the hand raises and spreads it as the scrub does and lifts the resting card under it, with no haptic (hand-hover.ts), the spread slid to
-//     stand that card under the pointer (web/hand-anchor.ts); the hand stays risen while the pointer is inside it as drawn, settles after a grace outside it (web/hand-pointer.ts),
+//     stand that card under the pointer (web/hand-anchor.ts); the hand stays risen while the pointer is on a risen card as drawn or close to one, settles after a grace outside (web/hand-pointer.ts),
 //     and a click on a risen card that only picks inside the hand leaves it risen, while a click that starts a play lowers it and holds it down until the pointer has left
 //     the hand; after a press that was not on a risen card it does not rise again until the pointer has left the hand (its strip and its cards);
 //   - the cursor over the canvas, set on the element so the canvas does not render again (web/hand-rig.ts);
@@ -15,7 +15,7 @@
 // They read the page's own pointer events, not a gesture: a gesture composed beside the phone's race would make its drag, scrub, hold and tap run together, and a hover
 // that stayed active would cancel a drag. The table's canvas is the event's target only where nothing covers it, so the command column and a sheet shut the mouse out as
 // they do a touch; the spotlight's canvas takes no pointer, so while a spotlight plays, or revealed cards wait for taps, each handler checks `live` and does nothing. A press on the risen hand is a press
-// on the card it is drawn on, not on the resting hand under it: the phone's gesture never sees it, and a move past the slop hands the press to the phone's drag from a
+// on the card it is drawn on, not on the resting hand under it: the phone's gesture never sees it, and a move past the slop and off that card hands the press to the phone's drag from a
 // point on that card's resting place (web/hand-drag.ts, a pointer press the gesture reads as its own), so a drag plays what a drag from the hand plays. A press outside the
 // risen hand closes it and goes to the phone's gesture as it is. A touch never opens the hover, nor does the mouse move Windows sends at a finger's point
 // (web/touch-press.ts). Nothing here sends an intent but the tap the press is.
