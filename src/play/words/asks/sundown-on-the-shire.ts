@@ -57,6 +57,9 @@ const WOLF_EMPTY: Ask = {
   },
 };
 
+/** Where ask.ts looks for the reveal made in place of the encounter deck's (307075:A:1, 307102:B:1): no record holds it, its frame is the rule's (alep.wolf-deck), so it asks with the same entry as the records' reveals. */
+export const REPLACED_WOLF_REVEAL = { id: "alep.wolf-deck", path: "0", table: { "alep.wolf-deck @0 SundownRevealWolf": WOLF_EMPTY } };
+
 const peck = (damage: number): Ask => ({ owned: true, note: `Peck and Scratch: choose a character you control to take ${damage} damage.`, verb: "Assign", caution: damageCaution(damage) });
 const ATTACHMENT: Ask = { owned: true, note: "It Ate What?: choose an attachment you control to discard.", verb: "Discard", caution: DUCHESS_DISCARD };
 

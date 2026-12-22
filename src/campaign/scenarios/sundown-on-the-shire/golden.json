@@ -1,0 +1,111 @@
+[
+{
+"name":"solo win: Packleader defeated",
+"seatCount":1,
+"seed":1,
+"difficulty":"Normal",
+"decks":"strong",
+"outcome":"won",
+"policy":{"hunt":true},
+"intents":[{"type":"Choose","optionId":"breakfast"},{"type":"Choose","optionId":"i33"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i34","i35","i70"]},{"type":"Pass"},{"type":"Travel","locationId":"i25"},{"type":"Pass"},{"type":"DeclineEngage"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i33","i70"]},{"type":"Pass"},{"type":"Travel","locationId":"i67"},{"type":"DeclineEngage"},{"type":"DeclareDefender","defenderId":"i34"},{"type":"DeclineAttack"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i33","i70"]},{"type":"Pass"},{"type":"Choose","optionId":"i33"},{"type":"DeclineTravel"},{"type":"DeclineEngage"},{"type":"ChooseEnemy","enemyId":"i80"},{"type":"Undefended","heroId":"i34"},{"type":"ChooseEnemy","enemyId":"i75"},{"type":"Undefended","heroId":"i35"},{"type":"Undefended","heroId":"i35"},{"type":"DeclareAttackers","enemyId":"i66","attackerIds":["i34","i35"]},{"type":"DeclineAttack"},{"type":"Choose","optionId":"i86"}],
+"checks":[1489536592,3762764787,2224741928,3425104571,3951648008,3887960164,568122826,1643022608,2578333460,1969509195,3484344998,2365197676,2813509779,527720931,1714851440,3861334134,2427111990,1715606333,1740620702,2256085206,1175039955,3463888008,216435050,3994689474,2104976229,122888297,2803140362,220694023,2931485441,2095994156,69886725,1084562372],
+"end":{"round":3,"lost":false,"cleared":true,"hash":"385adfdf0f008f2f1f5f2706"}
+},
+{
+"name":"two-handed win: Packleader defeated, after Second Breakfast",
+"seatCount":2,
+"seed":4,
+"difficulty":"Normal",
+"decks":"strong",
+"outcome":"won",
+"policy":{"depart":"secondBreakfast","hunt":true},
+"intents":[{"type":"Keep"},{"type":"Choose","optionId":"i33"},{"type":"Choose","optionId":"secondBreakfast"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i33","i34","i35"]},{"type":"Pass"},{"type":"Commit","cardIds":["i66","i67","i68","i104"]},{"type":"Pass"},{"type":"Travel","locationId":"i18"},{"type":"DeclineEngage"},{"type":"DeclineEngage"},{"type":"Choose","optionId":"i106"},{"type":"Choose","optionId":"hero"},{"type":"Choose","optionId":"i66"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i66","i104"]},{"type":"Pass"},{"type":"Commit","cardIds":["i33"]},{"type":"Pass"},{"type":"Travel","locationId":"i23"},{"type":"DeclineEngage"},{"type":"DeclineEngage"},{"type":"Choose","optionId":"i106"},{"type":"Choose","optionId":"hero"},{"type":"Choose","optionId":"i66"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i33"]},{"type":"Pass"},{"type":"Commit","cardIds":["i66","i104"]},{"type":"Pass"},{"type":"Travel","locationId":"i100"},{"type":"DeclineEngage"},{"type":"DeclineEngage"},{"type":"DeclareDefender","defenderId":"i34"},{"type":"DeclareDefender","defenderId":"i67"},{"type":"DeclineAttack"},{"type":"Choose","optionId":"i106"},{"type":"Choose","optionId":"hero"},{"type":"Choose","optionId":"i66"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i66","i104"]},{"type":"Pass"},{"type":"Commit","cardIds":["i33"]},{"type":"Pass"},{"type":"Choose","optionId":"i106"},{"type":"Choose","optionId":"hero"},{"type":"Choose","optionId":"i66"},{"type":"Choose","optionId":"threat"},{"type":"Choose","optionId":"threat"},{"type":"Travel","locationId":"i24"},{"type":"Pass"},{"type":"DeclineEngage"},{"type":"DeclineEngage"},{"type":"ChooseEnemy","enemyId":"i107"},{"type":"Undefended","heroId":"i67"},{"type":"Undefended","heroId":"i67"},{"type":"ChooseEnemy","enemyId":"i108"},{"type":"Undefended","heroId":"i34"},{"type":"Choose","optionId":"i34"},{"type":"Undefended","heroId":"i34"},{"type":"Choose","optionId":"tokens"},{"type":"Choose","optionId":"i25"},{"type":"DeclareAttackers","enemyId":"i99","attackerIds":["i67","i68"]},{"type":"DeclineAttack"},{"type":"DeclareAttackers","enemyId":"i108","attackerIds":["i35"]},{"type":"DeclineAttack"},{"type":"Choose","optionId":"i101"},{"type":"Choose","optionId":"hero"},{"type":"Choose","optionId":"threat"},{"type":"Choose","optionId":"threat"}],
+"checks":[2605717745,347207935,3828056479,3828056479,1151368140,1151368140,1151368140,1151368140,845830471,3471704878,3471704878,2740184110,2066178616,847320782,847320782,353858640,370636259,1208099663,1757978348,1757978348,4287972899,4287972899,4287972899,4287972899,939603518,3045606378,3045606378,1119414543,2322008462,1610350560,1610350560,3597642503,3597642503,3786558737,3609273630,3609273630,1551882213,1551882213,1551882213,1551882213,2625825350,3721433591,3721433591,1611959183,2087964622,981295405,981295405,533696673,1908876219,486947187,3536662392,3553440011,3829519459,1320159825,1320159825,3567184962,3567184962,3567184962,3567184962,2071624281,1325166187,1325166187,3692083312,3965640203,3948862584,1723306690,155369035,2808599981,919691794,969601554,884820073,884820073,3997978071,4099272620,3140424531,1295991078,794472705,324341927,1055304757,3056756697,3056756697,3986880242,2436537019,2436537019,836568966,2573520513,2573520513,196414470,1942264088,4085746563],
+"end":{"round":4,"lost":false,"cleared":true,"hash":"4d5b7c05ba32397dd3e0c954"}
+},
+{
+"name":"solo win: stage 4",
+"seatCount":1,
+"seed":2,
+"difficulty":"Normal",
+"decks":"strong",
+"outcome":"won",
+"intents":[{"type":"Choose","optionId":"i33"},{"type":"Choose","optionId":"breakfast"},{"type":"Choose","optionId":"i33"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i34","i35"]},{"type":"Pass"},{"type":"Travel","locationId":"i22"},{"type":"Choose","optionId":"hero"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i33","i34","i35"]},{"type":"Pass"},{"type":"Travel","locationId":"i20"},{"type":"Choose","optionId":"hero"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i33","i34","i35"]},{"type":"Pass"},{"type":"Travel","locationId":"i67"},{"type":"DeclineEngage"},{"type":"Undefended","heroId":"i33"},{"type":"Choose","optionId":"hero"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i33","i34","i35"]},{"type":"Pass"},{"type":"Travel","locationId":"i26"},{"type":"Pass"},{"type":"DeclineEngage"},{"type":"ChooseEnemy","enemyId":"i77"},{"type":"Undefended","heroId":"i33"},{"type":"Undefended","heroId":"i33"},{"type":"ChooseEnemy","enemyId":"i79"},{"type":"Undefended","heroId":"i33"},{"type":"Undefended","heroId":"i33"},{"type":"Choose","optionId":"tokens"},{"type":"Choose","optionId":"i86"},{"type":"Choose","optionId":"hero"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i33","i34","i35"]},{"type":"Pass"}],
+"checks":[2176153128,2397568991,4136333986,1424660965,2779463512,1450507678,661744465,3158398323,1218211618,3026125029,1763700192,2307863131,1958915580,3399856411,383505930,2045717897,3389335122,167092011,2732097825,532290761,291586850,4070208458,3756863901,2107510278,3924358757,1787076350,4289234946,1843744821,64633337,147155181,3275632262,2486530132,2583234397,3070370966,1838738168,2603754630,149057566,149057566,2114233667,890164860,914722073,4154152816,2013524722],
+"end":{"round":5,"lost":false,"cleared":true,"hash":"b95a251ef1e2358ea99f9a25"}
+},
+{
+"name":"two-handed win: stage 4, after Luncheon",
+"seatCount":2,
+"seed":8,
+"difficulty":"Normal",
+"decks":"strong",
+"outcome":"won",
+"policy":{"depart":"luncheon"},
+"intents":[{"type":"Keep"},{"type":"Choose","optionId":"luncheon"},{"type":"Choose","optionId":"i102"},{"type":"Choose","optionId":"i103"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i33","i34","i35","i102"]},{"type":"Pass"},{"type":"Commit","cardIds":["i66","i67","i68","i103"]},{"type":"Pass"},{"type":"Travel","locationId":"i19"},{"type":"DeclineEngage"},{"type":"DeclineEngage"},{"type":"Choose","optionId":"i102"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i66","i67","i68","i103"]},{"type":"Pass"},{"type":"Commit","cardIds":["i33","i34","i35","i102"]},{"type":"Pass"},{"type":"Travel","locationId":"i24"},{"type":"DeclineEngage"},{"type":"DeclineEngage"},{"type":"Choose","optionId":"i102"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i33","i34","i35","i102"]},{"type":"Pass"},{"type":"Commit","cardIds":["i66","i67","i68","i103"]},{"type":"Pass"},{"type":"Travel","locationId":"i100"},{"type":"DeclineEngage"},{"type":"DeclineEngage"},{"type":"Undefended","heroId":"i33"},{"type":"Undefended","heroId":"i66"},{"type":"Choose","optionId":"i102"},{"type":"Choose","optionId":"threat"},{"type":"Choose","optionId":"threat"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i66","i67","i68","i103"]},{"type":"Pass"},{"type":"Commit","cardIds":["i33","i34","i35","i102"]},{"type":"Pass"},{"type":"Choose","optionId":"i102"},{"type":"Choose","optionId":"threat"},{"type":"Choose","optionId":"threat"},{"type":"Travel","locationId":"i17"},{"type":"DeclineEngage"},{"type":"DeclineEngage"},{"type":"ChooseEnemy","enemyId":"i113"},{"type":"Undefended","heroId":"i66"},{"type":"ChooseEnemy","enemyId":"i117"},{"type":"Undefended","heroId":"i66"},{"type":"ChooseEnemy","enemyId":"i108"},{"type":"Undefended","heroId":"i66"},{"type":"Choose","optionId":"tokens"},{"type":"Undefended","heroId":"i66"},{"type":"ChooseEnemy","enemyId":"i111"},{"type":"Undefended","heroId":"i33"},{"type":"Undefended","heroId":"i33"},{"type":"Undefended","heroId":"i33"},{"type":"Choose","optionId":"i101"},{"type":"Choose","optionId":"threat"},{"type":"Choose","optionId":"threat"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i33","i34","i35","i102"]},{"type":"Pass"},{"type":"Commit","cardIds":["i66","i67","i68"]},{"type":"Pass"}],
+"checks":[3004362494,3004362494,3166792558,1468290183,1468290183,3958279604,3958279604,3958279604,3958279604,74323919,1770785161,1770785161,4266025545,3120538479,2955613507,2955613507,2835493252,2670920053,2670920053,2227200414,2227200414,2227200414,2227200414,2710299985,3615844385,3615844385,4201901367,1943143655,1842931349,1842931349,4263446167,2338419279,2338419279,2443370224,2443370224,2443370224,2443370224,275652933,2417248407,2417248407,1315169083,3620352686,1498830373,1498830373,2775299810,2585240914,1042400767,2176815446,735426130,899788736,899788736,4000115959,4000115959,4000115959,4000115959,3856020018,1825070308,1825070308,2007013242,3802682473,3292945246,2007047342,1080774119,2369324114,2369324114,2099962735,3180773172,3627506257,1609164182,1260521621,3353235474,3679619494,1421846214,615144355,369281444,3296526654,2310546966,704433079,704433079,3328875079,1973057261,1973057261,2657527850,2657527850,2657527850,2657527850,2983703879,992032003,992032003,3284271600,3242658312],
+"end":{"round":5,"lost":false,"cleared":true,"hash":"4cac11830604a2917f641c49"}
+},
+{
+"name":"solo loss: a Chicken on stage 2",
+"seatCount":1,
+"seed":8,
+"difficulty":"Normal",
+"decks":"strong",
+"outcome":"lost",
+"lossReason":"A Chicken left play",
+"intents":[{"type":"Choose","optionId":"breakfast"},{"type":"Choose","optionId":"i33"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i34","i35","i69"]},{"type":"Pass"},{"type":"Travel","locationId":"i20"},{"type":"DeclineEngage"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i33","i34","i35","i69"]},{"type":"Pass"},{"type":"Travel","locationId":"i67"},{"type":"DeclineEngage"},{"type":"Undefended","heroId":"i33"}],
+"checks":[1806025004,1677760931,1667059128,3317216523,1246640744,2941698394,845113090,10389679,3614745740,2197575575,2650988143,2758260659,1461659975,3291488332,2113639988],
+"end":{"round":2,"lost":true,"cleared":false,"lossReason":"A Chicken left play","hash":"4aa33adc830fbee7d06f3697"}
+},
+{
+"name":"two-handed loss: a Chicken on stage 1",
+"seatCount":2,
+"seed":1,
+"difficulty":"Normal",
+"decks":"weak",
+"outcome":"lost",
+"policy":{"depart":"secondBreakfast"},
+"lossReason":"A Chicken left play",
+"intents":[{"type":"Keep"},{"type":"Choose","optionId":"secondBreakfast"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i33","i34","i35","i103"]},{"type":"Pass"},{"type":"Commit","cardIds":["i66","i67","i68","i105"]},{"type":"Pass"},{"type":"Choose","optionId":"i103"},{"type":"Travel","locationId":"i19"},{"type":"DeclineEngage"},{"type":"DeclineEngage"},{"type":"Undefended","heroId":"i33"}],
+"checks":[1066527492,61408389,61408389,3278178366,3278178366,3278178366,3278178366,3003197329,3775720885,3775720885,3121030851,3969886054,3851654466,3291014742,3291014742,1098832279,3243648910],
+"end":{"round":1,"lost":true,"cleared":false,"lossReason":"A Chicken left play","hash":"34df3d3904478b2393ff8613"}
+},
+{
+"name":"solo loss: Night",
+"seatCount":1,
+"seed":5,
+"difficulty":"Normal",
+"decks":"weak",
+"outcome":"lost",
+"policy":{"depart":"secondBreakfast"},
+"lossReason":"Night is in play",
+"intents":[{"type":"Choose","optionId":"secondBreakfast"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i33","i34","i35","i69"]},{"type":"Pass"},{"type":"Travel","locationId":"i18"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i33","i34","i35","i69"]},{"type":"Pass"},{"type":"DeclineTravel"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i33","i34","i35","i69"]},{"type":"Pass"},{"type":"DeclineTravel"},{"type":"Choose","optionId":"threat"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i33","i34","i35","i69"]},{"type":"Pass"},{"type":"DeclineTravel"},{"type":"Choose","optionId":"threat"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i33","i34","i35","i69"]},{"type":"Pass"},{"type":"DeclineTravel"},{"type":"Choose","optionId":"threat"}],
+"checks":[2505667115,3972451552,1594837299,3280815733,3556180614,4067938227,2181518876,3326783241,1094264943,2041497558,2626379054,1420112201,1657868892,3727456156,3755980880,1588607425,2322860418,4229403233,3802629866,1240846478,1810119021,156440992,662628977,360932546,3131654053,4026830925,3652137331,3898980912,188373342],
+"end":{"round":5,"lost":true,"cleared":false,"lossReason":"Night is in play","hash":"9a73bb392be19e8174b36f50"}
+},
+{
+"name":"solo loss: threat 50",
+"seatCount":1,
+"seed":14,
+"difficulty":"Normal",
+"decks":"weak",
+"outcome":"lost",
+"lossReason":"No seats remain",
+"intents":[{"type":"Choose","optionId":"breakfast"},{"type":"Choose","optionId":"i33"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i34","i35","i72"]},{"type":"Pass"},{"type":"Travel","locationId":"i16"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i33","i34","i35","i72"]},{"type":"Pass"},{"type":"DeclineTravel"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i33","i34","i35","i72"]},{"type":"Pass"},{"type":"DeclineTravel"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i33","i34","i35","i72"]},{"type":"Pass"},{"type":"Choose","optionId":"i33"}],
+"checks":[1120844791,3922104081,1697358082,1106741981,3153480646,3979862831,1038622431,3864247280,3460157301,3402773081,1055830787,2154180489,1755822138,847791857,3483406569,1114127501,2755006169,4167557718,34786915,3867325931,2397393998,2671136346],
+"end":{"round":4,"lost":true,"cleared":false,"lossReason":"No seats remain","hash":"8ba7ca6415b40b2aebd4e16d"}
+},
+{
+"name":"two-handed loss: every hero destroyed",
+"seatCount":2,
+"seed":1,
+"difficulty":"Normal",
+"decks":"brittle",
+"outcome":"lost",
+"lossReason":"No seats remain",
+"intents":[{"type":"Keep"},{"type":"Choose","optionId":"breakfast"},{"type":"Choose","optionId":"i33"},{"type":"Choose","optionId":"i66"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i34","i35","i103"]},{"type":"Pass"},{"type":"Commit","cardIds":["i67","i68","i105"]},{"type":"Pass"},{"type":"Choose","optionId":"i103"},{"type":"Travel","locationId":"i19"},{"type":"DeclineEngage"},{"type":"DeclineEngage"},{"type":"Choose","optionId":"i103"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i66","i67","i68","i105"]},{"type":"Pass"},{"type":"Commit","cardIds":["i33","i34","i35","i103"]},{"type":"Pass"},{"type":"Undefended","heroId":"i66"},{"type":"Undefended","heroId":"i66"},{"type":"Travel","locationId":"i29"},{"type":"Pass"},{"type":"DeclineEngage"},{"type":"DeclineEngage"},{"type":"Choose","optionId":"i103"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i33","i34","i35","i103"]},{"type":"Pass"},{"type":"Commit","cardIds":["i67","i68","i105"]},{"type":"Pass"},{"type":"Travel","locationId":"i100"},{"type":"DeclineEngage"},{"type":"DeclineEngage"},{"type":"Undefended","heroId":"i33"},{"type":"Undefended","heroId":"i67"},{"type":"Choose","optionId":"i103"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i67","i68","i105"]},{"type":"Pass"},{"type":"Commit","cardIds":["i33","i34","i35","i103"]},{"type":"Pass"},{"type":"Travel","locationId":"i30"},{"type":"Pass"},{"type":"DeclineEngage"},{"type":"DeclineEngage"},{"type":"ChooseEnemy","enemyId":"i113"},{"type":"Undefended","heroId":"i67"},{"type":"ChooseEnemy","enemyId":"i109"},{"type":"Undefended","heroId":"i68"},{"type":"Undefended","heroId":"i68"},{"type":"Choose","optionId":"i103"},{"type":"ChooseEnemy","enemyId":"i117"},{"type":"Undefended","heroId":"i33"},{"type":"ChooseEnemy","enemyId":"i110"},{"type":"Undefended","heroId":"i33"},{"type":"Undefended","heroId":"i34"},{"type":"Choose","optionId":"tokens"},{"type":"Choose","optionId":"i28"},{"type":"ChooseEnemy","enemyId":"i112"},{"type":"Undefended","heroId":"i34"},{"type":"Undefended","heroId":"i35"}],
+"checks":[3875366438,2962835912,1757348718,2923576576,2923576576,635203727,635203727,635203727,635203727,4124674234,3525258881,3525258881,529287190,478512611,1704565743,2987771179,2987771179,2268761272,3406129903,3406129903,1420748748,1420748748,1420748748,1420748748,2162705367,1868837561,1868837561,43439367,3369144999,3090994164,3867295440,3789963123,104982820,104982820,1936191011,3535846893,3535846893,3407572538,3407572538,3407572538,3407572538,2169116967,695869609,695869609,198231486,1976589311,567343316,567343316,2089458573,3167143395,1060695525,2312458068,2312458068,3197143379,3197143379,3197143379,3197143379,929441718,2134599051,2134599051,3799479421,924234850,4157295007,3279734930,3279734930,942889291,3087807144,694614713,4260816750,4246032236,3479044894,2504386630,115920097,2440715148,2249481367,2567066317,730676837,730676837,261611874,1797225285,1637686633,1205967298],
+"end":{"round":4,"lost":true,"cleared":false,"lossReason":"No seats remain","hash":"9564a9c5d47d8800a84e220f"}
+}
+]
