@@ -1,7 +1,7 @@
 # alep-errata
 
 sha256: d38cb049a8421013fdecfb644df3526a6699fe5162e1d9338401cabcb4c6d65d
-readBy: transcribed by eye from the snapshot of A Long-extended Party's errata page (data/raw/alep/errata-faq.html, https://alongextendedparty.com/alep-errata-faq/): the Children of Eorl Expansion [CoE] and the Oaths of the Rohirrim Expansion [OotR] errata (the six Adventure Packs), and the errata of The Scouring of the Shire [TSotS], The Nine are Abroad [TNaA] and The Siege of Erebor [TSoEr], and the errata of The Hobbit [THo] and The Mirror of Galadriel [TMoG], one paragraph a line. The page marks old text in red strikethrough and new text in green: each erratum here gives the new wording only; the old wording (Devoted: "an ally" and "that ally"; the four locations: "if the active location is not vast"; the struck words of the Oaths of the Rohirrim cards) is not transcribed. Column 2 holds the Children of Eorl Expansion [CoE] and Oaths of the Rohirrim Expansion [OotR] parts of the page's Rules Clarifications and FAQ, one paragraph a line (it has no struck text). Also transcribed in column 2: the page's answers on the player cards of A Long-extended Party's later packs (The Shire's Reckoning, The Fell Summer cycle, The Hobbit, The Mirror of Galadriel) and the Player Objectives answer, copied from the snapshot text. Also transcribed in column 2: the page's answers on the scenarios The Scouring of the Shire, The Nine are Abroad and The Siege of Erebor. Also transcribed in column 2: the page's answers on the scenarios The Hobbit and The Mirror of Galadriel. Also transcribed: the errata of the encounter and quest cards of The Shire's Reckoning and The Fell Summer [TFS] (column 1, the Edrik Ravenhelm entry with them), and in column 2 the page's Secrets of the Old Forest answer, Turncoat Rules and Bree-landers suggestions. The page's other answers (other encounter cards, scenario rules, and the entries it added on 16 December 2026 for Bree Pony, Descendants of Beorn and the Fell Summer player cards) are not transcribed; an answer of another set that names an Oaths of the Rohirrim card is not copied here. The entries of the Children of Eorl and Oaths of the Rohirrim parts below keep the text of the earlier snapshot (the Devoted rule, the Stolen Steeds erratum and its FAQ answer, an enemy note): the page's changes to them are read in their own change, since they alter scenarios that are already playable.
+readBy: transcribed by eye from the snapshot of A Long-extended Party's errata page (data/raw/alep/errata-faq.html, https://alongextendedparty.com/alep-errata-faq/, updated 16 December 2026), one paragraph a line. Column 1 is the page's errata: the Children of Eorl Expansion [CoE] and the Oaths of the Rohirrim Expansion [OotR] (the six Adventure Packs), The Scouring of the Shire [TSotS], The Nine are Abroad [TNaA], The Siege of Erebor [TSoEr], The Shire's Reckoning [TSR], The Fell Summer [TFS], The Hobbit [THo] and The Mirror of Galadriel [TMoG]. The page marks old text in red strikethrough and new text in green: each erratum here gives the new wording only, and the old wording is not transcribed (Devoted: "an ally" and "that ally"; the four locations: "if the active location is not vast"; Stolen Steeds: "Then,"; the struck words of the Oaths of the Rohirrim cards). Column 2 is the page's Rules Clarifications and FAQ, which has no struck text: its entries for the same sets (an answer of another set that names an Oaths of the Rohirrim card is not copied).
 
 ## p1
 
@@ -9,9 +9,10 @@ readBy: transcribed by eye from the snapshot of A Long-extended Party's errata p
 
 Children of Eorl Expansion [CoE]
 Children of Eorl Rules Sheet
-Devoted [updated 03 February 2022]
-The rules for the devoted keyword should read: “While each non-[baggins], non-[fellowship] hero you control shares at least one trait with a card with the devoted keyword, that card does not require a resource match.”
+Devoted [updated 16 December 2026]
+The rules for the devoted keyword should read: “While each non-[baggins], non-[fellowship], non-objective hero you control shares at least one trait with a card with the devoted keyword, that card does not require a resource match.”
 ALeP’s Note: The presence of Fellowship or Baggins heroes was not meant to impact the functionality of the Devoted keyword so clarified that part. Furthermore, non-ally cards with the Devoted keyword were introduced only along the Oaths of the Rohirrim expansion so the original rules only referred to allies.
+ALeP’s Note #2: In the same way as the above note, the rare presence of objective-heroes is also not meant to impact the functionality of the Devoted keyword either, so fixed that too.
 Loot Piles
 In Ambush at Erelas, the explanation of the Loot Piles should also include this part: “Cards in a loot pile are not in play and are under no player’s control.”
 ALeP’s Note: In the original text it wasn’t clear if the cards in a loot pile were or not in play and who, if anyone, controlled them. We added this phrase for clarification.
@@ -24,6 +25,9 @@ Should read: “Forced: At the end of the travel phase, if there is no vast acti
 Humpbacked Downs [CoE 24] [added 16 November 2023]
 Should read: “Forced: At the end of the travel phase, if there is no vast active location, each player raises their threat by 1.”
 ALeP’s Note: The intent for these vast locations was to add pressure for players who did not travel to them, so they were meant to trigger both when the active location was not vast and when there was no active location at all. The previous wording did not convey this intent correctly, so we changed it.
+Stolen Steeds [CoE 71] [added 16 December 2026]
+Should read: “Forced: At the end of the round, add 1 progress to the main quest (bypassing the active location) for each Mount objective the players control. Raise each player’s threat by 1 for each Mount objective in play the players do not control.”
+ALeP’s Note: The intent for this scenario was not to allow any turtling at all. The “then” allowed players not to raise threat until they claimed at least 1 Mount, while the lack of “bypassing the active location” allowed them to stall the quest advancement by taking advantage of locations. With this errata, we fixed both these things.
 Oaths of the Rohirrim Expansion [OotR]
 Lily Cotton [OotR 3]
 Should read: “Action: Exhaust Lily Cotton to ready a different Hobbit ally and add Lily Cotton’s [willpower], [attack], and [defense] to that ally’s [willpower], [attack], and [defense] respectively until the end of the phase. At the end of the phase, if that ally is still in play, return it to its owner’s hand. (Limit once per phase.)”
@@ -39,7 +43,7 @@ Should read: “When Revealed: Either each enemy in play captures its steeds, or
 ALeP’s Note: As initially written, you could select the second option of this treachery only if each damaged character in the game was still ready. If even a single damaged character was already exhausted you could not fully resolve the second option, so you had to choose the first one. This was not the intent of this card, so we updated the wording accordingly.
 Gálmód’s Escort [OotR 85] [added 03 February 2022]
 Should read: “Immune to player card effects. Cannot leave the staging area (except by being destroyed), but is considered to be engaged with each player.”
-ALeP’s Note: Previously the intent of how this enemy was supposed to work was not perfectly clear and we also wanted to bring it more in line with the changes we introduced on the XXXXX page to a few unique enemies and locations that cannot leave the staging area unless you satisfy certain conditions. So we propose this updated wording.
+ALeP’s Note: Previously the intent of how this enemy was supposed to work was not perfectly clear and we also wanted to bring it more in line with the changes we introduced on the Free to Choose List & Community Errata page to a few unique enemies and locations that cannot leave the staging area unless you satisfy certain conditions. So we propose this updated wording.
 Recapture the Traitor – Side B [OotR 100] [added 03 February 2022]
 Should read: “The players cannot defeat this stage while Gálmód is guarded by an enemy. When Gálmód is free of encounters, he is captured and the players win the game.”
 ALeP’s Note: We added this part to clarify that freeing Gálmód from his escort was a necessary condition for victory, since as it was before nothing stopped you from simply defeating the last stage and winning the game.
@@ -73,7 +77,7 @@ Should read: “Forced: After a player card effect cancels an encounter card eff
 ALeP’s Note: the previous wording had some unintended interactions with The Desolation of Smaug [TSoEr 23] and Gandalf [OHaUH 10], so we offer this new wording that is more in line with our intent for the card.
 The Shire’s Reckoning Expansion [TSR]
 Willow Scion [TSR 90] [added 28 August 2024]
-Should read: “Forced: When this location attacks, discard a player attachment from the defending character. When a character is declared as a defender against Willow Scion, discard a player attachment from that character.”
+Should read: “Forced: When a character is declared as a defender against Willow Scion, discard a player attachment from that character.”
 ALeP’s Note: As written this Forced effect would trigger at step 6.4b, but at that moment there is not yet a defending character. This was meant to trigger at step 6.4.1 so we fixed the wording to reflect that. Thanks to the Spanish translation team for noticing this.
 Ambushed at the Campsite [TSR 101] [added 26 May 2024]
 Should read: “When Revealed: If it is the quest phase, end the phase. Each player reveals a card from the Wolf deck and puts it into play engaged with them. Add Packleader to the staging area.”
@@ -98,7 +102,6 @@ Children of Eorl Expansion [CoE]
 Stolen Steeds [CoE 71] [added 16 November 2023]
 Q: How do Stolen Steeds work when claiming multiple Mount objectives? Is the end of round Forced effect of Stolen Steeds meant to bypass the active location?
 A: At the moment when a card with multiple Mount objectives attached to it leaves play, those Mount objectives are detached all at once (since they would be discarded as they are also attachments in that moment, but the effect of Stolen Steeds keeps them in play) and then the players claim each detached Mount objective one by one. This also means that if there is a Pommel-pouncer [CoE 79] in the staging area when this happens, the Pommel-pouncer will snatch only one Mount objective from the players.
-The end of round Forced effect of Stolen Steed does not bypass the active location, since it doesn’t specifically tell the players to do so, so those progress tokens will go on the active location if there is one. If the active location is explored by this effect and there are still progress tokens left to place, those are placed directly on the quest card.
 The Last Alliance [CoE 85] [added 14 April 2023]
 Q: The whole A/B formatting is a bit hard to understand, could you clarify what it’s meant to express?
 A: Let’s make some examples, speaking about a Gondor (A) and Ranger (B) deck I might want to build.
@@ -125,6 +128,11 @@ A: In that situation, Leadership Dáin Ironfoot is not really in play, so you ca
 Q: If I’m playing with a Noldor/Dwarf deck The Last Alliance [CoE 85] deck and I use the contract’s Action to target a card in my hand (like Lords of the Eldar [AA 121/AAHE 51) and then that card ends up in the discard pile in the same round, can I play Lords of the Eldar from the discard pile to boost both Noldor and Dwarf characters? [added 26 May 2024]
 A: Yes, the change introduced by The Last Alliance’s Action is kept in effect even when the card moves between game zones inherently visible to the player (like the discard pile). That information would be lost if Lords of the Eldar were moved to a game zone not inherently visible to the player, for example, if it was shuffled back into the player’s deck and then drawn again somehow in that same round.
 Oaths of the Rohirrim Expansion [OotR]
+Bree Pony [OotR 75] [added 16 December 2026]
+Q: Would Bree Pony’s Response work if it’s attached to ally Barliman Butterbur [TBR 7/TFotR 18]? Is Barliman still taking damage from an undefended attack?
+A: Yes, it would work. The constant ability of allies like Barliman Butterbur or White Tower Watchman [AtS 41] is simply adding a new possible target for undefended damage assignment, not redirecting the damage as it happens with ally Dori [OHaUH 9/DoD 5], so the damage those allies will take is indeed coming from an undefended attack, not their own abilities.
+Q: If I have a Bree Pony attached to hero Barliman Butterbur [OotR 71] and with the Pony’s Response I reduce the damage that Barliman would take from an undefended attack down to 0, does Barliman still draw a card from its own Response?
+A: No, damage cancellation abilities resolve before the damage is actually dealt, that’s why they can save characters from being destroyed. Since Barliman does not actually ever take damage he cannot trigger his Response.
 Seasoned Forager [OotR 77] [added 14 April 2023]
 Q: How do Seasoned Foraged and its “Limit 1 per player” work when a hero changes the controller and is passed to a player that already controls a Seasoned Forager?
 A: Let’s say Player A has Seasoned Forager attached to their Glorfindel [CORE 12] and Player B plays Desperate Alliance [OtD 10], giving them control of Beravor [CORE 11], also with a copy of Seasoned Forager attached. When Player A takes control of Beravor, they end up controlling two attachments with the same title and “Limit 1 per player”. The second copy of Seasoned Forager that Player A has just taken control of is discarded from play (going back to Player B’s discard pile). For reference, this is similar to how side quests with “Limit 1 copy of [this side quest] in the victory display” work, as explained in The Sands of Harad rules booklet.
@@ -149,6 +157,9 @@ Q: If I have a second Osbera in my collection can I use Thorongil [TVoM 146] to 
 A: Thorongil asks for a “different version” of the hero, while both sides of Osbera are simply two aspects of the same hero. So you can’t use Thorongil to bring your second copy of Osbera into play on the other side.
 Q: How does [tactics] Osbera’s Response work? Can I use it to cancel 1 damage that would be dealt to one of my characters or must it be 2?
 A: [tactics] Osbera’s Response is meant to be used only when one of your characters is dealt 2 (or more) damage, it cannot be triggered when one of your characters is dealt only 1 damage.
+Descendants of Beorn [OotR 151] [added 16 December 2026]
+Q: If I have a Giant Bear [EM 61/EMHE 26] with already 3 damage tokens and it defends taking 1 damage, when the Giant Bear is destroyed will Descendants of Beorn let me gain 1 resource (since it was assigned only 1 damage token before being destroyed), 3 resources (since it had 3 damage tokens before being destroyed) or 4 resources (since it had a total of 4 damage tokens when it was destroyed?
+A: In that situation Descendants of Beorn will let you gain 4 resources, since it cares about the total amount of damage on the ally when it leaves play.
 Gilraen [OotR 182] [added 25 May 2023]
 Q: How does Star Brooch (TLR 13/AAHE 47) interact with Gilraen’s self-reduction of [willpower]? And if the Brooch counteracts it, do the other Dúnedain heroes lose their [willpower] bonus?
 A: Star Brooch uses the wording “cannot have its [willpower] reduced” and as defined by the FFG FAQ 1.14 “cannot” is an “absolute [that] cannot be overridden by other effects”. So yes, Star Brooch can counteract Gilraen’s [willpower] reduction, in the same way that it counteracts cards like Dark Knowledge (CORE 72) or A Fell Dread (AA 163/AACE 154). The [willpower] boost Gilraen provides to the other Dúnedain heroes is not affected by this.
@@ -242,6 +253,9 @@ There is no limit to the number of times you can trigger Saruman’s Action in a
 The “Artifact cards cannot be attached or unattached from him except by the effect below” text means that Artifact cards on Saruman are not eligible to be discarded by encounter card effects, but it also means they cannot be moved on to other characters or taken back to your hand while Saruman is in play, with card effects like Long Lake Trader [TWoR 6/EMHE 56], Bartering [TWoR 15/EMHE 64] or Bard son of Brand [TWoR 2/EMHE 5].
 Q: How does Saruman interact with The One Ring [ASitE 1] player card?
 A: Saruman is not eligible to have The One Ring attached to him through The One Ring Setup text (in a similar vein to Beorn [OHaUH 5] or Sméagol [ASitE 72]).
+Man of the Mountain [TFS 40] [added 16 December 2026]
+Q: How does Man of the Mountain’s ability to blank Forced effects interact with something like Eastern Crows [CORE 115/RevCORE 115]?
+A: The Eastern Crows’ Forced ability triggers after they are destroyed, that is to say when they are already in the discard pile. By that moment any Man of the Mountain attached to the Eastern Crows is no longer attached, so it will not blank the Crows’ Forced effect and the Crows will shuffle itself back into the encounter deck.
 Fear attachments [TFS 39 and 40] [added 18 December 2025]
 Q: When an Oathbreaker ally that was attached to an enemy as a Fear attachment (such as Man of the Mountain [TFS 40]) is placed in its owner’s discard pile when the attached enemy leaves play, does that count as a character leaving play?
 A: If the effect checking for a character leaving play uses the word “after”, for example, Prince Imrahil [SoM 50] or Light-footed Steed [CoE 16], it will indeed trigger in that instance, since in that moment the Oathbreaker ally is once again a character. If that effect uses the word “when”, for example, Horn of the Mark [TVoM 35/RoR 17], it would not trigger since at that moment the Oathbreaker ally is still an attachment (see item 3.310 of the Semi-official FAQ for a relevant ruling).
@@ -282,6 +296,20 @@ For the specific case of Breaking of the Fellowship, if the Bree-landers player 
 If the Bree-landers player reveals a card with the Peril keyword, the first player will still make any related decisions, but the restriction for other players to trigger abilities is still in effect so the first player will not be able to play A Test of Will [CORE 50/EoL 19/RoR 20] to cancel a Peril treachery revealed by the Bree-landers player.
 Since the Bree-landers player can’t draw cards, it will avoid effects like Poisoned Counsels [TToS 21/TTTo 66] or The Searching Eye [TLoS 15/TTTo 105].
 For some scenarios that “punish” the first player (like Return to Mirkwood or a few LOTR Saga scenarios), playing with a single player assisted by the Bree-landers player will often be in practice equivalent to playing in true solo in that regard, so beware.
+Ose-bori-Ose [TFS 75] [added 16 December 2026]
+Q: How does Ose-bori-Ose’s “your threat is considered to be 20 until the end of round” ability work exactly?
+A: If you trigger Ose-bori-Ose’s Response, for the rest of your turn your threat is considered to be 20, though your actual threat value does not change. This means that you can avoid some enemies during the encounter phase, that you can play cards such as Resourceful [D 62] as if you were in secrecy or take advantage of the “return to your hand” part of cards like Courage Awakened [TRM 61]. But any effect that raises your threat will still change your actual threat value of your threat tracker and you will still immediately lose if you reach your threat elimination level.
+Sharp-eyed Drû [TFS 76] [added 16 December 2026]
+Q: How do Sharp-eyed Drû and similar cards interact with multiple active locations? Do we consider the total [threat] of each active location?
+A: No, when there are multiple active locations and card effects try to interact with them, you consider only one of them (of the first player’s choice).
+Drû-buri-Drû [TFS 78] [added 16 December 2026]
+Q: If I use Drû-buri-Drû to move a [lore] Trap from one enemy to another, would that trigger Celador’s [CoE 2] Response?
+A: Yes. Celador (and Damrod [TLoS 3/TTTo 4] too for that matter) only care about the Trap attaching to an enemy, no matter where it’s coming from. Moving an attachment from card A to card B implies detaching the attachment from card A and attaching it to card B.
+Masters of the Forest [TFS 84] [added 16 December 2026]
+Q: How would a Forest Snare [CORE 69] played by a player who opted in to Masters of the Forest work when attached to an enemy engaged with multiple players?
+A: It would prevent all attacks from that enemy.
+Q: Can a Rivendell Blade [D 31] controlled by a player who opted in to Master of the Forest reduce a non-unique “immune to player card effects” enemy’s [defense]?
+A: Yes.
 Beyond the Original Bargain [THo 69] [added 07 November 2024]
 Q: How does this contract work exactly? Which contracts can we combine together?
 A: You can use this contract to combine different contracts as long as you don’t have contrasting deckbuilding restrictions. For example, Bond of Friendship [TVoM 147] and A Perilous Voyage [THftD 47] cannot be combined with Beyond the Original Bargain since they have contrasting deckbuilding restrictions.
