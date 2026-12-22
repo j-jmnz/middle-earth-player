@@ -195,7 +195,7 @@ Scenario piles that place cards with no record (quest: 308034 Something's Amiss;
 
 308022:B:2 (back): Bree Crowd is considered to be engaged with each player with a threat of 35 or higher.
   308022:constant:3: Constant
-    - this card: stat engagedByCost 35, while this card is in play
+    - this card: stat engagedByCost (in the staging area it is considered engaged with each player with a threat of 35 or higher, read live; engagement cost modifiers change that number), while this card is in play
 
 ## 308023 Control the Town
 (the scenario deals it into the staging pile; the piles place it, no record does)
