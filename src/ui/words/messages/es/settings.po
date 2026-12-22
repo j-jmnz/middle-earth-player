@@ -382,7 +382,7 @@ msgstr "Pasar, Hecho y botones parecidos piden un segundo toque. Elige cuánto e
 
 #. js-lingui-explicit-id
 msgid "setLineCheckUpdates"
-msgstr "Busca una versión nueva una vez al día. No se envía nada sobre ti ni sobre tus partidas."
+msgstr "Busca una versión nueva cada vez que se abre la app. No se envía nada sobre ti ni sobre tus partidas."
 
 #. js-lingui-explicit-id
 msgid "setLineFeats"

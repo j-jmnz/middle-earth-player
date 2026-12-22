@@ -89,6 +89,9 @@ export const ENGINE_MADE_EFFECTS: ReadonlySet<ModifierStat> = new Set<ModifierSt
   "engagedWithSeat",
   // The Fell Summer shared sets (families/fellsummer/shared/cards.ts): a facedown card in play that waits to be a shadow card; one that leaves play waits no more.
   "sharedHeldShadow",
+  // The Brandywine Pursuit (families/fellsummer/brandywine/): the table's note that an active location was explored this round, and the Raft an attacking enemy is charged to, read as damage is dealt to it; both lapse with the round.
+  "brandywineActiveExplored",
+  "brandywineDamageCostsRaft",
   // Strange News in Bree (families/fellsummer/): the attribute tokens a card holds (tokens.ts, beside the +1 modifier each gives) end with the card, and the seat's cut of the threat a failed quest raises (quest-threat.ts) lapses with the round.
   "tokenWillpower",
   "tokenAttack",

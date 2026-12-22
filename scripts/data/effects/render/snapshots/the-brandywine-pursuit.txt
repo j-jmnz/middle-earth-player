@@ -239,7 +239,7 @@ Scenario piles that place cards with no record (quest: 310108 Down the Brandywin
 
 310097:A:1 (front): Agile Assailant cannot take combat damage while being attacked by fewer than 3 characters.
   310097:constant:1: Constant
-    - this card: stat needsAttackers 3, while this card is in play
+    - this card: stat needsAttackers (it cannot take combat damage while attacked by fewer than 3 characters), while this card is in play
 
 310097:A:2 (shadow): Shadow: If the attacking enemy is still in play at the end of the combat phase, remove 1 resource token from a Raft objective you control.
   310097:shadow:1: Shadow

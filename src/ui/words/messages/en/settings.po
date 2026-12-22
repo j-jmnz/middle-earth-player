@@ -397,7 +397,7 @@ msgstr "Pass, Done and similar buttons ask for a second tap. Pick how long they 
 
 #. js-lingui-explicit-id
 msgid "setLineCheckUpdates"
-msgstr "Looks for a new version once a day. Nothing about you or your games is sent."
+msgstr "Looks for a new version each time the app opens. Nothing about you or your games is sent."
 
 #. js-lingui-explicit-id
 msgid "setLineFeats"

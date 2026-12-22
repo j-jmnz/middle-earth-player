@@ -1,50 +1,56 @@
 import type { Difficulty } from "../../../src/catalog/scenario-data.ts";
-import type { PlayerIntent, ReduceContext, ScenarioState } from "../../../src/rules/engine/reduce.ts";
+import { legalIntents, type PlayerIntent, type ReduceContext, type ScenarioState } from "../../../src/rules/engine/reduce.ts";
 
 import { loadAnyScenario, loadCampaign } from "../../../scripts/data/load-scenarios.ts";
+import type { LoadoutSeat } from "../../../src/campaign/loadout.ts";
+import { definePrinted } from "../../../src/rules/core/printed.ts";
 import type { PolicyOptions } from "../../harness/auto-player.ts";
 import { fillerLoadout, HERO_STATS, standaloneGame, type PlayedGame } from "../../harness/game-kit.ts";
-import { chooseFirstOrLast, policyIntent, type Policy } from "../../harness/policy-kit.ts";
+import { attackAllTogether, chooseFirstOrLast, commitAllBut, engageUpTo, policyIntent, undefendedLeastDamaged, type Policy, type Rule } from "../../harness/policy-kit.ts";
 
 const cycle = loadCampaign("fell-summer");
 const old = loadAnyScenario("secrets-of-the-old-forest");
 
 // Test helper. A whole standalone game of Secrets of the Old Forest played by the auto-player, true solo or two-handed. The heroes are big numbers (or too small to quest, or too brittle to survive an attack) and the decks free
-// events, so the outcome depends on the engine, the seed and the encounter deck, not on player card play. There is no campaign: no checklist, no log, no earlier part, no Resolution. TODO: say how the players travel, engage and answer the choices this scenario asks.
+// events, so the outcome depends on the engine, the seed and the encounter deck, not on player card play. There is no campaign: no checklist, no log, no earlier part, no Resolution. The players travel to the first location they may and
+// quest with everyone, so a location is engaged only when the scenario puts it there. A golden that hunts engages one location a player and attacks it; a golden with allies deals the stand-in ally, which Old Man Willow can hold.
 export const OLD_POLICY: PolicyOptions = { scout: "", prefer: "", protect: "", play: false, act: false };
-// "strong": big-number heroes that win; "weak": heroes too small to quest, so the players lose on threat; "brittle": strong questers that die to an attack.
-export type OldDecks = "strong" | "weak" | "brittle";
+// "strong": big-number heroes that win; "weak": heroes too small to quest, so the players lose on threat; "brittle": strong questers that die to an attack; "steady": strong attackers that quest slowly.
+export type OldDecks = "strong" | "weak" | "brittle" | "steady";
 
-export const oldLoadout = fillerLoadout;
+/** The stand-in ally: free, 1 Willpower. Only a golden with `allies` deals it. */
+export const OLD_ALLY = "ally";
+
+/** The stand-in heroes and filler deck; with `allies`, a third of each deck is the stand-in ally. */
+export const oldLoadout = (seatCount: 1 | 2, allies = false): LoadoutSeat[] => fillerLoadout(seatCount).map((seat) => (allies ? { ...seat, deck: seat.deck.map((code, index) => (index % 3 === 0 ? OLD_ALLY : code)) } : seat));
 
 // The goldens' world and the start of a game: the seeded game's parts every scenario shares (test/harness/game-kit.ts).
-export const oldWorld = (decks: OldDecks = "strong") => game.world(decks);
+export async function oldWorld(decks: OldDecks = "strong") {
+  const world = await game.world(decks);
+  world.cards.set(OLD_ALLY, definePrinted({ code: OLD_ALLY, name: OLD_ALLY, type: "ally", sphere: "neutral", cost: 0, willpower: 1, attack: 1, defense: 1, health: 2 }));
+  return world;
+}
 export const oldStart = (seatCount: 1 | 2, seed: number, difficulty: Difficulty) => game.start(seatCount, seed, difficulty);
 
 export type OldPolicy = {
-  // The option a Choose window with these answers takes: the first or the last.
-  choose: "first" | "last";
+  // Each player keeps one hero home, engages one location and attacks it with every ready character.
+  hunt: boolean;
+  // Each player plays the stand-in ally when the hand holds one.
+  allies: boolean;
 };
-export const DEFAULT_POLICY: OldPolicy = { choose: "first" };
+export const DEFAULT_POLICY: OldPolicy = { hunt: false, allies: false };
 
-// The policy (test/harness/policy-kit.ts): a list of rules tried in order, then the auto-player's answer with OLD_POLICY. A rule answers its own window and returns null for any other. The kit's rules:
-//   chooseFirstOrLast(which)  a Choose window takes the first or the last option
-//   chooseOption(wanted, otherwise)  a Choose window takes the option `wanted` names for the options offered, else the first or last
-//   commitAllBut(reserve, keepHome)  the quest commit: every character but the last `reserve` heroes (and those `keepHome` names)
-//   commitUpTo(most, when)  the quest commit, while `when` holds: the first `most` characters the engine lists for the seat (a hero or an ally)
-//   travelFewestQuestPoints(allow)  a travel window: the location with the fewest quest points (one `allow` permits), else decline
-//   declineTravel()  a travel window: decline
-//   defendFirst(perRound)  a defense window: the first character who may defends (the first `perRound` attacks of a seat's round), else the first hero is undefended
-//   undefendedLeastDamaged(except)  a defense window: nobody defends, the least damaged hero takes the attack (the others stay ready to attack)
-//   archeryLeastDamaged(skip)  an archery window: all the damage to the least damaged character
-//   attackAllTogether(rank, may)  the player attack window: every ready character attacks the enemy of the lowest `rank` (else the first) together
-//   attackEach(options)  the player attack window: the first ready character attacks alone, the enemy of the lowest `rank` (else the first); each takes a different enemy when `once`
-//   declineAttack()  the player attack window: decline to attack
-//   engageUpTo(most, options)  the optional engagement step: engage the enemy of the lowest `rank` (`allow` permits) while engaged with fewer than `most`
-//   triggerActions(effectIds, oncePerRound)  an Action or Response of the records named, each time (or once a round) the engine offers it and the seat can pay
-//   passCommitWhile(when)  the quest commit: pass without committing while `when` holds
-// TODO: the scenario's own answers (where the players travel, who defends, which locations they explore) go in the list, before the auto-player's.
-const rules = (policy: OldPolicy): Policy => [chooseFirstOrLast(policy.choose)];
+const playAlly: Rule = (state, ctx) => {
+  if (state.mode !== "planning" || state.window?.kind !== "pass") return null;
+  const found = legalIntents(state, ctx).find((intent) => intent.type === "PlayCard" && state.cards[intent.cardId]?.code === OLD_ALLY);
+  return found?.type === "PlayCard" ? { type: "PlayCard", cardId: found.cardId, payments: [] } : null;
+};
+
+// The policy (test/harness/policy-kit.ts): the ally and the hunt the golden asks for, else the first option of a choice; then the auto-player's answer with OLD_POLICY.
+function rules(policy: OldPolicy): Policy {
+  const hunt = policy.hunt ? [engageUpTo(1), commitAllBut(1), undefendedLeastDamaged(), attackAllTogether()] : [];
+  return [chooseFirstOrLast("first"), ...(policy.allies ? [playAlly] : []), ...hunt];
+}
 
 // Every intent is one the reducer listed.
 export function oldIntent(state: ScenarioState, ctx: ReduceContext, memory: Set<string>, policy: OldPolicy = DEFAULT_POLICY): PlayerIntent {
@@ -53,21 +59,29 @@ export function oldIntent(state: ScenarioState, ctx: ReduceContext, memory: Set<
 
 export type OldGame = PlayedGame;
 
-// The goldens (src/campaign/scenarios/secrets-of-the-old-forest/golden.test.ts). A standalone game has no earlier parts, Upgraded sides or Mode card.
+// The goldens (src/campaign/scenarios/secrets-of-the-old-forest/golden.test.ts). A standalone game has no earlier parts, Upgraded sides or Mode card. The play keeps its trail for the golden suite's checks.
 export type OldGolden = { name: string; seatCount: 1 | 2; seed: number; difficulty: Difficulty; decks: OldDecks; outcome: "won" | "lost"; policy?: Partial<OldPolicy>; lossReason?: string };
 
-// TODO: the games to pin (at most 3000 intents in all, .claude/rules/code-standards.md, Test cost), a few wins (true solo and two-handed, Normal and Nightmare) and a few losses (each way the scenario can be lost), each on a fixed seed.
-export const OLD_GOLDENS: readonly OldGolden[] = [];
+// The games (under 700 intents in all, .claude/rules/code-standards.md, Test cost). The wins are true solo and two-handed: by travel alone, with locations attacked, with a slow quest, and with Old Man Willow holding allies that come
+// back. The losses are the two ways of every scenario (threat 50, every hero destroyed); no card of the scenario prints a way to lose. The scenario has no Nightmare deck.
+export const OLD_GOLDENS: readonly OldGolden[] = [
+  { name: "solo win: by travel", seatCount: 1, seed: 1, difficulty: "Normal", decks: "strong", outcome: "won" },
+  { name: "solo win: a slow quest and attacked locations", seatCount: 1, seed: 9, difficulty: "Normal", decks: "steady", outcome: "won", policy: { hunt: true } },
+  { name: "solo win: Old Man Willow gives the ally back", seatCount: 1, seed: 15, difficulty: "Normal", decks: "strong", outcome: "won", policy: { hunt: true, allies: true } },
+  { name: "two-handed win: attacked locations and held allies", seatCount: 2, seed: 7, difficulty: "Normal", decks: "strong", outcome: "won", policy: { hunt: true, allies: true } },
+  { name: "solo loss: threat 50", seatCount: 1, seed: 1, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain" },
+  { name: "solo loss: every hero destroyed at the Heart of the Forest", seatCount: 1, seed: 4, difficulty: "Normal", decks: "brittle", outcome: "lost", policy: { hunt: true }, lossReason: "No seats remain" },
+  { name: "two-handed loss: every hero destroyed", seatCount: 2, seed: 2, difficulty: "Normal", decks: "brittle", outcome: "lost", lossReason: "No seats remain" },
+];
 
 const game = standaloneGame<OldDecks, OldPolicy>({
   campaign: cycle,
   scenario: old,
   stats: HERO_STATS,
-  // TODO: the cards a game loads besides the scenario's piles and its Nightmare deck.
   codes: [...old.cards.map((card) => card.code)],
   intent: oldIntent,
   policy: DEFAULT_POLICY,
   limit: 6000,
 });
 
-export const playGolden = (golden: OldGolden, ctx: ReduceContext): OldGame => game.playGolden(golden, ctx);
+export const playGolden = (golden: OldGolden, ctx: ReduceContext): OldGame => game.playGolden(golden, ctx, { loadout: oldLoadout(golden.seatCount, golden.policy?.allies ?? false), trail: true });
