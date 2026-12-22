@@ -1782,6 +1782,18 @@
     },
     {
       "match": {
+        "code": "307102"
+      },
+      "set": {
+        "keywords": {
+          "questPointsX": true
+        }
+      },
+      "reason": "Flight to Woodhall prints X for its quest points on side 4B (\"X is 15 Per Player.\"); the builder does not read an X for this publisher's quest card, so the stage would have no quest points and never be defeated. The record 307102:constant:1 sets the value.",
+      "source": "data/printed/fell-summer.json, 307102 B"
+    },
+    {
+      "match": {
         "code": "901002"
       },
       "set": {
@@ -5022,6 +5034,18 @@
       },
       "reason": "Fierce Marauder's line 1 prints \"Pillage 3.\". The keyword is on no source's keyword list for this box (the build lists it as an unknown token), so the keyword field is read from the scan (docs/scenarios/standalone-scenarios/the-hunt-for-the-dreadnaught.md, The Hunt for the Dreadnaught, Mechanics for Build).",
       "source": "scan 40023.A, data/printed/standalone-scenarios.json"
+    },
+    {
+      "match": {
+        "code": "307071"
+      },
+      "set": {
+        "keywords": {
+          "restricted": true
+        }
+      },
+      "reason": "Duchess prints \"Restricted.\" in the middle of her first line (read from the publisher's picture), so the build does not read the keyword; without it she never counts against the two restricted attachments of her hero (rr.restricted).",
+      "source": "data/printed/fell-summer.json, 307071 A"
     },
     {
       "match": {

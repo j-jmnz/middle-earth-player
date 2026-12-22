@@ -6,6 +6,7 @@ const retreat = (amount: number) => ({ verb: "Retreat" as const, amount });
 const WHILE = { until: "whileSourceInPlay" } as const;
 const hitPoints = (base: number, each: number) => ({ verb: "ModifyStat" as const, stat: "hitPoints" as const, amount: { players: true as const, times: each, plus: base }, ...WHILE, target: "self" as const });
 const RING_READY_ON_HERO: Condition = { kind: "all", conditions: [{ kind: "exhausted", code: "505044", is: false }, { kind: "canPick", pick: { type: "hero", control: "any", hasAttachment: { names: ["The One Ring"] } } }] };
+const MY_ACTIVE = { type: "location", control: "you", active: true } as const;
 const MY_BIG_CHARACTER = { type: "character", control: "you", minWillpower: 2, state: "ready" } as const;
 
 export const COMMANDER_RECORDS: readonly Effect[] = [
@@ -110,4 +111,29 @@ export const COMMANDER_RECORDS: readonly Effect[] = [
   { id: "505036:forced:1", cardCode: "505036", lines: ["505036:B:2"], timing: "forced", trigger: "played", subject: { type: "ally", control: "any", maxCost: 2 }, instructions: [{ verb: "Retreat", amount: 2 }] },
   // 505035 B:1 (Raider Commander, a Title attachment on Captain Sahír) Forced: After any amount of resources is placed on an enemy engaged with a player, that player retreats by the same amount.
   { id: "505035:forced:2", cardCode: "505035", lines: ["505035:B:1"], timing: "forced", trigger: "resourcesPlacedOnEnemy", subject: { type: "enemy", control: "any" }, instructions: [{ verb: "Retreat", amount: { x: true } }] },
+  // 505031 Salone Wolf-claw. B:1 X is 3 plus 2 Per Player. Each enemy gains "Last Gasp: Retreat 2." (alep.last-gasp): one record for his own (heard as he leaves play) and one for every other enemy while he is in play. With another Last Gasp on the enemy, the two are on two cards, so the first player orders them (rr.forced).
+  { id: "505031:constant:1", cardCode: "505031", lines: ["505031:B:1"], timing: "constant", instructions: [hitPoints(3, 2)] },
+  { id: "505031:forced:1", cardCode: "505031", lines: ["505031:B:1"], timing: "forced", trigger: "lastGasp", subject: "self", instructions: [retreat(2)] },
+  { id: "505031:forced:2", cardCode: "505031", lines: ["505031:B:1"], timing: "forced", trigger: "lastGasp", subject: { type: "enemy", control: "any", other: true }, instructions: [retreat(2)] },
+  // 505042 Perp Lewis. B:1 X is 6 plus 4 Per Player. A player cannot optionally engage a Brigand enemy unless they have an active location.
+  { id: "505042:constant:1", cardCode: "505042", lines: ["505042:B:1"], timing: "constant", instructions: [hitPoints(6, 4), { verb: "ModifyStat", stat: "needsActiveToEngage", amount: 1, ...WHILE, holders: { type: "enemy", control: "any", trait: "Brigand", staging: true } }] },
+  // 505042 B:2, as its erratum prints it (alep.errata.505042): after a player engages a Brigand enemy, they retreat 2 or give their active location +2 Threat until the end of the round.
+  {
+    id: "505042:forced:1",
+    cardCode: "505042",
+    lines: ["505042:B:2"],
+    timing: "forced",
+    trigger: "engaged",
+    condition: { kind: "matches", card: "subject", pick: { type: "enemy", control: "any", trait: "Brigand" } },
+    instructions: [
+      {
+        verb: "Choose",
+        who: "actor",
+        options: [
+          { id: "retreat", instructions: [retreat(2)] },
+          { id: "threat", requires: { kind: "canPick", pick: MY_ACTIVE }, instructions: [{ verb: "Pick", pick: MY_ACTIVE }, { verb: "ModifyStat", stat: "threat", amount: 2, until: "endOfRound", target: "picked" }] },
+        ],
+      },
+    ],
+  },
 ];

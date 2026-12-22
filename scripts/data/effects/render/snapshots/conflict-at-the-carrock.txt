@@ -243,7 +243,7 @@ Scenario piles that place cards with no record (setAside: 02048 Sacked!; quest: 
 
 900501:A:4 (front): Forced: At the end of the quest phase, if no progress was placed on the current quest this phase, place 1 progress on the current quest (bypassing the active location).
   900501:forced:2: Forced at the end of the phase
-    only if all of: (it is the Quest phase) and (no progress was placed on the current quest card this quest phase (the quest card itself; progress an active location took does not count))
+    only if all of: (it is the Quest phase) and (no progress was placed on the main quest stage this quest phase (only what the stage card takes is noted: not progress an active location or a side quest took))
     who acts: the acting player is the first player (a phase has no player of its own)
     - 1 progress is placed on the main quest stage (a quest effect: a full stage advances)
 

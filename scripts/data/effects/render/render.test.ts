@@ -11,6 +11,7 @@ import { BARS } from "./bars.ts";
 import { FAMILY_FLAGS } from "../../../../src/catalog/families/index.ts";
 import { renderPick } from "./picks.ts";
 import { renderCost, renderRecord } from "./record.ts";
+import { stagingCopies } from "./scenario.ts";
 import { renderInstruction } from "./verbs.ts";
 
 // The reading aid (scripts/data/effects/render.ts): a template per piece, JSON for a piece with none, and no field hidden.
@@ -128,6 +129,36 @@ describe("effects render templates", () => {
     expect(open).toContain("NO condition on it: it IS OFFERED EVEN WHILE noResourcesPlaced BARS ITS EFFECT");
     const guarded = { ...base, condition: { kind: "flag", stat: "noResourcesPlaced", holder: "self", is: false } };
     expect(renderRecord(guarded, newCtx({ effects: [setter, guarded], cardName: "Defense" })).join("\n")).toContain("NOT offered while it bars");
+  });
+
+  it("says what a stat flag does to the card's holder", () => {
+    const flag = (stat: string, amount: number, cardType: string, more: Obj = { target: "self" }) => renderInstruction({ verb: "ModifyStat", stat, amount, until: "whileSourceInPlay", ...more }, newCtx({ cardType })).join(" ");
+    expect(flag("needsAttackers", 3, "enemy")).toContain("cannot take combat damage while attacked by fewer than 3 characters");
+    expect(flag("engagedByCost", 35, "enemy")).toContain("with each player with a threat of 35 or higher");
+    expect(flag("attackedByWillpower", 1, "enemy")).toContain("uses its current Willpower instead of its Attack");
+    expect(flag("cannotLeavePlay", 1, "location")).toContain("it cannot leave play: a pick");
+    expect(flag("cannotLeavePlay", 1, "location")).not.toContain("Captain");
+    expect(flag("cannotLeavePlay", 1, "enemy")).toContain("unless destroyed");
+    expect(flag("cannotLeavePlay", 1, "quest", { holders: { type: "enemy", control: "any", names: ["Murzag"] } })).toContain("Captain");
+  });
+
+  it("says who acts for a Travel attack and for an objective ally's Action", () => {
+    const record = (more: Obj): Obj => ({ id: "x:1", cardCode: "1", lines: ["1:A:1"], ...more });
+    const travel = record({ timing: "travel", instructions: [{ verb: "ImmediateAttackEach", own: true }] });
+    expect(renderRecord(travel, newCtx({ cardType: "location" })).join("\n")).toContain("the acting player is the first player");
+    const action = record({ timing: "action", instructions: [{ verb: "AdvanceStage" }] });
+    expect(renderRecord(action, newCtx({ cardType: "objective", allyLike: true })).join("\n")).toContain("while a player controls it, only that player may trigger it");
+    expect(renderRecord(action, newCtx({ cardType: "objective" })).join("\n")).toContain("who acts: any player may trigger it");
+  });
+
+  it("names the stage a quest-progress note is about", () => {
+    expect(renderCondition({ kind: "questProgressNoted", is: false }, newCtx({ cardType: "quest" }))).toContain("no progress was placed on this stage");
+    expect(renderCondition({ kind: "questProgressNoted", is: true, min: 4 }, newCtx())).toContain("4 or more progress was placed on the main quest stage");
+  });
+
+  it("names how many copies a staging pile places", () => {
+    const placed = (code: string, more: object) => ({ code, normal: 2, easy: 1, pile: "staging" as const, ...more });
+    expect([...stagingCopies([placed("a", { byPlayers: { few: 1, many: 2, from: 3 } }), placed("b", {}), placed("c", { searched: true }), placed("d", { normal: 1 })])]).toEqual([["a", "1 copy, 2 with 3 or more players"], ["b", "2 copies"]]);
   });
 
   it("lists only real flags in the barring table", () => {

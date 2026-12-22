@@ -5,7 +5,7 @@
 import { ruleCause } from "../../../core/cause.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import type { ScenarioState } from "../../../core/state.ts";
-import { answeringSeat, inPlay, livingSeats } from "../../../core/state.ts";
+import { answeringSeat, flagged, inPlay, livingSeats } from "../../../core/state.ts";
 import { queueFront } from "../../play/refs.ts";
 import { triggerOf } from "./ring.ts";
 import { placedOnMain } from "./events.ts";
@@ -35,6 +35,11 @@ export function seatOfSlot(zone: string): number | null {
 /** The active location of the seat, or null: the player has none. */
 export function mirrorActiveOf(state: ScenarioState, seat: number): string | null {
   return state[slotOfSeat(seat)];
+}
+
+/** "A player cannot optionally engage a Brigand enemy unless they have an active location" (505042:B:1): the enemy holds `needsActiveToEngage` and the seat has none. */
+export function mirrorEngageBarred(state: ScenarioState, enemyId: string, seat: number): boolean {
+  return state.mirror != null && mirrorActiveOf(state, seat) == null && flagged(state, enemyId, "needsActiveToEngage");
 }
 
 /** Who answers a group spend (Doomed on Clouds Over Pelennor, 505053): the acting seat, or the first player when that seat was eliminated on the way. Only a Mirror game reads it so (docs/scenarios/alep-standalone-scenarios/the-mirror-of-galadriel.md, Encounter readings). */
