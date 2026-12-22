@@ -2,6 +2,7 @@ import { expect } from "vitest";
 
 import type { Effect, Instruction } from "../../../src/catalog/boundary.ts";
 import { EFFECTS } from "../../../src/effects/index.ts";
+import { spawn } from "../../../src/rules/core/zones.ts";
 import { pileOf } from "../../../src/rules/core/piles.ts";
 import { updateCard, type ScenarioState } from "../../../src/rules/core/state.ts";
 import { settle } from "../../../src/rules/engine/machine.ts";
@@ -36,9 +37,13 @@ export function onTop(state: ScenarioState, codes: readonly string[]): ScenarioS
 }
 
 export function bree(layout: Layout = {}, options: BreeOptions = {}): Game {
-  const made = tableFromLayout("fangs-in-the-dark", { ...layout, setAside: ["309051", JACK, ...BREE_DECK, ...(layout.setAside ?? [])] }, { extra: BREE_DECK, ...(options.effects ? { effects: options.effects } : {}) });
+  // The Bree-landers' seat is the last (seat 1 solo, seat 2 two-handed): the layout knows no third seat, so what engages it is put there after the deal.
+  const bree = layout.seats ?? 1;
+  const theirs = (layout.engaged ?? []).filter((item) => typeof item === "object" && item.seat === bree);
+  const made = tableFromLayout("fangs-in-the-dark", { ...layout, engaged: (layout.engaged ?? []).filter((item) => !theirs.includes(item)), setAside: ["309051", JACK, ...BREE_DECK, ...(layout.setAside ?? [])] }, { extra: BREE_DECK, ...(options.effects ? { effects: options.effects } : {}) });
   let state: ScenarioState = { ...createBreeLandersDeck(dealBreeLanders(made.state), made.ctx), window: null };
   const ctx = made.ctx;
+  for (const item of theirs) state = spawn(state, typeof item === "string" ? item : item.code, { zone: "engaged", seat: state.ally! }).state;
   state = opened({ state, ctx }).state;
   for (const code of options.play ?? []) state = finish(opened({ state, ctx }, run({ ctx }, onTop(state, [code]), { verb: "FangsRevealBree", look: 1 })), ctx).state;
   return { state: options.phase ? { ...state, ...opening(options.phase) } : state, ctx };
