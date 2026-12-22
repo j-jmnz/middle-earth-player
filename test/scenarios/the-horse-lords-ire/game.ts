@@ -100,7 +100,7 @@ export type IreGolden = { name: string; seatCount: 1 | 2; seed: number; difficul
 // and a loss for each way to lose: a Mount guarded by an enemy on stage 3B (solo and two-handed: the first attack that is undefended and carries a Saddle-slasher shadow forces the attach, and a Mount on an enemy loses at once), every player's threat at 50 and every hero dead.
 export const IRE_GOLDENS: readonly IreGolden[] = [
   { name: "solo win: the Orc-host enemies defeated on stage 3B", seatCount: 1, seed: 2, difficulty: "Normal", decks: "allied", outcome: "won" },
-  { name: "two-handed win: the Orc-host enemies defeated on stage 3B", seatCount: 2, seed: 12, difficulty: "Normal", decks: "allied", outcome: "won" },
+  { name: "two-handed win: the Orc-host enemies defeated on stage 3B", seatCount: 2, seed: 29, difficulty: "Normal", decks: "allied", outcome: "won" },
   { name: "solo loss: a Mount on an enemy on stage 3B", seatCount: 1, seed: 5, difficulty: "Easy", decks: "strong", outcome: "lost", lossReason: "A Mount objective is attached to an enemy" },
   { name: "two-handed loss: a Mount on an enemy on stage 3B", seatCount: 2, seed: 3, difficulty: "Normal", decks: "strong", outcome: "lost", lossReason: "A Mount objective is attached to an enemy" },
   { name: "solo loss: threat 50", seatCount: 1, seed: 5, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain" },

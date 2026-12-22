@@ -10,7 +10,7 @@ import { begin, idsOf, send, type Table } from "../../../test/harness/scene.ts";
 import { printedOf } from "../../rules/core/printed.ts";
 import { updateCard } from "../../rules/core/state.ts";
 import { attachTo, moveCard } from "../../rules/core/zones.ts";
-import { ALATAR, BRUTE, CANNOT_PASS, CARD, FOE, LEADER, PALLANDO, PERSUASION, RODS, STAFF, TAKING_INITIATIVE, WARRIOR, table, trigger } from "../../../test/player-cards/snib-kit.ts";
+import { ALATAR, BORN_ALOFT, BRUTE, CORSAIR, CANNOT_PASS, CARD, FOE, LEADER, PALLANDO, PERSUASION, RODS, STAFF, TAKING_INITIATIVE, WARRIOR, table, trigger } from "../../../test/player-cards/snib-kit.ts";
 
 describe("You Cannot Pass! (308009:A:1, A:2)", () => {
   // "Action: Spend 1 resource to give an Istari character you control +3 Defense until the end of the phase. Then, you may place You Cannot Pass! on top of your deck.": Alatar has +3 Defense and the player's choice puts the event on the deck.
@@ -135,6 +135,33 @@ describe("Word of Persuasion (308010:A:1, A:2)", () => {
     const done = send(settled, { type: "Choose", optionId: second! }, tab.ctx);
     expect([first!, second!].filter((id) => done.state.cards[id]?.zone === "attached")).toEqual([first!]);
     expect(done.state.cards[second!]?.zone).toBe("discard");
+  });
+});
+
+describe("Word of Persuasion (308010:A:1), the publisher's Turncoat FAQ", () => {
+  const turn = (effects: typeof EFFECTS, enemy: string, extra: Partial<Parameters<typeof table>[1]> = {}) => {
+    const tab = table(effects, { start: "planning", heroes: [{ code: ALATAR, seat: 0 }, { code: PALLANDO, seat: 0 }], hand: [{ code: PERSUASION, seat: 0 }], engaged: [{ code: enemy, seat: 0 }], ...extra });
+    const played = send(begin(tab.state), { type: "PlayCard", cardId: idsOf(tab, PERSUASION), payments: [{ heroId: idsOf(tab, ALATAR), amount: 3 }] }, tab.ctx);
+    const run = played.state.window?.kind === "choose" ? send(played, { type: "Choose", optionId: idsOf(tab, ALATAR) }, tab.ctx) : played;
+    return { tab, run, id: idsOf(tab, enemy) };
+  };
+
+  // alep.faq-turncoat-ships: "a ship-enemy that gains turncoat will gain the ship-objective card type".
+  it("308010:A:1 alep.faq-turncoat-ships: a Ship enemy that turns is a Ship objective", () => {
+    const { tab, run, id } = turn(EFFECTS, CORSAIR);
+    const printed = printedOf(tab.ctx.cards, run.state.cards[id]?.code ?? "");
+    expect([printed.type, printed.ship]).toEqual(["objective", "objective"]);
+  });
+
+  // alep.faq-turncoat-born-aloft: the owner of a turned enemy is the encounter deck, so Born Aloft shuffles it back into the encounter deck.
+  it("308010:A:1 alep.faq-turncoat-born-aloft: Born Aloft returns a turned enemy to the encounter deck", () => {
+    const { tab, run, id } = turn(EFFECTS, BRUTE, { allies: [{ code: BORN_ALOFT, seat: 0 }] });
+    const aloft = idsOf(tab, BORN_ALOFT);
+    const state = attachTo(moveCard(run.state, aloft, { zone: "attached" }), aloft, id);
+    const done = trigger({ ...run, state }, tab, aloft, "02029:action:1");
+    expect(done.state.encounterDeck).toContain(id);
+    expect(done.state.encounterDiscard).not.toContain(id);
+    expect(done.state.cards[id]?.code).toBe(BRUTE);
   });
 });
 

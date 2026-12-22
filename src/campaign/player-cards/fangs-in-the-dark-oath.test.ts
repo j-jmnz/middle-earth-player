@@ -3,9 +3,9 @@
 import { describe, expect, it } from "vitest";
 
 import { lineSpec } from "../../../test/harness/line-spec.ts";
-import { attacking, canPlay as canPlayCard, choices, discarded, fillers, passAll, play, triggers } from "../../../test/harness/player-table.ts";
+import { attacking, canPlay as canPlayCard, choices, destroyed, discarded, fillers, passAll, play, triggers } from "../../../test/harness/player-table.ts";
 import { begin, idsOf, send } from "../../../test/harness/scene.ts";
-import { ARMY, BRUTE, CARD, DWELLER, FOE, KING, LEADER, MAN_OF_MOUNTAIN, OATH, OATHBREAKER, WARRIOR, pickEach, started, table, trigger } from "../../../test/player-cards/fitd-kit.ts";
+import { ARMY, BRUTE, CARD, CROWS, DWELLER, FOE, KING, LEADER, MAN_OF_MOUNTAIN, OATH, OATHBREAKER, WARRIOR, pickEach, started, table, trigger } from "../../../test/player-cards/fitd-kit.ts";
 import type { Effect } from "../../catalog/boundary.ts";
 import { deckSaveRefusal } from "../../catalog/deck-save.ts";
 import { deckRulesOf, onePlayerCodes } from "../../catalog/deck-rules.ts";
@@ -149,6 +149,18 @@ describe("Dweller of Dunharrow and Man of the Mountain (309039:A:2, 309040:A:2)"
     expect(matchesPick(run.state, man, FEAR_ATTACHMENT, { seat: 0, sourceId: null }, tab.ctx)).toBe(true);
     expect(flagged(run.state, foe, "cannotTriggerForced")).toBe(true);
     expect(flagged(tab.state, foe, "cannotTriggerForced")).toBe(false);
+  });
+});
+
+describe("Man of the Mountain on Eastern Crows (309040:A:2, alep.faq-309040)", () => {
+  // alep.faq-309040: the Crows' Forced effect triggers after they are destroyed, when the attachment is off them, so it is not blank and they shuffle themselves back.
+  it("309040:A:2 alep.faq-309040: the destroyed Eastern Crows still shuffle back into the encounter deck", () => {
+    const tab = table(EFFECTS, { heroes: [{ code: WARRIOR, seat: 0 }], allies: [{ code: MAN_OF_MOUNTAIN, seat: 0 }], engaged: [{ code: CROWS, seat: 0 }] });
+    const [man, crows] = [idsOf(tab, MAN_OF_MOUNTAIN), idsOf(tab, CROWS)];
+    const attached = trigger(begin(tab.state), tab, man, "309040:action:1");
+    expect(flagged(attached.state, crows, "cannotTriggerForced")).toBe(true);
+    const done = passAll(destroyed(attached.state, tab, crows), tab.ctx);
+    expect(done.state.encounterDeck).toContain(crows);
   });
 });
 
