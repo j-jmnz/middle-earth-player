@@ -16,7 +16,7 @@ const put = (file: string) => {
 
 beforeAll(() => {
   root = mkdtempSync(path.join(tmpdir(), "serve-test-"));
-  for (const file of ["index.html", "+not-found.html", "decks.html", "table/[saveId].html", "card/[code].html", "card/index.html", "assets/a.mjs", "secret.txt"]) put(file);
+  for (const file of ["index.html", "+not-found.html", "decks.html", "table/[saveId].html", "card/[code].html", "card/index.html", "assets/a.mjs", "secret.txt", "briefing/[saveId]/[scenarioId].html", "card-group/[kind]/[id].html", "standalone/briefing/[scenarioId].html"]) put(file);
   // A file next to the export that a "../" must not reach.
   writeFileSync(path.join(path.dirname(root), "outside.txt"), "outside");
 });
@@ -40,6 +40,15 @@ describe("resolveFile", () => {
     expect(resolveFile(root, "/card/01001")).toBe(at("card/[code].html"));
   });
 
+  it("matches each segment of a route with two dynamic ones against a folder of its name or a [param] one", () => {
+    expect(resolveFile(root, "/briefing/save-e2e-duo/a-shadow-of-the-past")).toBe(at("briefing/[saveId]/[scenarioId].html"));
+    expect(resolveFile(root, "/card-group/set/dol-guldur-orcs")).toBe(at("card-group/[kind]/[id].html"));
+    expect(resolveFile(root, "/standalone/briefing/passage-through-mirkwood")).toBe(at("standalone/briefing/[scenarioId].html"));
+    expect(resolveFile(root, "/briefing/save-e2e-duo")).toBe(at("+not-found.html"));
+    expect(resolveFile(root, "/briefing/save-e2e-duo/scenario/more")).toBe(at("+not-found.html"));
+    expect(resolveFile(root, "/nowhere/save-e2e-duo/scenario")).toBe(at("+not-found.html"));
+  });
+
   it("falls to the not-found page for an unknown path", () => {
     expect(resolveFile(root, "/nowhere")).toBe(at("+not-found.html"));
     expect(resolveFile(root, "/nowhere/deeper/still")).toBe(at("+not-found.html"));
@@ -51,7 +60,7 @@ describe("resolveFile", () => {
   });
 
   it("does not climb out of the export folder", () => {
-    for (const hostile of ["/../outside.txt", "/../../etc/passwd", "/a/../../outside.txt", "//../outside.txt", "/\0/secret.txt"]) {
+    for (const hostile of ["/briefing/../../outside.txt", "/../outside.txt", "/../../etc/passwd", "/a/../../outside.txt", "//../outside.txt", "/\0/secret.txt"]) {
       expect(resolveFile(root, hostile), hostile).toBe(at("+not-found.html"));
     }
     // A path that only reaches the export's own root (path.join stops ".." at "/") is served from inside it.

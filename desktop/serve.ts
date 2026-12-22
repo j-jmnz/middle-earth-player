@@ -57,8 +57,31 @@ export function notFoundFile(root: string): string {
   return path.join(root, "+not-found.html");
 }
 
+// The folder or file a path segment names in `dir`: the one of that name, else the `[param]` one (a dynamic segment).
+function segment(dir: string, name: string, ending: string): string | null {
+  const literal = path.join(dir, `${name}${ending}`);
+  if (name !== "" && name !== ".." && name !== "." && existsSync(literal)) return literal;
+  const dynamic = readdirSync(dir).find((entry) => entry.startsWith("[") && entry.endsWith(`]${ending}`));
+  return dynamic ? path.join(dir, dynamic) : null;
+}
+
+// A dynamic route's page: each segment but the last is a folder of that name or a `[param]` folder, and the last a `[param].html` (or the name's own page, found above).
+function dynamicFile(root: string, pathname: string): string | null {
+  const parts = pathname.split("/").filter((part) => part !== "");
+  // A path that climbs is not a route.
+  if (parts.length === 0 || parts.some((part) => part === ".." || part === ".")) return null;
+  let dir = root;
+  for (const part of parts.slice(0, -1)) {
+    const next = segment(dir, part, "");
+    if (next === null || !isDirectory(next)) return null;
+    dir = next;
+  }
+  const file = segment(dir, parts.at(-1) ?? "", ".html");
+  return file !== null && inside(root, file) && isFile(file) ? file : null;
+}
+
 /**
- * The file a request path names in a static Expo export: the path itself, `<path>.html`, `<path>/index.html`, then the `[param].html` beside it (a dynamic route),
+ * The file a request path names in a static Expo export: the path itself, `<path>.html`, `<path>/index.html`, then a dynamic route's page, any of its segments a `[param]`,
  * and the not-found page when none exists. The path is already decoded.
  */
 export function resolveFile(root: string, pathname: string): string {
@@ -67,9 +90,7 @@ export function resolveFile(root: string, pathname: string): string {
   const at = (candidate: string) => path.resolve(root, `.${path.sep}${candidate}`);
   const direct = [pathname, `${pathname}.html`, path.join(pathname, "index.html")].map(at).find((file) => inside(root, file) && isFile(file));
   if (direct) return direct;
-  const dir = at(path.dirname(pathname));
-  const dynamic = inside(root, dir) && isDirectory(dir) ? readdirSync(dir).find((name) => /^\[.*\]\.html$/.test(name)) : undefined;
-  return dynamic ? path.join(dir, dynamic) : missing;
+  return dynamicFile(root, pathname) ?? missing;
 }
 
 /** What to answer for a path: the file, and 404 when it fell to the not-found page (the page still carries the body, so an unknown route shows the app's own). */
