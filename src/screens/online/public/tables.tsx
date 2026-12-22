@@ -102,29 +102,41 @@ export function PublicTablesScreen() {
     else router.push("/scenarios");
   };
 
+  const stateTabs = tabsOf(w).map((tab) => (
+    <ToggleChip key={tab.id} testID={`public-tab-${tab.id}`} label={tab.label} selected={filters.tab === tab.id} onPress={() => change({ ...filters, tab: tab.id })} />
+  ));
+  const filterChips = (
+    <>
+      <ToggleChip testID="public-filters-open" label={filtersButton(chips.length, w)} selected={chips.length > 0} onPress={() => setSheet("filters")} />
+      {chips.map((chip) => (
+        <Pressable key={chip.id} testID={`public-chip-${chip.id}`} accessibilityRole="button" accessibilityLabel={chip.label} accessibilityHint={removeFilterHint(chip.label, w)} onPress={() => change(chip.cleared)} className="min-h-[44px] flex-row items-center gap-2 rounded-control border border-accent px-3">
+          <Text className="text-label text-bone">{chip.label}</Text>
+          <Text className="text-label text-muted">×</Text>
+        </Pressable>
+      ))}
+    </>
+  );
   const head = (
     <View>
       <View className="mt-2 flex-row items-start justify-between gap-3">
         <View className="flex-1 flex-row flex-wrap items-center gap-3">
           <ScreenTitle>{w.onPubPublicTitle}</ScreenTitle>
           <Chip testID="public-beta" label={w.onPubPublicBeta} tone="accent" />
+          {wide && !emptyList ? <SecondaryButton testID="public-open" label={w.onPubOpenPublic} onPress={() => open(false)} /> : null}
         </View>
-        {wide && !emptyList ? <SecondaryButton testID="public-open" label={w.onPubOpenPublic} onPress={() => open(false)} /> : null}
       </View>
-      <View className="mt-4 flex-row flex-wrap gap-2">
-        {tabsOf(w).map((tab) => (
-          <ToggleChip key={tab.id} testID={`public-tab-${tab.id}`} label={tab.label} selected={filters.tab === tab.id} onPress={() => change({ ...filters, tab: tab.id })} />
-        ))}
-      </View>
-      <View className="mt-3 flex-row flex-wrap items-center gap-2">
-        <ToggleChip testID="public-filters-open" label={filtersButton(chips.length, w)} selected={chips.length > 0} onPress={() => setSheet("filters")} />
-        {chips.map((chip) => (
-          <Pressable key={chip.id} testID={`public-chip-${chip.id}`} accessibilityRole="button" accessibilityLabel={chip.label} accessibilityHint={removeFilterHint(chip.label, w)} onPress={() => change(chip.cleared)} className="min-h-[44px] flex-row items-center gap-2 rounded-control border border-accent px-3">
-            <Text className="text-label text-bone">{chip.label}</Text>
-            <Text className="text-label text-muted">×</Text>
-          </Pressable>
-        ))}
-      </View>
+      {/* Outside a phone the filters stand on the state tabs' line. */}
+      {wide ? (
+        <View className="mt-4 flex-row flex-wrap items-center gap-2">
+          {stateTabs}
+          {filterChips}
+        </View>
+      ) : (
+        <>
+          <View className="mt-4 flex-row flex-wrap gap-2">{stateTabs}</View>
+          <View className="mt-3 flex-row flex-wrap items-center gap-2">{filterChips}</View>
+        </>
+      )}
     </View>
   );
 
