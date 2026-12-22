@@ -135,7 +135,7 @@ import * as erebor from "../scenarios/the-siege-of-erebor/game.ts";
 import * as hobbit from "../scenarios/alep-the-hobbit/game.ts";
 import * as galadriel from "../scenarios/the-mirror-of-galadriel/game.ts";
 // import * as pursuit from "../scenarios/the-brandywine-pursuit/game.ts";
-// import * as fangs from "../scenarios/fangs-in-the-dark/game.ts";
+import * as fangs from "../scenarios/fangs-in-the-dark/game.ts";
 import * as bree from "../scenarios/strange-news-in-bree/game.ts";
 import * as old from "../scenarios/secrets-of-the-old-forest/game.ts";
 import * as sundown from "../scenarios/sundown-on-the-shire/game.ts";
@@ -285,7 +285,7 @@ export const GOLDEN_REGISTRY: readonly GoldenEntry[] = [
   entry("sundown-on-the-shire", "Sundown on the Shire", sundown.SUNDOWN_GOLDENS, sundown.sundownWorld, sundown.playGolden),
   entry("secrets-of-the-old-forest", "Secrets of the Old Forest", old.OLD_GOLDENS, old.oldWorld, old.playGolden),
   entry("strange-news-in-bree", "Strange News in Bree", bree.BREE_GOLDENS, bree.breeWorld, bree.playGolden),
-  // entry("fangs-in-the-dark", "Fangs in the Dark", fangs.FANGS_GOLDENS, fangs.fangsWorld, fangs.playGolden),
+  entry("fangs-in-the-dark", "Fangs in the Dark", fangs.FANGS_GOLDENS, fangs.fangsWorld, fangs.playGolden),
   // entry("the-brandywine-pursuit", "The Brandywine Pursuit", pursuit.PURSUIT_GOLDENS, pursuit.pursuitWorld, pursuit.playGolden),
   entry("the-scouring-of-the-shire", "The Scouring of the Shire", shire.SHIRE_GOLDENS, shire.shireWorld, shire.playGolden),
   entry("the-nine-are-abroad", "The Nine are Abroad", abroad.ABROAD_GOLDENS, abroad.abroadWorld, abroad.playGolden),
