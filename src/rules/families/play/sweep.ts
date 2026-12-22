@@ -4,6 +4,7 @@
 // gained the hero card type sits among its controller's heroes and functions as a hero ("Attached character loses the ally card
 // type and gains the hero card type", rr.card-types); a card the first player controls follows the token ("The first player
 // gains control of attached ally"); a card that must be discarded at a stat ("Discard Denethor if his Willpower is 0 or less"); a character at 0 Willpower while discardAtZeroWillpower holds on it (The Mountains' Peaks).
+import { recordCode, SIDE_B_SUFFIX } from "../../../catalog/effect-index.ts";
 import type { Effect, Instruction } from "../../../catalog/boundary.ts";
 
 import { constantInstructions } from "../../interpret/constant-records.ts";
@@ -114,7 +115,7 @@ export function playSweep(state: ScenarioState, ctx: ReduceContext, steps: Engin
     const returned = returnWithoutActive(next, ctx, codes.returning);
     if (returned !== next) return returned;
   }
-  if (codes.swept.size === 0 || !Object.values(next.cards).some((card) => codes.swept.has(card.code) && inPlay(card.zone))) return next;
+  if (codes.swept.size === 0 || !Object.values(next.cards).some((card) => codes.swept.has(recordCode(card.code)) && inPlay(card.zone))) return next;
   // A stat is read with the constants as they are now ("-1 Willpower for each damaged hero you control").
   const synced = syncConstants(next, ctx);
   if (synced !== next) return synced;
@@ -136,7 +137,8 @@ export function playSweep(state: ScenarioState, ctx: ReduceContext, steps: Engin
         next = { ...next, modifiers: next.modifiers.filter((modifier) => !(modifier.instanceId === id && modifier.stat === "guardedAlly")) };
       // An objective ally in the staging area joins the first player's play area, faceup and ready, and stays with that player when the first player token moves on: "joins the first player" is one change of
       // control, not a rule that follows the token (Grimbeorn the Old, 02037:A:2; docs/scenarios/shadows-of-mirkwood/conflict-at-the-carrock.md, Conflict at the Carrock).
-      } else if (id && held?.zone === "staging" && instruction.intoPlay === true) next = updateCard(moveCard(next, id, { zone: "play", seat: holder }), id, { face: "up", exhausted: false });
+      } // Shared engine: a side B card that joins a player stays on side B (fellsummer/side-b.ts).
+      else if (id && held?.zone === "staging" && instruction.intoPlay === true) next = updateCard(moveCard(next, id, { zone: "play", seat: holder }), id, { face: held.code.endsWith(SIDE_B_SUFFIX) ? "B" : "up", exhausted: false });
       else if (id && (instruction.intoPlay !== true || instruction.follows === true) && held?.controller !== holder) {
         // A pass that follows the first player token is told when the record announces it ("Poros Garrison passes to Player 2 with the first player token").
         if (instruction.announce === true && held?.controller != null) steps.push({ kind: "controlPasses", cardId: id, seat: holder, cause: effectCause(effect) });

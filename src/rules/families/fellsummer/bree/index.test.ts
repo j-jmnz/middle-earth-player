@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { idOf, run, zoneOf } from "../../../../../test/harness/scene-kit.ts";
 import { tableFromLayout, type Layout } from "../../../../../test/harness/layout.ts";
+import { destroyAndAnnounce } from "../../../core/destroy.ts";
+import { printedOf } from "../../../core/printed.ts";
+import { settle } from "../../../engine/machine.ts";
 import { morePayers } from "./market.ts";
 
 // Rules: rr.forced, rr.cannot, rr.cost (data/rules/entries.json); ledger lines 308012:A:3, 308017:A:1, 308020:A:1, 308023:A:1 to B:3.
@@ -48,6 +51,17 @@ describe("the Scheme quests", () => {
     expect([zoneOf(under, "event"), under.cards[idOf(under, "event")]?.owner]).toEqual(["under", 0]);
     const after = run(table, under, { verb: "BreeDiscardStash" }, { sourceId: source });
     expect(zoneOf(after, "event")).toBe("discard");
+  });
+});
+
+describe("Tribute to Gaur", () => {
+  it("308020:A:3 flips to Wolfsbane Jack instead of being defeated, and 308020:B:2 gives him to the first player", () => {
+    const table = made({ stage: "308036", staging: [{ code: "308020", progress: 7 }] });
+    const after = run(table, table.state, { verb: "PlaceProgressOnNamed", name: "Tribute to Gaur", amount: 1 });
+    const jack = after.cards[idOf(after, "308020~back")]!;
+    expect([jack.face, jack.zone, jack.controller]).toEqual(["B", "play", 0]);
+    const killed = destroyAndAnnounce(after, jack, printedOf(table.cards, jack.code), table.cards, []);
+    expect(settle(killed, table.ctx, []).lost).toBeTruthy();
   });
 });
 
