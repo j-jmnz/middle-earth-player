@@ -21,6 +21,8 @@ function into(state: ScenarioState, id: string, dest: Destination): ScenarioStat
   return updateCard(moveCard(state, id, dest), id, { face: "up", temporary: true });
 }
 
+const asHero = (state: ScenarioState, id: string): ScenarioState => ({ ...state, modifiers: [...state.modifiers, { instanceId: id, sourceId: id, stat: "heroType", amount: 1, until: "endOfGame" }] });
+
 /** "Cards revealed from the Bree-landers deck are added to the Bree-landers play area, under the Bree-landers player's control." */
 export function putBreeLanderIntoPlay(state: ScenarioState, id: string): ScenarioState {
   return state.ally == null ? state : into(state, id, { zone: "play", seat: state.ally });
@@ -35,7 +37,8 @@ export function createBreeLandersDeck(state: ScenarioState, ctx: ReduceContext):
   let next = state;
   for (const id of state.setAside) {
     const code = state.cards[id]?.code ?? "";
-    if (code === WOLFSBANE_JACK) next = into(next, id, { zone: "heroes", seat: state.ally });
+    // Jack is no hero by his printed type, so he holds the flag that keeps him among his seat's heroes, as an objective-hero does (hrd.objective-heroes; families/play/sweep.ts).
+    if (code === WOLFSBANE_JACK) next = asHero(into(next, id, { zone: "heroes", seat: state.ally }), id);
     else if (code === BREE_OBJECTIVE) next = into(next, id, { zone: "play", seat: state.ally });
     else if (printedOf(ctx.cards, code).encounterSet === BREE_SET) next = updateCard(moveCard(next, id, { zone: "breeDeck" }), id, { face: "down", temporary: true });
   }
