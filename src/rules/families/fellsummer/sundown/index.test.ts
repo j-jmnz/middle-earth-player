@@ -141,6 +141,18 @@ describe("the Chickens (307099:A:1)", () => {
   });
 });
 
+describe("a Chicken that leaves play on stage 3 or 4", () => {
+  // Every Chicken is a plain objective, no player card: it is removed from the game all the same.
+  it.each([["307101", 3], ["307102", 0]] as const)("removes Duchess from the game on %s", (stage, raised) => {
+    const made = table({ stage, setAside: ["307071"] });
+    const held = syncConstants(choose(run(made.state, made.ctx, [{ verb: "SundownTakeChicken" }]), made.ctx, "dh1"), made.ctx);
+    const after = run(held, made.ctx, [{ verb: "Pick", pick: { type: "objective", control: "you", trait: "Chicken" } }, { verb: "Discard", target: { kind: "picked" } }]);
+    expect(zoneOf(after, "307071")).toBe("removed");
+    expect((after.seats[0]?.threat ?? 0) - (held.seats[0]?.threat ?? 0)).toBe(raised);
+    expect(after.lost).toBeFalsy();
+  });
+});
+
 describe("the Time objective (307065, 307066)", () => {
   it("flips Morning to Midday, then makes Sunset after 3 tokens, and Sunset waits for the next round", () => {
     const made = table({ staging: ["307065"], setAside: ["307066"] });
