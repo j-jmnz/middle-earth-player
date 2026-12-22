@@ -1,4 +1,4 @@
-// Rules: mec108.time-x, alep.bree-landers-player, rr.leaves-play (data/rules/entries.json); ledger lines 309052:A:3, 309059:A:1, 309059:A:2 (docs/scenarios/fell-summer/fangs-in-the-dark.md, Table).
+// Rules: mec108.time-x, alep.bree-landers-player (data/rules/entries.json); ledger lines 309052:A:3, 309059:A:1, 309059:A:2 (docs/scenarios/fell-summer/fangs-in-the-dark.md, Table).
 //
 // The top bar of Fangs in the Dark: the time counters left on Follow the Trail, which loses the game with its last one, and what the Bree-landers' dial says besides its number. Empty in any other scenario. The engine decided every number. Pure, so a test reads it.
 import { inPlay, type ScenarioState } from "../../../rules/core/state.ts";
