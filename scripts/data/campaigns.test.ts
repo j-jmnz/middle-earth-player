@@ -24,8 +24,8 @@ describe("data/campaigns/index.json", () => {
     const locked = index.filter((entry) => !entry.playable).map((entry) => [entry.name, entry.kind, entry.scenarioCount]);
     // The Standalone scenarios cycle is built one scenario at a time and playable from its first (The Massing at Osgiliath): its count is the scenarios built.
     // The fan-made Oaths of the Rohirrim cycle (A Long-extended Party's Children of Eorl) is listed playable once Ambush at Erelas is in PLAYABLE_SCENARIOS (its other two scenarios have no engine half).
-    // The ALeP standalone scenarios cycle is playable once one of its scenarios is in PLAYABLE_SCENARIOS (The Scouring of the Shire), so no entry is locked.
-    expect(locked).toEqual([]);
+    // The ALeP standalone scenarios cycle is playable once one of its scenarios is in PLAYABLE_SCENARIOS (The Scouring of the Shire). The fan-made Fell Summer cycle is built as data and locked until a scenario of it is playable.
+    expect(locked).toEqual([["Fell Summer", "cycle", 6]]);
     // The Shadows of Mirkwood cycle is playable from its first scenario (The Hunt for Gollum), Dwarrowdelf from its first (Into the Pit), The Hobbit from a playable scenario, Against the Shadow from its first (Peril in Pelargir), The Ring-maker from its first (The Fords of Isen), Haradrim from its first (Escape from Umbar), Vengeance of Mordor from its first (The River Running) and the Standalone scenarios cycle from The Massing at Osgiliath; the other cycles are locked.
     expect(index.filter((entry) => entry.playable && entry.kind !== "campaign").map((entry) => entry.id)).toEqual(["shadows-of-mirkwood", "dwarrowdelf", "the-hobbit", "against-the-shadow", "the-ring-maker", "haradrim", "vengeance-of-mordor", "oaths-of-the-rohirrim", "alep-standalone-scenarios", "standalone-scenarios"]);
     expect(index.filter((entry) => entry.kind === "cycle").every((entry) => entry.box === null)).toBe(true);
@@ -49,6 +49,7 @@ describe("data/campaigns/index.json", () => {
       "cycle 2018-06-14 ered-mithrin",
       "cycle 2019-08-02 vengeance-of-mordor",
       "cycle 2021-03-22 oaths-of-the-rohirrim",
+      "cycle 2024-02-29 fell-summer",
       "saga 2012-08-17 the-hobbit",
       "saga 2013-09-20 fellowship-of-the-ring",
       "saga 2015-04-23 the-two-towers",
