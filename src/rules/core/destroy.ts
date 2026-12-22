@@ -70,10 +70,10 @@ function heroHostInPlay(state: ScenarioState, instance: CardInstance): boolean {
 }
 
 /** The seat whose discard pile a discarded player card goes to, or null for a card that goes to the encounter discard pile: a card goes to the discard pile of its originating deck (rr.discard-pile-and-victory-display).
- * An ally in the staging area under nobody's control (Retreat from Osgiliath, 145074:B:2) and a player card lying on a Nameless enemy (families/nameless) are still their owner's: they go to that discard pile. */
+ * An ally in the staging area under nobody's control (Retreat from Osgiliath, 145074:B:2), a player card lying on a Nameless enemy (families/nameless) and one on an enemy that lost turncoat (alep.turncoat-enemies) are still their owner's: they go to that discard pile. */
 export function playerDiscardSeat(instance: CardInstance, printed: PrintedCard): number | null {
   if (fromEncounterDeck(printed)) return null;
-  if (instance.controller != null || ((instance.captive === true || instance.zone === "staging" || instance.nameless === true) && instance.owner != null)) return instance.owner ?? instance.controller ?? 0;
+  if (instance.controller != null || ((instance.captive === true || instance.zone === "staging" || (instance.zone === "attached" && !instance.held) || instance.nameless === true) && instance.owner != null)) return instance.owner ?? instance.controller ?? 0;
   return null;
 }
 

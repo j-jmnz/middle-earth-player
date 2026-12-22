@@ -1,6 +1,6 @@
 // Rules: alep.turncoat, alep.turncoat-characters, alep.turncoat-enemies, alep.turncoat-faq-1, alep.turncoat-faq-2, alep.faq-308010 (data/rules/entries.json); ledger lines 308010:A:1, 308010:A:2.
 // An enemy that holds turncoat (an attached card with a `GrantTurncoat` record) becomes the code `<code>~turncoat` (rules/core/printed.ts): an ally of the card's controller with Willpower equal to its printed Threat, the tokens gone. The encounter deck stays its
-// owner (fromEncounterDeck), so it is discarded to the encounter discard pile. When no attached card grants turncoat any more, the ally is an enemy engaged with the player who controlled it; out of play it is the enemy again. A card has one instance of turncoat
+// owner (fromEncounterDeck), so it is discarded to the encounter discard pile. When no attached card grants turncoat any more, the ally is an enemy engaged with the player who controlled it, its tokens gone and its attachments under no player; out of play it is the enemy again. A card has one instance of turncoat
 // only (alep.turncoat-faq-2): a second granting card changes nothing. "Limit 1 copy in play per Istari character in play": the copies beyond the number of such characters are discarded, the first player choosing (alep.faq-308010).
 import type { EngineStep } from "../../core/intents.ts";
 import { ruleCause } from "../../core/cause.ts";
@@ -31,15 +31,26 @@ function turn(state: ScenarioState, id: string, seat: number): ScenarioState {
   const card = state.cards[id];
   if (!card) return state;
   const moved = updateCard(moveCard(state, id, { zone: "play", seat }), id, { code: turncoatCode(card.code), face: "up", damage: 0, progress: 0, resources: 0, exhausted: false, committed: false });
-  return (state.cards[id]?.attachments ?? []).reduce((next, attached) => (next.cards[attached] ? updateCard(next, attached, { controller: seat }) : next), moved);
+  return (state.cards[id]?.attachments ?? []).reduce((next, attached) => {
+    const held = next.cards[attached];
+    if (!held) return next;
+    // Control moves to the seat; a player card keeps its owner, whose discard pile it leaves to.
+    const owner = held.owner ?? held.controller;
+    return updateCard(next, attached, { controller: seat, owner: owner != null && owner !== seat ? owner : undefined });
+  }, moved);
 }
 
-/** The ally is an enemy again: it keeps its damage and engages the seat that controlled it. */
+/** The ally is an enemy again: its tokens are gone, the encounter deck takes control of it and its attachments, and it engages the seat that controlled it (alep.turncoat-enemies). */
 function turnBack(state: ScenarioState, id: string, steps: EngineStep[]): ScenarioState {
   const card = state.cards[id];
   if (!card) return state;
   const seat = card.controller ?? state.firstPlayer;
-  const restored = updateCard(state, id, { code: fallenBase(card.code), exhausted: false, committed: false });
+  const enemy = updateCard(state, id, { code: fallenBase(card.code), damage: 0, progress: 0, resources: 0, exhausted: false, committed: false });
+  const restored = (card.attachments ?? []).reduce((next, attached) => {
+    const held = next.cards[attached];
+    if (!held || held.controller === null) return next;
+    return updateCard(next, attached, { controller: null, owner: held.owner ?? held.controller });
+  }, enemy);
   return engageWith(restored, seat, id, steps);
 }
 

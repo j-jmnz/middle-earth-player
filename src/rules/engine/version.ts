@@ -287,6 +287,7 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 105, scenarios: "all", note: "Cards follow A Long-extended Party's newest errata and answers: Devoted ignores objective heroes, Edrik Ravenhelm gives up to X characters his bonus, Sharp-eyed Drû and similar cards read any one active location, Drû-buri-Drû can move a Trap to another enemy, a Ship that turns is a Ship objective and Born Aloft shuffles a turned enemy into the encounter deck." },
   { version: 105, scenarios: ["the-three-trials"], note: "Grim Foothills takes progress before the active location, also progress a card places there, and takes none while there is no active location. When two copies differ and the order matters, the first player chooses one." },
   { version: 105, scenarios: ["the-battle-of-carn-dum"], note: "Carn Dûm Garrison's shadow effect counts the attacker's shadow cards again as they change, until the attack ends." },
+  { version: 105, scenarios: "all", note: "An enemy that loses turncoat discards its tokens, and the encounter deck takes control of it and its attachments. A player card on it still leaves to its owner's discard pile." },
 ];
 
 export const ENGINE_VERSION = 105;
