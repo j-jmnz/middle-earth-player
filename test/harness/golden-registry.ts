@@ -134,11 +134,11 @@ import * as abroad from "../scenarios/the-nine-are-abroad/game.ts";
 import * as erebor from "../scenarios/the-siege-of-erebor/game.ts";
 import * as hobbit from "../scenarios/alep-the-hobbit/game.ts";
 import * as galadriel from "../scenarios/the-mirror-of-galadriel/game.ts";
-// import * as pursuit from "../scenarios/the-brandywine-pursuit/game.ts";
 // import * as fangs from "../scenarios/fangs-in-the-dark/game.ts";
 // import * as bree from "../scenarios/strange-news-in-bree/game.ts";
 // import * as old from "../scenarios/secrets-of-the-old-forest/game.ts";
 import * as sundown from "../scenarios/sundown-on-the-shire/game.ts";
+import * as pursuit from "../scenarios/the-brandywine-pursuit/game.ts";
 // import * as party from "../scenarios/pies-for-the-party/game.ts";
 
 import type { PlayedGame } from "./game-kit.ts";
@@ -282,6 +282,7 @@ export const GOLDEN_REGISTRY: readonly GoldenEntry[] = [
   entry("mustering-of-the-rohirrim", "Mustering of the Rohirrim", rohirrim.ROHIRRIM_GOLDENS, rohirrim.rohirrimWorld, rohirrim.playGolden),
   entry("blood-in-the-isen", "Blood in the Isen", bloodisen.BLOODISEN_GOLDENS, bloodisen.bloodisenWorld, bloodisen.playGolden),
   entry("sundown-on-the-shire", "Sundown on the Shire", sundown.SUNDOWN_GOLDENS, sundown.sundownWorld, sundown.playGolden),
+  entry("the-brandywine-pursuit", "The Brandywine Pursuit", pursuit.PURSUIT_GOLDENS, pursuit.pursuitWorld, pursuit.playGolden),
   entry("the-scouring-of-the-shire", "The Scouring of the Shire", shire.SHIRE_GOLDENS, shire.shireWorld, shire.playGolden),
   entry("the-nine-are-abroad", "The Nine are Abroad", abroad.ABROAD_GOLDENS, abroad.abroadWorld, abroad.playGolden),
   entry("the-siege-of-erebor", "The Siege of Erebor", erebor.EREBOR_GOLDENS, erebor.ereborWorld, erebor.playGolden),
@@ -305,5 +306,4 @@ export const GOLDEN_REGISTRY: readonly GoldenEntry[] = [
   // entry("secrets-of-the-old-forest", "Secrets of the Old Forest", old.OLD_GOLDENS, old.oldWorld, old.playGolden),
   // entry("strange-news-in-bree", "Strange News in Bree", bree.BREE_GOLDENS, bree.breeWorld, bree.playGolden),
   // entry("fangs-in-the-dark", "Fangs in the Dark", fangs.FANGS_GOLDENS, fangs.fangsWorld, fangs.playGolden),
-  // entry("the-brandywine-pursuit", "The Brandywine Pursuit", pursuit.PURSUIT_GOLDENS, pursuit.pursuitWorld, pursuit.playGolden),
 ];
