@@ -2,7 +2,7 @@
 import type { Language } from "../../words/languages.ts";
 import { groupWord, wordsNow, type Words } from "../../words/index.ts";
 
-// In the order the list shows them. The names and what each does are the words table's (src/ui/words/messages/en/gamepad.po), by id.
+// In the order the list shows them. The names and what each does are the words table's (src/ui/words/messages/en/shortcuts.po), by id.
 export const PAD_ROWS = ["move", "a", "b", "x", "y", "shoulders", "scroll", "view", "menu"] as const;
 
 export type PadRow = { keys: string; does: string };

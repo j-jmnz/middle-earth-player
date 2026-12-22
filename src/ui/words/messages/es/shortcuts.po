@@ -1,4 +1,6 @@
 # The table's keyboard shortcuts in Spanish. The keys keep the letters the keyboard has (S, Z).
+# A gamepad's words are here too (docs/design-system-table.md, Gamepad): each button's name and what it does by the id src/ui/web/gamepad/pad-words.ts
+# gives it, the Controller settings, and the line under a text field on a handheld PC.
 msgid ""
 msgstr ""
 "Language: es\n"
@@ -111,3 +113,119 @@ msgstr "Los atajos de teclado están desactivados. Solo funcionan Esc y Ctrl+Z o
 #. js-lingui-explicit-id
 msgid "shortcutsOnWhere"
 msgstr "Actívalos en Ajustes, Juego."
+
+#. js-lingui-explicit-id
+msgid "padKeys.move"
+msgstr "Cruceta o stick izquierdo"
+
+#. js-lingui-explicit-id
+msgid "padKeys.a"
+msgstr "A"
+
+#. js-lingui-explicit-id
+msgid "padKeys.b"
+msgstr "B"
+
+#. js-lingui-explicit-id
+msgid "padKeys.x"
+msgstr "X"
+
+#. js-lingui-explicit-id
+msgid "padKeys.y"
+msgstr "Y"
+
+#. js-lingui-explicit-id
+msgid "padKeys.shoulders"
+msgstr "LB / RB (L1 / R1)"
+
+#. js-lingui-explicit-id
+msgid "padKeys.scroll"
+msgstr "Stick derecho"
+
+#. js-lingui-explicit-id
+msgid "padKeys.view"
+msgstr "View"
+
+#. js-lingui-explicit-id
+msgid "padKeys.menu"
+msgstr "Menu"
+
+#. js-lingui-explicit-id
+msgid "padDoes.move"
+msgstr "Va a la carta o al botón más cercano en esa dirección."
+
+#. js-lingui-explicit-id
+msgid "padDoes.a"
+msgstr "Pulsa lo que está marcado. En una carta levantada de la mano, la abre; pulsa de nuevo para jugarla. También salta la repetición de un ataque y continúa tras una carta revelada."
+
+#. js-lingui-explicit-id
+msgid "padDoes.b"
+msgstr "Vuelve atrás: cierra el panel, el menú o la carta de arriba, o baja la mano."
+
+#. js-lingui-explicit-id
+msgid "padDoes.x"
+msgstr "En la mesa, pulsa el botón principal de la barra. Púlsalo de nuevo si pide confirmación."
+
+#. js-lingui-explicit-id
+msgid "padDoes.y"
+msgstr "En la mesa, muestra en grande la carta marcada."
+
+#. js-lingui-explicit-id
+msgid "padDoes.shoulders"
+msgstr "En la mesa, levanta la mano y recorre sus cartas. En las pantallas principales, cambia de pestaña."
+
+#. js-lingui-explicit-id
+msgid "padDoes.scroll"
+msgstr "Desplaza la página o el panel abierto."
+
+#. js-lingui-explicit-id
+msgid "padDoes.view"
+msgstr "En la mesa, deshace la última jugada."
+
+#. js-lingui-explicit-id
+msgid "padDoes.menu"
+msgstr "Abre el menú de la mesa en la mesa, y Ajustes en las pantallas principales."
+
+#. js-lingui-explicit-id
+msgid "padNote"
+msgstr "En un cuadernillo, LB y RB pasan la página, X aleja y Y acerca."
+
+#. js-lingui-explicit-id
+msgid "padButtons"
+msgstr "Botones del mando"
+
+#. js-lingui-explicit-id
+msgid "padTitle"
+msgstr "Mando"
+
+#. js-lingui-explicit-id
+msgid "padLine"
+msgstr "Juega con un mando, como los controles integrados de una consola portátil. Con No, se ignora."
+
+#. js-lingui-explicit-id
+msgid "padSwapTitle"
+msgstr "Intercambiar A y B"
+
+#. js-lingui-explicit-id
+msgid "padSwapLine"
+msgstr "B pulsa y A vuelve atrás."
+
+#. js-lingui-explicit-id
+msgid "padRumbleLine"
+msgstr "Una vibración corta del mando cuando pasa algo importante."
+
+#. js-lingui-explicit-id
+msgid "padFieldSteam"
+msgstr "Pulsa Steam + X para abrir el teclado."
+
+#. js-lingui-explicit-id
+msgid "padFieldTouch"
+msgstr "Toca el campo para abrir el teclado."
+
+#. js-lingui-explicit-id
+msgid "padOffAsk"
+msgstr "¿Desactivar el mando? Para activarlo de nuevo necesitas un toque, un ratón o un teclado."
+
+#. js-lingui-explicit-id
+msgid "padOffConfirm"
+msgstr "Desactivar"

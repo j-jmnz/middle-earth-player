@@ -7,13 +7,13 @@ export type WordGroup = Readonly<Record<string, string | undefined>>;
 
 const GROUP_ftName: readonly string[] = ["the-road-goes-ever-on","a-light-in-dark-places","gathering-of-the-company","lone-wanderer","the-tale-begins","onward","together-we-strike","swift-arrows","shield-wall","not-all-who-wander","the-blade-reforged","banner-of-leadership","edge-of-tactics","flame-of-spirit","leaf-of-lore","the-three-hunters","kin-and-company","unseen-by-the-eye","edge-of-a-knife","none-shall-fall","last-one-standing","swift-as-the-wind","stand-together","mighty-blow","a-better-road","back-again","many-paths","journeys-end","a-cycle-complete","a-hundred-victories","a-victory-in-every-land","the-free-peoples","no-one-left-behind","faithful-company","the-saga-entire","keeper-of-the-lists","keeper-of-the-red-book","captain-of-the-west","into-the-dark","alone-in-the-night","not-one-lost","before-the-dawn","under-the-eye","one-banner-in-the-night","the-same-company","a-cycle-of-nights","through-shadow","unbroken-by-shadow","orc-slayer","goblin-slayer","spider-slayer","warg-slayer","troll-slayer","barrow-bane","scourge-of-the-corsairs","ringwraith-slayer","dragon-slayer","flame-of-udun","foe-hammer","durins-folk","riders-of-the-mark","men-of-gondor","the-firstborn","under-leaf-and-bough","stout-hearts","rangers-of-the-north","men-of-dale","shepherds-of-the-trees","the-last-alliance","true-silver"];
 const GROUP_ftText: readonly string[] = ["the-road-goes-ever-on","a-light-in-dark-places","gathering-of-the-company","lone-wanderer","the-tale-begins","onward","together-we-strike","swift-arrows","shield-wall","not-all-who-wander","the-blade-reforged","banner-of-leadership","edge-of-tactics","flame-of-spirit","leaf-of-lore","the-three-hunters","kin-and-company","unseen-by-the-eye","edge-of-a-knife","none-shall-fall","last-one-standing","swift-as-the-wind","stand-together","mighty-blow","a-better-road","back-again","many-paths","journeys-end","a-cycle-complete","a-hundred-victories","a-victory-in-every-land","the-free-peoples","no-one-left-behind","faithful-company","the-saga-entire","keeper-of-the-lists","keeper-of-the-red-book","captain-of-the-west","into-the-dark","alone-in-the-night","not-one-lost","before-the-dawn","under-the-eye","one-banner-in-the-night","the-same-company","a-cycle-of-nights","through-shadow","unbroken-by-shadow","orc-slayer","goblin-slayer","spider-slayer","warg-slayer","troll-slayer","barrow-bane","scourge-of-the-corsairs","ringwraith-slayer","dragon-slayer","flame-of-udun","foe-hammer","durins-folk","riders-of-the-mark","men-of-gondor","the-firstborn","under-leaf-and-bough","stout-hearts","rangers-of-the-north","men-of-dale","shepherds-of-the-trees","the-last-alliance","true-silver"];
-const GROUP_padKeys: readonly string[] = ["move","a","b","x","y","shoulders","scroll","view","menu"];
-const GROUP_padDoes: readonly string[] = ["move","a","b","x","y","shoulders","scroll","view","menu"];
 const GROUP_phaseName: readonly string[] = ["Resource","Planning","Quest","Travel","Encounter","Combat","Refresh"];
 const GROUP_pauseShort: readonly string[] = ["resourceActions","plan","commit","3.3","3.4","4.2","5.2","5.3","6.2","defense","shadow","damage","end","strike","7.4"];
 const GROUP_pauseWord: readonly string[] = ["resourceActions","plan","commit","3.3","3.4","4.2","5.2","5.3","6.2","defense","shadow","damage","end","strike","7.4"];
 const GROUP_shortcutKeys: readonly string[] = ["space","digits","arrows","enter","up","down","alt","z","ctrlZ","escape","pauses","help"];
 const GROUP_shortcutDoes: readonly string[] = ["space","digits","arrows","enter","up","down","alt","z","ctrlZ","escape","pauses","help"];
+const GROUP_padKeys: readonly string[] = ["move","a","b","x","y","shoulders","scroll","view","menu"];
+const GROUP_padDoes: readonly string[] = ["move","a","b","x","y","shoulders","scroll","view","menu"];
 const GROUP_updateMonth: readonly string[] = ["0","1","2","3","4","5","6","7","8","9","10","11"];
 
 /** The words of one language: each key reads its message from that language's `I18n` instance when it is built or called. */
@@ -947,20 +947,6 @@ export function makeWords(i18n: I18n) {
     // feats-texts
     ftName: group("ftName", GROUP_ftName),
     ftText: group("ftText", GROUP_ftText),
-    // gamepad
-    padKeys: group("padKeys", GROUP_padKeys),
-    padDoes: group("padDoes", GROUP_padDoes),
-    padNote: text("padNote"),
-    padButtons: text("padButtons"),
-    padTitle: text("padTitle"),
-    padLine: text("padLine"),
-    padSwapTitle: text("padSwapTitle"),
-    padSwapLine: text("padSwapLine"),
-    padRumbleLine: text("padRumbleLine"),
-    padFieldSteam: text("padFieldSteam"),
-    padFieldTouch: text("padFieldTouch"),
-    padOffAsk: text("padOffAsk"),
-    padOffConfirm: text("padOffConfirm"),
     // history
     histKindCampaign: text("histKindCampaign"),
     histProfile: text("histProfile"),
@@ -2463,6 +2449,19 @@ export function makeWords(i18n: I18n) {
     shortcutsNote: text("shortcutsNote"),
     shortcutsOffNote: text("shortcutsOffNote"),
     shortcutsOnWhere: text("shortcutsOnWhere"),
+    padKeys: group("padKeys", GROUP_padKeys),
+    padDoes: group("padDoes", GROUP_padDoes),
+    padNote: text("padNote"),
+    padButtons: text("padButtons"),
+    padTitle: text("padTitle"),
+    padLine: text("padLine"),
+    padSwapTitle: text("padSwapTitle"),
+    padSwapLine: text("padSwapLine"),
+    padRumbleLine: text("padRumbleLine"),
+    padFieldSteam: text("padFieldSteam"),
+    padFieldTouch: text("padFieldTouch"),
+    padOffAsk: text("padOffAsk"),
+    padOffConfirm: text("padOffConfirm"),
     // spoken-1
     a11yShowCard: text("a11yShowCard"),
     a11yHoldTo: (values: { action: string }): string => {
