@@ -9,7 +9,7 @@ import { wordsNow, type Words } from "../words";
 export const RELEASE_REPOSITORY = "j-jmnz/middle-earth-player";
 /** The one request the check makes: the latest published release, neither a draft nor a prerelease, through GitHub's public API. */
 export const LATEST_RELEASE_URL = `https://api.github.com/repos/${RELEASE_REPOSITORY}/releases/latest`;
-/** How long a check stands: a launch or a return to the app asks again only once a day has passed since the last answer. */
+/** How long an answer stands in an app that stays open: a return to the app asks again only once a day has passed since the last answer. A launch always asks. */
 export const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
 const SEMVER = /^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
@@ -69,7 +69,7 @@ export function parseStoredUpdate(raw: unknown): StoredUpdate {
   };
 }
 
-/** Whether a check is due: never asked, a day or more since the last answer, or a clock set back past it. */
+/** Whether a check is due in an app that has had its launch's answer: never asked, a day or more since the last answer, or a clock set back past it. */
 export function checkDue(checkedAt: number | null, now: number): boolean {
   return checkedAt == null || now - checkedAt >= CHECK_INTERVAL_MS || now < checkedAt;
 }

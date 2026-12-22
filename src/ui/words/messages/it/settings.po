@@ -382,7 +382,7 @@ msgstr "Passa, Fatto e pulsanti simili chiedono un secondo tocco. Scegli quanto 
 
 #. js-lingui-explicit-id
 msgid "setLineCheckUpdates"
-msgstr "Cerca una nuova versione una volta al giorno. Non viene inviato nulla su di te o sulle tue partite."
+msgstr "Cerca una nuova versione a ogni apertura dell'app. Non viene inviato nulla su di te o sulle tue partite."
 
 #. js-lingui-explicit-id
 msgid "setLineFeats"

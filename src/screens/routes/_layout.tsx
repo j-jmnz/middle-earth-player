@@ -224,7 +224,7 @@ export default function RootLayout() {
     };
   }, [databases]);
 
-  // The update check (src/screens/update/check.ts): the stored offer at once, then a request only when one is due, a few seconds after opening.
+  // The update check (src/screens/update/check.ts): the stored offer at once, then a request a few seconds after opening.
   useEffect(() => {
     if (!databases) return;
     return startUpdateChecks(databases.user, { current: APP_VERSION, warn: (message) => console.warn(message) });

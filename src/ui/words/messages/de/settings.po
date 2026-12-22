@@ -382,7 +382,7 @@ msgstr "„Passen“, „Fertig“ und ähnliche Buttons verlangen einen zweiten
 
 #. js-lingui-explicit-id
 msgid "setLineCheckUpdates"
-msgstr "Sucht einmal am Tag nach einer neuen Version. Es wird nichts über dich oder deine Spiele gesendet."
+msgstr "Sucht bei jedem Öffnen der App nach einer neuen Version. Es wird nichts über dich oder deine Spiele gesendet."
 
 #. js-lingui-explicit-id
 msgid "setLineFeats"

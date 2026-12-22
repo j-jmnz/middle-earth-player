@@ -56,7 +56,7 @@ describe("the update check", () => {
     stop();
   });
 
-  it("does not ask again within a day, and asks on return to the app once a day has passed", async () => {
+  it("asks at each launch however recent the last answer is, and on return to the app only once a day has passed", async () => {
     const user = openUser();
     writeStoredUpdate(user, { checkedAt: NOW - 1000, latest: null, dismissed: null });
     let clock = NOW;
@@ -64,13 +64,39 @@ describe("the update check", () => {
     const { fetcher, calls } = stubFetch(404);
     const stop = startUpdateChecks(user, { current: "0.4.2", fetch: fetcher, now: () => clock, onActive: (listener) => ((active = listener), () => undefined), warn: () => undefined });
     await vi.advanceTimersByTimeAsync(3000);
-    active();
-    expect(calls).toHaveLength(0);
-    clock = NOW + CHECK_INTERVAL_MS;
+    expect(calls).toHaveLength(1);
     active();
     await vi.advanceTimersByTimeAsync(0);
     expect(calls).toHaveLength(1);
+    clock = NOW + CHECK_INTERVAL_MS;
+    active();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(calls).toHaveLength(2);
     expect(updateStore.getState().stored.checkedAt).toBe(clock);
+    stop();
+  });
+
+  it("asks again on return to the app when the launch's request got no answer, however recent the stored one is", async () => {
+    const user = openUser();
+    writeStoredUpdate(user, { checkedAt: NOW - 1000, latest: null, dismissed: null });
+    let active: () => void = () => undefined;
+    let online = false;
+    let calls = 0;
+    const fetcher: UpdateFetch = () => {
+      calls++;
+      return online ? Promise.resolve({ status: 200, json: () => Promise.resolve({ tag_name: "v0.5.0" }) }) : Promise.reject(new TypeError("Network request failed"));
+    };
+    const stop = startUpdateChecks(user, { current: "0.4.2", fetch: fetcher, now: () => NOW, onActive: (listener) => ((active = listener), () => undefined), warn: () => undefined });
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(calls).toBe(1);
+    online = true;
+    active();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(calls).toBe(2);
+    expect(updateStore.getState().stored.latest?.version).toBe("0.5.0");
+    active();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(calls).toBe(2);
     stop();
   });
 
@@ -138,7 +164,7 @@ describe("the update check", () => {
     expect(signals[1].aborted).toBe(true);
   });
 
-  it("asks at once on Check now, past the daily wait and the switch, and says how it went", async () => {
+  it("asks at once on Check now, however recent the last answer is and with the switch off, and says how it went", async () => {
     const user = openUser();
     writeStoredUpdate(user, { checkedAt: NOW - 1000, latest: null, dismissed: null });
     tableSettings.getState().update({ checkUpdates: false });
