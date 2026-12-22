@@ -1,4 +1,4 @@
-// Rules: rr.engaged, rr.damage, rr.explored, rr.destroy, rr.travel, rr.player-elimination, alep.faq-secrets-of-the-old-forest.
+// Rules: rr.engaged, rr.damage, rr.explored, rr.destroy, rr.travel, rr.player-elimination, rr.threat-elimination-level, alep.faq-secrets-of-the-old-forest.
 import { describe, expect, it } from "vitest";
 
 import type { Effect, Instruction } from "../../../catalog/boundary.ts";
@@ -183,7 +183,7 @@ describe("the end-of-round Forced effects are for the staging area (307084:A:1, 
   });
 });
 
-describe("the losses (rr.player-elimination, rr.threat)", () => {
+describe("the losses (rr.player-elimination, rr.threat-elimination-level)", () => {
   it("307084:A:2 loses when the Forced raises the last player's threat to 50", () => {
     const { made, run } = table({ phase: "Combat", staging: [WOODS!], engaged: [VALLEY!], threat: [49, 0], deck: ["f0", "f0"] });
     expect(fight(made, run, (now) => now.lost).state.lost).toBe(true);

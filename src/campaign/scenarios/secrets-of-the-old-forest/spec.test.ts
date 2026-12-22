@@ -5,7 +5,7 @@ import { answer, attachedTo, attack, cardSpecs, count, damageOn, endPhase, endRo
 // `cardSpecs` runs each row again with the records of its line removed and fails a row that still passes (docs/agents/agent-brief.md, Scenario procedure, Tests).
 // The stand-ins: heroes dh1 and dh2 (and dh3 for the second seat), 2 Willpower, 2 Attack, 2 Defense, 6 hit points; `f3` an enemy of 1 Attack; `ally`, `attachment` and `event` player cards. 307103 is the stage on the table unless the row names another.
 const [POPLAR, WOODS, MAGGOT, WILLOW, VALLEY, SEA, PINES, OAKS, BRAMBLES, NAMELESS, SCION] = ["307080", "307081", "307082", "307083", "307084", "307085", "307086", "307087", "307088", "307089", "307090"];
-const [TOM, CLAW, SONG, TRACKS, ILL_WILL] = ["307091", "307092", "307094", "307095", "307096"];
+const [TOM, CLAW, SWAYING, SONG, TRACKS, ILL_WILL] = ["307091", "307092", "307093", "307094", "307095", "307096"];
 const [SIGN, HEART, FOREST_HEART] = ["307103", "307104", "307105"];
 // The players must travel if able (307103:B:1), so a row that plays to the end of a round has an active location already.
 const busy = (...staging: string[]) => ({ ...inStaging(...staging), active: POPLAR! });
@@ -43,6 +43,7 @@ const ROWS: readonly Row[] = [
   { line: "307091:A:3", name: "the shadow resolves the When Revealed", ...shadowOn(TOM!, { staging: [WOODS!, SEA!] }), act: [attack("f3", { shadow: TOM! }), answer("location")], expect: zone(TOM!, "victory") },
   { line: "307092:A:2", name: "the marked location cannot become active and has +2 Threat", layout: { phase: "Planning", ...inStaging(SEA!), attached: [{ code: CLAW!, to: SEA!, encounter: true }] }, act: endPhase, expect: [stat(SEA!, "threat", 4), flag(SEA!, "cannotBecomeActive")] },
   { line: "307092:A:3", name: "attaches to the location with the lowest Threat", layout: inStaging(VALLEY!, SEA!), act: reveal(CLAW!), expect: attachedTo(CLAW!, SEA!) },
+  { line: "307093:A:2", name: "the active location attacks the first player", layout: { ...inStaging(), active: VALLEY, deck: ["f0", "f0"] }, act: reveal(SWAYING!), expect: threat(29) },
   { line: "307094:A:1", name: "the hero does not ready in the refresh phase", layout: { ...inStaging(), exhaustedCards: ["dh1", "dh2"], attached: [{ code: SONG!, to: "dh1", encounter: true }] }, act: endRound, expect: [exhausted("dh1"), exhausted("dh2", false)] },
   { line: "307094:A:2", name: "attaches to a hero of the first player and takes him from the quest", layout: { ...inStaging(), committed: ["dh1"] }, act: reveal(SONG!), expect: [attachedTo(SONG!, "dh1"), committed("dh1", false)] },
   { line: "307094:A:3", name: "exhausts a hero", layout: inStaging(), act: resolve(SONG!, "shadow"), expect: exhausted("dh1") },
@@ -51,6 +52,7 @@ const ROWS: readonly Row[] = [
   { line: "307096:A:2", name: "+1 Threat on each location", layout: { phase: "Planning", ...inStaging(ILL_WILL!, SEA!) }, act: endPhase, expect: stat(SEA!, "threat", 3) },
   { line: "307103:A:1", name: "each player adds a different location", layout: { seats: 2, ...inStaging(), deck: [SEA!, SEA!, OAKS!, "f0"] }, act: resolve(SIGN!, "setup"), expect: [count(SEA!, "staging", 1), count(OAKS!, "staging", 1)] },
   { line: "307103:B:1", name: "the players must travel", layout: { phase: "Travel", ...inStaging(SEA!) }, act: endPhase, expect: offers("Travel") },
+  { line: "307103:B:2", name: "an explored non-unique location is attached to Poplar", layout: { ...inStaging(), setAside: [POPLAR!], active: { code: VALLEY!, progress: 19 }, deck: ["f0", "f0"] }, act: reveal(TOM!), expect: attachedTo(VALLEY!, POPLAR!) },
   { line: "307104:B:2", name: "the players must travel", layout: { stage: HEART, phase: "Travel", ...inStaging(SEA!) }, act: endPhase, expect: offers("Travel") },
   { line: "307104:A:1", name: "a non-unique location engages a player with none", layout: { stage: HEART, ...inStaging(), deck: [WILLOW!, OAKS!, "f0"] }, act: resolve(HEART!, "whenRevealed", HEART!), expect: zone(OAKS!, "engaged") },
   { line: "307104:B:3", name: "advances at the fourth attachment", layout: { stage: HEART, ...inStaging(), setAside: [POPLAR!], active: { code: VALLEY!, progress: 19 }, attached: [{ code: SEA!, to: POPLAR!, encounter: true }, { code: PINES!, to: POPLAR!, encounter: true }, { code: OAKS!, to: POPLAR!, encounter: true }] }, act: reveal(TOM!), expect: [attachedTo(VALLEY!, POPLAR!), zone(FOREST_HEART!, "questStage")] },
