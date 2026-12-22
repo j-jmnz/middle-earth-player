@@ -1,9 +1,12 @@
-// Rules: TODO name the rule ids the scenario implements (data/rules/entries.json).
-import { describe, it } from "vitest";
+// Rules: docs/scenarios/fell-summer/fangs-in-the-dark.md.
+import { describe, expect, it } from "vitest";
+
+import { loadAnyScenario } from "../../../../scripts/data/load-scenarios.ts";
 
 // What is Fangs in the Dark's own in the standalone game. The cycle checks (a part of its cycle, no campaign card, playable, scored and recorded as a standalone run with nothing earned, the loss reasons) are the golden suite's
-// (test/harness/golden-suite.ts, standalone: true).
-// TODO: turn each into a test once the scenario's records exist.
+// (test/harness/golden-suite.ts, standalone: true); its Setup is the golden suite's opening check (golden.test.ts).
 describe("Fangs in the Dark in the fell-summer cycle", () => {
-  it.todo("deals its Nightmare deck on Nightmare when every card of it has a record (src/campaign/playable.ts)");
+  it("has no Nightmare deck", () => {
+    expect(loadAnyScenario("fangs-in-the-dark").nightmare).toBeUndefined();
+  });
 });
