@@ -1,19 +1,23 @@
-// Rules: TODO name the rule ids the scenario implements (data/rules/entries.json).
+// Rules: rr.setup, rr.winning-the-game, rr.player-elimination, rr.threat-elimination-level, ltp.scoring, docs/scenarios/fell-summer/strange-news-in-bree.md (data/rules/entries.json).
 import { describe, expect } from "vitest";
 
 import { BREE_GOLDENS, playGolden, breeWorld, type BreeDecks, type BreeGolden } from "../../../../test/scenarios/strange-news-in-bree/game.ts";
 import { loadAnyScenario, loadCampaign } from "../../../../scripts/data/load-scenarios.ts";
 import { goldenSuite } from "../../../../test/harness/golden-suite.ts";
+import type { ScenarioState } from "../../../rules/engine/reduce.ts";
 
 const cycle = loadCampaign("fell-summer");
 const bree = loadAnyScenario("strange-news-in-bree");
 
-// A permanent golden: whole standalone games of Strange News in Bree played by the auto-player (test/scenarios/strange-news-in-bree/game.ts) on fixed seeds, through a win and through each way to lose.
-// A cycle has no Campaign Mode, so a win settles at once with a score and nothing earned. TODO: say what the games cover. Update the snapshot only when the change is meant.
-//
-// Open until the goldens are chosen: the suite is skipped, so it writes no golden.json. To finish it, fill BREE_GOLDENS, change `describe.skip` to `describe`, fill the TODOs below, run this file
-// (it writes golden.json) and uncomment this scenario's two lines in test/harness/golden-registry.ts (its test fails on a golden.json that is not listed).
-describe.skip("Strange News in Bree golden (open: scaffold)", () => {
+const SCHEMES = ["308012", "308013", "308014", "308015", "308016", "308017"];
+const cardsOf = (state: ScenarioState, code: string) => Object.values(state.cards).filter((card) => card.code === code);
+const zoneOf = (state: ScenarioState, code: string): string | undefined => cardsOf(state, code)[0]?.zone;
+const codeOf = (state: ScenarioState, id: string | null | undefined): string | undefined => (id ? state.cards[id]?.code : undefined);
+
+// A permanent golden: whole standalone games of Strange News in Bree played by the scenario's policy (test/scenarios/strange-news-in-bree/game.ts) on fixed seeds, through a win and through each way to lose.
+// A cycle has no Campaign Mode, so a win settles at once with a score and nothing earned. The wins are true solo and two-handed, from the Setup through the three Scheme side quests, Tribute to Gaur and the Response that gives Bree the town back;
+// the losses are every player reaching the threat limit, every hero dead and Wolfsbane Jack leaving play. Update the snapshot only when the change is meant.
+describe("Strange News in Bree golden", () => {
   goldenSuite<BreeGolden, BreeDecks>({
     title: "Strange News in Bree",
     file: new URL("./golden.json", import.meta.url).pathname,
@@ -24,16 +28,30 @@ describe.skip("Strange News in Bree golden (open: scaffold)", () => {
     world: breeWorld,
     play: playGolden,
     opening: {
-      title: "TODO: starts with (the staging area, the cards set aside, the encounter deck, the quest stage)",
+      title: "starts on Something's Amiss with The Prancing Pony active, Bree Crowd and Control the Town (6 progress, Bree side) staged, six Scheme side quests in the Scheme Deck and Susie, Orc-eyes and Tribute to Gaur set aside",
       check(state, golden) {
-        // TODO: the opening the Setup leaves.
-        expect(state.questStage, golden.name).toBeTruthy();
+        expect(codeOf(state, state.questStage), golden.name).toBe("308034");
+        expect(codeOf(state, state.activeLocation), golden.name).toBe("308021");
+        expect(zoneOf(state, "308022"), golden.name).toBe("staging");
+        expect(cardsOf(state, "308023")[0], golden.name).toMatchObject({ zone: "staging", progress: 6 });
+        expect(state.piles?.sideQuestDeck?.map((id) => codeOf(state, id)).sort(), golden.name).toEqual(SCHEMES);
+        for (const code of ["308018", "308019", "308020"]) expect(zoneOf(state, code), `${golden.name}: ${code}`).toBe("setAside");
       },
     },
-    wins: "TODO: wins when ..., settles with a score and earns nothing",
-    won(state) {
-      // TODO: the stage the game ended on.
-      expect(state.stageCleared).toBe(true);
+    wins: "wins on The Final Plot once Tribute to Gaur has turned into Wolfsbane Jack and the Response gives Bree the town back, settles with a score and earns nothing",
+    won(state, golden) {
+      expect(state.stageCleared, golden.name).toBe(true);
+      expect(codeOf(state, state.questStage), golden.name).toBe("308036");
+      expect(SCHEMES.filter((code) => zoneOf(state, code) === "victory"), golden.name).toHaveLength(3);
+      expect(zoneOf(state, "308020~back"), golden.name).toBe("play");
+      // The Town is back on its Bree side, which arrives with 6 progress.
+      expect(cardsOf(state, "308023")[0], golden.name).toMatchObject({ zone: "staging", progress: 6 });
+      expect(cardsOf(state, "308022"), golden.name).toHaveLength(1);
+    },
+    lost(state, golden) {
+      if (golden.decks === "weak") for (const seat of state.seats.slice(0, golden.seatCount)) expect(seat.threat, golden.name).toBeGreaterThanOrEqual(50);
+      if (golden.decks === "brittle") expect(state.seats.flatMap((seat) => seat.heroes), golden.name).toEqual([]);
+      if (golden.lossReason === "Wolfsbane Jack left play") expect(zoneOf(state, "308020~back"), golden.name).toBe("encounterDiscard");
     },
   });
 });

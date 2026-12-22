@@ -147,7 +147,7 @@ export const FIXTURE_REGISTRY = [
   { scenarioId: "pies-for-the-party", kind: "standalone", names: [] },
   { scenarioId: "sundown-on-the-shire", kind: "standalone", names: ["sundown-lost"] },
   { scenarioId: "secrets-of-the-old-forest", kind: "standalone", names: [] },
-  { scenarioId: "strange-news-in-bree", kind: "standalone", names: [] },
+  { scenarioId: "strange-news-in-bree", kind: "standalone", names: ["bree-lost"] },
   { scenarioId: "fangs-in-the-dark", kind: "standalone", names: [] },
   { scenarioId: "the-brandywine-pursuit", kind: "standalone", names: [] },
 ] as const satisfies readonly { scenarioId: string; file?: string; kind?: "standalone"; names: readonly string[] }[];
