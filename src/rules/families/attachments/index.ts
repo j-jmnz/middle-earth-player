@@ -5,6 +5,7 @@ import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import type { Focus } from "../index.ts";
+import { chooseFirstTaker } from "./before-active.ts";
 import { attachToDial, detachFromDial, dialCondition, removeSetAside } from "./dial.ts";
 import { attachSourceTo, guardWith } from "./play.ts";
 import { answerQuestProgress } from "./quest.ts";
@@ -33,9 +34,11 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return declareAttack(state, instruction, focus, ctx, steps);
     case "QuestProgressFirst":
       return answerQuestProgress(state, instruction.first, focus.sourceId);
+    case "PlaceBeforeActive":
+      return chooseFirstTaker(state, instruction, focus, ctx, steps);
     default:
       return null;
   }
 }
 
-export const manifest: RulesFamily = { name: "attachments", condition: (state, condition, scope) => dialCondition(state, condition, scope.actor), verbs: ["PlayInto", "Guarded", "AttachToDial", "DetachFromDial", "RemoveSetAside", "AttachSourceTo", "GuardWith", "HealAmong", "ChooseAttackers", "QuestProgressFirst"], run };
+export const manifest: RulesFamily = { name: "attachments", condition: (state, condition, scope) => dialCondition(state, condition, scope.actor), verbs: ["PlayInto", "Guarded", "AttachToDial", "DetachFromDial", "RemoveSetAside", "AttachSourceTo", "GuardWith", "HealAmong", "ChooseAttackers", "QuestProgressFirst", "PlaceBeforeActive"], run };

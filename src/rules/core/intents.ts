@@ -12,7 +12,8 @@ export type EngineStep =
   // `seat`: the player whose card effect placed it, stamped only in a game with a card that hears who placed progress (`eventSeat`, 19102:A:2).
   | { kind: "progress"; targetId: string; amount: number; cause: Cause; seat?: number }
   // `under`: an Aflame location placed facedown underneath The Havens Burn (dcce.aflame): out of play and hidden, so no line names it.
-  | { kind: "destroy"; targetId: string; under?: true }
+  // `asEnemy`: a location that is also an enemy left as a destroyed enemy (damage or a destroy effect), not only explored by progress (307081:A:1).
+  | { kind: "destroy"; targetId: string; under?: true; asEnemy?: true }
   | { kind: "eliminate"; seat: number }
   | { kind: "reveal"; seat: number; cardId: string; cause: Cause }
   // `boarding`: the ship-enemy whose Boarding keyword revealed this enemy from the Corsair deck (dcce.boarding); absent on every other engagement.

@@ -310,7 +310,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505021:A:1 (front): Setup: Search your collection for the 10 enemies in the Dol Guldur Orcs and Spiders of Mirkwood encounter sets (from the Core Set). Remove Ungoliant's Spawn from it. Set Chieftan Ufthak aside. Shuffle the remaining 8 cards together to create the Wave 1 deck. Set this card aside, then flip it over.
   505021:setup:1: Setup
-    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave1","codes":["01089","01089","01089","01091","01091","01074","01074","01075"],"aside":["01090"]}]
+    - shuffle these cards, from outside the game, into a facedown Wave 1 deck: 3 x Dol Guldur Orcs, 2 x Dol Guldur Beastmaster, 2 x King Spider, 1 x Hummerhorns; set aside 1 x Chieftan Ufthak; set this card aside and flip it to side B
 
 505021:B:1 (back): When Revealed: Add Chieftan Ufthak to the staging area and attach Commander of the Forest to him. Counts as a Title attachment with the text: "Chieftan Ufthak is unique, gains the Wave 1 and Commander traits, and gets +2 Per Player hit points. Forced: After an enemy engages a player, that player either retreats 2 or places 1 resource on Chieftan Ufthak. Forced: When Chieftan Ufthak is destroyed, remove Commander of the Forest from the game."
   505021:whenRevealed:1: When revealed
@@ -341,7 +341,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505022:A:1 (front): Setup: Search your collection for the 8 enemies in the Plundering Goblins encounter set (from Khazad-dûm). Shuffle them together to create the Wave 1 deck. Set this card aside, then flip it over.
   505022:setup:1: Setup
-    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave1","codes":["03030","03031","03031","03031","03031","03031","03032","03032"]}]
+    - shuffle these cards, from outside the game, into a facedown Wave 1 deck: 1 x Chieftain of the Pit, 5 x Goblin Spearman, 2 x Goblin Archer; set this card aside and flip it to side B
 
 505022:B:1 (back): X is 3 plus 2 Per Player.
   505022:constant:1: Constant
@@ -362,7 +362,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505023:A:1 (front): Setup: Search your collection for the Brigands encounter set (from Heirs of Númenor). Shuffle it to create the Wave 1 deck. Set this card aside, then flip it over.
   505023:setup:1: Setup
-    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave1","codes":["05042","05042","05042","05043","05043","05044","05045","05045"]}]
+    - shuffle these cards, from outside the game, into a facedown Wave 1 deck: 3 x Zealous Traitor, 2 x Lossarnach Bandit, 1 x Umbar Assassin, 2 x Lurking in Shadows; set this card aside and flip it to side B
 
 505023:B:1 (back): X is 3 plus 2 Per Player.
   505023:constant:1: Constant
@@ -382,7 +382,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505024:A:1 (front): Setup: Search your collection for the Ravaging Orcs encounter set (from Heirs of Númenor). Shuffle it to create the Wave 1 deck. Set this card aside, then flip it over.
   505024:setup:1: Setup
-    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave1","codes":["05062","05062","05062","05063","05063","05063","05064","05064"]}]
+    - shuffle these cards, from outside the game, into a facedown Wave 1 deck: 3 x Orc Rabble, 3 x Orc Arsonist, 2 x Scourge of Mordor; set this card aside and flip it to side B
 
 505024:B:1 (back): X is 3 plus 2 Per Player. Each Orc enemy cannot have more than 3 shadow cards dealt to it.
   505024:constant:1: Constant
@@ -404,7 +404,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505025:A:1 (front): Setup: Search your collection for the Misty Mountain Orcs encounter set (from The Voice of Isengard). Remove 2x Orc Hunting Party from it. Shuffle the remaining cards together to create the Wave 1 deck. Set this card aside, then flip it over.
   505025:setup:1: Setup
-    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave1","codes":["07038","07038","07038","07039","07039","07039","07040","07040"]}]
+    - shuffle these cards, from outside the game, into a facedown Wave 1 deck: 3 x Orc Skirmisher, 3 x Orc Hunter, 2 x Orc Hound; set this card aside and flip it to side B
 
 505025:B:1 (back): X is 3 plus 2 Per Player.
   505025:constant:1: Constant
@@ -422,7 +422,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505026:A:1 (front): Setup: Search your collection for the Dunland Warriors encounter set (from The Voice of Isengard). Shuffle it to create the Wave 1 deck. Set this card aside, then flip it over.
   505026:setup:1: Setup
-    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave1","codes":["07046","07046","07047","07047","07048","07048","07048","07049","07049"]}]
+    - shuffle these cards, from outside the game, into a facedown Wave 1 deck: 2 x Dunland Tribesman, 2 x Dunland Chieftain, 3 x Dunland Berserker, 2 x Wild Men of Dunland; set this card aside and flip it to side B
 
 505026:B:1 (back): X is 3 plus 2 Per Player.
   505026:constant:1: Constant
@@ -438,7 +438,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505027:A:1 (front): Setup: Search your collection for 3x Umbar Sentry, 3x Southron Soldier, and 3x Southron Archer (from The Sands of Harad). Shuffle them together to create the Wave 1 deck. Set this card aside, then flip it over.
   505027:setup:1: Setup
-    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave1","codes":["16015","16015","16015","16042","16042","16042","16043","16043","16043"]}]
+    - shuffle these cards, from outside the game, into a facedown Wave 1 deck: 3 x Umbar Sentry, 3 x Southron Soldier, 3 x Southron Archer; set this card aside and flip it to side B
 
 505027:B:1 (back): X is 3 plus 2 Per Player. When a player would remove any amount of progress from the main quest due to a Harad enemy's Forced effect, that player retreats by the same amount instead. This ability is active even while The Southron Champion is in the victory display.
   505027:constant:1: Constant
@@ -454,7 +454,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505028:A:1 (front): Setup: Search your collection for the Wild Creatures encounter set (from The Wilds of Rhovanion or Ered Mithrin Campaign Expansion). Shuffle it to create the Wave 1 deck. Set this card aside, then flip it over.
   505028:setup:1: Setup
-    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave1","codes":["18051","18051","18052","18052","18052","18053","18053","18053"]}]
+    - shuffle these cards, from outside the game, into a facedown Wave 1 deck: 2 x Werewolf, 3 x Giant Spider, 3 x Black Bats; set this card aside and flip it to side B
 
 505028:B:1 (back): X is 3 plus 2 Per Player. Each active location gains the Dark trait.
   505028:constant:1: Constant
@@ -473,7 +473,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505029:A:1 (front): Setup: Search your collection for the 9 enemy cards in the Dunlending Warriors encounter set (from Children of Eorl). Set Dunland Chieftain aside. Shuffle the remaining 8 cards together to create the Wave 1 deck. Set this card aside, then flip it over.
   505029:setup:1: Setup
-    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave1","codes":["300034","300034","300034","300035","300035","300035","300036","300036"],"aside":["300033"]}]
+    - shuffle these cards, from outside the game, into a facedown Wave 1 deck: 3 x Wild Ravager, 3 x Dunlending Berserker, 2 x Hillman Scout; set aside 1 x Dunland Chieftain; set this card aside and flip it to side B
 
 505029:B:1 (back): When Revealed: Add Dunland Chieftain to the staging area and attach The Bird Mantle to it. Counts as an attachment with the text: "Dunland Chieftain gains the Wave 1 and Commander traits and gets +1 Per Player hit points. Forced: When Dunland Chieftain is destroyed, remove The Bird Mantle from the game."
   505029:whenRevealed:1: When revealed
@@ -496,7 +496,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505030:A:1 (front): Setup: Search your collection for the Orcs of Mordor encounter set (from The Mountain of Fire or The Return of the King). Shuffle it to create the Wave 1 deck. Set this card aside, then flip it over.
   505030:setup:1: Setup
-    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave1","codes":["146058","146058","146058","146059","146059","146059","146060","146060","146060"]}]
+    - shuffle these cards, from outside the game, into a facedown Wave 1 deck: 3 x Orc of Mordor, 3 x Snaga Archer, 3 x Uruk Soldier; set this card aside and flip it to side B
 
 505030:B:1 (back): X is 3 plus 2 Per Player.
   505030:constant:1: Constant
@@ -512,7 +512,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505031:A:1 (front): Setup: Search your collection for the Wolf-cult encounter set (from The Shire's Reckoning). Shuffle it to create the Wave 1 deck. Set this card aside, then flip it over.
   505031:setup:1: Setup
-    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave1","codes":["307040","307040","307041","307041","307042","307042","307043","307043"]}]
+    - shuffle these cards, from outside the game, into a facedown Wave 1 deck: 2 x Twilight Harbinger, 2 x Shire Stalker, 2 x Barrow-thief, 2 x Wolf Priestess; set this card aside and flip it to side B
 
 505031:B:1 (back): X is 3 plus 2 Per Player. Each enemy gains the text: "Last Gasp: Retreat 2." (If an enemy has multiple Last Gasp effects, each one is triggered when the enemy is destroyed, in an order chosen by the first player.)
   505031:constant:1: Constant
@@ -529,7 +529,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505032:A:1 (front): Setup: Search your collection for the Dunland Raiders encounter set (from The Voice of Isengard). Shuffle it to create the Wave 2 deck. Set this card aside, then flip it over.
   505032:setup:1: Setup
-    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave2","codes":["07042","07042","07042","07043","07043","07044","07044","07045","07045"]}]
+    - shuffle these cards, from outside the game, into a facedown Wave 2 deck: 3 x Dunland Prowler, 2 x Dunlending Bandit, 2 x Dunland Raider, 2 x Old Hatreds; set this card aside and flip it to side B
 
 505032:B:1 (back): X is 6 plus 4 Per Player.
   505032:constant:1: Constant
@@ -546,7 +546,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505033:A:1 (front): Setup: Search your collection for the Angmar Orcs encounter set (from The Lost Realm or Angmar Awakened Campaign Expansion). Remove Orc Ambush from it. Shuffle the remaining cards together to create the Wave 2 deck. Set this card aside, then flip it over.
   505033:setup:1: Setup
-    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave2","codes":["09043","09043","09043","09044","09044","09044","09045","09045"]}]
+    - shuffle these cards, from outside the game, into a facedown Wave 2 deck: 3 x Angmar Orc, 3 x Angmar Marauder, 2 x Angmar Captain; set this card aside and flip it to side B
 
 505033:B:1 (back): X is 6 plus 4 Per Player.
   505033:constant:1: Constant
@@ -567,7 +567,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505034:A:1 (front): Setup: Search your collection for the Cursed Dead encounter set (from The Lost Realm or Angmar Awakened Campaign Expansion). Remove Seal the Tomb from it. Shuffle the remaining cards together to create the Wave 2 deck. Set this card aside, then flip it over.
   505034:setup:1: Setup
-    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave2","codes":["09060","09060","09061","09061","09061","09061","09061","09062","09062"]}]
+    - shuffle these cards, from outside the game, into a facedown Wave 2 deck: 2 x Dead Lord, 5 x Cursed Dead, 2 x Restless Evil; set this card aside and flip it to side B
 
 505034:B:1 (back): X is 6 plus 4 Per Player.
   505034:constant:1: Constant
@@ -589,7 +589,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505035:A:1 (front): Setup: Search your collection for the Corsair Raiders encounter set (from The Grey Havens or The Dream-chaser Campaign Expansion). Shuffle it to create the Wave 2 deck. Search your collection for Captain Sahír from The Stormcaller Elite encounter set and set him aside. Set this card aside, then flip it over.
   505035:setup:1: Setup
-    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave2","codes":["11064","11064","11064","11065","11065","11066","11066","11067","11067"],"aside":["11076"]}]
+    - shuffle these cards, from outside the game, into a facedown Wave 2 deck: 3 x Umbar Raider, 2 x Corsair Infiltrator, 2 x Raid Leader, 2 x Battle-Hardened; set aside 1 x Captain Sahír; set this card aside and flip it to side B
 
 505035:B:1 (back): When Revealed: Put Captain Sahír into play, enemy side faceup, and attach Raider Commander to him. Counts as a Title attachment with the text: "Captain Sahír gains the Wave 2 and Commander traits, and gets +4 Per Player hit points. Forced: After any amount of resources is placed on an enemy engaged with a player, that player retreats by the same amount. Forced: When Captain Sahír is destroyed, remove Raider Commander from the game."
   505035:whenRevealed:1: When revealed
@@ -615,7 +615,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505036:A:1 (front): Setup: Search your collection for the Drowned Dead encounter set (from The Grey Havens or The Dream-chaser Campaign Expansion). Remove 1 copy of Curse of the Downfallen from it. Shuffle the remaining cards together to create the Wave 2 deck. Set this card aside, then flip it over.
   505036:setup:1: Setup
-    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave2","codes":["11068","11068","11068","11069","11069","11070","11070","11071"]}]
+    - shuffle these cards, from outside the game, into a facedown Wave 2 deck: 3 x Drowned Dead, 2 x Soulless Cadaver, 2 x Throngs of Unfaithful, 1 x Curse of the Downfallen; set this card aside and flip it to side B
 
 505036:B:1 (back): X is 6 plus 4 Per Player.
   505036:constant:1: Constant
@@ -631,7 +631,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505037:A:1 (front): Setup: Search your collection for the Easterling Raiders encounter set (from A Shadow in the East). Remove Warriors of the East from it. Shuffle the remaining cards together to create the Wave 2 deck. Set this card aside, then flip it over.
   505037:setup:1: Setup
-    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave2","codes":["21020","21020","21020","21021","21021","21021","21022","21022","21023","21023"]}]
+    - shuffle these cards, from outside the game, into a facedown Wave 2 deck: 3 x Easterling Raider, 3 x Warrior of Rhûn, 2 x Sword of Rhûn, 2 x Recurve Bow; set this card aside and flip it to side B
 
 505037:B:1 (back): X is 6 plus 4 Per Player.
   505037:constant:1: Constant
@@ -651,7 +651,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505038:A:1 (front): Setup: Search your collection for The Nazgûl encounter set (from The Black Riders or The Fellowship of the Ring). Remove 2x Power in their Terror from it. Set The Witch-king aside. Shuffle the remaining cards together to create the Wave 2 deck. Set this card aside, then flip it over.
   505038:setup:1: Setup
-    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave2","codes":["141069","141069","141069","141069","141070","141070","141070","141071"],"aside":["141068"]}]
+    - shuffle these cards, from outside the game, into a facedown Wave 2 deck: 4 x Ringwraith, 3 x Pale Blade, 1 x Power In Their Terror; set aside 1 x The Witch-king; set this card aside and flip it to side B
 
 505038:B:1 (back): When Revealed: Exhaust The One Ring. Add The Witch-king to the staging area and attach Steel Crown to it. Counts as an attachment with the text: "The Witch-king gains the Wave 2 and Commander traits and gets +3 Per Player hit points. The One Ring cannot ready. Forced: When The Witch-king is destroyed, add it to the victory display and remove Steel Crown from the game."
   505038:whenRevealed:1: When revealed
@@ -679,7 +679,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505039:A:1 (front): Setup: Search your collection for 4x Soldier of Isengard, 3x Isengard Uruk, and 3x Uruk-hai Fighter (from The Treason of Saruman or The Two Towers). Shuffle them together to create the Wave 2 deck. Search your collection for Uglúk from The Uruk-hai encounter set and set him aside. Set this card aside, then flip it over.
   505039:setup:1: Setup
-    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave2","codes":["143036","143036","143036","143036","143063","143063","143063","143064","143064","143064"],"aside":["143023"]}]
+    - shuffle these cards, from outside the game, into a facedown Wave 2 deck: 4 x Soldier of Isengard, 3 x Isengard Uruk, 3 x Uruk-hai Fighter; set aside 1 x Uglúk; set this card aside and flip it to side B
 
 505039:B:1 (back): When Revealed: Put Uglúk into play engaged with the first player and attach Uruk-hai Commander to him. Counts as a Title attachment with the text: "Uglúk gains the Wave 2 and Commander traits and gets +3 Per Player hit points. Action: Any player may retreat X to give an enemy engaged with them –X toughness until the end of the phase. Forced: When Uglúk is destroyed, remove Uruk-hai Commander from the game."
   505039:whenRevealed:1: When revealed
@@ -712,7 +712,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505040:A:1 (front): Setup: Search your collection for the 8 enemy cards in the Orc-host encounter set (from Children of Eorl). Set Orc Battalion aside. Shuffle the remaining 7 cards together to create the Wave 2 deck. Place Orc Battalion on the bottom of the Wave 2 deck (so that it will only be revealed in a 4 player game). Set this card aside, then flip it over.
   505040:setup:1: Setup
-    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave2","codes":["300042","300042","300042","300043","300043","300044","300044"],"bottom":["300041"]}]
+    - shuffle these cards, from outside the game, into a facedown Wave 2 deck: 3 x Servant of the Eye, 2 x Black Land Scouts, 2 x Orcish Horse-butcher; then put 1 x Orc Battalion under that deck; set this card aside and flip it to side B
 
 505040:B:1 (back): X is 6 plus 4 Per Player.
   505040:constant:1: Constant
@@ -728,7 +728,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505041:A:1 (front): Setup: Search your collection for the Wolves encounter set (from The Shire's Reckoning). Set Great Wolf aside. Shuffle the remaining cards together to create the Wave 2 deck. Set this card aside, then flip it over.
   505041:setup:1: Setup
-    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave2","codes":["307035","307035","307035","307036","307036","307037","307037","307038","307038"],"aside":["307039"]}]
+    - shuffle these cards, from outside the game, into a facedown Wave 2 deck: 3 x Savage Pup, 2 x Scout Wolf, 2 x Hunter Wolf, 2 x Pack Defender; set aside 1 x Great Wolf; set this card aside and flip it to side B
 
 505041:B:1 (back): When Revealed: Put Great Wolf into play engaged with the first player and attach Darkling Dour-wolf to it. Counts as a Title attachment with the text: "Great Wolf gains the Wave 2 and Commander traits and gets +4 Per Player hit points. Forced: When Great Wolf is destroyed, add it to the victory display and remove Darkling Dour-wolf from the game."
   505041:whenRevealed:1: When revealed
@@ -755,13 +755,13 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 505042:A:1 (front): Setup: Search your collection for the Ruffians encounter set (from The Shire's Reckoning). Remove Ruffians on the Rise from it. Shuffle the remaining cards together to create the Wave 2 deck. Set this card aside, then flip it over.
   505042:setup:1: Setup
-    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave2","codes":["307044","307044","307045","307045","307046","307046","307047","307047"]}]
+    - shuffle these cards, from outside the game, into a facedown Wave 2 deck: 2 x Sneering Snooper, 2 x Thuggish Thrower, 2 x Girded Gangster, 2 x Burly Bouncer; set this card aside and flip it to side B
 
 505042:B:1 (back): X is 6 plus 4 Per Player. A player cannot optionally engage a Brigand enemy unless they have an active location.
   505042:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card: stat hitPoints the number of players x 4 + 6, while this card is in play
-    - each Brigand enemy (any player controls) or in the staging area: stat needsActiveToEngage 1, while this card is in play
+    - each Brigand enemy (any player controls) or in the staging area: stat needsActiveToEngage (a player with no active location cannot optionally engage it) 1, while this card is in play
 
 505042:B:2 (back): Forced: After you engage a Brigand enemy, either retreat 2 or give your active location +2 Threat until the end of the round.
   505042:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it)
@@ -1259,7 +1259,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 506070:A:1 (front): Setup: Search your collection for 2x Barrow-wight, 3x Dark-wight, and 3x Cold-wight (from Fog on the Barrow-downs). Shuffle them together to create the Wave 1 deck. Set this card aside, then flip it over.
   506070:setup:1: Setup
-    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave1","codes":["148011","148011","148013","148013","148013","148012","148012","148012"]}]
+    - shuffle these cards, from outside the game, into a facedown Wave 1 deck: 2 x Barrow-wight, 3 x Dark-wight, 3 x Cold-wight; set this card aside and flip it to side B
 
 506070:B:1 (back): X is 6 plus 2 Per Player.
   506070:constant:1: Constant
@@ -1280,7 +1280,7 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
 
 506071:A:1 (front): Setup: Search your collection for 3x Lawless Ruffian, 2x Greenway Footpad, and 3x Chetwood Outlaw (from Murder at the Prancing Pony). Shuffle them together to create the Wave 2 deck. Set aside the 5 Suspect enemies from the same set. Set this card aside, then flip it over.
   506071:setup:1: Setup
-    - [json BuildWaveDeck {"verb":"BuildWaveDeck","wave":"wave2","codes":["50723","50723","50723","50724","50724","50725","50725","50725"],"aside":["50709","50710","50711","50712","50713"]}]
+    - shuffle these cards, from outside the game, into a facedown Wave 2 deck: 3 x Lawless Ruffian, 2 x Greenway Footpad, 3 x Chetwood Outlaw; set aside 1 x Todd the Troll, 1 x Susie the Spider, 1 x Wolf-pelt Jake, 1 x Johnny Goblin-fingers, 1 x Old Orc-eyes; set this card aside and flip it to side B
 
 506071:B:1 (back): When Revealed: Add 1 random set-aside Suspect to the staging area. It loses "Cannot have attachments" while The Boss is in play. Attach The Boss to it. Counts as a Title attachment with the text: "Attached enemy gains the Wave 2 and Commander traits, and gets +3 Per Player hit points. Forced: After a player raises their threat from a card effect, they retreat 2. Forced: When attached enemy is destroyed, remove The Boss from the game."
   506071:whenRevealed:1: When revealed
@@ -1744,4 +1744,4 @@ Scenario piles that place cards with no record (quest: 505005 Things that Yet Ma
     - the acting player searches the encounter deck (not its discard pile) for a enemy, reveals it and adds it to the staging area [also {"highestAttack":true}]
     - shuffle the encounter deck
 
-(rendered pieces: 1180 by template, 181 as JSON)
+(rendered pieces: 1204 by template, 157 as JSON)

@@ -11,6 +11,10 @@ export const WORDS: FellPlayerWords = {
     return first?.verb === "ModifyStat" ? "Attacking enemy gets +2 Attack" : "Place 2 resource tokens on a Distracting location";
   },
   pick: (pick, next) => {
+    // The Wolf-cult (307040:A:2): the record discards, then asks which of the discarded Last Gasp effects resolves.
+    if (pick.verb === "DiscardForLastGasp" || pick.verb === "TriggerLastGasp") return { verb: "Resolve", prompt: "Choose a discarded card. You resolve its Last Gasp effect." };
+    // Attack on Bree's treachery (307026:A:1): one card at a time until the printed costs reach the amount; `paid` is what is left to reach.
+    if (pick.verb === "DiscardCostAtLeast") return { verb: "Discard", prompt: pick.paid == null ? "Choose a card you control to discard. You discard until the total printed cost is high enough." : `Choose a card you control to discard. You still need a total printed cost of ${pick.paid}.` };
     if (pick.verb !== "Pick") return null;
     if (pick.pick.trait === "Distracting" && next?.verb === "PlaceResourceTokens") return { verb: "Choose", prompt: `Choose a Distracting location to place ${next.amount === 1 ? "1 resource token" : `${String(next.amount)} resource tokens`} on.` };
     const [later] = next?.verb === "Delay" && next.subject === "picked" ? next.instructions : [];

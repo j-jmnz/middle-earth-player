@@ -215,7 +215,9 @@ export function marksFold(cards: ReadonlyMap<string, PrintedCard>): MarksFold {
           const card = before.cards[step.targetId] ?? after.cards[step.targetId];
           const striker = lastEnemyStrike ? (after.cards[lastEnemyStrike.enemyId] ?? before.cards[lastEnemyStrike.enemyId]) : undefined;
           if (lastEnemyStrike?.targetId === step.targetId && nameOf(card) === MARK_NAMES.melanwar && nameOf(striker) === MARK_NAMES.dagnir) melanwarByDagnir = true;
-          if (!step.under && evil.has(step.targetId) && card && printed(card)?.type === "enemy") evilDestroyed += 1;
+          // A location that is also an enemy and was only explored by progress is not destroyed (307081:A:1).
+          const print = card ? printed(card) : null;
+          if (!step.under && evil.has(step.targetId) && print?.type === "enemy" && (!print.alsoLocation || step.asEnemy)) evilDestroyed += 1;
           break;
         }
         case "threat": {

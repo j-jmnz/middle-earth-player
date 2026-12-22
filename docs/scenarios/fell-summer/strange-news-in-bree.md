@@ -46,7 +46,7 @@ Card text is `data/printed/fell-summer.json`. Sources: E https://alongextendedpa
 
 ## Table
 
-Code: `src/play/readouts/fellsummer/bree.ts`, `src/play/words/fell-summer/bree-table.ts`; test `src/play/scenarios/strange-news-in-bree-table.test.ts`; moments `test/scenarios/strange-news-in-bree/screens.ts`.
+Code: `src/play/readouts/fell-summer/bree.ts`, `src/play/words/fell-summer/bree-table.ts`; test `src/play/scenarios/strange-news-in-bree-table.test.ts`; moments `test/scenarios/strange-news-in-bree/screens.ts`.
 
 - Control the Town (308023:A:1 to B:3, 308020:A:1): the card shows its side and its progress. One dial after the seat dials, test id `bree-town`, is labelled "Bree" or "Wolf-cult" and counts the progress against 10. Both sides are goal dials: 10 is Bree's cap and the Wolf-cult's way back, never a loss. It warns on the Bree side at 3 or less, since the card flips at 0. Its panel says what 10, 0 and Tribute to Gaur do. A tap shows the card.
 - Schemes (308034:A:1, 308034:B:1, 308035:B:2): a dial `bree-schemes` on stages 1 and 2 counts the Scheme side quests in the victory display against 3; its note says how many cards are left in the Scheme Deck. A tap opens the victory display. The deck is not drawn as a pile, and it has no discard pile.

@@ -197,7 +197,8 @@ export function destroyCard(
   // An enemy that "gains victory" (the flag gainsVictory, 11178:A:1) goes to the victory display as one that prints it does.
   const victorious = heldAmount(state, id, "gainsVictory") > 0 && printed.type === "enemy" && printed.victory == null ? { ...printed, victory: heldAmount(state, id, "gainsVictory") } : printed;
   next = moveCard(next, id, alliesToHandDestination(next, latest, victorious) ?? defeatedDestination(latest, victorious, next), { released: instance.attachments, defeated: byDamage, destroyed: true });
-  steps.push({ kind: "destroy", targetId: id });
+  // Shared engine: the run record tells an enemy location destroyed by damage from one explored by progress (run-facts/play-facts.ts).
+  steps.push({ kind: "destroy", targetId: id, ...(byDamage && printed.alsoLocation ? { asEnemy: true as const } : {}) });
   next = announceAllyLeft(next, instance, cards);
   next = discardedFromPlay(next, instance, byDamage);
   // "If attached hero leaves play, the players lose the game" (19143:A:3): the hero holds the flag while Wormsbane is attached to it.

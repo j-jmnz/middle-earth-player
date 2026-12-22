@@ -38,7 +38,7 @@ import { dreamChaserNightmareDials } from "./dream-chaser/nightmare.ts";
 import { downsDials, downsHands } from "./standalone-scenarios/barrow-downs.ts";
 import { forestDials } from "./standalone-scenarios/old-forest.ts";
 import { beaconDials, beaconHands } from "./eorl/beacon.ts";
-import { breeDials } from "./fellsummer/bree.ts";
+import { breeDials } from "./fell-summer/bree.ts";
 import { erelasDials } from "./eorl/erelas.ts";
 import { mountsDials } from "./eorl/mounts.ts";
 import { aldburgDials } from "./eorl/aldburg.ts";

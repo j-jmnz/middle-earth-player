@@ -337,7 +337,7 @@ Scenario piles that place cards with no record (quest: 310108 Down the Brandywin
     - this card: stat brandywineNeverActive (nothing makes it an active location: not travel, not an effect that switches or moves it there) 1, while this card is in play
   310103:constant:2: Constant
     only if this card is in the staging area
-    - this card: stat brandywineProgressFirst (progress headed for an active location goes on this card first) 1, while this card is in play
+    - this card: stat progressBeforeActive (progress headed for an active location goes on this card first) 1, while this card is in play
 
 310103:A:2 (front): Quest Action: Exhaust a character you control to place X progress on this location, where X is the exhausted character's Attack. Any player may trigger this effect.
   310103:action:1: Action (any player may use it)

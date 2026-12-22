@@ -13,8 +13,7 @@ import { questPointsOf } from "../../quest/quest.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { flagged, heldAmount, heldLeast, inPlay, updateCard } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
-import { placeBeforeActive } from "../attachments/quest.ts";
-import { sandbankFirst } from "../fellsummer/brandywine/progress.ts";
+import { placeBeforeActive } from "../attachments/before-active.ts";
 import { fangsNeverActive } from "../fellsummer/fangs/active.ts";
 import { exploring } from "../island/map.ts";
 import { redirectProgress } from "../quest/blizzard.ts";
@@ -148,9 +147,8 @@ export function exploreIfFull(state: ScenarioState, id: string, cards: Cards, st
 // Progress from questing goes on the active locations first (rr.active-location): each takes what it can, a location that is held
 // back goes after the ones that are not, and a full one is explored. Returns the progress left for the quest card.
 export function placeOnActive(state: ScenarioState, amount: number, cards: Cards, steps: EngineStep[]): { state: ScenarioState; remaining: number } {
-  // Shared engine: Grim Foothills (08052:A:3, attachments/quest.ts) and Sandbank (310103:A:1, fellsummer/brandywine/progress.ts) take the progress before the active location.
-  const before = placeBeforeActive(state, amount, cards, steps);
-  let { state: next, remaining } = sandbankFirst(before.state, before.remaining, cards, steps);
+  // Shared engine: a location may take the progress before the active location (08052:A:3, 310103:A:1; families/attachments/before-active.ts).
+  let { state: next, remaining } = placeBeforeActive(state, amount, cards, steps);
   for (let guard = 0; guard < 4 && remaining > 0; guard += 1) {
     const id = activeLocations(next).find((candidate) => hasQuestPoints(printedOf(cards, next.cards[candidate]?.code ?? "")) && progressRoom(next, candidate, cards) > 0);
     const location = id ? next.cards[id] : undefined;

@@ -89,8 +89,8 @@ describe("the pieces on the table", () => {
   it("310109:A:1 names the player and the tokens on each Raft row, two-handed only", () => {
     const made = built({ seats: 2, play: [raft(12), raft(9, 1)] });
     const rafts = [0, 1].map((seat) => Object.values(made.state.cards).find((card) => card.code === "310085" && card.controller === seat)!.id);
-    expect(rafts.map((id) => brandywineRowLabel(made.state, made.ctx, id, rafts))).toEqual(["Makeshift Raft · Player 1's, 12 tokens", "Makeshift Raft · Player 2's, 9 tokens"]);
-    expect(brandywineRowLabel(made.state, made.ctx, idOf(made.state, "dh1"), rafts)).toBeUndefined();
+    expect(rafts.map((id) => brandywineRowLabel(made.state, made.ctx, id))).toEqual(["Makeshift Raft · Player 1's, 12 tokens", "Makeshift Raft · Player 2's, 9 tokens"]);
+    expect(brandywineRowLabel(made.state, made.ctx, idOf(made.state, "dh1"))).toBeUndefined();
   });
 
   it("alep.river-deck draws the River deck and its discard pile", () => {
@@ -108,6 +108,6 @@ describe("the choice between two Sandbanks (310103:A:1)", () => {
     const asked = run(made, opened(made).state, { verb: "PlaceProgressOn", target: "activeLocation", amount: 2 }, { seat: 0 });
     const sheet = sheetFor(asked, made.ctx, legalIntents(asked, made.ctx), { ...names(made), card: (id) => nameOf(made)(asked.cards[id]?.code ?? id) });
     expect(sheet).toMatchObject({ kind: "pick" });
-    expect(sheet?.kind === "pick" ? [sheet.note, ...sheet.options.map((option) => option.label)] : []).toEqual(["Choose the Sandbank that takes progress first.", "Sandbank · 2 progress", "Sandbank · 0 progress"]);
+    expect(sheet?.kind === "pick" ? [sheet.note, ...sheet.options.map((option) => option.label)] : []).toEqual(["Choose the location that takes progress first.", "Sandbank · 2 progress", "Sandbank · 0 progress"]);
   });
 });

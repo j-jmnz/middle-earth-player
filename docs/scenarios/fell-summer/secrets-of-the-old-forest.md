@@ -13,7 +13,7 @@ Sources, short: FAQ-A is https://alongextendedparty.com/alep-errata-faq/, FAQ-S 
 1. A location with the enemy type has both types: a search or an effect for either one reaches it, out of play too (`rr.card-types`). `span-settled`.
 2. It can be engaged optionally; an engaged one is out of the staging area (no Threat there, not a travel target) and attacks in combat (`rr.engaged`, `rr.optional-engagement`). `span-settled`.
 3. Damage on it is progress; full progress explores it (`rr.explored`). `span-settled`.
-4. Explored by damage it is also a destroyed enemy, so both kinds of response fire; explored by progress it is not destroyed. The first half: FAQ-A ("hit points for the purpose of defeating/exploring them"), `researched`. The second half: agent recommendation.
+4. Explored by damage it is also a destroyed enemy, so both kinds of response fire; explored by progress it is not destroyed. The first half: FAQ-A ("hit points for the purpose of defeating/exploring them"), `researched`. The second half: agent recommendation. The run record counts it as an explored location, and as a destroyed enemy too when damage explored it (the destroy step's `asEnemy`).
 5. It has no printed hit points, and its current hit points read its quest points, less its progress for "remaining". FAQ-A, `researched`.
 6. The Living Woods adds the found location without revealing it, and counts only staging locations after an active one is explored (307081:A:2). `span-settled`.
 7. At Setup each player chooses a non-unique location from the encounter deck with a title no one chose this way (307103:A:1, `rr.search`). Agent recommendation.

@@ -6,7 +6,7 @@ import { turnCard } from "../../rules/families/alep-standalone/mirror/ring.ts";
 import { idOf, tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";
 import { dungeonDetail } from "../cards/dungeon-preview.ts";
 import { mirrorMark } from "../cards/alep/mirror-mark.ts";
-import { breeDials, breeStashMark } from "../readouts/fellsummer/bree.ts";
+import { breeDials, breeStashMark } from "../readouts/fell-summer/bree.ts";
 import { consideredChip } from "../readouts/haradrim/serpent.ts";
 import { ASKS } from "../words/asks/strange-news-in-bree.ts";
 import { asksOption, asksPick, type AskFacts } from "../words/asks.ts";

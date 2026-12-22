@@ -19,7 +19,6 @@ const SCENARIO = "the-brandywine-pursuit";
 const DROGO = "310086";
 const TORCH_WIELDER = "310099";
 const ROPES = "310107";
-const SANDBANK = "310103";
 const STAGES: Readonly<Record<string, number>> = { "310108": 3, "310109": 6 };
 const SARN_FORD = "310110";
 
@@ -129,12 +128,11 @@ export function brandywineRoundEnd(game: ScenarioState, ctx: ReduceContext): { a
   return { armed: words.DROWNING_ARMED, note: someRoom(game, ctx) ? words.DROWNS_NOW : words.DROWNS_NO_ROOM };
 }
 
-/** The row of a Raft in a pick between several players' Rafts, and of a Sandbank among two: whose it is, and what it holds. Undefined for any other row. */
-export function brandywineRowLabel(game: ScenarioState, ctx: ReduceContext, id: string, options: readonly string[]): string | undefined {
+/** The row of a Raft in a pick between several players' Rafts: whose it is, and what it holds. Undefined for any other row. */
+export function brandywineRowLabel(game: ScenarioState, ctx: ReduceContext, id: string): string | undefined {
   if (game.scenarioId !== SCENARIO) return undefined;
   const card = game.cards[id];
   if (!card) return undefined;
-  if (card.code === SANDBANK && options.filter((other) => game.cards[other]?.code === SANDBANK).length > 1) return `Sandbank \u00b7 ${card.progress} progress`;
   if (game.seatCount < 2 || card.controller == null || raftOf(game, card.controller, ctx.cards)?.id !== id) return undefined;
   return `Makeshift Raft \u00b7 Player ${card.controller + 1}'s, ${card.resources} tokens`;
 }
