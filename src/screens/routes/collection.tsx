@@ -1,7 +1,7 @@
 import { FlashList } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import { View } from "react-native";
+import { ScrollView, View } from "react-native";
 
 import { setOwnership, unownedCodes } from "../../catalog/collection";
 import { publisherName, setName } from "../data/fan-made";
@@ -12,7 +12,7 @@ import { FanMadePointer } from "../collection/fan-made-pointer";
 import { OwnedRow } from "../collection/owned-row";
 import { collectionPacks, collectionSets } from "../collection/sets";
 import { collectionStore, useFanMadePacksOn, useNotOwned } from "../collection/store";
-import { collectionRows, collectionTally, entryLine, fanMadeRows, fanMadeTally, type CollectionRow } from "../collection/view";
+import { collectionColumns, collectionRows, collectionTally, entryLine, fanMadeRows, fanMadeTally, type CollectionRow } from "../collection/view";
 import { useDatabases } from "../data/databases";
 import { goBack } from "../nav/go-back";
 import { useListGutter } from "../nav/list-gutter";
@@ -20,11 +20,15 @@ import { poolOf } from "../pool/cache";
 import { fanMadeOffered } from "../pool/offered";
 import { sunkSurface } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
-import { PAGE_INSET } from "../../ui/size-class";
+import { columnsFor, PAGE_INSET, READABLE } from "../../ui/size-class";
 import { useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
 import { useWords } from "../../ui/words";
 import { useTableTokens } from "../../ui/use-table-tokens";
+
+// The narrowest a column of groups gets and the space between two, in logical points.
+const COLUMN = 260;
+const GAP = 16;
 
 function setCodes(rows: readonly CollectionRow[]): string[] {
   return rows.flatMap((row) => (row.kind === "set" ? row.entry.codes : []));
@@ -42,13 +46,19 @@ function toggled(open: ReadonlySet<string>, id: string): ReadonlySet<string> {
 export default function Collection() {
   const router = useRouter();
   const w = useWords();
-  const list = useListGutter("readable", 0);
+  // Outside compact the groups stand in columns: two in a medium window, three beside a rail or sidebar, fewer where they would be
+  // under COLUMN points wide.
+  const list = useListGutter("wide", 0);
   const scale = useUiScale();
-  const { rail } = useSizeClass();
+  const { rail, size } = useSizeClass();
   const t = useTableTokens();
   // Beside a rail or sidebar the rows start at the page inset, the Back button with them (docs/design-system.md, Tablets).
   const edge = PAGE_INSET * scale;
   const pad = rail ? { paddingLeft: edge, paddingRight: Math.max(2 * list.inset - edge, edge) } : list.inset > 0 ? { paddingHorizontal: Math.max(list.inset, edge) } : undefined;
+  const gap = GAP * scale;
+  const wide = size !== "compact";
+  const room = Math.max(0, list.width - 2 * Math.max(list.inset, edge));
+  const columns = wide ? Math.min(size === "medium" ? 2 : 3, columnsFor(room, COLUMN, GAP, scale)) : 1;
   const { catalog } = useDatabases();
   const { rows: pool, packs, fanMade } = poolOf(catalog);
   // The Official / Fan-made control, where the catalog holds a fan-made set and the app offers it (fanMadeShown). A fan-made set starts off; the save keeps the ones that are on.
@@ -82,17 +92,20 @@ export default function Collection() {
     else collectionStore.getState().switchPacks(codes, owned);
   }
 
-  function renderRow({ item }: { item: CollectionRow }) {
+  // `inColumn`: the row stands in a column, which holds the page's padding itself.
+  function renderRow({ item }: { item: CollectionRow }, inColumn = false) {
+    const cell = inColumn ? "" : "px-6";
+    const pads = inColumn ? undefined : pad;
     if (item.kind === "heading") {
       return (
-        <View className="px-6 pb-1 pt-4" style={pad}>
+        <View className={`${cell} pb-1 pt-4`} style={pads}>
           <Section title={item.title} />
         </View>
       );
     }
     if (item.kind === "note") {
       return (
-        <View className="px-6 pb-1" style={pad}>
+        <View className={`${cell} pb-1`} style={pads}>
           <BodyText testID="collection-not-official" tone="faint">
             {item.text}
           </BodyText>
@@ -102,7 +115,7 @@ export default function Collection() {
     const entry = item.entry;
     const ownership = setOwnership({ packs: entry.codes }, shownOff);
     return (
-      <View className="px-6" style={pad}>
+      <View className={cell} style={pads}>
         <OwnedRow
           testID={`collection-${entry.id}`}
           label={entry.label}
@@ -120,7 +133,7 @@ export default function Collection() {
   }
 
   const head = (
-    <View className="px-6 pb-1" style={pad}>
+    <View className="px-6 pb-1" style={wide ? { paddingHorizontal: 0, maxWidth: READABLE * scale } : pad}>
       <View className="pt-1">
         <ScreenTitle>{w.coTitle}</ScreenTitle>
       </View>
@@ -149,27 +162,43 @@ export default function Collection() {
     </View>
   );
 
+  // While a fan-made set is on and none of its pictures is on the device: one button to Settings, Storage, where Download is.
+  const pointer = fan ? <FanMadePointer pad={wide ? { paddingHorizontal: 0 } : pad} onOpen={() => router.push("/settings/storage")} /> : null;
+
   return (
     <Screen scene="calm" inset={false}>
       <View className="px-6" style={rail ? { paddingHorizontal: edge } : undefined}>
         <NavBar backLabel={w.tabCards} backTestID="collection-back" onBack={() => goBack(router, "/cards")} />
       </View>
       <View className="min-h-0 flex-1" onLayout={list.onLayout}>
-        <FlashList
-          data={rows}
-          keyExtractor={(item, index) => (item.kind === "heading" ? `heading-${item.title}` : item.kind === "note" ? `note-${index}` : item.entry.id)}
-          getItemType={(item) => item.kind}
-          renderItem={renderRow}
-          ListHeaderComponent={head}
-          ListFooterComponent={
-            <View className="pb-safe">
-              {/* While a fan-made set is on and none of its pictures is on the device: one button to Settings, Storage, where Download is. */}
-              {fan ? <FanMadePointer pad={pad} onOpen={() => router.push("/settings/storage")} /> : null}
+        {wide ? (
+          <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+            <View className="pb-safe" style={pad ?? { paddingHorizontal: edge }}>
+              {head}
+              <View testID="collection-columns" className="flex-row items-start" style={{ gap }}>
+                {collectionColumns(rows, columns).map((column, at) => (
+                  <View key={at} className="min-w-0 flex-1">
+                    {column.map((item, index) => (
+                      <View key={item.kind === "set" ? item.entry.id : `${item.kind}-${index}`}>{renderRow({ item }, true)}</View>
+                    ))}
+                  </View>
+                ))}
+              </View>
+              {pointer}
             </View>
-          }
-          extraData={extra}
-          style={{ flex: 1 }}
-        />
+          </ScrollView>
+        ) : (
+          <FlashList
+            data={rows}
+            keyExtractor={(item, index) => (item.kind === "heading" ? `heading-${item.title}` : item.kind === "note" ? `note-${index}` : item.entry.id)}
+            getItemType={(item) => item.kind}
+            renderItem={({ item }) => renderRow({ item })}
+            ListHeaderComponent={head}
+            ListFooterComponent={<View className="pb-safe">{pointer}</View>}
+            extraData={extra}
+            style={{ flex: 1 }}
+          />
+        )}
       </View>
     </Screen>
   );

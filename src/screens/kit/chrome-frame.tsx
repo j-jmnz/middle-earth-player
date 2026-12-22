@@ -1,4 +1,4 @@
-// The chrome's frame (docs/design-system.md, Components): the page and its scrolling body, the top bar, rows, panels, stat tiles,
+// The chrome's frame (docs/design-system.md, Components): the page and its scrolling body, rows, panels, stat tiles,
 // the pinned action bar, the paper sheet and the outcome word. Re-exported by chrome.tsx.
 import { useContext, useEffect, useRef, type ComponentRef, type ReactNode, type RefObject } from "react";
 import { Pressable, ScrollView, View, type DimensionValue, type ViewProps } from "react-native";
@@ -10,7 +10,6 @@ import { useBottomInset } from "../nav/use-bottom-inset";
 import { useTopInset } from "../nav/use-top-inset";
 import { useOverrun } from "../nav/use-overrun";
 import type { SceneName } from "../art/backdrop-scenes";
-import { IconButton } from "./chrome-buttons";
 import { Chevron } from "./chrome-marks";
 import { SplitListRow } from "./list-row-split";
 import { Eyebrow } from "./chrome-text";
@@ -136,72 +135,6 @@ export function ScreenScroll({
     >
       {children}
     </ScrollView>
-  );
-}
-
-/**
- * The dark band that appears behind a floating NavBar once the picture under it has scrolled away, so the round buttons never
- * sit on words. It switches at one threshold, with no motion on the scroll path.
- */
-export function FloatingBarShade({ shown, top }: { shown: boolean; top: number }) {
-  const palette = usePalette();
-  const s = useUiScale();
-  if (!shown) return null;
-  // Solid behind the buttons, then falling to nothing below them: no hard edge where the shade stops (user request, 2026-10-30).
-  const height = top + 104 * s;
-  const solid = Math.round(((top + 56 * s) / height) * 100);
-  return (
-    <View
-      pointerEvents="none"
-      style={{ position: "absolute", left: 0, right: 0, top: 0, height, backgroundImage: `linear-gradient(180deg, ${withAlphaHex(palette.night, 0.94)} ${solid}%, ${withAlphaHex(palette.night, 0)} 100%)` }}
-    />
-  );
-}
-
-/**
- * The top of a screen: a round glass Back on the left, an optional title in Marcellus SC (and a muted line under it) centred, and
- * one optional control on the right (the book, the gear). Back goes to the screen below; its label names that screen to a screen reader ("Back to Decks").
- */
-export function NavBar({
-  onBack,
-  backTestID,
-  backLabel,
-  title,
-  subtitle,
-  right,
-  wrap = false,
-}: {
-  onBack: () => void;
-  backTestID: string;
-  backLabel?: string;
-  title?: string;
-  subtitle?: string;
-  right?: ReactNode;
-  // A long title or subtitle takes a second line instead of being cut off (the card-group route: "The Treachery of Rhudaur Nightmare").
-  wrap?: boolean;
-}) {
-  const s = useUiScale();
-  const w = useWords();
-  return (
-    // box-none: floating over a scrolling page, the bar takes only its buttons' touches, so the rows under its empty middle stay live.
-    <View pointerEvents="box-none" className="min-h-14 flex-row items-center justify-between gap-3 py-1">
-      <IconButton chevron testID={backTestID} label={backLabel == null || backLabel === w.plBack ? w.plBack : w.a11yBackTo({ name: backLabel })} onPress={onBack} />
-      {title ? (
-        <View className="flex-1 items-center">
-          <Text accessibilityRole="header" numberOfLines={wrap ? 2 : 1} className={wrap ? "text-center font-display text-title text-bone" : "font-display text-title text-bone"}>
-            {title}
-          </Text>
-          {subtitle ? (
-            <Text numberOfLines={wrap ? 2 : 1} className={wrap ? "text-center text-label text-muted" : "text-label text-muted"}>
-              {subtitle}
-            </Text>
-          ) : null}
-        </View>
-      ) : (
-        <View className="flex-1" />
-      )}
-      {right ?? <View style={{ width: touch(s, 44) }} />}
-    </View>
   );
 }
 

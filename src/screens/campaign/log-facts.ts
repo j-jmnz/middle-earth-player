@@ -41,3 +41,14 @@ export function carryLine(cards: readonly { code: string; perPlayer?: boolean }[
     ...(part.after ? [{ text: part.after }] : []),
   ]);
 }
+
+/** Each seat's cards on a line ("Player 1: " in two-handed play); no lines when no seat has any. */
+export function seatLines(lists: readonly (readonly string[])[], seatCount: number, nameOf: (code: string) => string, w: Words = wordsNow()): Line[] {
+  if (lists.every((list) => list.length === 0)) return [];
+  return Array.from({ length: seatCount }, (_, seat) => [{ text: seatCount > 1 ? w.logPlayerPrefix({ seat: seat + 1 }) : "" }, ...((lists[seat] ?? []).length > 0 ? namesLine(lists[seat] ?? [], nameOf) : [{ text: w.logNone }])]);
+}
+
+/** The pool's cards of one kind, a line each. A boon stuck to a hero names that hero, and in two-handed play the seat that took it (141044:B:1). */
+export function poolKindLines(pool: readonly { code: string; attachedTo?: string | null; seat?: number | null }[], isKind: (code: string) => boolean, usedOnce: readonly string[], seatCount: number, nameOf: (code: string) => string, w: Words = wordsNow()): Line[] {
+  return pool.filter((card) => isKind(card.code)).map((card) => [{ text: seatCount > 1 && card.attachedTo && card.seat != null ? w.logPlayerPrefix({ seat: card.seat + 1 }) : "" }, ...poolCardLine(card, usedOnce, nameOf, w)]);
+}

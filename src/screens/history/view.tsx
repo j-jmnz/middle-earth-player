@@ -19,7 +19,7 @@ import { useDatabases } from "../data/databases";
 import { FoldHeader, useFolds } from "../kit/fold-section";
 import { afterPaint } from "../nav/after-paint";
 import { goBack } from "../nav/go-back";
-import { deleteGameSentence, gameDestination, gameWords, saveWords, type CardState, type CardWords, type GameDestination } from "./entries";
+import { deleteGameSentence, gameColumns, gameDestination, gameWords, saveWords, type CardState, type CardWords, type GameDestination } from "./entries";
 import { libraryItems, type FoldedSection, type LibraryItem, type OpenSection } from "./list";
 import { EMPTY_LIBRARY, readLibrary, type Library, type LibrarySave } from "./read";
 import { CardActions, HistoryCard } from "./rows";
@@ -27,6 +27,8 @@ import { actWithUndo } from "./put-away";
 import { emptyWords } from "./words";
 import { usePalette } from "../kit/palette-hook";
 import { useListGutter } from "../nav/list-gutter";
+import { READABLE } from "../../ui/size-class";
+import { useSizeClass } from "../../ui/use-size-class";
 import { pathHref } from "../campaign/scenario-links";
 import { deleteSentence, describe, partyCodes } from "./save-line";
 import { archiveStandalone, deleteStandalone, restoreStandalone } from "../data/standalone-store";
@@ -83,7 +85,9 @@ type Managed = { id: string; name: string; described: string; sentence: string; 
 export function HistoryView({ initial, reveal = null }: { initial: RunKind; reveal?: string | null }) {
   const router = useRouter();
   const w = useWords();
-  const list = useListGutter();
+  // Beside a rail or sidebar the list is a wide column, each run on one line (docs/design-system.md, History).
+  const { rail, s } = useSizeClass();
+  const list = useListGutter(rail ? "wide" : "readable");
   const bottom = useBottomInset();
   const { catalog, user } = useDatabases();
   const folds = useFolds();
@@ -222,12 +226,14 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
 
   // A live or archived card starts Manage on a long press, as a deck does; while managing it shows its head alone, so the list scans.
   // `party`: a game's heroes by seat, shown as tiles under its lines (a playthrough's show under each of its runs).
-  const card = (testID: string, state: CardState, words: CardWords, listed: readonly RunRecord[], open: { onPress: () => void; verb: string; hint: string } | null, footer: ReactNode, party?: readonly (readonly string[])[] | null, gameRun: RunRecord | null = null) => (
+  const card = (testID: string, state: CardState, words: CardWords, listed: readonly RunRecord[], open: { onPress: () => void; verb: string; hint: string } | null, footer: ReactNode, party?: readonly (readonly string[])[] | null, gameRun: RunRecord | null = null, columns: { date: string; mode: string; score: string; lines: CardWords["lines"] } | null = null) => (
     <HistoryCard
       testID={testID}
       state={state}
       title={words.title}
-      lines={words.lines}
+      lines={columns?.lines ?? words.lines}
+      wide={rail}
+      columns={columns}
       chip={words.chip}
       fanMade={words.fanMade && fanMadeShown()}
       progression={words.progression}
@@ -312,6 +318,7 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
               actions(entry, item.archived),
               item.run?.heroes ?? item.game.loadout?.seats.map((seat) => seat.heroes) ?? null,
               item.run,
+              rail ? gameColumns(item.game, managing ? null : item.run, open?.word ?? null, item.archived, nameOf, w) : null,
             )}
             </Marked>
           </View>
@@ -326,7 +333,7 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
 
   return (
     <Screen testID="history" scene="calm">
-      <NavBar onBack={() => goBack(router, kind === "campaign" ? "/" : "/scenarios")} backTestID="history-back" title={w.hubHistory} right={manage} />
+      <NavBar onBack={() => goBack(router, kind === "campaign" ? "/" : "/scenarios")} backTestID="history-back" title={w.hubHistory} right={manage} cap="wide" />
       <View className="min-h-0 flex-1" testID="history-list" onLayout={list.onLayout}>
         <FlashList
           ref={listRef}
@@ -341,7 +348,7 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
             <View className="pb-1 pt-1">
               <Segmented options={KINDS} value={kindWord} onChange={chooseKind} testIDPrefix="history" words={kindWords(w)} accessibilityLabel={w.histShow} stretch />
               {library.totals.games > 0 ? (
-                <View className="mt-3">
+                <View className="mt-3" style={rail ? { maxWidth: READABLE * s } : undefined}>
                   <ListRow
                     testID="history-profile"
                     label={w.histProfile}

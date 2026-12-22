@@ -17,7 +17,7 @@ import { BodyText, Column, Eyebrow, IconButton, NavBar, PrimaryButton, Screen } 
 import { xpSay } from "../../data/xp-say";
 import { bookletParams, campaignOf, scenarioNames } from "../../data/campaign-data";
 import { CardLines } from "../../campaign/card-lines";
-import { carryLine, cardSegment, namesLine, poolCardLine, type Line } from "../../campaign/log-facts";
+import { carryLine, cardSegment, namesLine, poolKindLines, seatLines, type Line } from "../../campaign/log-facts";
 import { useListPreview } from "../../pool/list-preview";
 import { useDatabases } from "../../data/databases";
 import { goBack } from "../../nav/go-back";
@@ -132,16 +132,8 @@ export default function Log() {
   }
 
   const { log } = save;
-  const seats = Array.from({ length: save.seatCount }, (_, index) => index);
-  // Each seat's heroes on a line ("Player 1: " in two-handed play); no lines when no seat has any.
-  const bySeat = (lists: readonly (readonly string[])[]): Line[] =>
-    lists.every((list) => list.length === 0) ? [] : seats.map((seat) => [{ text: save.seatCount > 1 ? w.logPlayerPrefix({ seat: seat + 1 }) : "" }, ...((lists[seat] ?? []).length > 0 ? namesLine(lists[seat] ?? [], nameOf) : [{ text: w.logNone }])]);
-  const pool = (kind: "boon" | "burden"): Line[] => {
-    const picked = log.campaignPool.filter((card) => printed.get(card.code)?.campaignKind === kind);
-    // A boon stuck to a hero names that hero, and in two-handed play the seat that took it (141044:B:1).
-    const seatOf = (card: (typeof picked)[number]) => (save.seatCount > 1 && card.attachedTo && card.seat != null ? w.logPlayerPrefix({ seat: card.seat + 1 }) : "");
-    return picked.map((card) => [{ text: seatOf(card) }, ...poolCardLine(card, log.usedOnce, nameOf, w)]);
-  };
+  const bySeat = (lists: readonly (readonly string[])[]) => seatLines(lists, save.seatCount, nameOf, w);
+  const pool = (kind: "boon" | "burden") => poolKindLines(log.campaignPool, (code) => printed.get(code)?.campaignKind === kind, log.usedOnce, save.seatCount, nameOf, w);
   // The Dream-chaser's marked cards, each with its boxes.
   const marked = (kind: "scalable" | "upgradable"): Line[] => markedRows(log, kind).map((row) => [{ text: row.name, code: row.code }, { text: ` ${row.boxes}` }]);
   const card = preview.openCode;

@@ -66,11 +66,16 @@ const line = (text: string | null, tone: CardLine["tone"]): CardLine[] => (text 
 /** What a game's one run adds to its card: a loss's cause, then the date, rounds, threat and score. */
 function runLines(run: RunRecord | null, nameOf: NameOf, w: Words): CardLine[] {
   if (!run) return [];
+  const how = [runDate(run, w), runDetail(run, nameOf, w)].filter((part) => part != null).join(" · ");
+  return [...causeLines(run, w), ...line(how || null, "muted")];
+}
+
+/** Why a run was lost (danger), or how one ended. */
+function causeLines(run: RunRecord, w: Words): CardLine[] {
   const cause = run.result === "lost" ? causeWords(run.lossCause) : null;
   // A won run with a cause ended on its last player's elimination and went on to its Resolution (campaign/runs.ts).
   const ended = runEnded(run) ? causeWords(run.lossCause) : null;
-  const how = [runDate(run, w), runDetail(run, nameOf, w)].filter((part) => part != null).join(" · ");
-  return [...line(cause, "danger"), ...line(ended, "muted"), ...line(how || null, "muted")];
+  return [...line(cause, "danger"), ...line(ended, "muted")];
 }
 
 /** "3 runs, latest: A Shadow of the Past, Lost, 24 Oct 2026, …": what a card's runs say to a screen reader, kept to the newest. */
@@ -115,5 +120,31 @@ export function gameWords(game: ListedStandalone, run: RunRecord | null, opens: 
     spoken: [`${scenarioName(game.scenarioId)}, ${gameCaption(game, w)}`, ...(tagged !== null ? [w.progHistorySpoken({ name: tagged })] : []), ...(run ? [runLabel(run, scenarioName(run.scenarioId), nameOf, w)] : [])].join(". "),
     firstSeat: seats[0] ?? [],
     ...(tagged !== null ? { progression: tagged } : {}),
+  };
+}
+
+/** What a run shows in the columns of a wide card: when, with how many seats, its score on a win, and the rest of how it went. */
+export type RunCells = { date: string; mode: string; score: string; detail: string | null };
+
+export function runCells(run: RunRecord, nameOf: NameOf, w: Words = wordsNow()): RunCells {
+  const scored = run.result === "won" && run.score != null;
+  // The score has its own column, so the detail leaves it out.
+  return { date: runDate(run, w) ?? "", mode: seatLabel(run.seatCount, w), score: scored ? w.histScore({ score: run.score! }) : "", detail: runDetail({ ...run, score: null }, nameOf, w) };
+}
+
+/**
+ * A game's card on a wide screen: its run's date, its seats and difficulty, and its score stand in the columns beside the scenario and
+ * its status; `lines` are the rest of `gameWords`' lines.
+ */
+export function gameColumns(game: ListedStandalone, run: RunRecord | null, opens: string | null, archived: boolean, nameOf: NameOf, w: Words = wordsNow()): { date: string; mode: string; score: string; lines: CardLine[] } {
+  const seats = game.loadout?.seats.map((seat) => seat.heroes) ?? [];
+  const box = boxOf(game.scenarioId);
+  const cells = run ? runCells(run, nameOf, w) : null;
+  const mode = [seatLabel(game.seatCount, w), ...(game.loadout ? difficultyParts(game.loadout.difficulty, game.loadout.startingResources, w) : [])].filter((part) => part != null).join(" · ");
+  return {
+    date: cells?.date ?? "",
+    mode,
+    score: cells?.score ?? "",
+    lines: [...line(box ? boxName(box.id) : null, "muted"), ...line(heroesWords(seats, nameOf), "muted"), ...(run ? causeLines(run, w) : []), ...line(cells?.detail ?? null, "muted"), ...line(opens, nextTone(archived))],
   };
 }

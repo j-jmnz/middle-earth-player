@@ -183,3 +183,31 @@ export function fanMadeTally(on: number, sets: number, w: Words = wordsNow()): s
   if (on >= sets) return sets === 1 ? w.coTheSetOn : w.coEverySetOn;
   return w.coSetsOn({ on, sets });
 }
+
+/**
+ * The rows as `count` columns for a wide screen: each heading with its rows stays whole, the groups keep their order, and the tallest
+ * column is as short as that allows. Never more columns than groups.
+ */
+export function collectionColumns(rows: readonly CollectionRow[], count: number): CollectionRow[][] {
+  const groups: CollectionRow[][] = [];
+  for (const row of rows) {
+    if (row.kind === "heading" || groups.length === 0) groups.push([row]);
+    else groups.at(-1)?.push(row);
+  }
+  // The best split of the groups from `from` on into `left` columns: its tallest column, then the columns.
+  const split = (from: number, left: number): { tall: number; columns: CollectionRow[][] } => {
+    if (left <= 1 || groups.length - from <= 1) {
+      const column = groups.slice(from).flat();
+      return { tall: column.length, columns: column.length > 0 ? [column] : [] };
+    }
+    let best = split(from, 1);
+    for (let end = from + 1; end < groups.length; end += 1) {
+      const head = groups.slice(from, end).flat();
+      const rest = split(end, left - 1);
+      const tall = Math.max(head.length, rest.tall);
+      if (tall < best.tall) best = { tall, columns: [head, ...rest.columns] };
+    }
+    return best;
+  };
+  return split(0, count).columns;
+}
