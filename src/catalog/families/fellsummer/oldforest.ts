@@ -4,7 +4,6 @@ import { z } from "zod";
 
 import type { VerbSchema } from "../../family-manifest.ts";
 import { when } from "../../effect-schema-conditions.ts";
-import { verbFlags } from "../../verb-flags.ts";
 
 export const VERBS = [
   // The marker of the constant "Each location card (in and out of play) also has the enemy card type" (307081:A:1): it does nothing when it runs; the mark on the printed card does it (families/fellsummer/oldforest/printed.ts).
@@ -18,7 +17,7 @@ export const VERBS = [
   // Each card facedown under the source enters its owner's play area faceup and exhausted (the first player's for a card no player owns); with `discard`, each goes to its owner's discard pile instead (307083:A:2).
   z.strictObject({ verb: z.literal("OldforestReturnAllies"), discard: z.literal(true).optional(), ...when }),
   // "The active location makes an immediate attack against the first player" (307093:A:2), with a shadow card of its own, only for a location that is also an enemy.
-  verbFlags(z.strictObject({ verb: z.literal("OldforestActiveAttacks"), ...when }), { runsInFrame: true }),
+  z.strictObject({ verb: z.literal("OldforestActiveAttacks"), ...when }),
 ] as const satisfies readonly VerbSchema[];
 export const TRIGGERS = [] as const satisfies readonly string[];
 // `engagedFromActive`: the location that is also an enemy may be considered engaged while it is the active location (beside `engagedWithFirst` or `engagedWithAll`; 307104:B:1, 307105:B:1). `cannotBecomeActive`: a location cannot become the active location (307092:A:2, 307095:A:2).
