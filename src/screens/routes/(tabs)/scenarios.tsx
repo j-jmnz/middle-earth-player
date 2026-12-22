@@ -6,8 +6,8 @@ import { View } from "react-native";
 import { CAMPAIGN_GROUPS, type CampaignGroup } from "../../../catalog/campaign-groups";
 import { isPlayable } from "../../../campaign/playable";
 import { isOpenStatus, standaloneStatus, type ListedStandalone } from "../../../campaign/standalone";
-import { boxOf, hasFanMadeBox, listedBoxes, publisherOfCampaign, scenarioName, scenarioOf } from "../../data/campaign-data";
-import { fanMadeShown, publisherName, publisherShortName, sourceLine } from "../../data/fan-made";
+import { boxOf, listedBoxes, publisherOfCampaign, scenarioName, scenarioOf } from "../../data/campaign-data";
+import { publisherName, publisherShortName, sourceLine } from "../../data/fan-made";
 import { scenariosSource } from "../../data/source-view";
 import { campaignListQueries } from "../../campaign/list";
 import { BodyText, Eyebrow, PillButton, PrimaryButton, SearchField, SourceControl, TextButton } from "../../kit/chrome";
@@ -19,6 +19,7 @@ import { useDatabases } from "../../data/databases";
 import { keepSame } from "../../data/keep-same";
 import { FoldHeader, useFolds } from "../../kit/fold-section";
 import { foldAllOffer } from "../../kit/fold-state";
+import { playableBoxes, sourceWords, useScenarioSource } from "../../campaign/playable-boxes";
 import { heroFace } from "../../art/hero-tile";
 import { FanMadePictures } from "../../campaign/fan-made-pictures";
 import { CatalogTile, LockedTiles, OtherRuns, PrimaryPlate, RunHero, RunRow } from "../../campaign/hub-parts";
@@ -71,10 +72,7 @@ export default function Scenarios() {
   // The field shows each keystroke at once; the list catches up when React has time.
   const [search, setSearch] = useState("");
   const query = useDeferredValue(search);
-  // The Official / Fan-made control, where the build has a fan-made box and the app offers it (fanMadeShown); else only the official side.
-  const sourced = fanMadeShown() && hasFanMadeBox();
-  const picked = scenariosSource.useValue();
-  const source = sourced ? picked : "Official";
+  const { sourced, source } = useScenarioSource();
 
   const refresh = useCallback(() => {
     const listed = listStandalone(user);
@@ -177,13 +175,7 @@ export default function Scenarios() {
   // A publisher is listed for a box or for a campaign row with no box yet, which then waits under its Coming later.
   const rows = campaignListQueries(catalog, source).campaigns.all();
   const publishers: readonly string[] | undefined = source === "Fan-made" ? [...new Set([...listed.map((box) => box.campaignId), ...rows.map((row) => row.id)].flatMap((id) => publisherOfCampaign(id) ?? []))] : undefined;
-  const sourceWords = (publisher: string | undefined) => (publisher ? `${publisherShortName(publisher)} ${publisherName(publisher)}` : undefined);
-  const boxes = listed.flatMap((box) => {
-    const playable = box.scenarios.flatMap((id, index) => (isPlayable(id) ? [{ id, number: index + 1 }] : []));
-    const publisher = publisherOfCampaign(box.campaignId) ?? undefined;
-    // A search also finds a fan-made box by its source's names.
-    return playable.length > 0 ? [{ box: { ...box, publisher, find: sourceWords(publisher) }, playable }] : [];
-  });
+  const boxes = playableBoxes(source);
   // Coming later: the scenarios no box can deal yet and the locked campaigns and cycles, in the campaigns table's order (no card is read for them). A fan-made source has its own, of its boxes and campaigns.
   const waitingOf = (publisher: string | undefined) => {
     const mine = (campaignId: string) => publisher === undefined || publisherOfCampaign(campaignId) === publisher;
