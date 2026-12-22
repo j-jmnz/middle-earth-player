@@ -78,9 +78,10 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     condition: { kind: "all", conditions: [{ kind: "phase", is: "Refresh" }, { kind: "faceUp", side: "B" }, CAN_PICK_READY, { kind: "fell", is: "brandywineRaftRoom" }] },
     instructions: [{ verb: "Pick", pick: MY_READY }, { verb: "Exhaust", target: PICKED }, { verb: "BrandywineFlip", to: "A" }],
   },
-  // Leaving play loses however he leaves it, destroyed while drowning in the staging area too: the flag is read by the engine's own sweep (core/eliminate.ts), and the
-  // generated records, which hear only the announced leaving, are replaced (AUTHORED_REPLACES).
-  { id: "310086:constant:1", cardCode: DROGO, lines: ["310086:A:2", "310086:B:3"], timing: "constant", instructions: [constantFlag("lossOnLeavingPlay")] },
+  // Leaving play loses however he leaves it, destroyed while drowning in the staging area too: the flag is read by the engine's own sweep (core/eliminate.ts). The two records
+  // take the ids of the generated ones, which hear only an announced leaving, and replace them (AUTHORED_REPLACES).
+  { id: "310086:triggered:1", cardCode: DROGO, lines: ["310086:A:2"], timing: "constant", instructions: [constantFlag("lossOnLeavingPlay")] },
+  { id: "310086:triggered:2", cardCode: DROGO, lines: ["310086:B:3"], timing: "constant", instructions: [constantFlag("lossOnLeavingPlay")] },
   { id: "310086:forced:1", cardCode: DROGO, lines: ["310086:B:2"], timing: "forced", trigger: "endOfRound", condition: { kind: "faceUp", side: "B" }, instructions: [{ verb: "DamageCard", amount: 1, target: "self" }] },
 
   // Sarn Ford: shadow cards cannot be touched by player cards; a removal of raft tokens is damage on a hero.
