@@ -27,6 +27,7 @@ import { collectionStore, useNotOwned } from "../collection/store";
 import { useDeckCollection } from "../deck/deck-lists-store";
 import { openFanMadeCollection } from "../collection/open";
 import { PoolFilterSheet } from "./filter-sheet";
+import type { PoolMemory } from "./memory";
 import { sphereChoices } from "./filter-choices";
 import { FilterColumn } from "./filter-column";
 import { COLUMN_GAP } from "./cards-layout";
@@ -79,6 +80,7 @@ const NONE: ReadonlySet<string> = new Set();
 // are chosen in the filter sheet, so the cards get the height. `pileLead` and `pileEnd` are the editor's controls at the two ends of
 // the pile's row, or of that toolbar (Back; the deck list's button and Done). `docked` (the Cards tab in a large window) stands the
 // filters in a column at the start, in place of Filter and its sheet; `pointer` hears the pointer on the grid's cards (peek.ts).
+// `memory` keeps the search and the filters while the deck editor's window moves the pool between layouts (memory.ts).
 export function CardPoolBody({
   adding,
   startType = null,
@@ -92,6 +94,7 @@ export function CardPoolBody({
   pileEnd,
   docked = false,
   pointer = null,
+  memory = null,
 }: {
   adding: boolean;
   startType?: string | null;
@@ -108,6 +111,7 @@ export function CardPoolBody({
   pileEnd?: ReactNode;
   docked?: boolean;
   pointer?: Peek | null;
+  memory?: PoolMemory<PoolTypeRequest | null> | null;
 }) {
   // Only the heroes, the cards and the side deck: typing the deck's name in the editor does not render the pool. While adding, − and +
   // change the pile the editor chose (the deck, or the side deck), and the switch above the search moves between them.
@@ -164,10 +168,12 @@ export function CardPoolBody({
   const limited = adding && isProgressionCollection(deckCollection);
   // The step the pool runs up to, named in the count line.
   const through = useStore(collectionStore, (state) => (limited ? (state.computed.find((item) => item.id === deckCollection)?.through ?? null) : null));
-  const [search, setSearch] = useState("");
+  // What an earlier layout's pool left (read once, as this one mounts).
+  const [kept] = useState(() => memory?.read() ?? null);
+  const [search, setSearch] = useState(kept?.search ?? "");
   // The field shows each keystroke at once; the list catches up when React has time, so typing never waits on the grid.
   const query = useDeferredValue(search);
-  const [applied, setApplied] = useState<PoolFilter>(() => ({ ...emptyPoolFilter, source: start, typeCode: startType, ...(startPack ? { pack: { kind: "pack" as const, code: startPack }, owned: false } : {}) }));
+  const [applied, setApplied] = useState<PoolFilter>(() => kept?.filter ?? { ...emptyPoolFilter, source: start, typeCode: startType, ...(startPack ? { pack: { kind: "pack" as const, code: startPack }, owned: false } : {}) });
   // The pool opens on Both once a fan-made set is on; the source follows a set switched on or off in the Collection while the player has left it where it opened.
   const [seenStart, setSeenStart] = useState(start);
   if (start !== seenStart) {
@@ -178,10 +184,11 @@ export function CardPoolBody({
   const noSet = noSetOn(adding, applied.source, sourced, fanOn);
   // While adding, "In deck" narrows the pool to the cards of the pile the steppers change, so the player sees what the deck holds
   // without going back to the editor. The rest of the filters still apply; a request from the editor's Add turns it off.
-  const [inDeck, setInDeck] = useState(false);
+  const [inDeck, setInDeck] = useState(kept?.inDeck ?? false);
   // The editor's Add asks for a type: the chips follow it (state adjusted while rendering, once per request).
   // A request also clears the search and the Applied only switch (applyTypeRequest), and turns In deck off, so nothing hides what it asked to see.
-  const [seenRequest, setSeenRequest] = useState(typeRequest);
+  // A request made since an earlier layout's pool was left is applied here.
+  const [seenRequest, setSeenRequest] = useState(kept ? kept.request : typeRequest);
   if (typeRequest !== seenRequest) {
     setSeenRequest(typeRequest);
     if (typeRequest) {
@@ -191,6 +198,9 @@ export function CardPoolBody({
       setInDeck(false);
     }
   }
+  useEffect(() => {
+    memory?.write({ search, filter: applied, inDeck, request: seenRequest });
+  }, [memory, search, applied, inDeck, seenRequest]);
   const [draftFilter, setDraftFilter] = useState<PoolFilter>(applied);
   // The codes In deck lists: the pile's when the switch went on (or the pile changed), and every card added since. A card taken down
   // to 0 stays listed with its +, so the row under the thumb never jumps away; it goes when the switch is turned off.
@@ -201,6 +211,8 @@ export function CardPoolBody({
   }
   const held = holding && listed?.target === target ? listed.codes : holding;
   const [open, setOpen] = useState(false);
+  // Filters that dock take the sheet's place: it does not come back when the window narrows again.
+  if (docked && open) setOpen(false);
   // The order the kept cards show in (Sort, pool/stats.ts), and whether its sheet is open.
   const [sort, setSort] = useState<PoolSort>(nameSort);
   const [sorting, setSorting] = useState(false);
@@ -428,7 +440,7 @@ export function CardPoolBody({
             />
           ) : null}
         </View>
-        <PoolFilterSheet {...content} open={open && !docked} notOwned={unownedPacks(draftFilter)} types={short ? types : null} filter={draftFilter} onChange={setDraftFilter} onDismiss={dismiss} onApply={apply} />
+        <PoolFilterSheet {...content} open={open} notOwned={unownedPacks(draftFilter)} types={short ? types : null} filter={draftFilter} onChange={setDraftFilter} onDismiss={dismiss} onApply={apply} />
         <PoolSortSheet open={sorting} sort={sort} onChange={setSort} onDismiss={() => setSorting(false)} />
       </View>
     </View>

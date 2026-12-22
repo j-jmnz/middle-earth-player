@@ -9,6 +9,7 @@ import { usePalette } from "../../kit/palette-hook";
 import { ToastView } from "../../kit/toast-view";
 import { useTopInset } from "../../nav/use-top-inset";
 import { CardPoolBody, type PoolTypeRequest } from "../../pool/card-pool";
+import type { PoolMemory } from "../../pool/memory";
 import type { PictureSource } from "../../../play/canvas/table-canvas-types";
 import { useUiScale } from "../../../ui/ui-scale";
 import { DeckCardList, HoveredCardLayer, type DeckCardListProps } from "../card-list";
@@ -23,6 +24,7 @@ export function OneViewEditor({
   navBar,
   onHeadScroll,
   typeRequest,
+  poolMemory,
   onPreview,
   noteOf,
   sideNote,
@@ -35,6 +37,7 @@ export function OneViewEditor({
   navBar: ReactNode;
   onHeadScroll: (offset: number) => void;
   typeRequest: PoolTypeRequest | null;
+  poolMemory: PoolMemory<PoolTypeRequest | null>;
   onPreview: (code: string, name: string, source: PictureSource | null) => void;
   noteOf: DeckCardListProps["noteOf"];
   sideNote: string | null;
@@ -55,7 +58,7 @@ export function OneViewEditor({
       </View>
       <View className="min-h-0 min-w-0 flex-1">
         <View className="min-h-0 flex-1" style={{ paddingTop: under }}>
-          <CardPoolBody adding startType={typeRequest?.type ?? null} typeRequest={typeRequest} onPreview={onPreview} />
+          <CardPoolBody adding startType={typeRequest?.type ?? null} typeRequest={typeRequest} memory={poolMemory} onPreview={onPreview} />
         </View>
         {/* With a mouse, the picture of the deck list's row under the pointer, at the pool's right edge, level with the row. */}
         <HoveredCardLayer top={under} />

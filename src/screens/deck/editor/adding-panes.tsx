@@ -10,6 +10,7 @@ import { SecondaryButton, TwoPane } from "../../kit/chrome";
 import { usePalette } from "../../kit/palette-hook";
 import { ToastView } from "../../kit/toast-view";
 import { CardPoolBody, type PoolTypeRequest } from "../../pool/card-pool";
+import type { PoolMemory } from "../../pool/memory";
 import type { PictureSource } from "../../../play/canvas/table-canvas-types";
 import { DeckCardList, HoveredCardLayer } from "../card-list";
 import { DeckListButton } from "../deck-list-button";
@@ -28,6 +29,7 @@ export const BACK_ROOM = 56 + 8;
 
 export function AddingPanes({
   typeRequest,
+  poolMemory,
   onPreview,
   onDone,
   backButton,
@@ -36,6 +38,7 @@ export function AddingPanes({
   actionBar,
 }: {
   typeRequest: PoolTypeRequest | null;
+  poolMemory: PoolMemory<PoolTypeRequest | null>;
   onPreview: (code: string, name: string, source: PictureSource | null) => void;
   onDone: () => void;
   // Back as a plain button, for the pool's row on a short window.
@@ -73,7 +76,7 @@ export function AddingPanes({
       start={
         <>
           <View className="min-h-0 flex-1" style={{ paddingTop: poolTop, paddingLeft: 24 * s + insets.left, paddingRight: listOpen ? 0 : 24 * s + insets.right }}>
-            <CardPoolBody adding startType={typeRequest?.type ?? null} typeRequest={typeRequest} onPreview={onPreview} short={short} pileLead={short ? backButton : null} pileEnd={pileEnd} />
+            <CardPoolBody adding startType={typeRequest?.type ?? null} typeRequest={typeRequest} memory={poolMemory} onPreview={onPreview} short={short} pileLead={short ? backButton : null} pileEnd={pileEnd} />
           </View>
           {/* With a mouse, the picture of the deck list's row under the pointer, at the pool's right edge, level with the row. */}
           {listOpen ? <HoveredCardLayer top={poolTop} /> : null}

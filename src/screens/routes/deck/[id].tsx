@@ -41,6 +41,7 @@ import { LeaveSheet } from "../../deck/editor/leave-sheet";
 import { OneViewEditor } from "../../deck/editor/one-view";
 import { answerWithDeck } from "../../progression/deck-handoff";
 import { useAddOnOpen } from "../../deck/editor/use-add-on-open";
+import { poolMemory } from "../../pool/memory";
 
 const viewabilityConfig = { itemVisiblePercentThreshold: 10 };
 
@@ -89,8 +90,17 @@ export default function DeckEditor() {
 
   useAddOnOpen(id, routeCode(params.add), expanded);
 
+  // The pool's search and filters, kept while the window moves it between the one view and the two panes (pool/memory.ts).
+  const [poolKept] = useState(() => poolMemory<PoolTypeRequest | null>());
+
   // A large window with room shows the head, the pool and the deck's list together (editor-columns.ts); else the pool is a mode.
   const oneView = large ? oneViewColumns(roomWidth(windowWidth, large, s) - insets.left - insets.right, s) : null;
+  // A window that narrows out of the one view keeps the pool on screen: the panes open in Add cards.
+  const [wasOneView, setWasOneView] = useState(oneView != null);
+  if (wasOneView !== (oneView != null)) {
+    setWasOneView(oneView != null);
+    if (oneView == null && expanded) setAdding(true);
+  }
 
   // The draft's faces, its cards of each pile and which + and move marks are refused, shared with the deck's card list beside the pool.
   const { codeKey, faces, lookup, editorCards, sideCards, refused, moveRefused } = useDraftCards();
@@ -397,6 +407,7 @@ export default function DeckEditor() {
             if (next !== past) setPast(next);
           }}
           typeRequest={typeRequest}
+          poolMemory={poolKept}
           onPreview={preview.open}
           noteOf={listNote}
           sideNote={loot != null ? sideDeckNote(loot, draft.side, faces, w) : null}
@@ -405,7 +416,12 @@ export default function DeckEditor() {
         <AddingPanes
           typeRequest={typeRequest}
           onPreview={preview.open}
-          onDone={() => setAdding(false)}
+          poolMemory={poolKept}
+          onDone={() => {
+            // Done ends this add: the next one starts with a fresh pool.
+            poolKept.write(null);
+            setAdding(false);
+          }}
           backButton={<IconButton chevron testID="deck-back" label={w.a11yBackTo({ name: w.tabDecks })} onPress={leave} />}
           unsaved={unsavedChip}
           navBar={navBar({ paddingLeft: 16 * s + insets.left, paddingRight: 0 })}
