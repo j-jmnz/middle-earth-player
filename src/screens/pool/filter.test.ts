@@ -12,6 +12,8 @@ import {
   filterSheetAnimation,
   packChooserRows,
   packDetail,
+  packParam,
+  packRequest,
   packGroups,
   sourceRows,
   toggleSphere,
@@ -270,5 +272,23 @@ describe("the Source filter", () => {
   it("lists a fan-made set as a pack group of its own after the official ones", () => {
     const groups = packGroups([], [], [{ code: "CoE", name: "Children of Eorl", position: 1, cyclePosition: 1 }]);
     expect(groups.map((group) => group.id)).toEqual(["fan-made-CoE"]);
+  });
+});
+
+describe("the packs a New cards button asks for", () => {
+  const groups = packGroups(sets, packs);
+  const rows = [card({ code: "01001", name: "Aragorn" }), card({ code: "141002", name: "Sam Gamgee", packCode: "TBR", packCodes: ["TBR"] }), card({ code: "142001", name: "Boromir", packCode: "TRD", packCodes: ["TRD"] })];
+
+  it("travel in one route parameter: one pack as the chooser picks it, several as one pick", () => {
+    expect(packRequest(packParam(["TBR"]))).toEqual({ kind: "pack", code: "TBR" });
+    expect(packRequest(packParam(["TBR", "TRD"]))).toEqual({ kind: "packs", codes: ["TBR", "TRD"] });
+    expect(packRequest(packParam([]))).toBeNull();
+    expect(packRequest(null)).toBeNull();
+  });
+
+  it("show the cards of each of them, under their count", () => {
+    const filter = { ...emptyPoolFilter, pack: packRequest("TBR,TRD") };
+    expect(filterPool(rows, "", filter, groups, new Set(), new Set()).map((row) => row.code)).toEqual(["141002", "142001"]);
+    expect(packDetail(filter, groups)).toBe("2 packs");
   });
 });

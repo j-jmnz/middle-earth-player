@@ -436,6 +436,7 @@ export function makeWords(i18n: I18n) {
     grCopiesSaid: (values: { count: number }): string => i18n._("grCopiesSaid", values),
     grNotInEasySaid: text("grNotInEasySaid"),
     grEasySaid: (values: { count: number }): string => i18n._("grEasySaid", values),
+    plPackCount: (values: { count: number }): string => i18n._("plPackCount", values),
     // choice
     chCommitTo: text("chCommitTo"),
     chCommitToSide: (values: { name: string }): string => i18n._("chCommitToSide", values),
@@ -1857,6 +1858,14 @@ export function makeWords(i18n: I18n) {
     progLockedQuests: (values: { count: number }): string => i18n._("progLockedQuests", values),
     progNoDeckYet: (values: { name: string }): string => i18n._("progNoDeckYet", values),
     progAddCoreDeck: text("progAddCoreDeck"),
+    progOrderOriginal: text("progOrderOriginal"),
+    progOrderOriginalNote: text("progOrderOriginalNote"),
+    progOrderRepackaged: text("progOrderRepackaged"),
+    progOrderRepackagedNote: text("progOrderRepackagedNote"),
+    progSagasDetailRepackaged: text("progSagasDetailRepackaged"),
+    progNameOrder: (values: { name: string; order: string }): string => i18n._("progNameOrder", values),
+    progKindCycle: text("progKindCycle"),
+    progAddStarterDeck: text("progAddStarterDeck"),
     // reader
     rdPrevious: text("rdPrevious"),
     rdNext: text("rdNext"),

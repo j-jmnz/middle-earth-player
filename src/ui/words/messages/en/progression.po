@@ -65,7 +65,7 @@ msgstr "Release order, {name}"
 
 #. js-lingui-explicit-id
 msgid "progRule1"
-msgstr "You play every quest in the order of its release, from the 2011 Core Set."
+msgstr "You play every quest in the release order you choose."
 
 #. js-lingui-explicit-id
 msgid "progRule2"
@@ -513,3 +513,36 @@ msgstr "{name} has no deck yet."
 #. js-lingui-explicit-id
 msgid "progAddCoreDeck"
 msgstr "Add a Core Set deck"
+
+#. js-lingui-explicit-id
+msgid "progOrderOriginal"
+msgstr "Original"
+
+#. js-lingui-explicit-id
+msgid "progOrderOriginalNote"
+msgstr "Every product at its first release, from the 2011 Core Set."
+
+#. js-lingui-explicit-id
+msgid "progOrderRepackaged"
+msgstr "Repackaged"
+
+#. js-lingui-explicit-id
+msgid "progOrderRepackagedNote"
+msgstr "The boxes sold from 2022, from the Revised Core Set. The cycles that were never repackaged come last, when you have more cards."
+
+#. js-lingui-explicit-id
+msgid "progSagasDetailRepackaged"
+msgstr "The Lord of the Rings at its repackaged dates, The Hobbit later"
+
+#. values: name: string, order: string
+#. js-lingui-explicit-id
+msgid "progNameOrder"
+msgstr "{name} · {order}"
+
+#. js-lingui-explicit-id
+msgid "progKindCycle"
+msgstr "Hero and Campaign Expansion"
+
+#. js-lingui-explicit-id
+msgid "progAddStarterDeck"
+msgstr "Add a Starter Deck"

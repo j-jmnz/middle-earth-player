@@ -456,3 +456,8 @@ msgstr "not in Easy Mode"
 #. js-lingui-explicit-id
 msgid "grEasySaid"
 msgstr "{count} in Easy Mode"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "plPackCount"
+msgstr "{count, plural, one {# pack} other {# packs}}"

@@ -64,7 +64,7 @@ msgstr "Ordine di uscita, {name}"
 
 #. js-lingui-explicit-id
 msgid "progRule1"
-msgstr "Giochi ogni missione nell'ordine di uscita, a partire dal Set Base del 2011."
+msgstr "Giochi ogni missione nell'ordine di uscita che scegli."
 
 #. js-lingui-explicit-id
 msgid "progRule2"
@@ -512,3 +512,35 @@ msgstr "{name} non ha ancora un mazzo."
 #. js-lingui-explicit-id
 msgid "progAddCoreDeck"
 msgstr "Aggiungi un mazzo del Set Base"
+
+#. js-lingui-explicit-id
+msgid "progOrderOriginal"
+msgstr "Originale"
+
+#. js-lingui-explicit-id
+msgid "progOrderOriginalNote"
+msgstr "Ogni prodotto alla sua prima uscita, a partire dal Set Base del 2011."
+
+#. js-lingui-explicit-id
+msgid "progOrderRepackaged"
+msgstr "Riedizione"
+
+#. js-lingui-explicit-id
+msgid "progOrderRepackagedNote"
+msgstr "Le scatole uscite dal 2022, a partire dal Set Base rivisto. I cicli mai ripubblicati vengono per ultimi, quando hai più carte."
+
+#. js-lingui-explicit-id
+msgid "progSagasDetailRepackaged"
+msgstr "Il Signore degli Anelli alle date della riedizione, Lo Hobbit più tardi"
+
+#. js-lingui-explicit-id
+msgid "progNameOrder"
+msgstr "{name} · {order}"
+
+#. js-lingui-explicit-id
+msgid "progKindCycle"
+msgstr "Espansione Eroi e Campagna"
+
+#. js-lingui-explicit-id
+msgid "progAddStarterDeck"
+msgstr "Aggiungi un mazzo iniziale"

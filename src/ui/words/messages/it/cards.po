@@ -427,3 +427,7 @@ msgstr "non in Modalità facile"
 #. js-lingui-explicit-id
 msgid "grEasySaid"
 msgstr "{count} in Modalità facile"
+
+#. js-lingui-explicit-id
+msgid "plPackCount"
+msgstr "{count, plural, one {# pacchetto} other {# pacchetti}}"

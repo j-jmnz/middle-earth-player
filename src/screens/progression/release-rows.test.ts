@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { progressOf } from "../../campaign/progression/judge";
+import { progressionPath } from "../../campaign/progression/paths";
 import { PATH, progression, run } from "../../campaign/progression/test-kit";
 import { groupKeyOf, releaseItems, startItems, stepKind, type ReleaseItem, type StepRow } from "./release-rows";
 
@@ -89,6 +90,21 @@ describe("the Release order rows", () => {
   it("holds no current step once every step is won", () => {
     const wins = ["a1", "a2", "a3", "b1", "o1", "c1"].map((id) => run(id));
     expect(itemsFor({}, wins).currentAt).toBe(-1);
+  });
+
+  it("counts a step's new cards against the packs of the steps before it", () => {
+    const p = progression();
+    const asked = new Map<string, string[]>();
+    releaseItems({ progression: p, path: PATH, progress: progressOf(p, PATH, []), wins: [], scenarioName: names, groupName: groups, newCards: (packs, held) => (asked.set(packs.join(), [...held]), 0) });
+    expect([...asked]).toEqual([["P1", []], ["P2", ["P1"]], ["", ["P1", "P2"]], ["P3,P1", ["P1", "P2"]]]);
+  });
+
+  it("words the steps of the repackaged order: a Core Set, a Saga Expansion, a cycle's two boxes", () => {
+    const steps = progressionPath("repackaged").steps;
+    const kind = (id: string) => stepKind(steps.find((step) => step.id === id) as (typeof steps)[number]);
+    expect(["revised-core-set", "the-dark-of-mirkwood", "angmar-awakened", "the-two-towers", "the-hunt-for-gollum"].map(kind)).toEqual(["core", "print", "cycle", "saga", "adventure"]);
+    const first = startItems(progressionPath("repackaged"), true, false, groups)[0];
+    expect(first).toMatchObject({ kind: "group", title: "Revised Core Set", year: "2022" });
   });
 
   it("words a step's kind", () => {

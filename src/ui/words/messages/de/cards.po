@@ -427,3 +427,7 @@ msgstr "nicht im Einfachen Modus"
 #. js-lingui-explicit-id
 msgid "grEasySaid"
 msgstr "{count} im Einfachen Modus"
+
+#. js-lingui-explicit-id
+msgid "plPackCount"
+msgstr "{count, plural, one {# Pack} other {# Packs}}"

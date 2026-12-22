@@ -1,5 +1,5 @@
 // The decks of a progression for its Decks block (docs/design-system.md, Progression): the decks of its list as the Decks tab orders them, each with how it stands against the pool of the step
-// the progression has reached, the Core Set decks the list does not hold yet, and the hero faces of both. Read again each time the screen is shown, so a deck edited in the editor comes back current.
+// the progression has reached, the ready decks the list does not hold yet, and the hero faces of both. Read again each time the screen is shown, so a deck edited in the editor comes back current.
 import { useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 
@@ -15,7 +15,7 @@ import { deckMinimum, useCasualDecks } from "../deck/minimum";
 import { deckCountLine, deckReadiness, deckSizeLine, type DeckFace, type DeckReadiness } from "../deck/status";
 import { deckFaces, listDecks, type SavedDeck } from "../deck/store";
 import { poolOf } from "../pool/cache";
-import { addCoreDeck, coreDeckOffers, coreDecks } from "./core-decks";
+import { addReadyDeck, deckOffers, readyDecks } from "./core-decks";
 import { useFanMadeOn } from "./computed";
 
 export type ProgressionDeck = { deck: SavedDeck; detail: string; short: string | null; status: DeckReadiness };
@@ -26,7 +26,7 @@ export type ProgressionDecks = {
   faces: ReadonlyMap<string, DeckFace>;
   /** The names of every saved deck, for a new deck's name. */
   names: readonly string[];
-  /** Copies a Core Set deck into the progression's list. */
+  /** Copies a ready deck into the progression's list. */
   add: (deck: PrebuiltDeck) => void;
 };
 
@@ -45,11 +45,10 @@ export function useProgressionDecks(progression: Progression, path: ProgressionP
   );
   const listId = progression.deckList;
   const listed = useMemo(() => (lists.some((list) => list.id === listId) ? decksInList(saved, lists, listId) : []), [saved, lists, listId]);
-  const faces = useMemo(() => deckFaces(catalog, [...coreDecks().flatMap((deck) => deck.heroes), ...listed.flatMap((deck) => [...deck.heroes, ...deck.cards.map((card) => card.code), ...deck.side.map((card) => card.code)])]), [catalog, listed]);
   const sagas = progression.sagas;
+  const pool = useMemo(() => new Set(packsUpTo(path, poolStep, sagas, fanMade)), [path, poolStep, sagas, fanMade]);
+  const faces = useMemo(() => deckFaces(catalog, [...readyDecks(pool).flatMap((deck) => deck.heroes), ...listed.flatMap((deck) => [...deck.heroes, ...deck.cards.map((card) => card.code), ...deck.side.map((card) => card.code)])]), [catalog, listed, pool]);
   const decks = useMemo(() => {
-    // Every step won: the judge names no pool step, and no card is a later one.
-    const pool = poolStep === "" ? null : new Set(packsUpTo(path, poolStep, sagas, fanMade));
     const rows = poolOf(catalog).everyByCode;
     const packsOf = (code: string) => {
       const row = rows.get(code);
@@ -57,16 +56,16 @@ export function useProgressionDecks(progression: Progression, path: ProgressionP
     };
     return listed.map((deck) => {
       const minimum = deckMinimum(deck, casual);
-      const later = pool === null ? 0 : deckInPool(deck.heroes, deck.cards.map((card) => card.code), pool, packsOf).length;
+      const later = deckInPool(deck.heroes, deck.cards.map((card) => card.code), pool, packsOf).length;
       const status = later > 0 ? { ready: false, text: w.progDeckRefused({ count: later }) } : deckReadiness(deck, faces, false, minimum, w);
       return { deck, detail: deckCountLine(deck, faces, minimum, w), short: deckSizeLine(deck, faces, minimum, w), status };
     });
-  }, [listed, path, poolStep, sagas, fanMade, catalog, casual, faces, w]);
-  const offers = useMemo(() => coreDeckOffers(listed), [listed]);
+  }, [listed, pool, catalog, casual, faces, w]);
+  const offers = useMemo(() => deckOffers(listed, pool), [listed, pool]);
   const names = useMemo(() => saved.map((deck) => deck.name), [saved]);
   const add = useCallback(
     (deck: PrebuiltDeck) => {
-      addCoreDeck(user, deck, listId);
+      addReadyDeck(user, deck, listId);
       setSaved(listDecks(user));
     },
     [user, listId],

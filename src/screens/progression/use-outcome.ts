@@ -12,6 +12,7 @@ import { openCampaignIds } from "./data";
 import { useProgressions } from "../data/progression-store";
 import { poolOf } from "../pool/cache";
 import { useFanMadeOn } from "./computed";
+import { newCardsOf } from "./names";
 import { namedCards, progressionOutcome, type ProgressionOutcome } from "./outcome";
 import { useWonRuns } from "./use-wins";
 
@@ -43,7 +44,7 @@ export function useProgressionOutcome(game: GameOfProgression | null, pending: J
       pending,
       fanMade,
       campaignOpen: box !== null && campaigns.has(box.id),
-      newCards: (packs) => namedCards(rows.filter((row) => packs.includes(row.packCode))),
+      newCards: (packs, had) => namedCards(newCardsOf(rows, packs, had)),
     });
     return { progression, outcome, campaignName: box?.name ?? null };
   }, [game, progression, wins, campaigns, pending, rows, fanMade]);

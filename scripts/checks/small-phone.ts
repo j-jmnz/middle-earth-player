@@ -63,6 +63,8 @@ const ALL: readonly Screen[] = [
   { name: "Standalone briefing", route: "/standalone/briefing/passage-through-mirkwood", ready: "deal", primary: "seat-fold-0" },
   { name: "Briefing, a long name", route: "/standalone/briefing/mustering-of-the-rohirrim", ready: "deal", primary: "seat-fold-0" },
   { name: "Briefing, the decks open", route: "/standalone/briefing/passage-through-mirkwood", ready: "deal", tap: ['[data-testid="seat-fold-0"]:visible'], primary: "deal" },
+  // The Repackaged order has the longest line under the switch.
+  { name: "Progression setup", route: "/progression/new", ready: "progression-setup", tap: ['[data-testid="progression-order-repackaged"]:visible'], primary: "progression-begin" },
   { name: "Quest stage", route: "/table/save-e2e-duo", ready: "quest-advance", landscape: true },
   { name: "Table", route: "/table/save-e2e-duo", ready: "quest-advance", tap: ['[data-testid="quest-advance"] >> text="Continue"'], primary: "table-menu", landscape: true },
   { name: "Table menu", route: "/table/save-e2e-duo", ready: "quest-advance", tap: ['[data-testid="quest-advance"] >> text="Continue"', '[data-testid="table-menu"]:visible'], primary: "table-back", landscape: true },
@@ -70,7 +72,7 @@ const ALL: readonly Screen[] = [
 const only = process.argv.includes("--only") ? (process.argv[process.argv.indexOf("--only") + 1] ?? "") : "";
 const SCREENS = ALL.filter((screen) => screen.name.includes(only));
 // The screens whose words are longest in German, the longest of the menu languages (docs/design-system.md, Type).
-const GERMAN = new Set(["Campaigns", "Card", "Adding cards", "Scenarios", "Decks", "Cards filter", "Campaign path", "Briefing", "Standalone briefing", "News", "The hubs' menu"]);
+const GERMAN = new Set(["Campaigns", "Card", "Adding cards", "Scenarios", "Decks", "Cards filter", "Campaign path", "Briefing", "Standalone briefing", "News", "The hubs' menu", "Progression setup"]);
 
 async function readScreen(app: App, screen: Screen, size: Size, language: string): Promise<string[]> {
   if (screen.seed) await app.seed(screen.seed);

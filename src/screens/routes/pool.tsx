@@ -14,7 +14,7 @@ export default function DeckPool() {
   const adding = params.adding === "1" || (Array.isArray(params.adding) && params.adding[0] === "1");
   // An empty hero slot opens the pool on heroes; a subsection's Add on its type.
   const startType = typeof params.type === "string" && params.type.length > 0 ? params.type : null;
-  // The Release order's New cards opens the pool on one step's pack.
+  // The Release order's New cards opens the pool on one step's packs (src/screens/pool/filter.ts, packParam).
   const startPack = typeof params.pack === "string" && params.pack.length > 0 ? params.pack : null;
   const name = useDeckDraft((current) => current.name);
   const side = useDeckDraft((current) => current.target === "side");

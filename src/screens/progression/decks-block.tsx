@@ -1,4 +1,4 @@
-// The Decks block of the Release order screen (docs/design-system.md, Progression): the progression's decks, each opening the deck editor, then the Core Set decks its list does not hold yet and Build a new deck.
+// The Decks block of the Release order screen (docs/design-system.md, Progression): the progression's decks, each opening the deck editor, then the ready decks its list does not hold yet and Build a new deck.
 // The editor is pushed over Release order, so its Save and its Back come back here.
 import { useRouter } from "expo-router";
 import { View } from "react-native";

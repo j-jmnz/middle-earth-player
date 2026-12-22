@@ -12,16 +12,18 @@ import { progressionStore, useProgressions } from "../../data/progression-store"
 import { deckListsStore } from "../../deck/deck-lists-store";
 import { RunMenu, RunMoreButton, useRunMenu } from "../../campaign/run-menu";
 import { useFanMadeOn } from "../../progression/computed";
-import { groupName, newCardCount, scenarioName } from "../../progression/names";
+import { groupName, newCardsOf, scenarioName } from "../../progression/names";
 import { playParams } from "../../progression/play-link";
 import { progressionProgress } from "../../progression/progress";
 import { releaseItems, type ReleaseItem, type StepRow } from "../../progression/release-rows";
 import { RenameSheet } from "../../progression/release-sheets";
 import { ProgressionDecksBlock } from "../../progression/decks-block";
 import { StepCard, type StepActions } from "../../progression/step-card";
+import { nameWithOrder } from "../../progression/order-words";
 import { twoColumns } from "../../progression/wide";
 import { useWonRuns } from "../../progression/use-wins";
 import { poolOf } from "../../pool/cache";
+import { packParam } from "../../pool/filter";
 import { AskInPlace } from "../../kit/ask-in-place";
 import { BodyText, Label, NavBar, PrimaryButton, Screen, Section } from "../../kit/chrome";
 import { goBack } from "../../nav/go-back";
@@ -58,7 +60,7 @@ export default function ReleaseOrder() {
 
   const progress = useMemo(() => (progression && path ? progressionProgress(progression, path, wins, fanMade) : null), [progression, path, wins, fanMade]);
   const listed = useMemo(
-    () => (progression && path && progress ? releaseItems({ progression, path, progress, wins, scenarioName, groupName, newCards: (packs) => newCardCount(rows, packs) }) : null),
+    () => (progression && path && progress ? releaseItems({ progression, path, progress, wins, scenarioName, groupName, newCards: (packs, held) => newCardsOf(rows, packs, held).length }) : null),
     [progression, path, progress, wins, rows],
   );
   const back = () => goBack(router, "/");
@@ -80,7 +82,7 @@ export default function ReleaseOrder() {
   const pid = progression.id;
   const actions: StepActions = {
     onPlay: (scenarioId) => router.push({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, progression, scenarioId) }),
-    onNewCards: (row: StepRow) => router.push({ pathname: "/pool", params: { pack: row.step.packs[0] ?? "" } }),
+    onNewCards: (row: StepRow) => router.push({ pathname: "/pool", params: { pack: packParam(row.step.packs) } }),
     onSkip: (row: StepRow, skip: boolean) => progressionStore.getState().skip(path, pid, row.step.id, skip),
     placeName: (place) => (place.kind === "campaign" ? (campaignOf(place.campaignId)?.name ?? place.campaignId) : w.tabScenarios),
   };
@@ -118,7 +120,7 @@ export default function ReleaseOrder() {
             backTestID="progression-release-back"
             onBack={back}
             title={w.progReleaseOrder}
-            subtitle={progression.name}
+            subtitle={nameWithOrder(progression.name, path, w)}
             right={
               <RunMoreButton
                 testID="progression-release-more"

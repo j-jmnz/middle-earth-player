@@ -124,7 +124,7 @@ export default function StandaloneBriefing() {
     setDifficulty(next);
     resources.reset();
   }
-  const briefingDecks = useBriefingDecks(campaign?.saga ?? false, undefined, held && deal ? { id: held.progression.id, list: held.progression.deckList, through: held.poolStepName } : undefined);
+  const briefingDecks = useBriefingDecks(campaign?.saga ?? false, undefined, held && deal ? { id: held.progression.id, list: held.progression.deckList, through: held.poolStepName, pool: deal.pool } : undefined);
   const { savedDecks, candidates } = briefingDecks;
 
   const casual = useCasualDecks();

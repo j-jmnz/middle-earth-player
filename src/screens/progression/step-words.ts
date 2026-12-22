@@ -6,7 +6,7 @@ import type { QuestRow, StepKind, StepRow } from "./release-rows";
 
 /** A step kind in words. */
 export function kindWord(kind: StepKind, w: Words): string {
-  return { core: w.progKindCore, saga: w.progKindSaga, deluxe: w.progKindDeluxe, adventure: w.progKindAdventure, print: w.progKindPrint }[kind];
+  return { core: w.progKindCore, saga: w.progKindSaga, cycle: w.progKindCycle, deluxe: w.progKindDeluxe, adventure: w.progKindAdventure, print: w.progKindPrint }[kind];
 }
 
 /** "3 new player cards", "1 new player card", or "No new player cards". */

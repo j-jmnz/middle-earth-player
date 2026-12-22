@@ -2,15 +2,24 @@
 
 # Progression
 
-Progression is a way to play the whole game in the order it came out. You play every quest in the order of its release, and you build your decks only from the player cards that were out by then. It is how many players of the card game run their own games, and the app keeps the order and the cards for you.
+Progression is a way to play the whole game in the order it came out. You play every quest in a release order, and you build your decks only from the player cards that were out by then. It is how many players of the card game run their own games, and the app keeps the order and the cards for you.
 
 ## Start one
 
-On the Campaigns tab, tap **Progression** (it reads **New progression** once you have one). Choose whether to include the Saga Expansions, The Hobbit and The Lord of the Rings boxes. If you have already played some of the early quests, tap **Start at** and choose the step you start at. Then tap **Begin**. The first quest opens, and there you choose your deck: one of the four Core Set decks, or **Build a new deck**. You can add another Core Set deck or build another deck each time you choose a deck, so two-handed play works from the first quest.
+On the Campaigns tab, tap **Progression** (it reads **New progression** once you have one). Choose the release order (see below). Choose whether to include the Saga Expansions, The Hobbit and The Lord of the Rings boxes. If you have already played some of the early quests, tap **Start at** and choose the step you start at. Then tap **Begin**. The first quest opens, and there you choose your deck: one of the four Core Set decks, or **Build a new deck**. You can add another Core Set deck or build another deck each time you choose a deck, so two-handed play works from the first quest.
+
+## The two release orders
+
+- **Original** follows the game from the 2011 Core Set to the last Adventure Pack. The pool grows by a few cards at a time. Some of the early cycles are hard with the cards of their time, Against the Shadow above all.
+- **Repackaged** follows the boxes that came out from 2022 on: the Revised Core Set, The Dark of Mirkwood, Angmar Awakened, The Fellowship of the Ring, Dream-chaser, The Two Towers, Ered Mithrin and The Return of the King. The products that were never repackaged come after them, in their original order: Shadows of Mirkwood, Dwarrowdelf, The Hobbit, Against the Shadow and the others. You reach those cycles with many more cards.
+
+In the Repackaged order a cycle is one step with all its quests, and its Hero Expansion gives you all its cards at the first of them. The four Starter Decks join your pool at Angmar Awakened, ready to play: **Add a Starter Deck** copies one into the progression.
+
+A progression keeps the order it began with. To try the other one, start a second progression.
 
 ## The Release order screen
 
-The Release order screen lists every step in the order of its release. A step is one product: the Core Set, a Deluxe Expansion, or an Adventure Pack. You play one quest at a time.
+The Release order screen lists every step in the order of its release. A step is one product: the Core Set, a Deluxe Expansion, an Adventure Pack, or a repackaged box. You play one quest at a time.
 
 - The next quest is open. A later quest is locked and names the quest that opens it.
 - A later step shows only its name, until you reach it.

@@ -18,7 +18,7 @@ import { cardsWord } from "../groups/card-group";
 import { addingView, browseView } from "./view";
 import { PoolCardCell, PoolCardRow, type PoolRowCard } from "./cards";
 import { LIST_ROW_HEIGHT, gridCardWidth, gridOffset, poolCellHeight, poolColumns, recyclePool } from "./grid";
-import { applyTypeRequest, emptyPoolFilter, filterBadge, filterPool, heldCodes, MOTK_TYPE, motkFilter, noSetOn, poolCountLine, typeChoices, typeRequestWords, type PoolFilter } from "./filter";
+import { applyTypeRequest, emptyPoolFilter, filterBadge, filterPool, heldCodes, MOTK_TYPE, motkFilter, noSetOn, packRequest, poolCountLine, typeChoices, typeRequestWords, type PoolFilter } from "./filter";
 import { useSourcedPool, usePoolSources } from "./source";
 import { unownedCodes } from "../../catalog/collection";
 import { isProgressionCollection } from "../../campaign/progression/pool";
@@ -98,7 +98,7 @@ export function CardPoolBody({
 }: {
   adding: boolean;
   startType?: string | null;
-  // Opens the pool on one pack (a step's New cards): with My collection off, so a pack the collection does not hold still shows.
+  // Opens the pool on a step's packs (New cards; `packParam`): with My collection off, so a pack the collection does not hold still shows.
   startPack?: string | null;
   typeRequest?: PoolTypeRequest | null;
   onPreview: (code: string, name: string, source: PictureSource | null) => void;
@@ -175,7 +175,7 @@ export function CardPoolBody({
   const [search, setSearch] = useState(kept?.search ?? "");
   // The field shows each keystroke at once; the list catches up when React has time, so typing never waits on the grid.
   const query = useDeferredValue(search);
-  const [applied, setApplied] = useState<PoolFilter>(() => kept?.filter ?? { ...emptyPoolFilter, source: start, typeCode: startType, ...(startPack ? { pack: { kind: "pack" as const, code: startPack }, owned: false } : {}) });
+  const [applied, setApplied] = useState<PoolFilter>(() => kept?.filter ?? { ...emptyPoolFilter, source: start, typeCode: startType, ...(startPack ? { pack: packRequest(startPack), owned: false } : {}) });
   // The pool opens on Both once a fan-made set is on; the source follows a set switched on or off in the Collection while the player has left it where it opened.
   const [seenStart, setSeenStart] = useState(start);
   if (start !== seenStart) {

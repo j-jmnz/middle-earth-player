@@ -20,6 +20,13 @@ export function poolOf(path: ProgressionPath, stepId: string, sagas: boolean, fa
   return [...new Set(steps.slice(0, at + 1).flatMap((step) => step.packs))];
 }
 
+/** The packs of the steps before this one: what the pool held when the player reached it. Empty for the first step and for a step the progression does not walk. */
+export function packsBefore(path: ProgressionPath, stepId: string, choices: PathChoices): ReadonlySet<string> {
+  const steps = stepsOf(path, choices);
+  const at = steps.findIndex((step) => step.id === stepId);
+  return new Set(steps.slice(0, Math.max(at, 0)).flatMap((step) => step.packs));
+}
+
 /** The packs of a deck-legal card: `World.packs` (every printing). A code it does not hold is no pack at all. */
 export type PacksOf = (code: string) => readonly string[] | undefined;
 

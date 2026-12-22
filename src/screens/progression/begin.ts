@@ -1,7 +1,7 @@
 // Begin on the progression setup screen (docs/brief.md, Progression): makes the progression and its deck list, and says which quest the briefing opens on.
 // The list names the progression's computed collection, so the deck editor reads the pool of its time (src/screens/collection/collections.ts, collectionOf). The list starts with no deck:
 // the first briefing offers the Core Set decks and Build a new deck (src/screens/progression/core-decks.ts).
-import { progressionPaths } from "../../campaign/progression/paths";
+import { findProgressionPath } from "../../campaign/progression/paths";
 import { progressionCollectionId } from "../../campaign/progression/pool";
 import { addProgression, nextProgressionName, type Progression } from "../../campaign/progression/row";
 import { newId } from "../collection/collections";
@@ -11,6 +11,8 @@ import { progressionProgress } from "./progress";
 import { progressionStore } from "../data/progression-store";
 
 export type BeginChoice = {
+  /** The id of the path: the release order the progression follows. */
+  path: string;
   sagas: boolean;
   /** The step to begin at; the first step when null. */
   start: string | null;
@@ -27,8 +29,8 @@ export type Begun = {
  * The first quest is found before anything is saved, with the fan-made switch as it is now, so a start the path cannot play leaves nothing behind.
  */
 export function begin(choice: BeginChoice): Begun {
-  const path = progressionPaths()[0];
-  if (!path) throw new Error("data/progression.json holds no path");
+  const path = findProgressionPath(choice.path);
+  if (!path) throw new Error(`data/progression.json has no path "${choice.path}"`);
   const id = newId("progression");
   const listId = newId("list");
   const row = { id, path, sagas: choice.sagas, ...(choice.start === null ? {} : { start: choice.start }), deckList: listId };

@@ -64,7 +64,7 @@ msgstr "Erscheinungsfolge, {name}"
 
 #. js-lingui-explicit-id
 msgid "progRule1"
-msgstr "Du spielst jedes Abenteuer in der Reihenfolge seiner Veröffentlichung, ab dem Grundspiel von 2011."
+msgstr "Du spielst jedes Abenteuer in der Erscheinungsfolge, die du wählst."
 
 #. js-lingui-explicit-id
 msgid "progRule2"
@@ -512,3 +512,35 @@ msgstr "{name} hat noch kein Deck."
 #. js-lingui-explicit-id
 msgid "progAddCoreDeck"
 msgstr "Ein Deck des Grundspiels hinzufügen"
+
+#. js-lingui-explicit-id
+msgid "progOrderOriginal"
+msgstr "Original"
+
+#. js-lingui-explicit-id
+msgid "progOrderOriginalNote"
+msgstr "Jedes Produkt zu seiner ersten Veröffentlichung, ab dem Grundspiel von 2011."
+
+#. js-lingui-explicit-id
+msgid "progOrderRepackaged"
+msgstr "Neuauflage"
+
+#. js-lingui-explicit-id
+msgid "progOrderRepackagedNote"
+msgstr "Die Boxen ab 2022, beginnend mit dem überarbeiteten Grundspiel. Die Zyklen ohne Neuauflage kommen zuletzt, wenn du mehr Karten hast."
+
+#. js-lingui-explicit-id
+msgid "progSagasDetailRepackaged"
+msgstr "Der Herr der Ringe zu den Terminen der Neuauflage, Der Hobbit später"
+
+#. js-lingui-explicit-id
+msgid "progNameOrder"
+msgstr "{name} · {order}"
+
+#. js-lingui-explicit-id
+msgid "progKindCycle"
+msgstr "Helden- und Kampagnen-Erweiterung"
+
+#. js-lingui-explicit-id
+msgid "progAddStarterDeck"
+msgstr "Ein Starter-Deck hinzufügen"

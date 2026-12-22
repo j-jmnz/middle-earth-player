@@ -48,7 +48,8 @@ export type PoolFilter = {
   // The spheres the pool keeps: a card in any one of them stays. Empty is every sphere.
   spheres: readonly string[];
   typeCode: string | null;
-  pack: { kind: "set"; id: string } | { kind: "pack"; code: string } | null;
+  // `packs`: the packs of one step of a progression, which a New cards button asks for (no row of the chooser is one).
+  pack: { kind: "set"; id: string } | { kind: "pack"; code: string } | { kind: "packs"; codes: readonly string[] } | null;
   trait: string | null;
   // A range for each printed stat the sheet narrows (Cost, Threat, Willpower, Attack, Defense, Hit points).
   stats: StatRanges;
@@ -86,6 +87,17 @@ export function applyTypeRequest(filter: PoolFilter, type: string | null): { fil
   return { filter: { ...filter, typeCode: type, activeText: false }, search: "" };
 }
 
+/** The route parameter that opens the pool on these packs (`pack` of /pool, `add` of the deck editor): their codes with a comma between them. */
+export const packParam = (packs: readonly string[]): string => packs.join(",");
+
+/** The Pack filter such a parameter asks for: one pack as the chooser picks it, several as one pick. Null when it names none. */
+export function packRequest(param: string | null): PoolFilter["pack"] {
+  const codes = (param ?? "").split(",").filter((code) => code.length > 0);
+  const [first] = codes;
+  if (first === undefined) return null;
+  return codes.length === 1 ? { kind: "pack", code: first } : { kind: "packs", codes };
+}
+
 /** The sentence a screen reader hears when a request changes the type: "Showing heroes", or "Showing all cards". */
 export function typeRequestWords(types: readonly { code: string; name: string }[], type: string | null): string {
   if (type == null) return "Showing all cards";
@@ -104,7 +116,7 @@ export function packGroups(sets: readonly { id: string; title: string; packs: re
 function matchesPack(card: PoolCard, filter: PoolFilter, groups: readonly PackGroup[]): boolean {
   if (!filter.pack) return true;
   const selected = filter.pack;
-  const codes = selected.kind === "pack" ? [selected.code] : (groups.find((group) => group.id === selected.id)?.packs.map((pack) => pack.code) ?? []);
+  const codes = selected.kind === "pack" ? [selected.code] : selected.kind === "packs" ? selected.codes : (groups.find((group) => group.id === selected.id)?.packs.map((pack) => pack.code) ?? []);
   return codes.some((code) => card.packCode === code || card.packCodes.includes(code));
 }
 
@@ -215,6 +227,7 @@ export function packDetail(filter: PoolFilter, groups: readonly PackGroup[], w: 
   const selected = filter.pack;
   if (!selected) return w.dlAny;
   if (selected.kind === "set") return groups.find((group) => group.id === selected.id)?.label ?? w.plCycle;
+  if (selected.kind === "packs") return w.plPackCount({ count: selected.codes.length });
   for (const group of groups) {
     const pack = group.packs.find((candidate) => candidate.code === selected.code);
     if (pack) return pack.name;

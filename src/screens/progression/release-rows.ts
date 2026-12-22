@@ -7,11 +7,16 @@ import type { Progression } from "../../campaign/progression/row";
 import type { ProgressionPath, ProgressionStep } from "../../campaign/progression/schema";
 
 /** What kind of product a step is, for the line under a locked step ("Adventure Pack · 1 new player card"). */
-export type StepKind = "core" | "saga" | "deluxe" | "adventure" | "print";
+export type StepKind = "core" | "saga" | "cycle" | "deluxe" | "adventure" | "print";
+
+/** The first step of a path: the 2011 Core Set, or the Revised Core Set of the repackaged path. */
+const isCore = (step: ProgressionStep): boolean => step.product === "Core Set" || step.product === "Revised Core Set";
 
 export function stepKind(step: ProgressionStep): StepKind {
-  if (step.product === "Core Set") return "core";
+  if (isCore(step)) return "core";
   if (step.saga) return "saga";
+  // A whole cycle in its repackaged boxes: the Campaign Expansion's quests with the Hero Expansion's cards.
+  if (step.product.endsWith(" Campaign Expansion")) return "cycle";
   if (step.optional) return "print";
   return step.scenarios.length > 1 ? "deluxe" : "adventure";
 }
@@ -61,12 +66,12 @@ export type ReleaseInput = {
   scenarioName: (scenarioId: string) => string;
   /** The heading of a cycle or box, from its campaign id. */
   groupName: (campaignId: string) => string;
-  /** The number of player cards the packs of a step add. */
-  newCards: (packs: readonly string[]) => number;
+  /** The number of player cards the packs of a step add to a pool that holds the packs `held`. */
+  newCards: (packs: readonly string[], held: ReadonlySet<string>) => number;
 };
 
-/** The heading of the run of steps a step starts: its cycle's or box's name; the Core Set is its own group (its campaign is the Revised Core Set's). */
-const groupTitle = (step: ProgressionStep, groupName: (campaignId: string) => string): string => (step.product === "Core Set" ? step.name : groupName(step.campaign));
+/** The heading of the run of steps a step starts: its cycle's or box's name; a Core Set is its own group (its campaign is Mirkwood Paths). */
+const groupTitle = (step: ProgressionStep, groupName: (campaignId: string) => string): string => (isCore(step) ? step.name : groupName(step.campaign));
 
 /**
  * The campaign a step is filed under in the list. An optional step (a print-on-demand scenario) between two products of one cycle or box is filed under that cycle, so its heading shows once;
@@ -103,7 +108,7 @@ function questRows(input: ReleaseInput, progress: StepProgress): QuestRow[] {
   });
 }
 
-function stepRow(input: ReleaseInput, progress: StepProgress, current: boolean, ahead: boolean): StepRow {
+function stepRow(input: ReleaseInput, progress: StepProgress, current: boolean, ahead: boolean, held: ReadonlySet<string>): StepRow {
   const { step, state } = progress;
   const skippedByPlayer = step.optional && state === "skipped" && input.progression.skipped.includes(step.id);
   // A step the progression began after, or one the app does not deal yet, is shown by its name; a step in play, won, or skipped by the player shows its quests.
@@ -116,7 +121,7 @@ function stepRow(input: ReleaseInput, progress: StepProgress, current: boolean, 
     current,
     year: yearOf(step.released),
     kind: stepKind(step),
-    newCards: input.newCards(step.packs),
+    newCards: input.newCards(step.packs, held),
     quests,
     playable: open && current ? open.scenarioId : null,
     // Skip is for a step ahead of the player or the one they are at; a step they left behind is not skipped (it is played from its quest's own Play, and holds nothing).
@@ -133,6 +138,8 @@ export function releaseItems(input: ReleaseInput): { items: ReleaseItem[]; curre
   let group: string | null = null;
   const currentStep = input.progress.steps.findIndex((one) => one.step.id === input.progress.current);
   const walked = input.progress.steps.map((one) => one.step);
+  // The packs of the steps before the one being listed.
+  const held = new Set<string>();
   for (const [at, progress] of input.progress.steps.entries()) {
     const { step } = progress;
     const key = groupKeyOf(walked, at);
@@ -142,7 +149,8 @@ export function releaseItems(input: ReleaseInput): { items: ReleaseItem[]; curre
     }
     const current = step.id === input.progress.current;
     if (current) currentAt = items.length;
-    items.push({ kind: "step", key: `step:${step.id}`, row: stepRow(input, progress, current, currentStep >= 0 && at > currentStep) });
+    items.push({ kind: "step", key: `step:${step.id}`, row: stepRow(input, progress, current, currentStep >= 0 && at > currentStep, held) });
+    for (const pack of step.packs) held.add(pack);
   }
   return { items, currentAt };
 }

@@ -273,7 +273,7 @@ export default function Decks() {
     }
     if (item.kind === "list-empty") {
       // A progression's list says whose it is and offers its two ways to a deck.
-      if (listProgression && openList) return <ProgressionListEmpty list={openList} name={listProgression.name} onAdded={refresh} onBuild={newDeck} />;
+      if (listProgression && openList) return <ProgressionListEmpty id={listProgression.id} list={openList} name={listProgression.name} onAdded={refresh} onBuild={newDeck} />;
       return (
         <BodyText testID="decks-list-empty" tone="muted" className="mt-4">
           No decks in this list yet. Tap + to build one here, or use Manage, Move to list.

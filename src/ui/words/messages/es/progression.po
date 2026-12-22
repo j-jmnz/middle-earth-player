@@ -64,7 +64,7 @@ msgstr "Orden de lanzamiento, {name}"
 
 #. js-lingui-explicit-id
 msgid "progRule1"
-msgstr "Juegas cada misión en el orden de su lanzamiento, desde el Core Set de 2011."
+msgstr "Juegas cada misión en el orden de lanzamiento que elijas."
 
 #. js-lingui-explicit-id
 msgid "progRule2"
@@ -512,3 +512,35 @@ msgstr "{name} aún no tiene mazo."
 #. js-lingui-explicit-id
 msgid "progAddCoreDeck"
 msgstr "Añadir un mazo del Core Set"
+
+#. js-lingui-explicit-id
+msgid "progOrderOriginal"
+msgstr "Original"
+
+#. js-lingui-explicit-id
+msgid "progOrderOriginalNote"
+msgstr "Cada producto en su primer lanzamiento, desde el Core Set de 2011."
+
+#. js-lingui-explicit-id
+msgid "progOrderRepackaged"
+msgstr "Reedición"
+
+#. js-lingui-explicit-id
+msgid "progOrderRepackagedNote"
+msgstr "Las cajas a la venta desde 2022, empezando por el Core Set revisado. Los ciclos que no se reeditaron van al final, cuando tienes más cartas."
+
+#. js-lingui-explicit-id
+msgid "progSagasDetailRepackaged"
+msgstr "El Señor de los Anillos en las fechas de su reedición, El Hobbit más tarde"
+
+#. js-lingui-explicit-id
+msgid "progNameOrder"
+msgstr "{name} · {order}"
+
+#. js-lingui-explicit-id
+msgid "progKindCycle"
+msgstr "Expansión de héroes y de campaña"
+
+#. js-lingui-explicit-id
+msgid "progAddStarterDeck"
+msgstr "Añadir un mazo de inicio"
