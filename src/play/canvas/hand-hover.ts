@@ -124,7 +124,7 @@ export const GRAB_STEP = SCRUB_SLOP + 2;
 
 /**
  * The point on the resting card `id` (the hand's layout, with the phone's own hit test) where a press, and the step of `GRAB_STEP` below it, pick that card, or null when no
- * point of it is free: the place the phone's drag is handed to start from when a press began on the risen hand's copy of the card.
+ * point of it is free: the place the phone's drag is handed to start from when a press began on the lifted card.
  */
 export function grabPoint(slots: readonly CardSlot[], id: string): { x: number; y: number } | null {
   const slot = slots.find((candidate) => candidate.id === id && candidate.kind === "card");
