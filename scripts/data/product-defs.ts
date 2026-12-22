@@ -189,10 +189,10 @@ export const PRODUCTS: readonly ProductDef[] = [
   // The second Mirror of Galadriel set: more modules for the same scenario (docs/scenarios/alep-standalone-scenarios.md, Data), the boons of its deck among them.
   { name: "The Mirror of Galadriel 2", publisher: "alep", packs: ["TMoG2"], home: "alep-standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
   // The four packs of Fell Summer (docs/scenarios/fell-summer.md).
-  { name: "The Shire's Reckoning", publisher: "alep", packs: ["TSR"], home: "fell-summer", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
-  { name: "Strange News in Bree", publisher: "alep", packs: ["SNiB"], home: "fell-summer", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
-  { name: "Fangs in the Dark", publisher: "alep", packs: ["FitD"], home: "fell-summer", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
-  { name: "The Brandywine Pursuit", publisher: "alep", packs: ["TBP"], home: "fell-summer", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
+  { name: "The Shire's Reckoning", publisher: "alep", packs: ["TSR"], home: "fell-summer", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, sidedDragnRows: true },
+  { name: "Strange News in Bree", publisher: "alep", packs: ["SNiB"], home: "fell-summer", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, sidedDragnRows: true },
+  { name: "Fangs in the Dark", publisher: "alep", packs: ["FitD"], home: "fell-summer", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, sidedDragnRows: true },
+  { name: "The Brandywine Pursuit", publisher: "alep", packs: ["TBP"], home: "fell-summer", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, sidedDragnRows: true },
 ];
 
 // Every saga box's reprint, once each, in campaign order.
