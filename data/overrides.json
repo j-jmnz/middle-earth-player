@@ -4866,6 +4866,18 @@
     },
     {
       "match": {
+        "code": "307071"
+      },
+      "set": {
+        "keywords": {
+          "restricted": true
+        }
+      },
+      "reason": "Duchess prints \"Restricted.\" in the middle of her first line (read from the publisher's picture), so the build does not read the keyword; without it she never counts against the two restricted attachments of her hero (rr.restricted).",
+      "source": "data/printed/fell-summer.json, 307071 A"
+    },
+    {
+      "match": {
         "code": "12204"
       },
       "set": {
