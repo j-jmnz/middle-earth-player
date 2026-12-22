@@ -59,5 +59,5 @@ For each `recommended` line, E, F, P and C were read or searched and none names 
 
 ## In the engine
 
-- **Sandbank** (310103:A:1). With two copies in the staging area the fuller one takes the progress first, with no question to the first player: the choice changes only which copy holds the part.
+- **Sandbank** (310103:A:1). With two copies in the staging area, the first player chooses the copy that takes the progress first when the choice makes a difference (both have room, the amount does not fill both, and their progress or attachments differ); otherwise no question is asked.
 - **Withywindle Rats** (310101:A:2). Two repeats of an immediate attack with no shadow card stand in for additional attacks.
