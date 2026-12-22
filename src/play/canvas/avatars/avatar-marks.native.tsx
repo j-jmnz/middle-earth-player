@@ -196,11 +196,14 @@ export function Marks({ stats, art, shape, strip, asked, picked, share, fonts, t
   const hurt = hp !== null && hp.damage > 0;
   const footing = footOf(stats, picked, share);
   const foot = footing ? { ...footing, picture: tokens[footing.token] } : null;
-  const plan = diamondPlan(art, stats.attachments.length, [hitPointsRoom(art, fonts.badge.getTextWidth(String(hp?.left ?? 0)), s, shape), stripRect], s);
+  // A location that is also an enemy has no hit points: its progress against its quest points stands there, the engagement cost at the foot.
+  const explored = stats.alsoLocation ? `${stats.progress ?? 0}/${stats.questPointsTotal ?? 0}` : null;
+  const plan = diamondPlan(art, stats.attachments.length, [hitPointsRoom(art, fonts.badge.getTextWidth(explored ?? String(hp?.left ?? 0)), s, shape), stripRect], s);
   return (
     <Group>
       {stats.sphere ? <SphereMark x={spot.sphere.x} y={spot.sphere.y} sphere={stats.sphere} t={t} s={s} /> : null}
       {hp ? <Badge x={spot.hitPoints.x} y={spot.hitPoints.y} text={String(hp.left)} glyph="hitPoints" glyphColor={hurt ? t.onThreatPill : t.threat} {...(hurt ? { fill: t.threat, ink: t.onThreatPill } : {})} fonts={fonts} t={t} s={s} /> : null}
+      {explored != null ? <Badge x={spot.hitPoints.x} y={spot.hitPoints.y} text={explored} picture={tokens.progress} fonts={fonts} t={t} s={s} /> : null}
       {foot && foot.picture ? <Badge x={spot.foot.x} y={spot.foot.y} text={foot.text} was={foot.was} picture={foot.picture} {...(foot.was ? { fill: t.accent, ink: t.onAccent } : {})} fonts={fonts} t={t} s={s} /> : null}
       {stats.shadows > 0 ? <ShadowDisc at={shadowDisc(art, foot != null ? spot.foot : null, s, shape)} count={stats.shadows} backs={backs} fonts={fonts} t={t} s={s} /> : null}
       {plan.spots.map((at, i) => {

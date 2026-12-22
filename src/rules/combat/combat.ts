@@ -30,7 +30,7 @@ import { countsDefense, rangedAttack, struck } from "../families/attack/strike.t
 import { attackStatOf, placeAttackDamage } from "../families/pelargir/stage-attack.ts";
 import { mustBeDeclared } from "../families/armies/defender.ts";
 import { attackHere, dealForAttack, engagedWithAll, noteBelowThreat, stagingAttackers, undefendedLocations, viaRelay } from "../families/south/watcher.ts";
-import { engagedWithBySeatRule, hasSeatRuleEngagement } from "../core/engaged.ts";
+import { engagedWithBySeatRule, engagesInPlace, hasSeatRuleEngagement } from "../core/engaged.ts";
 import { offeredTargets, stagingAttackable, withCardTargets } from "../families/attack/targets.ts";
 import { barredFromDreadnaught } from "../families/sea/dreadnaught.ts";
 
@@ -91,7 +91,7 @@ export function beginEnemyAttack(
   // `fromStaging`: an effect made an enemy in the staging area attack (families/south/watcher.ts). `shadow: false`: no shadow card is dealt for the attack, though the enemy is considered engaged with each player ("Do not deal a shadow card for this attack", 19083:B:1).
   const { fromStaging = false, shadow = true } = options;
   const attacker = state.cards[enemyId];
-  const here = attacker != null && (attacker.zone === "engaged" || engagedWithAll(state, enemyId) || viaRelay(state, enemyId) || (fromStaging && (attacker.zone === "staging" || attacker.zone === "riddleArea")));
+  const here = attacker != null && (attacker.zone === "engaged" || engagedWithAll(state, enemyId) || viaRelay(state, enemyId) || (fromStaging && (attacker.zone === "staging" || attacker.zone === "activeLocation" || attacker.zone === "riddleArea")));
   if (!attacker || !here || attackBarred(state, enemyId, seat)) return state;
   steps.push({ kind: "attack", side: "enemy", seat, enemyId });
   // An attack an effect makes from the staging area was dealt its shadow card by the effect (attackNowFromStaging, immediateAttack): one deal per attack.
@@ -249,7 +249,7 @@ export function canAttack(
     if (flagged(state, attackerId, "cannotAttack") || state.phase !== "Combat" || seat !== state.firstPlayer) return false;
     return attacker.controller === seat || hasKeyword(state, attackerId, "ranged", cards);
   }
-  if (enemy.zone !== "engaged" && !(open && enemy.zone === "staging")) return stagingAttackable(state, seat, attackerId, enemyId, cards);
+  if (enemy.zone !== "engaged" && !(open && engagesInPlace(state, enemyId))) return stagingAttackable(state, seat, attackerId, enemyId, cards);
   // The declaring seat's own characters attack its own enemies. A ranged character may attack an enemy engaged with
   // another player, and may join an attack another player declares (rr.ranged, rr.step-6-8-1).
   if (flagged(state, attackerId, "cannotAttack")) return false;

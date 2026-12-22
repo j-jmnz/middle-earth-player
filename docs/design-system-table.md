@@ -295,6 +295,10 @@ Code: `src/screens/table/top-bar.tsx`, `src/play/chrome/top-bar-layout.ts`.
 
 The Town and Schemes dials, the held pill on Thieves in the Night and the Turncoat pill (`docs/scenarios/fell-summer/strange-news-in-bree.md`, Table).
 
+### Secrets of the Old Forest's table pieces
+
+Locations that are also enemies, the Poplar dial and Old Man Willow's held allies: `docs/scenarios/fell-summer/secrets-of-the-old-forest.md` (Table).
+
 ### Standalone scenario dials
 
 - **The Lake-town dials** (`readouts/standalone-scenarios/lake-town.ts`; The Battle of Lake-town, `docs/scenarios/standalone-scenarios/the-battle-of-lake-town.md`, The Battle of Lake-town; test ids `town-damage`, `town-score`, `town-smaug`): three scenario dials after the seat dials. "Lake-town" counts the damage on Lake-town toward the 50 that loses the game (a warming dial: near within 10, critical within 3, its note "Lake-town holds 12 of 50 damage. At 50 the players lose the game."). On stage 3 "Points" counts the Victory points in the victory display toward one more than that damage (a goal dial that never warms: more points wins, a tie loses). "Smaug" counts the damage on the Smaug in play toward the cap his stage gives him (6, 12) or, on stage 3, toward his hit points (a goal dial). A Burn question names the player on each row and arms the share that destroys a character, and Done when Lake-town would reach 50 (`words/scenarios/standalone-scenarios/smaug.ts`).

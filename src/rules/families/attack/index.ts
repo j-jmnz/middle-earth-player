@@ -23,6 +23,7 @@ import { playerAttackWindow } from "../../engine/step-window.ts";
 import { topFrame } from "../../windows/windows.ts";
 import { awaitStrike, declareStrike, discardPlayedEvent, pickAttacker } from "./flow.ts";
 import type { Focus } from "../index.ts";
+import { engagesInPlace } from "../../core/engaged.ts";
 
 // The verbs src/catalog/families/attack.ts adds, for player attacks: attack modifiers and targets, immediate attacks, attacks into the staging area. Null when the verb is not one of them.
 export function run(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
@@ -78,7 +79,7 @@ export function declareAttack(state: ScenarioState, instruction: Extract<Instruc
   const enemy = enemyId ? state.cards[enemyId] : undefined;
   if (!attackerId || !enemyId || !attacker || !enemy || attacker.controller == null) return state;
   if ((attacker.zone !== "heroes" && attacker.zone !== "play") || !isCharacterType(printedOf(ctx.cards, attacker.code))) return state;
-  if ((enemy.zone !== "engaged" && enemy.zone !== "staging") || printedOf(ctx.cards, enemy.code).type !== "enemy") return state;
+  if ((enemy.zone !== "engaged" && !engagesInPlace(state, enemy.id)) || printedOf(ctx.cards, enemy.code).type !== "enemy") return state;
   if (flagged(state, attackerId, "cannotAttack") || (!instruction.exhausted && attacker.exhausted)) return state;
   const seat = attacker.controller;
   const exhausts = !instruction.exhausted && !flagged(state, attackerId, "noExhaustAttack");

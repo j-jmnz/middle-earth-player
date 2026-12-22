@@ -10,6 +10,7 @@ import type { ScenarioState } from "../../core/state.ts";
 import { patchTop } from "../../windows/windows.ts";
 import { dealAttackShadow } from "../defense/listen.ts";
 import { effectData } from "../encounter/moves.ts";
+import { engagesInPlace } from "../../core/engaged.ts";
 
 // One immediate attack by an enemy that may attack. It is dealt a shadow card of its own; one dealt for an earlier attack is discarded first
 // (rr.attacks-outside-the-combat-phase, faq.additional-attacks).
@@ -20,13 +21,13 @@ export function attackWith(state: ScenarioState, enemyId: string, ctx: ReduceCon
   const enemy = state.cards[enemyId];
   if (!enemy) return state;
   const target = seat ?? enemy.controller;
-  const placed = seat == null ? enemy.zone === "engaged" : (enemy.zone === "engaged" || enemy.zone === "staging") && !state.seats[seat]?.eliminated;
+  const placed = seat == null ? enemy.zone === "engaged" : (enemy.zone === "engaged" || engagesInPlace(state, enemyId)) && !state.seats[seat]?.eliminated;
   if (!placed || target == null || attackBarred(state, enemyId, target)) return state;
   const data = seat == null || counting ? effectData(state) : undefined;
   const counted = data ? patchTop(state, { data: { ...data, returned: data.returned + 1 } }) : state;
   // `shadow: false`: "Do not deal shadow cards for attacks made by this effect" (132064:A:1).
   let dealt = shadow ? dealAttackShadow(counted, enemyId, ctx, steps) : counted;
   for (let more = 0; more < extra; more += 1) dealt = dealAdditionalShadow(dealt, enemyId, steps, ctx);
-  const begun = beginEnemyAttack(dealt, target, enemyId, ctx, steps, { fromStaging: enemy.zone === "staging" });
+  const begun = beginEnemyAttack(dealt, target, enemyId, ctx, steps, { fromStaging: enemy.zone !== "engaged" });
   return begun.pendingAttack ? { ...begun, pendingAttack: { ...begun.pendingAttack, immediate: true } } : begun;
 }

@@ -41,7 +41,8 @@ export function stagingAttackable(state: ScenarioState, seat: number, attackerId
 export function withCardTargets(state: ScenarioState, engaged: readonly string[], can: (enemyId: string) => boolean): string[] {
   const offered = offeredTargets(state);
   if (offered) return offered.filter(can);
-  return [...engaged, ...state.staging.filter(can)];
+  // The active location too: a location that is also an enemy may be considered engaged there (307104:B:1).
+  return [...engaged, ...state.staging.filter(can), ...[state.activeLocation, state.secondActiveLocation].filter((id): id is string => id != null && can(id))];
 }
 
 // The rules a card adds to a declared attack, or null when they are met: a card's window takes only its targets, and a

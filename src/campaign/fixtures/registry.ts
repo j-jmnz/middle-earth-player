@@ -145,7 +145,7 @@ export const FIXTURE_REGISTRY = [
   { scenarioId: "alep-the-hobbit", kind: "standalone", names: ["hobbit-lost"] },
   { scenarioId: "the-mirror-of-galadriel", kind: "standalone", names: ["galadriel-lost"] },
   { scenarioId: "pies-for-the-party", kind: "standalone", names: [] },
-  { scenarioId: "sundown-on-the-shire", kind: "standalone", names: [] },
+  { scenarioId: "sundown-on-the-shire", kind: "standalone", names: ["sundown-lost"] },
   { scenarioId: "secrets-of-the-old-forest", kind: "standalone", names: [] },
   { scenarioId: "strange-news-in-bree", kind: "standalone", names: ["bree-lost"] },
   { scenarioId: "fangs-in-the-dark", kind: "standalone", names: [] },

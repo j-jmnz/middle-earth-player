@@ -14,9 +14,6 @@ export const WORDS: FellPlayerWords = {
         return { verb: "Put into play", prompt: "After Luncheon: choose a card from your hand to put into play, or none.", labels: { none: "Put nothing into play" } };
       case "SundownTriggerFowl":
         return { verb: "Resolve", prompt: "Choose the Chicken whose Fowl effect resolves next." };
-      // A reveal made in place of the encounter deck's has no record (alep.wolf-deck).
-      case "SundownRevealWolf":
-        return { verb: "Discard", prompt: "The Wolf deck and its discard pile are empty. Choose 1 character in play to discard instead of the reveal." };
       default:
         return null;
     }

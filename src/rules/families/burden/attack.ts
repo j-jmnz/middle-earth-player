@@ -20,7 +20,7 @@ import { damageGoesTo } from "../defense/damage.ts";
 import { gameReads } from "../../core/game-reads.ts";
 import { attackWith } from "../attack/immediate.ts";
 import { effectData } from "../encounter/moves.ts";
-import { consideredEngagedSeats } from "../../core/engaged.ts";
+import { consideredEngagedSeats, engagesInPlace } from "../../core/engaged.ts";
 
 type Each = Extract<Instruction, { verb: "ImmediateAttackEach" }>;
 
@@ -31,7 +31,7 @@ type Attacker = { enemy: string; against: number | undefined };
 function attackersAmong(state: ScenarioState, seats: number[], engagedOnly: boolean): Attacker[] {
   const engaged = seats.flatMap((index) => (state.seats[index]?.engaged ?? []).map((enemy): Attacker => ({ enemy, against: undefined })));
   if (engagedOnly) return engaged;
-  const considered = state.staging.flatMap((enemy) => consideredEngagedSeats(state, enemy, seats).map((against): Attacker => ({ enemy, against })));
+  const considered = [...state.staging, ...[state.activeLocation, state.secondActiveLocation].filter((id): id is string => id != null)].flatMap((enemy) => consideredEngagedSeats(state, enemy, seats).map((against): Attacker => ({ enemy, against })));
   return [...engaged, ...considered];
 }
 
@@ -43,7 +43,7 @@ function engagedEnemies(state: ScenarioState, seat: number, engagedOnly: boolean
 // One queued attack: an enemy from the staging area attacks the seat it was queued for (`focus.seat`) and is counted as one that attacked.
 function attackOne(state: ScenarioState, enemy: string, instruction: Each, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const shadow = instruction.shadow !== false;
-  if (state.cards[enemy]?.zone === "staging") return attackWith(state, enemy, ctx, steps, focus.seat, 0, true, shadow);
+  if (engagesInPlace(state, enemy)) return attackWith(state, enemy, ctx, steps, focus.seat, 0, true, shadow);
   return attackWith(state, enemy, ctx, steps, undefined, 0, false, shadow);
 }
 

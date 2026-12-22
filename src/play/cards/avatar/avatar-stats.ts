@@ -44,7 +44,7 @@ export type AvatarStats = {
   progress: number | null;
   /** The quest points of the active location, which its progress badge reads against ("3/4"); null elsewhere. Its strip then holds no quest points number. */
   questPointsTotal: number | null;
-  /** The enemy's engagement cost, only while it is in the staging area. */
+  /** The enemy's engagement cost, only while it is in the staging area (a location that is also an enemy shows it wherever it lies). */
   engagementCost: { printed: number; current: number } | null;
   /** The stat the quest counts for a committed character (willpower unless the quest says otherwise). */
   commitStat: "willpower" | "attack" | "defense";
@@ -56,6 +56,8 @@ export type AvatarStats = {
   attachments: readonly AvatarAttachment[];
   /** The face-down shadow cards dealt to the card: the disc at its lower left counts them. */
   shadows: number;
+  /** A location that is also an enemy (Secrets of the Old Forest): an enemy's frame and numbers, with its "progress/quest points" where an enemy's hit points stand. */
+  alsoLocation?: true;
 };
 
 const AVATARS: StateMemo<Map<string, AvatarStats | null>> = new WeakMap();
@@ -71,6 +73,7 @@ export function avatarStats(game: ScenarioState, ctx: ReduceContext, cardId: str
 
 function kindOf(card: ScenarioState["cards"][string], printed: PrintedCard): AvatarCardKind | null {
   if (card.zone === "heroes") return "hero";
+  if (printed.alsoLocation) return "enemy";
   if (isLocationCard(printed)) return printed.type === "location" ? "location" : "objective";
   switch (printed.type) {
     case "hero":
@@ -120,7 +123,8 @@ function statsOfCard(game: ScenarioState, ctx: ReduceContext, cardId: string): A
   }
   const health = printed.health == null ? null : printedStat(printed, "hitPoints", card.face);
   const hitPoints = health == null ? null : { printed: health, current: modifiedStat(game, card, "hitPoints", ctx.cards), damage: card.damage, left: Math.max(0, modifiedStat(game, card, "hitPoints", ctx.cards) - card.damage) };
-  const cost = card.zone === "staging" && kind === "enemy" ? engagementCostOf(game, card, ctx.cards) : null;
+  const also = printed.alsoLocation === true;
+  const cost = (card.zone === "staging" || also) && kind === "enemy" ? engagementCostOf(game, card, ctx.cards) : null;
   const takesProgress = printed.questPoints != null || printed.questPointsX;
   const active = card.zone === "activeLocation" || card.zone === "secondActiveLocation";
   // The active location has one "progress/quest points" badge; any other card shows progress only once it holds some.
@@ -134,8 +138,9 @@ function statsOfCard(game: ScenarioState, ctx: ReduceContext, cardId: string): A
     stats: against ? stats.filter((one) => one.stat !== "questPoints") : stats,
     hitPoints,
     resources: kind === "hero" ? card.resources : card.resources > 0 && kind === "objective" ? card.resources : null,
-    progress: takesProgress && (card.progress > 0 || active) ? card.progress : null,
-    questPointsTotal: against ? total : null,
+    progress: takesProgress && (card.progress > 0 || active || also) ? card.progress : null,
+    questPointsTotal: also ? questPointsOf(game, card, ctx.cards) : against ? total : null,
+    ...(also ? { alsoLocation: true as const } : {}),
     engagementCost: cost == null ? null : { printed: printedStat(printed, "engagementCost", card.face), current: cost },
     commitStat: questStatOf(game, cardId, ctx.cards),
     committed: card.committed || committedInStaging(game, cardId),
