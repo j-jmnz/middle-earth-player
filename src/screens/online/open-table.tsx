@@ -95,7 +95,7 @@ type BarProps = {
 /** The Open table bar: the briefing's problems in danger, the line about what comes next, and Open table. While the table opens, the line says so and Cancel stops it. */
 export function OnlineBar({ scenarioId, world, difficulty, startingResources, seat, ringBearer, options, problems, dealable }: BarProps) {
   const w = useWords();
-  const { size } = useSizeClass();
+  const { size, small } = useSizeClass();
   const router = useRouter();
   const { user, catalog } = useDatabases();
   const { io } = useOnlineAccount();
@@ -131,16 +131,17 @@ export function OnlineBar({ scenarioId, world, difficulty, startingResources, se
 
   const notes = (
     <>
-      {problems.map((problem, index) => {
+      {/* One reason at a time on a small phone, as the Deal bar gives. */}
+      {(small ? problems.slice(0, 1) : problems).map((problem, index) => {
         const hint = problem.rule === w.onNoDeckRule && !tried;
         return (
-          <Label key={`${index}-${problem.message}`} tone={hint ? "muted" : "danger"} testID={`briefing-error-${index}`}>
+          <Label key={`${index}-${problem.message}`} tone={hint ? "muted" : "danger"} className={small ? "text-center" : ""} testID={`briefing-error-${index}`}>
             {problem.rule === w.onNoDeckRule ? w.onChooseDeck : problemWords(problem)}
           </Label>
         );
       })}
       {said ? (
-        <Label tone="danger" testID="online-open-said">
+        <Label tone="danger" testID="online-open-said" className={small ? "text-center" : ""}>
           {said}
         </Label>
       ) : null}

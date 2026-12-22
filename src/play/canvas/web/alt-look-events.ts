@@ -100,7 +100,7 @@ export function bindAltLookEvents(d: AltLookEvents): () => void {
     if (!where) return show(null);
     const box = target.getBoundingClientRect();
     const { card: inHand, slot: under, target: card } = underPointer(hand.current, stepped.current, where.x, where.y, d.index());
-    // On hover leaves the hand's cards alone: the hand already rises and lifts the card under the pointer, so a second, full card would show it twice. Alt still shows one.
+    // On hover leaves the hand's cards alone: the hand already lifts the card under the pointer, so a second, full card would show it twice. Alt still shows one.
     if (hover && (inHand >= 0 || under?.zone === "hand")) return show(null);
     const shown = altLookTarget(card, layout.slots);
     // A hand card is where it is drawn: lifted when it is the lifted one, else where it rests.
@@ -164,7 +164,7 @@ export function bindAltLookEvents(d: AltLookEvents): () => void {
     state.last = null;
     show(null);
   };
-  // The wheel steps the lifted card under an open hand: the card under the pointer may be another one.
+  // The wheel steps the lifted card: the card under the pointer may be another one.
   const wheel = () => again();
   const hidden = () => {
     if (document.hidden) release();

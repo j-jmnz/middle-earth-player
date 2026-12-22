@@ -1,13 +1,13 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useMemo, useState } from "react";
-import { View } from "react-native";
+import { useMemo, useRef, useState, type ComponentRef } from "react";
+import { View, type LayoutChangeEvent, type ScrollView } from "react-native";
 
 import { needsChoiceBeforeOpen } from "../../../campaign/replay";
 import { campaignPath, openNode, soonNode, type PathNode } from "../../../campaign/path";
 import { rowSurface } from "../../../ui/surfaces";
 import { useTableTokens } from "../../../ui/use-table-tokens";
 import { SceneArt } from "../../art/art";
-import { BodyText, Chip, Eyebrow, IconButton, Label, NavBar, Panel, PrimaryButton, Screen, ScreenScroll, SecondaryButton, SideBySide, TextButton } from "../../kit/chrome";
+import { ActionBar, BodyText, Chip, Eyebrow, IconButton, Label, NavBar, Panel, PrimaryButton, Screen, ScreenScroll, SecondaryButton, SideBySide, TextButton } from "../../kit/chrome";
 import { Road, roadLayout } from "../../campaign/path-road";
 import { PathLog } from "../../campaign/path-log";
 import { CardLines } from "../../campaign/card-lines";
@@ -80,9 +80,12 @@ function WonRow({ node, rounds, rewards, onReplay }: { node: PathNode; rounds: n
   );
 }
 
+// The points of road kept over a picked stop's summary on a small phone, so the stop stays in sight.
+const SUMMARY_TOP = 120;
+
 export default function CampaignPath() {
   const w = useWords();
-  const { size, large } = useSizeClass();
+  const { size, large, small } = useSizeClass();
   const router = useRouter();
   const params = useLocalSearchParams<{ saveId: string }>();
   const saveId = routeCode(params.saveId);
@@ -90,6 +93,7 @@ export default function CampaignPath() {
   const { save, loaded, dropped } = useSave(saveId ?? undefined);
   const notice = dropped ? droppedSave(w) : null;
   const [picked, setPicked] = useState<string | null>(null);
+  const page = useRef<ComponentRef<typeof ScrollView>>(null);
   const [roadWidth, setRoadWidth] = useState(0);
   const palette = usePalette();
   const s = useUiScale();
@@ -129,8 +133,8 @@ export default function CampaignPath() {
   const current = currentIndex >= 0 ? nodes[currentIndex] : null;
   // The path stops at a scenario the app cannot deal yet: "Coming soon", no Begin, no briefing.
   const soon = soonNode(nodes);
-  // The stop a tap begins or resumes the game from: the open scenario, else the current one. The path has no Begin or Resume button
-  // (user request, 2026-10-29): a tap on that stop on the road does it.
+  // The stop a tap begins or resumes the game from: the open scenario, else the current one. Only a small phone has a button
+  // for it too (user request, 2026-10-29; user decision, 2026-12-22): a tap on that stop on the road does it.
   const goNode = open ?? current;
   const go = goNode ? { id: goNode.id, action: open ? w.pathResumes : w.pathOpensBriefing } : null;
 
@@ -148,6 +152,7 @@ export default function CampaignPath() {
       backTestID="path-back"
       backLabel={w.tabCampaigns}
       title={campaign.name}
+      wrap={small}
       subtitle={w.pathSubtitle({ seats: seatLabel(save.seatCount, w), done, total: nodes.length })}
       right={<IconButton icon="lore" label={w.a11yOpenBooklet} testID="booklet-open" onPress={() => router.push({ pathname: "/booklet/[id]", params: bookletParams(save.campaignId, nodes[currentIndex]?.id ?? soon?.id) })} />}
     />
@@ -226,7 +231,8 @@ export default function CampaignPath() {
   const stagesOf = (id: string) => (scenarioOf(id)?.stages ?? []).map((code) => names.get(code) ?? stageNames.get(code) ?? code);
   // The end's lines are centred on a phone; on a wider page they start where the button does.
   const endAlign = size === "compact" ? "text-center" : "";
-  // Under the road: a won stop's summary while one is picked, else the campaign's end.
+  const newCampaign = <PrimaryButton label={w.pathNewCampaign} testID="path-new-campaign" onPress={() => leaveToTab(router, { pathname: "/", params: { start: "1" } })} />;
+  // Under the road: a won stop's summary while one is picked, else the campaign's end (its New campaign is on a small phone's bar).
   const footPanel = () => {
     if (pickedNode) {
       return (
@@ -251,7 +257,7 @@ export default function CampaignPath() {
               {w.carryWaits({ names: `${waiting.charAt(0).toUpperCase()}${waiting.slice(1)}`, many: carryVerb(kept) !== "is" })}
             </Text>
           ) : null}
-          <PrimaryButton label={w.pathNewCampaign} testID="path-new-campaign" onPress={() => leaveToTab(router, { pathname: "/", params: { start: "1" } })} />
+          {small && !open ? null : newCampaign}
         </View>
       );
     }
@@ -315,21 +321,46 @@ export default function CampaignPath() {
   }
 
   // A phone and a tablet in portrait: one page, nothing pinned at the foot (user request, 2026-10-29: Resume is the road's stop, and
-  // the log sits under the pool). A picked won stop's summary, or the campaign's end, stands under the road.
+  // the log sits under the pool). A picked won stop's summary, or the campaign's end, stands under the road. A small phone shows a few
+  // stops at a time, so it has a bar with the log, the cards and the next scenario's start (user decision, 2026-12-22).
   const footer = footPanel();
+  // A small phone's road is longer than its window, so a picked stop's summary comes into view as it is laid out.
+  const showSummary = (event: LayoutChangeEvent) => {
+    if (small && pickedNode) page.current?.scrollTo({ y: Math.max(0, event.nativeEvent.layout.y - SUMMARY_TOP * s), animated: true });
+  };
+  // The open scenario, else the next one; a finished campaign with none open starts another.
+  const barStart =
+    goNode && (open || !complete) ? (
+      <PrimaryButton testID="path-play" label={open ? w.scnResumeLabel({ spoken: goNode.name }) : w.progPlay({ quest: goNode.name })} onPress={() => onStop(goNode)?.()} />
+    ) : complete ? (
+      newCampaign
+    ) : null;
   return (
     <Screen scene="path" testID="campaign-path">
       {navBar}
-      <ScreenScroll bottom={24 + bottomInset / s} max={wide ? "wide" : "readable"}>
+      <ScreenScroll scrollRef={page} bottom={small ? 24 : 24 + bottomInset / s} max={wide ? "wide" : "readable"}>
         {noticeRow}
         {roadView}
-        {footer ? <View className="mt-3">{footer}</View> : null}
+        {footer ? (
+          <View key={pickedNode?.id ?? "end"} onLayout={showSummary} className="mt-3">
+            {footer}
+          </View>
+        ) : null}
         {poolLine}
         {wilderlandPool}
         {xpLine}
         {wilderlandLine}
-        {logButton}
+        {small ? null : logButton}
       </ScreenScroll>
+      {small ? (
+        <ActionBar testID="path-bar">
+          <View className="flex-row flex-wrap justify-center gap-x-2">
+            <TextButton label={w.hubCampaignLog} icon="contract" testID="log-open" tone="accent" onPress={openLog} />
+            <TextButton label={w.pathCards} testID="path-cards-open" tone="accent" onPress={openCards} />
+          </View>
+          {barStart}
+        </ActionBar>
+      ) : null}
       {preview.overlay}
     </Screen>
   );

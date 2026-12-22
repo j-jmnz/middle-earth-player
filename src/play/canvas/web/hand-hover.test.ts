@@ -2,8 +2,9 @@
 // it. The layout is the one layout.ts makes for a hand (test/harness/web/hand-layout.ts).
 import { describe, expect, it } from "vitest";
 
-import { GRAB_STEP, grabPoint, hoverCard, mouseHand, onHandCard, pointedCard, restingCardAt, stepCard, steppedFrom, stepHolds, WHEEL_STEP, wheelAdvance, wheelPixels, wheelSteps } from "./hand-hover.ts";
+import { GRAB_STEP, grabPoint, hoverCard, mouseHand, raisedCard, RISE, onHandCard, pointedCard, restingCardAt, stepCard, steppedFrom, stepHolds, WHEEL_STEP, wheelAdvance, wheelPixels, wheelSteps } from "./hand-hover.ts";
 import { restingHand, restingPoints } from "../../../../test/harness/web/hand-layout.ts";
+import { followHand } from "./hand-pointer.ts";
 import { hitSlot } from "../../layout/hits.ts";
 import type { CardSlot, Rect, TableLayout } from "../../layout/layout.ts";
 
@@ -32,6 +33,35 @@ describe("where a card stands lifted", () => {
       });
     });
   }
+
+  it.each([
+    [1920, 1080],
+    [2560, 1440],
+  ])("rises every card at least RISE above where it rests, a hand that rests whole included: %i by %i", (width, height) => {
+    for (const scale of [1, 1.15, 1.3, 1.5]) {
+      for (const count of [1, 4, 5, 9]) {
+        const table = restingHand(count, width, height, null, scale);
+        const places = handOf(table).places;
+        cardsOf(table).forEach((card, at) => expect(card.y - (places[at] as Rect).y, `${count} at ${scale}, card ${at}`).toBeGreaterThanOrEqual(RISE * scale - 1e-6));
+      }
+    }
+  });
+
+  it("knows the raised card, and only it, on short and tall canvases", () => {
+    for (const [width, height] of [[844, 390], [1280, 720], [1920, 1080], [2560, 1440]] as const) {
+      for (const count of [1, 2, 5, 8]) {
+        for (let up = -1; up < count; up += 1) {
+          const resting = cardsOf(restingHand(count, width, height));
+          const table = restingHand(count, width, height, up < 0 ? null : (resting[up]?.id ?? null));
+          cardsOf(table).forEach((card, at) => {
+            // A middle card raised to where it rests looks the same either way.
+            if (at === up && card.y === resting[at]?.y && card.tilt === resting[at]?.tilt) return;
+            expect(raisedCard(card, at, count, table.zones.hand), `${count} at ${width}x${height}, raised ${up}, card ${at}`).toBe(at === up);
+          });
+        }
+      }
+    }
+  });
 
   it("is where the table raised the card to be played already, which stays", () => {
     const table = restingHand(5, 1280, 640, cards[2]?.id ?? null);
@@ -106,6 +136,25 @@ describe("hoverCard", () => {
       }
     }
     expect(lifted).toBeGreaterThan(100);
+  });
+});
+
+describe("the lift after the hand's cards change", () => {
+  // The last of five was clicked and left the hand: the nearest place is the new last card, and the pointer is on none.
+  const after = handOf(restingHand(4, 1920, 1080));
+  const gone = (cardsOf(restingHand(5, 1920, 1080))[4] as CardSlot).x;
+  const at = { x: gone + 60, y: 1077 };
+
+  it("lowers when the pointer is on no card, and follows it to the card under it", () => {
+    expect(followHand({ hand: after, at, index: 3, keyed: false })).toBe(-1);
+    const on = restingPoints(restingHand(4, 1920, 1080), cardsOf(restingHand(4, 1920, 1080))[1] as CardSlot)[0] as { x: number; y: number };
+    expect(followHand({ hand: after, at: on, index: 3, keyed: false })).toBe(1);
+  });
+
+  it("leaves a key's lift, no lift and an unknown pointer alone", () => {
+    expect(followHand({ hand: after, at, index: 3, keyed: true })).toBeNull();
+    expect(followHand({ hand: after, at, index: -1, keyed: false })).toBeNull();
+    expect(followHand({ hand: after, at: null, index: 3, keyed: false })).toBeNull();
   });
 });
 

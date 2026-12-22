@@ -57,12 +57,18 @@ const ALL: readonly Screen[] = [
   { name: "The hubs' menu", route: "/", ready: "continue", tap: ['[data-testid="hub-menu-open"]:visible'], primary: "settings-open" },
   { name: "Card", route: "/card/01001", ready: "card-stats" },
   { name: "Adding cards", route: "/deck/wisdom-and-wizardry", ready: "deck-editor", tap: ['[data-testid^="deck-add-"]:visible'], primary: "pool-done", first: '[data-testid^="card-"]' },
+  { name: "Campaign path", route: "/path/save-e2e-lost", ready: "path-play", primary: "path-play" },
+  // Two seats, each a row, both over the bar.
+  { name: "Briefing", route: "/briefing/save-e2e-duo/a-shadow-of-the-past", ready: "deal", primary: "seat-fold-1", seed: "duo" },
+  { name: "Standalone briefing", route: "/standalone/briefing/passage-through-mirkwood", ready: "deal", primary: "seat-fold-0" },
+  { name: "Briefing, a long name", route: "/standalone/briefing/mustering-of-the-rohirrim", ready: "deal", primary: "seat-fold-0" },
+  { name: "Briefing, the decks open", route: "/standalone/briefing/passage-through-mirkwood", ready: "deal", tap: ['[data-testid="seat-fold-0"]:visible'], primary: "deal" },
   { name: "Table", route: "/table/save-e2e-duo", ready: "table", landscape: true },
 ];
 const only = process.argv.includes("--only") ? (process.argv[process.argv.indexOf("--only") + 1] ?? "") : "";
 const SCREENS = ALL.filter((screen) => screen.name.includes(only));
 // The screens whose words are longest in German, the longest of the menu languages (docs/design-system.md, Type).
-const GERMAN = new Set(["News", "The hubs' menu", "Campaigns", "Card", "Adding cards", "Scenarios", "Decks", "Cards filter"]);
+const GERMAN = new Set(["Campaigns", "Card", "Adding cards", "Scenarios", "Decks", "Cards filter", "Campaign path", "Briefing", "Standalone briefing", "News", "The hubs' menu"]);
 
 async function readScreen(app: App, screen: Screen, size: Size, language: string): Promise<string[]> {
   if (screen.seed) await app.seed(screen.seed);
