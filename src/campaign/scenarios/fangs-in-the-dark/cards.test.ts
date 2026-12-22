@@ -2,7 +2,7 @@
 // Dark, each from its printed line; a scene is read with the line's records and without them (`holds`).
 import { describe, expect, it } from "vitest";
 
-import { act, bree, card, effect, give, go, holds, id, ids, jack, JACK, legal, onTop, printed, refusal, type Game } from "../../../../test/scenarios/fangs-in-the-dark/table.ts";
+import { act, bree, card, effect, give, go, holds, id, jack, JACK, legal, onTop, printed, refusal, type Game } from "../../../../test/scenarios/fangs-in-the-dark/table.ts";
 import { finish, opened, opening } from "../../../../test/harness/scene-kit.ts";
 import type { Effect } from "../../../catalog/boundary.ts";
 import { destroyCard } from "../../../rules/core/destroy.ts";
