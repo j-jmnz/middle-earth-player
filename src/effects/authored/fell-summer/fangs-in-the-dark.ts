@@ -154,7 +154,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     id: "309073:whenRevealed:1", cardCode: "309073", lines: ["309073:A:1"], timing: "whenRevealed",
     instructions: [
       { verb: "AddTimeCounters", code: TRAIL, amount: 3 },
-      { verb: "Discard", target: { kind: "activeLocation" } },
+      // A discard is not a defeat or an exploring, so an Ancient Dwarven Post goes to the discard pile, not to the victory display (rr.victory).
+      { verb: "MoveEncounterCard", card: "activeLocation", to: "discard" },
       { verb: "MakeSetAsideActive", code: "309060" },
       { verb: "AddSetAsideToStaging", code: "309061" },
       { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "FangsSearchHighestAttack", when: { kind: "not", condition: { kind: "firstPlayer" } } }] },

@@ -391,7 +391,7 @@ Scenario piles that place cards with no record (quest: 309071 The Hunt Begins; q
   309073:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
     - 3 time counter(s) go on the card in play with the code 309059 (an objective that is added, never revealed, so the keyword put none on it)
-    - discard the active location
+    - the active location goes to the encounter discard pile
     - the set-aside card with code 309060 becomes the active location (not traveling: no Travel effect, nothing hears "traveled"); a location already active returns to the staging area, unless a second active location slot is free
     - one set-aside card with code 309061 joins the staging area (it is not revealed)
     - for each player, first player first:
