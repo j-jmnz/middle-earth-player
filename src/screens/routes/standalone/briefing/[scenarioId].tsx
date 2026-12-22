@@ -22,6 +22,8 @@ import { useProgressionBriefing } from "../../../progression/use-briefing";
 import { loadWorld } from "../../../../campaign/world";
 import type { Difficulty } from "../../../../catalog/scenario-data";
 import { EFFECTS } from "../../../../effects";
+import { ChoiceLine } from "../../../briefing/choice-line";
+import { DealLayout } from "../../../briefing/deal-layout";
 import { BriefingScreen, DealBar, DifficultyPicker, EncounterDetails, expand, ScenarioBanner } from "../../../briefing/parts";
 import { useBriefingDecks, withLaterCards } from "../../../briefing/briefing-decks";
 import { SeatPicker } from "../../../briefing/seat-picker";
@@ -30,6 +32,7 @@ import { useStartingResources } from "../../../briefing/starting-resources";
 import { bookletOf, campaignOfScenario, scenarioName, scenarioOf } from "../../../data/campaign-data";
 import type { SavedDeck } from "../../../deck/store";
 import { wordsNow, useWords, type Words } from "../../../../ui/words";
+import { useSizeClass } from "../../../../ui/use-size-class";
 import { BodyText, Chip, PrimaryButton, Section, Segmented, TextButton } from "../../../kit/chrome";
 import { useDatabases } from "../../../data/databases";
 import { fanMadeShown } from "../../../data/fan-made";
@@ -60,6 +63,8 @@ function takenBy(seats: readonly BriefingSeat[], seat: number): ReadonlyMap<stri
 export default function StandaloneBriefing() {
   const router = useRouter();
   const w = useWords();
+  const { size } = useSizeClass();
+  const wide = size !== "compact";
   const params = useLocalSearchParams<{ scenarioId: string; from?: string; table?: string; progression?: string; deck?: string }>();
   const scenarioId = routeCode(params.scenarioId);
   const fromId = routeCode(params.from);
@@ -192,17 +197,24 @@ export default function StandaloneBriefing() {
   if (progressionId && (!held || !deal)) {
     const quest = scenarioName(world.scenario.id);
     const earlier = held?.opensAfter ?? null;
+    const primary = earlier ? (
+      <PrimaryButton testID="briefing-progression-play" label={w.progPlay({ quest: scenarioName(earlier) })} onPress={() => held && router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, held.progression, earlier) })} />
+    ) : held ? null : (
+      <PrimaryButton testID="briefing-progression-campaigns" label={w.progToCampaigns} onPress={() => leaveToTab(router, "/")} />
+    );
+    const release = held ? <TextButton testID="briefing-progression-release" label={w.progReleaseOrder} tone="accent" onPress={() => router.replace({ pathname: "/progression/[progressionId]", params: { progressionId } })} /> : null;
     return (
       <BriefingScreen {...frame} banner={<ScenarioBanner facts={facts} eyebrow={held ? w.progBriefingEyebrow({ name: held.progression.name, step: held.stepName }) : w.briefingEyebrowStandalone({ number: facts.number })} scenarioId={world.scenario.id} />}
         bar={
-          <View className="gap-1">
-            {earlier ? <PrimaryButton testID="briefing-progression-play" label={w.progPlay({ quest: scenarioName(earlier) })} onPress={() => held && router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, held.progression, earlier) })} /> : null}
-            {held ? (
-              <TextButton testID="briefing-progression-release" label={w.progReleaseOrder} tone="accent" onPress={() => router.replace({ pathname: "/progression/[progressionId]", params: { progressionId } })} />
-            ) : (
-              <PrimaryButton testID="briefing-progression-campaigns" label={w.progToCampaigns} onPress={() => leaveToTab(router, "/")} />
-            )}
-          </View>
+          // In the expanded right pane the button starts the bar, as Deal's does (DealLayout).
+          size === "expanded" && primary ? (
+            <DealLayout notes={<View className="items-start">{release}</View>} action={primary} />
+          ) : (
+            <View className={size === "compact" ? "gap-1" : "items-start gap-1"}>
+              {primary}
+              {release}
+            </View>
+          )
         }
       >
         <BodyText tone={held ? "muted" : "danger"} className="mt-4" testID="briefing-progression-closed">
@@ -245,6 +257,24 @@ export default function StandaloneBriefing() {
     }
   }
 
+  const beta = live ? <Chip testID="online-beta" label={w.onBetaOnline} tone="accent" /> : undefined;
+  const players = live ? (
+    <Segmented
+      options={[...SEAT_WORDS, w.onOnlineWord]}
+      value={online ? w.onOnlineWord : seatWord(chosenSeats)}
+      onChange={(next) => {
+        setOnline(next === w.onOnlineWord);
+        if (next !== w.onOnlineWord) setSeatCount(seatCountOf(next as (typeof SEAT_WORDS)[number]));
+      }}
+      testIDPrefix="seats"
+      stretch={!wide}
+      words={seatWords(w)}
+      accessibilityLabel={w.briefingHowYouPlay}
+    />
+  ) : (
+    <Segmented options={SEAT_WORDS} value={seatWord(seatCount)} onChange={(next) => setSeatCount(seatCountOf(next))} testIDPrefix="seats" stretch={!wide} words={seatWords(w)} accessibilityLabel={w.briefingPlayersLabel} />
+  );
+
   return (
     <BriefingScreen
       {...frame}
@@ -261,26 +291,15 @@ export default function StandaloneBriefing() {
       aside={<EncounterDetails facts={facts} codes={codes} />}
     >
       {progressionId === "" ? <QuestNote scenarioId={world.scenario.id} /> : null}
-      <Section title={w.briefingPlayers} className="mt-4" right={live ? <Chip testID="online-beta" label={w.onBetaOnline} tone="accent" /> : undefined} />
-      {live ? (
-        <>
-          <Segmented
-            options={[...SEAT_WORDS, w.onOnlineWord]}
-            value={online ? w.onOnlineWord : seatWord(chosenSeats)}
-            onChange={(next) => {
-              setOnline(next === w.onOnlineWord);
-              if (next !== w.onOnlineWord) setSeatCount(seatCountOf(next as (typeof SEAT_WORDS)[number]));
-            }}
-            testIDPrefix="seats"
-            stretch
-            words={seatWords(w)}
-            accessibilityLabel={w.briefingHowYouPlay}
-          />
-          <OnlineReturn scenarioId={world.scenario.id} restore={restoreOnline} />
-        </>
+      {wide ? (
+        <ChoiceLine title={<Section title={w.briefingPlayers} />} control={players} aside={beta} />
       ) : (
-        <Segmented options={SEAT_WORDS} value={seatWord(seatCount)} onChange={(next) => setSeatCount(seatCountOf(next))} testIDPrefix="seats" stretch words={seatWords(w)} accessibilityLabel={w.briefingPlayersLabel} />
+        <>
+          <Section title={w.briefingPlayers} className="mt-4" right={beta} />
+          {players}
+        </>
       )}
+      {live ? <OnlineReturn scenarioId={world.scenario.id} restore={restoreOnline} /> : null}
       <DifficultyPicker facts={facts} difficulty={difficulty} onDifficulty={changeDifficulty} nightmare={isNightmarePlayable(world.scenario.id) && (offered ? offered.includes("Nightmare") : true)} startingResources={deal ? undefined : resources.shown} onStartingResources={resources.pick} />
       {seats.map((seat, index) => (
         <SeatPicker

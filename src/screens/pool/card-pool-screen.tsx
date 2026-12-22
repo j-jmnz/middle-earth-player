@@ -32,7 +32,7 @@ const SPLIT_MIN_HEIGHT = 760;
 // deck and Done, and every change is said in a toast with Undo. Show deck opens the deck's cards under the pool, or in its place on a
 // short window, so the deck stays in view while the player adds. On a short window (a phone on its side) the header and the bar give
 // their height to the cards: the pool's controls are one toolbar that Back starts and the deck's button and Done end, as in the deck
-// editor's Add cards (deck/adding-panes.tsx).
+// editor's Add cards (deck/editor/adding-panes.tsx).
 export function CardPool({
   adding,
   header,
@@ -62,7 +62,7 @@ export function CardPool({
   const sideCount = cardCopies(sideCards);
   const [listOpen, setListOpen] = useState(false);
   const palette = usePalette();
-  const { height: windowHeight, short } = useSizeClass();
+  const { size, height: windowHeight, short } = useSizeClass();
   const scale = useUiScale();
   // Tall enough for the pool's search and filter rows and a few cards over the list; a shorter window shows one or the other.
   const split = windowHeight >= SPLIT_MIN_HEIGHT;
@@ -113,9 +113,10 @@ export function CardPool({
         ) : null}
         <ToastView />
         {adding && !toolbar ? (
-          <ActionBar testID="pool-deck-bar">
+          <ActionBar align="fill" testID="pool-deck-bar">
             <View className="flex-row items-center gap-3.5">
-              <View className="flex-1">
+              {/* The count and its bar take the room on a phone; outside compact a width of their own, the buttons after them. */}
+              <View className={size === "compact" ? "flex-1" : undefined} style={size === "compact" ? undefined : { width: 220 * scale }}>
                 <View className="flex-row items-center justify-between">
                   <Text className="text-label text-muted">{side ? w.dkSideDeck : w.plPileDeck}</Text>
                   <Text testID="pool-deck-count" className="text-label text-bone" numberOfLines={1}>

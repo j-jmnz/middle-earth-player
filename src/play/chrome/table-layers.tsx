@@ -10,7 +10,7 @@
 //   - The peek banner (peek-banner.tsx) is the lowest of them, over the canvas only: the scrims and panels sit above it, and the spotlight's
 //     scrim (the bar and the dock column) never covers it.
 import { useEffect, useEffectEvent, useMemo } from "react";
-import { Pressable } from "react-native";
+import { Platform, Pressable } from "react-native";
 import { useStore } from "zustand";
 
 import { grappleDetail } from "../words/scenarios/grapple.ts";
@@ -40,6 +40,7 @@ import { areaKind, areaRoleOf } from "../store/stormcaller-table.ts";
 import { areaWordsOf } from "../words/area-words.ts";
 import { facedownSplitWords } from "../words/scenarios/against-the-shadow/stewards-fear.ts";
 import { alwaysRows } from "./settings-words.ts";
+import { useSizeClass } from "../../ui/use-size-class";
 import { useReaderMode, useScreenReader } from "../../ui/screen-reader.ts";
 import { hidesFace, PILE_WORDS, pileIds, type PileId } from "../store/selectors.ts";
 import type { Sheet, SheetNames } from "../choice/sheet-types.ts";
@@ -172,7 +173,9 @@ function LogReading({ store, logNames, latest, onClose }: { store: TableStore; l
   // Only the round and its steps: the log does not rebuild on an intent that changes neither. The quest line names the stat the quest counted, which the table kept with the step (store/counted.ts).
   const round = useStore(store, (state) => state.game.round);
   const roundSteps = useStore(store, (state) => state.roundSteps);
-  return <LogPanel round={round} lines={logLines(roundSteps, logNames)} latest={latest} onClose={onClose} />;
+  // In a browser window with height the sheet opens at the newest line.
+  const short = useSizeClass().short;
+  return <LogPanel round={round} lines={logLines(roundSteps, logNames)} latest={latest || (Platform.OS === "web" && !short)} onClose={onClose} />;
 }
 
 // The Island Map: the map as the game lays it out, fitted to the room the panel has (island-table.ts); a tile shows its card large.

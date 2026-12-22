@@ -7,6 +7,7 @@ import { Text } from "../../../ui/text";
 import { useUiScale } from "../../../ui/ui-scale";
 import { PrimaryButton, SecondaryButton, TextButton } from "../../kit/chrome";
 import { dismissSeatNotice, type SeatNotice } from "./notice";
+import { useSizeClass } from "../../../ui/use-size-class";
 import { useWords } from "../../../ui/words";
 
 /** The height of the band on a table, in points at Medium: the compact button (44) and 4 above and below. */
@@ -16,6 +17,7 @@ export function SeatNoticeBand({ notice, compact, top, left, right }: { notice: 
   const w = useWords();
   const router = useRouter();
   const s = useUiScale();
+  const share = useSizeClass().size === "compact";
   const go = () => {
     dismissSeatNotice(notice.id);
     router.push({ pathname: "/online/[code]", params: { code: notice.code } });
@@ -26,7 +28,7 @@ export function SeatNoticeBand({ notice, compact, top, left, right }: { notice: 
         // On a table the bar's own buttons are the primaries: the band's answer is a secondary.
         <SecondaryButton testID="online-sat-go" label={w.onInGoToWaitingRoom} onPress={go} />
       ) : (
-        <View className="flex-1">
+        <View className={share ? "flex-1" : undefined}>
           <PrimaryButton testID="online-sat-go" label={w.onInGoToWaitingRoom} compact onPress={go} />
         </View>
       )}

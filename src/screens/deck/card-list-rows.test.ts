@@ -35,4 +35,12 @@ describe("cardListRows", () => {
       { kind: "empty", key: "empty-cards", text: "No cards yet." },
     ]);
   });
+
+  it("heads an empty side deck with what a contract takes from it", () => {
+    const rows = cardListRows([], [], [], 3, undefined, "The loot deck comes from here.");
+    expect(rows.slice(3)).toEqual([
+      { kind: "heading", key: "heading-side", title: "Side deck", count: "0" },
+      { kind: "note", key: "note-side", text: "The loot deck comes from here." },
+    ]);
+  });
 });

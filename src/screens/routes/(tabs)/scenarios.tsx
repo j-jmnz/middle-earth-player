@@ -6,8 +6,8 @@ import { View } from "react-native";
 import { CAMPAIGN_GROUPS, type CampaignGroup } from "../../../catalog/campaign-groups";
 import { isPlayable } from "../../../campaign/playable";
 import { isOpenStatus, standaloneStatus, type ListedStandalone } from "../../../campaign/standalone";
-import { boxOf, hasFanMadeBox, listedBoxes, publisherOfCampaign, scenarioName, scenarioOf } from "../../data/campaign-data";
-import { fanMadeShown, publisherName, publisherShortName, sourceLine } from "../../data/fan-made";
+import { boxOf, listedBoxes, publisherOfCampaign, scenarioName, scenarioOf } from "../../data/campaign-data";
+import { publisherName, publisherShortName, sourceLine } from "../../data/fan-made";
 import { scenariosSource } from "../../data/source-view";
 import { campaignListQueries } from "../../campaign/list";
 import { BodyText, Eyebrow, PillButton, PrimaryButton, SearchField, SourceControl, TextButton } from "../../kit/chrome";
@@ -19,11 +19,16 @@ import { useDatabases } from "../../data/databases";
 import { keepSame } from "../../data/keep-same";
 import { FoldHeader, useFolds } from "../../kit/fold-section";
 import { foldAllOffer } from "../../kit/fold-state";
+import { playableBoxes, sourceWords, useScenarioSource } from "../../campaign/playable-boxes";
 import { heroFace } from "../../art/hero-tile";
 import { FanMadePictures } from "../../campaign/fan-made-pictures";
 import { CatalogTile, LockedTiles, OtherRuns, PrimaryPlate, RunHero, RunRow } from "../../campaign/hub-parts";
 import { boxFoldId, hubItems, searchHub, type HubEntry, type HubItem } from "../../campaign/hub-items";
 import { HubListPage } from "../../campaign/hub-page";
+import { ScenarioPane } from "../../campaign/scenario-pane";
+import { SCENARIO_TILE, useGridWidth } from "../../campaign/use-grid-width";
+import { SIDE_PANE } from "../../nav/split-columns";
+import { useSplitColumns } from "../../nav/use-split-columns";
 import { RunMenu, runMenuItems, useRunMenu } from "../../campaign/run-menu";
 import { actWithUndo } from "../../history/put-away";
 import { comingLater, splitRuns } from "../../campaign/hub-runs";
@@ -33,6 +38,7 @@ import { gameCaption, statusWord } from "../../history/standalone-words";
 import { difficultyParts } from "../../data/difficulty-words";
 import { archiveStandalone, listStandalone, restoreStandalone } from "../../data/standalone-store";
 import { announce } from "../../../ui/announce";
+import { columnsFor, fieldCap, SEARCH_WIDTH } from "../../../ui/size-class";
 import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { useWords, type Words } from "../../../ui/words";
@@ -43,15 +49,21 @@ import { useProgressions } from "../../data/progression-store";
 // (docs/design-system.md, Scenarios): the game in progress dealt last as the hero over its scenario's scene, the
 // other games in progress as rows, the search of the catalog, a heading per group, one fold per box holding the scenarios it can deal, then Coming later; the boxes and Coming later
 // are the items of one FlashList under the head (HubListPage). The Fan-made side is one fold for each source, with that source's line, pictures, boxes and Coming later inside it. Finished and archived games
-// are in History. Reads the scenario files, user.db and the campaigns and heroes the catalog names.
+// are in History. In a large window with room, a pane beside the list shows the scenario a first press selects; a second press opens its
+// briefing. Reads the scenario files, user.db and the campaigns and heroes the catalog names.
 export default function Scenarios() {
   const palette = usePalette();
   const w = useWords();
   const s = useUiScale();
-  const { size } = useSizeClass();
+  const { size, rail, large } = useSizeClass();
   const router = useRouter();
   const { catalog, user } = useDatabases();
   const [games, setGames] = useState<ListedStandalone[]>([]);
+  // The tile the pane shows. It stays through a resize; the pane itself shows only in a large window with room.
+  const [selected, setSelected] = useState<string | null>(null);
+  const split = useSplitColumns(SIDE_PANE);
+  const paneSplit = large ? split.side : null;
+  const content = useGridWidth();
   const progressions = useProgressions();
   const folds = useFolds();
   const menu = useRunMenu();
@@ -60,10 +72,7 @@ export default function Scenarios() {
   // The field shows each keystroke at once; the list catches up when React has time.
   const [search, setSearch] = useState("");
   const query = useDeferredValue(search);
-  // The Official / Fan-made control, where the build has a fan-made box and the app offers it (fanMadeShown); else only the official side.
-  const sourced = fanMadeShown() && hasFanMadeBox();
-  const picked = scenariosSource.useValue();
-  const source = sourced ? picked : "Official";
+  const { sourced, source } = useScenarioSource();
 
   const refresh = useCallback(() => {
     const listed = listStandalone(user);
@@ -159,20 +168,14 @@ export default function Scenarios() {
     const stages = scenarioOf(id)?.stages.length ?? 0;
     return { line: stages > 0 ? w.scnQuestStages({ stages }) : "", tone: palette.faint };
   };
-  // A tablet shows each box as poster tiles: six across in landscape, four in portrait. A phone lists them as 64 pt rows.
-  const posters = size === "expanded" ? 6 : size === "medium" ? 4 : 0;
+  // A tablet shows each box as poster tiles, as many across as the list's width holds. A phone lists them as 64 pt rows.
+  const posters = size === "compact" ? 0 : columnsFor(content.width, SCENARIO_TILE, 12, s);
   const listed = listedBoxes(source);
   // The fan-made side groups its boxes by publisher, each inside its source's fold; a box with nothing playable is left out of the list but its publisher keeps its fold.
   // A publisher is listed for a box or for a campaign row with no box yet, which then waits under its Coming later.
   const rows = campaignListQueries(catalog, source).campaigns.all();
   const publishers: readonly string[] | undefined = source === "Fan-made" ? [...new Set([...listed.map((box) => box.campaignId), ...rows.map((row) => row.id)].flatMap((id) => publisherOfCampaign(id) ?? []))] : undefined;
-  const sourceWords = (publisher: string | undefined) => (publisher ? `${publisherShortName(publisher)} ${publisherName(publisher)}` : undefined);
-  const boxes = listed.flatMap((box) => {
-    const playable = box.scenarios.flatMap((id, index) => (isPlayable(id) ? [{ id, number: index + 1 }] : []));
-    const publisher = publisherOfCampaign(box.campaignId) ?? undefined;
-    // A search also finds a fan-made box by its source's names.
-    return playable.length > 0 ? [{ box: { ...box, publisher, find: sourceWords(publisher) }, playable }] : [];
-  });
+  const boxes = playableBoxes(source);
   // Coming later: the scenarios no box can deal yet and the locked campaigns and cycles, in the campaigns table's order (no card is read for them). A fan-made source has its own, of its boxes and campaigns.
   const waitingOf = (publisher: string | undefined) => {
     const mine = (campaignId: string) => publisher === undefined || publisherOfCampaign(campaignId) === publisher;
@@ -206,6 +209,7 @@ export default function Scenarios() {
     searching: found.searching,
     source: sourced,
     online: live,
+    search: !rail,
     publishers: publishers?.map((id) => ({ id, waiting: found.waiting.filter((tile) => tile.publisher === id).length })),
   });
   // The scenarios list's folds, each box and Coming later: Collapse all folds every one while any is open, else Expand all opens them.
@@ -215,24 +219,31 @@ export default function Scenarios() {
     w,
   );
 
+  // The selected scenario while the list holds it: a change of source leaves the pane empty.
+  const chosen = boxes.some(({ playable }) => playable.some(({ id }) => id === selected)) ? selected : null;
   const tile = ({ id, number }: HubEntry) => {
     const { line, tone } = standing(id);
+    // With the pane, a first press selects and a second (or Enter on the selected tile) opens the briefing.
+    const selects = paneSplit != null && chosen !== id;
     return (
-      <CatalogTile key={id} testID={`standalone-${id}`} sceneId={id} number={number} name={scenarioName(id)} line={line} tone={tone} accessibilityLabel={[w.scnNumber({ number }), scenarioName(id), line].filter(Boolean).join(", ")} accessibilityHint={w.hubOpensBriefing} posters={posters} listed onPress={() => brief(id)} />
+      <CatalogTile key={id} testID={`standalone-${id}`} sceneId={id} number={number} name={scenarioName(id)} line={line} tone={tone} accessibilityLabel={[w.scnNumber({ number }), scenarioName(id), line].filter(Boolean).join(", ")} accessibilityHint={selects ? w.scnShowsBeside : w.hubOpensBriefing} posters={posters} listed {...(paneSplit ? { selected: chosen === id } : {})} onPress={() => (selects ? setSelected(id) : brief(id))} />
     );
   };
+  const searchField = (
+    <SearchField testID="scenarios-search" value={search} onChangeText={setSearch} {...(rail ? {} : { onFocus: toSearch })} placeholder={publishers ? w.scnSearchFans : w.scnSearch} accessibilityLabel={w.scnSearchLabel} accessibilityHint={publishers ? w.scnSearchHintFans : w.scnSearchHint} />
+  );
   // Each item's space above it: 18 between sections, 8 between a phone's rows and 12 between posters. The search is the list's first
   // item (`lead`), which HubListPage sets under the hero or the other runs.
-  const section = { paddingTop: 18 * s };
   const renderItem = (item: HubItem, lead: boolean) => {
+    // The first item already sits under the head.
+    const section = lead ? undefined : { paddingTop: 18 * s };
     switch (item.type) {
       case "online":
-        return <PlayOnlineCard boxes={boxes} />;
+        return <PlayOnlineCard boxes={boxes} secondary={paneSplit != null && chosen != null} />;
       case "search":
         return (
-          // On a tablet the field keeps the hero's measure.
-          <View className="flex-row" style={{ ...(lead ? undefined : section), ...(size === "expanded" ? { maxWidth: 620 * s } : undefined) }}>
-            <SearchField testID="scenarios-search" value={search} onChangeText={setSearch} onFocus={toSearch} placeholder={publishers ? w.scnSearchFans : w.scnSearch} accessibilityLabel={w.scnSearchLabel} accessibilityHint={publishers ? w.scnSearchHintFans : w.scnSearchHint} />
+          <View className="flex-row" style={{ ...section, ...fieldCap(size, s) }}>
+            {searchField}
           </View>
         );
       case "source":
@@ -322,7 +333,13 @@ export default function Scenarios() {
       title={w.tabScenarios}
       actions={
         <>
-          <PillButton label={w.hubHistory} testID="history-open" accessibilityLabel={w.hubHistoryGames} onPress={() => router.push({ pathname: "/history", params: { kind: "standalone" } })} />
+          {rail ? (
+            <View className="flex-row" style={{ width: SEARCH_WIDTH * s, maxWidth: "100%" }}>
+              {searchField}
+            </View>
+          ) : null}
+          {/* In a large window the sidebar holds History and Feats. */}
+          {large ? null : <PillButton label={w.hubHistory} testID="history-open" accessibilityLabel={w.hubHistoryGames} onPress={() => router.push({ pathname: "/history", params: { kind: "standalone" } })} />}
           <FeatsCapsule />
         </>
       }
@@ -333,6 +350,18 @@ export default function Scenarios() {
       others={othersBlock}
       items={items}
       renderItem={renderItem}
+      headOnly={rail && found.searching}
+      onPageLayout={split.measure}
+      onContentLayout={content.measure}
+      pane={
+        paneSplit
+          ? {
+              width: paneSplit.side,
+              gap: paneSplit.gap,
+              node: <ScenarioPane scenarioId={chosen} width={paneSplit.side} status={chosen && games.some((game) => game.scenarioId === chosen) ? standing(chosen) : null} onSetUp={brief} />,
+            }
+          : null
+      }
     />
   );
 }

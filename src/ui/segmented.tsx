@@ -1,7 +1,7 @@
 // The segmented switch (docs/design-system.md, Components): two to four words in a tonal capsule track with no edge, a word optionally
 // led by a game icon. It lives in src/play, in the table tokens, because the table's settings panel uses it too and src/play cannot
 // import src/screens; chrome-buttons.tsx re-exports it.
-import { useState, type ReactNode } from "react";
+import { useContext, useState, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
 import { useFocusRing } from "./focus-ring.ts";
@@ -9,7 +9,9 @@ import { GameIcon } from "./game-icon.tsx";
 import { playSound } from "./sound/sound.ts";
 import type { IconName } from "./icon-map.ts";
 import { segmentRestSurface, segmentSurface, sunkSurface } from "./surfaces.ts";
+import { ACTION_GROUP, fillsWidth } from "./size-class.ts";
 import { touchSlop, useUiScale } from "./ui-scale.ts";
+import { ControlSlotContext, useSizeClass } from "./use-size-class.ts";
 import { useTableTokens } from "./use-table-tokens.ts";
 import { Text } from "./text.tsx";
 
@@ -35,7 +37,8 @@ export function Segmented<T extends string>({
   testIDPrefix: string;
   // The group's name to a screen reader ("Theme"); the rows that hold a title pass it.
   accessibilityLabel?: string;
-  // Fill the width, each word an equal share (Easy / Normal on the briefing).
+  // Fill the width, each word an equal share (Easy / Normal on the briefing). Outside compact only where the parent sets the width
+  // (use-size-class.ts); else the track is as wide as its options, at most ACTION_GROUP.
   stretch?: boolean;
   // A 36 pt track in label type: a view switch beside a count.
   compact?: boolean;
@@ -54,6 +57,10 @@ export function Segmented<T extends string>({
 }) {
   const t = useTableTokens();
   const s = useUiScale();
+  const { size } = useSizeClass();
+  const slot = useContext(ControlSlotContext);
+  const filled = stretch && fillsWidth(size, slot);
+  const capped = stretch && !filled;
   // The track is 44 pt tall (a 38 pt thumb in 3 pt of padding), 36 pt compact (a 32 pt thumb in 2 pt): the option's vertical slop makes up
   // a 44 pt target at every scale.
   const thumb = (compact ? 32 : 38) * s;
@@ -64,7 +71,7 @@ export function Segmented<T extends string>({
   const setKey = options.join("|") + (words == null ? "" : Object.values(words).join("|"));
   const [seen, setSeen] = useState<{ key: string; text: Record<string, number>; track: number }>({ key: setKey, text: {}, track: 0 });
   const measured = seen.key === setKey ? seen : { key: setKey, text: {}, track: 0 };
-  const quad = stretch && options.length === 4;
+  const quad = filled && options.length === 4;
   const natural = options.reduce((sum, option) => sum + (measured.text[option] ?? 0) + 24 * s, 0);
   const halves = quad && measured.track > 0 && natural > measured.track - 2 * pad;
   // The capsule radii are drawn in the style, not the `rounded-control` class: on Android the selected thumb lost the class's radius when
@@ -73,14 +80,14 @@ export function Segmented<T extends string>({
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={accessibilityLabel}
-      className={`flex-row ${stretch ? "" : "self-start"}`}
+      className={`flex-row ${filled ? "" : "self-start"}`}
       // A stretched track whose words no longer fit one line (four words at Extra large, or at the phone's larger text sizes) wraps its
       // options onto a second line, so none is cut or pushed off the screen.
       onLayout={quad ? (event) => {
         const track = Math.floor(event.nativeEvent.layout.width);
         setSeen((prev) => (prev.key === setKey ? (prev.track === track ? prev : { ...prev, track }) : { key: setKey, text: {}, track }));
       } : undefined}
-      style={{ padding: pad, flexWrap: stretch ? "wrap" : "nowrap", borderRadius: thumb / 2 + pad, ...sunkSurface(t) }}
+      style={{ padding: pad, flexWrap: stretch ? "wrap" : "nowrap", borderRadius: thumb / 2 + pad, ...sunkSurface(t), ...(capped ? { maxWidth: ACTION_GROUP * s } : {}) }}
     >
       {options.map((option) => (
         <SegmentOption
@@ -92,7 +99,7 @@ export function Segmented<T extends string>({
           icon={icons?.[option]}
           glyph={glyphs?.[option]}
           selected={option === value}
-          stretch={stretch}
+          stretch={filled}
           half={halves}
           onText={quad ? (width) => setSeen((prev) => {
             const base = prev.key === setKey ? prev : { key: setKey, text: {}, track: prev.track };

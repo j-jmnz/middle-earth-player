@@ -17,7 +17,7 @@ import { BodyText, Column, Eyebrow, IconButton, NavBar, PrimaryButton, Screen } 
 import { xpSay } from "../../data/xp-say";
 import { bookletParams, campaignOf, scenarioNames } from "../../data/campaign-data";
 import { CardLines } from "../../campaign/card-lines";
-import { carryLine, cardSegment, namesLine, poolCardLine, type Line } from "../../campaign/log-facts";
+import { carryLine, cardSegment, namesLine, poolKindLines, seatLines, type Line } from "../../campaign/log-facts";
 import { useListPreview } from "../../pool/list-preview";
 import { useDatabases } from "../../data/databases";
 import { goBack } from "../../nav/go-back";
@@ -30,7 +30,7 @@ import { parchmentSurface } from "../../../ui/surfaces";
 import { withAlphaHex } from "../../../ui/tokens";
 import { useTableTokens } from "../../../ui/use-table-tokens";
 import { useUiScale } from "../../../ui/ui-scale";
-import { useSizeClass } from "../../../ui/use-size-class";
+import { ControlSlotContext, useSizeClass } from "../../../ui/use-size-class";
 import { seatLabel } from "../../data/seats";
 import { carryTable } from "../../campaign/carry-words";
 import { useWords } from "../../../ui/words";
@@ -132,16 +132,8 @@ export default function Log() {
   }
 
   const { log } = save;
-  const seats = Array.from({ length: save.seatCount }, (_, index) => index);
-  // Each seat's heroes on a line ("Player 1: " in two-handed play); no lines when no seat has any.
-  const bySeat = (lists: readonly (readonly string[])[]): Line[] =>
-    lists.every((list) => list.length === 0) ? [] : seats.map((seat) => [{ text: save.seatCount > 1 ? w.logPlayerPrefix({ seat: seat + 1 }) : "" }, ...((lists[seat] ?? []).length > 0 ? namesLine(lists[seat] ?? [], nameOf) : [{ text: w.logNone }])]);
-  const pool = (kind: "boon" | "burden"): Line[] => {
-    const picked = log.campaignPool.filter((card) => printed.get(card.code)?.campaignKind === kind);
-    // A boon stuck to a hero names that hero, and in two-handed play the seat that took it (141044:B:1).
-    const seatOf = (card: (typeof picked)[number]) => (save.seatCount > 1 && card.attachedTo && card.seat != null ? w.logPlayerPrefix({ seat: card.seat + 1 }) : "");
-    return picked.map((card) => [{ text: seatOf(card) }, ...poolCardLine(card, log.usedOnce, nameOf, w)]);
-  };
+  const bySeat = (lists: readonly (readonly string[])[]) => seatLines(lists, save.seatCount, nameOf, w);
+  const pool = (kind: "boon" | "burden") => poolKindLines(log.campaignPool, (code) => printed.get(code)?.campaignKind === kind, log.usedOnce, save.seatCount, nameOf, w);
   // The Dream-chaser's marked cards, each with its boxes.
   const marked = (kind: "scalable" | "upgradable"): Line[] => markedRows(log, kind).map((row) => [{ text: row.name, code: row.code }, { text: ` ${row.boxes}` }]);
   const card = preview.openCode;
@@ -162,7 +154,7 @@ export default function Log() {
     <Screen testID="log" scene="ember">
       {back}
       <ScrollView className="min-h-0 flex-1" contentContainerClassName="pb-safe" keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-        <Column>
+        <Column align="center">
         {/* Weathered parchment on the ember fog (docs/design-system.md, Campaign log): the same sheet on both themes. */}
         <View className="mb-6 mt-2 rounded-container px-5 py-5" style={parchmentSurface(t)}>
           <View>
@@ -184,8 +176,8 @@ export default function Log() {
           {campaign.xp ? <Row label="XP" value={xpWords(log, xpSay(w))} testID="log-xp" /> : null}
           {campaign.xp ? <Row label={w.xpScalable} lines={marked("scalable")} onCard={card} speech={markedSpeech(log, "scalable", xpSay(w))} testID="log-scalable" /> : null}
           {campaign.xp ? <Row label={w.xpUpgradable} lines={marked("upgradable")} onCard={card} speech={markedSpeech(log, "upgradable", xpSay(w))} testID="log-upgradable" /> : null}
-          <Row label="Boons" lines={pool("boon")} onCard={card} testID="log-boons" />
-          <Row label="Burdens" lines={pool("burden")} onCard={card} testID="log-burdens" />
+          <Row label={w.logBoons} lines={pool("boon")} onCard={card} testID="log-boons" />
+          <Row label={w.logBurdens} lines={pool("burden")} onCard={card} testID="log-burdens" />
           {angmar.map((row) => ("value" in row ? <Row key={row.id} label={row.label} value={row.value} testID={row.id} /> : <Row key={row.id} label={row.label} lines={row.lines.map(angmarLine)} onCard={card} testID={row.id} />))}
           {wilderland ? <Row label="Treasures" lines={namesOnLines(wilderland.treasures, nameOf)} onCard={card} testID="log-treasures" /> : null}
           {wilderland ? <Row label="Unique Allies Protecting Wilderland" lines={wilderland.lines.map((words): Line => [{ text: words }])} onCard={card} testID="log-ally-lines" /> : null}
@@ -253,11 +245,14 @@ export default function Log() {
         </View>
         {changed ? (
           <View className="mt-4">
-            <PrimaryButton
-              label={w.logSaveNotes}
-              testID="log-save-notes"
-              onPress={saveNotes}
-            />
+            {/* The log is a floating sheet: its button is centred on it, as in a sheet. */}
+            <ControlSlotContext.Provider value="sheet">
+              <PrimaryButton
+                label={w.logSaveNotes}
+                testID="log-save-notes"
+                onPress={saveNotes}
+              />
+            </ControlSlotContext.Provider>
           </View>
         ) : null}
         </Column>

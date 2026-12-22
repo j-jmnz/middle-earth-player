@@ -13,6 +13,8 @@ import { GroundedScene } from "../art/art";
 import { dealSentence, problemWords } from "./words";
 import { StartingResourcesSwitch } from "./starting-resources-switch";
 import { CampaignSetupCards, type CampaignSetupCardsProps } from "./campaign-cards";
+import { ChoiceLine } from "./choice-line";
+import { DealLayout } from "./deal-layout";
 import { ScenarioCards } from "./scenario-cards";
 import { groupDataOf } from "../groups/cache";
 import { setKeyFor } from "../groups/scenario-sets";
@@ -23,7 +25,7 @@ import { ActionBar, Chevron, Chip, Column, FloatingBarShade, IconButton, Label, 
 import { BRIEFING_SCENE_RANGE } from "./layout";
 import { useDatabases } from "../data/databases";
 import { usePalette } from "../kit/palette-hook";
-import { capWidth } from "../../ui/size-class";
+import { PAGE_INSET, capWidth } from "../../ui/size-class";
 import { useTheme } from "../../ui/theme";
 import { useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
@@ -174,11 +176,12 @@ export function BriefingScreen({
     </GroundedScene>
   );
   const navBar = (
-    <View pointerEvents="box-none" className="absolute left-0 right-0" style={{ top, paddingLeft: 16 * s + insets.left, paddingRight: expanded ? 16 * s : 16 * s + insets.right }}>
+    <View pointerEvents="box-none" className="absolute left-0 right-0" style={{ top, paddingLeft: (size === "compact" ? 16 : PAGE_INSET) * s + insets.left, paddingRight: expanded ? 16 * s : 16 * s + insets.right }}>
       <NavBar onBack={onBack} backTestID={backTestID} backLabel={backLabel} right={onBooklet ? <IconButton icon="lore" label={w.a11yOpenBooklet} testID="booklet-open" onPress={onBooklet} /> : undefined} />
     </View>
   );
 
+  // Outside compact the choices stand on the bare backdrop, so the fog is dimmed under the page (READING_SCRIM, as Settings).
   // Expanded: the scene, Back, Booklet and the aside are the pane at the left (the shade and the buttons scoped to it); the choices
   // and the Deal bar are the pane at the right, the bar pinned at its foot.
   if (expanded) {
@@ -186,7 +189,7 @@ export function BriefingScreen({
     return (
       <RevealContext.Provider value={reveal}>
     <OpenCardContext.Provider value={preview.openCode}>
-      <Screen testID={testID} scene="moon" bleed>
+      <Screen testID={testID} scene="moon" scrim bleed>
         <TwoPane
           kind="supporting"
           range={BRIEFING_SCENE_RANGE}
@@ -228,7 +231,7 @@ export function BriefingScreen({
   return (
     <RevealContext.Provider value={reveal}>
     <OpenCardContext.Provider value={preview.openCode}>
-    <Screen testID={testID} scene="moon" bleed>
+    <Screen testID={testID} scene="moon" scrim={size !== "compact"} bleed>
       <ScrollView
         ref={scroller}
         onLayout={measured}
@@ -338,16 +341,33 @@ export function DifficultyPicker({
   onStartingResources?: (next: StartingResources) => void;
 }) {
   const w = useWords();
+  const { size } = useSizeClass();
+  const wide = size !== "compact";
   const options = nightmare ? DIFFICULTIES : DIFFICULTIES.filter((option) => option !== "Nightmare");
+  const count = <Chip label={w.difficultyEncounterCards({ count: facts.deckSize })} />;
+  const picker = <Segmented options={options} value={difficulty} onChange={onDifficulty} testIDPrefix="difficulty" stretch={!wide} icons={DIFFICULTY_ICONS} words={difficultyWords(w)} accessibilityLabel={w.difficultyTitle} />;
+  const resources = startingResources !== undefined && onStartingResources ? <StartingResourcesSwitch difficulty={difficulty} choices={startingResourceChoices(difficulty)} value={startingResources} onChange={onStartingResources} /> : null;
+  // What the difficulty changes, for a first game (ltp.easy-mode, easy-mode.easy-mode).
+  const note = (
+    <Label testID="briefing-difficulty-note" tone="muted" className={wide ? "" : "mt-2"}>
+      {difficultyNote(difficulty, w, startingResources)}
+    </Label>
+  );
+  // Outside compact the title, the switch and the note are one line, and the starting resources a line under it.
+  if (wide) {
+    return (
+      <>
+        <ChoiceLine title={<Section title={w.difficultyTitle} />} control={picker} help={note} aside={count} />
+        {resources}
+      </>
+    );
+  }
   return (
     <>
-      <Section title={w.difficultyTitle} className="mt-4" right={<Chip label={w.difficultyEncounterCards({ count: facts.deckSize })} />} />
-      <Segmented options={options} value={difficulty} onChange={onDifficulty} testIDPrefix="difficulty" stretch icons={DIFFICULTY_ICONS} words={difficultyWords(w)} accessibilityLabel={w.difficultyTitle} />
-      {startingResources !== undefined && onStartingResources ? <StartingResourcesSwitch difficulty={difficulty} choices={startingResourceChoices(difficulty)} value={startingResources} onChange={onStartingResources} /> : null}
-      {/* What the difficulty changes, for a first game (ltp.easy-mode, easy-mode.easy-mode). */}
-      <Label testID="briefing-difficulty-note" tone="muted" className="mt-2">
-        {difficultyNote(difficulty, w, startingResources)}
-      </Label>
+      <Section title={w.difficultyTitle} className="mt-4" right={count} />
+      {picker}
+      {resources}
+      {note}
     </>
   );
 }
@@ -416,8 +436,11 @@ export function DealBar({
 }) {
   const w = useWords();
   const note = waiting ?? dealSentence(dropsOpen, w);
-  return (
-    <View className="gap-2">
+  const { size } = useSizeClass();
+  // Stacked over a phone's full-width button the lines are centred; elsewhere they start where the button does.
+  const noteClass = size === "compact" ? "text-center" : "";
+  const notes = (
+    <>
       {problems.map((problem, index) => (
         <Label key={`${index}-${problem.message}`} tone="danger" testID={`briefing-error-${index}`}>
           {problemWords(problem, w)}
@@ -430,11 +453,11 @@ export function DealBar({
       ) : null}
       {children}
       {note ? (
-        <Label tone="muted" testID="briefing-deal-note" className="text-center">
+        <Label tone="muted" testID="briefing-deal-note" className={noteClass}>
           {note}
         </Label>
       ) : null}
-      <PrimaryButton label={w.dealButton} testID="deal" disabled={!dealable} onPress={onDeal} />
-    </View>
+    </>
   );
+  return <DealLayout notes={notes} action={<PrimaryButton label={w.dealButton} testID="deal" disabled={!dealable} onPress={onDeal} />} />;
 }

@@ -19,6 +19,7 @@ import { describe, nextSummary, partyCodes, partySeats, saveLine, type SaveLine 
 import { NextStop } from "../../campaign/save-panels";
 import { CatalogGrid, CatalogTile, LockedTiles, OtherRuns, RunHero, RunRow } from "../../campaign/hub-parts";
 import { HubPage } from "../../campaign/hub-page";
+import { CATALOG_POSTER, CATALOG_TILE, useGridWidth } from "../../campaign/use-grid-width";
 import { RunMenu, runMenuItems, useRunMenu } from "../../campaign/run-menu";
 import { actWithUndo } from "../../history/put-away";
 import { splitRuns } from "../../campaign/hub-runs";
@@ -28,6 +29,8 @@ import { bothKinds, mergeJourneys } from "../../progression/journeys";
 import { scenarioName } from "../../progression/names";
 import { useJourneys } from "../../progression/use-journeys";
 import { nextStepHref, pathHref } from "../../campaign/scenario-links";
+import { columnsFor } from "../../../ui/size-class";
+import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { useWords } from "../../../ui/words";
 
@@ -36,7 +39,9 @@ import { useWords } from "../../../ui/words";
 export default function CampaignList() {
   const palette = usePalette();
   const w = useWords();
-  const { size } = useSizeClass();
+  const { size, rail, large } = useSizeClass();
+  const s = useUiScale();
+  const grid = useGridWidth();
   const router = useRouter();
   // `start=1`: a finished campaign's path sends the player here to start another, so the list scrolls to New playthrough.
   const { start: startParam } = useLocalSearchParams<{ start?: string }>();
@@ -188,7 +193,8 @@ export default function CampaignList() {
     const data = campaignOf(row.id);
     return data ? [{ id: row.id, name: row.name, data }] : [];
   });
-  const posters = size === "compact" ? 0 : 3;
+  // As many tiles across as the grid's width holds, never under three on a medium tablet.
+  const posters = size === "compact" ? 0 : columnsFor(grid.width, CATALOG_TILE, 12, s, size === "medium" ? 3 : 1);
   // The Fan-made side opens with each publisher's panel, then its campaigns' tiles.
   const publishers = source === "Fan-made" ? [...new Set(campaigns.flatMap((row) => publisherOfCampaign(row.id) ?? []))] : [];
   const sourceBlock = sourced ? (
@@ -200,14 +206,14 @@ export default function CampaignList() {
     </View>
   ) : null;
   // The Progression tile leads New playthrough on the Official side (docs/design-system.md, Progression).
-  const progressionTile = source === "Official" ? <ProgressionTile has={hasProgression} posters={posters} tone={palette.muted} onPress={() => router.push("/progression/new")} /> : null;
+  const progressionTile = source === "Official" ? <ProgressionTile has={hasProgression} posters={posters} {...(rail ? { posterHeight: CATALOG_POSTER } : {})} tone={palette.muted} onPress={() => router.push("/progression/new")} /> : null;
   const newBlock =
     startable.length > 0 || sourceBlock || progressionTile ? (
       <View testID="new-playthrough-tiles">
         {sourceBlock}
         {startable.length > 0 || progressionTile ? (
           <FoldSection id="new-playthrough" title={w.hubNewPlaythrough} count={startable.length} unit={(count) => w.unitCampaign({ count })} folded={folds.folded("new-playthrough", false)} onFold={(next) => folds.setFolded("new-playthrough", next, false)}>
-            <CatalogGrid posters={posters}>
+            <CatalogGrid posters={posters} onLayout={grid.measure}>
               {progressionTile}
               {startable.map(({ id, name, data }) => {
                 const words = scenarioWords(data.scenarios.length, w);
@@ -221,6 +227,7 @@ export default function CampaignList() {
                     tone={palette.muted}
                     accessibilityLabel={w.hubNewPlaythroughOf({ name, scenarios: words })}
                     posters={posters}
+                    {...(rail ? { posterHeight: CATALOG_POSTER } : {})}
                     onPress={() => router.push({ pathname: "/campaign/[campaignId]", params: { campaignId: id } })}
                   />
                 );
@@ -244,7 +251,8 @@ export default function CampaignList() {
       title={w.tabCampaigns}
       actions={
         <>
-          <PillButton label={w.hubHistory} testID="history-open" accessibilityLabel={w.hubHistoryCampaigns} onPress={() => router.push({ pathname: "/history", params: { kind: "campaign" } })} />
+          {/* In a large window the sidebar holds History and Feats. */}
+          {large ? null : <PillButton label={w.hubHistory} testID="history-open" accessibilityLabel={w.hubHistoryCampaigns} onPress={() => router.push({ pathname: "/history", params: { kind: "campaign" } })} />}
           <FeatsCapsule />
         </>
       }

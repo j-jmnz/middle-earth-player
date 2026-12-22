@@ -73,7 +73,7 @@ export function InvitePage({ code, onBrowser }: { code: string; onBrowser: () =>
           {tried ? w.onAppNotOpened : w.onInvitePageNote}
         </BodyText>
       </View>
-      <ActionBar testID="online-invite-page-bar">
+      <ActionBar align="fill" testID="online-invite-page-bar">
         <PrimaryButton
           testID="online-invite-open-app"
           label={w.onOpenInApp}

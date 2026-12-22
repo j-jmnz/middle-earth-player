@@ -18,6 +18,8 @@ import { BodyText, NavBar, Screen, ScreenTitle, SearchField, Section, ToggleChip
 import { RadioTile } from "../kit/radio-tile";
 import { goBack } from "../nav/go-back";
 import { useListGutter } from "../nav/list-gutter";
+import { PAGE_INSET } from "../../ui/size-class";
+import { useSizeClass } from "../../ui/use-size-class";
 import { poolOf, type PoolEntry } from "../pool/cache";
 import { matchCard, searchIndexOf, searchTerms } from "../pool/card-search";
 import { HeroPainting } from "./card-thumb";
@@ -47,7 +49,10 @@ export function HeroChoice({
   const router = useRouter();
   const w = useWords();
   const list = useListGutter("readable", 0);
-  const pad = list.inset > 0 ? { paddingHorizontal: Math.max(list.inset, 24) } : undefined;
+  const pad = list.rowPad;
+  // Beside a rail or sidebar Back is at the page inset too (docs/design-system.md, Tablets).
+  const { rail, s } = useSizeClass();
+  const edge = PAGE_INSET * s;
   const { catalog } = useDatabases();
   const { save, loaded, update } = useSave(saveId);
   // The React Compiler memoizes these on their inputs (the pool's rows are the same objects for a catalog's life).
@@ -147,7 +152,7 @@ export function HeroChoice({
 
   return (
     <Screen scene="calm" inset={false}>
-      <View className="px-6">{nav}</View>
+      <View className="px-6" style={rail ? { paddingHorizontal: edge } : undefined}>{nav}</View>
       <View className="min-h-0 flex-1" onLayout={list.onLayout}>
         <FlashList data={shown} keyExtractor={(item) => item.hero.code} renderItem={renderRow} ListHeaderComponent={head} ListFooterComponent={<View className="pb-safe" />} extraData={replaced} style={{ flex: 1 }} />
       </View>

@@ -7,8 +7,9 @@ import { campaignPath, openNode, soonNode, type PathNode } from "../../../campai
 import { rowSurface } from "../../../ui/surfaces";
 import { useTableTokens } from "../../../ui/use-table-tokens";
 import { SceneArt } from "../../art/art";
-import { BodyText, Chip, Eyebrow, IconButton, Label, NavBar, Panel, PrimaryButton, Screen, ScreenScroll, TextButton } from "../../kit/chrome";
+import { BodyText, Chip, Eyebrow, IconButton, Label, NavBar, Panel, PrimaryButton, Screen, ScreenScroll, SecondaryButton, SideBySide, TextButton } from "../../kit/chrome";
 import { Road, roadLayout } from "../../campaign/path-road";
+import { PathLog } from "../../campaign/path-log";
 import { CardLines } from "../../campaign/card-lines";
 import { poolCardLine, type Line } from "../../campaign/log-facts";
 import { PoolEncounterLine, WilderlandLine } from "../../campaign/wilderland-log";
@@ -81,7 +82,7 @@ function WonRow({ node, rounds, rewards, onReplay }: { node: PathNode; rounds: n
 
 export default function CampaignPath() {
   const w = useWords();
-  const { size } = useSizeClass();
+  const { size, large } = useSizeClass();
   const router = useRouter();
   const params = useLocalSearchParams<{ saveId: string }>();
   const saveId = routeCode(params.saveId);
@@ -210,16 +211,21 @@ export default function CampaignPath() {
   const wilderland = keepsWilderlandLog(campaign) ? wilderlandView(save.log, save.seatCount) : null;
   const wilderlandPool = wilderland ? <PoolEncounterLine view={wilderland} name={name} onCard={preview.openCode} /> : null;
   const wilderlandLine = wilderland ? <WilderlandLine view={wilderland} name={name} onCard={preview.openCode} /> : null;
+  const openLog = () => router.push({ pathname: "/log/[saveId]", params: { saveId: save.id } });
+  const openCards = () => router.push({ pathname: "/campaign-cards/[campaignId]", params: { campaignId: save.campaignId } });
   // The campaign log, in the page under the pool, not at the screen's foot (user request, 2026-10-29), and under it the campaign's cards:
-  // every scenario's cards and the campaign's sections, behind the one spoiler answer (user decision, 2026-11-18).
+  // every scenario's cards and the campaign's sections, behind the one spoiler answer (user decision, 2026-11-18). In an expanded window
+  // the two are buttons in the right column, under the next scenario.
   const logButton = (
     <View className="-ml-3 mt-1 items-start">
-      <TextButton label={w.hubCampaignLog} icon="contract" testID="log-open" tone="accent" onPress={() => router.push({ pathname: "/log/[saveId]", params: { saveId: save.id } })} />
-      <TextButton label={w.pathCards} testID="path-cards-open" tone="accent" onPress={() => router.push({ pathname: "/campaign-cards/[campaignId]", params: { campaignId: save.campaignId } })} />
+      <TextButton label={w.hubCampaignLog} icon="contract" testID="log-open" tone="accent" onPress={openLog} />
+      <TextButton label={w.pathCards} testID="path-cards-open" tone="accent" onPress={openCards} />
     </View>
   );
   const pickedNode = picked ? (nodes.find((node) => node.id === picked && node.status === "completed") ?? null) : null;
   const stagesOf = (id: string) => (scenarioOf(id)?.stages ?? []).map((code) => names.get(code) ?? stageNames.get(code) ?? code);
+  // The end's lines are centred on a phone; on a wider page they start where the button does.
+  const endAlign = size === "compact" ? "text-center" : "";
   // Under the road: a won stop's summary while one is picked, else the campaign's end.
   const footPanel = () => {
     if (pickedNode) {
@@ -229,7 +235,7 @@ export default function CampaignPath() {
     }
     if (soon) {
       return (
-        <Label testID="path-soon" className="text-center">
+        <Label testID="path-soon" className={endAlign}>
           {`${w.nextSoonSummary({ name: soon.name })}.`}
         </Label>
       );
@@ -237,11 +243,11 @@ export default function CampaignPath() {
     if (complete) {
       return (
         <View>
-          <Label testID="path-complete" tone={end?.tone === "danger" ? "danger" : "muted"} className="mb-2.5 text-center">
+          <Label testID="path-complete" tone={end?.tone === "danger" ? "danger" : "muted"} className={`mb-2.5 ${endAlign}`}>
             {end?.won ?? w.pathWon({ name: campaign.name })}
           </Label>
           {waiting ? (
-            <Text testID="path-carry" className="mb-2.5 text-center text-label text-bone">
+            <Text testID="path-carry" className={`mb-2.5 text-label text-bone ${endAlign}`}>
               {w.carryWaits({ names: `${waiting.charAt(0).toUpperCase()}${waiting.slice(1)}`, many: carryVerb(kept) !== "is" })}
             </Text>
           ) : null}
@@ -252,8 +258,9 @@ export default function CampaignPath() {
     return null;
   };
 
-  // A tablet in landscape: the road fills the left with the pool and the log under it, and a 360 pt column at the right holds the won
-  // scenarios and the next one: its scene, its name and its stages (docs/design-system.md, Campaign path). The road's stop begins it.
+  // A tablet in landscape: the road fills the left with the pool under it, and a 360 pt column at the right holds the won scenarios, the
+  // next one (its scene, its name and its stages), the campaign log's and cards' buttons and, in a large window, the log's short form
+  // (docs/design-system.md, Campaign path). The road's stop begins the next one.
   if (size === "expanded") {
     const won = nodes.filter((entry) => entry.status === "completed");
     const footer = footPanel();
@@ -268,7 +275,6 @@ export default function CampaignPath() {
             {wilderlandPool}
             {xpLine}
             {wilderlandLine}
-            {logButton}
           </ScreenScroll>
           <View style={{ width: PATH_SIDE * s }}>
             <ScreenScroll bottom={24 + bottomInset / s}>
@@ -293,6 +299,13 @@ export default function CampaignPath() {
                 </Panel>
               ) : null}
               {footer ? <View className="mt-4">{footer}</View> : null}
+              <View className="mt-4" style={{ gap: 16 * s }}>
+                <SideBySide>
+                  <SecondaryButton label={w.hubCampaignLog} icon="contract" testID="log-open" onPress={openLog} />
+                  <SecondaryButton label={w.pathCards} testID="path-cards-open" onPress={openCards} />
+                </SideBySide>
+                {large ? <PathLog save={save} onCard={preview.openCode} /> : null}
+              </View>
             </ScreenScroll>
           </View>
         </View>

@@ -174,7 +174,7 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
   return (
     <Screen testID="online-result" scene={won ? "victory" : "ember"}>
       {back}
-      <ScreenScroll top={16} bottom={24} max="readable" keepPosition>
+      <ScreenScroll top={16} bottom={24} max="readable" align="center" keepPosition>
         <OutcomeTitle won={won} scenario={scenarioName(room?.scenarioId ?? dealt.world.scenario.id)} testID="online-result-title" />
         {lines}
         <GameShare runId={runId} pending={pendingRun} />
@@ -186,7 +186,7 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
           </View>
         ) : null}
       </ScreenScroll>
-      <ActionBar>
+      <ActionBar align="sheet">
         {offered !== null && other ? (
           <View className="gap-1" testID="online-again-offer">
             <View className="flex-row flex-wrap items-center justify-center">

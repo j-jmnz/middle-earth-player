@@ -108,7 +108,7 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
     return (
       <Screen testID="resolution" scene="ember">
         {back}
-        <ScreenScroll top={16} bottom={24} max="readable" keepPosition>
+        <ScreenScroll top={16} bottom={24} max="readable" align="center" keepPosition>
           <OutcomeTitle won={false} scenario={scenarioName(game.scenarioId)} testID="resolution-outcome" />
           {view.reason ? (
             <BodyText className="mt-6 text-center" testID="resolution-reason">
@@ -125,7 +125,7 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
             </View>
           ) : null}
         </ScreenScroll>
-        <ActionBar>
+        <ActionBar align="sheet">
           <PrimaryButton label={w.resBackToPath} testID="resolution-back" onPress={close} />
           <View className="mt-1 items-center">{undo}</View>
         </ActionBar>
@@ -260,7 +260,7 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
             }
           />
         ) : (
-          <ScreenScroll top={16} bottom={24} max="readable" keepPosition>
+          <ScreenScroll top={16} bottom={24} max="readable" align="center" keepPosition>
             {titleBlock}
             {choiceBlock}
             {feats}
@@ -271,7 +271,7 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
             ) : null}
           </ScreenScroll>
         )}
-        <ActionBar safe={view.kind !== "choosing"}>
+        <ActionBar align="sheet" safe={view.kind !== "choosing"}>
           {refusal ? (
             <BodyText tone="danger" className="mb-2">
               {refusal}

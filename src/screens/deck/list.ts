@@ -137,14 +137,20 @@ export function deckListFiltered(filter: DeckListFilter): boolean {
   return filter.query.trim().length > 0 || filter.favourites || filter.status !== "all" || filter.source !== "any" || filter.sphere !== null || deckFilterCount(filter) > 0;
 }
 
-// Cards: the hero pictures above each deck. List: one compact row per deck. Kept while the app is open.
+// Cards: the hero pictures above each deck. List: one compact row per deck. Kept while the app is open. Until the player picks one, each
+// screen shows its own default (the briefing's picker shows rows in a large window).
 export type DeckListView = "Cards" | "List";
 
-const deckListView = sessionSetting<DeckListView>("Cards");
+const deckListView = sessionSetting<DeckListView | null>(null);
 
-export const setDeckListView = deckListView.set;
-export const getDeckListView = deckListView.get;
-export const useDeckListView = deckListView.useValue;
+export const setDeckListView = (view: DeckListView) => deckListView.set(view);
+export const getDeckListView = (): DeckListView => deckListView.get() ?? "Cards";
+
+/** The view the player picked, else `fallback` ("Cards" when a screen names none). */
+export function useDeckListView(fallback?: DeckListView): DeckListView {
+  const chosen = deckListView.useValue();
+  return chosen ?? fallback ?? "Cards";
+}
 
 /** The gap between two covers in the Cards view's grid, in Medium's points. */
 export const COVER_GAP = 12;

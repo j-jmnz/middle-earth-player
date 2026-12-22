@@ -7,7 +7,7 @@ import { View } from "react-native";
 import { scenarioName } from "../../data/campaign-data";
 import { Chip, Label, Panel, PrimaryButton, SecondaryButton, TextButton } from "../../kit/chrome";
 import { Text } from "../../../ui/text";
-import { useUiScale } from "../../../ui/ui-scale";
+import { useSizeClass } from "../../../ui/use-size-class";
 import { JoinSheet } from "./join-sheet";
 import { ScenarioSheet, type PickBox } from "./scenario-sheet";
 import { useTables } from "./use-tables";
@@ -15,53 +15,88 @@ import { doorOf } from "./waiting";
 import { allTablesLabel, allTablesSpoken, decisionLine, goHint } from "./words";
 import { useWords } from "../../../ui/words";
 
-/** `boxes` are the scenarios the tab lists (the Official or Fan-made side in force), which the picker groups the same way. */
-export function PlayOnlineCard({ boxes }: { boxes: readonly PickBox[] }) {
+/**
+ * `boxes` are the scenarios the tab lists (the Official or Fan-made side in force), which the picker groups the same way. `secondary`:
+ * the screen already holds a primary (the pane's Set up beside the list), so Open a table takes the quieter button.
+ */
+export function PlayOnlineCard({ boxes, secondary = false }: { boxes: readonly PickBox[]; secondary?: boolean }) {
   const w = useWords();
   const router = useRouter();
-  const s = useUiScale();
+  const { s, rail } = useSizeClass();
   const { rows } = useTables();
   const [sheet, setSheet] = useState<"pick" | "join" | null>(null);
   const door = doorOf(rows);
   const doorName = door ? scenarioName(door.scenarioId) : null;
   const first = rows.length === 0;
+  const OpenButton = secondary ? SecondaryButton : PrimaryButton;
   const open = (
     <TextButton testID="play-online-open" label={w.onFrOpenTable} tone="bone" accessibilityHint={w.onFrOpenTableHint} onPress={() => setSheet("pick")} />
+  );
+  const heading = (
+    <>
+      <Text accessibilityRole="header" className="shrink font-display text-title text-bone">
+        {w.onFrFrontTitle}
+      </Text>
+      <Chip testID="play-online-beta" label={w.onPubPublicBeta} tone="accent" />
+    </>
+  );
+  const line =
+    door && doorName ? (
+      <>
+        <View testID="play-online-turn" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className="size-2.5 rounded-full bg-accent" />
+        <Text testID="play-online-line" className="flex-1 text-body text-bone">
+          {decisionLine(doorName, door.other, w)}
+        </Text>
+      </>
+    ) : null;
+  const quiet = first ? w.onFrFrontEmpty : w.onFrFrontNoneWaits;
+  const buttons = (
+    <>
+      {door && doorName ? (
+        <PrimaryButton testID="play-online-go" label={w.onFrGoToTable} compact accessibilityHint={goHint(doorName, w)} onPress={() => router.push({ pathname: "/online/[code]", params: { code: door.code } })} />
+      ) : first ? (
+        <OpenButton testID="play-online-open" label={w.onFrOpenTable} compact accessibilityHint={w.onFrOpenTableHint} onPress={() => setSheet("pick")} />
+      ) : null}
+      {first ? null : <SecondaryButton testID="online-tables" label={allTablesLabel(rows.length, w)} accessibilityLabel={allTablesSpoken(rows.length, w)} accessibilityHint={w.onFrAllTablesHint} onPress={() => router.push("/online/tables")} />}
+    </>
+  );
+  const links = (
+    <>
+      {first ? null : open}
+      <TextButton testID="play-online-join" label={w.onInJoinTitle} tone="bone" accessibilityHint={w.onFrJoinHint} onPress={() => setSheet("join")} />
+      <TextButton testID="online-public-tables" label={w.onPubPublicTitle} tone="bone" accessibilityHint={w.onPubPublicHint} onPress={() => router.push("/online/public")} />
+    </>
   );
   return (
     <View style={{ paddingBottom: 6 * s }}>
       <Panel testID="play-online">
-        <View className="flex-row items-center justify-between gap-3">
-          <Text accessibilityRole="header" className="shrink font-display text-title text-bone">
-            {w.onFrFrontTitle}
-          </Text>
-          <Chip testID="play-online-beta" label={w.onPubPublicBeta} tone="accent" />
-        </View>
-        {door && doorName ? (
-          <View className="mt-3 flex-row items-center gap-3">
-            <View testID="play-online-turn" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className="size-2.5 rounded-full bg-accent" />
-            <Text testID="play-online-line" className="flex-1 text-body text-bone">
-              {decisionLine(doorName, door.other, w)}
-            </Text>
+        {rail ? (
+          // Beside a rail or sidebar the card is one row, its title over its line at the start and its actions at the end; it wraps
+          // only where the window cannot hold both.
+          <View className="flex-row flex-wrap items-center gap-x-4 gap-y-2">
+            <View className="flex-1 gap-1" style={{ minWidth: 220 * s }}>
+              <View className="flex-row items-center gap-3">{heading}</View>
+              {line ? <View className="flex-row items-center gap-3">{line}</View> : <Label testID="play-online-line">{quiet}</Label>}
+            </View>
+            <View className="flex-row flex-wrap items-center gap-3">
+              {buttons}
+              <View className="flex-row flex-wrap items-center">{links}</View>
+            </View>
           </View>
         ) : (
-          <Label testID="play-online-line" className="mt-3">
-            {first ? w.onFrFrontEmpty : w.onFrFrontNoneWaits}
-          </Label>
+          <>
+            <View className="flex-row items-center justify-between gap-3">{heading}</View>
+            {line ? (
+              <View className="mt-3 flex-row items-center gap-3">{line}</View>
+            ) : (
+              <Label testID="play-online-line" className="mt-3">
+                {quiet}
+              </Label>
+            )}
+            <View className="mt-4 flex-row flex-wrap items-center gap-3">{buttons}</View>
+            <View className="-mx-3 mt-2 flex-row flex-wrap items-center">{links}</View>
+          </>
         )}
-        <View className="mt-4 flex-row flex-wrap items-center gap-3">
-          {door && doorName ? (
-            <PrimaryButton testID="play-online-go" label={w.onFrGoToTable} compact accessibilityHint={goHint(doorName, w)} onPress={() => router.push({ pathname: "/online/[code]", params: { code: door.code } })} />
-          ) : first ? (
-            <PrimaryButton testID="play-online-open" label={w.onFrOpenTable} compact accessibilityHint={w.onFrOpenTableHint} onPress={() => setSheet("pick")} />
-          ) : null}
-          {first ? null : <SecondaryButton testID="online-tables" label={allTablesLabel(rows.length, w)} accessibilityLabel={allTablesSpoken(rows.length, w)} accessibilityHint={w.onFrAllTablesHint} onPress={() => router.push("/online/tables")} />}
-        </View>
-        <View className="-mx-3 mt-2 flex-row flex-wrap items-center">
-          {first ? null : open}
-          <TextButton testID="play-online-join" label={w.onInJoinTitle} tone="bone" accessibilityHint={w.onFrJoinHint} onPress={() => setSheet("join")} />
-          <TextButton testID="online-public-tables" label={w.onPubPublicTitle} tone="bone" accessibilityHint={w.onPubPublicHint} onPress={() => router.push("/online/public")} />
-        </View>
       </Panel>
       <ScenarioSheet visible={sheet === "pick"} boxes={boxes} onClose={() => setSheet(null)} />
       <JoinSheet visible={sheet === "join"} onClose={() => setSheet(null)} />

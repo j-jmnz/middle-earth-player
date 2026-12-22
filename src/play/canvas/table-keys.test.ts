@@ -45,6 +45,7 @@ describe("S and the arrows with a hand open", () => {
   it("takes S for the Pauses panel with the hand open, and Up for the hand's look, while only a preview takes Up when no hand is open", () => {
     const hand = { ready: true, keyed: false, open: true };
     expect(takes(press("s"), root, true, false, hand)).toBe(true);
+    expect(takes(press("l"), root, true, false, hand)).toBe(true);
     expect(takes(press("ArrowUp"), root, true, false, hand)).toBe(true);
     expect(relays(press("ArrowUp"), root, true, hand)).toBe(false);
     expect(relays(press("ArrowUp"), root, true, { ready: true, keyed: false, open: false })).toBe(true);

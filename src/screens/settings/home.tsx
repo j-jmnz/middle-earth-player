@@ -74,11 +74,11 @@ function SetupRow({ setup, settings, onChange }: { setup: QuickSetup; settings: 
   );
 }
 
-/** The quick presets: each changes several settings at once and says In use while all of them have its values. */
-export function QuickSetups({ settings, onChange }: { settings: TableSettings; onChange: (change: Change) => void }) {
+/** The quick presets: each changes several settings at once and says In use while all of them have its values. `first`: they lead the column. */
+export function QuickSetups({ settings, onChange, first = false }: { settings: TableSettings; onChange: (change: Change) => void; first?: boolean }) {
   const w = useWords();
   return (
-    <View testID="app-settings-setups" className="mt-4">
+    <View testID="app-settings-setups" className={first ? undefined : "mt-4"}>
       <Section title={w.presetsTitle} />
       <Label className="pb-1">{w.presetsLine}</Label>
       {quickSetups(SETTINGS_PLATFORM, w).map((setup) => (

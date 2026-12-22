@@ -14,6 +14,7 @@ import { Text } from "../../ui/text";
 import { inviteOrigin } from "./invite-origin";
 import { inviteMessage, inviteSentence } from "./invite/words";
 import { ShortCodePanel } from "./invite/short-code-panel";
+import { useSizeClass } from "../../ui/use-size-class";
 import { wordsNow, useWords } from "../../ui/words";
 
 async function copy(link: string): Promise<void> {
@@ -39,6 +40,7 @@ export function InvitePanel({ code, facts, taken, primary }: { code: string; fac
   // The code opens under the buttons, maybe below the fold: the screen scrolls it into view when it shows and again when its size changes (the code arrives).
   const reveal = useContext(RevealContext);
   const codeBox = useRef<ViewHandle>(null);
+  const halves = useSizeClass().size === "compact";
   return (
     <View testID="online-invite" className="mt-5">
       <Section title={taken ? w.onInLinkTitle : w.onInInviteTitle} />
@@ -62,11 +64,12 @@ export function InvitePanel({ code, facts, taken, primary }: { code: string; fac
           </View>
         </>
       )}
-      <View className="mt-3 flex-row gap-3">
-        <View className="flex-1">
+      {/* The pair shares the width in compact; outside it each is as wide as its words. */}
+      <View className={halves ? "mt-3 flex-row gap-3" : "mt-3 flex-row flex-wrap gap-3"}>
+        <View className={halves ? "flex-1" : undefined}>
           <SecondaryButton testID="online-invite-copy" label={w.onInCopyLink} onPress={() => void copy(link)} />
         </View>
-        <View className="flex-1">
+        <View className={halves ? "flex-1" : undefined}>
           <SecondaryButton testID="online-invite-code" label={showing ? w.onInHideCode : w.onInShowCode} onPress={() => setShowing((now) => !now)} />
         </View>
       </View>

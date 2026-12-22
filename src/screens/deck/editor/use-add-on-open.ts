@@ -3,7 +3,7 @@
 import { useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
 
-import { getDeckDraft, setDraftTarget } from "./draft";
+import { getDeckDraft, setDraftTarget } from "../draft";
 
 /** `id` is the deck the route names, `pack` the pack to add from (null for an ordinary open). Expanded, the pool is beside the deck already, and the editor starts its `adding` state on. */
 export function useAddOnOpen(id: string | null | undefined, pack: string | null | undefined, expanded: boolean): void {

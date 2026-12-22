@@ -4,7 +4,7 @@
 // closes on a tap outside. The card lists stand on night, each card as the table draws it; the log and the threat panel stay on paper:
 // they are what gets read and recorded; the settings panel is on night like the Settings tab. Nothing here sends an intent but a playable
 // discard card's play, which the table's own pick sends.
-import { useRef, type ComponentRef } from "react";
+import { useRef, type ComponentRef, type Ref } from "react";
 import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 
 import { CardImage } from "../../ui/card-image.tsx";
@@ -333,9 +333,22 @@ export function DialPanel({ title, lists, grid, pick, said, note, onRead, onCard
   );
 }
 
+/** One line of the log on its paper: the move and, under it, its cause. */
+function LogEntry({ line, testID, ref }: { line: LogLine; testID: string; ref?: Ref<ComponentRef<typeof View>> }) {
+  const t = useTableTokens();
+  return (
+    <View ref={ref} testID={testID} accessible accessibilityLabel={logLineSpeech(line)} className="border-b py-2" style={{ borderColor: t.inkLine }}>
+      <View className="flex-row items-center gap-2">
+        <LineMark mark={line.mark} />
+        <Text className="shrink text-body text-ink">{line.text}</Text>
+      </View>
+      {line.cause ? <Text className="mt-0.5 text-label text-inkMuted">{line.cause}</Text> : null}
+    </View>
+  );
+}
+
 /** `latest`: opened from the last move's line, so it opens scrolled to the newest lines, the move the player tapped. */
 export function LogPanel({ round, lines, latest = false, onClose }: { round: number; lines: readonly LogLine[]; latest?: boolean; onClose: () => void }) {
-  const t = useTableTokens();
   const s = useUiScale();
   // The log reads oldest first; a screen reader's focus opens on the newest line (the header when there is none).
   const focus = usePanelFocus();
@@ -353,13 +366,7 @@ export function LogPanel({ round, lines, latest = false, onClose }: { round: num
       <ScrollView ref={scroll} onContentSizeChange={latest ? toEnd : undefined} className="mt-3" style={{ flexGrow: 0, flexShrink: 1 }}>
         {lines.length === 0 ? <Text className="text-center text-body text-inkMuted">{w.logEmpty}</Text> : null}
         {lines.map((line, index) => (
-          <View key={line.key} ref={index === lines.length - 1 ? focus : undefined} testID={`log-line-${line.key}`} accessible accessibilityLabel={logLineSpeech(line)} className="border-b py-2" style={{ borderColor: t.inkLine }}>
-            <View className="flex-row items-center gap-2">
-              <LineMark mark={line.mark} />
-              <Text className="shrink text-body text-ink">{line.text}</Text>
-            </View>
-            {line.cause ? <Text className="mt-0.5 text-label text-inkMuted">{line.cause}</Text> : null}
-          </View>
+          <LogEntry key={line.key} ref={index === lines.length - 1 ? focus : undefined} testID={`log-line-${line.key}`} line={line} />
         ))}
       </ScrollView>
     </View>

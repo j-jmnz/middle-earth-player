@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { carryWords } from "../../campaign/carry-words.ts";
-import { carryLine, lineText, namesLine, poolCardLine } from "./log-facts.ts";
+import { carryLine, lineText, namesLine, poolCardLine, poolKindLines, seatLines } from "./log-facts.ts";
 
 const nameOf = (code: string) => ({ "41044": "The Fervor of Lore", "41045": "The Might of Tactics", "41050": "The Oath" })[code] ?? code;
 const codes = (line: ReturnType<typeof poolCardLine>) => line.filter((segment) => segment.code).map((segment) => segment.code);
@@ -25,5 +25,19 @@ describe("the next campaign's line", () => {
     expect(lineText(carryLine(kept, nameOf))).toBe(carryWords(kept, nameOf));
     expect(codes(carryLine(kept, nameOf))).toEqual(["41044", "41045", "41050"]);
     expect(lineText(carryLine([{ code: "41044" }, { code: "41045" }], nameOf))).toBe(carryWords([{ code: "41044" }, { code: "41045" }], nameOf));
+  });
+});
+
+describe("the log's lines by seat and by kind", () => {
+  const name = (code: string) => `N${code}`;
+
+  it("gives each seat a line, and none when no seat has a card", () => {
+    expect(seatLines([["1"], []], 2, name).map(lineText)).toEqual(["Player 1: N1", "Player 2: None"]);
+    expect(seatLines([[]], 1, name)).toEqual([]);
+  });
+
+  it("lists the pool's cards of one kind, with the seat of a boon on a hero", () => {
+    const pool = [{ code: "1", attachedTo: "2", seat: 1 }, { code: "3" }];
+    expect(poolKindLines(pool, (code) => code === "1", [], 2, name).map(lineText)).toEqual(["Player 2: N1 on N2"]);
   });
 });

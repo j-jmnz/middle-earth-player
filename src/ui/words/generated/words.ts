@@ -10,8 +10,8 @@ const GROUP_ftText: readonly string[] = ["the-road-goes-ever-on","a-light-in-dar
 const GROUP_phaseName: readonly string[] = ["Resource","Planning","Quest","Travel","Encounter","Combat","Refresh"];
 const GROUP_pauseShort: readonly string[] = ["resourceActions","plan","commit","3.3","3.4","4.2","5.2","5.3","6.2","defense","shadow","damage","end","strike","7.4"];
 const GROUP_pauseWord: readonly string[] = ["resourceActions","plan","commit","3.3","3.4","4.2","5.2","5.3","6.2","defense","shadow","damage","end","strike","7.4"];
-const GROUP_shortcutKeys: readonly string[] = ["space","digits","arrows","enter","up","down","alt","z","ctrlZ","escape","pauses","help"];
-const GROUP_shortcutDoes: readonly string[] = ["space","digits","arrows","enter","up","down","alt","z","ctrlZ","escape","pauses","help"];
+const GROUP_shortcutKeys: readonly string[] = ["space","digits","arrows","enter","up","down","alt","z","ctrlZ","escape","pauses","log","help"];
+const GROUP_shortcutDoes: readonly string[] = ["space","digits","arrows","enter","up","down","alt","z","ctrlZ","escape","pauses","log","help"];
 const GROUP_updateMonth: readonly string[] = ["0","1","2","3","4","5","6","7","8","9","10","11"];
 
 /** The words of one language: each key reads its message from that language's `I18n` instance when it is built or called. */
@@ -735,6 +735,9 @@ export function makeWords(i18n: I18n) {
     dkListCost: (values: { cost: string }): string => i18n._("dkListCost", values),
     dkListHero: text("dkListHero"),
     dkListThreat: (values: { threat: number }): string => i18n._("dkListThreat", values),
+    dkPaneEmpty: text("dkPaneEmpty"),
+    dkAllPrebuilt: text("dkAllPrebuilt"),
+    dkMoveCards: text("dkMoveCards"),
     // deck-list
     dlSearch: text("dlSearch"),
     dlStatusAll: text("dlStatusAll"),
@@ -1005,6 +1008,10 @@ export function makeWords(i18n: I18n) {
     tabDecks: text("tabDecks"),
     tabCards: text("tabCards"),
     tabRules: text("tabRules"),
+    navGroupPlay: text("navGroupPlay"),
+    navGroupBuild: text("navGroupBuild"),
+    navGroupReference: text("navGroupReference"),
+    navOnlineTables: text("navOnlineTables"),
     clearSearch: text("clearSearch"),
     hubHistory: text("hubHistory"),
     hubHistoryCampaigns: text("hubHistoryCampaigns"),
@@ -1062,6 +1069,9 @@ export function makeWords(i18n: I18n) {
     scnGroupSagas: text("scnGroupSagas"),
     scnGroupStandalone: text("scnGroupStandalone"),
     scnNumber: (values: { number: number }): string => i18n._("scnNumber", values),
+    scnSetUp: text("scnSetUp"),
+    scnPaneEmpty: text("scnPaneEmpty"),
+    scnShowsBeside: text("scnShowsBeside"),
     scnQuestStages: (values: { stages: number }): string => i18n._("scnQuestStages", values),
     scnSearchFans: text("scnSearchFans"),
     scnSearch: text("scnSearch"),
@@ -1084,6 +1094,8 @@ export function makeWords(i18n: I18n) {
     logTitle: text("logTitle"),
     logHeroes: text("logHeroes"),
     logFallen: text("logFallen"),
+    logBoons: text("logBoons"),
+    logBurdens: text("logBurdens"),
     logThreat: text("logThreat"),
     logCaptives: text("logCaptives"),
     logPrisoner: text("logPrisoner"),
@@ -1938,6 +1950,8 @@ export function makeWords(i18n: I18n) {
     ruMissing: text("ruMissing"),
     a11yOpenBook: (values: { name: string }): string => i18n._("a11yOpenBook", values),
     a11yOpenBookFanMade: (values: { name: string; publisher: string }): string => i18n._("a11yOpenBookFanMade", values),
+    ruSearchAll: text("ruSearchAll"),
+    a11yRulesLetter: (values: { letter: string }): string => i18n._("a11yRulesLetter", values),
     // settings
     languageTitle: text("languageTitle"),
     languageLine: text("languageLine"),

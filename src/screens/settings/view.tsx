@@ -19,6 +19,7 @@ import { offerTitle } from "../../ui/update/offer";
 import { useUiScale } from "../../ui/ui-scale";
 import { useWords } from "../../ui/words";
 import { useSizeClass } from "../../ui/use-size-class";
+import { SEARCH_WIDTH } from "../../ui/size-class";
 import { APP_VERSION } from "../update/offer";
 import { useShownOffer } from "../update/shown-offer";
 import { CategoryList, changeSettings, QuickSetups, SearchResults } from "./home";
@@ -33,7 +34,7 @@ import { PhoneSaves } from "./phone-saves";
 export function SettingsView({ fromTable = false, category, saves }: { fromTable?: boolean; category?: CategoryId; saves?: ReactNode }) {
   const s = useUiScale();
   const w = useWords();
-  const { size } = useSizeClass();
+  const { size, rail, short } = useSizeClass();
   const router = useRouter();
   const settings = useStore(tableSettings, (state) => state.settings);
   const { catalog } = useDatabases();
@@ -70,8 +71,10 @@ export function SettingsView({ fromTable = false, category, saves }: { fromTable
     );
     return expanded ? row : <Column>{row}</Column>;
   };
+  // Beside the rail the presets lead the list's column, above the fold; a short window keeps the categories first.
+  const presetsFirst = rail && !short;
   const searchField = (
-    <View className="mt-1 flex-row">
+    <View className="mt-1 flex-row" style={size === "medium" ? { maxWidth: SEARCH_WIDTH * s } : undefined}>
       <SearchField testID="app-settings-search" value={search} onChangeText={setSearch} placeholder={w.settingsSearch} accessibilityLabel={w.settingsSearch} accessibilityHint={w.a11ySettingsSearchHint} />
     </View>
   );
@@ -79,7 +82,7 @@ export function SettingsView({ fromTable = false, category, saves }: { fromTable
   const results = <SearchResults query={query} settings={settings} always={always} onChange={changeSettings} onOpen={open} />;
 
   if (expanded) {
-    // The list and the presets at the left; the picked category, or the search's results, at the right in a reading column.
+    // The presets and the list at the left; the picked category, or the search's results, at the right in a reading column.
     return (
       <Screen scene="calm" scrim testID="app-settings">
         {header(w.settingsTitle)}
@@ -90,8 +93,11 @@ export function SettingsView({ fromTable = false, category, saves }: { fromTable
             <>
               {searchField}
               <ScrollView className="min-h-0 flex-1" contentContainerStyle={{ paddingTop: 12 * s, paddingBottom: 32 * s }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-                <CategoryList settings={settings} aboutLine={aboutLine} picked={query ? null : picked} onOpen={open} />
-                <QuickSetups settings={settings} onChange={changeSettings} />
+                {presetsFirst ? <QuickSetups settings={settings} onChange={changeSettings} first /> : null}
+                <View className={presetsFirst ? "mt-4" : undefined}>
+                  <CategoryList settings={settings} aboutLine={aboutLine} picked={query ? null : picked} onOpen={open} />
+                </View>
+                {presetsFirst ? null : <QuickSetups settings={settings} onChange={changeSettings} />}
               </ScrollView>
             </>
           }

@@ -1,7 +1,7 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { FlashList } from "@shopify/flash-list";
-import { View } from "react-native";
+import { ScrollView, View, type ViewStyle } from "react-native";
 
 import { formatDeckRefusal } from "../../catalog/deck-save";
 import { BodyText, ListRow, NavBar, PrimaryButton, Screen, ScreenTitle, SearchField, SecondaryButton, Section, SphereMark, markedSphere, type MarkedSphere } from "../kit/chrome";
@@ -16,11 +16,18 @@ import { pickDeckFile } from "../deck/pick-deck-file";
 import { useDatabases } from "../data/databases";
 import { poolOf } from "../pool/cache";
 import type { PrebuiltDeck } from "../../catalog/prebuilt-deck";
+import { fieldCap, HUB_WIDE, PAGE_INSET, gutter } from "../../ui/size-class";
 import { useUiScale } from "../../ui/ui-scale";
+import { useSizeClass } from "../../ui/use-size-class";
+import { PrebuiltGrid } from "../deck/prebuilt-grid";
 import { goBack } from "../nav/go-back";
+import { sideSplit } from "../nav/split-columns";
 import { useListGutter } from "../nav/list-gutter";
 import { showToast } from "../kit/toast";
 import { useWords } from "../../ui/words";
+
+// The form's column, in logical points.
+const FORM_PANE = { min: 320, max: 420 };
 
 // A failed request, read by fetchFailureMessage (deck/import.ts).
 class RingsDbFailure extends Error {
@@ -107,9 +114,15 @@ async function whileBusy(setBusy: (busy: boolean) => void, run: () => Promise<vo
 export default function DeckImportScreen() {
   const router = useRouter();
   const w = useWords();
+  // Beside a rail or sidebar, where the width holds both, the form is a start column and the pre-built decks a grid beside it.
+  // Without the two columns the screen keeps a reading column.
   const list = useListGutter("readable", 0);
   const scale = useUiScale();
-  const pad = list.inset > 0 ? { paddingHorizontal: Math.max(list.inset, 24 * scale) } : undefined;
+  const { rail, size } = useSizeClass();
+  // Beside a rail or sidebar the rows start at the page inset (docs/design-system.md, Tablets).
+  const edge = PAGE_INSET * scale;
+  const split = rail ? sideSplit(list.width - 2 * Math.max(gutter(list.width, size, HUB_WIDE, scale), edge), scale, FORM_PANE) : null;
+  const pad = list.rowPad;
   const { catalog, user } = useDatabases();
   // The deck-legal pool and the cards with a line the app does not apply: read once per catalog (pool/cache.ts), shared with the Cards tab and the
   // deck editor. A pre-built deck row says how many of its cards the app does not fully apply (docs/brief.md, Three layers), so the
@@ -235,13 +248,16 @@ export default function DeckImportScreen() {
   }
 
   // The screen is not inset, so a pinned group heading spans the width as a bar; every row pads itself.
-  const form = (
-    <View className="px-6 pb-2" style={pad}>
-      <View className="pt-6">
-        <ScreenTitle>{w.dkImport}</ScreenTitle>
-      </View>
+  const form = (style: ViewStyle | undefined) => (
+    <View className="px-6 pb-2" style={style}>
+      {/* Beside a rail or sidebar the title stands beside Back, as on the other pushed screens. */}
+      {rail ? null : (
+        <View className="pt-6">
+          <ScreenTitle>{w.dkImport}</ScreenTitle>
+        </View>
+      )}
       <Section title="RingsDB" className="mt-4" />
-      <View className="flex-row">
+      <View className="flex-row" style={fieldCap(size, scale, FORM_PANE.max)}>
         <SearchField testID="deck-import-input" value={value} onChangeText={setValue} placeholder={w.dlRingsDbField} accessibilityLabel={w.a11yRingsDbField} search={false} />
       </View>
       {message ? (
@@ -270,6 +286,18 @@ export default function DeckImportScreen() {
     </View>
   );
 
+  function deckRow(deck: PrebuiltDeck) {
+    return (
+      <ListRow
+        testID={`deck-prebuilt-${deck.id}`}
+        label={deck.name}
+        detail={withNotApplied(prebuiltDetail(deck, (code) => pool.get(code)?.name ?? code), prebuiltNotApplied(deck, inactive, w))}
+        detailIcons={spheres(deck).map((sphere) => <SphereMark key={sphere} sphere={sphere} size={12} />)}
+        onPress={() => onPrebuilt(deck)}
+      />
+    );
+  }
+
   function renderRow({ item }: { item: PrebuiltRow }) {
     if (item.kind === "group") {
       return (
@@ -278,38 +306,40 @@ export default function DeckImportScreen() {
         </View>
       );
     }
-    const deck = item.deck;
     return (
       <View className="px-6" style={pad}>
-        <ListRow
-          testID={`deck-prebuilt-${deck.id}`}
-          label={deck.name}
-          detail={withNotApplied(prebuiltDetail(deck, (code) => pool.get(code)?.name ?? code), prebuiltNotApplied(deck, inactive, w))}
-          detailIcons={spheres(deck).map((sphere) => <SphereMark key={sphere} sphere={sphere} size={12} />)}
-          onPress={() => onPrebuilt(deck)}
-        />
+        {deckRow(item.deck)}
       </View>
     );
   }
 
   return (
     <Screen scene="calm" inset={false}>
-      <View className="px-6">
-        <NavBar backLabel={w.tabDecks} backTestID="deck-import-back" onBack={() => goBack(router, "/decks")} />
+      <View className="px-6" style={rail ? { paddingHorizontal: edge } : undefined}>
+        <NavBar title={rail ? w.dkImport : undefined} backLabel={w.tabDecks} backTestID="deck-import-back" onBack={() => goBack(router, "/decks")} />
       </View>
       <View className="min-h-0 flex-1" onLayout={list.onLayout}>
-        <FlashList
-          data={prebuiltRows}
-          keyExtractor={(item) => (item.kind === "group" ? `group-${item.title}` : item.deck.id)}
-          getItemType={(item) => item.kind}
-          renderItem={renderRow}
-          stickyHeaderIndices={sticky}
-          ListHeaderComponent={form}
-          ListFooterComponent={<View className="pb-safe" />}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          style={{ flex: 1 }}
-        />
+        {split ? (
+          <View className="flex-1 flex-row" style={{ paddingHorizontal: edge, gap: split.gap }}>
+            <ScrollView testID="deck-import-form" style={{ width: split.side, flexGrow: 0 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+              <View className="pb-safe">{form({ paddingHorizontal: 0 })}</View>
+            </ScrollView>
+            <PrebuiltGrid rows={prebuiltRows} width={split.main} deckRow={deckRow} />
+          </View>
+        ) : (
+          <FlashList
+            data={prebuiltRows}
+            keyExtractor={(item) => (item.kind === "group" ? `group-${item.title}` : item.deck.id)}
+            getItemType={(item) => item.kind}
+            renderItem={renderRow}
+            stickyHeaderIndices={sticky}
+            ListHeaderComponent={form(pad)}
+            ListFooterComponent={<View className="pb-safe" />}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            style={{ flex: 1 }}
+          />
+        )}
       </View>
     </Screen>
   );

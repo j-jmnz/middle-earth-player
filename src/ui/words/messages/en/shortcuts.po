@@ -50,6 +50,10 @@ msgid "shortcutKeys.pauses"
 msgstr "S"
 
 #. js-lingui-explicit-id
+msgid "shortcutKeys.log"
+msgstr "L"
+
+#. js-lingui-explicit-id
 msgid "shortcutKeys.help"
 msgstr "?"
 
@@ -96,6 +100,10 @@ msgstr "Closes the top panel, menu or card."
 #. js-lingui-explicit-id
 msgid "shortcutDoes.pauses"
 msgstr "Opens the Pauses panel, to pick where the table pauses."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.log"
+msgstr "Opens or closes the Log panel, with this round's moves."
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.help"

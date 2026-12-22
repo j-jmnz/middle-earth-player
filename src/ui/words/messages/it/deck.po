@@ -545,3 +545,15 @@ msgstr "eroe"
 #. js-lingui-explicit-id
 msgid "dkListThreat"
 msgstr "minaccia {threat}"
+
+#. js-lingui-explicit-id
+msgid "dkPaneEmpty"
+msgstr "Scegli un mazzo per vederlo qui."
+
+#. js-lingui-explicit-id
+msgid "dkAllPrebuilt"
+msgstr "Tutti i mazzi precostruiti"
+
+#. js-lingui-explicit-id
+msgid "dkMoveCards"
+msgstr "Sposta carte"

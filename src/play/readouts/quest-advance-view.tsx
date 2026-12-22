@@ -24,6 +24,7 @@ import { springConfig, timing, useMotionScale } from "../../ui/motion-run.ts";
 import { MOTION } from "../../ui/motion-tokens.ts";
 import { fitCard, previewSideSize, previewSize } from "../cards/preview-size.ts";
 import { PrimaryButton, SecondaryButton } from "../../ui/buttons.tsx";
+import { ControlSlotContext, useSizeClass } from "../../ui/use-size-class.ts";
 import { Tile } from "../choice/sheet-paper.tsx";
 import type { PictureSource } from "../canvas/table-canvas-types.ts";
 import { pickedRead, trayTiles } from "../choice/tray-logic.ts";
@@ -109,6 +110,9 @@ export function QuestAdvanceView({
   const wide = screen.width > screen.height;
   // On a short wide screen (a phone on its side) the rows are dense (one line each), so four fit with the answer; the question's own sentence stays above them, where the choice is read.
   const short = wide && screen.height < SHORT * s;
+  // In a window with height (not a phone on its side) the button is as wide as its word, not the column, which grows with the fit
+  // factor (docs/design-system-table.md, Wide window).
+  const shortWindow = useSizeClass().short;
   const sheet = choice.sheet;
   const tiles = asks ? trayTiles(sheet) : [];
   const marks = new Set(choice.choice.ids);
@@ -291,12 +295,14 @@ export function QuestAdvanceView({
           ) : (
             <View className="mt-4">
               {/* One button, so focus stays on it when Turn to side B becomes Begin, Continue or Progress; a tap during the turn does nothing. */}
-              <PrimaryButton
-                label={turning ? w.advanceTurn : button.label}
-                testID={turning ? "quest-advance-turn" : "quest-advance-progress"}
-                accessibilityHint={turning ? w.qaTurnHint : button.hint}
-                onPress={turning ? turnOver : settled ? onProgress : ignore}
-              />
+              <ControlSlotContext.Provider value={wide && !shortWindow ? "page" : "parent"}>
+                <PrimaryButton
+                  label={turning ? w.advanceTurn : button.label}
+                  testID={turning ? "quest-advance-turn" : "quest-advance-progress"}
+                  accessibilityHint={turning ? w.qaTurnHint : button.hint}
+                  onPress={turning ? turnOver : settled ? onProgress : ignore}
+                />
+              </ControlSlotContext.Provider>
             </View>
           )}
         </View>

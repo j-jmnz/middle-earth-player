@@ -1,7 +1,7 @@
 // The parts the two hubs share (docs/design-system.md, Campaigns (campaign list) and Scenarios): the hero over the current run's
 // scene, a row for each other run, a tile for each catalog entry and the locked tiles. The page frame that sets them in order is hub-page.tsx.
 import { Children, type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View, type LayoutChangeEvent } from "react-native";
 
 import { dropShadowOf, lapShadowOf, rowSurface, tileSurface } from "../../ui/surfaces";
 import { withAlphaHex } from "../../ui/tokens";
@@ -9,6 +9,7 @@ import { useTheme } from "../../ui/theme";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
+import { columnsFor } from "../../ui/size-class";
 import { useWords } from "../../ui/words";
 import { withSound } from "../../ui/sound/sound";
 import { SceneArt } from "../art/art";
@@ -20,6 +21,7 @@ import { HeroTrio } from "../art/hero-trio";
 import { usePalette } from "../kit/palette-hook";
 import { Text } from "../../ui/text";
 import { RunMoreButton, type Frame } from "./run-menu";
+import { CATALOG_TILE, useGridWidth } from "./use-grid-width";
 
 // How far a fellowship painting laps over the one before it.
 const OVERLAP = 10;
@@ -157,7 +159,8 @@ export function RunRow({
 export function OtherRuns({ testID, title, fold, children }: { testID: string; title: string; fold?: { id: string; folded: boolean; onFold: (folded: boolean) => void }; children: ReactNode }) {
   const s = useUiScale();
   const { size } = useSizeClass();
-  const grid = size === "medium";
+  // A lone row takes the whole column: half of one would cut its words beside an empty half.
+  const grid = size === "medium" && Children.count(children) > 1;
   const rows = (
     <View className={grid ? "flex-row flex-wrap" : undefined} style={grid ? { rowGap: 8 * s, marginHorizontal: -4 * s } : { gap: 8 * s }}>
       {Children.map(children, (child) => (
@@ -182,10 +185,11 @@ export function OtherRuns({ testID, title, fold, children }: { testID: string; t
   );
 }
 
-/** The hero's primary: full width on a phone, a 320 pt plate on its left outside one. */
+/** The hero's primary: full width on a phone, as wide as its words on its left outside one. */
 export function PrimaryPlate({ children }: { children: ReactNode }) {
-  const { size, s } = useSizeClass();
-  return size === "compact" ? children : <View style={{ alignSelf: "flex-start", width: 320 * s }}>{children}</View>;
+  const { size } = useSizeClass();
+  if (size === "compact") return children;
+  return <View style={{ alignSelf: "flex-start" }}>{children}</View>;
 }
 
 // The number in a small capsule on a scenario's art: the pool's count badge (`pool/cards.tsx`, h-6 min-w-6, rounded-control, a drop
@@ -212,21 +216,26 @@ const LISTED_WASH = 0.2;
 
 /**
  * The catalog's tiles, wrapped. `posters` is how many poster tiles sit across a tablet's row (0 for a phone's rows); posters keep one
- * width on every row (a short last row does not stretch): each cell is a column's share, the gutter its padding.
+ * width on every row (a short last row does not stretch): each cell is a column's share, the gutter its padding. `onLayout` gives the
+ * posters' room.
  */
-export function CatalogGrid({ posters, children }: { posters: number; children: ReactNode }) {
+export function CatalogGrid({ posters, onLayout, children }: { posters: number; onLayout?: (event: LayoutChangeEvent) => void; children: ReactNode }) {
   const s = useUiScale();
-  return (
+  const grid = (
     <View className={posters ? "flex-row flex-wrap" : undefined} style={posters ? { rowGap: 12 * s, marginHorizontal: -6 * s } : { gap: 8 * s }}>
       {children}
     </View>
   );
+  // The measured view is around the grid, whose own box reaches past the room by its gutter.
+  // Keyed for the reason OtherRuns' is.
+  return posters ? <View key="measured" onLayout={onLayout}>{grid}</View> : grid;
 }
 
 /**
  * One catalog entry on its scene: a 64 pt row on a phone (`posters` 0), a poster on a tablet. `number` is the book number in a small
  * capsule on the art. `tone` is the colour of `line`, which is left out when empty. `listed` is a tile inside a FlashList row
  * (docs/design-system.md, Performance): its poster casts no shadow and its scene takes a flat night wash in place of `ART_FILTER`.
+ * `posterHeight` is the poster's height in logical points (270 expanded, 300 medium). `selected` rings the tile a pane shows.
  */
 export function CatalogTile({
   testID,
@@ -239,6 +248,8 @@ export function CatalogTile({
   accessibilityHint,
   posters,
   listed,
+  posterHeight,
+  selected,
   onPress,
 }: {
   testID: string;
@@ -251,6 +262,8 @@ export function CatalogTile({
   accessibilityHint?: string;
   posters: number;
   listed?: boolean;
+  posterHeight?: number;
+  selected?: boolean;
   onPress: () => void;
 }) {
   const palette = usePalette();
@@ -267,13 +280,14 @@ export function CatalogTile({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
+      {...(selected == null ? {} : { accessibilityState: { selected } })}
       onPress={withSound(onPress, "ui.confirm")}
       style={posters ? { width: `${100 / posters}%`, paddingHorizontal: 6 * s } : undefined}
     >
       {({ pressed }) =>
         posters ? (
           <View className="overflow-hidden rounded-item" style={listed ? rowSurface(pressed, t) : tileSurface(pressed, t)}>
-            <SceneArt scenarioId={sceneId} height={(size === "expanded" ? 270 : 300) * s} fade={0.55} fadeTo={palette.dusk} vivid={listed}>
+            <SceneArt scenarioId={sceneId} height={(posterHeight ?? (size === "expanded" ? 270 : 300)) * s} fade={0.55} fadeTo={palette.dusk} vivid={listed}>
               {/* Under the fade's words, the wash darkens the scene about as ART_FILTER's brightness does, with no filter to draw. */}
               {listed ? <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: withAlphaHex(palette.night, LISTED_WASH) }} /> : null}
               {badge ? (
@@ -292,6 +306,7 @@ export function CatalogTile({
                 ) : null}
               </View>
             </SceneArt>
+            {selected ? <View pointerEvents="none" className="rounded-item" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, borderWidth: 2, borderColor: palette.accentHigh }} /> : null}
           </View>
         ) : (
           <View className="flex-row items-center gap-3.5 overflow-hidden rounded-item pr-3" style={rowSurface(pressed, t)}>
@@ -324,26 +339,50 @@ export function CatalogTile({
 /**
  * What is not playable yet, as tiles that wrap (two to a row at phone width, so a name never breaks inside a word): faint, a locked ring,
  * not pressable and read as one label. Each tile starts from a 46% basis, not `flex-1`: in a wrapping row the native layout measures a
- * tile's words at its basis, and a basis of 0 puts one word on each line and makes the tile many times too tall.
+ * tile's words at its basis, and a basis of 0 puts one word on each line and makes the tile many times too tall. Outside compact they
+ * follow the catalogue's grid: as many columns as the measured width holds at its tile width, never under three in a medium window.
  */
 export function LockedTiles({ tiles, testID }: { tiles: readonly { id: string; name: string; caption: string }[]; testID?: string }) {
   const t = useTableTokens();
+  const { size, s } = useSizeClass();
+  const { width, measure } = useGridWidth();
+  const compact = size === "compact";
+  const columns = columnsFor(width, CATALOG_TILE, 12, s, size === "medium" ? 3 : 1);
+  const cells = tiles.map((tile) => {
+    const locked = (
+      <View
+        key={tile.id}
+        testID={`locked-${tile.id}`}
+        accessible
+        accessibilityLabel={`${tile.name}, ${tile.caption}`}
+        className="min-h-32 justify-end gap-1 rounded-item px-4 py-4"
+        style={{ ...(compact ? { flexBasis: "46%" } : null), flexGrow: 1, ...rowSurface(false, t), opacity: 0.78 }}
+      >
+        <RingMark size={14} state="locked" />
+        <Text className="mt-2 font-display text-heading text-faint">{tile.name}</Text>
+        <Text className="text-label text-faint">{tile.caption}</Text>
+      </View>
+    );
+    return compact ? (
+      locked
+    ) : (
+      <View key={tile.id} style={{ width: `${100 / columns}%`, paddingHorizontal: 6 * s }}>
+        {locked}
+      </View>
+    );
+  });
+  if (compact) {
+    return (
+      <View className="flex-row flex-wrap gap-3 pt-1" testID={testID ?? "locked-tiles"}>
+        {cells}
+      </View>
+    );
+  }
   return (
-    <View className="flex-row flex-wrap gap-3 pt-1" testID={testID ?? "locked-tiles"}>
-      {tiles.map((tile) => (
-        <View
-          key={tile.id}
-          testID={`locked-${tile.id}`}
-          accessible
-          accessibilityLabel={`${tile.name}, ${tile.caption}`}
-          className="min-h-32 justify-end gap-1 rounded-item px-4 py-4"
-          style={{ flexBasis: "46%", flexGrow: 1, ...rowSurface(false, t), opacity: 0.78 }}
-        >
-          <RingMark size={14} state="locked" />
-          <Text className="mt-2 font-display text-heading text-faint">{tile.name}</Text>
-          <Text className="text-label text-faint">{tile.caption}</Text>
-        </View>
-      ))}
+    <View key="measured" testID={testID ?? "locked-tiles"} onLayout={measure}>
+      <View className="flex-row flex-wrap pt-1" style={{ rowGap: 12 * s, marginHorizontal: -6 * s }}>
+        {cells}
+      </View>
     </View>
   );
 }

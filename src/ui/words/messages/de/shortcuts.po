@@ -49,6 +49,10 @@ msgid "shortcutKeys.pauses"
 msgstr "S"
 
 #. js-lingui-explicit-id
+msgid "shortcutKeys.log"
+msgstr "L"
+
+#. js-lingui-explicit-id
 msgid "shortcutKeys.help"
 msgstr "?"
 
@@ -95,6 +99,10 @@ msgstr "Schließt das oberste Fenster, Menü oder die oberste Karte."
 #. js-lingui-explicit-id
 msgid "shortcutDoes.pauses"
 msgstr "Öffnet das Fenster „Pausen“, um zu wählen, wo der Tisch pausiert."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.log"
+msgstr "Öffnet oder schließt das Fenster „Protokoll“ mit den Zügen dieser Runde."
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.help"

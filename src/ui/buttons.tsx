@@ -6,7 +6,7 @@
 // beside it says why. Every fill and text colour is a style, not only a class: on the phone a class on a Pressable whose style is a
 // function can be dropped (user report, 2026-10-25), so the pressed state comes from the Pressable's children.
 import { Pressable, useWindowDimensions, View, type ViewStyle } from "react-native";
-import type { ComponentRef, ReactNode, Ref } from "react";
+import { useContext, type ComponentRef, type ReactNode, type Ref } from "react";
 
 import { useFocusRing } from "./focus-ring.ts";
 import { GameIcon } from "./game-icon.tsx";
@@ -16,11 +16,27 @@ import { CONTROL_RADIUS } from "./radius.ts";
 import { accentPlate, DISABLED_OPACITY, glassSurface, phaseSurface, PRESSED_FILTER, slateSurface, textSurface } from "./surfaces.ts";
 import { withAlphaHex } from "./tokens.ts";
 import { capLines, touch, touchSlop, useUiScale } from "./ui-scale.ts";
+import { ACTION_GROUP, BUTTON_MIN, fillsWidth } from "./size-class.ts";
+import { ControlSlotContext, useSizeClass } from "./use-size-class.ts";
 import { useTableTokens } from "./use-table-tokens.ts";
 import { useWords } from "./words/index.ts";
 import { Text } from "./text.tsx";
 import { withSound } from "./sound/sound.ts";
 import type { SoundSlot } from "./sound/slots.ts";
+
+// Outside compact a button in a column is as wide as its words, at most ACTION_GROUP, at the start of a page and centred in a sheet
+// (use-size-class.ts). The outer row takes whatever width the parent gives, so the parent's layout does not change. `floored` gives it
+// BUTTON_MIN: the primary has it; a secondary often stands in a row (a toolbar, a field's button) and keeps its words' width.
+function ButtonFrame({ fill, floored = false, children }: { fill: boolean; floored?: boolean; children: ReactNode }) {
+  const { size, s } = useSizeClass();
+  const slot = useContext(ControlSlotContext);
+  if (fillsWidth(size, slot, fill)) return children;
+  return (
+    <View style={{ flexDirection: "row", justifyContent: slot === "sheet" ? "center" : "flex-start" }}>
+      <View style={{ flexShrink: 1, maxWidth: ACTION_GROUP * s, ...(floored ? { minWidth: BUTTON_MIN * s } : {}) }}>{children}</View>
+    </View>
+  );
+}
 
 /**
  * The one filled action on a screen: wraith-light silver on Dark, elven green on Light, a capsule 52 pt tall (`compact` 44, `dock` 46:
@@ -38,6 +54,7 @@ export function PrimaryButton({
   accessibilityHint,
   compact = false,
   dock = false,
+  fill = false,
   tone,
   onFocusChange,
 }: {
@@ -54,32 +71,36 @@ export function PrimaryButton({
   compact?: boolean;
   // The table's command column: 46 pt, and a long word takes a second line rather than shrinking.
   dock?: boolean;
+  // Keeps the parent's full width outside compact.
+  fill?: boolean;
   // Told when a keyboard moves focus onto the button or off it: the dock moves the armed bar clear of the ring (dock/buttons.tsx).
   onFocusChange?: (focused: boolean) => void;
 }) {
   const paper = surface === "paper";
   const ring = useFocusRing(paper);
   return (
-    <Pressable
-      onFocus={() => {
-        ring.props.onFocus();
-        onFocusChange?.(true);
-      }}
-      onBlur={() => {
-        ring.props.onBlur();
-        onFocusChange?.(false);
-      }}
-      testID={testID}
-      collapsable={false}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityHint={accessibilityHint}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={dock ? onPress : withSound(onPress, "ui.confirm")}
-    >
-      {({ pressed }) => <PrimaryFace label={label} pressed={pressed} disabled={disabled} paper={paper} compact={compact} dock={dock} tone={tone} ring={ring.style} />}
-    </Pressable>
+    <ButtonFrame fill={fill || dock} floored={!compact}>
+      <Pressable
+        onFocus={() => {
+          ring.props.onFocus();
+          onFocusChange?.(true);
+        }}
+        onBlur={() => {
+          ring.props.onBlur();
+          onFocusChange?.(false);
+        }}
+        testID={testID}
+        collapsable={false}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel ?? label}
+        accessibilityHint={accessibilityHint}
+        accessibilityState={{ disabled }}
+        disabled={disabled}
+        onPress={dock ? onPress : withSound(onPress, "ui.confirm")}
+      >
+        {({ pressed }) => <PrimaryFace label={label} pressed={pressed} disabled={disabled} paper={paper} compact={compact} dock={dock} tone={tone} ring={ring.style} />}
+      </Pressable>
+    </ButtonFrame>
   );
 }
 
@@ -167,6 +188,7 @@ export function SecondaryButton({
   accessibilityHint,
   expanded,
   disabled = false,
+  fill = false,
 }: {
   label: string;
   onPress: () => void;
@@ -186,6 +208,8 @@ export function SecondaryButton({
   // Set for a button that opens and closes a list under it: a screen reader says whether it is open.
   expanded?: boolean;
   disabled?: boolean;
+  // Keeps the parent's full width outside compact.
+  fill?: boolean;
 }) {
   const t = useTableTokens();
   const s = useUiScale();
@@ -198,43 +222,45 @@ export function SecondaryButton({
   const slop = touchSlop(s, row);
   const ring = useFocusRing(paper);
   return (
-    <Pressable
-      {...ring.props}
-      testID={testID}
-      collapsable={false}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityHint={accessibilityHint}
-      accessibilityState={expanded == null ? { disabled } : { disabled, expanded }}
-      disabled={disabled}
-      onPress={withSound(onPress, "ui.confirm")}
-      hitSlop={tight ? { top: slop, bottom: slop } : undefined}
-      style={{ minHeight: row, justifyContent: "center" }}
-    >
-      {({ pressed }) => (
-        // The ring is on a view of its own so a disabled capsule's opacity does not fade it.
-        <View style={{ borderRadius: CONTROL_RADIUS, ...ring.style }}>
-          <View
-            className="flex-row items-center justify-center gap-2 rounded-control"
-            style={{
-              minHeight: tight ? 36 * s : touch(s, 44),
-              minWidth: touch(s, 44),
-              paddingHorizontal: 18 * s - edgeWidth,
-              ...(lit ? accentPlate(pressed && !disabled, t) : paper ? { backgroundColor: withAlphaHex(t.ink, 0.08), ...(pressed && !disabled ? { filter: PRESSED_FILTER } : {}) } : slateSurface(pressed && !disabled, t)),
-              ...edge,
-              ...(disabled ? { opacity: DISABLED_OPACITY } : {}),
-            }}
-          >
-            {icon ? <GameIcon name={icon} size={15 * s} tint={tone} /> : null}
-            {leading ? leading(color) : null}
-            <Text className="font-display" style={{ fontSize: 15 * s, lineHeight: 19 * s, letterSpacing: 1 * s, color }}>
-              {label}
-            </Text>
-            {trailing}
+    <ButtonFrame fill={fill}>
+      <Pressable
+        {...ring.props}
+        testID={testID}
+        collapsable={false}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel ?? label}
+        accessibilityHint={accessibilityHint}
+        accessibilityState={expanded == null ? { disabled } : { disabled, expanded }}
+        disabled={disabled}
+        onPress={withSound(onPress, "ui.confirm")}
+        hitSlop={tight ? { top: slop, bottom: slop } : undefined}
+        style={{ minHeight: row, justifyContent: "center" }}
+      >
+        {({ pressed }) => (
+          // The ring is on a view of its own so a disabled capsule's opacity does not fade it.
+          <View style={{ borderRadius: CONTROL_RADIUS, ...ring.style }}>
+            <View
+              className="flex-row items-center justify-center gap-2 rounded-control"
+              style={{
+                minHeight: tight ? 36 * s : touch(s, 44),
+                minWidth: touch(s, 44),
+                paddingHorizontal: 18 * s - edgeWidth,
+                ...(lit ? accentPlate(pressed && !disabled, t) : paper ? { backgroundColor: withAlphaHex(t.ink, 0.08), ...(pressed && !disabled ? { filter: PRESSED_FILTER } : {}) } : slateSurface(pressed && !disabled, t)),
+                ...edge,
+                ...(disabled ? { opacity: DISABLED_OPACITY } : {}),
+              }}
+            >
+              {icon ? <GameIcon name={icon} size={15 * s} tint={tone} /> : null}
+              {leading ? leading(color) : null}
+              <Text className="font-display" style={{ fontSize: 15 * s, lineHeight: 19 * s, letterSpacing: 1 * s, color }}>
+                {label}
+              </Text>
+              {trailing}
+            </View>
           </View>
-        </View>
-      )}
-    </Pressable>
+        )}
+      </Pressable>
+    </ButtonFrame>
   );
 }
 

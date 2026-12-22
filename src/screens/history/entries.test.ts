@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { emptyLog } from "../../campaign/log";
 import type { RunRecord } from "../../campaign/runs";
 import type { ListedStandalone, StandaloneLoadout } from "../../campaign/standalone";
-import { deleteGameSentence, gameDestination, gameWords, saveWords } from "./entries";
+import { deleteGameSentence, gameColumns, gameDestination, gameWords, runCells, saveWords } from "./entries";
 import type { LibrarySave } from "./read";
 import type { SaveLine } from "./save-line";
 
@@ -92,5 +92,22 @@ describe("history cards", () => {
     expect(words.spoken).toContain("Progression: Progression 2");
     expect(gameWords(tagged, null, null, false, name, undefined, () => null).progression).toBeUndefined();
     expect(gameWords(game(), null, null, false, name, undefined, names).progression).toBeUndefined();
+  });
+});
+
+describe("a wide card's columns", () => {
+  it("puts a win's score in its own column and leaves it out of the detail", () => {
+    const cells = runCells(run("r1"), name);
+    expect(cells.score).toBe("Score 44");
+    expect(cells.mode).toBe("True solo");
+    expect(cells.detail).toBe("4 rounds · threat 30 · 0 victory points");
+    expect(runCells(run("r2", { result: "lost" }), name).score).toBe("");
+  });
+
+  it("gives a game its date, mode and score, and keeps the box, the heroes and where it leads under them", () => {
+    const columns = gameColumns(game(), run("r1", { kind: "standalone" }), "See the outcome", false, name);
+    expect(columns.mode).toBe("True solo · Normal");
+    expect(columns.score).toBe("Score 44");
+    expect(columns.lines.map((line) => line.text)).toEqual(["The Fellowship of the Ring Saga Expansion", "N1, N2", "4 rounds · threat 30 · 0 victory points", "See the outcome"]);
   });
 });

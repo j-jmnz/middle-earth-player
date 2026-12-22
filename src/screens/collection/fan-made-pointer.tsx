@@ -1,6 +1,6 @@
 // The pointer under the Collection's fan-made sets (docs/design-system.md, Fan-made content): while a set is on and none of its publisher's pictures is on the device, one accent button names the size and opens
 // Settings, Storage, where Download is. Only in a build that downloads fan-made pictures itself (images/fan-made/available.ts); the web app keeps its own flow, so there it draws nothing.
-import { View } from "react-native";
+import { View, type ViewStyle } from "react-native";
 import { useStore } from "zustand";
 
 import { FAN_MADE_FILES } from "../images/fan-made/list";
@@ -13,12 +13,12 @@ import { TextButton } from "../kit/chrome";
 import { collectionStore } from "./store";
 import { useWords } from "../../ui/words";
 
-export function FanMadePointer({ onOpen, pad }: { onOpen: () => void; pad?: { paddingHorizontal: number } | undefined }) {
+export function FanMadePointer({ onOpen, pad }: { onOpen: () => void; pad?: ViewStyle | undefined }) {
   if (!fanMadeQueue) return null;
   return <Pointer queue={fanMadeQueue} onOpen={onOpen} pad={pad} />;
 }
 
-function Pointer({ queue, onOpen, pad }: { queue: FanMade; onOpen: () => void; pad?: { paddingHorizontal: number } | undefined }) {
+function Pointer({ queue, onOpen, pad }: { queue: FanMade; onOpen: () => void; pad?: ViewStyle | undefined }) {
   const scanned = useStore(queue.store, (state) => state.scanned);
   const held = useStore(queue.store, (state) => state.held);
   const w = useWords();

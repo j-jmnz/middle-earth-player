@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { CollectionSet } from "../../catalog/collection";
-import { collectionRows, collectionTally, fanMadeRows, fanMadeTally, entryLine, laterPackNote, notOwnedNote, packCardCounts, setCardCounts } from "./view";
+import { collectionColumns, collectionRows, collectionTally, fanMadeRows, fanMadeTally, entryLine, laterPackNote, notOwnedNote, packCardCounts, setCardCounts, type CollectionRow } from "./view";
 
 const cycle: CollectionSet = { id: "angmar", heading: "Cycles", name: "Angmar Awakened", title: "Angmar Awakened", detail: "Or the Hero Expansion", packs: ["TLR", "WoE"] };
 const campaign: CollectionSet = { id: "aace", heading: "Cycles", name: "Angmar Awakened Campaign Expansion", title: "Angmar Awakened Campaign Expansion", detail: null, packs: ["AACE"] };
@@ -118,5 +118,22 @@ describe("The fan-made side", () => {
     expect(fanMadeTally(1, 1)).toBe("The fan-made set is on");
     expect(fanMadeTally(2, 2)).toBe("Every fan-made set is on");
     expect(fanMadeTally(1, 3)).toBe("1 of 3 sets on");
+  });
+});
+
+describe("Collection columns", () => {
+  const group = (title: string, size: number): CollectionRow[] => [{ kind: "heading", title }, ...Array.from({ length: size }, (_, at): CollectionRow => ({ kind: "note", text: `${title}${at}` }))];
+  const titles = (columns: CollectionRow[][]) => columns.map((column) => column.flatMap((row) => (row.kind === "heading" ? [row.title] : [])));
+  const rows = [...group("A", 2), ...group("B", 9), ...group("C", 6), ...group("D", 3), ...group("E", 2)];
+
+  it("keeps each group whole and in order, with the tallest column as short as it can be", () => {
+    expect(titles(collectionColumns(rows, 2))).toEqual([["A", "B"], ["C", "D", "E"]]);
+    expect(titles(collectionColumns(rows, 3))).toEqual([["A", "B"], ["C"], ["D", "E"]]);
+    expect(collectionColumns(rows, 3).flat()).toEqual(rows);
+  });
+
+  it("makes no more columns than groups", () => {
+    expect(collectionColumns(group("A", 3), 3)).toHaveLength(1);
+    expect(collectionColumns([], 3)).toEqual([]);
   });
 });

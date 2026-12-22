@@ -13,12 +13,8 @@ import { useUiScale } from "../../ui/ui-scale";
 import { withSound } from "../../ui/sound/sound";
 import { Text } from "../../ui/text";
 import { useWords } from "../../ui/words";
+import { roadColumns } from "./road-columns";
 import { stopLabel, stopState } from "./road-speech";
-
-
-/** Where the stops sit across the road, as fractions of its width: two columns on a phone, a wandering line on a wide screen. */
-const NARROW = [0.27, 0.73];
-const WIDE = [0.16, 0.4, 0.62, 0.78, 0.44, 0.18, 0.5, 0.82];
 
 export type RoadStop = { node: PathNode; x: number; y: number; size: number };
 
@@ -28,14 +24,14 @@ export type RoadStop = { node: PathNode; x: number; y: number; size: number };
  * one path. Returns the stops and the road's height.
  */
 export function roadLayout(nodes: readonly PathNode[], width: number, stop: number, current: number, label: number, wide: boolean): { stops: RoadStop[]; height: number } {
-  const columns = wide ? WIDE : NARROW;
+  const { columns, wandering } = roadColumns(width, current, wide);
   const stops: RoadStop[] = [];
   let top = 0;
   nodes.forEach((node, index) => {
     const size = node.status === "current" ? current : stop;
     const x = columns[index % columns.length]! * width;
     stops.push({ node, x, y: top + size / 2, size });
-    top += (size + label) * (wide ? 0.55 : 0.62);
+    top += (size + label) * (wandering ? 0.55 : 0.62);
   });
   const last = stops[stops.length - 1];
   return { stops, height: last ? last.y + last.size / 2 + label : 0 };

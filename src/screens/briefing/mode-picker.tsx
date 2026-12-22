@@ -2,6 +2,7 @@
 import { MODE_CARDS, MODE_CARD_NAME, modeXp, type ModeCard } from "../../campaign/xp";
 import { EFFECTS } from "../../effects";
 import { useWords, wordsNow, type Words } from "../../ui/words";
+import { useSizeClass } from "../../ui/use-size-class";
 import { Label, Section, Segmented } from "../kit/chrome";
 
 // The Hard/Expert Mode card's options (dcce.hard-expert), as the switch words: None leaves the card out. The note says what the app applies, the
@@ -35,10 +36,11 @@ function modeNote(mode: ModeCard | null, setup: boolean, w: Words = wordsNow()):
 export function ModePicker({ mode, onMode, testIDPrefix, campaignName, setup }: { mode: ModeCard | null; onMode: (next: ModeCard | null) => void; testIDPrefix: string; campaignName: string; setup?: boolean }) {
   const w = useWords();
   const option = optionOf(mode);
+  const { size } = useSizeClass();
   return (
     <>
       <Section title={w.modeCardTitle} className="mt-4" />
-      <Segmented options={MODE_OPTIONS} value={option} onChange={(next) => onMode(modeOfOption(next))} testIDPrefix={testIDPrefix} stretch words={noneWords(w)} accessibilityLabel={w.modeLabel({ campaign: campaignName })} />
+      <Segmented options={MODE_OPTIONS} value={option} onChange={(next) => onMode(modeOfOption(next))} testIDPrefix={testIDPrefix} stretch={size === "compact"} words={noneWords(w)} accessibilityLabel={w.modeLabel({ campaign: campaignName })} />
       <Label testID={`${testIDPrefix}-note`} tone="muted" className="mt-2">
         {modeNote(mode, setup === true, w)}
       </Label>

@@ -87,9 +87,9 @@ export function ProgressionRunRow({ journey, kinds, heroes, menu, onReleaseOrder
 }
 
 /** The tile that leads New playthrough: its scene is the first quest's. Once the player has a progression it reads "New progression", so it is not taken for the one in play. Null where the path has no first quest. */
-export function ProgressionTile({ has, posters, tone, onPress }: { has: boolean; posters: number; tone: string; onPress: () => void }) {
+export function ProgressionTile({ has, posters, posterHeight, tone, onPress }: { has: boolean; posters: number; posterHeight?: number; tone: string; onPress: () => void }) {
   const w = useWords();
   const scene = progressionPaths()[0]?.steps[0]?.scenarios[0] ?? null;
   if (!scene) return null;
-  return <CatalogTile testID="new-progression" sceneId={scene} name={has ? w.progTileNameNew : w.progTileName} line={w.progTileLine} tone={tone} accessibilityLabel={w.progTileLabel} posters={posters} onPress={onPress} />;
+  return <CatalogTile testID="new-progression" sceneId={scene} name={has ? w.progTileNameNew : w.progTileName} line={w.progTileLine} tone={tone} accessibilityLabel={w.progTileLabel} posters={posters} {...(posterHeight == null ? {} : { posterHeight })} onPress={onPress} />;
 }

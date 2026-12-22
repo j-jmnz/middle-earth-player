@@ -62,6 +62,7 @@ import { ledgerLine, sideText } from "../../play/cards/ledger";
 import { ruleTip, scenarioRuleDoc } from "../rules/glossary";
 import { notApplied } from "../../play/cards/not-applied";
 import { BodyText, NavBar, Screen } from "../kit/chrome";
+import { TableFrame } from "./frame";
 import { usePausesBridge } from "./use-pauses-bridge";
 import { useTableBack } from "./use-table-back";
 import { TableTopBar } from "./top-bar";
@@ -213,6 +214,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
       overlay: choice.closeOverlay,
       panel: choice.fold,
     },
+    log: { open: reading?.kind === "log", show: () => setReading({ kind: "log" }) },
     undo: choice.undo,
     leave: leaveTable,
   });
@@ -296,8 +298,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
   }
 
   return (
-    // Bleed: the view below insets itself (barTop), so the top inset is not added twice (user report, 2026-10-30).
-    <Screen testID="table" scene="table" bleed onKeyDown={onKeyDown}>
+    <TableFrame onKeyDown={onKeyDown}>
       {/* Never flattened: with "auto" alone this view is layout-only and the renderer drops it, so the menu or a popover turning
           it to "no-hide-descendants" would add a native view and move the canvas into it, and the canvas would flash. */}
       <View className="flex-1" collapsable={false} importantForAccessibility={menuOpen || more.open || more.lines ? "no-hide-descendants" : "auto"} style={{ paddingTop: barTop, paddingLeft: insets.left, paddingRight: insets.right }}>
@@ -492,7 +493,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
       <MorePopoverView more={more} items={pills.more} words={{ title: choice.header.lead + choice.header.title, guide: choice.guide, note: choice.header.note, unavailable: choice.unavailable, result: choice.readout?.result, refusal }} commandWidth={commandWidth} insetRight={insets.right} onClose={more.close} />
       {/* Since your last move comes after the quest advance screen: that layer makes every other layer of the page inert while it is open (src/ui/web/modal-layers.ts), so a sheet opened over it could not be pressed. */}
       {advance.shown ? null : (online?.since?.(line ?? choice.header.title) ?? null)}
-    </Screen>
+    </TableFrame>
   );
 }
 

@@ -5,6 +5,8 @@ import { paneWidths, type SizeClass } from "../../ui/size-class";
 
 /** The narrowest a main column may get, in logical points; under it the screen keeps its one readable column. */
 export const MIN_MAIN = 400;
+/** The supporting column of a hub and the pane beside a list, in logical points. */
+export const SIDE_PANE = { min: 360, max: 440 };
 
 /** A fixed side pane and the main column beside it, or null while the width is unmeasured or the main column would be under 400·s. */
 export function sideSplit(width: number, s: number, range: { min: number; max: number }): { side: number; main: number; gap: number } | null {

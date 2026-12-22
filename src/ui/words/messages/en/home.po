@@ -27,6 +27,23 @@ msgstr "Cards"
 msgid "tabRules"
 msgstr "Rules"
 
+#. The sidebar of a large window: its group headings and the online tables item.
+#. js-lingui-explicit-id
+msgid "navGroupPlay"
+msgstr "Play"
+
+#. js-lingui-explicit-id
+msgid "navGroupBuild"
+msgstr "Build"
+
+#. js-lingui-explicit-id
+msgid "navGroupReference"
+msgstr "Reference"
+
+#. js-lingui-explicit-id
+msgid "navOnlineTables"
+msgstr "Online tables"
+
 #. js-lingui-explicit-id
 msgid "clearSearch"
 msgstr "Clear search"
@@ -278,6 +295,19 @@ msgstr "Standalone"
 #. js-lingui-explicit-id
 msgid "scnNumber"
 msgstr "Scenario {number}"
+
+#. The pane beside the Scenarios list in a large window: its button, its empty line, and what a press on a tile does.
+#. js-lingui-explicit-id
+msgid "scnSetUp"
+msgstr "Set up"
+
+#. js-lingui-explicit-id
+msgid "scnPaneEmpty"
+msgstr "Choose a scenario to see it here."
+
+#. js-lingui-explicit-id
+msgid "scnShowsBeside"
+msgstr "Shows it beside the list"
 
 #. values: stages: number
 #. js-lingui-explicit-id

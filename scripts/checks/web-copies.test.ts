@@ -64,6 +64,17 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
     ],
   },
   {
+    // The rail that names all seven phases where they fit (the header of phase-rail.canvaskit.tsx).
+    phone: "src/play/phases/phase-rail.tsx",
+    web: "src/play/phases/phase-rail.canvaskit.tsx",
+    edits: [
+      ['import { Text } from "../../ui/text.tsx";\n', 'import { Text } from "../../ui/text.tsx";\nimport { AllPhases, useAllPhases } from "./web/all-phases.tsx";\n'],
+      ['  return (\n    <Pressable\n      testID="rail"\n', '  const all = useAllPhases(rail);\n  return (\n    <Pressable\n      testID="rail"\n      onLayout={all.onRail}\n'],
+      ["          {/* What is on the table when it opens appears; it does not slide or fade in. */}\n", "          {all.measure}\n          {all.shown ? <AllPhases rail={rail} stopAhead={stopAhead} glow={glow} /> : (\n          // What is on the table when it opens appears; it does not slide or fade in.\n"],
+      ["          </LayoutAnimationConfig>\n", "          </LayoutAnimationConfig>\n          )}\n"],
+    ],
+  },
+  {
     // The seat dials capped at Large, then grown by the fit factor (the header of top-bar.canvaskit.tsx).
     phone: "src/screens/table/top-bar.tsx",
     web: "src/screens/table/top-bar.canvaskit.tsx",

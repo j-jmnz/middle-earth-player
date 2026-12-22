@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { pictureMaxWidth } from "./card-picture";
+import { cardSpread, pictureMaxWidth } from "./card-picture";
 
 describe("pictureMaxWidth", () => {
   it("keeps the phone's 236 wide, 96 in from the window", () => {
@@ -28,5 +28,19 @@ describe("pictureMaxWidth", () => {
   it("gives a sideways quest card the height a portrait card would have, within the pane", () => {
     expect(pictureMaxWidth("expanded", 1194, 1, { width: 640, height: 700 }, true)).toBe(596);
     expect(pictureMaxWidth("expanded", 1194, 1, { width: 500, height: 700 }, true)).toBe(468);
+  });
+});
+
+describe("the expanded card screen's spread", () => {
+  it("sizes the picture by the height and gives the details what is left, up to a reading column", () => {
+    const tall = cardSpread(1100, 900, 1, false)!;
+    expect(tall.picture).toBeGreaterThan(0);
+    expect(tall.picture + 24 + tall.details).toBeLessThanOrEqual(1100);
+    expect(tall.details).toBeLessThanOrEqual(640);
+  });
+
+  it("draws nothing until measured", () => {
+    expect(cardSpread(0, 800, 1, false)).toBeNull();
+    expect(cardSpread(900, 0, 1, false)).toBeNull();
   });
 });

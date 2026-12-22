@@ -23,6 +23,14 @@ msgid "logFallen"
 msgstr "Fallen Heroes"
 
 #. js-lingui-explicit-id
+msgid "logBoons"
+msgstr "Boons"
+
+#. js-lingui-explicit-id
+msgid "logBurdens"
+msgstr "Burdens"
+
+#. js-lingui-explicit-id
 msgid "logThreat"
 msgstr "Threat Modifiers"
 

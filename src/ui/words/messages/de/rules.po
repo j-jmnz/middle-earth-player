@@ -59,3 +59,11 @@ msgstr "{name} öffnen"
 #. js-lingui-explicit-id
 msgid "a11yOpenBookFanMade"
 msgstr "{name} öffnen, Fan-made von {publisher}"
+
+#. js-lingui-explicit-id
+msgid "ruSearchAll"
+msgstr "Alle Hefte durchsuchen"
+
+#. js-lingui-explicit-id
+msgid "a11yRulesLetter"
+msgstr "Zum Buchstaben {letter}"

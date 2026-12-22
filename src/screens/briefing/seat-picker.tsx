@@ -17,7 +17,7 @@ import { DeckListChips } from "../deck/list-chips";
 import { deckListsStore } from "../deck/deck-lists-store";
 import { CasualHint } from "../deck/casual-hint";
 import { casualWouldHelp, deckMinimum, useCasualDecks } from "../deck/minimum";
-import { deckCountLine, deckNote, deckReadiness, deckShortLine, deckSizeLine, newDeckName, notAppliedCards } from "../deck/status";
+import { deckCountLine, deckNote, deckReadiness, deckShortLine, deckSizeLine, newDeckName, notAppliedCards, startingThreat } from "../deck/status";
 import { DeckOffers } from "../progression/deck-offers";
 import { askForDeck } from "../progression/deck-handoff";
 import type { SavedDeck } from "../deck/store";
@@ -97,10 +97,12 @@ export function SeatPicker({
   const w = useWords();
   const router = useRouter();
   const openCard = useContext(OpenCardContext);
-  const view = useDeckListView();
+  const { size, large } = useSizeClass();
+  // A large window has the room for rows, so they show until the player picks a view.
+  const fallbackView = large ? "List" : "Cards";
+  const view = useDeckListView(fallbackView);
   const [changing, setChanging] = useState(startChanging);
   // Expanded, the deck list is in the briefing's right pane: from 600 pt wide the covers go two to a row (briefing/layout.ts).
-  const { size } = useSizeClass();
   const [listWidth, setListWidth] = useState(0);
   const { savedDecks, seeded, seedReason, candidates, faces, readiness, inList, openList, savedIds, filter, setFilter, spheres, threats, traits, shown, fanMade, inactive, typeOf, progression } = briefingDecks;
   const kept = savedDecks.find((deck) => deck.id === picked);
@@ -197,7 +199,7 @@ export function SeatPicker({
                 {progression.note}
               </Label>
             ) : (
-              <DeckListChips saved={savedIds} testIDPrefix={`briefing-decks-${index}`} />
+              <DeckListChips saved={savedIds} testIDPrefix={`briefing-decks-${index}`} wrap={size !== "compact"} />
             )}
             {/* A progression's few decks need no search or filter: the bar shows once the list is long. */}
             {progression && inList.length <= SIMPLE_LIST ? (
@@ -207,7 +209,7 @@ export function SeatPicker({
                 </Label>
               ) : null
             ) : (
-            <DeckListBar filter={filter} onFilter={setFilter} spheres={spheres} threats={threats} traits={traits} shown={shown.length} total={inList.length} fanMade={fanMade} testIDPrefix={`briefing-decks-${index}`} />
+              <DeckListBar filter={filter} onFilter={setFilter} spheres={spheres} threats={threats} traits={traits} shown={shown.length} total={inList.length} fanMade={fanMade} testIDPrefix={`briefing-decks-${index}`} wrap={size !== "compact"} defaultView={fallbackView} />
             )}
             <View
               className={wide ? "mt-3 flex-row flex-wrap" : "mt-3"}
@@ -219,13 +221,18 @@ export function SeatPicker({
                 const fell = played.filter((code) => fallen.includes(code));
                 const ready = readyOf(deck);
                 const minimum = deckMinimum(deck, casual);
+                // A large window's rows also say the heroes' starting threat.
+                const threat = large ? startingThreat(played, faces) : null;
+                const threatText = threat == null ? null : w.dkThreat({ threat });
+                const counts = deckCountLine(deck, faces, minimum, w);
                 const elsewhere = taken?.get(deck.id);
                 // A fallen hero does not keep the deck from being picked: the party then asks for a hero in its place.
                 const summary = {
                   testID: `deck-pick-${index}-${deck.id}`,
                   name: deck.name,
                   heroes: played.map(faceOf),
-                  detail: deckCountLine(deck, faces, minimum, w),
+                  detail: threatText == null ? counts : `${counts} · ${threatText}`,
+                  threat: threatText,
                   short: deckSizeLine(deck, faces, minimum, w),
                   status: elsewhere !== undefined ? { ready: false, text: w.progInSeat({ seat: elsewhere }) } : fell.length > 0 && ready.ready ? { ready: false, text: fallenWords(fell.map(nameOf), w) } : ready,
                   note: deckNote(deck, faces, inactive, w),

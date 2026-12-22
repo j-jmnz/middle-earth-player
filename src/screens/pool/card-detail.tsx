@@ -164,10 +164,10 @@ function costOrThreat(row: { typeCode: string; cost: string | null; threat: numb
 
 // A number with the game's icon beside it in Marcellus SC, its word in small capitals under them, on the ground with no surface. The
 // word stays in the label.
-function Stat({ label, value, icon }: { label: string; value: string; icon: IconName }) {
+function Stat({ label, value, icon, spread }: { label: string; value: string; icon: IconName; spread: boolean }) {
   const s = useUiScale();
   return (
-    <View accessible accessibilityLabel={`${label} ${value}`} className="min-w-14 flex-1 items-center px-1.5 py-1">
+    <View accessible accessibilityLabel={`${label} ${value}`} className={`min-w-14 ${spread ? "flex-1 " : ""}items-center px-1.5 py-1`}>
       <View className="flex-row items-center gap-1">
         <GameIcon name={icon} size={15 * s} tint="muted" />
         <Text className="font-display text-bone" style={{ fontSize: 22 * s, lineHeight: 27 * s }}>
@@ -181,8 +181,8 @@ function Stat({ label, value, icon }: { label: string; value: string; icon: Icon
   );
 }
 
-/** The name in Marcellus SC with the unique mark before it, then type, sphere and traits on one line. */
-export function CardName({ row, size = 28 }: { row: CardRow; size?: number }) {
+/** The name in Marcellus SC with the unique mark before it, then type, sphere and traits on one line, centred or (`align`) at the start. */
+export function CardName({ row, size = 28, align }: { row: CardRow; size?: number; align?: "start" }) {
   const s = useUiScale();
   const w = useWords();
   const shadow = useTitleShadow();
@@ -190,15 +190,18 @@ export function CardName({ row, size = 28 }: { row: CardRow; size?: number }) {
   const sphere = row.sphereName || type ? sphereLabel(row.sphereName, w) : null;
   const traits = traitLine(row.traits);
   const mark = sphereIcon(row.sphereCode);
+  const centred = align !== "start";
+  const justify = centred ? "justify-center " : "";
+  const textAlign = centred ? "text-center " : "";
   return (
-    <View className="items-center">
-      <View className="flex-row items-center justify-center gap-2">
+    <View className={centred ? "items-center" : "items-start"}>
+      <View className={`flex-row items-center ${justify}gap-2`}>
         {row.isUnique ? <GameIcon name="unique" size={(size * 0.62) * s} tint="bone" /> : null}
-        <Text accessibilityRole="header" className="text-center font-display text-bone" style={{ fontSize: size * s, lineHeight: size * 1.2 * s, ...shadow }}>
+        <Text accessibilityRole="header" className={`${centred ? "text-center" : "shrink"} font-display text-bone`} style={{ fontSize: size * s, lineHeight: size * 1.2 * s, ...shadow }}>
           {row.name ?? row.code}
         </Text>
       </View>
-      <View testID="card-kind" className="mt-1.5 flex-row flex-wrap items-center justify-center gap-x-3 gap-y-1">
+      <View testID="card-kind" className={`mt-1.5 flex-row flex-wrap items-center ${justify}gap-x-3 gap-y-1`}>
         <View className="flex-row items-center gap-1.5">
           {type ? <GameIcon name={type} size={14 * s} tint="muted" /> : null}
           <Text className="text-label text-muted">{typeLabel(row.typeCode, row.typeName, w)}</Text>
@@ -215,9 +218,9 @@ export function CardName({ row, size = 28 }: { row: CardRow; size?: number }) {
           </Text>
         ) : null}
       </View>
-      {row.fanMade ? <FanMadeLines fanMade={row.fanMade} /> : null}
+      {row.fanMade ? <FanMadeLines fanMade={row.fanMade} centred={centred} /> : null}
       {motkAllyCode(row.code) ? (
-        <Text testID="card-browse-only" className="mt-1.5 text-center text-label text-muted">
+        <Text testID="card-browse-only" className={`mt-1.5 ${textAlign}text-label text-muted`}>
           {w.plMotkNote}
         </Text>
       ) : null}
@@ -226,15 +229,16 @@ export function CardName({ row, size = 28 }: { row: CardRow; size?: number }) {
 }
 
 /** A fan-made card's mark, its publisher with the set and its version, and where its rulings come from (docs/plans/fan-made-content.md, 4. Screens). */
-function FanMadeLines({ fanMade }: { fanMade: NonNullable<CardRow["fanMade"]> }) {
+function FanMadeLines({ fanMade, centred }: { fanMade: NonNullable<CardRow["fanMade"]>; centred: boolean }) {
   const w = useWords();
+  const textAlign = centred ? "text-center " : "";
   return (
-    <View testID="card-fan-made" className="mt-3 items-center gap-1.5">
+    <View testID="card-fan-made" className={`mt-3 ${centred ? "items-center" : "items-start"} gap-1.5`}>
       <FanMadeMark />
-      <Text testID="card-publisher" className="text-center text-label text-muted">
+      <Text testID="card-publisher" className={`${textAlign}text-label text-muted`}>
         {`${publisherName(fanMade.publisher)} \u00b7 ${setLine(fanMade.set, fanMade.version, w)}`}
       </Text>
-      <Text testID="card-rulings" className="text-center text-label text-faint">
+      <Text testID="card-rulings" className={`${textAlign}text-label text-faint`}>
         {w.plRulings}
       </Text>
     </View>
@@ -245,7 +249,7 @@ function FanMadeLines({ fanMade }: { fanMade: NonNullable<CardRow["fanMade"]> })
  * The row of stats and the card's text, with the lines no effect record reads and what the card still does without them. `noteUnapplied`
  * false leaves that note out: the card screen's side B, whose lines are not the ones the note reads.
  */
-export function CardFacts({ row, noteUnapplied = true }: { row: CardRow; noteUnapplied?: boolean }) {
+export function CardFacts({ row, noteUnapplied = true, align }: { row: CardRow; noteUnapplied?: boolean; align?: "start" }) {
   const w = useWords();
   const unapplied: NotApplied | null = noteUnapplied ? notApplied(row.code, row.typeCode, row.errata ?? row.text, undefined, w) : null;
   const cost = costOrThreat(row);
@@ -261,9 +265,9 @@ export function CardFacts({ row, noteUnapplied = true }: { row: CardRow; noteUna
   return (
     <View>
       {stats.length > 0 ? (
-        <View testID="card-stats" className="mt-4 flex-row flex-wrap justify-center gap-y-2">
+        <View testID="card-stats" className={`mt-4 flex-row flex-wrap ${align === "start" ? "gap-x-2 " : "justify-center "}gap-y-2`}>
           {stats.map((stat) => (
-            <Stat key={stat.label} {...stat} />
+            <Stat key={stat.label} {...stat} spread={align !== "start"} />
           ))}
         </View>
       ) : null}
