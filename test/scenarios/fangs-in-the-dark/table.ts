@@ -112,3 +112,8 @@ export function holds<T>(line: string, expected: T, scene: (effects: readonly Ef
   }
   expect(without).not.toEqual(expected);
 }
+
+/** What `scene` reads is `expected` with the records: for a further case of a line that `holds` proves in cards, quest or encounter.test.ts, so the scene is not played again without them. */
+export function shows<T>(expected: T, scene: (effects: readonly Effect[]) => T): void {
+  expect(scene(EFFECTS)).toEqual(expected);
+}

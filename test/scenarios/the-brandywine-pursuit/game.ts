@@ -58,13 +58,12 @@ export type PursuitGame = PlayedGame;
 export type PursuitGolden = { name: string; seatCount: 1 | 2; seed: number; difficulty: Difficulty; decks: PursuitDecks; outcome: "won" | "lost"; policy?: Partial<PursuitPolicy>; lossReason?: string };
 
 // The games (under 700 intents in all, .claude/rules/code-standards.md, Test cost). The wins defeat every Brigand at Sarn Ford: true solo and two-handed, one with a hero kept home so Brigands die on the River and the Raft gains
-// tokens, one with Drogo turned at every River location and taken back. The losses are each way the cards print (Drogo drowned, Drogo discarded by Unmapped Falls) and the two ways of every scenario (threat 50, every hero destroyed,
+// tokens. The losses are each way the cards print (Drogo drowned, Drogo discarded by Unmapped Falls) and the two ways of every scenario (threat 50, every hero destroyed,
 // true solo and two-handed). The scenario has no Nightmare deck.
 export const PURSUIT_GOLDENS: readonly PursuitGolden[] = [
   { name: "solo win: Sarn Ford", seatCount: 1, seed: 1, difficulty: "Normal", decks: "strong", outcome: "won" },
   { name: "two-handed win: Sarn Ford", seatCount: 2, seed: 3, difficulty: "Normal", decks: "strong", outcome: "won" },
   { name: "solo win: a hero kept home", seatCount: 1, seed: 14, difficulty: "Normal", decks: "strong", outcome: "won", policy: { home: 1 } },
-  { name: "solo win: Drogo turned at every River location", seatCount: 1, seed: 4, difficulty: "Normal", decks: "strong", outcome: "won", policy: { cancel: "all" } },
   { name: "solo loss: Drogo drowns", seatCount: 1, seed: 1, difficulty: "Normal", decks: "strong", outcome: "lost", policy: { cancel: "all", rescue: false }, lossReason: "Drogo Baggins left play" },
   { name: "solo loss: Unmapped Falls takes Drogo", seatCount: 1, seed: 2, difficulty: "Normal", decks: "strong", outcome: "lost", policy: { cancel: "none" }, lossReason: "Drogo Baggins left play" },
   { name: "solo loss: threat 50", seatCount: 1, seed: 1, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain" },

@@ -8,7 +8,7 @@ import type { ScenarioState } from "../../../rules/core/state.ts";
 import type { PlayerIntent } from "../../../rules/engine/reduce.ts";
 import { opening, revealFromTop } from "../../../../test/harness/scene-kit.ts";
 import { tableFromLayout, type Layout } from "../../../../test/harness/layout.ts";
-import { act, bree, card, give, go, holds, id, jack, legal, refusal, type Game } from "../../../../test/scenarios/fangs-in-the-dark/table.ts";
+import { act, bree, card, give, go, id, jack, legal, refusal, shows, type Game } from "../../../../test/scenarios/fangs-in-the-dark/table.ts";
 
 // Fangs in the Dark tested from its printed lines (docs/agents/card-audit.md): the scenario's locations and treacheries, and Stalking Wolf.
 
@@ -43,11 +43,11 @@ describe("309062 Stalking Wolf", () => {
   };
 
   it("309062:A:1 after it engages you, you exhaust one of your characters, the Bree-landers one of theirs", () => {
-    holds("309062:A:1", [["dh2"], ["dh2", "309052"]], (effects) => [engage(effects, 0), engage(effects, 1)]);
+    shows([["dh2"], ["dh2", "309052"]], (effects) => [engage(effects, 0), engage(effects, 1)]);
   });
 
   it("309062:A:2 as a shadow the defending player exhausts a character they control", () => {
-    holds("309062:A:2", [["309052", "309055"], []], (effects) => {
+    shows([["309052", "309055"], []], (effects) => {
       // A third character stays ready, so the combat phase waits for the attacks and the exhaustion can be read.
       const game = () => overAttack(defend(breeAttacked(table(effects, { engaged: [{ code: "307037", seat: 1 }], deck: ["309062", "f0", "f0"] }, { phase: "Encounter", play: ["309055", "309053"] })), "309055"), chooses("309052"));
       return [tired(game(), "309052", "309055"), tired(game(), "dh1", "dh2")];
@@ -64,7 +64,7 @@ describe("309063 Ancient Dwarven Post", () => {
   const inPlay = (game: Game) => Object.values(game.state.cards).filter((one) => ["309053", "309054", "309055", "309056", "309057", "309058"].includes(one.code) && ["play", "attached"].includes(one.zone)).length;
 
   it("309063:A:1 explored as the active location, it may reveal the top card of the Bree-landers deck", () => {
-    holds("309063:A:1", [true, 1, 5], (effects) => {
+    shows([true, 1, 5], (effects) => {
       let game = explore(effects, { active: { code: "309063", progress: 7 } }, true);
       const was = offered(game, "309063:response:1");
       game = act(game, legal(game).find((intent) => intent.type === "Trigger" && intent.effectId === "309063:response:1") as PlayerIntent);
@@ -73,7 +73,7 @@ describe("309063 Ancient Dwarven Post", () => {
   });
 
   it("309063:A:1 explored while it is in the staging area it offers nothing", () => {
-    holds("309063:A:1", [true, false, "victory"], (effects) => {
+    shows([true, false, "victory"], (effects) => {
       const active = explore(effects, { active: { code: "309063", progress: 7 } }, true);
       let game = table(effects, { staging: [{ code: "309063", progress: 7 }], deck: fillers }, { phase: "Quest", play: ["309053"] });
       game = go(game, (state) => state.activeSeat === state.ally && state.mode === "questCommit");
@@ -85,7 +85,7 @@ describe("309063 Ancient Dwarven Post", () => {
   });
 
   it("309063:A:1 with the Bree-landers deck empty it offers nothing", () => {
-    holds("309063:A:1", [true, false], (effects) => {
+    shows([true, false], (effects) => {
       const run = (empty: boolean) => {
         let game = table(effects, { active: { code: "309063", progress: 7 }, deck: fillers }, { phase: "Quest" });
         if (empty) game = { ...game, state: { ...game.state, piles: { ...game.state.piles, breeLandersDeck: [] } } };
@@ -97,7 +97,7 @@ describe("309063 Ancient Dwarven Post", () => {
   });
 
   it("309063:A:2 as a shadow it readies a Ranger defender, and no other", () => {
-    holds("309063:A:2", [false, true], (effects) => {
+    shows([false, true], (effects) => {
       const ranger = (defender: string) => {
         let game = table(effects, { engaged: [{ code: "307036", seat: 1 }], deck: ["309063", "f0", "f0"] }, { phase: "Encounter", play: ["309056"] });
         game = overAttack(defend(breeAttacked(game), defender));
@@ -110,7 +110,7 @@ describe("309063 Ancient Dwarven Post", () => {
 
 describe("309064 Bone-white Cliffs", () => {
   it("309064:A:1 its threat is the number of the Bree-landers' allies: an Item, Jack and a player's ally do not count", () => {
-    holds("309064:A:1", [0, 2], (effects) => {
+    shows([0, 2], (effects) => {
       const none = table(effects, { staging: ["309064"], play: ["ally"] }, { play: ["309057", "309058"] });
       const two = table(effects, { staging: ["309064"], play: ["ally"] }, { play: ["309057", "309053", "309056"] });
       return [stat(none, "309064", "threat"), stat(two, "309064", "threat")];
@@ -118,7 +118,7 @@ describe("309064 Bone-white Cliffs", () => {
   });
 
   it("309064:A:2 traveling costs 2 resources from Jack's pool; with 1, it is refused even when the heroes are rich", () => {
-    holds("309064:A:2", [true, 1, false, 1], (effects) => {
+    shows([true, 1, false, 1], (effects) => {
       const trip = (resources: number) => {
         let game = table(effects, { staging: ["309064", "f0"], heroResources: 9 }, { phase: "Travel" });
         game = give(game, "309052", { resources });
@@ -132,7 +132,7 @@ describe("309064 Bone-white Cliffs", () => {
 
   it("309064:A:3 as a shadow the attacker gets +1 Attack against a Ranger defender only", () => {
     // Savage Pup, 2 Attack: the Road-warden (a Ranger, 2 Defense) takes 1 with the +1; the Buckland Adventurer (a Hobbit, 1 Defense) takes 1 without it.
-    holds("309064:A:3", [1, 1], (effects) => {
+    shows([1, 1], (effects) => {
       const hit = (defender: string, play: readonly string[]) => {
         let game = table(effects, { engaged: [{ code: "307035", seat: 1 }], deck: ["309064", "f0", "f0"] }, { phase: "Encounter", play });
         game = overAttack(defend(breeAttacked(game), defender));
@@ -145,7 +145,7 @@ describe("309064 Bone-white Cliffs", () => {
 
 describe("309065 Hunting Grounds", () => {
   it("309065:A:1 each Wolf in play gets +1 Attack and +1 Defense while it is in staging, once with two copies, and Orc-eyes nothing", () => {
-    holds("309065:A:1", [[4, 2], [4, 2], [4, 2], [3, 1], 6], (effects) => {
+    shows([[4, 2], [4, 2], [4, 2], [3, 1], 6], (effects) => {
       const read = (layout: Layout, code: string) => {
         const game = table(effects, layout);
         return [stat(game, code, "attack"), stat(game, code, "defense")];
@@ -166,7 +166,7 @@ describe("309065 Hunting Grounds", () => {
   };
 
   it("309065:A:2 traveling puts the topmost Wolf of the discard pile into play engaged with the Bree-landers", () => {
-    holds("309065:A:2", [["307037"], [], "activeLocation"], (effects) => {
+    shows([["307037"], [], "activeLocation"], (effects) => {
       const made = travel(effects, ["307036", "307037", "309066"]);
       const after = go(act(made.game, made.intent), (state) => state.window?.kind !== "choose");
       return [engaged(after.state, 1), engaged(after.state, 0), zone(after, "309065")];
@@ -174,7 +174,7 @@ describe("309065 Hunting Grounds", () => {
   });
 
   it("309065:A:2 with no Wolf in the discard pile it cannot be traveled to; the Wolf that comes engages: Stalking Wolf makes them exhaust", () => {
-    holds("309065:A:2", [false, ["309052"]], (effects) => {
+    shows([false, ["309052"]], (effects) => {
       const bare = travel(effects, ["309066"]);
       const made = travel(effects, ["309062"]);
       const after = go(act(made.game, made.intent), (state) => state.window?.kind !== "choose");
@@ -183,7 +183,7 @@ describe("309065 Hunting Grounds", () => {
   });
 
   it("309065:A:3 as a shadow the attacker goes back to the staging area after its attack, which still lands", () => {
-    holds("309065:A:3", ["staging", 4], (effects) => {
+    shows(["staging", 4], (effects) => {
       let game = table(effects, { engaged: [{ code: "307037", seat: 1 }], deck: ["309065", "f0", "f0"] }, { phase: "Encounter" });
       game = overAttack(undefended(breeAttacked(game)));
       return [zone(game, "307037"), damage(game, "309052")];
@@ -196,14 +196,14 @@ describe("309066 Cover of Darkness", () => {
     reveal(table(effects, { seats, deck: ["307037", "f0"], ...layout }), "309066", choose, seat);
 
   it("309066:A:1 each engaged Wolf goes to the player before the revealer; an unengaged player then takes an enemy from the deck", () => {
-    holds("309066:A:1", [["307036", "307039"], ["307037"]], (effects) => {
+    shows([["307036", "307039"], ["307037"]], (effects) => {
       const game = revealed(effects, 1, { engaged: ["307036", { code: "307039", seat: 1 }] });
       return [engaged(game.state, 1), engaged(game.state, 0)];
     });
   });
 
   it("309066:A:1 with two players the previous player of the first is the Bree-landers, of the second is the first", () => {
-    holds("309066:A:1", [["307035", "307036"], ["307035", "307036"]], (effects) => {
+    shows([["307035", "307036"], ["307035", "307036"]], (effects) => {
       const layout: Layout = { engaged: ["307035", { code: "307036", seat: 1 }] };
       const byFirst = revealed(effects, 2, layout, 0, chooses("seat:0"));
       const bySecond = revealed(effects, 2, layout, 1, chooses("seat:1"));
@@ -212,7 +212,7 @@ describe("309066 Cover of Darkness", () => {
   });
 
   it("309066:A:1 with no unengaged player nothing is searched", () => {
-    holds("309066:A:1", ["encounterDeck", "engaged"], (effects) => {
+    shows(["encounterDeck", "engaged"], (effects) => {
       const full = revealed(effects, 1, { engaged: [{ code: "307036", seat: 1 }, "f0"] });
       const free = revealed(effects, 1, { engaged: [{ code: "307036", seat: 1 }] });
       return [zone(full, "307037"), zone(free, "307037")];
@@ -220,7 +220,7 @@ describe("309066 Cover of Darkness", () => {
   });
 
   it("309066:A:1 a Stalking Wolf moved to the previous player engages them: its Forced exhausts one of their characters", () => {
-    holds("309066:A:1", [["309062"], ["309052"]], (effects) => {
+    shows([["309062"], ["309052"]], (effects) => {
       const game = revealed(effects, 1, { engaged: ["309062"] }, 0, chooses("seat:0"));
       return [engaged(game.state, 1), tired(game, "309052")];
     });
@@ -242,7 +242,7 @@ describe("309067 Eyes in the Moonlight", () => {
 
   it("309067:A:2 X is the most ready characters one player has, the Bree-landers counted, after each may exhaust any number", () => {
     // Doomed 1, then X with nobody questing: the players have 2 heroes, the Bree-landers Jack and 2 allies.
-    holds("309067:A:2", [4, 3, 1], (effects) => [
+    shows([4, 3, 1], (effects) => [
       moon(effects, []).rise,
       moon(effects, ["309052"]).rise,
       moon(effects, ["309052", "309053", "309056", "dh1", "dh2"]).rise,
@@ -250,7 +250,7 @@ describe("309067 Eyes in the Moonlight", () => {
   });
 
   it("309067:A:2 X is fixed when it resolves and the added Threat ends with the phase", () => {
-    holds("309067:A:2", [3, 3, 0], (effects) => {
+    shows([3, 3, 0], (effects) => {
       const made = reveal(table(effects, { threat: [20, 20] }, { phase: "Quest", play: ["309053", "309056"] }), "309067", (state) => (state.window?.kind === "choose" ? state.window.options.find((option) => !state.cards[option]) : undefined));
       const later = give(give(made, "309053", { exhausted: true }), "309056", { exhausted: true });
       const after = moon(effects, []).game;
@@ -268,14 +268,14 @@ describe("309068 Midnight Ambush", () => {
   const total = (game: Game) => ["dh1", "dh2", "309052", "309055"].reduce((sum, code) => sum + damage(game, code), 0);
 
   it("309068:A:1 deals as much damage as there are exhausted characters in play, among any characters; none with none", () => {
-    holds("309068:A:1", [0, 1, 2, 2], (effects) => {
+    shows([0, 1, 2, 2], (effects) => {
       const two = ambush(effects, ["dh1", "309055"], "309052");
       return [total(ambush(effects, [], "309052")), total(ambush(effects, ["dh2"], "dh1")), total(two), damage(two, "309052")];
     });
   });
 
   it("309068:A:2 as a shadow it deals 1 damage to the defender, and nothing to anyone in an undefended attack", () => {
-    holds("309068:A:2", [2, 3], (effects) => {
+    shows([2, 3], (effects) => {
       const run = (defended: boolean) => {
         let game = table(effects, { engaged: [{ code: "307036", seat: 1 }], deck: ["309068", "f0", "f0"] }, { phase: "Encounter" });
         game = breeAttacked(game);
@@ -292,21 +292,21 @@ describe("309069 Unnatural Aggression", () => {
   const attacker = (game: Game) => (game.state.pendingAttack ? game.state.cards[game.state.pendingAttack.enemyId]!.code : "none");
 
   it("309069:A:2 the staging enemy with the highest Attack attacks the Bree-landers; an engaged one with more does not", () => {
-    holds("309069:A:2", ["307037", true, 0], (effects) => {
+    shows(["307037", true, 0], (effects) => {
       const game = sprung(effects, { staging: ["307035", "307037"], engaged: ["307039"], deck: ["309062", "f0"] });
       return [attacker(game), game.state.pendingAttack?.seat === game.state.ally, engaged(game.state, 1).length];
     });
   });
 
   it("309069:A:2 with no enemy in staging a Stalking Wolf from the discard pile engages the Bree-landers, who exhaust a character", () => {
-    holds("309069:A:2", [["309062"], ["309052"], "none", 21], (effects) => {
+    shows([["309062"], ["309052"], "none", 21], (effects) => {
       const game = sprung(effects, { engaged: ["307039"], discard: ["309062"] });
       return [engaged(game.state, 1), tired(game, "309052"), attacker(game), game.state.seats[0].threat];
     });
   });
 
   it("309069:A:2 a tie for the highest Attack is the first player's choice", () => {
-    holds("309069:A:2", [2, "307037"], (effects) => {
+    shows([2, "307037"], (effects) => {
       const two = table(effects, { staging: ["307037", "309062", "307036"], deck: ["f0", "f0"] });
       const tied: Game = { ...two, state: revealFromTop(two.state, two.ctx, "309069", []).state };
       const level = table(effects, { staging: ["307036", "309062"], deck: ["f0", "f0"] });
@@ -323,7 +323,7 @@ describe("309070 Tracked by Scent", () => {
   const host = (game: Game) => game.state.cards[card(game.state, "309070").host ?? ""]?.code ?? "none";
 
   it("309070:A:2 the first player attaches it to a hero of their own, never Jack, whoever reveals it", () => {
-    holds("309070:A:2", ["dh2", "dh2"], (effects) => [host(tracked(effects, 1, 0)), host(tracked(effects, 2, 1))]);
+    shows(["dh2", "dh2"], (effects) => [host(tracked(effects, 1, 0)), host(tracked(effects, 2, 1))]);
   });
 
   const meet = (effects: readonly Effect[], cards: number, pick: "discard" | "damage", seat = 0): { hurt: number; hand: number; options: number } => {
@@ -340,7 +340,7 @@ describe("309070 Tracked by Scent", () => {
   };
 
   it("309070:A:1 after its hero's player engages an enemy they discard a card or damage the hero; with no card it is the damage", () => {
-    holds("309070:A:1", [[0, 1], [1, 2], [1, 0]], (effects) => {
+    shows([[0, 1], [1, 2], [1, 0]], (effects) => {
       const paid = meet(effects, 2, "discard");
       const hit = meet(effects, 2, "damage");
       const empty = meet(effects, 0, "discard");
@@ -349,12 +349,12 @@ describe("309070 Tracked by Scent", () => {
   });
 
   it("309070:A:1 another player's engagement does nothing", () => {
-    holds("309070:A:1", [1, 0], (effects) => [meet(effects, 0, "damage", 0).hurt, meet(effects, 0, "damage", 1).hurt]);
+    shows([1, 0], (effects) => [meet(effects, 0, "damage", 0).hurt, meet(effects, 0, "damage", 1).hurt]);
   });
 });
 describe("309070:A:1 Tracked by Scent is a Condition attachment", () => {
   it("309070:A:1 a player card that discards a Condition attachment can choose it", () => {
-    holds("309070:A:1", "encounterDiscard", (effects) => {
+    shows("encounterDiscard", (effects) => {
       const made = tableFromLayout("fangs-in-the-dark", { hand: ["01061"], attached: [{ code: "309070", to: "dh1", encounter: true }] }, { effects, extra: ["01061"] });
       const cards = new Map(made.ctx.cards);
       cards.set("01061", { ...cards.get("01061")!, sphere: "neutral", cost: 0 });

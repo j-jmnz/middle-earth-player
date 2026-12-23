@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { idOf, legalIntents, legalTargets, opened, send, zoneOf } from "../../../../test/harness/scene-kit.ts";
-import { activeCode, ADDER, AGILE, AXE, BEAVER, BRAWNY, card, CURRENT, damageOn, DETOUR, GORGE, make, nextRound, offered, on, quest, raft, RATS, reveal, ROCKS, ROPES, SANDBANK, SWANS, TORCH, tokens, WHITE, enemiesAttack, strike, type Script } from "./audit-kit.ts";
+import { ADDER, AGILE, AXE, BEAVER, BRAWNY, CURRENT, DETOUR, GORGE, RATS, ROCKS, ROPES, SANDBANK, SWANS, TORCH, WHITE, activeCode, card, damageOn, enemiesAttack, lineShows, make, nextRound, offered, on, quest, raft, reveal, strike, tokens, type Script } from "./audit-kit.ts";
 
 // Audit of the printed lines of The Brandywine Pursuit's enemies, Sandbank, treacheries and side quest (310097 to 310107), from data/printed/fell-summer.json and docs/scenarios/fell-summer/the-brandywine-pursuit.md.
 
@@ -23,13 +23,13 @@ const attack = (effects: Records, enemy: string, attackers: readonly string[], l
 };
 
 describe("310097 Agile Assailant", () => {
-  lineSpec("310097:A:1", "no combat damage from fewer than 3 attackers; from 3 it takes it", (effects) => {
+  lineShows("310097:A:1", "no combat damage from fewer than 3 attackers; from 3 it takes it", (effects) => {
     expect(damageOn(attack(effects, AGILE, ["dh1", "dh2"]).after.state, AGILE)).toBe(0);
     // Attack 2 + 2 + 1 against Defense 2 destroys it (3 hit points).
     expect(zoneOf(attack(effects, AGILE, ["dh1", "dh2", "ally"], { play: [raft(15), "ally"] }).after.state, AGILE)).toBe("encounterDiscard");
   });
 
-  lineSpec("310097:A:2", "shadow: the attacker still in play at the end of the combat phase takes 1 token", (effects) => {
+  lineShows("310097:A:2", "shadow: the attacker still in play at the end of the combat phase takes 1 token", (effects) => {
     const { made, after } = attacked(effects, AGILE, TORCH);
     const end = on(made, after, (state) => state.phase !== "Combat");
     const next = nextRound(made, end);
@@ -45,7 +45,7 @@ describe("310097 Agile Assailant", () => {
 });
 
 describe("310098 Brawny Outlaw", () => {
-  lineSpec("310098:A:1", "each excess point of its combat damage takes a token from the defender's player", (effects) => {
+  lineShows("310098:A:1", "each excess point of its combat damage takes a token from the defender's player", (effects) => {
     // Attack 5 against the ally's Defense 1: 4 damage, 2 hit points, 2 excess.
     const ally = attacked(effects, "treachery", BRAWNY, { play: [raft(15), "ally"] }, { defend: ["ally"] });
     expect([zoneOf(ally.after.state, "ally"), tokens(ally.after.state)]).toEqual(["discard", 13]);
@@ -59,7 +59,7 @@ describe("310098 Brawny Outlaw", () => {
     expect([tokens(after.state, 0), tokens(after.state, 1)]).toEqual([15, 13]);
   });
 
-  lineSpec("310098:A:2", "shadow: the excess damage of this attack takes tokens", (effects) => {
+  lineShows("310098:A:2", "shadow: the excess damage of this attack takes tokens", (effects) => {
     // A Torch Wielder (Attack 2) on a defender with 2 hit points and Defense 1 whose 1 damage leaves 1: no excess; with 2 damage already and 6 hit points, undefended on a hero with 5 damage, 1 excess.
     const made = make({ phase: "Encounter", play: [raft(15)], engaged: [TORCH], deck: [BRAWNY, ...BLANKS] }, effects);
     const hurt = { ...made, state: { ...made.state, cards: { ...made.state.cards, [made.hero]: { ...made.state.cards[made.hero]!, damage: 5 } } } };
@@ -75,13 +75,13 @@ describe("310098 Brawny Outlaw", () => {
 });
 
 describe("310099 Torch Wielder", () => {
-  lineSpec("310099:A:1", "at the end of the round each engaged one takes 1 token from its player's Raft; in staging none", (effects) => {
+  lineShows("310099:A:1", "at the end of the round each engaged one takes 1 token from its player's Raft; in staging none", (effects) => {
     const made = make({ seats: 2, play: [raft(15, 0), raft(15, 1)], engaged: [{ code: TORCH, seat: 1 }, { code: TORCH, seat: 1 }], staging: [TORCH], deck: BLANKS, threat: [1, 1] }, effects);
     const after = nextRound(made, quest(made, []));
     expect([tokens(after.state, 0), tokens(after.state, 1)]).toEqual([14, 12]);
   });
 
-  lineSpec("310099:A:2", "shadow: discard a character or take 1 token", (effects) => {
+  lineShows("310099:A:2", "shadow: discard a character or take 1 token", (effects) => {
     const token = attacked(effects, TORCH, "f0", { play: [raft(15), "ally"] }, { answers: ["raft"] });
     expect([tokens(token.after.state), zoneOf(token.after.state, "ally")]).toEqual([14, "play"]);
     const gone = attacked(effects, TORCH, "f0", { play: [raft(15), "ally"] }, { answers: ["discard", "ally"] });
@@ -90,7 +90,7 @@ describe("310099 Torch Wielder", () => {
 });
 
 describe("310100 Overbourn Adder", () => {
-  lineSpec("310100:A:1", "is dealt no shadow card", (effects) => {
+  lineShows("310100:A:1", "is dealt no shadow card", (effects) => {
     const { after } = attacked(effects, ROCKS, ADDER, {}, {});
     expect([zoneOf(after.state, ROCKS), tokens(after.state)]).toEqual(["encounterDeck", 15]);
   });
@@ -115,7 +115,7 @@ describe("310100 Overbourn Adder", () => {
 });
 
 describe("310101 Withywindle Rats", () => {
-  lineSpec("310101:A:1", "is dealt no shadow card", (effects) => {
+  lineShows("310101:A:1", "is dealt no shadow card", (effects) => {
     const { after } = attacked(effects, ROCKS, RATS);
     expect([zoneOf(after.state, ROCKS), tokens(after.state)]).toEqual(["encounterDeck", 15]);
   });
@@ -136,7 +136,7 @@ describe("310101 Withywindle Rats", () => {
     expect(zoneOf(again.state, "dh3")).not.toBe("heroes");
   });
 
-  lineSpec("310101:A:3", "shadow: 1 damage to the attacker and to the defender", (effects) => {
+  lineShows("310101:A:3", "shadow: 1 damage to the attacker and to the defender", (effects) => {
     const { after } = attacked(effects, RATS, TORCH, {}, { defend: ["dh1"] });
     expect([damageOn(after.state, TORCH), damageOn(after.state, "dh1")]).toEqual([1, 1]);
   });
@@ -150,7 +150,7 @@ describe("310101 Withywindle Rats", () => {
 });
 
 describe("310102 Zealous Beaver", () => {
-  lineSpec("310102:A:1", "no shadow card, and no character may defend, a Sentinel of another player included", (effects) => {
+  lineShows("310102:A:1", "no shadow card, and no character may defend, a Sentinel of another player included", (effects) => {
     const made = make({ seats: 2, phase: "Encounter", play: [raft(15, 0), raft(15, 1), { code: SPEAR, seat: 1 }], engaged: [BEAVER], deck: [ROCKS, ...BLANKS] }, effects);
     const at = on(made, send(opened(made), { type: "DeclineEngage" }, made.ctx), (state) => state.window?.kind === "defense");
     expect(legalTargets(at.state, { type: "DeclareDefender" }, made.ctx)).toEqual([]);
@@ -189,7 +189,7 @@ describe("310103 Sandbank", () => {
     expect(() => send(opened(made), { type: "Travel", locationId: idOf(made.state, SANDBANK) }, made.ctx)).toThrow();
   });
 
-  lineSpec("310103:A:2", "a Quest Action of any player: exhaust a character for its Attack in progress", (effects) => {
+  lineShows("310103:A:2", "a Quest Action of any player: exhaust a character for its Attack in progress", (effects) => {
     const made = make({ seats: 2, play: [raft(15, 0), raft(15, 1), "01031"], staging: [SANDBANK], deck: BLANKS }, effects);
     expect(offered(opened(made).state, made, "310103:action:1")).toBe(true);
     const after = on(made, opened(made), (state) => card(state, SANDBANK).progress > 0 && state.window?.kind !== "choose", { use: ["310103:action:1"], answers: ["01031"] });
@@ -212,13 +212,13 @@ describe("310103 Sandbank", () => {
 });
 
 describe("310104 Enraged Swans", () => {
-  lineSpec("310104:A:1", "either 1 damage to each committed character of every player", (effects) => {
+  lineShows("310104:A:1", "either 1 damage to each committed character of every player", (effects) => {
     const made = make({ seats: 2, play: [raft(15, 0), raft(15, 1)], deck: [SWANS, "treachery", ...BLANKS] }, effects);
     const after = quest(made, ["dh1"], { answers: ["damage"] });
     expect([damageOn(after.state, "dh1"), damageOn(after.state, "dh2"), damageOn(after.state, "dh3")]).toEqual([1, 0, 0]);
   });
 
-  lineSpec("310104:A:1", "or no progress on locations until the end of the round", (effects) => {
+  lineShows("310104:A:1", "or no progress on locations until the end of the round", (effects) => {
     const made = make({ play: [raft(15)], active: { code: WHITE, progress: 0 }, staging: [SANDBANK], deck: [SWANS, ...BLANKS] }, effects);
     const after = quest(made, ["dh1", "dh2"], { answers: ["progress"] });
     expect([card(after.state, SANDBANK).progress, card(after.state, WHITE).progress]).toEqual([0, 0]);
@@ -253,7 +253,7 @@ describe("310105 Strong Current", () => {
     expect([activeCode(after.state), after.state.seats[0]!.threat - threat]).toEqual([WHITE, 1]);
   });
 
-  lineSpec("310105:A:2", "shadow: X tokens, or +X Attack, X the active location's Threat", (effects) => {
+  lineShows("310105:A:2", "shadow: X tokens, or +X Attack, X the active location's Threat", (effects) => {
     // Congested Detour: Threat 2.
     const paid = attacked(effects, CURRENT, TORCH, { active: DETOUR }, { answers: ["raft"] });
     expect([tokens(paid.after.state), damageOn(paid.after.state, "dh1")]).toEqual([13, 2]);
@@ -271,7 +271,7 @@ describe("310105 Strong Current", () => {
 });
 
 describe("310106 Submerged Rocks", () => {
-  lineSpec("310106:A:1", "each player takes 2 tokens or discards a character", (effects) => {
+  lineShows("310106:A:1", "each player takes 2 tokens or discards a character", (effects) => {
     const made = make({ seats: 2, play: [raft(9, 0), raft(9, 1), { code: "ally", seat: 1 }], deck: ["f0"] }, effects);
     const after = reveal(made, ROCKS, { answers: ["raft", "discard", "ally"] });
     expect([tokens(after.state, 0), tokens(after.state, 1), zoneOf(after.state, "ally")]).toEqual([7, 9, "discard"]);
@@ -284,7 +284,7 @@ describe("310106 Submerged Rocks", () => {
     expect([tokens(after.state, 0), zoneOf(after.state, "dh3"), after.state.seats[1]!.eliminated]).toEqual([1, "discard", true]);
   });
 
-  lineSpec("310106:A:2", "shadow: 2 tokens, and the attacker is discarded before it deals damage", (effects) => {
+  lineShows("310106:A:2", "shadow: 2 tokens, and the attacker is discarded before it deals damage", (effects) => {
     const { after } = attacked(effects, ROCKS, TORCH);
     // 2 for the shadow and 1 at the end of the round (no attack is left to declare).
     expect([tokens(after.state), zoneOf(after.state, TORCH), damageOn(after.state, "dh1")]).toEqual([12, "encounterDiscard", 0]);
@@ -298,7 +298,7 @@ describe("310107 Unravelling Ropes", () => {
     expect([zoneOf(after.state, ROPES), zoneOf(after.state, "f3")]).toEqual(["staging", "staging"]);
   });
 
-  lineSpec("310107:A:2", "at the end of the round 2 tokens off each Raft, with the Raft's own", (effects) => {
+  lineShows("310107:A:2", "at the end of the round 2 tokens off each Raft, with the Raft's own", (effects) => {
     const made = make({ seats: 2, play: [raft(9, 0), raft(5, 1)], staging: [ROPES], deck: BLANKS }, effects);
     const after = nextRound(made, quest(made, []));
     expect([tokens(after.state, 0), tokens(after.state, 1)]).toEqual([6, 2]);

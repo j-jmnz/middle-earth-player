@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { idOf, idsOf, legalIntents, opened, send, statOf, zoneOf } from "../../../../test/harness/scene-kit.ts";
-import { activeCode, ADDER, BEORN, card, CURRENT, damageOn, DETOUR, FALLS, GORGE, inZone, make, on, quest, raft, RAPIDS, RATS, reveal, ROCKS, SCOUT, SHORES, SWAMP, TORCH, tokens, TUMULT, WATERFALLS, WHITE, type Script } from "./audit-kit.ts";
+import { ADDER, BEORN, CURRENT, DETOUR, FALLS, GORGE, RAPIDS, RATS, ROCKS, SCOUT, SHORES, SWAMP, TORCH, TUMULT, WATERFALLS, WHITE, activeCode, card, damageOn, inZone, lineShows, make, on, quest, raft, reveal, tokens, type Script } from "./audit-kit.ts";
 
 // Audit of the printed lines of The Brandywine Pursuit's River locations (310088 to 310096), from data/printed/fell-summer.json and docs/scenarios/fell-summer/the-brandywine-pursuit.md.
 
@@ -18,7 +18,7 @@ const explored = (effects: Parameters<typeof make>[1], river: string, layout: Ex
 };
 
 describe("310088 Girdley Island Shores", () => {
-  lineSpec("310088:A:1", "immune to card effects: Strong Current cannot move it", (effects) => {
+  lineShows("310088:A:1", "immune to card effects: Strong Current cannot move it", (effects) => {
     const made = make({ play: [raft(15)], active: SHORES, piles: { riverDeck: [WHITE] }, deck: ["f0"] }, effects);
     const after = reveal(made, CURRENT);
     expect(activeCode(after.state)).toBe(SHORES);
@@ -28,7 +28,7 @@ describe("310088 Girdley Island Shores", () => {
   const shores = (effects: Parameters<typeof make>[1], layout: Extra = {}) => make({ seats: 2, play: [raft(9, 0), raft(9, 1)], hand: [{ code: "ally", seat: 1 }], active: { code: SHORES, progress: 2 }, piles: { riverDeck: [TUMULT] }, deck: ["treachery", "treachery", "treachery", "treachery", "treachery"], ...layout }, effects);
   const exploreShores = (made: ReturnType<typeof make>, answers: readonly string[]) => quest(made, ["dh1", "dh2"], { use: ["310088:response:1"], answers });
 
-  lineSpec("310088:A:2", "explored: each player takes 2 tokens or puts an ally of cost 3 or less into play", (effects) => {
+  lineShows("310088:A:2", "explored: each player takes 2 tokens or puts an ally of cost 3 or less into play", (effects) => {
     const made = shores(effects);
     const after = exploreShores(made, ["ally"]);
     expect(after.used).toEqual(["310088:response:1"]);
@@ -54,12 +54,12 @@ const engaging = (effects: Parameters<typeof make>[1], layout: Extra) => {
 };
 
 describe("310089 Buckland Waterfalls", () => {
-  lineSpec("310089:A:1", "while active Brigands engage at 50 less; others do not", (effects) => {
+  lineShows("310089:A:1", "while active Brigands engage at 50 less; others do not", (effects) => {
     expect(engaging(effects, { active: WATERFALLS })).toEqual(["engaged", "staging"]);
     expect(engaging(effects, { active: DETOUR })).toEqual(["staging", "staging"]);
   });
 
-  lineSpec("310089:A:2", "When Revealed: discard to 1 Brigand and add it to staging, two players too", (effects) => {
+  lineShows("310089:A:2", "When Revealed: discard to 1 Brigand and add it to staging, two players too", (effects) => {
     for (const seats of [1, 2] as const) {
       const { after } = explored(effects, WATERFALLS, { seats, play: [raft(15, 0), raft(15, 1)], deck: ["treachery", "treachery", "f0", THROWER, TORCH] });
       expect(activeCode(after.state)).toBe(WATERFALLS);
@@ -71,7 +71,7 @@ describe("310089 Buckland Waterfalls", () => {
 });
 
 describe("310090 Congested Detour", () => {
-  lineSpec("310090:A:1", "while active the quest has battle: attack counts", (effects) => {
+  lineShows("310090:A:1", "while active the quest has battle: attack counts", (effects) => {
     // Beorn: 1 Willpower, 3 Attack.
     const made = make({ play: [raft(15), BEORN], active: DETOUR, deck: ["treachery"] }, effects);
     expect(card(quest(made, [BEORN]).state, DETOUR).progress).toBe(3);
@@ -79,7 +79,7 @@ describe("310090 Congested Detour", () => {
     expect(card(quest(off, [BEORN], { answers: ["willpower"] }).state, TUMULT).progress).toBe(0);
   });
 
-  lineSpec("310090:A:2", "When Revealed: each player exhausts a character of theirs or raises threat by 5", (effects) => {
+  lineShows("310090:A:2", "When Revealed: each player exhausts a character of theirs or raises threat by 5", (effects) => {
     const made = make({ seats: 2, play: [raft(15, 0), raft(15, 1)], active: { code: GORGE, progress: 7 }, piles: { riverDeck: [DETOUR] }, deck: ["treachery", "treachery"], exhaustedCards: [] }, effects);
     const before = made.state.seats.map((seat) => seat.threat);
     // dh2 and dh3 stay ready: the first player exhausts, the second takes the threat.
@@ -90,12 +90,12 @@ describe("310090 Congested Detour", () => {
 });
 
 describe("310091 Dangerous Rapids", () => {
-  lineSpec("310091:A:1", "When Revealed: each player discards 1 random card", (effects) => {
+  lineShows("310091:A:1", "When Revealed: each player discards 1 random card", (effects) => {
     const { after } = explored(effects, RAPIDS, { seats: 2, play: [raft(15, 0), raft(15, 1)], hand: ["filler", "filler"] }, { answers: ["threat"] });
     expect(after.state.seats.map((seat) => seat.discard.length)).toEqual([1, 1]);
   });
 
-  lineSpec("310091:A:2", "after commit it may add its Threat until the end of the phase", (effects) => {
+  lineShows("310091:A:2", "after commit it may add its Threat until the end of the phase", (effects) => {
     const made = make({ play: [raft(15)], active: RAPIDS, staging: ["place"], deck: ["treachery"] }, effects);
     const threat = made.state.seats[0]!.threat;
     const after = quest(made, ["dh1", "dh2"], { answers: ["threat"] });
@@ -103,7 +103,7 @@ describe("310091 Dangerous Rapids", () => {
     expect([after.state.seats[0]!.threat - threat, card(after.state, RAPIDS).progress]).toEqual([3, 0]);
   });
 
-  lineSpec("310091:A:2", "or discards to a treachery and resolves its When Revealed", (effects) => {
+  lineShows("310091:A:2", "or discards to a treachery and resolves its When Revealed", (effects) => {
     const made = make({ play: [raft(15)], active: RAPIDS, deck: ["f0", "f3", ROCKS, "treachery", "treachery"] }, effects);
     const after = quest(made, ["dh1", "dh2"], { answers: ["treachery", "raft"] });
     expect(tokens(after.state)).toBe(13);
@@ -130,12 +130,12 @@ const sentinel = (effects: Parameters<typeof make>[1], active: string) => {
 };
 
 describe("310092 Narrow Gorge", () => {
-  lineSpec("310092:A:1", "while active no character has ranged or sentinel", (effects) => {
+  lineShows("310092:A:1", "while active no character has ranged or sentinel", (effects) => {
     expect([ranged(effects, GORGE), sentinel(effects, GORGE)]).toEqual([false, false]);
     expect([ranged(effects, DETOUR), sentinel(effects, DETOUR)]).toEqual([true, true]);
   });
 
-  lineSpec("310092:A:2", "When Revealed: each player exhausts a character or takes 3 damage among their own", (effects) => {
+  lineShows("310092:A:2", "When Revealed: each player exhausts a character or takes 3 damage among their own", (effects) => {
     const made = make({ seats: 2, play: [raft(15, 0), raft(15, 1)], active: { code: DETOUR, progress: 5 }, piles: { riverDeck: [GORGE] }, deck: ["treachery", "treachery", "treachery"] }, effects);
     const after = quest(made, ["dh1"], { answers: ["exhaust", "damage", "dh3", "dh3", "dh3"] });
     expect(activeCode(after.state)).toBe(GORGE);
@@ -152,7 +152,7 @@ const hit = (effects: Parameters<typeof make>[1], enemy: string, layout: Extra) 
 };
 
 describe("310093 Swampy Passage", () => {
-  lineSpec("310093:A:1", "while active Creature enemies take no damage; others do", (effects) => {
+  lineShows("310093:A:1", "while active Creature enemies take no damage; others do", (effects) => {
     expect(hit(effects, ADDER, { active: SWAMP })).toBe(0);
     // Attack 2 + 2 against Defense 0 destroys the Adder (4 hit points).
     const made = make({ phase: "PlayerAttacks", play: [raft(15)], engaged: [ADDER], active: DETOUR, deck: ["treachery"] }, effects);
@@ -161,7 +161,7 @@ describe("310093 Swampy Passage", () => {
     expect(hit(effects, TORCH, { active: SWAMP })).toBe(2);
   });
 
-  lineSpec("310093:A:2", "When Revealed: discard to 1 Creature and add it to staging, with no surge", (effects) => {
+  lineShows("310093:A:2", "When Revealed: discard to 1 Creature and add it to staging, with no surge", (effects) => {
     const { after } = explored(effects, SWAMP, { seats: 2, play: [raft(15, 0), raft(15, 1)], deck: ["treachery", "treachery", "f0", RATS, ADDER] });
     expect(inZone(after.state, "staging")).toContain(RATS);
     expect([zoneOf(after.state, ADDER), zoneOf(after.state, "f0")]).toEqual(["encounterDeck", "encounterDiscard"]);
@@ -169,7 +169,7 @@ describe("310093 Swampy Passage", () => {
 });
 
 describe("310094 Tumultuous Waters", () => {
-  lineSpec("310094:A:1", "When Revealed: 1 encounter card is revealed, 1 with two players too", (effects) => {
+  lineShows("310094:A:1", "When Revealed: 1 encounter card is revealed, 1 with two players too", (effects) => {
     for (const seats of [1, 2] as const) {
       const { after } = explored(effects, TUMULT, { seats, play: [raft(15, 0), raft(15, 1)], deck: [...Array<string>(seats).fill("treachery"), TORCH, ADDER] });
       expect([zoneOf(after.state, TORCH), zoneOf(after.state, ADDER)]).toEqual(["staging", "encounterDeck"]);
@@ -192,7 +192,7 @@ describe("310094 Tumultuous Waters", () => {
 });
 
 describe("310095 Unmapped Falls", () => {
-  lineSpec("310095:A:1", "while active the quest has siege: defense counts", (effects) => {
+  lineShows("310095:A:1", "while active the quest has siege: defense counts", (effects) => {
     // Beorn: 1 Willpower, 3 Defense.
     const made = make({ play: [raft(15), BEORN], active: FALLS, deck: ["treachery"] }, effects);
     expect(card(quest(made, [BEORN]).state, FALLS).progress).toBe(3);
@@ -200,7 +200,7 @@ describe("310095 Unmapped Falls", () => {
     expect(card(quest(off, [BEORN]).state, WHITE).progress).toBe(1);
   });
 
-  lineSpec("310095:A:2", "When Revealed: each player discards an ally, Item or Mount of theirs; never a hero", (effects) => {
+  lineShows("310095:A:2", "When Revealed: each player discards an ally, Item or Mount of theirs; never a hero", (effects) => {
     const { made, after } = explored(effects, FALLS, { seats: 2, play: [raft(15, 0), raft(15, 1), { code: "ally", seat: 0 }, { code: SCOUT, seat: 1 }] });
     expect(activeCode(after.state)).toBe(FALLS);
     expect([zoneOf(after.state, "ally"), zoneOf(after.state, SCOUT)]).toEqual(["discard", "discard"]);
@@ -216,12 +216,12 @@ describe("310095 Unmapped Falls", () => {
 });
 
 describe("310096 White Water", () => {
-  lineSpec("310096:A:1", "When Revealed: 1 token off each Raft", (effects) => {
+  lineShows("310096:A:1", "When Revealed: 1 token off each Raft", (effects) => {
     const { after } = explored(effects, WHITE, { seats: 2, play: [raft(9, 0), raft(5, 1)] });
     expect([tokens(after.state, 0), tokens(after.state, 1)]).toEqual([8, 4]);
   });
 
-  lineSpec("310096:A:2", "at the beginning of the quest phase 1 token off each Raft, in staging or active", (effects) => {
+  lineShows("310096:A:2", "at the beginning of the quest phase 1 token off each Raft, in staging or active", (effects) => {
     for (const layout of [{ active: WHITE }, { staging: [WHITE] }]) {
       const made = make({ seats: 2, phase: "Planning", play: [raft(9, 0), raft(5, 1)], deck: ["treachery"], ...layout }, effects);
       const after = on(made, opened(made), (state) => state.phase === "Quest" && state.window?.kind === "pass");

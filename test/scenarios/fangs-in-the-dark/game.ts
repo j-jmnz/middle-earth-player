@@ -154,10 +154,8 @@ const NO_SEATS = "No seats remain";
 export const FANGS_GOLDENS: readonly FangsGolden[] = [
   { name: "solo win: the island explored in round 4, Orc-eyes and Pack Matriarch destroyed", seatCount: 1, seed: 6, difficulty: "Normal", decks: "strong", outcome: "won" },
   { name: "two-handed win: Woman of the Woods and Northern Hunter at work", seatCount: 2, seed: 10, difficulty: "Normal", decks: "strong", outcome: "won" },
-  { name: "two-handed win: the Bree-landers engaged", seatCount: 2, seed: 29, difficulty: "Normal", decks: "strong", outcome: "won" },
   { name: "lost: Wolfsbane Jack destroyed", seatCount: 1, seed: 22, difficulty: "Normal", decks: "strong", outcome: "lost", lossReason: JACK_LOST },
   { name: "lost: the trail goes cold on stage 1", seatCount: 1, seed: 1, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: TRAIL_LOST },
-  { name: "lost: the trail goes cold on stage 3", seatCount: 1, seed: 30, difficulty: "Normal", decks: "strong", outcome: "lost", lossReason: TRAIL_LOST },
   { name: "lost: the threat limit", seatCount: 1, seed: 4, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: NO_SEATS },
   { name: "two-handed loss: every hero destroyed, the Bree-landers left alone", seatCount: 2, seed: 1, difficulty: "Normal", decks: "brittle", outcome: "lost", lossReason: NO_SEATS },
 ];

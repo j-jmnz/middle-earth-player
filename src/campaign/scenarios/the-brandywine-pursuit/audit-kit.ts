@@ -1,3 +1,5 @@
+import { it } from "vitest";
+
 import type { Effect } from "../../../catalog/boundary.ts";
 import { EFFECTS } from "../../../effects/index.ts";
 import { answering, finish, idOf, legalIntents, legalTargets, opened, revealFromTop, send, tableFromLayout, type Layout, type LayoutTable, type Run } from "../../../../test/harness/scene-kit.ts";
@@ -120,4 +122,9 @@ export function strike(made: LayoutTable, enemy: string, attackers: readonly str
 export function enemiesAttack(made: LayoutTable, script: Script = {}): Played {
   const sent = send(opened(made), { type: "DeclineEngage" }, made.ctx);
   return on(made, sent, (state) => state.window?.kind === "playerAttack" || state.round > made.state.round, script);
+}
+
+/** A further case of a line whose row in spec.test.ts already fails without its records: `check` runs on every record only. */
+export function lineShows(line: string, name: string, check: (effects: readonly Effect[]) => void): void {
+  it(`${line} ${name}`, () => check(EFFECTS));
 }

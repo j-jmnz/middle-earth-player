@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { idOf, opened, send, zoneOf } from "../../../../test/harness/scene-kit.ts";
-import { activeCode, AXE, card, CURRENT, damageOn, DETOUR, DROGO, FALLS, FIREFOOT, GORGE, has, inZone, make, nextRound, offered, on, quest, raft, reveal, ROCKS, SANDBANK, SCOUT, strike, tokens, TORCH, WHITE } from "./audit-kit.ts";
+import { AXE, CURRENT, DETOUR, DROGO, FALLS, FIREFOOT, GORGE, ROCKS, SANDBANK, SCOUT, TORCH, WHITE, activeCode, card, damageOn, has, inZone, lineShows, make, nextRound, offered, on, quest, raft, reveal, strike, tokens } from "./audit-kit.ts";
 
 // Audit of the printed lines of Makeshift Raft (310085) and Drogo Baggins (310086), from data/printed/fell-summer.json and docs/scenarios/fell-summer/the-brandywine-pursuit.md.
 
@@ -115,13 +115,13 @@ describe("310085:A:2 the Response", () => {
 });
 
 describe("310085:A:3 the end of the round", () => {
-  lineSpec("310085:A:3", "1 token when no active location was explored, each Raft", (effects) => {
+  lineShows("310085:A:3", "1 token when no active location was explored, each Raft", (effects) => {
     const made = make({ seats: 2, play: [raft(9, 0), raft(5, 1)], deck: ["treachery", "treachery"] }, effects);
     const after = nextRound(made, quest(made, []));
     expect([tokens(after.state, 0), tokens(after.state, 1)]).toEqual([8, 4]);
   });
 
-  lineSpec("310085:A:3", "2 tokens when an active location was explored, and 1 again the round after", (effects) => {
+  lineShows("310085:A:3", "2 tokens when an active location was explored, and 1 again the round after", (effects) => {
     const made = make({ seats: 2, play: [raft(9, 0), raft(9, 1)], active: { code: DETOUR, progress: 5 }, piles: { riverDeck: [GORGE] }, deck: ["treachery", "treachery", "treachery", "treachery", "treachery", "treachery"] }, effects);
     const one = nextRound(made, quest(made, ["dh1", "dh2"], { answers: ["exhaust"] }));
     expect([tokens(one.state, 0), tokens(one.state, 1)]).toEqual([7, 7]);
@@ -215,7 +215,7 @@ describe("310086:B:1 taking Drogo back", () => {
 });
 
 describe("310086:B:2 drowning", () => {
-  lineSpec("310086:B:2", "1 damage at the end of the round, only on his Drowning side", (effects) => {
+  lineShows("310086:B:2", "1 damage at the end of the round, only on his Drowning side", (effects) => {
     const made = drowning(effects);
     expect(damageOn(nextRound(made, quest(made, [])).state, DROGO)).toBe(1);
     const boating = make({ play: [raft(15), DROGO], deck: ["treachery"] }, effects);

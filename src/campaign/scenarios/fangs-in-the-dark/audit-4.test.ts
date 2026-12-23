@@ -5,7 +5,7 @@ import { EFFECTS } from "../../../effects/index.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import { syncConstants } from "../../../rules/interpret/constants.ts";
 import type { Layout } from "../../../../test/harness/layout.ts";
-import { act, bree, card, give, go, holds, id, jack, refusal, type Game } from "../../../../test/scenarios/fangs-in-the-dark/table.ts";
+import { act, bree, card, give, go, holds, id, jack, refusal, shows, type Game } from "../../../../test/scenarios/fangs-in-the-dark/table.ts";
 
 // Fangs in the Dark tested from its printed lines (docs/agents/card-audit.md): the Wolves and Shire's Edge sets in attacks on the Bree-landers, the ways Jack leaves play, and the keywords of the Bree-landers' cards.
 
@@ -155,7 +155,7 @@ describe("Shire's Edge shadows and locations with the Bree-landers", () => {
 
 describe("309052:A:3 the ways Wolfsbane Jack leaves play", () => {
   it("309052:A:3 the damage of stage 1B can destroy him", () => {
-    holds("309071:B:1", true, (effects) => {
+    shows(true, (effects) => {
       let game = give(table(effects, { deck: fillers }, { phase: "Quest" }), "309052", { damage: 4 });
       game = go(game, (state) => Boolean(state.lost) || (state.phase !== "Quest" && state.window?.kind !== "choose"), chooses("309052"));
       return Boolean(game.state.lost);
@@ -163,7 +163,7 @@ describe("309052:A:3 the ways Wolfsbane Jack leaves play", () => {
   });
 
   it("309052:A:3 the damage of a Last Gasp can destroy him", () => {
-    holds("309061:A:2", true, (effects) => {
+    shows(true, (effects) => {
       let game = table(effects, { staging: ["309061"], engaged: [{ code: "307036", seat: 1 }], deck: fillers }, { phase: "PlayerAttacks", play: ["309053"] });
       game = give(give({ ...game, state: { ...game.state, activeSeat: 1 } }, "309052", { damage: 4 }), "307036", { damage: 2 });
       game = act(game, { type: "DeclareAttackers", enemyId: id(game.state, "307036"), attackerIds: [id(game.state, "309053")] });
@@ -194,7 +194,7 @@ describe("the keywords of the Bree-landers' cards and of the scenario", () => {
   });
 
   it("309058:A:2 ranged lets Jack join a player's attack", () => {
-    holds("309058:A:2", [true, false], (effects) => {
+    shows([true, false], (effects) => {
       const joins = (play: readonly string[]) => {
         const game = table(effects, { engaged: ["307038"], deck: fillers }, { phase: "PlayerAttacks", play });
         return refusal(game, { type: "DeclareAttackers", enemyId: id(game.state, "307038"), attackerIds: [id(game.state, "dh1"), jack(game.state).id] }) === null;
@@ -214,7 +214,7 @@ describe("the keywords of the Bree-landers' cards and of the scenario", () => {
 
 describe("309073:B:1 the active location in stage 3", () => {
   it("309073:B:1 after Girdley Island is gone, no other location can become active", () => {
-    holds("309073:B:1", false, (effects) => {
+    shows(false, (effects) => {
       const game = table(effects, { stage: "309073", staging: ["307034", "309060~back"], deck: fillers }, { phase: "Travel" });
       return refusal(game, { type: "Travel", locationId: id(game.state, "307034") }) === null;
     });
@@ -223,7 +223,7 @@ describe("309073:B:1 the active location in stage 3", () => {
 
 describe("309060:B:3 Orc-eyes in the combat phase", () => {
   it("309060:B:3 engaged with a player, a shadow card with no effect gives one more attack against that player; one with an effect gives none", () => {
-    holds("309060:B:3", [2, 1], (effects) =>
+    shows([2, 1], (effects) =>
       ["f0", "309068"].map((shadow) => {
         const game = table(effects, { engaged: ["309060~back"], deck: [shadow, ...fillers] }, { phase: "Encounter", play: ["309055"] });
         const turned = { ...game, state: syncConstants(give(game, "309060~back", { face: "B" }).state, game.ctx) };

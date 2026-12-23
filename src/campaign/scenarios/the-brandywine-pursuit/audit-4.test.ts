@@ -6,7 +6,7 @@ import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { engagedCodes, idOf, legalIntents, opened, send, tableFromLayout, zoneOf } from "../../../../test/harness/scene-kit.ts";
 import { expectOk } from "../../../rules/core/test-fixture.ts";
 import { reduce, startScenario } from "../../../rules/engine/reduce.ts";
-import { activeCode, AGILE, BEAVER, BRAWNY, card, CURRENT, damageOn, DAWN, DETOUR, DROGO, enemiesAttack, FALLS, FORD, GORGE, has, inZone, LEGOLAS, make, nextRound, on, quest, raft, RAPIDS, reveal, ROCKS, ROPES, SHORES, STAGE1, STAGE2, STAGE3, strike, SWAMP, SWANS, TORCH, tokens, TUMULT, WATERFALLS, WHITE, type Script } from "./audit-kit.ts";
+import { AGILE, BEAVER, BRAWNY, CURRENT, DAWN, DETOUR, DROGO, FALLS, FORD, GORGE, LEGOLAS, RAPIDS, ROCKS, ROPES, SHORES, STAGE1, STAGE2, STAGE3, SWAMP, SWANS, TORCH, TUMULT, WATERFALLS, WHITE, activeCode, card, damageOn, enemiesAttack, has, inZone, lineShows, make, nextRound, on, quest, raft, reveal, strike, tokens, type Script } from "./audit-kit.ts";
 
 // Audit of the printed lines of the stages of The Brandywine Pursuit (310108 to 310110) and Sarn Ford (310087), from data/printed/fell-summer.json and docs/scenarios/fell-summer/the-brandywine-pursuit.md.
 
@@ -23,7 +23,7 @@ const exploring = (effects: Records, layout: Extra = {}) => make({ play: [raft(1
 const go = (made: ReturnType<typeof make>, script: Script = {}) => quest(made, ["dh1", "dh2"], { answers: ["willpower", "willpower"], ...script });
 
 describe("310108 Down the Brandywine", () => {
-  lineSpec("310108:A:1", "Setup: a Raft of 15 for each player, Drogo to the first, Girdley Island Shores active, the River deck, 1 Brigand a player", async (effects) => {
+  lineShows("310108:A:1", "Setup: a Raft of 15 for each player, Drogo to the first, Girdley Island Shores active, the River deck, 1 Brigand a player", async (effects) => {
     const { ctx } = await pursuitWorld();
     for (const seats of [1, 2] as const) {
       const used = { ...ctx, effects };
@@ -64,7 +64,7 @@ describe("310108 Down the Brandywine", () => {
     expect([activeCode(after.state), zoneOf(after.state, WHITE), zoneOf(after.state, "ally")]).toEqual([FALLS, "victory", "discard"]);
   });
 
-  lineSpec("310108:B:2", "at the end of the quest phase with nothing explored each player discards 1 card; a Brigand goes to staging", (effects) => {
+  lineShows("310108:B:2", "at the end of the quest phase with nothing explored each player discards 1 card; a Brigand goes to staging", (effects) => {
     const made = make({ seats: 2, play: [raft(15, 0), raft(15, 1)], active: { code: WHITE, progress: 0 }, deck: ["treachery", "treachery", TORCH, "f0", "f3"] }, effects);
     const after = quest(made, []);
     expect([zoneOf(after.state, TORCH), zoneOf(after.state, "f0"), zoneOf(after.state, "f3")]).toEqual(["staging", "encounterDiscard", "encounterDeck"]);
@@ -90,7 +90,7 @@ describe("310108 Down the Brandywine", () => {
 const toStage2 = (effects: Records, layout: Extra = {}) => exploring(effects, { victory: explored(2), ...layout });
 
 describe("310109 We Must Keep Moving", () => {
-  lineSpec("310109:A:1", "When Revealed: 2 tokens shared among the Rafts, the discard pile back into the deck, 1 Brigand a player", (effects) => {
+  lineShows("310109:A:1", "When Revealed: 2 tokens shared among the Rafts, the discard pile back into the deck, 1 Brigand a player", (effects) => {
     const made = toStage2(effects, { seats: 2, play: [raft(9, 0), raft(5, 1)], discard: [BRAWNY, AGILE], deck: ["treachery", "treachery"] });
     const at = go(made, { pick: (state) => (state.window?.kind === "choose" ? state.window.options.at(-1)! : "") });
     expect(stageCode(at)).toBe(STAGE2);
@@ -100,18 +100,18 @@ describe("310109 We Must Keep Moving", () => {
     expect(at.state.encounterDiscard.map((id) => at.state.cards[id]!.code)).not.toContain(BRAWNY);
   });
 
-  lineSpec("310109:B:1", "after the active location is explored the next River card comes up", (effects) => {
+  lineShows("310109:B:1", "after the active location is explored the next River card comes up", (effects) => {
     const after = go(exploring(effects, { stage: STAGE2, victory: explored(3) }));
     expect(activeCode(after.state)).toBe(TUMULT);
   });
 
-  lineSpec("310109:B:2", "at the end of a quest phase with nothing explored each player discards 1 card", (effects) => {
+  lineShows("310109:B:2", "at the end of a quest phase with nothing explored each player discards 1 card", (effects) => {
     const made = make({ stage: STAGE2, victory: explored(3), seats: 2, play: [raft(15, 0), raft(15, 1)], active: { code: WHITE, progress: 0 }, deck: ["treachery", "treachery", "f0", TORCH, "f3"] }, effects);
     const after = quest(made, []);
     expect([zoneOf(after.state, TORCH), zoneOf(after.state, "f0"), zoneOf(after.state, "f3")]).toEqual(["staging", "encounterDiscard", "encounterDeck"]);
   });
 
-  lineSpec("310109:B:3", "not defeated with 5 locations in the victory display; with 6 it is", (effects) => {
+  lineShows("310109:B:3", "not defeated with 5 locations in the victory display; with 6 it is", (effects) => {
     const five = go(exploring(effects, { stage: STAGE2, victory: explored(4), setAside: [FORD] }));
     expect(stageCode(five)).toBe(STAGE2);
     const six = go(exploring(effects, { stage: STAGE2, victory: explored(5), setAside: [FORD], deck: ["treachery", "treachery", TORCH, BRAWNY, AGILE] }));
@@ -207,7 +207,7 @@ describe("310110:B the battle", () => {
     expect(activeCode(after.state)).toBe(FORD);
   });
 
-  lineSpec("310110:B:2", "an empty encounter deck is filled from its discard pile in the combat phase too", (effects) => {
+  lineShows("310110:B:2", "an empty encounter deck is filled from its discard pile in the combat phase too", (effects) => {
     const made = make({ stage: STAGE3, active: FORD, phase: "Encounter", engaged: ["f0"], deck: [], discard: ["treachery"] }, effects);
     const after = on(made, send(opened(made), { type: "DeclineEngage" }, made.ctx), (state) => state.window?.kind === "defense");
     expect(zoneOf(after.state, "treachery")).not.toBe("encounterDiscard");
@@ -216,7 +216,7 @@ describe("310110:B the battle", () => {
     expect(zoneOf(stays.state, "treachery")).toBe("encounterDiscard");
   });
 
-  lineSpec("310110:B:3", "the last enemy destroyed: the players win", (effects) => {
+  lineShows("310110:B:3", "the last enemy destroyed: the players win", (effects) => {
     const made = ford(effects, { engaged: [{ code: TORCH, seat: 0, damage: 3 }] });
     const after = strike(made, TORCH, ["dh1", "dh2"]);
     expect([after.state.stageCleared, after.state.lost]).toEqual([true, false]);
@@ -244,7 +244,7 @@ const dawn = (effects: Records, active: string) => {
 };
 
 describe("310087 Sarn Ford", () => {
-  lineSpec("310087:A:1", "a player card cannot discard a shadow card", (effects) => {
+  lineShows("310087:A:1", "a player card cannot discard a shadow card", (effects) => {
     expect(dawn(effects, FORD)).toBe(false);
     expect(dawn(effects, "place")).toBe(true);
   });

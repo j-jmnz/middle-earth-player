@@ -7,7 +7,7 @@ import type { ScenarioState } from "../../../rules/core/state.ts";
 import type { PlayerIntent } from "../../../rules/engine/reduce.ts";
 import { modifiedStat } from "../../../rules/core/keywords.ts";
 import type { Layout } from "../../../../test/harness/layout.ts";
-import { act, bree, card, give, go, holds, id, ids, jack, legal, onTop, type Game } from "../../../../test/scenarios/fangs-in-the-dark/table.ts";
+import { act, bree, card, give, go, holds, id, ids, jack, legal, onTop, shows, type Game } from "../../../../test/scenarios/fangs-in-the-dark/table.ts";
 
 // Fangs in the Dark tested from its printed lines (docs/agents/card-audit.md): the Bree-landers, their deck, the quest cards' timing. Seat 0 (and 1 with two players) are people; the Bree-landers are the last seat.
 
@@ -116,7 +116,7 @@ describe("309052 Wolfsbane Jack", () => {
   };
 
   it("309052:A:1 at the planning phase one of the top 2 cards enters play and the other goes to the bottom of the deck", () => {
-    holds("309052:A:1", [1, 0, "309056", 5], (effects) => {
+    shows([1, 0, "309056", 5], (effects) => {
       let game = planning(effects, ["309053", "309056"]);
       game = trigger(game, "309052:response:1");
       game = go(game, (state) => state.window?.kind !== "choose" && state.window?.kind !== "look", chooses(game, "309056"));
@@ -126,7 +126,7 @@ describe("309052 Wolfsbane Jack", () => {
   });
 
   it("309052:A:1 the Response is optional: passed, the deck keeps its order and nothing enters play", () => {
-    holds("309052:A:1", [true, 6, "309053", 0], (effects) => {
+    shows([true, 6, "309053", 0], (effects) => {
       let game = planning(effects, ["309053", "309056"]);
       const was = offered(game, "309052:response:1");
       game = act(game, { type: "Pass" });
@@ -135,7 +135,7 @@ describe("309052 Wolfsbane Jack", () => {
   });
 
   it("309052:A:1 with 1 card left that card enters play; with none the Response is not offered", () => {
-    holds("309052:A:1", [1, false], (effects) => {
+    shows([1, false], (effects) => {
       const rest = ["309054", "309055", "309056", "309057", "309058"];
       const only = (removed: readonly string[]): Game => {
         const game = table(effects, { deck: ["f0", "f0", "f0"] }, { phase: "Travel" });
@@ -154,7 +154,7 @@ describe("309052 Wolfsbane Jack", () => {
   const canReady = (game: Game) => legal(theirTurn(game)).find((intent) => intent.type === "Trigger" && intent.effectId === ready.effectId);
 
   it("309052:A:2 1 resource of Jack's readies him, once per phase, and again in the next phase", () => {
-    holds("309052:A:2", [false, 2, false, true], (effects) => {
+    shows([false, 2, false, true], (effects) => {
       let game = table(effects, { deck: ["f0", "f0", "f0"] }, { phase: "Planning" });
       game = give(game, "309052", { exhausted: true, resources: 3 });
       game = act(theirTurn(game), { ...canReady(game)!, payments: [{ heroId: jack(game.state).id, amount: 1 }] } as never);
@@ -168,7 +168,7 @@ describe("309052 Wolfsbane Jack", () => {
   });
 
   it("309052:A:2 it needs a resource in Jack's own pool and an exhausted Jack: other heroes' resources do not pay", () => {
-    holds("309052:A:2", [false, false, true], (effects) => {
+    shows([false, false, true], (effects) => {
       const game = table(effects, { heroResources: 0 }, { phase: "Planning" });
       const rich = give(give(game, "dh1", { resources: 5 }), "309052", { exhausted: true, resources: 0 });
       const readyJack = give(game, "309052", { exhausted: false, resources: 2 });
@@ -177,7 +177,7 @@ describe("309052 Wolfsbane Jack", () => {
   });
 
   it("309052:A:2 with two players it is offered on the Bree-landers' turn, the first player's to take, and not on a player's own", () => {
-    holds("309052:A:2", [false, false, true], (effects) => {
+    shows([false, false, true], (effects) => {
       let game = table(effects, { seats: 2, deck: ["f0", "f0", "f0"] }, { phase: "Planning" });
       game = give(game, "309052", { exhausted: true, resources: 1 });
       const offeredTo = (seat: number) => legal({ ...game, state: { ...game.state, activeSeat: seat } }).some((intent) => intent.type === "Trigger" && intent.effectId === ready.effectId);
@@ -226,7 +226,7 @@ describe("309053 Buckland Adventurer", () => {
 
   it("309053:A:1 committing places 1 progress on a location in play, the active one or one in the staging area", () => {
     for (const where of ["active", "staging"] as const) {
-      holds("309053:A:1", 1, (effects) => {
+      shows(1, (effects) => {
         let game = quest(effects, where === "active" ? { active: "307034" } : { staging: ["307034"] }, "309053");
         game = trigger(game, "309053:response:1");
         game = go(game, (state) => state.window?.kind !== "choose");
@@ -236,7 +236,7 @@ describe("309053 Buckland Adventurer", () => {
   });
 
   it("309053:A:1 it explores a staging location that needs 1 more progress", () => {
-    holds("309053:A:1", false, (effects) => {
+    shows(false, (effects) => {
       let game = quest(effects, { staging: [{ code: "307034", progress: 1 }] }, "309053");
       game = trigger(game, "309053:response:1");
       game = go(game, (state) => state.window?.kind !== "choose");
@@ -245,7 +245,7 @@ describe("309053 Buckland Adventurer", () => {
   });
 
   it("309053:A:1 309060:A:1 not offered with no location in play, nor when another character commits, and Girdley Island is immune to it", () => {
-    holds("309053:A:1", [true, false, false, false], (effects) => [
+    shows([true, false, false, false], (effects) => [
       offered(quest(effects, { active: "307034" }, "309053"), "309053:response:1"),
       offered(quest(effects, {}, "309053"), "309053:response:1"),
       offered(quest(effects, { active: "307034" }, "dh1"), "309053:response:1"),
@@ -259,7 +259,7 @@ describe("309054 Northern Hunter", () => {
   const answer = (game: Game, code: string): Game => go(trigger(game, "309054:response:2"), (state) => state.window?.kind !== "choose", chooses(game, code));
 
   it("309054:A:2 after defending it deals 1 damage to an enemy, one in the staging area too", () => {
-    holds("309054:A:2", [1, 0], (effects) => {
+    shows([1, 0], (effects) => {
       let game = hunted(effects, { engaged: [{ code: "307036", seat: 1 }], staging: ["307039"] });
       game = defend(breeAttacked(game), "309054");
       game = go(game, (state) => offered({ ...game, state }, "309054:response:2"));
@@ -269,7 +269,7 @@ describe("309054 Northern Hunter", () => {
   });
 
   it("309054:A:2 after attacking it deals 1 damage to an enemy, and another character's attack offers nothing", () => {
-    holds("309054:A:2", [true, false], (effects) => {
+    shows([true, false], (effects) => {
       const attacks = (attacker: string): boolean => {
         let game = hunted(effects, { engaged: [{ code: "307038", seat: 1 }] });
         game = go(overAttack(undefended(breeAttacked(game))), (state) => state.window?.kind === "playerAttack" && state.activeSeat === state.ally);
@@ -295,7 +295,7 @@ describe("309055 Vigilant Road-warden", () => {
 
   it("309055:A:2 after a shadow effect the Road-warden gets +2 Defense for that attack; passed, it dies", () => {
     // Midnight Ambush as the shadow: 1 damage to the defender. With +2: 1 + (4 - 4) = 1.
-    holds("309055:A:2", [1, "play", "removed"], (effects) => {
+    shows([1, "play", "removed"], (effects) => {
       const used = defended(effects, "309068", true);
       const passed = defended(effects, "309068", false);
       return [card(used.state, "309055").damage, zone(used, "309055"), zone(passed, "309055")];
@@ -303,7 +303,7 @@ describe("309055 Vigilant Road-warden", () => {
   });
 
   it("309055:A:2 the +2 Defense ends with the attack, and a card with no shadow effect offers nothing", () => {
-    holds("309055:A:2", [1, 2, 2], (effects) => {
+    shows([1, 2, 2], (effects) => {
       const used = defended(effects, "309068", true);
       // Cover of Darkness has no Shadow line: 4 - 2 = 2 damage, not offered.
       const none = defended(effects, "309066", true);
@@ -318,7 +318,7 @@ describe("309056 Woman of the Woods", () => {
 
   it("309056:A:1 exhausting her heals up to 2 damage from a player's hero or from one of the Bree-landers", () => {
     for (const [target, damage, left] of [["dh1", 3, 1], ["309052", 1, 0]] as const) {
-      holds("309056:A:1", [left, true], (effects) => {
+      shows([left, true], (effects) => {
         let game = give(woman(effects), target, { damage });
         game = act(theirTurn(game), heal(game) as PlayerIntent);
         game = go(game, (state) => state.window?.kind !== "choose", chooses(game, target));
@@ -328,7 +328,7 @@ describe("309056 Woman of the Woods", () => {
   });
 
   it("309056:A:1 not offered with no damaged character, nor when she is exhausted; an enemy is no target", () => {
-    holds("309056:A:1", [false, false, false, true], (effects) => {
+    shows([false, false, false, true], (effects) => {
       const game = woman(effects, { staging: ["307036"] });
       const hurtEnemy = give(game, "307036", { damage: 2 });
       const hurt = give(game, "dh1", { damage: 2 });
@@ -339,14 +339,14 @@ describe("309056 Woman of the Woods", () => {
 
 describe("309057 White Wolf-pelt Cloak and 309058 Wolf-biter", () => {
   it("309057:A:2 attached to Jack, he has +2 Defense and sentinel, and it is removed with no more effect when gone", () => {
-    holds("309057:A:2", ["attached", true, 4, 1], (effects) => {
+    shows(["attached", true, 4, 1], (effects) => {
       const game = table(effects, {}, { play: ["309057"] });
       return [zone(game, "309057"), card(game.state, "309057").host === jack(game.state).id, stat(game, "309052", "defense"), stat(game, "309052", "sentinel")];
     });
   });
 
   it("309057:A:2 sentinel: Jack defends an enemy that attacks a player", () => {
-    holds("309057:A:2", true, (effects) => {
+    shows(true, (effects) => {
       let game = table(effects, { engaged: ["307036"], deck: ["f0", "f0"] }, { phase: "Encounter", play: ["309057"] });
       game = go(game, (state) => state.window?.kind === "defense");
       return legal(game).length > 0 && refusesNot(game, jack(game.state).id);
@@ -354,7 +354,7 @@ describe("309057 White Wolf-pelt Cloak and 309058 Wolf-biter", () => {
   });
 
   it("309058:A:2 attached to Jack, he has +2 Attack and ranged", () => {
-    holds("309058:A:2", ["attached", 5, 1], (effects) => {
+    shows(["attached", 5, 1], (effects) => {
       const game = table(effects, {}, { play: ["309058"] });
       return [zone(game, "309058"), stat(game, "309052", "attack"), stat(game, "309052", "ranged")];
     });
@@ -364,7 +364,7 @@ describe("309057 White Wolf-pelt Cloak and 309058 Wolf-biter", () => {
 
   it("309058:A:3 1 less damage from an undefended attack, and nothing off a defended one", () => {
     // Hunter Wolf: 4 Attack. Undefended on Jack: 3 with Wolf-biter. Defended by Jack (2 Defense): 2.
-    holds("309058:A:3", [3, 2, 4], (effects) => {
+    shows([3, 2, 4], (effects) => {
       const open = overAttack(undefended(breeAttacked(hit(effects, ["309058"]))));
       const held = overAttack(defend(breeAttacked(hit(effects, ["309058"])), "309052"));
       const bare = overAttack(undefended(breeAttacked(hit(effects, []))));
@@ -373,7 +373,7 @@ describe("309057 White Wolf-pelt Cloak and 309058 Wolf-biter", () => {
   });
 
   it("309058:A:3 damage that is no attack's is not reduced", () => {
-    holds("309058:A:3", [2, 2], (effects) => {
+    shows([2, 2], (effects) => {
       let game = table(effects, { deck: ["309068", "f0", "f0"] }, { phase: "Quest", play: ["309058"] });
       game = give(game, "309052", { exhausted: true });
       game = give(game, "dh1", { exhausted: true });
@@ -396,7 +396,7 @@ describe("309057 White Wolf-pelt Cloak and 309058 Wolf-biter", () => {
   it("309057:A:3 after Jack attacks and destroys a Creature, the first player's threat goes down by 1, and the other player's does not", () => {
     for (const firstPlayer of [0, 1] as const) {
       const expected = firstPlayer === 0 ? [29, 30, 29] : [30, 29, 29];
-      holds("309057:A:3", expected, (effects) => {
+      shows(expected, (effects) => {
         let game = kill(effects, "307036", "309052", 2, 2, firstPlayer);
         game = trigger(game, "309057:response:1");
         game = go(game, (state) => state.window?.kind !== "choose");
@@ -406,7 +406,7 @@ describe("309057 White Wolf-pelt Cloak and 309058 Wolf-biter", () => {
   });
 
   it("309057:A:3 not offered when Jack did not attack, when the enemy survives, or when it is no Creature", () => {
-    holds("309057:A:3", [true, false, false, false], (effects) => [
+    shows([true, false, false, false], (effects) => [
       offered(kill(effects, "307036", "309052", 1, 2), "309057:response:1"),
       offered(kill(effects, "307036", "309055", 1, 2), "309057:response:1"),
       offered(kill(effects, "307039", "309052", 1, 0), "309057:response:1"),
