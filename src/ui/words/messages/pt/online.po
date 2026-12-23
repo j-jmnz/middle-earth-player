@@ -1,0 +1,765 @@
+# The Online words in Portuguese (Brazil).
+msgid ""
+msgstr ""
+"Language: pt\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "onOnlineWord"
+msgstr "Online"
+
+#. js-lingui-explicit-id
+msgid "onBetaOnline"
+msgstr "Beta online"
+
+#. js-lingui-explicit-id
+msgid "onTableTitle"
+msgstr "Mesa"
+
+#. js-lingui-explicit-id
+msgid "onPrivateLine"
+msgstr "Uma mesa privada. Só entra quem tem o link."
+
+#. js-lingui-explicit-id
+msgid "onPrivateWord"
+msgstr "Privada"
+
+#. js-lingui-explicit-id
+msgid "onPublicWord"
+msgstr "Pública"
+
+#. js-lingui-explicit-id
+msgid "onPublicLine"
+msgstr "Uma mesa pública aparece na lista de mesas públicas. Qualquer jogador que fez login pode entrar."
+
+#. js-lingui-explicit-id
+msgid "onPublicSeenLine"
+msgstr "Quem fez login vê seu nome de exibição, seus heróis e o cenário."
+
+#. js-lingui-explicit-id
+msgid "onAnnounceLabel"
+msgstr "Anunciar no Discord"
+
+#. js-lingui-explicit-id
+msgid "onAnnounceHelp"
+msgstr "O bot publica esta mesa, com seu nome de exibição, em #tables até ela lotar. Com Espectadores ativado, ele também publica a partida para quem quer assistir, com os dois nomes de exibição."
+
+#. js-lingui-explicit-id
+msgid "onOpenPublicNote"
+msgstr "A mesa aparece na lista quando você a abre."
+
+#. js-lingui-explicit-id
+msgid "onOpenHandsLabel"
+msgstr "Mãos abertas"
+
+#. js-lingui-explicit-id
+msgid "onOpenHandsHelp"
+msgstr "Cada jogador pode ver o baralho e a mão do outro."
+
+#. js-lingui-explicit-id
+msgid "onSpectatorsLabel"
+msgstr "Espectadores"
+
+#. js-lingui-explicit-id
+msgid "onSpectatorsHelp"
+msgstr "Quem fez login e tem o link pode assistir."
+
+#. js-lingui-explicit-id
+msgid "onOpenTable"
+msgstr "Abrir mesa"
+
+#. js-lingui-explicit-id
+msgid "onNoDeckRule"
+msgstr "Escolha um baralho"
+
+#. js-lingui-explicit-id
+msgid "onChooseDeck"
+msgstr "Escolha um baralho salvo."
+
+#. js-lingui-explicit-id
+msgid "onOpenNote"
+msgstr "Você recebe um link para enviar ao outro jogador, que escolhe um baralho na sala de espera."
+
+#. js-lingui-explicit-id
+msgid "onOpeningLine"
+msgstr "Abrindo a mesa."
+
+#. js-lingui-explicit-id
+msgid "onCancelOpen"
+msgstr "Cancelar"
+
+#. js-lingui-explicit-id
+msgid "onTableNotOpened"
+msgstr "A mesa não abriu. Verifique a conexão e tente de novo."
+
+#. js-lingui-explicit-id
+msgid "onSignInTitle"
+msgstr "Faça login para jogar online"
+
+#. js-lingui-explicit-id
+msgid "onSignInBody"
+msgstr "Uma mesa online precisa de uma conta, para saber quem ocupa cada lugar. As opções que você escolheu continuam como estão."
+
+#. js-lingui-explicit-id
+msgid "onSignInPrivacy"
+msgstr "O servidor guarda o ID que o Google ou o Discord informa e seu nome de exibição. Ele não guarda e-mail nem foto."
+
+#. js-lingui-explicit-id
+msgid "onSignInInviteBody"
+msgstr "Uma mesa online precisa de uma conta, para saber quem ocupa cada lugar. Depois você volta para esta mesa."
+
+#. js-lingui-explicit-id
+msgid "onSignInLobbyBody"
+msgstr "As mesas públicas precisam de uma conta, para saber quem ocupa cada lugar. Depois você volta para esta lista."
+
+#. js-lingui-explicit-id
+msgid "onSignInClose"
+msgstr "Cancelar"
+
+#. js-lingui-explicit-id
+msgid "onSignInButton"
+msgstr "Fazer login"
+
+#. js-lingui-explicit-id
+msgid "onNameTitle"
+msgstr "Escolha um nome de exibição"
+
+#. js-lingui-explicit-id
+msgid "onNameBody"
+msgstr "O outro jogador vê este nome na mesa. Você pode mudá-lo uma vez a cada 7 dias."
+
+#. js-lingui-explicit-id
+msgid "onNameLabel"
+msgstr "Nome de exibição"
+
+#. js-lingui-explicit-id
+msgid "onNamePlaceholder"
+msgstr "Nome"
+
+#. js-lingui-explicit-id
+msgid "onNameSave"
+msgstr "Salvar nome"
+
+#. js-lingui-explicit-id
+msgid "onNameRules"
+msgstr "De 3 a 20 caracteres: letras, números, um espaço, hifens e apóstrofos."
+
+#. js-lingui-explicit-id
+msgid "onNameFromDiscord"
+msgstr "Preenchido com seu nome do Discord."
+
+#. js-lingui-explicit-id
+msgid "onNameSaving"
+msgstr "Salvando o nome."
+
+#. js-lingui-explicit-id
+msgid "onConnectingLine"
+msgstr "Conectando à mesa."
+
+#. js-lingui-explicit-id
+msgid "onDroppedLine"
+msgstr "A conexão caiu. O app está tentando de novo."
+
+#. js-lingui-explicit-id
+msgid "onNoOther"
+msgstr "Esperando o outro jogador."
+
+#. js-lingui-explicit-id
+msgid "onYouMark"
+msgstr "Você"
+
+#. js-lingui-explicit-id
+msgid "onHostMark"
+msgstr "Anfitrião"
+
+#. js-lingui-explicit-id
+msgid "onAwayMark"
+msgstr "Ausente"
+
+#. js-lingui-explicit-id
+msgid "onReadyMark"
+msgstr "Tudo pronto"
+
+#. js-lingui-explicit-id
+msgid "onNotReadyMark"
+msgstr "Ainda não"
+
+#. js-lingui-explicit-id
+msgid "onNoDeckMark"
+msgstr "Ainda sem baralho"
+
+#. js-lingui-explicit-id
+msgid "onDeckTitle"
+msgstr "Seu baralho"
+
+#. js-lingui-explicit-id
+msgid "onReadyButton"
+msgstr "Tudo pronto"
+
+#. js-lingui-explicit-id
+msgid "onUnreadyButton"
+msgstr "Espere, ainda não"
+
+#. js-lingui-explicit-id
+msgid "onReadyNote"
+msgstr "Um baralho novo apaga as duas marcas de Tudo pronto."
+
+#. js-lingui-explicit-id
+msgid "onLeaveButton"
+msgstr "Sair da mesa"
+
+#. js-lingui-explicit-id
+msgid "onCloseButton"
+msgstr "Fechar mesa"
+
+#. js-lingui-explicit-id
+msgid "onCloseTitle"
+msgstr "Fechar esta mesa?"
+
+#. js-lingui-explicit-id
+msgid "onCloseBody"
+msgstr "A mesa é excluída e o outro jogador sai dela. Não dá para desfazer."
+
+#. js-lingui-explicit-id
+msgid "onCloseKeep"
+msgstr "Manter aberta"
+
+#. js-lingui-explicit-id
+msgid "onCloseConfirm"
+msgstr "Fechar mesa"
+
+#. js-lingui-explicit-id
+msgid "onRemoveLabel"
+msgstr "Remover {name}"
+
+#. js-lingui-explicit-id
+msgid "onRemoveAskTitle"
+msgstr "Remover {name}?"
+
+#. js-lingui-explicit-id
+msgid "onRemoveAskBody"
+msgstr "{name} sai da mesa e precisa usar o link de novo."
+
+#. js-lingui-explicit-id
+msgid "onRemoveAskKeep"
+msgstr "Manter {name} na mesa"
+
+#. js-lingui-explicit-id
+msgid "onLinkCopied"
+msgstr "Link copiado."
+
+#. js-lingui-explicit-id
+msgid "onLinkNotCopied"
+msgstr "O app não conseguiu copiar o link. Selecione o link e copie."
+
+#. js-lingui-explicit-id
+msgid "onTableStarting"
+msgstr "Carregando a mesa."
+
+#. js-lingui-explicit-id
+msgid "onThreatLine"
+msgstr "{threat, select, null {} other {Ameaça {threat}}}"
+
+#. js-lingui-explicit-id
+msgid "onPlayerSheetLine"
+msgstr "Um jogador em uma mesa online."
+
+#. js-lingui-explicit-id
+msgid "onPlayerSheetClose"
+msgstr "Fechar"
+
+#. js-lingui-explicit-id
+msgid "onBlockButton"
+msgstr "Bloquear {name}"
+
+#. js-lingui-explicit-id
+msgid "onBlockArmed"
+msgstr "Toque de novo para bloquear {name}"
+
+#. js-lingui-explicit-id
+msgid "onBlockNote"
+msgstr "Você não vê as mesas públicas nem as mensagens de {name}, e {name} não pode entrar nas suas mesas. {name} não recebe nenhum aviso."
+
+#. js-lingui-explicit-id
+msgid "onBlockedDone"
+msgstr "Você bloqueou {name}. Dá para desbloquear em Ajustes."
+
+#. js-lingui-explicit-id
+msgid "onBlockFailed"
+msgstr "O bloqueio não foi concluído. Verifique a conexão e tente de novo."
+
+#. js-lingui-explicit-id
+msgid "onPlayerNameHint"
+msgstr "Abre a ficha de {name}"
+
+#. js-lingui-explicit-id
+msgid "onTableBack"
+msgstr "Cenários"
+
+#. js-lingui-explicit-id
+msgid "onStatusSyncing"
+msgstr "Esperando a mesa."
+
+#. js-lingui-explicit-id
+msgid "onStatusRepairing"
+msgstr "Reparando a mesa. Aguarde."
+
+#. js-lingui-explicit-id
+msgid "onStatusMismatch"
+msgstr "Seu app joga esta partida de outro jeito. Continuar mostra {name, select, null {a partida do outro jogador} other {a partida de {name}}} no lugar da sua."
+
+#. js-lingui-explicit-id
+msgid "onStatusContinue"
+msgstr "Continuar"
+
+#. js-lingui-explicit-id
+msgid "onStatusStopped"
+msgstr "A mesa parou. As duas partidas não coincidem mais."
+
+#. js-lingui-explicit-id
+msgid "onStatusStoppedWorld"
+msgstr "A mesa parou. Os dois dispositivos têm dados de cartas diferentes."
+
+#. js-lingui-explicit-id
+msgid "onUpdateButton"
+msgstr "Atualizar"
+
+#. js-lingui-explicit-id
+msgid "onReportButton"
+msgstr "Enviar relatório de erro"
+
+#. js-lingui-explicit-id
+msgid "onReportSent"
+msgstr "Relatório de erro enviado."
+
+#. js-lingui-explicit-id
+msgid "onReportTooLarge"
+msgstr "O relatório desta mesa é grande demais para enviar."
+
+#. js-lingui-explicit-id
+msgid "onResignOpen"
+msgstr "Pedir para desistir"
+
+#. js-lingui-explicit-id
+msgid "onResignWithdraw"
+msgstr "Retirar pedido"
+
+#. js-lingui-explicit-id
+msgid "onResignAsked"
+msgstr "{name} pede para desistir. Se você concordar, a partida termina em derrota."
+
+#. js-lingui-explicit-id
+msgid "onResignWaiting"
+msgstr "Esperando {name} responder ao seu pedido para desistir."
+
+#. js-lingui-explicit-id
+msgid "onResignAgree"
+msgstr "Concordar"
+
+#. js-lingui-explicit-id
+msgid "onResignKeep"
+msgstr "Continuar jogando"
+
+#. js-lingui-explicit-id
+msgid "onOpenHandsLobbyLine"
+msgstr "Mãos abertas está ativado nesta mesa. Cada jogador pode ver o baralho e a mão do outro."
+
+#. js-lingui-explicit-id
+msgid "onSpectatePostLobbyLine"
+msgstr "Esta partida está publicada no Discord para quem quer assistir, com os dois nomes de exibição."
+
+#. js-lingui-explicit-id
+msgid "onShowDeck"
+msgstr "Mostrar baralho"
+
+#. js-lingui-explicit-id
+msgid "onShowDeckClose"
+msgstr "Fechar"
+
+#. js-lingui-explicit-id
+msgid "onDeckSheetTitle"
+msgstr "Baralho de {name}"
+
+#. js-lingui-explicit-id
+msgid "onOpenHandsSheetLine"
+msgstr "Mãos abertas está ativado nesta mesa. Cada jogador pode ver o baralho do outro."
+
+#. js-lingui-explicit-id
+msgid "onHeroesTitle"
+msgstr "Heróis · {count}"
+
+#. js-lingui-explicit-id
+msgid "onDeckTitleCount"
+msgstr "Baralho · {count} {count, plural, one {carta} other {cartas}}"
+
+#. js-lingui-explicit-id
+msgid "onShowDeckHint"
+msgstr "Mostra o baralho de {name}"
+
+#. js-lingui-explicit-id
+msgid "onHandsOpenMark"
+msgstr "Mãos abertas"
+
+#. js-lingui-explicit-id
+msgid "onHandsAsked"
+msgstr "{name} pede para ativar Mãos abertas."
+
+#. js-lingui-explicit-id
+msgid "onHandsAskedNote"
+msgstr "Cada um veria a mão do outro."
+
+#. js-lingui-explicit-id
+msgid "onHandsWaiting"
+msgstr "Esperando {name} concordar com Mãos abertas."
+
+#. js-lingui-explicit-id
+msgid "onHandsAgree"
+msgstr "Concordar"
+
+#. js-lingui-explicit-id
+msgid "onHandsKeep"
+msgstr "Manter as mãos fechadas"
+
+#. js-lingui-explicit-id
+msgid "onHandsWithdraw"
+msgstr "Retirar pedido"
+
+#. js-lingui-explicit-id
+msgid "onWaitingUpdateLine"
+msgstr "{name, select, null {Esperando o outro jogador atualizar.} other {Esperando {name} atualizar.}}"
+
+#. js-lingui-explicit-id
+msgid "onUpdateTableLine"
+msgstr "{web, select, true {Esta mesa precisa de uma versão mais nova desta página.} other {Esta mesa precisa de uma versão mais nova do app.}}"
+
+#. js-lingui-explicit-id
+msgid "onYourTurn"
+msgstr "Sua vez"
+
+#. js-lingui-explicit-id
+msgid "onWaitingFor"
+msgstr "Esperando {name}"
+
+#. js-lingui-explicit-id
+msgid "onWaitingRoomState"
+msgstr "Sala de espera"
+
+#. js-lingui-explicit-id
+msgid "onTableOver"
+msgstr "Encerrada"
+
+#. js-lingui-explicit-id
+msgid "onTableStopped"
+msgstr "Parada"
+
+#. js-lingui-explicit-id
+msgid "onNoTables"
+msgstr "Ainda não há mesas online."
+
+#. js-lingui-explicit-id
+msgid "onListFailed"
+msgstr "A lista não carregou. Verifique a conexão e tente de novo."
+
+#. js-lingui-explicit-id
+msgid "onOpenTableHint"
+msgstr "Abre a mesa de {scenario}"
+
+#. js-lingui-explicit-id
+msgid "onResultBack"
+msgstr "Cenários"
+
+#. js-lingui-explicit-id
+msgid "onResultDone"
+msgstr "Concluir"
+
+#. js-lingui-explicit-id
+msgid "onPlayAgain"
+msgstr "Jogar de novo"
+
+#. js-lingui-explicit-id
+msgid "onAgainOpening"
+msgstr "Abrindo uma mesa nova."
+
+#. js-lingui-explicit-id
+msgid "onAgainFailed"
+msgstr "A mesa nova não abriu. Verifique a conexão e tente de novo."
+
+#. js-lingui-explicit-id
+msgid "onResultClosed"
+msgstr "O resultado desta partida foi fechado."
+
+#. js-lingui-explicit-id
+msgid "onResultNotOver"
+msgstr "A partida ainda não terminou."
+
+#. js-lingui-explicit-id
+msgid "onAgainOffered"
+msgstr "{name} abriu uma mesa nova."
+
+#. js-lingui-explicit-id
+msgid "onJoinAgain"
+msgstr "Entrar na mesa nova"
+
+#. js-lingui-explicit-id
+msgid "onInvitePageEyebrow"
+msgstr "Convite · Mesa privada"
+
+#. js-lingui-explicit-id
+msgid "onInvitePageEyebrowRead"
+msgstr "Convite"
+
+#. js-lingui-explicit-id
+msgid "onInvitePageTitle"
+msgstr "Entrar em uma mesa"
+
+#. js-lingui-explicit-id
+msgid "onInvitePageLine"
+msgstr "Você recebeu um convite para esta mesa."
+
+#. js-lingui-explicit-id
+msgid "onInvitePageRow"
+msgstr "Mesa privada"
+
+#. js-lingui-explicit-id
+msgid "onInvitePageLineHost"
+msgstr "{host} convida você para esta mesa."
+
+#. js-lingui-explicit-id
+msgid "onInvitePageRowNote"
+msgstr "O cenário e o anfitrião aparecem quando você entra."
+
+#. js-lingui-explicit-id
+msgid "onInvitePageNote"
+msgstr "Tem o app neste celular? Abra a mesa por ele. Seus baralhos salvos estão no app."
+
+#. js-lingui-explicit-id
+msgid "onOpenInApp"
+msgstr "Abrir no app"
+
+#. js-lingui-explicit-id
+msgid "onPlayInBrowser"
+msgstr "Jogar no navegador"
+
+#. js-lingui-explicit-id
+msgid "onAppNotOpened"
+msgstr "Nada abriu? O app não está neste celular. Jogue no navegador ou instale o app primeiro."
+
+#. js-lingui-explicit-id
+msgid "onCannotJoinTitle"
+msgstr "Você não pode entrar nesta mesa"
+
+#. js-lingui-explicit-id
+msgid "onScenariosButton"
+msgstr "Cenários"
+
+#. js-lingui-explicit-id
+msgid "onNameTooSoon"
+msgstr "Você mudou seu nome há pouco tempo. Você pode mudar de novo em {date}."
+
+#. js-lingui-explicit-id
+msgid "onNameTooShort"
+msgstr "Esse nome é curto demais. Use pelo menos 3 caracteres."
+
+#. js-lingui-explicit-id
+msgid "onNameTooLong"
+msgstr "Esse nome é longo demais. Use no máximo 20 caracteres."
+
+#. js-lingui-explicit-id
+msgid "onNameCharacters"
+msgstr "Esse nome tem um caractere que não é permitido. Use letras, números, um espaço, um hífen ou um apóstrofo."
+
+#. js-lingui-explicit-id
+msgid "onNameSpaces"
+msgstr "Esse nome tem mais de um espaço. Use no máximo um."
+
+#. js-lingui-explicit-id
+msgid "onLeaveAskBody"
+msgstr "Você abre mão do seu lugar. Para voltar à mesa, vai precisar do link."
+
+#. js-lingui-explicit-id
+msgid "onEndedRemoved"
+msgstr "O anfitrião removeu você desta mesa."
+
+#. js-lingui-explicit-id
+msgid "onEndedLeft"
+msgstr "Você saiu desta mesa."
+
+#. js-lingui-explicit-id
+msgid "onEndedClosed"
+msgstr "O anfitrião fechou esta mesa."
+
+#. js-lingui-explicit-id
+msgid "onEndedExpired"
+msgstr "Esta mesa está fechada."
+
+#. js-lingui-explicit-id
+msgid "onEndedFull"
+msgstr "Esta mesa está lotada."
+
+#. js-lingui-explicit-id
+msgid "onEndedNoRoom"
+msgstr "Essa mesa não existe ou está fechada."
+
+#. js-lingui-explicit-id
+msgid "onEndedGave"
+msgstr "Você cedeu seu lugar ao outro jogador."
+
+#. js-lingui-explicit-id
+msgid "onEndedTaken"
+msgstr "A partida continuou em um só dispositivo, por isso esta mesa está fechada."
+
+#. js-lingui-explicit-id
+msgid "onEndedEnded"
+msgstr "A partida foi encerrada, por isso esta mesa está fechada."
+
+#. js-lingui-explicit-id
+msgid "onEndedUnwatched"
+msgstr "Um jogador desta mesa removeu você dos espectadores. Você não pode mais assistir a esta mesa."
+
+#. js-lingui-explicit-id
+msgid "onEndedSpectatorsOff"
+msgstr "Os jogadores desativaram Espectadores, por isso você não pode assistir a esta mesa agora."
+
+#. js-lingui-explicit-id
+msgid "onResignTitle"
+msgstr "Pedir para desistir?"
+
+#. js-lingui-explicit-id
+msgid "onResignBody"
+msgstr "A partida termina em derrota se {name} concordar."
+
+#. js-lingui-explicit-id
+msgid "onCopies"
+msgstr "{count} cópias"
+
+#. js-lingui-explicit-id
+msgid "onHostWord"
+msgstr "Anfitrião"
+
+#. js-lingui-explicit-id
+msgid "onThreatWord"
+msgstr "Ameaça {threat}"
+
+#. js-lingui-explicit-id
+msgid "onShowsCardLarge"
+msgstr "Mostra a carta ampliada"
+
+#. js-lingui-explicit-id
+msgid "onLowerScoreBetter"
+msgstr "Quanto menos pontos, melhor."
+
+#. js-lingui-explicit-id
+msgid "onPubLoadingOpen"
+msgstr "Carregando as mesas abertas"
+
+#. js-lingui-explicit-id
+msgid "onPubChipOpenHands"
+msgstr "Mãos abertas {value}"
+
+#. js-lingui-explicit-id
+msgid "onPubChipFits"
+msgstr "Combina com meu baralho"
+
+#. js-lingui-explicit-id
+msgid "onPubChipNoUpdate"
+msgstr "Sem precisar atualizar"
+
+#. js-lingui-explicit-id
+msgid "onCloseCardMenu"
+msgstr "Fechar o menu da carta"
+
+#. js-lingui-explicit-id
+msgid "onResignArmed"
+msgstr "Toque de novo: a partida termina em derrota"
+
+#. js-lingui-explicit-id
+msgid "onFrFrontTitle"
+msgstr "Jogar online"
+
+#. js-lingui-explicit-id
+msgid "onFrGoToTable"
+msgstr "Ir para a mesa"
+
+#. js-lingui-explicit-id
+msgid "onFrOpenTable"
+msgstr "Abrir uma mesa"
+
+#. js-lingui-explicit-id
+msgid "onFrOpenTableHint"
+msgstr "Escolhe um cenário e abre o briefing dele com Online selecionado."
+
+#. js-lingui-explicit-id
+msgid "onFrJoinHint"
+msgstr "Pede um código de mesa ou um link de convite."
+
+#. js-lingui-explicit-id
+msgid "onFrFrontEmpty"
+msgstr "Ainda não há mesas online. Abra uma ou entre com um código."
+
+#. js-lingui-explicit-id
+msgid "onFrFrontNoneWaits"
+msgstr "Nenhuma mesa espera sua decisão."
+
+#. js-lingui-explicit-id
+msgid "onFrDecisionLine"
+msgstr "{other, select, null {Sua decisão em {scenario}.} other {Sua decisão em {scenario}, com {other}.}}"
+
+#. js-lingui-explicit-id
+msgid "onFrGoHint"
+msgstr "Abre a mesa de {scenario}"
+
+#. js-lingui-explicit-id
+msgid "onFrAllTablesLabel"
+msgstr "Todas as mesas · {tables}"
+
+#. js-lingui-explicit-id
+msgid "onFrAllTablesSpoken"
+msgstr "Todas as mesas, {tables} {tables, plural, one {mesa} other {mesas}}"
+
+#. js-lingui-explicit-id
+msgid "onFrAllTablesHint"
+msgstr "Abre a lista das suas mesas online."
+
+#. js-lingui-explicit-id
+msgid "onFrTabLabel"
+msgstr "{waiting, plural, =0 {Cenários} other {Cenários, {waiting, plural, one {# mesa espera} other {# mesas esperam}} sua decisão}}"
+
+#. js-lingui-explicit-id
+msgid "onFrAllTablesTitle"
+msgstr "Todas as mesas"
+
+#. js-lingui-explicit-id
+msgid "onFrAllTablesBack"
+msgstr "Cenários"
+
+#. js-lingui-explicit-id
+msgid "onFrPickTitle"
+msgstr "Abrir uma mesa"
+
+#. js-lingui-explicit-id
+msgid "onFrPickBody"
+msgstr "Escolha um cenário. O briefing dele abre com Online selecionado."
+
+#. js-lingui-explicit-id
+msgid "onFrPickSearch"
+msgstr "Buscar cenário ou caixa"
+
+#. js-lingui-explicit-id
+msgid "onFrPickNone"
+msgstr "Nenhum cenário corresponde."
+
+#. js-lingui-explicit-id
+msgid "onFrPickClose"
+msgstr "Fechar"
+
+#. js-lingui-explicit-id
+msgid "onFrPickHint"
+msgstr "Abre o briefing de {scenario} com Online selecionado"
+
+#. js-lingui-explicit-id
+msgid "onFrPickNumber"
+msgstr "Cenário {number}"
+
+#. js-lingui-explicit-id
+msgid "onFrPickSpoken"
+msgstr "{scenario}, cenário {number}"

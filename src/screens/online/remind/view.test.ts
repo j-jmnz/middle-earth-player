@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { reply, signedInIo } from "../../account/test-io";
 import { ACCOUNT_HOST } from "../../account/host";
 import { remindPlayer } from "../../account/api";
+import { TABLES } from "../../../ui/words";
 import { remindRequest, remindSecondary, remindView, stateAfter, stateAt, whenWords, type RemindState } from "./view";
 import { forgetReminders } from "./state";
 import { takeRequest } from "../table-request";
@@ -44,6 +45,8 @@ describe("the words of each state", () => {
     expect(remindView({ kind: "sent", nextAt: NOON + 24 * HOUR }, "Gimli", NOON)).toMatchObject({ label: "Reminder sent", live: false, why: "You can send the next one tomorrow at 12:00." });
     expect(whenWords(NOON + 3 * HOUR, NOON)).toBe("today at 15:00");
     expect(whenWords(NOON + 5 * 24 * HOUR, NOON)).toBe("on 20 December at 12:00");
+    expect(whenWords(NOON + 3 * HOUR, NOON, TABLES.fr)).toBe("aujourd’hui à 15:00");
+    expect(whenWords(NOON + 5 * 24 * HOUR, NOON, TABLES.pt)).toBe("em 20 de dezembro às 12:00");
   });
 
   it("is idle again when the time of the next reminder has come", () => {

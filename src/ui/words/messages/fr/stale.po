@@ -1,0 +1,97 @@
+# The Stale words in French.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "staleStep"
+msgstr "Un choix à faire"
+
+#. js-lingui-explicit-id
+msgid "staleSentence"
+msgstr "Une mise à jour a changé les règles ou les cartes avec lesquelles cette partie a été distribuée."
+
+#. js-lingui-explicit-id
+msgid "staleChanges"
+msgstr "Ce qui change dans cette mise à jour :"
+
+#. js-lingui-explicit-id
+msgid "staleMoreChanges"
+msgstr "{count, plural, one {et # autre changement.} other {et # autres changements.}}"
+
+#. js-lingui-explicit-id
+msgid "staleContinueNote"
+msgstr "Continuer rejoue vos coups avec les nouvelles règles, tant qu’ils restent valables. La table ne sera peut-être pas comme vous l’avez laissée."
+
+#. js-lingui-explicit-id
+msgid "staleCheckpointNote"
+msgstr "Continuer reprend là où vous avez quitté la table ou commencé une phase pour la dernière fois, puis rejoue les coups suivants avec les nouvelles règles. Vous ne pourrez rien défaire avant ce point."
+
+#. js-lingui-explicit-id
+msgid "staleCheckpointLoss"
+msgstr "Certains coups joués depuis pourraient être défaits."
+
+#. js-lingui-explicit-id
+msgid "staleTakenBack"
+msgstr "{count, plural, one {Avec les nouvelles règles, # coup est défait.} other {Avec les nouvelles règles, # coups sont défaits.}}"
+
+#. js-lingui-explicit-id
+msgid "staleKept"
+msgstr "{standalone, select, true {Vos decks sont conservés.} other {Votre journal et vos decks sont conservés.}}"
+
+#. js-lingui-explicit-id
+msgid "staleRestartNote"
+msgstr "Recommencer distribue à nouveau le scénario avec les mêmes decks et un nouveau mélange. {standalone, select, true {Vos decks sont conservés.} other {Votre journal et vos decks sont conservés.}}"
+
+#. js-lingui-explicit-id
+msgid "staleRestartNone"
+msgstr "Recommencer distribue à nouveau cette partie."
+
+#. js-lingui-explicit-id
+msgid "staleRestartMoves"
+msgstr "Recommencer efface {moves, plural, one {le seul coup} other {les # coups}} de cette partie et la distribue à nouveau."
+
+#. js-lingui-explicit-id
+msgid "staleContinue"
+msgstr "Continuer"
+
+#. js-lingui-explicit-id
+msgid "staleRestart"
+msgstr "Recommencer"
+
+#. js-lingui-explicit-id
+msgid "staleNotNow"
+msgstr "Pas maintenant"
+
+#. js-lingui-explicit-id
+msgid "staleClosed"
+msgstr "Cette partie attend un choix avant de s’ouvrir."
+
+#. js-lingui-explicit-id
+msgid "staleCannotContinue"
+msgstr "Cette partie ne peut pas être rejouée avec les nouvelles règles. Vous pouvez la recommencer."
+
+#. js-lingui-explicit-id
+msgid "staleCannotRestart"
+msgstr "Cette partie n’a pas pu être distribuée à nouveau."
+
+#. js-lingui-explicit-id
+msgid "staleMissingGame"
+msgstr "Cette partie n’est plus sur ce téléphone."
+
+#. js-lingui-explicit-id
+msgid "staleDroppedSave"
+msgstr "Le scénario en cours n’a pas pu être lu et a été supprimé. Votre journal et vos decks sont conservés."
+
+#. js-lingui-explicit-id
+msgid "staleDroppedGame"
+msgstr "La partie en cours n’a pas pu être lue et a été supprimée. Vos decks sont conservés. Distribuez-la à nouveau depuis Scénarios."
+
+#. js-lingui-explicit-id
+msgid "tableNoScenario"
+msgstr "Aucun scénario n’est ouvert."
+
+#. js-lingui-explicit-id
+msgid "tableNoGame"
+msgstr "Cette partie n’est pas ouverte."

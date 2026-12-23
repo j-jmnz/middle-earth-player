@@ -1,0 +1,565 @@
+# The Feats-texts words in Portuguese (Brazil).
+msgid ""
+msgstr ""
+"Language: pt\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-road-goes-ever-on"
+msgstr "A estrada segue sempre avante"
+
+#. js-lingui-explicit-id
+msgid "ftName.a-light-in-dark-places"
+msgstr "Uma luz em lugares escuros"
+
+#. js-lingui-explicit-id
+msgid "ftName.gathering-of-the-company"
+msgstr "A reunião da companhia"
+
+#. js-lingui-explicit-id
+msgid "ftName.lone-wanderer"
+msgstr "Andarilho solitário"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-tale-begins"
+msgstr "Começa a história"
+
+#. js-lingui-explicit-id
+msgid "ftName.onward"
+msgstr "Avante"
+
+#. js-lingui-explicit-id
+msgid "ftName.together-we-strike"
+msgstr "Juntos atacamos"
+
+#. js-lingui-explicit-id
+msgid "ftName.swift-arrows"
+msgstr "Flechas velozes"
+
+#. js-lingui-explicit-id
+msgid "ftName.shield-wall"
+msgstr "Parede de escudos"
+
+#. js-lingui-explicit-id
+msgid "ftName.not-all-who-wander"
+msgstr "Nem todos os que vagueiam"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-blade-reforged"
+msgstr "A lâmina reforjada"
+
+#. js-lingui-explicit-id
+msgid "ftName.banner-of-leadership"
+msgstr "Estandarte da Liderança"
+
+#. js-lingui-explicit-id
+msgid "ftName.edge-of-tactics"
+msgstr "Fio da Tática"
+
+#. js-lingui-explicit-id
+msgid "ftName.flame-of-spirit"
+msgstr "Chama do Espírito"
+
+#. js-lingui-explicit-id
+msgid "ftName.leaf-of-lore"
+msgstr "Folha do Conhecimento"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-three-hunters"
+msgstr "Os três caçadores"
+
+#. js-lingui-explicit-id
+msgid "ftName.kin-and-company"
+msgstr "Parentes e companhia"
+
+#. js-lingui-explicit-id
+msgid "ftName.unseen-by-the-eye"
+msgstr "Fora da vista do Olho"
+
+#. js-lingui-explicit-id
+msgid "ftName.edge-of-a-knife"
+msgstr "No fio da navalha"
+
+#. js-lingui-explicit-id
+msgid "ftName.none-shall-fall"
+msgstr "Ninguém cairá"
+
+#. js-lingui-explicit-id
+msgid "ftName.last-one-standing"
+msgstr "O último de pé"
+
+#. js-lingui-explicit-id
+msgid "ftName.swift-as-the-wind"
+msgstr "Veloz como o vento"
+
+#. js-lingui-explicit-id
+msgid "ftName.stand-together"
+msgstr "Juntos na defesa"
+
+#. js-lingui-explicit-id
+msgid "ftName.mighty-blow"
+msgstr "Golpe poderoso"
+
+#. js-lingui-explicit-id
+msgid "ftName.a-better-road"
+msgstr "Uma estrada melhor"
+
+#. js-lingui-explicit-id
+msgid "ftName.back-again"
+msgstr "De volta outra vez"
+
+#. js-lingui-explicit-id
+msgid "ftName.many-paths"
+msgstr "Muitos caminhos"
+
+#. js-lingui-explicit-id
+msgid "ftName.journeys-end"
+msgstr "Fim da jornada"
+
+#. js-lingui-explicit-id
+msgid "ftName.a-cycle-complete"
+msgstr "Um ciclo completo"
+
+#. js-lingui-explicit-id
+msgid "ftName.a-hundred-victories"
+msgstr "Cem vitórias"
+
+#. js-lingui-explicit-id
+msgid "ftName.a-victory-in-every-land"
+msgstr "Uma vitória em cada terra"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-free-peoples"
+msgstr "Os Povos Livres"
+
+#. js-lingui-explicit-id
+msgid "ftName.no-one-left-behind"
+msgstr "Ninguém fica para trás"
+
+#. js-lingui-explicit-id
+msgid "ftName.faithful-company"
+msgstr "Companhia fiel"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-saga-entire"
+msgstr "A saga inteira"
+
+#. js-lingui-explicit-id
+msgid "ftName.keeper-of-the-lists"
+msgstr "Guardião das listas"
+
+#. js-lingui-explicit-id
+msgid "ftName.keeper-of-the-red-book"
+msgstr "Guardião do Livro Vermelho"
+
+#. js-lingui-explicit-id
+msgid "ftName.captain-of-the-west"
+msgstr "Capitão do Oeste"
+
+#. js-lingui-explicit-id
+msgid "ftName.into-the-dark"
+msgstr "Rumo à escuridão"
+
+#. js-lingui-explicit-id
+msgid "ftName.alone-in-the-night"
+msgstr "Só na noite"
+
+#. js-lingui-explicit-id
+msgid "ftName.not-one-lost"
+msgstr "Nenhuma perda"
+
+#. js-lingui-explicit-id
+msgid "ftName.before-the-dawn"
+msgstr "Antes do amanhecer"
+
+#. js-lingui-explicit-id
+msgid "ftName.under-the-eye"
+msgstr "Sob o Olho"
+
+#. js-lingui-explicit-id
+msgid "ftName.one-banner-in-the-night"
+msgstr "Um estandarte na noite"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-same-company"
+msgstr "A mesma companhia"
+
+#. js-lingui-explicit-id
+msgid "ftName.a-cycle-of-nights"
+msgstr "Um ciclo de noites"
+
+#. js-lingui-explicit-id
+msgid "ftName.through-shadow"
+msgstr "Através da sombra"
+
+#. js-lingui-explicit-id
+msgid "ftName.unbroken-by-shadow"
+msgstr "Inabalável ante a sombra"
+
+#. js-lingui-explicit-id
+msgid "ftName.orc-slayer"
+msgstr "Caçador de orcs"
+
+#. js-lingui-explicit-id
+msgid "ftName.goblin-slayer"
+msgstr "Caçador de goblins"
+
+#. js-lingui-explicit-id
+msgid "ftName.spider-slayer"
+msgstr "Caçador de aranhas"
+
+#. js-lingui-explicit-id
+msgid "ftName.warg-slayer"
+msgstr "Caçador de wargs"
+
+#. js-lingui-explicit-id
+msgid "ftName.troll-slayer"
+msgstr "Caçador de trolls"
+
+#. js-lingui-explicit-id
+msgid "ftName.barrow-bane"
+msgstr "Ruína dos túmulos"
+
+#. js-lingui-explicit-id
+msgid "ftName.scourge-of-the-corsairs"
+msgstr "Flagelo dos corsários"
+
+#. js-lingui-explicit-id
+msgid "ftName.ringwraith-slayer"
+msgstr "Caçador de Espectros do Anel"
+
+#. js-lingui-explicit-id
+msgid "ftName.dragon-slayer"
+msgstr "Matador de dragões"
+
+#. js-lingui-explicit-id
+msgid "ftName.flame-of-udun"
+msgstr "Chama de Udûn"
+
+#. js-lingui-explicit-id
+msgid "ftName.foe-hammer"
+msgstr "Martelo de inimigos"
+
+#. js-lingui-explicit-id
+msgid "ftName.durins-folk"
+msgstr "Povo de Durin"
+
+#. js-lingui-explicit-id
+msgid "ftName.riders-of-the-mark"
+msgstr "Cavaleiros da Marca"
+
+#. js-lingui-explicit-id
+msgid "ftName.men-of-gondor"
+msgstr "Homens de Gondor"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-firstborn"
+msgstr "Os Primogênitos"
+
+#. js-lingui-explicit-id
+msgid "ftName.under-leaf-and-bough"
+msgstr "Sob folha e ramo"
+
+#. js-lingui-explicit-id
+msgid "ftName.stout-hearts"
+msgstr "Corações valentes"
+
+#. js-lingui-explicit-id
+msgid "ftName.rangers-of-the-north"
+msgstr "Caminheiros do Norte"
+
+#. js-lingui-explicit-id
+msgid "ftName.men-of-dale"
+msgstr "Homens de Valle"
+
+#. js-lingui-explicit-id
+msgid "ftName.shepherds-of-the-trees"
+msgstr "Pastores das árvores"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-last-alliance"
+msgstr "A Última Aliança"
+
+#. js-lingui-explicit-id
+msgid "ftName.true-silver"
+msgstr "Vera-prata"
+
+#. js-lingui-explicit-id
+msgid "ftText.the-road-goes-ever-on"
+msgstr "Termine uma partida, com vitória ou derrota."
+
+#. js-lingui-explicit-id
+msgid "ftText.a-light-in-dark-places"
+msgstr "Vença um cenário."
+
+#. js-lingui-explicit-id
+msgid "ftText.gathering-of-the-company"
+msgstr "Vença com um baralho que você montou, importou ou alterou."
+
+#. js-lingui-explicit-id
+msgid "ftText.lone-wanderer"
+msgstr "Tenha sucesso na missão com um só personagem designado."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-tale-begins"
+msgstr "Vença o primeiro cenário de uma campanha."
+
+#. js-lingui-explicit-id
+msgid "ftText.onward"
+msgstr "Tenha sucesso na missão por 20 ou mais."
+
+#. js-lingui-explicit-id
+msgid "ftText.together-we-strike"
+msgstr "Destrua um inimigo com um só ataque de três ou mais personagens."
+
+#. js-lingui-explicit-id
+msgid "ftText.swift-arrows"
+msgstr "Destrua dois inimigos em uma fase de combate."
+
+#. js-lingui-explicit-id
+msgid "ftText.shield-wall"
+msgstr "Defenda três ataques em uma rodada sem que nenhum defensor sofra dano."
+
+#. js-lingui-explicit-id
+msgid "ftText.not-all-who-wander"
+msgstr "Explore quatro locais em uma partida."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-blade-reforged"
+msgstr "Vença um cenário que você perdeu antes."
+
+#. js-lingui-explicit-id
+msgid "ftText.banner-of-leadership"
+msgstr "Vença só com heróis de Liderança."
+
+#. js-lingui-explicit-id
+msgid "ftText.edge-of-tactics"
+msgstr "Vença só com heróis de Tática."
+
+#. js-lingui-explicit-id
+msgid "ftText.flame-of-spirit"
+msgstr "Vença só com heróis de Espírito."
+
+#. js-lingui-explicit-id
+msgid "ftText.leaf-of-lore"
+msgstr "Vença só com heróis de Conhecimento."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-three-hunters"
+msgstr "Vença com Aragorn, Legolas e Gimli entre os seus heróis."
+
+#. js-lingui-explicit-id
+msgid "ftText.kin-and-company"
+msgstr "Vença com três ou mais heróis que tenham todos um atributo em comum."
+
+#. js-lingui-explicit-id
+msgid "ftText.unseen-by-the-eye"
+msgstr "Vença com a Ameaça de cada jogador em 30 ou menos."
+
+#. js-lingui-explicit-id
+msgid "ftText.edge-of-a-knife"
+msgstr "Vença com a Ameaça de um jogador em 45 ou mais."
+
+#. js-lingui-explicit-id
+msgid "ftText.none-shall-fall"
+msgstr "Vença sem que nenhum personagem seu seja destruído."
+
+#. js-lingui-explicit-id
+msgid "ftText.last-one-standing"
+msgstr "Vença com um só herói em jogo."
+
+#. js-lingui-explicit-id
+msgid "ftText.swift-as-the-wind"
+msgstr "Vença em cinco rodadas ou menos."
+
+#. js-lingui-explicit-id
+msgid "ftText.stand-together"
+msgstr "Defenda um ataque contra cada jogador com o mesmo personagem em uma fase de combate."
+
+#. js-lingui-explicit-id
+msgid "ftText.mighty-blow"
+msgstr "Destrua um inimigo com um só ataque de 12 ou mais."
+
+#. js-lingui-explicit-id
+msgid "ftText.a-better-road"
+msgstr "Vença um cenário de novo com uma pontuação melhor que a sua melhor."
+
+#. js-lingui-explicit-id
+msgid "ftText.back-again"
+msgstr "Vença um cenário de novo sem nenhum herói da sua vitória anterior."
+
+#. js-lingui-explicit-id
+msgid "ftText.many-paths"
+msgstr "Vença com cinco baralhos diferentes."
+
+#. js-lingui-explicit-id
+msgid "ftText.journeys-end"
+msgstr "Complete uma campanha."
+
+#. js-lingui-explicit-id
+msgid "ftText.a-cycle-complete"
+msgstr "Vença todos os cenários de um ciclo."
+
+#. js-lingui-explicit-id
+msgid "ftText.a-hundred-victories"
+msgstr "Vença 100 partidas."
+
+#. js-lingui-explicit-id
+msgid "ftText.a-victory-in-every-land"
+msgstr "Vença um cenário de cada ciclo e campanha do conjunto."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-free-peoples"
+msgstr "Vença com 40 heróis diferentes."
+
+#. js-lingui-explicit-id
+msgid "ftText.no-one-left-behind"
+msgstr "Complete uma campanha sem nenhum herói derrotado."
+
+#. js-lingui-explicit-id
+msgid "ftText.faithful-company"
+msgstr "Complete uma campanha com os heróis com que você a começou."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-saga-entire"
+msgstr "Complete as três campanhas da saga O Senhor dos Anéis."
+
+#. js-lingui-explicit-id
+msgid "ftText.keeper-of-the-lists"
+msgstr "Complete todas as conquistas de uma lista impressa."
+
+#. js-lingui-explicit-id
+msgid "ftText.keeper-of-the-red-book"
+msgstr "Complete todas as campanhas do conjunto."
+
+#. js-lingui-explicit-id
+msgid "ftText.captain-of-the-west"
+msgstr "Vença todos os cenários do conjunto."
+
+#. js-lingui-explicit-id
+msgid "ftText.into-the-dark"
+msgstr "Vença uma partida de Pesadelo."
+
+#. js-lingui-explicit-id
+msgid "ftText.alone-in-the-night"
+msgstr "Vença uma partida de Pesadelo com um só herói em jogo."
+
+#. js-lingui-explicit-id
+msgid "ftText.not-one-lost"
+msgstr "Vença uma partida de Pesadelo sem que nenhum herói seja destruído."
+
+#. js-lingui-explicit-id
+msgid "ftText.before-the-dawn"
+msgstr "Vença uma partida de Pesadelo em seis rodadas ou menos."
+
+#. js-lingui-explicit-id
+msgid "ftText.under-the-eye"
+msgstr "Vença uma partida de Pesadelo com a Ameaça de cada jogador em 35 ou menos."
+
+#. js-lingui-explicit-id
+msgid "ftText.one-banner-in-the-night"
+msgstr "Vença uma partida de Pesadelo só com heróis de uma esfera."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-same-company"
+msgstr "Vença um cenário no Normal e no Pesadelo com os mesmos heróis."
+
+#. js-lingui-explicit-id
+msgid "ftText.a-cycle-of-nights"
+msgstr "Vença todos os cenários de Pesadelo de um ciclo ou campanha."
+
+#. js-lingui-explicit-id
+msgid "ftText.through-shadow"
+msgstr "Vença 10 cenários de Pesadelo diferentes."
+
+#. js-lingui-explicit-id
+msgid "ftText.unbroken-by-shadow"
+msgstr "Vença todos os cenários de Pesadelo do conjunto."
+
+#. js-lingui-explicit-id
+msgid "ftText.orc-slayer"
+msgstr "Destrua 100 inimigos Orc."
+
+#. js-lingui-explicit-id
+msgid "ftText.goblin-slayer"
+msgstr "Destrua 80 inimigos Goblin."
+
+#. js-lingui-explicit-id
+msgid "ftText.spider-slayer"
+msgstr "Destrua 50 inimigos Spider."
+
+#. js-lingui-explicit-id
+msgid "ftText.warg-slayer"
+msgstr "Destrua 45 inimigos Warg."
+
+#. js-lingui-explicit-id
+msgid "ftText.troll-slayer"
+msgstr "Destrua 25 inimigos Troll."
+
+#. js-lingui-explicit-id
+msgid "ftText.barrow-bane"
+msgstr "Destrua 100 inimigos Undead."
+
+#. js-lingui-explicit-id
+msgid "ftText.scourge-of-the-corsairs"
+msgstr "Destrua 130 inimigos Corsair."
+
+#. js-lingui-explicit-id
+msgid "ftText.ringwraith-slayer"
+msgstr "Destrua 25 inimigos Nazgûl."
+
+#. js-lingui-explicit-id
+msgid "ftText.dragon-slayer"
+msgstr "Destrua um inimigo Dragon."
+
+#. js-lingui-explicit-id
+msgid "ftText.flame-of-udun"
+msgstr "Vença uma partida com um inimigo Balrog em jogo no fim."
+
+#. js-lingui-explicit-id
+msgid "ftText.foe-hammer"
+msgstr "Obtenha todos os outros feitos de Caçador."
+
+#. js-lingui-explicit-id
+msgid "ftText.durins-folk"
+msgstr "Vença só com heróis Dwarf."
+
+#. js-lingui-explicit-id
+msgid "ftText.riders-of-the-mark"
+msgstr "Vença só com heróis Rohan."
+
+#. js-lingui-explicit-id
+msgid "ftText.men-of-gondor"
+msgstr "Vença só com heróis Gondor."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-firstborn"
+msgstr "Vença só com heróis Noldor."
+
+#. js-lingui-explicit-id
+msgid "ftText.under-leaf-and-bough"
+msgstr "Vença só com heróis Silvan."
+
+#. js-lingui-explicit-id
+msgid "ftText.stout-hearts"
+msgstr "Vença só com heróis Hobbit."
+
+#. js-lingui-explicit-id
+msgid "ftText.rangers-of-the-north"
+msgstr "Vença só com heróis Dúnedain."
+
+#. js-lingui-explicit-id
+msgid "ftText.men-of-dale"
+msgstr "Vença só com heróis Dale."
+
+#. js-lingui-explicit-id
+msgid "ftText.shepherds-of-the-trees"
+msgstr "Vença só com heróis Ent."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-last-alliance"
+msgstr "Obtenha todos os outros feitos de Povos."
+
+#. js-lingui-explicit-id
+msgid "ftText.true-silver"
+msgstr "Obtenha todos os outros feitos do primeiro conjunto, incluindo as famílias Pesadelo, Caçador e Povos."

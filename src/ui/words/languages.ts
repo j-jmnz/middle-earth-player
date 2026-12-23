@@ -1,8 +1,11 @@
 // The menu languages (the Language setting, src/ui/table-settings.ts). Each is named in itself, so a player who cannot read the menus finds theirs.
-export const LANGUAGE_OPTIONS = ["en", "it", "es", "de"] as const;
+export const LANGUAGE_OPTIONS = ["en", "it", "es", "de", "fr", "pt"] as const;
 export type Language = (typeof LANGUAGE_OPTIONS)[number];
 
-export const LANGUAGE_NAMES: Readonly<Record<Language, string>> = { en: "English", it: "Italiano", es: "Español", de: "Deutsch" };
+export const LANGUAGE_NAMES: Readonly<Record<Language, string>> = { en: "English", it: "Italiano", es: "Español", de: "Deutsch", fr: "Français", pt: "Português (Brasil)" };
+
+/** The tag a screen reader and the browser read a language by: Portuguese is the Brazilian edition's. */
+export const languageTag = (language: Language): string => (language === "pt" ? "pt-BR" : language);
 
 // The languages a player can show the card pictures in (the Card picture language setting): English, which the app carries, and each language with pictures to download (src/screens/images/language/files.ts,
 // LANGUAGE_CODES, which scripts/checks/language-codes.test.ts holds equal). It is a setting of its own: the menus may be in one language and the pictures in another.

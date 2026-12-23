@@ -1,0 +1,265 @@
+# The Pauses words in French.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "pausesTitle"
+msgstr "Pauses"
+
+#. js-lingui-explicit-id
+msgid "pausesRound"
+msgstr "Tour {round}"
+
+#. js-lingui-explicit-id
+msgid "pausesLegendPauses"
+msgstr "Pause"
+
+#. js-lingui-explicit-id
+msgid "pausesLegendPasses"
+msgstr "Passe"
+
+#. js-lingui-explicit-id
+msgid "pausesLegendAsks"
+msgstr "Demande toujours"
+
+#. js-lingui-explicit-id
+msgid "phaseName.Resource"
+msgstr "Ressource"
+
+#. js-lingui-explicit-id
+msgid "phaseName.Planning"
+msgstr "Organisation"
+
+#. js-lingui-explicit-id
+msgid "phaseName.Quest"
+msgstr "Quête"
+
+#. js-lingui-explicit-id
+msgid "phaseName.Travel"
+msgstr "Voyage"
+
+#. js-lingui-explicit-id
+msgid "phaseName.Encounter"
+msgstr "Rencontre"
+
+#. js-lingui-explicit-id
+msgid "phaseName.Combat"
+msgstr "Combat"
+
+#. js-lingui-explicit-id
+msgid "phaseName.Refresh"
+msgstr "Restauration"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.resourceActions"
+msgstr "Début"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.plan"
+msgstr "Jouer"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.commit"
+msgstr "Engager"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.3.3"
+msgstr "Résoudre"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.3.4"
+msgstr "Fin"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.4.2"
+msgstr "Fin"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.5.2"
+msgstr "Engager"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.5.3"
+msgstr "Fin"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.6.2"
+msgstr "Début"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.defense"
+msgstr "Défense"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.shadow"
+msgstr "Ombre"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.damage"
+msgstr "Dégâts"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.end"
+msgstr "Après"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.strike"
+msgstr "Frappe"
+
+#. js-lingui-explicit-id
+msgid "pauseShort.7.4"
+msgstr "Fin"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.resourceActions"
+msgstr "Début de ressource"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.plan"
+msgstr "Jouer"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.commit"
+msgstr "Engager en quête"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.3.3"
+msgstr "Résoudre"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.3.4"
+msgstr "Fin de quête"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.4.2"
+msgstr "Fin de voyage"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.5.2"
+msgstr "Engagement"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.5.3"
+msgstr "Fin de rencontre"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.6.2"
+msgstr "Début de combat"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.defense"
+msgstr "Défense"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.shadow"
+msgstr "Ombre"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.damage"
+msgstr "Dégâts"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.end"
+msgstr "Fin d’attaque"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.strike"
+msgstr "Frappe"
+
+#. js-lingui-explicit-id
+msgid "pauseWord.7.4"
+msgstr "Fin de restauration"
+
+#. js-lingui-explicit-id
+msgid "pausesNameExtra"
+msgstr "30"
+
+#. js-lingui-explicit-id
+msgid "pauseNext"
+msgstr "{word} (suiv.)"
+
+#. js-lingui-explicit-id
+msgid "presetEvery"
+msgstr "Chaque étape"
+
+#. js-lingui-explicit-id
+msgid "presetKey"
+msgstr "Moments clés"
+
+#. js-lingui-explicit-id
+msgid "presetCombat"
+msgstr "Combat"
+
+#. js-lingui-explicit-id
+msgid "presetFewest"
+msgstr "Minimum"
+
+#. js-lingui-explicit-id
+msgid "presetCustom"
+msgstr "Personnalisé"
+
+#. js-lingui-explicit-id
+msgid "presetNoteEvery"
+msgstr "Fait une pause à chaque étape où vous pouvez jouer une carte."
+
+#. js-lingui-explicit-id
+msgid "presetNoteKey"
+msgstr "Fait une pause seulement aux étapes utiles à la plupart des decks."
+
+#. js-lingui-explicit-id
+msgid "presetNoteCombat"
+msgstr "Fait une pause seulement pendant les attaques des ennemis et les vôtres."
+
+#. js-lingui-explicit-id
+msgid "presetNoteFewest"
+msgstr "Fait une pause seulement pour l’organisation, l’engagement dans la quête, les Responses et les choix."
+
+#. js-lingui-explicit-id
+msgid "pausesAskTitle"
+msgstr "À quelle fréquence la table doit-elle faire une pause ?"
+
+#. js-lingui-explicit-id
+msgid "pausesAskWhere"
+msgstr "Pressez S ou cliquez sur le nom de la phase, en haut, pour changer cela."
+
+#. js-lingui-explicit-id
+msgid "pausesAskEvery"
+msgstr "À chaque étape"
+
+#. js-lingui-explicit-id
+msgid "pausesAskKey"
+msgstr "Seulement aux moments clés"
+
+#. js-lingui-explicit-id
+msgid "reasonYours"
+msgstr "Votre pause"
+
+#. js-lingui-explicit-id
+msgid "reasonOff"
+msgstr "Pause désactivée"
+
+#. js-lingui-explicit-id
+msgid "reasonTurnOff"
+msgstr "Désactiver"
+
+#. js-lingui-explicit-id
+msgid "reasonPutBack"
+msgstr "Rétablir"
+
+#. js-lingui-explicit-id
+msgid "trailOff"
+msgstr "Pause désactivée : {word}"
+
+#. js-lingui-explicit-id
+msgid "trailPassed"
+msgstr "{count, plural, one {# fenêtre passée} other {# fenêtres passées}}"
+
+#. js-lingui-explicit-id
+msgid "trailNext"
+msgstr "Suivant : {word}"
+
+#. js-lingui-explicit-id
+msgid "pausePlanning"
+msgstr "Organisation"

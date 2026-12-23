@@ -9,6 +9,9 @@ const LETTERS: Readonly<Record<string, string>> = {
   it: "àèéìòùÀÈÉÌÒÙ",
   es: "áéíóúÁÉÍÓÚñÑüÜ¿¡«»",
   de: "äöüÄÖÜß„“‚‘",
+  // The space before ; : ? ! and inside « » is U+00A0: the faces have no narrow U+202F.
+  fr: "éèêëàâîïôûùüçœæÿÉÈÊËÀÂÎÏÔÛÙÜÇŒÆ«»’\u00a0",
+  pt: "áâãàéêíóôõúçÁÂÃÀÉÊÍÓÔÕÚÇ“”’",
 };
 
 // Each face is parsed once, on the first language that asks for it.

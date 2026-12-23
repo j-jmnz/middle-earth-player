@@ -141,6 +141,22 @@ msgid "onReRemindNext"
 msgstr "Podrás enviar el siguiente {when}."
 
 #. js-lingui-explicit-id
+msgid "onReWhenToday"
+msgstr "hoy a las {time}"
+
+#. js-lingui-explicit-id
+msgid "onReWhenTomorrow"
+msgstr "mañana a las {time}"
+
+#. js-lingui-explicit-id
+msgid "onReWhenDay"
+msgstr "el {day} a las {time}"
+
+#. js-lingui-explicit-id
+msgid "onReWhenLater"
+msgstr "más tarde"
+
+#. js-lingui-explicit-id
 msgid "onReRemindFailed"
 msgstr "El recordatorio no se envió. Comprueba la conexión e inténtalo de nuevo."
 

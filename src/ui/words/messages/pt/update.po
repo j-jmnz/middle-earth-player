@@ -1,0 +1,369 @@
+# The Update words in Portuguese (Brazil).
+msgid ""
+msgstr ""
+"Language: pt\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "updateOfferTitle"
+msgstr "A versão {version} está disponível"
+
+#. js-lingui-explicit-id
+msgid "updateOfferDetail"
+msgstr "Você tem a {current}. Seus jogos salvos são mantidos."
+
+#. js-lingui-explicit-id
+msgid "updateLinkHint"
+msgstr "Abre a página da versão no navegador"
+
+#. js-lingui-explicit-id
+msgid "updateLinkLabel"
+msgstr "Baixar a versão {version}"
+
+#. js-lingui-explicit-id
+msgid "updateCloseNext"
+msgstr "Fechar até a próxima versão"
+
+#. js-lingui-explicit-id
+msgid "updateCloseNow"
+msgstr "Fechar por enquanto"
+
+#. js-lingui-explicit-id
+msgid "updateMonth.0"
+msgstr "janeiro"
+
+#. js-lingui-explicit-id
+msgid "updateMonth.1"
+msgstr "fevereiro"
+
+#. js-lingui-explicit-id
+msgid "updateMonth.2"
+msgstr "março"
+
+#. js-lingui-explicit-id
+msgid "updateMonth.3"
+msgstr "abril"
+
+#. js-lingui-explicit-id
+msgid "updateMonth.4"
+msgstr "maio"
+
+#. js-lingui-explicit-id
+msgid "updateMonth.5"
+msgstr "junho"
+
+#. js-lingui-explicit-id
+msgid "updateMonth.6"
+msgstr "julho"
+
+#. js-lingui-explicit-id
+msgid "updateMonth.7"
+msgstr "agosto"
+
+#. js-lingui-explicit-id
+msgid "updateMonth.8"
+msgstr "setembro"
+
+#. js-lingui-explicit-id
+msgid "updateMonth.9"
+msgstr "outubro"
+
+#. js-lingui-explicit-id
+msgid "updateMonth.10"
+msgstr "novembro"
+
+#. js-lingui-explicit-id
+msgid "updateMonth.11"
+msgstr "dezembro"
+
+#. js-lingui-explicit-id
+msgid "updateReleased"
+msgstr "Lançada em {day} de {month} de {year}"
+
+#. js-lingui-explicit-id
+msgid "updateNotRelease"
+msgstr "Esta compilação não é uma versão lançada, por isso não busca atualizações."
+
+#. js-lingui-explicit-id
+msgid "updateAsking"
+msgstr "Consultando o GitHub…"
+
+#. js-lingui-explicit-id
+msgid "updateFailed"
+msgstr "O GitHub não respondeu. Tente de novo mais tarde."
+
+#. js-lingui-explicit-id
+msgid "updateLatest"
+msgstr "Você tem a versão mais recente."
+
+#. js-lingui-explicit-id
+msgid "updateWorkerTitle"
+msgstr "Uma versão nova está pronta"
+
+#. js-lingui-explicit-id
+msgid "updateWorkerDetail"
+msgstr "Seus jogos salvos são mantidos."
+
+#. js-lingui-explicit-id
+msgid "updateWorkerAction"
+msgstr "Recarregar"
+
+#. js-lingui-explicit-id
+msgid "updateWorkerHint"
+msgstr "Carrega a versão nova do app"
+
+#. js-lingui-explicit-id
+msgid "updNeededTitle"
+msgstr "Esta mesa precisa de uma versão mais nova"
+
+#. js-lingui-explicit-id
+msgid "updNeededBody"
+msgstr "A mesa usa regras mais novas que as deste app. A atualização traz as regras e cartas novas. Seus jogos salvos e baralhos são mantidos."
+
+#. js-lingui-explicit-id
+msgid "updNeededBodyWeb"
+msgstr "A mesa usa regras mais novas que as desta página. A atualização traz as regras e cartas novas. Seus jogos salvos e baralhos são mantidos."
+
+#. js-lingui-explicit-id
+msgid "updNeededAction"
+msgstr "Atualizar e entrar"
+
+#. js-lingui-explicit-id
+msgid "updNeededRetry"
+msgstr "Tentar de novo"
+
+#. js-lingui-explicit-id
+msgid "updNeededLater"
+msgstr "Cancelar"
+
+#. js-lingui-explicit-id
+msgid "updNeededAsking"
+msgstr "Procurando a atualização."
+
+#. js-lingui-explicit-id
+msgid "updNeededDownloading"
+msgstr "Baixando a atualização. Depois o app abre de novo nesta mesa."
+
+#. js-lingui-explicit-id
+msgid "updNeededDownloadingWeb"
+msgstr "Baixando a atualização. Depois a página carrega de novo nesta mesa."
+
+#. js-lingui-explicit-id
+msgid "updNeededReady"
+msgstr "A atualização está pronta. O app vai abrir de novo nesta mesa."
+
+#. js-lingui-explicit-id
+msgid "updNeededReadyWeb"
+msgstr "A atualização está pronta. A página vai carregar de novo nesta mesa."
+
+#. js-lingui-explicit-id
+msgid "updNeededFailed"
+msgstr "A atualização não foi baixada. Verifique a conexão e tente de novo."
+
+#. js-lingui-explicit-id
+msgid "updNeededNone"
+msgstr "Nenhuma atualização foi encontrada ainda. Tente de novo em um minuto."
+
+#. js-lingui-explicit-id
+msgid "updNeededProgressLabel"
+msgstr "Baixando a atualização"
+
+#. js-lingui-explicit-id
+msgid "updInstallTitle"
+msgstr "Esta mesa precisa de uma nova instalação"
+
+#. js-lingui-explicit-id
+msgid "updInstallBody"
+msgstr "Esta versão do app não consegue se atualizar para a versão da mesa. Instale a versão mais recente e abra o link de novo."
+
+#. js-lingui-explicit-id
+msgid "updInstallNote"
+msgstr "Seus jogos salvos e baralhos são mantidos quando você instala por cima deste app."
+
+#. js-lingui-explicit-id
+msgid "updInstallAction"
+msgstr "Abrir a página da versão"
+
+#. js-lingui-explicit-id
+msgid "updInstallCopy"
+msgstr "Copiar o link da mesa"
+
+#. js-lingui-explicit-id
+msgid "updInstallCopied"
+msgstr "Link copiado"
+
+#. js-lingui-explicit-id
+msgid "updUpdatesVersion"
+msgstr "Versão {version}"
+
+#. js-lingui-explicit-id
+msgid "updUpdatesCheckNow"
+msgstr "Verificar agora"
+
+#. js-lingui-explicit-id
+msgid "updUpdatesCheckNowHint"
+msgstr "Pergunta agora ao servidor do projeto se há uma versão mais nova"
+
+#. js-lingui-explicit-id
+msgid "updUpdatesInstall"
+msgstr "Instalar e reiniciar"
+
+#. js-lingui-explicit-id
+msgid "updUpdatesInstallHint"
+msgstr "Salva suas partidas, instala a atualização e abre o app de novo"
+
+#. js-lingui-explicit-id
+msgid "updUpdatesReadyTitle"
+msgstr "Uma atualização está pronta"
+
+#. js-lingui-explicit-id
+msgid "updUpdatesReadyLine"
+msgstr "O app salva suas partidas e depois abre de novo."
+
+#. js-lingui-explicit-id
+msgid "updUpdatesReadyLineWeb"
+msgstr "A página salva suas partidas e depois carrega de novo."
+
+#. js-lingui-explicit-id
+msgid "updUpdatesNoInstall"
+msgstr "As atualizações vêm com uma nova instalação do app."
+
+#. js-lingui-explicit-id
+msgid "updUpdatesDev"
+msgstr "Esta compilação não é uma versão lançada, por isso não busca atualizações."
+
+#. js-lingui-explicit-id
+msgid "updCheckedWhen"
+msgstr "{days, plural, =0 {hoje} one {ontem} other {há # dias}}"
+
+#. js-lingui-explicit-id
+msgid "updLookingForUpdate"
+msgstr "Procurando uma atualização…"
+
+#. js-lingui-explicit-id
+msgid "updDownloadingUpdate"
+msgstr "Baixando a atualização…"
+
+#. js-lingui-explicit-id
+msgid "updReadyToInstall"
+msgstr "Uma atualização está pronta para instalar."
+
+#. js-lingui-explicit-id
+msgid "updServerSilent"
+msgstr "O servidor de atualizações não respondeu. Tente de novo mais tarde."
+
+#. js-lingui-explicit-id
+msgid "updNotChecked"
+msgstr "Ainda não verificado."
+
+#. js-lingui-explicit-id
+msgid "updUpToDate"
+msgstr "Atualizado · verificado {when}"
+
+#. js-lingui-explicit-id
+msgid "updAskingServer"
+msgstr "Consultando o servidor do projeto…"
+
+#. js-lingui-explicit-id
+msgid "updVersionAvailable"
+msgstr "A versão {version} está disponível."
+
+#. js-lingui-explicit-id
+msgid "updServerDidNotAnswer"
+msgstr "O servidor do projeto não respondeu. Tente de novo mais tarde."
+
+#. js-lingui-explicit-id
+msgid "updUpToDateToday"
+msgstr "Atualizado · verificado hoje"
+
+#. js-lingui-explicit-id
+msgid "updDownload"
+msgstr "Baixar"
+
+#. js-lingui-explicit-id
+msgid "updVersionAvailableNoStop"
+msgstr "A versão {version} está disponível"
+
+#. js-lingui-explicit-id
+msgid "newsTitle"
+msgstr "Novidades"
+
+#. js-lingui-explicit-id
+msgid "newsAnnouncements"
+msgstr "Avisos"
+
+#. js-lingui-explicit-id
+msgid "newsVersions"
+msgstr "Versões"
+
+#. js-lingui-explicit-id
+msgid "newsYours"
+msgstr "A sua"
+
+#. js-lingui-explicit-id
+msgid "newsBefore"
+msgstr "Antes de atualizar"
+
+#. js-lingui-explicit-id
+msgid "newsAllChanges"
+msgstr "Todas as mudanças"
+
+#. js-lingui-explicit-id
+msgid "newsOlder"
+msgstr "Versões anteriores"
+
+#. js-lingui-explicit-id
+msgid "newsLinkHint"
+msgstr "Abre o GitHub no navegador"
+
+#. js-lingui-explicit-id
+msgid "newsDiscord"
+msgstr "Entrar no Discord"
+
+#. js-lingui-explicit-id
+msgid "newsDiscordHint"
+msgstr "Abre o Discord no navegador"
+
+#. js-lingui-explicit-id
+msgid "newsDay"
+msgstr "{day} de {month} de {year}"
+
+#. js-lingui-explicit-id
+msgid "newsNewIn"
+msgstr "Novidades na {version}"
+
+#. js-lingui-explicit-id
+msgid "newsNewAnnouncement"
+msgstr "Novo aviso"
+
+#. js-lingui-explicit-id
+msgid "newsVersionLabel"
+msgstr "Versão {version}, {date}"
+
+#. js-lingui-explicit-id
+msgid "newsUnread"
+msgstr "Novidade"
+
+#. js-lingui-explicit-id
+msgid "hubMenu"
+msgstr "Menu"
+
+#. js-lingui-explicit-id
+msgid "hubMenuNews"
+msgstr "Menu, {news}"
+
+#. js-lingui-explicit-id
+msgid "newsVersion124"
+msgstr "A versão 1.24.0 não abre"
+
+#. js-lingui-explicit-id
+msgid "newsVersion124Body"
+msgstr "Se um celular ou computador ainda tem essa versão, instale a mais recente por cima. Suas campanhas são mantidas."
+
+#. js-lingui-explicit-id
+msgid "newsOnlineBeta"
+msgstr "O jogo online é uma versão beta"
+
+#. js-lingui-explicit-id
+msgid "newsOnlineBetaBody"
+msgstr "Conte para nós no Discord quando algo der errado em uma mesa."

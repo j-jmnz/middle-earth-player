@@ -1,0 +1,185 @@
+# The Resolution words in Portuguese (Brazil).
+msgid ""
+msgstr ""
+"Language: pt\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "resVictory"
+msgstr "Vitória"
+
+#. js-lingui-explicit-id
+msgid "resDefeat"
+msgstr "Derrota"
+
+#. js-lingui-explicit-id
+msgid "resTheEnd"
+msgstr "Fim"
+
+#. js-lingui-explicit-id
+msgid "resLostConsequence"
+msgstr "Cenário perdido. Nada entra no Registro de Campanha."
+
+#. js-lingui-explicit-id
+msgid "resBackToPath"
+msgstr "Voltar para o caminho"
+
+#. js-lingui-explicit-id
+msgid "resNotOver"
+msgstr "O cenário ainda não terminou."
+
+#. js-lingui-explicit-id
+msgid "resNoScenario"
+msgstr "Nenhum cenário está aberto."
+
+#. js-lingui-explicit-id
+msgid "resEndedAll"
+msgstr "Todos os jogadores foram eliminados. O cenário termina aqui, e a campanha continua."
+
+#. js-lingui-explicit-id
+msgid "resConfirm"
+msgstr "Confirmar"
+
+#. js-lingui-explicit-id
+msgid "resFinishCampaign"
+msgstr "Concluir a campanha"
+
+#. js-lingui-explicit-id
+msgid "resAnswered"
+msgstr "Jogador {seat}: {words}"
+
+#. js-lingui-explicit-id
+msgid "resUndo"
+msgstr "Desfazer última jogada"
+
+#. js-lingui-explicit-id
+msgid "resScore"
+msgstr "Pontos"
+
+#. js-lingui-explicit-id
+msgid "resRounds"
+msgstr "Rodadas"
+
+#. js-lingui-explicit-id
+msgid "resVictoryPoints"
+msgstr "Vitória"
+
+#. js-lingui-explicit-id
+msgid "resThreatBoth"
+msgstr "Ameaça, ambos"
+
+#. js-lingui-explicit-id
+msgid "resFinalThreat"
+msgstr "Ameaça final"
+
+#. js-lingui-explicit-id
+msgid "resLowerBetter"
+msgstr "Quanto menos pontos, melhor."
+
+#. js-lingui-explicit-id
+msgid "resScoreAdds"
+msgstr "Como os pontos são somados"
+
+#. js-lingui-explicit-id
+msgid "resVictoryDisplay"
+msgstr "Mostrador de vitória"
+
+#. js-lingui-explicit-id
+msgid "outcomeNotOpen"
+msgstr "Esta partida não está aberta."
+
+#. js-lingui-explicit-id
+msgid "outcomeNotOver"
+msgstr "A partida ainda não terminou."
+
+#. js-lingui-explicit-id
+msgid "outcomePlayAgain"
+msgstr "Jogar de novo"
+
+#. js-lingui-explicit-id
+msgid "outcomeLostRounds"
+msgstr "{count} {count, plural, one {rodada concluída} other {rodadas concluídas}}."
+
+#. js-lingui-explicit-id
+msgid "outcomeScoreLine"
+msgstr "Pontos: {score}. Quanto menos, melhor."
+
+#. js-lingui-explicit-id
+msgid "outcomeWonLine"
+msgstr "{rounds} {rounds, plural, one {rodada concluída} other {rodadas concluídas}} · {points} {points, plural, one {ponto de vitória} other {pontos de vitória}}"
+
+#. js-lingui-explicit-id
+msgid "endWonWithLine"
+msgstr "{name}: vitória. {line}"
+
+#. js-lingui-explicit-id
+msgid "endWon"
+msgstr "{name}: vitória."
+
+#. js-lingui-explicit-id
+msgid "endLostWithLine"
+msgstr "{name}: derrota. {line}"
+
+#. js-lingui-explicit-id
+msgid "endComplete"
+msgstr "{name}: campanha completa, {scenarios} de {scenarios} cenários vencidos."
+
+#. js-lingui-explicit-id
+msgid "carryAnd"
+msgstr "e"
+
+#. js-lingui-explicit-id
+msgid "carryPerPlayerBefore"
+msgstr "uma cópia de "
+
+#. js-lingui-explicit-id
+msgid "carryPerPlayerAfter"
+msgstr " para cada jogador"
+
+#. js-lingui-explicit-id
+msgid "carryCopiesBefore"
+msgstr "{count} cópias de "
+
+#. js-lingui-explicit-id
+msgid "carryHeroes"
+msgstr "{count} {count, plural, one {herói} other {heróis}}"
+
+#. js-lingui-explicit-id
+msgid "carryFallenHeroes"
+msgstr "{count} {count, plural, one {herói derrotado} other {heróis derrotados}}"
+
+#. js-lingui-explicit-id
+msgid "carryCaptives"
+msgstr "{count} {count, plural, one {cativo} other {cativos}}"
+
+#. js-lingui-explicit-id
+msgid "carryPoolCards"
+msgstr "{count} {count, plural, one {carta na reserva} other {cartas na reserva}}"
+
+#. js-lingui-explicit-id
+msgid "carryEnemies"
+msgstr "{count} {count, plural, one {inimigo sob The Black Gate} other {inimigos sob The Black Gate}}"
+
+#. js-lingui-explicit-id
+msgid "carryPenalty"
+msgstr "uma penalidade de Ameaça de {signed}"
+
+#. js-lingui-explicit-id
+msgid "carryPenalties"
+msgstr "penalidades de Ameaça ({words})"
+
+#. js-lingui-explicit-id
+msgid "carryEmptyLog"
+msgstr "um registro vazio"
+
+#. js-lingui-explicit-id
+msgid "carryWaits"
+msgstr "{names} {many, select, true {esperam} other {espera}} sua próxima campanha."
+
+#. js-lingui-explicit-id
+msgid "resUndoPickHint"
+msgstr "Devolve o que você acabou de escolher"
+
+#. js-lingui-explicit-id
+msgid "resUndoChoiceHint"
+msgstr "Desfaz sua última escolha"

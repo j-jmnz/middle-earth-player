@@ -1,0 +1,417 @@
+# The Account words in Portuguese (Brazil).
+msgid ""
+msgstr ""
+"Language: pt\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "acctTitle"
+msgstr "Jogo salvo na nuvem"
+
+#. js-lingui-explicit-id
+msgid "acctSignedOutLine"
+msgstr "Faça login para manter uma cópia dos seus jogos salvos na nuvem e levá-los para outro dispositivo."
+
+#. js-lingui-explicit-id
+msgid "acctPrivacyLine"
+msgstr "O servidor guarda essa cópia e o ID que o Google ou o Discord informa. Ele não guarda e-mail, nome nem foto."
+
+#. js-lingui-explicit-id
+msgid "acctEndedLine"
+msgstr "Sua sessão terminou. Faça login de novo para usar o jogo salvo na nuvem."
+
+#. js-lingui-explicit-id
+msgid "acctSignInWith"
+msgstr "Fazer login com {provider}"
+
+#. js-lingui-explicit-id
+msgid "acctAddProvider"
+msgstr "Adicionar {provider}"
+
+#. js-lingui-explicit-id
+msgid "acctSignOut"
+msgstr "Sair"
+
+#. js-lingui-explicit-id
+msgid "acctSignOutDetail"
+msgstr "Seus jogos salvos ficam neste dispositivo"
+
+#. js-lingui-explicit-id
+msgid "acctAccountTitle"
+msgstr "Conta"
+
+#. js-lingui-explicit-id
+msgid "acctDelete"
+msgstr "Excluir conta e jogo salvo na nuvem"
+
+#. js-lingui-explicit-id
+msgid "acctDeleteAsk"
+msgstr "Isto exclui sua conta e o jogo salvo na nuvem. Os jogos salvos neste dispositivo ficam. Não dá para desfazer."
+
+#. js-lingui-explicit-id
+msgid "acctDeleteConfirm"
+msgstr "Excluir tudo da nuvem"
+
+#. js-lingui-explicit-id
+msgid "acctAutoLabel"
+msgstr "Enviar automaticamente"
+
+#. js-lingui-explicit-id
+msgid "acctAutoHelpWeb"
+msgstr "Quando o app ou esta página abre. Nunca muda os jogos salvos neste dispositivo."
+
+#. js-lingui-explicit-id
+msgid "acctAutoHelpApp"
+msgstr "Quando você sai do app. Nunca muda os jogos salvos neste dispositivo."
+
+#. js-lingui-explicit-id
+msgid "acctCancel"
+msgstr "Cancelar"
+
+#. js-lingui-explicit-id
+msgid "acctSigningIn"
+msgstr "Fazendo login com {provider}. Termine no navegador."
+
+#. js-lingui-explicit-id
+msgid "acctAdding"
+msgstr "Adicionando {provider}. Termine no navegador."
+
+#. js-lingui-explicit-id
+msgid "acctCodeLabel"
+msgstr "Código da página"
+
+#. js-lingui-explicit-id
+msgid "acctCodeWaitingSignIn"
+msgstr "Faça login com {provider} no navegador e digite o código que ele mostra."
+
+#. js-lingui-explicit-id
+msgid "acctCodeWaitingAdd"
+msgstr "Adicione {provider} no navegador e digite o código que ele mostra."
+
+#. js-lingui-explicit-id
+msgid "acctCodeButton"
+msgstr "Concluir login"
+
+#. js-lingui-explicit-id
+msgid "acctCodePlaceholder"
+msgstr "Código"
+
+#. js-lingui-explicit-id
+msgid "acctFromPhone"
+msgstr "do app do celular"
+
+#. js-lingui-explicit-id
+msgid "acctFromWeb"
+msgstr "do app web"
+
+#. js-lingui-explicit-id
+msgid "acctFromDesktop"
+msgstr "do app de computador"
+
+#. js-lingui-explicit-id
+msgid "acctFromOther"
+msgstr "de outro dispositivo"
+
+#. js-lingui-explicit-id
+msgid "acctNoChanges"
+msgstr "Ainda sem mudanças"
+
+#. js-lingui-explicit-id
+msgid "acctDeviceLine"
+msgstr "{place}: {time}"
+
+#. js-lingui-explicit-id
+msgid "acctOnlineLine"
+msgstr "Na nuvem: {time}, {from}"
+
+#. js-lingui-explicit-id
+msgid "acctOnlineNothing"
+msgstr "Na nuvem: nada ainda"
+
+#. js-lingui-explicit-id
+msgid "acctUploadedLine"
+msgstr "Último envio deste dispositivo: {time}"
+
+#. js-lingui-explicit-id
+msgid "acctOnlineName"
+msgstr "Na nuvem"
+
+#. js-lingui-explicit-id
+msgid "acctNothingYet"
+msgstr "Nada ainda"
+
+#. js-lingui-explicit-id
+msgid "acctToday"
+msgstr "Hoje"
+
+#. js-lingui-explicit-id
+msgid "acctLatest"
+msgstr "Mais recente"
+
+#. js-lingui-explicit-id
+msgid "acctChecking"
+msgstr "Verificando o jogo salvo na nuvem."
+
+#. js-lingui-explicit-id
+msgid "acctCheckAgain"
+msgstr "Verificar de novo"
+
+#. js-lingui-explicit-id
+msgid "acctReplace"
+msgstr "Substituir"
+
+#. js-lingui-explicit-id
+msgid "acctWhenFrom"
+msgstr "{time}, {from}"
+
+#. js-lingui-explicit-id
+msgid "acctUploadLabel"
+msgstr "Enviar os jogos salvos deste dispositivo"
+
+#. js-lingui-explicit-id
+msgid "acctGetLabel"
+msgstr "Baixar o jogo salvo na nuvem"
+
+#. js-lingui-explicit-id
+msgid "acctGetAsk"
+msgstr "Isto substitui tudo neste dispositivo, inclusive os ajustes, pelo jogo salvo na nuvem."
+
+#. js-lingui-explicit-id
+msgid "acctGetAskLater"
+msgstr "Isto substitui tudo neste dispositivo, inclusive os ajustes, pelo jogo salvo na nuvem. {placeCap} mudou depois."
+
+#. js-lingui-explicit-id
+msgid "acctUploadAsk"
+msgstr "Isto substitui o jogo salvo na nuvem pelos jogos salvos neste dispositivo."
+
+#. js-lingui-explicit-id
+msgid "acctUploadAskLater"
+msgstr "Isto substitui o jogo salvo na nuvem pelos jogos salvos neste dispositivo. O jogo salvo na nuvem mudou depois."
+
+#. js-lingui-explicit-id
+msgid "acctOtherProvider"
+msgstr "Se você já usou {provider}, toque em {add}. Isso une as duas contas."
+
+#. js-lingui-explicit-id
+msgid "acctNoSavesToUpload"
+msgstr "Não há jogos salvos neste dispositivo para enviar. Jogue uma partida primeiro."
+
+#. js-lingui-explicit-id
+msgid "acctStateSame"
+msgstr "Os dois estão iguais."
+
+#. js-lingui-explicit-id
+msgid "acctStateDevice"
+msgstr "{placeCap} mudou desde a última sincronização."
+
+#. js-lingui-explicit-id
+msgid "acctStateOnlineEmpty"
+msgstr "Não há jogos salvos neste dispositivo. Baixe o jogo salvo na nuvem para jogar aqui."
+
+#. js-lingui-explicit-id
+msgid "acctStateOnline"
+msgstr "O jogo salvo na nuvem mudou desde a última sincronização deste dispositivo."
+
+#. js-lingui-explicit-id
+msgid "acctStateNoneHasSaves"
+msgstr "Envie para ter uma cópia dos seus jogos salvos na nuvem."
+
+#. js-lingui-explicit-id
+msgid "acctStateBothDevice"
+msgstr "Os dois mudaram desde a última sincronização. {placeCap} mudou depois."
+
+#. js-lingui-explicit-id
+msgid "acctStateBothOnline"
+msgstr "Os dois mudaram desde a última sincronização. O jogo salvo na nuvem mudou depois."
+
+#. js-lingui-explicit-id
+msgid "acctJoinTitle"
+msgstr "Esse login já tem um jogo salvo na nuvem"
+
+#. js-lingui-explicit-id
+msgid "acctJoinLine"
+msgstr "Este login do {provider} já tem uma conta própria. Escolha qual jogo salvo na nuvem manter. O outro é excluído."
+
+#. js-lingui-explicit-id
+msgid "acctJoinSide"
+msgstr "Sua conta {names}: {what}"
+
+#. js-lingui-explicit-id
+msgid "acctJoinNothing"
+msgstr "nada na nuvem"
+
+#. js-lingui-explicit-id
+msgid "acctJoinName"
+msgstr "Sua conta {names}"
+
+#. js-lingui-explicit-id
+msgid "acctKeepSave"
+msgstr "Manter o jogo salvo de {names}"
+
+#. js-lingui-explicit-id
+msgid "acctJoinAskDeletes"
+msgstr "Isto exclui o jogo salvo na nuvem da sua conta {names}. Não dá para desfazer."
+
+#. js-lingui-explicit-id
+msgid "acctJoinAskJoins"
+msgstr "Isto une sua conta {names} a esta. Ela não tem jogo salvo na nuvem. Não dá para desfazer."
+
+#. js-lingui-explicit-id
+msgid "acctJoinConfirm"
+msgstr "Excluir e unir"
+
+#. js-lingui-explicit-id
+msgid "acctSignedIn"
+msgstr "Você fez login."
+
+#. js-lingui-explicit-id
+msgid "acctSignedOut"
+msgstr "Você saiu da conta. Seus jogos salvos e o jogo salvo na nuvem continuam como estavam."
+
+#. js-lingui-explicit-id
+msgid "acctDeleted"
+msgstr "A conta e o jogo salvo na nuvem foram excluídos."
+
+#. js-lingui-explicit-id
+msgid "acctProviderAdded"
+msgstr "{provider} foi adicionado à sua conta."
+
+#. js-lingui-explicit-id
+msgid "acctProviderTaken"
+msgstr "Sua conta já tem outro login do {provider}. Uma conta tem um login de cada tipo."
+
+#. js-lingui-explicit-id
+msgid "acctJoined"
+msgstr "As contas foram unidas."
+
+#. js-lingui-explicit-id
+msgid "acctUploaded"
+msgstr "Seus jogos salvos estão na nuvem."
+
+#. js-lingui-explicit-id
+msgid "acctRestored"
+msgstr "Restaurado do jogo salvo na nuvem. O app está reiniciando."
+
+#. js-lingui-explicit-id
+msgid "acctNoSignInWaiting"
+msgstr "Nenhum login está em espera. Comece de novo."
+
+#. js-lingui-explicit-id
+msgid "acctWrongCode"
+msgstr "Esse código não funcionou. Verifique o código e tente de novo, ou recomece o login."
+
+#. js-lingui-explicit-id
+msgid "acctSignInCancelled"
+msgstr "O login foi cancelado."
+
+#. js-lingui-explicit-id
+msgid "acctConflict"
+msgstr "O jogo salvo na nuvem mudou desde a última sincronização. Escolha qual manter."
+
+#. js-lingui-explicit-id
+msgid "acctReadFailed"
+msgstr "O app não conseguiu verificar o jogo salvo na nuvem. {reason}"
+
+#. js-lingui-explicit-id
+msgid "acctChangedAgain"
+msgstr "O jogo salvo na nuvem mudou de novo enquanto você decidia. Nada foi alterado. A página já mostra o novo. Escolha de novo."
+
+#. js-lingui-explicit-id
+msgid "acctAsksNext"
+msgstr "O jogo salvo na nuvem pergunta antes da próxima sincronização."
+
+#. js-lingui-explicit-id
+msgid "acctNotAsked"
+msgstr "O app não perguntou a você antes, por isso nada foi alterado."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseOffline"
+msgstr "Não foi possível acessar o servidor de contas. Verifique a conexão e tente de novo."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseTimeout"
+msgstr "O servidor de contas demorou demais para responder. Tente de novo."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseRateLimitedMin"
+msgstr "Você fez isso vezes demais. Tente de novo em {minutes} min."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseRateLimited"
+msgstr "Você fez isso vezes demais. Tente de novo mais tarde."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseTooLarge"
+msgstr "Seus jogos salvos são grandes demais para a nuvem."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNotABackup"
+msgstr "O servidor recusou o arquivo porque ele não é um backup."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNotFound"
+msgstr "O servidor de contas não encontrou isso. Faça login de novo."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseUnavailable"
+msgstr "O servidor de contas não pode fazer isso agora. Tente de novo mais tarde."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseForbidden"
+msgstr "O servidor de contas não aceita chamadas deste app."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseBadRequest"
+msgstr "O servidor de contas não aceitou o pedido. Atualize o app e tente de novo."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseBadAnswer"
+msgstr "O servidor de contas enviou uma resposta que o app não consegue ler. Tente de novo mais tarde."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNoName"
+msgstr "Escolha primeiro um nome de exibição."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseTableFull"
+msgstr "Esta mesa está lotada."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNoSpectators"
+msgstr "Esta mesa não aceita espectadores."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNameTaken"
+msgstr "Outro jogador tem esse nome ou um parecido. Escolha outro."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNameTooSoon"
+msgstr "Você mudou seu nome há pouco tempo. Tente de novo mais tarde."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseRoomLimit"
+msgstr "Você tem mesas abertas demais. Feche uma primeiro."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNoDiscord"
+msgstr "Este jogador não fez login com o Discord."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseCannotRemind"
+msgstr "Este jogador não pode receber lembretes."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseRemindTooSoon"
+msgstr "Você enviou um lembrete a este jogador há pouco tempo."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseDmsClosed"
+msgstr "O bot não consegue enviar uma mensagem a este jogador."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseBanned"
+msgstr "Você não pode jogar online com esta conta. Uma pessoa tomou esta decisão. Para pedir uma revisão, escreva para {contact}."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseFailed"
+msgstr "O servidor de contas falhou. Tente de novo."

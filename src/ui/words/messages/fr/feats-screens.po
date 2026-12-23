@@ -1,0 +1,309 @@
+# The Feats-screens words in French.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "ftTitle"
+msgstr "Exploits"
+
+#. js-lingui-explicit-id
+msgid "ftPartFeats"
+msgstr "Exploits"
+
+#. js-lingui-explicit-id
+msgid "ftPartLists"
+msgstr "Succès"
+
+#. js-lingui-explicit-id
+msgid "ftSearchFeats"
+msgstr "Rechercher un exploit"
+
+#. js-lingui-explicit-id
+msgid "ftSearchLists"
+msgstr "Rechercher un succès"
+
+#. js-lingui-explicit-id
+msgid "ftTierStone"
+msgstr "Pierre"
+
+#. js-lingui-explicit-id
+msgid "ftTierSilver"
+msgstr "Argent"
+
+#. js-lingui-explicit-id
+msgid "ftTierGold"
+msgstr "Or"
+
+#. js-lingui-explicit-id
+msgid "ftTierNightmare"
+msgstr "Cauchemar"
+
+#. js-lingui-explicit-id
+msgid "ftTierSlayer"
+msgstr "Pourfendeur"
+
+#. js-lingui-explicit-id
+msgid "ftTierKindred"
+msgstr "Peuples"
+
+#. js-lingui-explicit-id
+msgid "ftTierMithril"
+msgstr "Mithril"
+
+#. js-lingui-explicit-id
+msgid "ftSectionStone"
+msgstr "La route commence"
+
+#. js-lingui-explicit-id
+msgid "ftSectionSilver"
+msgstr "Bien des chemins"
+
+#. js-lingui-explicit-id
+msgid "ftSectionGold"
+msgstr "Chants de renom"
+
+#. js-lingui-explicit-id
+msgid "ftSectionNightmare"
+msgstr "Les ombres grandissent"
+
+#. js-lingui-explicit-id
+msgid "ftSectionSlayer"
+msgstr "Fléau de l’Ennemi"
+
+#. js-lingui-explicit-id
+msgid "ftSectionKindred"
+msgstr "Communauté des peuples"
+
+#. js-lingui-explicit-id
+msgid "ftSectionMithril"
+msgstr "Au-delà de tout prix"
+
+#. js-lingui-explicit-id
+msgid "ftRareOverline"
+msgstr "Rare parmi tous les joueurs"
+
+#. js-lingui-explicit-id
+msgid "ftEarnedInFew"
+msgstr "Obtenu dans moins de 1 % des parties partagées"
+
+#. js-lingui-explicit-id
+msgid "ftEarnedInShare"
+msgstr "Obtenu dans {pct} % des parties partagées"
+
+#. js-lingui-explicit-id
+msgid "ftNotEarned"
+msgstr "Non obtenu"
+
+#. js-lingui-explicit-id
+msgid "ftEarned"
+msgstr "Obtenu"
+
+#. js-lingui-explicit-id
+msgid "ftShowAll"
+msgstr "Tous"
+
+#. js-lingui-explicit-id
+msgid "ftShowEarned"
+msgstr "Obtenus"
+
+#. js-lingui-explicit-id
+msgid "ftViewGrid"
+msgstr "Grille"
+
+#. js-lingui-explicit-id
+msgid "ftViewList"
+msgstr "Liste"
+
+#. js-lingui-explicit-id
+msgid "ftLatest"
+msgstr "Récents"
+
+#. js-lingui-explicit-id
+msgid "ftEarnedHead"
+msgstr "Exploits obtenus"
+
+#. js-lingui-explicit-id
+msgid "ftEarnedCount"
+msgstr "{earned} sur {total} obtenus"
+
+#. js-lingui-explicit-id
+msgid "ftCount"
+msgstr "{earned} sur {total}"
+
+#. js-lingui-explicit-id
+msgid "ftEmptyEarned"
+msgstr "Aucun exploit de cette famille n’est encore obtenu."
+
+#. js-lingui-explicit-id
+msgid "ftEmptyAhead"
+msgstr "Tous les exploits de cette famille sont obtenus."
+
+#. js-lingui-explicit-id
+msgid "ftNoMatch"
+msgstr "Aucun exploit ne correspond à « {query} »."
+
+#. js-lingui-explicit-id
+msgid "ftNoListMatch"
+msgstr "Aucun succès ne correspond à « {query} »."
+
+#. js-lingui-explicit-id
+msgid "ftFound"
+msgstr "{count} {count, plural, one {exploit trouvé} other {exploits trouvés}}"
+
+#. js-lingui-explicit-id
+msgid "ftMoved"
+msgstr "{name} : {have} {unit}"
+
+#. js-lingui-explicit-id
+msgid "ftProgress"
+msgstr "{have} sur {need} {unit}"
+
+#. js-lingui-explicit-id
+msgid "ftUnitWins"
+msgstr "{count, plural, one {victoire} other {victoires}}"
+
+#. js-lingui-explicit-id
+msgid "ftUnitScenarios"
+msgstr "{count, plural, one {scénario gagné} other {scénarios gagnés}}"
+
+#. js-lingui-explicit-id
+msgid "ftUnitNightmareScenarios"
+msgstr "{count, plural, one {scénario Cauchemar gagné} other {scénarios Cauchemar gagnés}}"
+
+#. js-lingui-explicit-id
+msgid "ftUnitEnemies"
+msgstr "{count, plural, one {ennemi {trait} détruit} other {ennemis {trait} détruits}}"
+
+#. js-lingui-explicit-id
+msgid "ftUnitCampaigns"
+msgstr "{count, plural, one {campagne} other {campagnes}}"
+
+#. js-lingui-explicit-id
+msgid "ftUnitFeats"
+msgstr "{count, plural, one {exploit obtenu} other {exploits obtenus}}"
+
+#. js-lingui-explicit-id
+msgid "ftUnitHeroes"
+msgstr "{count, plural, one {héros} other {héros}}"
+
+#. js-lingui-explicit-id
+msgid "ftUnitDecks"
+msgstr "{count, plural, one {deck} other {decks}}"
+
+#. js-lingui-explicit-id
+msgid "ftNounHero"
+msgstr "héros"
+
+#. js-lingui-explicit-id
+msgid "ftNounDeck"
+msgstr "deck"
+
+#. js-lingui-explicit-id
+msgid "ftNounScenario"
+msgstr "scénario"
+
+#. js-lingui-explicit-id
+msgid "ftHowRun"
+msgstr "Une partie qui remplit la ligne ci-dessus."
+
+#. js-lingui-explicit-id
+msgid "ftHowEarlier"
+msgstr "Une victoire comparée à vos parties précédentes du même scénario."
+
+#. js-lingui-explicit-id
+msgid "ftHowRuns"
+msgstr "Chaque victoire, dans toute partie, sans limite de temps."
+
+#. js-lingui-explicit-id
+msgid "ftHowCount"
+msgstr "Chaque {noun} différent avec lequel vous gagnez{nightmare, select, true { en Cauchemar} other {}}, une seule fois."
+
+#. js-lingui-explicit-id
+msgid "ftHowDestroy"
+msgstr "Chaque ennemi {trait} que vous détruisez, dans toute partie, sans limite de temps."
+
+#. js-lingui-explicit-id
+msgid "ftHowCoverNightmare"
+msgstr "Chaque scénario Cauchemar du groupe que vous gagnez, une seule fois."
+
+#. js-lingui-explicit-id
+msgid "ftHowCover"
+msgstr "Chaque scénario du groupe que vous gagnez, une seule fois."
+
+#. js-lingui-explicit-id
+msgid "ftHowLog"
+msgstr "Une campagne, telle que son journal l’enregistre."
+
+#. js-lingui-explicit-id
+msgid "ftHowPrintedList"
+msgstr "Les succès d’une liste imprimée."
+
+#. js-lingui-explicit-id
+msgid "ftHowAllSet"
+msgstr "Chacun des autres exploits de la première série."
+
+#. js-lingui-explicit-id
+msgid "ftHowAllFamily"
+msgstr "Chacun des autres exploits de la famille."
+
+#. js-lingui-explicit-id
+msgid "ftRowScenario"
+msgstr "Scénario"
+
+#. js-lingui-explicit-id
+msgid "ftRowDecks"
+msgstr "Decks"
+
+#. js-lingui-explicit-id
+msgid "ftRowGame"
+msgstr "Partie"
+
+#. js-lingui-explicit-id
+msgid "ftRowHow"
+msgstr "Comment l’obtenir"
+
+#. js-lingui-explicit-id
+msgid "ftRowFrom"
+msgstr "Dans vos parties"
+
+#. js-lingui-explicit-id
+msgid "ftRowTime"
+msgstr "Limite de temps"
+
+#. js-lingui-explicit-id
+msgid "ftRowUnlock"
+msgstr "Débloque quelque chose ?"
+
+#. js-lingui-explicit-id
+msgid "ftNoneYet"
+msgstr "Pas encore"
+
+#. js-lingui-explicit-id
+msgid "ftTimeValue"
+msgstr "Aucune. Il n’expire jamais."
+
+#. js-lingui-explicit-id
+msgid "ftUnlockValue"
+msgstr "Non. C’est un simple souvenir."
+
+#. js-lingui-explicit-id
+msgid "ftHistoryLink"
+msgstr "Voir cette partie dans l’Historique"
+
+#. js-lingui-explicit-id
+msgid "ftListEyebrow"
+msgstr "Liste de succès"
+
+#. js-lingui-explicit-id
+msgid "ftCampaignOnly"
+msgstr "Succès de campagne uniquement"
+
+#. js-lingui-explicit-id
+msgid "ftByHand"
+msgstr "Vous cochez celui-ci à la main"
+
+#. js-lingui-explicit-id
+msgid "ftDoneLine"
+msgstr "Tels qu’imprimés dans le livret de campagne · accomplis : {done}"

@@ -1,0 +1,349 @@
+# The Home words in French.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "tabCampaigns"
+msgstr "Campagnes"
+
+#. js-lingui-explicit-id
+msgid "tabScenarios"
+msgstr "Scénarios"
+
+#. js-lingui-explicit-id
+msgid "tabDecks"
+msgstr "Decks"
+
+#. js-lingui-explicit-id
+msgid "tabCards"
+msgstr "Cartes"
+
+#. js-lingui-explicit-id
+msgid "tabRules"
+msgstr "Règles"
+
+#. js-lingui-explicit-id
+msgid "navGroupPlay"
+msgstr "Jouer"
+
+#. js-lingui-explicit-id
+msgid "navGroupBuild"
+msgstr "Construire"
+
+#. js-lingui-explicit-id
+msgid "navGroupReference"
+msgstr "Référence"
+
+#. js-lingui-explicit-id
+msgid "navOnlineTables"
+msgstr "Tables en ligne"
+
+#. js-lingui-explicit-id
+msgid "clearSearch"
+msgstr "Effacer la recherche"
+
+#. js-lingui-explicit-id
+msgid "hubHistory"
+msgstr "Historique"
+
+#. js-lingui-explicit-id
+msgid "hubHistoryCampaigns"
+msgstr "Historique : campagnes en cours, terminées et archivées"
+
+#. js-lingui-explicit-id
+msgid "hubHistoryGames"
+msgstr "Historique : parties en cours, terminées et archivées"
+
+#. js-lingui-explicit-id
+msgid "hubFeats"
+msgstr "Exploits"
+
+#. js-lingui-explicit-id
+msgid "hubFeatsLabel"
+msgstr "Exploits : ceux que vous avez obtenus et les succès"
+
+#. js-lingui-explicit-id
+msgid "hubOtherJourneys"
+msgstr "Autres aventures"
+
+#. js-lingui-explicit-id
+msgid "hubOtherGames"
+msgstr "Autres parties"
+
+#. js-lingui-explicit-id
+msgid "hubNewPlaythrough"
+msgstr "Nouvelle campagne"
+
+#. js-lingui-explicit-id
+msgid "hubComingLater"
+msgstr "À venir"
+
+#. js-lingui-explicit-id
+msgid "runMoreFor"
+msgstr "Plus d’options : {name}"
+
+#. js-lingui-explicit-id
+msgid "runMenuHint"
+msgstr "Ouvre un menu avec Archiver"
+
+#. js-lingui-explicit-id
+msgid "runMenuClose"
+msgstr "Fermer le menu"
+
+#. js-lingui-explicit-id
+msgid "runArchiveHint"
+msgstr "Déplace vers l’Historique. Restaurer permet de revenir en arrière."
+
+#. js-lingui-explicit-id
+msgid "runOpenCampaign"
+msgstr "Ouvrir la campagne"
+
+#. js-lingui-explicit-id
+msgid "runArchiveJourney"
+msgstr "Archiver l’aventure"
+
+#. js-lingui-explicit-id
+msgid "runResume"
+msgstr "Reprendre"
+
+#. js-lingui-explicit-id
+msgid "runArchiveGame"
+msgstr "Archiver la partie"
+
+#. js-lingui-explicit-id
+msgid "hubOpensCampaign"
+msgstr "Ouvre la campagne"
+
+#. js-lingui-explicit-id
+msgid "hubOpensBriefing"
+msgstr "Ouvre son briefing"
+
+#. js-lingui-explicit-id
+msgid "hubNewPlaythroughOf"
+msgstr "Nouvelle campagne : {name}, {scenarios}"
+
+#. js-lingui-explicit-id
+msgid "unitScenario"
+msgstr "{count} {count, plural, one {scénario} other {scénarios}}"
+
+#. js-lingui-explicit-id
+msgid "unitCampaign"
+msgstr "{count} {count, plural, one {campagne} other {campagnes}}"
+
+#. js-lingui-explicit-id
+msgid "foldedWord"
+msgstr "replié"
+
+#. js-lingui-explicit-id
+msgid "foldCollapseAll"
+msgstr "Tout replier"
+
+#. js-lingui-explicit-id
+msgid "foldExpandAll"
+msgstr "Tout déplier"
+
+#. js-lingui-explicit-id
+msgid "foldToggled"
+msgstr "{title} : {nowFolded, select, true {replié} other {déplié}}"
+
+#. js-lingui-explicit-id
+msgid "hubFellowship"
+msgstr "Communauté : {spoken}"
+
+#. js-lingui-explicit-id
+msgid "hubPlayerNames"
+msgstr "Joueur {seat} : {names}"
+
+#. js-lingui-explicit-id
+msgid "hubResumeLabel"
+msgstr "Reprendre {name}, {described}"
+
+#. js-lingui-explicit-id
+msgid "hubFullPath"
+msgstr "Parcours complet"
+
+#. js-lingui-explicit-id
+msgid "hubCampaignLog"
+msgstr "Journal de campagne"
+
+#. js-lingui-explicit-id
+msgid "hubFullPathLabel"
+msgstr "Parcours complet, {described}"
+
+#. js-lingui-explicit-id
+msgid "hubCampaignLogLabel"
+msgstr "Journal de campagne, {described}"
+
+#. js-lingui-explicit-id
+msgid "seatSolo"
+msgstr "En solo"
+
+#. js-lingui-explicit-id
+msgid "seatTwo"
+msgstr "À deux mains"
+
+#. js-lingui-explicit-id
+msgid "describeSave"
+msgstr "{name}, {seats}, {done} sur {total} terminés"
+
+#. js-lingui-explicit-id
+msgid "nextWordNext"
+msgstr "Suivant"
+
+#. js-lingui-explicit-id
+msgid "nextWordOnTable"
+msgstr "Sur la table"
+
+#. js-lingui-explicit-id
+msgid "needsChoice"
+msgstr "Choix à faire"
+
+#. js-lingui-explicit-id
+msgid "nextSummaryLine"
+msgstr "{word} : {name}"
+
+#. js-lingui-explicit-id
+msgid "nextSoonSummary"
+msgstr "{name} arrive bientôt"
+
+#. js-lingui-explicit-id
+msgid "campaignWon"
+msgstr "Campagne gagnée"
+
+#. js-lingui-explicit-id
+msgid "nextEyebrow"
+msgstr "{word} · Scénario {number} sur {total}"
+
+#. js-lingui-explicit-id
+msgid "nextSoonEyebrow"
+msgstr "Bientôt · Scénario {number} sur {total}"
+
+#. js-lingui-explicit-id
+msgid "comingSoon"
+msgstr "Bientôt"
+
+#. js-lingui-explicit-id
+msgid "cycleTag"
+msgstr "Cycle"
+
+#. js-lingui-explicit-id
+msgid "comingCaption"
+msgstr "Bientôt · {box} · {place}"
+
+#. js-lingui-explicit-id
+msgid "statusPlaying"
+msgstr "En cours"
+
+#. js-lingui-explicit-id
+msgid "statusWon"
+msgstr "Victoire"
+
+#. js-lingui-explicit-id
+msgid "statusWonScore"
+msgstr "Victoire · score {score}"
+
+#. js-lingui-explicit-id
+msgid "statusLost"
+msgstr "Défaite"
+
+#. js-lingui-explicit-id
+msgid "statusDropped"
+msgstr "Abandon"
+
+#. js-lingui-explicit-id
+msgid "scnGroupCycles"
+msgstr "Cycles"
+
+#. js-lingui-explicit-id
+msgid "scnGroupSagas"
+msgstr "Sagas"
+
+#. js-lingui-explicit-id
+msgid "scnGroupStandalone"
+msgstr "Indépendants"
+
+#. js-lingui-explicit-id
+msgid "scnNumber"
+msgstr "Scénario {number}"
+
+#. js-lingui-explicit-id
+msgid "scnSetUp"
+msgstr "Préparer"
+
+#. js-lingui-explicit-id
+msgid "scnPaneEmpty"
+msgstr "Choisissez un scénario pour le voir ici."
+
+#. js-lingui-explicit-id
+msgid "scnShowsBeside"
+msgstr "L’affiche à côté de la liste"
+
+#. js-lingui-explicit-id
+msgid "scnQuestStages"
+msgstr "{stages} {stages, plural, one {étape} other {étapes}} de quête"
+
+#. js-lingui-explicit-id
+msgid "scnSearchFans"
+msgstr "Rechercher scénario, boîte ou source"
+
+#. js-lingui-explicit-id
+msgid "scnSearch"
+msgstr "Rechercher scénario ou boîte"
+
+#. js-lingui-explicit-id
+msgid "scnSearchLabel"
+msgstr "Rechercher un scénario"
+
+#. js-lingui-explicit-id
+msgid "scnSearchHintFans"
+msgstr "Recherche dans les noms de scénarios, de boîtes et de sources"
+
+#. js-lingui-explicit-id
+msgid "scnSearchHint"
+msgstr "Recherche dans les noms de scénarios et de boîtes"
+
+#. js-lingui-explicit-id
+msgid "scnEmpty"
+msgstr "Aucun scénario ne correspond."
+
+#. js-lingui-explicit-id
+msgid "scnFoldAllHintFold"
+msgstr "Replie chaque boîte et À venir"
+
+#. js-lingui-explicit-id
+msgid "scnFoldAllHintOpen"
+msgstr "Déplie chaque boîte et À venir"
+
+#. js-lingui-explicit-id
+msgid "scnFoundScenarios"
+msgstr "{count} {count, plural, one {scénario} other {scénarios}}"
+
+#. js-lingui-explicit-id
+msgid "scnFoundComing"
+msgstr "{count} à venir"
+
+#. js-lingui-explicit-id
+msgid "scnFoundNone"
+msgstr "Aucun scénario ne correspond"
+
+#. js-lingui-explicit-id
+msgid "scnResumeLabel"
+msgstr "Reprendre {spoken}"
+
+#. js-lingui-explicit-id
+msgid "scnSpoken"
+msgstr "{name}, {caption}"
+
+#. js-lingui-explicit-id
+msgid "sourceLabel"
+msgstr "Source"
+
+#. js-lingui-explicit-id
+msgid "notOfficialLine"
+msgstr "Créé par des fans. Ce n’est pas un produit officiel."
+
+#. js-lingui-explicit-id
+msgid "publisherPanelLabel"
+msgstr "{name}. {mark}. {line}"

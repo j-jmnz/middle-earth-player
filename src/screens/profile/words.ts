@@ -100,5 +100,5 @@ export const allPlayersWords = (rate: number, w: Words = wordsNow()): string => 
 /** "The mark on each bar shows all players: 1,204 shared games, as of 14 Dec 2026." (the day is the UTC day the server made them.) The mark's colour is the theme's text colour, so the line does not name one. */
 export function compareNote(madeAt: number, games: number, w: Words = wordsNow()): string {
   const day = new Date(madeAt).toLocaleDateString(w.dateLocale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-  return w.pfCompareMark({ games: games.toLocaleString(w.dateLocale), one: games === 1, day });
+  return w.pfCompareMark({ games: games.toLocaleString(w.coLocale), one: games === 1, day });
 }

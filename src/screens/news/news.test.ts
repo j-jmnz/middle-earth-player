@@ -46,7 +46,7 @@ describe("the stored row", () => {
 });
 
 it("says a day in the menu's language", () => {
-  expect(LANGUAGE_OPTIONS.map((language) => newsDay("2026-12-02", TABLES[language]))).toEqual(["2 December 2026", "2 dicembre 2026", "2 de diciembre de 2026", "2. Dezember 2026"]);
+  expect(LANGUAGE_OPTIONS.map((language) => newsDay("2026-12-02", TABLES[language]))).toEqual(["2 December 2026", "2 dicembre 2026", "2 de diciembre de 2026", "2. Dezember 2026", "2 décembre 2026", "2 de dezembro de 2026"]);
 });
 
 describe("the lists in the build", () => {

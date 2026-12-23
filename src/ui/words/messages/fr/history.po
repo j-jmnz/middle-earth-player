@@ -1,0 +1,217 @@
+# The History words in French.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "histKindCampaign"
+msgstr "Campagne"
+
+#. js-lingui-explicit-id
+msgid "histProfile"
+msgstr "Profil"
+
+#. js-lingui-explicit-id
+msgid "histProfileHint"
+msgstr "Ouvre votre profil"
+
+#. js-lingui-explicit-id
+msgid "histRevealMissing"
+msgstr "Cette partie n’est pas dans la liste. Elle est peut-être archivée ou supprimée."
+
+#. js-lingui-explicit-id
+msgid "histShow"
+msgstr "Afficher"
+
+#. js-lingui-explicit-id
+msgid "histFinished"
+msgstr "Terminées"
+
+#. js-lingui-explicit-id
+msgid "histArchived"
+msgstr "Archivées"
+
+#. js-lingui-explicit-id
+msgid "histCountPlaythroughs"
+msgstr "{count} {count, plural, one {campagne} other {campagnes}}"
+
+#. js-lingui-explicit-id
+msgid "histCountGames"
+msgstr "{count} {count, plural, one {partie} other {parties}}"
+
+#. js-lingui-explicit-id
+msgid "histManage"
+msgstr "Gérer"
+
+#. js-lingui-explicit-id
+msgid "histArchive"
+msgstr "Archiver"
+
+#. js-lingui-explicit-id
+msgid "histRestore"
+msgstr "Restaurer"
+
+#. js-lingui-explicit-id
+msgid "histDelete"
+msgstr "Supprimer"
+
+#. js-lingui-explicit-id
+msgid "histDeleteForGood"
+msgstr "Supprimer définitivement"
+
+#. js-lingui-explicit-id
+msgid "histKeep"
+msgstr "Garder"
+
+#. js-lingui-explicit-id
+msgid "histToastArchived"
+msgstr "Archivée : {name}"
+
+#. js-lingui-explicit-id
+msgid "histToastRestored"
+msgstr "Restaurée : {name}"
+
+#. js-lingui-explicit-id
+msgid "histToastDeleted"
+msgstr "Supprimée : {name}"
+
+#. js-lingui-explicit-id
+msgid "histEmptyCampaign"
+msgstr "Pas encore de campagne en cours. Commencez-en une depuis Campagnes."
+
+#. js-lingui-explicit-id
+msgid "histEmptyGame"
+msgstr "Pas encore de partie. Choisissez un scénario dans Scénarios pour en distribuer une."
+
+#. js-lingui-explicit-id
+msgid "histDeleteSave"
+msgstr "Supprimer {described} ? Son journal, sa réserve et tout scénario ouvert seront définitivement perdus. Vos decks restent."
+
+#. js-lingui-explicit-id
+msgid "histDeleteGame"
+msgstr "Supprimer {described} ? La partie sera définitivement perdue. Vos decks restent."
+
+#. js-lingui-explicit-id
+msgid "histPlayer"
+msgstr "Joueur {seat}"
+
+#. js-lingui-explicit-id
+msgid "histNoRuns"
+msgstr "Aucune partie jouée"
+
+#. js-lingui-explicit-id
+msgid "histKeptEnded"
+msgstr "{won, select, true {Victoire} other {Défaite}} après {rounds} {rounds, plural, one {tour terminé} other {tours terminés}}."
+
+#. js-lingui-explicit-id
+msgid "histYourHeroes"
+msgstr "Vos héros"
+
+#. js-lingui-explicit-id
+msgid "histThreatFinal"
+msgstr "Menace {threat}"
+
+#. js-lingui-explicit-id
+msgid "histSeeOutcome"
+msgstr "Voir le résultat"
+
+#. js-lingui-explicit-id
+msgid "histOutcomeOf"
+msgstr "Résultat :"
+
+#. js-lingui-explicit-id
+msgid "histResume"
+msgstr "Reprendre"
+
+#. js-lingui-explicit-id
+msgid "histPlayAgain"
+msgstr "Rejouer"
+
+#. js-lingui-explicit-id
+msgid "histEnded"
+msgstr "Terminé"
+
+#. js-lingui-explicit-id
+msgid "histEndedWith"
+msgstr "Terminé · {cause}"
+
+#. js-lingui-explicit-id
+msgid "histLostWith"
+msgstr "Défaite · {cause}"
+
+#. js-lingui-explicit-id
+msgid "histRounds"
+msgstr "{count} {count, plural, one {tour} other {tours}}"
+
+#. js-lingui-explicit-id
+msgid "histThreat"
+msgstr "menace {threats}"
+
+#. js-lingui-explicit-id
+msgid "histScore"
+msgstr "Score {score}"
+
+#. js-lingui-explicit-id
+msgid "histVictoryPoints"
+msgstr "{count} {count, plural, one {point} other {points}} de victoire"
+
+#. js-lingui-explicit-id
+msgid "histReward"
+msgstr "Récompense : {names}"
+
+#. js-lingui-explicit-id
+msgid "histLessThanMinute"
+msgstr "<1 min"
+
+#. js-lingui-explicit-id
+msgid "histMinutes"
+msgstr "{minutes} min"
+
+#. js-lingui-explicit-id
+msgid "histHoursMinutes"
+msgstr "{hours} h {minutes} min"
+
+#. js-lingui-explicit-id
+msgid "histDaysHours"
+msgstr "{days} j {hours} h"
+
+#. js-lingui-explicit-id
+msgid "histPlayed"
+msgstr "{length} de jeu"
+
+#. js-lingui-explicit-id
+msgid "histAway"
+msgstr "{length} d’absence"
+
+#. js-lingui-explicit-id
+msgid "histInAll"
+msgstr "{length} en tout"
+
+#. js-lingui-explicit-id
+msgid "histRebased"
+msgstr "continuée après une mise à jour"
+
+#. js-lingui-explicit-id
+msgid "histStarted"
+msgstr "commencée le {date}"
+
+#. js-lingui-explicit-id
+msgid "histProgress"
+msgstr "{done} sur {total} terminés"
+
+#. js-lingui-explicit-id
+msgid "histHintOpens"
+msgstr "Ouvre la campagne"
+
+#. js-lingui-explicit-id
+msgid "histDoneManaging"
+msgstr "Terminer la gestion"
+
+#. js-lingui-explicit-id
+msgid "histManagePlaythroughs"
+msgstr "Gérer les campagnes"
+
+#. js-lingui-explicit-id
+msgid "histManageGames"
+msgstr "Gérer les parties"

@@ -1,0 +1,453 @@
+# The Settings-storage words in Portuguese (Brazil).
+msgid ""
+msgstr ""
+"Language: pt\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "sizeUnder"
+msgstr "Menos de 1 MB"
+
+#. js-lingui-explicit-id
+msgid "sizeUnderInline"
+msgstr "menos de 1 MB"
+
+#. js-lingui-explicit-id
+msgid "sizeMb"
+msgstr "{megabytes} MB"
+
+#. js-lingui-explicit-id
+msgid "sizeGb"
+msgstr "{gigabytes} GB"
+
+#. js-lingui-explicit-id
+msgid "sizePartMb"
+msgstr "{part} de {whole} MB"
+
+#. js-lingui-explicit-id
+msgid "sizePartGb"
+msgstr "{part} de {whole} GB"
+
+#. js-lingui-explicit-id
+msgid "sizeToDownload"
+msgstr "{size} para baixar"
+
+#. js-lingui-explicit-id
+msgid "listAnd"
+msgstr "e"
+
+#. js-lingui-explicit-id
+msgid "stateReady"
+msgstr "Disponível offline"
+
+#. js-lingui-explicit-id
+msgid "stateDownloading"
+msgstr "Baixando {percent}%"
+
+#. js-lingui-explicit-id
+msgid "statePaused"
+msgstr "Em pausa"
+
+#. js-lingui-explicit-id
+msgid "statePartly"
+msgstr "Baixado em parte"
+
+#. js-lingui-explicit-id
+msgid "stateNone"
+msgstr "Não baixado"
+
+#. js-lingui-explicit-id
+msgid "stateStopped"
+msgstr "Download interrompido"
+
+#. js-lingui-explicit-id
+msgid "stateDownloadingShort"
+msgstr "Baixando"
+
+#. js-lingui-explicit-id
+msgid "actionDownload"
+msgstr "Baixar"
+
+#. js-lingui-explicit-id
+msgid "actionPause"
+msgstr "Pausar"
+
+#. js-lingui-explicit-id
+msgid "actionResume"
+msgstr "Retomar"
+
+#. js-lingui-explicit-id
+msgid "actionRemove"
+msgstr "Remover"
+
+#. js-lingui-explicit-id
+msgid "actionOpenCollection"
+msgstr "Abrir Coleção"
+
+#. js-lingui-explicit-id
+msgid "groupOfficial"
+msgstr "Oficiais"
+
+#. js-lingui-explicit-id
+msgid "groupFanMade"
+msgstr "Fan-made"
+
+#. js-lingui-explicit-id
+msgid "groupRemoveOfficial"
+msgstr "Remover oficiais"
+
+#. js-lingui-explicit-id
+msgid "groupRemoveFanMade"
+msgstr "Remover fan-made"
+
+#. js-lingui-explicit-id
+msgid "groupNone"
+msgstr "Não baixado"
+
+#. js-lingui-explicit-id
+msgid "groupSize"
+msgstr "{size} neste dispositivo"
+
+#. js-lingui-explicit-id
+msgid "noRoomLine"
+msgstr "Não há espaço suficiente neste dispositivo para estas imagens. Remova alguns downloads ou libere espaço e tente de novo."
+
+#. js-lingui-explicit-id
+msgid "removeThingCampaign"
+msgstr "as imagens de {name}"
+
+#. js-lingui-explicit-id
+msgid "removeThingOfficial"
+msgstr "as imagens oficiais"
+
+#. js-lingui-explicit-id
+msgid "removeThingFanMade"
+msgstr "as imagens fan-made"
+
+#. js-lingui-explicit-id
+msgid "removeThingItalian"
+msgstr "as imagens em italiano"
+
+#. js-lingui-explicit-id
+msgid "removeThingSpanish"
+msgstr "as imagens em espanhol"
+
+#. js-lingui-explicit-id
+msgid "removeThingGerman"
+msgstr "as imagens em alemão"
+
+#. js-lingui-explicit-id
+msgid "removeThingDecks"
+msgstr "as imagens das cartas dos seus baralhos"
+
+#. js-lingui-explicit-id
+msgid "removeThingMusic"
+msgstr "a música"
+
+#. js-lingui-explicit-id
+msgid "removeThingBooklets"
+msgstr "os folhetos de regras"
+
+#. js-lingui-explicit-id
+msgid "removeThingAll"
+msgstr "todos os downloads"
+
+#. js-lingui-explicit-id
+msgid "againPictures"
+msgstr "as imagens"
+
+#. js-lingui-explicit-id
+msgid "againMusic"
+msgstr "a música"
+
+#. js-lingui-explicit-id
+msgid "againBooklets"
+msgstr "os folhetos"
+
+#. js-lingui-explicit-id
+msgid "againAll"
+msgstr "tudo"
+
+#. js-lingui-explicit-id
+msgid "removeStayGames"
+msgstr "Suas partidas e seus baralhos são mantidos."
+
+#. js-lingui-explicit-id
+msgid "removeStayAll"
+msgstr "Suas partidas, seus baralhos e seus ajustes são mantidos."
+
+#. js-lingui-explicit-id
+msgid "removeAgainDownload"
+msgstr "Você pode baixar {again} de novo."
+
+#. js-lingui-explicit-id
+msgid "removeAgainDecks"
+msgstr "Elas voltam quando você abre ou salva um baralho, a menos que tenha escolhido Só quando eu pedir."
+
+#. js-lingui-explicit-id
+msgid "removeQuestionFreed"
+msgstr "Remover {thing}? Isso libera {size}. {stay} {again}"
+
+#. js-lingui-explicit-id
+msgid "removeQuestionShared"
+msgstr "Remover {thing}? Outros downloads usam os mesmos arquivos, então eles ficam e nenhum espaço é liberado. Isso só interrompe o download. {stay}"
+
+#. js-lingui-explicit-id
+msgid "removeQuestionNone"
+msgstr "Remover {thing}? Nenhum desses arquivos está neste dispositivo, então nenhum espaço é liberado. Isso só interrompe o download. {stay}"
+
+#. js-lingui-explicit-id
+msgid "removeStopsEverything"
+msgstr "Isso também interrompe Baixar tudo."
+
+#. js-lingui-explicit-id
+msgid "storageDownloads"
+msgstr "Downloads"
+
+#. js-lingui-explicit-id
+msgid "storageCampaigns"
+msgstr "Campanhas"
+
+#. js-lingui-explicit-id
+msgid "storageOther"
+msgstr "Outros downloads"
+
+#. js-lingui-explicit-id
+msgid "storageOnDevice"
+msgstr "neste dispositivo"
+
+#. js-lingui-explicit-id
+msgid "storageKindPictures"
+msgstr "Imagens das cartas"
+
+#. js-lingui-explicit-id
+msgid "storagePicturesMissing"
+msgstr "{none, select, true {Estas imagens não estão neste dispositivo, então as cartas aparecem como texto.} other {Algumas destas imagens não estão neste dispositivo, então essas cartas aparecem como texto.}} Toque em Baixar para obter as que faltam. Não é preciso ativar nenhum conjunto na Coleção."
+
+#. js-lingui-explicit-id
+msgid "storageKindMusic"
+msgstr "Música"
+
+#. js-lingui-explicit-id
+msgid "storageKindBooklets"
+msgstr "Folhetos"
+
+#. js-lingui-explicit-id
+msgid "storageNotHere"
+msgstr "Nada nesta página afeta suas partidas ou seus baralhos. Para fazer backup deles, vá para Jogos salvos."
+
+#. js-lingui-explicit-id
+msgid "storageDecksName"
+msgstr "Cartas dos baralhos"
+
+#. js-lingui-explicit-id
+msgid "storageDecksNote"
+msgstr "Imagens das cartas dos seus baralhos"
+
+#. js-lingui-explicit-id
+msgid "storageMusicName"
+msgstr "Música"
+
+#. js-lingui-explicit-id
+msgid "storageBookletsName"
+msgstr "Folhetos de regras"
+
+#. js-lingui-explicit-id
+msgid "storageRemoveAll"
+msgstr "Remover todos os downloads"
+
+#. js-lingui-explicit-id
+msgid "storageRemoveAllLine"
+msgstr "{size, select, null {Não há nada baixado neste dispositivo.} other {Libera {size}. Suas partidas, seus baralhos e seus ajustes são mantidos.}}"
+
+#. js-lingui-explicit-id
+msgid "storageEverythingBusy"
+msgstr "Baixando tudo: {percent}%, {size} no total"
+
+#. js-lingui-explicit-id
+msgid "storageEverythingDone"
+msgstr "Tudo está neste dispositivo: {size}"
+
+#. js-lingui-explicit-id
+msgid "storageLineNone"
+msgstr "Nada baixado"
+
+#. js-lingui-explicit-id
+msgid "modeTitle"
+msgstr "O que baixar"
+
+#. js-lingui-explicit-id
+msgid "modeLine"
+msgstr "Os arquivos ficam neste dispositivo, para você jogar offline."
+
+#. js-lingui-explicit-id
+msgid "modeShortPlay"
+msgstr "Enquanto jogo"
+
+#. js-lingui-explicit-id
+msgid "modeShortEverything"
+msgstr "Tudo agora"
+
+#. js-lingui-explicit-id
+msgid "modeShortAsk"
+msgstr "Só quando eu pedir"
+
+#. js-lingui-explicit-id
+msgid "modeNotePlay"
+msgstr "Recomendado. As imagens de um cenário são baixadas quando você o abre."
+
+#. js-lingui-explicit-id
+msgid "modeNoteEverything"
+msgstr "Todas as imagens, folhetos e músicas{size, select, null {} other {: {size}}}. Usa muitos dados."
+
+#. js-lingui-explicit-id
+msgid "modeNoteAsk"
+msgstr "Usa menos dados. Uma carta sem imagem aparece como texto."
+
+#. js-lingui-explicit-id
+msgid "whichTitle"
+msgstr "Quais imagens"
+
+#. js-lingui-explicit-id
+msgid "whichShortOfficial"
+msgstr "Oficiais"
+
+#. js-lingui-explicit-id
+msgid "whichShortBoth"
+msgstr "Ambas"
+
+#. js-lingui-explicit-id
+msgid "whichShortFanMade"
+msgstr "Fan-made"
+
+#. js-lingui-explicit-id
+msgid "whichNoteOfficial"
+msgstr "Campanhas, ciclos e cartas de jogador oficiais. As imagens fan-made só são baixadas ao tocar em Baixar na linha delas."
+
+#. js-lingui-explicit-id
+msgid "whichNoteBoth"
+msgstr "As imagens oficiais e as de {names}{more, select, null {} other {: mais {more}}}."
+
+#. js-lingui-explicit-id
+msgid "whichNoteFanMade"
+msgstr "As imagens fan-made, mais as cartas oficiais que um cenário fan-made ou o seu baralho usa."
+
+#. js-lingui-explicit-id
+msgid "noDownloadDeck"
+msgstr "Só as cartas que um cenário fan-made ou o seu baralho usa."
+
+#. js-lingui-explicit-id
+msgid "storageReading"
+msgstr "Verificando o que há neste dispositivo."
+
+#. js-lingui-explicit-id
+msgid "fanMadeTitle"
+msgstr "Imagens fan-made"
+
+#. js-lingui-explicit-id
+msgid "officialNote"
+msgstr "As imagens oficiais vêm com o app. As fan-made são baixadas de ringsplayer.app só ao tocar em Baixar."
+
+#. js-lingui-explicit-id
+msgid "officialTitle"
+msgstr "Imagens das cartas"
+
+#. js-lingui-explicit-id
+msgid "officialRowName"
+msgstr "Imagens oficiais"
+
+#. js-lingui-explicit-id
+msgid "officialDownloadsNote"
+msgstr "As imagens das cartas vêm de ringsplayer.app e ficam neste dispositivo mesmo após as atualizações. Uma carta sem imagem aparece como texto."
+
+#. js-lingui-explicit-id
+msgid "officialRemoveAlso"
+msgstr "O download é interrompido, e nenhuma imagem é baixada de novo até você tocar em Baixar."
+
+#. js-lingui-explicit-id
+msgid "languageGroupTitle"
+msgstr "Imagens das cartas por idioma"
+
+#. js-lingui-explicit-id
+msgid "pictureLanguageTitle"
+msgstr "Idioma das imagens"
+
+#. js-lingui-explicit-id
+msgid "pictureLanguageLine"
+msgstr "O idioma das imagens das cartas, seja qual for o dos menus. Uma carta sem imagem nesse idioma mostra a imagem em inglês."
+
+#. js-lingui-explicit-id
+msgid "pictureLanguageHeld"
+msgstr "{held} de {total} imagens"
+
+#. js-lingui-explicit-id
+msgid "pictureLanguageNone"
+msgstr "Não baixado"
+
+#. js-lingui-explicit-id
+msgid "languageNote"
+msgstr "As imagens em outros idiomas só são baixadas ao tocar em Baixar. Depois disso, suas cartas aparecem nesse idioma. Uma carta sem imagem nesse idioma mantém a imagem em inglês."
+
+#. js-lingui-explicit-id
+msgid "languageCoversItalian"
+msgstr "{held} de {total, plural, one {# imagem} other {# imagens}} · Do servidor da comunidade italiana"
+
+#. js-lingui-explicit-id
+msgid "languageCoversSite"
+msgstr "{held} de {total, plural, one {# imagem} other {# imagens}} · De ringsplayer.app"
+
+#. js-lingui-explicit-id
+msgid "languageEnglishState"
+msgstr "Incluído"
+
+#. js-lingui-explicit-id
+msgid "languageItalianName"
+msgstr "Italiano"
+
+#. js-lingui-explicit-id
+msgid "languageSpanishName"
+msgstr "Español"
+
+#. js-lingui-explicit-id
+msgid "languageGermanName"
+msgstr "Deutsch"
+
+#. js-lingui-explicit-id
+msgid "languageRemoveAlso"
+msgstr "Essas cartas voltam a mostrar as imagens em inglês."
+
+#. js-lingui-explicit-id
+msgid "failureOfflineSite"
+msgstr "Não foi possível acessar o site. Tente de novo quando tiver conexão."
+
+#. js-lingui-explicit-id
+msgid "failureOfflineServer"
+msgstr "Não foi possível acessar o servidor. Tente de novo quando tiver conexão."
+
+#. js-lingui-explicit-id
+msgid "failureMissingFanMade"
+msgstr "O site ainda não tem estas imagens. Tente de novo mais tarde."
+
+#. js-lingui-explicit-id
+msgid "failureMissingOfficial"
+msgstr "Algumas imagens desta versão não estão mais no site, então essas cartas aparecem como texto. Atualize o app para obter as imagens."
+
+#. js-lingui-explicit-id
+msgid "failureMissingLanguage"
+msgstr "O servidor ainda não tem algumas imagens, ou elas foram alteradas. Essas cartas mantêm a imagem em inglês."
+
+#. js-lingui-explicit-id
+msgid "failureDamaged"
+msgstr "Uma imagem não passou na verificação e não foi mantida. Tente de novo mais tarde."
+
+#. js-lingui-explicit-id
+msgid "failureFailed"
+msgstr "O download foi interrompido. Tente de novo."
+
+#. js-lingui-explicit-id
+msgid "failurePartial"
+msgstr "As imagens que terminaram de baixar são mantidas."
+
+#. js-lingui-explicit-id
+msgid "decimalSeparator"
+msgstr ","

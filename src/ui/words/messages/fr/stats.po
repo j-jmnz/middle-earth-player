@@ -1,0 +1,173 @@
+# The Stats words in French.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "stSheetShare"
+msgstr "Partager mes parties"
+
+#. js-lingui-explicit-id
+msgid "stSheetLater"
+msgstr "Pas maintenant"
+
+#. js-lingui-explicit-id
+msgid "stSheetClose"
+msgstr "Fermer sans rien partager"
+
+#. js-lingui-explicit-id
+msgid "stSignalTitle"
+msgstr "Nombre de joueurs"
+
+#. js-lingui-explicit-id
+msgid "stSignalSwitch"
+msgstr "Envoyer le signal quotidien « en service »"
+
+#. js-lingui-explicit-id
+msgid "stSignalDetail"
+msgstr "Une fois par jour au plus, quand l’appli est ouverte. Actif jusqu’à ce que vous le désactiviez."
+
+#. js-lingui-explicit-id
+msgid "stSignalSent"
+msgstr "Ce qui est envoyé"
+
+#. js-lingui-explicit-id
+msgid "stGamesTitle"
+msgstr "Statistiques de la communauté"
+
+#. js-lingui-explicit-id
+msgid "stGamesSwitch"
+msgstr "Partager mes parties terminées"
+
+#. js-lingui-explicit-id
+msgid "stGamesDetail"
+msgstr "Inactif jusqu’à ce que vous l’activiez. Chaque partie terminée est envoyée une fois, peu après sa fin."
+
+#. js-lingui-explicit-id
+msgid "stGamesSent"
+msgstr "Ce qui est envoyé pour chaque partie"
+
+#. js-lingui-explicit-id
+msgid "stGamesFinal"
+msgstr "Une partie envoyée ne peut pas être supprimée. Rien n’indique à qui elle appartient."
+
+#. js-lingui-explicit-id
+msgid "stOnlineTitle"
+msgstr "Avec une sauvegarde en ligne"
+
+#. js-lingui-explicit-id
+msgid "stOnlineLine"
+msgstr "Tant que vous êtes connecté, le serveur ajoute aux statistiques les parties terminées de votre sauvegarde en ligne. Elles ne sont pas liées à votre compte."
+
+#. js-lingui-explicit-id
+msgid "stPolicyLabel"
+msgstr "Lire la politique de confidentialité"
+
+#. js-lingui-explicit-id
+msgid "stPolicyHint"
+msgstr "Ouvre la politique de confidentialité dans votre navigateur"
+
+#. js-lingui-explicit-id
+msgid "stCountTitle"
+msgstr "Aidez-nous à compter nos joueurs"
+
+#. js-lingui-explicit-id
+msgid "stCountSentence1"
+msgstr "Ce nombre nous dit quelles quêtes et fonctions créer ensuite."
+
+#. js-lingui-explicit-id
+msgid "stCountSentence2"
+msgstr "Une fois par jour, l’appli envoie un signal « en service ». Il ne contient aucun identifiant ni rien sur vos parties. Désactivez-le dans Réglages, Communauté."
+
+#. js-lingui-explicit-id
+msgid "stGamesPartTitle"
+msgstr "Comparez vos parties à celles de tous"
+
+#. js-lingui-explicit-id
+msgid "stGamesSentence1"
+msgstr "Vos parties terminées alimentent les taux de victoire de chaque quête et de chaque héros, visibles par tous les joueurs."
+
+#. js-lingui-explicit-id
+msgid "stGamesSentence2"
+msgstr "Chaque partie envoie sa quête, ses héros, son résultat, ses tours, son score et ses exploits. Rien ne la relie à vous."
+
+#. js-lingui-explicit-id
+msgid "stGamesSentence3"
+msgstr "Une partie envoyée ne peut pas être reprise."
+
+#. js-lingui-explicit-id
+msgid "stSignalList1"
+msgstr "Si c’est le premier signal de l’appareil aujourd’hui, cette semaine, ce mois-ci et depuis toujours."
+
+#. js-lingui-explicit-id
+msgid "stSignalList2"
+msgstr "Le type d’appli (téléphone, web ou ordinateur) et sa version."
+
+#. js-lingui-explicit-id
+msgid "stSignalList3"
+msgstr "Rien d’autre : aucun identifiant, aucun nom et rien sur vos parties."
+
+#. js-lingui-explicit-id
+msgid "stGamesList1"
+msgstr "La quête, et s’il s’agissait d’une campagne ou d’une partie indépendante."
+
+#. js-lingui-explicit-id
+msgid "stGamesList2"
+msgstr "La difficulté et la carte de mode."
+
+#. js-lingui-explicit-id
+msgid "stGamesList3"
+msgstr "Les héros de chaque joueur, et si chaque deck était préconstruit."
+
+#. js-lingui-explicit-id
+msgid "stGamesList4"
+msgstr "Le résultat, et la cause d’une partie perdue : la menace, les héros, la quête ou une défaite."
+
+#. js-lingui-explicit-id
+msgid "stGamesList5"
+msgstr "Les tours, le score et la menace de chaque joueur à la fin."
+
+#. js-lingui-explicit-id
+msgid "stGamesList6"
+msgstr "Le temps de jeu, arrondi à cinq minutes, et le jour où la partie s’est terminée. Jamais l’heure."
+
+#. js-lingui-explicit-id
+msgid "stGamesList7"
+msgstr "La version des règles avec laquelle la partie a été jouée."
+
+#. js-lingui-explicit-id
+msgid "stGamesList8"
+msgstr "Combien de héros la partie a détruits, et combien de fois chaque ennemi a été détruit."
+
+#. js-lingui-explicit-id
+msgid "stGamesList9"
+msgstr "Les exploits et les succès imprimés obtenus dans la partie."
+
+#. js-lingui-explicit-id
+msgid "stGamesList10"
+msgstr "Un code aléatoire créé pour la partie, afin qu’aucune ne soit comptée deux fois. Il ne veut rien dire hors de vos sauvegardes."
+
+#. js-lingui-explicit-id
+msgid "stSignalOn"
+msgstr "Nombre de joueurs activé"
+
+#. js-lingui-explicit-id
+msgid "stSignalOff"
+msgstr "Nombre de joueurs désactivé"
+
+#. js-lingui-explicit-id
+msgid "stGamesShared"
+msgstr "Parties partagées"
+
+#. js-lingui-explicit-id
+msgid "stGamesNotShared"
+msgstr "Parties non partagées"
+
+#. js-lingui-explicit-id
+msgid "stSummarySignedIn"
+msgstr "{signal} · Parties de votre sauvegarde en ligne"
+
+#. js-lingui-explicit-id
+msgid "stSummary"
+msgstr "{signal} · {games}"

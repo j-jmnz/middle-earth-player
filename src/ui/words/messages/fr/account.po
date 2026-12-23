@@ -1,0 +1,417 @@
+# The Account words in French.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "acctTitle"
+msgstr "Sauvegarde en ligne"
+
+#. js-lingui-explicit-id
+msgid "acctSignedOutLine"
+msgstr "Connectez-vous pour garder une copie de vos sauvegardes en ligne et les transférer sur un autre appareil."
+
+#. js-lingui-explicit-id
+msgid "acctPrivacyLine"
+msgstr "Le serveur conserve cette copie et l’identifiant que Google ou Discord lui donne. Il ne conserve ni e-mail, ni nom, ni photo."
+
+#. js-lingui-explicit-id
+msgid "acctEndedLine"
+msgstr "Votre session a expiré. Reconnectez-vous pour utiliser la sauvegarde en ligne."
+
+#. js-lingui-explicit-id
+msgid "acctSignInWith"
+msgstr "Se connecter avec {provider}"
+
+#. js-lingui-explicit-id
+msgid "acctAddProvider"
+msgstr "Ajouter {provider}"
+
+#. js-lingui-explicit-id
+msgid "acctSignOut"
+msgstr "Se déconnecter"
+
+#. js-lingui-explicit-id
+msgid "acctSignOutDetail"
+msgstr "Vos sauvegardes restent sur {place}"
+
+#. js-lingui-explicit-id
+msgid "acctAccountTitle"
+msgstr "Compte"
+
+#. js-lingui-explicit-id
+msgid "acctDelete"
+msgstr "Supprimer le compte et la sauvegarde en ligne"
+
+#. js-lingui-explicit-id
+msgid "acctDeleteAsk"
+msgstr "Votre compte et la sauvegarde en ligne seront supprimés. Les sauvegardes sur {place} restent. Vous ne pourrez pas revenir en arrière."
+
+#. js-lingui-explicit-id
+msgid "acctDeleteConfirm"
+msgstr "Tout supprimer en ligne"
+
+#. js-lingui-explicit-id
+msgid "acctAutoLabel"
+msgstr "Envoyer automatiquement"
+
+#. js-lingui-explicit-id
+msgid "acctAutoHelpWeb"
+msgstr "À l’ouverture de l’appli ou de cette page. Les sauvegardes sur {place} ne sont jamais modifiées."
+
+#. js-lingui-explicit-id
+msgid "acctAutoHelpApp"
+msgstr "Quand vous quittez l’appli. Les sauvegardes sur {place} ne sont jamais modifiées."
+
+#. js-lingui-explicit-id
+msgid "acctCancel"
+msgstr "Annuler"
+
+#. js-lingui-explicit-id
+msgid "acctSigningIn"
+msgstr "Connexion avec {provider}. Terminez dans le navigateur."
+
+#. js-lingui-explicit-id
+msgid "acctAdding"
+msgstr "Ajout : {provider}. Terminez dans le navigateur."
+
+#. js-lingui-explicit-id
+msgid "acctCodeLabel"
+msgstr "Code de la page"
+
+#. js-lingui-explicit-id
+msgid "acctCodeWaitingSignIn"
+msgstr "Connectez-vous avec {provider} dans votre navigateur, puis saisissez le code affiché."
+
+#. js-lingui-explicit-id
+msgid "acctCodeWaitingAdd"
+msgstr "Ajoutez {provider} dans votre navigateur, puis saisissez le code affiché."
+
+#. js-lingui-explicit-id
+msgid "acctCodeButton"
+msgstr "Terminer la connexion"
+
+#. js-lingui-explicit-id
+msgid "acctCodePlaceholder"
+msgstr "Code"
+
+#. js-lingui-explicit-id
+msgid "acctFromPhone"
+msgstr "depuis l’appli du téléphone"
+
+#. js-lingui-explicit-id
+msgid "acctFromWeb"
+msgstr "depuis l’appli web"
+
+#. js-lingui-explicit-id
+msgid "acctFromDesktop"
+msgstr "depuis l’appli de bureau"
+
+#. js-lingui-explicit-id
+msgid "acctFromOther"
+msgstr "depuis un autre appareil"
+
+#. js-lingui-explicit-id
+msgid "acctNoChanges"
+msgstr "Pas encore de changement"
+
+#. js-lingui-explicit-id
+msgid "acctDeviceLine"
+msgstr "{place} : {time}"
+
+#. js-lingui-explicit-id
+msgid "acctOnlineLine"
+msgstr "En ligne : {time}, {from}"
+
+#. js-lingui-explicit-id
+msgid "acctOnlineNothing"
+msgstr "En ligne : rien pour l’instant"
+
+#. js-lingui-explicit-id
+msgid "acctUploadedLine"
+msgstr "Dernier envoi depuis {place} : {time}"
+
+#. js-lingui-explicit-id
+msgid "acctOnlineName"
+msgstr "En ligne"
+
+#. js-lingui-explicit-id
+msgid "acctNothingYet"
+msgstr "Rien pour l’instant"
+
+#. js-lingui-explicit-id
+msgid "acctToday"
+msgstr "Aujourd’hui"
+
+#. js-lingui-explicit-id
+msgid "acctLatest"
+msgstr "Plus récent"
+
+#. js-lingui-explicit-id
+msgid "acctChecking"
+msgstr "Vérification de la sauvegarde en ligne."
+
+#. js-lingui-explicit-id
+msgid "acctCheckAgain"
+msgstr "Vérifier à nouveau"
+
+#. js-lingui-explicit-id
+msgid "acctReplace"
+msgstr "Remplacer"
+
+#. js-lingui-explicit-id
+msgid "acctWhenFrom"
+msgstr "{time}, {from}"
+
+#. js-lingui-explicit-id
+msgid "acctUploadLabel"
+msgstr "Envoyer les sauvegardes de {place}"
+
+#. js-lingui-explicit-id
+msgid "acctGetLabel"
+msgstr "Récupérer la sauvegarde en ligne"
+
+#. js-lingui-explicit-id
+msgid "acctGetAsk"
+msgstr "Tout ce qui est sur {place}, réglages compris, sera remplacé par la sauvegarde en ligne."
+
+#. js-lingui-explicit-id
+msgid "acctGetAskLater"
+msgstr "Tout ce qui est sur {place}, réglages compris, sera remplacé par la sauvegarde en ligne. {placeCap} a changé en dernier."
+
+#. js-lingui-explicit-id
+msgid "acctUploadAsk"
+msgstr "La sauvegarde en ligne sera remplacée par les sauvegardes sur {place}."
+
+#. js-lingui-explicit-id
+msgid "acctUploadAskLater"
+msgstr "La sauvegarde en ligne sera remplacée par les sauvegardes sur {place}. La sauvegarde en ligne a changé en dernier."
+
+#. js-lingui-explicit-id
+msgid "acctOtherProvider"
+msgstr "Si vous avez déjà utilisé {provider}, touchez {add}. Les deux comptes seront réunis."
+
+#. js-lingui-explicit-id
+msgid "acctNoSavesToUpload"
+msgstr "Il n’y a pas de sauvegarde à envoyer sur {place}. Jouez d’abord une partie."
+
+#. js-lingui-explicit-id
+msgid "acctStateSame"
+msgstr "Les deux sont identiques."
+
+#. js-lingui-explicit-id
+msgid "acctStateDevice"
+msgstr "{placeCap} a changé depuis la dernière synchronisation."
+
+#. js-lingui-explicit-id
+msgid "acctStateOnlineEmpty"
+msgstr "Il n’y a pas de sauvegarde sur {place}. Récupérez la sauvegarde en ligne pour continuer ici."
+
+#. js-lingui-explicit-id
+msgid "acctStateOnline"
+msgstr "La sauvegarde en ligne a changé depuis la dernière synchronisation de {place}."
+
+#. js-lingui-explicit-id
+msgid "acctStateNoneHasSaves"
+msgstr "Envoyez vos sauvegardes pour en garder une copie en ligne."
+
+#. js-lingui-explicit-id
+msgid "acctStateBothDevice"
+msgstr "Les deux ont changé depuis la dernière synchronisation. {placeCap} a changé en dernier."
+
+#. js-lingui-explicit-id
+msgid "acctStateBothOnline"
+msgstr "Les deux ont changé depuis la dernière synchronisation. La sauvegarde en ligne a changé en dernier."
+
+#. js-lingui-explicit-id
+msgid "acctJoinTitle"
+msgstr "Cette connexion a déjà une sauvegarde en ligne"
+
+#. js-lingui-explicit-id
+msgid "acctJoinLine"
+msgstr "Cette connexion {provider} a déjà son propre compte. Choisissez la sauvegarde en ligne à garder. L’autre est supprimée."
+
+#. js-lingui-explicit-id
+msgid "acctJoinSide"
+msgstr "Votre compte {names} : {what}"
+
+#. js-lingui-explicit-id
+msgid "acctJoinNothing"
+msgstr "rien en ligne"
+
+#. js-lingui-explicit-id
+msgid "acctJoinName"
+msgstr "Votre compte {names}"
+
+#. js-lingui-explicit-id
+msgid "acctKeepSave"
+msgstr "Garder la sauvegarde {names}"
+
+#. js-lingui-explicit-id
+msgid "acctJoinAskDeletes"
+msgstr "La sauvegarde en ligne de votre compte {names} sera supprimée. Vous ne pourrez pas revenir en arrière."
+
+#. js-lingui-explicit-id
+msgid "acctJoinAskJoins"
+msgstr "Votre compte {names} sera réuni à celui-ci. Il n’a pas de sauvegarde en ligne. Vous ne pourrez pas revenir en arrière."
+
+#. js-lingui-explicit-id
+msgid "acctJoinConfirm"
+msgstr "Supprimer et réunir"
+
+#. js-lingui-explicit-id
+msgid "acctSignedIn"
+msgstr "Vous êtes connecté."
+
+#. js-lingui-explicit-id
+msgid "acctSignedOut"
+msgstr "Vous êtes déconnecté. Vos sauvegardes et la sauvegarde en ligne n’ont pas changé."
+
+#. js-lingui-explicit-id
+msgid "acctDeleted"
+msgstr "Le compte et la sauvegarde en ligne sont supprimés."
+
+#. js-lingui-explicit-id
+msgid "acctProviderAdded"
+msgstr "{provider} est ajouté à votre compte."
+
+#. js-lingui-explicit-id
+msgid "acctProviderTaken"
+msgstr "Votre compte a déjà une autre connexion {provider}. Un compte a une seule connexion de chaque type."
+
+#. js-lingui-explicit-id
+msgid "acctJoined"
+msgstr "Les comptes sont réunis."
+
+#. js-lingui-explicit-id
+msgid "acctUploaded"
+msgstr "Vos sauvegardes sont en ligne."
+
+#. js-lingui-explicit-id
+msgid "acctRestored"
+msgstr "Restauration terminée depuis la sauvegarde en ligne. L’appli redémarre."
+
+#. js-lingui-explicit-id
+msgid "acctNoSignInWaiting"
+msgstr "Aucune connexion n’est en attente. Recommencez."
+
+#. js-lingui-explicit-id
+msgid "acctWrongCode"
+msgstr "Ce code n’a pas fonctionné. Vérifiez-le et réessayez, ou recommencez la connexion."
+
+#. js-lingui-explicit-id
+msgid "acctSignInCancelled"
+msgstr "La connexion a été annulée."
+
+#. js-lingui-explicit-id
+msgid "acctConflict"
+msgstr "La sauvegarde en ligne a changé depuis la dernière synchronisation. Choisissez celle à garder."
+
+#. js-lingui-explicit-id
+msgid "acctReadFailed"
+msgstr "L’appli n’a pas pu vérifier la sauvegarde en ligne. {reason}"
+
+#. js-lingui-explicit-id
+msgid "acctChangedAgain"
+msgstr "La sauvegarde en ligne a encore changé pendant que vous choisissiez. Rien n’a été modifié. La page l’affiche maintenant. Choisissez à nouveau."
+
+#. js-lingui-explicit-id
+msgid "acctAsksNext"
+msgstr "La sauvegarde en ligne vous demandera avant la prochaine synchronisation."
+
+#. js-lingui-explicit-id
+msgid "acctNotAsked"
+msgstr "L’appli ne vous a pas demandé d’abord, donc rien n’a été modifié."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseOffline"
+msgstr "Le serveur de comptes est injoignable. Vérifiez votre connexion, puis réessayez."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseTimeout"
+msgstr "Le serveur de comptes a mis trop de temps à répondre. Réessayez."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseRateLimitedMin"
+msgstr "Vous avez fait cela trop souvent. Réessayez dans {minutes} min."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseRateLimited"
+msgstr "Vous avez fait cela trop souvent. Réessayez plus tard."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseTooLarge"
+msgstr "Vos sauvegardes sont trop volumineuses pour la sauvegarde en ligne."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNotABackup"
+msgstr "Le serveur a refusé le fichier, car ce n’est pas une copie de secours."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNotFound"
+msgstr "Le serveur de comptes n’a rien trouvé. Reconnectez-vous."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseUnavailable"
+msgstr "Le serveur de comptes ne peut pas faire cela pour le moment. Réessayez plus tard."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseForbidden"
+msgstr "Le serveur de comptes n’autorise pas cette appli à le contacter."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseBadRequest"
+msgstr "Le serveur de comptes n’a pas accepté la demande. Mettez l’appli à jour, puis réessayez."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseBadAnswer"
+msgstr "Le serveur de comptes a envoyé une réponse que l’appli ne peut pas lire. Réessayez plus tard."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNoName"
+msgstr "Choisissez d’abord un nom affiché."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseTableFull"
+msgstr "Cette table est complète."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNoSpectators"
+msgstr "Cette table n’accepte pas de spectateurs."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNameTaken"
+msgstr "Un autre joueur a ce nom, ou un nom qui lui ressemble. Choisissez-en un autre."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNameTooSoon"
+msgstr "Vous avez changé de nom il y a peu. Réessayez plus tard."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseRoomLimit"
+msgstr "Vous avez trop de tables ouvertes. Fermez-en une d’abord."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNoDiscord"
+msgstr "Ce joueur ne s’est pas connecté avec Discord."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseCannotRemind"
+msgstr "Ce joueur ne peut pas recevoir de rappels."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseRemindTooSoon"
+msgstr "Vous avez relancé ce joueur il y a peu."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseDmsClosed"
+msgstr "Le bot ne peut pas envoyer de message à ce joueur."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseBanned"
+msgstr "Vous ne pouvez pas jouer en ligne avec ce compte. Cette décision a été prise par une personne. Pour demander un réexamen, écrivez à {contact}."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseFailed"
+msgstr "Le serveur de comptes a rencontré une erreur. Réessayez."
