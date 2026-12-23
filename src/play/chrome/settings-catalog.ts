@@ -378,7 +378,7 @@ export function categorySummary(id: CategoryId, settings: TableSettings, platfor
     case "look":
       return w.summaryLook({ theme: themeWords(w)[settings.theme], scale: scaleWords(w)[settings.uiScale], carved: settings.titleFace === "carved", tableLook: tableLookWords(w)[settings.tableLook] });
     case "language":
-      // The menus' language; the screen adds the languages whose card pictures are on the device (src/screens/settings/language-summary.ts).
+      // The menus' language; the screen adds the language the cards show their pictures in (src/screens/settings/language-summary.ts).
       return w.summaryLanguage({ menus: LANGUAGE_NAMES[settings.language], pictures: null });
     case "motion": {
       // The reveals' own speed only when it is not the Animation speed, and whether they wait for a tap.

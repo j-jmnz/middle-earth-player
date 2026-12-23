@@ -55,7 +55,7 @@ export async function italian(run: SettleRun, local: boolean): Promise<string> {
     await goOnline(run, "italian");
     await open(page, base, "/settings/language", "app-settings-page-language");
     await page.waitForSelector(`[data-testid="pictures-row-${ROW}"]`, { timeout: 20_000 });
-    assert((await text(page, "pictures-state-english")) === "Included", `the English row says "${await text(page, "pictures-state-english")}"`);
+    assert((await text(page, "app-settings-picture-language-en")).includes("Included"), `the English option says "${await text(page, "app-settings-picture-language-en")}"`);
     assert((await text(page, `pictures-state-${ROW}`)) === "Not downloaded", `the Italiano row says "${await text(page, `pictures-state-${ROW}`)}" before Download`);
     // Opt-in: the page has been open, the modes did their work, and the bucket was never asked.
     assert(asked.length === 0 && (await kept(page)).length === 0, `the bucket was asked ${asked.length} times before the player tapped Download`);

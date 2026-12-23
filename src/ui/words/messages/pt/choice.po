@@ -350,7 +350,7 @@ msgstr "Desfaz esta seleção"
 
 #. js-lingui-explicit-id
 msgid "dockUndoLastHint"
-msgstr "Desfaz a sua última escolha"
+msgstr "Desfaz sua última escolha"
 
 #. js-lingui-explicit-id
 msgid "dockHint"

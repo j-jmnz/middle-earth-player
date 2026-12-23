@@ -106,7 +106,7 @@ msgstr "Impossible de lire cette liste de deck."
 
 #. js-lingui-explicit-id
 msgid "dlPrivateDeck"
-msgstr "Ce deck n’est pas partagé. Son propriétaire doit activer « Share my decks » dans les réglages de son compte RingsDB."
+msgstr "Ce deck n’est pas partagé. Son propriétaire doit activer « Share my decks » dans les réglages de son compte RingsDB."
 
 #. js-lingui-explicit-id
 msgid "dlMissingDeck"
@@ -130,7 +130,7 @@ msgstr "RingsDB n’a aucune liste de deck publiée avec ce numéro."
 
 #. js-lingui-explicit-id
 msgid "dlWontSend"
-msgstr "RingsDB refuse d’envoyer ce deck. Vérifiez que le lien mène bien à votre propre deck et que « Share my decks » est activé et enregistré dans les réglages de votre compte RingsDB."
+msgstr "RingsDB refuse d’envoyer ce deck. Vérifiez que le lien mène bien à votre propre deck et que « Share my decks » est activé et enregistré dans les réglages de votre compte RingsDB."
 
 #. js-lingui-explicit-id
 msgid "dlDroppedCount"

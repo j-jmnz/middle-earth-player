@@ -746,7 +746,7 @@ msgstr "Buscar cenário ou caixa"
 
 #. js-lingui-explicit-id
 msgid "onFrPickNone"
-msgstr "Nenhum cenário corresponde."
+msgstr "Nenhum cenário encontrado."
 
 #. js-lingui-explicit-id
 msgid "onFrPickClose"

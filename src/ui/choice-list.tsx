@@ -31,8 +31,8 @@ export function ChoiceList<T extends string>({ choices, value, onChange, testIDP
           state={choice.state}
           selected={choice.value === value}
           onPress={() => {
-            if (choice.value === value) return;
-            playSound("ui.select");
+            // A tap on the picked row still answers: a value the setting shows but the player has not chosen (the picture language) is then stored.
+            if (choice.value !== value) playSound("ui.select");
             onChange(choice.value);
           }}
         />

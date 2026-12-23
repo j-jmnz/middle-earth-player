@@ -78,7 +78,7 @@ msgstr "Reprendre d’une campagne terminée"
 
 #. js-lingui-explicit-id
 msgid "setupCarryNote"
-msgstr "Les cartes rejoignent la réserve de cette campagne à son premier scénario."
+msgstr "Les cartes rejoignent la réserve de cette campagne à son premier scénario."
 
 #. js-lingui-explicit-id
 msgid "setupCarryGroup"

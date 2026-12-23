@@ -162,7 +162,7 @@ msgstr "Rumo à escuridão"
 
 #. js-lingui-explicit-id
 msgid "ftName.alone-in-the-night"
-msgstr "Só na noite"
+msgstr "A sós na noite"
 
 #. js-lingui-explicit-id
 msgid "ftName.not-one-lost"
@@ -230,7 +230,7 @@ msgstr "Caçador de Espectros do Anel"
 
 #. js-lingui-explicit-id
 msgid "ftName.dragon-slayer"
-msgstr "Matador de dragões"
+msgstr "Caçador de dragões"
 
 #. js-lingui-explicit-id
 msgid "ftName.flame-of-udun"

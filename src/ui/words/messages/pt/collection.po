@@ -114,7 +114,7 @@ msgstr "Não ter nada"
 
 #. js-lingui-explicit-id
 msgid "coHeadCore"
-msgstr "Caixa básica"
+msgstr "Core Set"
 
 #. js-lingui-explicit-id
 msgid "coHeadSaga"

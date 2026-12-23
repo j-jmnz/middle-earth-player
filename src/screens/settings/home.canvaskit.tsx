@@ -45,7 +45,7 @@ export function CategoryList({ settings, aboutLine, picked, onOpen }: { settings
   const fanLine = useFanMadeSummary();
   const w = useWords();
   const statsLine = useStatsLine();
-  // The Language row names the languages whose card pictures are on the device.
+  // The Language row names the menus' language and the language the cards show their pictures in.
   const pictureLanguage = usePictureLanguageName(settings.pictureLanguage);
   const backedUpAt = useBackedUpAt();
   const storageLine = useStorageLine();

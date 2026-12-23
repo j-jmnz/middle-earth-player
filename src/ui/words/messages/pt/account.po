@@ -254,7 +254,7 @@ msgstr "Isto exclui o jogo salvo na nuvem da sua conta {names}. Não dá para de
 
 #. js-lingui-explicit-id
 msgid "acctJoinAskJoins"
-msgstr "Isto une sua conta {names} a esta. Ela não tem jogo salvo na nuvem. Não dá para desfazer."
+msgstr "Sua conta {names} não tem jogo salvo na nuvem e será unida a esta. Não dá para desfazer."
 
 #. js-lingui-explicit-id
 msgid "acctJoinConfirm"

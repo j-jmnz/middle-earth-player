@@ -76,6 +76,10 @@ describe("the helpers a table call site uses", () => {
     expect(TABLES.en.unitScenario({ count: 0 })).toBe("0 scenarios");
     expect(TABLES.it.unitScenario({ count: 2 })).toBe("2 scenari");
   });
+
+  it("writes no narrow space in a French number, which the menu faces cannot draw", () => {
+    expect(TABLES.fr.languageCoversSite({ held: 0, total: 1370 })).toContain("1\u00a0370 images");
+  });
 });
 
 describe("the Language setting", () => {

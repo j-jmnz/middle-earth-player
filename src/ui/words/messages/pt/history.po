@@ -130,11 +130,11 @@ msgstr "Jogar de novo"
 
 #. js-lingui-explicit-id
 msgid "histEnded"
-msgstr "Fim"
+msgstr "Encerrada"
 
 #. js-lingui-explicit-id
 msgid "histEndedWith"
-msgstr "Fim · {cause}"
+msgstr "Encerrada · {cause}"
 
 #. js-lingui-explicit-id
 msgid "histLostWith"

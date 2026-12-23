@@ -242,7 +242,7 @@ msgstr "Qualité {qualityLower} · Fond : {background, select, true {oui} other
 
 #. js-lingui-explicit-id
 msgid "summarySaves"
-msgstr "Copier et restaurer"
+msgstr "Copie de secours et restauration"
 
 #. js-lingui-explicit-id
 msgid "summaryStorage"
@@ -506,7 +506,7 @@ msgstr "Raccourcis clavier"
 
 #. js-lingui-explicit-id
 msgid "shortcutsLine"
-msgstr "Espace active le bouton principal, 1 à 9 les autres. Les flèches et Entrée jouent depuis la main, Z défait et la touche ? affiche la liste. Non ne laisse que Échap et Ctrl+Z ou Cmd+Z."
+msgstr "Espace active le bouton principal, 1 à 9 les autres. Les flèches et Entrée jouent depuis la main, Z défait et la touche ? affiche la liste. Avec Non, seuls Échap et Ctrl+Z ou Cmd+Z restent actifs."
 
 #. js-lingui-explicit-id
 msgid "keyLabelsTitle"
@@ -522,7 +522,7 @@ msgstr "Adapter la table à la fenêtre"
 
 #. js-lingui-explicit-id
 msgid "fitLine"
-msgstr "Dessine la table plus grande dans une grande fenêtre, en un seul bloc au milieu. Non l’étale sur toute la fenêtre, selon Taille du texte et des boutons."
+msgstr "Dessine la table plus grande dans une grande fenêtre, en un seul bloc au milieu. Avec Non, elle s’étale sur toute la fenêtre, selon Taille du texte et des boutons."
 
 #. js-lingui-explicit-id
 msgid "fullScreenTitle"

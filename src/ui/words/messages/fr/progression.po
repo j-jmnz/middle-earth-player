@@ -58,7 +58,7 @@ msgstr "Ordre de parution, {name}"
 
 #. js-lingui-explicit-id
 msgid "progRule1"
-msgstr "Vous jouez toutes les quêtes dans l’ordre de leur parution, à partir du Core Set de 2011."
+msgstr "Vous jouez toutes les quêtes dans l’ordre de leur parution, à partir de la Boîte de base de 2011."
 
 #. js-lingui-explicit-id
 msgid "progRule2"
@@ -158,7 +158,7 @@ msgstr "{kind} · {cards}"
 
 #. js-lingui-explicit-id
 msgid "progKindCore"
-msgstr "Core Set"
+msgstr "Boîte de base"
 
 #. js-lingui-explicit-id
 msgid "progKindSaga"
@@ -238,7 +238,7 @@ msgstr "Cette progression n’est pas sur cet appareil."
 
 #. js-lingui-explicit-id
 msgid "progMoreLabel"
-msgstr "Plus pour {name}"
+msgstr "Plus d’options : {name}"
 
 #. js-lingui-explicit-id
 msgid "progMenuRename"
@@ -386,7 +386,7 @@ msgstr "Cette progression n’a pas pu commencer. Choisissez une autre première
 
 #. js-lingui-explicit-id
 msgid "progBackToRelease"
-msgstr "Retour à Ordre de parution"
+msgstr "Retour à l’ordre de parution"
 
 #. js-lingui-explicit-id
 msgid "progDeleteAsk"
@@ -426,7 +426,7 @@ msgstr "Vos decks"
 
 #. js-lingui-explicit-id
 msgid "progCoreDecks"
-msgstr "Decks du Core Set"
+msgstr "Decks de la Boîte de base"
 
 #. js-lingui-explicit-id
 msgid "progBuildNewDeck"
@@ -434,7 +434,7 @@ msgstr "Créer un nouveau deck"
 
 #. js-lingui-explicit-id
 msgid "progInSeat"
-msgstr "Au joueur {seat}"
+msgstr "Pris par le joueur {seat}"
 
 #. js-lingui-explicit-id
 msgid "progStartFirstNote"
@@ -442,11 +442,11 @@ msgstr "Changez-la si vous avez déjà joué certaines de ces quêtes."
 
 #. js-lingui-explicit-id
 msgid "progDeckNext"
-msgstr "Vous choisissez ensuite votre deck : un des quatre decks du Core Set, ou le vôtre."
+msgstr "Vous choisissez ensuite votre deck : un des quatre decks de la Boîte de base, ou le vôtre."
 
 #. js-lingui-explicit-id
 msgid "progOutcomeAddCards"
-msgstr "Ajouter de nouvelles cartes à {deck}"
+msgstr "Ajouter les nouvelles cartes à {deck}"
 
 #. js-lingui-explicit-id
 msgid "progLockedQuests"
@@ -458,4 +458,4 @@ msgstr "{name} n’a pas encore de deck."
 
 #. js-lingui-explicit-id
 msgid "progAddCoreDeck"
-msgstr "Ajouter un deck du Core Set"
+msgstr "Ajouter un deck de la Boîte de base"

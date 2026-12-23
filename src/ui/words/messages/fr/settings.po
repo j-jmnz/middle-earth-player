@@ -222,7 +222,7 @@ msgstr "Garder l’écran allumé"
 
 #. js-lingui-explicit-id
 msgid "setTitleCasualDecks"
-msgstr "Taille de deck libre"
+msgstr "Taille libre du deck"
 
 #. js-lingui-explicit-id
 msgid "setTitleAlways"
@@ -606,15 +606,15 @@ msgstr " Maintenir Alt l’affiche aussitôt."
 
 #. js-lingui-explicit-id
 msgid "setLineChat"
-msgstr "Non masque la pastille Chat et tous les messages sur cet appareil. Vous pouvez toujours signaler un joueur depuis son nom."
+msgstr "Avec Non, la pastille Chat et tous les messages sont masqués sur cet appareil. Vous pouvez toujours signaler un joueur depuis son nom."
 
 #. js-lingui-explicit-id
 msgid "setLineChatPreview"
-msgstr "Affiche la première ligne d’un nouveau message sur la table pendant quelques secondes. Non garde seulement le compteur sur la pastille Chat."
+msgstr "Affiche la première ligne d’un nouveau message sur la table pendant quelques secondes. Avec Non, seul le compteur reste sur la pastille Chat."
 
 #. js-lingui-explicit-id
 msgid "setLineMarks"
-msgstr "Montre ce que l’autre joueur regarde, choisit, déplace et désigne, avec son nom. Non masque ces marques."
+msgstr "Montre ce que l’autre joueur regarde, choisit, déplace et désigne, avec son nom. Avec Non, ces marques sont masquées."
 
 #. js-lingui-explicit-id
 msgid "setLineMarkColor"
@@ -626,15 +626,15 @@ msgstr "Quand vous regardez la zone de l’autre joueur, la vue y reste jusqu’
 
 #. js-lingui-explicit-id
 msgid "setLineDecisionSound"
-msgstr "Joue un son bref quand le coup de l’autre joueur vous donne la décision."
+msgstr "Joue un son bref quand, après le coup de l’autre joueur, c’est à vous de décider."
 
 #. js-lingui-explicit-id
 msgid "setLineDecisionHaptic"
-msgstr "Émet une brève vibration quand le coup de l’autre joueur vous donne la décision."
+msgstr "Émet une brève vibration quand, après le coup de l’autre joueur, c’est à vous de décider."
 
 #. js-lingui-explicit-id
 msgid "setLineDecisionNotify"
-msgstr "Affiche une notification quand le coup de l’autre joueur vous donne la décision alors que cette fenêtre est masquée. Le navigateur demande votre autorisation quand vous activez ce réglage."
+msgstr "Affiche une notification quand, après le coup de l’autre joueur, c’est à vous de décider alors que cette fenêtre est masquée. Le navigateur demande votre autorisation quand vous activez ce réglage."
 
 #. js-lingui-explicit-id
 msgid "setLineDecisionNotifyDenied"

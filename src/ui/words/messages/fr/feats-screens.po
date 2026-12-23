@@ -142,11 +142,11 @@ msgstr "Tous les exploits de cette famille sont obtenus."
 
 #. js-lingui-explicit-id
 msgid "ftNoMatch"
-msgstr "Aucun exploit ne correspond à « {query} »."
+msgstr "Aucun exploit ne correspond à « {query} »."
 
 #. js-lingui-explicit-id
 msgid "ftNoListMatch"
-msgstr "Aucun succès ne correspond à « {query} »."
+msgstr "Aucun succès ne correspond à « {query} »."
 
 #. js-lingui-explicit-id
 msgid "ftFound"
@@ -298,7 +298,7 @@ msgstr "Liste de succès"
 
 #. js-lingui-explicit-id
 msgid "ftCampaignOnly"
-msgstr "Succès de campagne uniquement"
+msgstr "Succès réservés aux campagnes"
 
 #. js-lingui-explicit-id
 msgid "ftByHand"

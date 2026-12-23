@@ -338,15 +338,15 @@ msgstr "Com Sim, sua música ou seu podcast para quando o jogo abre. Com Não, c
 
 #. js-lingui-explicit-id
 msgid "setLineGuide"
-msgstr "Uma dica curta nas duas primeiras vezes que você chega a cada etapa de uma rodada."
+msgstr "Uma dica curta nas duas primeiras vezes que você chega a cada passo de uma rodada."
 
 #. js-lingui-explicit-id
 msgid "setLineStops"
-msgstr "O jogo pausa onde você pode jogar uma carta. Escolha as etapas na barra lateral da mesa."
+msgstr "O jogo pausa onde você pode jogar uma carta. Escolha os passos na barra lateral da mesa."
 
 #. js-lingui-explicit-id
 msgid "setLineStopsWeb"
-msgstr "O jogo pausa onde você pode jogar uma carta. Escolha as etapas no painel Pausas (tecla S na mesa)."
+msgstr "O jogo pausa onde você pode jogar uma carta. Escolha os passos no painel Pausas (tecla S na mesa)."
 
 #. js-lingui-explicit-id
 msgid "setLineTimingTips"
@@ -494,7 +494,7 @@ msgstr "primeira partida primeiro jogo guia tutorial ajuda dica dicas aprender n
 
 #. js-lingui-explicit-id
 msgid "wordsStops"
-msgstr "pausas parar etapa pular passar auto stops on pause stop step skip pass"
+msgstr "pausas parar passo etapa pular passar auto stops on pause stop step skip pass"
 
 #. js-lingui-explicit-id
 msgid "wordsTableList"

@@ -142,7 +142,7 @@ msgstr "Enregistrer le nom"
 
 #. js-lingui-explicit-id
 msgid "onNameRules"
-msgstr "De 3 à 20 caractères : lettres, chiffres, une espace, traits d’union et apostrophes."
+msgstr "De 3 à 20 caractères : lettres, chiffres, un espace, traits d’union et apostrophes."
 
 #. js-lingui-explicit-id
 msgid "onNameFromDiscord"
@@ -370,7 +370,7 @@ msgstr "Cette partie est publiée sur Discord pour ceux qui veulent la regarder,
 
 #. js-lingui-explicit-id
 msgid "onShowDeck"
-msgstr "Voir le deck"
+msgstr "Afficher le deck"
 
 #. js-lingui-explicit-id
 msgid "onShowDeckClose"
@@ -566,11 +566,11 @@ msgstr "Ce nom est trop long. Utilisez au plus 20 caractères."
 
 #. js-lingui-explicit-id
 msgid "onNameCharacters"
-msgstr "Ce nom contient un caractère non autorisé. Utilisez des lettres, des chiffres, une espace, un trait d’union ou une apostrophe."
+msgstr "Ce nom contient un caractère non autorisé. Utilisez des lettres, des chiffres, un espace, un trait d’union ou une apostrophe."
 
 #. js-lingui-explicit-id
 msgid "onNameSpaces"
-msgstr "Ce nom contient plus d’une espace. Utilisez-en une au plus."
+msgstr "Ce nom contient plus d’un espace. Utilisez-en un au plus."
 
 #. js-lingui-explicit-id
 msgid "onLeaveAskBody"
@@ -742,7 +742,7 @@ msgstr "Choisissez un scénario. Son briefing s’ouvre avec En ligne sélection
 
 #. js-lingui-explicit-id
 msgid "onFrPickSearch"
-msgstr "Chercher scénario ou boîte"
+msgstr "Rechercher scénario ou boîte"
 
 #. js-lingui-explicit-id
 msgid "onFrPickNone"

@@ -14,7 +14,7 @@ msgstr "Activez ce que vous avez : la réserve de cartes et l’éditeur de dec
 
 #. js-lingui-explicit-id
 msgid "coIntroFan"
-msgstr "Activez les sets fan-made que vous jouez pour les ajouter à l’éditeur de decks et aux téléchargements d’images."
+msgstr "Activez les sets fan-made que vous jouez pour les ajouter à l’éditeur de decks et aux téléchargements d’images."
 
 #. js-lingui-explicit-id
 msgid "coAll"
@@ -138,7 +138,7 @@ msgstr "Ou les trois révisées"
 
 #. js-lingui-explicit-id
 msgid "coDetailPod"
-msgstr "Scénario imprimé à la demande"
+msgstr "Scénario imprimé à la demande"
 
 #. js-lingui-explicit-id
 msgid "ccMade"

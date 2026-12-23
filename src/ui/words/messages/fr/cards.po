@@ -46,7 +46,7 @@ msgstr "{cards} · {count} que vous n’avez pas"
 
 #. js-lingui-explicit-id
 msgid "plLootKept"
-msgstr "Butin : {found}, {size} à garder"
+msgstr "Butin : {found}, {size} à garder"
 
 #. js-lingui-explicit-id
 msgid "plLootOf"
@@ -122,7 +122,7 @@ msgstr "Type de carte"
 
 #. js-lingui-explicit-id
 msgid "plAddTo"
-msgstr "Ajouter à : {pile}"
+msgstr "Ajouter à : {pile}"
 
 #. js-lingui-explicit-id
 msgid "plUnique"
@@ -130,7 +130,7 @@ msgstr "Unique"
 
 #. js-lingui-explicit-id
 msgid "plAppliedOnlyDetail"
-msgstr "Seulement les cartes dont l’appli applique le texte"
+msgstr "Cartes dont l’appli applique le texte"
 
 #. js-lingui-explicit-id
 msgid "plMyCollection"
@@ -158,7 +158,7 @@ msgstr "Extension"
 
 #. js-lingui-explicit-id
 msgid "plRangeTo"
-msgstr "{min} à {max}"
+msgstr "{min} à {max}"
 
 #. js-lingui-explicit-id
 msgid "plRangeMore"
@@ -414,7 +414,7 @@ msgstr "Hors Facile"
 
 #. js-lingui-explicit-id
 msgid "grEasyCopies"
-msgstr "Facile ×{count}"
+msgstr "Facile ×{count}"
 
 #. js-lingui-explicit-id
 msgid "grCopiesSaid"

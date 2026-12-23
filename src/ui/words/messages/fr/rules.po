@@ -66,4 +66,4 @@ msgstr "Rechercher dans tous les livrets"
 
 #. js-lingui-explicit-id
 msgid "a11yRulesLetter"
-msgstr "Aller à la lettre {letter}"
+msgstr "Aller à la lettre {letter}"

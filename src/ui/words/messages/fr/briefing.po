@@ -66,7 +66,7 @@ msgstr "Vous avez déjà gagné ce scénario. Le rejouer ne donnera pas sa réco
 
 #. js-lingui-explicit-id
 msgid "briefingXpUnspent"
-msgstr "Il vous reste {xp} XP, à dépenser sur le parcours avant de distribuer."
+msgstr "Il vous reste {xp} XP, à dépenser sur le parcours avant de distribuer."
 
 #. js-lingui-explicit-id
 msgid "briefingPlayers"
@@ -98,7 +98,7 @@ msgstr "Cauchemar"
 
 #. js-lingui-explicit-id
 msgid "difficultyNoteEasy"
-msgstr "Chaque héros commence avec 1 ressource, et les cartes Rencontre à bordure de difficulté dorée sont retirées. Idéal pour une première partie."
+msgstr "Chaque héros commence avec 1 ressource, et les cartes Rencontre à bordure de difficulté dorée sont retirées. Idéal pour une première partie."
 
 #. js-lingui-explicit-id
 msgid "difficultyNoteNormal"
@@ -106,7 +106,7 @@ msgstr "Deck de rencontre complet, sans ressource de départ."
 
 #. js-lingui-explicit-id
 msgid "difficultyNoteNightmare"
-msgstr "La carte Mise en place remplace certaines cartes Rencontre par son deck Cauchemar, puis reste à côté du deck de quête, ses règles actives toute la partie. Pour joueurs aguerris."
+msgstr "La carte Mise en place remplace certaines cartes Rencontre par son deck Cauchemar, puis reste à côté du deck de quête, ses règles actives toute la partie. Pour joueurs aguerris."
 
 #. js-lingui-explicit-id
 msgid "modeCardTitle"
@@ -126,7 +126,7 @@ msgstr "Pas de carte Hard/Expert Mode.{setup, select, true { Le briefing de chaq
 
 #. js-lingui-explicit-id
 msgid "modeNoteCard"
-msgstr "La face {name} se place à côté du deck de quête à la fin de la mise en place. Une victoire rapporte {xp} XP à dépenser entre les scénarios pour les cartes du journal de campagne. Les autres lignes de la carte ne sont pas appliquées.{setup, select, true { Le briefing de chaque scénario permet d’en changer.} other {}}"
+msgstr "La face {name} se place à côté du deck de quête à la fin de la mise en place. Une victoire rapporte {xp} XP à dépenser entre les scénarios pour les cartes du journal de campagne. Les autres lignes de la carte ne sont pas appliquées.{setup, select, true { Le briefing de chaque scénario permet d’en changer.} other {}}"
 
 #. js-lingui-explicit-id
 msgid "briefingEncounterCards"
@@ -142,7 +142,7 @@ msgstr "Distribuer"
 
 #. js-lingui-explicit-id
 msgid "dealDropsOpen"
-msgstr "Un scénario est déjà ouvert. Distribuer à nouveau l’abandonne."
+msgstr "Un scénario est déjà ouvert. Distribuer à nouveau l’abandonne."
 
 #. js-lingui-explicit-id
 msgid "dealNeedsRingBearer"
@@ -182,7 +182,7 @@ msgstr "Choisissez 1 avantage Adaptation et le héros qui le porte. Il rejoint v
 
 #. js-lingui-explicit-id
 msgid "needCounselIntro"
-msgstr "Choisissez 1 {card} à ajouter à votre main, ou passez. La carte rejoint votre Campaign Pool si vous gagnez le scénario."
+msgstr "Choisissez 1 {card} à ajouter à votre main, ou passez. La carte rejoint votre Campaign Pool si vous gagnez le scénario."
 
 #. js-lingui-explicit-id
 msgid "needWaitingAdaptation"
@@ -310,19 +310,19 @@ msgstr "Héros mort : {name}. Le nouveau héros joue dans cette campagne. Votre
 
 #. js-lingui-explicit-id
 msgid "heroWordsTrade"
-msgstr "Entre deux scénarios, un joueur peut échanger 1 héros contre un autre au nom différent. Votre deck enregistré ne change pas."
+msgstr "Entre deux scénarios, un joueur peut échanger 1 héros contre un autre au nom différent. Votre deck enregistré ne change pas."
 
 #. js-lingui-explicit-id
 msgid "heroWordsPenalty"
-msgstr "Chaque joueur subit une pénalité permanente de +1 à sa menace de départ, sauf si la carte Campagne l’annule."
+msgstr "Chaque joueur subit une pénalité permanente de +1 à sa menace de départ, sauf si la carte Campagne l’annule."
 
 #. js-lingui-explicit-id
 msgid "heroPickTradeFirst"
-msgstr "Choisissez d’abord le héros à échanger"
+msgstr "Choisissez d’abord le héros à échanger"
 
 #. js-lingui-explicit-id
 msgid "heroToTrade"
-msgstr "Héros à échanger"
+msgstr "Héros à échanger"
 
 #. js-lingui-explicit-id
 msgid "heroSearch"
@@ -362,7 +362,7 @@ msgstr "Toutes les cartes Quête"
 
 #. js-lingui-explicit-id
 msgid "cardsStagesSpoilers"
-msgstr "Étapes 1 à {count} · spoilers"
+msgstr "Étapes 1 à {count} · spoilers"
 
 #. js-lingui-explicit-id
 msgid "cardsQuestSpoiler"
@@ -370,7 +370,7 @@ msgstr "Les cartes Quête suivantes révèlent la suite de ce scénario. Les lir
 
 #. js-lingui-explicit-id
 msgid "cardsShowAllStages"
-msgstr "Afficher toutes les étapes"
+msgstr "Afficher toutes les étapes"
 
 #. js-lingui-explicit-id
 msgid "spoilerText"
@@ -418,7 +418,7 @@ msgstr "Étape 1"
 
 #. js-lingui-explicit-id
 msgid "setupCardsStages"
-msgstr "Étapes 1 à {count}"
+msgstr "Étapes 1 à {count}"
 
 #. js-lingui-explicit-id
 msgid "setupCardsSets"
@@ -434,7 +434,7 @@ msgstr "Scénario 2"
 
 #. js-lingui-explicit-id
 msgid "setupCardsRange"
-msgstr "Scénarios 2 à {last}"
+msgstr "Scénarios 2 à {last}"
 
 #. js-lingui-explicit-id
 msgid "setupCardsLaterCount"
@@ -446,7 +446,7 @@ msgstr "Choisissez un deck enregistré pour le joueur {seat}."
 
 #. js-lingui-explicit-id
 msgid "briefingHowYouPlay"
-msgstr "Votre façon de jouer"
+msgstr "Mode de jeu"
 
 #. js-lingui-explicit-id
 msgid "burglarTitle"
@@ -458,11 +458,11 @@ msgstr "J’ai gagné The Hobbit d’ALeP avec 10 avantages ou plus en jeu"
 
 #. js-lingui-explicit-id
 msgid "burglarNote"
-msgstr "Master Burglar s’attache à l’un de vos héros de départ et réduit votre menace de départ de 1."
+msgstr "Master Burglar s’attache à l’un de vos héros de départ et réduit votre menace de départ de 1."
 
 #. js-lingui-explicit-id
 msgid "burglarPick"
-msgstr "Attacher à"
+msgstr "Attacher à"
 
 #. js-lingui-explicit-id
 msgid "burglarNoHero"
@@ -470,7 +470,7 @@ msgstr "Aucun héros de ce deck ne peut recevoir Master Burglar."
 
 #. js-lingui-explicit-id
 msgid "a11yBurglarHero"
-msgstr "Attacher Master Burglar à {name}"
+msgstr "Attacher Master Burglar à {name}"
 
 #. js-lingui-explicit-id
 msgid "startingResourcesTitle"
@@ -482,7 +482,7 @@ msgstr "{count} {count, plural, one {ressource} other {ressources}} par héros"
 
 #. js-lingui-explicit-id
 msgid "difficultyNoteEasyHouse"
-msgstr "Chaque héros commence avec {count} {count, plural, one {ressource} other {ressources}}, et les cartes Rencontre à bordure de difficulté dorée sont retirées. Règle maison."
+msgstr "Chaque héros commence avec {count} {count, plural, one {ressource} other {ressources}}, et les cartes Rencontre à bordure de difficulté dorée sont retirées. Règle maison."
 
 #. js-lingui-explicit-id
 msgid "difficultyNoteNormalHouse"

@@ -458,7 +458,7 @@ msgstr "Venci The Hobbit, da ALeP, com 10 ou mais boons em jogo"
 
 #. js-lingui-explicit-id
 msgid "burglarNote"
-msgstr "Master Burglar vai em um dos seus heróis iniciais e reduz sua Ameaça inicial em 1."
+msgstr "Master Burglar é anexado a um dos seus heróis iniciais e reduz sua Ameaça inicial em 1."
 
 #. js-lingui-explicit-id
 msgid "burglarPick"

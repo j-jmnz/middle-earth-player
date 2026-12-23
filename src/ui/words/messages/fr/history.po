@@ -190,7 +190,7 @@ msgstr "{length} en tout"
 
 #. js-lingui-explicit-id
 msgid "histRebased"
-msgstr "continuée après une mise à jour"
+msgstr "continuée après une mise à jour"
 
 #. js-lingui-explicit-id
 msgid "histStarted"

@@ -94,7 +94,7 @@ msgstr "Fermer le menu"
 
 #. js-lingui-explicit-id
 msgid "runArchiveHint"
-msgstr "Déplace vers l’Historique. Restaurer permet de revenir en arrière."
+msgstr "La déplace vers l’Historique. Restaurer permet de revenir en arrière."
 
 #. js-lingui-explicit-id
 msgid "runOpenCampaign"
@@ -198,7 +198,7 @@ msgstr "Sur la table"
 
 #. js-lingui-explicit-id
 msgid "needsChoice"
-msgstr "Choix à faire"
+msgstr "Choix à faire"
 
 #. js-lingui-explicit-id
 msgid "nextSummaryLine"
@@ -278,7 +278,7 @@ msgstr "Choisissez un scénario pour le voir ici."
 
 #. js-lingui-explicit-id
 msgid "scnShowsBeside"
-msgstr "L’affiche à côté de la liste"
+msgstr "L’affiche à côté de la liste"
 
 #. js-lingui-explicit-id
 msgid "scnQuestStages"
@@ -310,11 +310,11 @@ msgstr "Aucun scénario ne correspond."
 
 #. js-lingui-explicit-id
 msgid "scnFoldAllHintFold"
-msgstr "Replie chaque boîte et À venir"
+msgstr "Replie chaque boîte et À venir"
 
 #. js-lingui-explicit-id
 msgid "scnFoldAllHintOpen"
-msgstr "Déplie chaque boîte et À venir"
+msgstr "Déplie chaque boîte et À venir"
 
 #. js-lingui-explicit-id
 msgid "scnFoundScenarios"
@@ -322,7 +322,7 @@ msgstr "{count} {count, plural, one {scénario} other {scénarios}}"
 
 #. js-lingui-explicit-id
 msgid "scnFoundComing"
-msgstr "{count} à venir"
+msgstr "{count} à venir"
 
 #. js-lingui-explicit-id
 msgid "scnFoundNone"

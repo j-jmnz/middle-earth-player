@@ -22,7 +22,7 @@ msgstr "Copier {name} en texte pour RingsDB"
 
 #. js-lingui-explicit-id
 msgid "a11yResetPrinted"
-msgstr "Réinitialiser {name} à la liste imprimée"
+msgstr "Réinitialiser {name} selon la liste imprimée"
 
 #. js-lingui-explicit-id
 msgid "a11yMoveToList"
@@ -62,7 +62,7 @@ msgstr "Importer un deck"
 
 #. js-lingui-explicit-id
 msgid "a11yRingsDbField"
-msgstr "Lien d’un deck ou d’une decklist RingsDB, ou numéro de decklist"
+msgstr "Lien d’un deck ou d’une liste de deck RingsDB, ou numéro de liste de deck"
 
 #. js-lingui-explicit-id
 msgid "a11yDownloadThing"
@@ -194,7 +194,7 @@ msgstr "Garder ce qui est sur {place}"
 
 #. js-lingui-explicit-id
 msgid "a11yResetSettings"
-msgstr "Réinitialiser tous les réglages par défaut"
+msgstr "Rétablir tous les réglages par défaut"
 
 #. js-lingui-explicit-id
 msgid "a11yKeepSettings"

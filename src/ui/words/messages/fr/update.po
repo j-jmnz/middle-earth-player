@@ -86,7 +86,7 @@ msgstr "Ceci n’est pas une version publiée : elle ne cherche pas de mises à
 
 #. js-lingui-explicit-id
 msgid "updateAsking"
-msgstr "Demande à GitHub…"
+msgstr "Interrogation de GitHub…"
 
 #. js-lingui-explicit-id
 msgid "updateFailed"
@@ -198,7 +198,7 @@ msgstr "Version {version}"
 
 #. js-lingui-explicit-id
 msgid "updUpdatesCheckNow"
-msgstr "Vérifier"
+msgstr "Vérifier maintenant"
 
 #. js-lingui-explicit-id
 msgid "updUpdatesCheckNowHint"
@@ -246,7 +246,7 @@ msgstr "Téléchargement de la mise à jour…"
 
 #. js-lingui-explicit-id
 msgid "updReadyToInstall"
-msgstr "Une mise à jour est prête à installer."
+msgstr "Une mise à jour est prête à être installée."
 
 #. js-lingui-explicit-id
 msgid "updServerSilent"
@@ -262,7 +262,7 @@ msgstr "À jour · vérifié {when}"
 
 #. js-lingui-explicit-id
 msgid "updAskingServer"
-msgstr "Demande au serveur du projet…"
+msgstr "Interrogation du serveur du projet…"
 
 #. js-lingui-explicit-id
 msgid "updVersionAvailable"

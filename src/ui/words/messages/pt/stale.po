@@ -6,7 +6,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 msgid "staleStep"
-msgstr "Precisa de uma escolha"
+msgstr "Falta uma escolha"
 
 #. js-lingui-explicit-id
 msgid "staleSentence"
@@ -42,15 +42,15 @@ msgstr "{standalone, select, true {Seus baralhos são mantidos.} other {Seu Regi
 
 #. js-lingui-explicit-id
 msgid "staleRestartNote"
-msgstr "Recomeçar distribui o cenário de novo com os mesmos baralhos, embaralhados outra vez. {standalone, select, true {Seus baralhos são mantidos.} other {Seu Registro de Campanha e seus baralhos são mantidos.}}"
+msgstr "Reiniciar distribui o cenário de novo com os mesmos baralhos, embaralhados outra vez. {standalone, select, true {Seus baralhos são mantidos.} other {Seu Registro de Campanha e seus baralhos são mantidos.}}"
 
 #. js-lingui-explicit-id
 msgid "staleRestartNone"
-msgstr "Recomeçar distribui esta partida de novo."
+msgstr "Reiniciar distribui esta partida de novo."
 
 #. js-lingui-explicit-id
 msgid "staleRestartMoves"
-msgstr "Recomeçar apaga {moves, plural, one {a # jogada} other {as # jogadas}} desta partida e a distribui de novo."
+msgstr "Reiniciar apaga {moves, plural, one {a # jogada} other {as # jogadas}} desta partida e a distribui de novo."
 
 #. js-lingui-explicit-id
 msgid "staleContinue"
@@ -58,7 +58,7 @@ msgstr "Continuar"
 
 #. js-lingui-explicit-id
 msgid "staleRestart"
-msgstr "Recomeçar"
+msgstr "Reiniciar"
 
 #. js-lingui-explicit-id
 msgid "staleNotNow"
@@ -70,7 +70,7 @@ msgstr "Esta partida precisa de uma escolha antes de abrir."
 
 #. js-lingui-explicit-id
 msgid "staleCannotContinue"
-msgstr "Não é possível refazer esta partida com as novas regras. Você pode recomeçar."
+msgstr "Não é possível refazer esta partida com as novas regras. Você pode reiniciá-la."
 
 #. js-lingui-explicit-id
 msgid "staleCannotRestart"

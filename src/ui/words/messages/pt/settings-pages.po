@@ -254,7 +254,7 @@ msgstr "Chat: {chat, select, true {sim} other {não}} · Marcas: {marks, select,
 
 #. js-lingui-explicit-id
 msgid "summaryCommunity"
-msgstr "Número de jogadores e partidas compartilhadas"
+msgstr "Contagem de jogadores e partidas compartilhadas"
 
 #. js-lingui-explicit-id
 msgid "summaryUpdates"
@@ -502,7 +502,7 @@ msgstr "Teclado"
 
 #. js-lingui-explicit-id
 msgid "shortcutsTitle"
-msgstr "Atalhos do teclado"
+msgstr "Atalhos de teclado"
 
 #. js-lingui-explicit-id
 msgid "shortcutsLine"

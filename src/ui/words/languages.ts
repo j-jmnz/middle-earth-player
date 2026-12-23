@@ -7,6 +7,9 @@ export const LANGUAGE_NAMES: Readonly<Record<Language, string>> = { en: "English
 /** The tag a screen reader and the browser read a language by: Portuguese is the Brazilian edition's. */
 export const languageTag = (language: Language): string => (language === "pt" ? "pt-BR" : language);
 
+/** The locale a language's numbers are written in: French as in Canada, which groups digits with U+00A0. The menu faces have no glyph for the U+202F of `fr`. */
+export const numberLocale = (language: Language): string => (language === "fr" ? "fr-CA" : language);
+
 // The languages a player can show the card pictures in (the Card picture language setting): English, which the app carries, and each language with pictures to download (src/screens/images/language/files.ts,
 // LANGUAGE_CODES, which scripts/checks/language-codes.test.ts holds equal). It is a setting of its own: the menus may be in one language and the pictures in another.
 export const PICTURE_LANGUAGE_OPTIONS = ["en", "it", "es", "de"] as const;

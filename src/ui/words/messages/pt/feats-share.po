@@ -166,7 +166,7 @@ msgstr "O {card}"
 
 #. js-lingui-explicit-id
 msgid "ftSubjectFamily"
-msgstr "Feitos {label}"
+msgstr "Feitos de {label}"
 
 #. js-lingui-explicit-id
 msgid "ftPreviewFailed"

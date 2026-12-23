@@ -62,7 +62,7 @@ msgstr "Importar um baralho"
 
 #. js-lingui-explicit-id
 msgid "a11yRingsDbField"
-msgstr "Link de baralho ou de lista de baralho do RingsDB, ou número da lista"
+msgstr "Link de baralho ou de decklist do RingsDB, ou número da decklist"
 
 #. js-lingui-explicit-id
 msgid "a11yDownloadThing"
@@ -186,11 +186,11 @@ msgstr "Escolher Baixar enquanto jogo"
 
 #. js-lingui-explicit-id
 msgid "a11yReplaceEverything"
-msgstr "Substituir tudo em {place} por {name}"
+msgstr "Substituir tudo neste dispositivo por {name}"
 
 #. js-lingui-explicit-id
 msgid "a11yKeepOnPlace"
-msgstr "Manter o que está em {place}"
+msgstr "Manter o que está neste dispositivo"
 
 #. js-lingui-explicit-id
 msgid "a11yResetSettings"
@@ -242,15 +242,15 @@ msgstr "Mostra a carta de Preparação de Pesadelo"
 
 #. js-lingui-explicit-id
 msgid "a11yFellChoose"
-msgstr "{name} caiu. Escolha um novo herói"
+msgstr "Herói derrotado: {name}. Escolha um novo herói"
 
 #. js-lingui-explicit-id
 msgid "a11yReplaceHere"
-msgstr "Substituir tudo em {place} pelo jogo salvo na nuvem"
+msgstr "Substituir tudo neste dispositivo pelo jogo salvo na nuvem"
 
 #. js-lingui-explicit-id
 msgid "a11yReplaceOnline"
-msgstr "Substituir o jogo salvo na nuvem pelos jogos salvos em {place}"
+msgstr "Substituir o jogo salvo na nuvem pelos jogos salvos neste dispositivo"
 
 #. js-lingui-explicit-id
 msgid "a11yInstallSteps"
@@ -266,7 +266,7 @@ msgstr "Bloqueado"
 
 #. js-lingui-explicit-id
 msgid "a11yStopScore"
-msgstr "{done}, pontuação {score}"
+msgstr "{done}, {score} pontos"
 
 #. js-lingui-explicit-id
 msgid "a11yRoundLog"
@@ -306,7 +306,7 @@ msgstr "Copiar o estado da partida"
 
 #. js-lingui-explicit-id
 msgid "a11yCopyStateHint"
-msgstr "Copia a partida inteira como texto, com as cartas ocultas"
+msgstr "Copia a partida inteira como texto, inclusive as cartas ocultas"
 
 #. js-lingui-explicit-id
 msgid "a11yResign"
@@ -338,7 +338,7 @@ msgstr "Joga a carta"
 
 #. js-lingui-explicit-id
 msgid "a11yShowsDialCard"
-msgstr "Mostra a carta do indicador em tamanho grande"
+msgstr "Mostra ampliada a carta do indicador"
 
 #. js-lingui-explicit-id
 msgid "a11yLogRound"
@@ -450,7 +450,7 @@ msgstr "Mover para baixo"
 
 #. js-lingui-explicit-id
 msgid "a11yDoneManaging"
-msgstr "Concluir a organização dos baralhos"
+msgstr "Concluir o gerenciamento dos baralhos"
 
 #. js-lingui-explicit-id
 msgid "a11yOpensGame"
@@ -478,7 +478,7 @@ msgstr "Lista quem assiste à mesa e pede para ativar ou desativar Espectadores"
 
 #. js-lingui-explicit-id
 msgid "a11yAskResign"
-msgstr "Pedir ao outro jogador para desistir"
+msgstr "Pedir para desistir, com o acordo do outro jogador"
 
 #. js-lingui-explicit-id
 msgid "a11yAskResignHint"

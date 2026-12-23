@@ -246,7 +246,7 @@ msgstr "{head}, {card}"
 
 #. js-lingui-explicit-id
 msgid "a11ySeePost"
-msgstr "Ver a publicação em {channel} no Discord"
+msgstr "Ver o post em {channel} no Discord"
 
 #. js-lingui-explicit-id
 msgid "a11yOpensSettingsSaves"
@@ -254,7 +254,7 @@ msgstr "Abre Ajustes, Jogos salvos"
 
 #. js-lingui-explicit-id
 msgid "a11yRemovePost"
-msgstr "Remover a publicação do servidor do Discord"
+msgstr "Remover o post do servidor do Discord"
 
 #. js-lingui-explicit-id
 msgid "a11yCloseShare"

@@ -10,7 +10,7 @@ msgstr "Dépenser des XP"
 
 #. js-lingui-explicit-id
 msgid "xpNone"
-msgstr "Cette campagne n’a pas d’XP à dépenser."
+msgstr "Cette campagne n’a pas d’XP à dépenser."
 
 #. js-lingui-explicit-id
 msgid "xpGained"
@@ -26,7 +26,7 @@ msgstr "Restants"
 
 #. js-lingui-explicit-id
 msgid "xpIntro"
-msgstr "Un XP coche une case à côté d’une carte. La force d’une carte évolutive dépend de ses cases cochées ; une carte améliorable s’améliore quand toutes ses cases sont cochées. Les XP se dépensent seulement avant ou après un scénario."
+msgstr "Un XP coche une case à côté d’une carte. La force d’une carte évolutive dépend de ses cases cochées ; une carte améliorable s’améliore quand toutes ses cases sont cochées. Les XP se dépensent seulement avant ou après un scénario."
 
 #. js-lingui-explicit-id
 msgid "xpScenarioOpen"
@@ -34,7 +34,7 @@ msgstr "Un scénario est ouvert. Terminez-le ou quittez-le avant de dépenser de
 
 #. js-lingui-explicit-id
 msgid "xpScalable"
-msgstr "Cartes évolutives"
+msgstr "Cartes évolutives"
 
 #. js-lingui-explicit-id
 msgid "xpUpgradable"
@@ -70,11 +70,11 @@ msgstr "{label}, toutes les cases cochées"
 
 #. js-lingui-explicit-id
 msgid "xpRowMark"
-msgstr "Cocher une case à côté de la carte {label}"
+msgstr "Cocher une case à côté de la carte {label}"
 
 #. js-lingui-explicit-id
 msgid "xpTakeBack"
-msgstr "Retirer la case choisie à côté de la carte {name}"
+msgstr "Retirer la case choisie à côté de la carte {name}"
 
 #. js-lingui-explicit-id
 msgid "xpInspect"
@@ -102,7 +102,7 @@ msgstr "Face améliorée absente des sources"
 
 #. js-lingui-explicit-id
 msgid "xpPending"
-msgstr ", {picked} à cocher"
+msgstr ", {picked} à cocher"
 
 #. js-lingui-explicit-id
 msgid "xpBoxesOf"
@@ -110,11 +110,11 @@ msgstr "{boxes} {boxes, plural, one {case} other {cases}}"
 
 #. js-lingui-explicit-id
 msgid "xpNoneLeft"
-msgstr "Il ne reste plus d’XP à dépenser."
+msgstr "Il ne reste plus d’XP à dépenser."
 
 #. js-lingui-explicit-id
 msgid "xpToSpend"
-msgstr "{left} XP à dépenser. Choisissez une carte pour cocher une case à côté."
+msgstr "{left} XP à dépenser. Choisissez une carte pour cocher une case à côté."
 
 #. js-lingui-explicit-id
 msgid "xpPicked"
@@ -206,7 +206,7 @@ msgstr "Toutes les cartes de la campagne"
 
 #. js-lingui-explicit-id
 msgid "ccScenarioFrom"
-msgstr "Scénarios {from} à {to}"
+msgstr "Scénarios {from} à {to}"
 
 #. js-lingui-explicit-id
 msgid "ccMissing"

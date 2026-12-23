@@ -22,7 +22,7 @@ msgstr "Nombre de joueurs"
 
 #. js-lingui-explicit-id
 msgid "stSignalSwitch"
-msgstr "Envoyer le signal quotidien « en service »"
+msgstr "Envoyer le signal quotidien « en service »"
 
 #. js-lingui-explicit-id
 msgid "stSignalDetail"
@@ -78,7 +78,7 @@ msgstr "Ce nombre nous dit quelles quêtes et fonctions créer ensuite."
 
 #. js-lingui-explicit-id
 msgid "stCountSentence2"
-msgstr "Une fois par jour, l’appli envoie un signal « en service ». Il ne contient aucun identifiant ni rien sur vos parties. Désactivez-le dans Réglages, Communauté."
+msgstr "Une fois par jour, l’appli envoie un signal « en service ». Il ne contient aucun identifiant ni rien sur vos parties. Désactivez-le dans Réglages, Communauté."
 
 #. js-lingui-explicit-id
 msgid "stGamesPartTitle"
@@ -94,7 +94,7 @@ msgstr "Chaque partie envoie sa quête, ses héros, son résultat, ses tours, so
 
 #. js-lingui-explicit-id
 msgid "stGamesSentence3"
-msgstr "Une partie envoyée ne peut pas être reprise."
+msgstr "Une partie envoyée ne peut pas être retirée."
 
 #. js-lingui-explicit-id
 msgid "stSignalList1"

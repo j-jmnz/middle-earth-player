@@ -408,7 +408,7 @@ msgstr "The language of the card pictures, whatever the menus say. A card with n
 #. values: held: number, total: number
 #. js-lingui-explicit-id
 msgid "pictureLanguageHeld"
-msgstr "{held} of {total} pictures"
+msgstr "{held} of {total, plural, one {# picture} other {# pictures}}"
 
 #. js-lingui-explicit-id
 msgid "pictureLanguageNone"

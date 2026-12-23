@@ -378,7 +378,7 @@ msgstr "Die Sprache der Kartenbilder, unabhängig von der Menüsprache. Eine Kar
 
 #. js-lingui-explicit-id
 msgid "pictureLanguageHeld"
-msgstr "{held} von {total} Bildern"
+msgstr "{held} von {total, plural, one {# Bild} other {# Bildern}}"
 
 #. js-lingui-explicit-id
 msgid "pictureLanguageNone"

@@ -6,7 +6,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 msgid "staleStep"
-msgstr "Un choix à faire"
+msgstr "Choix à faire"
 
 #. js-lingui-explicit-id
 msgid "staleSentence"

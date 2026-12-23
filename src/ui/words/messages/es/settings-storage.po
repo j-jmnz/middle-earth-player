@@ -378,7 +378,7 @@ msgstr "El idioma de las imágenes de las cartas, sea cual sea el de los menús.
 
 #. js-lingui-explicit-id
 msgid "pictureLanguageHeld"
-msgstr "{held} de {total} imágenes"
+msgstr "{held} de {total, plural, one {# imagen} other {# imágenes}}"
 
 #. js-lingui-explicit-id
 msgid "pictureLanguageNone"

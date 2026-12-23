@@ -214,7 +214,7 @@ msgstr "Fait une pause seulement pendant les attaques des ennemis et les vôtres
 
 #. js-lingui-explicit-id
 msgid "presetNoteFewest"
-msgstr "Fait une pause seulement pour l’organisation, l’engagement dans la quête, les Responses et les choix."
+msgstr "Fait une pause seulement pour l’organisation, l’engagement dans la quête, les Response et les choix."
 
 #. js-lingui-explicit-id
 msgid "pausesAskTitle"

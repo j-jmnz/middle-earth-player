@@ -52,6 +52,12 @@ export async function spanish(run: SettleRun, local: boolean): Promise<string> {
     assert(first !== undefined, "no picture to read");
     const here = await readIn(page, `${FOLDER}${first.sha256}`);
     assert(here.status === 200 && here.type === "image/jpeg" && here.hash === first.sha256 && here.drawn, `the kept Spanish picture reads as ${JSON.stringify(here)}`);
+    // Download chose Español for the pictures and left the menus in English; the choice of English keeps the files and asks for nothing.
+    const chosen = (code: string): Promise<string | null> => page.locator(`[data-testid="app-settings-picture-language-${code}"]`).getAttribute("aria-checked");
+    assert((await chosen("es")) === "true" && (await page.locator('[data-testid="app-settings-language-en"]').getAttribute("aria-checked")) === "true", "Download did not choose the Spanish pictures alone");
+    await page.locator('[data-testid="app-settings-picture-language-en"]').click();
+    assert((await chosen("en")) === "true" && (await kept(page)).length === want.length && asked.length === site.files.length, "the choice of the English pictures touched the Spanish files");
+    await page.locator('[data-testid="app-settings-picture-language-es"]').click();
     const refused = await readIn(page, `${FOLDER}${site.refused.sha256}`);
     assert(refused.status === 404 && !refused.drawn, `the refused picture reads as ${JSON.stringify(refused)}`);
 

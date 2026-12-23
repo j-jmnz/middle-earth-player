@@ -138,7 +138,7 @@ msgstr "A versão das regras com que a partida foi jogada."
 
 #. js-lingui-explicit-id
 msgid "stGamesList8"
-msgstr "Quantos heróis a partida destruiu e quantas vezes cada inimigo foi destruído."
+msgstr "Quantos heróis foram destruídos na partida e quantas vezes cada inimigo foi destruído."
 
 #. js-lingui-explicit-id
 msgid "stGamesList9"

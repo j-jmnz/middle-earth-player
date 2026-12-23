@@ -134,7 +134,7 @@ msgstr "Les Peuples Libres"
 
 #. js-lingui-explicit-id
 msgid "ftName.no-one-left-behind"
-msgstr "Personne laissé derrière"
+msgstr "Nul n’est abandonné"
 
 #. js-lingui-explicit-id
 msgid "ftName.faithful-company"
@@ -166,7 +166,7 @@ msgstr "Seul dans la nuit"
 
 #. js-lingui-explicit-id
 msgid "ftName.not-one-lost"
-msgstr "Pas un seul perdu"
+msgstr "Sans aucune perte"
 
 #. js-lingui-explicit-id
 msgid "ftName.before-the-dawn"
@@ -318,7 +318,7 @@ msgstr "Détruisez deux ennemis pendant une même phase de combat."
 
 #. js-lingui-explicit-id
 msgid "ftText.shield-wall"
-msgstr "Défendez trois attaques en un tour sans aucun dégât à un défenseur."
+msgstr "Défendez trois attaques en un tour sans qu’un défenseur subisse de dégâts."
 
 #. js-lingui-explicit-id
 msgid "ftText.not-all-who-wander"

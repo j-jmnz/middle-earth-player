@@ -82,7 +82,7 @@ msgstr "Supprimer"
 
 #. js-lingui-explicit-id
 msgid "actionOpenCollection"
-msgstr "Ouvrir Collection"
+msgstr "Ouvrir la Collection"
 
 #. js-lingui-explicit-id
 msgid "groupOfficial"
@@ -94,11 +94,11 @@ msgstr "Fan-made"
 
 #. js-lingui-explicit-id
 msgid "groupRemoveOfficial"
-msgstr "Supprimer officielles"
+msgstr "Supprimer les officielles"
 
 #. js-lingui-explicit-id
 msgid "groupRemoveFanMade"
-msgstr "Supprimer fan-made"
+msgstr "Supprimer les fan-made"
 
 #. js-lingui-explicit-id
 msgid "groupNone"
@@ -222,7 +222,7 @@ msgstr "Images des cartes"
 
 #. js-lingui-explicit-id
 msgid "storagePicturesMissing"
-msgstr "{none, select, true {Ces images ne sont pas sur cet appareil : les cartes s’affichent en texte.} other {Certaines de ces images ne sont pas sur cet appareil : ces cartes s’affichent en texte.}} Touchez Télécharger pour les obtenir. Il n’est pas nécessaire d’activer une extension dans Collection."
+msgstr "{none, select, true {Ces images ne sont pas sur cet appareil : les cartes s’affichent en texte.} other {Certaines de ces images ne sont pas sur cet appareil : ces cartes s’affichent en texte.}} Touchez Télécharger pour les obtenir. Il n’est pas nécessaire d’activer un set dans la Collection."
 
 #. js-lingui-explicit-id
 msgid "storageKindMusic"
@@ -322,7 +322,7 @@ msgstr "Fan-made"
 
 #. js-lingui-explicit-id
 msgid "whichNoteOfficial"
-msgstr "Campagnes, cycles et cartes de joueur officiels. Les images fan-made se téléchargent seulement avec leur bouton Télécharger."
+msgstr "Campagnes, cycles et cartes Joueur officiels. Les images fan-made se téléchargent seulement avec leur bouton Télécharger."
 
 #. js-lingui-explicit-id
 msgid "whichNoteBoth"
@@ -378,7 +378,7 @@ msgstr "La langue des images des cartes, quelle que soit celle des menus. Une ca
 
 #. js-lingui-explicit-id
 msgid "pictureLanguageHeld"
-msgstr "{held} images sur {total}"
+msgstr "{held} sur {total, plural, one {# image} other {# images}}"
 
 #. js-lingui-explicit-id
 msgid "pictureLanguageNone"

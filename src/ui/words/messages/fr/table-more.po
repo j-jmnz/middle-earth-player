@@ -94,15 +94,15 @@ msgstr "{word}, mot-clé, perdu pour l’instant"
 
 #. js-lingui-explicit-id
 msgid "imMap"
-msgstr "Carte"
+msgstr "Plan"
 
 #. js-lingui-explicit-id
 msgid "imTitle"
-msgstr "Carte de l’île"
+msgstr "Plan de l’île"
 
 #. js-lingui-explicit-id
 msgid "imOpens"
-msgstr "Ouvre la carte de l’île"
+msgstr "Ouvre le plan de l’île"
 
 #. js-lingui-explicit-id
 msgid "imExplored"
@@ -110,7 +110,7 @@ msgstr "{explored} sur {total} explorés"
 
 #. js-lingui-explicit-id
 msgid "imHeadLabel"
-msgstr "Carte de l’île, lieux explorés : {explored} sur {total}"
+msgstr "Plan de l’île, lieux explorés : {explored} sur {total}"
 
 #. js-lingui-explicit-id
 msgid "imSecret"
@@ -298,7 +298,7 @@ msgstr "Affiche les étapes précédentes, faces A et B"
 
 #. js-lingui-explicit-id
 msgid "heroSagaOnly"
-msgstr "Saga seule"
+msgstr "En saga seulement"
 
 #. js-lingui-explicit-id
 msgid "heroNoneYet"
@@ -346,7 +346,7 @@ msgstr "Ouvre le site web {name} dans votre navigateur"
 
 #. js-lingui-explicit-id
 msgid "setPublisherSupportHint"
-msgstr "Ouvre la page d’assistance {name} dans votre navigateur"
+msgstr "Ouvre dans votre navigateur la page pour soutenir {name}"
 
 #. js-lingui-explicit-id
 msgid "qaStageOf"

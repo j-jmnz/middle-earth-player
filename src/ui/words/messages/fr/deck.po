@@ -62,7 +62,7 @@ msgstr "Deck supprimé : {name}"
 
 #. js-lingui-explicit-id
 msgid "dkBackToPrinted"
-msgstr "{name} : retour à la liste imprimée"
+msgstr "{name} : retour à la liste imprimée"
 
 #. js-lingui-explicit-id
 msgid "dkEmpty"
@@ -242,7 +242,7 @@ msgstr "Le contrat"
 
 #. js-lingui-explicit-id
 msgid "dkLootNote"
-msgstr "{name} prend ici son deck de butin : {loot}, {found} pour l’instant{extra, plural, =0 {} other { : vous en laissez # de côté à la mise en place}}."
+msgstr "{name} prend ici son deck de butin : {loot}, {found} pour l’instant{extra, plural, =0 {} other { : vous en laissez # de côté à la mise en place}}."
 
 #. js-lingui-explicit-id
 msgid "dkNamePlaceholder"
@@ -270,7 +270,7 @@ msgstr "Deck copié en texte : {name}. Collez-le dans Import sur RingsDB."
 
 #. js-lingui-explicit-id
 msgid "dkCopyFailed"
-msgstr "Impossible de copier le deck. L’appli ne peut pas écrire dans le presse-papiers de cet appareil."
+msgstr "Impossible de copier le deck. L’appli ne peut pas écrire dans le presse-papiers de cet appareil."
 
 #. js-lingui-explicit-id
 msgid "dkStarterNote"
@@ -310,7 +310,7 @@ msgstr "Pas encore enregistré"
 
 #. js-lingui-explicit-id
 msgid "dkKeepEditing"
-msgstr "Continuer à modifier"
+msgstr "Continuer à modifier"
 
 #. js-lingui-explicit-id
 msgid "dkDiscardChanges"
@@ -330,7 +330,7 @@ msgstr "Ce deck n’est pas encore enregistré. L’abandonner supprime son cont
 
 #. js-lingui-explicit-id
 msgid "dkLeaveNotReady"
-msgstr "Il n’est pas encore prêt à jouer ({reason}), mais vous pouvez l’enregistrer et le finir plus tard."
+msgstr "Il n’est pas encore prêt à jouer ({reason}), mais vous pouvez l’enregistrer et le finir plus tard."
 
 #. js-lingui-explicit-id
 msgid "dkRemoved"
@@ -358,7 +358,7 @@ msgstr "Carte ajoutée au deck annexe : {name} · {line}"
 
 #. js-lingui-explicit-id
 msgid "dkAddedHero"
-msgstr "Carte ajoutée : {name} · héros {count} sur {limit}"
+msgstr "Héros ajouté : {name} · {count} sur {limit}"
 
 #. js-lingui-explicit-id
 msgid "dkMoved"
@@ -454,7 +454,7 @@ msgstr "Séparez vos decks, comme dans des dossiers. Une liste peut prendre ses 
 
 #. js-lingui-explicit-id
 msgid "dlsIntroOne"
-msgstr "Séparez vos decks, comme dans des dossiers. Créez d’autres collections dans l’écran Collection pour donner à une liste ses propres cartes."
+msgstr "Séparez vos decks, comme dans des dossiers. Créez d’autres collections dans l’écran Collection pour donner à une liste ses propres cartes."
 
 #. js-lingui-explicit-id
 msgid "dlsNewList"

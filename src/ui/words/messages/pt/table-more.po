@@ -18,7 +18,7 @@ msgstr "Fechar a prévia"
 
 #. js-lingui-explicit-id
 msgid "cpLarge"
-msgstr "Carta mostrada em tamanho grande"
+msgstr "Carta ampliada"
 
 #. js-lingui-explicit-id
 msgid "cpAdjust"
@@ -82,7 +82,7 @@ msgstr "Abrir em Regras"
 
 #. js-lingui-explicit-id
 msgid "ktTiming"
-msgstr "{word}, palavra de momento"
+msgstr "{word}, palavra que indica o momento"
 
 #. js-lingui-explicit-id
 msgid "ktKeyword"
@@ -410,7 +410,7 @@ msgstr "Usar {name}"
 
 #. js-lingui-explicit-id
 msgid "tblUseHint"
-msgstr "Fecha a prévia e usa a Action da carta"
+msgstr "Fecha a prévia e usa a ação da carta"
 
 #. js-lingui-explicit-id
 msgid "dimFromFile"

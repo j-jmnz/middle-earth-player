@@ -178,7 +178,7 @@ msgstr "non obtenu"
 
 #. js-lingui-explicit-id
 msgid "a11yEarnedOn"
-msgstr "obtenu {day}"
+msgstr "obtenu le {day}"
 
 #. js-lingui-explicit-id
 msgid "a11yFeatsEarned"
@@ -274,7 +274,7 @@ msgstr "Partager cette partie"
 
 #. js-lingui-explicit-id
 msgid "a11yPart"
-msgstr "Partie"
+msgstr "Section"
 
 #. js-lingui-explicit-id
 msgid "a11yShow"
@@ -298,7 +298,7 @@ msgstr "Nom, trait ou sphère"
 
 #. js-lingui-explicit-id
 msgid "a11yTradeHero"
-msgstr "Échanger un héros du joueur {seat} contre un nouveau, avec une pénalité permanente de +1 en menace"
+msgstr "Échanger un héros du joueur {seat} contre un nouveau, avec une pénalité de menace permanente de +1"
 
 #. js-lingui-explicit-id
 msgid "a11yInDeck"

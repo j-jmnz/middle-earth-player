@@ -86,11 +86,11 @@ msgstr "Aucun ennemi ne peut être attaqué pendant cette phase."
 
 #. js-lingui-explicit-id
 msgid "chReaderPlays"
-msgstr "Les cartes annoncées « peut être jouée » sont jouables maintenant."
+msgstr "Les cartes annoncées « peut être jouée » sont jouables maintenant."
 
 #. js-lingui-explicit-id
 msgid "chReaderUses"
-msgstr "Les cartes annoncées « peut être utilisée » sont utilisables maintenant."
+msgstr "Les cartes annoncées « peut être utilisée » sont utilisables maintenant."
 
 #. js-lingui-explicit-id
 msgid "chEndPlanning"
@@ -306,7 +306,7 @@ msgstr "Touchez {label} à nouveau"
 
 #. js-lingui-explicit-id
 msgid "dockSkipArmed"
-msgstr "Touchez à nouveau : aller à {end}"
+msgstr "Touchez à nouveau pour aller à : {end}"
 
 #. js-lingui-explicit-id
 msgid "dockPickAbove"
@@ -342,7 +342,7 @@ msgstr "Rien ne peut payer ce coût."
 
 #. js-lingui-explicit-id
 msgid "dockAssignAll"
-msgstr "Attribuez d’abord le total de {total}."
+msgstr "Attribuez d’abord le tout ({total})."
 
 #. js-lingui-explicit-id
 msgid "dockUndoPickHint"

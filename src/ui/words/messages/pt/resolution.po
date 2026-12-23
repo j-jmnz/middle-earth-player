@@ -178,7 +178,7 @@ msgstr "{names} {many, select, true {esperam} other {espera}} sua próxima campa
 
 #. js-lingui-explicit-id
 msgid "resUndoPickHint"
-msgstr "Devolve o que você acabou de escolher"
+msgstr "Desfaz esta seleção"
 
 #. js-lingui-explicit-id
 msgid "resUndoChoiceHint"

@@ -98,7 +98,7 @@ msgstr "Choisissez Partager. Le bouton est dans la barre d’outils de la page o
 
 #. js-lingui-explicit-id
 msgid "installStepScroll"
-msgstr "Faites défiler vers le bas. Choisissez « Sur l’écran d’accueil »."
+msgstr "Faites défiler vers le bas. Choisissez « Sur l’écran d’accueil »."
 
 #. js-lingui-explicit-id
 msgid "installStepAdd"

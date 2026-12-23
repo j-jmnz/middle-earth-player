@@ -130,7 +130,7 @@ msgstr "Touchez à nouveau : payer {cost} sans aucun effet"
 
 #. js-lingui-explicit-id
 msgid "notAppliedNoEffectWords"
-msgstr "Son texte n’est pas appliqué : elle n’a aucun effet"
+msgstr "Son texte n’est pas appliqué : la carte n’a aucun effet"
 
 #. js-lingui-explicit-id
 msgid "notAppliedNoEffectArmed"

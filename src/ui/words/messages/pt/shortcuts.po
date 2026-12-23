@@ -58,7 +58,7 @@ msgstr "?"
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.space"
-msgstr "Aciona o botão principal da barra inferior: confirmar, passar ou a próxima etapa. Use a tecla de novo se ele perguntar duas vezes."
+msgstr "Aciona o botão principal da barra inferior: confirmar, passar ou o próximo passo. Use a tecla de novo se ele perguntar duas vezes."
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.digits"
@@ -114,7 +114,7 @@ msgstr "Um botão alcançado com Tab fica com Enter e Espaço para si. Espaço, 
 
 #. js-lingui-explicit-id
 msgid "shortcutsOffNote"
-msgstr "Os atalhos do teclado estão desativados. Só Esc e Ctrl+Z ou Cmd+Z funcionam."
+msgstr "Os atalhos de teclado estão desativados. Só Esc e Ctrl+Z ou Cmd+Z funcionam."
 
 #. js-lingui-explicit-id
 msgid "shortcutsOnWhere"
