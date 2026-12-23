@@ -5,8 +5,8 @@ import type { I18n } from "@lingui/core";
 /** The words a group holds, by the id after the first dot of their keys. */
 export type WordGroup = Readonly<Record<string, string | undefined>>;
 
-const GROUP_ftName: readonly string[] = ["the-road-goes-ever-on","a-light-in-dark-places","gathering-of-the-company","lone-wanderer","the-tale-begins","onward","together-we-strike","swift-arrows","shield-wall","not-all-who-wander","the-blade-reforged","banner-of-leadership","edge-of-tactics","flame-of-spirit","leaf-of-lore","the-three-hunters","kin-and-company","unseen-by-the-eye","edge-of-a-knife","none-shall-fall","last-one-standing","swift-as-the-wind","stand-together","mighty-blow","a-better-road","back-again","many-paths","journeys-end","a-cycle-complete","a-hundred-victories","a-victory-in-every-land","the-free-peoples","no-one-left-behind","faithful-company","the-saga-entire","keeper-of-the-lists","keeper-of-the-red-book","captain-of-the-west","into-the-dark","alone-in-the-night","not-one-lost","before-the-dawn","under-the-eye","one-banner-in-the-night","the-same-company","a-cycle-of-nights","through-shadow","unbroken-by-shadow","orc-slayer","goblin-slayer","spider-slayer","warg-slayer","troll-slayer","barrow-bane","scourge-of-the-corsairs","ringwraith-slayer","dragon-slayer","flame-of-udun","foe-hammer","durins-folk","riders-of-the-mark","men-of-gondor","the-firstborn","under-leaf-and-bough","stout-hearts","rangers-of-the-north","men-of-dale","shepherds-of-the-trees","the-last-alliance","true-silver"];
-const GROUP_ftText: readonly string[] = ["the-road-goes-ever-on","a-light-in-dark-places","gathering-of-the-company","lone-wanderer","the-tale-begins","onward","together-we-strike","swift-arrows","shield-wall","not-all-who-wander","the-blade-reforged","banner-of-leadership","edge-of-tactics","flame-of-spirit","leaf-of-lore","the-three-hunters","kin-and-company","unseen-by-the-eye","edge-of-a-knife","none-shall-fall","last-one-standing","swift-as-the-wind","stand-together","mighty-blow","a-better-road","back-again","many-paths","journeys-end","a-cycle-complete","a-hundred-victories","a-victory-in-every-land","the-free-peoples","no-one-left-behind","faithful-company","the-saga-entire","keeper-of-the-lists","keeper-of-the-red-book","captain-of-the-west","into-the-dark","alone-in-the-night","not-one-lost","before-the-dawn","under-the-eye","one-banner-in-the-night","the-same-company","a-cycle-of-nights","through-shadow","unbroken-by-shadow","orc-slayer","goblin-slayer","spider-slayer","warg-slayer","troll-slayer","barrow-bane","scourge-of-the-corsairs","ringwraith-slayer","dragon-slayer","flame-of-udun","foe-hammer","durins-folk","riders-of-the-mark","men-of-gondor","the-firstborn","under-leaf-and-bough","stout-hearts","rangers-of-the-north","men-of-dale","shepherds-of-the-trees","the-last-alliance","true-silver"];
+const GROUP_ftName: readonly string[] = ["the-road-goes-ever-on","a-light-in-dark-places","gathering-of-the-company","lone-wanderer","the-tale-begins","onward","together-we-strike","swift-arrows","shield-wall","not-all-who-wander","the-blade-reforged","banner-of-leadership","edge-of-tactics","flame-of-spirit","leaf-of-lore","the-three-hunters","kin-and-company","unseen-by-the-eye","edge-of-a-knife","none-shall-fall","last-one-standing","swift-as-the-wind","stand-together","mighty-blow","a-better-road","back-again","many-paths","journeys-end","a-cycle-complete","a-hundred-victories","a-victory-in-every-land","the-free-peoples","no-one-left-behind","faithful-company","the-saga-entire","keeper-of-the-lists","keeper-of-the-red-book","captain-of-the-west","into-the-dark","alone-in-the-night","not-one-lost","before-the-dawn","under-the-eye","one-banner-in-the-night","the-same-company","a-cycle-of-nights","through-shadow","unbroken-by-shadow","orc-slayer","goblin-slayer","spider-slayer","warg-slayer","troll-slayer","barrow-bane","scourge-of-the-corsairs","ringwraith-slayer","dragon-slayer","flame-of-udun","foe-hammer","durins-folk","riders-of-the-mark","men-of-gondor","the-firstborn","under-leaf-and-bough","stout-hearts","rangers-of-the-north","men-of-dale","shepherds-of-the-trees","the-last-alliance","first-milestone","ten-stones-laid","second-attempt","side-path","old-tools","darker-return","box-by-box","halfway-marker","end-of-the-line","the-full-shelf","two-at-the-table","different-strengths","common-cause","even-load","quick-accord","held-by-a-thread","shared-night","ten-shared-roads","many-hats","good-neighbours","true-silver"];
+const GROUP_ftText: readonly string[] = ["the-road-goes-ever-on","a-light-in-dark-places","gathering-of-the-company","lone-wanderer","the-tale-begins","onward","together-we-strike","swift-arrows","shield-wall","not-all-who-wander","the-blade-reforged","banner-of-leadership","edge-of-tactics","flame-of-spirit","leaf-of-lore","the-three-hunters","kin-and-company","unseen-by-the-eye","edge-of-a-knife","none-shall-fall","last-one-standing","swift-as-the-wind","stand-together","mighty-blow","a-better-road","back-again","many-paths","journeys-end","a-cycle-complete","a-hundred-victories","a-victory-in-every-land","the-free-peoples","no-one-left-behind","faithful-company","the-saga-entire","keeper-of-the-lists","keeper-of-the-red-book","captain-of-the-west","into-the-dark","alone-in-the-night","not-one-lost","before-the-dawn","under-the-eye","one-banner-in-the-night","the-same-company","a-cycle-of-nights","through-shadow","unbroken-by-shadow","orc-slayer","goblin-slayer","spider-slayer","warg-slayer","troll-slayer","barrow-bane","scourge-of-the-corsairs","ringwraith-slayer","dragon-slayer","flame-of-udun","foe-hammer","durins-folk","riders-of-the-mark","men-of-gondor","the-firstborn","under-leaf-and-bough","stout-hearts","rangers-of-the-north","men-of-dale","shepherds-of-the-trees","the-last-alliance","first-milestone","ten-stones-laid","second-attempt","side-path","old-tools","darker-return","box-by-box","halfway-marker","end-of-the-line","the-full-shelf","two-at-the-table","different-strengths","common-cause","even-load","quick-accord","held-by-a-thread","shared-night","ten-shared-roads","many-hats","good-neighbours","true-silver"];
 const GROUP_phaseName: readonly string[] = ["Resource","Planning","Quest","Travel","Encounter","Combat","Refresh"];
 const GROUP_pauseShort: readonly string[] = ["resourceActions","plan","commit","3.3","3.4","4.2","5.2","5.3","6.2","defense","shadow","damage","end","strike","7.4"];
 const GROUP_pauseWord: readonly string[] = ["resourceActions","plan","commit","3.3","3.4","4.2","5.2","5.3","6.2","defense","shadow","damage","end","strike","7.4"];
@@ -822,6 +822,8 @@ export function makeWords(i18n: I18n) {
     ftTierNightmare: text("ftTierNightmare"),
     ftTierSlayer: text("ftTierSlayer"),
     ftTierKindred: text("ftTierKindred"),
+    ftTierProgression: text("ftTierProgression"),
+    ftTierMultiplayer: text("ftTierMultiplayer"),
     ftTierMithril: text("ftTierMithril"),
     ftSectionStone: text("ftSectionStone"),
     ftSectionSilver: text("ftSectionSilver"),
@@ -829,6 +831,8 @@ export function makeWords(i18n: I18n) {
     ftSectionNightmare: text("ftSectionNightmare"),
     ftSectionSlayer: text("ftSectionSlayer"),
     ftSectionKindred: text("ftSectionKindred"),
+    ftSectionProgression: text("ftSectionProgression"),
+    ftSectionMultiplayer: text("ftSectionMultiplayer"),
     ftSectionMithril: text("ftSectionMithril"),
     ftRareOverline: text("ftRareOverline"),
     ftEarnedInFew: text("ftEarnedInFew"),
@@ -857,6 +861,7 @@ export function makeWords(i18n: I18n) {
     ftUnitCampaigns: (values: { count: number }): string => i18n._("ftUnitCampaigns", values),
     ftUnitFeats: (values: { count: number }): string => i18n._("ftUnitFeats", values),
     ftUnitHeroes: (values: { count: number }): string => i18n._("ftUnitHeroes", values),
+    ftUnitSteps: (values: { count: number }): string => i18n._("ftUnitSteps", values),
     ftUnitDecks: (values: { count: number }): string => i18n._("ftUnitDecks", values),
     ftNounHero: text("ftNounHero"),
     ftNounDeck: text("ftNounDeck"),
@@ -869,6 +874,9 @@ export function makeWords(i18n: I18n) {
     ftHowCoverNightmare: text("ftHowCoverNightmare"),
     ftHowCover: text("ftHowCover"),
     ftHowLog: text("ftHowLog"),
+    ftHowPathWhole: text("ftHowPathWhole"),
+    ftHowPathSteps: text("ftHowPathSteps"),
+    ftHowEarlierProgression: text("ftHowEarlierProgression"),
     ftHowPrintedList: text("ftHowPrintedList"),
     ftHowAllSet: text("ftHowAllSet"),
     ftHowAllFamily: text("ftHowAllFamily"),

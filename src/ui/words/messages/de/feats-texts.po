@@ -281,6 +281,86 @@ msgid "ftName.the-last-alliance"
 msgstr "Das letzte Bündnis"
 
 #. js-lingui-explicit-id
+msgid "ftName.first-milestone"
+msgstr "Erster Meilenstein"
+
+#. js-lingui-explicit-id
+msgid "ftName.ten-stones-laid"
+msgstr "Zehn Steine gelegt"
+
+#. js-lingui-explicit-id
+msgid "ftName.second-attempt"
+msgstr "Zweiter Versuch"
+
+#. js-lingui-explicit-id
+msgid "ftName.side-path"
+msgstr "Seitenpfad"
+
+#. js-lingui-explicit-id
+msgid "ftName.old-tools"
+msgstr "Altes Werkzeug"
+
+#. js-lingui-explicit-id
+msgid "ftName.darker-return"
+msgstr "Dunklere Rückkehr"
+
+#. js-lingui-explicit-id
+msgid "ftName.box-by-box"
+msgstr "Schachtel um Schachtel"
+
+#. js-lingui-explicit-id
+msgid "ftName.halfway-marker"
+msgstr "Halbzeitmarke"
+
+#. js-lingui-explicit-id
+msgid "ftName.end-of-the-line"
+msgstr "Ende der Strecke"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-full-shelf"
+msgstr "Das volle Regal"
+
+#. js-lingui-explicit-id
+msgid "ftName.two-at-the-table"
+msgstr "Zu zweit am Tisch"
+
+#. js-lingui-explicit-id
+msgid "ftName.different-strengths"
+msgstr "Verschiedene Stärken"
+
+#. js-lingui-explicit-id
+msgid "ftName.common-cause"
+msgstr "Gemeinsame Sache"
+
+#. js-lingui-explicit-id
+msgid "ftName.even-load"
+msgstr "Gleiche Last"
+
+#. js-lingui-explicit-id
+msgid "ftName.quick-accord"
+msgstr "Schnelle Einigung"
+
+#. js-lingui-explicit-id
+msgid "ftName.held-by-a-thread"
+msgstr "Am seidenen Faden"
+
+#. js-lingui-explicit-id
+msgid "ftName.shared-night"
+msgstr "Geteilte Nacht"
+
+#. js-lingui-explicit-id
+msgid "ftName.ten-shared-roads"
+msgstr "Zehn gemeinsame Straßen"
+
+#. js-lingui-explicit-id
+msgid "ftName.many-hats"
+msgstr "Viele Hüte"
+
+#. js-lingui-explicit-id
+msgid "ftName.good-neighbours"
+msgstr "Gute Nachbarn"
+
+#. js-lingui-explicit-id
 msgid "ftName.true-silver"
 msgstr "Echtsilber"
 
@@ -559,6 +639,86 @@ msgstr "Gewinne nur mit Ent-Helden."
 #. js-lingui-explicit-id
 msgid "ftText.the-last-alliance"
 msgstr "Erreiche jede andere Völker-Tat."
+
+#. js-lingui-explicit-id
+msgid "ftText.first-milestone"
+msgstr "Gewinne ein Abenteuer in einer Progression."
+
+#. js-lingui-explicit-id
+msgid "ftText.ten-stones-laid"
+msgstr "Gewinne 10 verschiedene Abenteuer in Progressionen."
+
+#. js-lingui-explicit-id
+msgid "ftText.second-attempt"
+msgstr "Gewinne ein Abenteuer, das du in derselben Progression verloren hast."
+
+#. js-lingui-explicit-id
+msgid "ftText.side-path"
+msgstr "Gewinne in einer Progression ein Abenteuer eines optionalen Schritts."
+
+#. js-lingui-explicit-id
+msgid "ftText.old-tools"
+msgstr "Gewinne in einer Progression nach dem ersten Zyklus nur mit Karten des Grundspiels."
+
+#. js-lingui-explicit-id
+msgid "ftText.darker-return"
+msgstr "Gewinne in einer Progression eine Partie im Albtraum-Modus."
+
+#. js-lingui-explicit-id
+msgid "ftText.box-by-box"
+msgstr "Gewinne in Progressionen alle Abenteuer von fünf Schritten mit drei Abenteuern."
+
+#. js-lingui-explicit-id
+msgid "ftText.halfway-marker"
+msgstr "Gewinne 50 verschiedene Abenteuer in Progressionen."
+
+#. js-lingui-explicit-id
+msgid "ftText.end-of-the-line"
+msgstr "Gewinne in einer Progression jedes Abenteuer des Sets, außer den Saga-Erweiterungen."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-full-shelf"
+msgstr "Erreiche jede andere Progressions-Tat."
+
+#. js-lingui-explicit-id
+msgid "ftText.two-at-the-table"
+msgstr "Gewinne eine Online-Partie."
+
+#. js-lingui-explicit-id
+msgid "ftText.different-strengths"
+msgstr "Gewinne online, ohne dass die Helden beider Spieler eine Sphäre teilen."
+
+#. js-lingui-explicit-id
+msgid "ftText.common-cause"
+msgstr "Gewinne online mit einem Merkmal, das alle Helden beider Spieler teilen."
+
+#. js-lingui-explicit-id
+msgid "ftText.even-load"
+msgstr "Gewinne online mit höchstens drei Bedrohung Unterschied zwischen beiden Spielern."
+
+#. js-lingui-explicit-id
+msgid "ftText.quick-accord"
+msgstr "Gewinne online in höchstens fünf Runden."
+
+#. js-lingui-explicit-id
+msgid "ftText.held-by-a-thread"
+msgstr "Gewinne online, wenn jedem Spieler genau ein Held im Spiel bleibt."
+
+#. js-lingui-explicit-id
+msgid "ftText.shared-night"
+msgstr "Gewinne online eine Partie im Albtraum-Modus."
+
+#. js-lingui-explicit-id
+msgid "ftText.ten-shared-roads"
+msgstr "Gewinne online 10 verschiedene Szenarien."
+
+#. js-lingui-explicit-id
+msgid "ftText.many-hats"
+msgstr "Gewinne online mit 15 verschiedenen eigenen Helden."
+
+#. js-lingui-explicit-id
+msgid "ftText.good-neighbours"
+msgstr "Erreiche jede andere Mehrspieler-Tat."
 
 #. js-lingui-explicit-id
 msgid "ftText.true-silver"

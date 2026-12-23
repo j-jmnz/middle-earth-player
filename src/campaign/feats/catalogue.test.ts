@@ -19,9 +19,9 @@ describe("the catalogue", () => {
     expect(names.filter((name, at) => names.indexOf(name) !== at)).toEqual([]);
   });
 
-  it("keeps the first set to its seven tiers, in the screen's order", () => {
+  it("keeps each set to its tiers, in the screen's order", () => {
     expect([...new Set(FEATS.map((feat) => feat.tier))]).toEqual([...TIERS]);
-    expect(FEATS.every((feat) => feat.set === "first")).toBe(true);
+    expect([...new Set(FEATS.filter((feat) => feat.set === "second").map((feat) => feat.tier))]).toEqual(["progression", "multiplayer"]);
   });
 
   it("has a picture for each feat", () => {

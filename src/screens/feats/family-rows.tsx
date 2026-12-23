@@ -1,6 +1,6 @@
 // The families in the left pane of an expanded Feats screen (docs/design-system-feats.md, Wide screens): one row for each, its badge (box 48), its name, a thin meter of the share earned in the accent and
 // "6 of 11". A row is one button that shows the family in the right pane. The family shown has the selected row's look (`selectedWash` and a 3 pt accentHigh bar at the leading edge, as `ListRow` draws it)
-// and is selected to a screen reader; while the right pane shows something else (a search) no row is selected. Not in a FlashList: seven rows in a ScrollView.
+// and is selected to a screen reader; while the right pane shows something else (a search) no row is selected. Not in a FlashList: a few rows in a ScrollView.
 import { Pressable, useWindowDimensions, View } from "react-native";
 
 import type { Tier } from "../../campaign/feats/catalogue";

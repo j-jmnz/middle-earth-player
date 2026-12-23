@@ -282,6 +282,86 @@ msgid "ftName.the-last-alliance"
 msgstr "The Last Alliance"
 
 #. js-lingui-explicit-id
+msgid "ftName.first-milestone"
+msgstr "First Milestone"
+
+#. js-lingui-explicit-id
+msgid "ftName.ten-stones-laid"
+msgstr "Ten Stones Laid"
+
+#. js-lingui-explicit-id
+msgid "ftName.second-attempt"
+msgstr "Second Attempt"
+
+#. js-lingui-explicit-id
+msgid "ftName.side-path"
+msgstr "Side Path"
+
+#. js-lingui-explicit-id
+msgid "ftName.old-tools"
+msgstr "Old Tools"
+
+#. js-lingui-explicit-id
+msgid "ftName.darker-return"
+msgstr "Darker Return"
+
+#. js-lingui-explicit-id
+msgid "ftName.box-by-box"
+msgstr "Box by Box"
+
+#. js-lingui-explicit-id
+msgid "ftName.halfway-marker"
+msgstr "Halfway Marker"
+
+#. js-lingui-explicit-id
+msgid "ftName.end-of-the-line"
+msgstr "End of the Line"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-full-shelf"
+msgstr "The Full Shelf"
+
+#. js-lingui-explicit-id
+msgid "ftName.two-at-the-table"
+msgstr "Two at the Table"
+
+#. js-lingui-explicit-id
+msgid "ftName.different-strengths"
+msgstr "Different Strengths"
+
+#. js-lingui-explicit-id
+msgid "ftName.common-cause"
+msgstr "Common Cause"
+
+#. js-lingui-explicit-id
+msgid "ftName.even-load"
+msgstr "Even Load"
+
+#. js-lingui-explicit-id
+msgid "ftName.quick-accord"
+msgstr "Quick Accord"
+
+#. js-lingui-explicit-id
+msgid "ftName.held-by-a-thread"
+msgstr "Held by a Thread"
+
+#. js-lingui-explicit-id
+msgid "ftName.shared-night"
+msgstr "Shared Night"
+
+#. js-lingui-explicit-id
+msgid "ftName.ten-shared-roads"
+msgstr "Ten Shared Roads"
+
+#. js-lingui-explicit-id
+msgid "ftName.many-hats"
+msgstr "Many Hats"
+
+#. js-lingui-explicit-id
+msgid "ftName.good-neighbours"
+msgstr "Good Neighbours"
+
+#. js-lingui-explicit-id
 msgid "ftName.true-silver"
 msgstr "True-silver"
 
@@ -560,6 +640,86 @@ msgstr "Win with only Ent heroes."
 #. js-lingui-explicit-id
 msgid "ftText.the-last-alliance"
 msgstr "Earn every other Kindred feat."
+
+#. js-lingui-explicit-id
+msgid "ftText.first-milestone"
+msgstr "Win a quest in a progression."
+
+#. js-lingui-explicit-id
+msgid "ftText.ten-stones-laid"
+msgstr "Win 10 different quests in progressions."
+
+#. js-lingui-explicit-id
+msgid "ftText.second-attempt"
+msgstr "Win a quest that you lost before in the same progression."
+
+#. js-lingui-explicit-id
+msgid "ftText.side-path"
+msgstr "Win a quest of an optional step in a progression."
+
+#. js-lingui-explicit-id
+msgid "ftText.old-tools"
+msgstr "Win a quest after the first cycle with only Core Set cards in a progression."
+
+#. js-lingui-explicit-id
+msgid "ftText.darker-return"
+msgstr "Win a Nightmare game in a progression."
+
+#. js-lingui-explicit-id
+msgid "ftText.box-by-box"
+msgstr "Win every quest of five steps that hold three quests in progressions."
+
+#. js-lingui-explicit-id
+msgid "ftText.halfway-marker"
+msgstr "Win 50 different quests in progressions."
+
+#. js-lingui-explicit-id
+msgid "ftText.end-of-the-line"
+msgstr "Win every quest of the set in one progression, the Saga Expansions aside."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-full-shelf"
+msgstr "Earn every other Progression feat."
+
+#. js-lingui-explicit-id
+msgid "ftText.two-at-the-table"
+msgstr "Win an online game."
+
+#. js-lingui-explicit-id
+msgid "ftText.different-strengths"
+msgstr "Win online with no sphere shared by the two players' heroes."
+
+#. js-lingui-explicit-id
+msgid "ftText.common-cause"
+msgstr "Win online with one trait shared by every hero of both players."
+
+#. js-lingui-explicit-id
+msgid "ftText.even-load"
+msgstr "Win online with the two players' threats at most three apart."
+
+#. js-lingui-explicit-id
+msgid "ftText.quick-accord"
+msgstr "Win online in five rounds or fewer."
+
+#. js-lingui-explicit-id
+msgid "ftText.held-by-a-thread"
+msgstr "Win online with one hero left in play for each player."
+
+#. js-lingui-explicit-id
+msgid "ftText.shared-night"
+msgstr "Win a Nightmare game online."
+
+#. js-lingui-explicit-id
+msgid "ftText.ten-shared-roads"
+msgstr "Win 10 different scenarios online."
+
+#. js-lingui-explicit-id
+msgid "ftText.many-hats"
+msgstr "Win online with 15 different heroes of your own."
+
+#. js-lingui-explicit-id
+msgid "ftText.good-neighbours"
+msgstr "Earn every other Multiplayer feat."
 
 #. js-lingui-explicit-id
 msgid "ftText.true-silver"
