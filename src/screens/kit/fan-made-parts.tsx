@@ -2,7 +2,7 @@
 // tokens, and no colour of their own.
 import { View } from "react-native";
 
-import { Segmented } from "../../ui/segmented";
+import { Segmented } from "../../ui/choices/segmented";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
 import { publisherName, SOURCES, type Source } from "../data/fan-made";

@@ -2,13 +2,13 @@
 // (the languages of Settings, Language). A row may say its state in a muted label at the end ("Included", "120 of 852 pictures"). Each row is one 44 pt target.
 import { Pressable, View } from "react-native";
 
-import { useFocusRing } from "./focus-ring.ts";
-import { segmentRestSurface, segmentSurface, sunkSurface } from "./surfaces.ts";
-import { ACTION_GROUP } from "./size-class.ts";
-import { playSound } from "./sound/sound.ts";
-import { Text } from "./text.tsx";
-import { touch, useUiScale } from "./ui-scale.ts";
-import { useTableTokens } from "./use-table-tokens.ts";
+import { useFocusRing } from "../focus-ring.ts";
+import { segmentRestSurface, segmentSurface, sunkSurface } from "../surfaces.ts";
+import { ACTION_GROUP } from "../size-class.ts";
+import { playSound } from "../sound/sound.ts";
+import { Text } from "../text.tsx";
+import { touch, useUiScale } from "../ui-scale.ts";
+import { useTableTokens } from "../use-table-tokens.ts";
 
 const ROW = 44;
 const RADIUS = 12;

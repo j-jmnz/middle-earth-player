@@ -4,16 +4,16 @@
 import { useContext, useState, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
-import { useFocusRing } from "./focus-ring.ts";
-import { GameIcon } from "./game-icon.tsx";
-import { playSound } from "./sound/sound.ts";
-import type { IconName } from "./icon-map.ts";
-import { segmentRestSurface, segmentSurface, sunkSurface } from "./surfaces.ts";
-import { ACTION_GROUP, fillsWidth } from "./size-class.ts";
-import { touchSlop, useUiScale } from "./ui-scale.ts";
-import { ControlSlotContext, useSizeClass } from "./use-size-class.ts";
-import { useTableTokens } from "./use-table-tokens.ts";
-import { Text } from "./text.tsx";
+import { useFocusRing } from "../focus-ring.ts";
+import { GameIcon } from "../game-icon.tsx";
+import { playSound } from "../sound/sound.ts";
+import type { IconName } from "../icon-map.ts";
+import { segmentRestSurface, segmentSurface, sunkSurface } from "../surfaces.ts";
+import { ACTION_GROUP, fillsWidth } from "../size-class.ts";
+import { touchSlop, useUiScale } from "../ui-scale.ts";
+import { ControlSlotContext, useSizeClass } from "../use-size-class.ts";
+import { useTableTokens } from "../use-table-tokens.ts";
+import { Text } from "../text.tsx";
 
 /** Two to four mutually exclusive words in a tonal capsule track. Selected is a lighter capsule thumb, its word semibold in bone. */
 export function Segmented<T extends string>({

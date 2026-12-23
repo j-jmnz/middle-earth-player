@@ -122,7 +122,7 @@ msgstr "Vinte"
 
 #. js-lingui-explicit-id
 msgid "pfTileWinRate"
-msgstr "Percentuale di vittorie"
+msgstr "% vinte"
 
 #. js-lingui-explicit-id
 msgid "pfTilePlayed"

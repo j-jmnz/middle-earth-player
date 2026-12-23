@@ -7,7 +7,7 @@ import { View } from "react-native";
 import { useStore } from "zustand";
 
 import { SettingChoice } from "../../play/chrome/setting-row";
-import { ChoiceList } from "../../ui/choice-list";
+import { ChoiceList } from "../../ui/choices/choice-list";
 import { tableSettings } from "../../ui/table-settings";
 import { useUiScale } from "../../ui/ui-scale";
 import { LANGUAGE_NAMES, useWords, type Words } from "../../ui/words";

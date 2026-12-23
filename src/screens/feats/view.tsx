@@ -11,7 +11,7 @@ import { FEAT_BY_ID, FEATS, TIERS, type Feat, type Tier } from "../../campaign/f
 import type { ShareInput } from "./share/share-fields";
 import { announce } from "../../ui/announce";
 import { useWords, wordsNow } from "../../ui/words";
-import { Segmented } from "../../ui/segmented";
+import { Segmented } from "../../ui/choices/segmented";
 import { useUiScale } from "../../ui/ui-scale";
 import { fieldCap, paneWidths, PAGE_INSET, roomWidth } from "../../ui/size-class";
 import { useSizeClass } from "../../ui/use-size-class";

@@ -6,8 +6,8 @@ import { View } from "react-native";
 import type { ReactNode } from "react";
 
 import { TextButton } from "../../ui/buttons.tsx";
-import { ChoiceList } from "../../ui/choice-list.tsx";
-import { Segmented } from "../../ui/segmented.tsx";
+import { ChoiceList } from "../../ui/choices/choice-list.tsx";
+import { Segmented } from "../../ui/choices/segmented.tsx";
 import { SettingSwitch } from "../../ui/setting-switch.tsx";
 import { useSettingLine } from "../../ui/use-size-class.ts";
 import { confirmTimeWords, featsWords, fogLine, fullCardWords, markColorWords, onOffWords, portraitSizeWords, qualityWords, reduceMotionWords, revealWaitWords, scaleWords, speedWords, strongOutlinesWords, tableListWords, tableLookWords, themeLabels, themeWords, titleFaceWords, contrastLine, type AlwaysRow } from "./settings-words.ts";

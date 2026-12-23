@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { dateWords } from "../history/words";
 import { allPlayersWords, compareNote, lossWords, causeLine, countsLine, escapeLine, pairWords, perGameWords, progressWords, sourceWords, streakWords, winWords, unwonLine, weeklyWords, heroLine, playedWords, questLine, rateWords, totalsLine } from "./words";
-import { wordsNow } from "../../ui/words";
+import { TABLES, wordsNow } from "../../ui/words";
 
 describe("profile words", () => {
   it("words the rate", () => {
@@ -24,6 +24,7 @@ describe("profile words", () => {
     expect(questLine(1, null, wordsNow())).toBe("1 game");
     expect(heroLine("Spirit", 27, wordsNow())).toBe("Spirit · 27 games");
     expect(heroLine(null, 1, wordsNow())).toBe("1 game");
+    expect(heroLine("Spirit", 27, TABLES.fr)).toBe("Énergie · 27 parties");
   });
 
   it("words the endings", () => {

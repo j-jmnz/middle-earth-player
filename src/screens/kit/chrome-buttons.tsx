@@ -21,8 +21,8 @@ import type { SoundSlot } from "../../ui/sound/slots";
 
 // The night switch row the table settings and the Settings screen share (src/play cannot import screens, so it lives there).
 export { SettingSwitch } from "../../ui/setting-switch";
-// The segmented switch and the word buttons are shared the same way (src/ui/segmented.tsx, src/ui/buttons.tsx).
-export { Segmented } from "../../ui/segmented";
+// The segmented switch and the word buttons are shared the same way (src/ui/choices/segmented.tsx, src/ui/buttons.tsx).
+export { Segmented } from "../../ui/choices/segmented";
 export { PrimaryButton, PrimaryFace, SecondaryButton, TextButton } from "../../ui/buttons";
 
 /** The fill of a pressed button on night, and on paper, in the theme in force. */

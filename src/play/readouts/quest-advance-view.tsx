@@ -33,7 +33,7 @@ import { useUiScale } from "../../ui/ui-scale.ts";
 import type { TableChoice } from "../choice/use-table-choice.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { Text } from "../../ui/text.tsx";
-import { Segmented } from "../../ui/segmented.tsx";
+import { Segmented } from "../../ui/choices/segmented.tsx";
 import { announce } from "../../ui/announce.ts";
 import { useWords, wordsNow } from "../../ui/words/index.ts";
 import type { Side } from "./quest-advance.ts";

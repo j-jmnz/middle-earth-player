@@ -4,7 +4,7 @@
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 
-import { Segmented } from "../../../ui/segmented";
+import { Segmented } from "../../../ui/choices/segmented";
 import { useUiScale } from "../../../ui/ui-scale";
 import { useWords, type Words } from "../../../ui/words";
 import { SettingChoice } from "../../../play/chrome/setting-row";
