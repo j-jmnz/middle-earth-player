@@ -886,16 +886,19 @@ A feat joins a set when every answer is yes. A Hundred Victories and the Slayer 
 
 - Does it name a skill, a choice or a new way to play?
 - Does its description give the whole condition in the game's words?
-- Can it be earned alone, offline, this week or next year?
+- Can it be earned alone, offline, this week or next year? The Multiplayer family is the exception: it needs another player and a connection (user decision, 2026-12-23).
 - Is a game played for it still a good game?
 - Does a player who never opens Feats lose nothing?
 
 ### Tiers and families
 
-- **Stone** is for the first games, **Silver** for weeks of play, **Gold** for months of play. **Mithril** is the last feat, True-silver, earned by every other feat of the set. A tier is never told by colour alone.
+- **Stone** is for the first games, **Silver** for weeks of play, **Gold** for months of play. **Mithril** is the last feat, True-silver, earned by every other feat of the first set. A tier is never told by colour alone.
 - **Nightmare** is a family for the scenarios that have a Nightmare deck. It runs from a first Nightmare win to all of them.
 - **Slayer** counts the enemies a player destroys by printed trait across all games (user instruction, 2026-12-09). Each count asks for about 20 games of the scenarios that deal the trait: a game is taken to destroy half the copies of the trait in its encounter deck, and the enemies that cannot be destroyed are left out. An enemy with two traits counts for both.
 - **Kindred** is a win with a deck of one people (user instruction, 2026-12-09). Like the sphere feats, "only" covers every hero in the game, and the game needs two heroes or more.
+- **Progression** and **Multiplayer** are the second set, so True-silver does not ask for them (user decision, 2026-12-23). The set's steps are the official ones of `src/campaign/feats/second-set.ts`.
+- **Progression** reads the games dealt from a progression (Progression). End of the Line leaves the Saga Expansions out, since a progression can start without them, and needs one progression from its first step; Second Attempt needs the loss and the win in the same progression.
+- **Multiplayer** reads online games only, with a player on each seat to the end (user decision, 2026-12-23). A two-handed game, and an online game one player finished on both seats, do not count.
 - The last feat of a family is "Earn every other feat of the family".
 - **The pictures** are one object each, rough, as if dug out of a lost civilization, in a material for each tier or family and broken in their own way (user instruction, 2026-12-09). Mithril is the brightest, as the highest reward (user instruction, 2026-12-09). The rim's shape tells the tier; a feat not earned is its own picture in its own colours, dimmed, with the words Not earned (user instruction, 2026-12-10).
 

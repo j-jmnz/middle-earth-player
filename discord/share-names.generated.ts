@@ -8,7 +8,7 @@ export type PrintedName = readonly [name: string, text: string, list: string, ca
 export type PlainName = readonly [name: string, fanMade: boolean];
 
 /** The families' words in the Feats screen's order; a feat's tier word is one of them. */
-export const FEAT_FAMILIES: readonly string[] = ["Stone","Silver","Gold","Nightmare","Slayer","Kindred","Mithril"];
+export const FEAT_FAMILIES: readonly string[] = ["Stone","Silver","Gold","Nightmare","Slayer","Kindred","Progression","Multiplayer","Mithril"];
 /** The printed lists' names in the Achievements part's order; a printed achievement's list name is one of them. */
 export const PRINTED_LIST_NAMES: readonly string[] = ["Ered Mithrin","Dream-chaser"];
 
@@ -82,6 +82,26 @@ export const FEAT_NAMES: Readonly<Record<string, FeatName>> = {
   "men-of-dale": ["Men of Dale","Win with only Dale heroes.","Kindred","game"],
   "shepherds-of-the-trees": ["Shepherds of the Trees","Win with only Ent heroes.","Kindred","game"],
   "the-last-alliance": ["The Last Alliance","Earn every other Kindred feat.","Kindred","many"],
+  "first-milestone": ["First Milestone","Win a quest in a progression.","Progression","game"],
+  "ten-stones-laid": ["Ten Stones Laid","Win 10 different quests in progressions.","Progression","many"],
+  "second-attempt": ["Second Attempt","Win a quest that you lost before in the same progression.","Progression","game"],
+  "side-path": ["Side Path","Win a quest of an optional step in a progression.","Progression","game"],
+  "old-tools": ["Old Tools","Win a quest after the first cycle with only Core Set cards in a progression.","Progression","game"],
+  "darker-return": ["Darker Return","Win a Nightmare game in a progression.","Progression","game"],
+  "box-by-box": ["Box by Box","Win every quest of five steps that hold three quests in progressions.","Progression","many"],
+  "halfway-marker": ["Halfway Marker","Win 50 different quests in progressions.","Progression","many"],
+  "end-of-the-line": ["End of the Line","Win every quest of the set in one progression, the Saga Expansions aside.","Progression","many"],
+  "the-full-shelf": ["The Full Shelf","Earn every other Progression feat.","Progression","many"],
+  "two-at-the-table": ["Two at the Table","Win an online game.","Multiplayer","game"],
+  "different-strengths": ["Different Strengths","Win online with no sphere shared by the two players' heroes.","Multiplayer","game"],
+  "common-cause": ["Common Cause","Win online with one trait shared by every hero of both players.","Multiplayer","game"],
+  "even-load": ["Even Load","Win online with the two players' threats at most three apart.","Multiplayer","game"],
+  "quick-accord": ["Quick Accord","Win online in five rounds or fewer.","Multiplayer","game"],
+  "held-by-a-thread": ["Held by a Thread","Win online with one hero left in play for each player.","Multiplayer","game"],
+  "shared-night": ["Shared Night","Win a Nightmare game online.","Multiplayer","game"],
+  "ten-shared-roads": ["Ten Shared Roads","Win 10 different scenarios online.","Multiplayer","many"],
+  "many-hats": ["Many Hats","Win online with 15 different heroes of your own.","Multiplayer","many"],
+  "good-neighbours": ["Good Neighbours","Earn every other Multiplayer feat.","Multiplayer","many"],
   "true-silver": ["True-silver","Earn every other feat of the first set, the Nightmare, Slayer and Kindred families included.","Mithril","many"],
 };
 

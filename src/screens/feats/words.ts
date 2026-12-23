@@ -10,7 +10,7 @@ import { difficultyParts } from "../data/difficulty-words";
 import { seatLabel } from "../data/seats";
 
 /** The tier words in English, which the share card and the Discord bot print and what a screen reader hears says; the screens show `tierWord`. */
-export const TIER_WORDS: Readonly<Record<Tier, string>> = { stone: TABLES.en.ftTierStone, silver: TABLES.en.ftTierSilver, gold: TABLES.en.ftTierGold, nightmare: TABLES.en.ftTierNightmare, slayer: TABLES.en.ftTierSlayer, kindred: TABLES.en.ftTierKindred, mithril: TABLES.en.ftTierMithril };
+export const TIER_WORDS: Readonly<Record<Tier, string>> = { stone: TABLES.en.ftTierStone, silver: TABLES.en.ftTierSilver, gold: TABLES.en.ftTierGold, nightmare: TABLES.en.ftTierNightmare, slayer: TABLES.en.ftTierSlayer, kindred: TABLES.en.ftTierKindred, progression: TABLES.en.ftTierProgression, multiplayer: TABLES.en.ftTierMultiplayer, mithril: TABLES.en.ftTierMithril };
 
 /** The subtitle of each family in English, under its tier word (user instruction, 2026-12-10). */
 export const TIER_SECTIONS: Readonly<Record<Tier, string>> = {
@@ -20,18 +20,20 @@ export const TIER_SECTIONS: Readonly<Record<Tier, string>> = {
   nightmare: TABLES.en.ftSectionNightmare,
   slayer: TABLES.en.ftSectionSlayer,
   kindred: TABLES.en.ftSectionKindred,
+  progression: TABLES.en.ftSectionProgression,
+  multiplayer: TABLES.en.ftSectionMultiplayer,
   mithril: TABLES.en.ftSectionMithril,
 };
 
 /** The tier word as the player's language says it. */
 export function tierWord(tier: Tier, w: Words = wordsNow()): string {
-  const words: Readonly<Record<Tier, string>> = { stone: w.ftTierStone, silver: w.ftTierSilver, gold: w.ftTierGold, nightmare: w.ftTierNightmare, slayer: w.ftTierSlayer, kindred: w.ftTierKindred, mithril: w.ftTierMithril };
+  const words: Readonly<Record<Tier, string>> = { stone: w.ftTierStone, silver: w.ftTierSilver, gold: w.ftTierGold, nightmare: w.ftTierNightmare, slayer: w.ftTierSlayer, kindred: w.ftTierKindred, progression: w.ftTierProgression, multiplayer: w.ftTierMultiplayer, mithril: w.ftTierMithril };
   return words[tier];
 }
 
 /** The subtitle of a family as the player's language says it. */
 export function tierSection(tier: Tier, w: Words = wordsNow()): string {
-  const words: Readonly<Record<Tier, string>> = { stone: w.ftSectionStone, silver: w.ftSectionSilver, gold: w.ftSectionGold, nightmare: w.ftSectionNightmare, slayer: w.ftSectionSlayer, kindred: w.ftSectionKindred, mithril: w.ftSectionMithril };
+  const words: Readonly<Record<Tier, string>> = { stone: w.ftSectionStone, silver: w.ftSectionSilver, gold: w.ftSectionGold, nightmare: w.ftSectionNightmare, slayer: w.ftSectionSlayer, kindred: w.ftSectionKindred, progression: w.ftSectionProgression, multiplayer: w.ftSectionMultiplayer, mithril: w.ftSectionMithril };
   return words[tier];
 }
 
@@ -87,6 +89,8 @@ export function unitOf(feat: Feat, count = 2, w: Words = wordsNow()): string {
       return w.ftUnitEnemies({ trait: condition.trait, count });
     case "cover":
       return condition.nightmare ? w.ftUnitNightmareScenarios({ count }) : w.ftUnitScenarios({ count });
+    case "path":
+      return condition.test === "whole" ? w.ftUnitScenarios({ count }) : w.ftUnitSteps({ count });
     case "log":
       return w.ftUnitCampaigns({ count });
     case "all":
@@ -151,7 +155,7 @@ export function howToEarn(feat: Feat, w: Words = wordsNow()): string {
     case "run":
       return w.ftHowRun;
     case "earlier":
-      return w.ftHowEarlier;
+      return condition.relation === "lostBeforeInProgression" ? w.ftHowEarlierProgression : w.ftHowEarlier;
     case "count": {
       if (condition.of === "runs") return w.ftHowRuns;
       const nightmare = condition.checks.some((check) => check.check === "difficulty");
@@ -163,6 +167,8 @@ export function howToEarn(feat: Feat, w: Words = wordsNow()): string {
       return condition.nightmare ? w.ftHowCoverNightmare : w.ftHowCover;
     case "log":
       return w.ftHowLog;
+    case "path":
+      return condition.test === "whole" ? w.ftHowPathWhole : w.ftHowPathSteps;
     case "printedList":
       return w.ftHowPrintedList;
     case "all":

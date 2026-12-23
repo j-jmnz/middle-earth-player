@@ -34,6 +34,18 @@ export type Check =
   | { check: "committed"; exactly: number }
   | { check: "fact"; fact: CountFact; atLeast: number }
   | { check: "coveredEveryPlayer" }
+  // The game was played online: this device played one seat and another player the other.
+  | { check: "online" }
+  // The heroes of the two players share no sphere / every hero of both players carries one trait in common.
+  | { check: "noSharedSphere" }
+  | { check: "traitOfAll" }
+  // The two final threats are at most this far apart, and each player has exactly this many heroes left in play.
+  | { check: "threatGap"; atMost: number }
+  | { check: "heroesLeftEach"; exactly: number }
+  // The game was dealt from a progression / its quest is one of an optional step / its quest comes after the first cycle and every card brought is printed in the Core Set.
+  | { check: "progression" }
+  | { check: "optionalStep" }
+  | { check: "coreSetLater" }
   // An enemy of this trait was in play at the end.
   | { check: "endTrait"; trait: string };
 
@@ -48,12 +60,18 @@ export type Condition =
   // The enemies of a printed trait destroyed, summed over every game. `multiplier` is the count.
   | { form: "destroy"; trait: string }
   // A win compared with the earlier runs of the same scenario.
-  | { form: "earlier"; relation: "lostBefore" | "betterScore" | "otherHeroes" | "sameHeroesNormalAndNightmare" }
+  | { form: "earlier"; relation: "lostBefore" | "betterScore" | "otherHeroes" | "sameHeroesNormalAndNightmare" | "lostBeforeInProgression" }
   // Scenarios won: one of each group, every one of a group, or every one of the set; the Nightmare ones only when `nightmare`.
   | { form: "cover"; scope: "eachGroup" | "oneGroup" | "set"; groups: "cycles" | "cyclesAndCampaigns"; nightmare: boolean }
   // A test of a campaign's log: any campaign, every campaign of the set, or the listed ones.
   | { form: "log"; test: "completed" | "noFallen" | "sameHeroes"; campaigns: "any" | "all" | { ids: readonly string[]; label: string } }
   // Every achievement of one printed list earned (the lists are the printed ones, a later section).
   | { form: "printedList" }
-  // Every other feat of a family, or of the whole set.
-  | { form: "all"; of: "slayer" | "kindred" | "set" };
+  // The quests won in progressions: every quest of the set's steps in one progression (the Saga Expansions aside), or every quest of `steps` steps that hold three.
+  | { form: "path"; test: "whole" }
+  | { form: "path"; test: "threeQuestSteps"; steps: number }
+  // Every other feat of a family, or of the feat's whole set.
+  | { form: "all"; of: AllOf };
+
+/** What an all-of feat reads: a family, or its own set. */
+export type AllOf = "slayer" | "kindred" | "progression" | "multiplayer" | "set";

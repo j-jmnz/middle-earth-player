@@ -51,6 +51,14 @@ msgid "ftTierKindred"
 msgstr "Kindred"
 
 #. js-lingui-explicit-id
+msgid "ftTierProgression"
+msgstr "Progression"
+
+#. js-lingui-explicit-id
+msgid "ftTierMultiplayer"
+msgstr "Multiplayer"
+
+#. js-lingui-explicit-id
 msgid "ftTierMithril"
 msgstr "Mithril"
 
@@ -77,6 +85,14 @@ msgstr "Bane of the Enemy"
 #. js-lingui-explicit-id
 msgid "ftSectionKindred"
 msgstr "Fellowship of kin"
+
+#. js-lingui-explicit-id
+msgid "ftSectionProgression"
+msgstr "One step at a time"
+
+#. js-lingui-explicit-id
+msgid "ftSectionMultiplayer"
+msgstr "Two at one table"
 
 #. js-lingui-explicit-id
 msgid "ftSectionMithril"
@@ -208,6 +224,10 @@ msgstr "{count, plural, one {hero} other {heroes}}"
 
 #. values: count: number
 #. js-lingui-explicit-id
+msgid "ftUnitSteps"
+msgstr "{count, plural, one {step finished} other {steps finished}}"
+
+#. js-lingui-explicit-id
 msgid "ftUnitDecks"
 msgstr "{count, plural, one {deck} other {decks}}"
 
@@ -256,6 +276,18 @@ msgstr "Each scenario of the group that you win, once."
 #. js-lingui-explicit-id
 msgid "ftHowLog"
 msgstr "A campaign, as its log records it."
+
+#. js-lingui-explicit-id
+msgid "ftHowPathWhole"
+msgstr "Each quest you win in a progression, once. The quests must all be won in the same progression."
+
+#. js-lingui-explicit-id
+msgid "ftHowPathSteps"
+msgstr "Each step whose three quests you win in progressions, once."
+
+#. js-lingui-explicit-id
+msgid "ftHowEarlierProgression"
+msgstr "A win compared with your earlier games of the same progression."
 
 #. js-lingui-explicit-id
 msgid "ftHowPrintedList"

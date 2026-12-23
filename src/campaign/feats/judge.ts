@@ -5,9 +5,10 @@
 import type { CampaignLog } from "../log.ts";
 import type { RunRecord } from "../runs.ts";
 import type { Feat } from "./catalogue.ts";
-import type { Condition } from "./conditions.ts";
+import type { AllOf, Condition } from "./conditions.ts";
 import { ownSeats } from "../run-facts/run-setup.ts";
 import { isWin, ownHeroCodes, passesAll, sameSeats, type HeroReader } from "./run-checks.ts";
+import { THREE_QUEST_STEPS, WHOLE_PATH } from "./second-set.ts";
 import { SET_GROUPS, SET_NIGHTMARE, type SetGroup } from "./set.ts";
 
 /** What the judge reads of a saved campaign: the save, the campaign it plays and the part of its log a test reads. */
@@ -113,6 +114,10 @@ function earlierHolds(relation: Extract<Condition, { form: "earlier" }>["relatio
   switch (relation) {
     case "lostBefore":
       return earlier.some((one) => one.result === "lost");
+    case "lostBeforeInProgression": {
+      const mine = run.setup?.progression?.id;
+      return mine !== undefined && earlier.some((one) => one.result === "lost" && one.setup?.progression?.id === mine);
+    }
     case "betterScore": {
       const scores = wins.flatMap((one) => (one.score == null ? [] : [one.score]));
       return run.score != null && scores.length > 0 && run.score < Math.min(...scores);
@@ -167,6 +172,31 @@ function readCover(condition: Extract<Condition, { form: "cover" }>, { input }: 
     }
   }
   return Number.isFinite(completed) ? { have: best.need, need: best.need, at: completed } : best;
+}
+
+// The quests won in progressions, each with the order of its first win: in every progression as one, or in one progression each.
+function readPath(condition: Extract<Condition, { form: "path" }>, { input }: Ctx): Reading {
+  const anywhere = new Map<string, number>();
+  const inOne = new Map<string, Map<string, number>>();
+  input.runs.forEach((run, index) => {
+    const id = run.setup?.progression?.id;
+    if (id === undefined || !isWin(run)) return;
+    const own = inOne.get(id) ?? new Map<string, number>();
+    inOne.set(id, own);
+    for (const wins of [anywhere, own]) if (!wins.has(run.scenarioId)) wins.set(run.scenarioId, index);
+  });
+  if (condition.test === "whole") {
+    const readings = [...inOne.values()].map((wins): Reading => {
+      const orders = WHOLE_PATH.flatMap((quest) => wins.get(quest) ?? []);
+      return { have: orders.length, need: WHOLE_PATH.length, at: orders.length === WHOLE_PATH.length ? Math.max(...orders) : NONE };
+    });
+    const complete = readings.filter(done).sort((a, b) => a.at - b.at)[0];
+    return complete ?? readings.reduce((best, one) => (one.have > best.have ? one : best), { have: 0, need: WHOLE_PATH.length, at: NONE });
+  }
+  const completed = THREE_QUEST_STEPS.filter((step) => step.scenarios.every((quest) => anywhere.has(quest)))
+    .map((step) => Math.max(...step.scenarios.map((quest) => anywhere.get(quest) ?? NONE)))
+    .sort((a, b) => a - b);
+  return { have: Math.min(completed.length, condition.steps), need: condition.steps, at: completed[condition.steps - 1] ?? NONE };
 }
 
 // The order of the last run of a save (NONE when it has none), or false when the save does not pass the test.
@@ -234,6 +264,8 @@ function read(feat: Feat, ctx: Ctx): Reading {
       return readCover(condition, ctx);
     case "log":
       return readLog(condition, ctx);
+    case "path":
+      return readPath(condition, ctx);
     case "printedList":
       return readPrinted(ctx);
     case "all":
@@ -241,8 +273,8 @@ function read(feat: Feat, ctx: Ctx): Reading {
   }
 }
 
-function readAll(feat: Feat, of: "slayer" | "kindred" | "set", catalogue: readonly Feat[], readings: ReadonlyMap<string, Reading>): Reading {
-  const others = catalogue.filter((one) => one.id !== feat.id && (of === "set" || one.tier === of));
+function readAll(feat: Feat, of: AllOf, catalogue: readonly Feat[], readings: ReadonlyMap<string, Reading>): Reading {
+  const others = catalogue.filter((one) => one.id !== feat.id && one.set === feat.set && (of === "set" || one.tier === of));
   const mine = others.flatMap((one) => {
     const reading = readings.get(one.id);
     return reading ? [reading] : [];
@@ -257,7 +289,7 @@ export function judge(catalogue: readonly Feat[], input: JudgeInput): Judgement 
   const readings = new Map<string, Reading>();
   for (const feat of catalogue) if (feat.condition.form !== "all") readings.set(feat.id, read(feat, ctx));
   // A family's all-of feat first, then the one that reads every other feat, itself included in none.
-  for (const stage of ["slayer", "kindred", "set"] as const) {
+  for (const stage of ["slayer", "kindred", "progression", "multiplayer", "set"] as const) {
     for (const feat of catalogue) if (feat.condition.form === "all" && feat.condition.of === stage) readings.set(feat.id, readAll(feat, stage, catalogue, readings));
   }
   const earned: EarnedFeat[] = [];

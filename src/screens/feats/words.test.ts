@@ -90,7 +90,7 @@ describe("what a screen reader hears", () => {
       expect(TIER_SECTIONS[tier]).toBeTruthy();
     }
     // The subtitles the user chose (user instruction, 2026-12-10).
-    expect(TIER_SECTIONS).toEqual({ stone: "The road begins", silver: "Many paths", gold: "Songs of renown", nightmare: "Shadows deepen", slayer: "Bane of the Enemy", kindred: "Fellowship of kin", mithril: "Beyond all price" });
+    expect(TIER_SECTIONS).toEqual({ stone: "The road begins", silver: "Many paths", gold: "Songs of renown", nightmare: "Shadows deepen", slayer: "Bane of the Enemy", kindred: "Fellowship of kin", progression: "One step at a time", multiplayer: "Two at one table", mithril: "Beyond all price" });
     for (const one of FEATS) {
       expect(cellLabel(one)).toContain(one.name);
       expect(cellLabel(one)).toContain(`${TIER_WORDS[one.tier].toLowerCase()} feat`);

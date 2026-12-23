@@ -49,6 +49,14 @@ msgid "ftTierKindred"
 msgstr "Linajes"
 
 #. js-lingui-explicit-id
+msgid "ftTierProgression"
+msgstr "Progresión"
+
+#. js-lingui-explicit-id
+msgid "ftTierMultiplayer"
+msgstr "Multijugador"
+
+#. js-lingui-explicit-id
 msgid "ftTierMithril"
 msgstr "Mithril"
 
@@ -75,6 +83,14 @@ msgstr "Azote del Enemigo"
 #. js-lingui-explicit-id
 msgid "ftSectionKindred"
 msgstr "Comunidad de linajes"
+
+#. js-lingui-explicit-id
+msgid "ftSectionProgression"
+msgstr "Paso a paso"
+
+#. js-lingui-explicit-id
+msgid "ftSectionMultiplayer"
+msgstr "Dos en una mesa"
 
 #. js-lingui-explicit-id
 msgid "ftSectionMithril"
@@ -189,6 +205,10 @@ msgid "ftUnitHeroes"
 msgstr "{count, plural, one {Héroe} other {Héroes}}"
 
 #. js-lingui-explicit-id
+msgid "ftUnitSteps"
+msgstr "{count, plural, one {paso completado} other {pasos completados}}"
+
+#. js-lingui-explicit-id
 msgid "ftUnitDecks"
 msgstr "{count, plural, one {mazo} other {mazos}}"
 
@@ -235,6 +255,18 @@ msgstr "Cada escenario del grupo que ganes, una sola vez."
 #. js-lingui-explicit-id
 msgid "ftHowLog"
 msgstr "Una campaña, tal como la registra su diario."
+
+#. js-lingui-explicit-id
+msgid "ftHowPathWhole"
+msgstr "Cada misión que ganas en una progresión, una vez. Todas deben ganarse en la misma progresión."
+
+#. js-lingui-explicit-id
+msgid "ftHowPathSteps"
+msgstr "Cada paso cuyas tres misiones ganas en progresiones, una vez."
+
+#. js-lingui-explicit-id
+msgid "ftHowEarlierProgression"
+msgstr "Una victoria comparada con tus partidas anteriores de la misma progresión."
 
 #. js-lingui-explicit-id
 msgid "ftHowPrintedList"
