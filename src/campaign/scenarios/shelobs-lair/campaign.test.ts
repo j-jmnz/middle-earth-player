@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { expectOk } from "../../../rules/core/test-fixture.ts";
 import { reduce, startScenario, type ReduceContext, type ScenarioState } from "../../../rules/engine/reduce.ts";
+import { humanSeats } from "../../../rules/core/state.ts";
 import { lairStart, lairWorld } from "../../../../test/scenarios/shelobs-lair/game.ts";
 import { loadCampaign, loadScenario } from "../../../../scripts/data/load-scenarios.ts";
 import { roadsWonLog } from "../../../../scripts/e2e/shelobs-lair.ts";
@@ -94,14 +95,14 @@ describe("Shelob's Lair in the the-two-towers campaign", () => {
     const log = applyResolution(afterRoads, state.scenarioId, state, world.cards, NO_COPY_LIMITS);
     expect(log.completed).toEqual(campaign.scenarios);
     expect(nextStep(campaignPath(campaign, {}, log), null)).toEqual({ kind: "finished" });
-    const save = { id: "tt", campaignId: campaign.id, seatCount: state.seatCount, log };
+    const save = { id: "tt", campaignId: campaign.id, seatCount: humanSeats(state), log };
     const next = continuedLog(save);
     expect(next).toMatchObject({ continuedFrom: "tt", scoreBase: log.score, heroesBySeat: log.heroesBySeat, campaignPool: log.campaignPool, completed: [] });
     expect(next.campaignPool.filter((card) => card.code === HEAVY_BURDEN)).toHaveLength(1);
-    const finished = { ...newSave("tt", campaign.id, state.seatCount), log };
+    const finished = { ...newSave("tt", campaign.id, humanSeats(state)), log };
     const offers = continueOffers([finished], "the-return-of-the-king", (id) => (id === campaign.id ? campaign.scenarios : null));
     expect(offers.map((offer) => [offer.saveId, offer.campaignId, offer.score])).toEqual([["tt", campaign.id, log.score]]);
-    const continued = newSave("rk", "the-return-of-the-king", state.seatCount, { continued: finished });
+    const continued = newSave("rk", "the-return-of-the-king", humanSeats(state), { continued: finished });
     expect(continued.log).toMatchObject({ continuedFrom: "tt", scoreBase: log.score, heroesBySeat: log.heroesBySeat, completed: [] });
     expect(continueOffers([finished, continued], "the-return-of-the-king", () => campaign.scenarios)).toEqual([]);
   });

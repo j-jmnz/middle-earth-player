@@ -41,6 +41,7 @@ import { heatVerbWords } from "./scenarios/haradrim/heat.ts";
 import { orcsVerbWords } from "./scenarios/haradrim/orcs-table.ts";
 import { eorlWords } from "./eorl.ts";
 import { mirrorWords } from "./alep/mirror.ts";
+import { fellSummerVerbWords } from "./alep/fell-summer-choices.ts";
 import { heathWords } from "./scenarios/heath.ts";
 import type { ChoiceNames } from "./choice.ts";
 import { FLAG_PHRASES } from "./table-flags.ts";
@@ -48,7 +49,7 @@ import { FLAG_PHRASES } from "./table-flags.ts";
 export const PICK_NOUNS: Readonly<Record<string, string>> = { hero: "hero", ally: "ally", attachment: "attachment", enemy: "enemy", character: "character", location: "location", player: "player", objective: "objective" };
 
 // The decks beside the encounter deck a record names (src/rules/core/piles.ts NAMED_PILES), as a sentence says them.
-const PILE_NAMES = { caves: "Caves", evilCreatures: "Evil Creatures", spiders: "Spiders of Mirkwood", orcs: "Orcs", sideQuests: "side quest", harad: "Harad", greatSpider: "Great Spider", angmarOrcs: "Orc", powerOfMordor: "Power of Mordor", smaug: "Smaug", raven: "Raven", investigation: "Investigation" } as const;
+const PILE_NAMES = { caves: "Caves", evilCreatures: "Evil Creatures", spiders: "Spiders of Mirkwood", orcs: "Orcs", sideQuests: "side quest", harad: "Harad", greatSpider: "Great Spider", angmarOrcs: "Orc", powerOfMordor: "Power of Mordor", smaug: "Smaug", river: "River", raven: "Raven", investigation: "Investigation" } as const;
 
 
 // Whose pile a pick takes from: "your" only when the pick is of the player's own cards ("a card in any player's hand", 901606:A:1).
@@ -454,7 +455,7 @@ export function instructionWords(instruction: Instruction, game: ScenarioState, 
       return `${refWords(instruction.target)} gets ${instruction.amount >= 0 ? `+${instruction.amount}` : instruction.amount} ${STAT_WORDS[instruction.stat] ?? instruction.stat} while attacking ${refWords(instruction.versus)}`;
     default:
       // The encounter family's verbs (src/catalog/families/encounter.ts), then the attachments, attack, play and deck families'.
-      return breakingWords(instruction, names, game) ?? oathWords(instruction, names.code) ?? nightmareWords(instruction, names.code) ?? seaWords(instruction) ?? unchartedWords(instruction) ?? islandWords(instruction) ?? aflameWords(instruction) ?? stormcallerWords(instruction) ?? fortressWords(instruction, names.code) ?? cavesWords(instruction, names.code) ?? dungeonWords(instruction, names.code) ?? southWords(instruction) ?? moriaWords(instruction, names) ?? burdenWords(instruction, names.code) ?? encounterWords(instruction) ?? attachmentWords(instruction, names.code) ?? companyWords(instruction) ?? attackWords(instruction) ?? playWords(instruction) ?? deckWords(instruction) ?? miscWords(instruction) ?? assaultWords(instruction) ?? pursuitWords(instruction, game) ?? pelennorWords(instruction) ?? blackGateWords(instruction) ?? angmarWords(instruction) ?? investigationWords(instruction) ?? riddlesWords(instruction) ?? villagerWords(instruction) ?? osgiliathWords(instruction) ?? hiddenWords(instruction) ?? valeWords(instruction) ?? ringMakerWords(instruction, names.code) ?? heatVerbWords(instruction, game) ?? heathWords(instruction) ?? orcsVerbWords(instruction) ?? eorlWords(instruction) ?? mirrorWords(instruction, amountWords);
+      return breakingWords(instruction, names, game) ?? oathWords(instruction, names.code) ?? nightmareWords(instruction, names.code) ?? seaWords(instruction) ?? unchartedWords(instruction) ?? islandWords(instruction) ?? aflameWords(instruction) ?? stormcallerWords(instruction) ?? fortressWords(instruction, names.code) ?? cavesWords(instruction, names.code) ?? dungeonWords(instruction, names.code) ?? southWords(instruction) ?? moriaWords(instruction, names) ?? burdenWords(instruction, names.code) ?? encounterWords(instruction) ?? attachmentWords(instruction, names.code) ?? companyWords(instruction) ?? attackWords(instruction) ?? playWords(instruction) ?? deckWords(instruction) ?? miscWords(instruction) ?? assaultWords(instruction) ?? pursuitWords(instruction, game) ?? pelennorWords(instruction) ?? blackGateWords(instruction) ?? angmarWords(instruction) ?? investigationWords(instruction) ?? riddlesWords(instruction) ?? villagerWords(instruction) ?? osgiliathWords(instruction) ?? hiddenWords(instruction) ?? valeWords(instruction) ?? ringMakerWords(instruction, names.code) ?? heatVerbWords(instruction, game) ?? heathWords(instruction) ?? orcsVerbWords(instruction) ?? eorlWords(instruction) ?? mirrorWords(instruction, amountWords) ?? fellSummerVerbWords(instruction);
   }
 }
 

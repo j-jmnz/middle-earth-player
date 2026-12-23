@@ -25,6 +25,7 @@ import { REANIMATED_DEAD } from "./scenarios/angmar/dread-realm-table.ts";
 import { grappleDetail } from "./scenarios/grapple.ts";
 import { areaWordsOf } from "./area-words.ts";
 import { islandTell } from "./scenarios/uncharted.ts";
+import { BREE_SEAT_NAME, isAllySeat, seatInText } from "./seat.ts";
 
 /** Everything the speech reads besides the state, so the function stays pure: the table's lookups, the engine's numbers, what the open moment marks. */
 export type CardSpeechDeps = {
@@ -49,11 +50,13 @@ const capital = (word: string): string => `${word.slice(0, 1).toUpperCase()}${wo
 
 // "you" for the seat the engine is asking, "player 2" for another seat of a table with several.
 function whom(game: ScenarioState, seat: number): string {
+  if (isAllySeat(game, seat)) return `the ${BREE_SEAT_NAME}`;
   return game.seatCount > 1 && seat !== actingSeat(game) ? `player ${seat + 1}` : "you";
 }
 
 // "Your" or "Player 2's".
 function whose(game: ScenarioState, seat: number): string {
+  if (isAllySeat(game, seat)) return `The ${BREE_SEAT_NAME}'`;
   return game.seatCount > 1 && seat !== actingSeat(game) ? `Player ${seat + 1}'s` : "Your";
 }
 
@@ -141,11 +144,11 @@ function labelOf(game: ScenarioState, seat: number, card: CardInstance, deps: Ca
   // The Stormcaller's stage says its name, numbers, area and reach in one sentence of its own (stormcaller-table.ts).
   const stage = areaRoleOf(game, card.id) === "stage" ? areaSpeech(game, card.id, (other) => deps.nameOf(pictureKey(other)), info.questPoints) : null;
   const type = typeWord(name, deps.facts.typeOf(card.code));
-  const parts: string[] = [stage ?? (type ? `${name}, ${type}` : name)];
+  const parts: string[] = [stage ?? (type ? `${name}, ${type}${info.also ? " and enemy" : ""}` : name)];
 
   // The controller is told only when it is not the seat the zone is listed for.
   if (game.seatCount > 1 && card.controller != null && card.controller !== seat && (card.zone === "heroes" || card.zone === "play" || card.zone === "engaged")) {
-    parts.push(card.zone === "engaged" && printed.type === "enemy" ? `engaged with player ${card.controller + 1}` : `controlled by player ${card.controller + 1}`);
+    parts.push(card.zone === "engaged" && printed.type === "enemy" ? `engaged with ${isAllySeat(game, card.controller) ? seatInText(game, card.controller) : `player ${card.controller + 1}`}` : `controlled by ${isAllySeat(game, card.controller) ? seatInText(game, card.controller) : `player ${card.controller + 1}`}`);
   } else if (game.seatCount > 1 && card.controller != null && card.zone === "staging" && printed.type === "player-side-quest") {
     // A player side quest lies in the shared staging area, so it always says whose it is.
     parts.push(`controlled by player ${card.controller + 1}`);
@@ -174,6 +177,7 @@ function labelOf(game: ScenarioState, seat: number, card: CardInstance, deps: Ca
     if (cost) parts.push(cost);
   }
   if (info.engagement) parts.push(`engagement cost ${info.engagement.cost}, ${info.engagement.engages ? `engages ${whom(game, seat)}` : `does not engage ${whom(game, seat)}`}`);
+  if (info.also && !info.engagement) parts.push(`engagement cost ${info.also.cost}`);
   for (const flag of info.effects.flags) parts.push(flag.word.toLowerCase());
   if (info.delayed) parts.push("an effect comes later");
   parts.push(...attachedWords(game, card, deps.nameOf));
@@ -190,7 +194,7 @@ function labelOf(game: ScenarioState, seat: number, card: CardInstance, deps: Ca
     controlSpeech(game, card.id),
     deps.facts.typeOf(card.code) === "treasure" ? treasureSpeech(game, card.id, (id) => nameOfCard(game.cards, id, deps.nameOf)) : null,
   ].filter((part): part is string => part != null);
-  return [parts.join(", "), ...said].join(". ");
+  return [parts.join(", "), ...(info.also ? [info.also.reach.replace(/\.$/, "")] : []), ...said].join(". ");
 }
 
 // The word for a mark the open pick draws on a card: "takes 3 damage", and ", destroyed" when it does.

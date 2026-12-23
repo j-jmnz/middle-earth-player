@@ -1,4 +1,5 @@
 // Rules: rr.damage, rr.cancel, mec109.toughness, mec109.indestructible, hob.indestructible (data/rules/entries.json). Placing damage on a card: the guards, the cancels and the events it queues; and the hold on a character's destruction while its damage is answered.
+import { damageCostsRaft } from "../families/fellsummer/brandywine/progress.ts";
 import type { Cause } from "./cause.ts";
 import type { EngineStep } from "./intents.ts";
 import { isCharacterType, printedOf, type PrintedCard } from "./printed.ts";
@@ -16,6 +17,7 @@ import { indestructible, placedAmount, playerCardEffectCanChoose, sourcePrinted,
 import { destroyAndAnnounce } from "./destroy.ts";
 import { modifiedStat } from "./modified-stat.ts";
 import { snowbankDamage } from "../families/eorl/gap/snowbank.ts";
+import { damageAsProgress } from "../families/fellsummer/oldforest/damage.ts";
 
 // `combat` is the damage of an attack (rr.step-6-4-3, rr.step-6-8-3); every other kind is non-combat damage.
 // `quest`: an effect of a quest card or a side quest (framework damage that a card's "non-quest effects" limit does not count, 19074:A:2).
@@ -71,9 +73,13 @@ function placeDamageHere(state: ScenarioState, assigned: string, amount: number,
   // "It cannot have more than 18 damage" (19023:B:3): a card with a ceiling takes what room is left under it.
   const ceiling = heldAmount(state, id, "damageCeiling");
   const dealt = ceiling > 0 ? Math.max(0, Math.min(capped, ceiling - instance.damage)) : capped;
+  // "Any damage dealt to locations is instead placed as progress" (307081:A:1): only an enemy that is also a location.
+  if (printed.alsoLocation) return damageAsProgress(cap > 0 ? { ...shield.state, roundDamage: { ...state.roundDamage, [id]: taken + dealt } } : shield.state, id, dealt, cards, steps, cause);
   const damage = instance.damage + dealt;
   steps.push({ kind: "damage", targetId: id, amount: dealt, cause });
   let next = updateCard(cap > 0 ? { ...shield.state, roundDamage: { ...state.roundDamage, [id]: taken + dealt } } : shield.state, id, { damage });
+  // Shared engine: Enraged Swans' shadow (310104:A:2): damage dealt to the attacking enemy removes as many Raft tokens (fellsummer/brandywine/progress.ts).
+  if (dealt > 0 && state.modifiers.length > 0 && flagged(state, id, "brandywineDamageCostsRaft")) next = damageCostsRaft(next, id, dealt, cards);
   // An enemy that carries a Response which increases the damage it takes (Poisoned Darts, 310081:A:3) is offered it even when Toughness took the damage down to nothing: the increase comes first (`damageIncreaseOffer`).
   const offersIncrease = printed.type === "enemy" && flagged(state, id, "damageIncreaseOffer");
   const hurt = dealt > 0 && inPlay(instance.zone);

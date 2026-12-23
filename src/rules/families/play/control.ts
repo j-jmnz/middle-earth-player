@@ -18,6 +18,7 @@ import { reseatQueue } from "../deck/moves.ts";
 import { attachTo, moveCard } from "../../core/zones.ts";
 import type { Focus } from "../index.ts";
 import { isolatedAreas, sharing } from "../breaking/areas.ts";
+import { firstPlayerInstead, withFirstPlayer } from "../fellsummer/fangs/seat.ts";
 import { eventSeat, lastPickedSeat, namedCard, scheduleFor } from "./refs.ts";
 
 type ChangeControl = Extract<Instruction, { verb: "ChangeControl" }>;
@@ -78,8 +79,9 @@ export function switchActor(state: ScenarioState): ScenarioState {
 }
 
 // TakeFirstPlayer: the actor holds the first player token from now on.
-export function takeFirstPlayer(state: ScenarioState, seat: number): ScenarioState {
-  return state.seats[seat]?.eliminated || state.firstPlayer === seat ? state : { ...state, firstPlayer: seat };
+export function takeFirstPlayer(state: ScenarioState, taker: number): ScenarioState {
+  const seat = firstPlayerInstead(state, taker);
+  return state.seats[seat]?.eliminated || state.firstPlayer === seat ? state : withFirstPlayer(state, seat);
 }
 
 // Doomed: each player raises their threat from the doomed keyword (rr.doomed-x).

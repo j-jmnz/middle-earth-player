@@ -1,6 +1,6 @@
 // Rules: rr.planning-phase, rr.step-2-2, rr.step-2-3, rr.resource-match, ltp.planning-order, rr.triggered-ability, ltp.paying-costs-multiple,
 // ltp.unique-cards, ltp.neutral-cards (data/rules/entries.json).
-import { markFromDiscard, withPlayed } from "../core/played.ts";
+import { markElsewhere, markFromDiscard, withPlayed } from "../core/played.ts";
 import { gameReads } from "../core/game-reads.ts";
 import type { Effect } from "../../catalog/boundary.ts";
 
@@ -79,6 +79,7 @@ export function playCard(
   // The discount it used is spent, and the card joins this round's plays.
   next = spendDiscount(next, intent.cardId, seat, ctx, playedFrom);
   next = withPlayed(next, intent.cardId, instance.code, seat);
+  if (playedFrom !== "hand" && gameReads(next, ctx, '"breePlayedElsewhere"')) next = markElsewhere(next, intent.cardId);
   if (ownPermission && gameReads(next, ctx, '"PlayFromDiscard","oncePerRound":true')) next = markFromDiscard(next, intent.cardId);
   // Doomed X: each player raises their threat by X when the card is played (rr.doomed-x), less a reduction the seat holds for
   // its next Doomed event (families/deck/rules.ts).

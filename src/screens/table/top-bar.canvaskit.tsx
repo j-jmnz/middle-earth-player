@@ -28,6 +28,7 @@ import { BAR_PAD, chatTrail, chipCompact, dialZones, DIAL_GAP, keepWidest, dialB
 import { UiScaleContext, useUiScale } from "../../ui/ui-scale";
 import { useFitFactor } from "../../ui/web/fit-factor";
 import { useWords } from "../../ui/words";
+import { BREE_DIAL_NAME, BREE_SEAT_NAME } from "../../play/words/seat";
 
 export { TOP_BAR };
 // The scroll fade: this many bands of this width (EDGE_FADE in all), rising to nearly the felt.
@@ -46,6 +47,8 @@ export type TopBarProps = {
   threats: readonly SeatThreat[];
   // At an online table the display name of each seat and this device's seat: the dials read "You" and the other player's name where a local table reads P1 and P2. Absent or empty: P1 and P2.
   seatNames?: readonly string[];
+  // The seat of the Bree-landers (`ScenarioState.ally`): its dial reads "Bree".
+  ally?: number;
   mySeat?: number | null;
   // The seat the engine is asking, whose label is accent in two-handed play, and the seat peeked at (never the acting one) or null: that
   // dial gets a bone ring and an eye mark. A dial that is not shown peeks when tapped (src/play/store/peek.ts).
@@ -106,7 +109,7 @@ export type TopBarProps = {
   onDialHold?: (seat: number) => void;
 };
 
-export function TableTopBar({ threats, seatNames, mySeat = null, acting, viewed, life, burdenDeck, tokens = null, heading = null, island = null, onIsland, onNightmare = null, onDial = null, onDialPile = null, onDialReading = null, rail, stopAhead, pausesOpen, narrow, areas, ticks, limits, pursuit = null, defense = null, scenarioDials, hands, held, menuOpen, onThreat, onRail, onMenu, trail, trailWidth, onDialBoxes, onDialHold }: TopBarProps) {
+export function TableTopBar({ threats, ally, seatNames, mySeat = null, acting, viewed, life, burdenDeck, tokens = null, heading = null, island = null, onIsland, onNightmare = null, onDial = null, onDialPile = null, onDialReading = null, rail, stopAhead, pausesOpen, narrow, areas, ticks, limits, pursuit = null, defense = null, scenarioDials, hands, held, menuOpen, onThreat, onRail, onMenu, trail, trailWidth, onDialBoxes, onDialHold }: TopBarProps) {
   const t = useTableTokens();
   const s = useUiScale();
   // The cap on the seat dials is on the Text size; the fit factor multiplies what is left.
@@ -206,13 +209,19 @@ export function TableTopBar({ threats, seatNames, mySeat = null, acting, viewed,
           {/* A gap between the dials, so a seat's label (P1) never runs into the next seat's dial. */}
           <View style={{ flexDirection: "row", flexShrink: 0, gap: DIAL_GAP * s }} onLayout={onDials}>
             {threats.map((threat) => {
-              const dial = seatDial(threats.length, acting, viewed, threat.seat, areas);
+              const dial = seatDial(threats.length, acting, viewed, threat.seat, areas, ally);
               const holding = (held ?? NO_HELD).find((entry) => entry.seat === threat.seat);
               const hand = (hands ?? NO_HANDS).find((entry) => entry.seat === threat.seat);
               const names = seatNames ?? NO_NAMES;
-              const named = threats.length > 1 && names.length > 0 ? (threat.seat === mySeat ? "You" : names[threat.seat]) : undefined;
-              const seatLabel = threats.length > 1 ? (named === undefined ? `P${threat.seat + 1}` : named.length > DIAL_NAME ? `${named.slice(0, DIAL_NAME - 1)}…` : named) : "Threat";
-              const seatSpoken = threats.length > 1 ? (named === undefined ? `Player ${threat.seat + 1} threat` : threat.seat === mySeat ? "Your threat" : `${named}'s threat`) : "Threat";
+              // The Bree-landers' seat is no person: its dial wears its own name (alep.bree-landers-player), never "P2" or "P3".
+              const allied = threat.seat === ally;
+              const person = threats.length > 1 && names.length > 0 ? (threat.seat === mySeat ? "You" : names[threat.seat]) : undefined;
+              const named = allied ? undefined : person;
+              const numbered = named === undefined ? `P${threat.seat + 1}` : named.length > DIAL_NAME ? `${named.slice(0, DIAL_NAME - 1)}…` : named;
+              const shown = allied ? BREE_DIAL_NAME : numbered;
+              const seatLabel = threats.length > 1 ? shown : "Threat";
+              const theirs = named === undefined ? `${allied ? BREE_SEAT_NAME : `Player ${threat.seat + 1}`} threat` : threat.seat === mySeat ? "Your threat" : `${named}'s threat`;
+              const seatSpoken = threats.length > 1 ? theirs : "Threat";
               return (
                 <View key={threat.seat} onLayout={hand?.warn || onDialBoxes ? (event) => onBox(seatDialId(threat.seat), event) : undefined}>
                 <UiScaleContext.Provider value={dialScale(s / fitFactor) * fitFactor}>
@@ -239,7 +248,7 @@ export function TableTopBar({ threats, seatNames, mySeat = null, acting, viewed,
                     notch={hand?.notch}
                     onPress={() => onThreat(threat.seat)}
                     onHold={onDialHold ? () => onDialHold(threat.seat) : undefined}
-                    holdLabel={onDialHold ? pointAtPlaceRow(placeName("threat", { name: names[threat.seat] ?? `Player ${threat.seat + 1}`, mine: threat.seat === mySeat })) : undefined}
+                    holdLabel={onDialHold ? pointAtPlaceRow(placeName("threat", { name: allied ? BREE_SEAT_NAME : (names[threat.seat] ?? `Player ${threat.seat + 1}`), mine: threat.seat === mySeat })) : undefined}
                   />
                 </UiScaleContext.Provider>
                 </View>

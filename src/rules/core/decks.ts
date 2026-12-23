@@ -31,4 +31,4 @@ export function reshuffleIntoDeck(state: ScenarioState, zones: DeckZones, ids: r
 }
 
 // The rule each deck's refill cites; the others run out as any deck does.
-const REFILL_RULE: Readonly<Record<string, string>> = { corsairDeck: "dcce.corsair-deck", evilCreaturesDeck: "emce.evil-creatures-deck", ravenDeck: "rm.raven-deck" };
+const REFILL_RULE: Readonly<Record<string, string>> = { corsairDeck: "dcce.corsair-deck", evilCreaturesDeck: "emce.evil-creatures-deck", ravenDeck: "rm.raven-deck", wolfDeck: "alep.wolf-deck", riverDeck: "alep.river-deck" };

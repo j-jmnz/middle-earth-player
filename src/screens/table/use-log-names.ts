@@ -14,6 +14,7 @@ export function useLogNames(session: OpenedTable, game: ScenarioState, names: Sh
   const w = useWords();
   return useMemo(
     () => ({
+      ...(game.ally != null ? { ally: game.ally } : {}),
       card: names.card,
       code: nameOf,
       // A cause on the Lost Island side of a double-sided location names a Lost Island, never the location.

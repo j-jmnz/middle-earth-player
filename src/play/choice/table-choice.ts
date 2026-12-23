@@ -22,6 +22,7 @@ import type { Sheet, SheetNames, SheetStat } from "./sheet-types.ts";
 import { fortitudeCommitCaution } from "../readouts/fortitude.ts";
 import { commitTap, stillOffered } from "./commit-limit.ts";
 import { wordsNow, type Words } from "../../ui/words/index.ts";
+import { forAlly, isAllySeat } from "../words/seat.ts";
 
 /** What the player has picked for the open sheet. `key` is the sheet's: a new sheet starts a new choice. */
 export type Choice = { key: string; ids: readonly string[]; shares: readonly Share[] };
@@ -400,10 +401,10 @@ export function dockFor(
       } else if (sheet.pass != null && sheet.armed != null) {
         // Nothing picked: Pass is the filled button. In the commit window it sends no one on the quest.
         // In planning it ends the player's phase, so it is the gold End planning.
-        const pass: DockButton = { ...PASS(sheet.pass, "table-pass", sheet.armed), plain: true };
+        const pass: DockButton = { ...PASS(sheet.pass, "table-pass", sheet.armed), ...(sheet.loses ? {} : { plain: true as const }) };
         primary = sheet.passReach ? { ...pass, reach: sheet.passReach } : pass;
       }
-      if (options.stopPass && count === 0) secondary.push({ label: options.stopWord ? w.dockSkipTo({ word: options.stopWord }) : w.dockSkipNext, action: { kind: "passToStop" }, arm: true, armed: options.stopPass, testID: "table-pass-to-stop", reach: "run", plain: true });
+      if (options.stopPass && count === 0 && sheet.loses !== true) secondary.push({ label: options.stopWord ? w.dockSkipTo({ word: options.stopWord }) : w.dockSkipNext, action: { kind: "passToStop" }, arm: true, armed: options.stopPass, testID: "table-pass-to-stop", reach: "run", plain: true });
       break;
     }
     case "outcome":
@@ -460,7 +461,9 @@ export function headerOf(sheet: Sheet, game: ScenarioState, who?: (seat: number)
   // card ("Pathless Country · Response"), since the step overline is not drawn: on a short screen the title is cut at its end, so the
   // card's name stays and only the timing can go. The step names both for a screen reader too.
   // At an online table `who` names the seat ("You", the other player's name) where a local table says "Player 2".
-  const seat = game.seatCount > 1 ? `${who ? who(game.activeSeat) : `Player ${game.activeSeat + 1}`} · ` : "";
+  // The Bree-landers' seat is decided by the first player (alep.bree-landers-player): the lead says for whom.
+  const asked = isAllySeat(game, game.activeSeat) ? forAlly(game, who?.(game.firstPlayer)) : (who?.(game.activeSeat) ?? `Player ${game.activeSeat + 1}`);
+  const seat = game.seatCount > 1 ? `${asked} · ` : "";
   switch (sheet.kind) {
     case "pick":
     case "multi":

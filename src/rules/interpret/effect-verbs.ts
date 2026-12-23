@@ -1,6 +1,7 @@
 import type { Effect, Instruction, InstructionOf } from "../../catalog/boundary.ts";
 
 import { redirectProgress } from "../families/quest/blizzard.ts";
+import { placeBeforeActive } from "../families/attachments/before-active.ts";
 import { progressToQuest, sendsProgressToQuest } from "../families/quest/doors.ts";
 import { holdPlacement, holdsProgress } from "../families/long-dark/hold.ts";
 import { effectProgressBarredOn } from "../families/quest/effect-progress.ts";
@@ -12,7 +13,7 @@ import { drawMany, type ReduceContext } from "./interpret.ts";
 import { destroyCard, playerCardEffectCanChoose } from "../core/keywords.ts";
 import { activeOf, stagingOf } from "../families/breaking/areas.ts";
 import { cancelAttack } from "../families/defense/defenders.ts";
-import { isSideQuestType, printedOf } from "../core/printed.ts";
+import { isSideQuestType, printedOf, hasType } from "../core/printed.ts";
 import { questPointsOf } from "../quest/quest.ts";
 import { notePlaced, progressRoom, reducedProgress } from "../families/south/locations.ts";
 import { announceExplored } from "../quest/stage-reveal.ts";
@@ -103,7 +104,7 @@ export function targetCandidates(state: ScenarioState, instruction: TargetVerb, 
       const open = [...(active ? [active] : []), ...stagingOf(state, seat)];
       return open.filter((id) => {
         const printed = printedOf(ctx.cards, state.cards[id]?.code ?? "");
-        return printed.type === "location" && !printed.isUnique;
+        return hasType(printed, "location") && !printed.isUnique;
       });
     }
     default:
@@ -153,6 +154,11 @@ export function placeProgress(state: ScenarioState, id: string, amount: number, 
   if (playerProgressBarredOn(state, id, byPlayerCard)) {
     noteBarred(steps, id);
     return state;
+  }
+  // Shared engine: a location may take the progress headed for an active location first (08052:A:3, 310103:A:1; families/attachments/before-active.ts).
+  if ((id === state.activeLocation || id === state.secondActiveLocation) && !held) {
+    ({ state, remaining: amount } = placeBeforeActive(state, amount, ctx.cards, steps, "location"));
+    if (amount <= 0) return state;
   }
   // "Progress that would be placed on Doors of Durin is instead placed on the current quest card" (04065:A:1, families/quest/doors.ts).
   if (sendsProgressToQuest(state, id)) return progressToQuest(state, amount, ctx, steps);

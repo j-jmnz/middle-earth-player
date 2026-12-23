@@ -119,7 +119,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
 
     // 10129 Carn Dûm Garrison. +1 Threat for each shadow card dealt to it. Shadow: the attacking enemy gets +1 Attack for each shadow card dealt to it (this card included).
     { id: "10129:constant:1", cardCode: "10129", lines: ["10129:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: { stat: "shadowCards", of: "self" }, until: "whileSourceInPlay", target: "self" }] },
-    { id: "10129:shadow:1", cardCode: "10129", lines: ["10129:A:2"], timing: "shadow", instructions: [ATTACKER_PLUS({ stat: "shadowCards", of: "attacker" })] },
+    // The count is read live while the attack lasts, so a shadow card dealt or discarded after this one counts (faq.lasting-effects).
+    { id: "10129:shadow:1", cardCode: "10129", lines: ["10129:A:2"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "attackPerShadow", amount: 1, until: "endOfAttack", target: "attacker" }] },
 
     // 10130 Orc Grunts (Doomed 1, Surge: the build). Any time progress is placed on the current quest, each Orc Grunts in play reduces it by 1. Shadow: add it to the staging area (copied).
     { id: "10130:constant:1", cardCode: "10130", lines: ["10130:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "questProgressReduced", amount: 1, until: "whileSourceInPlay", target: "table" }] },

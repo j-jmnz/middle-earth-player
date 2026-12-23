@@ -66,6 +66,12 @@ export function dialTap(dial: Pick<TableDial, "lists" | "cardId" | "pile">): "pa
   return dial.lists ? "panel" : dial.cardId ? "card" : dial.pile ? "pile" : null;
 }
 
+/** The panel of a dial whose words a sighted player must read, as `TableDial` fields: the warning first, then what the dial counts and what follows from it. */
+export function dialPanel(note: string, warning?: string): { lists: readonly DialList[]; said: string } {
+  const lists = [...(warning ? [{ heading: "Warning", lines: [warning] }] : []), { heading: "Now", lines: [note] }];
+  return { lists, said: lists.flatMap((list) => list.lines).join(" ") };
+}
+
 /** What a screen reader hears of a tap on the dial: the panel (never the threat dial's "each enemy's engagement cost"), the card, or the cards. */
 export function dialHint(dial: Pick<TableDial, "lists" | "cardId" | "extra" | "pile">): string | undefined {
   const tap = dialTap(dial);

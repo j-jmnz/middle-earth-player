@@ -1,0 +1,426 @@
+Scenario piles that place cards with no record (quest: 309071 The Hunt Begins; quest: 309072 Thrown to the Wolves; quest: 309073 Caught in the Trap; staging: 309059 Follow the Trail; staging: 309062 Stalking Wolf; setAside: 309060 Girdley Island; setAside: 309061 Pack Matriarch; setAside: 309051 Bree-landers; setAside: 309052 Wolfsbane Jack; encounterDeck2: 309053 Buckland Adventurer; encounterDeck2: 309054 Northern Hunter; encounterDeck2: 309055 Vigilant Road-warden; encounterDeck2: 309056 Woman of the Woods; encounterDeck2: 309057 White Wolf-pelt Cloak; encounterDeck2: 309058 Wolf-biter)
+
+## 309051 Bree-landers
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+309051:A:1 (front): The Bree-landers counts as an additional player with threat equal to the first player's threat. Cannot become the first player. The first player makes decisions for the Bree-landers. See scenario rules for more details.
+  309051:constant:1: Constant (record also names 309051:A:2)
+    - this card: stat fangsBreeLanders (the Bree-landers are an additional player: threat equal to the first player's, never the first player, the first player decides for them, and a card of their deck that leaves play is removed from the game) 1, while this card is in play
+
+309051:A:2 (front): Forced: After a card from the Bree-landers deck leaves play, remove it from the game.
+  309051:constant:1: Constant (record also names 309051:A:1)
+    - this card: stat fangsBreeLanders (the Bree-landers are an additional player: threat equal to the first player's, never the first player, the first player decides for them, and a card of their deck that leaves play is removed from the game) 1, while this card is in play
+
+## 309052 Wolfsbane Jack
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+309052:A:1 (front): Response: At the beginning of the planning phase, look at the top 2 cards of the Bree-landers deck. Reveal one of them and put it into play. Put the other on the bottom of the deck.
+  309052:response:1: Response when a phase begins
+    only if all of: (it is the Planning phase) and (the Bree-landers deck holds a card)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - look at the top 2 cards of the Bree-landers deck; the first player puts 1 of them into play and the other goes to the bottom (1 left: that card; none: nothing)
+
+309052:A:2 (front): Action: Spend 1 resource from Wolfsbane Jack's pool to ready him. (Limit once per phase.)
+  309052:action:1: Action (limit once per phase; cost: pay 1 resource(s) from this card's pool)
+    only if this card is a exhausted hero (any player controls)
+    who acts: while a player controls it, only that player may trigger it, as for any ally; while no player does, any player may; the acting player is the one who does
+    - ready this card
+
+309052:A:3 (front): If Wolfsbane Jack leaves play, the players lose the game.
+  309052:triggered:1: Triggered (mandatory, not printed as Forced) after a card leaves play (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players lose the game
+
+## 309053 Buckland Adventurer
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+309053:A:1 (front): Response: After Buckland Adventurer commits to the quest, place 1 progress on a location in play.
+  309053:response:1: Response after a card is committed to the quest (heard about this card)
+    only if there is a location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included) to choose
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included)
+    - place 1 progress on the picked card
+
+## 309054 Northern Hunter
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+309054:A:1: Ranged.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+309054:A:2 (front): Response: After Northern Hunter attacks or defends, deal 1 damage to an enemy in play.
+  309054:response:1: Response on the event attacked (heard about this card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) or in the staging area
+    - deal 1 damage to the picked card
+  309054:response:2: Response on the event defended (heard about this card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) or in the staging area
+    - deal 1 damage to the picked card
+
+## 309055 Vigilant Road-warden
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+309055:A:1: Sentinel.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+309055:A:2 (front): While Vigilant Road-warden is defending, it gains: "Response: After a shadow effect is resolved, Vigilant Road-warden gets +2 Defense for this attack."
+  309055:response:1: Response on the event shadowEffectResolved (heard about enemy (any player controls))
+    only if this card is a character (any player controls) defending
+    - this card: stat defense 2, until the end of the attack
+
+## 309056 Woman of the Woods
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+309056:A:1 (front): Action: Exhaust Woman of the Woods to heal up to 2 damage from a character in play.
+  309056:action:1: Action (cost: exhaust this card)
+    only if there is a damaged character (any player controls) to choose
+    who acts: while a player controls it, only that player may trigger it, as for any ally; while no player does, any player may; the acting player is the one who does
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose damaged character (any player controls)
+    - heal 2 damage from the picked card
+
+## 309057 White Wolf-pelt Cloak
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+309057:A:1: Restricted.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+309057:A:2 (front): Attach to Wolfsbane Jack. He gets +2 Defense and gains sentinel.
+  309057:forced:1: Forced after a card enters play (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card is attached to the card in play titled "Wolfsbane Jack"; with none it is removed from the game
+  309057:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - its host: stat defense 2, while this card is in play
+    - its host: stat sentinel 1, while this card is in play
+
+309057:A:3 (front): Response: After Wolfsbane Jack participates in an attack that destroys a Creature enemy, reduce the first player's threat by 1.
+  309057:response:1: Response after a player's attack destroys an enemy (heard about the host)
+    only if the event's other card is a Creature enemy (any player controls)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the rest of the effect is carried out by the first player
+    - lower threat by 1 (the acting player)
+
+## 309058 Wolf-biter
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+309058:A:1: Restricted.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+309058:A:2 (front): Attach to Wolfsbane Jack. He gets +2 Attack and gains ranged.
+  309058:forced:1: Forced after a card enters play (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card is attached to the card in play titled "Wolfsbane Jack"; with none it is removed from the game
+  309058:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - its host: stat attack 2, while this card is in play
+    - its host: stat ranged 1, while this card is in play
+
+309058:A:3 (front): When Wolfsbane Jack would take any amount of damage from an undefended attack, reduce that amount by 1.
+  309058:forced:2: Forced on the event damageDealt (heard about the host)
+    only if all of: (the attack has no defender) and (the event's other card is a enemy (any player controls))
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - cancel up to 1 point(s) of the damage just dealt
+
+## 309059 Follow the Trail
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+309059:A:1 (front): Time 3.
+  309059:constant:1: Constant
+    - Time 3: when this card is revealed, 3 resource tokens (time counters) are put on it, and one comes off at the end of each refresh phase
+
+309059:A:2 (front): When the last time counter is removed from Follow the Trail, the players lose the game.
+  309059:forced:1: Forced after the last time counter is removed from a card, at the end of the refresh phase or by a card effect (heard about this card) [also {"unblankable":true}]
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players lose the game (The last time counter was removed from Follow the Trail)
+
+## 309060 Girdley Island
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+309060:A:1: Immune to player card effects.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+309060:A:2 (front): Forced: When Girdley Island is explored, flip it over, reveal Orc-eyes and add him to the staging area.
+  309060:forced:1: Forced on the event activeExplored (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - turn this card over to side B and put it into the staging area, then resolve side B's When Revealed
+
+309060:B:1 (back): Cannot have attachments.
+  309060:constant:1: Constant
+    - this card: stat cannotHaveAttachments 1, while this card is in play
+
+309060:B:2 (back): When Revealed: Orc-eyes makes an immediate attack against the Bree-landers player.
+  309060:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the Bree-landers player is the chosen player
+    - the rest of the effect is carried out by the last player picked
+    - this card attacks the acting player now, from the staging area, dealt a shadow card
+
+309060:B:3 (back): Forced: After Orc-eyes attacks, if there is at least 1 shadow card dealt to him with no shadow effect, he makes an additional attack against the same player. Do not deal Orc-eyes a shadow card for this attack.
+  309060:forced:2: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)
+    only if the enemy held a shadow card with no shadow effect (read when the attack ends, as the card the event is about; X is how many such cards it held)
+    who acts: the acting player is the defending player (the player the attack is against)
+    - this enemy attacks the player it is engaged with now (the acting player when it attacks from the staging area), dealt no shadow card
+
+## 309061 Pack Matriarch
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+309061:A:1 (front): Toughness X. X is the number of Wolf enemies in play. Cannot have attachments.
+  309061:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat toughness the number of Wolf enemy (any player controls) or in the staging area, while this card is in play
+    - this card: stat cannotHaveAttachments 1, while this card is in play
+
+309061:A:2 (front): Other Wolf enemies gain: "Last Gasp: Deal 1 damage to a character you control."
+  309061:forced:1: Forced Last Gasp: when the enemy is destroyed, or an effect triggers it, resolved by the player engaged with it, else the first player (alep.last-gasp) (heard about Wolf enemy (any player controls) or in the staging area, other than this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose character (you control)
+    - deal 1 damage to the picked card
+
+## 309062 Stalking Wolf
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+309062:A:1 (front): Forced: After Stalking Wolf engages you, exhaust a character you control.
+  309062:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+    who acts: the acting player is the player the enemy engaged
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose ready character (you control)
+    - exhaust the picked card
+
+309062:A:2 (shadow): Shadow: Exhaust a character you control.
+  309062:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose ready character (you control)
+    - exhaust the picked card
+
+## 309063 Ancient Dwarven Post
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+309063:A:1 (front): While Ancient Dwarven Post is the active location, it gains: "Response: When Ancient Dwarven Post is explored, reveal the top card of the Bree-landers deck."
+  309063:response:1: Response on the event activeExplored (heard about this card)
+    only if the Bree-landers deck holds a card
+    - reveal the top card of the Bree-landers deck and put it into play (none: nothing)
+
+309063:A:2 (shadow): Shadow: If the defending character has the Ranger trait, ready it.
+  309063:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if the defender is a Ranger character (any player controls): ready the defender
+
+## 309064 Bone-white Cliffs
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+309064:A:1 (front): X is the number of allies controlled by the Bree-landers player.
+  309064:constant:1: Constant
+    - this card: stat threat the number of allies the Bree-landers player controls, while this card is in play
+
+309064:A:2 (front): Travel: Spend 2 resources from Wolfsbane Jack's resource pool.
+  309064:travel:1: Travel
+    - spend 2 resources from Wolfsbane Jack's pool (with fewer: cannot be paid)
+
+309064:A:3 (shadow): Shadow: If the defending character has the Ranger trait, attacking enemy gets +1 Attack.
+  309064:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if the defender is a Ranger character (any player controls): the attacking enemy: stat attack 1, until the end of the attack
+
+## 309065 Hunting Grounds
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+309065:A:1 (front): While Hunting Grounds is in the staging area, each Wolf enemy in play gets +1 Attack and +1 Defense. This ability does not stack with other copies of Hunting Grounds.
+  309065:constant:1: Constant
+    only if this card is in the staging area
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each Wolf enemy (any player controls) or in the staging area: stat attack 1, while this card is in play (does not stack: only the oldest copy of this card in play whose condition holds gives it)
+    - each Wolf enemy (any player controls) or in the staging area: stat defense 1, while this card is in play (does not stack: only the oldest copy of this card in play whose condition holds gives it)
+
+309065:A:2 (front): Travel: Put the topmost Wolf enemy in the encounter discard pile into play engaged with the Bree-landers player.
+  309065:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when the encounter discard pile holds no card of the kind (read by the angmar family)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the Bree-landers player is the chosen player
+    - the rest of the effect is carried out by the last player picked
+    - the topmost enemy with the trait Wolf in the encounter discard pile (the last put there) is picked (nothing with none)
+    - the picked card is put into play engaged with the acting player (it is not revealed; it has engaged that player)
+
+309065:A:3 (shadow): Shadow: Return attacking enemy to the staging area after this attack.
+  309065:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - return the attacking enemy (the card whose shadow this is the attacker of) to the staging area
+
+## 309066 Cover of Darkness
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+309066:A:1 (front): When Revealed: Each engaged Wolf enemy engages the previous player. The first player chooses a player not engaged with an enemy to search the encounter deck and discard pile for an enemy and put it into play engaged with them.
+  309066:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each engaged Wolf enemy engages the player before the acting player (alep.previous-player)
+    - the first player chooses a player not engaged with an enemy (none: nothing)
+    - then, if a player was chosen by the step above (checked when this step runs, after the steps above; not tied to whether they did anything): the rest of the effect is carried out by the last player picked
+    - then, if a player was chosen by the step above (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player finds one enemy in the encounter deck or its discard pile and puts it into play engaged with them (it is not revealed)
+    - then, if a player was chosen by the step above (checked when this step runs, after the steps above; not tied to whether they did anything): shuffle the encounter deck
+
+## 309067 Eyes in the Moonlight
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+309067:A:1: Doomed 1.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+309067:A:2 (front): When Revealed: Each player may exhaust any number of characters they control. Until the end of the phase, add X Threat to the staging area, where X is the number of ready characters controlled by the player with the most ready characters.
+  309067:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - for each ready character (you control) (up to 99 chosen):
+        - exhaust the picked card
+    - the table: stat moreStagingThreat (the Threat of the staging area is raised by this amount, read again each time the Threat is needed) the most ready character (you control) any one player controls, each player counted from their own side (read once, when this step resolves: it does not follow the stat afterwards), until the end of the phase
+
+## 309068 Midnight Ambush
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+309068:A:1 (front): When Revealed: Deal X damage among characters in play, where X is the number of exhausted characters in play.
+  309068:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the rest of the effect is carried out by the first player
+    - the acting player assigns the number of exhausted character (any player controls) damage among the character (any player controls), one at a time
+
+309068:A:2 (shadow): Shadow: Deal 1 damage to the defending character.
+  309068:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - deal 1 damage to the defender
+
+## 309069 Unnatural Aggression
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+309069:A:1: Doomed 1.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+309069:A:2 (front): When Revealed: The enemy in the staging area with the highest Attack attacks the Bree-landers player. If no attack was made this way, search the encounter deck and discard pile for a copy of Stalking Wolf and put it into play engaged with the Bree-landers player.
+  309069:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the Bree-landers player is the chosen player
+    - the rest of the effect is carried out by the last player picked
+    - choose enemy (any player controls) in the staging area only, with the highest Attack of those, as the table shows it (ties: the chooser decides), chosen by the first player
+    - the picked enemy attacks the acting player now, from the staging area, dealt a shadow card
+    - then, if the running effect returned no card to the staging area (ReturnToStaging, ReturnFromDiscard) and made no attack (each attack an immediate-attack step makes counts like a returned card) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player finds one card with code 309062 in the encounter deck or its discard pile and puts it into play engaged with them (it is not revealed)
+    - then, if the running effect returned no card to the staging area (ReturnToStaging, ReturnFromDiscard) and made no attack (each attack an immediate-attack step makes counts like a returned card) (checked when this step runs, after the steps above; not tied to whether they did anything): shuffle the encounter deck
+
+## 309070 Tracked by Scent
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+309070:A:1 (front): While attached to a hero, Tracked by Scent counts as a Condition attachment with the text: "Forced: After you engage an enemy, either discard a card from your hand or deal 1 damage to attached hero."
+  309070:constant:1: Constant
+    - this card counts as a Condition attachment while it is attached
+  309070:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (event happened to the controller)
+    who acts: the acting player is the player the enemy engaged
+    - the acting player chooses one of:
+      * option "discard" (only if not (the acting player (the defending player, in a Shadow effect) holds at most 0 cards in hand)):
+        - the player the enemy engaged discards 1 card from their hand
+      * option "damage":
+        - deal 1 damage to its host
+
+309070:A:2 (front): When Revealed: The first player attaches Tracked by Scent to a hero they control.
+  309070:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the rest of the effect is carried out by the first player
+    - choose hero (you control)
+    - this card attaches to the picked card (any number of copies may be attached to one card)
+
+## 309071 The Hunt Begins
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+309071:A:1 (front): Setup: Create the Bree-landers deck and the play area containing Wolfsbane Jack (see rules). Add Follow the Trail to the staging area. Set Girdley Island and Pack Matriarch aside, out of play. Each player (including the Bree-landers) searches the encounter deck for a copy of Stalking Wolf and adds it to the staging area.
+  309071:setup:1: Setup
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - create the Bree-landers deck (alep.bree-landers-deck): Wolfsbane Jack and the Bree-landers objective go to the Bree-landers play area and the rest of the set is shuffled into the deck
+    - the printed Time X number of time counter(s) go on the card in play with the code 309059 (an objective that is added, never revealed, so the keyword put none on it)
+    - the table: stat noteQuestProgress (the engine notes the progress placed on the current quest card in the quest phase, to the end of the round, so a Forced effect at the end of the quest phase can read it) 1, until the end of the game
+    - for each player, first player first:
+      - search the encounter deck, discard pile and victory display for the card with code 309062 and add it to the staging area (not revealed; nothing when none is found)
+    - shuffle the encounter deck
+
+309071:B:1 (back): Forced: At the end of the quest phase, if no progress was placed here this phase, each player exhausts a character they control and deals 1 damage to it.
+  309071:forced:1: Forced at the end of the phase
+    only if all of: (it is the Quest phase) and (no progress was placed on this stage this quest phase (only what the stage card takes is noted: not progress an active location or a side quest took))
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - choose ready character (you control)
+      - exhaust the picked card
+      - deal 1 damage to the picked card
+
+309071:B:2 (back): Forced: At the end of the round, raise each player's threat by 1 for each enemy in the staging area.
+  309071:forced:2: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - raise threat by the number of enemy (any player controls) in the staging area only (each player)
+
+## 309072 Thrown to the Wolves
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+309072:A:1 (front): When Revealed: Add 4 time counters to Follow the Trail. Shuffle the encounter discard pile into the encounter deck. Each player discards cards until an enemy is discarded and adds it to the staging area.
+  309072:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - 4 time counter(s) go on the card in play with the code 309059 (an objective that is added, never revealed, so the keyword put none on it)
+    - shuffle the encounter discard pile into the encounter deck
+    - for each player, first player first:
+      - cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty; that card becomes the picked card
+      - the picked card goes to the staging area (it is not revealed)
+
+309072:B:1 (back): Forced: At the end of the quest phase, if this stage was in play for the entire phase and no progress was placed here this phase, each player discards an ally they control.
+  309072:forced:1: Forced when a phase begins
+    only if it is the Quest phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - this card: stat fangsPresentAtQuest (this stage was in play when the quest phase began) 1, until the end of the round
+  309072:forced:2: Forced at the end of the phase
+    only if all of: (it is the Quest phase) and (this card holds the flag fangsPresentAtQuest) and (no progress was placed on this stage this quest phase (only what the stage card takes is noted: not progress an active location or a side quest took))
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - choose ally (you control)
+      - discard the picked card
+
+309072:B:2 (back): Forced: At the end of the round, raise each player's threat by 1 for each enemy in the staging area.
+  309072:forced:3: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - raise threat by the number of enemy (any player controls) in the staging area only (each player)
+
+## 309073 Caught in the Trap
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+309073:A:1 (front): When Revealed: Add 3 time counters to Follow the Trail. Discard any active location and make Girdley Island the active location. The first player adds Pack Matriarch to the staging area. Each other player searches the encounter deck and discard pile for the enemy with the highest Attack and adds it to the staging area. The enemy in the staging area with the highest Attack makes an immediate attack against the Bree-landers player.
+  309073:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - 3 time counter(s) go on the card in play with the code 309059 (an objective that is added, never revealed, so the keyword put none on it)
+    - discard the active location
+    - the set-aside card with code 309060 becomes the active location (not traveling: no Travel effect, nothing hears "traveled"); a location already active returns to the staging area, unless a second active location slot is free
+    - one set-aside card with code 309061 joins the staging area (it is not revealed)
+    - for each player, first player first:
+      - if not (the actor holds the first player token): add 1 enemy with the highest printed Attack in the encounter deck and discard pile to the staging area; the acting player chooses among equals
+    - shuffle the encounter deck
+    - the Bree-landers player is the chosen player
+    - the rest of the effect is carried out by the last player picked
+    - choose enemy (any player controls) in the staging area only, with the highest Attack of those, as the table shows it (ties: the chooser decides), chosen by the first player
+    - the picked enemy attacks the acting player now, from the staging area, dealt a shadow card
+
+309073:B:1 (back): Locations other than Girdley Island cannot become the active location.
+  309073:constant:1: Constant
+    - the table: stat cannotBecomeActive (it cannot become the active location: not by travel, a player card or an encounter card; held by the table, no location but Girdley Island can) 1, while this card is in play
+
+309073:B:2 (back): Forced: At the end of the quest phase, if this stage was in play the entire phase and no progress was placed here this phase, remove 1 time counter from Follow the Trail.
+  309073:forced:1: Forced when a phase begins
+    only if it is the Quest phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - this card: stat fangsPresentAtQuest (this stage was in play when the quest phase began) 1, until the end of the round
+  309073:forced:2: Forced at the end of the phase
+    only if all of: (it is the Quest phase) and (this card holds the flag fangsPresentAtQuest) and (no progress was placed on this stage this quest phase (only what the stage card takes is noted: not progress an active location or a side quest took))
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose objective (any player controls) or in the staging area, named "Follow the Trail"
+    - 1 time counter come off the last picked card (an enemy with Time X; a card with no Time loses none), one at a time, stopping when none is left; a card whose last counter goes hears it once
+
+309073:B:3 (back): If both Orc-eyes and Pack Matriarch are in the victory display, the players win the game.
+  309073:constant:2: Constant
+    only if all of: (the card with code 309061 is in the victory display) and (the card with code 309060~back is in the victory display)
+    - the players win the game
+
+(rendered pieces: 255 by template, 1 as JSON)

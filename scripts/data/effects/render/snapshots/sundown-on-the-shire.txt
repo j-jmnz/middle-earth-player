@@ -1,0 +1,420 @@
+Scenario piles that place cards with no record (quest: 307099 Journey to Woodhall; quest: 307100 Searching Woody End; quest: 307101 Ambushed at the Campsite; quest: 307102 Flight to Woodhall; staging: 307065 Morning; setAside: 307063 Packleader; setAside: 307064 Woody End; setAside: 307066 Sunset; setAside: 307067 Pig; setAside: 307068 Biddy; setAside: 307069 Mertle; setAside: 307070 Edith; setAside: 307071 Duchess; encounterDeck2: 307073 Hungry Wolf; encounterDeck2: 307035 Savage Pup; encounterDeck2: 307036 Scout Wolf; encounterDeck2: 307037 Hunter Wolf; encounterDeck2: 307038 Pack Defender; encounterDeck2: 307039 Great Wolf)
+
+## 307063 Packleader
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+307063:A:1 (front): Immune to player card effects. Cannot leave the staging area (except by being destroyed).
+  (the keyword part is owned by the card's keywords; the records cover: Cannot leave the staging area (except by being destroyed).)
+  307063:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat cannotLeaveStaging (nothing moves it out of the staging area: not an engagement, a return, a discard or an effect) 1, while this card is in play
+    - this card: stat leavesStagingWhenDefeated (it cannot leave the staging area, except that damage that destroys it discards it) 1, while this card is in play
+
+307063:A:2 (front): Other Wolf enemies get +1 Threat, +1 Attack and +1 Defense.
+  307063:constant:2: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the table: stat noteQuestProgress (the engine notes the progress placed on the current quest card in the quest phase, to the end of the round, so a Forced effect at the end of the quest phase can read it) 1, while this card is in play
+    - each Wolf enemy (any player controls) or in the staging area, other than this card: stat threat 1, while this card is in play
+    - each Wolf enemy (any player controls) or in the staging area, other than this card: stat attack 1, while this card is in play
+    - each Wolf enemy (any player controls) or in the staging area, other than this card: stat defense 1, while this card is in play
+
+307063:A:3 (front): Forced: At the end of the quest phase, if less than 5 Per Player progress was placed on the main quest this phase, Packleader makes an immediate attack against each player in turn order.
+  307063:forced:1: Forced at the end of the phase
+    only if all of: (it is the Quest phase) and (the source did not come into play in this phase (alep.errata.307101) and less than 5 per player progress was placed on the main quest this phase)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - this card attacks the acting player now, from the staging area, dealt a shadow card
+
+## 307064 Woody End
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+307064:A:1 (front): Travel: Each player not engaged with a Wolf enemy must reveal the top card of the Wolf deck and engage it.
+  307064:travel:1: Travel
+    - for each player, first player first:
+      - if not (there is a Wolf enemy (any player controls) engaged with you to choose): the acting player reveals the top card of the Wolf deck and engages it (it is not revealed from the encounter deck); with the deck and its discard pile both empty, the first player chooses 1 character, which is discarded
+
+## 307065 Morning
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+307065:A:1 (front): Locations in the staging area get –1 Threat.
+  307065:constant:1: Constant
+    only if this card shows side A
+    - each location (any player controls) in the staging area only: stat threat -1, while this card is in play
+
+307065:A:2 (front): Forced: At the end of the round, trigger all Fowl effects. Flip this card over.
+  307065:forced:1: Forced at the end of the round
+    only if this card shows side A
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - trigger every Fowl effect of the Chickens in play, one at a time, each controller resolving their Chicken's, the first player choosing the order
+    - this card is flipped over: side A becomes side B and side B side A (flipped is announced about it; a contract's records name their side in their line ids and carry a faceUp condition for it)
+
+307065:B:1 (back): Forced: At the end of the round, trigger all Fowl effects. Place 1 resource token on Midday. Then, if there are 3 resource tokens on Midday, remove it from the game and add Sunset to the staging area.
+  307065:forced:2: Forced at the end of the round
+    only if this card shows side B
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - trigger every Fowl effect of the Chickens in play, one at a time, each controller resolving their Chicken's, the first player choosing the order
+    - place 1 resource tokens on this card
+    - then, if the card with code 307065 in play holds at least 3 resource token(s) (checked when this step runs, after the steps above; not tied to whether they did anything): one set-aside card with code 307066 joins the staging area (it is not revealed)
+    - then, if the card with code 307065 in play holds at least 3 resource token(s) (checked when this step runs, after the steps above; not tied to whether they did anything): this card is removed from the game
+
+## 307066 Sunset
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+307066:A:1 (front): Forced: At the end of the round, trigger all Fowl effects. Each player either raises their threat by 3, or reveals a card from the Wolf deck and engages it. Place 1 resource token on Sunset. Then, if there are 3 resource tokens on Sunset, remove them and flip this card over.
+  307066:forced:1: Forced at the end of the round
+    only if this card shows side A
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - trigger every Fowl effect of the Chickens in play, one at a time, each controller resolving their Chicken's, the first player choosing the order
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "threat":
+          - raise threat by 3 (the acting player)
+        * option "wolf":
+          - the acting player reveals the top card of the Wolf deck and engages it (it is not revealed from the encounter deck); with the deck and its discard pile both empty, the first player chooses 1 character, which is discarded
+    - place 1 resource tokens on this card
+    - then, if the card with code 307066 in play holds at least 3 resource token(s) (checked when this step runs, after the steps above; not tied to whether they did anything): this card is flipped over: side A becomes side B and side B side A (flipped is announced about it; a contract's records name their side in their line ids and carry a faceUp condition for it)
+    - then, if the card with code 307066 in play holds at least 3 resource token(s) (checked when this step runs, after the steps above; not tied to whether they did anything): all the resources come off the resource pool of this card (discarded, not spent)
+
+307066:B:1 (back): Forced: At the end of the round, trigger all Fowl effects. Each player must: 1. Raise their threat by 2. 2. For each Wolf enemy engaged with that player, deal 2 damage to a character they control. 3. Reveal a card from the Wolf deck and engage it.
+  307066:forced:2: Forced at the end of the round
+    only if this card shows side B
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - trigger every Fowl effect of the Chickens in play, one at a time, each controller resolving their Chicken's, the first player choosing the order
+    - for each player, first player first:
+      - raise threat by 2 (the acting player)
+      - for each Wolf enemy (any player controls) engaged with you:
+        - choose character (you control)
+        - deal 2 damage to the picked card
+      - the acting player reveals the top card of the Wolf deck and engages it (it is not revealed from the encounter deck); with the deck and its discard pile both empty, the first player chooses 1 character, which is discarded
+
+## 307067 Pig
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+307067:A:1 (front): Cannot have player card attachments.
+  307067:constant:1: Constant
+    - this card: stat noPlayerAttachments (no player card can be attached to it) 1, while this card is in play
+
+307067:A:2 (front): Fowl: If the active location has the Distracting trait, place 1 resource token on it.
+  307067:triggered:1: Triggered (mandatory, not printed as Forced) on the event fowl (heard about this card)
+    only if the number of Distracting location (any player controls) that is the active location is at least 1
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - place 1 resource tokens on the active location
+
+## 307068 Biddy
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+307068:A:1 (front): Cannot have player card attachments.
+  307068:constant:1: Constant
+    - this card: stat noPlayerAttachments (no player card can be attached to it) 1, while this card is in play
+
+307068:A:2 (front): Fowl: Discard the top card of the Wolf deck. If it is a Savage Pup, put it into play engaged with you.
+  307068:triggered:1: Triggered (mandatory, not printed as Forced) on the event fowl (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - discard the top card of the Wolf deck; a Savage Pup is put into play engaged with the acting player instead
+
+## 307069 Mertle
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+307069:A:1 (front): Cannot have player card attachments.
+  307069:constant:1: Constant
+    - this card: stat noPlayerAttachments (no player card can be attached to it) 1, while this card is in play
+
+307069:A:2 (front): Fowl: Deal 1 damage to a character you control.
+  307069:triggered:1: Triggered (mandatory, not printed as Forced) on the event fowl (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose character (you control)
+    - deal 1 damage to the picked card
+
+## 307070 Edith
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+307070:A:1 (front): Cannot have player card attachments.
+  307070:constant:1: Constant
+    - this card: stat noPlayerAttachments (no player card can be attached to it) 1, while this card is in play
+
+307070:A:2 (front): Fowl: If Morning or Midday is in play, reduce your threat by 1. If Sunset is in play, reduce your threat by 1 and exhaust another character you control. If Night is in play, exhaust another character you control.
+  307070:triggered:1: Triggered (mandatory, not printed as Forced) on the event fowl (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if not (Night is in play): lower threat by 1 (the acting player)
+    - then, if Sunset or Night is in play (checked when this step runs, after the steps above; not tied to whether they did anything): choose ready character (you control) other than this card itself
+    - then, if Sunset or Night is in play (checked when this step runs, after the steps above; not tied to whether they did anything): exhaust the picked card
+
+## 307071 Duchess
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+307071:A:1 (front): When Duchess enters play, attach her to a hero you control. Restricted. Damage that would be dealt to Duchess is dealt to the attached hero instead.
+  (the keyword Restricted in the line is owned by the card's keywords)
+  307071:constant:1: Constant
+    - this card: stat damageToSourceHost (damage that would be placed on it is placed on the card the record's card is attached to instead, while that card is in play) 1, while this card is in play
+  307071:constant:2: Constant
+    - this card counts as an attachment while it is attached
+
+307071:A:2 (front): Fowl: Name a card type and discard the top card of your deck. If it has the named type, add 1 resource to the attached hero's resource pool.
+  307071:triggered:1: Triggered (mandatory, not printed as Forced) on the event fowl (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player names a card type
+    - the acting player discards the top card of their deck; the condition typeMatched tells whether it has the type named
+    - then, if the card just discarded has the type the acting player named (checked when this step runs, after the steps above; not tied to whether they did anything): add 1 resources to its host
+
+## 307072 Bloodfeather
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+307072:A:1 (front): Cannot be optionally engaged. While Bloodfeather is in the staging area, he is considered to be engaged with each player.
+  307072:constant:1: Constant
+    only if this card is in the staging area
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat engagedWithAll (it stays in the staging area but is considered engaged with each player: it attacks each of them in turn in the combat phase, dealt a shadow card for each attack, and none engages it) 1, while this card is in play
+    - this card: stat attackableByAny (any character may be declared as an attacker against it) 1, while this card is in play
+    - this card: stat showsConsidered (the table marks it as engaged with the seats it is considered engaged with) 1, while this card is in play
+  307072:constant:2: Constant
+    - this card: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
+
+307072:A:2 (front): Only Chicken characters can be declared as defenders against Bloodfeather.
+  307072:constant:3: Constant
+    - this card: stat sundownChickenDefenders (only Chicken characters can be declared as defenders against it) 1, while this card is in play
+
+## 307073 Hungry Wolf
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+307073:A:1 (front): Damage dealt by Hungry Wolf must be placed on a Chicken objective you control, if able.
+  307073:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat sundownDamageToChicken (the damage its attack deals to a character of the defending player is placed on a Chicken objective that player controls instead, on the attached hero for Duchess, if that player controls one) 1, while this card is in play
+    - each Chicken objective (any player controls): stat sundownChicken (the Chicken objective that takes the damage of such an attack on its controller) 1, while this card is in play
+
+## 307074 ’Short’ Conversation
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+307074:A:1 (front): When Revealed: If Morning, Midday or Sunset is in play, trigger the Forced effect on the Time objective as if it were the end of the round. If Night is in play, 'Short' Conversation gains surge and is added to the victory display.
+  307074:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if Night is in play: this card gains surge (one more encounter card is revealed when it has been resolved)
+    - then, if Night is in play (checked when this step runs, after the steps above; not tied to whether they did anything): this card is added to the victory display (the players' own, the group's)
+    - then, if not (Night is in play) (checked when this step runs, after the steps above; not tied to whether they did anything): trigger the end-of-round Forced effect of the Time objective's side in play, as if it were the end of the round
+
+## 307075 Sundown on the Shire
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+307075:A:1 (front): When Revealed: Reveal a card from the Wolf deck. Until the end of the phase, when you would reveal a card from the encounter deck, reveal a card from the Wolf deck instead. If Sunset or Night is in play, Sundown on the Shire gains surge.
+  307075:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player reveals the top card of the Wolf deck (it is not revealed from the encounter deck); with the deck and its discard pile both empty, the first player chooses 1 character, which is discarded
+    - the table: stat sundownWolfReveals (when a card would be revealed from the encounter deck, the top card of the Wolf deck is revealed instead) 1, until the end of the phase
+    - then, if Sunset or Night is in play (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
+
+## 307076 It Ate What?
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+307076:A:1 (front): When Revealed: Each player must choose: discard either the highest printed cost attachment you control or any 2 attachments you control.
+  307076:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "costliest" (only if there is a attachment (you control) to choose):
+          - choose attachment (you control) with the highest printed cost of those (no printed cost counts as 0; ties: the chooser decides)
+          - discard the picked card
+        * option "two" (only if there is a attachment (you control) to choose):
+          - choose attachment (you control)
+          - discard the picked card
+          - choose attachment (you control)
+          - discard the picked card
+
+307076:A:2 (shadow): Shadow: Discard an attachment from the defending character. If Night is in play, or if this attack is undefended, discard the attachment you control with the highest printed cost instead.
+  307076:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if not (Night is in play): choose attachment (any player controls) attached to the defending character
+    - then, if any of: (Night is in play) or (the attack has no defender) (checked when this step runs, after the steps above; not tied to whether they did anything): choose attachment (you control) with the highest printed cost of those (no printed cost counts as 0; ties: the chooser decides)
+    - discard the picked card
+
+## 307077 Sly Fox
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+307077:A:1 (front): When Revealed: The first player either exhausts a character they control, or deals 1 damage to a Chicken objective they control. If Sunset or Night is in play, do both and discard Sly Fox.
+  307077:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    - the first player chooses one of:
+      * option "exhaust" (only if all of: (neither Sunset nor Night is in play) and (there is a ready character (you control) to choose)):
+        - choose ready character (you control)
+        - exhaust the picked card
+      * option "damage" (only if all of: (neither Sunset nor Night is in play) and (there is a Chicken objective (you control) to choose)):
+        - choose Chicken objective (you control)
+        - deal 1 damage to the picked card
+      * option "both" (only if Sunset or Night is in play):
+        - choose ready character (you control)
+        - exhaust the picked card
+        - choose Chicken objective (you control)
+        - deal 1 damage to the picked card
+        - discard this card
+
+307077:A:2 (shadow): Shadow: If Sunset or Night is in play, deal 1 damage to a Chicken objective controlled by a player.
+  307077:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if Sunset or Night is in play: choose Chicken objective (any player controls)
+    - then, if Sunset or Night is in play (checked when this step runs, after the steps above; not tied to whether they did anything): deal 1 damage to the picked card
+
+## 307078 Peck and Scratch
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+307078:A:1 (front): When Revealed: Each player deals 2 damage to a character they control (3 damage instead if Sunset or Night is in play).
+  307078:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - if not (Sunset or Night is in play): choose character (you control)
+      - then, if not (Sunset or Night is in play) (checked when this step runs, after the steps above; not tied to whether they did anything): deal 2 damage to the picked card
+      - then, if Sunset or Night is in play (checked when this step runs, after the steps above; not tied to whether they did anything): choose character (you control)
+      - then, if Sunset or Night is in play (checked when this step runs, after the steps above; not tied to whether they did anything): deal 3 damage to the picked card
+
+307078:A:2 (shadow): Shadow: Deal damage to attacking enemy equal to your Chicken objective's Attack, if able.
+  307078:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose Chicken objective (you control)
+    - deal attack of the picked card damage to the attacking enemy
+
+## 307079 Fowl Attention
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+307079:A:1 (front): When Revealed: Choose a Wolf enemy engaged with a player and return it to the staging area. It makes an immediate attack against the first player and gets +2 Attack for this attack. If no attack was made this way, reveal the top card of the Wolf deck.
+  307079:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose Wolf enemy (any player controls) chosen by the first player
+    - the picked card goes to the staging area (it is not revealed)
+    - the picked enemy attacks the first player now, from the staging area, dealt a shadow card, with +2 Attack for this attack (only if the attack is made)
+    - then, if the running effect returned no card to the staging area (ReturnToStaging, ReturnFromDiscard) and made no attack (each attack an immediate-attack step makes counts like a returned card) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player reveals the top card of the Wolf deck (it is not revealed from the encounter deck); with the deck and its discard pile both empty, the first player chooses 1 character, which is discarded
+
+307079:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack (+2 Attack instead if Sunset or Night is in play).
+  307079:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if not (Sunset or Night is in play): the attacking enemy: stat attack 1, until the end of the attack
+    - then, if Sunset or Night is in play (checked when this step runs, after the steps above; not tied to whether they did anything): the attacking enemy: stat attack 2, until the end of the attack
+
+## 307099 Journey to Woodhall
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+307099:A:1 (front): Setup: Create the Wolf deck (see rules). Each player takes control of a random Chicken objective. Set the other Chicken objectives, Packleader, Woody End, and Sunset aside, out of play. Add Morning to the staging area and choose when to leave: After Breakfast: Deal 1 damage to each hero and exhaust 1 hero each player controls. After Second Breakfast: Flip Morning to Midday. After Luncheon: Each player may trade their Chicken objective for another (either in play or set aside) and put a card in their hand into play. Flip Morning to Midday and place 1 resource token on it.
+  307099:setup:1: Setup
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - create the Wolf deck (alep.wolf-deck): every non-unique Wolf enemy set aside goes into it, shuffled, with a discard pile of its own [also {"seatedRows":true}]
+    - for each player, first player first:
+      - the acting player takes control of a random set-aside Chicken objective; Duchess is attached to a hero of theirs (one with room for a restricted attachment if any, the player choosing)
+    - the first player chooses (each option once) one of:
+      * option "breakfast":
+      * option "secondBreakfast":
+      * option "luncheon":
+    - then, if the running effect took the option "breakfast" (a choice made earlier in it, or the stage picked at random) (checked when this step runs, after the steps above; not tied to whether they did anything): for each hero (any player controls):
+      - deal 1 damage to the picked card
+    - for each player, first player first:
+      - if the running effect took the option "breakfast" (a choice made earlier in it, or the stage picked at random): choose ready hero (you control)
+      - then, if the running effect took the option "breakfast" (a choice made earlier in it, or the stage picked at random) (checked when this step runs, after the steps above; not tied to whether they did anything): exhaust the picked card
+    - then, if the running effect took the option "secondBreakfast" (a choice made earlier in it, or the stage picked at random) (checked when this step runs, after the steps above; not tied to whether they did anything): flip the Time objective in play
+    - for each player, first player first:
+      - if the running effect took the option "luncheon" (a choice made earlier in it, or the stage picked at random): the acting player may trade their Chicken objective for a set-aside one, or swap it with another player's, or keep it; no card leaves play; Duchess, received, enters play attached to a hero of the player who receives her
+      - then, if the running effect took the option "luncheon" (a choice made earlier in it, or the stage picked at random) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player may put 1 card of their hand into play (an ally, an attachment with a legal host or a side quest)
+    - then, if the running effect took the option "luncheon" (a choice made earlier in it, or the stage picked at random) (checked when this step runs, after the steps above; not tied to whether they did anything): flip the Time objective in play and place 1 resource token(s) on it
+
+307099:B:1 (back): When Revealed: Each player discards cards from the encounter deck until a location is discarded and adds it to the staging area.
+  307099:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - cards are discarded from the top of the encounter deck until a location is discarded, or the deck is empty; that card becomes the picked card
+      - the picked card goes to the staging area (it is not revealed)
+
+307099:B:2 (back): If Night is in play, or if a Chicken objective leaves play, the players lose the game.
+  307099:constant:1: Constant
+    only if Night is in play
+    - the players lose the game (Night is in play)
+  307099:forced:1: Forced after a card leaves play (heard about Chicken objective (any player controls))
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players lose the game (A Chicken left play)
+
+## 307100 Searching Woody End
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+307100:A:1 (front): When Revealed: Add Woody End to the staging area. If there are 3 or more players in the game, search the encounter deck and discard pile for a copy of Watchful Wood and reveal it. If Sunset is in play, reveal 1 Per Player cards from the Wolf deck.
+  307100:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - one set-aside card with code 307064 joins the staging area (it is not revealed)
+    - then, if the number of player (any player controls) is at least 3 (checked when this step runs, after the steps above; not tied to whether they did anything): the first player searches the encounter deck and discard pile for the card with code 307034, a a card, reveals it and adds it to the staging area
+    - then, if the number of player (any player controls) is at least 3 (checked when this step runs, after the steps above; not tied to whether they did anything): shuffle the encounter deck
+    - for each player, first player first:
+      - if Sunset is in play: the acting player reveals the top card of the Wolf deck (it is not revealed from the encounter deck); with the deck and its discard pile both empty, the first player chooses 1 character, which is discarded
+
+307100:B:1 (back): If a Chicken objective leaves play, the players lose the game.
+  307100:forced:1: Forced after a card leaves play (heard about Chicken objective (any player controls))
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players lose the game (A Chicken left play)
+
+307100:B:2 (back): The players cannot advance while Woody End is in play.
+  307100:constant:1: Constant
+    only if the card with code 307064 is in play
+    - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+
+## 307101 Ambushed at the Campsite
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+307101:A:1 (front): When Revealed: If it is the quest phase, end the phase. Each player reveals a card from the Wolf deck and puts it into play engaged with them. Add Packleader to the staging area.
+  307101:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if it is the Quest phase: the phase in progress ends once this effect has finished (what is left of it is skipped: in the quest phase the characters stay exhausted and uncommitted and the quest is not resolved; in the combat phase no attack is made); its end-of-phase Forced effects resolve as it ends
+    - for each player, first player first:
+      - the acting player reveals the top card of the Wolf deck and engages it (it is not revealed from the encounter deck); with the deck and its discard pile both empty, the first player chooses 1 character, which is discarded
+    - one set-aside card with code 307063 joins the staging area (it is not revealed)
+    - then, if it is the Quest phase (checked when this step runs, after the steps above; not tied to whether they did anything): for each enemy (any player controls) or in the staging area, named "Packleader":
+      - the picked card: stat sundownPackArrived (it arrived in this phase and makes no attack at its end, alep.errata.307101) 1, until the end of the round
+
+307101:B:1 (back): Packleader is considered to be engaged with the first player.
+  307101:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each enemy (any player controls) or in the staging area, named "Packleader": stat engagedWithFirst (the card is considered engaged with the first player where it is, in the staging area or as an active location, read live as the token passes) 1, while this card is in play
+    - each enemy (any player controls) or in the staging area, named "Packleader": stat showsConsidered (the table marks it as engaged with the seats it is considered engaged with) 1, while this card is in play
+
+307101:B:2 (back): Forced: When a Chicken objective leaves play, remove it from the game and raise its controller's threat by 3.
+  307101:forced:1: Forced after a card leaves play (heard about Chicken objective (any player controls))
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the card the event is about is removed from the game
+    - raise threat by 3 (the player the event is about)
+
+307101:B:3 (back): Forced: At the end of the round, if Packleader is in the victory display, the players win the game. Otherwise, advance to stage 4A.
+  307101:forced:2: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if the card with code 307063 is in the victory display: the players win the game
+    - then, if the card with code 307063 is not in the victory display (checked when this step runs, after the steps above; not tied to whether they did anything): advance to the next quest stage
+
+## 307102 Flight to Woodhall
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+307102:A:1 (front): When Revealed: Shuffle the encounter discard pile into the encounter deck. Reveal 1 Per Player cards from the Wolf deck.
+  307102:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - shuffle the encounter discard pile into the encounter deck
+    - for each player, first player first:
+      - the acting player reveals the top card of the Wolf deck (it is not revealed from the encounter deck); with the deck and its discard pile both empty, the first player chooses 1 character, which is discarded
+
+307102:B:1 (back): X is 15 Per Player. When you would reveal a card from the encounter deck, reveal a card from the Wolf deck instead.
+  307102:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat questPoints the number of players x 15, while this card is in play
+    - the table: stat sundownWolfReveals (when a card would be revealed from the encounter deck, the top card of the Wolf deck is revealed instead) 1, while this card is in play
+
+307102:B:2 (back): Forced: When a Chicken objective leaves play, remove it from the game.
+  307102:forced:1: Forced after a card leaves play (heard about Chicken objective (any player controls))
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the card the event is about is removed from the game
+
+307102:B:3 (back): When this stage is defeated, the players win the game.
+  307102:forced:2: Forced on the event questCardDefeated (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players win the game
+
+(rendered pieces: 333 by template, 1 as JSON)

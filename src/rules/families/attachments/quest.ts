@@ -35,17 +35,13 @@ function placingFirst(state: ScenarioState): boolean {
   return heldAmount(state, "table", "progressFirst") > 0;
 }
 
-// Progress from questing successfully, after the active location took its share: each location in the staging area that may
-// take it (takesProgressFirst) takes what it needs, when the players said so, and a full one is explored (rr.explored).
-// A location that must take it (`progressFirstRequired`: "progress must be placed on Mines of Moria before it can be placed on the current quest",
-// 142052:A:1) takes it from every placement; one that may (`takesProgressFirst`) takes what the players said, from questing only.
-export function progressFirstLocations(state: ScenarioState, amount: number, cards: ReadonlyMap<string, PrintedCard>, steps: EngineStep[], questing = true, before?: ScenarioState): { state: ScenarioState; remaining: number } {
-  const chosen = questing && placingFirst(state);
+// Each of `ids` in turn takes what it needs of the progress; a full one is explored (rr.explored). Returns the progress left.
+function placeInOrder(state: ScenarioState, ids: readonly string[], amount: number, cards: ReadonlyMap<string, PrintedCard>, steps: EngineStep[]): { state: ScenarioState; remaining: number } {
   let next = state;
   let remaining = amount;
-  for (const id of state.staging) {
+  for (const id of ids) {
     const location = next.cards[id];
-    if (remaining <= 0 || !location || !(flagged(next, id, "progressFirstRequired") || regionActive(next, id, cards) || (chosen && flagged(next, id, "takesProgressFirst"))) || !hasQuestPoints(printedOf(cards, location.code))) continue;
+    if (remaining <= 0 || !location || !hasQuestPoints(printedOf(cards, location.code))) continue;
     const points = modifiedStat(next, location, "questPoints", cards);
     const wanted = Math.min(remaining, Math.max(0, points - location.progress));
     if (wanted <= 0) continue;
@@ -60,6 +56,17 @@ export function progressFirstLocations(state: ScenarioState, amount: number, car
     remaining -= placed;
     if (location.progress + placed >= points) next = destroyCard(next, id, cards, steps, true);
   }
+  return { state: next, remaining };
+}
+
+// Progress from questing successfully, after the active location took its share: each location in the staging area that may
+// take it (takesProgressFirst) takes what it needs, when the players said so, and a full one is explored (rr.explored).
+// A location that must take it (`progressFirstRequired`: "progress must be placed on Mines of Moria before it can be placed on the current quest",
+// 142052:A:1) takes it from every placement; one that may (`takesProgressFirst`) takes what the players said, from questing only.
+export function progressFirstLocations(state: ScenarioState, amount: number, cards: ReadonlyMap<string, PrintedCard>, steps: EngineStep[], questing = true, before?: ScenarioState): { state: ScenarioState; remaining: number } {
+  const chosen = questing && placingFirst(state);
+  const ids = state.staging.filter((id) => flagged(state, id, "progressFirstRequired") || regionActive(state, id, cards) || (chosen && flagged(state, id, "takesProgressFirst")));
+  const { state: next, remaining } = placeInOrder(state, ids, amount, cards, steps);
   // The Osgiliath Nightmare setup card sends what the active location could not take to the location the players chose (families/pelargir/nightmare/leftover.ts); inert unless its flag is held.
   return before ? leftoverToChosen(before, next, remaining, cards, steps, questing) : { state: next, remaining };
 }

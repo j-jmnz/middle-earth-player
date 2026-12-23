@@ -159,7 +159,7 @@ export const CORSAIRS_GOLDENS: readonly CorsairsGolden[] = [
   { name: "true solo, won", seatCount: 1, seed: 3, difficulty: "Normal", decks: "strong", outcome: "won", policy: HUNT },
   { name: "true solo, Easy, won", seatCount: 1, seed: 1, difficulty: "Easy", decks: "strong", outcome: "won", policy: HUNT },
   { name: "true solo, after A Storm on Cobas Haven, Ominous Fate in the victory display, won", seatCount: 1, seed: 2, difficulty: "Normal", decks: "strong", outcome: "won", policy: HUNT, after: true, choices: AFTER_CHOICES },
-  { name: "true solo, the last option of each choice, won", seatCount: 1, seed: 4, difficulty: "Normal", decks: "strong", outcome: "won", policy: { ...HUNT, choose: "last" } },
+  { name: "true solo, the last option of each choice, won", seatCount: 1, seed: 7, difficulty: "Normal", decks: "strong", outcome: "won", policy: { ...HUNT, choose: "last" } },
   { name: "true solo, the Stormcaller sunk, won", seatCount: 1, seed: 2, difficulty: "Normal", decks: "armed", outcome: "won", policy: SINK },
   { name: "true solo, Hard Mode card, Gavin returned and the Upgraded cards, won", seatCount: 1, seed: 4, difficulty: "Normal", decks: "strong", outcome: "won", policy: HUNT, mode: "hard", upgraded: true },
   { name: "two-handed, won", seatCount: 2, seed: 2, difficulty: "Normal", decks: "strong", outcome: "won", policy: HUNT },
@@ -171,7 +171,7 @@ export const CORSAIRS_GOLDENS: readonly CorsairsGolden[] = [
   { name: "true solo, the Dream-chaser destroyed, lost", seatCount: 1, seed: 1, difficulty: "Normal", decks: "strong", outcome: "lost", policy: HUNT, lossReason: DREAM_CHASER_LOST },
   { name: "two-handed, the Dream-chaser destroyed, lost", seatCount: 2, seed: 1, difficulty: "Normal", decks: "strong", outcome: "lost", policy: HUNT, lossReason: DREAM_CHASER_LOST },
   { name: "true solo, the Stormcaller sunk, Captain Sahir not destroyed, lost", seatCount: 1, seed: 30, difficulty: "Normal", decks: "armed", outcome: "lost", policy: SINK, lossReason: THREAT_LOST },
-  { name: "two-handed, Captain Sahir not destroyed, lost", seatCount: 2, seed: 4, difficulty: "Normal", decks: "strong", outcome: "lost", policy: HUNT, lossReason: THREAT_LOST },
+  { name: "two-handed, Captain Sahir not destroyed, lost", seatCount: 2, seed: 10, difficulty: "Normal", decks: "strong", outcome: "lost", policy: HUNT, lossReason: THREAT_LOST },
 ];
 
 const game = campaignGame<CorsairsDecks, CorsairsPolicy>({

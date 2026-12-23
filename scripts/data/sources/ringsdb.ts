@@ -7,7 +7,7 @@ const PACKS_URL = "https://ringsdb.com/api/public/packs/";
 // RingsDB lists A Long-extended Party's packs as "ALeP - <Set>", fan-made and not official printings. Only the packs named here are synced (each as its set is
 // built, docs/brief.md, Fan-made content); the rest stay out, as do ALePMotKA's Messenger of the King stand-ins. Codes, not names: a pack's name can change.
 // The list holds the standalone scenarios (TSotS, TNaA, TSoEr, THo, TMoG, and TMoG2, the second set of The Mirror of Galadriel: docs/scenarios/alep-standalone-scenarios.md, Data) and the
-// packs whose scenarios are not built (TSR, SNiB, FitD, TBP: their player cards only).
+// packs of Fell Summer (TSR, SNiB, FitD, TBP: docs/scenarios/fell-summer.md).
 const ALEP_PREFIX = "ALeP -";
 export const ALEP_PACKS: readonly string[] = ["CoE", "TAP", "TSotS", "FotE", "TGoR", "TGC", "MotR", "BitI", "TNaA", "TSoEr", "TSR", "THo", "SNiB", "FitD", "TMoG", "TMoG2", "TBP"];
 

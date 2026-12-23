@@ -129,7 +129,7 @@ Scenario piles that place cards with no record (quest: 51101 Captured by Spiders
 
 51108:B:3 (back): Forced: After the players quest successfully, if 10 or more progress was placed here this phase, reveal the top card of the encounter deck.
   51108:forced:1: Forced after the players quest successfully
-    only if all of: (the actor holds the first player token) and (10 or more progress was placed on the current quest card this quest phase in all (the quest card itself; progress an active location took does not count))
+    only if all of: (the actor holds the first player token) and (10 or more progress was placed on this stage this quest phase in all (only what the stage card takes is noted: not progress an active location or a side quest took; the overflow of an explored active location counts))
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the acting player reveals an encounter card
 
@@ -357,7 +357,7 @@ Scenario piles that place cards with no record (quest: 51101 Captured by Spiders
   51123:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card counts as a Condition attachment while it is attached
-    - its host: stat doesNotReady 1, while this card is in play
+    - its host: stat doesNotReady (while this holds the holder stays exhausted at the refresh phase; a card effect that readies it still does) 1, while this card is in play
     - its host: stat readyPayment 2, while this card is in play
 
 ## 51124 Wolf Rider

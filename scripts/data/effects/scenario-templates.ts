@@ -220,6 +220,8 @@ export const SCENARIO_TEMPLATES: readonly Template[] = [
     pattern: /^If (?:the )?(.+?) leaves play, the players lose(?: the game)?\.$/,
     build: (match, context) => {
       const name = match[1] ?? "";
+      // "If a Chicken objective leaves play" and "If Night is in play, or if a Chicken objective leaves play" name no one card: a trait and a second condition, which an authored record says.
+      if (/^(?:a|an|any) |, or if /.test(name)) return null;
       // "If attached hero leaves play, the players lose the game" (Wormsbane, 19143:A:3): the attachment's host is the card, so its hero holds the flag the engine reads as the hero is destroyed.
       if (name === "attached hero") return unlabelledBlocked(context, "constant") ? null : [{ timing: "constant", instructions: [{ verb: "ModifyStat", stat: "lossOnLeavingPlay", amount: 1, until: "whileSourceInPlay", target: "host" }] }];
       if (unlabelledBlocked(context, "triggered")) return null;

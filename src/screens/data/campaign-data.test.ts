@@ -61,17 +61,18 @@ describe("the registry", () => {
     expect(listedCampaignIds()).not.toContain("oaths-of-the-rohirrim");
     expect(listedBoxes().map((box) => box.id)).not.toContain("alep-standalone-scenarios");
     expect(listedBoxes().map((box) => box.id)).not.toContain("oaths-of-the-rohirrim");
-    expect(listedBoxes()).toHaveLength(BOXES.length - 2);
+    expect(listedBoxes().map((box) => box.id)).not.toContain("fell-summer");
+    expect(listedBoxes()).toHaveLength(BOXES.length - 3);
     expect(listedBoxes().every((box) => campaignOf(box.campaignId)?.origin === undefined)).toBe(true);
-    expect(listedCampaignIds("Fan-made")).toEqual(["oaths-of-the-rohirrim", "alep-standalone-scenarios"]);
-    expect(listedBoxes("Fan-made").map((box) => box.id)).toEqual(["oaths-of-the-rohirrim", "alep-standalone-scenarios"]);
+    expect(listedCampaignIds("Fan-made")).toEqual(["oaths-of-the-rohirrim", "fell-summer", "alep-standalone-scenarios"]);
+    expect(listedBoxes("Fan-made").map((box) => box.id)).toEqual(["oaths-of-the-rohirrim", "fell-summer", "alep-standalone-scenarios"]);
     expect(hasFanMadeBox()).toBe(true);
     // Oaths of the Rohirrim is a cycle, so Campaign Mode has no fan-made campaign and the Campaigns tab shows no Source control.
     expect(hasFanMadeCampaign()).toBe(false);
   });
 
   it("splits the scenarios into the boxes, each scenario in one, each box inside its own campaign", () => {
-    expect(BOXES.map((box) => box.name)).toEqual(["Revised Core Set", "Shadows of Mirkwood", "Dwarrowdelf", "Against the Shadow", "The Ring-maker", "Angmar Awakened Campaign Expansion", "Dream-chaser Campaign Expansion", "Haradrim", "Ered Mithrin Campaign Expansion", "Vengeance of Mordor", "Oaths of the Rohirrim", "The Hobbit", "The Fellowship of the Ring Saga Expansion", "The Two Towers Saga Expansion", "The Return of the King Saga Expansion", "Standalone scenarios", "The Dark of Mirkwood", "ALeP standalone scenarios"]);
+    expect(BOXES.map((box) => box.name)).toEqual(["Revised Core Set", "Shadows of Mirkwood", "Dwarrowdelf", "Against the Shadow", "The Ring-maker", "Angmar Awakened Campaign Expansion", "Dream-chaser Campaign Expansion", "Haradrim", "Ered Mithrin Campaign Expansion", "Vengeance of Mordor", "Oaths of the Rohirrim", "Fell Summer", "The Hobbit", "The Fellowship of the Ring Saga Expansion", "The Two Towers Saga Expansion", "The Return of the King Saga Expansion", "Standalone scenarios", "The Dark of Mirkwood", "ALeP standalone scenarios"]);
     // The boxes are in the campaigns table's order (`position`): by group, then by first printing, the saga boxes together at the
     // Fellowship's; each box's group is its campaign's (issue #414).
     const positions = BOXES.map((box) => index.find((entry) => entry.id === box.campaignId)?.position ?? 0);

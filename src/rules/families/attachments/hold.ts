@@ -35,7 +35,7 @@ export function registerHostListeners(ctx: { cards: object; effects: readonly { 
 /** The events that announce a card's leaving play (its exploring, its destruction, its placing underneath a card): a card's own ability that hears one reads the blank it left with (windows/listen.ts). */
 export const LEAVING_EVENTS: ReadonlySet<string> = new Set(["leftPlay", "activeExplored", "locationExplored", "placedUnder", "enemyDestroyed", "characterDestroyed", "leftStagingArea"]);
 // The record triggers that hear those events (families/play/hooks.ts triggerHears).
-const LEAVING_TRIGGERS: ReadonlySet<string> = new Set([...LEAVING_EVENTS, "enteredOrLeftPlay", "exploredInStaging", "wizardry"]);
+const LEAVING_TRIGGERS: ReadonlySet<string> = new Set([...LEAVING_EVENTS, "enteredOrLeftPlay", "exploredInStaging", "wizardry", "lastGasp"]);
 const hearsOwnLeaving = (effect: { trigger?: string; subject?: unknown }): boolean => effect.trigger != null && LEAVING_TRIGGERS.has(effect.trigger) && (effect.subject == null || effect.subject === "self");
 
 // The codes of the cards with a record that hears its own card leave play, by card map: registered with the host listeners, so only those cards note the blank they leave with (noteLeavingBlank).

@@ -55,14 +55,14 @@ function bandRoom(band: Rect, over: readonly Rect[]): { statLeft?: number; statR
 
 /**
  * The slots as a small phone draws them: a pile is its picture and its count with no word under it (`bare`), and a card of `banded` in staging, the engagement area or
- * the play area has its stat band (`statBand`), at its foot or, in the back row of two, at the foot of the part the front row leaves.
+ * the play area or the active location's place has its stat band (`statBand`), at its foot or, in the back row of two, at the foot of the part the front row leaves.
  */
 export function forSmallTable(slots: readonly CardSlot[], banded: ReadonlySet<string>, scale: number): CardSlot[] {
   const height = statBandHeight(scale);
   return slots.map((slot, at) => {
     // The deck whose top card can be played is a card in the deck's place.
     if (slot.kind === "pile" || slot.zone === "deck") return slot.fold || WORDED.has(slot.zone) ? slot : { ...slot, bare: true as const };
-    const inRow = slot.zone === "staging" || slot.zone === "engaged" || slot.zone === "play";
+    const inRow = slot.zone === "staging" || slot.zone === "engaged" || slot.zone === "play" || slot.zone === "activeLocation" || slot.zone === "secondActiveLocation";
     if (slot.kind !== "card" || !inRow || slot.frame != null || slot.landscape || slot.faceDown || !banded.has(slot.id)) return slot;
     const box = slotBounds(slot);
     const shown = slot.coveredFrom != null ? Math.min(box.h, slot.coveredFrom - box.y) : box.h;

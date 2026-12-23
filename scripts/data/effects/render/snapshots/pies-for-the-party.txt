@@ -1,0 +1,301 @@
+Scenario piles that place cards with no record (staging: 307050 The East Road (1 copy, 2 with 3 or more players); quest: 307097 It's for the Party!; quest: 307098 Hobbiton Bakery; staging: 307051 Westfarthing Rascals; setAside: 307049 The Party Tree; setAside: 307052 Mince Pies; setAside: 307053 Berry Pies; setAside: 307054 Pork Pies; setAside: 307055 Cottage Pies; setAside: 307056 Mutton Pies)
+
+## 307049 The Party Tree
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+307049:A:1 (front): Immune to player card effects. Cannot leave play.
+  (the keyword part is owned by the card's keywords; the records cover: Cannot leave play.)
+  307049:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat cannotLeavePlay (it cannot leave play: a pick that feeds a discard, a shuffle, a return to a hand or deck, the victory display or a removal from the game does not offer it, and the staging area shuffled into the encounter deck leaves it where it is) 1, while this card is in play
+    - this card: stat cannotLeaveUnlessDestroyed 1, while this card is in play
+
+307049:A:2 (front): Hungry enemies have 0 engagement cost.
+  307049:constant:2: Constant
+    - every enemy in play, staged or engaged, now and entering later while the effect lasts (Hungry only): stat engagementCostZero 1, while this card is in play
+
+## 307050 The East Road
+(the scenario deals it into the staging pile, 1 copy, 2 with 3 or more players; the piles place it, no record does)
+
+307050:A:1 (front): The East Road gets +1 Threat for each other copy of The East Road in play.
+  307050:constant:1: Constant
+    - this card: stat threat the number of location (any player controls) named "The East Road", other than this card itself, while this card is in play
+
+307050:A:2 (front): Travel: Each Hungry enemy engaged with the first player makes an immediate attack.
+  307050:travel:1: Travel
+    who acts: the acting player is the first player, who takes the travel opportunity
+    - if the table does not hold the flag piesNoRoadTravel: each enemy engaged with a player with the trait Hungry (the acting player's) makes an immediate attack, each dealt a shadow card of its own
+
+307050:A:3 (shadow): Shadow: If the attacking enemy has the Hungry trait, it makes an additional attack against you. Otherwise, it gets +2 Attack.
+  307050:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if the attacking enemy is a Hungry enemy (any player controls): the attacking enemy makes an additional attack against the defending player once this attack has ended, dealt a new shadow card
+    - then, if not (the attacking enemy is a Hungry enemy (any player controls)) (checked when this step runs, after the steps above; not tied to whether they did anything): the attacking enemy: stat attack 2, until the end of the attack
+
+## 307051 Westfarthing Rascals
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+307051:A:1: Indestructible. Immune to player card effects.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+307051:A:2 (front): Forced: When Westfarthing Rascals would deal damage to a character you control, discard 1 resource token from your Food objective instead.
+  307051:constant:1: Constant
+    - this card: stat piesFoodForDamage (when its attack would damage a character of the engaged player, 1 token is discarded from that player's Food objective instead) 1, while this card is in play
+
+## 307052 Mince Pies
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+307052:A:1 (front): Forced: After a resource token is discarded from Mince Pies, exhaust a character you control.
+  307052:forced:1: Forced after a resource token is discarded from this Food objective (heard about this card) (record also names 307052:A:2)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if resources of this card is less than 1: the acting player is eliminated from the game by a card effect
+    - then, if not (resources of this card is less than 1) (checked when this step runs, after the steps above; not tied to whether they did anything): choose ready character (you control)
+    - then, if not (resources of this card is less than 1) (checked when this step runs, after the steps above; not tied to whether they did anything): exhaust the picked card
+
+307052:A:2 (front): After the last resource token is discarded from Mince Pies, its controller is eliminated from the game.
+  307052:forced:1: Forced after a resource token is discarded from this Food objective (heard about this card) (record also names 307052:A:1)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if resources of this card is less than 1: the acting player is eliminated from the game by a card effect
+    - then, if not (resources of this card is less than 1) (checked when this step runs, after the steps above; not tied to whether they did anything): choose ready character (you control)
+    - then, if not (resources of this card is less than 1) (checked when this step runs, after the steps above; not tied to whether they did anything): exhaust the picked card
+
+## 307053 Berry Pies
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+307053:A:1 (front): Forced: After a resource token is discarded from Berry Pies, discard a random card from your hand.
+  307053:forced:1: Forced after a resource token is discarded from this Food objective (heard about this card) (record also names 307053:A:2)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if resources of this card is less than 1: the acting player is eliminated from the game by a card effect
+    - then, if not (resources of this card is less than 1) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player discards 1 random card(s) from hand
+
+307053:A:2 (front): After the last resource token is discarded from Berry Pies, its controller is eliminated from the game.
+  307053:forced:1: Forced after a resource token is discarded from this Food objective (heard about this card) (record also names 307053:A:1)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if resources of this card is less than 1: the acting player is eliminated from the game by a card effect
+    - then, if not (resources of this card is less than 1) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player discards 1 random card(s) from hand
+
+## 307054 Pork Pies
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+307054:A:1 (front): Forced: After a resource token is discarded from Pork Pies, distribute 2 damage among characters you control.
+  307054:forced:1: Forced after a resource token is discarded from this Food objective (heard about this card) (record also names 307054:A:2)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if resources of this card is less than 1: the acting player is eliminated from the game by a card effect
+    - then, if not (resources of this card is less than 1) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player assigns 2 damage among the character (you control), one at a time
+
+307054:A:2 (front): After the last resource token is discarded from Pork Pies, its controller is eliminated from the game.
+  307054:forced:1: Forced after a resource token is discarded from this Food objective (heard about this card) (record also names 307054:A:1)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if resources of this card is less than 1: the acting player is eliminated from the game by a card effect
+    - then, if not (resources of this card is less than 1) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player assigns 2 damage among the character (you control), one at a time
+
+## 307055 Cottage Pies
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+307055:A:1 (front): Forced: After a resource token is discarded from Cottage Pies, raise your threat by 3.
+  307055:forced:1: Forced after a resource token is discarded from this Food objective (heard about this card) (record also names 307055:A:2)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if resources of this card is less than 1: the acting player is eliminated from the game by a card effect
+    - then, if not (resources of this card is less than 1) (checked when this step runs, after the steps above; not tied to whether they did anything): raise threat by 3 (the acting player)
+
+307055:A:2 (front): After the last resource token is discarded from Cottage Pies, its controller is eliminated from the game.
+  307055:forced:1: Forced after a resource token is discarded from this Food objective (heard about this card) (record also names 307055:A:1)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if resources of this card is less than 1: the acting player is eliminated from the game by a card effect
+    - then, if not (resources of this card is less than 1) (checked when this step runs, after the steps above; not tied to whether they did anything): raise threat by 3 (the acting player)
+
+## 307056 Mutton Pies
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+307056:A:1 (front): Forced: After a resource token is discarded from Mutton Pies, remove the top 8 cards of your deck from the game.
+  307056:forced:1: Forced after a resource token is discarded from this Food objective (heard about this card) (record also names 307056:A:2)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if resources of this card is less than 1: the acting player is eliminated from the game by a card effect
+    - then, if not (resources of this card is less than 1) (checked when this step runs, after the steps above; not tied to whether they did anything): the top 8 cards of the acting player's deck are removed from the game
+
+307056:A:2 (front): After the last resource token is discarded from Mutton Pies, its controller is eliminated from the game.
+  307056:forced:1: Forced after a resource token is discarded from this Food objective (heard about this card) (record also names 307056:A:1)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if resources of this card is less than 1: the acting player is eliminated from the game by a card effect
+    - then, if not (resources of this card is less than 1) (checked when this step runs, after the steps above; not tied to whether they did anything): the top 8 cards of the acting player's deck are removed from the game
+
+## 307057 Tattling Took
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+307057:A:1 (front): Characters attacking Tattling Took use Willpower instead of Attack.
+  307057:constant:1: Constant
+    - this card: stat attackedByWillpower (a character attacking it uses its current Willpower instead of its Attack, attack bonuses not added) 1, while this card is in play
+
+307057:A:2 (front): Forced: After you optionally engage Tattling Took, raise your threat by the number of resource tokens on your Food objective.
+  307057:forced:1: Forced on the event optionallyEngaged (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - raise threat by the number of resource tokens on the acting player's Food objective (the acting player)
+
+307057:A:3 (shadow): Shadow: Either discard 1 resource token from your Food objective, or raise your threat by 5.
+  307057:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "food":
+        - the acting player discards 1 resource token from their Food objective (Protector of the Pies may take it on its hero; the Food objective's Forced effect hears it; in stage 2B it loses the game)
+      * option "threat":
+        - raise threat by 5 (the acting player)
+
+## 307058 Bywater Burglar
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+307058:A:1 (front): Characters attacking Bywater Burglar use Defense instead of Attack.
+  307058:constant:1: Constant
+    - this card: stat attackedByDefense (a character attacking it uses its current Defense instead of its Attack, attack bonuses not added) 1, while this card is in play
+
+307058:A:2 (front): Forced: At the end of the combat phase, discard 1 resource token from the engaged player's Food objective.
+  307058:forced:1: Forced at the end of the phase
+    only if it is the Combat phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - the player this enemy is engaged with (nobody while it is not engaged) discards 1 resource token from their Food objective (Protector of the Pies may take it on its hero; the Food objective's Forced effect hears it; in stage 2B it loses the game)
+
+307058:A:3 (shadow): Shadow: Either discard 1 resource token from your Food objective, or discard an attachment you control.
+  307058:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "food":
+        - the acting player discards 1 resource token from their Food objective (Protector of the Pies may take it on its hero; the Food objective's Forced effect hears it; in stage 2B it loses the game)
+      * option "attachment" (only if there is a attachment (you control) to choose):
+        - choose attachment (you control)
+        - discard the picked card
+
+## 307059 Hankering Hobbit
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+307059:A:1 (front): Characters attacking Hankering Hobbit use printed hit points instead of Attack.
+  307059:constant:1: Constant
+    - this card: stat attackedByHitPoints (a character attacking it uses its printed hit points instead of its Attack, attack bonuses not added and damage not taken off) 1, while this card is in play
+
+307059:A:2 (front): When Revealed: Hankering Hobbit makes an immediate attack against the first player. If this attack deals damage, remove 1 resource token from that player's Food objective and discard Hankering Hobbit.
+  307059:whenRevealed:1: When revealed
+    - this enemy makes an immediate attack against the first player; if the attack deals damage, 1 resource token is discarded from that player's Food objective and this enemy is discarded
+
+## 307060 Waymeet Market
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+307060:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+307060:A:2 (front): Forced: After Waymeet Market leaves play as an explored location, any two players may exchange Food objectives with each other. If there is only one player, they may exchange their Food objective with a random set-aside Food objective (moving all tokens).
+  307060:forced:1: Forced after a card leaves play (heard about this card)
+    only if the card the event is about had enough progress to be explored
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the first player may choose two players who exchange their Food objectives, tokens staying on each card (with one player: they may exchange theirs for a random set-aside Food objective, moving all tokens)
+
+## 307061 Protector of the Pies
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+307061:A:1 (front): While attached to a hero, counts as a Title and Condition attachment with the text: "Attached hero cannot have restricted attachments. Forced: When a resource token would be discarded from your Food objective, deal 1 damage to attached hero instead and discard Protector of the Pies."
+  307061:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card counts as a Title attachment while it is attached
+    - this card counts as a Condition attachment while it is attached
+    - its host: stat cannotHaveRestricted 1, while this card is in play
+    - its host: stat piesFoodShield (held by a hero: the next time a resource token would be discarded from its controller's Food objective, the hero takes 1 damage instead and Protector of the Pies is discarded) 1, while this card is in play
+
+307061:A:2 (front): When Revealed: Attach to the hero with the most restricted attachments.
+  307061:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    - the first player chooses one of:
+      * option "attach":
+        - choose with the most restricted attachments among all heroes (a tie, none anywhere included, offers each) hero (any player controls)
+        - this card attaches to the picked card (nowhere if that card carries one of its title already)
+        - the acting player discards each attachment (any player controls) attached to this card's host, with the restricted keyword, printed or gained
+
+## 307062 East Road Toll
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+307062:A:1 (front): When Revealed: Each player must discard 1 resource token from a hero or Food objective they control. Ignore all Travel effects on Road locations this round.
+  307062:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "hero" (only if there is a hero (you control) with at least 1 resources on it to choose):
+          - choose hero (you control) with at least 1 resources on it
+          - 1 resource(s) come off the resource pool of the picked card (discarded, not spent)
+        * option "food":
+          - the acting player discards 1 resource token from their Food objective (Protector of the Pies may take it on its hero; the Food objective's Forced effect hears it; in stage 2B it loses the game)
+    - the table: stat piesNoRoadTravel (held by the table: the Travel effects of Road locations are ignored) 1, until the end of the round
+
+307062:A:2 (shadow): Shadow: Either discard 1 token from your Food objective or exhaust a character you control.
+  307062:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "food":
+        - the acting player discards 1 resource token from their Food objective (Protector of the Pies may take it on its hero; the Food objective's Forced effect hears it; in stage 2B it loses the game)
+      * option "exhaust" (only if there is a ready character (you control) to choose):
+        - choose ready character (you control)
+        - exhaust the picked card
+
+## 307097 It's for the Party!
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+307097:A:1 (front): Setup: Set The Party Tree aside, out of play. Add 1 copy of The East Road to the staging area (2 instead if there are 3 or more players). Each player searches the encounter deck for a copy of Westfarthing Rascals and engages it. Each player randomly selects a Food objective and puts it into play under their control with 5 resource tokens on it. Set any remaining Food objectives aside, out of play. Shuffle the encounter deck.
+  307097:setup:1: Setup
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player finds one enemy with code 307051 in the encounter deck and puts it into play engaged with them (it is not revealed)
+      - the acting player puts a random set-aside Food objective into play under their control with 5 resource tokens on it
+    - shuffle the encounter deck
+
+307097:B:1 (back): Time 5.
+  307097:constant:1: Constant
+    - Time 5: when this card is revealed, 5 resource tokens (time counters) are put on it, and one comes off at the end of each refresh phase
+
+307097:B:2 (back): Forced: After questing successfully, reveal an encounter card.
+  307097:forced:1: Forced after the players quest successfully
+    only if the actor holds the first player token
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player reveals an encounter card
+
+307097:B:3 (back): Forced: After questing unsuccessfully, remove 1 resource token from each Food objective and discard 1 encounter card from the staging area.
+  307097:forced:2: Forced after the players quest unsuccessfully
+    only if the actor holds the first player token
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - every player, the first player first, discards 1 resource token from their Food objective (Protector of the Pies may take it on its hero; the Food objective's Forced effect hears it; in stage 2B it loses the game)
+    - choose card (any player controls) that is an encounter card, in the staging area only
+    - discard the picked card
+
+307097:B:4 (back): At the beginning of the round, if there are no time tokens here, advance to the next stage.
+  307097:forced:3: Forced when a phase begins
+    only if all of: (it is the Resource phase) and (resources of this card is less than 1)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - advance to the next quest stage
+
+## 307098 Hobbiton Bakery
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+307098:A:1 (front): When Revealed: Shuffle the encounter discard pile into the encounter deck. Continue resolving: "Forced: The player with the fewest resources on their Food objective places 1 resource token on their Food objective and reveals an encounter card" until all players have 5 resource tokens on their Food objective.
+  307098:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - shuffle the encounter discard pile into the encounter deck
+    - the player with the fewest tokens on their Food objective places 1 token on it and reveals an encounter card, resolved in full; again until each player has 5 tokens (the first player chooses among tied players)
+
+307098:B:1 (back): When Revealed: Make The Party Tree the active location (return any other active locations to the staging area).
+  307098:whenRevealed:2: When revealed
+    - the set-aside card with code 307049 becomes the active location (not traveling: no Travel effect, nothing hears "traveled"); a location already active returns to the staging area, unless a second active location slot is free
+
+307098:B:2 (back): If any player discards any number of resource tokens from their Food objective, the players lose the game. At the end of the round, the players win the game.
+  307098:whenRevealed:3: When revealed
+    - the table: stat piesFoodLossLoses (held by the table: the players lose the game at once when a resource token is discarded from any Food objective) 1, until the end of the game
+  307098:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - the players win the game
+
+(rendered pieces: 213 by template, 0 as JSON)

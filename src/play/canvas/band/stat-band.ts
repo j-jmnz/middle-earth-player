@@ -48,9 +48,15 @@ export function besideBand(info: SlotNumbers, stats: AvatarStats): SlotNumbers {
   return { ...info, willpower: told.has(info.commitStat) ? null : info.willpower, combat: info.combat && told.has(info.combat.stat) ? null : info.combat, effects: { ...info.effects, stats: info.effects.stats.filter((badge) => !told.has(badge.stat)) } };
 }
 
-/** The cards in play that have a stat to show, as one string, so that a state which changes none of them leaves the layout alone. */
+/**
+ * The cards in play that have a stat to show, as one string, so that a state which changes none of them leaves the layout alone. The active location has no band (its Threat is on the screen's own readouts),
+ * except a location that is also an enemy, whose Attack and Defense would not fit on its pill (307081:A:1).
+ */
 export function bandedKey(game: ScenarioState, stats: (game: ScenarioState, cardId: string) => AvatarStats | null): string {
   return Object.keys(game.cards)
-    .filter((id) => (stats(game, id)?.stats.length ?? 0) > 0)
+    .filter((id) => {
+      const shown = stats(game, id);
+      return shown != null && shown.stats.length > 0 && (!shown.active || shown.alsoLocation === true);
+    })
     .join(",");
 }

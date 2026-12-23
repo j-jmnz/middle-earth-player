@@ -1,6 +1,7 @@
 // Pick filters: the noun phrase a Pick, a count or a holder names ("enemy in play (any player) named \"Urdug\""). `src/catalog/effect-schema-pick.ts` owns the keys.
 import { onWords } from "./families/escape.ts";
 import { attachmentWords, familyPickNotes } from "./families/picks-family.ts";
+import { FELL_PICK_WORDS } from "./fellsummer/index.ts";
 import { done, isObj, joinAnd, jsonOf, quoted, str, type Ctx, type Obj } from "./kit.ts";
 
 export type PickRenderer = (pick: unknown, ctx: Ctx) => string;
@@ -19,6 +20,7 @@ const PARTS: readonly Part[] = [
   { keys: ["nonUnique"], say: (p) => (p.nonUnique === true ? "non-unique" : null) },
   { keys: ["trait"], say: (p) => (typeof p.trait === "string" ? p.trait : null) },
   { keys: ["traits"], say: (p) => (Array.isArray(p.traits) ? p.traits.map(str).join(" or ") : null) },
+  ...(Object.keys(FELL_PICK_WORDS).length > 0 ? [{ keys: ["fell"], say: (p: Obj) => (typeof p.fell === "string" ? (FELL_PICK_WORDS[p.fell] ?? p.fell) : null) }] : []),
   { keys: ["damaged"], say: (p) => (p.damaged === true ? "damaged" : p.damaged === false ? "undamaged" : null) },
 ];
 

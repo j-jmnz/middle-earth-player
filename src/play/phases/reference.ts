@@ -8,6 +8,7 @@ import steps from "../../../data/rules/steps.json";
 
 import { flagged, type ModeName, type ScenarioState } from "../../rules/core/state.ts";
 import { offTurnPlanner } from "./planning-turn.ts";
+import { isAllySeat } from "../words/seat.ts";
 
 import { UNDEFENDED_VILLAGERS_GUIDE } from "../words/scenarios/against-the-shadow/amon-din.ts";
 import { UNDEFENDED_GUIDE as OSGILIATH_GUIDE } from "../words/scenarios/against-the-shadow/osgiliath.ts";
@@ -144,6 +145,8 @@ export function guideLine(game: ScenarioState, window: boolean, stat?: QuestStat
   const step = stepOf(game);
   // In another player's planning turn the seat is asked for its actions only (rr.step-2-2): the line is the action window's, not planning's.
   if (offTurnPlanner(game) != null) return { key: "window", text: WINDOW_GUIDE };
+  // The Bree-landers have no hand: in their planning turn the step's line would be wrong, and the sheet's own note says what is open.
+  if (step === "2.P" && isAllySeat(game, game.activeSeat)) return null;
   const decision = step ? decisionOf(step, stat, game) : undefined;
   if (!step || !decision || game.window?.kind == null || ASKS[step] !== game.window.kind) return null;
   return { key: step, text: decision };

@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { EFFECTS } from "../../../effects/index.ts";
 import { expectOk } from "../../../rules/core/test-fixture.ts";
 import type { PrintedCard } from "../../../rules/core/printed.ts";
+import { humanSeats } from "../../../rules/core/state.ts";
 import { reduce, startScenario, type ReduceContext, type ScenarioState } from "../../../rules/engine/reduce.ts";
 import { loadScenario } from "../../../../scripts/data/load-scenarios.ts";
 import { MIRKWOOD_GOLDENS, mirkwoodLoadout, mirkwoodWorld, playGolden, type MirkwoodGame } from "../../../../test/scenarios/passage-through-mirkwood/game.ts";
@@ -76,7 +77,7 @@ describe("what a win writes and the next part receives", () => {
   for (const { name } of MIRKWOOD_GOLDENS.filter((item) => item.outcome === "won")) {
     it(`${name}: the Resolution earns a Mendor's Support for each player and the burden, and unlocks Journey Along the Anduin`, () => {
       const game = won.get(name)!;
-      const seats = game.state.seatCount;
+      const seats = humanSeats(game.state);
       const log = applyResolution(emptyLog(seats), game.state.scenarioId, game.state, cards, NO_COPY_LIMITS);
       expect(log.completed).toEqual(["passage-through-mirkwood"]);
       const burden = game.state.stagesReached?.includes("01122") ? "01136" : "01137";

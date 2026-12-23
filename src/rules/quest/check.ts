@@ -3,7 +3,7 @@
 import type { PrintedCard } from "../core/printed.ts";
 import type { ScenarioState } from "../core/state.ts";
 import { flagged, heldAmount } from "../core/state.ts";
-import { cannotLeaveStaging } from "../core/staging-bar.ts";
+import { cannotLeaveStaging } from "../core/zone-bars.ts";
 import { checkCost } from "../families/costs/stats.ts";
 import { seatThreat } from "../families/play/hooks.ts";
 import { engagementBarred } from "../families/quest/engage.ts";

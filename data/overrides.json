@@ -2,6 +2,171 @@
   "cards": [
     {
       "match": {
+        "code": "307065"
+      },
+      "set": {
+        "back": {
+          "name": "Midday",
+          "typeName": "Objective",
+          "traits": [
+            "Time"
+          ],
+          "isUnique": false
+        }
+      },
+      "reason": "The B side of 307065 is a printed card of its own facts, and the build's Hall of Beorn shape keeps its text only. The picture prints the title Midday, the trait Time and the type Objective.",
+      "source": "scan 307065.B (data/printed/fell-summer.json)"
+    },
+    {
+      "match": {
+        "code": "307066"
+      },
+      "set": {
+        "back": {
+          "name": "Night",
+          "typeName": "Objective",
+          "traits": [
+            "Time"
+          ],
+          "isUnique": false
+        }
+      },
+      "reason": "The B side of 307066 is a printed card of its own facts, and the build's Hall of Beorn shape keeps its text only. The picture prints the title Night, the trait Time and the type Objective.",
+      "source": "scan 307066.B (data/printed/fell-summer.json)"
+    },
+    {
+      "match": {
+        "code": "308020"
+      },
+      "set": {
+        "back": {
+          "name": "Wolfsbane Jack",
+          "typeName": "Objective Ally",
+          "traits": [
+            "Bree",
+            "Ranger"
+          ],
+          "isUnique": true,
+          "willpower": 3,
+          "attack": 4,
+          "defense": 2,
+          "health": 5,
+          "keywords": {
+            "sentinel": true
+          }
+        }
+      },
+      "reason": "The B side of 308020 is a printed card of its own facts, and the build's Hall of Beorn shape keeps its text only. The picture prints the objective-ally Wolfsbane Jack: the unique mark, \"Bree. Ranger.\", Willpower 3, Attack 4, Defense 2, 5 hit points and Sentinel.",
+      "source": "scan 308020.B (data/printed/fell-summer.json)"
+    },
+    {
+      "match": {
+        "code": "308022"
+      },
+      "set": {
+        "back": {
+          "name": "Bree Crowd",
+          "typeName": "Enemy",
+          "traits": [
+            "Bree",
+            "Panicked"
+          ],
+          "isUnique": true,
+          "engagementCost": 35,
+          "attack": 4,
+          "keywords": {
+            "immune": true
+          }
+        },
+        "keywords": {
+          "immune": true
+        }
+      },
+      "reason": "The B side of 308022 is a printed card of its own facts, and the build's Hall of Beorn shape keeps its text only. The picture prints \"Bree. Panicked.\", engagement cost 35, Attack 4, X for Threat, no Defense or hit points and \"Immune to player card effects\". Bree Crowd prints \"Immune to player card effects\" after \"X is 1 Per Player.\" on the same line, where the build does not read it as a keyword.",
+      "source": "scan 308022.B (data/printed/fell-summer.json)"
+    },
+    {
+      "match": {
+        "code": "308023"
+      },
+      "set": {
+        "back": {
+          "name": "Control the Town",
+          "typeName": "Encounter Side Quest",
+          "traits": [
+            "Wolf-cult"
+          ],
+          "isUnique": false
+        }
+      },
+      "reason": "The B side of 308023 is a printed card of its own facts, and the build's Hall of Beorn shape keeps its text only. The picture prints the trait Wolf-cult and no quest points.",
+      "source": "scan 308023.B (data/printed/fell-summer.json)"
+    },
+    {
+      "match": {
+        "code": "309060"
+      },
+      "set": {
+        "back": {
+          "name": "Orc-eyes",
+          "typeName": "Enemy",
+          "traits": [
+            "Wolf-cult"
+          ],
+          "isUnique": true,
+          "engagementCost": 45,
+          "threat": 1,
+          "attack": 6,
+          "defense": 3,
+          "health": 9,
+          "victory": 5
+        }
+      },
+      "reason": "The B side of 309060 is a printed card of its own facts, and the build's Hall of Beorn shape keeps its text only. The picture prints the enemy Orc-eyes: the unique mark, \"Wolf-cult.\", engagement cost 45, Threat 1, Attack 6, Defense 3, 9 hit points and Victory 5.",
+      "source": "scan 309060.B (data/printed/fell-summer.json)"
+    },
+    {
+      "match": {
+        "code": "310086"
+      },
+      "set": {
+        "keywords": {
+          "leavesPlayLoses": true
+        },
+        "back": {
+          "keywords": {
+            "leavesPlayLoses": true
+          },
+          "name": "Drogo Baggins",
+          "typeName": "Objective Ally",
+          "traits": [
+            "Hobbit",
+            "Drowning"
+          ],
+          "isUnique": true,
+          "willpower": 2,
+          "attack": 0,
+          "defense": 0,
+          "health": 2
+        }
+      },
+      "reason": "The B side of 310086 is a printed card of its own facts, and the build's Hall of Beorn shape keeps its text only. The picture prints \"Hobbit. Drowning.\", the unique mark, Willpower 2, Attack 0, Defense 0 and 2 hit points. Both sides print that the players lose if Drogo leaves play; destroyed on side B in the staging area he announces no leaving, so the loss is read from the card (keywords.leavesPlayLoses).",
+      "source": "scan 310086.B (data/printed/fell-summer.json)"
+    },
+    {
+      "match": {
+        "code": "307071"
+      },
+      "set": {
+        "keywords": {
+          "restricted": true
+        }
+      },
+      "reason": "Duchess prints \"Restricted.\" in the middle of her attach line (\"When Duchess enters play, attach her to a hero you control. Restricted.\"), where no source lists it as a keyword.",
+      "source": "scan 307071.A (data/printed/fell-summer.json)"
+    },
+    {
+      "match": {
         "code": "307023"
       },
       "set": {
@@ -1620,6 +1785,18 @@
       },
       "reason": "Army of the Dead prints \"Phantom. Immune to player card effects.\"; Hall of Beorn lists only Phantom, so the engine would read no immunity.",
       "source": "scan 145067.A (data/printed/the-return-of-the-king.json)"
+    },
+    {
+      "match": {
+        "code": "307102"
+      },
+      "set": {
+        "keywords": {
+          "questPointsX": true
+        }
+      },
+      "reason": "Flight to Woodhall prints X for its quest points on side 4B (\"X is 15 Per Player.\"); the builder does not read an X for this publisher's quest card, so the stage would have no quest points and never be defeated. The record 307102:constant:1 sets the value.",
+      "source": "data/printed/fell-summer.json, 307102 B"
     },
     {
       "match": {
@@ -4866,6 +5043,18 @@
     },
     {
       "match": {
+        "code": "307071"
+      },
+      "set": {
+        "keywords": {
+          "restricted": true
+        }
+      },
+      "reason": "Duchess prints \"Restricted.\" in the middle of her first line (read from the publisher's picture), so the build does not read the keyword; without it she never counts against the two restricted attachments of her hero (rr.restricted).",
+      "source": "data/printed/fell-summer.json, 307071 A"
+    },
+    {
+      "match": {
         "code": "12204"
       },
       "set": {
@@ -6252,6 +6441,20 @@
       "from": "quest",
       "reason": "DragnCards loads one copy of The Desolation of Smaug with quest card 3A in its extra group (Q99.18). Quest card 3A (502003) prints \"When Revealed: Make 1 copy of The Desolation of Smaug this stage's active location.\", and the Setup of 502001 resolves that effect, so the copy is set aside until then.",
       "source": "scan 502001.A and 502003.A; dragncards preBuiltDecks (Q99.18)"
+    },
+    {
+      "scenario": "fangs-in-the-dark",
+      "code": "309051",
+      "pile": "setAside",
+      "reason": "DragnCards loads Bree-landers in the staging area (Q/EA2.5). Stage 1A prints \"Create the Bree-landers deck and the play area containing Wolfsbane Jack (see rules)\", so it goes to the Bree-landers' play area, not the staging area.",
+      "source": "the stage 1A card of Fangs in the Dark (ALeP picture); data/raw/dragncards/alep (QA2.5, EA2.5)"
+    },
+    {
+      "scenario": "fangs-in-the-dark",
+      "code": "309052",
+      "pile": "setAside",
+      "reason": "DragnCards loads Wolfsbane Jack in the staging area (Q/EA2.5). Stage 1A prints \"Create the Bree-landers deck and the play area containing Wolfsbane Jack (see rules)\", so it goes to the Bree-landers' play area, not the staging area.",
+      "source": "the stage 1A card of Fangs in the Dark (ALeP picture); data/raw/dragncards/alep (QA2.5, EA2.5)"
     }
   ],
   "scenarioRemovals": [
@@ -6892,6 +7095,165 @@
       "easy": 0,
       "reason": "Hall of Beorn and DragnCards (EA1.9) disagree on the Easy count of Wild Ravager; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). The load list stages 1 copy, but the Setup finds it by a search of the encounter deck (the copy is marked searched and dealt in the deck), so the encounter pile holds 0 of Hall of Beorn's total of 1. Normal mode is unaffected.",
       "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
+    },
+    {
+      "scenario": "pies-for-the-party",
+      "code": "307030",
+      "easy": 1,
+      "reason": "Perfect Smoke Spot: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Pies-for-the-Party.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "pies-for-the-party",
+      "code": "307031",
+      "easy": 1,
+      "reason": "We've Got Time!: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Pies-for-the-Party.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "pies-for-the-party",
+      "code": "307062",
+      "easy": 1,
+      "reason": "East Road Toll: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Pies-for-the-Party.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "pies-for-the-party",
+      "code": "307057",
+      "easy": 1,
+      "reason": "Tattling Took: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Pies-for-the-Party.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "pies-for-the-party",
+      "code": "307047",
+      "easy": 1,
+      "reason": "Burly Bouncer: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Pies-for-the-Party.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "pies-for-the-party",
+      "code": "307050",
+      "pile": "staging",
+      "easy": 1,
+      "reason": "The East Road: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected. The one Easy copy is the one the Setup stages.",
+      "source": "data/raw/hallofbeorn/Scenarios/Pies-for-the-Party.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "pies-for-the-party",
+      "code": "307050",
+      "easy": 0,
+      "reason": "The East Road: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected. The one Easy copy is the one the Setup stages.",
+      "source": "data/raw/hallofbeorn/Scenarios/Pies-for-the-Party.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "sundown-on-the-shire",
+      "code": "307030",
+      "easy": 1,
+      "reason": "Perfect Smoke Spot: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Sundown-on-the-Shire.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "sundown-on-the-shire",
+      "code": "307031",
+      "easy": 1,
+      "reason": "We've Got Time!: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Sundown-on-the-Shire.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "sundown-on-the-shire",
+      "code": "307034",
+      "easy": 1,
+      "reason": "Watchful Wood: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Sundown-on-the-Shire.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "sundown-on-the-shire",
+      "code": "307074",
+      "easy": 1,
+      "reason": "'Short' Conversation: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Sundown-on-the-Shire.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "sundown-on-the-shire",
+      "code": "307037",
+      "pile": "encounterDeck2",
+      "easy": 1,
+      "reason": "Hunter Wolf: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Sundown-on-the-Shire.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "sundown-on-the-shire",
+      "code": "307035",
+      "pile": "encounterDeck2",
+      "easy": 1,
+      "reason": "Savage Pup: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Sundown-on-the-Shire.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "secrets-of-the-old-forest",
+      "code": "307026",
+      "easy": 1,
+      "reason": "Hasty Retreat: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Secrets-of-the-Old-Forest.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "secrets-of-the-old-forest",
+      "code": "307086",
+      "pile": "staging",
+      "easy": 1,
+      "reason": "Pines and Firs: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Secrets-of-the-Old-Forest.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "secrets-of-the-old-forest",
+      "code": "307085",
+      "pile": "staging",
+      "easy": 1,
+      "reason": "Sea of Trees: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Secrets-of-the-Old-Forest.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "secrets-of-the-old-forest",
+      "code": "307093",
+      "easy": 1,
+      "reason": "Swaying Without Wind: DragnCards has no Easy deck for The Shire's Reckoning; Hall of Beorn's Easy count is taken (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Secrets-of-the-Old-Forest.json (EasyQuantity); data/raw/dragncards/alep (QA2.1 to QA2.3, no EA deck); agent recommendation"
+    },
+    {
+      "scenario": "strange-news-in-bree",
+      "code": "308031",
+      "easy": 1,
+      "reason": "Riot!: Hall of Beorn and DragnCards' Easy deck (EA2.4) disagree on the Easy count; Hall of Beorn's is taken, as for the earlier ALeP scenarios (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Strange-News-in-Bree.json (EasyQuantity); data/raw/dragncards/alep (EA2.4); agent recommendation"
+    },
+    {
+      "scenario": "strange-news-in-bree",
+      "code": "308030",
+      "easy": 1,
+      "reason": "Tavern: Hall of Beorn and DragnCards' Easy deck (EA2.4) disagree on the Easy count; Hall of Beorn's is taken, as for the earlier ALeP scenarios (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Strange-News-in-Bree.json (EasyQuantity); data/raw/dragncards/alep (EA2.4); agent recommendation"
+    },
+    {
+      "scenario": "fangs-in-the-dark",
+      "code": "309065",
+      "easy": 1,
+      "reason": "Hunting Grounds: Hall of Beorn and DragnCards' Easy deck (EA2.5) disagree on the Easy count; Hall of Beorn's is taken, as for the earlier ALeP scenarios (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Fangs-in-the-Dark.json (EasyQuantity); data/raw/dragncards/alep (EA2.5); agent recommendation"
+    },
+    {
+      "scenario": "fangs-in-the-dark",
+      "code": "307039",
+      "easy": 1,
+      "reason": "Great Wolf: Hall of Beorn and DragnCards' Easy deck (EA2.5) disagree on the Easy count; Hall of Beorn's is taken, as for the earlier ALeP scenarios (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Fangs-in-the-Dark.json (EasyQuantity); data/raw/dragncards/alep (EA2.5); agent recommendation"
+    },
+    {
+      "scenario": "fangs-in-the-dark",
+      "code": "307035",
+      "easy": 1,
+      "reason": "Savage Pup: Hall of Beorn and DragnCards' Easy deck (EA2.5) disagree on the Easy count; Hall of Beorn's is taken, as for the earlier ALeP scenarios (docs/scenarios/fell-summer.md, Data: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios/Fangs-in-the-Dark.json (EasyQuantity); data/raw/dragncards/alep (EA2.5); agent recommendation"
     }
   ],
   "campaigns": [],
@@ -7287,7 +7649,7 @@
       "set": "The Shire's Reckoning",
       "prefix": "307",
       "width": 3,
-      "reason": "A Long-extended Party's The Shire's Reckoning is a fan-made pack whose scenario is not built, so only its player cards are (ProductDef.playerCardsOnly); Hall of Beorn's card exports do not list it. RingsDB gives its player cards the code 307 and the collector number with three digits, the number RingsDB lists the card at (Elena (307001) and the pack's player objective, contract and treasure (307021 to 307023)), and the publisher's picture file names and DragnCards carry the same number. The code is that prefix and the number.",
+      "reason": "A Long-extended Party's The Shire's Reckoning is a fan-made pack of the Fell Summer cycle that Hall of Beorn's card exports do not list, so its cards have no source code. RingsDB gives its player cards the code 307 and the collector number with three digits, the number RingsDB lists the card at (Elena (307001) and the pack's player objective, contract and treasure (307021 to 307023)), and the publisher's picture file names and DragnCards carry the same number. The code is that prefix and the number.",
       "source": "ringsdb.com packs (TSR) and cards; DragnCards alep tables (packName ALeP - The Shire's Reckoning); the Drive file names 'ALeP - The Shire's Reckoning.English/<number>-<name>----<uuid>.png'"
     },
     {
@@ -7301,14 +7663,14 @@
       "set": "Strange News in Bree",
       "prefix": "308",
       "width": 3,
-      "reason": "A Long-extended Party's Strange News in Bree is a fan-made pack whose scenario is not built, so only its player cards are (ProductDef.playerCardsOnly); Hall of Beorn's card exports do not list it. RingsDB gives its player cards the code 308 and the collector number with three digits, the number RingsDB lists the card at (Alatar (308001) and Rods of the Five (308011)), and the publisher's picture file names and DragnCards carry the same number. The code is that prefix and the number.",
+      "reason": "A Long-extended Party's Strange News in Bree is a fan-made pack of the Fell Summer cycle that Hall of Beorn's card exports do not list, so its cards have no source code. RingsDB gives its player cards the code 308 and the collector number with three digits, the number RingsDB lists the card at (Alatar (308001) and Rods of the Five (308011)), and the publisher's picture file names and DragnCards carry the same number. The code is that prefix and the number.",
       "source": "ringsdb.com packs (SNiB) and cards; DragnCards alep tables (packName ALeP - Strange News in Bree); the Drive file names 'ALeP - Strange News in Bree.English/<number>-<name>----<uuid>.png'"
     },
     {
       "set": "Fangs in the Dark",
       "prefix": "309",
       "width": 3,
-      "reason": "A Long-extended Party's Fangs in the Dark is a fan-made pack whose scenario is not built, so only its player cards are (ProductDef.playerCardsOnly); Hall of Beorn's card exports do not list it. RingsDB gives its player cards the code 309 and the collector number with three digits, the number RingsDB lists the card at (Castellan Wilhelm (309037) and Tower of Orthanc (309050)), and the publisher's picture file names and DragnCards carry the same number. The code is that prefix and the number.",
+      "reason": "A Long-extended Party's Fangs in the Dark is a fan-made pack of the Fell Summer cycle that Hall of Beorn's card exports do not list, so its cards have no source code. RingsDB gives its player cards the code 309 and the collector number with three digits, the number RingsDB lists the card at (Castellan Wilhelm (309037) and Tower of Orthanc (309050)), and the publisher's picture file names and DragnCards carry the same number. The code is that prefix and the number.",
       "source": "ringsdb.com packs (FitD) and cards; DragnCards alep tables (packName ALeP - Fangs in the Dark); the Drive file names 'ALeP - Fangs in the Dark.English/<number>-<name>----<uuid>.png'"
     },
     {
@@ -7329,7 +7691,7 @@
       "set": "The Brandywine Pursuit",
       "prefix": "310",
       "width": 3,
-      "reason": "A Long-extended Party's The Brandywine Pursuit is a fan-made pack whose scenario is not built, so only its player cards are (ProductDef.playerCardsOnly); Hall of Beorn's card exports do not list it. RingsDB gives its player cards the code 310 and the collector number with three digits, the number RingsDB lists the card at (Ghân-buri-Ghân (310074) and Masters of the Forest (310084)), and the publisher's picture file names and DragnCards carry the same number. The code is that prefix and the number.",
+      "reason": "A Long-extended Party's The Brandywine Pursuit is a fan-made pack of the Fell Summer cycle that Hall of Beorn's card exports do not list, so its cards have no source code. RingsDB gives its player cards the code 310 and the collector number with three digits, the number RingsDB lists the card at (Ghân-buri-Ghân (310074) and Masters of the Forest (310084)), and the publisher's picture file names and DragnCards carry the same number. The code is that prefix and the number.",
       "source": "ringsdb.com packs (TBP) and cards; DragnCards alep tables (packName ALeP - The Brandywine Pursuit); the Drive file names 'ALeP - The Brandywine Pursuit.English/<number>-<name>----<uuid>.png'"
     }
   ],

@@ -21,7 +21,7 @@ import { joinUnchartedDeck, shuffleUnchartedDeck, unchartedRoute, unchartedWon }
 import { deckRoute, isDeckZone, joinPile, leavePile, shufflePile, type PileZone } from "./piles.ts";
 import { fallenBase, isReanimatedCode, isTurnedCode, ORC_GUARD_CODE, reanimatedBase } from "./printed.ts";
 import { flagged, inPlay, updateCard, updateCards, withSeat, type CardFace, type CardInstance, type ScenarioState, type ZoneName } from "./state.ts";
-import { cannotLeaveStaging } from "./staging-bar.ts";
+import { cannotBecomeActive, cannotLeaveStaging } from "./zone-bars.ts";
 import { cardsUnder, shadowCards } from "./under.ts";
 
 export { cardsUnder, playerCardsUnder, shadowCards } from "./under.ts";
@@ -364,10 +364,13 @@ function moveCardTo(state: ScenarioState, id: string, requested: Destination, op
   const dest = current.deck === undefined ? routed : deckRoute(current, routed, inPlay(current.zone));
   // A card that cannot enter the staging area stays where it is ("Shrine to Morgoth ... cannot enter the staging area", 12094:A:1).
   if (dest.zone === "staging" && flagged(state, id, "cannotEnterStaging")) return state;
+  // A location that cannot become the active location stays where it is, whatever moves it there (core/zone-bars.ts).
+  if ((dest.zone === "activeLocation" || dest.zone === "secondActiveLocation") && current.zone !== "activeLocation" && current.zone !== "secondActiveLocation" && cannotBecomeActive(state, id)) return state;
   // A card that cannot leave the staging area stays in it, whatever moves it (Uglúk, 143069:B:2).
   if (current.zone === "staging" && dest.zone !== "staging" && cannotLeaveStaging(state, id) && !supersedes && !(defeated && flagged(state, id, "leavesStagingWhenDefeated"))) return state;
   // A card that cannot leave play unless destroyed stays where it is, with its damage, tokens, attachments and shadow cards, whatever else moves it out of play (families/pelargir/vale/cannot-leave.ts).
   if (!destroyed && !defeated && inPlay(current.zone) && !inPlay(dest.zone) && keptInPlay(state, id)) return state;
+  if (dest.zone === "hand" && dest.seat === state.ally) return state; // the Bree-landers player has no hand (alep.bree-landers-player)
   if (current.zone === "hand" && heldInHand(state, id)) return state; // a card that cannot leave the hand stays in it, whatever moves it (Ill Tidings, 07023:A:1)
   const leavingPlay = current.zone === "play" || current.zone === "heroes" || current.zone === "attached";
   let next = detach(state.siege ? siegeLeave(state, id) : state, id);

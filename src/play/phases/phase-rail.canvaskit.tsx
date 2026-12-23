@@ -79,7 +79,8 @@ export function PhaseRail({
   // then the stop note.
   const step = rail.phase && rail.current.toLowerCase() !== rail.phase.toLowerCase() ? rail.current : "";
   const spokenHead = rail.phase ? groupWord(w.phaseName, head) : head;
-  const label = [rail.additional ? w.a11yAdditional({ head: spokenHead }) : spokenHead, round, step, stopAhead ? w.a11yPauseAhead : ""].filter(Boolean).join(", ");
+  const skipped = rail.skipped ? w.a11ySkipped({ phases: rail.skipped.map((phase) => groupWord(w.phaseName, phase)).join(", ") }) : "";
+  const label = [rail.additional ? w.a11yAdditional({ head: spokenHead }) : spokenHead, round, step, skipped, stopAhead ? w.a11yPauseAhead : ""].filter(Boolean).join(", ");
   const all = useAllPhases(rail);
   return (
     <Pressable
@@ -152,6 +153,8 @@ export function PhaseRail({
               {ROUND_PHASES.map((phase, index) => {
                 const past = at >= 0 ? index < at : rail.phase === "End";
                 const current = index === at;
+                // A phase the round skips stands fainter than one still to come, whether or not the round has passed its place.
+                const skip = !current && rail.skipped?.includes(phase) === true;
                 // An additional instance of a phase (11213:A:2) draws the lit tick twice.
                 const twice = current && rail.additional;
                 return (
@@ -163,7 +166,7 @@ export function PhaseRail({
                           width: TICK * s,
                           height: 3 * s,
                           borderRadius: 1.5 * s,
-                          backgroundColor: current ? t.accentHigh : past ? t.accentLine : withAlphaHex(t.bone, 0.12),
+                          backgroundColor: current ? t.accentHigh : skip ? withAlphaHex(t.bone, 0.04) : past ? t.accentLine : withAlphaHex(t.bone, 0.12),
                           ...(current ? { boxShadow: `0 0 8px ${withAlphaHex(t.glow, 0.8)}` } : {}),
                         }}
                       />

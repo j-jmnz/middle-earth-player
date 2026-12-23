@@ -3,7 +3,7 @@ import { outOfPlayCopies, searchable } from "../search.ts";
 import { countMatching, matchesPick, pickCandidates } from "../pick.ts";
 import { engagedAs } from "../../core/engaged.ts";
 import { victoryPointsOf } from "../../core/printed-stat.ts";
-import { cardTypeOf, printedOf } from "../../core/printed.ts";
+import { cardTypeOf, printedOf, hasType } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { inPlay, livingSeats } from "../../core/state.ts";
 import { areaOf } from "../../families/stormcaller/zone.ts";
@@ -24,7 +24,7 @@ export const cardHandlers = {
   sourceIn: (state, condition, scope) => sourceIn(state, scope.sourceId, condition.zone) || (condition.zone === "activeLocation" && scope.asActive === true && scope.sourceId != null && scope.sourceId === scope.subject),
   otherLocationInPlay: (state, _condition, scope, ctx) =>
     [...state.staging, state.activeLocation, state.secondActiveLocation].some(
-      (id) => id != null && id !== scope.sourceId && printedOf(ctx.cards, state.cards[id]?.code ?? "").type === "location",
+      (id) => id != null && id !== scope.sourceId && hasType(printedOf(ctx.cards, state.cards[id]?.code ?? ""), "location"),
     ),
   damageHere: (state, condition, scope) => (scope.sourceId ? (state.cards[scope.sourceId]?.damage ?? 0) : 0) <= condition.max,
   exhausted: (state, condition) => {

@@ -60,21 +60,34 @@ function scourOptions(state: ScenarioState, ids: readonly string[]): string[] {
   return kept;
 }
 
+/** What a keyword resolved card by card is: the instruction that carries on with the cards left, the effects of one card, the player who resolves it, and the frame's record id when none is running. */
+export type EachCard = {
+  readonly instruction: (rest: readonly string[]) => Instruction;
+  readonly effects: (state: ScenarioState, id: string) => readonly Effect[];
+  readonly actor: (state: ScenarioState, id: string) => number;
+  readonly fallbackId: string;
+};
+
 /**
- * TriggerScour: the set of Scour cards is fixed when the trigger starts (`remaining` carries what is left). The first player chooses which resolves next: one pick for each card in play (asked whenever two or more choices are left: each card in play is its own choice, except copies that lie alike, which are one). The chosen card's scour effect runs in a frame of its own with the card
- * as its source, wherever the card lies (a card in the discard pile resolves from there and stays); a frame under it carries on with the cards left, so the effects resolve one after the other, each before the effect that follows the trigger.
+ * The effects of each card of `left`, one after the other: the first player chooses which resolves next: one pick for each card in play (asked whenever two or more choices are left: each card in play is its own choice, except copies that lie alike, which are one). The chosen card's effect runs in a frame of its own with the card
+ * as its source, wherever the card lies; a frame under it carries on with the cards left, so the effects resolve one after the other, each before the effect that follows the trigger. Also used by Sundown on the Shire's Fowl (fellsummer/sundown/time.ts).
  */
-export function triggerScour(state: ScenarioState, instruction: Scour, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  const left = (instruction.remaining ?? scourCards(state, instruction.scope, ctx)).filter((id) => stillInScope(state, id, instruction.scope) && scourEffects(state, id, ctx).length > 0);
+export function resolveEach(state: ScenarioState, left: readonly string[], each: EachCard, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   if (left.length === 0) return state;
   const options = scourOptions(state, left);
   const chosen = focus.chosen != null && left.includes(focus.chosen) ? focus.chosen : options.length === 1 ? options[0] : undefined;
-  if (chosen == null) return askTarget(state, { instruction: { ...instruction, remaining: left }, seat: state.firstPlayer, chosen: null, cause: currentCause(steps, UNATTRIBUTED) }, options);
+  if (chosen == null) return askTarget(state, { instruction: each.instruction(left), seat: state.firstPlayer, chosen: null, cause: currentCause(steps, UNATTRIBUTED) }, options);
   const rest = left.filter((id) => id !== chosen);
   let next = state;
   if (rest.length > 0) {
-    const effectId = effectData(state)?.effectId ?? "scour";
-    next = pushEffectFrame(next, { frame: "forced", sourceId: focus.sourceId, actor: state.firstPlayer, peril: false, effectId, instructions: [{ ...instruction, remaining: rest }], cancel: null, blockCancel: null, cause: currentCause(steps, UNATTRIBUTED) }, steps);
+    const effectId = effectData(state)?.effectId ?? each.fallbackId;
+    next = pushEffectFrame(next, { frame: "forced", sourceId: focus.sourceId, actor: state.firstPlayer, peril: false, effectId, instructions: [each.instruction(rest)], cancel: null, blockCancel: null, cause: currentCause(steps, UNATTRIBUTED) }, steps);
   }
-  return pushCardEffects(next, "forced", chosen, state.firstPlayer, false, scourEffects(next, chosen, ctx), ctx, steps);
+  return pushCardEffects(next, "forced", chosen, each.actor(state, chosen), false, each.effects(next, chosen), ctx, steps);
+}
+
+/** TriggerScour: the set of Scour cards is fixed when the trigger starts (`remaining` carries what is left); they resolve one after the other (`resolveEach`), the first player acting. */
+export function triggerScour(state: ScenarioState, instruction: Scour, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  const left = (instruction.remaining ?? scourCards(state, instruction.scope, ctx)).filter((id) => stillInScope(state, id, instruction.scope) && scourEffects(state, id, ctx).length > 0);
+  return resolveEach(state, left, { instruction: (rest) => ({ ...instruction, remaining: [...rest] }), effects: (current, id) => scourEffects(current, id, ctx), actor: (current) => current.firstPlayer, fallbackId: "scour" }, focus, ctx, steps);
 }

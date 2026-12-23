@@ -1,10 +1,10 @@
 // Rules: mec108.thaurdir, mec108.side-quests, mec108.side-quests-in-play, mec108.battle, mec108.indestructible, rr.active-location, rr.staging-area, rr.forced, rr.destroy, rr.search, rr.resources, rr.printed, faq.enemy-attacks-outside-combat (data/rules/entries.json)
-// ledger lines 10125:B:1, 10126:A:1, 10126:B:1, 10126:B:2, 10129:A:1, 10131:A:1, 10132:A:1, 10135:A:1, 10137:A:2, 10139:A:2, 10139:A:3, 10191:A:2.
+// ledger lines 10125:B:1, 10126:A:1, 10126:B:1, 10126:B:2, 10129:A:1, 10129:A:2, 10131:A:1, 10132:A:1, 10135:A:1, 10137:A:2, 10139:A:2, 10139:A:3, 10191:A:2.
 // Thaurdir's flips and exits, Furious Charge and the cards the judge and the review read again, on tables built from a layout.
 import { describe, expect, it } from "vitest";
 
 import { flagged, type ScenarioState } from "../../../rules/core/state.ts";
-import { moveCard, shadowCards } from "../../../rules/core/zones.ts";
+import { moveCard, shadowCards, spawn } from "../../../rules/core/zones.ts";
 import type { EngineStep } from "../../../rules/core/intents.ts";
 import { destroyCard, modifiedStat, placeDamage } from "../../../rules/core/keywords.ts";
 import { ruleCause } from "../../../rules/core/cause.ts";
@@ -289,5 +289,18 @@ describe("the boons", () => {
     const dealt = settled(dealTo(t.state, t, GARRISON, 2), t);
     expect(stagingThreat(dealt, t.cards)).toBe(3);
     expect(committedWillpower(dealt, t.cards)).toBe(committedWillpower(t.state, t.cards));
+  });
+
+  it("10129:A:2 gives the attacking enemy +1 Attack for each shadow card dealt to it, counted again as they change (faq.lasting-effects)", () => {
+    const t = built({ engaged: ["f3"] });
+    const id = idOf(t.state, "f3");
+    const attack = (state: ScenarioState): number => modifiedStat(state, state.cards[id]!, "attack", t.cards);
+    const attacking = { ...t.state, mode: "stopped" as const, window: null, pendingAttack: { enemyId: id, seat: 0, defense: null, damaged: false } as never };
+    const spawned = spawn(attacking, GARRISON, { zone: "staging" });
+    const held = moveCard(spawned.state, spawned.id, { zone: "shadow", enemyId: id });
+    const counted = resolveRecords(held, t.ctx, GARRISON, "shadow", spawned.id).state;
+    expect(attack(counted)).toBe(attack(held) + 1);
+    const more = runInstruction(counted, { verb: "DealShadowInPlay", target: "self" }, { seat: 0, sourceId: id }, t.ctx, []);
+    expect(attack(more)).toBe(attack(held) + 2);
   });
 });

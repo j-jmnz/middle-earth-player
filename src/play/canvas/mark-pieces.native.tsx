@@ -21,9 +21,10 @@ import type { OptionMark } from "../choice/sheet-types.ts";
 import { currentMark } from "./current-mark.ts";
 import { apartPlateY, STAGE_MARK_H } from "./stage-marks.ts";
 import { badgeRoom, type CoveredBand, type FootBox, hiddenBadges, footPillSpan, lonePick, loneRow, pillFits } from "./badge-room.ts";
+import { ALSO_PILL, alsoPillPlan } from "./also/also-mark.ts";
 import { TOKEN } from "./token-spots.ts";
 import { UnderGlyph } from "./glyphs/under-glyph.native.tsx";
-import { STRIP, underMarkBox, underMarkText, type UnderBox } from "./under-mark.ts";
+import { STRIP, snugUnderBox, underMarkBox, underMarkText, type UnderBox } from "./under-mark.ts";
 import { withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
 import { CanvasIcon, BADGE_H, type Fonts, type TokenImages } from "./pieces.native.tsx";
 
@@ -103,17 +104,19 @@ export function OptionMarkView({ rect, mark, fonts, images, t, s }: { rect: Rect
   return <FootPill rect={rect} image={mark.icon === "damage" ? images.damage : null} icon={mark.icon} value={mark.value} danger={mark.danger} lift fonts={fonts} t={t} s={s} />;
 }
 
-type UnderMarkProps = { text: string; loses: boolean; count?: number; countText?: string; clearName?: true; startAt?: true; belowName?: true; short?: string; glyph?: "frost" };
+type UnderMarkProps = { text: string; loses: boolean; count?: number; countText?: string; clearName?: true; startAt?: true; belowName?: true; short?: string; glyph?: "frost"; snug?: true };
 
 /** The words and the box of a card's held or counted pill (`UnderMarkView`; the effect pills read the box to stand beside it, `footChipPlan`), or null when no words fit the card. */
-export function underBoxOf(rect: Rect, mark: UnderMarkProps, sideways: boolean, strip: boolean, stripRow: boolean, stripRight: number | null, nameRows: number | undefined, fonts: Fonts, s: number): { words: string; count: string; box: UnderBox } | null {
+export function underBoxOf(rect: Rect, mark: UnderMarkProps, sideways: boolean, strip: boolean, stripRow: boolean, stripRight: number | null, nameRows: number | undefined, fonts: Fonts, s: number, stripBare?: boolean, banded?: boolean): { words: string; count: string; box: UnderBox } | null {
   // Captured cards (a `count`) stand a row above the foot, clear of the engagement cost, the combat number and the quest strip; where "3 captured" does not fit, a facedown-card glyph and the bare count stand in.
   const counted = mark.count != null;
   const count = mark.countText ?? String(mark.count ?? "");
+  const snug = banded === true && mark.snug === true ? snugUnderBox(rect, fonts.badge.getTextWidth(mark.text), s) : null;
+  if (snug != null) return { words: mark.text, count, box: snug };
   // A pill with no count whose words are wider than the card says the short form (a name alone), or nothing, so the text stays inside its outline.
   const words = underMarkText(mark, fonts.badge.getTextWidth(mark.text), fonts.badge.getTextWidth(mark.short ?? ""), rect.w, s);
   if (words == null) return null;
-  const box = underMarkBox(rect, fonts.badge.getTextWidth(words), fonts.badge.getTextWidth(count), s, { counted, atEnd: sideways && mark.clearName === true, strip, stripRow, stripRight, belowName: mark.belowName === true, startAt: mark.startAt === true, ...(nameRows != null ? { nameRows } : {}) });
+  const box = underMarkBox(rect, fonts.badge.getTextWidth(words), fonts.badge.getTextWidth(count), s, { counted, atEnd: sideways && mark.clearName === true, strip, stripRow, stripRight, stripBare: stripBare === true, belowName: mark.belowName === true, startAt: mark.startAt === true, ...(nameRows != null ? { nameRows } : {}) });
   return { words, count, box };
 }
 
@@ -121,8 +124,8 @@ export function underBoxOf(rect: Rect, mark: UnderMarkProps, sideways: boolean, 
  * The cards underneath The Havens Burn against the number that loses the game: a night pill at the card's foot with the short count ("2/5"), threat red when the next card placed under it loses (11038:A:2).
  * The count is short on purpose: it stays inside the card at every size (the full sentence is in the preview and the screen reader's line). Only the count is shown, never which cards are underneath.
  */
-export function UnderMarkView({ rect, mark, sideways, strip, stripRow, stripRight, nameRows, fonts, t, s }: { rect: Rect; mark: UnderMarkProps; sideways: boolean; strip: boolean; stripRow: boolean; stripRight: number | null; nameRows?: number; fonts: Fonts; t: TableTokens; s: number }) {
-  const under = underBoxOf(rect, mark, sideways, strip, stripRow, stripRight, nameRows, fonts, s);
+export function UnderMarkView({ rect, mark, sideways, strip, stripRow, stripRight, stripBare, banded, nameRows, fonts, t, s }: { rect: Rect; mark: UnderMarkProps; sideways: boolean; strip: boolean; stripRow: boolean; stripRight: number | null; stripBare?: boolean; banded?: boolean; nameRows?: number; fonts: Fonts; t: TableTokens; s: number }) {
+  const under = underBoxOf(rect, mark, sideways, strip, stripRow, stripRight, nameRows, fonts, s, stripBare, banded);
   if (under == null) return null;
   const { words, count, box } = under;
   // A count in the strip's row (countInStrip) is a pill 2 pt shorter than the strip, its text on the strip's own baseline.
@@ -221,14 +224,15 @@ export function BlankMarkView({ rect, word, lifted, fonts, t, s }: { rect: Rect;
 }
 
 /** The owner of a hero in the staging area ("P2"): a small night chip at the card's bottom right edge, clear of the foot pills in the middle (docs/design-system-table.md, Cards). `lifted`: the foot row holds the engagement cost, so the chip stands a row above it. */
-export function SeatChipView({ rect, text, lifted, fonts, t, s }: { rect: Rect; text: string; lifted: boolean; fonts: Fonts; t: TableTokens; s: number }) {
+export function SeatChipView({ rect, text, lifted, top, fonts, t, s }: { rect: Rect; text: string; lifted: boolean; top?: number | null; fonts: Fonts; t: TableTokens; s: number }) {
   const words = fonts.badge.getTextWidth(text);
   const height = BADGE_H * s;
   const width = Math.min(rect.w - 4 * s, words + 8 * s);
   // A word wider than the chip is shrunk to fit it, never cut off at the card's edge.
   const k = Math.min(1, (width - 6 * s) / Math.max(words, 1));
   const x = rect.x + rect.w - width - 2 * s;
-  const y = rect.y + rect.h - height - 2 * s - (lifted ? TOKEN * s + 2 * s : 0);
+  // `top` (from the card's top): where the chip stands on a location that is also an enemy, clear of its stat pill (also-mark.ts).
+  const y = top != null ? rect.y + top : rect.y + rect.h - height - 2 * s - (lifted ? TOKEN * s + 2 * s : 0);
   return (
     <Group>
       <RoundedRect x={x} y={y} width={width} height={height} r={height / 2} color={t.night} />
@@ -291,6 +295,41 @@ export function ShipLossView({ rect, mark, fonts, t, s }: { rect: Rect; mark: { 
 /** An enemy's engagement cost in staging: threat red when the shown seat's threat engages it at the checks (rr.engagement-check). */
 export function EngagementMark({ rect, cost, engages, fonts, images, t, s }: { rect: Rect; cost: number; engages: boolean; fonts: Fonts; images: TokenImages; t: TableTokens; s: number }) {
   return <FootPill rect={rect} image={images.engagementCost} icon="threat" value={cost} danger={engages} lift={false} fonts={fonts} t={t} s={s} />;
+}
+
+/**
+ * A location that is also an enemy (Secrets of the Old Forest, 307081:A:1): the Attack and Defense its printed card lacks, and its engagement cost (threat red when the shown seat's threat would engage it), on a night pill over the art, icon then number. `top` is from the card's top and clears a seat chip (also-mark.ts, alsoPlaces).
+ * `banded`: a small phone's stat band already says Attack and Defense, so only the cost is left. A card too narrow for the three holds them closer, or the cost alone (alsoPillPlan).
+ */
+export function AlsoEnemyMark({ rect, also, banded, top: down, fonts, images, t, s }: { rect: Rect; also: { attack: number; defense: number; cost: number; engages: boolean }; banded: boolean; top: number; fonts: Fonts; images: TokenImages; t: TableTokens; s: number }) {
+  const stats: { icon: IconName; value: string; image: SkImage | null }[] = banded ? [] : [{ icon: "attack", value: String(also.attack), image: null }, { icon: "defense", value: String(also.defense), image: null }];
+  stats.push({ icon: "threat", value: String(also.cost), image: images.engagementCost });
+  const icon = ALSO_PILL.icon * s;
+  const widths = stats.map((one) => icon + ALSO_PILL.inner * s + fonts.badge.getTextWidth(one.value));
+  const plan = alsoPillPlan(rect.w, widths, s);
+  const shown = stats.slice(plan.from);
+  const inner = widths.slice(plan.from).reduce((sum, one) => sum + one, 0) + plan.gap * (shown.length - 1);
+  const height = ALSO_PILL.height * s;
+  const { width } = plan;
+  const left = rect.x + (rect.w - width) / 2;
+  const top = rect.y + down;
+  let at = rect.x + (rect.w - inner) / 2;
+  return (
+    <Group>
+      <RoundedRect x={left} y={top} width={width} height={height} r={height / 2} color={also.engages ? t.threat : t.night} />
+      <RoundedRect x={left} y={top} width={width} height={height} r={height / 2} color={also.engages ? t.danger : t.hairline} style="stroke" strokeWidth={1 * s} />
+      {shown.map((one, index) => {
+        const x = at;
+        at += (widths[plan.from + index] ?? 0) + plan.gap;
+        return (
+          <Group key={one.icon}>
+            {one.image ? <Image image={one.image} x={x} y={top + (height - icon) / 2} width={icon} height={icon} fit="contain" /> : <CanvasIcon name={one.icon} x={x} y={top + (height - icon) / 2} size={icon} color={also.engages ? t.onThreatPill : t.bone} />}
+            <Text x={x + icon + ALSO_PILL.inner * s} y={top + height - 3.5 * s} text={one.value} font={fonts.badge} color={also.engages ? t.onThreatPill : t.bone} />
+          </Group>
+        );
+      })}
+    </Group>
+  );
 }
 
 /**

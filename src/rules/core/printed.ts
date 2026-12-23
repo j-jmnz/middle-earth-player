@@ -1,9 +1,12 @@
+import { sideBSource } from "../families/fellsummer/side-b.ts";
 import type { Card } from "../../catalog/card-facts.ts";
 import type { UpgradedStats } from "../../catalog/schema.ts";
 import { clueType } from "../families/eorl/clues.ts";
+import { isBreeLanderCard } from "../families/fellsummer/fangs/seat.ts";
 import { derivedPrinted } from "./derived-card.ts";
 import { mirrorFace, mirrorVillain } from "../families/alep-standalone/mirror/faces.ts";
 import { isTurncoatCode, turncoatOf } from "./turncoat-card.ts";
+import { enemyLocation } from "../families/fellsummer/oldforest/printed.ts";
 
 export { DEAD_SUFFIX, WRAITH_SUFFIX, FALLEN_SUFFIX, isTurnedCode, SHIP_SUFFIX, fallenBase, isReanimatedCode, isShipObjectiveCode, reanimatedBase, shipObjectiveCode } from "./derived-card.ts";
 
@@ -139,6 +142,8 @@ export type PrintedCard = {
   backType: "player" | "encounter" | null;
   // An Objective-Location (Lost in Mirkwood, 18029 to 18032): an objective card that the players travel to, that takes progress as the active location and goes to the victory display explored. `type` stays "objective" (it is guarded, claimed and revealed as an objective).
   objectiveLocation: boolean;
+  // An enemy that is also a location (The Living Woods, 307081:A:1; families/fellsummer/oldforest/printed.ts). Absent elsewhere.
+  alsoLocation?: true;
   // The card prints flavor text (307009:A:1).
   hasFlavor: boolean;
   // The text box holds the word "doomed" (309037:A:1).
@@ -212,7 +217,12 @@ export function hasQuestPoints(printed: PrintedCard): boolean {
 
 // Whether the card is a location for travel, exploring, progress and the victory display: a location, or an Objective-Location.
 export function isLocationCard(printed: PrintedCard): boolean {
-  return printed.type === "location" || printed.objectiveLocation;
+  return printed.type === "location" || printed.objectiveLocation || printed.alsoLocation === true;
+}
+
+// Whether the card has the card type: its own, or the location type of an enemy that is also a location (`alsoLocation`).
+export function hasType(printed: PrintedCard, type: string): boolean {
+  return printed.type === type || (type === "location" && printed.alsoLocation === true);
 }
 
 // Whether the instance with this id is a location card (isLocationCard).
@@ -286,7 +296,7 @@ export function spherePays(pool: Sphere | null, cost: Sphere | null): boolean {
 
 // An objective ally with printed combat stats (Gildor Inglorion) acts as an ally once a player controls it.
 export function isAllyLike(printed: PrintedCard): boolean {
-  return printed.type === "ally" || ((printed.type === "objective" || printed.type === "treasure") && printed.health != null) || printed.back?.typeName === "Objective Ally";
+  return printed.type === "ally" || ((printed.type === "objective" || printed.type === "treasure") && printed.health != null) || (printed.back?.typeName === "Objective Ally" && printed.flipped == null);
 }
 
 export function isCharacterType(printed: PrintedCard): boolean {
@@ -332,6 +342,7 @@ export function isPlayerType(printed: PrintedCard): boolean {
 // A card with an encounter back is an encounter card (dcce.encounter-cards), and so is every objective ally, with an encounter set or not (Farin, Faramir, Mendor, Gwaihir): the scenario owns it even while a player controls it
 // (rr.ownership-and-control, rr.objective-cards), and no rule span makes it a hero.
 export function isPlayerCard(printed: PrintedCard): boolean {
+  if (isBreeLanderCard(printed)) return true;
   if (printed.type === "objective") return printed.typeName === "Objective Hero" && isPlayerType(printed);
   return isPlayerType(printed) && printed.backType !== "encounter";
 }
@@ -355,11 +366,13 @@ export function printedFromCard(source: PrintedSource): PrintedCard {
   }
   const keywords = card.keywords ?? {};
   const villain = mirrorVillain(source);
-  return definePrinted({
+  // A Fell Summer card whose side B is another card (side-b.ts).
+  const other = villain ?? sideBSource(source);
+  return enemyLocation(definePrinted({
     code: card.code,
     name: card.name,
     type,
-    ...(villain ? { flipped: printedFromCard(villain) } : {}),
+    ...(other ? { flipped: printedFromCard(other) } : {}),
     traits: card.traits,
     sphere,
     // A variable cost prints as "X" and is not a number.
@@ -426,5 +439,5 @@ export function printedFromCard(source: PrintedSource): PrintedCard {
       ambush: keywords.ambush === true,
       statsX: keywords.statsX === true,
     },
-  });
+  }));
 }

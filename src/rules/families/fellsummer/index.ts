@@ -1,58 +1,12 @@
-// Rules: alep.turncoat, alep.attribute-tokens, rr.step-3-4 (data/rules/entries.json); the player cards of Strange News in Bree (308001 to 308011).
-// The verbs src/catalog/families/fellsummer.ts adds: turncoat (turncoat.ts), attribute tokens (tokens.ts), the threat a failed quest raises (quest-threat.ts) and the Staff attachments of Rods of the Five (staff.ts).
-import type { Instruction } from "../../../catalog/boundary.ts";
-import type { EngineStep } from "../../core/intents.ts";
-import type { ScenarioState } from "../../core/state.ts";
-import type { Focus, RulesFamily } from "../../interpret/family-manifest.ts";
-import type { ReduceContext } from "../../interpret/interpret.ts";
-import { clearWallRow, enterReason } from "./bars.ts";
-import { attachPickedToSource, returnFearAttachment } from "./fear.ts";
-import { increaseDamageDealt } from "./damage.ts";
-import { fellSummerHolds } from "./conditions.ts";
-import { fellSummerPickMatches } from "./pick.ts";
-import { reduceQuestThreat } from "./quest-threat.ts";
-import { hostOfPicked, resolveStaffOptions } from "./staff.ts";
-import { placeAttributeToken } from "./tokens.ts";
-import { turncoatSweep } from "./turncoat.ts";
+// The fellsummer family: the rules of the Fell Summer cycle (docs/scenarios/fell-summer.md), composed from the parts of its player cards, its shared encounter sets and each scenario (compose.ts). A scenario adds its verbs and hooks in its own folder.
+import { composeParts } from "./compose.ts";
+import { part as brandywine } from "./brandywine/index.ts";
+import { part as bree } from "./bree/index.ts";
+import { part as fangs } from "./fangs/index.ts";
+import { part as oldforest } from "./oldforest/index.ts";
+import { part as pies } from "./pies/index.ts";
+import { part as playerCards } from "./player-cards.ts";
+import { part as shared } from "./shared/index.ts";
+import { part as sundown } from "./sundown/index.ts";
 
-export function run(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
-  switch (instruction.verb) {
-    case "GrantTurncoat":
-    case "LimitPerTrait":
-    case "AttributeTokenCap":
-    case "CannotEnterUnless":
-    case "ControlLimit":
-    case "DiscardPlayGrant":
-    case "AttachBeyondTraits":
-      return state;
-    case "AttachPickedToSource":
-      return attachPickedToSource(state, focus);
-    case "ReturnFearAttachment":
-      return returnFearAttachment(state, instruction, focus, ctx, steps);
-    case "IncreaseDamageDealt":
-      return increaseDamageDealt(state, instruction, focus, ctx, steps);
-    case "ClearWallRow":
-      return clearWallRow(state, focus);
-    case "PlaceAttributeToken":
-      return placeAttributeToken(state, instruction, focus, ctx);
-    case "ReduceQuestThreat":
-      return reduceQuestThreat(state, instruction, focus, ctx);
-    case "ResolveStaffOptions":
-      return resolveStaffOptions(state, instruction, focus, ctx, steps);
-    case "HostOfPicked":
-      return hostOfPicked(state, instruction, ctx);
-    default:
-      return null;
-  }
-}
-
-export const manifest: RulesFamily = {
-  name: "fellsummer",
-  verbs: ["GrantTurncoat", "LimitPerTrait", "PlaceAttributeToken", "AttributeTokenCap", "ReduceQuestThreat", "ResolveStaffOptions", "HostOfPicked", "CannotEnterUnless", "ControlLimit", "ClearWallRow", "ReturnFearAttachment", "IncreaseDamageDealt", "AttachPickedToSource", "DiscardPlayGrant", "AttachBeyondTraits"],
-  run,
-  settle: { sweep: turncoatSweep },
-  condition: (state, condition, scope, ctx) => fellSummerHolds(state, condition, scope, ctx),
-  pick: fellSummerPickMatches,
-  play: (state, cardId, ctx, how) => enterReason(state, cardId, ctx, how) != null,
-  playReason: (state, cardId, ctx) => enterReason(state, cardId, ctx),
-};
+export const manifest = composeParts("fellsummer", [playerCards, shared, pies, sundown, oldforest, bree, fangs, brandywine]);

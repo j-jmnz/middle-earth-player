@@ -66,7 +66,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "DiscardUntilSafeGuard":
       return discardUntilSafeGuard(state, focus, ctx, steps);
     case "AttackActor":
-      return attackActor(state, focus, ctx, steps, instruction.anywhere === true);
+      return attackActor(state, instruction.target === "picked" ? { ...focus, sourceId: frameScope(state, focus.seat, focus.sourceId).picked?.at(-1) ?? null } : focus, ctx, steps, instruction.anywhere === true);
     case "AttachToDamagedDefender":
       return instruction.card && instruction.to ? attachIfDamaged(state, instruction.card, instruction.to) : leaveForEnd(state, focus, steps);
     case "NotCanceledBy":

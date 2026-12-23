@@ -32,6 +32,18 @@ describe("printedFromRow", () => {
     }
   });
 
+  it("makes the side B of a card whose side B is a card of its own the way data/cards does", () => {
+    for (const code of ["308020", "308022", "309060", "310086"]) {
+      const row = rows.find((one) => one.code === code)!;
+      const card = source.get(code)!;
+      const fromRow = printedFromRow(row).flipped;
+      const fromData = printedFromCard(card).flipped;
+      expect(fromData, code).toBeDefined();
+      // The catalog keeps no side B text: the records stay under the card's own code.
+      expect(fromRow, code).toMatchObject({ code: `${code}~back`, type: fromData!.type, traits: fromData!.traits, willpower: fromData!.willpower, health: fromData!.health, attack: fromData!.attack, keywords: fromData!.keywords });
+    }
+  });
+
   it("keeps the campaign facts a boon or burden needs", () => {
     const map = printedMap(rows.filter((row) => unprintable(row) === undefined || row.typeCode === "campaign"));
     const burdens = [...map.values()].filter((card) => card.campaignKind === "burden");

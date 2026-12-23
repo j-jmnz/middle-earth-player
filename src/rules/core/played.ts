@@ -12,3 +12,10 @@ export function markFromDiscard(state: ScenarioState, id: string): ScenarioState
   const last = played.at(-1);
   return last?.id === id ? { ...state, played: [...played.slice(0, -1), { ...last, discard: true }] } : state;
 }
+
+/** The card just played was played from somewhere else than a hand (the discard pile, a deck): its entry says so ("played from their hand", 308013:A:1). */
+export function markElsewhere(state: ScenarioState, id: string): ScenarioState {
+  const played = state.played ?? [];
+  const last = played.at(-1);
+  return last?.id === id ? { ...state, played: [...played.slice(0, -1), { ...last, elsewhere: true }] } : state;
+}

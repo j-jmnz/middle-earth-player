@@ -15,6 +15,8 @@ import { combat, offeredLater, used, passAll, playerTableFor, sendUnledgered } f
 export { offeredLater, used };
 
 export const BARLIMAN = "303071";
+// The ally Barliman of The Black Riders: undefended damage may be assigned to him while each hero is a Hobbit (141007:A:1).
+export const BARLIMAN_ALLY = "141007";
 export const NOB = "303072";
 export const HARRY = "303073";
 export const BOB = "303074";
@@ -69,7 +71,7 @@ export const table = (effects: readonly Effect[], scene: Parameters<typeof built
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const cards = new Map([...starter.cards, ...(await loadPrinted([BARLIMAN, NOB, HARRY, BOB, PONY, HALFPINT, FORAGER, PINT, STADDLER, PROTECTOR, STOUT, GIFT, ARCHET, LESSON, STEWARD, GRIM, WEARY, ALLIANCE]))]);
+  const cards = new Map([...starter.cards, ...(await loadPrinted([BARLIMAN, BARLIMAN_ALLY, NOB, HARRY, BOB, PONY, HALFPINT, FORAGER, PINT, STADDLER, PROTECTOR, STOUT, GIFT, ARCHET, LESSON, STEWARD, GRIM, WEARY, ALLIANCE]))]);
   const hero = (code: string, name: string, sphere: "leadership" | "tactics" | "spirit" | "lore", traits: string[], willpower = 1) => cards.set(code, definePrinted({ code, name, type: "hero", sphere, threat: 7, willpower, attack: 1, defense: 1, health: 3, isUnique: true, traits }));
   hero(BREEHERO, "Bree Hero", "spirit", ["Bree"], 2);
   hero(WARDEN, "Warden", "tactics", ["Dúnedain"], 1);

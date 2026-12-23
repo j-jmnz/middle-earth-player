@@ -1,4 +1,4 @@
-Scenario piles that place cards with no record (quest: 12147 The Coast of Umbar; quest: 12148 Fate of the Dream-chaser; quest: 12149 The Haven of Umbar; quest: 12150 Final Confrontation; staging: 12151 Stormcaller; staging: 12154 Southern Belfalas; setAside: 110138 Duskbringer; setAside: 110139 Glórinaith; setAside: 11080 Dream-chaser; setAside: 11081 Dawn Star; setAside: 11082 Nárelenya; setAside: 11083 Silver Wing; setAside: 11084 Navigation; corsairDeck: 12153 Umbar Slaver; corsairDeck: 11064 Umbar Raider; corsairDeck: 11065 Corsair Infiltrator; corsairDeck: 11066 Raid Leader; encounterDeck2: 12158 Captain Sahír; encounterDeck2: 12159 The Shattered Monument; encounterDeck2: 12160 Streets of Umbar; encounterDeck2: 12161 City of Corsairs; encounterDeck2: 12162 Umbar Harbor; encounterDeck2: 12163 Foes of Ecthelion; encounterDeck2: 12164 Umbar Patrol; encounterDeck2: 12165 Fury and Malice)
+Scenario piles that place cards with no record (quest: 12147 The Coast of Umbar; quest: 12148 Fate of the Dream-chaser; quest: 12149 The Haven of Umbar; quest: 12150 Final Confrontation; staging: 12151 Stormcaller; staging: 12154 Southern Belfalas (1 copy, 2 with 3 or more players); setAside: 110138 Duskbringer; setAside: 110139 Glórinaith; setAside: 11080 Dream-chaser; setAside: 11081 Dawn Star; setAside: 11082 Nárelenya; setAside: 11083 Silver Wing; setAside: 11084 Navigation; corsairDeck: 12153 Umbar Slaver; corsairDeck: 11064 Umbar Raider; corsairDeck: 11065 Corsair Infiltrator; corsairDeck: 11066 Raid Leader; encounterDeck2: 12158 Captain Sahír; encounterDeck2: 12159 The Shattered Monument; encounterDeck2: 12160 Streets of Umbar; encounterDeck2: 12161 City of Corsairs; encounterDeck2: 12162 Umbar Harbor; encounterDeck2: 12163 Foes of Ecthelion; encounterDeck2: 12164 Umbar Patrol; encounterDeck2: 12165 Fury and Malice)
 
 ## 110129 The Shattered Monument
 
@@ -265,7 +265,7 @@ Scenario piles that place cards with no record (quest: 12147 The Coast of Umbar;
     - place 1 resource tokens on this card
 
 ## 12154 Southern Belfalas
-(the scenario deals it into the staging pile; the piles place it, no record does)
+(the scenario deals it into the staging pile, 1 copy, 2 with 3 or more players; the piles place it, no record does)
 
 12154:A:1 (front): Travel: One player must reveal the top card of the Corsair deck and engage it to travel here.
   12154:travel:1: Travel

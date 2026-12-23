@@ -17,7 +17,7 @@ import type { AvatarStats } from "../cards/avatar/avatar-stats.ts";
 import { besideBand, litStat } from "./band/stat-band.ts";
 import { footStop } from "./badge-room.ts";
 import { nameRows, placeholderName } from "./placeholder-name.ts";
-import { underRect } from "./under-mark.ts";
+import { snugNameLines, underRect } from "./under-mark.ts";
 import { AT_REST, still, type Motion } from "../motion/motion.ts";
 import type { OptionMark } from "../choice/sheet-types.ts";
 import type { StagePill } from "../words/scenarios/stormcaller.ts";
@@ -139,7 +139,8 @@ export function footStopOf(slot: CardSlot, info: SlotNumbers | null, optionMark:
   if (!info) return null;
   const rect = shownBounds(slot);
   const under = info.under ? { height: underRect(rect, slot.zone === "hand", s).h, counted: info.under.count != null, strip: underLifted(info, slot.resources), stripRow: info.questPoints != null, belowName: info.under.belowName === true, nameRows } : null;
-  const plain = info.engagement != null || info.fire != null || info.side?.loses != null || info.loss != null;
+  // A location that is also an enemy draws its own pill in place of the engagement mark (AlsoEnemyMark).
+  const plain = (info.engagement != null && info.also == null) || info.fire != null || info.side?.loses != null || info.loss != null;
   return footStop(rect.h, s, { under, lifted: slot.kind === "card" && optionMark != null, plain, committed: info.willpower != null, combat: info.combat != null });
 }
 
@@ -193,7 +194,9 @@ export function pieceProps(slot: CardSlot, ctx: PieceContext): PieceProps {
   // A name that does not fit one line takes the lines it needs, at most three where the card is tall enough to hold them over its pills (two on a short card).
   const rows = pills > 0 && body.image == null && !slot.faceDown ? nameRows(box, slot.h >= 80 * ctx.s ? 3 : 2) : 1;
   // A quest area's stage wears its number pill above its progress strip: its title keeps one line (shrunk, then cut) so the pill never covers a second.
-  const nameLines = rows > 1 ? rows : pills > 0 || slot.stormcaller === "stage" ? 1 : slot.zone === "questStage" || slot.zone === "activeLocation" ? 2 : undefined;
+  const taken = rows > 1 ? rows : pills > 0 || slot.stormcaller === "stage" ? 1 : slot.zone === "questStage" || slot.zone === "activeLocation" ? 2 : undefined;
+  // A snug pill ("Turncoat") on a small table's card drawn as its name: the name stops above it (under-mark.ts, snugUnderBox).
+  const nameLines = info?.under?.snug === true && slot.statBand != null && body.image == null ? Math.min(taken ?? 3, snugNameLines(shownBounds(slot).h, ctx.s)) : taken;
   return {
     ...body,
     ...(nameLines != null ? { nameLines } : {}),

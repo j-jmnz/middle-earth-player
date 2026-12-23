@@ -157,10 +157,13 @@ export function cardHasShadowEffect(state: ScenarioState, shadowId: string, ctx:
   return shadow != null && !flagged(state, shadowId, "shadowCanceled") && ctx.effects.some((effect) => effect.cardCode === shadow.code && effect.timing === "shadow");
 }
 
+/** Whether every frame put on the stack since the attack in progress began is done: what is left there belongs to the effect that made the attack. */
+export const backAtAttack = (state: ScenarioState): boolean => state.pendingAttack != null && state.stack.length <= (state.pendingAttack.depth ?? 0);
+
 // The attack waits for settle: a shadow frame, or the cancel Responses offered for a shadow card, are still open.
 export function attackResumes(state: ScenarioState): boolean {
   const attack = state.pendingAttack;
-  if (!attack || state.stack.length > 0 || state.window) return false;
+  if (!attack || !backAtAttack(state) || state.window) return false;
   if (attack.shadowFrame != null) return true;
   if (attack.shadowOffered && !attack.shadowResolved) return true;
   return attack.extraOffered != null && nextExtraShadow(state, attack.enemyId) === attack.extraOffered;

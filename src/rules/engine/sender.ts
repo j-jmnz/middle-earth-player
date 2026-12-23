@@ -3,6 +3,7 @@
 // first player, who is `activeSeat`), and no other seat sends. A local game passes no sender and plays as before. Pure.
 import type { PlayerIntent } from "../core/intents.ts";
 import type { ScenarioState } from "../core/state.ts";
+import { decidingSeat } from "../core/state.ts";
 
 /** What an online game adds to a reduce call: the seat the server put on the intent, and whether the room's log holds an agreed proposal to resign before it. */
 export type OnlineContext = { sender: number; resignAgreed?: boolean };
@@ -11,7 +12,7 @@ export type OnlineContext = { sender: number; resignAgreed?: boolean };
 export function senderOf(state: ScenarioState): number | null {
   if (state.window == null || asksNoOne(state)) return null;
   if (state.seats[state.activeSeat]?.eliminated) return null;
-  return state.activeSeat;
+  return decidingSeat(state, state.activeSeat);
 }
 
 /** The game is lost, or won with no Resolution to answer: it offers no intent. The one place this is written (`legalIntents` and `senderOf` use it). */

@@ -37,9 +37,12 @@ export function modifiedStat(
   if (instead) return modifiedStat(state, instance, instead, cards, against);
   // "During the encounter phase, treat each enemy's engagement cost as if it were 0" (41005:B:1).
   if (stat === "engagementCost" && state.phase === "Encounter" && flagged(state, "table", "engagementCostZero")) return 0;
+  // "Hungry enemies have 0 engagement cost" (The Party Tree, 307049:A:2): the enemy itself holds the flag, in every phase.
+  if (stat === "engagementCost" && state.modifiers.length > 0 && flagged(state, instance.id, "engagementCostZero")) return 0;
   const printed = printedOf(cards, instance.code);
   // The Threat of the enemies grappled with a location is added to it (dcce.grapple).
-  let total = printedStat(printed, stat, instance.face) + (stat === "threat" ? grappleThreat(state, instance.id) : 0);
+  // An enemy that is also a location has Attack equal to its current Threat, and its quest points stand for hit points (307081:A:1).
+  let total = printed.alsoLocation && (stat === "attack" || stat === "hitPoints") ? modifiedStat(state, instance, stat === "attack" ? "threat" : "questPoints", cards) : printedStat(printed, stat, instance.face) + (stat === "threat" ? grappleThreat(state, instance.id) : 0);
   let set: number | null = null;
   let gainBarred: boolean | undefined; // The table's noWillpowerGain, read once and only if a raise of Willpower is met.
   // The value with no modifier that lowers it: what a card that "cannot have its Willpower reduced" keeps (09013:A:2), or its Defense (900506:A:1).
@@ -92,6 +95,11 @@ export function modifiedStat(
 function codeExhaustedIs(state: ScenarioState, code: string, is: boolean): boolean {
   const card = Object.values(state.cards).find((candidate) => candidate.code === code && inPlay(candidate.zone));
   return card != null && isExhausted(card) === is;
+}
+
+/** The hit points the card can still take before it is destroyed: less its damage, or less its progress for a location that is also an enemy, whose damage is progress (307081:A:1). */
+export function hitPointsLeft(state: ScenarioState, card: CardInstance, cards: ReadonlyMap<string, PrintedCard>): number {
+  return Math.max(0, modifiedStat(state, card, "hitPoints", cards) - card.damage - (printedOf(cards, card.code).alsoLocation ? card.progress : 0));
 }
 
 // The enemy in this attack costs more to engage than the threat of the holder's controller. "Your threat" in "defending

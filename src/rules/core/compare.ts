@@ -39,14 +39,15 @@ export function compareIds(left: string, right: string): number {
 
 // A card title's order is the dictionary order the players know: case and accents do not count, and a space or a punctuation mark comes before a letter
 // in the order of the Unicode root collation. The letters below are the accented ones the card titles print.
-const PUNCTUATION = " _-,;:!?.'’\"“”()[]{}@*/\\&#%";
+const PUNCTUATION = " _-,;:!?.'\"“”()[]{}@*/\\&#%";
 const ACCENTED = "àáâãäåçèéêëìíîïñòóôõöùúûüýÿ";
 const PLAIN = "aaaaaaceeeeiiiinooooouuuuyy";
 
 function titleKey(title: string): string {
   let key = "";
   for (const char of title) {
-    const lower = char.toLowerCase();
+    // The typographic apostrophe is the straight one here ("’Short’ Conversation" comes before "Wicked Master!" by its S); the tie break below still orders the two.
+    const lower = char === "’" ? "'" : char.toLowerCase();
     const accent = ACCENTED.indexOf(lower);
     const plain = accent >= 0 ? PLAIN.charAt(accent) : lower;
     const punctuation = PUNCTUATION.indexOf(plain);

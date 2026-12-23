@@ -153,7 +153,7 @@ Scenario piles that place cards with no record (quest: 18071 Ambushed at Night; 
 18034:A:2 (shadow): Shadow: The defender cannot ready this round.
   18034:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - the defender: stat doesNotReady 1, until the end of the round
+    - the defender: stat doesNotReady (while this holds the holder stays exhausted at the refresh phase; a card effect that readies it still does) 1, until the end of the round
 
 ## 18035 Ravenous Spider
 (the scenario deals it into the encounter pile; the piles place it, no record does)

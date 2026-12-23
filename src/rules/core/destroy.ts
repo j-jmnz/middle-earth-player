@@ -21,6 +21,7 @@ import { resourcesRead } from "../families/grapple/values.ts";
 import { shuffleBackInstead, shufflesInsteadOfDestroyed } from "../families/nightmare/shuffle-back.ts";
 import { clueFlip } from "../families/eorl/clue-flip.ts";
 import { steedsToWild } from "../families/eorl/steeds.ts";
+import { turnInsteadOfDestroyed } from "../families/fellsummer/bree/orc-eyes.ts";
 
 // A hero, ally or enemy whose damage reached its hit points: the cards attached to it hear it ("When attached enemy is destroyed", families/attachments/hold.ts), it is
 // destroyed, and Responses and Forced effects hear that a hero or ally (rr.destroy) or an enemy was destroyed. Damage and the sweep below both end this way.
@@ -32,6 +33,9 @@ export function destroyAndAnnounce(state: ScenarioState, instance: CardInstance,
   if (printed.type === "enemy" && flagged(state, instance.id, "resourceInsteadOfDestroyed") && resourcesRead(state, instance.id) > 0) return updateCard(state, instance.id, { damage: 0, resources: instance.resources - 1 });
   // A Murder of Crows (905502:A:2) shuffles back into the encounter deck instead: it is never destroyed (inert unless it holds the flag).
   if (printed.type === "enemy" && shufflesInsteadOfDestroyed(state, instance)) return shuffleBackInstead(state, instance.id);
+  // "If an attack by Orc-eyes would destroy a printed ally, that character gains turncoat instead" (308019:A:2): inert unless its attack marked the ally.
+  const turned = state.modifiers.length > 0 && isCharacterType(printed) ? turnInsteadOfDestroyed(state, instance, cards, steps) : null;
+  if (turned) return turned;
   let next = state;
   if (printed.type === "enemy" || printed.type === "hero") next = noteHostDefeated(next, instance.id, printed.type === "hero" ? cards : undefined);
   next = destroyCard(next, instance.id, cards, steps, false, true);
@@ -70,10 +74,11 @@ function heroHostInPlay(state: ScenarioState, instance: CardInstance): boolean {
 }
 
 /** The seat whose discard pile a discarded player card goes to, or null for a card that goes to the encounter discard pile: a card goes to the discard pile of its originating deck (rr.discard-pile-and-victory-display).
- * An ally in the staging area under nobody's control (Retreat from Osgiliath, 145074:B:2) and a player card lying on a Nameless enemy (families/nameless) are still their owner's: they go to that discard pile. */
+ * A player card under nobody's control is still its owner's and goes to that discard pile when it is a captive, an ally in the staging area (Retreat from Osgiliath, 145074:B:2) or lies on a host: on a Nameless enemy (families/nameless), on an enemy that lost turncoat or
+ * on a character that turned coat (alep.turncoat-enemies, alep.turncoat-characters). A card held for its owner (`held`, Guarded) is not discarded to a player's pile here. */
 export function playerDiscardSeat(instance: CardInstance, printed: PrintedCard): number | null {
   if (fromEncounterDeck(printed)) return null;
-  if (instance.controller != null || ((instance.captive === true || instance.zone === "staging" || instance.nameless === true) && instance.owner != null)) return instance.owner ?? instance.controller ?? 0;
+  if (instance.controller != null || ((instance.captive === true || instance.zone === "staging" || (instance.host != null && !instance.held)) && instance.owner != null)) return instance.owner ?? instance.controller ?? 0;
   return null;
 }
 
@@ -181,7 +186,8 @@ export function destroyCard(
   // The active location explored: every card hears it (in The Mirror of Galadriel with the seat whose active location it was, 505052:A:1), with the number of attachments it had (10006:A:1, 19026:A:2).
   if (explored && isLocationCard(printed) && (state.activeLocation === id || state.secondActiveLocation === id)) next = queueEvent(next, { trigger: "activeExplored", seat: state.mirror ? (state.secondActiveLocation === id ? 1 : 0) : null, subject: id, amount: attachmentsOn(state, id).length, ...threatInPlay });
   // A location explored in the staging area (not the active location, which announced itself above) is heard by "after a location is explored" (Northern Tracker, The Evening Star).
-  if (explored && isLocationCard(printed) && instance.zone === "staging") next = queueEvent(next, { trigger: "locationExplored", seat: null, subject: id, amount: attachmentsOn(state, id).length, ...threatInPlay });
+  // One that is also an enemy is explored while engaged too (307081:A:1).
+  if (explored && isLocationCard(printed) && (instance.zone === "staging" || (printed.alsoLocation === true && instance.zone === "engaged"))) next = queueEvent(next, { trigger: "locationExplored", seat: null, subject: id, amount: attachmentsOn(state, id).length, ...threatInPlay });
   // A location in the staging area that is explored detaches the enemies grappled with it (dcce.grapple).
   if (explored && isLocationCard(printed) && instance.zone === "staging") next = releaseGrappled(next, id);
   next = noteExplored(next, id, explored, cards);
@@ -195,7 +201,8 @@ export function destroyCard(
   // An enemy that "gains victory" (the flag gainsVictory, 11178:A:1) goes to the victory display as one that prints it does.
   const victorious = heldAmount(state, id, "gainsVictory") > 0 && printed.type === "enemy" && printed.victory == null ? { ...printed, victory: heldAmount(state, id, "gainsVictory") } : printed;
   next = moveCard(next, id, alliesToHandDestination(next, latest, victorious) ?? defeatedDestination(latest, victorious, next), { released: instance.attachments, defeated: byDamage, destroyed: true });
-  steps.push({ kind: "destroy", targetId: id });
+  // Shared engine: the run record tells an enemy location destroyed by damage from one explored by progress (run-facts/play-facts.ts).
+  steps.push({ kind: "destroy", targetId: id, ...(byDamage && printed.alsoLocation ? { asEnemy: true as const } : {}) });
   next = announceAllyLeft(next, instance, cards);
   next = discardedFromPlay(next, instance, byDamage);
   // "If attached hero leaves play, the players lose the game" (19143:A:3): the hero holds the flag while Wormsbane is attached to it.

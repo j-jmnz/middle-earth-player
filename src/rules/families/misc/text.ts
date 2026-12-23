@@ -9,6 +9,7 @@ import { codesWhere, recordCode } from "../../../catalog/effect-index.ts";
 import { effectsOf } from "../../windows/listen.ts";
 import { recordsOfFace } from "../dreamchaser/faces.ts";
 import { unflippedStage } from "../quest/order.ts";
+import { gainedRecords } from "../fellsummer/oldforest/gained.ts";
 import type { CardInstance, ScenarioState } from "../../core/state.ts";
 
 // The hero card an attachment of this card lends it, or null.
@@ -26,7 +27,8 @@ export function effectsOfCard(state: ScenarioState, ctx: { effects: readonly Eff
   const own = unflippedStage(state, ctx, instance, recordsOfFace(instance, effectsOf(ctx, instance.code)));
   if (instance.attachments.length === 0) return own;
   const lent = lentCard(state, instance);
-  return lent ? [...own, ...effectsOf(ctx, lent.code)] : own;
+  // A card may also gain the text of the cards attached to it (307080:A:2).
+  return gainedRecords(state, ctx, instance, lent ? [...own, ...effectsOf(ctx, lent.code)] : own);
 }
 
 // The question "has a record of this timing" per timing, with its key and test built once.

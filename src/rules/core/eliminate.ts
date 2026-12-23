@@ -1,5 +1,6 @@
 // Elimination (rr.player-elimination): a seat out of heroes or at the threat elimination level leaves the game, and the cards it held go with it.
 import { runAtEnd } from "../combat/attack-end.ts";
+import { noPlayerLeft, withFirstPlayer } from "../families/fellsummer/fangs/seat.ts";
 import { threatSaved } from "../families/quest/threat.ts";
 import { GOLLUM, SMEAGOL, isGollum } from "../families/gollum/index.ts";
 import { heroAsEnemy } from "../families/gollum/hero.ts";
@@ -105,7 +106,7 @@ export function clearEliminated(state: ScenarioState, cards: ReadonlyMap<string,
   // enemies that were engaged with it returned to its staging area above.
   // Fog on the Barrow-downs' areas (`isolated`): the stage that stays in play is parked and a trapped player's stage goes back to the quest deck (families/breaking/barrow.ts).
   if (next.separate) for (let index = 0; index < next.seatCount; index += 1) if (next.seats[index]?.eliminated) next = next.isolated ? discardIsolated(next, index) : discardArea(next, index);
-  if (heir != null && heir !== next.firstPlayer) next = { ...next, firstPlayer: heir };
+  if (heir != null && heir !== next.firstPlayer) next = withFirstPlayer(next, heir);
   return next;
 }
 
@@ -113,7 +114,7 @@ export function clearEliminated(state: ScenarioState, cards: ReadonlyMap<string,
 function livingSuccessor(state: ScenarioState): number | null {
   for (let step = 0; step <= state.seatCount; step += 1) {
     const candidate = (state.firstPlayer + step) % state.seatCount;
-    if (!state.seats[candidate]?.eliminated) return candidate;
+    if (!state.seats[candidate]?.eliminated && candidate !== state.ally) return candidate;
   }
   return null;
 }
@@ -134,7 +135,7 @@ export function endedInDefeat(state: ScenarioState): boolean {
 // A seat leaves the game (rr.player-elimination): the step is recorded and the seat marked eliminated; settle moves its cards (clearEliminated). With no seat left the game is lost. Every elimination goes through here.
 export function eliminateSeat(state: ScenarioState, index: number, steps: EngineStep[]): ScenarioState {
   const seat = state.seats[index];
-  if (!seat || seat.eliminated) return state;
+  if (!seat || seat.eliminated || index === state.ally) return state;
   // A scenario whose records hold `endsInDefeat` ends when its last player is eliminated, and the end is its Resolution (The Black Gate Opens): the seat stays as it stood and the scenario is cleared, so a win's Resolution reads that state.
   if (endsInDefeat(state) && livingSeats(state).length === 1) {
     if (state.stageCleared) return state;
@@ -143,17 +144,18 @@ export function eliminateSeat(state: ScenarioState, index: number, steps: Engine
   }
   steps.push({ kind: "eliminate", seat: index });
   const next = withSeat(state, index, { ...seat, eliminated: true });
-  return livingSeats(next).length === 0 ? markLoss(next, NO_SEATS_REMAIN) : next;
+  return noPlayerLeft(next, livingSeats(next)) ? markLoss(next, NO_SEATS_REMAIN) : next;
 }
 
 /** The threat at which a seat is eliminated: 99 while the main quest is Dire (mec113.dire), lowered by a card the seat holds (The One Ring, families/misc.ts). */
 export function eliminationLevel(state: ScenarioState, seat: number): number {
+  if (seat === state.ally) return eliminationLevel(state, state.firstPlayer);
   return (state.dire ? DIRE_ELIMINATION_LEVEL : ELIMINATION_LEVEL) - Math.max(0, heldAmount(state, `seat:${seat}`, "eliminationReduction")) + heldAmount(state, `seat:${seat}`, "eliminationRaise");
 }
 
 /** Whether a living seat would reach its elimination level if its threat rose by `raise`: the one read the words of a raise and the condition `raiseEliminates` share. */
 export function raiseEliminates(state: ScenarioState, seat: number, raise: number): boolean {
-  return livingSeats(state).includes(seat) && seatThreat(state, seat) + raise >= eliminationLevel(state, seat);
+  return seat !== state.ally && livingSeats(state).includes(seat) && seatThreat(state, seat) + raise >= eliminationLevel(state, seat);
 }
 
 // Whether a seat with no hero in play still has one that was not killed (rr.player-elimination), so it stays in the game.
@@ -174,7 +176,7 @@ export function eliminateEmpties(state: ScenarioState, steps: EngineStep[], fina
   let next = state;
   for (let index = 0; index < next.seatCount; index += 1) {
     const seat = next.seats[index];
-    if (!seat || seat.eliminated) continue;
+    if (!seat || seat.eliminated || index === next.ally) continue;
     const level = eliminationLevel(next, index);
     const heroless = seat.threat < level && seat.heroes.length === 0;
     if (heroless && !final && (state.heroSavers ?? []).includes(index)) continue;
@@ -189,7 +191,7 @@ export function eliminateEmpties(state: ScenarioState, steps: EngineStep[], fina
       next = eliminateSeat(next, index, steps);
     }
   }
-  if (!next.lost && livingSeats(next).length === 0) next = markLoss(next, NO_SEATS_REMAIN);
+  if (!next.lost && noPlayerLeft(next, livingSeats(next))) next = markLoss(next, NO_SEATS_REMAIN);
   return next;
 }
 

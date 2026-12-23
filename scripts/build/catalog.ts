@@ -19,6 +19,7 @@ import { loadCards } from "../data/load-cards.ts";
 import { publisherByPack } from "../data/normalize/origin.ts";
 import { DATA_DIR } from "../data/paths.ts";
 import { parseLedger } from "../data/printed/ledger.ts";
+import { hasSideB } from "../../src/rules/families/fellsummer/side-b.ts";
 import { cardImageUrl } from "../../src/screens/images/policy.ts";
 
 const log = createLog("catalog:build");
@@ -143,11 +144,14 @@ function upgradedOf(card: Card): string | null {
   return JSON.stringify({ ...(back.willpower != null ? { willpower: back.willpower } : {}), ...(back.threat != null ? { threat: back.threat } : {}), ...(back.engagementCost != null ? { engagementCost: back.engagementCost } : {}), attack: back.attack, defense: back.defense, health: back.health, ...(back.victory != null ? { victory: back.victory } : {}) });
 }
 
-// The card a double-sided objective flips to when side B is an enemy or a treachery (BackFace).
+// The card a double-sided objective flips to when side B is an enemy or a treachery (BackFace). A card whose side B is a card of its own (hasSideB) also keeps its Willpower, hit points and keywords, and may be an objective ally: the app
+// makes that side from this column, as the tests make it from data/cards.
 function backFaceOf(card: Card): string | null {
   const back = card.back;
-  if (!back || (back.typeName !== "Enemy" && back.typeName !== "Treachery")) return null;
-  return JSON.stringify({ typeName: back.typeName, traits: back.traits ?? [], isUnique: back.isUnique === true, ...(back.threat != null ? { threat: back.threat } : {}), ...(back.engagementCost != null ? { engagementCost: back.engagementCost } : {}), ...(back.attack != null ? { attack: back.attack } : {}), ...(back.defense != null ? { defense: back.defense } : {}), ...(back.victory != null ? { victory: back.victory } : {}), ...(back.statsX === true ? { statsX: true } : {}) });
+  if (!back?.typeName) return null;
+  const sideB = hasSideB(card.code);
+  if (!sideB && back.typeName !== "Enemy" && back.typeName !== "Treachery") return null;
+  return JSON.stringify({ typeName: back.typeName, traits: back.traits ?? [], isUnique: back.isUnique === true, ...(back.threat != null ? { threat: back.threat } : {}), ...(back.engagementCost != null ? { engagementCost: back.engagementCost } : {}), ...(back.attack != null ? { attack: back.attack } : {}), ...(back.defense != null ? { defense: back.defense } : {}), ...(back.victory != null ? { victory: back.victory } : {}), ...(back.statsX === true ? { statsX: true } : {}), ...(sideB ? { ...(back.willpower != null ? { willpower: back.willpower } : {}), ...(back.health != null ? { health: back.health } : {}), ...(back.keywords ? { keywords: back.keywords } : {}) } : {}) });
 }
 
 function cardRow(card: Card, knownPacks: ReadonlySet<string>, scans: { fronts: ReadonlyMap<string, string>; backs: ReadonlyMap<string, string> }): Row {

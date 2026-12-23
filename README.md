@@ -126,7 +126,7 @@ With no network, you can play every scenario and campaign, build decks and use t
   </tr>
 </table>
 
-Every official saga, campaign and cycle is playable, on Easy and Normal, and on Nightmare for each scenario that has a Nightmare deck in the app. The Hobbit and the cycles have no campaign, so you play their scenarios one at a time from the Scenarios tab. The fan-made Oaths of the Rohirrim scenarios from A Long-extended Party are playable too, with their player cards, and so are ALeP's standalone scenarios The Scouring of the Shire, The Nine are Abroad and The Siege of Erebor. The [roadmap](guide/roadmap.md) lists the fan-made scenarios still to come. There is no online multiplayer, and there won't be: the app is built for one device.
+Every official saga, campaign and cycle is playable, on Easy and Normal, and on Nightmare for each scenario that has a Nightmare deck in the app. The Hobbit and the cycles have no campaign, so you play their scenarios one at a time from the Scenarios tab. The fan-made Oaths of the Rohirrim scenarios from A Long-extended Party are playable too, with their player cards, and so are the six released scenarios of ALeP's Fell Summer cycle and its standalone scenarios The Scouring of the Shire, The Nine are Abroad, The Siege of Erebor, The Hobbit and The Mirror of Galadriel. The [roadmap](guide/roadmap.md) lists the fan-made scenarios still to come. There is no online multiplayer, and there won't be: the app is built for one device.
 
 ## Private by design
 
