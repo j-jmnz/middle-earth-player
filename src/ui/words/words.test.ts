@@ -86,6 +86,12 @@ describe("the Language setting", () => {
     expect(parseSettings({ language: "it" }).language).toBe("it");
   });
 
+  it("is apart from the picture language, which loads as not chosen when it is missing or unknown", () => {
+    expect(parseSettings({ language: "it" }).pictureLanguage).toBeNull();
+    expect(parseSettings({ pictureLanguage: "xx" }).pictureLanguage).toBeNull();
+    expect(parseSettings({ language: "de", pictureLanguage: "es" })).toMatchObject({ language: "de", pictureLanguage: "es" });
+  });
+
   it("switches the words at once and back", () => {
     expect(wordsNow()).toBe(TABLES.en);
     tableSettings.getState().update({ language: "it" });

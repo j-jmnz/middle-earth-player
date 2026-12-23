@@ -6,6 +6,7 @@ import { View } from "react-native";
 import type { ReactNode } from "react";
 
 import { TextButton } from "../../ui/buttons.tsx";
+import { ChoiceList } from "../../ui/choice-list.tsx";
 import { Segmented } from "../../ui/segmented.tsx";
 import { SettingSwitch } from "../../ui/setting-switch.tsx";
 import { useSettingLine } from "../../ui/use-size-class.ts";
@@ -99,8 +100,12 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
   const title = settingTitles(w)[id];
   switch (id) {
     case "language":
-      // Named in the chosen language; each option is named in itself.
-      return <ChoiceRow title={w.languageTitle} detail={line(w.languageLine)} id={tid("language")} options={LANGUAGE_OPTIONS} words={LANGUAGE_NAMES} value={settings.language} onChange={(language) => onChange({ language })} />;
+      // Named in the chosen language; each option is named in itself. A list: a segmented switch holds four.
+      return (
+        <SettingChoice title={w.languageTitle} detail={line(w.languageLine)} testID={tid("language")}>
+          <ChoiceList choices={LANGUAGE_OPTIONS.map((value) => ({ value, word: LANGUAGE_NAMES[value] }))} value={settings.language} onChange={(language) => onChange({ language })} testIDPrefix={tid("language")} accessibilityLabel={w.languageTitle} />
+        </SettingChoice>
+      );
     case "theme":
       return <ChoiceRow title={title} detail={line(w.setLineTheme)} id={tid("theme")} options={THEME_OPTIONS} words={themeWords(w)} labels={themeLabels(w)} value={settings.theme} onChange={(theme) => onChange({ theme })} />;
     case "scale":

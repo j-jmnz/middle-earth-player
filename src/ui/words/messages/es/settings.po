@@ -414,7 +414,7 @@ msgstr "Las hazañas se registran en todos los modos, así que no se pierde nada
 
 #. js-lingui-explicit-id
 msgid "wordsLanguage"
-msgstr "idioma language español spanish inglés english traducción traducir menú menús"
+msgstr "idioma language español spanish inglés english traducción traducir menú menús français português"
 
 #. js-lingui-explicit-id
 msgid "wordsTheme"

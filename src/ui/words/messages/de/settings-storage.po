@@ -369,8 +369,24 @@ msgid "languageGroupTitle"
 msgstr "Kartenbilder nach Sprache"
 
 #. js-lingui-explicit-id
+msgid "pictureLanguageTitle"
+msgstr "Sprache der Kartenbilder"
+
+#. js-lingui-explicit-id
+msgid "pictureLanguageLine"
+msgstr "Die Sprache der Kartenbilder, unabhängig von der Menüsprache. Eine Karte ohne Bild in dieser Sprache zeigt ihr englisches."
+
+#. js-lingui-explicit-id
+msgid "pictureLanguageHeld"
+msgstr "{held} von {total} Bildern"
+
+#. js-lingui-explicit-id
+msgid "pictureLanguageNone"
+msgstr "Nicht heruntergeladen"
+
+#. js-lingui-explicit-id
 msgid "languageNote"
-msgstr "Bilder in anderen Sprachen werden nur heruntergeladen, wenn du auf „Herunterladen“ tippst. Eine Karte ohne Bild in dieser Sprache behält das englische."
+msgstr "Bilder in anderen Sprachen werden nur heruntergeladen, wenn du auf „Herunterladen“ tippst. Danach zeigen deine Karten diese Sprache. Eine Karte ohne Bild in dieser Sprache behält das englische."
 
 #. values: held: number, total: number
 #. js-lingui-explicit-id
@@ -381,10 +397,6 @@ msgstr "{held} von {total, plural, one {# Bild} other {# Bildern}} · Vom Server
 #. js-lingui-explicit-id
 msgid "languageCoversSite"
 msgstr "{held} von {total, plural, one {# Bild} other {# Bildern}} · Von ringsplayer.app"
-
-#. js-lingui-explicit-id
-msgid "languageEnglishName"
-msgstr "Englisch"
 
 #. js-lingui-explicit-id
 msgid "languageEnglishState"

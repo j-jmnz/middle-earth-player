@@ -53,6 +53,12 @@ export function publishCachedImage(code: string, image: CachedImage): void {
   }
 }
 
+/** Tells the readers of the whole store (the table) that what a key draws has changed with no file landing: the player chose another picture language. */
+export function touchImages(): void {
+  snapshotView = { count: files.size, revision: snapshotView.revision + 1 };
+  for (const listener of [...snapshotListeners]) listener();
+}
+
 export function subscribeImageSnapshot(listener: () => void): () => void {
   snapshotListeners.add(listener);
   return () => {

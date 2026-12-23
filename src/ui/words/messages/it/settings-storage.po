@@ -369,8 +369,24 @@ msgid "languageGroupTitle"
 msgstr "Immagini delle carte per lingua"
 
 #. js-lingui-explicit-id
+msgid "pictureLanguageTitle"
+msgstr "Lingua delle immagini"
+
+#. js-lingui-explicit-id
+msgid "pictureLanguageLine"
+msgstr "La lingua delle immagini delle carte, qualunque sia quella dei menu. Una carta senza immagine in quella lingua mostra quella inglese."
+
+#. js-lingui-explicit-id
+msgid "pictureLanguageHeld"
+msgstr "{held} immagini su {total}"
+
+#. js-lingui-explicit-id
+msgid "pictureLanguageNone"
+msgstr "Non scaricate"
+
+#. js-lingui-explicit-id
 msgid "languageNote"
-msgstr "Le immagini in altre lingue si scaricano solo quando tocchi Scarica. Una carta che non ne ha una mantiene l'immagine in inglese."
+msgstr "Le immagini in altre lingue si scaricano solo quando tocchi Scarica. Da quel momento le carte mostrano quella lingua. Una carta che non ne ha una mantiene l'immagine in inglese."
 
 #. values: held: number, total: number
 #. js-lingui-explicit-id
@@ -381,10 +397,6 @@ msgstr "{held} di {total, plural, one {# immagine} other {# immagini}} · Dal se
 #. js-lingui-explicit-id
 msgid "languageCoversSite"
 msgstr "{held} di {total, plural, one {# immagine} other {# immagini}} · Da ringsplayer.app"
-
-#. js-lingui-explicit-id
-msgid "languageEnglishName"
-msgstr "English"
 
 #. js-lingui-explicit-id
 msgid "languageEnglishState"

@@ -398,8 +398,25 @@ msgid "languageGroupTitle"
 msgstr "Card pictures by language"
 
 #. js-lingui-explicit-id
+msgid "pictureLanguageTitle"
+msgstr "Card picture language"
+
+#. js-lingui-explicit-id
+msgid "pictureLanguageLine"
+msgstr "The language of the card pictures, whatever the menus say. A card with no picture in that language shows its English one."
+
+#. values: held: number, total: number
+#. js-lingui-explicit-id
+msgid "pictureLanguageHeld"
+msgstr "{held} of {total} pictures"
+
+#. js-lingui-explicit-id
+msgid "pictureLanguageNone"
+msgstr "Not downloaded"
+
+#. js-lingui-explicit-id
 msgid "languageNote"
-msgstr "Pictures in other languages download only when you tap Download. A card without one keeps its English picture."
+msgstr "Pictures in other languages download only when you tap Download. Your cards then show that language. A card without one keeps its English picture."
 
 #. values: held: number, total: number
 #. js-lingui-explicit-id
@@ -410,10 +427,6 @@ msgstr "{held} of {total, plural, one {# picture} other {# pictures}} · From th
 #. js-lingui-explicit-id
 msgid "languageCoversSite"
 msgstr "{held} of {total, plural, one {# picture} other {# pictures}} · From ringsplayer.app"
-
-#. js-lingui-explicit-id
-msgid "languageEnglishName"
-msgstr "English"
 
 #. js-lingui-explicit-id
 msgid "languageEnglishState"
