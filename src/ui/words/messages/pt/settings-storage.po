@@ -366,7 +366,7 @@ msgstr "O download é interrompido, e nenhuma imagem é baixada de novo até voc
 
 #. js-lingui-explicit-id
 msgid "languageGroupTitle"
-msgstr "Imagens das cartas por idioma"
+msgstr "Imagens por idioma"
 
 #. js-lingui-explicit-id
 msgid "pictureLanguageTitle"

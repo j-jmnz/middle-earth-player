@@ -366,7 +366,7 @@ msgstr "Le téléchargement s’arrête, et aucune image ne se télécharge avan
 
 #. js-lingui-explicit-id
 msgid "languageGroupTitle"
-msgstr "Images des cartes par langue"
+msgstr "Images par langue"
 
 #. js-lingui-explicit-id
 msgid "pictureLanguageTitle"

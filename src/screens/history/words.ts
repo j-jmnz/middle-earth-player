@@ -9,8 +9,8 @@ export function plural(count: number, word: string): string {
   return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
-/** "24 Oct 2026": the day of a time in the player's own time zone, in the language of `w`. */
-export const dateWords = (ms: number, w: Words = wordsNow()): string => new Date(ms).toLocaleDateString(w.dateLocale, { day: "numeric", month: "short", year: "numeric" });
+/** "24 Oct 2026": the day of a time in the player's own time zone, in the language of `w`. Portuguese loses its two "de" ("23 dez. 2026"), which a narrow row has no room for. */
+export const dateWords = (ms: number, w: Words = wordsNow()): string => new Date(ms).toLocaleDateString(w.dateLocale, { day: "numeric", month: "short", year: "numeric" }).replace(/ de /g, " ");
 
 /** "24 Oct 2026", or null when the run has no time. */
 export function runDate(run: RunRecord, w: Words = wordsNow()): string | null {

@@ -66,7 +66,7 @@ msgstr "Toque de novo: ninguém vai para a missão (Ameaça {threat}+)"
 
 #. js-lingui-explicit-id
 msgid "chPlanTitle"
-msgstr "Jogar aliados e complementos"
+msgstr "Aliados e complementos"
 
 #. js-lingui-explicit-id
 msgid "chPlanTapGlow"
