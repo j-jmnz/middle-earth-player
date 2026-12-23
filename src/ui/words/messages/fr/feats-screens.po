@@ -49,6 +49,14 @@ msgid "ftTierKindred"
 msgstr "Peuples"
 
 #. js-lingui-explicit-id
+msgid "ftTierProgression"
+msgstr "Progression"
+
+#. js-lingui-explicit-id
+msgid "ftTierMultiplayer"
+msgstr "Multijoueur"
+
+#. js-lingui-explicit-id
 msgid "ftTierMithril"
 msgstr "Mithril"
 
@@ -75,6 +83,14 @@ msgstr "Fléau de l’Ennemi"
 #. js-lingui-explicit-id
 msgid "ftSectionKindred"
 msgstr "Communauté des peuples"
+
+#. js-lingui-explicit-id
+msgid "ftSectionProgression"
+msgstr "Une étape à la fois"
+
+#. js-lingui-explicit-id
+msgid "ftSectionMultiplayer"
+msgstr "À deux à la même table"
 
 #. js-lingui-explicit-id
 msgid "ftSectionMithril"
@@ -188,6 +204,11 @@ msgstr "{count, plural, one {exploit obtenu} other {exploits obtenus}}"
 msgid "ftUnitHeroes"
 msgstr "{count, plural, one {héros} other {héros}}"
 
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "ftUnitSteps"
+msgstr "{count, plural, one {étape terminée} other {étapes terminées}}"
+
 #. js-lingui-explicit-id
 msgid "ftUnitDecks"
 msgstr "{count, plural, one {deck} other {decks}}"
@@ -235,6 +256,18 @@ msgstr "Chaque scénario du groupe que vous gagnez, une seule fois."
 #. js-lingui-explicit-id
 msgid "ftHowLog"
 msgstr "Une campagne, telle que son journal l’enregistre."
+
+#. js-lingui-explicit-id
+msgid "ftHowPathWhole"
+msgstr "Chaque quête que vous gagnez dans une progression, une seule fois. Toutes les quêtes doivent être gagnées dans la même progression."
+
+#. js-lingui-explicit-id
+msgid "ftHowPathSteps"
+msgstr "Chaque étape dont vous gagnez les trois quêtes dans des progressions, une seule fois."
+
+#. js-lingui-explicit-id
+msgid "ftHowEarlierProgression"
+msgstr "Une victoire comparée à vos parties précédentes de la même progression."
 
 #. js-lingui-explicit-id
 msgid "ftHowPrintedList"

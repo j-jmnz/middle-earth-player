@@ -60,6 +60,8 @@ export async function spanish(run: SettleRun, local: boolean): Promise<string> {
     await page.locator('[data-testid="app-settings-picture-language-en"]').click();
     assert((await chosen("en")) === "true" && (await kept(page)).length === want.length && asked.length === site.files.length, "the choice of the English pictures touched the Spanish files");
     await page.locator('[data-testid="app-settings-picture-language-es"]').click();
+    // The web app copies a change to the browser's storage a quarter of a second after it (src/screens/data/web/memory-databases.ts): the reload below reads the choice back, so it waits for that copy.
+    await page.waitForTimeout(1000);
     const refused = await readIn(page, `${FOLDER}${site.refused.sha256}`);
     assert(refused.status === 404 && !refused.drawn, `the refused picture reads as ${JSON.stringify(refused)}`);
 

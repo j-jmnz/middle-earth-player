@@ -281,6 +281,86 @@ msgid "ftName.the-last-alliance"
 msgstr "La Dernière Alliance"
 
 #. js-lingui-explicit-id
+msgid "ftName.first-milestone"
+msgstr "Première borne"
+
+#. js-lingui-explicit-id
+msgid "ftName.ten-stones-laid"
+msgstr "Dix pierres posées"
+
+#. js-lingui-explicit-id
+msgid "ftName.second-attempt"
+msgstr "Deuxième tentative"
+
+#. js-lingui-explicit-id
+msgid "ftName.side-path"
+msgstr "Chemin de traverse"
+
+#. js-lingui-explicit-id
+msgid "ftName.old-tools"
+msgstr "Vieux outils"
+
+#. js-lingui-explicit-id
+msgid "ftName.darker-return"
+msgstr "Retour plus sombre"
+
+#. js-lingui-explicit-id
+msgid "ftName.box-by-box"
+msgstr "Boîte après boîte"
+
+#. js-lingui-explicit-id
+msgid "ftName.halfway-marker"
+msgstr "Borne de mi-chemin"
+
+#. js-lingui-explicit-id
+msgid "ftName.end-of-the-line"
+msgstr "Bout de la route"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-full-shelf"
+msgstr "L’étagère pleine"
+
+#. js-lingui-explicit-id
+msgid "ftName.two-at-the-table"
+msgstr "Deux à la table"
+
+#. js-lingui-explicit-id
+msgid "ftName.different-strengths"
+msgstr "Forces différentes"
+
+#. js-lingui-explicit-id
+msgid "ftName.common-cause"
+msgstr "Cause commune"
+
+#. js-lingui-explicit-id
+msgid "ftName.even-load"
+msgstr "Charge partagée"
+
+#. js-lingui-explicit-id
+msgid "ftName.quick-accord"
+msgstr "Accord rapide"
+
+#. js-lingui-explicit-id
+msgid "ftName.held-by-a-thread"
+msgstr "Tenir à un fil"
+
+#. js-lingui-explicit-id
+msgid "ftName.shared-night"
+msgstr "Nuit partagée"
+
+#. js-lingui-explicit-id
+msgid "ftName.ten-shared-roads"
+msgstr "Dix routes partagées"
+
+#. js-lingui-explicit-id
+msgid "ftName.many-hats"
+msgstr "Plusieurs casquettes"
+
+#. js-lingui-explicit-id
+msgid "ftName.good-neighbours"
+msgstr "Bons voisins"
+
+#. js-lingui-explicit-id
 msgid "ftName.true-silver"
 msgstr "Vrai-argent"
 
@@ -559,6 +639,86 @@ msgstr "Gagnez avec uniquement des héros Ent."
 #. js-lingui-explicit-id
 msgid "ftText.the-last-alliance"
 msgstr "Obtenez tous les autres exploits Peuples."
+
+#. js-lingui-explicit-id
+msgid "ftText.first-milestone"
+msgstr "Gagnez une quête dans une progression."
+
+#. js-lingui-explicit-id
+msgid "ftText.ten-stones-laid"
+msgstr "Gagnez 10 quêtes différentes dans des progressions."
+
+#. js-lingui-explicit-id
+msgid "ftText.second-attempt"
+msgstr "Gagnez une quête que vous aviez perdue dans la même progression."
+
+#. js-lingui-explicit-id
+msgid "ftText.side-path"
+msgstr "Gagnez une quête d’une étape facultative dans une progression."
+
+#. js-lingui-explicit-id
+msgid "ftText.old-tools"
+msgstr "Dans une progression, gagnez une quête après le premier cycle avec uniquement des cartes de la boîte de base."
+
+#. js-lingui-explicit-id
+msgid "ftText.darker-return"
+msgstr "Gagnez une partie Cauchemar dans une progression."
+
+#. js-lingui-explicit-id
+msgid "ftText.box-by-box"
+msgstr "Dans des progressions, gagnez toutes les quêtes de cinq étapes de trois quêtes."
+
+#. js-lingui-explicit-id
+msgid "ftText.halfway-marker"
+msgstr "Gagnez 50 quêtes différentes dans des progressions."
+
+#. js-lingui-explicit-id
+msgid "ftText.end-of-the-line"
+msgstr "Gagnez toutes les quêtes de la série dans une seule progression, hors extensions Saga."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-full-shelf"
+msgstr "Obtenez tous les autres exploits Progression."
+
+#. js-lingui-explicit-id
+msgid "ftText.two-at-the-table"
+msgstr "Gagnez une partie en ligne."
+
+#. js-lingui-explicit-id
+msgid "ftText.different-strengths"
+msgstr "Gagnez en ligne sans aucune sphère commune entre les héros des deux joueurs."
+
+#. js-lingui-explicit-id
+msgid "ftText.common-cause"
+msgstr "Gagnez en ligne avec un trait partagé par tous les héros des deux joueurs."
+
+#. js-lingui-explicit-id
+msgid "ftText.even-load"
+msgstr "Gagnez en ligne avec un écart de menace de trois ou moins entre les deux joueurs."
+
+#. js-lingui-explicit-id
+msgid "ftText.quick-accord"
+msgstr "Gagnez en ligne en cinq tours ou moins."
+
+#. js-lingui-explicit-id
+msgid "ftText.held-by-a-thread"
+msgstr "Gagnez en ligne avec un seul héros encore en jeu pour chaque joueur."
+
+#. js-lingui-explicit-id
+msgid "ftText.shared-night"
+msgstr "Gagnez une partie Cauchemar en ligne."
+
+#. js-lingui-explicit-id
+msgid "ftText.ten-shared-roads"
+msgstr "Gagnez 10 scénarios différents en ligne."
+
+#. js-lingui-explicit-id
+msgid "ftText.many-hats"
+msgstr "Gagnez en ligne avec 15 héros différents à vous."
+
+#. js-lingui-explicit-id
+msgid "ftText.good-neighbours"
+msgstr "Obtenez tous les autres exploits Multijoueur."
 
 #. js-lingui-explicit-id
 msgid "ftText.true-silver"
