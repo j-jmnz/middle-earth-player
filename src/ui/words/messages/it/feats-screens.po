@@ -50,6 +50,14 @@ msgid "ftTierKindred"
 msgstr "Stirpi"
 
 #. js-lingui-explicit-id
+msgid "ftTierProgression"
+msgstr "Progressione"
+
+#. js-lingui-explicit-id
+msgid "ftTierMultiplayer"
+msgstr "Insieme"
+
+#. js-lingui-explicit-id
 msgid "ftTierMithril"
 msgstr "Mithril"
 
@@ -76,6 +84,14 @@ msgstr "Il Nemico cade"
 #. js-lingui-explicit-id
 msgid "ftSectionKindred"
 msgstr "Sangue comune"
+
+#. js-lingui-explicit-id
+msgid "ftSectionProgression"
+msgstr "Un passo alla volta"
+
+#. js-lingui-explicit-id
+msgid "ftSectionMultiplayer"
+msgstr "Due allo stesso tavolo"
 
 #. js-lingui-explicit-id
 msgid "ftSectionMithril"
@@ -190,6 +206,10 @@ msgid "ftUnitHeroes"
 msgstr "{count, plural, one {eroe} other {eroi}}"
 
 #. js-lingui-explicit-id
+msgid "ftUnitSteps"
+msgstr "{count, plural, one {tappa completata} other {tappe completate}}"
+
+#. js-lingui-explicit-id
 msgid "ftUnitDecks"
 msgstr "{count, plural, one {mazzo} other {mazzi}}"
 
@@ -236,6 +256,18 @@ msgstr "Ogni scenario del gruppo che vinci, una volta."
 #. js-lingui-explicit-id
 msgid "ftHowLog"
 msgstr "Una campagna, come la registra il suo diario."
+
+#. js-lingui-explicit-id
+msgid "ftHowPathWhole"
+msgstr "Ogni missione che vinci in una progressione, una volta. Vanno vinte tutte nella stessa progressione."
+
+#. js-lingui-explicit-id
+msgid "ftHowPathSteps"
+msgstr "Ogni tappa di cui vinci le tre missioni nelle progressioni, una volta."
+
+#. js-lingui-explicit-id
+msgid "ftHowEarlierProgression"
+msgstr "Una vittoria confrontata con le tue partite precedenti della stessa progressione."
 
 #. js-lingui-explicit-id
 msgid "ftHowPrintedList"

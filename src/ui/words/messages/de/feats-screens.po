@@ -49,6 +49,14 @@ msgid "ftTierKindred"
 msgstr "Völker"
 
 #. js-lingui-explicit-id
+msgid "ftTierProgression"
+msgstr "Progression"
+
+#. js-lingui-explicit-id
+msgid "ftTierMultiplayer"
+msgstr "Mehrspieler"
+
+#. js-lingui-explicit-id
 msgid "ftTierMithril"
 msgstr "Mithril"
 
@@ -75,6 +83,14 @@ msgstr "Geißel des Feindes"
 #. js-lingui-explicit-id
 msgid "ftSectionKindred"
 msgstr "Gemeinschaft der Sippen"
+
+#. js-lingui-explicit-id
+msgid "ftSectionProgression"
+msgstr "Schritt für Schritt"
+
+#. js-lingui-explicit-id
+msgid "ftSectionMultiplayer"
+msgstr "Zu zweit an einem Tisch"
 
 #. js-lingui-explicit-id
 msgid "ftSectionMithril"
@@ -189,6 +205,10 @@ msgid "ftUnitHeroes"
 msgstr "{count, plural, one {Held} other {Helden}}"
 
 #. js-lingui-explicit-id
+msgid "ftUnitSteps"
+msgstr "{count, plural, one {abgeschlossener Schritt} other {abgeschlossene Schritte}}"
+
+#. js-lingui-explicit-id
 msgid "ftUnitDecks"
 msgstr "{count, plural, one {Deck} other {Decks}}"
 
@@ -235,6 +255,18 @@ msgstr "Jedes Szenario der Gruppe, das du gewinnst, einmal."
 #. js-lingui-explicit-id
 msgid "ftHowLog"
 msgstr "Eine Kampagne, wie ihr Logbuch sie festhält."
+
+#. js-lingui-explicit-id
+msgid "ftHowPathWhole"
+msgstr "Jedes Abenteuer, das du in einer Progression gewinnst, einmal. Alle müssen in derselben Progression gewonnen werden."
+
+#. js-lingui-explicit-id
+msgid "ftHowPathSteps"
+msgstr "Jeder Schritt, dessen drei Abenteuer du in Progressionen gewinnst, einmal."
+
+#. js-lingui-explicit-id
+msgid "ftHowEarlierProgression"
+msgstr "Ein Sieg im Vergleich mit deinen früheren Partien derselben Progression."
 
 #. js-lingui-explicit-id
 msgid "ftHowPrintedList"

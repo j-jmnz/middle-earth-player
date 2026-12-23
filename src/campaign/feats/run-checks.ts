@@ -6,6 +6,7 @@ import { ENDED_BY_DEFEAT } from "../../rules/core/eliminate.ts";
 import { ownSeats } from "../run-facts/run-setup.ts";
 import type { RunRecord } from "../runs.ts";
 import type { Check, CountFact } from "./conditions.ts";
+import { CORE_PACK, LATER_QUESTS, OPTIONAL_QUESTS } from "./second-set.ts";
 import { SET_GROUPS } from "./set.ts";
 
 /** What a condition reads of a hero card: its printed name, sphere and traits. */
@@ -32,6 +33,14 @@ export function heroesOf(run: RunRecord, hero: HeroReader): HeroInfo[] | null {
     heroes.push(info);
   }
   return heroes;
+}
+
+// The heroes of each of the two seats of an online game; null for any other game and when a hero is unknown.
+function bothPlayers(run: RunRecord, hero: HeroReader): [HeroInfo[], HeroInfo[]] | null {
+  if (run.setup?.own === undefined || run.heroes.length !== 2) return null;
+  const [first, second] = run.heroes.map((seat) => seat.flatMap((code) => hero(code) ?? []));
+  if (!first?.length || !second?.length || first.length + second.length !== run.heroes.flat().length) return null;
+  return [first, second];
 }
 
 /** Whether two runs had the same heroes in every seat, in any order within a seat. */
@@ -83,6 +92,28 @@ export function passes(run: RunRecord, check: Check, hero: HeroReader): boolean 
       return play != null && FACTS[check.fact](play) >= check.atLeast;
     case "coveredEveryPlayer":
       return play != null && play.coveredEveryPlayer;
+    case "online":
+      return setup?.own !== undefined;
+    case "noSharedSphere": {
+      const players = bothPlayers(run, hero);
+      if (players == null || players.flat().some((one) => one.sphere == null)) return false;
+      const [first, second] = players;
+      return first.every((one) => second.every((other) => other.sphere !== one.sphere));
+    }
+    case "traitOfAll": {
+      const heroes = bothPlayers(run, hero)?.flat();
+      return heroes?.[0] !== undefined && heroes[0].traits.some((trait) => heroes.every((one) => one.traits.includes(trait)));
+    }
+    case "threatGap":
+      return run.threats?.length === 2 && Math.max(...run.threats) - Math.min(...run.threats) <= check.atMost;
+    case "heroesLeftEach":
+      return play != null && play.heroesLeft.length === 2 && play.heroesLeft.every((left) => left === check.exactly);
+    case "progression":
+      return setup?.progression !== undefined;
+    case "optionalStep":
+      return OPTIONAL_QUESTS.has(run.scenarioId);
+    case "coreSetLater":
+      return setup != null && LATER_QUESTS.has(run.scenarioId) && setup.seats.length > 0 && setup.seats.every((seat) => seat.packs != null && seat.packs.length > 0 && seat.packs.every((printed) => printed.includes(CORE_PACK)));
     case "endTrait":
       return play != null && play.endTraits.includes(check.trait);
     case "heroesOnlySphere": {

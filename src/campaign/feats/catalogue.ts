@@ -1,19 +1,19 @@
-// The catalogue of the first set of feats (docs/brief.md, Feats): one typed list, a feat's id, set, tier, name, description,
+// The catalogue of the feats, the first set and the second (the Progression and Multiplayer families) (docs/brief.md, Feats): one typed list, a feat's id, set, tier, name, description,
 // condition as data, multiplier and picture. The description is the condition in the game's words, and a test holds it equal to the English of the condition
-// (render.ts). The multiplier is the count a counted feat asks for (1 for every other). A tier here is also a family: the plan's Nightmare, Slayer and Kindred
+// (render.ts). The multiplier is the count a counted feat asks for (1 for every other). A tier here is also a family: the Nightmare, Slayer, Kindred, Progression and Multiplayer
 // families are tiers of their own, in the order the Feats screen lists them. Pure data.
 import type { Check, Condition } from "./conditions.ts";
 import { SAGA_CAMPAIGNS } from "./set.ts";
 
-export type Tier = "stone" | "silver" | "gold" | "nightmare" | "slayer" | "kindred" | "mithril";
+export type Tier = "stone" | "silver" | "gold" | "nightmare" | "slayer" | "kindred" | "progression" | "multiplayer" | "mithril";
 
 /** The tiers in the order the Feats screen lists them. */
-export const TIERS: readonly Tier[] = ["stone", "silver", "gold", "nightmare", "slayer", "kindred", "mithril"];
+export const TIERS: readonly Tier[] = ["stone", "silver", "gold", "nightmare", "slayer", "kindred", "progression", "multiplayer", "mithril"];
 
 export type Feat = {
   id: string;
   // The set the feat belongs to; a new set brings new feats and moves none of these.
-  set: "first";
+  set: "first" | "second";
   tier: Tier;
   name: string;
   description: string;
@@ -23,7 +23,7 @@ export type Feat = {
   picture: string;
 };
 
-const feat = (tier: Tier, id: string, name: string, description: string, condition: Condition, multiplier = 1): Feat => ({ id, set: "first", tier, name, description, condition, multiplier, picture: `assets/images/feats/${id}.png` });
+const feat = (tier: Tier, id: string, name: string, description: string, condition: Condition, multiplier = 1): Feat => ({ id, set: tier === "progression" || tier === "multiplayer" ? "second" : "first", tier, name, description, condition, multiplier, picture: `assets/images/feats/${id}.png` });
 
 const WON: Check = { check: "won" };
 const NIGHTMARE: Check = { check: "difficulty", is: "Nightmare" };
@@ -32,6 +32,10 @@ const win = (...checks: Check[]): Condition => run(WON, ...checks);
 const nightmare = (...checks: Check[]): Condition => run(WON, NIGHTMARE, ...checks);
 const only = (sphere: string): Condition => win({ check: "heroesOnlySphere", sphere });
 const kindred = (trait: string): Condition => win({ check: "heroesOnlyTrait", trait });
+const PROGRESSION: Check = { check: "progression" };
+const ONLINE: Check = { check: "online" };
+const dealt = (...checks: Check[]): Condition => win(PROGRESSION, ...checks);
+const online = (...checks: Check[]): Condition => win(ONLINE, ...checks);
 const slayer = (trait: string): Condition => ({ form: "destroy", trait });
 
 export const FEATS: readonly Feat[] = [
@@ -109,6 +113,28 @@ export const FEATS: readonly Feat[] = [
   feat("kindred", "men-of-dale", "Men of Dale", "Win with only Dale heroes.", kindred("Dale")),
   feat("kindred", "shepherds-of-the-trees", "Shepherds of the Trees", "Win with only Ent heroes.", kindred("Ent")),
   feat("kindred", "the-last-alliance", "The Last Alliance", "Earn every other Kindred feat.", { form: "all", of: "kindred" }),
+
+  feat("progression", "first-milestone", "First Milestone", "Win a quest in a progression.", dealt()),
+  feat("progression", "ten-stones-laid", "Ten Stones Laid", "Win 10 different quests in progressions.", { form: "count", of: "scenarios", checks: [WON, PROGRESSION] }, 10),
+  feat("progression", "second-attempt", "Second Attempt", "Win a quest that you lost before in the same progression.", { form: "earlier", relation: "lostBeforeInProgression" }),
+  feat("progression", "side-path", "Side Path", "Win a quest of an optional step in a progression.", dealt({ check: "optionalStep" })),
+  feat("progression", "old-tools", "Old Tools", "Win a quest after the first cycle with only Core Set cards in a progression.", dealt({ check: "coreSetLater" })),
+  feat("progression", "darker-return", "Darker Return", "Win a Nightmare game in a progression.", dealt(NIGHTMARE)),
+  feat("progression", "box-by-box", "Box by Box", "Win every quest of five steps that hold three quests in progressions.", { form: "path", test: "threeQuestSteps", steps: 5 }),
+  feat("progression", "halfway-marker", "Halfway Marker", "Win 50 different quests in progressions.", { form: "count", of: "scenarios", checks: [WON, PROGRESSION] }, 50),
+  feat("progression", "end-of-the-line", "End of the Line", "Win every quest of the set in one progression, the Saga Expansions aside.", { form: "path", test: "whole" }),
+  feat("progression", "the-full-shelf", "The Full Shelf", "Earn every other Progression feat.", { form: "all", of: "progression" }),
+
+  feat("multiplayer", "two-at-the-table", "Two at the Table", "Win an online game.", online()),
+  feat("multiplayer", "different-strengths", "Different Strengths", "Win online with no sphere shared by the two players' heroes.", online({ check: "noSharedSphere" })),
+  feat("multiplayer", "common-cause", "Common Cause", "Win online with one trait shared by every hero of both players.", online({ check: "traitOfAll" })),
+  feat("multiplayer", "even-load", "Even Load", "Win online with the two players' threats at most three apart.", online({ check: "threatGap", atMost: 3 })),
+  feat("multiplayer", "quick-accord", "Quick Accord", "Win online in five rounds or fewer.", online({ check: "rounds", atMost: 5 })),
+  feat("multiplayer", "held-by-a-thread", "Held by a Thread", "Win online with one hero left in play for each player.", online({ check: "heroesLeftEach", exactly: 1 })),
+  feat("multiplayer", "shared-night", "Shared Night", "Win a Nightmare game online.", online(NIGHTMARE)),
+  feat("multiplayer", "ten-shared-roads", "Ten Shared Roads", "Win 10 different scenarios online.", { form: "count", of: "scenarios", checks: [WON, ONLINE] }, 10),
+  feat("multiplayer", "many-hats", "Many Hats", "Win online with 15 different heroes of your own.", { form: "count", of: "heroes", checks: [WON, ONLINE] }, 15),
+  feat("multiplayer", "good-neighbours", "Good Neighbours", "Earn every other Multiplayer feat.", { form: "all", of: "multiplayer" }),
 
   feat("mithril", "true-silver", "True-silver", "Earn every other feat of the first set, the Nightmare, Slayer and Kindred families included.", { form: "all", of: "set" }),
 ];

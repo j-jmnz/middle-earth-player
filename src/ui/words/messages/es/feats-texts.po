@@ -281,6 +281,86 @@ msgid "ftName.the-last-alliance"
 msgstr "La Última Alianza"
 
 #. js-lingui-explicit-id
+msgid "ftName.first-milestone"
+msgstr "Primer mojón"
+
+#. js-lingui-explicit-id
+msgid "ftName.ten-stones-laid"
+msgstr "Diez piedras puestas"
+
+#. js-lingui-explicit-id
+msgid "ftName.second-attempt"
+msgstr "Segundo intento"
+
+#. js-lingui-explicit-id
+msgid "ftName.side-path"
+msgstr "Camino lateral"
+
+#. js-lingui-explicit-id
+msgid "ftName.old-tools"
+msgstr "Herramientas viejas"
+
+#. js-lingui-explicit-id
+msgid "ftName.darker-return"
+msgstr "Regreso más oscuro"
+
+#. js-lingui-explicit-id
+msgid "ftName.box-by-box"
+msgstr "Caja a caja"
+
+#. js-lingui-explicit-id
+msgid "ftName.halfway-marker"
+msgstr "Señal de medio camino"
+
+#. js-lingui-explicit-id
+msgid "ftName.end-of-the-line"
+msgstr "Final del trayecto"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-full-shelf"
+msgstr "El estante lleno"
+
+#. js-lingui-explicit-id
+msgid "ftName.two-at-the-table"
+msgstr "Dos a la mesa"
+
+#. js-lingui-explicit-id
+msgid "ftName.different-strengths"
+msgstr "Fuerzas distintas"
+
+#. js-lingui-explicit-id
+msgid "ftName.common-cause"
+msgstr "Causa común"
+
+#. js-lingui-explicit-id
+msgid "ftName.even-load"
+msgstr "Carga pareja"
+
+#. js-lingui-explicit-id
+msgid "ftName.quick-accord"
+msgstr "Acuerdo rápido"
+
+#. js-lingui-explicit-id
+msgid "ftName.held-by-a-thread"
+msgstr "Pendientes de un hilo"
+
+#. js-lingui-explicit-id
+msgid "ftName.shared-night"
+msgstr "Noche compartida"
+
+#. js-lingui-explicit-id
+msgid "ftName.ten-shared-roads"
+msgstr "Diez caminos juntos"
+
+#. js-lingui-explicit-id
+msgid "ftName.many-hats"
+msgstr "Muchos sombreros"
+
+#. js-lingui-explicit-id
+msgid "ftName.good-neighbours"
+msgstr "Buenos vecinos"
+
+#. js-lingui-explicit-id
 msgid "ftName.true-silver"
 msgstr "Mithril auténtico"
 
@@ -559,6 +639,86 @@ msgstr "Gana solo con Héroes Ent."
 #. js-lingui-explicit-id
 msgid "ftText.the-last-alliance"
 msgstr "Consigue todas las demás hazañas de Linajes."
+
+#. js-lingui-explicit-id
+msgid "ftText.first-milestone"
+msgstr "Gana una misión en una progresión."
+
+#. js-lingui-explicit-id
+msgid "ftText.ten-stones-laid"
+msgstr "Gana 10 misiones distintas en progresiones."
+
+#. js-lingui-explicit-id
+msgid "ftText.second-attempt"
+msgstr "Gana una misión que perdiste antes en la misma progresión."
+
+#. js-lingui-explicit-id
+msgid "ftText.side-path"
+msgstr "Gana una misión de un paso opcional en una progresión."
+
+#. js-lingui-explicit-id
+msgid "ftText.old-tools"
+msgstr "En una progresión, gana una misión tras el primer ciclo solo con cartas de la Caja Básica."
+
+#. js-lingui-explicit-id
+msgid "ftText.darker-return"
+msgstr "Gana una partida en Pesadilla en una progresión."
+
+#. js-lingui-explicit-id
+msgid "ftText.box-by-box"
+msgstr "En progresiones, gana todas las misiones de cinco pasos de tres misiones."
+
+#. js-lingui-explicit-id
+msgid "ftText.halfway-marker"
+msgstr "Gana 50 misiones distintas en progresiones."
+
+#. js-lingui-explicit-id
+msgid "ftText.end-of-the-line"
+msgstr "Gana todas las misiones del conjunto en una progresión, salvo las expansiones de Saga."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-full-shelf"
+msgstr "Consigue todas las demás hazañas de Progresión."
+
+#. js-lingui-explicit-id
+msgid "ftText.two-at-the-table"
+msgstr "Gana una partida en línea."
+
+#. js-lingui-explicit-id
+msgid "ftText.different-strengths"
+msgstr "Gana en línea sin esferas en común entre los héroes de los dos jugadores."
+
+#. js-lingui-explicit-id
+msgid "ftText.common-cause"
+msgstr "Gana en línea con un rasgo común a todos los héroes de los dos jugadores."
+
+#. js-lingui-explicit-id
+msgid "ftText.even-load"
+msgstr "Gana en línea con una diferencia de amenaza de tres o menos entre los jugadores."
+
+#. js-lingui-explicit-id
+msgid "ftText.quick-accord"
+msgstr "Gana en línea en cinco rondas o menos."
+
+#. js-lingui-explicit-id
+msgid "ftText.held-by-a-thread"
+msgstr "Gana en línea con un solo héroe en juego por jugador."
+
+#. js-lingui-explicit-id
+msgid "ftText.shared-night"
+msgstr "Gana en línea una partida en Pesadilla."
+
+#. js-lingui-explicit-id
+msgid "ftText.ten-shared-roads"
+msgstr "Gana en línea 10 escenarios distintos."
+
+#. js-lingui-explicit-id
+msgid "ftText.many-hats"
+msgstr "Gana en línea con 15 héroes propios distintos."
+
+#. js-lingui-explicit-id
+msgid "ftText.good-neighbours"
+msgstr "Consigue todas las demás hazañas de Multijugador."
 
 #. js-lingui-explicit-id
 msgid "ftText.true-silver"
