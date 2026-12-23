@@ -16,7 +16,7 @@ import { lastGasps } from "./last-gasps.ts";
 import { loseTurnedAway } from "./loss.ts";
 import { turnCostliest } from "./schemes.ts";
 import { discardStash, returnStashed, stashCost, stashRandom, stashedBy } from "./stash.ts";
-import { flipEmptyTown, flipTown, placeOnTown, townTakes } from "./town.ts";
+import { flipEmptyTown, flipTown, placeOnTown, townDamageFits, townTakes } from "./town.ts";
 
 /** Half of Susie the Spider's remaining hit points, rounded up (308012:A:2); 0 with her out of play. */
 function halfSusie(state: ScenarioState, ctx: ReduceContext): number {
@@ -91,6 +91,8 @@ export const part: FellPart = {
         return townTakes(state, ctx);
       case "breeTownOrLocationTakes":
         return state.activeLocation != null || townTakes(state, ctx);
+      case "breeTownDamageFits":
+        return townDamageFits(state, ctx);
       default:
         return null;
     }

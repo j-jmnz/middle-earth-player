@@ -147,7 +147,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "307041:shadow:1", cardCode: "307041", lines: ["307041:A:3"], timing: "shadow", instructions: [{ verb: "Pick", pick: ATTACKING }, { verb: "Delay", until: "endOfPhase", phase: "Combat", subject: "picked", instructions: [{ verb: "AttackActor", anywhere: true, target: "picked" }] }] },
   lastGasp("307042", 1, [{ verb: "DiscardFromDeck", amount: 1, count: { type: "card", control: "any" } }, { verb: "Pick", pick: { type: "card", control: "you", fell: "sharedMatchingDiscarded" } }, { verb: "DiscardPicked" }]),
   { id: "307042:shadow:1", cardCode: "307042", lines: ["307042:A:2"], timing: "shadow", instructions: [{ verb: "Pick", pick: ATTACKING }, { verb: "Delay", until: "endOfPhase", phase: "Combat", subject: "picked", instructions: [{ verb: "DiscardRandomFromHand", amount: 1, when: { kind: "matches", card: "picked", inPlay: true } }] }] },
-  { id: "307043:constant:1", cardCode: "307043", lines: ["307043:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "attack", amount: { count: { type: "enemy", control: "any", other: true, trait: "Wolf-cult", fell: "sharedEngagedWithDefender" } }, until: "whileSourceInPlay", target: "self" }] },
+  { id: "307043:constant:1", cardCode: "307043", lines: ["307043:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "attack", amount: { count: { type: "enemy", control: "any", other: true, trait: "Wolf-cult", staging: true, fell: "sharedEngagedWithDefender" } }, until: "whileSourceInPlay", target: "self" }] },
   lastGasp("307043", 2, [{ verb: "RevealEncounter" }]),
 
   // 307044 to 307048, the Ruffians. X is the Threat of the active location, 1 with none.

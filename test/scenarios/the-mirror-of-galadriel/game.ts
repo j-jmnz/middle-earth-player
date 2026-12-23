@@ -99,7 +99,7 @@ export type GaladrielGolden = { name: string; seatCount: 1 | 2; seed: number; di
 export const GALADRIEL_GOLDENS: readonly GaladrielGolden[] = [
   { name: "solo win: Sauron", seatCount: 1, seed: 3, difficulty: "Normal", decks: "strong", outcome: "won", policy: { modules: { ...SET_1, wave1: "505021", wave2: "505032" } } },
   { name: "two-handed win: Sauron", seatCount: 2, seed: 3, difficulty: "Normal", decks: "strong", outcome: "won", policy: { modules: { ...SET_1, wave1: "505025", wave2: "505040" } } },
-  { name: "solo win: Gandalf", seatCount: 1, seed: 4, difficulty: "Normal", decks: "strong", outcome: "won", policy: { modules: SET_2 } },
+  { name: "solo win: Gandalf", seatCount: 1, seed: 31, difficulty: "Normal", decks: "strong", outcome: "won", policy: { modules: SET_2 } },
   { name: "two-handed win: Gandalf", seatCount: 2, seed: 11, difficulty: "Normal", decks: "strong", outcome: "won", policy: { modules: { ...SET_2, wave1: "505023" } } },
   { name: "solo loss: The Villain stage was defeated", seatCount: 1, seed: 2, difficulty: "Normal", decks: "strong", outcome: "lost", policy: { fight: false }, lossReason: "The Villain stage was defeated" },
   { name: "solo loss: The One Ring left play", seatCount: 1, seed: 1, difficulty: "Normal", decks: "brittle", outcome: "lost", lossReason: "The One Ring left play" },

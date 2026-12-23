@@ -11,6 +11,15 @@ export function endPhase(state: ScenarioState, focus: Focus): ScenarioState {
   return { ...state, modifiers: [...state.modifiers, { instanceId: "table", sourceId: focus.sourceId ?? "table", stat: "phaseEnds", amount: 1, until: "endOfPhase" }] };
 }
 
+// The windows the round's own steps open, the action windows after a step (rr.step-3-3) among them. A player card used in one can bring the stage that ends the phase (310110:A:1: Legolas explores the last location during the players' attacks), and the window goes with the phase.
+const FRAMEWORK_WINDOWS: ReadonlySet<string> = new Set(["pass", "travel", "optionalEngage", "chooseEnemy", "playerAttack", "frameAction"]);
+
+/** The state with its open framework window closed when an EndPhase left its mark and nothing is resolving any more; the same state otherwise. A window inside an effect or an attack stays: both finish first. */
+export function closePhaseWindow(state: ScenarioState): ScenarioState {
+  if (!state.window || !FRAMEWORK_WINDOWS.has(state.window.kind) || state.stack.length > 0 || state.pendingAttack != null || state.pendingStrike != null) return state;
+  return state.modifiers.some((modifier) => modifier.stat === "phaseEnds") ? { ...state, window: null } : state;
+}
+
 const COMBAT: ReadonlySet<ModeName> = new Set(["combatStart", "combatShadows", "combatActions", "enemyAttacks", "playerAttacks"]);
 
 /** The state with the phase in progress ended, when an EndPhase left its mark and nothing is left to resolve; null when there is no mark. */

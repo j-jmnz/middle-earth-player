@@ -1,6 +1,7 @@
 // Rules: rr.combat-phase, rr.defending-player, rr.attacks-outside-the-combat-phase, rr.step-6-2, rr.step-6-4b, rr.ranged,
 // rr.step-6-8b, rr.step-6-8-1, mec109.archery, faq.limitations-on-attacks, ltp.deal-shadow-cards, ltp.resolve-enemy-attacks,
 // ltp.undefended-attack, ltp.resolve-player-attacks (data/rules/entries.json).
+import { attacksAgain } from "./attack-steps.ts";
 import { familyAttackReason, familyDefenseReason, familyUndefendedTargets } from "../interpret/family-hooks.ts";
 import { announceEnemyAttacked, attackerLimitReached } from "../families/aflame/attack.ts";
 import { attackBarred } from "../interpret/constants.ts";
@@ -78,7 +79,7 @@ export function nextEnemyGroup(state: ScenarioState): { seat: number; enemies: s
 // The shadow card is not turned up yet: it resolves once the defender is declared or the attack is undefended.
 // Forced effects "when this enemy attacks" (141069:A:2) resolve as the attack begins (rr.step-6-4b), before the defender is
 // declared: the defense window waits for their frames.
-export type BeginAttackOptions = { readonly fromStaging?: boolean; readonly shadow?: boolean };
+export type BeginAttackOptions = { readonly fromStaging?: boolean; readonly shadow?: boolean; readonly tally?: boolean };
 
 export function beginEnemyAttack(
   state: ScenarioState,
@@ -89,14 +90,15 @@ export function beginEnemyAttack(
   options: BeginAttackOptions = {},
 ): ScenarioState {
   // `fromStaging`: an effect made an enemy in the staging area attack (families/south/watcher.ts). `shadow: false`: no shadow card is dealt for the attack, though the enemy is considered engaged with each player ("Do not deal a shadow card for this attack", 19083:B:1).
-  const { fromStaging = false, shadow = true } = options;
+  // `tally`: the effect reads what the attack destroyed (AttackFromStaging `tallyDestroyed`), so it waits for the attack's end like one with another attack to make.
+  const { fromStaging = false, shadow = true, tally = false } = options;
   const attacker = state.cards[enemyId];
   const here = attacker != null && (attacker.zone === "engaged" || engagedWithAll(state, enemyId) || viaRelay(state, enemyId) || (fromStaging && (attacker.zone === "staging" || attacker.zone === "activeLocation" || attacker.zone === "riddleArea")));
   if (!attacker || !here || attackBarred(state, enemyId, seat)) return state;
   steps.push({ kind: "attack", side: "enemy", seat, enemyId });
   // An attack an effect makes from the staging area was dealt its shadow card by the effect (attackNowFromStaging, immediateAttack): one deal per attack.
   const dealt = shadow && !fromStaging && (engagedWithAll(state, enemyId) || viaRelay(state, enemyId)) ? dealForAttack(state, enemyId, steps, ctx, seat) : state;
-  const declared: ScenarioState = { ...dealt, pendingAttack: { enemyId, seat, ...(fromStaging ? { fromStaging: true } : {}) }, activeSeat: seat, window: null };
+  const declared: ScenarioState = { ...dealt, pendingAttack: { enemyId, seat, ...(fromStaging ? { fromStaging: true } : {}), ...((tally || attacksAgain(dealt)) && dealt.stack.length > 0 ? { depth: dealt.stack.length } : {}) }, activeSeat: seat, window: null };
   const fired = fireForced(declared, { trigger: "attacks", seat, cardId: enemyId }, ctx, steps);
   if (fired.stack.length > declared.stack.length && fired.pendingAttack) {
     return { ...fired, pendingAttack: { ...fired.pendingAttack, defenseWaits: true } };

@@ -33,7 +33,7 @@ import { pushDue } from "../windows/delayed.ts";
 import { crossBoundary } from "../windows/triggers.ts";
 import { constantWin, heldStat, NO_COUNTS } from "../interpret/constants.ts";
 import { finishMulliganChoice, finishSetup, mulliganSeat, openMulligan } from "../setup/setup.ts";
-import { attackResumes, discardShadows, resolveAttack, resumeAttack } from "../combat/shadow.ts";
+import { attackResumes, backAtAttack, discardShadows, resolveAttack, resumeAttack } from "../combat/shadow.ts";
 import { stepWindow, stepWindowResumes } from "./step-window.ts";
 import { mirrorTravelNext } from "../families/alep-standalone/mirror/active.ts";
 import { areaSeats } from "../families/breaking/areas.ts";
@@ -62,7 +62,7 @@ import { askSmaug } from "../families/smaug/deck.ts";
 import { askingToCommit, askingToLook, askingToShift } from "../families/sea/sailing-legal.ts";
 import { askCurrentQuest } from "../families/wilderland/night.ts";
 import { askCurrentStage } from "../families/armies/stages.ts";
-import { phaseEnds } from "../families/angmar/phase.ts";
+import { closePhaseWindow, phaseEnds } from "../families/angmar/phase.ts";
 import { discardToCommit } from "../families/ring-maker/player-bars.ts";
 import { syncDamageOther } from "../families/eorl/bree/undefended.ts";
 
@@ -119,6 +119,12 @@ export function settle(state: ScenarioState, ctx: ReduceContext, steps: EngineSt
     if (swept !== current) {
       // A seat a sweep eliminated (an empty hand on stage 3B) hands its open window on at once, as one eliminated by an intent does.
       current = handoffEliminated(swept);
+      continue;
+    }
+    // "End the current phase" from an effect used in an open window (310110:A:1): the window closes, and `automatic` ends the phase.
+    const closed = closePhaseWindow(current);
+    if (closed !== current) {
+      current = closed;
       continue;
     }
     if (current.lost || current.stageCleared || current.failure || current.window) return current;
@@ -209,11 +215,12 @@ function automatic(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]
   // under it (an attack a Hide test started).
   // A player attack an effect made during an enemy attack's window goes on first (families/attack/flow.ts).
   if (stepWindowResumes(state)) return strikeResumes(state) ? continueStrike(state, ctx, steps) : resumeAttack(state, ctx, steps);
-  if (state.stack.length > 0) return advanceFrame(state, ctx, steps);
+  // An attack goes on before the effect that made it when that effect has another attack to make (`depth`): "makes an immediate attack against each player in turn order" (308031:A:1).
   // The Forced effects of an attack's start are done: the defender is declared (141069:A:2).
-  if (state.pendingAttack?.defenseWaits) return openDefense(state, ctx, steps);
+  if (state.pendingAttack?.defenseWaits && backAtAttack(state)) return openDefense(state, ctx, steps);
   // The Responses to a shadow effect, or a shadow effect that asked a player, are done: the attack goes on.
   if (attackResumes(state)) return resolveAttack(state, ctx, steps);
+  if (state.stack.length > 0) return advanceFrame(state, ctx, steps);
   // "End the current phase" (09070:A:1): once the effect has finished, the round goes to the end of the phase in progress.
   const phaseOver = phaseEnds(state);
   if (phaseOver) return phaseOver;

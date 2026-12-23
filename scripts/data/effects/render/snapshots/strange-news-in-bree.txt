@@ -396,7 +396,7 @@ Scenario piles that place cards with no record (quest: 308034 Something's Amiss;
     - the first player chooses one of:
       * option "town":
         - remove progress of "Control the Town" progress from "Control the Town"
-      * option "damage":
+      * option "damage" (only if the first player's characters can take as much damage as Control the Town holds progress):
         - the acting player assigns progress of "Control the Town" damage among the character (you control), one at a time
 
 308033:A:2 (shadow): Shadow: Remove 2 progress from Control the Town.
@@ -481,4 +481,4 @@ Scenario piles that place cards with no record (quest: 308034 Something's Amiss;
     only if the number of card (any player controls) or in the staging area or the active location, named "Control the Town", showing side A is at least 1
     - the players win the game
 
-(rendered pieces: 301 by template, 2 as JSON)
+(rendered pieces: 303 by template, 2 as JSON)

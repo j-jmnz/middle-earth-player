@@ -7,6 +7,8 @@ import { sideBCode } from "../side-b.ts";
 import { flagged, livingSeats, updateCard, type CardInstance, type ScenarioState } from "../../../core/state.ts";
 import { placeProgress } from "../../../interpret/effect-verbs.ts";
 import { namedInPlay } from "../../misc/amounts.ts";
+import { characters } from "../../../combat/combat.ts";
+import { hitPointsLeft } from "../../../core/modified-stat.ts";
 import { progressRoom } from "../../south/locations.ts";
 import { constantVerbCodes } from "../../../interpret/constant-records.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
@@ -80,4 +82,13 @@ export function placeOnTown(state: ScenarioState, amount: number, ctx: ReduceCon
   const next = active && onLocation > 0 ? placeProgress(state, active, onLocation, ctx, steps) : state;
   const id = namedInPlay(next, TOWN_NAME, ctx);
   return id != null && amount > onLocation ? placeProgress(next, id, amount - onLocation, ctx, steps) : next;
+}
+
+/** Whether the first player's characters can take as much damage as the Town holds progress: "either removes X progress ..., or deals X damage among characters they control" takes an option that can be done in full over one that cannot (308033:A:1; docs/scenarios/fell-summer/strange-news-in-bree.md). */
+export function townDamageFits(state: ScenarioState, ctx: ReduceContext): boolean {
+  const town = state.cards[namedInPlay(state, TOWN_NAME, ctx) ?? ""];
+  const room = characters(state, state.firstPlayer, ctx.cards)
+    .filter((id) => !flagged(state, id, "cannotTakeDamage"))
+    .reduce((total, id) => total + (state.cards[id] ? hitPointsLeft(state, state.cards[id], ctx.cards) : 0), 0);
+  return room >= (town?.progress ?? 0);
 }

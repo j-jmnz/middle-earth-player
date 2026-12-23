@@ -1,9 +1,9 @@
-// Rules: rr.cannot, rr.the-word-choose, rr.triggered-ability, rr.travel (data/rules/entries.json); ledger lines 307092:A:2, 307095:A:2, 309073:B:1, 310103:A:1.
-// A location the instruction after a Pick could not make the active location is no valid target of that Pick: it "cannot become the active location" (core/zone-bars.ts), no player card
+// Rules: rr.cannot, rr.the-word-choose, rr.triggered-ability, rr.travel (data/rules/entries.json); ledger lines 307092:A:2, 307095:A:2, 309073:B:1, 310103:A:1, 146066:B:1.
+// A location the instruction after a Pick could not make the active location is no valid target of that Pick: it "cannot become the active location" or cannot leave the staging area (core/zone-bars.ts), no player card
 // may make a location active (301013:A:1), or, for an effect that travels there, the players cannot travel to it. So an ability with no other target is not offered and its cost is not paid.
 import type { Instruction } from "../../../catalog/boundary.ts";
 import type { ScenarioState } from "../../core/state.ts";
-import { cannotBecomeActive } from "../../core/zone-bars.ts";
+import { cannotBecomeActive, cannotLeaveStaging } from "../../core/zone-bars.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { playerMakeActiveBarred, travelBlocked } from "../../interpret/restrictions.ts";
 
@@ -19,5 +19,5 @@ export function activationPicked(instruction: Instruction | undefined): Activati
 
 /** Whether the effect of the source could not make this location active that way. */
 export function activationBarred(state: ScenarioState, id: string, sourceId: string | null, how: Activation, ctx: ReduceContext): boolean {
-  return playerMakeActiveBarred(state, ctx, sourceId) || (how === "travel" ? travelBlocked(state, ctx, id) : cannotBecomeActive(state, id));
+  return playerMakeActiveBarred(state, ctx, sourceId) || (how === "travel" ? travelBlocked(state, ctx, id) : cannotBecomeActive(state, id) || (state.cards[id]?.zone === "staging" && cannotLeaveStaging(state, id)));
 }

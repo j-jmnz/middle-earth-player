@@ -190,7 +190,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     id: "308033:whenRevealed:1", cardCode: "308033", lines: ["308033:A:1"], timing: "whenRevealed",
     instructions: [{ verb: "ActAs", who: "firstPlayer" }, { verb: "Choose", who: "firstPlayer", options: [
       { id: "town", instructions: [removeFromTown(TOWN_PROGRESS)] },
-      { id: "damage", instructions: [{ verb: "AssignDamage", amount: TOWN_PROGRESS, pick: { type: "character", control: "you" } }] },
+      { id: "damage", requires: { kind: "fell", is: "breeTownDamageFits" }, instructions: [{ verb: "AssignDamage", amount: TOWN_PROGRESS, pick: { type: "character", control: "you" } }] },
     ] }],
   },
   { id: "308033:shadow:1", cardCode: "308033", lines: ["308033:A:2"], timing: "shadow", instructions: [removeFromTown(2)] },

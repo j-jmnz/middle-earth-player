@@ -92,7 +92,7 @@ export type GuldurGolden = { name: string; seatCount: 1 | 2; seed: number; diffi
 // The scenario has no Nightmare deck.
 export const GULDUR_GOLDENS: readonly GuldurGolden[] = [
   { name: "solo win", seatCount: 1, seed: 3, difficulty: "Normal", decks: "strong", outcome: "won" },
-  { name: "two-handed win", seatCount: 2, seed: 3, difficulty: "Normal", decks: "strong", outcome: "won" },
+  { name: "two-handed win", seatCount: 2, seed: 1, difficulty: "Normal", decks: "strong", outcome: "won" },
   { name: "solo loss: threat 50", seatCount: 1, seed: 1, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain" },
   { name: "two-handed loss: every hero destroyed", seatCount: 2, seed: 2, difficulty: "Normal", decks: "brittle", outcome: "lost", lossReason: "No seats remain" },
 ];

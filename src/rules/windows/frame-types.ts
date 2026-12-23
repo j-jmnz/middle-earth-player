@@ -338,6 +338,8 @@ export type PendingAttack = {
   awaitDepth?: number;
   // Combat damage is placed; only the end of the attack is left.
   damaged?: boolean;
+  // How many frames were on the stack as the attack began, when the effect that made it has another attack to make (combat/attack-steps.ts) or reads what this one destroyed (`tally`): what waits on this attack goes on before those frames, so the second attack does not take its place (308031:A:1).
+  depth?: number;
   // Forced effects "when this enemy attacks" (141069:A:2) are resolving: the defense window opens once they are done.
   defenseWaits?: boolean;
   // The additional shadow card (141069:A:2) turned face up whose cancel Responses are open; cleared once it resolves.

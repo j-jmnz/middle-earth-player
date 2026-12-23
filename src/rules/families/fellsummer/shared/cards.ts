@@ -1,5 +1,6 @@
 // Rules: rr.shadow-effects, rr.step-6-2, faq.additional-attacks, rr.guarded, rr.in-play-and-out-of-play, rr.ownership-and-control (data/rules/entries.json); ledger lines 307026:A:1, 307032:A:1, 307036:A:1, 307047:A:2 and their twins
 // (docs/scenarios/fell-summer.md, Shared encounter sets). The verbs, condition and pick filter of the shared sets' cards.
+import { engagedAs } from "../../../core/engaged.ts";
 import type { Condition, InstructionOf, PickSpec } from "../../../../catalog/boundary.ts";
 import { currentCause, UNATTRIBUTED } from "../../../core/cause.ts";
 import type { EngineStep } from "../../../core/intents.ts";
@@ -59,7 +60,7 @@ export function shadowTypeHolds(state: ScenarioState, condition: Condition, scop
 export function sharedPick(state: ScenarioState, id: string, spec: PickSpec, at: PickContext, ctx: ReduceContext): boolean {
   if (spec.fell === "sharedEngagedWithDefender") {
     const attack = state.pendingAttack;
-    return attack != null && attack.enemyId === at.sourceId && (state.seats[attack.seat]?.engaged ?? []).includes(id);
+    return attack != null && attack.enemyId === at.sourceId && engagedAs(state, id, "you", attack.seat);
   }
   if (spec.fell !== "sharedMatchingDiscarded") return true;
   const discarded = state.cards[at.picked?.at(-1) ?? ""];
