@@ -124,7 +124,7 @@ export function enemiesAttack(made: LayoutTable, script: Script = {}): Played {
   return on(made, sent, (state) => state.window?.kind === "playerAttack" || state.round > made.state.round, script);
 }
 
-/** A further case of a line whose row in spec.test.ts already fails without its records: `check` runs on every record only. */
+/** A further case of a line that a row in spec.test.ts or a `lineSpec` of these files proves without its records: `check` runs on every record only. */
 export function lineShows(line: string, name: string, check: (effects: readonly Effect[]) => void): void {
   it(`${line} ${name}`, () => check(EFFECTS));
 }

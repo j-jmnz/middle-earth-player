@@ -257,26 +257,26 @@ describe("310087 Sarn Ford", () => {
     expect(heroDamage(after.state)).toEqual([0, 2]);
   });
 
-  lineSpec("310087:A:2", "Torch Wielder's end of round token is 1 damage on a hero of the engaged player", (effects) => {
+  lineShows("310087:A:2", "Torch Wielder's end of round token is 1 damage on a hero of the engaged player", (effects) => {
     const made = ford(effects, { seats: 2, engaged: [{ code: TORCH, seat: 1 }] });
     const after = toNext(made);
     expect([heroDamage(after.state), damageOn(after.state, "dh3")]).toEqual([[0, 0], 1]);
   });
 
-  lineSpec("310087:A:2", "Zealous Beaver's canceled damage becomes the same damage on a hero of choice", (effects) => {
+  lineShows("310087:A:2", "Zealous Beaver's canceled damage becomes the same damage on a hero of choice", (effects) => {
     const made = ford(effects, { phase: "Encounter", engaged: [BEAVER] });
     const after = enemiesAttack(made, { answers: ["dh2"] });
     expect(heroDamage(after.state)).toEqual([0, 1]);
   });
 
-  lineSpec("310087:A:2", "Brawny Outlaw's excess damage becomes damage on a hero", (effects) => {
+  lineShows("310087:A:2", "Brawny Outlaw's excess damage becomes damage on a hero", (effects) => {
     // Attack 5 on the ally's Defense 1: 2 excess.
     const made = ford(effects, { phase: "Encounter", engaged: [BRAWNY], play: ["ally"] });
     const after = enemiesAttack(made, { defend: ["ally"], answers: ["dh2"] });
     expect(heroDamage(after.state)).toEqual([0, 2]);
   });
 
-  lineSpec("310087:A:2", "Strong Current and Enraged Swans shadows: damage on a hero", (effects) => {
+  lineShows("310087:A:2", "Strong Current and Enraged Swans shadows: damage on a hero", (effects) => {
     const current = ford(effects, { phase: "Encounter", deck: [CURRENT, ...BLANKS] });
     // Sarn Ford: Threat 4. The Torch Wielder's 2 Attack against no defender is 2 damage on dh1.
     const after = enemiesAttack(current, { answers: ["raft", "dh2"] });

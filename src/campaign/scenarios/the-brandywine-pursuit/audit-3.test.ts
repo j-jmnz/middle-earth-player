@@ -175,14 +175,14 @@ describe("310103 Sandbank", () => {
     expect([card(after.state, SANDBANK).progress, card(after.state, DETOUR).progress]).toEqual([1, 0]);
   });
 
-  lineSpec("310103:A:1", "once it is explored the rest goes on the active location, and no River card comes up", (effects) => {
+  lineShows("310103:A:1", "once it is explored the rest goes on the active location, and no River card comes up", (effects) => {
     const made = sandbank(effects, { staging: [{ code: SANDBANK, progress: 4 }], active: { code: WHITE, progress: 0 }, piles: { riverDeck: [GORGE] } });
     const after = quest(made, ["dh1", "dh2"], { answers: [] });
     // Willpower 4 against Threat 3: the 1 progress explores the Sandbank.
     expect([zoneOf(after.state, SANDBANK), card(after.state, WHITE).progress, activeCode(after.state)]).toEqual(["encounterDiscard", 0, WHITE]);
   });
 
-  lineSpec("310103:A:1", "cannot be travelled to", (effects) => {
+  lineShows("310103:A:1", "cannot be travelled to", (effects) => {
     const made = make({ phase: "Travel", play: [raft(15)], staging: [SANDBANK, "place"], deck: BLANKS }, effects);
     const targets = legalIntents(opened(made).state, made.ctx);
     expect(targets.some((intent) => intent.type === "Travel")).toBe(true);
@@ -245,7 +245,7 @@ describe("310105 Strong Current", () => {
     expect(after.state.piles!.riverDeck!.map((id) => after.state.cards[id]!.code)).toEqual([DETOUR, WHITE]);
   });
 
-  lineSpec("310105:A:1", "the 3 Threat counts in the quest and is gone the next round", (effects) => {
+  lineShows("310105:A:1", "the 3 Threat counts in the quest and is gone the next round", (effects) => {
     const made = make({ play: [raft(15)], piles: { riverDeck: [WHITE] }, staging: ["place"], deck: [CURRENT, ...BLANKS] }, effects);
     const threat = made.state.seats[0]!.threat;
     const after = quest(made, ["dh1", "dh2"]);

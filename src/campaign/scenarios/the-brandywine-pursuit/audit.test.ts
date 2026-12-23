@@ -36,7 +36,7 @@ describe("310085:A:1 the Raft's limit", () => {
     expect(playable(made).ally).toBe(true);
   });
 
-  lineSpec("310085:A:1", "tokens fall below the count: the player discards at once, their choice, Drogo not among them", (effects) => {
+  lineShows("310085:A:1", "tokens fall below the count: the player discards at once, their choice, Drogo not among them", (effects) => {
     // Submerged Rocks takes 2 of 5 tokens: 2 heroes, Drogo and an ally are 4 cards.
     const made = make({ play: [raft(5), DROGO, "ally"], deck: ["f0"] }, effects);
     const after = reveal(made, ROCKS, { answers: ["raft", "ally"] });
@@ -154,7 +154,7 @@ describe("310086:A:1 Drogo cancels a River location", () => {
     expect(inZone(after.state, "riverDeck")).toContain(FALLS);
   });
 
-  lineSpec("310086:A:1", "also cancels the location Strong Current reveals", (effects) => {
+  lineShows("310086:A:1", "also cancels the location Strong Current reveals", (effects) => {
     const made = make({ play: [raft(15), DROGO, "ally"], active: WHITE, piles: { riverDeck: [FALLS] }, deck: ["f0"] }, effects);
     const steps = reveal(made, CURRENT);
     expect(offered(steps.state, made, "310086:response:1")).toBe(true);
@@ -206,7 +206,7 @@ describe("310086:B:1 taking Drogo back", () => {
     expect([tokens(later.state), offered(at.state, full, "310086:action:1")]).toEqual([2, false]);
   });
 
-  lineSpec("310086:B:1", "any player may trigger it: the second player takes him", (effects) => {
+  lineShows("310086:B:1", "any player may trigger it: the second player takes him", (effects) => {
     const made = drowning(effects, { seats: 2, play: [raft(2, 0), raft(15, 1)] });
     const at = toRefresh(made);
     const after = on(made, at, (state) => card(state, DROGO).zone === "play" || state.round > 0, { use: ["310086:action:1"] });
