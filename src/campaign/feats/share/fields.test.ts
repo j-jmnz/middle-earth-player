@@ -46,5 +46,6 @@ describe("share fields", () => {
     expect(modeLine({ ...GAME, difficulty: "Easy", startingResources: 3 })).toBe("True solo · Easy, 3 resources each · House rule · 9 rounds");
     expect(modeLine({ ...GAME, startingResources: 1 })).toBe("True solo · Normal, 1 resource each · House rule · 9 rounds");
     expect(modeLine(GAME)).toBe("True solo · Normal · 9 rounds");
+    expect(modeLine({ ...GAME, progression: true })).toBe("True solo · Normal · Progression · 9 rounds");
   });
 });

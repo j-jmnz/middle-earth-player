@@ -19,7 +19,7 @@ export type SheetModel = {
 
 /** The sheet of an earned feat: the date, the scenario, the decks and the game of the run that earned it. `recorded` says the run is in History (a run not written yet is not). */
 export function earnedModel(feat: Feat, at: number, run: RunRecord | null, recorded: boolean, scenario: (id: string) => string, nameOf: (code: string) => string, share: Sharing | null = null): SheetModel {
-  return { feat, earned: true, rows: earnedRows(at, run, run ? scenario(run.scenarioId) : null, nameOf), history: run && recorded ? { refId: run.refId, kind: run.kind } : null, share };
+  return { feat, earned: true, rows: earnedRows(feat, at, run, run ? scenario(run.scenarioId) : null, nameOf), history: run && recorded ? { refId: run.refId, kind: run.kind } : null, share };
 }
 
 /** The sheet of a feat ahead: its progress when it counts, and the four lines. */

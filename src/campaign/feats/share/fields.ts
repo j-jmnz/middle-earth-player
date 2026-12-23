@@ -13,6 +13,8 @@ export type ShareGame = {
   difficulty: string | null;
   /** The resources each hero started with, only when the game used a house rule number (docs/brief.md, Core round); absent for a game as printed. */
   startingResources?: number | undefined;
+  /** Set when the game was dealt from a progression (docs/brief.md, Feats); absent for every other game and on a Progression feat, whose condition says it. */
+  progression?: true | undefined;
   rounds: number | null;
 };
 
@@ -52,6 +54,8 @@ export const SHARE_WORDS = {
   brand: "Middle-Earth Player · ringsplayer.app",
   /** The mark of a game that did not use the printed starting resources. */
   houseRule: "House rule",
+  /** The mark of a game dealt from a progression. */
+  progression: "Progression",
 } as const;
 
 /** "1 resource each", "3 resources each". */
@@ -85,7 +89,7 @@ export function eyebrowOf(f: ShareFields): string {
   return parts.join(SHARE_WORDS.separator);
 }
 
-/** "True solo · Normal · 9 rounds"; the difficulty and the rounds are left out when null. A house rule number says so: "True solo · Easy, 3 resources each · House rule · 9 rounds". */
+/** "True solo · Normal · 9 rounds"; the difficulty and the rounds are left out when null. A house rule number says so: "True solo · Easy, 3 resources each · House rule · 9 rounds", and so does a game dealt from a progression: "True solo · Normal · Progression · 9 rounds". */
 export function modeLine(g: ShareGame): string {
   const parts = [g.mode];
   if (g.difficulty !== null) {
@@ -93,6 +97,7 @@ export function modeLine(g: ShareGame): string {
     parts.push(house === undefined ? g.difficulty : `${g.difficulty}, ${resourcesEach(house)}`);
     if (house !== undefined) parts.push(SHARE_WORDS.houseRule);
   }
+  if (g.progression) parts.push(SHARE_WORDS.progression);
   if (g.rounds !== null) parts.push(`${g.rounds} ${g.rounds === 1 ? "round" : "rounds"}`);
   return parts.join(SHARE_WORDS.separator);
 }

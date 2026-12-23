@@ -120,13 +120,13 @@ describe("the sheet's rows", () => {
 
   it("gives an earned feat its date, scenario, decks and game, and none of what the run does not know", () => {
     const names = (code: string) => ({ a: "Aragorn", b: "Legolas", c: "Gimli", d: "Boromir" })[code] ?? code;
-    expect(earnedRows(Date.UTC(2026, 11, 2, 12), run, "Journey Along the Anduin", names)).toEqual([
+    expect(earnedRows(feat("the-three-hunters"), Date.UTC(2026, 11, 2, 12), run, "Journey Along the Anduin", names)).toEqual([
       { id: "earned", label: "Earned", value: "2 December 2026" },
       { id: "scenario", label: "Scenario", value: "Journey Along the Anduin" },
       { id: "decks", label: "Decks", value: "Aragorn, Legolas, Gimli / Boromir" },
       { id: "game", label: "Game", value: "Two-handed · Normal · 9 rounds" },
     ]);
-    expect(earnedRows(Date.UTC(2026, 11, 2, 12), null, null, names)).toEqual([{ id: "earned", label: "Earned", value: "2 December 2026" }]);
+    expect(earnedRows(feat("the-three-hunters"), Date.UTC(2026, 11, 2, 12), null, null, names)).toEqual([{ id: "earned", label: "Earned", value: "2 December 2026" }]);
   });
 
   it("gives a feat ahead the four lines, with None yet until a game counts, and no limit and no unlock", () => {
@@ -249,5 +249,13 @@ describe("the words in Italian", () => {
     const run = runOf({ id: "r1", scenarioId: "journey-along-the-anduin", seatCount: 1, rounds: 3, heroes: [["a"]], setup: { difficulty: "Nightmare", modeCard: null, seats: [] } });
     expect(gameWords(run, en)).toBe("True solo · Nightmare · 3 rounds");
     expect(gameWords(run, italian)).toBe(`${italian.seatSolo} · Incubo · 3 round`);
+  });
+
+  it("says on the sheet of any feat but a Progression one that its game was dealt from a progression", () => {
+    const run = runOf({ id: "r1", seatCount: 1, rounds: 9, heroes: [["a"]], setup: { difficulty: "Normal", modeCard: null, seats: [], progression: { id: "p1", step: "core-set" } } });
+    const line = (id: string, w = en) => earnedRows(feat(id), 0, run, null, (code) => code, w).find((row) => row.id === "game")?.value;
+    expect(line("swift-arrows")).toBe("True solo · Normal · Progression · 9 rounds");
+    expect(line("swift-arrows", italian)).toContain(italian.progKindProgression);
+    expect(line("first-milestone")).toBe("True solo · Normal · 9 rounds");
   });
 });

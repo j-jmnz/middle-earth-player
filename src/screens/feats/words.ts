@@ -179,11 +179,14 @@ export function howToEarn(feat: Feat, w: Words = wordsNow()): string {
 /** The From your games row: how far the player's games already count, or "None yet". */
 export const fromYourGames = (feat: Feat, progress: Progress | undefined, w: Words = wordsNow()): string => (isCounted(progress) && progress.have > 0 ? progressWords(feat, progress, w) : w.ftNoneYet);
 
-/** The words of a run's game: "Two-handed · Normal · 9 rounds", with what the run knows; a house rule number says so ("Easy, 3 resources each · House rule"). */
-export function gameWords(run: RunRecord, w: Words = wordsNow()): string {
+/** Whether a feat says that the game that earned it was dealt from a progression: every feat but the Progression family's, whose conditions say it (docs/brief.md, Feats). */
+export const progressionMark = (feat: Feat, run: RunRecord): boolean => feat.tier !== "progression" && run.setup?.progression !== undefined;
+
+/** The words of a run's game: "Two-handed · Normal · 9 rounds", with what the run knows; a house rule number says so ("Easy, 3 resources each · House rule"). `marked` adds that the game was dealt from a progression ("Normal · Progression"). */
+export function gameWords(run: RunRecord, w: Words = wordsNow(), marked: boolean = false): string {
   const setup = run.setup;
   const difficulty = setup ? difficultyParts(setup.difficulty, setup.startingResources, w) : [];
-  return [seatLabel(run.seatCount, w), ...difficulty, run.rounds != null ? w.histRounds({ count: run.rounds }) : null].filter((part): part is string => part != null).join(" · ");
+  return [seatLabel(run.seatCount, w), ...difficulty, marked ? w.progKindProgression : null, run.rounds != null ? w.histRounds({ count: run.rounds }) : null].filter((part): part is string => part != null).join(" · ");
 }
 
 /** The heroes of each seat of a run, by name: "Aragorn, Legolas, Gimli", seats told apart by a slash. */
@@ -193,11 +196,11 @@ export const decksWords = (run: RunRecord, nameOf: (code: string) => string): st
 export type SheetRow = { id: string; label: string; value: string };
 
 /** The record an earned feat's sheet shows, top to bottom. `run` is the game that earned it, or null for a feat of no run or a run that is gone. */
-export function earnedRows(at: number, run: RunRecord | null, scenario: string | null, nameOf: (code: string) => string, w: Words = wordsNow()): SheetRow[] {
+export function earnedRows(feat: Feat, at: number, run: RunRecord | null, scenario: string | null, nameOf: (code: string) => string, w: Words = wordsNow()): SheetRow[] {
   const rows: SheetRow[] = [{ id: "earned", label: w.ftEarned, value: dayWords(at, w) }];
   if (scenario) rows.push({ id: "scenario", label: w.ftRowScenario, value: scenario });
   if (run && run.heroes.some((seat) => seat.length > 0)) rows.push({ id: "decks", label: w.ftRowDecks, value: decksWords(run, nameOf) });
-  if (run) rows.push({ id: "game", label: w.ftRowGame, value: gameWords(run, w) });
+  if (run) rows.push({ id: "game", label: w.ftRowGame, value: gameWords(run, w, progressionMark(feat, run)) });
   return rows;
 }
 

@@ -68,6 +68,13 @@ describe("POST /feats/post", () => {
     expect(kit.bot.posts).toHaveLength(1);
   });
 
+  it("passes the Progression mark of a game to the bot, and refuses any other value of it", async () => {
+    await post({ ...hunters, game: { ...game, progression: true } });
+    expect(kit.bot.posts[0]?.request.game).toEqual({ ...game, progression: true });
+    for (const bad of [false, "p1", 1, null]) expect((await post({ ...hunters, game: { ...game, progression: bad } })).status).toBe(400);
+    expect(kit.bot.posts).toHaveLength(1);
+  });
+
   it("posts a feat of one game with no game, and keeps a fan-made hero's code", async () => {
     await post({ kind: "feat", id: "the-three-hunters", earnedOn });
     expect(kit.bot.posts[0]?.request.game).toBeNull();
