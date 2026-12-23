@@ -1,8 +1,8 @@
 // The app's one accessibility store: six AccessibilityInfo listeners however many hooks read it, started by the first reader and removed
 // with the last, and the phone's current values read when it starts.
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { accessibility, subscribeAccessibility } from "./accessibility.ts";
+import type * as Store from "./accessibility.ts";
 
 const phone = vi.hoisted(() => ({
   reduceMotion: false,
@@ -35,6 +35,15 @@ vi.mock("react-native", () => ({
     },
   },
 }));
+
+// A worker keeps one module cache for every file it runs, so another file may have loaded the store with another react-native: this file loads its own copy.
+let accessibility: typeof Store.accessibility;
+let subscribeAccessibility: typeof Store.subscribeAccessibility;
+beforeAll(async () => {
+  vi.resetModules();
+  ({ accessibility, subscribeAccessibility } = await import("./accessibility.ts"));
+});
+afterAll(() => vi.resetModules());
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 

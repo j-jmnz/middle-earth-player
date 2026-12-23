@@ -1,4 +1,4 @@
-// Rules: rr.step-6-4, faq.enemy-attacks-outside-combat (data/rules/entries.json); ledger lines 308031:A:1, 50906:A:1, 08054:A:1. Whether the effect that makes an enemy attack has another attack to make: the first one then deals its damage before the second begins
+// Rules: rr.step-6-4-3, faq.enemy-attacks-outside-combat (data/rules/entries.json); ledger lines 308031:A:1, 50906:A:1, 08054:A:1. Whether the effect that makes an enemy attack has another attack to make: the first one then deals its damage before the second begins
 // (PendingAttack `depth`, combat.ts beginEnemyAttack), also when its shadow effect waits for a player. attack-steps.test.ts fails on a catalog verb with Attack in its name that is in none of the three lists.
 import type { ScenarioState } from "../core/state.ts";
 
