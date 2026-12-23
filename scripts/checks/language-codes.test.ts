@@ -10,7 +10,7 @@ import { LANGUAGE_FOLDERS, isLanguageKey } from "../../webapp/sw/kinds.ts";
 const HASH = "0123456789abcdef".repeat(4);
 
 describe("the site's language list", () => {
-  it("are the choices of the Card picture language setting, after English", () => {
+  it("are the choices of the Card pictures list, after English", () => {
     expect([...PICTURE_LANGUAGE_OPTIONS]).toEqual(["en", ...LANGUAGE_CODES]);
   });
 

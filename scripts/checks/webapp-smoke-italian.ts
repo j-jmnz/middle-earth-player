@@ -1,6 +1,6 @@
 // The web app smoke's Italian picture check (webapp-smoke.ts; docs/architecture.md, Web app, Pictures): over a stand-in for the owner's bucket (scripts/webapp/stand-in-italian.ts, answered through the browser's routes on the
 // bucket's own address, with CORS for the smoke's origin only) Download keeps the pictures the bucket has in the file cache at /pictures-it/<sha256> and passes over the one it refuses, an offline reload still draws a kept Italian
-// picture from the site's own origin, and Remove takes them out again with the English pictures untouched. No request reaches the bucket before the player taps Download. The page reads the stand-in's list from
+// picture from the site's own origin, and Remove takes them out again with the English pictures untouched. No request reaches the bucket before the player taps the language. The page reads the stand-in's list from
 // `__ITALIAN_FILES__`, which only a page on this machine's loopback address honours (src/screens/images/language/source.ts), so a deployed site is not checked here.
 import type { Page, Route } from "playwright";
 
@@ -12,6 +12,8 @@ import { goOffline, goOnline, type SettleRun } from "./webapp-smoke-settle.ts";
 
 const SCANS = "/assets/assets/scans/";
 const ROW = "language:it";
+// The row's line while nothing of the language is here: its tap downloads ("Tap to download", "Click to download").
+const NOTHING_HERE = /to download/;
 
 const kept = (page: Page): Promise<string[]> =>
   page.evaluate(async ([name, folder]) => (await (await caches.open(name as string)).keys()).map((request) => new URL(request.url).pathname).filter((path) => path.startsWith(folder as string)).sort(), [FILES_CACHE, LANGUAGE_PICTURES_PATH]);
@@ -55,13 +57,13 @@ export async function italian(run: SettleRun, local: boolean): Promise<string> {
     await goOnline(run, "italian");
     await open(page, base, "/settings/language", "app-settings-page-language");
     await page.waitForSelector(`[data-testid="pictures-row-${ROW}"]`, { timeout: 20_000 });
-    assert((await text(page, "app-settings-picture-language-en")).includes("Included"), `the English option says "${await text(page, "app-settings-picture-language-en")}"`);
-    assert((await text(page, `pictures-state-${ROW}`)) === "Not downloaded", `the Italiano row says "${await text(page, `pictures-state-${ROW}`)}" before Download`);
+    assert((await text(page, "app-settings-picture-language-en")).includes("Always on this device"), `the English option says "${await text(page, "app-settings-picture-language-en")}"`);
+    assert(NOTHING_HERE.test(await text(page, `pictures-state-${ROW}`)), `the Italiano row says "${await text(page, `pictures-state-${ROW}`)}" before the tap`);
     // Opt-in: the page has been open, the modes did their work, and the bucket was never asked.
-    assert(asked.length === 0 && (await kept(page)).length === 0, `the bucket was asked ${asked.length} times before the player tapped Download`);
+    assert(asked.length === 0 && (await kept(page)).length === 0, `the bucket was asked ${asked.length} times before the player tapped the language`);
 
     const scansBefore = await scanCount(page);
-    await page.locator(`[data-testid="pictures-start-${ROW}"]`).click();
+    await page.locator('[data-testid="app-settings-picture-language-it"]').click();
     // The run ends with the refused file passed over: the line says the server lacks some pictures, and the two others are kept.
     await page.waitForSelector('[data-testid="pictures-failure-language"]', { timeout: 30_000 });
     const line = await text(page, "pictures-failure-language");
@@ -77,8 +79,7 @@ export async function italian(run: SettleRun, local: boolean): Promise<string> {
     const refused = await readIn(page, `${LANGUAGE_PICTURES_PATH}${lacking.sha256}`);
     assert(refused.status === 404 && !refused.drawn, `the refused picture reads as ${JSON.stringify(refused)}`);
     assert((await scanCount(page)) >= scansBefore, "the English pictures changed during the download");
-    const size = await text(page, `pictures-size-${ROW}`);
-    assert(/of 3 pictures|of 3/.test(await text(page, `pictures-covers-${ROW}`)) || size !== "", `the Italiano row says "${size}"`);
+    assert(/^On this device · some cards in English/.test(await text(page, `pictures-state-${ROW}`)), `the Italiano row says "${await text(page, `pictures-state-${ROW}`)}" after the download`);
 
     // Offline the page's own origin still draws it: the worker answers the path from the cache, with no request.
     const settled = await goOffline(run, "italian offline");
@@ -87,16 +88,16 @@ export async function italian(run: SettleRun, local: boolean): Promise<string> {
     await page.waitForSelector(`[data-testid="pictures-row-${ROW}"]`, { timeout: 60_000 });
     const offline = await readIn(page, `${LANGUAGE_PICTURES_PATH}${first.sha256}`);
     assert(offline.status === 200 && offline.hash === first.sha256 && offline.drawn, `offline the Italian picture reads as ${JSON.stringify(offline)}`);
-    assert((await text(page, `pictures-state-${ROW}`)) !== "Not downloaded", "the Italiano row forgot its pictures after the offline reload");
+    assert(!NOTHING_HERE.test(await text(page, `pictures-state-${ROW}`)), "the Italiano row forgot its pictures after the offline reload");
     assert(asked.length === 0, `the bucket was asked ${asked.length} times while offline`);
     await goOnline(run, "italian back");
 
-    // Remove: the files go, the row is back to Not downloaded, the path is a 404, and no English picture left the cache.
+    // Remove: the files go, the row is back to its first line, the path is a 404, and no English picture left the cache.
     await page.locator(`[data-testid="pictures-remove-${ROW}"]`).click();
     const question = await text(page, `pictures-ask-${ROW}`);
     assert(/English/.test(question), `the Remove question says "${question}"`);
     await page.locator(`[data-testid="pictures-confirm-${ROW}"]`).click();
-    await page.waitForFunction((id) => ((document.querySelector(`[data-testid="pictures-state-${id}"]`) as HTMLElement | null)?.innerText ?? "") === "Not downloaded", ROW, { timeout: 20_000 });
+    await page.waitForFunction((id) => ((document.querySelector(`[data-testid="pictures-state-${id}"]`) as HTMLElement | null)?.innerText ?? "").includes("to download"), ROW, { timeout: 20_000 });
     assert((await kept(page)).length === 0, `Remove left ${(await kept(page)).join(", ")} in the cache`);
     const gone = await readIn(page, `${LANGUAGE_PICTURES_PATH}${first.sha256}`);
     assert(gone.status === 404 && !gone.drawn, `a removed Italian picture reads as ${JSON.stringify(gone)}`);

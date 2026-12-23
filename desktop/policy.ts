@@ -123,7 +123,7 @@ export const PICTURES_PATH = "/pictures/";
 
 /**
  * The Italian pictures' one address (src/screens/images/language/files.ts, `ITALIAN_BUCKET`, `languageUrl` and `LANGUAGE_PICTURES_PATH`, which policy.test.ts holds equal): the owner's bucket and an object path of the one form
- * `<folder>/<code>[A|B].jpg`, the folder being the code without its last three digits. The main process asks it for a listed picture when the player taps Download under Italiano (desktop/fan-made.ts, `languageAddress`).
+ * `<folder>/<code>[A|B].jpg`, the folder being the code without its last three digits. The main process asks it for a listed picture when the player downloads Italiano (desktop/fan-made.ts, `languageAddress`).
  */
 export const LANGUAGE_BUCKET = "https://il-signore-degli-anelli-lcg.s3.eu-north-1.amazonaws.com";
 const LANGUAGE_PATH = /^(\d{2,4})\/(\d{5,7})[AB]?\.jpg$/;
@@ -147,7 +147,7 @@ export const LANGUAGE_PICTURES_PATH = "/pictures-it/";
 
 /**
  * The Spanish and German pictures' address (src/screens/images/language/files.ts, `siteUrl`, `SITE_PICTURES_PATH` and `picturesPathOf`, which policy.test.ts holds equal): the site's permanent origin and
- * `/pictures/<language>/<sha256>`, the language `es` or `de` and a lower-case 64-digit hash. The main process asks it for a listed picture when the player taps Download under Español or Deutsch
+ * `/pictures/<language>/<sha256>`, the language `es` or `de` and a lower-case 64-digit hash. The main process asks it for a listed picture when the player downloads Español or Deutsch
  * (desktop/fan-made.ts, `siteAddress`); the page reads a kept one at `/pictures-<language>/<sha256>`.
  */
 export const SITE_LANGUAGES = ["es", "de"] as const;

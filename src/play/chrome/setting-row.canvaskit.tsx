@@ -10,7 +10,7 @@ import { SettingSwitch } from "../../ui/setting-switch.tsx";
 import { settingTitles } from "./settings-catalog.ts";
 import { useWords } from "../../ui/words/index.ts";
 
-export { ChoiceRow, SettingChoice } from "./setting-row";
+export { ChoiceRow, MenuLanguageList, SettingChoice } from "./setting-row";
 
 type RowProps = ComponentProps<typeof PhoneSettingRow>;
 

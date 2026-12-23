@@ -238,7 +238,7 @@ export type CategoryDef = { id: CategoryId; rows: readonly SettingId[] };
 // The categories in order. A setting is in one category, its home; Accessibility also lists the ones that help with sight, touch or motion.
 export const CATEGORIES: readonly CategoryDef[] = [
   { id: "look", rows: ["theme", "scale", "titleFace", "contrast", "sphereTally", "tableLook", "portraitSize", "fullCard"] },
-  // Language holds the menu language; its page adds the card pictures by language under it (src/screens/settings/page.tsx).
+  // Language holds the menu language; its page holds the card pictures' language beside it (src/screens/settings/language/page.tsx).
   { id: "language", rows: ["language"] },
   { id: "motion", rows: ["speed", "revealSpeed", "revealWait", "reduceMotion", "spotlight", "haptics"] },
   { id: "sound", rows: ["sounds", "soundVolume", "music", "musicVolume", "menuShuffle", "stopOtherAudio"] },

@@ -102,7 +102,8 @@ export function SettingsView({ fromTable = false, category, saves }: { fromTable
             </>
           }
           end={
-            <ScreenScroll key={query ? "search" : picked} top={8} bottom={32} testID="app-settings-scroll" scrollRef={scroll} max="readable" align="start">
+            // The Language page holds two lists side by side, so it takes the wider column.
+            <ScreenScroll key={query ? "search" : picked} top={8} bottom={32} testID="app-settings-scroll" scrollRef={scroll} max={picked === "language" && !query ? "wide" : "readable"} align="start">
               {/* The open page's title in the title face, a step above its own section headings. */}
               <View className="pb-2">
                 <ScreenTitle size="title">{query ? w.settingsFound : categoryOf(picked, w).title}</ScreenTitle>

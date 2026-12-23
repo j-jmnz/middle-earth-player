@@ -1,5 +1,5 @@
 // The Storage page of Settings in the web app (docs/design-system.md, Pictures on this device): what the downloads weigh on this device by kind, how card pictures download, and a row for
-// every campaign, the deck cards, the music and the rules booklets, with Remove. The card pictures by language are on the Language page (language-storage.tsx), though the totals and Remove all downloads count them. Settings only manages: no player has to come here to get pictures. Remove deletes the files no other kept
+// every campaign, the deck cards, the music and the rules booklets, with Remove. The card pictures by language are on the Language page (language/page.tsx), though the totals and Remove all downloads count them. Settings only manages: no player has to come here to get pictures. Remove deletes the files no other kept
 // group uses and never a save or a deck (images/web/remove.ts); the backup is Saves' (backup-group.tsx).
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";

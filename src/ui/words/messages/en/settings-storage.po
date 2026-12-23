@@ -394,55 +394,44 @@ msgid "officialRemoveAlso"
 msgstr "The download stops, and no pictures download again until you tap Download."
 
 #. js-lingui-explicit-id
-msgid "languageGroupTitle"
-msgstr "Card pictures by language"
+msgid "languageMenus"
+msgstr "Menus"
 
 #. js-lingui-explicit-id
-msgid "pictureLanguageTitle"
-msgstr "Card picture language"
+msgid "languagePictures"
+msgstr "Card pictures"
 
 #. js-lingui-explicit-id
-msgid "pictureLanguageLine"
-msgstr "The language of the card pictures, whatever the menus say. A card with no picture in that language shows its English one."
-
-#. values: held: number, total: number
-#. js-lingui-explicit-id
-msgid "pictureLanguageHeld"
-msgstr "{held} of {total, plural, one {# picture} other {# pictures}}"
+msgid "languageMenusLine"
+msgstr "Buttons, settings and help."
 
 #. js-lingui-explicit-id
-msgid "pictureLanguageNone"
-msgstr "Not downloaded"
+msgid "languagePicturesLine"
+msgstr "The language printed on the card pictures."
 
 #. js-lingui-explicit-id
-msgid "languageNote"
-msgstr "Pictures in other languages download only when you tap Download. Your cards then show that language. A card without one keeps its English picture."
-
-#. values: held: number, total: number
-#. js-lingui-explicit-id
-msgid "languageCoversItalian"
-msgstr "{held} of {total, plural, one {# picture} other {# pictures}} · From the Italian community's server"
-
-#. values: held: number, total: number
-#. js-lingui-explicit-id
-msgid "languageCoversSite"
-msgstr "{held} of {total, plural, one {# picture} other {# pictures}} · From ringsplayer.app"
+msgid "languagePicturesFallback"
+msgstr "A card with no picture in the chosen language shows its English one."
 
 #. js-lingui-explicit-id
-msgid "languageEnglishState"
-msgstr "Included"
+msgid "languageSomeEnglish"
+msgstr "On this device · some cards in English"
 
 #. js-lingui-explicit-id
-msgid "languageItalianName"
-msgstr "Italiano"
+msgid "languageEnglishOnly"
+msgstr "Card names, card text and rules in the app are always in English."
 
 #. js-lingui-explicit-id
-msgid "languageSpanishName"
-msgstr "Español"
+msgid "languageAlwaysHere"
+msgstr "Always on this device"
 
 #. js-lingui-explicit-id
-msgid "languageGermanName"
-msgstr "Deutsch"
+msgid "languageHere"
+msgstr "On this device"
+
+#. js-lingui-explicit-id
+msgid "languageTapDownload"
+msgstr "Tap to download"
 
 #. js-lingui-explicit-id
 msgid "languageRemoveAlso"

@@ -6,7 +6,7 @@ import { View } from "react-native";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
 import type { Keep } from "../images/storage/plan";
-import { barShows, mainAction, rowPercent, rowState, sizeLine, stateLabel, type RowCount, type RowState } from "../images/storage/rows";
+import { barPart, barShows, mainAction, rowPercent, rowState, sizeLine, stateLabel, type RowCount, type RowState } from "../images/storage/rows";
 import { actionLabel, actionWords, removeAsk, removeLabels, type Freed, type Removed } from "../images/storage/words";
 import { useWords } from "../../ui/words";
 import { AskInPlace } from "../kit/ask-in-place";
@@ -97,7 +97,7 @@ export function StorageRow({
         </Label>
       </View>
       {covers ? <Label testID={`pictures-covers-${row.id}`}>{covers}</Label> : null}
-      {barShows(row, state) ? <ProgressBar value={row.totalBytes > 0 ? row.heldBytes : row.held} max={row.totalBytes > 0 ? row.totalBytes : row.total} /> : null}
+      {barShows(row, state) ? <ProgressBar {...barPart(row)} /> : null}
       <View className="flex-row flex-wrap items-center justify-between" style={{ columnGap: 12 * s }}>
         {sizes ? <Label testID={`pictures-size-${row.id}`}>{sizes}</Label> : <View />}
         <View className="flex-row items-center">

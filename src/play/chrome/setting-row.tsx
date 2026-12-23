@@ -25,6 +25,11 @@ import { useTheme } from "../../ui/theme.ts";
 import { useUiScale } from "../../ui/ui-scale.ts";
 import { Text } from "../../ui/text.tsx";
 
+/** The menu languages, each named in itself: this row's and the Language page's (src/screens/settings/language/page.tsx). */
+export function MenuLanguageList({ language, onChange, testID, accessibilityLabel, fill = false }: { language: TableSettings["language"]; onChange: (change: Partial<TableSettings>) => void; testID: string; accessibilityLabel: string; fill?: boolean }) {
+  return <ChoiceList fill={fill} choices={LANGUAGE_OPTIONS.map((value) => ({ value, word: LANGUAGE_NAMES[value] }))} value={language} onChange={(next) => onChange({ language: next })} testIDPrefix={testID} accessibilityLabel={accessibilityLabel} />;
+}
+
 /** A choice row: its name and what it does over the control, or, on a Settings page outside compact, beside it (size-class.ts). */
 export function SettingChoice({ title, detail, children, testID, dim = false }: { title: string; detail?: string | undefined; children: ReactNode; testID: string; dim?: boolean }) {
   const s = useUiScale();
@@ -103,7 +108,7 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
       // Named in the chosen language; each option is named in itself. A list: a segmented switch holds four.
       return (
         <SettingChoice title={w.languageTitle} detail={line(w.languageLine)} testID={tid("language")}>
-          <ChoiceList choices={LANGUAGE_OPTIONS.map((value) => ({ value, word: LANGUAGE_NAMES[value] }))} value={settings.language} onChange={(language) => onChange({ language })} testIDPrefix={tid("language")} accessibilityLabel={w.languageTitle} />
+          <MenuLanguageList language={settings.language} onChange={onChange} testID={tid("language")} accessibilityLabel={w.languageTitle} />
         </SettingChoice>
       );
     case "theme":

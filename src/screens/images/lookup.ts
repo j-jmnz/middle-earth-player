@@ -1,4 +1,4 @@
-// The one lookup of a card's picture (docs/architecture.md, Images; the language pictures: Language pictures on every platform). Every screen and the table read a card's picture through it. The Card picture language
+// The one lookup of a card's picture (docs/architecture.md, Images; the language pictures: Language pictures on every platform). Every screen and the table read a card's picture through it. The Card pictures
 // setting (`pictureLanguage`, src/ui/table-settings.ts) names the language: its held picture (published under `it:<key>`, `es:<key>` or `de:<key>`, images/language/session.ts) is drawn in place of the English one, and
 // no other language's is. While the player has chosen none, the first held of Italian, Spanish, German is drawn. A key with no such picture gives the bundled scan and the downloaded file, which `shownCardImage`
 // (policy.ts) then orders with the card's remote picture and its text. The menu language does not choose. A card's scene (`<code>.scene`) never takes a language picture. Removing a language's pictures withdraws only

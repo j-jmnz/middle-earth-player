@@ -65,6 +65,9 @@ export function barShows(row: RowCount, state: RowState): boolean {
   return state !== "ready" && (row.held > 0 || state === "downloading");
 }
 
+/** The bar's part and whole: by size where the sizes are known, else by the count of files. */
+export const barPart = (row: RowCount): { value: number; max: number } => (row.totalBytes > 0 ? { value: row.heldBytes, max: row.totalBytes } : { value: row.held, max: row.total });
+
 export type MainAction = { label: "Download" | "Pause" | "Resume"; does: "start" | "stop" | "resume" };
 
 /**

@@ -73,6 +73,8 @@ export function startLanguage(): void {
 
 /** The language the cards show their pictures in: the player's choice, else the first language with a picture on the device, else English. */
 export function shownPictureLanguage(chosen: PictureLanguage | null, held: FanMadeState["held"]): PictureLanguage {
+  // A choice this build has no list for draws no picture of its own, so the cards show English.
+  if (chosen !== null && chosen !== "en" && !QUEUE_LANGUAGES.includes(chosen)) return "en";
   return chosen ?? QUEUE_LANGUAGES.find((code) => countOf(QUEUE_FILES, groupOf(code), held).held > 0) ?? "en";
 }
 

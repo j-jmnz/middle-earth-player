@@ -78,7 +78,7 @@ describe("the helpers a table call site uses", () => {
   });
 
   it("writes no narrow space in a French number, which the menu faces cannot draw", () => {
-    expect(TABLES.fr.languageCoversSite({ held: 0, total: 1370 })).toContain("1\u00a0370 images");
+    expect(TABLES.fr.spokenPassedSpanish({ count: 1370 })).toContain("1\u00a0370 images");
   });
 });
 
