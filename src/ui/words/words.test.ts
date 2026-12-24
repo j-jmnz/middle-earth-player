@@ -76,6 +76,10 @@ describe("the helpers a table call site uses", () => {
     expect(TABLES.en.unitScenario({ count: 0 })).toBe("0 scenarios");
     expect(TABLES.it.unitScenario({ count: 2 })).toBe("2 scenari");
   });
+
+  it("writes no narrow space in a French number, which the menu faces cannot draw", () => {
+    expect(TABLES.fr.spokenPassedSpanish({ count: 1370 })).toContain("1\u00a0370 images");
+  });
 });
 
 describe("the Language setting", () => {
@@ -84,6 +88,12 @@ describe("the Language setting", () => {
     expect(parseSettings({ theme: "light" }).language).toBe("en");
     expect(parseSettings({ language: "xx" }).language).toBe("en");
     expect(parseSettings({ language: "it" }).language).toBe("it");
+  });
+
+  it("is apart from the picture language, which loads as not chosen when it is missing or unknown", () => {
+    expect(parseSettings({ language: "it" }).pictureLanguage).toBeNull();
+    expect(parseSettings({ pictureLanguage: "xx" }).pictureLanguage).toBeNull();
+    expect(parseSettings({ language: "de", pictureLanguage: "es" })).toMatchObject({ language: "de", pictureLanguage: "es" });
   });
 
   it("switches the words at once and back", () => {

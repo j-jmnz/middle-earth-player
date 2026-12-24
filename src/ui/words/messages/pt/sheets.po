@@ -1,0 +1,189 @@
+# The Sheets words in Portuguese (Brazil).
+msgid ""
+msgstr ""
+"Language: pt\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "askTitle"
+msgstr "Imagens para jogar offline"
+
+#. js-lingui-explicit-id
+msgid "askSentence"
+msgstr "As imagens das cartas ficam salvas neste dispositivo para você jogar offline. Você pode mudar isso em Ajustes, Armazenamento."
+
+#. js-lingui-explicit-id
+msgid "askQuestion"
+msgstr "Como você quer baixá-las?"
+
+#. js-lingui-explicit-id
+msgid "modeLabelPlay"
+msgstr "Baixar enquanto jogo"
+
+#. js-lingui-explicit-id
+msgid "modeLabelEverything"
+msgstr "Baixar tudo agora"
+
+#. js-lingui-explicit-id
+msgid "modeLabelAsk"
+msgstr "Baixar só quando eu pedir"
+
+#. js-lingui-explicit-id
+msgid "officialAskTitle"
+msgstr "Imagens das cartas"
+
+#. js-lingui-explicit-id
+msgid "officialAskSentence"
+msgstr "As imagens das cartas não vêm no app, e assim as atualizações ficam leves. Elas são baixadas de ringsplayer.app ({size}) e ficam neste dispositivo. As próximas atualizações só baixam as imagens novas ou alteradas. Enquanto uma imagem não chega, a carta aparece como texto."
+
+#. js-lingui-explicit-id
+msgid "officialAskSizeWifi"
+msgstr "{size}, melhor com Wi-Fi"
+
+#. js-lingui-explicit-id
+msgid "officialAskDownload"
+msgstr "Baixar agora"
+
+#. js-lingui-explicit-id
+msgid "officialAskLater"
+msgstr "Mais tarde"
+
+#. js-lingui-explicit-id
+msgid "officialAskLaterNote"
+msgstr "Você pode começar em Ajustes, Armazenamento."
+
+#. js-lingui-explicit-id
+msgid "officialAskClose"
+msgstr "Fechar. A pergunta volta na próxima vez que você abrir o app."
+
+#. js-lingui-explicit-id
+msgid "officialRunDone"
+msgstr "Imagens das cartas baixadas."
+
+#. js-lingui-explicit-id
+msgid "officialRunStopped"
+msgstr "O download parou em {percent}%"
+
+#. js-lingui-explicit-id
+msgid "officialRunDownloading"
+msgstr "Baixando {percent}%"
+
+#. js-lingui-explicit-id
+msgid "officialRunNote"
+msgstr "O download continua enquanto você joga. Veja o progresso em Ajustes, Armazenamento."
+
+#. js-lingui-explicit-id
+msgid "officialRunContinue"
+msgstr "Continuar"
+
+#. js-lingui-explicit-id
+msgid "officialRunRetry"
+msgstr "Tentar de novo"
+
+#. js-lingui-explicit-id
+msgid "officialRunClose"
+msgstr "Fechar"
+
+#. js-lingui-explicit-id
+msgid "installTitle"
+msgstr "Adicione o app à sua tela inicial"
+
+#. js-lingui-explicit-id
+msgid "installSentence"
+msgstr "Assim ele abre como qualquer outro app, funciona offline e mantém suas partidas seguras."
+
+#. js-lingui-explicit-id
+msgid "installStepShare"
+msgstr "Escolha Compartilhar. Fica na barra de ferramentas da página ou no menu •••."
+
+#. js-lingui-explicit-id
+msgid "installStepScroll"
+msgstr "Role para baixo. Escolha Adicionar à Tela de Início."
+
+#. js-lingui-explicit-id
+msgid "installStepAdd"
+msgstr "Escolha Adicionar. Depois abra o app pela tela inicial."
+
+#. js-lingui-explicit-id
+msgid "installWarning"
+msgstr "{browser} exclui as partidas desta aba depois de uma semana sem uso. O app da tela inicial não terá essas partidas."
+
+#. js-lingui-explicit-id
+msgid "installContinue"
+msgstr "Para levá-las, use Fazer backup em Ajustes, Jogos salvos aqui e depois Restaurar no app."
+
+#. js-lingui-explicit-id
+msgid "installNotNow"
+msgstr "Agora não"
+
+#. js-lingui-explicit-id
+msgid "installRowTitle"
+msgstr "Instalar o app"
+
+#. js-lingui-explicit-id
+msgid "installRowTitleAndroid"
+msgstr "Adicionar o app web à tela inicial"
+
+#. js-lingui-explicit-id
+msgid "installRowSteps"
+msgstr "Pelo botão Compartilhar, {browser} adiciona o app à sua tela inicial. As partidas desta aba são excluídas depois de uma semana sem uso."
+
+#. js-lingui-explicit-id
+msgid "installRowPrompt"
+msgstr "Abre o app em uma janela própria, sem a barra do navegador."
+
+#. js-lingui-explicit-id
+msgid "installShowSteps"
+msgstr "Mostrar os passos"
+
+#. js-lingui-explicit-id
+msgid "installNow"
+msgstr "Instalar"
+
+#. js-lingui-explicit-id
+msgid "browserThis"
+msgstr "Este navegador"
+
+#. js-lingui-explicit-id
+msgid "browserThisLower"
+msgstr "este navegador"
+
+#. js-lingui-explicit-id
+msgid "androidTitle"
+msgstr "Baixe o app para Android"
+
+#. js-lingui-explicit-id
+msgid "androidSentence"
+msgstr "O app para Android é mais rápido e melhor de usar que o app web."
+
+#. js-lingui-explicit-id
+msgid "androidFile"
+msgstr "É um arquivo para baixar, não vem da Play Store, então o Android pede que você permita a instalação."
+
+#. js-lingui-explicit-id
+msgid "androidNoGames"
+msgstr "As partidas que você joga aqui não passam para o app para Android."
+
+#. js-lingui-explicit-id
+msgid "androidGet"
+msgstr "Baixar o app"
+
+#. js-lingui-explicit-id
+msgid "androidStay"
+msgstr "Ficar no app web"
+
+#. js-lingui-explicit-id
+msgid "androidClose"
+msgstr "Fechar"
+
+#. js-lingui-explicit-id
+msgid "androidHint"
+msgstr "Abre o download do app para Android"
+
+#. js-lingui-explicit-id
+msgid "androidDownloadingChrome"
+msgstr "O arquivo está sendo baixado. Abra-o e deixe o Chrome instalá-lo."
+
+#. js-lingui-explicit-id
+msgid "androidDownloadingOther"
+msgstr "O arquivo está sendo baixado. Abra-o e permita a instalação."

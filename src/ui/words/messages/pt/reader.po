@@ -1,0 +1,133 @@
+# The Reader words in Portuguese (Brazil).
+msgid ""
+msgstr ""
+"Language: pt\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "rdPrevious"
+msgstr "Anterior"
+
+#. js-lingui-explicit-id
+msgid "rdNext"
+msgstr "Próxima"
+
+#. js-lingui-explicit-id
+msgid "rdPreviousPage"
+msgstr "Página anterior"
+
+#. js-lingui-explicit-id
+msgid "rdNextPage"
+msgstr "Próxima página"
+
+#. js-lingui-explicit-id
+msgid "rdZoomOut"
+msgstr "Diminuir"
+
+#. js-lingui-explicit-id
+msgid "rdZoomIn"
+msgstr "Ampliar"
+
+#. js-lingui-explicit-id
+msgid "rdZoomOutLabel"
+msgstr "Diminuir"
+
+#. js-lingui-explicit-id
+msgid "rdZoomInLabel"
+msgstr "Ampliar"
+
+#. js-lingui-explicit-id
+msgid "rdPage"
+msgstr "Página {shown} de {count}"
+
+#. js-lingui-explicit-id
+msgid "rdOpening"
+msgstr "Abrindo o folheto"
+
+#. js-lingui-explicit-id
+msgid "rdOpeningName"
+msgstr "Abrindo {name}"
+
+#. js-lingui-explicit-id
+msgid "rdCouldNot"
+msgstr "Não foi possível abrir este folheto. {problem}"
+
+#. js-lingui-explicit-id
+msgid "rdNotDrawn"
+msgstr "Não foi possível desenhar a página."
+
+#. js-lingui-explicit-id
+msgid "rdCloseLabel"
+msgstr "Fechar o folheto"
+
+#. js-lingui-explicit-id
+msgid "rdUnknown"
+msgstr "Este app não conhece esse folheto."
+
+#. js-lingui-explicit-id
+msgid "rdNoPdfs"
+msgstr "Esta versão não consegue mostrar PDFs. {reason}"
+
+#. js-lingui-explicit-id
+msgid "rdMissing"
+msgstr "Este folheto não está neste celular.{notCarried, select, true { Esta versão não o inclui. Adicione-o a partir dos seus arquivos.} other {}} Dá para jogar os cenários normalmente sem ele."
+
+#. js-lingui-explicit-id
+msgid "rdAdd"
+msgstr "Adicionar folheto"
+
+#. js-lingui-explicit-id
+msgid "rdAdding"
+msgstr "Adicionando"
+
+#. js-lingui-explicit-id
+msgid "rdAddLabel"
+msgstr "Adicionar o folheto a partir dos seus arquivos"
+
+#. js-lingui-explicit-id
+msgid "rdAddingLabel"
+msgstr "Adicionando o folheto"
+
+#. js-lingui-explicit-id
+msgid "rdRulesHere"
+msgstr "Regras nesta página"
+
+#. js-lingui-explicit-id
+msgid "rdRulesHereLabel"
+msgstr "{count, plural, =0 {Regras nesta página, página {page}: nenhuma} other {Regras nesta página, página {page}: # {count, plural, one {regra} other {regras}}}}"
+
+#. js-lingui-explicit-id
+msgid "rdNotIncluded"
+msgstr "Esta versão não inclui esse folheto."
+
+#. js-lingui-explicit-id
+msgid "rdNotPdf"
+msgstr "Esse arquivo não é um PDF."
+
+#. js-lingui-explicit-id
+msgid "rdReaderCannot"
+msgstr "Esse arquivo não é um PDF que este leitor consiga abrir. {detail}"
+
+#. js-lingui-explicit-id
+msgid "rdPhoneCannot"
+msgstr "Esse arquivo não é um PDF que este celular consiga abrir.{detail}"
+
+#. js-lingui-explicit-id
+msgid "rdNoBrowserSave"
+msgstr "Este navegador não consegue salvar arquivos para o app."
+
+#. js-lingui-explicit-id
+msgid "rdNoFile"
+msgstr "Nenhum arquivo foi escolhido."
+
+#. js-lingui-explicit-id
+msgid "rdNotStored"
+msgstr "Não foi possível salvar o folheto."
+
+#. js-lingui-explicit-id
+msgid "rdBundledUnread"
+msgstr "Não foi possível ler o folheto incluído no app."
+
+#. js-lingui-explicit-id
+msgid "rdBundledNotStored"
+msgstr "Não foi possível salvar o folheto incluído no app."

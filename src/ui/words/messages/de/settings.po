@@ -414,7 +414,7 @@ msgstr "Taten werden in jedem Modus erfasst, daher geht nichts verloren, wenn du
 
 #. js-lingui-explicit-id
 msgid "wordsLanguage"
-msgstr "sprache deutsch german englisch english übersetzung übersetzen menü menüs"
+msgstr "sprache deutsch german englisch english übersetzung übersetzen menü menüs français português"
 
 #. js-lingui-explicit-id
 msgid "wordsTheme"

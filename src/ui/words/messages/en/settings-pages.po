@@ -98,7 +98,7 @@ msgstr "look display"
 
 #. js-lingui-explicit-id
 msgid "catWordsLanguage"
-msgstr "language languages translate translation menu menus italian spanish german italiano español deutsch pictures download"
+msgstr "language languages translate translation menu menus italian spanish german italiano español deutsch pictures download french portuguese français francais português portugues"
 
 #. js-lingui-explicit-id
 msgid "catWordsMotion"

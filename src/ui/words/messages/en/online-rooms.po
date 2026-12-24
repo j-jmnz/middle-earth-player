@@ -145,6 +145,25 @@ msgstr "The bot sends {name} one message with the table's link."
 msgid "onReRemindNext"
 msgstr "You can send the next one {when}."
 
+#. values: time: string
+#. js-lingui-explicit-id
+msgid "onReWhenToday"
+msgstr "today at {time}"
+
+#. values: time: string
+#. js-lingui-explicit-id
+msgid "onReWhenTomorrow"
+msgstr "tomorrow at {time}"
+
+#. values: day: string, time: string
+#. js-lingui-explicit-id
+msgid "onReWhenDay"
+msgstr "on {day} at {time}"
+
+#. js-lingui-explicit-id
+msgid "onReWhenLater"
+msgstr "later"
+
 #. js-lingui-explicit-id
 msgid "onReRemindFailed"
 msgstr "The reminder did not go. Check the connection, then try again."

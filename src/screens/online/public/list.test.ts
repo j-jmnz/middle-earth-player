@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { PublicTable } from "../../account/answers-lobby";
+import { TABLES } from "../../../ui/words";
 import { chipsOf, clearedFilters, DEFAULT_FILTERS, drawnRows, failedWithNoList, GONE_MS, mergeRows, needsUpdate, readFilters, sortedRows, visibleTables, waitLabel, type Context, type Filters } from "./list";
 
 const table = (code: string, over: Partial<PublicTable> = {}): PublicTable => ({
@@ -42,6 +43,7 @@ describe("the chips", () => {
     const active = filters({ scenario: "a-journey-along-the-anduin", difficulties: ["Normal", "Easy"], openHands: "off", fitsMyDeck: true, hideNeedsUpdate: true, tab: "all", order: "newest" });
     const chips = chipsOf(active, () => "Journey Along the Anduin");
     expect(chips.map((chip) => chip.label)).toEqual(["Journey Along the Anduin", "Normal", "Easy", "Open hands off", "Fits my deck", "Needs no update"]);
+    expect(chipsOf(active, () => "", TABLES.es).map((chip) => chip.label)).toContain(`Manos abiertas ${TABLES.es.onPubOffWord.toLowerCase()}`);
     expect(chips[1]?.cleared.difficulties).toEqual(["Easy"]);
     expect(chips[3]?.cleared.openHands).toBe("any");
     expect(clearedFilters(active)).toEqual({ ...DEFAULT_FILTERS, tab: "all", order: "newest" });

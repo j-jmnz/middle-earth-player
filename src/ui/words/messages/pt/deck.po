@@ -1,0 +1,557 @@
+# The Deck words in Portuguese (Brazil).
+msgid ""
+msgstr ""
+"Language: pt\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "dkNewDeck"
+msgstr "Novo baralho"
+
+#. js-lingui-explicit-id
+msgid "dkImport"
+msgstr "Importar"
+
+#. js-lingui-explicit-id
+msgid "dkReset"
+msgstr "Redefinir"
+
+#. js-lingui-explicit-id
+msgid "dkDeleteForGood"
+msgstr "Excluir de vez"
+
+#. js-lingui-explicit-id
+msgid "dkDuplicate"
+msgstr "Duplicar"
+
+#. js-lingui-explicit-id
+msgid "dkCopyText"
+msgstr "Copiar texto"
+
+#. js-lingui-explicit-id
+msgid "dkDelete"
+msgstr "Excluir"
+
+#. js-lingui-explicit-id
+msgid "dkMoveToList"
+msgstr "Mover para lista"
+
+#. js-lingui-explicit-id
+msgid "dkMoveUp"
+msgstr "Mover para cima"
+
+#. js-lingui-explicit-id
+msgid "dkMoveDown"
+msgstr "Mover para baixo"
+
+#. js-lingui-explicit-id
+msgid "dkAskReset"
+msgstr "Redefinir {name} para a lista impressa? Você vai perder suas alterações."
+
+#. js-lingui-explicit-id
+msgid "dkAskDelete"
+msgstr "Excluir {name} de vez? As partidas que usaram este baralho mantêm as cartas."
+
+#. js-lingui-explicit-id
+msgid "dkMade"
+msgstr "Baralho criado: {name}"
+
+#. js-lingui-explicit-id
+msgid "dkDeleted"
+msgstr "Baralho excluído: {name}"
+
+#. js-lingui-explicit-id
+msgid "dkBackToPrinted"
+msgstr "{name} voltou à lista impressa"
+
+#. js-lingui-explicit-id
+msgid "dkEmpty"
+msgstr "Nenhum baralho ainda. Toque em + para montar um, ou importe um do RingsDB ou de uma lista pré-montada."
+
+#. js-lingui-explicit-id
+msgid "dkNoFavourites"
+msgstr "Nenhum baralho favorito ainda. Toque em ☆ em um baralho para adicioná-lo."
+
+#. js-lingui-explicit-id
+msgid "dkNoMatch"
+msgstr "Nenhum baralho encontrado."
+
+#. js-lingui-explicit-id
+msgid "dkStarterMissing"
+msgstr "Os baralhos iniciais não foram encontrados."
+
+#. js-lingui-explicit-id
+msgid "dkDeckCopy"
+msgstr "Cópia de {name}"
+
+#. js-lingui-explicit-id
+msgid "cardsCount"
+msgstr "{count} {count, plural, one {carta} other {cartas}}"
+
+#. js-lingui-explicit-id
+msgid "dkHeroes"
+msgstr "{count} {count, plural, one {herói} other {heróis}}"
+
+#. js-lingui-explicit-id
+msgid "dkCountOf"
+msgstr "{total} de {minimum} cartas"
+
+#. js-lingui-explicit-id
+msgid "dkContents"
+msgstr "{heroes} {heroes, plural, one {herói} other {heróis}} e {cards} {cards, plural, one {carta} other {cartas}}"
+
+#. js-lingui-explicit-id
+msgid "dkAsPrinted"
+msgstr "Como impresso"
+
+#. js-lingui-explicit-id
+msgid "dkCasualSize"
+msgstr "Tamanho livre"
+
+#. js-lingui-explicit-id
+msgid "dkNeedsMore"
+msgstr "{missing, plural, one {Falta # carta} other {Faltam # cartas}}"
+
+#. js-lingui-explicit-id
+msgid "dkNeedsHero"
+msgstr "Falta um herói"
+
+#. js-lingui-explicit-id
+msgid "dkFellowshipOnly"
+msgstr "{name}: heróis de Sociedade só em uma saga"
+
+#. js-lingui-explicit-id
+msgid "dkNotAppliedCount"
+msgstr "{copies} {copies, plural, one {carta} other {cartas}} com texto não aplicado"
+
+#. js-lingui-explicit-id
+msgid "dkFanMadeFrom"
+msgstr "{copies} {copies, plural, one {carta fan-made} other {cartas fan-made}} de {names}"
+
+#. js-lingui-explicit-id
+msgid "dkOfLimit"
+msgstr "{count} de {most}"
+
+#. js-lingui-explicit-id
+msgid "dkThreat"
+msgstr "Ameaça {threat}"
+
+#. js-lingui-explicit-id
+msgid "dkRingOf"
+msgstr "de {minimum}"
+
+#. js-lingui-explicit-id
+msgid "dkRingCards"
+msgstr "cartas"
+
+#. js-lingui-explicit-id
+msgid "dkHeroesHead"
+msgstr "Heróis"
+
+#. js-lingui-explicit-id
+msgid "dkTypeAllies"
+msgstr "Aliados"
+
+#. js-lingui-explicit-id
+msgid "dkTypeAttachments"
+msgstr "Complementos"
+
+#. js-lingui-explicit-id
+msgid "dkTypeEvents"
+msgstr "Eventos"
+
+#. js-lingui-explicit-id
+msgid "dkTypeContracts"
+msgstr "Contratos"
+
+#. js-lingui-explicit-id
+msgid "dkTypeObjectives"
+msgstr "Objetivos de jogador"
+
+#. js-lingui-explicit-id
+msgid "dkTypeSideQuests"
+msgstr "Missões secundárias"
+
+#. js-lingui-explicit-id
+msgid "dkTypeTreasures"
+msgstr "Tesouros"
+
+#. js-lingui-explicit-id
+msgid "dkTypeOther"
+msgstr "Outras cartas"
+
+#. js-lingui-explicit-id
+msgid "dkNounHeroes"
+msgstr "heróis"
+
+#. js-lingui-explicit-id
+msgid "dkNounAllies"
+msgstr "aliados"
+
+#. js-lingui-explicit-id
+msgid "dkNounAttachments"
+msgstr "complementos"
+
+#. js-lingui-explicit-id
+msgid "dkNounEvents"
+msgstr "eventos"
+
+#. js-lingui-explicit-id
+msgid "dkNounSide"
+msgstr "cartas no baralho auxiliar"
+
+#. js-lingui-explicit-id
+msgid "dkNoneYet"
+msgstr "Ainda sem {noun}."
+
+#. js-lingui-explicit-id
+msgid "dkAdd"
+msgstr "Adicionar"
+
+#. js-lingui-explicit-id
+msgid "dkAddHero"
+msgstr "Adicionar herói"
+
+#. js-lingui-explicit-id
+msgid "dkAddCards"
+msgstr "Adicionar cartas"
+
+#. js-lingui-explicit-id
+msgid "dkPlusAddCards"
+msgstr "+ Adicionar cartas"
+
+#. js-lingui-explicit-id
+msgid "dkSideDeck"
+msgstr "Baralho auxiliar"
+
+#. js-lingui-explicit-id
+msgid "dkMarkDeck"
+msgstr "Baralho"
+
+#. js-lingui-explicit-id
+msgid "dkMarkSide"
+msgstr "Auxiliar"
+
+#. js-lingui-explicit-id
+msgid "dkSideNote"
+msgstr "Cartas guardadas com o baralho, mas fora dele. Os contratos que precisam de cartas de fora do baralho as pegam daqui."
+
+#. js-lingui-explicit-id
+msgid "dkTheContract"
+msgstr "O contrato"
+
+#. js-lingui-explicit-id
+msgid "dkLootNote"
+msgstr "{name} pega daqui seu baralho de saque: {loot}, {found} até agora{extra, plural, =0 {} other {: você deixa # de fora na Preparação}}."
+
+#. js-lingui-explicit-id
+msgid "dkNamePlaceholder"
+msgstr "Dê um nome ao baralho"
+
+#. js-lingui-explicit-id
+msgid "dkShareText"
+msgstr "Compartilhar como texto"
+
+#. js-lingui-explicit-id
+msgid "dkTextLayoutNote"
+msgstr "Formato de texto do RingsDB. Cole em “Import”, no RingsDB."
+
+#. js-lingui-explicit-id
+msgid "dkNotAppliedNote"
+msgstr "{line}. Cada carta diz o que o app deixa de fora."
+
+#. js-lingui-explicit-id
+msgid "dkEditCollection"
+msgstr "Editar coleção"
+
+#. js-lingui-explicit-id
+msgid "dkCopiedText"
+msgstr "Baralho copiado como texto: {name}. Cole em “Import”, no RingsDB."
+
+#. js-lingui-explicit-id
+msgid "dkCopyFailed"
+msgstr "Não foi possível copiar o baralho. O app não consegue usar a área de transferência deste dispositivo."
+
+#. js-lingui-explicit-id
+msgid "dkStarterNote"
+msgstr "Quando os dois baralhos forem usados juntos, substitua as três cópias de Gandalf em Stealth and Steadfastness por três cópias de Elrond."
+
+#. js-lingui-explicit-id
+msgid "dkCasualLink"
+msgstr "Baralho de tamanho livre"
+
+#. js-lingui-explicit-id
+msgid "dkCasualHint"
+msgstr "Ative Baralho de tamanho livre em Ajustes para jogar com um baralho de 30 cartas ou mais."
+
+#. js-lingui-explicit-id
+msgid "dkCasualAction"
+msgstr "Abrir ajustes de jogo"
+
+#. js-lingui-explicit-id
+msgid "dkSaveDeck"
+msgstr "Salvar baralho"
+
+#. js-lingui-explicit-id
+msgid "dkSave"
+msgstr "Salvar"
+
+#. js-lingui-explicit-id
+msgid "dkSaved"
+msgstr "Baralho salvo: {name}"
+
+#. js-lingui-explicit-id
+msgid "dkUnsaved"
+msgstr "Alterações não salvas"
+
+#. js-lingui-explicit-id
+msgid "dkNotSavedYet"
+msgstr "Ainda não salvo"
+
+#. js-lingui-explicit-id
+msgid "dkKeepEditing"
+msgstr "Continuar editando"
+
+#. js-lingui-explicit-id
+msgid "dkDiscardChanges"
+msgstr "Descartar alterações"
+
+#. js-lingui-explicit-id
+msgid "dkDiscardDeck"
+msgstr "Descartar baralho"
+
+#. js-lingui-explicit-id
+msgid "dkLeaveSaved"
+msgstr "Salvar suas alterações antes de sair?"
+
+#. js-lingui-explicit-id
+msgid "dkLeaveNew"
+msgstr "Este baralho ainda não foi salvo. Se você descartar, vai perder {contents}."
+
+#. js-lingui-explicit-id
+msgid "dkLeaveNotReady"
+msgstr "Ele ainda não está pronto para jogar ({reason}), mas você pode salvar e terminar depois."
+
+#. js-lingui-explicit-id
+msgid "dkRemoved"
+msgstr "Carta removida: {name}"
+
+#. js-lingui-explicit-id
+msgid "dkRemovedSide"
+msgstr "Carta removida do baralho auxiliar: {name}"
+
+#. js-lingui-explicit-id
+msgid "dkRemovedCopy"
+msgstr "Cópia removida: {name} · {line}"
+
+#. js-lingui-explicit-id
+msgid "dkRemovedCopySide"
+msgstr "Cópia removida do baralho auxiliar: {name} · {line}"
+
+#. js-lingui-explicit-id
+msgid "dkAdded"
+msgstr "Carta adicionada: {name} · {line}"
+
+#. js-lingui-explicit-id
+msgid "dkAddedSide"
+msgstr "Carta adicionada ao baralho auxiliar: {name} · {line}"
+
+#. js-lingui-explicit-id
+msgid "dkAddedHero"
+msgstr "Herói adicionado: {name} · {count} de {limit}"
+
+#. js-lingui-explicit-id
+msgid "dkMoved"
+msgstr "Carta movida para o {toSide, select, true {baralho auxiliar} other {baralho}}: {name} · {left, plural, =0 {não resta nenhuma} one {resta #} other {restam #}} no {toSide, select, true {baralho} other {baralho auxiliar}}"
+
+#. js-lingui-explicit-id
+msgid "dkNotAHero"
+msgstr "Não é um herói deste baralho."
+
+#. js-lingui-explicit-id
+msgid "dkNotInSide"
+msgstr "Não está no baralho auxiliar."
+
+#. js-lingui-explicit-id
+msgid "dkNotInDeck"
+msgstr "Não está neste baralho."
+
+#. js-lingui-explicit-id
+msgid "dkHeroOnce"
+msgstr "Um herói só aparece uma vez."
+
+#. js-lingui-explicit-id
+msgid "dkSideNotHero"
+msgstr "Um herói não é uma carta de baralho auxiliar."
+
+#. js-lingui-explicit-id
+msgid "dkSideNotContract"
+msgstr "Um contrato não é uma carta de baralho auxiliar."
+
+#. js-lingui-explicit-id
+msgid "dkSideNotObjective"
+msgstr "Um objetivo de jogador não é uma carta de baralho auxiliar."
+
+#. js-lingui-explicit-id
+msgid "dkAtMostHeroes"
+msgstr "No máximo {limit, plural, =3 {três heróis} =1 {um herói} other {# heróis}}."
+
+#. js-lingui-explicit-id
+msgid "dkRuleThreeCopies"
+msgstr "No máximo três cópias."
+
+#. js-lingui-explicit-id
+msgid "dkRuleDeckLimit"
+msgstr "O limite por baralho é {limit}."
+
+#. js-lingui-explicit-id
+msgid "dkRuleInPile"
+msgstr "{ruleBare} no {inDeck, select, true {baralho} other {baralho auxiliar}}."
+
+#. js-lingui-explicit-id
+msgid "dlsName"
+msgstr "Nome"
+
+#. js-lingui-explicit-id
+msgid "dlsRename"
+msgstr "Renomear"
+
+#. js-lingui-explicit-id
+msgid "dlsCardsFrom"
+msgstr "Cartas de"
+
+#. js-lingui-explicit-id
+msgid "dlsCollectionOf"
+msgstr "Coleção de {name}"
+
+#. js-lingui-explicit-id
+msgid "dlsDeleteForGood"
+msgstr "Excluir de vez (os baralhos ficam)"
+
+#. js-lingui-explicit-id
+msgid "dlsDeleteList"
+msgstr "Excluir lista"
+
+#. js-lingui-explicit-id
+msgid "dlsDeleteNameForGood"
+msgstr "Excluir {name} de vez. Os baralhos da lista ficam."
+
+#. js-lingui-explicit-id
+msgid "dlsDeleteName"
+msgstr "Excluir {name}"
+
+#. js-lingui-explicit-id
+msgid "dlsClose"
+msgstr "Fechar listas de baralhos"
+
+#. js-lingui-explicit-id
+msgid "dlsTitle"
+msgstr "Listas de baralhos"
+
+#. js-lingui-explicit-id
+msgid "dlsIntroMany"
+msgstr "Separe os baralhos, como em pastas. Uma lista pode usar as cartas de uma das suas coleções."
+
+#. js-lingui-explicit-id
+msgid "dlsIntroOne"
+msgstr "Separe os baralhos, como em pastas. Crie mais coleções na tela Coleção para dar a uma lista suas próprias cartas."
+
+#. js-lingui-explicit-id
+msgid "dlsNewList"
+msgstr "Nova lista"
+
+#. js-lingui-explicit-id
+msgid "dlsAdd"
+msgstr "Adicionar"
+
+#. js-lingui-explicit-id
+msgid "dlsDone"
+msgstr "Concluir"
+
+#. js-lingui-explicit-id
+msgid "dlsMoved"
+msgstr "{deck} agora está em {list}"
+
+#. js-lingui-explicit-id
+msgid "dlsInNoList"
+msgstr "{deck} não está em nenhuma lista"
+
+#. js-lingui-explicit-id
+msgid "dlsMoveClose"
+msgstr "Fechar"
+
+#. js-lingui-explicit-id
+msgid "dlsMoveName"
+msgstr "Mover {deck}"
+
+#. js-lingui-explicit-id
+msgid "dlsMove"
+msgstr "Mover"
+
+#. js-lingui-explicit-id
+msgid "dlsDeckList"
+msgstr "Lista de baralhos"
+
+#. js-lingui-explicit-id
+msgid "dlsNoList"
+msgstr "Sem lista"
+
+#. js-lingui-explicit-id
+msgid "dlsChipNew"
+msgstr "+ Nova lista"
+
+#. js-lingui-explicit-id
+msgid "dlsChipLists"
+msgstr "Listas"
+
+#. js-lingui-explicit-id
+msgid "dlsChipNewLabel"
+msgstr "Nova lista: criar uma lista de baralhos"
+
+#. js-lingui-explicit-id
+msgid "dlsChipListsLabel"
+msgstr "Listas: alterar as listas de baralhos"
+
+#. js-lingui-explicit-id
+msgid "dlsAllDecks"
+msgstr "Todos os baralhos"
+
+#. js-lingui-explicit-id
+msgid "dlsDeckCount"
+msgstr "{count, plural, one {# baralho} other {# baralhos}}"
+
+#. js-lingui-explicit-id
+msgid "dkShowDeck"
+msgstr "Mostrar baralho"
+
+#. js-lingui-explicit-id
+msgid "dkHideDeck"
+msgstr "Ocultar baralho"
+
+#. js-lingui-explicit-id
+msgid "dkNoCardsYet"
+msgstr "Nenhuma carta ainda."
+
+#. js-lingui-explicit-id
+msgid "dkListCost"
+msgstr "custo {cost}"
+
+#. js-lingui-explicit-id
+msgid "dkListHero"
+msgstr "herói"
+
+#. js-lingui-explicit-id
+msgid "dkListThreat"
+msgstr "Ameaça {threat}"
+
+#. js-lingui-explicit-id
+msgid "dkPaneEmpty"
+msgstr "Escolha um baralho para vê-lo aqui."
+
+#. js-lingui-explicit-id
+msgid "dkAllPrebuilt"
+msgstr "Todos os baralhos pré-montados"
+
+#. js-lingui-explicit-id
+msgid "dkMoveCards"
+msgstr "Mover cartas"

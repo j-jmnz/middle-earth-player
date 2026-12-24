@@ -430,7 +430,7 @@ msgstr "Feats are recorded in every mode, so nothing is lost when you turn them 
 #. The words a player may type for a row, besides its name and detail (the English ones are always searched, whatever the language).
 #. js-lingui-explicit-id
 msgid "wordsLanguage"
-msgstr "language lingua italiano italian english inglese translate translation menu menus"
+msgstr "language lingua italiano italian english inglese translate translation menu menus français português"
 
 #. js-lingui-explicit-id
 msgid "wordsTheme"

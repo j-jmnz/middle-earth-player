@@ -365,42 +365,44 @@ msgid "officialRemoveAlso"
 msgstr "Il download si ferma e nessuna immagine si scarica di nuovo finché non tocchi Scarica."
 
 #. js-lingui-explicit-id
-msgid "languageGroupTitle"
-msgstr "Immagini delle carte per lingua"
+msgid "languageMenus"
+msgstr "Menu"
 
 #. js-lingui-explicit-id
-msgid "languageNote"
-msgstr "Le immagini in altre lingue si scaricano solo quando tocchi Scarica. Una carta che non ne ha una mantiene l'immagine in inglese."
-
-#. values: held: number, total: number
-#. js-lingui-explicit-id
-msgid "languageCoversItalian"
-msgstr "{held} di {total, plural, one {# immagine} other {# immagini}} · Dal server della community italiana"
-
-#. values: held: number, total: number
-#. js-lingui-explicit-id
-msgid "languageCoversSite"
-msgstr "{held} di {total, plural, one {# immagine} other {# immagini}} · Da ringsplayer.app"
+msgid "languagePictures"
+msgstr "Immagini delle carte"
 
 #. js-lingui-explicit-id
-msgid "languageEnglishName"
-msgstr "English"
+msgid "languageMenusLine"
+msgstr "Pulsanti, impostazioni e aiuto."
 
 #. js-lingui-explicit-id
-msgid "languageEnglishState"
-msgstr "Incluso"
+msgid "languagePicturesLine"
+msgstr "La lingua stampata sulle immagini delle carte."
 
 #. js-lingui-explicit-id
-msgid "languageItalianName"
-msgstr "Italiano"
+msgid "languagePicturesFallback"
+msgstr "Una carta senza immagine nella lingua scelta mostra quella inglese."
 
 #. js-lingui-explicit-id
-msgid "languageSpanishName"
-msgstr "Español"
+msgid "languageSomeEnglish"
+msgstr "Su questo dispositivo · alcune carte in inglese"
 
 #. js-lingui-explicit-id
-msgid "languageGermanName"
-msgstr "Deutsch"
+msgid "languageEnglishOnly"
+msgstr "Nell'app, nomi e testo delle carte e regole sono sempre in inglese."
+
+#. js-lingui-explicit-id
+msgid "languageAlwaysHere"
+msgstr "Sempre su questo dispositivo"
+
+#. js-lingui-explicit-id
+msgid "languageHere"
+msgstr "Su questo dispositivo"
+
+#. js-lingui-explicit-id
+msgid "languageTapDownload"
+msgstr "Tocca per scaricare"
 
 #. js-lingui-explicit-id
 msgid "languageRemoveAlso"

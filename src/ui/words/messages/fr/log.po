@@ -1,0 +1,97 @@
+# The Log words in French.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "logNotHere"
+msgstr "Cette campagne en cours n’est pas sur cet appareil."
+
+#. js-lingui-explicit-id
+msgid "logTitle"
+msgstr "Journal de campagne"
+
+#. js-lingui-explicit-id
+msgid "logHeroes"
+msgstr "Héros"
+
+#. js-lingui-explicit-id
+msgid "logFallen"
+msgstr "Héros morts"
+
+#. js-lingui-explicit-id
+msgid "logBoons"
+msgstr "Boons"
+
+#. js-lingui-explicit-id
+msgid "logBurdens"
+msgstr "Burdens"
+
+#. js-lingui-explicit-id
+msgid "logThreat"
+msgstr "Modificateurs de menace"
+
+#. js-lingui-explicit-id
+msgid "logCaptives"
+msgstr "Captifs"
+
+#. js-lingui-explicit-id
+msgid "logPrisoner"
+msgstr "Prisonnier"
+
+#. js-lingui-explicit-id
+msgid "logUsedOnce"
+msgstr "Utilisées dans cette campagne"
+
+#. js-lingui-explicit-id
+msgid "logNextCampaign"
+msgstr "Campagne suivante"
+
+#. js-lingui-explicit-id
+msgid "logScenariosDone"
+msgstr "Scénarios terminés"
+
+#. js-lingui-explicit-id
+msgid "logNotCompleted"
+msgstr "Non terminé"
+
+#. js-lingui-explicit-id
+msgid "logRoundsScore"
+msgstr "{rounds} {rounds, plural, one {tour} other {tours}} · {score}"
+
+#. js-lingui-explicit-id
+msgid "logTotal"
+msgstr "Total de la campagne"
+
+#. js-lingui-explicit-id
+msgid "logNotes"
+msgstr "Notes"
+
+#. js-lingui-explicit-id
+msgid "logNotePlaceholder"
+msgstr "Écrivez une note"
+
+#. js-lingui-explicit-id
+msgid "logSaveNotes"
+msgstr "Enregistrer les notes"
+
+#. js-lingui-explicit-id
+msgid "logNone"
+msgstr "Aucun"
+
+#. js-lingui-explicit-id
+msgid "logPlayerPrefix"
+msgstr "Joueur {seat} : "
+
+#. js-lingui-explicit-id
+msgid "logCaptiveSeat"
+msgstr " (Joueur {seat})"
+
+#. js-lingui-explicit-id
+msgid "logOn"
+msgstr " sur "
+
+#. js-lingui-explicit-id
+msgid "logUsed"
+msgstr " · utilisée"

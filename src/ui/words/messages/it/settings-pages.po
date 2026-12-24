@@ -90,7 +90,7 @@ msgstr "aspetto schermo visualizzazione"
 
 #. js-lingui-explicit-id
 msgid "catWordsLanguage"
-msgstr "lingua lingue traduzione tradurre menu italiano spagnolo tedesco español deutsch immagini scarica"
+msgstr "lingua lingue traduzione tradurre menu italiano spagnolo tedesco español deutsch immagini scarica french portuguese français francais português portugues"
 
 #. js-lingui-explicit-id
 msgid "catWordsMotion"

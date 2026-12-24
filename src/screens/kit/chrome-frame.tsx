@@ -287,7 +287,7 @@ export function StatTile({
   const t = useTableTokens();
   const s = useUiScale();
   return (
-    <View testID={testID} accessible accessibilityLabel={`${label} ${value}${detail ? ` ${detail}` : ""}`} className="flex-1 items-center rounded-item px-2 py-2.5" style={tileSurface(false, t)}>
+    <View testID={testID} accessible accessibilityLabel={`${label} ${value}${detail ? ` ${detail}` : ""}`} className="flex-1 items-center rounded-item px-1 py-2.5" style={tileSurface(false, t)}>
       <Text className="font-bold uppercase text-faint" style={{ fontSize: textSize(s, 10), lineHeight: 13 * s, letterSpacing: 1.4 * s, textAlign: "center" }} numberOfLines={2}>
         {label}
       </Text>

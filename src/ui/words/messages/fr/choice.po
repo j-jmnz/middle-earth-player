@@ -1,0 +1,373 @@
+# The Choice words in French.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "chCommitTo"
+msgstr "Engager dans la quête"
+
+#. js-lingui-explicit-id
+msgid "chCommitToSide"
+msgstr "Engager dans {name} (quête en cours jusqu’à la fin de la phase)"
+
+#. js-lingui-explicit-id
+msgid "chCommitNote"
+msgstr "Les personnages engagés s’inclinent et opposent leur {statLower} à la menace de la zone de cheminement."
+
+#. js-lingui-explicit-id
+msgid "chActions"
+msgstr "Actions"
+
+#. js-lingui-explicit-id
+msgid "chActionsNote"
+msgstr "Seules les Actions utilisables maintenant sont affichées."
+
+#. js-lingui-explicit-id
+msgid "chMustCommit"
+msgstr "{who} {count, plural, one {doit} other {doivent}} s’engager dans la quête"
+
+#. js-lingui-explicit-id
+msgid "chMustCommitTap"
+msgstr "{owed}. Touchez un personnage pour l’engager."
+
+#. js-lingui-explicit-id
+msgid "chCommitMore"
+msgstr "Touchez d’autres personnages pour les engager, ou terminez l’engagement."
+
+#. js-lingui-explicit-id
+msgid "chDoneEnds"
+msgstr "{done} met fin à l’engagement."
+
+#. js-lingui-explicit-id
+msgid "chNoElseQuests"
+msgstr "Touchez à nouveau : personne d’autre ne part en quête"
+
+#. js-lingui-explicit-id
+msgid "chTapToQuest"
+msgstr "Touchez les personnages à envoyer en quête. Ils s’inclinent et ne pourront donc ni défendre ni attaquer ce tour-ci."
+
+#. js-lingui-explicit-id
+msgid "dockCommitNone"
+msgstr "N’engager personne"
+
+#. js-lingui-explicit-id
+msgid "chPassSendsNone"
+msgstr "{pass} n’envoie personne."
+
+#. js-lingui-explicit-id
+msgid "chNoOneQuests"
+msgstr "Touchez à nouveau : personne ne part en quête"
+
+#. js-lingui-explicit-id
+msgid "chNoOneQuestsThreat"
+msgstr "Touchez à nouveau : personne ne part en quête (menace {threat}+)"
+
+#. js-lingui-explicit-id
+msgid "chPlanTitle"
+msgstr "Alliés et attachements"
+
+#. js-lingui-explicit-id
+msgid "chPlanTapGlow"
+msgstr "Touchez une carte lumineuse pour la jouer, ou faites-la glisser."
+
+#. js-lingui-explicit-id
+msgid "chPlanNothing"
+msgstr "Rien dans votre main n’est jouable maintenant."
+
+#. js-lingui-explicit-id
+msgid "chPileNote"
+msgstr "Touchez votre pile de défausse pour en jouer {names}."
+
+#. js-lingui-explicit-id
+msgid "chNoFight"
+msgstr "Aucun ennemi ne peut être attaqué pendant cette phase."
+
+#. js-lingui-explicit-id
+msgid "chReaderPlays"
+msgstr "Les cartes annoncées « peut être jouée » sont jouables maintenant."
+
+#. js-lingui-explicit-id
+msgid "chReaderUses"
+msgstr "Les cartes annoncées « peut être utilisée » sont utilisables maintenant."
+
+#. js-lingui-explicit-id
+msgid "chEndPlanning"
+msgstr "Terminer l’organisation"
+
+#. js-lingui-explicit-id
+msgid "chEndPlanningNote"
+msgstr "{end} quand vous avez joué ce que vous vouliez."
+
+#. js-lingui-explicit-id
+msgid "chPlanningEnds"
+msgstr "Touchez à nouveau : l’organisation se termine"
+
+#. js-lingui-explicit-id
+msgid "chActionWindow"
+msgstr "Fenêtre d’Action"
+
+#. js-lingui-explicit-id
+msgid "chTapUse"
+msgstr "Touchez une carte lumineuse pour l’utiliser."
+
+#. js-lingui-explicit-id
+msgid "chBothPass"
+msgstr "La partie avance une fois que les deux joueurs ont passé."
+
+#. js-lingui-explicit-id
+msgid "chPassMoves"
+msgstr "{pass} fait avancer la partie."
+
+#. js-lingui-explicit-id
+msgid "chOffTurnTitle"
+msgstr "Actions pendant l’organisation du {planner}"
+
+#. js-lingui-explicit-id
+msgid "chOffTurnLead"
+msgstr "{planner} a passé. Seul le {planner} joue des alliés et des attachements maintenant ; vous pouvez jouer des événements et utiliser des Actions."
+
+#. js-lingui-explicit-id
+msgid "chOffTurnOut"
+msgstr "{planner} est hors de la partie. Vous pouvez jouer des événements et utiliser des Actions."
+
+#. js-lingui-explicit-id
+msgid "chAllPass"
+msgstr "La fenêtre se ferme une fois que tous les joueurs ont passé."
+
+#. js-lingui-explicit-id
+msgid "chPassEndsPlanning"
+msgstr "{pass} met fin à la phase d’organisation."
+
+#. js-lingui-explicit-id
+msgid "chPassStarts"
+msgstr "{pass} lance {turn}."
+
+#. js-lingui-explicit-id
+msgid "chYourPlanningTurn"
+msgstr "votre organisation"
+
+#. js-lingui-explicit-id
+msgid "chSeatPlanningTurn"
+msgstr "l’organisation du {seat}"
+
+#. js-lingui-explicit-id
+msgid "chPlay"
+msgstr "Jouer {name}"
+
+#. js-lingui-explicit-id
+msgid "chAttachTo"
+msgstr "Attacher à"
+
+#. js-lingui-explicit-id
+msgid "chNoHost"
+msgstr "Aucune carte ne peut le recevoir maintenant."
+
+#. js-lingui-explicit-id
+msgid "chTapHost"
+msgstr "Touchez la carte à laquelle l’attacher."
+
+#. js-lingui-explicit-id
+msgid "chChooseHost"
+msgstr "Choisissez où jouer la carte."
+
+#. js-lingui-explicit-id
+msgid "chCostsNothing"
+msgstr "Cela ne coûte rien."
+
+#. js-lingui-explicit-id
+msgid "chOtherAbility"
+msgstr "Touchez la carte à nouveau pour son autre capacité."
+
+#. js-lingui-explicit-id
+msgid "chPayPrevent"
+msgstr "Payer {total} pour empêcher l’effet : {source}"
+
+#. js-lingui-explicit-id
+msgid "chPayFor"
+msgstr "Payer {total} pour {source}"
+
+#. js-lingui-explicit-id
+msgid "chPayForX"
+msgstr "Payer pour {source}"
+
+#. js-lingui-explicit-id
+msgid "chPayX"
+msgstr "X est ce que vous payez."
+
+#. js-lingui-explicit-id
+msgid "chPayTap"
+msgstr "Touchez un héros pour prendre une ressource dans sa réserve."
+
+#. js-lingui-explicit-id
+msgid "chPayOne"
+msgstr "Payez avec un seul héros."
+
+#. js-lingui-explicit-id
+msgid "chPayBetween"
+msgstr "Payez avec {min} à {max} héros différents."
+
+#. js-lingui-explicit-id
+msgid "chPayAtLeast"
+msgstr "Payez avec au moins {min} héros différents."
+
+#. js-lingui-explicit-id
+msgid "chPayAtMost"
+msgstr "Payez avec {max} héros au maximum."
+
+#. js-lingui-explicit-id
+msgid "dockCloseSheet"
+msgstr "Annuler"
+
+#. js-lingui-explicit-id
+msgid "dockCommit"
+msgstr "Engager"
+
+#. js-lingui-explicit-id
+msgid "dockCommitN"
+msgstr "Engager {count}"
+
+#. js-lingui-explicit-id
+msgid "dockAttackN"
+msgstr "Attaquer ({count})"
+
+#. js-lingui-explicit-id
+msgid "dockAttackNone"
+msgstr "N’attaquer personne"
+
+#. js-lingui-explicit-id
+msgid "dockAssign"
+msgstr "Attribuer"
+
+#. js-lingui-explicit-id
+msgid "dockPlay"
+msgstr "Jouer"
+
+#. js-lingui-explicit-id
+msgid "dockPay"
+msgstr "Payer"
+
+#. js-lingui-explicit-id
+msgid "dockUse"
+msgstr "Utiliser"
+
+#. js-lingui-explicit-id
+msgid "dockPayPrevent"
+msgstr "Payer pour empêcher"
+
+#. js-lingui-explicit-id
+msgid "dockClear"
+msgstr "Effacer"
+
+#. js-lingui-explicit-id
+msgid "dockAlwaysUse"
+msgstr "Toujours utiliser"
+
+#. js-lingui-explicit-id
+msgid "dockAlwaysArmed"
+msgstr "Touchez à nouveau : utiliser maintenant et à chaque fois"
+
+#. js-lingui-explicit-id
+msgid "dockNothingUsed"
+msgstr "Touchez à nouveau : rien n’est utilisé"
+
+#. js-lingui-explicit-id
+msgid "dockNobodyCommitted"
+msgstr "Touchez à nouveau : personne n’est engagé"
+
+#. js-lingui-explicit-id
+msgid "dockPassWithout"
+msgstr "Touchez à nouveau : {passLower} sans l’utiliser"
+
+#. js-lingui-explicit-id
+msgid "dockArmedClose"
+msgstr "Touchez à nouveau pour fermer"
+
+#. js-lingui-explicit-id
+msgid "dockArmedDefault"
+msgstr "Touchez à nouveau pour {labelLower}"
+
+#. js-lingui-explicit-id
+msgid "dockArmedLabel"
+msgstr "Touchez à nouveau : {label}"
+
+#. js-lingui-explicit-id
+msgid "dockTapAgainLead"
+msgstr "Touchez à nouveau : "
+
+#. js-lingui-explicit-id
+msgid "dockTapNamedLead"
+msgstr "Touchez {label} à nouveau : "
+
+#. js-lingui-explicit-id
+msgid "dockTapNamed"
+msgstr "Touchez {label} à nouveau"
+
+#. js-lingui-explicit-id
+msgid "dockSkipArmed"
+msgstr "Touchez à nouveau pour aller à : {end}"
+
+#. js-lingui-explicit-id
+msgid "dockPickAbove"
+msgstr "Choisissez ci-dessus."
+
+#. js-lingui-explicit-id
+msgid "dockPickGlow"
+msgstr "Touchez une carte lumineuse."
+
+#. js-lingui-explicit-id
+msgid "dockPickGlowOne"
+msgstr "Touchez une carte lumineuse pour la choisir."
+
+#. js-lingui-explicit-id
+msgid "dockPickRow"
+msgstr "Choisissez une des options."
+
+#. js-lingui-explicit-id
+msgid "dockNoCharacter"
+msgstr "Aucun personnage ne peut être choisi."
+
+#. js-lingui-explicit-id
+msgid "dockPickAboveMany"
+msgstr "Faites au moins un choix ci-dessus."
+
+#. js-lingui-explicit-id
+msgid "dockPickGlowMany"
+msgstr "Touchez au moins une carte lumineuse."
+
+#. js-lingui-explicit-id
+msgid "dockNothingPays"
+msgstr "Rien ne peut payer ce coût."
+
+#. js-lingui-explicit-id
+msgid "dockAssignAll"
+msgstr "Attribuez d’abord le tout ({total})."
+
+#. js-lingui-explicit-id
+msgid "dockUndoPickHint"
+msgstr "Défait ce choix"
+
+#. js-lingui-explicit-id
+msgid "dockUndoLastHint"
+msgstr "Défait votre dernier choix"
+
+#. js-lingui-explicit-id
+msgid "dockHint"
+msgstr "Conseil : {text}"
+
+#. js-lingui-explicit-id
+msgid "logRule"
+msgstr "Règle : "
+
+#. js-lingui-explicit-id
+msgid "trayShowsCard"
+msgstr "Affiche la carte"
+
+#. js-lingui-explicit-id
+msgid "chMustCommitBy"
+msgstr "{who} {count, plural, one {doit} other {doivent}} s’engager dans la quête ({by})"
+
+#. js-lingui-explicit-id
+msgid "listOr"
+msgstr "ou"

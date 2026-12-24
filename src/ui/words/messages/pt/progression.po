@@ -1,0 +1,461 @@
+# The Progression words in Portuguese (Brazil).
+msgid ""
+msgstr ""
+"Language: pt\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "progTileName"
+msgstr "Progressão"
+
+#. js-lingui-explicit-id
+msgid "progTileLine"
+msgstr "Todas as missões na ordem de lançamento, com as cartas da época"
+
+#. js-lingui-explicit-id
+msgid "progTileLabel"
+msgstr "Nova progressão. Todas as missões na ordem de lançamento, com as cartas da época"
+
+#. js-lingui-explicit-id
+msgid "progKindProgression"
+msgstr "Progressão"
+
+#. js-lingui-explicit-id
+msgid "progKindCampaign"
+msgstr "Campanha"
+
+#. js-lingui-explicit-id
+msgid "progRowLine"
+msgstr "{seats} · Passo {step} · Próxima: {quest}"
+
+#. js-lingui-explicit-id
+msgid "progRowLineNoSeats"
+msgstr "Passo {step} · Próxima: {quest}"
+
+#. js-lingui-explicit-id
+msgid "progDescribe"
+msgstr "{name}, passo {step}, {done} de {total} passos vencidos"
+
+#. js-lingui-explicit-id
+msgid "progResumeLabel"
+msgstr "Retomar {quest}, {kind, select, true {progressão } other {}}{name}"
+
+#. js-lingui-explicit-id
+msgid "progResumeCampaignLabel"
+msgstr "Retomar {name}, campanha, {described}"
+
+#. js-lingui-explicit-id
+msgid "progOpensHint"
+msgstr "Abre a ordem de lançamento"
+
+#. js-lingui-explicit-id
+msgid "progReleaseOrder"
+msgstr "Ordem de lançamento"
+
+#. js-lingui-explicit-id
+msgid "progReleaseOrderLabel"
+msgstr "Ordem de lançamento, {name}"
+
+#. js-lingui-explicit-id
+msgid "progRule1"
+msgstr "Você joga todas as missões na ordem de lançamento, a partir do Core Set de 2011."
+
+#. js-lingui-explicit-id
+msgid "progRule2"
+msgstr "Cada produto a que você chega adiciona as cartas de jogador dele à sua reserva."
+
+#. js-lingui-explicit-id
+msgid "progRule3"
+msgstr "Um baralho com uma carta de um produto posterior não pode ser jogado."
+
+#. js-lingui-explicit-id
+msgid "progSagas"
+msgstr "Com as Expansões de Saga"
+
+#. js-lingui-explicit-id
+msgid "progSagasDetail"
+msgstr "O Hobbit e O Senhor dos Anéis, nas suas datas de lançamento"
+
+#. js-lingui-explicit-id
+msgid "progBegin"
+msgstr "Começar"
+
+#. js-lingui-explicit-id
+msgid "progBeginLabel"
+msgstr "Começar {name}"
+
+#. js-lingui-explicit-id
+msgid "progStartAt"
+msgstr "Começar em {step}"
+
+#. js-lingui-explicit-id
+msgid "progStartNote"
+msgstr "Os passos anteriores contam como pulados, não como vencidos."
+
+#. js-lingui-explicit-id
+msgid "progPickStart"
+msgstr "Primeiro passo"
+
+#. js-lingui-explicit-id
+msgid "progPickStartNote"
+msgstr "Escolha o passo em que você começa."
+
+#. js-lingui-explicit-id
+msgid "progRoLine"
+msgstr "Uma missão conta para a progressão quando você a inicia por esta tela."
+
+#. js-lingui-explicit-id
+msgid "progCurrentStep"
+msgstr "Passo atual · {year}"
+
+#. js-lingui-explicit-id
+msgid "progGroupTitle"
+msgstr "{name} · {year}"
+
+#. js-lingui-explicit-id
+msgid "progWon"
+msgstr "Vencida · {difficulty} · {seats}"
+
+#. js-lingui-explicit-id
+msgid "progOpensAfter"
+msgstr "Abre depois de {quest}"
+
+#. js-lingui-explicit-id
+msgid "progAlsoWonIn"
+msgstr "Também vencida em {place} · Não vencida aqui"
+
+#. js-lingui-explicit-id
+msgid "progPlay"
+msgstr "Jogar {quest}"
+
+#. js-lingui-explicit-id
+msgid "progPlayAgain"
+msgstr "Jogar de novo"
+
+#. js-lingui-explicit-id
+msgid "progPlayAgainLabel"
+msgstr "Jogar {quest} de novo"
+
+#. js-lingui-explicit-id
+msgid "progNewCards"
+msgstr "Cartas novas"
+
+#. js-lingui-explicit-id
+msgid "progNewCardsLabel"
+msgstr "Cartas novas de {step}"
+
+#. js-lingui-explicit-id
+msgid "progCardCount"
+msgstr "{count, plural, one {# carta de jogador nova} other {# cartas de jogador novas}}"
+
+#. js-lingui-explicit-id
+msgid "progNoNewCards"
+msgstr "Sem cartas de jogador novas"
+
+#. js-lingui-explicit-id
+msgid "progKindLine"
+msgstr "{kind} · {cards}"
+
+#. js-lingui-explicit-id
+msgid "progKindCore"
+msgstr "Core Set"
+
+#. js-lingui-explicit-id
+msgid "progKindSaga"
+msgstr "Expansão de Saga"
+
+#. js-lingui-explicit-id
+msgid "progKindDeluxe"
+msgstr "Expansão Deluxe"
+
+#. js-lingui-explicit-id
+msgid "progKindAdventure"
+msgstr "Expansão de Aventura"
+
+#. js-lingui-explicit-id
+msgid "progKindPrint"
+msgstr "Cenário de impressão sob demanda"
+
+#. js-lingui-explicit-id
+msgid "progOptional"
+msgstr "Opcional"
+
+#. js-lingui-explicit-id
+msgid "progSkip"
+msgstr "Pular"
+
+#. js-lingui-explicit-id
+msgid "progSkipLabel"
+msgstr "Pular {step}"
+
+#. js-lingui-explicit-id
+msgid "progReturn"
+msgstr "Voltar a ele"
+
+#. js-lingui-explicit-id
+msgid "progReturnLabel"
+msgstr "Voltar a {step}"
+
+#. js-lingui-explicit-id
+msgid "progSkipped"
+msgstr "Pulado"
+
+#. js-lingui-explicit-id
+msgid "progStepWon"
+msgstr "Vencido"
+
+#. js-lingui-explicit-id
+msgid "progStepLocked"
+msgstr "Bloqueado"
+
+#. js-lingui-explicit-id
+msgid "progStepsLabel"
+msgstr "Passos"
+
+#. js-lingui-explicit-id
+msgid "progStepSpoken"
+msgstr "{name}, {state}, {year}. {line}"
+
+#. js-lingui-explicit-id
+msgid "progQuestWon"
+msgstr "{quest}, vencida. {line}"
+
+#. js-lingui-explicit-id
+msgid "progQuestOpen"
+msgstr "{quest}, aberta"
+
+#. js-lingui-explicit-id
+msgid "progQuestLocked"
+msgstr "{quest}, bloqueada. {line}"
+
+#. js-lingui-explicit-id
+msgid "progDone"
+msgstr "Todos os passos foram vencidos."
+
+#. js-lingui-explicit-id
+msgid "progMissing"
+msgstr "Esta progressão não está neste dispositivo."
+
+#. js-lingui-explicit-id
+msgid "progMoreLabel"
+msgstr "Mais opções de {name}"
+
+#. js-lingui-explicit-id
+msgid "progMenuRename"
+msgstr "Renomear"
+
+#. js-lingui-explicit-id
+msgid "progMenuDelete"
+msgstr "Excluir progressão"
+
+#. js-lingui-explicit-id
+msgid "progNameLabel"
+msgstr "Nome"
+
+#. js-lingui-explicit-id
+msgid "progRenameTitle"
+msgstr "Renomear progressão"
+
+#. js-lingui-explicit-id
+msgid "progDeleteConfirm"
+msgstr "Excluir"
+
+#. js-lingui-explicit-id
+msgid "progClose"
+msgstr "Fechar"
+
+#. js-lingui-explicit-id
+msgid "progComingLater"
+msgstr "Em breve"
+
+#. js-lingui-explicit-id
+msgid "progQuestComing"
+msgstr "{quest}, em breve"
+
+#. js-lingui-explicit-id
+msgid "progBriefingEyebrow"
+msgstr "{name} · {step}"
+
+#. js-lingui-explicit-id
+msgid "progQuestNotOpen"
+msgstr "Esta missão está bloqueada na progressão. Vença a missão anterior para abrir esta."
+
+#. js-lingui-explicit-id
+msgid "progDeckRefused"
+msgstr "Não pode ser jogado na progressão: {count, plural, one {# carta é} other {# cartas são}} de expansões posteriores"
+
+#. js-lingui-explicit-id
+msgid "progEditDeck"
+msgstr "Editar baralho"
+
+#. js-lingui-explicit-id
+msgid "progEditDeckLabel"
+msgstr "Editar o baralho {name}"
+
+#. js-lingui-explicit-id
+msgid "progOnlyUpTo"
+msgstr "Só cartas até {step}"
+
+#. js-lingui-explicit-id
+msgid "progOutcomeWon"
+msgstr "Vencida para {name} · {step}"
+
+#. js-lingui-explicit-id
+msgid "progOutcomeNext"
+msgstr "Próxima missão: {quest}"
+
+#. js-lingui-explicit-id
+msgid "progOutcomeStepDone"
+msgstr "{step} está completo."
+
+#. js-lingui-explicit-id
+msgid "progOutcomeNextStep"
+msgstr "Próximo passo: {step}"
+
+#. js-lingui-explicit-id
+msgid "progOutcomeCards"
+msgstr "Cartas novas: {cards}"
+
+#. js-lingui-explicit-id
+msgid "progOutcomeCardsMore"
+msgstr "Cartas novas: {cards} e mais {count}"
+
+#. js-lingui-explicit-id
+msgid "progOutcomeCampaign"
+msgstr "Esta vitória não conta em {campaign}."
+
+#. js-lingui-explicit-id
+msgid "progOutcomeLoss"
+msgstr "Uma vitória no Fácil também conta para a progressão."
+
+#. js-lingui-explicit-id
+msgid "progLaterPack"
+msgstr "Expansão posterior"
+
+#. js-lingui-explicit-id
+msgid "progLaterNote"
+msgstr "{count, plural, one {# carta é de uma expansão posterior} other {# cartas são de expansões posteriores}}: {list}."
+
+#. js-lingui-explicit-id
+msgid "progLaterRemove"
+msgstr "Removê-las"
+
+#. js-lingui-explicit-id
+msgid "progLaterRemoveLabel"
+msgstr "Remover {count, plural, one {# carta} other {# cartas}} de expansões posteriores"
+
+#. js-lingui-explicit-id
+msgid "progFollows"
+msgstr "Segue a progressão"
+
+#. js-lingui-explicit-id
+msgid "progCollectionsHead"
+msgstr "Progressões"
+
+#. js-lingui-explicit-id
+msgid "progLockedLabel"
+msgstr "{name}, segue a progressão"
+
+#. js-lingui-explicit-id
+msgid "progListChipLabel"
+msgstr "{name} · {count}. Lista de baralhos da progressão"
+
+#. js-lingui-explicit-id
+msgid "progHistorySpoken"
+msgstr "Progressão: {name}"
+
+#. js-lingui-explicit-id
+msgid "progLaterRemoved"
+msgstr "{count, plural, one {# carta de expansões posteriores removida} other {# cartas de expansões posteriores removidas}}"
+
+#. js-lingui-explicit-id
+msgid "progInPool"
+msgstr "{cards} até este passo"
+
+#. js-lingui-explicit-id
+msgid "progToCampaigns"
+msgstr "Ir para Campanhas"
+
+#. js-lingui-explicit-id
+msgid "progQuestOpensAfter"
+msgstr "{quest} abre depois de {earlier}."
+
+#. js-lingui-explicit-id
+msgid "progBeginFailed"
+msgstr "Não foi possível começar esta progressão. Escolha outro primeiro passo."
+
+#. js-lingui-explicit-id
+msgid "progBackToRelease"
+msgstr "Voltar para a ordem de lançamento"
+
+#. js-lingui-explicit-id
+msgid "progDeleteAsk"
+msgstr "Excluir {name}? Você perde seu lugar na ordem de lançamento e os passos que pulou. Os baralhos da progressão e suas partidas terminadas continuam."
+
+#. js-lingui-explicit-id
+msgid "progDeleteConfirmLabel"
+msgstr "Excluir {name}"
+
+#. js-lingui-explicit-id
+msgid "progTileNameNew"
+msgstr "Nova progressão"
+
+#. js-lingui-explicit-id
+msgid "progFollowsMenu"
+msgstr "Segue a progressão dela. Renomeie ou exclua a lista pelo menu da progressão."
+
+#. js-lingui-explicit-id
+msgid "progStateCurrent"
+msgstr "Passo atual"
+
+#. js-lingui-explicit-id
+msgid "progNotCounted"
+msgstr "Esta partida não conta para {name}."
+
+#. js-lingui-explicit-id
+msgid "progInPoolStep"
+msgstr "{cards} até {step}"
+
+#. js-lingui-explicit-id
+msgid "progOutcomeNotWon"
+msgstr "Não vencida para {name}"
+
+#. js-lingui-explicit-id
+msgid "progYourDecks"
+msgstr "Seus baralhos"
+
+#. js-lingui-explicit-id
+msgid "progCoreDecks"
+msgstr "Baralhos do Core Set"
+
+#. js-lingui-explicit-id
+msgid "progBuildNewDeck"
+msgstr "Montar um baralho novo"
+
+#. js-lingui-explicit-id
+msgid "progInSeat"
+msgstr "Com o jogador {seat}"
+
+#. js-lingui-explicit-id
+msgid "progStartFirstNote"
+msgstr "Mude se você já jogou algumas destas missões."
+
+#. js-lingui-explicit-id
+msgid "progDeckNext"
+msgstr "Depois você escolhe seu baralho: um dos quatro do Core Set ou o seu próprio."
+
+#. js-lingui-explicit-id
+msgid "progOutcomeAddCards"
+msgstr "Adicionar cartas novas a {deck}"
+
+#. js-lingui-explicit-id
+msgid "progLockedQuests"
+msgstr "{count, plural, one {# missão bloqueada} other {# missões bloqueadas}}"
+
+#. js-lingui-explicit-id
+msgid "progNoDeckYet"
+msgstr "{name} ainda não tem baralho."
+
+#. js-lingui-explicit-id
+msgid "progAddCoreDeck"
+msgstr "Adicionar um baralho do Core Set"

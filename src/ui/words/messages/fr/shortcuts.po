@@ -1,0 +1,121 @@
+# The Shortcuts words in French.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.space"
+msgstr "Espace"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.digits"
+msgstr "1 à 9"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.arrows"
+msgstr "Gauche / Droite"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.enter"
+msgstr "Entrée"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.up"
+msgstr "Flèche haut"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.down"
+msgstr "Flèche bas"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.alt"
+msgstr "Maintenir Alt (Option sur un Mac)"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.z"
+msgstr "Z"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.ctrlZ"
+msgstr "Ctrl+Z ou Cmd+Z"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.escape"
+msgstr "Échap"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.pauses"
+msgstr "S"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.log"
+msgstr "L"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.help"
+msgstr "?"
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.space"
+msgstr "Active le bouton principal de la barre d’actions : confirmer, passer ou l’étape suivante. Pressez à nouveau si le bouton demande deux fois."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.digits"
+msgstr "Active les autres boutons de la barre d’actions, comptés depuis la gauche, comme Aller à la pause suivante ou Annuler."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.arrows"
+msgstr "Lève la main et parcourt ses cartes."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.enter"
+msgstr "Quand les flèches ont levé la main, ouvre la carte levée, comme un clic. Pressez à nouveau Entrée pour la jouer."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.up"
+msgstr "Affiche en grand la carte levée, même si c’est la souris qui l’a levée. Ferme une carte déjà affichée en grand."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.down"
+msgstr "Baisse la main, comme Échap. Ferme une carte affichée en grand."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.alt"
+msgstr "Affiche en grand la carte sous le pointeur. Relâchez pour la remettre en place."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.z"
+msgstr "Défait le dernier coup."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.ctrlZ"
+msgstr "Défait le dernier coup."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.escape"
+msgstr "Ferme le panneau, le menu ou la carte du dessus."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.pauses"
+msgstr "Ouvre le panneau Pauses, pour choisir où la table se met en pause."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.log"
+msgstr "Ouvre ou ferme le panneau Journal, avec les coups de ce tour."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.help"
+msgstr "Affiche cette liste."
+
+#. js-lingui-explicit-id
+msgid "shortcutsNote"
+msgstr "Un bouton atteint avec Tab garde Entrée et Espace pour lui. Espace, les chiffres et les flèches ne font rien pendant le replay d’une attaque ou quand un menu, un panneau ou une carte est ouvert. Sur l’écran d’avancée de la quête, et quand une carte révélée attend, Espace active Continuer."
+
+#. js-lingui-explicit-id
+msgid "shortcutsOffNote"
+msgstr "Les raccourcis clavier sont désactivés. Seuls Échap et Ctrl+Z ou Cmd+Z fonctionnent."
+
+#. js-lingui-explicit-id
+msgid "shortcutsOnWhere"
+msgstr "Activez-les dans Réglages, Jeu."

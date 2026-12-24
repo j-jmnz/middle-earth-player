@@ -1,0 +1,237 @@
+# The Feats-share words in Portuguese (Brazil).
+msgid ""
+msgstr ""
+"Language: pt\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "ftShare"
+msgstr "Compartilhar"
+
+#. js-lingui-explicit-id
+msgid "ftShareNamed"
+msgstr "Compartilhar {name}"
+
+#. js-lingui-explicit-id
+msgid "ftShareTitleFeat"
+msgstr "Compartilhar este feito"
+
+#. js-lingui-explicit-id
+msgid "ftShareTitlePrinted"
+msgstr "Compartilhar esta conquista"
+
+#. js-lingui-explicit-id
+msgid "ftShareTitleGame"
+msgstr "Compartilhar esta partida"
+
+#. js-lingui-explicit-id
+msgid "ftShareTitleFamily"
+msgstr "Compartilhar esta família"
+
+#. js-lingui-explicit-id
+msgid "ftSizePost"
+msgstr "Post"
+
+#. js-lingui-explicit-id
+msgid "ftSizeStory"
+msgstr "Story"
+
+#. js-lingui-explicit-id
+msgid "ftLookLight"
+msgstr "Claro"
+
+#. js-lingui-explicit-id
+msgid "ftLookDark"
+msgstr "Escuro"
+
+#. js-lingui-explicit-id
+msgid "ftSizeHead"
+msgstr "Tamanho"
+
+#. js-lingui-explicit-id
+msgid "ftLookHead"
+msgstr "Aparência"
+
+#. js-lingui-explicit-id
+msgid "ftRowsLabel"
+msgstr "Mostrar a partida"
+
+#. js-lingui-explicit-id
+msgid "ftRowsDetail"
+msgstr "O cenário, os heróis e a partida"
+
+#. js-lingui-explicit-id
+msgid "ftSharePicture"
+msgstr "Compartilhar imagem"
+
+#. js-lingui-explicit-id
+msgid "ftCopyText"
+msgstr "Copiar texto"
+
+#. js-lingui-explicit-id
+msgid "ftDrawing"
+msgstr "Desenhando o cartão"
+
+#. js-lingui-explicit-id
+msgid "ftDrawFailed"
+msgstr "Não foi possível desenhar o cartão. Copiar texto ainda funciona. Feche isto e tente de novo."
+
+#. js-lingui-explicit-id
+msgid "ftOutCopied"
+msgstr "Imagem copiada."
+
+#. js-lingui-explicit-id
+msgid "ftOutSaved"
+msgstr "Imagem enviada para os seus downloads."
+
+#. js-lingui-explicit-id
+msgid "ftOutText"
+msgstr "Texto copiado."
+
+#. js-lingui-explicit-id
+msgid "ftOutFailed"
+msgstr "Não foi possível copiar nem salvar a imagem."
+
+#. js-lingui-explicit-id
+msgid "ftOutTextFailed"
+msgstr "Não foi possível copiar o texto."
+
+#. js-lingui-explicit-id
+msgid "ftPostLabel"
+msgstr "Postar no servidor do Discord"
+
+#. js-lingui-explicit-id
+msgid "ftReplaceLabel"
+msgstr "Substituir o post no Discord"
+
+#. js-lingui-explicit-id
+msgid "ftPostingLabel"
+msgstr "Postando"
+
+#. js-lingui-explicit-id
+msgid "ftSignInLabel"
+msgstr "Faça login para postar no Discord"
+
+#. js-lingui-explicit-id
+msgid "ftLinkLabel"
+msgstr "Vincule o Discord para postar"
+
+#. js-lingui-explicit-id
+msgid "ftRemoveLabel"
+msgstr "Remover post"
+
+#. js-lingui-explicit-id
+msgid "ftRemovingLabel"
+msgstr "Removendo"
+
+#. js-lingui-explicit-id
+msgid "ftInviteLabel"
+msgstr "Obter o convite"
+
+#. js-lingui-explicit-id
+msgid "ftOpenPostLabel"
+msgstr "Ver o post"
+
+#. js-lingui-explicit-id
+msgid "ftConfirmTitle"
+msgstr "Postar em {channel}?"
+
+#. js-lingui-explicit-id
+msgid "ftConfirmPost"
+msgstr "Postar em {channel}"
+
+#. js-lingui-explicit-id
+msgid "ftConfirmLine"
+msgstr "Todos no servidor {server} podem ver. Você pode remover depois."
+
+#. js-lingui-explicit-id
+msgid "ftInChannel"
+msgstr "em {channel}"
+
+#. js-lingui-explicit-id
+msgid "ftWithoutGame"
+msgstr "Sem a partida"
+
+#. js-lingui-explicit-id
+msgid "ftNickname"
+msgstr "Seu apelido no servidor"
+
+#. js-lingui-explicit-id
+msgid "ftCardOf"
+msgstr "cartão de {subject}, aparência {look}, tamanho {size}"
+
+#. js-lingui-explicit-id
+msgid "ftCardThe"
+msgstr "O {card}"
+
+#. js-lingui-explicit-id
+msgid "ftSubjectFamily"
+msgstr "Feitos de {label}"
+
+#. js-lingui-explicit-id
+msgid "ftPreviewFailed"
+msgstr "Não foi possível desenhar o cartão aqui. O post será enviado mesmo assim."
+
+#. js-lingui-explicit-id
+msgid "ftTryLater"
+msgstr "Tente de novo mais tarde."
+
+#. js-lingui-explicit-id
+msgid "ftTryMinutes"
+msgstr "Tente de novo em {minutes} {minutes, plural, one {minuto} other {minutos}}."
+
+#. js-lingui-explicit-id
+msgid "ftWhyNotSignedIn"
+msgstr "Você não fez login. Faça login em Ajustes, Jogos salvos."
+
+#. js-lingui-explicit-id
+msgid "ftWhyNoDiscord"
+msgstr "Nenhum login do Discord está vinculado. Adicione o Discord em Ajustes, Jogos salvos."
+
+#. js-lingui-explicit-id
+msgid "ftWhyNotMember"
+msgstr "Sua conta do Discord ainda não está no servidor. Entre nele e tente de novo."
+
+#. js-lingui-explicit-id
+msgid "ftWhyUnavailable"
+msgstr "O post não foi enviado. Tente de novo."
+
+#. js-lingui-explicit-id
+msgid "ftWhyOffline"
+msgstr "Sem conexão. Tente de novo."
+
+#. js-lingui-explicit-id
+msgid "ftWhyChannelUnset"
+msgstr "O servidor ainda não tem um canal de feitos. Tente de novo mais tarde."
+
+#. js-lingui-explicit-id
+msgid "ftWhyOutdated"
+msgstr "O servidor ainda não conhece este feito. Atualize o app e tente de novo."
+
+#. js-lingui-explicit-id
+msgid "ftPosted"
+msgstr "Postado em {channel}."
+
+#. js-lingui-explicit-id
+msgid "ftPostedReplaced"
+msgstr "Postado em {channel}. Ele substitui o seu post anterior."
+
+#. js-lingui-explicit-id
+msgid "ftPostRemoved"
+msgstr "Post removido."
+
+#. js-lingui-explicit-id
+msgid "ftRateLimited"
+msgstr "Você postou muito na última hora. {wait}"
+
+#. js-lingui-explicit-id
+msgid "ftRemoveRateLimited"
+msgstr "Pedidos demais. {wait}"
+
+#. js-lingui-explicit-id
+msgid "ftRemoveOffline"
+msgstr "Sem conexão. O post continua lá. Tente de novo."
+
+#. js-lingui-explicit-id
+msgid "ftRemoveFailed"
+msgstr "Não foi possível remover o post. Ele continua lá. Tente de novo."

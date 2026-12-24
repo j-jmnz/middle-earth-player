@@ -22,8 +22,8 @@ export function StorageGroup({
   onKeep,
   children,
 }: {
-  // `official`, `fan-made` or `language`: the test ids' ending.
-  id: "official" | "fan-made" | "language";
+  // `official` or `fan-made`: the test ids' ending.
+  id: "official" | "fan-made";
   title: string;
   what: Removed;
   // What the group holds on the device, and whether a Remove all has anything to take away.
@@ -40,8 +40,7 @@ export function StorageGroup({
 }) {
   const s = useUiScale();
   const w = useWords();
-  // The Italian section's row carries its own Remove, so it has no group button.
-  const removeLabel = id === "language" ? null : groupRemove(w, id);
+  const removeLabel = groupRemove(w, id);
   return (
     <View testID={`pictures-group-${id}`} style={{ gap: 4 * s }}>
       <Section
@@ -51,7 +50,7 @@ export function StorageGroup({
           // The size and the group's Remove at the heading's right, as a row's size and Remove sit at its right: the button is named for the group, so it is no Remove all downloads.
           <View className="flex-row flex-wrap items-center justify-end" style={{ columnGap: 12 * s }}>
             <Label testID={`pictures-group-size-${id}`}>{groupSizeLine(bytes, w)}</Label>
-            {removable && removeLabel ? (
+            {removable ? (
               <View className="-mr-3">
                 <TextButton label={removeLabel} tone="muted" testID={`pictures-remove-${id}`} accessibilityLabel={removeLabels(what, w).confirm} onPress={onAsk} />
               </View>

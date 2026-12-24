@@ -1,0 +1,277 @@
+# The Profile words in French.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "pfProfileEmpty"
+msgstr "Aucune partie pour l’instant. Terminez un scénario et vos chiffres commenceront ici."
+
+#. js-lingui-explicit-id
+msgid "pfWinWords"
+msgstr "{games} {games, plural, one {victoire} other {victoires}}"
+
+#. js-lingui-explicit-id
+msgid "pfLossWords"
+msgstr "{games} {games, plural, one {défaite} other {défaites}}"
+
+#. js-lingui-explicit-id
+msgid "pfProgressWords"
+msgstr "{won} sur {total}"
+
+#. js-lingui-explicit-id
+msgid "pfPairWords"
+msgstr "{a} et {b}"
+
+#. js-lingui-explicit-id
+msgid "pfCompareButton"
+msgstr "Comparer à tous les joueurs"
+
+#. js-lingui-explicit-id
+msgid "pfCompareNote"
+msgstr "Récupère les totaux de la communauté. Rien sur vous n’est envoyé."
+
+#. js-lingui-explicit-id
+msgid "pfCompareHide"
+msgstr "Masquer"
+
+#. js-lingui-explicit-id
+msgid "pfCompareFailed"
+msgstr "Impossible de charger les totaux."
+
+#. js-lingui-explicit-id
+msgid "pfCompareRetry"
+msgstr "Réessayer"
+
+#. js-lingui-explicit-id
+msgid "pfCompareLoading"
+msgstr "Chargement des totaux"
+
+#. js-lingui-explicit-id
+msgid "pfTooFew"
+msgstr "Trop peu de parties partagées"
+
+#. js-lingui-explicit-id
+msgid "pfAllPlayersWords"
+msgstr "Tous les joueurs {percent} %"
+
+#. js-lingui-explicit-id
+msgid "pfPlayedMin"
+msgstr "{n} min"
+
+#. js-lingui-explicit-id
+msgid "pfPlayedHourMin"
+msgstr "1 h {min} min"
+
+#. js-lingui-explicit-id
+msgid "pfPlayedHours"
+msgstr "{n} h"
+
+#. js-lingui-explicit-id
+msgid "pfGames"
+msgstr "{n, plural, one {# partie} other {# parties}}"
+
+#. js-lingui-explicit-id
+msgid "pfRounds"
+msgstr "{n, plural, one {# tour} other {# tours}}"
+
+#. js-lingui-explicit-id
+msgid "pfWon"
+msgstr "{rate} de victoires"
+
+#. js-lingui-explicit-id
+msgid "pfPlayed"
+msgstr "{time} de jeu"
+
+#. js-lingui-explicit-id
+msgid "pfRoundsAverage"
+msgstr "{n} {n, plural, one {tour} other {tours}} en moyenne"
+
+#. js-lingui-explicit-id
+msgid "pfAndMore"
+msgstr "{list} et {more} de plus"
+
+#. js-lingui-explicit-id
+msgid "pfThreatAverage"
+msgstr "Menace la plus haute de la table, en moyenne sur {games}"
+
+#. js-lingui-explicit-id
+msgid "pfFromGames"
+msgstr "Parties prises en compte : {games} sur {of}"
+
+#. js-lingui-explicit-id
+msgid "pfEveryQuestWon"
+msgstr "Toutes les quêtes gagnées"
+
+#. js-lingui-explicit-id
+msgid "pfNotWonYet"
+msgstr "Pas encore gagnées : {list}"
+
+#. js-lingui-explicit-id
+msgid "pfCompareMark"
+msgstr "Le repère sur chaque barre montre tous les joueurs : {games} {one, select, true {partie partagée} other {parties partagées}}, au {day}."
+
+#. js-lingui-explicit-id
+msgid "pfTileGames"
+msgstr "Parties"
+
+#. js-lingui-explicit-id
+msgid "pfTileWon"
+msgstr "Gagnées"
+
+#. js-lingui-explicit-id
+msgid "pfTileWinRate"
+msgstr "% gagné"
+
+#. js-lingui-explicit-id
+msgid "pfTilePlayed"
+msgstr "Temps joué"
+
+#. js-lingui-explicit-id
+msgid "pfQuests"
+msgstr "Quêtes"
+
+#. js-lingui-explicit-id
+msgid "pfHeroesMost"
+msgstr "Vos héros les plus joués"
+
+#. js-lingui-explicit-id
+msgid "pfProfile"
+msgstr "Profil"
+
+#. js-lingui-explicit-id
+msgid "pfFeats"
+msgstr "Exploits"
+
+#. js-lingui-explicit-id
+msgid "pfFeatsEarned"
+msgstr "{count} {count, plural, one {exploit obtenu} other {exploits obtenus}}"
+
+#. js-lingui-explicit-id
+msgid "pfSaid"
+msgstr "{title}, {rate, select, null {aucune victoire} other {{rate} de victoires}}, {line}"
+
+#. js-lingui-explicit-id
+msgid "pfEnemiesDestroyed"
+msgstr "Ennemis détruits"
+
+#. js-lingui-explicit-id
+msgid "pfEnemiesByPhase"
+msgstr "Ennemis par phase"
+
+#. js-lingui-explicit-id
+msgid "pfEnemiesByTrait"
+msgstr "Ennemis par trait"
+
+#. js-lingui-explicit-id
+msgid "pfBiggestAttack"
+msgstr "Plus grosse attaque"
+
+#. js-lingui-explicit-id
+msgid "pfLocationsExplored"
+msgstr "Lieux explorés"
+
+#. js-lingui-explicit-id
+msgid "pfMostCharacters"
+msgstr "Record de personnages sur une quête"
+
+#. js-lingui-explicit-id
+msgid "pfCommittedSucceeded"
+msgstr "Engagés dans une quête réussie"
+
+#. js-lingui-explicit-id
+msgid "pfHeroesLost"
+msgstr "Héros perdus"
+
+#. js-lingui-explicit-id
+msgid "pfAlliesLost"
+msgstr "Alliés perdus"
+
+#. js-lingui-explicit-id
+msgid "pfHeroesLostAGame"
+msgstr "Héros perdus par partie · {games}"
+
+#. js-lingui-explicit-id
+msgid "pfInPlay"
+msgstr "En jeu"
+
+#. js-lingui-explicit-id
+msgid "pfLongestWin"
+msgstr "Plus longue série de victoires"
+
+#. js-lingui-explicit-id
+msgid "pfLongestLoss"
+msgstr "Plus longue série de défaites"
+
+#. js-lingui-explicit-id
+msgid "pfCurrentStreak"
+msgstr "Série en cours"
+
+#. js-lingui-explicit-id
+msgid "pfGamesAWeek"
+msgstr "Parties par semaine"
+
+#. js-lingui-explicit-id
+msgid "pfWeeklyLine"
+msgstr "En moyenne, de votre première partie à la dernière"
+
+#. js-lingui-explicit-id
+msgid "pfLongestGame"
+msgstr "Partie la plus longue"
+
+#. js-lingui-explicit-id
+msgid "pfStreaksAndPace"
+msgstr "Séries et rythme"
+
+#. js-lingui-explicit-id
+msgid "pfModeTitle"
+msgstr "Mode {card}"
+
+#. js-lingui-explicit-id
+msgid "pfPrebuiltDecks"
+msgstr "Decks préconstruits"
+
+#. js-lingui-explicit-id
+msgid "pfOwnDecks"
+msgstr "Vos propres decks"
+
+#. js-lingui-explicit-id
+msgid "pfDifficultyAndDecks"
+msgstr "Difficulté et decks"
+
+#. js-lingui-explicit-id
+msgid "pfDefeats"
+msgstr "Défaites"
+
+#. js-lingui-explicit-id
+msgid "pfThreat"
+msgstr "Menace"
+
+#. js-lingui-explicit-id
+msgid "pfThreatAtEnd"
+msgstr "Menace à la fin"
+
+#. js-lingui-explicit-id
+msgid "pfCloseCall"
+msgstr "De justesse : {name}"
+
+#. js-lingui-explicit-id
+msgid "pfThreatFigure"
+msgstr "Menace {threat}"
+
+#. js-lingui-explicit-id
+msgid "pfCloseCallSaid"
+msgstr "De justesse, {name}, gagnée à {threat} de menace{line, select, null {} other {, {line}}}"
+
+#. js-lingui-explicit-id
+msgid "pfCampaignProgress"
+msgstr "Progression des campagnes"
+
+#. js-lingui-explicit-id
+msgid "pfHeroPairs"
+msgstr "Paires de héros"
+
+#. js-lingui-explicit-id
+msgid "pfProgressSaid"
+msgstr "{name}, quêtes gagnées : {figure}. {line}"

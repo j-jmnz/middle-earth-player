@@ -6,7 +6,7 @@ import { View } from "react-native";
 
 import { FEATS, type Tier } from "../../campaign/feats/catalogue";
 import type { FamilyFields } from "../../campaign/feats/share/card-fields";
-import { Segmented } from "../../ui/segmented";
+import { Segmented } from "../../ui/choices/segmented";
 import type { ColumnCap } from "../../ui/size-class";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";

@@ -1,0 +1,69 @@
+# The Rules words in Portuguese (Brazil).
+msgid ""
+msgstr ""
+"Language: pt\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "ruBooks"
+msgstr "Folhetos"
+
+#. js-lingui-explicit-id
+msgid "ruBooksDetail"
+msgstr "Folhetos de regras e de campanhas"
+
+#. js-lingui-explicit-id
+msgid "ruFanMadeSheets"
+msgstr "Folhas de regras fan-made"
+
+#. js-lingui-explicit-id
+msgid "ruGlossary"
+msgstr "Glossário"
+
+#. js-lingui-explicit-id
+msgid "ruSearch"
+msgstr "Buscar nas regras"
+
+#. js-lingui-explicit-id
+msgid "ruNoMatch"
+msgstr "Nenhuma regra encontrada."
+
+#. js-lingui-explicit-id
+msgid "ruChoose"
+msgstr "Escolha uma regra para ler aqui."
+
+#. js-lingui-explicit-id
+msgid "ruOpenInBook"
+msgstr "Abrir no folheto · página {page}"
+
+#. js-lingui-explicit-id
+msgid "ruSeeAlso"
+msgstr "Veja também"
+
+#. js-lingui-explicit-id
+msgid "ruRule"
+msgstr "Regra"
+
+#. js-lingui-explicit-id
+msgid "ruMissingId"
+msgstr "A regra {id} não está no glossário."
+
+#. js-lingui-explicit-id
+msgid "ruMissing"
+msgstr "Essa regra não está no glossário."
+
+#. js-lingui-explicit-id
+msgid "a11yOpenBook"
+msgstr "Abrir {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yOpenBookFanMade"
+msgstr "Abrir {name}, fan-made por {publisher}"
+
+#. js-lingui-explicit-id
+msgid "ruSearchAll"
+msgstr "Buscar em todos os folhetos"
+
+#. js-lingui-explicit-id
+msgid "a11yRulesLetter"
+msgstr "Ir para a letra {letter}"

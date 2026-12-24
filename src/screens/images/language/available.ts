@@ -1,6 +1,6 @@
 // Which languages this build downloads pictures in (docs/architecture.md, Language pictures on every platform): the phone, the desktop app and the web app, for each language whose generated list has a row and for which
 // the platform gave a place to keep them (a folder on the phone and the desktop, the large-file cache on the web). The web app downloads in the page, over its own cache backend (web-backend.ts). Settings' Language page
-// shows a row for each (settings/language-storage.tsx). Spanish and German are in the list only in a release's build (`PACK_LANGUAGE=1`).
+// shows a row for each (settings/language/picture-list.tsx). Spanish and German are in the list only in a release's build (`PACK_LANGUAGE=1`).
 import { languageBackends } from "./backend";
 import { LANGUAGE_CODES, type LanguageCode } from "./files";
 import { LISTED } from "./source";

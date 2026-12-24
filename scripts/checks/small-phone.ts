@@ -53,6 +53,9 @@ const ALL: readonly Screen[] = [
   { name: "Hero choice", route: "/hero-swap/save-e2e-lost?scenarioId=mec109-01&seat=0&party=01001,01002&others=&out=01001", ready: "hero-choice-search", first: '[data-testid^="hero-choice-"]:not([data-testid="hero-choice-back"], [data-testid="hero-choice-search"])' },
   { name: "Profile", route: "/profile", ready: "profile-games" },
   { name: "Feats", route: "/feats", ready: "feats" },
+  // This export downloads no language's pictures, so the page has its Menus card alone.
+  { name: "Language", route: "/settings/language", ready: "language-card-menus" },
+  { name: "Language, the list open", route: "/settings/language", ready: "language-card-menus", tap: ['[data-testid="language-card-menus"]:visible'], primary: "language-sheet-done" },
   { name: "News", route: "/news", ready: "news-versions" },
   { name: "The hubs' menu", route: "/", ready: "continue", tap: ['[data-testid="hub-menu-open"]:visible'], primary: "settings-open" },
   { name: "Card", route: "/card/01001", ready: "card-stats" },
@@ -70,7 +73,7 @@ const ALL: readonly Screen[] = [
 const only = process.argv.includes("--only") ? (process.argv[process.argv.indexOf("--only") + 1] ?? "") : "";
 const SCREENS = ALL.filter((screen) => screen.name.includes(only));
 // The screens whose words are longest in German, the longest of the menu languages (docs/design-system.md, Type).
-const GERMAN = new Set(["Campaigns", "Card", "Adding cards", "Scenarios", "Decks", "Cards filter", "Campaign path", "Briefing", "Standalone briefing", "News", "The hubs' menu"]);
+const GERMAN = new Set(["Language", "Language, the list open", "Campaigns", "Card", "Adding cards", "Scenarios", "Decks", "Cards filter", "Campaign path", "Briefing", "Standalone briefing", "News", "The hubs' menu"]);
 
 async function readScreen(app: App, screen: Screen, size: Size, language: string): Promise<string[]> {
   if (screen.seed) await app.seed(screen.seed);
@@ -91,7 +94,7 @@ async function readSize(base: string, size: Size, language: "English" | "German"
     await app.seed("lost");
     if (language === "German") {
       const page = await app.open("/settings/language");
-      await page.locator("text=Deutsch").first().click();
+      for (const id of ["language-card-menus", "app-settings-language-de", "language-sheet-done"]) await page.locator(`[data-testid="${id}"]:visible`).click();
       await page.waitForTimeout(700);
       for (const screen of SCREENS.filter((item) => GERMAN.has(item.name))) found.push(...(await readScreen(app, screen, size, " (German)")));
     } else {

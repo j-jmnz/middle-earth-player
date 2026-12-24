@@ -118,11 +118,11 @@ msgstr "Spiele"
 
 #. js-lingui-explicit-id
 msgid "pfTileWon"
-msgstr "Gewonnen"
+msgstr "Siege"
 
 #. js-lingui-explicit-id
 msgid "pfTileWinRate"
-msgstr "Siegquote"
+msgstr "Quote"
 
 #. js-lingui-explicit-id
 msgid "pfTilePlayed"

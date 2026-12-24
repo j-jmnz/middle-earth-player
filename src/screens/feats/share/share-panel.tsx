@@ -11,7 +11,7 @@ import { cardText } from "../../../campaign/feats/share/text.ts";
 import { announce } from "../../../ui/announce";
 import { DECORATIVE_ALT } from "../../../ui/decorative";
 import { tickSent } from "../../../ui/haptics";
-import { Segmented } from "../../../ui/segmented";
+import { Segmented } from "../../../ui/choices/segmented";
 import { Text } from "../../../ui/text";
 import { useTheme } from "../../../ui/theme";
 import { useSizeClass } from "../../../ui/use-size-class";

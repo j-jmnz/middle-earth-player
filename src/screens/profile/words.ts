@@ -5,6 +5,7 @@ import type { Tally } from "../../campaign/profile/profile";
 import type { CauseFigures } from "../../campaign/profile/endings";
 import type { Streak } from "../../campaign/profile/pace";
 import { wordsNow, type Words } from "../../ui/words";
+import { sphereLabel } from "../kit/sphere-mark";
 
 /** "59%", or null with no game. */
 export function rateWords(rate: number | null): string | null {
@@ -32,7 +33,7 @@ export function questLine(games: number, averageRounds: number | null, w: Words 
 
 /** "Spirit · 27 games". */
 export function heroLine(sphereName: string | null, games: number, w: Words = wordsNow()): string {
-  return [sphereName, w.pfGames({ n: games })].filter((part) => part != null).join(" · ");
+  return [sphereName == null ? null : sphereLabel(sphereName, w), w.pfGames({ n: games })].filter((part) => part != null).join(" · ");
 }
 
 /** "3 × Threat reached the elimination level, 1 × Doom", at most `limit` causes. */
@@ -100,5 +101,5 @@ export const allPlayersWords = (rate: number, w: Words = wordsNow()): string => 
 /** "The mark on each bar shows all players: 1,204 shared games, as of 14 Dec 2026." (the day is the UTC day the server made them.) The mark's colour is the theme's text colour, so the line does not name one. */
 export function compareNote(madeAt: number, games: number, w: Words = wordsNow()): string {
   const day = new Date(madeAt).toLocaleDateString(w.dateLocale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-  return w.pfCompareMark({ games: games.toLocaleString(w.dateLocale), one: games === 1, day });
+  return w.pfCompareMark({ games: games.toLocaleString(w.coLocale), one: games === 1, day });
 }

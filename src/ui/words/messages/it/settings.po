@@ -414,7 +414,7 @@ msgstr "Le imprese sono registrate in ogni modalità, quindi non perdi nulla se 
 
 #. js-lingui-explicit-id
 msgid "wordsLanguage"
-msgstr "lingua language italiano inglese english traduzione tradurre menu"
+msgstr "lingua language italiano inglese english traduzione tradurre menu français português"
 
 #. js-lingui-explicit-id
 msgid "wordsTheme"

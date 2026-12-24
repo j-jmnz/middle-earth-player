@@ -44,12 +44,12 @@ export function readFilters(value: unknown): Filters {
 /** A chip of the active filters: the words and the filters with that one cleared. The state tab and the order are not chips. */
 export type FilterChip = { id: string; label: string; cleared: Filters };
 
-/** The active filters as removable chips, in the sheet's order. `scenarioName` words the scenario; `onOff` words Open hands. */
+/** The active filters as removable chips, in the sheet's order. `scenarioName` words the scenario. */
 export function chipsOf(filters: Filters, scenarioName: (id: string) => string, w: Words = wordsNow()): FilterChip[] {
   const chips: FilterChip[] = [];
   if (filters.scenario !== null) chips.push({ id: "scenario", label: scenarioName(filters.scenario), cleared: { ...filters, scenario: null } });
   for (const level of filters.difficulties) chips.push({ id: `difficulty-${level}`, label: level, cleared: { ...filters, difficulties: filters.difficulties.filter((each) => each !== level) } });
-  if (filters.openHands !== "any") chips.push({ id: "open-hands", label: w.onPubChipOpenHands({ value: filters.openHands }), cleared: { ...filters, openHands: "any" } });
+  if (filters.openHands !== "any") chips.push({ id: "open-hands", label: w.onPubChipOpenHands({ value: (filters.openHands === "on" ? w.onPubOnWord : w.onPubOffWord).toLowerCase() }), cleared: { ...filters, openHands: "any" } });
   if (filters.fitsMyDeck) chips.push({ id: "fits", label: w.onPubChipFits, cleared: { ...filters, fitsMyDeck: false } });
   if (filters.hideNeedsUpdate) chips.push({ id: "update", label: w.onPubChipNoUpdate, cleared: { ...filters, hideNeedsUpdate: false } });
   return chips;

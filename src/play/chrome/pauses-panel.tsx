@@ -16,7 +16,7 @@ import { useStore } from "zustand";
 import { useFocusRing } from "../../ui/focus-ring.ts";
 import { LockMark, PauseMark } from "../../ui/pauses/marks.tsx";
 import { SectionHeading } from "../../ui/section-heading.tsx";
-import { Segmented } from "../../ui/segmented.tsx";
+import { Segmented } from "../../ui/choices/segmented.tsx";
 import { playSound } from "../../ui/sound/sound.ts";
 import { rowSurface, selectedWash } from "../../ui/surfaces.ts";
 import { tableSettings } from "../../ui/table-settings.ts";
