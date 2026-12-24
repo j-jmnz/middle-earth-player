@@ -1,8 +1,9 @@
 // Rules: bts.valour, rr.modifiers, rr.quest-phase, rr.action, rr.ready, rr.response, rr.enters-play, rr.then, rr.planning-phase,
-// rr.play-and-put-into-play, rr.cost, rr.deckbuilding (data/rules/entries.json).
-// The City of Ulfast allies, events and contract, written from their card text (data/cards/TCoU.json; data/printed holds the
-// pack's ledger, so every line is checked against it): Angbor the Fearless 22028:A:1, Need Drives Them 22029:A:1, Knight of Belfalas 22034:A:1,
-// Host of Galadhrim 22036:A:1, Forth, The Three Hunters! 22049:A:1. The attachments are in the-city-of-ulfast-attachments.test.ts.
+// rr.play-and-put-into-play, rr.cost, rr.deckbuilding, rr.blank, rr.delayed-effects (data/rules/entries.json).
+// The City of Ulfast hero Lothíriel's Response (22027:A:2), and the allies, events and contract, written from their card text
+// (data/cards/TCoU.json; data/printed holds the pack's ledger, so every line is checked against it): Angbor the Fearless 22028:A:1,
+// Need Drives Them 22029:A:1, Knight of Belfalas 22034:A:1, Host of Galadhrim 22036:A:1, Forth, The Three Hunters! 22049:A:1. The
+// attachments are in the-city-of-ulfast-attachments.test.ts.
 import { beforeAll, describe, expect, it } from "vitest";
 
 import type { Effect } from "../../catalog/boundary.ts";
@@ -11,19 +12,23 @@ import { deckSaveRefusal } from "../../catalog/deck-save.ts";
 import { EFFECTS } from "../../effects/index.ts";
 import { updateCard, withThreat } from "../../rules/core/state.ts";
 import { legalIntents } from "../../rules/engine/reduce.ts";
-import { starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
+import { textBlank } from "../../rules/families/attachments/hold.ts";
+import { refusal, starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { loadPrinted } from "../../../test/harness/catalog.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
-import { begin, idsOf, send, type Table } from "../../../test/harness/scene.ts";
+import { idOf, resolveRecords, tableFromLayout, type LayoutTable } from "../../../test/harness/scene-kit.ts";
+import { begin, idsOf, send, type Run, type Table } from "../../../test/harness/scene.ts";
 import { choices, combat, deckSaveFacts, discarded, packRow, playCode, playerTableFor, questing, stat, threatened, triggers } from "../../../test/harness/player-table.ts";
 
+const LOTHIRIEL = "22027";
 const ANGBOR = "22028";
 const NEED = "22029";
 const KNIGHT = "22034";
 const HOST = "22036";
 const FORTH = "22049";
-// Core: Aragorn (Leadership hero), Éowyn (Spirit hero), Denethor (a Gondor hero), Guard of the Citadel and Gondorian Spearman (Gondor allies),
+// Core: Faramir (a Gondor and Noble ally), Aragorn (Leadership hero), Éowyn (Spirit hero), Denethor (a Gondor hero), Guard of the Citadel and Gondorian Spearman (Gondor allies),
 // Snowbourn Scout (a Rohan ally), Silverlode Archer and Henamarth Riversong (Silvan allies).
+const FARAMIR = "01014";
 const ARAGORN = "01001";
 const EOWYN = "01007";
 const DENETHOR = "01010";
@@ -45,6 +50,38 @@ beforeAll(async () => {
   base = { ...starter, cards };
 });
 
+describe("Lothíriel (22027:A:2)", () => {
+  // Helm's Deep in the quest phase, the encounter card `top` next. She commits, and her Response puts Faramir (Gondor and Noble, as she is) into play.
+  function joined(effects: readonly Effect[], top: string): { tab: LayoutTable; faramir: string; run: Run } {
+    const tab = tableFromLayout("helms-deep", { phase: "Quest", stage: "143073", heroes: [LOTHIRIEL], hand: [FARAMIR, SPEARMAN], deck: [top] }, { effects, extra: [LOTHIRIEL, FARAMIR, SPEARMAN] });
+    const [lothiriel, faramir] = [idOf(tab.state, LOTHIRIEL), idOf(tab.state, FARAMIR)];
+    let run = send(begin(tab.state), { type: "Commit", cardIds: [lothiriel] }, tab.ctx);
+    run = send(run, { type: "Trigger", cardId: lothiriel, effectId: "22027:response:1" }, tab.ctx);
+    return { tab, faramir, run: send(run, { type: "Choose", optionId: faramir }, tab.ctx) };
+  }
+
+  // "put that ally into play exhausted and committed to the quest": exhausted, it cannot defend when Warrior of Dunland (143035:A:1) attacks from the staging area.
+  lineSpec("22027:A:2", "Lothíriel: the ally enters play exhausted and committed to the quest", (effects) => {
+    const { tab, faramir, run } = joined(effects, "143035");
+    expect(run.state.cards[faramir]).toMatchObject({ zone: "play", exhausted: true, committed: true });
+    const attacked = send(run, { type: "Pass" }, tab.ctx);
+    expect(attacked.state.window?.kind).toBe("defense");
+    expect(refusal(attacked.state, { type: "DeclareDefender", defenderId: faramir }, tab.ctx)).not.toBeNull();
+  });
+
+  // Devilry of Saruman (143043:A:1) blanks her text box after the Response resolved. The ally stays committed (3 + 2 Willpower), and the shuffle is a delayed effect, which her text no longer holds (rr.delayed-effects).
+  lineSpec("22027:A:2", "Lothíriel: with her text box blank, the ally still quests and is shuffled into the deck at the end of the phase", (effects) => {
+    const { tab, faramir, run } = joined(effects, "143043");
+    const blanked = resolveRecords(run.state, tab.ctx, "143043", "whenRevealed").state;
+    expect(textBlank(blanked, idOf(blanked, LOTHIRIEL), tab.cards)).toBe(true);
+    expect(blanked.cards[faramir]).toMatchObject({ zone: "play", exhausted: true, committed: true });
+    const done = send(run, { type: "Pass" }, tab.ctx);
+    expect(textBlank(done.state, idOf(done.state, LOTHIRIEL), tab.cards)).toBe(true);
+    expect(done.steps.find((step) => step.kind === "quest")).toMatchObject({ willpower: 3 + 2 });
+    expect(done.state.phase).toBe("Travel");
+    expect(done.state.cards[faramir]).toMatchObject({ zone: "deck", committed: false });
+  });
+});
 
 describe("Angbor the Fearless (22028:A:1)", () => {
   // Aragorn pays for Angbor in hand; the player's threat is `threat`.
