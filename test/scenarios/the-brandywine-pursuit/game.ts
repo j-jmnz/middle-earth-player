@@ -63,7 +63,7 @@ export type PursuitGolden = { name: string; seatCount: 1 | 2; seed: number; diff
 export const PURSUIT_GOLDENS: readonly PursuitGolden[] = [
   { name: "solo win: Sarn Ford", seatCount: 1, seed: 1, difficulty: "Normal", decks: "strong", outcome: "won" },
   { name: "two-handed win: Sarn Ford", seatCount: 2, seed: 3, difficulty: "Normal", decks: "strong", outcome: "won" },
-  { name: "solo win: a hero kept home", seatCount: 1, seed: 14, difficulty: "Normal", decks: "strong", outcome: "won", policy: { home: 1 } },
+  { name: "solo win: a hero kept home", seatCount: 1, seed: 12, difficulty: "Normal", decks: "strong", outcome: "won", policy: { home: 1 } },
   { name: "solo loss: Drogo drowns", seatCount: 1, seed: 1, difficulty: "Normal", decks: "strong", outcome: "lost", policy: { cancel: "all", rescue: false }, lossReason: "Drogo Baggins left play" },
   { name: "solo loss: Unmapped Falls takes Drogo", seatCount: 1, seed: 2, difficulty: "Normal", decks: "strong", outcome: "lost", policy: { cancel: "none" }, lossReason: "Drogo Baggins left play" },
   { name: "solo loss: threat 50", seatCount: 1, seed: 1, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain" },

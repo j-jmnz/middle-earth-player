@@ -13,15 +13,15 @@ import { losesKeyword } from "../pelargir/stage-keyword.ts";
 
 type Step = Extract<Condition, { kind: "step" }>["is"];
 
-// The quest phase before the staging step is the commitment window (3.2); after it, the windows of 3.3 and 3.4. The quest is
-// resolved once the resolution's first pass has run (questResolved) or the phase has stopped. In the encounter phase the
+// The quest phase before the staging step is the commitment window (3.2); after it, the window of 3.3, until the quest resolves ("Play only
+// after the staging step" is not after the resolution: rulings 2.87 and 3.244 on Elevenses, 12036). The quest is resolved once the resolution's first pass has run (questResolved) or the phase has stopped. In the encounter phase the
 // engagement checks are made once the window after them (5.3) has been reached.
 export function stepHolds(state: ScenarioState, step: Step): boolean {
   switch (step) {
     case "beforeStaging":
       return state.phase === "Quest" && state.mode === "questCommit";
     case "afterStaging":
-      return state.phase === "Quest" && state.mode === "resolution";
+      return state.phase === "Quest" && state.mode === "resolution" && !state.questResolved;
     case "beforeResolution":
       return state.phase === "Quest" && state.mode !== "stopped" && !(state.mode === "resolution" && state.questResolved);
     case "canTravel":

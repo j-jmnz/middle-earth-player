@@ -177,9 +177,6 @@ const FLAGS = [
   // On a location, from its own constant ("Progress tokens that would be placed on Doors of Durin are instead placed on the current quest card", 04065:A:1): what would be placed on it from a card effect goes on the main quest stage, and it is never explored
   // (families/quest/doors.ts, read in interpret/effect-verbs.ts placeProgress; questing places none on a location with no quest points).
   "progressToQuest",
-  // Held by the table while the current stage holds it ("Snowdrifts" 04012:B:2: the stage is defeated while the characters are still committed, so Caradhras' -1 Willpower and stage 3B's discard at 0 reach them): the quest resolution keeps the commitments until its second pass
-  // (rules/quest/quest.ts resolveQuest, stage-reveal.ts resolutionStep).
-  "heldCommitted",
   // Held by the table until the end of the phase: `questTotalCounted` was announced this phase (rules/quest/stage-reveal.ts).
   "questTotalAnnounced",
 ] as const;

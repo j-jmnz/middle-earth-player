@@ -293,9 +293,11 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 105, scenarios: "all", note: "A player card that lies on another card while nobody controls it, like Iârion's Pendant when Iârion leaves play, goes to its owner's discard pile and not to the encounter discard pile." },
   { version: 105, scenarios: "all", note: "When one card makes several attacks and the first attack's shadow effect waits for a choice, that attack deals its damage before the next one begins." },
   { version: 105, scenarios: ["the-weather-hills", "escape-from-umbar", "ambush-at-erelas", "blood-in-the-isen", "the-scouring-of-the-shire", "the-horse-lords-ire", "the-stone-of-erech"], note: "A card that ends the current phase ends it at once, also when a card you use in an open window brings the stage that says it." },
+  { version: 106, scenarios: "all", note: "Characters stay committed to the quest until the end of the quest phase, also when the quest moves to a new stage. So the cards the new stage reveals find them: Thalin damages the enemies, and Dol Guldur Orcs damage a committed character." },
+  { version: 106, scenarios: "all", note: "Charge into Battle can be played only between the staging step and the quest's resolution, not after the quest has resolved." },
 ];
 
-export const ENGINE_VERSION = 105;
+export const ENGINE_VERSION = 106;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

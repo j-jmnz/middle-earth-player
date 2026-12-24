@@ -287,7 +287,7 @@ export const pickSchema = z.strictObject({
   notGuardedByTrait: z.string().min(1).optional(),
   // An enemy attached as the guard of an objective with this trait: a Mordor enemy "with at least 1 Clue card attached" (900405:A:1; the Clue is the guarded objective, the enemy its guard).
   guardsTrait: z.string().min(1).optional(),
-  // A character committed to this round's quest, though the quest's resolution already cleared its commitment: "any hero committed to the quest" in the Response to the players questing successfully (02014:A:2). Read in a game whose
+  // A character committed to this round's quest, kept for the round, though the commitment ends with the quest phase: "any hero committed to the quest" in the Response to the players questing successfully (02014:A:2). Read in a game whose
   // records read `questSucceeded` (families/costs/pay.ts noteEvent keeps who committed).
   questedThisRound: z.literal(true).optional(),
   // A character whose code the Campaign Log marks "determined" (`campaignFacts.angmar.determined`, Angmar Awakened): "each character who is 'determined' in the Campaign Log" (10172:A:1). Read by the angmar family.

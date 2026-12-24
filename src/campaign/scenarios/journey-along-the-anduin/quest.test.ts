@@ -14,16 +14,21 @@ import { qualifyingEnemies, engagementStep } from "../../../rules/quest/quest.ts
 import { restricted } from "../../../rules/interpret/restrictions.ts";
 import { expectOk } from "../../../rules/core/test-fixture.ts";
 import { reduce, startScenario } from "../../../rules/engine/reduce.ts";
-import { moveCard } from "../../../rules/core/zones.ts";
+import type { PrintedCard } from "../../../rules/core/printed.ts";
+import { moveCard, spawn } from "../../../rules/core/zones.ts";
+import { loadPrinted } from "../../../../test/harness/catalog.ts";
 import { causeProblems } from "../../../../test/harness/cause-check.ts";
 import { anduinStart, anduinWorld } from "../../../../test/scenarios/journey-along-the-anduin/game.ts";
 import { anduinTable, loadAnduinWorld, type AnduinLayout, type AnduinWorld } from "../../../../test/scenarios/journey-along-the-anduin/scene.ts";
 import { first, send, start } from "../../../../test/harness/scene-kit.ts";
 
 let world: AnduinWorld;
+// The scenario's cards and Thalin, a player card the scenario does not deal.
+let withThalin: ReadonlyMap<string, PrintedCard>;
 
 beforeAll(async () => {
   world = await loadAnduinWorld();
+  withThalin = new Map([...world.cards, ...(await loadPrinted(["01006"]))]);
 });
 
 function make(layout: AnduinLayout = {}) {
@@ -147,6 +152,29 @@ describe("stage 3: Ambush on the Shore", () => {
       const done = settle({ ...pushed, window: null }, made.ctx, steps);
       expect(done.staging.filter((id) => done.cards[id]?.code === "f0"), `${seats} seats`).toHaveLength(2 * seats);
     }
+  });
+
+  // rr.step-3-4: "Characters committed to a quest are considered committed to that quest through the end of the quest phase"; ruling 3.156, question 3, names Thalin and this stage.
+  it("finds the characters still committed when the quest reaches it in the quest phase (01006:A:1, 01089:A:1), and clears them at the end of the phase", () => {
+    // Stage 2 one progress short. Its staging step reveals two plain enemies (deck top), then stage 3 reveals Dol Guldur Orcs and another enemy.
+    const made = make({ stage: "01127", progress: 15, deck: ["f0", "f0", "01089", "f0"] });
+    const thalin = spawn(made.state, "01006", { zone: "heroes", seat: 0 });
+    const ctx = { ...made.ctx, cards: withThalin };
+    let run = send(start(syncConstants(thalin.state, ctx)), { type: "Commit", cardIds: [thalin.id, made.hero, made.hero2] }, ctx);
+    for (let guard = 0; guard < 12 && run.state.window?.kind !== "choose" && run.state.phase === "Quest"; guard += 1) run = send(run, { type: "Pass" }, ctx);
+    expect(run.state.cards[run.state.questStage ?? ""]?.code).toBe("01128");
+    // Dol Guldur Orcs ask for a committed character.
+    expect(run.state.window?.kind).toBe("choose");
+    expect(run.state.window?.kind === "choose" ? [...run.state.window.options].sort() : []).toEqual([thalin.id, made.hero, made.hero2].sort());
+    run = send(run, { type: "Choose", optionId: made.hero }, ctx);
+    expect(run.state.cards[made.hero]?.damage).toBe(2);
+    for (let guard = 0; guard < 6 && run.state.phase === "Quest"; guard += 1) run = send(run, { type: "Pass" }, ctx);
+    // Thalin dealt 1 damage to each of the four enemies: stage 2's two and stage 3's two.
+    const enemies = run.state.staging.map((id) => run.state.cards[id]).filter((card) => card?.code === "f0" || card?.code === "01089");
+    expect(enemies.map((card) => card?.damage)).toEqual([1, 1, 1, 1]);
+    // The phase is over: nobody is committed any more.
+    expect(run.state.phase).toBe("Travel");
+    expect(Object.values(run.state.cards).filter((card) => card.committed)).toEqual([]);
   });
 
   it("skips the staging step of the quest phase (01128:B:2)", () => {
