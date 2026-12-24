@@ -219,6 +219,17 @@ export function fireForced(state: ScenarioState, event: GameEvent, ctx: ReduceCo
   return pushFound(marker, triggered, event, ctx, steps);
 }
 
+/** Only the triggered effects of the event: an effect that acts as a card is revealed (families/encounter/as-revealed.ts). The state itself when nothing hears it. */
+export function fireTriggered(state: ScenarioState, event: GameEvent, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  const triggered = ctx.effects.length === 0 ? [] : collect(state, event, ctx, "triggered");
+  return triggered.length === 0 ? state : pushFound(state, triggered, event, ctx, steps);
+}
+
+/** Only the Forced effects of the event, for one whose triggered effects have acted already. */
+export function fireForcedOnly(state: ScenarioState, event: GameEvent, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  return ctx.effects.length === 0 ? state : pushForced(state, collect(state, event, ctx, "forced"), event, ctx, steps);
+}
+
 // The marker frame sits under the triggered effects. When they are done it pushes the Forced ones.
 export function eventStep(state: ScenarioState, frame: Frame, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   if (frame.data.kind !== "event") throw new Error("Event frame lost its event");

@@ -1,5 +1,5 @@
-// Rules: rr.surge, rr.running-out-of-cards, faq.last-encounter-card, rr.doomed-x (data/rules/entries.json); ledger lines 01006:A:1, 01115:A:1, 01115:A:2, 04078:A:1, 08031:A:2, 02023:A:1, 501018:A:1.
-// A card destroyed or explored as it is revealed has lost its Surge by the time it would resolve (rulings 3.110, 3.188 and 3.368 of data/rulings), so Thalin and Eastern Crows, the last card of the encounter deck, do not reveal it again for ever.
+// Rules: rr.surge, rr.running-out-of-cards, faq.last-encounter-card, rr.doomed-x (data/rules/entries.json); ledger lines 01006:A:1, 01115:A:1, 01115:A:2, 04078:A:1, 08031:A:2, 131018:A:2, 05050:A:1, 146017:A:1, 02023:A:1.
+// A card destroyed or explored as it is revealed resolves neither its keywords nor its When Revealed effects, and has lost its Surge by the time it would resolve (rulings 2.49, 3.079, 3.110, 3.188 and 3.368 of data/rulings), so Thalin and Eastern Crows, the last card of the encounter deck, do not reveal it again for ever.
 import { describe, expect, it } from "vitest";
 
 import type { EngineStep } from "../core/intents.ts";
@@ -9,11 +9,17 @@ import { HERO, idOf, tableFromLayout, type Layout } from "../../../test/harness/
 
 const THALIN = "01006";
 const ARAGORN = "01001";
+const BILBO = "02001";
 const CROWS = "01115";
 const SIGNS = "02014";
 const TRACKS = "04078";
 const WARDEN = "08031";
 const HIDEOUT = "08075";
+const HOUND = "07040";
+const BAT = "05050";
+const GUARDIAN = "01103";
+const MISCHIEF = "131018";
+const COURTYARD = "146017";
 const FLOODING = "02023";
 
 // The commit window of the quest phase, open for the first player, with these player cards on the table.
@@ -80,6 +86,39 @@ describe("the Surge of a card that left play as it was revealed", () => {
     const done = staging(state, ctx, [], "04078:response:1");
     expect(done.steps.some((step) => step.kind === "destroy" && step.targetId === idOf(done.state, CROWS))).toBe(true);
     expect(done.revealed).toEqual([CROWS, "f0"]);
+  });
+
+  it("resolves when Thalin's damage leaves the enemy in play and Fresh Tracks destroys it", () => {
+    const { ctx, state } = commitWindow("the-hunt-for-gollum", { stage: "02012", heroes: [THALIN, { code: ARAGORN, resources: 1 }], committed: [THALIN], hand: [TRACKS], deck: [HOUND, "f0", "f3"] }, [THALIN, TRACKS, ARAGORN, HOUND]);
+    const done = staging(state, ctx, [], "04078:response:1");
+    expect(done.state.cards[idOf(done.state, HOUND)]?.zone).toBe("encounterDiscard");
+    expect(done.revealed).toEqual([HOUND, "f0"]);
+  });
+
+  it("resolves when the Forced effect of Bloodied Courtyard destroys the Crows after they enter the staging area, as after Fresh Tracks", () => {
+    const { ctx, state } = commitWindow("the-tower-of-cirith-ungol", { stage: "146067", active: COURTYARD, deck: [CROWS, "f0", "f3"] }, [CROWS]);
+    const done = staging(state, ctx);
+    expect(done.state.cards[idOf(done.state, CROWS)]?.zone).toBe("encounterDeck");
+    expect(done.revealed).toEqual([CROWS, "f0"]);
+  });
+});
+
+describe("a card that leaves play as it is revealed", () => {
+  it("Thalin destroys Forest Bat before its When Revealed effect: no hero takes damage (ruling 2.49)", () => {
+    const { ctx, state } = commitWindow("the-hunt-for-gollum", { stage: "02012", heroes: [THALIN], committed: [THALIN, HERO], deck: [BAT, "f0"] }, [THALIN, BAT]);
+    const done = staging(state, ctx);
+    expect(done.revealed).toEqual([BAT]);
+    expect(done.steps.filter((step) => step.kind === "damage").map((step) => step.targetId)).toEqual([idOf(done.state, BAT)]);
+  });
+
+  it("Expecting Mischief destroys Cavern Guardian before its Doomed 1 (rulings 2.49 and 3.079)", () => {
+    const doomed = (play: boolean) => {
+      const { ctx, state } = commitWindow("the-hunt-for-gollum", { stage: "02012", threat: [10, 10], heroes: [{ code: BILBO, resources: 1 }], hand: [MISCHIEF], deck: [GUARDIAN, "f0"] }, [BILBO, MISCHIEF, GUARDIAN]);
+      const sent: PlayerIntent[] = play ? [{ type: "PlayCard", cardId: idOf(state, MISCHIEF), payments: [{ heroId: idOf(state, BILBO), amount: 1 }] }] : [];
+      return staging(state, ctx, sent).steps.filter((step) => step.kind === "threat" && step.cause && "rule" in step.cause && step.cause.rule === "rr.doomed-x").length;
+    };
+    expect(doomed(false)).toBe(1);
+    expect(doomed(true)).toBe(0);
   });
 });
 
