@@ -18,7 +18,7 @@ const ANDURIL = "142014";
 const SHADOW_BURDEN = "141078";
 const VOICE = "143068";
 const EYE = "144015";
-const CARDS = [GLORFINDEL, BERAVOR, "145001", "146002", ANDURIL, SHADOW_BURDEN, VOICE, EYE];
+const CARDS = [GLORFINDEL, BERAVOR, "01001", "01002", "01003", "145001", "146002", ANDURIL, SHADOW_BURDEN, VOICE, EYE];
 
 let cards: ReadonlyMap<string, PrintedCard>;
 beforeAll(async () => {
@@ -109,5 +109,12 @@ describe("the hero change of 145066 and 146074", () => {
     expect(changed("the-passing-of-the-grey-company").threatModifier).toBe(0);
     expect(changed("the-black-gate-opens").threatModifier).toBe(0);
     expect(changed("the-siege-of-gondor").threatModifier).toBe(1);
+  });
+
+  // "That player may choose a different hero to replace Aragorn" (mec112.campaign-mode-aragorn): his place may stay empty while the other heroes are changed.
+  it("lets a player change every other hero when ☺ Aragorn takes the logged Aragorn's place (145066:A:1, #702)", () => {
+    const seats = [{ heroes: ["145001", GLORFINDEL, "01002"], deck: [] }];
+    const made = checklist({ log: { ...log(), heroesBySeat: [["01001", BERAVOR, "01003"]] }, scenario: loadScenario("the-passing-of-the-grey-company"), seats, effects: EFFECTS, cards, choices: ["skip"] });
+    expect(made.ok ? [] : made.errors).toEqual([]);
   });
 });

@@ -318,7 +318,7 @@ msgstr "Antes deste cenário, cada jogador pode trocar qualquer número de seus 
 
 #. js-lingui-explicit-id
 msgid "heroWordsPenalty"
-msgstr "Cada jogador recebe uma penalidade permanente de +1 na Ameaça inicial, a menos que a carta de campanha a anule."
+msgstr "Cada jogador recebe uma penalidade permanente de +1 na Ameaça inicial."
 
 #. js-lingui-explicit-id
 msgid "heroPickTradeFirst"

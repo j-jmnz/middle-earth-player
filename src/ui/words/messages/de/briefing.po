@@ -318,7 +318,7 @@ msgstr "Vor diesem Szenario darf jeder Spieler beliebig viele seiner Helden gege
 
 #. js-lingui-explicit-id
 msgid "heroWordsPenalty"
-msgstr "Jeder Spieler erhält dauerhaft eine Strafe von +1 auf die Startbedrohung, außer die Kampagnenkarte erlässt sie."
+msgstr "Jeder Spieler erhält dauerhaft eine Strafe von +1 auf die Startbedrohung."
 
 #. js-lingui-explicit-id
 msgid "heroPickTradeFirst"

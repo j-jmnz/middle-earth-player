@@ -352,7 +352,7 @@ msgstr "Before this scenario, each player may change any number of their heroes 
 
 #. js-lingui-explicit-id
 msgid "heroWordsPenalty"
-msgstr "Each player takes a permanent +1 starting threat penalty, unless the campaign card waives it."
+msgstr "Each player takes a permanent +1 starting threat penalty."
 
 #. js-lingui-explicit-id
 msgid "heroPickTradeFirst"

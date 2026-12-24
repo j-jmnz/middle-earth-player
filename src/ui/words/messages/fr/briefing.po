@@ -318,7 +318,7 @@ msgstr "Avant ce scénario, chaque joueur peut échanger autant de ses héros qu
 
 #. js-lingui-explicit-id
 msgid "heroWordsPenalty"
-msgstr "Chaque joueur subit une pénalité permanente de +1 à sa menace de départ, sauf si la carte Campagne l’annule."
+msgstr "Chaque joueur subit une pénalité permanente de +1 à sa menace de départ."
 
 #. js-lingui-explicit-id
 msgid "heroPickTradeFirst"

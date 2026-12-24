@@ -56,6 +56,7 @@ const ALL: readonly Screen[] = [
   { name: "Cards filter", route: "/cards", ready: "cards-view-player", tap: ['[data-testid="cards-view-player"]:visible', '[data-testid="pool-filter"]:visible'], primary: "pool-apply" },
   { name: "Encounter cards", route: "/cards", ready: "cards-view-encounter", tap: ['[data-testid="cards-view-encounter"]:visible'], first: '[data-testid^="section-cards-product-"]' },
   { name: "Hero choice", route: "/hero-swap/save-e2e-lost?scenarioId=mec109-01&seat=0&party=01001,01002&others=&out=01001", ready: "hero-choice-search", first: '[data-testid^="hero-choice-"]:not([data-testid="hero-choice-back"], [data-testid="hero-choice-search"])' },
+  { name: "Hero choice, a free trade", route: "/hero-swap/save-e2e-lost?scenarioId=mec109-01&seat=0&party=01001,01002&others=&free=1", ready: "hero-choice-search", first: '[data-testid^="hero-trade-out-"]' },
   { name: "Profile", route: "/profile", ready: "profile-games" },
   { name: "Feats", route: "/feats", ready: "feats" },
   // This export downloads no language's pictures, so the page has its Menus card alone.

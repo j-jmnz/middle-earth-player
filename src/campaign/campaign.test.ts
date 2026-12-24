@@ -173,6 +173,16 @@ describe("two scenarios of the campaign", () => {
     const two = { ...input, log: { ...emptyLog(2), heroesBySeat: [[SAM, MERRY], [PIPPIN, FATTY]] }, seats: [{ heroes: [PIPPIN, FATTY], deck: DECK }, { heroes: [SAM, MERRY], deck: DECK }], choices: ["142011", "142012"] };
     const exchanged = checklist(two);
     expect(exchanged.ok && exchanged.log.heroesBySeat).toEqual([[PIPPIN, FATTY], [SAM, MERRY]]);
+    // Also when the seats have a different number of heroes, and with a Permanent card, which goes with its hero.
+    const uneven = checklist({ ...two, log: { ...two.log, heroesBySeat: [[SAM, MERRY], [PIPPIN]], campaignPool: [{ code: "141017", back: "encounter", burdenSet: null, attachedTo: SAM, seat: 0 }] }, seats: [{ heroes: [PIPPIN], deck: DECK }, { heroes: [SAM, MERRY], deck: DECK }] });
+    if (!uneven.ok) throw new Error(uneven.errors.join("; "));
+    expect(uneven.seats[1]?.attachments).toEqual([{ host: SAM, code: "141017" }]);
+    // A fallen hero's place may stay empty while every living hero is changed.
+    const fell = checklist({ ...input, log: { ...input.log, heroesBySeat: [[FRODO, SAM, MERRY]], fallenHeroesBySeat: [[MERRY]] }, seats: [{ heroes: [PIPPIN, FATTY], deck: DECK }] });
+    expect(fell.ok ? [] : fell.errors).toEqual([]);
+    // A Permanent card's hero who starts in no seat is refused.
+    const carrier = checklist({ ...input, log: { ...input.log, campaignPool: [{ code: "141017", back: "encounter", burdenSet: null, attachedTo: SAM, seat: 0 }] } });
+    expect(carrier.ok ? "" : carrier.errors.join(" ")).toContain("Sam Gamgee carries Mr. Underhill, a Permanent card");
   });
 
   it("142019 asks each seat for one boon into hand and shuffles the boons nobody took into the first player's deck", () => {

@@ -8,7 +8,8 @@ import { AFTER_HAND, type StartSeat } from "../rules/setup/setup.ts";
 import { poolCard, type CampaignLog, type PoolCard } from "./log.ts";
 import { attachPoolSetupCards, leftOutCards, poolSeat } from "./pool-cards/boon-choices.ts";
 import { carriedIntoPlay } from "./carry-over.ts";
-import { fallenWithoutAragorn, freedBy, moveToGranted, sagaOf, sagaSeat, seatWhoseHeroes } from "./checklist-saga.ts";
+import { fallenWithoutAragorn, freedBy, moveToGranted, sagaOf, sagaSeat } from "./checklist-saga.ts";
+import { heroChangeErrors } from "./heroes/hero-changes.ts";
 import { burdenLeftOut, chooseCopyOrResources, removePoolCards, shuffleIntoEachDeck, type BurdenRemoval } from "./checklist-two-towers.ts";
 import { logConditionHolds, poolEncounterCopies, removeFromDeck, searchableCaves, searchableDeck } from "./wilderland.ts";
 import { xpRowOf } from "./xp.ts";
@@ -319,6 +320,10 @@ export function checklist(input: ChecklistInput): ChecklistPlan {
   const forgotten = new Set<string>();
   // What each seat plays (the granted hero included) and what its log lists afterwards (the granted hero never; the Fellowship heroes the saga keeps).
   const dealtBySeat: string[][] = [];
+  const permanentOn = (code: string): string | null => {
+    const carried = log.campaignPool.find((card) => card.attachedTo === code && printedOf(cards, card.code).keywords.permanent);
+    return carried ? name(carried.code) : null;
+  };
   const heroesBySeat = input.seats.map((seat, index) => {
     const dealt = [...seat.heroes];
     dealtBySeat.push(dealt);
@@ -333,27 +338,8 @@ export function checklist(input: ChecklistInput): ChecklistPlan {
     for (const code of lost) forgotten.add(code);
     const added = playersNow.filter((code) => !loggedPlayers.includes(code));
     const dropped = loggedPlayers.filter((code) => !playersNow.includes(code));
-    // The same heroes every scenario, with two exceptions (ltp.fellowship-of-heroes): a fallen hero may be replaced, and
-    // a player may trade 1 hero for a new one. A hero still alive is never left out without that trade. A campaign card that waives the
-    // penalty lets each player "change hero cards", with no number (142019:A:2), so the limit of 1 does not hold there.
-    const droppedFallen = dropped.filter((code) => fallen.has(code)).length;
-    const droppedAlive = dropped.filter((code) => !fallen.has(code));
     const freed = freedBy(lost, added);
-    const trades = Math.max(0, added.length - droppedFallen - freed);
-    // Decks picked in each other's places play the heroes another seat's log lists: say so, not that the seat traded them all.
-    const overLimit = trades > 1 && !waived;
-    const unreplaced = droppedAlive.length > trades;
-    const otherSeat = overLimit || (trades > 1 && unreplaced) ? seatWhoseHeroes(saga, log.heroesBySeat, index, playing, fallen) : -1;
-    const livingLogged = loggedPlayers.filter((code) => !fallen.has(code));
-    if (otherSeat >= 0) errors.push(`Seat ${index + 1} has the heroes the Campaign Log lists for seat ${otherSeat + 1}. Give each seat the deck with its logged heroes`);
-    else {
-      if (unreplaced) errors.push(`Seat ${index + 1}: ${droppedAlive.map(name).join(", ")} is listed in the Campaign Log and must start unless traded for a new hero`);
-      if (overLimit) errors.push(`Seat ${index + 1}: a player may trade only 1 hero between scenarios${livingLogged.length > 0 ? `, and the Campaign Log lists ${livingLogged.map(name).join(", ")} for this seat` : ""}`);
-    }
-    for (const code of dropped) {
-      const carrying = log.campaignPool.find((card) => card.attachedTo === code && printedOf(cards, card.code).keywords.permanent);
-      if (carrying && !fallen.has(code)) errors.push(`${name(code)} carries ${name(carrying.code)}, a Permanent card that must be attached to that hero at the start`);
-    }
+    errors.push(...heroChangeErrors({ seat: index, saga, logs: log.heroesBySeat, tables: input.seats.map((item) => item.heroes), fallen, waived, lost, loggedPlayers, playersNow, playing, name, permanentOn }));
     changed += added.length - freed;
     if (lost.length > 0) did1.push(`Seat ${index + 1} loses control of ${lost.map(name).join(", ")}: ☺ ${name(saga.granted ?? "")} takes ${lost.length === 1 ? "his" : "their"} place${added.length > 0 ? `, and ${added.map(name).join(", ")} replaces ${lost.length === 1 ? "him" : "them"} without the +1 penalty` : ""}.`);
     if (added.length > freed) did1.push(`Seat ${index + 1} changes ${dropped.map(name).join(", ") || "nothing"} for ${added.map(name).join(", ")}.`);
