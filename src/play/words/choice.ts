@@ -155,6 +155,8 @@ export function pickWords(pick: Instruction, next: Instruction | undefined, name
   if (pick.verb === "PayToPlay" || pick.verb === "SpendResources") return { verb: "Pay", prompt: "Choose whose pool pays 1 resource." };
   if (pick.verb === "Reattach") return reattachWords(pick, pick.card === "picked" ? (game && game.cards[lastPicked(game)] ? names.card(lastPicked(game)) : null) : sourceId ? names.card(sourceId) : null);
   if (pick.verb === "ChooseAmount") return { verb: "Choose", prompt: "Choose X." };
+  // Feint on an enemy considered engaged with several players (01034:A:1): the enemy is chosen, the player it cannot attack is asked for.
+  if (pick.verb === "BarAttack" && pick.enemy != null) return { verb: "Protect", prompt: `Choose the player ${names.card(pick.enemy)} cannot attack.` };
   if (pick.verb === "AssignDamage") return assignDamageWords(pick, sourceId ? names.card(sourceId) : null);
   const sea = seaPickWords(pick, next, names, sourceId, game, after);
   if (sea) return sea;
