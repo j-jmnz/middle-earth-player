@@ -51,9 +51,9 @@ function attempt(run: () => string | null): string | null {
   }
 }
 
-// The hero list's address for a seat (hero-swap/[saveId].tsx): `out` the fallen hero, absent for a trade; `briefing` the scenario Back returns to.
-function heroSwapHref(saveId: string, briefing: string, seat: number, party: readonly string[], others: readonly string[], out: string | null) {
-  return { pathname: "/hero-swap/[saveId]" as const, params: { saveId, scenarioId: briefing, seat: String(seat), party: party.join(","), others: others.join(","), ...(out ? { out } : {}) } };
+// The hero list's address for a seat (hero-swap/[saveId].tsx): `out` the fallen hero, absent for a trade; `briefing` the scenario Back returns to; `free` when its campaign card waives the penalty.
+function heroSwapHref(saveId: string, briefing: string, seat: number, party: readonly string[], others: readonly string[], out: string | null, free: boolean) {
+  return { pathname: "/hero-swap/[saveId]" as const, params: { saveId, scenarioId: briefing, seat: String(seat), party: party.join(","), others: others.join(","), ...(out ? { out } : {}), ...(free ? { free: "1" } : {}) } };
 }
 
 type Made = { seat: number; option: string; label: string };
@@ -203,7 +203,7 @@ export default function Briefing() {
     if (!saveId) return;
     const party = seats[seat]?.heroes ?? [];
     const others = seats.filter((_, index) => index !== seat).flatMap((item) => item.heroes);
-    router.push(heroSwapHref(saveId, briefingId, seat, party, others, out));
+    router.push(heroSwapHref(saveId, briefingId, seat, party, others, out, result?.penaltyWaived ?? false));
   }
 
   function onDeal(): void {

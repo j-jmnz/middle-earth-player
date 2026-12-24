@@ -39,6 +39,7 @@ export function HeroChoice({
   out,
   party,
   others,
+  free,
 }: {
   saveId: string;
   // The briefing Back returns to when there is no history (a reload on the web).
@@ -47,6 +48,8 @@ export function HeroChoice({
   out: string | null;
   party: readonly string[];
   others: readonly string[];
+  // The scenario's campaign card waives the +1 penalty, and with it the limit of 1 trade (142019:A:2).
+  free: boolean;
 }) {
   const router = useRouter();
   const w = useWords();
@@ -108,6 +111,8 @@ export function HeroChoice({
     );
   }
 
+  const trade = free ? w.heroWordsTradeFree : w.heroWordsTrade;
+  const penalty = free ? w.briefingPenaltyWaived : w.heroWordsPenalty;
   const title = out ? w.heroInPlaceOf({ name: nameOf(out) }) : w.partyTrade;
   // A small phone says the title once, in the bar.
   const nav = <NavBar backLabel={w.navBriefing} backTestID="hero-choice-back" title={small ? title : w.partyChooseHero} wrap={small} subtitle={w.seatTitleSeat({ seat: seat + 1 })} onBack={back} />;
@@ -126,7 +131,7 @@ export function HeroChoice({
     <View className="px-6 pb-2" style={pad}>
       {small ? null : <ScreenTitle>{title}</ScreenTitle>}
       <BodyText tone="muted" className="mt-1">
-        {`${out ? w.heroWordsFell({ name: nameOf(out) }) : w.heroWordsTrade} ${w.heroWordsPenalty}`}
+        {`${out ? w.heroWordsFell({ name: nameOf(out) }) : trade} ${penalty}`}
       </BodyText>
       {out ? null : (
         <View testID="hero-trade-out" className="mt-4 gap-2" accessibilityRole="radiogroup" accessibilityLabel={w.heroToTrade}>

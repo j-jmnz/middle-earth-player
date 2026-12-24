@@ -313,6 +313,10 @@ msgid "heroWordsTrade"
 msgstr "Entre os cenários, um jogador pode trocar 1 herói por outro com um nome diferente. Seu baralho salvo não muda."
 
 #. js-lingui-explicit-id
+msgid "heroWordsTradeFree"
+msgstr "Antes deste cenário, cada jogador pode trocar qualquer número de seus heróis por outros com nomes diferentes. Seu baralho salvo não muda."
+
+#. js-lingui-explicit-id
 msgid "heroWordsPenalty"
 msgstr "Cada jogador recebe uma penalidade permanente de +1 na Ameaça inicial, a menos que a carta de campanha a anule."
 

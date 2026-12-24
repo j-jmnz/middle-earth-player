@@ -313,6 +313,10 @@ msgid "heroWordsTrade"
 msgstr "Entre escenarios, un jugador puede cambiar 1 Héroe por otro con un nombre distinto. Tu mazo guardado no cambia."
 
 #. js-lingui-explicit-id
+msgid "heroWordsTradeFree"
+msgstr "Antes de este escenario, cada jugador puede cambiar cualquier número de sus Héroes por otros con nombres distintos. Tu mazo guardado no cambia."
+
+#. js-lingui-explicit-id
 msgid "heroWordsPenalty"
 msgstr "Cada jugador recibe una penalización permanente de +1 a su Amenaza inicial, salvo que la carta de Campaña la anule."
 

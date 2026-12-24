@@ -313,6 +313,10 @@ msgid "heroWordsTrade"
 msgstr "Entre deux scénarios, un joueur peut échanger 1 héros contre un autre au nom différent. Votre deck enregistré ne change pas."
 
 #. js-lingui-explicit-id
+msgid "heroWordsTradeFree"
+msgstr "Avant ce scénario, chaque joueur peut échanger autant de ses héros qu’il le souhaite contre d’autres aux noms différents. Votre deck enregistré ne change pas."
+
+#. js-lingui-explicit-id
 msgid "heroWordsPenalty"
 msgstr "Chaque joueur subit une pénalité permanente de +1 à sa menace de départ, sauf si la carte Campagne l’annule."
 

@@ -314,6 +314,10 @@ msgid "heroWordsTrade"
 msgstr "Tra uno scenario e l'altro, un giocatore può scambiare 1 eroe con uno di nome diverso. Il tuo mazzo salvato non cambia."
 
 #. js-lingui-explicit-id
+msgid "heroWordsTradeFree"
+msgstr "Prima di questo scenario, ogni giocatore può scambiare un numero qualsiasi dei suoi eroi con altri di nome diverso. Il tuo mazzo salvato non cambia."
+
+#. js-lingui-explicit-id
 msgid "heroWordsPenalty"
 msgstr "Ogni giocatore subisce una penalità permanente di +1 alla minaccia iniziale, a meno che la carta campagna non la annulli."
 

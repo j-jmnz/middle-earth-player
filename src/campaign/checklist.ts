@@ -334,18 +334,21 @@ export function checklist(input: ChecklistInput): ChecklistPlan {
     const added = playersNow.filter((code) => !loggedPlayers.includes(code));
     const dropped = loggedPlayers.filter((code) => !playersNow.includes(code));
     // The same heroes every scenario, with two exceptions (ltp.fellowship-of-heroes): a fallen hero may be replaced, and
-    // a player may trade 1 hero for a new one. A hero still alive is never left out without that trade.
+    // a player may trade 1 hero for a new one. A hero still alive is never left out without that trade. A campaign card that waives the
+    // penalty lets each player "change hero cards", with no number (142019:A:2), so the limit of 1 does not hold there.
     const droppedFallen = dropped.filter((code) => fallen.has(code)).length;
     const droppedAlive = dropped.filter((code) => !fallen.has(code));
     const freed = freedBy(lost, added);
     const trades = Math.max(0, added.length - droppedFallen - freed);
     // Decks picked in each other's places play the heroes another seat's log lists: say so, not that the seat traded them all.
-    const otherSeat = trades > 1 ? seatWhoseHeroes(saga, log.heroesBySeat, index, playing, fallen) : -1;
+    const overLimit = trades > 1 && !waived;
+    const unreplaced = droppedAlive.length > trades;
+    const otherSeat = overLimit || (trades > 1 && unreplaced) ? seatWhoseHeroes(saga, log.heroesBySeat, index, playing, fallen) : -1;
     const livingLogged = loggedPlayers.filter((code) => !fallen.has(code));
     if (otherSeat >= 0) errors.push(`Seat ${index + 1} has the heroes the Campaign Log lists for seat ${otherSeat + 1}. Give each seat the deck with its logged heroes`);
     else {
-      if (droppedAlive.length > trades) errors.push(`Seat ${index + 1}: ${droppedAlive.map(name).join(", ")} is listed in the Campaign Log and must start unless traded for a new hero`);
-      if (trades > 1) errors.push(`Seat ${index + 1}: a player may trade only 1 hero between scenarios${livingLogged.length > 0 ? `, and the Campaign Log lists ${livingLogged.map(name).join(", ")} for this seat` : ""}`);
+      if (unreplaced) errors.push(`Seat ${index + 1}: ${droppedAlive.map(name).join(", ")} is listed in the Campaign Log and must start unless traded for a new hero`);
+      if (overLimit) errors.push(`Seat ${index + 1}: a player may trade only 1 hero between scenarios${livingLogged.length > 0 ? `, and the Campaign Log lists ${livingLogged.map(name).join(", ")} for this seat` : ""}`);
     }
     for (const code of dropped) {
       const carrying = log.campaignPool.find((card) => card.attachedTo === code && printedOf(cards, card.code).keywords.permanent);
