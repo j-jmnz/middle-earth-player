@@ -1,4 +1,4 @@
-// Rules: dwd.durins-bane, rr.combat-phase, rr.shadow-effects, rr.forced, faq.additional-attacks (data/rules/entries.json); ledger lines 04140:B:1, 04149:A:1, 04150:A:2, 04153:A:1, 901802:A:1, 901805:A:1.
+// Rules: dwd.durins-bane, rr.combat-phase, rr.shadow-effects, rr.forced, faq.additional-attacks (data/rules/entries.json); ledger lines 01034:A:1, 04140:B:1, 04149:A:1, 04150:A:2, 04153:A:1, 901802:A:1, 901805:A:1.
 // Durin's Bane in the real combat phase of the scenario's own table: which seats it attacks and in which order, a seat raised during combat, the one shadow card of each attack, the immediate attacks of Last Lord of Moria and Leaping Flame,
 // Many Thonged Whip's random discard by the defending seat, Terrible Strength on an undefended hero and Morgoth's Bidding's additional attack.
 import { describe, expect, it } from "vitest";
@@ -10,9 +10,10 @@ import { finish, idOf, send, start, tableFromLayout, type Layout, type Run } fro
 
 const SCENARIO = "shadow-and-flame";
 const BANE = "04150";
+const FEINT = "01034";
 // The stand-in heroes have the hit points of the golden's brittle ones; these have enough to be attacked a few times.
-const table = (layout: Layout) => {
-  const made = tableFromLayout(SCENARIO, layout);
+const table = (layout: Layout, extra: readonly string[] = []) => {
+  const made = tableFromLayout(SCENARIO, layout, { extra });
   for (const code of ["dh1", "dh2", "dh3"]) made.cards.set(code, { ...(made.cards.get(code) as PrintedCard), health: 50 });
   return made;
 };
@@ -88,6 +89,42 @@ describe("04150:A:2 attacking Durin's Bane", () => {
     const bane = idOf(open.state, BANE);
     expect(legalTargets(open.state, { type: "DeclareAttackers", cardId: made.hero }, made.ctx)).toContain(bane);
     expect(legalTargets(open.state, { type: "DeclareAttackers", cardId: idOf(open.state, "dh3") }, made.ctx)).not.toContain(bane);
+  });
+});
+
+// FAQ 1.50 (docs/brief.md, Considered to be engaged): Feint can choose Durin's Bane, "because Durin's Bane is considered to be engaged with him".
+describe("01034:A:1 Feint on Durin's Bane", () => {
+  const cardIn = (state: ScenarioState, seat: number): string => state.seats[seat]?.hand.find((id) => state.cards[id]?.code === FEINT) ?? "";
+  // The seat plays Feint as soon as it may, and chooses Durin's Bane when it is asked for the enemy.
+  const feints = (seat: number): Hooks => ({
+    answer: (state, made) => {
+      const window = state.window;
+      if (window && "options" in window && (window.options as readonly string[]).includes(idOf(state, BANE))) return { type: window.kind === "chooseEnemy" ? "ChooseEnemy" : "Choose", [window.kind === "chooseEnemy" ? "enemyId" : "optionId"]: idOf(state, BANE) } as PlayerIntent;
+      const cardId = cardIn(state, seat);
+      const offered = legalIntents(state, made.ctx).some((intent) => intent.type === "PlayCard" && intent.cardId === cardId);
+      return offered ? { type: "PlayCard", cardId, payments: [{ heroId: state.seats[seat]?.heroes[0] ?? "", amount: 1 }] } : null;
+    },
+  });
+  const duel = (threat: [number, number], seat: number) => table({ seats: 2, phase: "Encounter", threat, staging: [BANE], hand: [{ code: FEINT, seat }], heroResources: 3, deck: ["f0", "f0", "f0"] }, [FEINT]);
+
+  it("01034:A:1 stops its attack against the only player, from the staging area", () => {
+    const run = combat(table({ phase: "Encounter", threat: [4, 0], staging: [BANE], hand: [FEINT], heroResources: 3, deck: ["f0", "f0"] }, [FEINT]), feints(0));
+    expect(run.state.seats[0]?.hand).toHaveLength(0);
+    expect(struck(run)).toEqual([]);
+  });
+
+  it("01034:A:1 protects only the player who plays it while Durin's Bane is considered engaged with both", () => {
+    expect(struck(combat(duel([4, 6], 0), feints(0)))).toEqual([1]);
+    expect(struck(combat(duel([4, 6], 1), feints(1)))).toEqual([0]);
+  });
+
+  it("01034:A:1 protects the player it is considered engaged with when the player who plays it has threat 0", () => {
+    expect(struck(combat(duel([0, 6], 0), feints(0)))).toEqual([]);
+  });
+
+  it("01034:A:1 cannot be played while Durin's Bane is considered engaged with nobody", () => {
+    const run = combat(duel([0, 0], 0), feints(0));
+    expect(run.state.seats[0]?.hand).toHaveLength(1);
   });
 });
 

@@ -10,6 +10,7 @@ import { frameScope, resolveAmount } from "./amounts.ts";
 import { hasTrait } from "./conditions.ts";
 import type { EngineStep } from "../core/intents.ts";
 import { drawMany, type ReduceContext } from "./interpret.ts";
+import { consideredEngagedSeats } from "../core/engaged.ts";
 import { destroyCard, playerCardEffectCanChoose } from "../core/keywords.ts";
 import { activeOf, stagingOf } from "../families/breaking/areas.ts";
 import { cancelAttack } from "../families/defense/defenders.ts";
@@ -93,10 +94,10 @@ export function targetCandidates(state: ScenarioState, instruction: TargetVerb, 
       return (state.seats[seat]?.heroes ?? []).filter((id) => state.cards[id]?.exhausted === true);
     case "BarAttack": {
       const seats = instruction.scope === "any" ? livingSeats(state) : [seat];
-      return seats
-        .flatMap((index) => state.seats[index]?.engaged ?? [])
-        .filter((id) => printedOf(ctx.cards, state.cards[id]?.code ?? "").type === "enemy")
-        .filter((id) => instruction.scope !== "any" || playerCardEffectCanChoose(printedOf(ctx.cards, state.cards[id]?.code ?? ""), state, id));
+      // An enemy in the staging area that is considered engaged with one of those players is engaged with him for the card (Durin's Bane for Feint, FAQ 1.50; docs/brief.md, Considered to be engaged).
+      const considered = state.staging.filter((id) => consideredEngagedSeats(state, id, seats).length > 0);
+      const choosable = (id: string): boolean => playerCardEffectCanChoose(printedOf(ctx.cards, state.cards[id]?.code ?? ""), state, id);
+      return [...seats.flatMap((index) => state.seats[index]?.engaged ?? []).filter((id) => instruction.scope !== "any" || choosable(id)), ...considered.filter(choosable)].filter((id) => printedOf(ctx.cards, state.cards[id]?.code ?? "").type === "enemy");
     }
     case "PlaceProgressOnLocation": {
       // The seat's own active location and staging area once stages are separate.
@@ -110,6 +111,14 @@ export function targetCandidates(state: ScenarioState, instruction: TargetVerb, 
     default:
       return [];
   }
+}
+
+// "That enemy cannot attack that player" (Feint, 01034:A:1): the player the enemy is engaged with. One in the staging area may be considered engaged with several: the player who plays the card when he is one of them, else the first of them.
+function barredSeat(state: ScenarioState, id: string, seat: number): number {
+  const controller = state.cards[id]?.controller;
+  if (controller != null) return controller;
+  const considered = consideredEngagedSeats(state, id, livingSeats(state));
+  return considered.includes(seat) ? seat : (considered[0] ?? seat);
 }
 
 export function applyTargetVerb(
@@ -126,7 +135,7 @@ export function applyTargetVerb(
     case "ReadyHero":
       return readyCard(state, id, playerSource(state, sourceId, ctx), ctx.cards);
     case "BarAttack": {
-      const barred = instruction.scope === "any" ? (state.cards[id]?.controller ?? seat) : seat;
+      const barred = instruction.scope === "any" ? barredSeat(state, id, seat) : seat;
       if (!sourceId) return state;
       const next: ScenarioState = { ...state, modifiers: [...state.modifiers, { instanceId: id, sourceId, stat: "cannotAttack", amount: 1, until: instruction.until ?? "endOfRound", seat: barred }] };
       // Every "cannot attack" bar (Mr. Underhill after a failed Hide test, 141017:A:3; Feint): used once the enemy is declared as an attacker

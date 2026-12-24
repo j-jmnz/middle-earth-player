@@ -293,9 +293,10 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 105, scenarios: "all", note: "A player card that lies on another card while nobody controls it, like Iârion's Pendant when Iârion leaves play, goes to its owner's discard pile and not to the encounter discard pile." },
   { version: 105, scenarios: "all", note: "When one card makes several attacks and the first attack's shadow effect waits for a choice, that attack deals its damage before the next one begins." },
   { version: 105, scenarios: ["the-weather-hills", "escape-from-umbar", "ambush-at-erelas", "blood-in-the-isen", "the-scouring-of-the-shire", "the-horse-lords-ire", "the-stone-of-erech"], note: "A card that ends the current phase ends it at once, also when a card you use in an open window brings the stage that says it." },
+  { version: 106, scenarios: "all", note: "Feint and the other cards that stop an engaged enemy from attacking can choose an enemy in the staging area that is considered to be engaged with a player, like Durin's Bane." },
 ];
 
-export const ENGINE_VERSION = 105;
+export const ENGINE_VERSION = 106;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {
