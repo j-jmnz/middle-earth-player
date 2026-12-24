@@ -31,7 +31,7 @@ import { SIDE_PANE } from "../../nav/split-columns";
 import { useSplitColumns } from "../../nav/use-split-columns";
 import { RunMenu, runMenuItems, useRunMenu } from "../../campaign/run-menu";
 import { actWithUndo } from "../../history/put-away";
-import { comingLater, splitRuns } from "../../campaign/hub-runs";
+import { comingLater, splitRuns, standingGame } from "../../campaign/hub-runs";
 import { usePalette } from "../../kit/palette-hook";
 import { seatLabel } from "../../data/seats";
 import { gameCaption, statusWord } from "../../history/standalone-words";
@@ -158,9 +158,9 @@ export default function Scenarios() {
       </OtherRuns>
     ) : null;
 
-  // How a scenario stands, from its latest game: won with its score, in progress, or its quest stages.
+  // How a scenario stands (standingGame): in progress while its latest game is open, else won with the score of its latest win, or its quest stages.
   const standing = (id: string): { line: string; tone: string } => {
-    const game = games.find((entry) => entry.scenarioId === id);
+    const game = standingGame(games, id);
     const state = game ? standaloneStatus(game) : null;
     if (game && state === "won") return { line: statusWord(game, w), tone: palette.ok };
     if (state === "playing") return { line: w.statusPlaying, tone: palette.accentHigh };
