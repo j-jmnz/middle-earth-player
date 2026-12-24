@@ -154,7 +154,7 @@ export function resolveQuest(
   // Raises one seat's threat for the failed quest; the quest family's waives it or waits for the Responses (quest/threat.ts).
   raise?: (state: ScenarioState, seat: number, amount: number) => ScenarioState,
   // Stages are separate (mec109.multiple-staging-areas): the quest of this seat alone. Its committed Willpower is compared with the Threat in its own staging
-  // area, progress goes on its own stage (or on the active location first) and only its threat rises. The commitments stay until every seat has resolved.
+  // area, progress goes on its own stage (or on the active location first) and only its threat rises.
   only?: number,
   // The game has a card whose record answers a failed quest with an X amount (gameReadsOnTrigger): the event carries the shortfall for it.
   stampAmount = false,
@@ -185,8 +185,8 @@ export function resolveQuest(
     for (const seat of hearing) next = queueEvent(next, { trigger: willpower > threat ? "questSucceeded" : "questFailed", seat, ...(stamped ? { amount: threat - willpower } : {}) });
   }
   // A full stage whose progress an explored location's Forced effect may cancel advances once it has resolved (advanceFreed; families/wizardry/progress.ts).
-  const ready = overflowWaits(next, steps, started, cards) ? next : withView(next, only, (view) => advanceReady(view, cards, steps, canAdvance, started));
-  return only == null ? clearCommitted(ready) : ready;
+  // The characters stay committed: they are through the end of the quest phase (rr.step-3-4), so what a new stage reveals finds them (resolutionStep clears them).
+  return overflowWaits(next, steps, started, cards) ? next : withView(next, only, (view) => advanceReady(view, cards, steps, canAdvance, started));
 }
 
 // A stage that is full and was held back advances as soon as it is allowed to; a 0-point one that arrived in this resolution first resolves its When Revealed.

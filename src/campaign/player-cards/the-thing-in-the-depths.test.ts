@@ -244,6 +244,11 @@ describe("Elevenses (12036:A:1)", () => {
     const run = sendUnledgered(committed, { type: "Pass" }, tab.ctx);
     expect(run.state.cards[tab.ids[GLADE]?.[0] ?? ""]?.zone).toBe("staging");
     expect(playable(run.state)).toBe(true);
+    // Rulings 2.87 and 3.244: not once the quest has resolved, though the Took is still committed in the window after it (3.4, rr.step-3-4).
+    const resolved = sendUnledgered(run, { type: "Pass" }, tab.ctx);
+    expect(resolved.state.questResolved).toBe(true);
+    expect(resolved.state.cards[took]?.committed).toBe(true);
+    expect(playable(resolved.state)).toBe(false);
   });
 });
 

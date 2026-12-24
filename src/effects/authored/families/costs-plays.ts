@@ -10,7 +10,7 @@ export const PLAYS: readonly Effect[] = [
     timing: "response",
     trigger: "questSucceeded",
     eventSeat: "you",
-    // Hirgon was committed to the quest that succeeded (the quest's resolution clears the committed flag before this).
+    // Hirgon was committed to the quest that succeeded (the round's record of who quested).
     condition: { kind: "questSucceeded", committed: true },
     instructions: [
       { verb: "PlayFromHand", pick: { type: "card", control: "you", cardType: "ally", sphere: "tactics" }, reduce: 1, min: 1 },
