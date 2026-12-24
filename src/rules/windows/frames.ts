@@ -89,8 +89,7 @@ export function startReveal(
   return pushFrame(ready, { frame: "reveal", cardId: id, seat, peril, data: { kind: "reveal", hide: null, surge: false, ...fromDeck, ...(fromDiscard ? { fromDiscard: true as const } : {}), ...(guards ? { guards } : {}), ...(engage ? { engage: true as const } : {}), ...(cave ? { cave: true as const } : {}) } }, steps);
 }
 
-// How many steps one intent (engine/machine.ts, `settle`) or one reveal inside an effect may take before it counts as a loop and throws. It is far above the longest chain that ends by itself:
-// a Doomed 1 card with Surge, alone in the encounter deck, is revealed until every player is at 50 threat, about 700 steps.
+// How many steps one intent (engine/machine.ts, `settle`) or one reveal inside an effect may take before it counts as a loop and throws. It is far above the longest chain that ends by itself: a Doomed 1 card with Surge, alone in the encounter deck, is revealed until every player is at 50 threat, about 700 steps.
 export const STEP_LIMIT = 5000;
 
 // A reveal started by an effect instruction. It cannot wait for a player, so a Hide test or any other
@@ -267,8 +266,7 @@ function arrive(state: ScenarioState, frame: Frame, id: string, ctx: ReduceConte
     const forced = fireForced(next, { trigger: "locationRevealed", seat, cardId: id }, ctx, steps);
     if (forced !== next) return forced;
   }
-  // A card just revealed from the encounter deck: a Response may cancel its effects before any of them resolves. The constant effects are brought up
-  // to date first, so a Response that reads the card hears its value now in play (Merry reads a Threat of X, 10001:A:1 on Moria Archer, 142049:A:2).
+  // A card just revealed from the encounter deck: a Response may cancel its effects before any of them resolves. The constant effects are brought up to date first, so a Response that reads the card hears its value now in play (Merry reads a Threat of X, 10001:A:1 on Moria Archer, 142049:A:2).
   return data.fromDeck ? offerResponses(syncConstants(next, ctx), { trigger: "encounterRevealed", seat, subject: id }, ctx, steps) : next;
 }
 

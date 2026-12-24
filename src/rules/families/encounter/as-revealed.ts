@@ -1,4 +1,4 @@
-// Rules: rr.staging, rr.surge, rr.doomed-x, rr.when-revealed (data/rules/entries.json); ledger lines 01006:A:1, 08031:A:2, 131018:A:2.
+// Rules: rr.staging, rr.surge, rr.doomed-x, rr.reveal (data/rules/entries.json); ledger lines 01006:A:1, 08031:A:2, 131018:A:2.
 // "Deal 1 damage to each enemy as it is revealed" (Thalin), "place 1 progress on the first location revealed" (Warden of Arnor): the effect resolves at the first opportunity, before the card's keywords and When Revealed effects and before
 // any Response to it (rulings 2.49, 3.079, 3.188 and 3.368 of data/rulings). A card that dies or is explored there resolves none of them (core/destroy.ts marks its reveal, defeated-reveal.ts). The reveal waits at its first step meanwhile.
 import type { EngineStep } from "../../core/intents.ts";
