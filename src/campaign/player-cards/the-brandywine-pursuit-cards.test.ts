@@ -49,6 +49,19 @@ describe("Drû-buri-Drû (310078:A:1)", () => {
   });
 });
 
+describe("Drû-buri-Drû (310078:A:1) and Sneak Attack (01023:A:1)", () => {
+  // The return is a delayed effect: it resolves before the Responses to the end of the phase (rr.delayed-effects), and a card in the hand answers nothing.
+  it("310078:A:1 is not offered once Sneak Attack returned him to the hand at the end of the phase", () => {
+    const tab0 = table(EFFECTS, { heroes: [{ code: WOSE, seat: 0 }], allies: [{ code: DRU_BURI, seat: 0 }, { code: PUKEL, seat: 0 }], staging: [FOE, FOE] });
+    const tab = attach(tab0, [[idsOf(tab0, PUKEL), tab0.ids[FOE]?.[0] ?? ""]]);
+    const ally = idsOf(tab, DRU_BURI);
+    const waiting = { id: "d0", until: "endOfPhase" as const, sourceId: null, seat: 0, phase: tab.state.phase, instructions: [{ verb: "ReturnToHand" as const, target: "picked" as const }], uncancelable: null, subjectId: ally };
+    const ended = send(begin({ ...tab.state, delayed: [waiting] }), { type: "Pass" }, tab.ctx);
+    expect(ended.state.cards[ally]?.zone).toBe("hand");
+    expect(triggers(ended.state, tab)).not.toContain("310078:response:1");
+  });
+});
+
 describe("Drû-buri-Drû (310078:A:1) and Celador (alep.faq-310078)", () => {
   // alep.faq-310078: moving a Trap onto an enemy attaches it, so Celador's Response hears it.
   it("310078:A:1 alep.faq-310078: a Trap moved to another enemy triggers Celador's Response", () => {

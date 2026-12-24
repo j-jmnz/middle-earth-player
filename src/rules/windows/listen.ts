@@ -7,7 +7,7 @@ import { LEAVING_EVENTS, textBlank } from "../families/attachments/hold.ts";
 import { triggerHears } from "../families/play/hooks.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
 import { matchesPick } from "../interpret/pick.ts";
-import type { CardInstance, Frame, GameEvent, ScenarioState } from "../core/state.ts";
+import type { CardInstance, GameEvent, ScenarioState } from "../core/state.ts";
 import { flagged, inPlay } from "../core/state.ts";
 import { engagedAs } from "../core/engaged.ts";
 import { isPlayerType, printedOf } from "../core/printed.ts";
@@ -28,16 +28,6 @@ export function lineCause(ctx: { effects: readonly Effect[] }, code: string, lin
 // A Response offer, a sheet or a log line names its record by id.
 export function effectById(ctx: { effects: readonly Effect[] }, id: string): Effect | undefined {
   return effectWithId(ctx.effects, id);
-}
-
-// Whether a Forced or Triggered effect of the end of a phase or round lost its card to a delayed effect of the same moment, which resolves first (triggers.ts, crossBoundary): the card is back in a hand or a deck,
-// out of play, and its effect does nothing (Gwaihir 08059:A:2 returns Wilyador, who is then not discarded by 22117:A:3).
-export function bearerReturned(state: ScenarioState, frame: Frame, effectId: string, ctx: { effects: readonly Effect[] }): boolean {
-  if (frame.frame !== "forced" || !frame.cardId) return false;
-  const zone = state.cards[frame.cardId]?.zone;
-  if (zone !== "hand" && zone !== "deck") return false;
-  const effect = effectById(ctx, effectId);
-  return (effect?.trigger === "endOfPhase" || effect?.trigger === "endOfRound") && effect.fromHand !== true;
 }
 
 // The card an event is about: the one it is limited to, or the one it names.

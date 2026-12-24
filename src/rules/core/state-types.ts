@@ -297,6 +297,8 @@ export type ScenarioState = {
   boundarySeq?: number;
   // The lasting effects that expired as a phase or round ended, kept while crossBoundary (triggers.ts) collects the Forced effects and the Responses offered at that end (docs/scenarios/haradrim/beneath-the-sands.md, Readings); absent in every settled state. A game that ends on a loss before crossBoundary finishes keeps them.
   lapsedModifiers?: readonly Modifier[];
+  // The stack's depth when the delayed effects of an ended phase or round began to resolve: crossBoundary (triggers.ts) waits until the stack is back at it before it collects the Forced effects and the Responses of that end. Absent otherwise.
+  endingDepth?: number;
   // The seats that have had their travel opportunity this round while stages are separate: each seat in player order may travel to a location of its own
   // staging area (machine.ts, travel.ts).
   travelDone?: readonly number[];
