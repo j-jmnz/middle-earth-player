@@ -14,7 +14,7 @@ import { questSeat } from "../store/selectors.ts";
 
 // `live` is whether the comparison means anything now: only in the Quest phase, where characters are committed and the quest resolves,
 // and only until it resolves. Outside it the meter is not drawn at all: a Planning "−3 Short" before anyone could commit would be a
-// false alarm, and so would one after resolution (window 3.4), once the committed willpower is cleared.
+// false alarm, and so would one after resolution (window 3.4), when the characters are still committed but the quest is already counted.
 // `seat`: the seat whose staging area and willpower these are once stages are separate between players (the acting seat's, whichever seat a peek draws), else null.
 // `defense`: the current stage has Defense (mec112.defense), so the Threat that beats the Willpower is progress the encounter deck places and the Willpower that beats it places none.
 // `stat`: the stat the committed total is made of when it is not Willpower, the current quest having Battle (Attack) or Siege (Defense; hon.battle, hon.siege); absent otherwise. Not `defense`, which is the mec112 stage.

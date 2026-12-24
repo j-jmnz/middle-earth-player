@@ -42,7 +42,7 @@ describe("02014:A:2 Signs of Gollum", () => {
     expect(run.state.window?.kind).toBe("response");
     expect(legalIntents(run.state, made.ctx)).toContainEqual({ type: "Trigger", cardId: signs, effectId: "02014:response:1" });
     const used = send(run, { type: "Trigger", cardId: signs, effectId: "02014:response:1" }, made.ctx);
-    // The hero is any hero committed to the quest, chosen by the first player, though the quest's resolution cleared the commitment.
+    // The hero is any hero committed to the quest, chosen by the first player, read from the round's record of who quested.
     expect(used.state.window).toMatchObject({ kind: "choose", options: [made.hero, made.hero2] });
     const chosen = send(used, { type: "Choose", optionId: made.hero }, made.ctx);
     expect(chosen.state.cards[signs]).toMatchObject({ zone: "attached", host: made.hero, claimed: true, controller: 0 });
