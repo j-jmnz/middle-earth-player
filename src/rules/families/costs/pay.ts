@@ -216,8 +216,8 @@ export function spentThisRound(state: ScenarioState, id: string): boolean {
   return state.spent?.round === state.round && state.spent.ids.includes(id);
 }
 
-// This round's quest is remembered, in a game that reads it: who committed (the quest's resolution clears the flag before its
-// Responses are offered), whose quest succeeded ("If you quest successfully this phase", "After Hirgon quests successfully") and, in a game that reads
+// This round's quest is remembered, in a game that reads it: who committed (the mark on the card ends with the quest phase, the record
+// with the round), whose quest succeeded ("If you quest successfully this phase", "After Hirgon quests successfully") and, in a game that reads
 // `questFailed`, whose quest failed ("If you quested unsuccessfully this round", 12169:A:2).
 export function noteEvent(state: ScenarioState, event: GameEvent, ctx: ReduceContext): ScenarioState {
   // A player card's effect added resources to a hero's pool or moved them there: the hero's gain is noted for the round, in a game that reads it (families/eorl/havens/gains.ts).
@@ -239,9 +239,10 @@ export function noteEvent(state: ScenarioState, event: GameEvent, ctx: ReduceCon
 
 // A character removed from the quest no longer quests: "quests successfully" is read from who is committed when the quest resolves (rr.step-3-4). The event
 // removedFromQuest is queued only while a card hears it, so the removal itself takes the character out of the round's record.
+// Once the quest has resolved the character has quested: a removal then (a card the next stage reveals) leaves the record.
 export function forgetCommitted(state: ScenarioState, cardId: string): ScenarioState {
   const now = state.quested;
-  return now?.round === state.round && now.committed.includes(cardId) ? { ...state, quested: { ...now, committed: now.committed.filter((id) => id !== cardId) } } : state;
+  return !state.questResolved && now?.round === state.round && now.committed.includes(cardId) ? { ...state, quested: { ...now, committed: now.committed.filter((id) => id !== cardId) } } : state;
 }
 
 // The `questSucceeded` condition: the seat's quest succeeded this round; with `committed`, the card was committed to it.

@@ -115,8 +115,6 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
         { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "ShuffleSetAsideIntoEncounterDeck", code: SNOWSTORM }] },
         { verb: "ShuffleSetAsideIntoEncounterDeck", code: SNOWSTORM },
         { verb: "ShuffleEncounterDeck" },
-        // While Snowdrifts is the stage the characters stay committed through its defeat (B:2, docs/scenarios/dwarrowdelf/the-redhorn-gate.md, The Redhorn Gate): the table's flag, read by the quest resolution (rules/quest/stage-reveal.ts).
-        { verb: "ModifyStat", stat: "heldCommitted", amount: 1, until: "whileSourceInPlay", target: "table" },
       ],
     },
     {

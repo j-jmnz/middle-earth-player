@@ -6,14 +6,19 @@
 //
 // Flags: --skip-export reuses the last export even when its inputs changed (an unchanged one is always reused); --only <words> reads the screens whose name
 // holds the words.
+import { availableParallelism } from "node:os";
 import path from "node:path";
 
 import { TEXT_FLOOR } from "../../src/ui/ui-scale.ts";
 import { openApp, type App, type Size } from "../browser/app.ts";
 import { ensureExport, serveExport } from "../browser/web-export.ts";
+import { eachAtOnce } from "../data/sources/language-pictures.ts";
 import { runScript, type Log } from "../log.ts";
 import { ROOT } from "./tracked.ts";
 import { readPage } from "./small-phone-page.ts";
+
+// Each reader is a Chromium that draws in software: more of them than cores starve each other until a wait passes its 30 s.
+const READERS = Math.max(2, availableParallelism());
 
 const PORTRAITS: readonly Size[] = [{ width: 320, height: 568 }, { width: 360, height: 640 }, { width: 375, height: 667 }];
 
@@ -76,6 +81,15 @@ const SCREENS = ALL.filter((screen) => screen.name.includes(only));
 const GERMAN = new Set(["Language", "Language, the list open", "Campaigns", "Card", "Adding cards", "Scenarios", "Decks", "Cards filter", "Campaign path", "Briefing", "Standalone briefing", "News", "The hubs' menu"]);
 
 async function readScreen(app: App, screen: Screen, size: Size, language: string): Promise<string[]> {
+  const at = `${screen.name}${language} ${size.width}x${size.height}`;
+  try {
+    return (await faultsOn(app, screen)).map((fault) => `${at}: ${fault}`);
+  } catch (error) {
+    throw new Error(`${at}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+  }
+}
+
+async function faultsOn(app: App, screen: Screen): Promise<string[]> {
   if (screen.seed) await app.seed(screen.seed);
   const page = await app.open(screen.route, { wait: screen.ready, settle: 900 });
   if (screen.tap) {
@@ -83,8 +97,7 @@ async function readScreen(app: App, screen: Screen, size: Size, language: string
     await page.waitForSelector(`[data-testid="${screen.primary ?? screen.ready}"]`);
     await page.waitForTimeout(500);
   }
-  const at = `${screen.name}${language} ${size.width}x${size.height}`;
-  return (await page.evaluate(readPage, { floor: TEXT_FLOOR, primary: screen.primary ?? null, first: screen.first ?? null })).map((fault) => `${at}: ${fault}`);
+  return page.evaluate(readPage, { floor: TEXT_FLOOR, primary: screen.primary ?? null, first: screen.first ?? null });
 }
 
 async function readSize(base: string, size: Size, language: "English" | "German", log: Log): Promise<string[]> {
@@ -125,7 +138,16 @@ async function main(log: Log): Promise<void> {
   if (SCREENS.length === 0) throw new Error(`no screen's name holds "${only}"`);
   const { server, base } = await serveExport(ensureExport(log, { reuse: process.argv.includes("--skip-export") }));
   try {
-    const found = (await Promise.all([...PORTRAITS.flatMap((size) => [readSize(base, size, "English", log), readSize(base, size, "German", log)]), ...PORTRAITS.map((size) => readTable(base, size))])).flat();
+    // The longest first, so the short ones fill the end.
+    const readers = [
+      ...PORTRAITS.map((size) => () => readSize(base, size, "English", log)),
+      ...PORTRAITS.map((size) => () => readSize(base, size, "German", log)),
+      ...PORTRAITS.map((size) => () => readTable(base, size)),
+    ];
+    const found: string[] = [];
+    await eachAtOnce(readers, READERS, async (read) => {
+      found.push(...(await read()));
+    });
     for (const fault of found) log.error(fault);
     if (found.length > 0) throw new Error(`${found.length} fault${found.length === 1 ? "" : "s"} on a small phone`);
     log.notice(`${SCREENS.length} screens at ${PORTRAITS.length} sizes: no small text, broken word, text past the side, covered button or low first item`);

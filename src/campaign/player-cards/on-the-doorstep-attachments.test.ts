@@ -179,7 +179,7 @@ describe("Expert Treasure-hunter (132017:A:1, A:2)", () => {
     }
   }
 
-  // The quest resolves and clears the live committed marks before the Response is read; the round's record of who quested answers (rr.step-3-4).
+  // The quest resolves before the Response is read; the round's record of who quested answers (rr.step-3-4).
   lineSpec("132017:A:2", "after the hero quests successfully, the top card goes to the hand if it is the type named", (effects) => hunted(effects));
 
   // The quest succeeds, but the attached hero did not commit: no Response.

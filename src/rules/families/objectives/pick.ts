@@ -73,7 +73,7 @@ export function objectivesPickMatches(state: ScenarioState, id: string, spec: Pi
   if (spec.guardedByTrait != null && !guardedByTrait(state, ctx, id, spec.guardedByTrait)) return false;
   if (spec.guardsTrait != null && !guardsTrait(state, ctx, id, spec.guardsTrait)) return false;
   if (spec.notGuardedByTrait != null && guardedByTrait(state, ctx, id, spec.notGuardedByTrait)) return false;
-  // The character was committed to this round's quest (kept by families/costs/pay.ts noteEvent, which the quest's resolution clearing `committed` leaves).
+  // The character was committed to this round's quest (kept for the round by families/costs/pay.ts noteEvent; `committed` ends with the quest phase).
   if (spec.questedThisRound && !(state.quested?.round === state.round && state.quested.committed.includes(id))) return false;
   return true;
 }

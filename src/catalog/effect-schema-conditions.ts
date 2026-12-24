@@ -303,6 +303,10 @@ const atomSchema = z.discriminatedUnion("kind", [
     inPlay: z.boolean().optional(),
     // The card is in a staging area now (`false`: it is not): "raise your threat by its Threat to engage that enemy" needs the enemy still there (142067:B:2).
     inStaging: z.boolean().optional(),
+    // The card lies in a player's engagement area, where ReturnToStaging can take it from; an enemy only considered engaged elsewhere does not (17081:A:1).
+    inEngagement: z.literal(true).optional(),
+    // The card is not immune to the effect of the source (rr.immune): "target the enemy that just attacked" cannot target an immune one (142014:A:3).
+    affectable: z.literal(true).optional(),
   }),
   // At most `max` other copies of the source card were played from the hand this round ("if this is the first time you
   // played a copy of ~ this round"); a card played again counts its earlier play. `you`: only the actor's plays count.

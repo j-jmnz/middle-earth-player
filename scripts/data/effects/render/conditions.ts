@@ -132,10 +132,10 @@ const OWN_TEMPLATES: Readonly<Record<string, Template>> = {
   matches: (c, ctx) => {
     // When an attack ends, the event's other card is the character the attack destroyed.
     const subject = c.card === "other" && ctx.attacker === true && c.inPlay === false ? "the character the attack destroyed (the event's other card)" : typeof c.card === "string" ? cardRefWords(c.card) : "the card";
-    const where = [c.inPlay === false ? "out of play now" : c.inPlay === true ? "in play now" : "", c.inStaging === true ? "in the staging area" : c.inStaging === false ? "not in the staging area" : ""].filter((part) => part !== "").join(" and ");
+    const where = [c.inPlay === false ? "out of play now" : c.inPlay === true ? "in play now" : "", c.inStaging === true ? "in the staging area" : c.inStaging === false ? "not in the staging area" : "", c.inEngagement === true ? "in an engagement area" : "", c.affectable === true ? "not immune to this effect" : ""].filter((part) => part !== "").join(" and ");
     const kind = c.pick === undefined ? "" : `a ${renderPick(c.pick, ctx)}`;
     const text = kind === "" ? `${subject} is ${where === "" ? "any card" : where}` : `${subject} is ${kind}${where === "" ? "" : ` that is ${where}`}`;
-    return { text, read: ["card", "pick", "inPlay", "inStaging"] };
+    return { text, read: ["card", "pick", "inPlay", "inStaging", "inEngagement", "affectable"] };
   },
   tokens: (c) => ({ text: `the card with code ${str(c.code)} in play holds at least ${str(c.min)} resource token(s)${c.perPlayer === true ? " for each player" : ""}${typeof c.plus === "number" ? `, plus ${c.plus}` : ""}`, read: ["code", "min", "perPlayer", "plus"] }),
   controls: (c) => ({ text: `${c.who === "anyPlayer" ? "a player" : "the actor"} controls the card with code ${str(c.code)}`, read: ["code", "who"] }),

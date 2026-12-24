@@ -17,7 +17,7 @@ import { queueEvent } from "../windows/queue.ts";
 import { offerResponses } from "../windows/responses.ts";
 import { restricted } from "../interpret/restrictions.ts";
 import type { RandomNext } from "../../catalog/random-next.ts";
-import { flagged, inPlay, updateCards, withMode, type ScenarioState } from "../core/state.ts";
+import { flagged, withMode, type ScenarioState } from "../core/state.ts";
 import { questAreas, stageSeat } from "../families/breaking/areas.ts";
 import { payOwed } from "../families/breaking/progress.ts";
 import { fireForced } from "../windows/triggers.ts";
@@ -27,7 +27,8 @@ import { timeOnReveal } from "../families/angmar/time.ts";
 
 // Resolving the quest is two passes. The first adds progress, and each stage the quest advanced to has
 // its When Revealed effects pushed as frames. The second runs once those frames have popped, and ends
-// the phase. The phase does not end while a new stage is still resolving.
+// the phase. The phase does not end while a new stage is still resolving. The characters stay committed until that second pass
+// ("through the end of the quest phase", rr.step-3-4), so the cards a new stage reveals find them: Thalin damages the enemies of Ambush on the Shore (01128:B:1).
 export function resolutionStep(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   if (state.questResolved) return finish(clearCommitted({ ...state, questResolved: false }));
   // The quest total is about to be counted: the cards that charge for a committed Willpower ask now, once, after the window that follows the staging step (rr.step-3-4).
@@ -37,14 +38,13 @@ export function resolutionStep(state: ScenarioState, ctx: ReduceContext, steps: 
   const asked = askQuestProgress(state, ctx, steps);
   if (asked) return asked;
   const before = steps.length;
-  // Who was committed, read before resolving clears it, and the threat a failed quest raises (families/quest/).
+  // Who was committed, read before what it resolves can remove them, and the threat a failed quest raises (families/quest/).
   const outcome = questOutcome(state, ctx);
   const canAdvance = (current: ScenarioState) => !restricted(current, ctx, "advance").length;
   // Once stages are separate each seat resolves the quest of its own stage in player order, against its own staging area (mec109.multiple-staging-areas).
-  const quested = state.separate ? resolveSeparate(state, ctx, steps, canAdvance) : resolveQuest(state, ctx.cards, steps, canAdvance, questFailureRaise(ctx, steps), undefined, failureAmountRead(state, ctx), questDamageCause(state, ctx));
-  const resolved = keepCommitted(quested, state);
+  const resolved = state.separate ? resolveSeparate(state, ctx, steps, canAdvance) : resolveQuest(state, ctx.cards, steps, canAdvance, questFailureRaise(ctx, steps), undefined, failureAmountRead(state, ctx), questDamageCause(state, ctx));
   // The scenario is over: settle stops on it, so there is no second pass.
-  if (resolved.stageCleared || resolved.lost) return finish(resolved);
+  if (resolved.stageCleared || resolved.lost) return finish(clearCommitted(resolved));
   // Progress placed anywhere in this resolution (the active location, a location that takes it first, the stage), for the trigger the table hears once.
   const placed = steps.slice(before).some((step) => step.kind === "progress" && step.amount > 0);
   const placedOnStage = steps.slice(before).some((step) => step.kind === "progress" && step.amount > 0 && step.targetId === state.questStage);
@@ -58,18 +58,11 @@ function announceQuestTotal(state: ScenarioState, ctx: ReduceContext, steps: Eng
   return fireForced(marked, { trigger: "questTotalCounted", seat: null }, ctx, steps);
 }
 
-// While the table holds `heldCommitted` (Snowdrifts, 04012:B:2) the characters stay committed through the stage's defeat, so Caradhras' -1 and stage 3B's zero-Willpower discard reach them: the resolution clears them, so they are committed again here (the second pass clears them).
-function keepCommitted(resolved: ScenarioState, before: ScenarioState): ScenarioState {
-  if (!flagged(before, "table", "heldCommitted")) return resolved;
-  const kept = Object.values(before.cards).filter((card) => card.committed && inPlay(resolved.cards[card.id]?.zone ?? "removed"));
-  return updateCards(resolved, kept.map((card) => [card.id, { committed: true }]));
-}
-
 // A card in the game answers a failed quest with an X amount (Urdug's Gambit, 19051:B:2): the event carries the shortfall for it.
 const failureAmountRead = (state: ScenarioState, ctx: ReduceContext): boolean => gameReadsOnTrigger(state, ctx, "questFailed", '"x":true');
 
 // The quest of each living seat in player order, one stage and one staging area each: its committed willpower against the threat in its own staging area,
-// progress on its own stage or only its own threat raised (resolveQuest with `only`). The commitments end once every seat has resolved.
+// progress on its own stage or only its own threat raised (resolveQuest with `only`).
 function resolveSeparate(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[], canAdvance: (state: ScenarioState) => boolean): ScenarioState {
   let next = state;
   for (const seat of questAreas(state)) {
@@ -79,7 +72,7 @@ function resolveSeparate(state: ScenarioState, ctx: ReduceContext, steps: Engine
     if (next.stageCleared || next.lost) break;
   }
   const { questEnded: _ended, ...rest } = next;
-  return clearCommitted(rest);
+  return rest;
 }
 
 // After progress was placed on the quest (from `steps[before]` on): each stage the quest advanced to has its When Revealed
