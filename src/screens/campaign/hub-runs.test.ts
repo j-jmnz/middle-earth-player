@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import type { NextStep, PathNode } from "../../campaign/path.ts";
+import type { ListedStandalone } from "../../campaign/standalone.ts";
 import type { Box } from "../data/campaign-data.ts";
-import { comingLater, comingScenarios, nextLabel, splitRuns } from "./hub-runs.ts";
+import { comingLater, comingScenarios, nextLabel, splitRuns, standingGame } from "./hub-runs.ts";
 import type { CampaignRow } from "./list.ts";
 
 const node = (number: number, status: PathNode["status"] = "current"): PathNode => ({ id: `s${number}`, number, name: `Scenario ${number}`, status, reward: [], score: null });
@@ -41,6 +42,45 @@ describe("splitRuns", () => {
     const list = [...runs];
     splitRuns(list, unfinished);
     expect(list).toEqual(runs);
+  });
+});
+
+describe("standingGame", () => {
+  const WATCHER = "the-watcher-in-the-water";
+  const game = (id: string, more: Partial<ListedStandalone>, scenarioId = WATCHER): ListedStandalone => ({
+    id,
+    campaignId: "dwarrowdelf",
+    scenarioId,
+    seatCount: 1,
+    loadout: { scenarioId, difficulty: "Normal", seats: [], ringBearer: null },
+    active: null,
+    result: null,
+    ...more,
+  });
+  const won = (id: string, score: number, scenarioId?: string) => game(id, { result: { outcome: "won", score: { rounds: 5, victoryPoints: 3, score } } }, scenarioId);
+  const lost = (id: string) => game(id, { result: { outcome: "lost", reason: null, rounds: 2 } });
+  const open = (id: string) => game(id, { active: { engineVersion: 1, dataHash: 1, world: null } });
+  const dropped = (id: string) => game(id, {});
+
+  // Every list has the newest game first, as listStandalone gives it.
+  it("keeps an earlier win when a later game of the scenario was lost or dropped", () => {
+    expect(standingGame([lost("b"), won("a", 88)], WATCHER)?.id).toBe("a");
+    expect(standingGame([dropped("c"), lost("b"), won("a", 88)], WATCHER)?.id).toBe("a");
+  });
+
+  it("is the latest win when there are several", () => {
+    expect(standingGame([lost("c"), won("b", 120), won("a", 88)], WATCHER)?.id).toBe("b");
+  });
+
+  it("is the game in progress while the latest one is open, also after a win", () => {
+    expect(standingGame([open("b"), won("a", 88)], WATCHER)?.id).toBe("b");
+    expect(standingGame([{ ...open("b"), needsChoice: true }, won("a", 88)], WATCHER)?.id).toBe("b");
+  });
+
+  it("is the latest game with no win, and never another scenario's game", () => {
+    expect(standingGame([lost("b"), dropped("a")], WATCHER)?.id).toBe("b");
+    expect(standingGame([lost("b"), won("a", 88, "the-long-dark")], WATCHER)?.id).toBe("b");
+    expect(standingGame([won("a", 88, "the-long-dark")], WATCHER)).toBeUndefined();
   });
 });
 
