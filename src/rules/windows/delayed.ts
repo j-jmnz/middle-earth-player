@@ -6,10 +6,15 @@ import { pushEffectFrame } from "../interpret/effect-frames.ts";
 import { lastPicked } from "../interpret/player-verbs.ts";
 import type { EngineStep } from "../core/intents.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
-import type { ScenarioState } from "../core/state.ts";
+import type { Phase, ScenarioState } from "../core/state.ts";
 import type { VerbFocus } from "../interpret/verbs.ts";
 
 type DelayInstruction = Extract<Instruction, { verb: "Delay" }>;
+
+// The phase whose end an "at the end of the phase" effect made now waits for. The end and the beginning of a round are part of no phase: such an effect waits for the end of the next one, the resource phase (ruling 3.232, answer 6).
+export function phaseToEnd(state: ScenarioState): Phase {
+  return state.mode === "beginRound" ? "Resource" : state.phase;
+}
 
 // Records instructions to run when the current phase or round ends. Plain data in ScenarioState.
 export function scheduleDelayed(
@@ -24,7 +29,7 @@ export function scheduleDelayed(
     until: instruction.until,
     sourceId: focus.sourceId,
     seat: focus.seat,
-    phase: instruction.phase ?? state.phase,
+    phase: instruction.phase ?? phaseToEnd(state),
     instructions: instruction.instructions,
     uncancelable: instruction.uncancelable ?? null,
     cause,

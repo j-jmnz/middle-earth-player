@@ -301,10 +301,17 @@ function automatic(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]
       // A hero that does not ready unless its pool pays (01080:A:1) asks its controller first.
       return askReadyPayments(state, ctx, steps) ?? doRefresh(state, ctx, steps);
     case "endRound":
-      return stepWindow(state, ctx, "7.4") ?? withMode(state, "beginRound");
+      return stepWindow(state, ctx, "7.4") ?? endRefresh(state, steps);
     default:
       return state;
   }
+}
+
+// The refresh phase ends after the action window that follows 7.4 (rr.step-7-5), and the round ends after that (ruling 3.233): what was delayed to the end of the phase in that window resolves before anything of the end of the round,
+// so Sneak Attack returns Gandalf before he is discarded.
+function endRefresh(state: ScenarioState, steps: EngineStep[]): ScenarioState {
+  const returned = pushDue(state, state.phase, "endOfPhase", steps);
+  return returned !== state ? returned : withMode(state, "beginRound");
 }
 
 function enterBegin(state: ScenarioState, ctx: ReduceContext): ScenarioState {

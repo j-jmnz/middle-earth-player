@@ -21,6 +21,7 @@ const GWAIHIR = "08059";
 const COURAGE = "08061";
 const MINSTREL = "08063";
 const LEMBAS = "08064";
+const WILYADOR = "22117";
 const NAITH = "08065";
 // Core Legolas (Tactics, Silvan hero), Denethor (Lore, Gondor), Glorfindel (Lore, Noldor), Gondorian Spearman (a Tactics ally), Lórien
 // Guide (a Silvan ally), Spear of the Citadel (a restricted Tactics attachment for a Tactics character).
@@ -46,7 +47,7 @@ const table = playerTableFor(() => base);
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const cards = new Map([...starter.cards, ...(await loadPrinted([LORIEN, GWAIHIR, COURAGE, MINSTREL, LEMBAS, NAITH, LEGOLAS, DENETHOR, GLORFINDEL, SPEARMAN, GUIDE, SPEAR]))]);
+  const cards = new Map([...starter.cards, ...(await loadPrinted([WILYADOR, LORIEN, GWAIHIR, COURAGE, MINSTREL, LEMBAS, NAITH, LEGOLAS, DENETHOR, GLORFINDEL, SPEARMAN, GUIDE, SPEAR]))]);
   cards.set(EAGLE, definePrinted({ code: EAGLE, name: "Eagle", type: "ally", sphere: "tactics", cost: 2, willpower: 1, attack: 2, defense: 1, health: 2, traits: ["Creature", "Eagle"] }));
   cards.set(EAGLE2, definePrinted({ code: EAGLE2, name: "Second Eagle", type: "ally", sphere: "tactics", cost: 3, willpower: 1, attack: 3, defense: 1, health: 3, traits: ["Eagle"] }));
   cards.set(TALE, definePrinted({ code: TALE, name: "Tale", type: "event", sphere: "lore", cost: 1 }));
@@ -114,6 +115,21 @@ describe("Gwaihir (08059:A:1, A:2)", () => {
     run = destroyed(run.state, tab, eagle);
     expect(run.state.cards[eagle]?.zone).toBe("discard");
     expect(endRound(run.state, tab).state.cards[eagle]?.zone).toBe("discard");
+  });
+});
+
+describe("Gwaihir (08059:A:2) and Wilyador (22117:A:3)", () => {
+  // Both speak at the end of the round: the return is a delayed effect and resolves before the Forced one (rr.delayed-effects; ruling 3.231, answer 1).
+  it("08059:A:2 returns Wilyador to the hand before his Forced effect asks for a resource or discards him", () => {
+    const start = table(EFFECTS, { heroes: [{ code: LEGOLAS, seat: 0 }], hand: [{ code: GWAIHIR, seat: 0 }] });
+    const { tab, ids: [wilyador = ""] } = discarded(start, [[WILYADOR, 0]]);
+    let run = play(begin(tab.state), tab, idsOf(tab, GWAIHIR));
+    run = send(run, { type: "Trigger", cardId: idsOf(tab, GWAIHIR), effectId: "08059:response:1" }, tab.ctx);
+    if (run.state.window?.kind === "choose") run = send(run, { type: "Choose", optionId: wilyador }, tab.ctx);
+    expect(run.state.cards[wilyador]?.zone).toBe("play");
+    const ended = endRound(run.state, tab).state;
+    expect(ended.window?.kind).not.toBe("choose");
+    expect(ended.cards[wilyador]?.zone).toBe("hand");
   });
 });
 

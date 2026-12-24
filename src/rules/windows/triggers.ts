@@ -228,8 +228,8 @@ export function eventStep(state: ScenarioState, frame: Frame, ctx: ReduceContext
 }
 
 // Called whenever the phase may have moved. When it has, the phase that ended fires its Forced
-// effects and its delayed effects. They resolve in this order: Forced at the end of the phase,
-// Forced at the end of the round, delayed at the end of the phase, delayed at the end of the round.
+// effects and its delayed effects. They resolve in this order: delayed at the end of the phase,
+// delayed at the end of the round, Forced at the end of the phase, Forced at the end of the round.
 export function crossBoundary(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   // Constant effects follow the cards in play, so they are brought up to date before anything else runs.
   const synced = syncConstants(state, ctx);
@@ -252,8 +252,6 @@ export function crossBoundary(state: ScenarioState, ctx: ReduceContext, steps: E
     return { ...done, modifiers: done.modifiers.filter((modifier) => !lapsed.includes(modifier)) };
   };
   const forcedAtEnd = (current: ScenarioState, event: GameEvent): ScenarioState => holdingLapsed(current, (held) => fireForced(held, event, ctx, steps));
-  next = pushDue(next, ended, "endOfRound", steps);
-  next = pushDue(next, ended, "endOfPhase", steps);
   // The effects delayed to the beginning of the travel phase (148004:B:2) come due as it begins.
   if (next.phase === "Travel" && next.delayed.length > 0) next = pushDue(next, ended, "beginningOfTravel", steps);
   // Mire X: each Mire location in the staging area gets a mire token as the refresh phase ends, before the Forced effects of that moment (families/mire/index.ts).
@@ -272,7 +270,8 @@ export function crossBoundary(state: ScenarioState, ctx: ReduceContext, steps: E
   const endEvent = { trigger: "endOfPhase", seat: null, phase: ended } as const;
   // Only a game with a card that hears the end of a phase looks for Responses at every phase end.
   const answered = gameReads(next, ctx, '"trigger":"endOfPhase"') ? holdingLapsed(next, (held) => offerResponses(held, endEvent, ctx, steps)) : next;
-  const fired = forcedAtEnd(answered, endEvent);
+  // The delayed effects go on top, so they resolve before the Triggered and Forced effects of the same moment (rr.delayed-effects; ruling 3.231, answer 1).
+  const fired = pushDue(pushDue(forcedAtEnd(answered, endEvent), ended, "endOfRound", steps), ended, "endOfPhase", steps);
   // The effects of the end of the round resolve while the table is still in the End of round phase; the beginning of the round shows again once they are done (machine.ts, beginRound).
   return ended === "End of round" && fired.stack.length > state.stack.length && state.mode === "beginRound" ? { ...fired, phase: "End of round", boundaryPhase: "End of round" } : fired;
 }

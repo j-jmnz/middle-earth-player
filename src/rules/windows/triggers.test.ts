@@ -79,7 +79,7 @@ describe("forced effects", () => {
     expect(steps).toEqual([]);
   });
 
-  it("fire at the end of a phase, before the delayed effects of that phase", () => {
+  it("fire at the end of a phase, after the delayed effects of that phase (rr.delayed-effects)", () => {
     const effects: Effect[] = [
       raise("a:forced:1", "a", "forced", 1, { trigger: "endOfPhase", condition: { kind: "phase", is: "Quest" } }),
       raise("b:forced:1", "b", "forced", 5, { trigger: "endOfPhase", condition: { kind: "phase", is: "Refresh" } }),
@@ -107,7 +107,7 @@ describe("forced effects", () => {
     // Still in the Quest phase: nothing fires.
     expect(settle(state, ctx, steps)).toBe(state);
     const crossed = settle({ ...state, phase: "Travel", mode: "stopped" }, ctx, steps);
-    expect(threats(steps)).toEqual([1, 2]);
+    expect(threats(steps)).toEqual([2, 1]);
     expect(crossed.delayed).toEqual([]);
     expect(crossed.boundaryPhase).toBe("Travel");
   });

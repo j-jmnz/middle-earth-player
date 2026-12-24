@@ -27,6 +27,7 @@ import type { CancelOffer, EffectData, Frame, FrameName, GameEvent, QueueItem, S
 import { distinctChoices, livingSeats, updateCard, withSeat } from "../core/state.ts";
 import { firstPlayerFor, isolatedAreas, seatsAtStage, sharing } from "../families/breaking/areas.ts";
 import { guardianSeats, otherThanGuardian } from "../families/guardian/seats.ts";
+import { bearerReturned } from "../windows/listen.ts";
 import { offerResponses } from "../windows/responses.ts";
 import { holdsNow } from "./verbs.ts";
 import { releaseLooks } from "../families/encounter/looked.ts";
@@ -185,7 +186,7 @@ export function effectStep(state: ScenarioState, frame: Frame, ctx: ReduceContex
   const data = frame.data;
   if (data.kind !== "effect") throw new Error(`Frame ${frame.frame} lost its effect data`);
   if (frame.step === 0) {
-    if (data.canceled) return reopen(releaseLooks(finishEvent(popFrame(state, steps), frame, data), data), data);
+    if (data.canceled || bearerReturned(state, frame, data.effectId, ctx)) return reopen(releaseLooks(finishEvent(popFrame(state, steps), frame, data), data), data);
     // The "when revealed" effects of a card are about to resolve: a Response may cancel them first (rr.cancel). The only
     // such Response is A Test of Will, which cancels those "of a card that was just revealed from the encounter deck"
     // (01050:A:1); revealing from the encounter deck is staging (rr.staging), the `reveal` frame. A quest stage reached by
