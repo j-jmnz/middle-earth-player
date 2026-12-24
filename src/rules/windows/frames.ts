@@ -88,6 +88,10 @@ export function startReveal(
   return pushFrame(ready, { frame: "reveal", cardId: id, seat, peril, data: { kind: "reveal", hide: null, surge: false, ...fromDeck, ...(fromDiscard ? { fromDiscard: true as const } : {}), ...(guards ? { guards } : {}), ...(engage ? { engage: true as const } : {}), ...(cave ? { cave: true as const } : {}) } }, steps);
 }
 
+// How many steps one intent (engine/machine.ts, `settle`) or one reveal inside an effect may take before it counts as a loop and throws. It is far above the longest chain that ends by itself:
+// a Doomed 1 card with Surge, alone in the encounter deck, is revealed until every player is at 50 threat, about 700 steps.
+export const STEP_LIMIT = 5000;
+
 // A reveal started by an effect instruction. It cannot wait for a player, so a Hide test or any other
 // window inside it fails the intent.
 export function revealNow(state: ScenarioState, seat: number, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
@@ -96,7 +100,7 @@ export function revealNow(state: ScenarioState, seat: number, ctx: ReduceContext
   // window opened by the reveal itself fails the intent.
   const entryWindow = state.window;
   let next = startReveal({ ...state, window: null }, seat, ctx, steps);
-  for (let guard = 0; guard < 400; guard += 1) {
+  for (let guard = 0; guard < STEP_LIMIT; guard += 1) {
     if (next.lost || next.failure) return next;
     // A failure makes reduce reject the intent and return the pre-intent state, so the window
     // the reveal opened is discarded with the rest of this result and the entry window is not restored.
@@ -232,7 +236,8 @@ function revealStep(state: ScenarioState, frame: Frame, ctx: ReduceContext, step
       const revealing = next.seats[seat];
       // Each separate instance of surge reveals 1 additional card (rr.surge): the printed keyword, each gain from a card in play and each grant made during this reveal.
       // The surge a card gives itself is read before a treachery leaves the staging area, while its constants still hold (Groping Horror, 50324:A:2).
-      const surges = (printed.keywords.surge ? 1 : 0) + heldAmount(state, id, "gainsSurge") + (frame.data.kind === "reveal" ? (frame.data.surge ? 1 : 0) + (frame.data.extraSurge ?? 0) : 0);
+      // A card destroyed or explored as it was revealed has none left (families/encounter/defeated-reveal.ts).
+      const surges = frame.data.kind === "reveal" && frame.data.defeated ? 0 : (printed.keywords.surge ? 1 : 0) + heldAmount(state, id, "gainsSurge") + (frame.data.kind === "reveal" ? (frame.data.surge ? 1 : 0) + (frame.data.extraSurge ?? 0) : 0);
       // A seat the card eliminated (its Doomed raise, its effect) cannot reveal: the surge is revealed for the first player still in the game (rr.player-elimination, rr.surge).
       const surgeSeat = surgeRevealer(next, seat);
       if (surges <= 0 || !revealing || surgeSeat == null || frame.data.kind !== "reveal") return next;

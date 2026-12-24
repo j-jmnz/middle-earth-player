@@ -299,9 +299,11 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 107, scenarios: "all", note: "Andúril and Grimbeorn the Old cannot strike back at an enemy that is immune to player card effects." },
   { version: 107, scenarios: "all", note: "Terrible to Behold and Fastred cannot answer the attack of an enemy that they cannot return to the staging area: one that is not in front of a player, or one that is immune to player card effects." },
   { version: 108, scenarios: "all", note: "Lothíriel puts the ally from your hand into play exhausted and committed to the quest, as her card says; it entered ready before, so it could still defend or exhaust for a cost." },
+  { version: 109, scenarios: "all", note: "An enemy destroyed as it is revealed, or a location explored as it is revealed, no longer resolves its Surge. Thalin and Eastern Crows, the last card of the encounter deck, no longer stop the game at the Done button." },
+  { version: 109, scenarios: "all", note: "Doomed cards with Surge that are the only cards left in the encounter deck are revealed until every player is at 50 threat. Before, the Done button stopped working." },
 ];
 
-export const ENGINE_VERSION = 108;
+export const ENGINE_VERSION = 109;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {
