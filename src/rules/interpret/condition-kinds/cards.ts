@@ -62,6 +62,7 @@ export const cardHandlers = {
     if (!id || !card) return false;
     if (condition.inPlay != null && inPlay(card.zone) !== condition.inPlay) return false;
     if (condition.inStaging != null && (card.zone === "staging") !== condition.inStaging) return false;
+    if (condition.inEngagement === true && card.zone !== "engaged") return false;
     if (condition.affectable === true && immuneTo(state, id, scope.sourceId, ctx)) return false;
     // "While attached enemy is engaged with you": an enemy filter's `engaged` is read against the actor here too.
     if (condition.pick?.type === "enemy" && condition.pick.engaged && !engagedAs(state, id, condition.pick.engaged, scope.actor)) return false;

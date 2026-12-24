@@ -459,7 +459,7 @@ Readings of player cards that the Rules Reference leaves open. Each says how it 
 ### Answers to an enemy attack
 
 - Andúril (142014:A:3) and Grimbeorn the Old (19001:A:2) strike back at the enemy that just attacked wherever it is in play, the staging area included: their lines name that enemy and ask for no engagement. An enemy immune to player card effects cannot be struck back at, engaged or not (`rr.immune`, `faq.immune-expanded`). Status: settled by the printed lines and, for immunity, by ruling 3.371 on Grimbeorn. Test: `src/rules/families/defense/strike-back.test.ts`.
-- Fastred (17081:A:1) and Terrible to Behold (12111:A:1) return the attacker to the staging area, so neither is offered against an enemy already there or an immune one: the return is Fastred's cost (`rr.cost`), and the cancel comes after "Then" (`rr.then`). Status: settled by the printed lines. Test: `src/rules/families/defense/strike-back.test.ts`.
+- Fastred (17081:A:1) and Terrible to Behold (12111:A:1) return the attacker to the staging area, so neither is offered against an enemy that lies in no engagement area (one in the staging area, or an active location that attacks) or an immune one: the return is Fastred's cost (`rr.cost`), and the cancel comes after "Then" (`rr.then`). Status: settled by the printed lines. Test: `src/rules/families/defense/strike-back.test.ts`.
 
 ### The Aldburg Plot player card readings
 

@@ -61,7 +61,7 @@ function candidates(state: ScenarioState, item: QueueItem, sourceId: string | nu
         // An active location immune to card effects stays where it is (East-gate, 03016:A:1; dwd.immune-to-card-effects).
         return active && active !== sourceId && !immuneTo(state, active, sourceId, ctx) ? [active] : [];
       }
-      // An enemy immune to the effect stays where it is (Revenant and Fastred, 17081:A:1; rr.immune).
+      // An enemy immune to the effect stays where it is (rr.immune).
       if (target.kind === "picked" || target.kind === "previous" || target.kind === "subject" || target.kind === "attacker" || target.kind === "other") {
         const id = refCard(state, target.kind, frameScope(state, item.seat, sourceId));
         return id && hasEnemyType(state, id, ctx) && state.cards[id]?.zone === "engaged" && !immuneTo(state, id, sourceId, ctx) ? [id] : [];

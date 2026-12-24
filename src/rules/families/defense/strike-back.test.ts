@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { RECORDS } from "../../../effects/authored/families/defense.ts";
 import { beginEnemyAttack } from "../../combat/combat.ts";
 import { definePrinted } from "../../core/printed.ts";
+import { moveCard } from "../../core/zones.ts";
 import { legalIntents, type PlayerIntent } from "../../engine/reduce.ts";
 import { enemy, hero, offered, recordsOf, send, table, until } from "./table.ts";
 
@@ -15,7 +16,7 @@ const GRIMBEORN = "19001";
 const FASTRED = "17081";
 const TERRIBLE = "12111";
 
-type Where = "staging" | "enemies";
+type Where = "staging" | "enemies" | "activeLocation";
 
 const sword = definePrinted({ code: ANDURIL, name: "Andúril", type: "attachment", sphere: "neutral", cost: 3 });
 const terrible = definePrinted({ code: TERRIBLE, name: "Terrible to Behold", type: "event", sphere: "tactics", cost: 0 });
@@ -29,9 +30,11 @@ function defended(code: string, where: Where, immune = false) {
     heroes: [{ code: heroCode }],
     attachments: code === ANDURIL ? [{ code, host: heroCode }] : [],
     hand: code === TERRIBLE ? [{ code }] : [],
-    [where]: [{ code: "orc" }],
+    [where === "enemies" ? "enemies" : "staging"]: [{ code: "orc" }],
   });
-  const begun = beginEnemyAttack({ ...built.state, phase: "Combat", window: null }, 0, built.ids.orc!, built.ctx, [], { fromStaging: where === "staging" });
+  // An active location that is an enemy too attacks from its slot (Secrets of the Old Forest).
+  const placed = where === "activeLocation" ? moveCard(built.state, built.ids.orc!, { zone: "activeLocation" }) : built.state;
+  const begun = beginEnemyAttack({ ...placed, phase: "Combat", window: null }, 0, built.ids.orc!, built.ctx, [], { fromStaging: where !== "enemies" });
   const declared = send(until(begun, built.ctx, (state) => state.window?.kind === "defense"), { type: "DeclareDefender", defenderId: built.ids[heroCode]! }, built.ctx);
   const state = until(declared, built.ctx, (_state, legal) => offered(legal, `${code}:response:1`), 6);
   const trigger = (payments?: { heroId: string; amount: number }[]) => send(state, { type: "Trigger", cardId: built.ids[code]!, effectId: `${code}:response:1`, ...(payments ? { payments } : {}) } as PlayerIntent, built.ctx);
@@ -69,6 +72,7 @@ describe("a return of the attacking enemy to the staging area", () => {
     expect(returned.cards[run.ids.orc!]?.zone).toBe("staging");
     expect(returned.seats[0].threat).toBe(18);
     expect(defended(FASTRED, "staging").offered).toBe(false);
+    expect(defended(FASTRED, "activeLocation").offered).toBe(false);
     expect(defended(FASTRED, "enemies", true).offered).toBe(false);
   });
 
@@ -79,6 +83,7 @@ describe("a return of the attacking enemy to the staging area", () => {
     expect(canceled.cards[run.ids.orc!]?.zone).toBe("staging");
     expect(canceled.cards[run.heroId]?.damage).toBe(0);
     expect(defended(TERRIBLE, "staging").offered).toBe(false);
+    expect(defended(TERRIBLE, "activeLocation").offered).toBe(false);
     expect(defended(TERRIBLE, "enemies", true).offered).toBe(false);
   });
 });
