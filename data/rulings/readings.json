@@ -52,5 +52,35 @@
   "sha256": "bc1eb2d2d3eded01bf6f594198e63c3ce38ff4b82850977fe185e24d66492c00",
   "status": "agrees",
   "test": "src/rules/families/defense/strike-back.test.ts"
+ },
+ {
+  "id": "3.110",
+  "sha256": "94ef3142d04e179344ad1e2707d99ac0ad0ba17cce393faea8d6fa4af5361595",
+  "status": "agrees",
+  "test": "src/rules/quest/surge-lost.test.ts"
+ },
+ {
+  "id": "3.146",
+  "sha256": "388f49630876b5f3d0e61cff9d006df32cde3548d7666f08374103c7133ec6ba",
+  "status": "not-applicable",
+  "reason": "Ruling 3.368 (8 June 2021) replaces it: the Forced effect of Eastern Crows does shuffle it back after Thalin destroys it."
+ },
+ {
+  "id": "2.49",
+  "sha256": "dc8a3a9d0350590c872ea75f223db457ef742516fdf612f0def8d01b3518fe8e",
+  "status": "agrees",
+  "test": "src/rules/quest/surge-lost.test.ts"
+ },
+ {
+  "id": "3.079",
+  "sha256": "df9521339ca790c326274469e9bef8878627ab5c997d3a67a6144548713144a4",
+  "status": "agrees",
+  "test": "src/rules/quest/surge-lost.test.ts"
+ },
+ {
+  "id": "3.368",
+  "sha256": "b80b260b228a7040a23d4266f45cc5a45dbfb3c0cc98a01379104d6654fe3347",
+  "status": "agrees",
+  "test": "src/rules/quest/surge-lost.test.ts"
  }
 ]

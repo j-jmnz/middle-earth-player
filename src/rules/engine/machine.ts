@@ -6,7 +6,7 @@ import { archeryRecipients, archeryTotal, assignArchery } from "../combat/archer
 import { applyChoice } from "../windows/choices.ts";
 import { ruleCause } from "../core/cause.ts";
 import { canAnnounce, drainEvents } from "../windows/events.ts";
-import { advanceFrame, stagingStep } from "../windows/frames.ts";
+import { advanceFrame, stagingStep, STEP_LIMIT } from "../windows/frames.ts";
 import { commitHide, pruneRoundRecords } from "../quest/hide.ts";
 import { commitFortitude } from "../families/mount-doom/commit.ts";
 import { commitEscape } from "../families/escape/commit.ts";
@@ -68,7 +68,7 @@ import { syncDamageOther } from "../families/eorl/bree/undefended.ts";
 
 export function settle(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   let current = handoffEliminated(state);
-  for (let guard = 0; guard < 400; guard += 1) {
+  for (let guard = 0; guard < STEP_LIMIT; guard += 1) {
     // The Corsair deck that ran out is refilled from its discard pile at once (dcce.corsair-deck).
     // The Stormcaller's area stands in the staging area or out of it as the players' stage says (families/stormcaller/area.ts); the Island Map's locations as the active location says (families/island/map.ts).
     // Core: the constant win check, then the families' `before` hooks (burden, island, south), the encounter deck refill, the families' `after` hooks (sea, stormcaller, island): SETTLE_ORDER.

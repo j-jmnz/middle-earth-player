@@ -19,6 +19,7 @@ import { addModifier, modifiedStat } from "./modified-stat.ts";
 import { healingSource } from "../families/mordor/fury.ts";
 import { resourcesRead } from "../families/grapple/values.ts";
 import { shuffleBackInstead, shufflesInsteadOfDestroyed } from "../families/nightmare/shuffle-back.ts";
+import { noteDefeatedReveal } from "../families/encounter/defeated-reveal.ts";
 import { clueFlip } from "../families/eorl/clue-flip.ts";
 import { steedsToWild } from "../families/eorl/steeds.ts";
 import { turnInsteadOfDestroyed } from "../families/fellsummer/bree/orc-eyes.ts";
@@ -32,7 +33,7 @@ export function destroyAndAnnounce(state: ScenarioState, instance: CardInstance,
   // "When Corsair Duelist would be defeated, remove 1 resource and all damage from it instead" (905005:A:2): while it counts a resource it loses one and its damage, and is not defeated (inert unless it holds the flag).
   if (printed.type === "enemy" && flagged(state, instance.id, "resourceInsteadOfDestroyed") && resourcesRead(state, instance.id) > 0) return updateCard(state, instance.id, { damage: 0, resources: instance.resources - 1 });
   // A Murder of Crows (905502:A:2) shuffles back into the encounter deck instead: it is never destroyed (inert unless it holds the flag).
-  if (printed.type === "enemy" && shufflesInsteadOfDestroyed(state, instance)) return shuffleBackInstead(state, instance.id);
+  if (printed.type === "enemy" && shufflesInsteadOfDestroyed(state, instance)) return noteDefeatedReveal(shuffleBackInstead(state, instance.id), instance.id);
   // "If an attack by Orc-eyes would destroy a printed ally, that character gains turncoat instead" (308019:A:2): inert unless its attack marked the ally.
   const turned = state.modifiers.length > 0 && isCharacterType(printed) ? turnInsteadOfDestroyed(state, instance, cards, steps) : null;
   if (turned) return turned;
@@ -203,6 +204,8 @@ export function destroyCard(
   next = moveCard(next, id, alliesToHandDestination(next, latest, victorious) ?? defeatedDestination(latest, victorious, next), { released: instance.attachments, defeated: byDamage, destroyed: true });
   // Shared engine: the run record tells an enemy location destroyed by damage from one explored by progress (run-facts/play-facts.ts).
   steps.push({ kind: "destroy", targetId: id, ...(byDamage && printed.alsoLocation ? { asEnemy: true as const } : {}) });
+  // Destroyed or explored as it was revealed, it loses the Surge still to resolve (families/encounter/defeated-reveal.ts).
+  if (explored || byDamage) next = noteDefeatedReveal(next, id);
   next = announceAllyLeft(next, instance, cards);
   next = discardedFromPlay(next, instance, byDamage);
   // "If attached hero leaves play, the players lose the game" (19143:A:3): the hero holds the flag while Wormsbane is attached to it.

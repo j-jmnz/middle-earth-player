@@ -12,7 +12,7 @@ import { useDatabases } from "../data/databases";
 import { BodyText, Chip, Panel, PrimaryButton } from "../kit/chrome";
 import { SHADOW_ROOM } from "../kit/chrome-frame";
 
-/** `status` is the line and colour of the latest game, null for a scenario never dealt. */
+/** `status` is the line and colour of the scenario's standing, the game `standingGame` picks (hub-runs.ts), null for a scenario never dealt. */
 export function ScenarioPane({ scenarioId, width, status, onSetUp }: { scenarioId: string | null; width: number; status: { line: string; tone: string } | null; onSetUp: (scenarioId: string) => void }) {
   const w = useWords();
   const s = useUiScale();
