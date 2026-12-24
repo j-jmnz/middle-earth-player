@@ -38,7 +38,11 @@ export function cancelBarred(state: ScenarioState, event: GameEvent, effect: Eff
 }
 
 // rr.cancel: once a Response has canceled the shadow effect, no ability can be initiated in reference to it, so a second cancel that was offered with the first (Balin, Bree-land Protector, A Stout Heart) is no longer usable.
+// Nor is one that acts on a revealed card that was destroyed or explored as it was revealed (as-revealed.ts): nothing of it is left to cancel, to travel to or to give surge (Fatty Bolger 301001, Strider's Path 02009, Gavin 301011).
 export function alreadyCanceled(state: ScenarioState, event: GameEvent | undefined, effect: Effect): boolean {
+  if (event?.trigger === "encounterRevealed" && state.stack.some((frame) => frame.cardId === event.subject && frame.data.kind === "reveal" && frame.data.defeated)) {
+    return effect.instructions.some((instruction) => instruction.verb === "CancelEffect" || instruction.verb === "DiscardCanceled" || ("target" in instruction && instruction.target === "subject"));
+  }
   return event?.trigger === "shadowPending" && state.pendingAttack?.shadowCanceled === true && effect.instructions.some((instruction) => instruction.verb === "CancelEffect");
 }
 

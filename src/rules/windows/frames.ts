@@ -15,7 +15,8 @@ import { queueEvent } from "./queue.ts";
 import { offerResponses, responseStep } from "./responses.ts";
 import { printedOf, hasType } from "../core/printed.ts";
 import { flagged, heldAmount, inPlay, livingSeats, updateCard, withMode, type Frame, type ScenarioState } from "../core/state.ts";
-import { eventStep, fireForced } from "./triggers.ts";
+import { eventStep, fireForced, fireForcedOnly } from "./triggers.ts";
+import { actAsRevealed, defeatedAsRevealed, revealedEvent } from "../families/encounter/as-revealed.ts";
 import { patchTop, popFrame, pushFrame, topFrame } from "./windows.ts";
 import { resetEncounterDeck, shuffleEncounterDeck } from "../interpret/verbs.ts";
 import { attachTo, moveCard, moveToEncounterDeckDown, turnedUp } from "../core/zones.ts";
@@ -88,6 +89,9 @@ export function startReveal(
   return pushFrame(ready, { frame: "reveal", cardId: id, seat, peril, data: { kind: "reveal", hide: null, surge: false, ...fromDeck, ...(fromDiscard ? { fromDiscard: true as const } : {}), ...(guards ? { guards } : {}), ...(engage ? { engage: true as const } : {}), ...(cave ? { cave: true as const } : {}) } }, steps);
 }
 
+// How many steps one intent (engine/machine.ts, `settle`) or one reveal inside an effect may take before it counts as a loop and throws. It is far above the longest chain that ends by itself: a Doomed 1 card with Surge, alone in the encounter deck, is revealed until every player is at 50 threat, about 700 steps.
+export const STEP_LIMIT = 5000;
+
 // A reveal started by an effect instruction. It cannot wait for a player, so a Hide test or any other
 // window inside it fails the intent.
 export function revealNow(state: ScenarioState, seat: number, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
@@ -96,7 +100,7 @@ export function revealNow(state: ScenarioState, seat: number, ctx: ReduceContext
   // window opened by the reveal itself fails the intent.
   const entryWindow = state.window;
   let next = startReveal({ ...state, window: null }, seat, ctx, steps);
-  for (let guard = 0; guard < 400; guard += 1) {
+  for (let guard = 0; guard < STEP_LIMIT; guard += 1) {
     if (next.lost || next.failure) return next;
     // A failure makes reduce reject the intent and return the pre-intent state, so the window
     // the reveal opened is discarded with the rest of this result and the entry window is not restored.
@@ -152,8 +156,11 @@ function revealStep(state: ScenarioState, frame: Frame, ctx: ReduceContext, step
   // seat reveals another card (141001:A:1).
   // A card a Response discarded as it canceled it (The Door is Closed!, 10092:A:1) is not returned: the reveal is over.
   if (frame.data.canceled && frame.step >= 1) return state.cards[id]?.zone === "staging" ? revealAnother(state, frame, ctx, steps) : resetEncounterDeck(popFrame(frame.peril ? { ...state, perilSeat: null } : state, steps), steps, ctx);
+  // A card destroyed or explored as it was revealed resolves neither its keywords nor its When Revealed effects (rulings 2.49, 3.079 and 3.188).
+  if (frame.step >= 1 && frame.step <= 3 && defeatedAsRevealed(frame)) return patchTop(state, { step: 4 });
   switch (frame.step) {
     case 0: {
+      if (frame.data.acted) return arrive(state, frame, id, ctx, steps);
       // Into the revealing seat's own staging area once stages are separate (mec109.multiple-staging-areas).
       const engages = frame.data.engage === true && printed.type === "enemy";
       let next = engages ? engageWith(state, seat, id, steps) : moveCard(state, id, stagingDest(state, seat));
@@ -167,20 +174,8 @@ function revealStep(state: ScenarioState, frame: Frame, ctx: ReduceContext, step
       // The lasting effects that watch the reveals act on the card; one may discard it, ending its staging.
       next = watchReveal(next, frame, ctx, steps);
       if (next.stack.length < state.stack.length) return next;
-      // An enemy with Grapple attaches to a location in the staging area as it is revealed, and is not added to the staging area (dcce.grapple).
-      if (grapplesOnReveal(next, id, ctx)) return pushGrapple(patchTop(next, { step: 1 }), id, seat, steps);
-      // "After an enemy is added to the staging area" hears the card arrive.
-      // A riddle card the first player may answer is added to the staging area only when he resolves it (families/riddles/reveal.ts).
-      if (!engages && !offersRiddle(next, id, seat, ctx)) next = queueEvent(next, { trigger: "addedToStaging", seat, cardId: id });
-      next = patchTop(next, { step: 1 });
-      // A Forced effect on the reveal of a location (148004:B:1) resolves before the Responses to the reveal are offered; one that cancels the reveal leaves none to offer.
-      if (hasType(printed, "location") && listens(next, ctx, "locationRevealed")) {
-        const forced = fireForced(next, { trigger: "locationRevealed", seat, cardId: id }, ctx, steps);
-        if (forced !== next) return forced;
-      }
-      // A card just revealed from the encounter deck: a Response may cancel its effects before any of them resolves. The constant effects are brought up
-      // to date first, so a Response that reads the card hears its value now in play (Merry reads a Threat of X, 10001:A:1 on Moria Archer, 142049:A:2).
-      return frame.data.fromDeck ? offerResponses(syncConstants(next, ctx), { trigger: "encounterRevealed", seat, subject: id }, ctx, steps) : next;
+      // The effects that act on a card as it is revealed (Thalin, Warden of Arnor) resolve before anything else hears it.
+      return actAsRevealed(next, id, ctx, steps) ?? arrive(next, topFrame(next) ?? frame, id, ctx, steps);
     }
     case 1: {
       let next = patchTop(state, { step: 2 });
@@ -213,8 +208,9 @@ function revealStep(state: ScenarioState, frame: Frame, ctx: ReduceContext, step
       return runRevealed(patchTop(state, { step: 4 }), id, seat, frame.peril, ctx, steps);
     case 4:
       // The Responses "after an enemy is revealed" (142067:B:2) are offered once the Forced effects of the reveal have resolved: their frame goes under those.
-      const heard = { trigger: "revealed", seat, cardId: id, ...(frame.data.fromDeck ? { fromDeck: true } : {}), ...(frame.data.kind === "reveal" && frame.data.fromDiscard ? { fromDiscard: true as const } : {}), ...(frame.data.kind === "reveal" && frame.data.effectCanceled ? { revealCanceled: true as const } : {}) } as const;
-      return fireForced(offerResponses(patchTop(state, { step: 5 }), heard, ctx, steps), heard, ctx, steps);
+      // What acts as the card is revealed (its triggered effects) has acted at step 0. A card destroyed there does not resolve its own (Prowl is a keyword, ats.prowl); the other cards still hear the reveal.
+      const heard = revealedEvent(frame);
+      return fireForcedOnly(offerResponses(patchTop(state, { step: 5 }), heard, ctx, steps), heard, ctx, steps, defeatedAsRevealed(frame) ? id : null);
     case 5: {
       // A revealed treachery is resolved, then placed in the encounter discard pile unless its text says otherwise
       // (ltp.revealed-treachery, rr.treachery-cards, rr.step-3-3). A treachery whose text attached it (a Condition) has
@@ -232,7 +228,8 @@ function revealStep(state: ScenarioState, frame: Frame, ctx: ReduceContext, step
       const revealing = next.seats[seat];
       // Each separate instance of surge reveals 1 additional card (rr.surge): the printed keyword, each gain from a card in play and each grant made during this reveal.
       // The surge a card gives itself is read before a treachery leaves the staging area, while its constants still hold (Groping Horror, 50324:A:2).
-      const surges = (printed.keywords.surge ? 1 : 0) + heldAmount(state, id, "gainsSurge") + (frame.data.kind === "reveal" ? (frame.data.surge ? 1 : 0) + (frame.data.extraSurge ?? 0) : 0);
+      // A card destroyed or explored as it was revealed has none left (families/encounter/as-revealed.ts).
+      const surges = defeatedAsRevealed(frame) ? 0 : (printed.keywords.surge ? 1 : 0) + heldAmount(state, id, "gainsSurge") + (frame.data.kind === "reveal" ? (frame.data.surge ? 1 : 0) + (frame.data.extraSurge ?? 0) : 0);
       // A seat the card eliminated (its Doomed raise, its effect) cannot reveal: the surge is revealed for the first player still in the game (rr.player-elimination, rr.surge).
       const surgeSeat = surgeRevealer(next, seat);
       if (surges <= 0 || !revealing || surgeSeat == null || frame.data.kind !== "reveal") return next;
@@ -248,6 +245,29 @@ function revealStep(state: ScenarioState, frame: Frame, ctx: ReduceContext, step
     default:
       return finishReveal(state, frame, ctx, steps);
   }
+}
+
+// The card just revealed is added to the staging area: what hears it arrive, then the Responses to its reveal. A card already destroyed or explored is not added.
+function arrive(state: ScenarioState, frame: Frame, id: string, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  const { seat, data } = frame;
+  if (data.kind !== "reveal") return state;
+  const printed = printedOf(ctx.cards, state.cards[id]?.code ?? "");
+  const engages = data.engage === true && printed.type === "enemy";
+  const defeated = defeatedAsRevealed(frame);
+  let next = state;
+  // An enemy with Grapple attaches to a location in the staging area as it is revealed, and is not added to the staging area (dcce.grapple).
+  if (!defeated && grapplesOnReveal(next, id, ctx)) return pushGrapple(patchTop(next, { step: 1 }), id, seat, steps);
+  // "After an enemy is added to the staging area" hears the card arrive.
+  // A riddle card the first player may answer is added to the staging area only when he resolves it (families/riddles/reveal.ts).
+  if (!defeated && !engages && !offersRiddle(next, id, seat, ctx)) next = queueEvent(next, { trigger: "addedToStaging", seat, cardId: id });
+  next = patchTop(next, { step: 1 });
+  // A Forced effect on the reveal of a location (148004:B:1) resolves before the Responses to the reveal are offered; one that cancels the reveal leaves none to offer.
+  if (!defeated && hasType(printed, "location") && listens(next, ctx, "locationRevealed")) {
+    const forced = fireForced(next, { trigger: "locationRevealed", seat, cardId: id }, ctx, steps);
+    if (forced !== next) return forced;
+  }
+  // A card just revealed from the encounter deck: a Response may cancel its effects before any of them resolves. The constant effects are brought up to date first, so a Response that reads the card hears its value now in play (Merry reads a Threat of X, 10001:A:1 on Moria Archer, 142049:A:2).
+  return data.fromDeck ? offerResponses(syncConstants(next, ctx), { trigger: "encounterRevealed", seat, subject: id }, ctx, steps) : next;
 }
 
 function finishReveal(state: ScenarioState, frame: Frame, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
