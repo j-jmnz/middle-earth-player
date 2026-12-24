@@ -103,7 +103,6 @@ Scenario piles that place cards with no record (quest: 04011 Up the Pass; quest:
       - one set-aside copy of the card with code 04022 is shuffled into the encounter deck (nothing with none set aside)
     - one set-aside copy of the card with code 04022 is shuffled into the encounter deck (nothing with none set aside)
     - shuffle the encounter deck
-    - the table: stat heldCommitted 1, while this card is in play
 
 04012:B:2 (back): Forced: After placing the 11th progress token on Snowdrifts, discard any active location. Caradhras becomes the active location.
   04012:forced:1: Forced on the event questCardDefeated (heard about this card)
@@ -482,4 +481,4 @@ Scenario piles that place cards with no record (quest: 04011 Up the Pass; quest:
     - the acting player reveals an encounter card
     - then, if the number of player (any player controls) is at least 3 (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player reveals an encounter card
 
-(rendered pieces: 251 by template, 0 as JSON)
+(rendered pieces: 250 by template, 0 as JSON)

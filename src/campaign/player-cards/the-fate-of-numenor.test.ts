@@ -36,7 +36,7 @@ const quested = (tab: Table, commit: readonly string[]) => questUntil(tab, commi
 describe("Haleth (22140:A:1)", () => {
   const trigger = (tab: Table, run: ReturnType<typeof quested>) => send(run, { type: "Trigger", cardId: idsOf(tab, HALETH), effectId: "22140:response:1" }, tab.ctx);
 
-  // The quest resolves and clears the live committed marks before the Response is read; the round's record of who quested answers (rr.step-3-4).
+  // The quest resolves before the Response is read; the round's record of who quested answers (rr.step-3-4).
   lineSpec("22140:A:1", "after Haleth quests successfully, an attachment of the top 5 goes to the hand and the deck is shuffled", (effects) => {
     // Two attachments within the top 5, a third card below the fifth: the choice opens between the two.
     const tab = table(effects, deckOf(FILLER, ATTACHMENT, FILLER, OTHER, FILLER, FILLER, FILLER));

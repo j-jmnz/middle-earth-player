@@ -14,7 +14,7 @@ const TYPES = ["ally", "attachment", "event"] as const;
 const SINGLE_PAYER = { kind: "count", pick: { type: "hero", control: "you", paidFor: "subject" }, min: 1, max: 1 } as const;
 
 const committedSelf: Condition = { kind: "matches", card: "self", pick: { type: "character", control: "any", committed: true } };
-// "After X quests successfully": the quest has resolved and cleared the live committed mark, so the round's record of who quested answers (state.quested).
+// "After X quests successfully": the round's record of who quested answers (state.quested).
 const questedSelf: Condition = { kind: "matches", card: "self", pick: { type: "character", control: "any", questedThisRound: true } };
 
 // "Discard ~ to play any Tactics event card in your discard pile as if it were in your hand. Then, place that event on the

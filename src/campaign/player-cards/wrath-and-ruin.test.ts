@@ -168,6 +168,8 @@ describe("Charge into Battle (22007:A:1)", () => {
     run = send(run, { type: "Pass" }, tab.ctx);
     expect(run.state.cards[idsOf(tab, "f0")]?.zone).toBe("staging");
     expect(canPlay(run.state, tab, charge)).toBe(true);
+    // Not once the quest has resolved (rulings 2.87 and 3.244 read the same words on Elevenses).
+    expect(canPlay({ ...run.state, questResolved: true }, tab, charge)).toBe(false);
   });
 });
 

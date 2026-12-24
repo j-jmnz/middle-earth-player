@@ -91,8 +91,11 @@ describe("immune cards named without a pick", () => {
     const tab = table({ heroes: [{ code: GIMLI, seat: 0 }], allies: [{ code: FASTRED, seat: 0 }], engaged: [{ code: REVENANT, seat: 0 }] });
     let state = passUntil(settle({ ...withMode(tab.state, "combatStart"), window: null }, tab.ctx, []), tab, (current) => current.window?.kind !== "frameAction");
     state = step(state, { type: "DeclareDefender", defenderId: idsOf(tab, FASTRED) }, tab);
-    state = passUntil(state, tab, (current) => offered(current, tab).includes("17081:response:1"));
-    state = step(state, { type: "Trigger", cardId: idsOf(tab, FASTRED), effectId: "17081:response:1" }, tab);
+    // The return is what the threat reduction costs (rr.cost), so the Response is not offered against an enemy that stays.
+    state = passUntil(state, tab, (current) => {
+      expect(offered(current, tab)).not.toContain("17081:response:1");
+      return current.mode === "playerAttacks";
+    });
     expect(state.cards[idsOf(tab, REVENANT)]?.zone).toBe("engaged");
   });
 

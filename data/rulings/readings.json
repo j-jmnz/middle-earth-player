@@ -34,5 +34,23 @@
   "sha256": "2d56ffa67bb90803c62b22c807cd54f4074ed7cc088e910f4b3c42537ab8f614",
   "status": "agrees",
   "test": "src/campaign/scenarios/the-redhorn-gate/lines.test.ts"
+ },
+ {
+  "id": "2.87",
+  "sha256": "7accd5200d5e1f8bb80092d7634a91045fc093ee90de32e4e9f328e457ab5ea1",
+  "status": "agrees",
+  "test": "src/campaign/player-cards/the-thing-in-the-depths.test.ts"
+ },
+ {
+  "id": "3.244",
+  "sha256": "7bf8d61e23f9e53c54e6cced83b2df96e92e7c284f93d2aff2cfe9726389afe6",
+  "status": "agrees",
+  "test": "src/campaign/player-cards/the-thing-in-the-depths.test.ts"
+ },
+ {
+  "id": "3.371",
+  "sha256": "bc1eb2d2d3eded01bf6f594198e63c3ce38ff4b82850977fe185e24d66492c00",
+  "status": "agrees",
+  "test": "src/rules/families/defense/strike-back.test.ts"
  }
 ]

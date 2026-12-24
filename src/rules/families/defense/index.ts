@@ -39,14 +39,15 @@ function preventAttacks(state: ScenarioState, instruction: Extract<Instruction, 
   return added.length > 0 ? { ...state, modifiers: [...state.modifiers, ...added] } : state;
 }
 
-// StrikeBack: the character is declared as an attacker against the enemy and its attack resolves at once (strikeEnemy). It
-// exhausts if it is ready and exhausts to attack. `defense` holds for this attack only.
+// StrikeBack: the character is declared as an attacker against the enemy and its attack resolves at once (strikeEnemy). The
+// enemy may stand anywhere in play: the text names the enemy that just attacked, engaged or in the staging area. The
+// character exhausts if it is ready and exhausts to attack. `defense` holds for this attack only.
 function strikeBack(state: ScenarioState, instruction: Extract<Instruction, { verb: "StrikeBack" }>, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const attackerId = ref(state, instruction.attacker, focus);
   const enemyId = ref(state, instruction.enemy, focus);
   const attacker = state.cards[attackerId];
   const enemy = state.cards[enemyId];
-  if (!attacker || !enemy || attacker.controller == null || !inPlay(attacker.zone) || enemy.zone !== "engaged") return state;
+  if (!attacker || !enemy || attacker.controller == null || !inPlay(attacker.zone) || !inPlay(enemy.zone)) return state;
   if (!isCharacterType(printedOf(ctx.cards, attacker.code))) return state;
   const exhausted = attacker.exhausted || flagged(state, attackerId, "noExhaustAttack") ? state : exhaustAnnounced(state, attackerId, ctx);
   const declared = queueEvent(exhausted, { trigger: "declaredAttacker", seat: attacker.controller, cardId: attackerId, other: enemyId });

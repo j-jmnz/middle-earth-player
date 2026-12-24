@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 
 import { EFFECTS } from "../../effects/index.ts";
+import { forgetCommitted } from "../../rules/families/costs/pay.ts";
 import { addModifier } from "../../rules/core/modified-stat.ts";
 import { updateCard } from "../../rules/core/state.ts";
 import { legalIntents } from "../../rules/engine/reduce.ts";
@@ -241,6 +242,15 @@ describe("Gift of Foresight (303082)", () => {
     const quested = questUntil(tab, [bree], (run) => run.state.phase !== "Quest");
     expect(stat(quested.state, tab, bree, "defense")).toBe(1);
     expect(stat(quested.state, tab, scholar, "defense")).toBe(3);
+  });
+
+  // A hero removed from the quest after it resolved (by a card the next stage reveals) has still quested this round.
+  it("303082:A:2 Gift: stays off for a hero removed from the quest once it has resolved", () => {
+    const tab = table(EFFECTS, both());
+    const bree = idsOf(tab, BREEHERO);
+    const { state } = questUntil(tab, [bree], (run) => run.state.cards[bree]?.committed === true);
+    expect(forgetCommitted({ ...state, questResolved: true }, bree).quested?.committed).toEqual([bree]);
+    expect(forgetCommitted(state, bree).quested?.committed).toEqual([]);
   });
 
   // The commit is history: the bonus stays off for the rest of the round (after the quest phase), and is back with the next round.
