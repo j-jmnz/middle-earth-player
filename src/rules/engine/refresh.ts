@@ -1,10 +1,11 @@
-// Rules: rr.refresh-phase, rr.step-7-3, ltp.phase-7-refresh, dwd.regenerate (data/rules/entries.json).
+// Rules: rr.refresh-phase, rr.step-7-3, rr.step-7-5, rr.delayed-effects, ltp.phase-7-refresh, dwd.regenerate (data/rules/entries.json).
 import { ruleCause } from "../core/cause.ts";
 import type { GameEvent } from "../windows/frame-types.ts";
 import type { EngineStep } from "../core/intents.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
 import { raiseThreat } from "../core/keywords.ts";
 import { gameReads } from "../core/game-reads.ts";
+import { pushDue } from "../windows/delayed.ts";
 import { queueEvent } from "../windows/queue.ts";
 import { fireForced } from "../windows/triggers.ts";
 import { flagged, livingSeats, updateCards, withMode, type CardInstance, type ScenarioState } from "../core/state.ts";
@@ -34,6 +35,16 @@ export function doRefresh(state: ScenarioState, ctx: ReduceContext, steps: Engin
   if (!flagged(next, "table", "noRefreshThreat") && next.capture?.refresh !== true) for (const seat of livingSeats(next)) next = raiseThreat(next, seat, 1, steps, ruleCause("rr.step-7-3"));
   // Regenerate X (dwd.regenerate): right after the first player token passes, before player actions.
   return withMode(regenerateEnemies(passToken(next, ctx, steps), ctx, steps), "endRound");
+}
+
+// The refresh phase ends after the action window that follows 7.4 (rr.step-7-5), and the round ends after that (ruling 3.233): what was delayed to the end of the phase in that window resolves before anything of the end of the round,
+// so Sneak Attack returns Gandalf before he is discarded. What was delayed to the end of the round comes next, before its Forced effects (triggers.ts, crossBoundary).
+export function endRefresh(state: ScenarioState, steps: EngineStep[]): ScenarioState {
+  for (const until of ["endOfPhase", "endOfRound"] as const) {
+    const due = pushDue(state, state.phase, until, steps);
+    if (due !== state) return due;
+  }
+  return withMode(state, "beginRound");
 }
 
 // The token moves to the next seat still in the game, then the event is announced to cards in play.
