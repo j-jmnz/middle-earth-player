@@ -294,6 +294,23 @@ describe("Regiments of Crows, Snowdrifts, Bitter Cold, Storm of Howls and Lust f
     expect(after.cards[first(table.state, "warg")]?.zone).toBe("staging");
   });
 
+  it("Andúril strikes back at the Warg that Storm of Howls made attack from the staging area (142014:A:3)", () => {
+    const table = make({ stage: "142022", staging: ["142038", "warg"], onSam: ["142014"] });
+    const [warg, sword] = [first(table.state, "warg"), first(table.state, "142014")];
+    const send = (state: ScenarioState, intent: Parameters<typeof reduce>[1]) => expectOk(reduce(state, intent, table.ctx)).state;
+    let current = fire(table, table.state, first(table.state, "142038"), "142038:whenRevealed:1", ["attack"]);
+    for (let at = 0; current.window?.kind === "frameAction" && at < 6; at += 1) current = send(current, { type: "Pass" });
+    current = send(current, { type: "DeclareDefender", defenderId: table.sam });
+    const strikesBack = (state: ScenarioState) => legalIntents(state, table.ctx).some((intent) => intent.type === "Trigger" && intent.effectId === "142014:response:1");
+    for (let at = 0; !strikesBack(current) && at < 6; at += 1) current = send(current, { type: "Pass" });
+    const before = current.cards[warg]!;
+    const dealt = Math.max(0, modifiedStat(current, current.cards[table.sam]!, "attack", table.ctx.cards) - modifiedStat(current, before, "defense", table.ctx.cards));
+    expect(dealt).toBeGreaterThan(0);
+    const struck = send(current, { type: "Trigger", cardId: sword, effectId: "142014:response:1" });
+    expect(struck.cards[sword]?.exhausted).toBe(true);
+    expect(struck.cards[warg]).toMatchObject({ zone: "staging", damage: before.damage + dealt });
+  });
+
   it("Storm of Howls gains surge when no Warg enemy is in the staging area", () => {
     const table = make({ stage: "142022", staging: ["grunt"], deck: ["142038", "f3", "f3"] });
     const state = run(table, table.state, { verb: "RevealEncounter" }, table.state.questStage);

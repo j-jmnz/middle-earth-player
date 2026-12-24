@@ -295,9 +295,12 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 105, scenarios: ["the-weather-hills", "escape-from-umbar", "ambush-at-erelas", "blood-in-the-isen", "the-scouring-of-the-shire", "the-horse-lords-ire", "the-stone-of-erech"], note: "A card that ends the current phase ends it at once, also when a card you use in an open window brings the stage that says it." },
   { version: 106, scenarios: "all", note: "Characters stay committed to the quest until the end of the quest phase, also when the quest moves to a new stage. So the cards the new stage reveals find them: Thalin damages the enemies, and Dol Guldur Orcs damage a committed character." },
   { version: 106, scenarios: "all", note: "Charge into Battle can be played only between the staging step and the quest's resolution, not after the quest has resolved." },
+  { version: 107, scenarios: "all", note: "Andúril and Grimbeorn the Old strike back at the enemy that just attacked also when it attacked from the staging area." },
+  { version: 107, scenarios: "all", note: "Andúril and Grimbeorn the Old cannot strike back at an enemy that is immune to player card effects." },
+  { version: 107, scenarios: "all", note: "Terrible to Behold and Fastred cannot answer the attack of an enemy that they cannot return to the staging area: one that is not in front of a player, or one that is immune to player card effects." },
 ];
 
-export const ENGINE_VERSION = 106;
+export const ENGINE_VERSION = 107;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {
