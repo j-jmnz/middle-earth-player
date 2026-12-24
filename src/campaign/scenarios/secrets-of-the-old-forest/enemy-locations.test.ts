@@ -20,7 +20,8 @@ const [POPLAR, WOODS, WILLOW, VALLEY, SEA, PINES, OAKS, BRAMBLES, NAMELESS] = ["
 const [TOM, CLAW, SONG, ROAD] = ["307091", "307092", "307094", "307025"];
 const [SIGN, HEART, FOREST_HEART] = ["307103", "307104", "307105"];
 const [THALIN, LEGOLAS, SWORD] = ["01006", "01005", "10142"];
-const PLAYER = [THALIN!, LEGOLAS!, SWORD!];
+const FEINT = "01034";
+const PLAYER = [THALIN!, LEGOLAS!, SWORD!, FEINT];
 
 type Made = LayoutTable;
 const table = (layout: Layout): { made: Made; run: Run } => {
@@ -153,6 +154,24 @@ describe("the active location that is considered engaged (307104:B:1, 307105:B:1
     const done = fight(made, run, (now) => now.window?.kind === "playerAttack");
     expect(done.steps.filter((step) => step.kind === "attack")).toHaveLength(2);
     expect(consideredEngagedSeats(done.state, idOf(done.state, POPLAR!), [0, 1])).toEqual([0, 1]);
+  });
+});
+
+describe("Feint on the active location that is considered engaged (01034:A:1)", () => {
+  const feint = (made: Made, run: Run): Run => send(run, { type: "PlayCard", cardId: idOf(run.state, FEINT), payments: [{ heroId: made.hero, amount: 1 }] }, made.ctx);
+  const attacks = (run: Run) => run.steps.filter((step) => step.kind === "attack");
+
+  it("01034:A:1 stops the attack of the active location against the first player (307104:B:1)", () => {
+    const { made, run } = table({ phase: "Combat", stage: HEART, staging: [WOODS!], active: VALLEY, hand: [FEINT], heroResources: 3, deck: ["f0", "f0"] });
+    const after = fight(made, feint(made, run), (now) => now.phase !== "Combat");
+    expect(after.state.seats[0]!.hand).toEqual([]);
+    expect(attacks(after)).toEqual([]);
+  });
+
+  it("01034:A:1 cannot choose Grey Lady Poplar, who is immune to player card effects (307080:A:1, 307105:B:1)", () => {
+    const { made, run } = table({ seats: 2, phase: "Combat", stage: FOREST_HEART, staging: [WOODS!], active: POPLAR, hand: [{ code: FEINT, seat: 0 }], heroResources: 3, deck: ["f0", "f0", "f0", "f0"] });
+    expect(consideredEngagedSeats(run.state, idOf(run.state, POPLAR!), [0, 1])).toEqual([0, 1]);
+    expect(offered(made, run.state, "PlayCard")).toEqual([]);
   });
 });
 

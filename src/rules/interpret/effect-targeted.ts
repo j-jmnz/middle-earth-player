@@ -9,7 +9,8 @@ import { immuneTo } from "./immune-targets.ts";
 import { askTarget } from "../windows/choices.ts";
 import { hasTrait } from "./conditions.ts";
 import { greatestChallenge, outOfPlayChoices, searchable } from "./search.ts";
-import { applyTargetVerb, markShort, targetCandidates } from "./effect-verbs.ts";
+import { applyTargetVerb, markShort, protectableSeats, targetCandidates } from "./effect-verbs.ts";
+import { seatOf } from "./player-verbs.ts";
 import { startReveal } from "../windows/frames.ts";
 import { currentCause, UNATTRIBUTED } from "../core/cause.ts";
 import type { EngineStep } from "../core/intents.ts";
@@ -155,6 +156,8 @@ function picksOne(instruction: Instruction): boolean {
 }
 
 export function targeted(state: ScenarioState, item: QueueItem, frame: Frame, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  // The enemy was chosen before, and the answer now is the player it cannot attack.
+  if (item.instruction.verb === "BarAttack" && item.instruction.enemy != null) return applyTargetVerb(state, item.instruction, item.instruction.enemy, frame.cardId, seatOf(item.chosen ?? "") ?? item.seat, ctx, steps);
   const found = candidates(state, item, frame.cardId, ctx);
   let ids = found;
   let seeded = state;
@@ -262,8 +265,13 @@ function applyTargeted(
       return first ? shuffleIntoEncounterDeck(state, first) : state;
     case "DiscardRestricted":
       return first ? discardRestricted(state, first) : state;
+    case "BarAttack": {
+      // "Choose an enemy engaged with a player. That enemy cannot attack that player" (Feint, 01034:A:1): an enemy considered engaged with several players can be chosen for any of them, so the acting player says which.
+      const seats = first && instruction.scope === "any" ? protectableSeats(state, first) : [];
+      if (first && seats.length > 1) return askTarget(state, { ...item, instruction: { ...instruction, enemy: first }, chosen: null }, seats.map((seat) => `seat:${seat}`));
+      return applyTargetVerb(state, instruction, first, sourceId, item.seat, ctx, steps);
+    }
     case "ReadyHero":
-    case "BarAttack":
     case "PlaceProgressOnLocation":
       return applyTargetVerb(state, instruction, first, sourceId, item.seat, ctx, steps);
     default:

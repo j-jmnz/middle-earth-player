@@ -45,6 +45,12 @@ const names: ChoiceNames = { card: (id) => id, code: (code) => world.cards.get(c
 
 const passage: readonly Effect[] = [...AUTHORED_EFFECTS, ...POOL_RECORDS];
 
+describe("the words of the player an enemy cannot attack", () => {
+  it("01034:A:1 names the enemy already chosen", () => {
+    expect(pickWords({ verb: "BarAttack", scope: "any", enemy: "Durin's Bane" }, undefined, names, "01034")).toEqual({ verb: "Protect", prompt: "Choose the player Durin's Bane cannot attack." });
+  });
+});
+
 describe("the words of the Passage Through Mirkwood choices", () => {
   it("every Pick that asks a player says what the card is for", () => {
     let picks = 0;
