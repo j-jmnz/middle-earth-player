@@ -298,9 +298,10 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 107, scenarios: "all", note: "Andúril and Grimbeorn the Old strike back at the enemy that just attacked also when it attacked from the staging area." },
   { version: 107, scenarios: "all", note: "Andúril and Grimbeorn the Old cannot strike back at an enemy that is immune to player card effects." },
   { version: 107, scenarios: "all", note: "Terrible to Behold and Fastred cannot answer the attack of an enemy that they cannot return to the staging area: one that is not in front of a player, or one that is immune to player card effects." },
+  { version: 108, scenarios: "all", note: "Lothíriel puts the ally from your hand into play exhausted and committed to the quest, as her card says; it entered ready before, so it could still defend or exhaust for a cost." },
 ];
 
-export const ENGINE_VERSION = 107;
+export const ENGINE_VERSION = 108;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {
