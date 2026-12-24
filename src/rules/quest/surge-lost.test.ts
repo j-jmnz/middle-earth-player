@@ -19,6 +19,10 @@ const HOUND = "07040";
 const BAT = "05050";
 const GUARDIAN = "01103";
 const MISCHIEF = "131018";
+const BOLGER = "301001";
+const THIEF = "06049";
+const BLOWER = "03021";
+const TASKMASTER = "901104";
 const COURTYARD = "146017";
 const FLOODING = "02023";
 
@@ -109,6 +113,30 @@ describe("a card that leaves play as it is revealed", () => {
     const done = staging(state, ctx);
     expect(done.revealed).toEqual([BAT]);
     expect(done.steps.filter((step) => step.kind === "damage").map((step) => step.targetId)).toEqual([idOf(done.state, BAT)]);
+  });
+
+  it("no Response can cancel the Crows that Thalin destroyed: Fatty Bolger is not offered, and the Crows stay in the encounter deck", () => {
+    const table = (committed: string[]) => commitWindow("the-hunt-for-gollum", { stage: "02012", heroes: [THALIN, BOLGER], committed, deck: [CROWS, "f0", "f3"] }, [THALIN, BOLGER]);
+    const offered = ({ ctx, state }: ReturnType<typeof table>) => legalIntents(expectOk(reduce(state, { type: "Pass" }, ctx)).state, ctx).some((intent) => intent.type === "Trigger" && intent.effectId === "301001:response:1");
+    expect(offered(table([]))).toBe(true);
+    expect(offered(table([THALIN]))).toBe(false);
+  });
+
+  it("Expecting Mischief destroys Drúadan Thief before its Prowl 1", () => {
+    const { ctx, state } = commitWindow("the-hunt-for-gollum", { stage: "02012", heroes: [{ code: BILBO, resources: 3 }], hand: [MISCHIEF], deck: [THIEF, "f0"] }, [BILBO, MISCHIEF, THIEF]);
+    const left = (sent: readonly PlayerIntent[]) => {
+      const done = staging(state, ctx, sent);
+      return done.state.cards[idOf(done.state, BILBO)]?.resources;
+    };
+    // Prowl takes 1 of 3; the event costs 1 of 3 and Prowl takes nothing.
+    expect(left([])).toBe(2);
+    expect(left([{ type: "PlayCard", cardId: idOf(state, MISCHIEF), payments: [{ heroId: idOf(state, BILBO), amount: 1 }] }])).toBe(2);
+  });
+
+  it("two Expecting Mischief destroy Orc Horn Blower before its Surge, also while a card in play hears damage dealt to an enemy (Orc Taskmaster)", () => {
+    const { ctx, state } = commitWindow("the-seventh-level", { heroes: [{ code: BILBO, resources: 2 }], hand: [MISCHIEF, MISCHIEF], staging: [TASKMASTER], deck: [BLOWER, "f0", "f3"] }, [BILBO, MISCHIEF, TASKMASTER, BLOWER]);
+    const sent = (state.seats[0]?.hand ?? []).map((cardId): PlayerIntent => ({ type: "PlayCard", cardId, payments: [{ heroId: idOf(state, BILBO), amount: 1 }] }));
+    expect(staging(state, ctx, sent).revealed).toEqual([BLOWER]);
   });
 
   it("Expecting Mischief destroys Cavern Guardian before its Doomed 1 (rulings 2.49 and 3.079)", () => {

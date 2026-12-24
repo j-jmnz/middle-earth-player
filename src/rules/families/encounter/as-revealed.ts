@@ -31,6 +31,6 @@ export function actAsRevealed(state: ScenarioState, id: string, ctx: ReduceConte
   const waiting = patchTop(state, { data: { ...frame.data, acted: true } });
   const acting = fireTriggered(waiting, revealedEvent(frame), ctx, steps);
   if (acting !== waiting) return syncConstants(acting, ctx);
-  // The first location of the round is announced as an event (reveal.ts, firstLocation), heard before the reveal goes on.
-  return state.pendingEvents?.some((event) => event.trigger === "firstLocationRevealed" && event.subject === id) ? waiting : null;
+  // The first location of the round is announced as an event (reveal.ts, firstLocation), heard before the reveal goes on. So is the damage Expecting Mischief just dealt when a card can answer it: the enemy is destroyed only then.
+  return state.pendingEvents?.some((event) => (event.trigger === "firstLocationRevealed" || event.trigger === "damageDealt") && event.subject === id) ? waiting : null;
 }

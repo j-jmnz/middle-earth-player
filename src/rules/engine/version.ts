@@ -300,7 +300,7 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 107, scenarios: "all", note: "Terrible to Behold and Fastred cannot answer the attack of an enemy that they cannot return to the staging area: one that is not in front of a player, or one that is immune to player card effects." },
   { version: 108, scenarios: "all", note: "Lothíriel puts the ally from your hand into play exhausted and committed to the quest, as her card says; it entered ready before, so it could still defend or exhaust for a cost." },
   { version: 109, scenarios: "all", note: "An enemy destroyed as it is revealed, or a location explored as it is revealed, no longer resolves its Surge. So Thalin and Eastern Crows, the last card of the encounter deck, no longer stop the game at the Done button." },
-  { version: 109, scenarios: "all", note: "Thalin and Warden of Arnor act on a card before any Response to it, its Doomed and its When Revealed effect. A card that they or Expecting Mischief destroy or explore resolves none of its own effects." },
+  { version: 109, scenarios: "all", note: "Thalin and Warden of Arnor act on a card before any Response to it, its Doomed and its When Revealed effect. A card that they or Expecting Mischief destroy or explore resolves none of its keywords and When Revealed effects." },
   { version: 109, scenarios: "all", note: "Doomed cards with Surge that are the only cards left in the encounter deck are revealed until every player is at 50 threat. Before, the Done button stopped working." },
 ];
 

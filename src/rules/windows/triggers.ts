@@ -225,9 +225,11 @@ export function fireTriggered(state: ScenarioState, event: GameEvent, ctx: Reduc
   return triggered.length === 0 ? state : pushFound(state, triggered, event, ctx, steps);
 }
 
-/** Only the Forced effects of the event, for one whose triggered effects have acted already. */
-export function fireForcedOnly(state: ScenarioState, event: GameEvent, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  return ctx.effects.length === 0 ? state : pushForced(state, collect(state, event, ctx, "forced"), event, ctx, steps);
+/** Only the Forced effects of the event, for one whose triggered effects have acted already. Those of the card `except` are left out. */
+export function fireForcedOnly(state: ScenarioState, event: GameEvent, ctx: ReduceContext, steps: EngineStep[], except: string | null = null): ScenarioState {
+  if (ctx.effects.length === 0) return state;
+  const found = collect(state, event, ctx, "forced");
+  return pushForced(state, except == null ? found : found.filter(({ instance }) => instance.id !== except), event, ctx, steps);
 }
 
 // The marker frame sits under the triggered effects. When they are done it pushes the Forced ones.

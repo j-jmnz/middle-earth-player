@@ -209,9 +209,9 @@ function revealStep(state: ScenarioState, frame: Frame, ctx: ReduceContext, step
       return runRevealed(patchTop(state, { step: 4 }), id, seat, frame.peril, ctx, steps);
     case 4:
       // The Responses "after an enemy is revealed" (142067:B:2) are offered once the Forced effects of the reveal have resolved: their frame goes under those.
-      // What acts as the card is revealed (its triggered effects) has acted at step 0.
+      // What acts as the card is revealed (its triggered effects) has acted at step 0. A card destroyed there does not resolve its own (Prowl is a keyword, ats.prowl); the other cards still hear the reveal.
       const heard = revealedEvent(frame);
-      return fireForcedOnly(offerResponses(patchTop(state, { step: 5 }), heard, ctx, steps), heard, ctx, steps);
+      return fireForcedOnly(offerResponses(patchTop(state, { step: 5 }), heard, ctx, steps), heard, ctx, steps, defeatedAsRevealed(frame) ? id : null);
     case 5: {
       // A revealed treachery is resolved, then placed in the encounter discard pile unless its text says otherwise
       // (ltp.revealed-treachery, rr.treachery-cards, rr.step-3-3). A treachery whose text attached it (a Condition) has
