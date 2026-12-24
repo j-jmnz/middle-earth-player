@@ -39,6 +39,17 @@ describe("a feat's fields", () => {
     expect(featFields(feat("spider-slayer"), AT, run, scenario, hero).post.game).toBeNull();
   });
 
+  it("marks a game dealt from a progression, on the card and in the post, on every feat but the Progression family's", () => {
+    const dealt = { ...run, setup: { difficulty: "Normal" as const, modeCard: null, seats: [], progression: { id: "p1", step: "core-set" } } };
+    const f = featFields(feat("the-three-hunters"), AT, dealt, scenario, hero);
+    expect(f.game && gameLine(f.game)).toBe("Journey Along the Anduin · Two-handed · Normal · Progression · 9 rounds");
+    expect(f.post.game?.progression).toBe(true);
+    for (const plain of [featFields(feat("first-milestone"), AT, dealt, scenario, hero), featFields(feat("the-three-hunters"), AT, run, scenario, hero)]) {
+      expect(plain.game).not.toHaveProperty("progression");
+      expect(plain.post.game).not.toHaveProperty("progression");
+    }
+  });
+
   it("marks a game that used a house rule number, on the card and in the post, and a game as printed carries no mark", () => {
     const house = { ...run, setup: { difficulty: "Easy" as const, startingResources: 3 as const, modeCard: null, seats: [] } };
     const f = featFields(feat("the-three-hunters"), AT, house, scenario, hero);

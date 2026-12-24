@@ -71,19 +71,21 @@ type Game = NonNullable<BotShare["game"]>;
 function gameOf(value: unknown): Game | null | Reason {
   if (value === undefined || value === null) return null;
   if (!isObject(value)) return "bad-request";
-  const { scenarioId, seats, difficulty, rounds, startingResources } = value;
+  const { scenarioId, seats, difficulty, rounds, startingResources, progression } = value;
   if (typeof scenarioId !== "string" || !Array.isArray(seats) || seats.length < 1 || seats.length > MAX_SEATS) return "bad-request";
   if (difficulty !== null && difficulty !== undefined && !DIFFICULTIES.has(difficulty)) return "bad-request";
   if (rounds !== null && rounds !== undefined && (!isInt(rounds) || rounds < 0 || rounds > MAX_ROUNDS)) return "bad-request";
   // The resources each hero started with, sent only by a game that used a house rule number: a number from 1 to 3 on a game of Easy or Normal, and never the number the difficulty prints (1 on Easy): the app keeps no number for a game as printed.
   if (startingResources !== undefined && (!isInt(startingResources) || startingResources < 1 || startingResources > 3 || (difficulty !== "Easy" && difficulty !== "Normal") || (difficulty === "Easy" && startingResources === 1))) return "bad-request";
+  // The mark of a game dealt from a progression, sent only by such a game.
+  if (progression !== undefined && progression !== true) return "bad-request";
   const heroes: string[][] = [];
   for (const seat of seats as unknown[]) {
     if (!Array.isArray(seat) || seat.length < 1 || seat.length > MAX_HEROES || seat.some((code) => typeof code !== "string")) return "bad-request";
     heroes.push(seat as string[]);
   }
   if (!SCENARIO_IDS.has(scenarioId) || heroes.some((seat) => seat.some((code) => !HERO_CODES.has(code)))) return "unknown-id";
-  return { scenarioId, seats: heroes, difficulty: (difficulty as string | null | undefined) ?? null, rounds: (rounds as number | null | undefined) ?? null, ...(startingResources === undefined ? {} : { startingResources: startingResources as number }) };
+  return { scenarioId, seats: heroes, difficulty: (difficulty as string | null | undefined) ?? null, rounds: (rounds as number | null | undefined) ?? null, ...(startingResources === undefined ? {} : { startingResources: startingResources as number }), ...(progression === undefined ? {} : { progression: true as const }) };
 }
 
 /**
