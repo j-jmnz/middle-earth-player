@@ -31,7 +31,7 @@ Open work that users filed is tracked as GitHub issues. Read the one for your ta
 - Statistics: the profile is worked out on the device; the server reads the games of an online save; a signed-out device sends a daily count signal (on, with a switch) and shares games only after Share my games; signed-in players see no sheet; no public page (user, 2026-12-14; `docs/architecture.md`, Statistics).
 - An account exists for the online save and for the copy of the earned feats, and sign-in is on Settings, Saves and the places online play needs one (user, 2026-12-08; user review, 2026-12-10; `docs/brief.md`, Product). A linked Discord sign-in lets the player post a feat to the project's server on a tap; the server keeps one row for each post (user review, 2026-12-10; `docs/discord-issues.md`, Feat posts). The group stays hidden until `ACCOUNT_SERVER_LIVE` is true (`docs/releasing.md`, Account server).
 - On Dark, a feat's picture has no seat: a thin bone edge follows its broken outline, on a dark sheet; Light keeps the seat and the parchment sheet (user, 2026-12-10; `docs/design-system-feats.md`, The picture and its seat).
-- Plans: `docs/plans/achievements-and-feats.md` (feat lists).
+- Plans: `docs/plans/achievements-and-feats.md` (feat lists); `full-language-support.md`.
 - A scenario has a `-lost` save fixture and no `-won` one; no agent searches for a won game, and `--won` and `--search` run only when the user asks (user, 2026-11-22; `docs/architecture.md`, Tests).
 - The nine MEC109 cards use the older printing's scans.
 - Every Rules Reference action window opens; Responses are offered as soon as their trigger resolves; deckbuilding follows the Rules Reference (one to three heroes, no sphere match on save) (user, 2026-10-25).
