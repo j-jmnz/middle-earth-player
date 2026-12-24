@@ -264,8 +264,9 @@ export const simpleVerbs = [
   // Places progress on a non-unique location in play: `perPlayer` for each player in the game.
   z.strictObject({ verb: z.literal("PlaceProgressOnLocation"), perPlayer: z.number().int().positive(), ...when }),
   // The actor picks an enemy engaged with them. It cannot attack them until the end of the round. With `any` the enemy may be
-  // engaged with any player and cannot attack that player until `until` (the end of the phase by default).
-  z.strictObject({ verb: z.literal("BarAttack"), scope: z.enum(["own", "any"]).optional(), until: z.enum(["endOfPhase", "endOfRound"]).optional(), target: cardRefSchema.optional(), ...when }),
+  // engaged with any player and cannot attack that player until `until` (the end of the phase by default). `enemy` is never in a
+  // record: the engine sets it to the enemy chosen while it asks which of several players that enemy cannot attack.
+  z.strictObject({ verb: z.literal("BarAttack"), scope: z.enum(["own", "any"]).optional(), until: z.enum(["endOfPhase", "endOfRound"]).optional(), target: cardRefSchema.optional(), enemy: z.string().min(1).optional(), ...when }),
   // Constants: a rule the engine checks while the source is in play. `defend`: characters with willpower at most
   // `maxWillpower` cannot defend the source's attacks (141068:A:3). `travelOnly` (on a location in the staging area): while there is no
   // active location the players must travel to it and nowhere else, if able (01088:A:1).

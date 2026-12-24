@@ -1,9 +1,10 @@
-// Rules: rr.engaged (data/rules/entries.json); FAQ 1.50 (docs/brief.md, Considered to be engaged).
+// Rules: rr.engaged, rr.immune (data/rules/entries.json); FAQ 1.50 (docs/brief.md, Considered to be engaged).
 // An enemy in the staging area that is considered engaged with a player (Bolg at stage 5 of The Battle of Five Armies: with the first player) is engaged with him
 // for a trigger's subject filter and for a pick that lists the staging area and the enemies engaged with another player, once each.
 import { describe, expect, it } from "vitest";
 
 import type { PickSpec } from "../../catalog/boundary.ts";
+import { targetCandidates } from "../interpret/effect-verbs.ts";
 import { pickCandidates } from "../interpret/pick.ts";
 import { first, tableFromLayout } from "../../../test/harness/scene-kit.ts";
 import { subjectMatches } from "./listen.ts";
@@ -30,5 +31,15 @@ describe("A staging enemy considered engaged with the first player", () => {
     const candidates = pickCandidates(made.state, spec, 1, [], null, made.ctx, undefined, undefined, true);
     expect(candidates.filter((id) => id === bolg)).toHaveLength(1);
     expect(candidates).toContain(first(made.state, "f3"));
+  });
+
+  it("cannot be chosen by a card that stops an enemy's attacks when it is immune to player card effects, as Bolg is (Feint 01034:A:1, The Wizards's Voice 07013:A:2)", () => {
+    expect(targetCandidates(made.state, { verb: "BarAttack", scope: "any" }, 0, made.ctx)).toEqual([first(made.state, "f3")]);
+    expect(targetCandidates(made.state, { verb: "BarAttack" }, 0, made.ctx)).toEqual([first(made.state, "f3")]);
+  });
+
+  it("cannot be chosen by such a card in an engagement area either", () => {
+    const engaged = tableFromLayout("the-battle-of-five-armies", { stage: S5, engaged: [BOLG, "f3"] });
+    expect(targetCandidates(engaged.state, { verb: "BarAttack" }, 0, engaged.ctx)).toEqual([first(engaged.state, "f3")]);
   });
 });

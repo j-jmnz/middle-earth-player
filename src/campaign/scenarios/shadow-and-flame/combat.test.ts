@@ -1,4 +1,4 @@
-// Rules: dwd.durins-bane, rr.combat-phase, rr.shadow-effects, rr.forced, faq.additional-attacks (data/rules/entries.json); ledger lines 01034:A:1, 04140:B:1, 04149:A:1, 04150:A:2, 04153:A:1, 901802:A:1, 901805:A:1.
+// Rules: dwd.durins-bane, rr.combat-phase, rr.shadow-effects, rr.forced, faq.additional-attacks (data/rules/entries.json); ledger lines 01034:A:1, 07013:A:2, 04140:B:1, 04149:A:1, 04150:A:2, 04153:A:1, 901802:A:1, 901805:A:1.
 // Durin's Bane in the real combat phase of the scenario's own table: which seats it attacks and in which order, a seat raised during combat, the one shadow card of each attack, the immediate attacks of Last Lord of Moria and Leaping Flame,
 // Many Thonged Whip's random discard by the defending seat, Terrible Strength on an undefended hero and Morgoth's Bidding's additional attack.
 import { describe, expect, it } from "vitest";
@@ -11,6 +11,7 @@ import { finish, idOf, send, start, tableFromLayout, type Layout, type Run } fro
 const SCENARIO = "shadow-and-flame";
 const BANE = "04150";
 const FEINT = "01034";
+const VOICE = "07013";
 // The stand-in heroes have the hit points of the golden's brittle ones; these have enough to be attacked a few times.
 const table = (layout: Layout, extra: readonly string[] = []) => {
   const made = tableFromLayout(SCENARIO, layout, { extra });
@@ -95,10 +96,15 @@ describe("04150:A:2 attacking Durin's Bane", () => {
 // FAQ 1.50 (docs/brief.md, Considered to be engaged): Feint can choose Durin's Bane, "because Durin's Bane is considered to be engaged with him".
 describe("01034:A:1 Feint on Durin's Bane", () => {
   const cardIn = (state: ScenarioState, seat: number): string => state.seats[seat]?.hand.find((id) => state.cards[id]?.code === FEINT) ?? "";
-  // The seat plays Feint as soon as it may, and chooses Durin's Bane when it is asked for the enemy.
-  const feints = (seat: number): Hooks => ({
+  // The seat plays Feint as soon as it may, chooses Durin's Bane when it is asked for the enemy, and names the player to protect when it is asked for one. `asked` keeps the players each such question offered.
+  const feints = (seat: number, protects = seat, asked: string[][] = []): Hooks => ({
     answer: (state, made) => {
       const window = state.window;
+      if (window?.kind === "choose" && window.options.includes(`seat:${protects}`)) {
+        expect(window.seat).toBe(seat);
+        asked.push([...window.options]);
+        return { type: "Choose", optionId: `seat:${protects}` };
+      }
       if (window && "options" in window && (window.options as readonly string[]).includes(idOf(state, BANE))) return { type: window.kind === "chooseEnemy" ? "ChooseEnemy" : "Choose", [window.kind === "chooseEnemy" ? "enemyId" : "optionId"]: idOf(state, BANE) } as PlayerIntent;
       const cardId = cardIn(state, seat);
       const offered = legalIntents(state, made.ctx).some((intent) => intent.type === "PlayCard" && intent.cardId === cardId);
@@ -113,18 +119,53 @@ describe("01034:A:1 Feint on Durin's Bane", () => {
     expect(struck(run)).toEqual([]);
   });
 
-  it("01034:A:1 protects only the player who plays it while Durin's Bane is considered engaged with both", () => {
-    expect(struck(combat(duel([4, 6], 0), feints(0)))).toEqual([1]);
+  it("01034:A:1 lets the player who plays it protect himself while Durin's Bane is considered engaged with both", () => {
+    const asked: string[][] = [];
+    expect(struck(combat(duel([4, 6], 0), feints(0, 0, asked)))).toEqual([1]);
+    expect(asked).toEqual([["seat:0", "seat:1"]]);
     expect(struck(combat(duel([4, 6], 1), feints(1)))).toEqual([0]);
   });
 
-  it("01034:A:1 protects the player it is considered engaged with when the player who plays it has threat 0", () => {
-    expect(struck(combat(duel([0, 6], 0), feints(0)))).toEqual([]);
+  it("01034:A:1 lets the player who plays it protect the other player while Durin's Bane is considered engaged with both", () => {
+    expect(struck(combat(duel([4, 6], 0), feints(0, 1)))).toEqual([0]);
+    expect(struck(combat(duel([4, 6], 1), feints(1, 0)))).toEqual([1]);
+  });
+
+  it("01034:A:1 played after Durin's Bane struck the first player still protects the second", () => {
+    const late = feints(0, 1);
+    const unhurt = (state: ScenarioState): boolean => (state.seats[0]?.heroes ?? []).every((id) => state.cards[id]?.damage === 0);
+    const run = combat(duel([4, 6], 0), { answer: (state, made) => (unhurt(state) ? null : (late.answer?.(state, made) ?? null)) });
+    expect(run.state.seats[0]?.hand).toHaveLength(0);
+    expect(struck(run)).toEqual([0]);
+  });
+
+  it("01034:A:1 asks for no player when Durin's Bane is considered engaged with only one, and protects him", () => {
+    const asked: string[][] = [];
+    expect(struck(combat(duel([0, 6], 0), feints(0, 1, asked)))).toEqual([]);
+    expect(asked).toEqual([]);
   });
 
   it("01034:A:1 cannot be played while Durin's Bane is considered engaged with nobody", () => {
     const run = combat(duel([0, 0], 0), feints(0));
     expect(run.state.seats[0]?.hand).toHaveLength(1);
+  });
+});
+
+// "Each player chooses 1 enemy engaged with him": each player protects himself, and nobody is asked for a player.
+describe("07013:A:2 The Wizards's Voice on Durin's Bane", () => {
+  it("07013:A:2 stops its attack against each player it is considered engaged with", () => {
+    const made = table({ seats: 2, phase: "Encounter", threat: [4, 6], staging: [BANE], hand: [{ code: VOICE, seat: 0 }], heroResources: 3, deck: ["f0", "f0", "f0"] }, [VOICE]);
+    const run = combat(made, {
+      answer: (state) => {
+        expect(state.window?.kind === "choose" ? state.window.options.filter((id) => id.startsWith("seat:")) : []).toEqual([]);
+        if (state.phase !== "Combat") return null;
+        const offered = legalIntents(state, made.ctx).find((intent) => intent.type === "PlayCard");
+        const cost = made.cards.get(VOICE)?.cost ?? 0;
+        return offered?.type === "PlayCard" ? { type: "PlayCard", cardId: offered.cardId, payments: cost > 0 ? [{ heroId: made.hero, amount: cost }] : [] } : null;
+      },
+    });
+    expect(run.state.seats[0]?.hand).toHaveLength(0);
+    expect(struck(run)).toEqual([]);
   });
 });
 
