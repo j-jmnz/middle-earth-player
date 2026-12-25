@@ -347,8 +347,12 @@ msgid "heroWordsTrade"
 msgstr "Between scenarios, a player may trade 1 hero for one with a different name. Your saved deck doesn't change."
 
 #. js-lingui-explicit-id
+msgid "heroWordsTradeFree"
+msgstr "Before this scenario, each player may change any number of their heroes for ones with different names. Your saved deck doesn't change."
+
+#. js-lingui-explicit-id
 msgid "heroWordsPenalty"
-msgstr "Each player takes a permanent +1 starting threat penalty, unless the campaign card waives it."
+msgstr "Each player takes a permanent +1 starting threat penalty."
 
 #. js-lingui-explicit-id
 msgid "heroPickTradeFirst"

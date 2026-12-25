@@ -201,6 +201,7 @@ export function makeWords(i18n: I18n) {
     heroInPlaceOf: (values: { name: string }): string => i18n._("heroInPlaceOf", values),
     heroWordsFell: (values: { name: string }): string => i18n._("heroWordsFell", values),
     heroWordsTrade: text("heroWordsTrade"),
+    heroWordsTradeFree: text("heroWordsTradeFree"),
     heroWordsPenalty: text("heroWordsPenalty"),
     heroPickTradeFirst: text("heroPickTradeFirst"),
     heroToTrade: text("heroToTrade"),

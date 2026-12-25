@@ -154,6 +154,37 @@ describe("two scenarios of the campaign", () => {
     expect(charged.ok && charged.threatModifier).toBe(1);
   });
 
+  // "Each player may change hero cards he controls" (142019:A:2) names no number; the limit of 1 is the ordinary trade's (ltp.fellowship-of-heroes), which every other scenario keeps (#702).
+  it("lets a player change every hero when the campaign card waives the penalty, and only 1 under another card (#702)", () => {
+    const { log } = wonWith("141078", "141017");
+    const ringGoesSouth = loadScenario("the-ring-goes-south");
+    const input = { log: { ...log, campaignPool: [], heroesBySeat: [[FRODO, SAM, MERRY]] }, scenario: ringGoesSouth, seats: [{ heroes: [FRODO, PIPPIN, FATTY], deck: DECK }], effects: EFFECTS, cards, choices: ["142011"] };
+    const waived = checklist(input);
+    if (!waived.ok) throw new Error(waived.errors.join("; "));
+    expect(waived.threatModifier).toBe(0);
+    expect(waived.log.heroesBySeat).toEqual([[FRODO, PIPPIN, FATTY]]);
+    expect(waived.steps[2]?.did[0]).toBe("2 hero change(s) cost nothing: the campaign card waives the +1 penalty.");
+    const other = checklist({ ...input, scenario: second });
+    expect(other.ok ? [] : other.errors).toEqual(["Seat 1: a player may trade only 1 hero between scenarios, and the Campaign Log lists Frodo Baggins, Sam Gamgee, Merry for this seat"]);
+    // A change puts a new hero in the place of the old one: a living hero is still not left out for nothing.
+    const fewer = checklist({ ...input, seats: [{ heroes: [FRODO, PIPPIN], deck: DECK }] });
+    expect(fewer.ok ? [] : fewer.errors).toEqual(["Seat 1: Sam Gamgee, Merry is listed in the Campaign Log and must start unless traded for a new hero"]);
+    // Two players who exchange their heroes have each changed them all.
+    const two = { ...input, log: { ...emptyLog(2), heroesBySeat: [[SAM, MERRY], [PIPPIN, FATTY]] }, seats: [{ heroes: [PIPPIN, FATTY], deck: DECK }, { heroes: [SAM, MERRY], deck: DECK }], choices: ["142011", "142012"] };
+    const exchanged = checklist(two);
+    expect(exchanged.ok && exchanged.log.heroesBySeat).toEqual([[PIPPIN, FATTY], [SAM, MERRY]]);
+    // Also when the seats have a different number of heroes, and with a Permanent card, which goes with its hero.
+    const uneven = checklist({ ...two, log: { ...two.log, heroesBySeat: [[SAM, MERRY], [PIPPIN]], campaignPool: [{ code: "141017", back: "encounter", burdenSet: null, attachedTo: SAM, seat: 0 }] }, seats: [{ heroes: [PIPPIN], deck: DECK }, { heroes: [SAM, MERRY], deck: DECK }] });
+    if (!uneven.ok) throw new Error(uneven.errors.join("; "));
+    expect(uneven.seats[1]?.attachments).toEqual([{ host: SAM, code: "141017" }]);
+    // A fallen hero's place may stay empty while every living hero is changed.
+    const fell = checklist({ ...input, log: { ...input.log, heroesBySeat: [[FRODO, SAM, MERRY]], fallenHeroesBySeat: [[MERRY]] }, seats: [{ heroes: [PIPPIN, FATTY], deck: DECK }] });
+    expect(fell.ok ? [] : fell.errors).toEqual([]);
+    // A Permanent card's hero who starts in no seat is refused.
+    const carrier = checklist({ ...input, log: { ...input.log, campaignPool: [{ code: "141017", back: "encounter", burdenSet: null, attachedTo: SAM, seat: 0 }] } });
+    expect(carrier.ok ? "" : carrier.errors.join(" ")).toContain("Sam Gamgee carries Mr. Underhill, a Permanent card");
+  });
+
   it("142019 asks each seat for one boon into hand and shuffles the boons nobody took into the first player's deck", () => {
     const { log } = wonWith("141078", "141017");
     const ringGoesSouth = loadScenario("the-ring-goes-south");
