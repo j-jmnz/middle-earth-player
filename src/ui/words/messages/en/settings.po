@@ -296,6 +296,10 @@ msgid "setLineFogMordor"
 msgstr "Embers rising in the background.{battery, select, true { Turn it off to save battery.} other {}}"
 
 #. js-lingui-explicit-id
+msgid "setLineFogMat"
+msgstr "Nothing moves while a playmat is on the table."
+
+#. js-lingui-explicit-id
 msgid "setLineFogReduced"
 msgstr "Reduce motion already stops the moving background."
 

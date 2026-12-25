@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../ui/sound/sound.ts", () => ({ SOUNDS_BUNDLED: true }));
 vi.mock("../../ui/sound/music.ts", () => ({ MUSIC_BUNDLED: true }));
+vi.mock("../../ui/playmats/bundled", () => ({ bundledPlaymats: { "hobbit-dark": 1, "hobbit-light": 2 } }));
 
 const { PLATFORM_CLAUSES, SETTINGS_PLATFORM, tableListDetail } = await import("./settings-platform.canvaskit.ts");
 const { TABLES } = await import("../../ui/words/index.ts");
@@ -28,6 +29,10 @@ describe("the web's settings lines", () => {
 
   it("shows Sound when the export carries the sounds and the music", () => {
     expect(SETTINGS_PLATFORM).toMatchObject({ sounds: true, music: true, haptics: false });
+  });
+
+  it("shows Table background when the export carries a playmat in both tones", () => {
+    expect(SETTINGS_PLATFORM.playmats).toBe(true);
   });
 });
 

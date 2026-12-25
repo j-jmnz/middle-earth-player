@@ -1,6 +1,7 @@
 // A list of one-of-many choices (docs/design-system.md, Components): a row for each option, a check at the start of the picked one, then its word, for a setting with more options than a `Segmented` holds
 // (the languages of Settings, Language). A row may say its state in a muted line under the word ("On this device"), carry small buttons at its end, and hold something of its own below (a bar, a question). The
 // whole row but those is one 44 pt target.
+import { Image } from "expo-image";
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
@@ -17,6 +18,8 @@ const RADIUS = 12;
 const PAD = 3;
 const MARK = 16;
 const GAP = 12;
+// The picture at a row's end, inside the row's 44 pt.
+const PICTURE = { width: 64, height: 34, radius: 6 };
 // The room a row's words keep beside its buttons; with less the buttons go under the words, in line with them (a text button pads its own word by GAP).
 const WORDS_MIN = 190;
 
@@ -29,6 +32,8 @@ export type ListChoice<T extends string> = {
   stateTestID?: string;
   // A glyph in the check's place while the row is not picked: what a tap does besides picking ("↓", it downloads).
   mark?: string;
+  // A bundled picture of what the option looks like, small at the row's end (the playmats). The word names it, so a screen reader skips it.
+  picture?: number;
   // Buttons at the row's end, each its own target.
   side?: ReactNode;
   // What the row holds under its words, in line with them.
@@ -73,7 +78,7 @@ function ChoiceListRow({ testID, choice, selected, onPress }: { testID: string; 
   const t = useTableTokens();
   const s = useUiScale();
   const ring = useFocusRing();
-  const { word, state, stateTestID, mark, side, below } = choice;
+  const { word, state, stateTestID, mark, picture, side, below } = choice;
   return (
     <View testID={choice.testID} style={{ borderRadius: RADIUS * s, ...(selected ? selectedWash(t) : undefined) }}>
       <View className="flex-row flex-wrap items-center">
@@ -103,6 +108,9 @@ function ChoiceListRow({ testID, choice, selected, onPress }: { testID: string; 
                     </Text>
                   ) : null}
                 </View>
+                {picture === undefined ? null : (
+                  <Image source={picture} contentFit="cover" accessible={false} style={{ width: PICTURE.width * s, height: PICTURE.height * s, borderRadius: PICTURE.radius * s }} />
+                )}
               </View>
             </View>
           )}

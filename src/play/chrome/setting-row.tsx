@@ -18,7 +18,7 @@ import { StartingResourcesRow } from "./rows/starting-resources-row.tsx";
 import { playSound } from "../../ui/sound/sound.ts";
 import { VolumeSlider } from "../../ui/sound/volume-slider.tsx";
 import { bundledPlaymats } from "../../ui/playmats/bundled";
-import { matsIn } from "../../ui/playmats/playmats.ts";
+import { matAsset, matsIn, matToneOf } from "../../ui/playmats/playmats.ts";
 import { SPEEDS } from "../../ui/motion-tokens.ts";
 import { useReduceMotion } from "../../ui/motion-run.ts";
 import { LANGUAGE_NAMES, LANGUAGE_OPTIONS, useWords } from "../../ui/words/index.ts";
@@ -99,7 +99,7 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
   const tid = (name: string) => `${testPrefix}-${name}`;
   // A bare row draws its name and its control alone; a switch is still heard with its line (`hint`).
   const line = (text: string): string | undefined => (bare ? undefined : text);
-  // The fog is already off under reduced motion: the row says so, dimmed, and still saves. On Rivendell it moves only the table's fog, and says so.
+  // The fog is already off under reduced motion: the row says so, dimmed, and still saves. On Rivendell it moves only the table's fog, and says so, and a playmat there leaves it nothing to move.
   const theme = useTheme();
   const reduced = useReduceMotion();
   const w = useWords();
@@ -134,7 +134,7 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
       const chosen = mats.find((mat) => mat === settings.tableBackground) ?? "theme";
       return (
         <SettingChoice title={title} detail={line(w.setLineTableBackground)} testID={tid("table-background")}>
-          <ChoiceList fill={bare === true} choices={(["theme", ...mats] as const).map((value) => ({ value, word: words[value] }))} value={chosen} onChange={(tableBackground) => onChange({ tableBackground })} testIDPrefix={tid("table-background")} accessibilityLabel={title} />
+          <ChoiceList fill={bare === true} choices={(["theme", ...mats] as const).map((value) => ({ value, word: words[value], picture: matAsset(bundledPlaymats, value, matToneOf[theme]) ?? undefined }))} value={chosen} onChange={(tableBackground) => onChange({ tableBackground })} testIDPrefix={tid("table-background")} accessibilityLabel={title} />
         </SettingChoice>
       );
     }
@@ -144,8 +144,9 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
     case "fullCard":
       return <ChoiceRow title={title} detail={line(shortcuts ? w.setLineFullCard + w.setLineFullCardAlt : w.setLineFullCard)} id={tid("full-card")} options={FULL_CARD_OPTIONS} words={fullCardWords(w)} value={settings.fullCardWith} onChange={(fullCardWith) => onChange({ fullCardWith })} />;
     case "fog": {
-      const fog = fogLine(w, theme, reduced, PLATFORM_CLAUSES.battery);
-      return <SettingSwitch roomy label={title} detail={line(fog)} hint={fog} dim={reduced} value={settings.fogDrift} onChange={(fogDrift) => onChange({ fogDrift })} testID={tid("fog")} />;
+      const mat = matAsset(bundledPlaymats, settings.tableBackground, matToneOf[theme]) !== null;
+      const fog = fogLine(w, theme, reduced, PLATFORM_CLAUSES.battery, mat);
+      return <SettingSwitch roomy label={title} detail={line(fog)} hint={fog} dim={reduced || (mat && theme === "light")} value={settings.fogDrift} onChange={(fogDrift) => onChange({ fogDrift })} testID={tid("fog")} />;
     }
     case "speed":
       return <ChoiceRow title={title} detail={line(w.setLineSpeed)} id={tid("speed")} options={SPEEDS} words={speedWords(w)} value={settings.animationSpeed} onChange={(animationSpeed) => onChange({ animationSpeed })} />;

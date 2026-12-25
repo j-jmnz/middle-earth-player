@@ -13,7 +13,7 @@ export const PLAYMAT_SOURCE = "playmats";
 export const PLAYMAT_SITE = "https://www.nobleknight.com";
 
 /** Each mat's product code, which the shop's picture is named by. */
-export const PLAYMAT_CODES: Readonly<Record<Playmat, string>> = { fellowship: "mes01", "flame-of-the-west": "mes02", hobbit: "mes03", "black-riders": "mes04", "on-the-doorstep": "mes05" };
+export const PLAYMAT_CODES: Readonly<Record<Playmat, string>> = { fellowship: "mes01", hobbit: "mes02", "flame-of-the-west": "mes03", "black-riders": "mes04", "on-the-doorstep": "mes05" };
 
 export const playmatUrl = (mat: Playmat): string => `https://image.nobleknight.com/f/jpg1500/ffg${PLAYMAT_CODES[mat]}.jpg`;
 /** A mat's path in data/sources.json, and its file name in the cache. */

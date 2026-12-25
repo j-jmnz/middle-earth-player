@@ -8,11 +8,13 @@ import sharp from "sharp";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { glyphRange, type Raw } from "../../src/screens/art/picture-measure.ts";
+import { luminance } from "../../src/screens/kit/colour-math.ts";
+import { palettes } from "../../src/screens/kit/palette.js";
 import { MAT_TONES, matFile, PLAYMATS, type Playmat } from "../../src/ui/playmats/playmats.ts";
 import { sha256 } from "../data/sources/fetch.ts";
 import { PLAYMAT_SOURCE, playmatCachePath, playmatPin } from "../data/sources/playmats.ts";
 import { createLog } from "../log.ts";
-import { grade, luminanceLimit, MAT_CONTRAST, matBox, packPlaymats, readable, wordColours } from "./pack-playmats.ts";
+import { grade, luminanceLimit, MARK_CONTRAST, MAT_CONTRAST, matBox, packPlaymats, readable, wordColours } from "./pack-playmats.ts";
 
 const log = createLog("test");
 const roots: string[] = [];
@@ -54,8 +56,13 @@ describe("the grade", () => {
   it("holds the limit to the hardest text colour of the themes a tone is drawn in", () => {
     expect(MAT_CONTRAST).toBeGreaterThanOrEqual(4.5);
     expect(wordColours("dark").length).toBe(2 * wordColours("light").length);
-    expect(luminanceLimit("dark")).toBeGreaterThan(0);
-    expect(luminanceLimit("light")).toBeLessThan(1);
+    const ratio = (one: number, other: number) => (Math.max(one, other) + 0.05) / (Math.min(one, other) + 0.05);
+    const themes = { dark: [palettes.dark, palettes.mordor], light: [palettes.light] };
+    for (const tone of MAT_TONES) {
+      const limit = luminanceLimit(tone);
+      for (const colour of wordColours(tone)) expect(ratio(luminance(colour), limit), `${tone} ${colour}`).toBeGreaterThanOrEqual(MAT_CONTRAST - 1e-9);
+      for (const { accentLine } of themes[tone]) expect(ratio(luminance(accentLine), limit), `${tone} ticks`).toBeGreaterThanOrEqual(MARK_CONTRAST - 1e-9);
+    }
   });
 
   it("still shows the picture: a light and a dark part stay apart in both tones", () => {
@@ -81,12 +88,12 @@ describe("the pack", () => {
     return { body, cacheDir, outDir, sourcesPath, waits: [] };
   }
 
-  it("writes a file for each tone, leaves a mat it cannot fetch out, and removes a file no mat owns", async () => {
+  it("writes a file for each tone, removes a file no mat owns, and fails on a mat it cannot fetch once the others are written", async () => {
     const staged = await stage(["hobbit"]);
     writeFileSync(path.join(staged.outDir, ".gitkeep"), "");
     writeFileSync(path.join(staged.outDir, "old-dark.webp"), "x");
     const get = async (): Promise<Uint8Array> => Promise.reject(new Error("HTTP 404"));
-    expect(await packPlaymats({ ...staged, get }, log)).toEqual(["hobbit"]);
+    await expect(packPlaymats({ ...staged, get }, log)).rejects.toThrow(/no picture for fellowship \(HTTP 404\); flame-of-the-west/);
     expect(readdirSync(staged.outDir).sort()).toEqual([".gitkeep", ...MAT_TONES.map((tone) => `${matFile("hobbit", tone)}.webp`)].sort());
   });
 
@@ -94,11 +101,13 @@ describe("the pack", () => {
     const staged = await stage([]);
     const mirror = async (): Promise<Uint8Array> => staged.body;
     const get = async (): Promise<Uint8Array> => Promise.reject(new Error("not asked"));
-    expect(await packPlaymats({ ...staged, mirror, get }, log)).toEqual([...PLAYMATS]);
+    await packPlaymats({ ...staged, mirror, get }, log);
+    expect(readdirSync(staged.outDir)).toHaveLength(PLAYMATS.length * MAT_TONES.length);
     expect(sha256(new Uint8Array(readFileSync(playmatCachePath("hobbit", staged.cacheDir))))).toBe(sha256(staged.body));
 
     const other = await stage([]);
-    expect(await packPlaymats({ ...other, get: async () => new TextEncoder().encode("another picture") }, log)).toEqual([]);
+    await expect(packPlaymats({ ...other, get: async () => new TextEncoder().encode("another picture") }, log)).rejects.toThrow("Run pnpm data sync playmats");
+    expect(readdirSync(other.outDir)).toEqual([]);
     expect(existsSync(playmatCachePath("hobbit", other.cacheDir))).toBe(false);
   });
 });

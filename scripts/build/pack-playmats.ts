@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import sharp from "sharp";
@@ -10,17 +10,19 @@ import { MAT_TONES, matFile, PLAYMATS, type MatTone, type Playmat } from "../../
 import { hexBytes } from "../../src/ui/tokens.ts";
 import { mirrorFromEnv, mirrorReader } from "../data/mirror/client.ts";
 import { DATA_DIR, PLAYMAT_CACHE_DIR, PLAYMAT_PACK_DIR } from "../data/paths.ts";
-import { fetchAtPin, fetchBytesRetrying, RETRY_WAITS_MS, sha256, type SourceFile, type SourceRecord } from "../data/sources/fetch.ts";
+import type { SourceRecord } from "../data/sources/fetch.ts";
+import { pinnedFile } from "../data/sources/pinned-file.ts";
 import { PLAYMAT_SOURCE, playmatCachePath, playmatPin } from "../data/sources/playmats.ts";
 import { bytes, isDirectRun, runPack, type Log } from "../log.ts";
 
 // Packs the official playmats that `pnpm data sync playmats` pinned into assets/playmats, two files a mat (docs/design-system.md, Backdrops, Playmats). Words stand on the table's bare
 // background (the phase rail, the dials), so each picture is graded here and drawn as it is: laid on the theme's ground at the most strength that keeps every text colour of the
-// theme at 4.5:1 over the picture's brightest glyph-wide patch (the dark tone) or its darkest (Rivendell's). A mat found in neither the cache, the mirror nor its source is left out
-// with a warning, and Settings does not offer it.
+// theme at 4.5:1, and the phase rail's ticks at 3:1, over the picture's brightest glyph-wide patch (the dark tone) or its darkest (Rivendell's). A mat found in neither the cache, the mirror nor its source
+// fails the pack; with `--optional` the bundle goes without it, and Settings does not offer it.
 
-/** The least contrast a word keeps over the picture, with a hair of room for the encoder's rounding. */
+/** The least contrast a word keeps over the picture, and a drawn mark (the phase rail's ticks), with a hair of room for the encoder's rounding. */
 export const MAT_CONTRAST = 4.5;
+export const MARK_CONTRAST = 3;
 const ROOM = 1.03;
 // How each tone is written: the dark one lossless, because so few levels of light are left in it that a lossy encoder turns its browns green.
 const ENCODING: Readonly<Record<MatTone, { lossless: true } | { quality: number; smartSubsample: true }>> = { dark: { lossless: true }, light: { quality: 94, smartSubsample: true } };
@@ -39,19 +41,21 @@ export const CUTS: Readonly<Record<Playmat, { left: number; top: number; right: 
 // The ground each tone fades into: Ringwraith's night, and the lit middle of Rivendell's page (lightScenes, backdrop-scenes.ts).
 const GROUND: Readonly<Record<MatTone, string>> = { dark: palettes.dark.night, light: "#F2EBDC" };
 
+const themesOf = (tone: MatTone) => (tone === "dark" ? [palettes.dark, palettes.mordor] : [palettes.light]);
+
 /** The text colours of the themes a tone is drawn in. */
 export function wordColours(tone: MatTone): string[] {
-  const themes = tone === "dark" ? [palettes.dark, palettes.mordor] : [palettes.light];
-  return themes.flatMap(({ bone, muted, moon, faint, accent, danger }) => [bone, muted, moon, faint, accent, danger]);
+  return themesOf(tone).flatMap(({ bone, muted, moon, faint, accent, danger }) => [bone, muted, moon, faint, accent, danger]);
 }
 
 /** The luminance the tone's picture must keep to: at most this on the dark tone, at least this on the light one. */
 export function luminanceLimit(tone: MatTone): number {
-  const words = wordColours(tone).map(luminance);
-  return tone === "dark" ? (Math.min(...words) + 0.05) / MAT_CONTRAST - 0.05 : MAT_CONTRAST * (Math.max(...words) + 0.05) - 0.05;
+  const drawn = [...wordColours(tone).map((colour) => ({ colour, least: MAT_CONTRAST })), ...themesOf(tone).map(({ accentLine }) => ({ colour: accentLine, least: MARK_CONTRAST }))];
+  const limits = drawn.map(({ colour, least }) => (tone === "dark" ? (luminance(colour) + 0.05) / least : least * (luminance(colour) + 0.05)) - 0.05);
+  return tone === "dark" ? Math.min(...limits) : Math.max(...limits);
 }
 
-/** Whether every text colour of the tone reads on every part of the picture. */
+/** Whether every text colour and mark of the tone reads on every part of the picture. */
 export function readable(raw: Raw, tone: MatTone, room = 1): boolean {
   const { darkest, brightest } = glyphRange(raw);
   const limit = luminanceLimit(tone);
@@ -174,41 +178,24 @@ export type PackPlaymatsOptions = {
   waits?: readonly number[];
 };
 
-// A pinned photo: the cache when it holds the pin, else the mirror, else the source. Null when none of them has it.
-async function photoOf(mat: Playmat, pin: SourceFile, options: PackPlaymatsOptions, log: Log): Promise<Uint8Array | null> {
-  const cached = playmatCachePath(mat, options.cacheDir);
-  if (existsSync(cached)) {
-    const body = new Uint8Array(readFileSync(cached));
-    if (sha256(body) === pin.sha256) return body;
-  }
-  let body = (await options.mirror?.(pin.sha256)) ?? null;
-  if (!body) {
-    try {
-      const fetched = await fetchAtPin(pin.url, pin.sha256, options.get ?? ((url) => fetchBytesRetrying(url, 60_000, log)), log, options.waits ?? RETRY_WAITS_MS);
-      if (fetched.hash === pin.sha256) body = fetched.body;
-      else log.warn(`${pin.url} has sha256 ${fetched.hash}, pinned ${pin.sha256}`);
-    } catch (error) {
-      log.warn(error instanceof Error ? error.message : String(error));
-    }
-  }
-  if (!body) return null;
-  mkdirSync(options.cacheDir, { recursive: true });
-  writeFileSync(cached, body);
-  return body;
-}
-
-/** Packs every pinned mat into `outDir` in both tones, and removes any other file there but `.gitkeep`. Returns the mats packed. */
-export async function packPlaymats(options: PackPlaymatsOptions, log: Log): Promise<Playmat[]> {
+/** Packs every pinned mat into `outDir` in both tones, and removes any other file there but `.gitkeep`. A mat it cannot get fails the pack, once the others are written. */
+export async function packPlaymats(options: PackPlaymatsOptions, log: Log): Promise<void> {
   const { sources } = JSON.parse(readFileSync(options.sourcesPath, "utf8")) as { sources: Record<string, SourceRecord> };
   const pins = sources[PLAYMAT_SOURCE]?.files ?? [];
   mkdirSync(options.outDir, { recursive: true });
   const keep = new Set([".gitkeep"]);
-  const done: Playmat[] = [];
+  const missing: string[] = [];
   let total = 0;
   for (const mat of PLAYMATS) {
     const pin = pins.find((file) => file.path === playmatPin(mat));
-    const photo = pin ? await photoOf(mat, pin, options, log) : null;
-    if (!photo) continue;
+    let photo: Uint8Array;
+    try {
+      if (!pin) throw new Error(`${options.sourcesPath} does not pin it`);
+      photo = await pinnedFile(pin, { cached: playmatCachePath(mat, options.cacheDir), resync: "pnpm data sync playmats", log, mirror: options.mirror, get: options.get, waits: options.waits });
+    } catch (error) {
+      missing.push(`${mat} (${error instanceof Error ? error.message : String(error)})`);
+      continue;
+    }
     const packed = await packedMat(mat, photo);
     for (const tone of MAT_TONES) {
       const name = `${matFile(mat, tone)}.webp`;
@@ -216,17 +203,15 @@ export async function packPlaymats(options: PackPlaymatsOptions, log: Log): Prom
       keep.add(name);
       total += packed[tone].length;
     }
-    done.push(mat);
   }
   for (const file of readdirSync(options.outDir)) if (!keep.has(file)) rmSync(path.join(options.outDir, file), { recursive: true, force: true });
-  const missing = PLAYMATS.filter((mat) => !done.includes(mat));
-  if (missing.length > 0) log.warn(`no picture for ${missing.join(", ")}, so this bundle does not offer ${missing.length === 1 ? "it" : "them"}`);
-  if (done.length > 0) log.notice(`packed ${done.length} playmats (${bytes(total)}) into ${options.outDir}; restart Metro with --clear to bundle them`);
-  return done;
+  const count = PLAYMATS.length - missing.length;
+  if (count > 0) log.notice(`packed ${count} playmats (${bytes(total)}) into ${options.outDir}; restart Metro with --clear to bundle them`);
+  if (missing.length > 0) throw new Error(`no picture for ${missing.join("; ")}`);
 }
 
 if (isDirectRun(import.meta.url)) {
-  runPack("pack-playmats", "playmats not packed, so this bundle offers none", async (log) => {
+  runPack("pack-playmats", "not every playmat is packed, so this bundle offers only those that are", async (log) => {
     await packPlaymats({ sourcesPath: path.join(DATA_DIR, "sources.json"), cacheDir: PLAYMAT_CACHE_DIR, outDir: PLAYMAT_PACK_DIR, mirror: mirrorReader(mirrorFromEnv(), log) }, log);
   });
 }

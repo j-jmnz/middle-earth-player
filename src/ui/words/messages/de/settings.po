@@ -285,6 +285,10 @@ msgid "setLineFogMordor"
 msgstr "Glut steigt im Hintergrund auf.{battery, select, true { Schalte sie aus, um Akku zu sparen.} other {}}"
 
 #. js-lingui-explicit-id
+msgid "setLineFogMat"
+msgstr "Nichts bewegt sich, solange eine Spielmatte auf dem Tisch liegt."
+
+#. js-lingui-explicit-id
 msgid "setLineFogReduced"
 msgstr "„Bewegung reduzieren“ hält den bewegten Hintergrund schon an."
 

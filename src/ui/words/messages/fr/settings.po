@@ -285,6 +285,10 @@ msgid "setLineFogMordor"
 msgstr "Des braises montent en arrière-plan.{battery, select, true { Désactivez-les pour économiser la batterie.} other {}}"
 
 #. js-lingui-explicit-id
+msgid "setLineFogMat"
+msgstr "Rien ne bouge tant qu'un tapis de jeu est sur la table."
+
+#. js-lingui-explicit-id
 msgid "setLineFogReduced"
 msgstr "Réduire les animations arrête déjà le fond animé."
 

@@ -4,7 +4,7 @@ import { FAN_MADE_FOLDER, isFanMadeKey, isHeld, isLanguageKey, keyOf, kindOf, LA
 
 describe("which cache holds a file", () => {
   it("keeps what the app needs to open and play in the shell", () => {
-    for (const path of ["index.html", "table/[saveId].html", "_expo/static/js/web/entry-1.js", "canvaskit.wasm", "pdfjs/pdf.worker.min.mjs", "assets/assets/catalog.1.db", "assets/node_modules/expo-sqlite/web/wa-sqlite/wa-sqlite.1.wasm", "assets/assets/fonts/Barlow.1.ttf", "assets/assets/sounds/tap.1.m4a", "manifest.webmanifest", "icon-192.png", "_expo/dynamic-routes.json"]) {
+    for (const path of ["index.html", "table/[saveId].html", "_expo/static/js/web/entry-1.js", "canvaskit.wasm", "pdfjs/pdf.worker.min.mjs", "assets/assets/catalog.1.db", "assets/node_modules/expo-sqlite/web/wa-sqlite/wa-sqlite.1.wasm", "assets/assets/fonts/Barlow.1.ttf", "assets/assets/sounds/tap.1.m4a", "assets/assets/playmats/hobbit-dark.1.webp", "manifest.webmanifest", "icon-192.png", "_expo/dynamic-routes.json"]) {
       expect(kindOf(path), path).toBe("shell");
     }
   });

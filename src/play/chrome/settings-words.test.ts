@@ -75,6 +75,8 @@ describe("the Moving background row's detail", () => {
     expect(fogLine(en, "dark", false)).toBe("Drifting fog in the background. Turn it off to save battery.");
     expect(fogLine(en, "light", false)).toBe("Drifting mist behind the table. Turn it off to save battery.");
     expect(fogLine(en, "mordor", false)).toBe("Embers rising in the background. Turn it off to save battery.");
+    expect(fogLine(en, "light", false, true, true)).toBe("Nothing moves while a playmat is on the table.");
+    for (const theme of ["dark", "mordor"] as const) expect(fogLine(en, theme, false, true, true)).toBe(fogLine(en, theme, false));
     for (const theme of ["dark", "light", "mordor"] as const) expect(fogLine(en, theme, true)).toBe("Reduce motion already stops the moving background.");
   });
 

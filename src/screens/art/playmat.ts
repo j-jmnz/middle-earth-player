@@ -3,10 +3,10 @@
 import { useStore } from "zustand";
 
 import { bundledPlaymats } from "../../ui/playmats/bundled";
-import { matAsset } from "../../ui/playmats/playmats";
+import { matAsset, matToneOf } from "../../ui/playmats/playmats";
 import { tableSettings } from "../../ui/table-settings";
 import { useTheme, type ThemeName } from "../../ui/theme";
-import { matScenes, matToneOf, scenesByTheme, type Scene, type SceneName } from "./backdrop-scenes";
+import { matScenes, scenesByTheme, type Scene, type SceneName } from "./backdrop-scenes";
 
 /** The scene a screen draws in the theme, with the asset module of the playmat over its ground (null off the table, for the theme's own background and for a mat this bundle does not carry). */
 export function useScene(name: SceneName): { scene: Scene; mat: number | null } {

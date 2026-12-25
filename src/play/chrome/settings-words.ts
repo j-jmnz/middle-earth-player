@@ -46,10 +46,11 @@ export const tableListLine = (w: Words): string => Platform.select({ ios: w.setL
 
 /**
  * The Moving background row's detail: why it is already off (Reduce motion holds it), else what the switch moves in the theme: the fog, the table's mist on Rivendell, the embers on Mordor.
- * `battery` keeps its clause about saving battery, which a computer drops (settings-platform.ts, PLATFORM_CLAUSES). The setting's key stays `fogDrift`, so no save changes.
+ * `battery` keeps its clause about saving battery, which a computer drops (settings-platform.ts, PLATFORM_CLAUSES). `mat`: a playmat lies on the table, which on Rivendell is the one place that moves. The setting's key stays `fogDrift`, so no save changes.
  */
-export function fogLine(w: Words, theme: ThemeName, reduced: boolean, battery = true): string {
+export function fogLine(w: Words, theme: ThemeName, reduced: boolean, battery = true, mat = false): string {
   if (reduced) return w.setLineFogReduced;
+  if (mat && theme === "light") return w.setLineFogMat;
   if (theme === "mordor") return w.setLineFogMordor({ battery });
   return theme === "light" ? w.setLineFogLight({ battery }) : w.setLineFogDark({ battery });
 }

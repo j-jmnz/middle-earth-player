@@ -19,7 +19,7 @@ import { isDesktopWork, phoneChangeDeclared } from "./phone-files.ts";
 import { ROOT } from "./tracked.ts";
 
 // Ignored or generated files a checkout of the base lacks and the export reads (paths from the repository root).
-const INPUTS = ["assets/catalog.db", "assets/booklets", "assets/scans"];
+const INPUTS = ["assets/catalog.db", "assets/booklets", "assets/scans", "assets/playmats"];
 const SCAN_MAP = "src/screens/images/scan-map.ts";
 
 function git(args: readonly string[], cwd = ROOT): { ok: boolean; out: string } {

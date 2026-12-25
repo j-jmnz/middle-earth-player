@@ -2037,6 +2037,7 @@ export function makeWords(i18n: I18n) {
     setLineFogDark: (values: { battery: boolean }): string => i18n._("setLineFogDark", values),
     setLineFogLight: (values: { battery: boolean }): string => i18n._("setLineFogLight", values),
     setLineFogMordor: (values: { battery: boolean }): string => i18n._("setLineFogMordor", values),
+    setLineFogMat: text("setLineFogMat"),
     setLineFogReduced: text("setLineFogReduced"),
     setLineSpeed: text("setLineSpeed"),
     setLineRevealSpeed: text("setLineRevealSpeed"),

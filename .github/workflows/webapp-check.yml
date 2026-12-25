@@ -63,7 +63,7 @@ jobs:
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/node_modules /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL "$AGENT_TOOLSDIRECTORY/PyPy"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The release's assets job runs this same action: it installs the dependencies (the pnpm store cache), restores and saves the
-      # pictures (the `scans-` cache) and packs the catalog, the booklets, the pictures, the sounds and the music.
+      # pictures (the `scans-` cache) and packs the catalog, the booklets, the pictures, the sounds, the music and the playmats.
       - id: pack
         name: Pack the assets
         timeout-minutes: 40

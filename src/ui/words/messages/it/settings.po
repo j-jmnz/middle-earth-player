@@ -285,6 +285,10 @@ msgid "setLineFogMordor"
 msgstr "Braci che salgono sullo sfondo.{battery, select, true { Disattivale per risparmiare batteria.} other {}}"
 
 #. js-lingui-explicit-id
+msgid "setLineFogMat"
+msgstr "Niente si muove finché c'è un tappetino sul tavolo."
+
+#. js-lingui-explicit-id
 msgid "setLineFogReduced"
 msgstr "Riduci i movimenti ferma già lo sfondo animato."
 

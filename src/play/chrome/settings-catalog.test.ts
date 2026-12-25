@@ -168,10 +168,10 @@ describe("the table's panel", () => {
     expect(ids("hover")).not.toContain("setting:fullCard");
   });
 
-  it("draws Table background after Theme and last in the panel's Display group, only in a bundle that carries the playmats", () => {
+  it("draws Table background after the cards' rows and last in the panel's Display group, only in a bundle that carries the playmats", () => {
     const mats = { ...PHONE, playmats: true };
     const display = (platform: SettingsPlatform) => panelGroupsFor(platform, false).find((group) => group.id === "display")?.rows;
-    expect(CATEGORIES.find((category) => category.id === "look")?.rows.slice(0, 2)).toEqual(["theme", "tableBackground"]);
+    expect(CATEGORIES.find((category) => category.id === "look")?.rows.slice(-3)).toEqual(["portraitSize", "tableBackground", "fullCard"]);
     expect(homeOf("tableBackground")).toBe("look");
     expect(display(mats)?.at(-1)).toBe("tableBackground");
     expect(display(PHONE)).not.toContain("tableBackground");
