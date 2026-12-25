@@ -126,6 +126,24 @@ export function deckContents(game: ScenarioState, ctx: ReduceContext, deck: List
   return all[seat] ?? EMPTY;
 }
 
+/** How many copies of a card the deck list that holds it counts, and which deck's list it is. */
+export type CardCopies = { readonly count: number; readonly deck: ListedDeck };
+
+/**
+ * The copies of a card in this game, as its row of the deck list counts them, for the card screen (docs/brief.md, Deck lists). `cardId` is the copy on the table that was read, whose own
+ * seat's list is counted; a card read from a list by its code alone counts in the list of `seat`, the shown one. Null for a card no list holds: a hero, a quest card, a card that left its seat.
+ */
+export function cardCopies(game: ScenarioState, ctx: ReduceContext, code: string, seat: number, cardId?: string): CardCopies | null {
+  const card = cardId == null ? undefined : game.cards[cardId];
+  const listed = card ? listedCode(card) : code;
+  const printed = ctx.cards.get(listed);
+  if (!printed) return null;
+  const deck: ListedDeck = scenarioOwned(printed) ? "encounterDeck" : "deck";
+  const from = card && deck === "deck" ? seatsOf(game)(card.id) : seat;
+  const row = from == null ? undefined : deckContents(game, ctx, deck, from).rows.find((one) => one.code === listed);
+  return row ? { count: row.count, deck } : null;
+}
+
 /**
  * The list as one string, for a subscription: a state that changes nothing the panel draws gives an equal string, so the panel does not render (.claude/rules/code-standards.md,
  * Rendering the table and screens). The first line says whether the rows are grouped, then a line for each row. `deckContentsFromKey` reads it back.

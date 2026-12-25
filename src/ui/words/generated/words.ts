@@ -405,6 +405,8 @@ export function makeWords(i18n: I18n) {
     plRulings: text("plRulings"),
     plErrata: text("plErrata"),
     plVersion: (values: { version: string }): string => i18n._("plVersion", values),
+    plCopiesInScenario: (values: { count: number }): string => i18n._("plCopiesInScenario", values),
+    plCopiesInDeck: (values: { count: number }): string => i18n._("plCopiesInDeck", values),
     plInDecks: (values: { count: number; names: string }): string => i18n._("plInDecks", values),
     plViewPlayer: text("plViewPlayer"),
     plViewEncounter: text("plViewEncounter"),

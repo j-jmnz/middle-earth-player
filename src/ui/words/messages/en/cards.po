@@ -321,6 +321,16 @@ msgstr "Errata"
 msgid "plVersion"
 msgstr "version {version}"
 
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "plCopiesInScenario"
+msgstr "{count} total {count, plural, one {copy} other {copies}} in this scenario"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "plCopiesInDeck"
+msgstr "{count} total {count, plural, one {copy} other {copies}} in this deck"
+
 #. values: count: number, names: string
 #. js-lingui-explicit-id
 msgid "plInDecks"

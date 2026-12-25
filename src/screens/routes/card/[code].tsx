@@ -9,6 +9,7 @@ import { scheduleOnRN } from "react-native-worklets";
 
 import { BodyText, Chip, NavBar, Screen, ScreenScroll, ScreenTitle } from "../../kit/chrome";
 import { CardFacts, CardName, CardPicture, DeckUse, useCardRow } from "../../pool/card-detail";
+import { copiesLine } from "../../pool/card-copies";
 import { CardSideSwitch, useCardSide } from "../../pool/card-side";
 import { useListPreview } from "../../pool/list-preview";
 import { CARD_SPREAD, cardSpread, pictureMaxWidth, type PicturePane } from "../../pool/card-picture";
@@ -95,7 +96,7 @@ export default function CardScreen() {
   const art = useArtGround();
   const s = useUiScale();
   const router = useRouter();
-  const params = useLocalSearchParams<{ code: string; side?: string }>();
+  const params = useLocalSearchParams<{ code: string; side?: string; copies?: string; copiesIn?: string }>();
   const code = routeCode(params.code);
   const { size, width: windowWidth } = useSizeClass();
   const insets = useSafeAreaInsets();
@@ -134,7 +135,7 @@ export default function CardScreen() {
   const details = row && shown ? (
     <>
       {twoSided ? <CardSideSwitch side={side} onSide={setSide} align={align} /> : null}
-      <CardName row={shown} align={align} />
+      <CardName row={shown} align={align} copies={copiesLine(params, w)} />
       <CardFacts row={shown} noteUnapplied={side === "A"} align={align} />
       <DeckUse code={row.code} />
     </>
