@@ -17,7 +17,8 @@ onlyBuiltDependencies:
 # eslint-plugin-expo) keep minimatch 10, since eslint-plugin-import-x imports makeRe, which 11 dropped: pnpm audit still
 # names that path. Drop an entry once its parents require the patched release themselves.
 overrides:
-  node-forge: ^1.4.3
-  '@expo/fingerprint>minimatch': ^11.0.1
-  'app-builder-lib>minimatch': ^11.0.1
-  '@electron/universal>minimatch': ^11.0.1
+  node-forge: ^1.4.4
+  '@expo/fingerprint>minimatch': ^11.0.10
+  'app-builder-lib>minimatch': ^11.0.10
+  'app-builder-lib>semver': ^7.8.6
+  '@electron/universal>minimatch': ^11.0.10
