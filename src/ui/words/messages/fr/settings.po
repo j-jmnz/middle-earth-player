@@ -330,7 +330,7 @@ msgstr "Avec Non, votre musique ou votre podcast continue sous les sons du jeu."
 
 #. js-lingui-explicit-id
 msgid "setLineGuide"
-msgstr "Des conseils les deux premières fois que vous arrivez à chaque étape d’un tour, et comment choisir à chaque choix."
+msgstr "Des conseils les deux premières fois que vous arrivez à chaque étape d’un tour, et comment faire et envoyer chaque choix."
 
 #. js-lingui-explicit-id
 msgid "setLineStops"
@@ -370,7 +370,7 @@ msgstr "Affiche les cartes et les choix sous forme de liste de texte au lieu de 
 
 #. js-lingui-explicit-id
 msgid "setLineConfirmTime"
-msgstr "Le temps pendant lequel Passer, Terminé et les boutons semblables attendent un deuxième appui. Un appui ne redemande que si un choix vous fait renoncer à quelque chose."
+msgstr "Le temps pendant lequel Passer, Terminé et les boutons semblables attendent un deuxième appui. Un appui envoie immédiatement, sauf un choix qui vous fait renoncer à quelque chose."
 
 #. js-lingui-explicit-id
 msgid "setLineCheckUpdates"

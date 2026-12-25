@@ -330,7 +330,7 @@ msgstr "Bei „Nein“ läuft deine Musik oder dein Podcast unter den Spieltöne
 
 #. js-lingui-explicit-id
 msgid "setLineGuide"
-msgstr "Hinweise, wenn du einen Schritt der Runde zum ersten und zweiten Mal erreichst, und wie du bei jeder Wahl auswählst."
+msgstr "Hinweise, wenn du einen Schritt der Runde zum ersten und zweiten Mal erreichst, und wie du jede Wahl triffst und sendest."
 
 #. js-lingui-explicit-id
 msgid "setLineStops"
@@ -370,7 +370,7 @@ msgstr "Zeigt Karten und Auswahlmöglichkeiten als Textliste statt des gezeichne
 
 #. js-lingui-explicit-id
 msgid "setLineConfirmTime"
-msgstr "Wie lange „Passen“, „Fertig“ und ähnliche Buttons auf einen zweiten Tipp warten. „Ein Tipp“ fragt nur nach, wenn eine Wahl etwas aufgibt."
+msgstr "Wie lange „Passen“, „Fertig“ und ähnliche Buttons auf einen zweiten Tipp warten. „Ein Tipp“ sendet sofort, außer bei einer Wahl, die etwas aufgibt."
 
 #. js-lingui-explicit-id
 msgid "setLineCheckUpdates"

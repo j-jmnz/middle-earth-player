@@ -330,7 +330,7 @@ msgstr "Com Não, sua música ou seu podcast continua por baixo dos sons do jogo
 
 #. js-lingui-explicit-id
 msgid "setLineGuide"
-msgstr "Dicas nas duas primeiras vezes que você chega a cada passo de uma rodada, e como escolher em cada escolha."
+msgstr "Dicas nas duas primeiras vezes que você chega a cada passo de uma rodada, e como fazer e enviar cada escolha."
 
 #. js-lingui-explicit-id
 msgid "setLineStops"
@@ -370,7 +370,7 @@ msgstr "Mostra as cartas e as escolhas como uma lista de texto em vez da mesa de
 
 #. js-lingui-explicit-id
 msgid "setLineConfirmTime"
-msgstr "Quanto tempo Passar, Concluir e botões parecidos esperam um segundo toque. Um toque só pergunta de novo se a escolha abre mão de algo."
+msgstr "Quanto tempo Passar, Concluir e botões parecidos esperam um segundo toque. Um toque envia na hora, exceto se a escolha abre mão de algo."
 
 #. js-lingui-explicit-id
 msgid "setLineCheckUpdates"

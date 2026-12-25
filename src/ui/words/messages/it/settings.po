@@ -330,7 +330,7 @@ msgstr "Se disattivo, la tua musica o il tuo podcast continua a suonare sotto i 
 
 #. js-lingui-explicit-id
 msgid "setLineGuide"
-msgstr "Suggerimenti le prime due volte che arrivi a ogni passo di un round, e come scegliere a ogni scelta."
+msgstr "Suggerimenti le prime due volte che arrivi a ogni passo di un round, e come fare e inviare ogni scelta."
 
 #. js-lingui-explicit-id
 msgid "setLineStops"
@@ -370,7 +370,7 @@ msgstr "Mostra carte e scelte come elenco di testo invece del tavolo disegnato. 
 
 #. js-lingui-explicit-id
 msgid "setLineConfirmTime"
-msgstr "Quanto Passa, Fatto e pulsanti simili aspettano un secondo tocco. Un tocco chiede di nuovo solo se la scelta fa rinunciare a qualcosa."
+msgstr "Quanto Passa, Fatto e pulsanti simili aspettano un secondo tocco. Un tocco invia subito, tranne se la scelta fa rinunciare a qualcosa."
 
 #. js-lingui-explicit-id
 msgid "setLineCheckUpdates"

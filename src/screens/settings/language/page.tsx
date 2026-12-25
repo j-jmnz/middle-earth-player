@@ -65,13 +65,13 @@ function ChoiceCard({ id, title, value, line, sample, onPress }: { id: Which; ti
 }
 
 // Medium and up: one choice as a panel with its list open.
-function ChoicePanel({ id, title, sample, children }: { id: Which; title: string; sample?: ReactNode; children: ReactNode }) {
+function ChoicePanel({ id, title, paired, sample, children }: { id: Which; title: string; paired: boolean; sample?: ReactNode; children: ReactNode }) {
   const t = useTableTokens();
   const { s } = useSizeClass();
   return (
     <View testID={`language-panel-${id}`} style={{ flexGrow: 1, flexShrink: 1, flexBasis: PANEL_MIN * s, maxWidth: (ACTION_GROUP + 2 * PAD) * s, padding: PAD * s, gap: 12 * s, borderRadius: RADIUS * s, ...tileSurface(false, t) }}>
-      {/* The two headings stand as high as the sample card, so the lists start on one line. */}
-      <View className="flex-row items-start" style={{ gap: 12 * s, minHeight: 64 * s }}>
+      {/* Side by side (`paired`) the two headings stand as high as the sample card, so the lists start on one line. */}
+      <View className="flex-row items-center" style={{ gap: 12 * s, minHeight: paired ? 64 * s : undefined }}>
         <Text accessibilityRole="header" className="min-w-0 flex-1 text-body font-semibold text-bone">
           {title}
         </Text>
@@ -138,11 +138,11 @@ export function LanguagePage({ settings, onChange }: { settings: TableSettings; 
         </>
       ) : (
         <View className="flex-row flex-wrap items-start" style={{ gap: 16 * s }}>
-          <ChoicePanel id="menus" title={w.languageMenus}>
+          <ChoicePanel id="menus" title={w.languageMenus} paired={languageQueue != null}>
             <MenuLanguageList fill language={settings.language} onChange={onChange} testID="app-settings-language" accessibilityLabel={w.languageMenus} />
           </ChoicePanel>
           {languageQueue ? (
-            <ChoicePanel id="pictures" title={w.languagePictures} sample={<SampleCard width={46 * s} height={64 * s} />}>
+            <ChoicePanel id="pictures" title={w.languagePictures} paired sample={<SampleCard width={46 * s} height={64 * s} />}>
               <PictureLanguageList queue={languageQueue} />
             </ChoicePanel>
           ) : null}

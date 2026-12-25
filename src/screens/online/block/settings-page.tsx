@@ -82,8 +82,11 @@ export function OnlineSettingsPage({ rows }: { rows: ReactNode }) {
         <Section title={TABLE_ROWS} />
         {rows}
         <Section title={ACCOUNT_ROWS} />
-        <View className="mt-2 items-start" testID="app-settings-online-signed-out">
-          <PrimaryButton testID="app-settings-online-sign-in" label={w.onBlSettingsSignInButton} accessibilityHint={w.onBlSettingsSignIn} onPress={() => router.push({ pathname: "/settings/[category]", params: { category: "saves" } })} />
+        <BodyText tone="muted" testID="app-settings-online-signed-out">
+          {w.onBlSettingsSignIn}
+        </BodyText>
+        <View className="mt-2 items-start">
+          <PrimaryButton testID="app-settings-online-sign-in" label={w.onBlSettingsSignInButton} onPress={() => router.push({ pathname: "/settings/[category]", params: { category: "saves" } })} />
         </View>
       </View>
     );

@@ -33,8 +33,9 @@ export function PathLog({ save, onCard }: { save: Save; onCard: (code: string) =
     ["boons", w.logBoons, pool("boon")],
     ["burdens", w.logBurdens, pool("burden")],
   ];
+  const threat = threatWords(log, seatCount, carryTable(w).threat);
   const figures = [
-    ["threat", w.logThreat, threatWords(log, seatCount, carryTable(w).threat)],
+    ...(threat === carryTable(w).threat.none ? [] : [["threat", w.logThreat, threat] as const]),
     ["score", w.logTotal, String(log.score)],
   ] as const;
   return (

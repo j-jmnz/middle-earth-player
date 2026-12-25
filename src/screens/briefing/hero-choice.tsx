@@ -1,13 +1,14 @@
 // The hero list a campaign briefing opens for a seat (docs/design-system.md, Briefing): a fallen hero's place, or a trade of a living hero, filled
 // for this campaign only. The choice is a hero swap in the save's log (src/campaign/heroes/hero-swaps.ts); the saved deck is never changed, and the
 // briefing's checklist counts the change and its +1 penalty (ltp.fellowship-of-heroes).
-import { FlashList } from "@shopify/flash-list";
+import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
-import { useDeferredValue, useState } from "react";
+import { useDeferredValue, useRef, useState } from "react";
 import { View } from "react-native";
 
 import { swapBar, withSwap } from "../../campaign/heroes/hero-swaps";
 import { unownedCodes } from "../../catalog/collection";
+import { useReduceMotion } from "../../ui/motion-run";
 import { Text } from "../../ui/text";
 import { useWords } from "../../ui/words";
 import { collectionPacks } from "../collection/sets";
@@ -75,6 +76,8 @@ export function HeroChoice({
   const fallen = save?.log.fallenHeroesBySeat.flat() ?? [];
   // A trade names the hero it gives up first: one the seat plays that has not fallen.
   const [traded, setTraded] = useState<string | null>(null);
+  const listRef = useRef<FlashListRef<Shown>>(null);
+  const reduceMotion = useReduceMotion();
   const replaced = out ?? traded;
   const tradable = party.filter((code) => !fallen.includes(code));
   const nameOf = (code: string): string => byCode.get(code)?.name ?? code;
@@ -100,11 +103,16 @@ export function HeroChoice({
     back();
   }
 
+  // A row that waits on the hero to trade answers a tap with the line that says so, over the list.
+  function toTheTop(): void {
+    listRef.current?.scrollToOffset({ offset: 0, animated: !reduceMotion });
+  }
+
   function renderRow({ item }: { item: Shown }) {
     const { hero, bar } = item;
     return (
       <View className="px-6 pb-2" style={pad}>
-        <HeroRow face={hero} testID={`hero-choice-${hero.code}`} detail={detailOf(hero.code)} reason={bar} waits={replaced ? null : w.heroPickTradeFirst} spoken={w.a11yChooseHero({ name: hero.name, pack: detailOf(hero.code) })} onPress={() => choose(hero.code)} onShow={() => openCard(hero.code)} />
+        <HeroRow face={hero} testID={`hero-choice-${hero.code}`} detail={detailOf(hero.code)} reason={bar} waits={replaced ? null : w.heroPickTradeFirst} onWait={toTheTop} spoken={w.a11yChooseHero({ name: hero.name, pack: detailOf(hero.code) })} onPress={() => choose(hero.code)} onShow={() => openCard(hero.code)} />
       </View>
     );
   }
@@ -186,7 +194,7 @@ export function HeroChoice({
     <Screen scene="calm" inset={false}>
       <View className="px-6" style={rail ? { paddingHorizontal: edge } : undefined}>{nav}</View>
       <View className="min-h-0 flex-1" onLayout={list.onLayout}>
-        <FlashList data={shown} keyExtractor={(item) => item.hero.code} renderItem={renderRow} ListHeaderComponent={head} ListFooterComponent={<View className="pb-safe" />} extraData={replaced} style={{ flex: 1 }} />
+        <FlashList ref={listRef} data={shown} keyExtractor={(item) => item.hero.code} renderItem={renderRow} ListHeaderComponent={head} ListFooterComponent={<View className="pb-safe" />} extraData={replaced} style={{ flex: 1 }} />
       </View>
     </Screen>
   );

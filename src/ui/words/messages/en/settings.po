@@ -343,7 +343,7 @@ msgstr "When off, your music or podcast keeps playing under the game's sounds."
 
 #. js-lingui-explicit-id
 msgid "setLineGuide"
-msgstr "Hints the first two times you reach each step of a round, and how to pick at each choice."
+msgstr "Hints the first two times you reach each step of a round, and how to make and send each choice."
 
 #. js-lingui-explicit-id
 msgid "setLineStops"
@@ -385,7 +385,7 @@ msgstr "Shows cards and choices as a text list instead of the drawn table. Auto 
 
 #. js-lingui-explicit-id
 msgid "setLineConfirmTime"
-msgstr "How long Pass, Done and similar buttons wait for a second tap. One tap still asks again when a choice gives something up."
+msgstr "How long Pass, Done and similar buttons wait for a second tap. One tap sends at once, except a choice that gives something up."
 
 #. js-lingui-explicit-id
 msgid "setLineCheckUpdates"

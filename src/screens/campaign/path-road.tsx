@@ -88,7 +88,7 @@ export function Road({ stops, height, width, label, onStop, scores, go = null }:
   const palette = usePalette();
   const s = useUiScale();
   const w = useWords();
-  // A locked stop has no tag: its veil, its faint name and its dashed segment say it, and a screen reader hears it (`stopLabel`).
+  // A locked stop has no tag: its veil, its muted name and its dashed segment say it, and a screen reader hears it (`stopLabel`).
   const tags = { completed: w.statusWon, ended: w.histEnded, current: w.nextWordNext, locked: null, soon: w.comingSoon };
   return (
     <View style={{ width, height }} testID="path-road">
@@ -118,7 +118,7 @@ export function Road({ stops, height, width, label, onStop, scores, go = null }:
               </View>
             </Pressable>
             <View importantForAccessibility="no-hide-descendants" style={{ minHeight: label, alignItems: "center", paddingTop: 8 * s }}>
-              <Text className="text-center font-display" style={{ fontSize: 15 * s, lineHeight: 18 * s, color: node.status === "locked" || node.status === "soon" ? palette.faint : palette.bone }} numberOfLines={2}>
+              <Text className="text-center font-display" style={{ fontSize: 15 * s, lineHeight: 18 * s, color: node.status === "locked" || node.status === "soon" ? palette.muted : palette.bone }} numberOfLines={2}>
                 {node.name}
               </Text>
               {tag ? (

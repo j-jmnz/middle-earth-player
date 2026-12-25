@@ -330,7 +330,7 @@ msgstr "Con No, tu música o pódcast sigue sonando bajo los sonidos del juego."
 
 #. js-lingui-explicit-id
 msgid "setLineGuide"
-msgstr "Consejos las dos primeras veces que llegas a cada paso de una ronda, y cómo elegir en cada elección."
+msgstr "Consejos las dos primeras veces que llegas a cada paso de una ronda, y cómo hacer y enviar cada elección."
 
 #. js-lingui-explicit-id
 msgid "setLineStops"
@@ -370,7 +370,7 @@ msgstr "Muestra las cartas y las elecciones como una lista de texto en lugar de 
 
 #. js-lingui-explicit-id
 msgid "setLineConfirmTime"
-msgstr "Cuánto esperan Pasar, Hecho y botones parecidos un segundo toque. Un toque solo vuelve a preguntar si la elección renuncia a algo."
+msgstr "Cuánto esperan Pasar, Hecho y botones parecidos un segundo toque. Un toque envía al instante, salvo si la elección renuncia a algo."
 
 #. js-lingui-explicit-id
 msgid "setLineCheckUpdates"
