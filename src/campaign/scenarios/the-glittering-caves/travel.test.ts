@@ -4,7 +4,7 @@ import { describe, expect } from "vitest";
 import type { Effect } from "../../../catalog/boundary.ts";
 import { atTravel, caveOf, takeAction, triggersOf } from "../../../../test/harness/caves/travel-kit.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
-import { idOf, type Layout } from "../../../../test/harness/scene-kit.ts";
+import { idOf, type Layout, zoneOf } from "../../../../test/harness/scene-kit.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 
 // The Travel Actions of the twelve caves, taken with real intents in the Travel phase's action window (test/harness/caves/travel-kit.ts). Each cave holds a clue: Forgotten Shade 304119 (it names Dead End, 304131) unless the cave is Dead End itself (304118 names Fork).
@@ -107,6 +107,11 @@ describe("the Travel Actions of the caves", () => {
     expect(state.pendingAttack).toBeFalsy();
     searched(state);
     expect(offered(effects, at("304139", { discard: ["treachery"] }), "304139")).toBe(false);
+  });
+
+  lineSpec("304140:A:2", "Stairwell discards an encounter attachment to the encounter discard pile", (effects) => {
+    const state = all(effects, at("304140", { attached: [{ code: "attachment", to: "dh1", encounter: true }] }), "304140").state;
+    expect(zoneOf(state, "attachment")).toBe("encounterDiscard");
   });
 
   lineSpec("304140:A:2", "Stairwell discards 1 attachment from each character you control with one, then searches", (effects) => {

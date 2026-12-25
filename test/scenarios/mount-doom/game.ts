@@ -93,7 +93,7 @@ export const DOOM_GOLDENS: readonly DoomGolden[] = [
   { name: "two-handed, Normal, after the earlier parts, The One Ring destroyed", seatCount: 2, seed: 2, difficulty: "Normal", decks: "strong", outcome: "won", after: true, policy: { ring: "destroy" } },
   { name: "two-handed, Easy, after the earlier parts, The One Ring kept", seatCount: 2, seed: 7, difficulty: "Easy", decks: "strong", outcome: "won", after: true, policy: { ring: "keep" } },
   { name: "true solo, lost, the last Fortitude test fails", seatCount: 1, seed: 3, difficulty: "Normal", decks: "strong", outcome: "lost", after: true, lossReason: "The Ring-bearer claimed The One Ring" },
-  { name: "two-handed, lost, the last Fortitude test fails", seatCount: 2, seed: 1, difficulty: "Normal", decks: "strong", outcome: "lost", after: true, lossReason: "The Ring-bearer claimed The One Ring" },
+  { name: "two-handed, lost, the last Fortitude test fails", seatCount: 2, seed: 3, difficulty: "Normal", decks: "strong", outcome: "lost", after: true, lossReason: "The Ring-bearer claimed The One Ring" },
   { name: "true solo, lost, the threat reaches 99", seatCount: 1, seed: 1, difficulty: "Normal", decks: "weak", outcome: "lost", after: true, lossReason: "No seats remain" },
   { name: "two-handed, lost, the threat reaches 99", seatCount: 2, seed: 3, difficulty: "Normal", decks: "weak", outcome: "lost", after: true, lossReason: "No seats remain" },
   { name: "true solo, lost, the Ring-bearer is destroyed", seatCount: 1, seed: 2, difficulty: "Normal", decks: "brittle", outcome: "lost", after: true, lossReason: "The One Ring left play" },

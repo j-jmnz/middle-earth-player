@@ -81,10 +81,10 @@ describe("Intruders in Chetwood golden", () => {
         expect(cardsOf(state, IARION).map((card) => card.zone)).toEqual(["encounterDiscard"]);
       });
 
-      it("09043:A:1 a game that discarded Iârion to Angmar Orc lost with him in the discard pile", () => {
+      it("09043:A:1 a game that discarded Iârion to Angmar Orc lost with him in the encounter discard pile (rr.discard-pile-and-victory-display)", () => {
         const golden = CHETWOOD_GOLDENS.find((item) => item.name === "two-handed, lost, Angmar Orc discards Iârion")!;
         const state = game(golden).state;
-        expect(cardsOf(state, IARION).map((card) => card.zone)).toEqual(["discard"]);
+        expect(cardsOf(state, IARION).map((card) => card.zone)).toEqual(["encounterDiscard"]);
         expect(cardsOf(state, "09043").length).toBeGreaterThan(0);
       });
     },

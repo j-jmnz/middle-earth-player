@@ -21,6 +21,7 @@ import { shuffleIds } from "../core/seed.ts";
 import type { EngineStep } from "../core/intents.ts";
 import type { ReduceContext } from "./interpret.ts";
 import { lowerThreatByEffect, playerSource } from "../families/quest/threat.ts";
+import { discardDestination } from "../core/destroy.ts";
 import { destroyCard, isPlayerCardEffect, placeDamage } from "../core/keywords.ts";
 import type { CardInstance, ScenarioState } from "../core/state.ts";
 import { flagged, inPlay, livingSeats, updateCard, withSeat, withThreat } from "../core/state.ts";
@@ -214,15 +215,15 @@ export function runPlayerVerb(
     case "DiscardPicked": {
       const id = lastPicked(state);
       const card = state.cards[id];
-      const seat = card?.owner ?? card?.controller;
-      if (!card || seat == null) return state;
+      const to = card ? discardDestination(card, printedOf(ctx.cards, card.code)) : null;
+      if (!card || !to) return state;
       // "Discarded objective cards are returned to the staging area" (01103:A:2, families/objectives/claimed.ts).
-      if (card.claimed) return sendAway(state, id, { zone: "discard", seat });
+      if (card.claimed) return sendAway(state, id, to);
       // "After 1 or more cards are discarded from your hand", "After ~ is discarded from your deck".
-      if (card.zone === "hand") return discardFromHand(state, id, seat);
-      const moved = moveCard(state, id, { zone: "discard", seat });
+      if (card.zone === "hand" && to.zone === "discard") return discardFromHand(state, id, to.seat);
+      const moved = moveCard(state, id, to);
       // A card that was not the top card of the deck when it was discarded is a card taken from below it (`discardedFromTop` is false then, Balin 304104).
-      if (card.zone === "deck") return queueEvent(moved, deckDiscardEvent(state, seat, id));
+      if (card.zone === "deck" && to.zone === "discard") return queueEvent(moved, deckDiscardEvent(state, to.seat, id));
       return moved;
     }
     case "DiscardTopOfDeck": {

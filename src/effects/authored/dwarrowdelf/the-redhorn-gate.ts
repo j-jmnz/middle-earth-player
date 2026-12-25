@@ -24,7 +24,7 @@ const EVERY_CHARACTER: PickSpec = { type: "character", control: "any" };
 
 export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
   [
-    // 03054 Black Uruks. When Revealed: the first player chooses an attachment on any questing character, any player's, and discards it (recommended: the card names "a questing character", not one he controls). Shadow: an undefended attack deals 2 more shadow cards.
+    // 03054 Black Uruks. When Revealed: the first player chooses an attachment on any questing character, any player's, and discards it, an encounter attachment too (rulings 3.031 and 3.154). Shadow: an undefended attack deals 2 more shadow cards.
     { id: "03054:whenRevealed:1", cardCode: "03054", lines: ["03054:A:1"], timing: "whenRevealed", instructions: [{ verb: "Pick", pick: ATTACHMENT_ON_QUESTING_CHARACTER }, { verb: "DiscardPicked" }] },
     {
       id: "03054:shadow:1",

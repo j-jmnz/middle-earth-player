@@ -21,7 +21,8 @@ import { attachHeroHosts, attachHostChooser } from "../families/play/hooks.ts";
 import { lastPickedSeat } from "../families/play/refs.ts";
 import { familyAttached } from "./family-hooks.ts";
 import { controlledShips, defendingShip } from "../families/sea/campaign.ts";
-import { discardRestricted } from "../families/objectives/claimed.ts";
+import { discardDestination } from "../core/destroy.ts";
+import { sendAway } from "../families/objectives/claimed.ts";
 import { printedOf } from "../core/printed.ts";
 import { hasKeyword, modifiedStat } from "../core/keywords.ts";
 import { attachBlocked, restrictedAttachments } from "./restrictions.ts";
@@ -263,8 +264,12 @@ function applyTargeted(
       return first ? shuffleIntoEncounterDeck(state, first) : state;
     case "ShuffleOutOfPlayIntoEncounterDeck":
       return first ? shuffleIntoEncounterDeck(state, first) : state;
-    case "DiscardRestricted":
-      return first ? discardRestricted(state, first) : state;
+    case "DiscardRestricted": {
+      // To the discard pile of its originating deck, or back to the staging area when its text returns it (families/objectives/claimed.ts).
+      const card = first ? state.cards[first] : undefined;
+      const to = card ? discardDestination(card, printedOf(ctx.cards, card.code)) : null;
+      return first && to ? sendAway(state, first, to) : state;
+    }
     case "BarAttack": {
       // "Choose an enemy engaged with a player. That enemy cannot attack that player" (Feint, 01034:A:1): an enemy considered engaged with several players can be chosen for any of them, so the acting player says which.
       const seats = first && instruction.scope === "any" ? protectableSeats(state, first) : [];

@@ -83,6 +83,14 @@ export function playerDiscardSeat(instance: CardInstance, printed: PrintedCard):
   return null;
 }
 
+/** The pile an effect that discards a card puts it in, by the card's originating deck (rr.discard-pile-and-victory-display): the encounter discard pile for a card in play that no player owns or controls (an encounter attachment: Caught in a Web, 01080)
+ * and for an encounter card though a player controls it (Iârion, 09016; Gwaihir, 146041, who has no encounter set). A player objective is no encounter card. Else its owner's discard pile. Null for a card out of play that belongs to no seat: there is nothing to discard. */
+export function discardDestination(instance: CardInstance, printed: PrintedCard): Destination | null {
+  const seat = instance.owner ?? instance.controller;
+  if (inPlay(instance.zone) && (seat == null || (fromEncounterDeck(printed) && printed.type !== "player-objective"))) return { zone: "encounterDiscard" };
+  return seat == null ? null : { zone: "discard", seat };
+}
+
 export function defeatedDestination(
   instance: CardInstance,
   printed: PrintedCard,

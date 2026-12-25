@@ -2,6 +2,7 @@
 // The discards of the caves' lines. A player chooses which of their own cards to discard when the line leaves a choice (one question at a time, the answer coming back as `focus.chosen`); no question is asked when one card is left to take.
 import type { Instruction, InstructionOf } from "../../../../catalog/boundary.ts";
 import { currentCause, ruleCause } from "../../../core/cause.ts";
+import { discardDestination } from "../../../core/destroy.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import { printedOf } from "../../../core/printed.ts";
 import { livingSeats, type ScenarioState } from "../../../core/state.ts";
@@ -18,7 +19,11 @@ export function ownedCards(state: ScenarioState, seat: number, cards: Cards): st
   return (state.seats[seat]?.play ?? []).filter((id) => ["ally", "attachment"].includes(printedOf(cards, state.cards[id]?.code ?? "").type));
 }
 
-const discard = (state: ScenarioState, id: string): ScenarioState => moveCard(state, id, { zone: "discard", seat: state.cards[id]?.owner ?? state.cards[id]?.controller ?? 0 });
+const discard = (state: ScenarioState, id: string, cards: Cards): ScenarioState => {
+  const card = state.cards[id];
+  const to = card ? discardDestination(card, printedOf(cards, card.code)) : null;
+  return to ? moveCard(state, id, to) : state;
+};
 const ask = (state: ScenarioState, instruction: Instruction, focus: Focus, steps: EngineStep[], options: readonly string[]): ScenarioState =>
   askTarget(state, { instruction, seat: focus.seat, chosen: null, cause: currentCause(steps, ruleCause("rr.effects")) }, options);
 
@@ -40,8 +45,8 @@ export function discardCostly(state: ScenarioState, instruction: InstructionOf<"
   const options = instruction.which === "highest" ? pool.filter((id) => cost(id) === top) : pool.filter((id) => cost(id) >= 2);
   const [only] = options;
   if (options.length === 0 || !only) return state;
-  if (focus.chosen && options.includes(focus.chosen)) return discard(state, focus.chosen);
-  return options.length === 1 ? discard(state, only) : ask(state, instruction, focus, steps, options);
+  if (focus.chosen && options.includes(focus.chosen)) return discard(state, focus.chosen, ctx.cards);
+  return options.length === 1 ? discard(state, only, ctx.cards) : ask(state, instruction, focus, steps, options);
 }
 
 /** RemoveEventsFromGame: every event in the actor's hand and discard pile is removed from the game, none is no failure (304131:A:2). */
@@ -59,7 +64,7 @@ export function discardCharactersUntil(state: ScenarioState, instruction: Instru
     const mine = characters(next, focus.seat, ctx.cards);
     if (mine.length <= instruction.max) return next;
     if (chosen && mine.includes(chosen)) {
-      next = discard(next, chosen);
+      next = discard(next, chosen, ctx.cards);
       chosen = undefined;
       continue;
     }
@@ -76,7 +81,7 @@ export function discardAttachmentsUntil(state: ScenarioState, instruction: Instr
     const options = crowded(next, focus.seat, ctx.cards, instruction.max);
     if (options.length === 0) return next;
     if (chosen && options.includes(chosen)) {
-      next = discard(next, chosen);
+      next = discard(next, chosen, ctx.cards);
       chosen = undefined;
       continue;
     }
@@ -96,7 +101,7 @@ export function discardOneAttachmentEach(state: ScenarioState, instruction: Inst
     const options = attachmentsOn(next, host);
     const pick = chosen && options.includes(chosen) ? chosen : options.length === 1 ? options[0] : undefined;
     if (!pick) return ask(next, { ...instruction, done }, focus, steps, options);
-    next = discard(next, pick);
+    next = discard(next, pick, ctx.cards);
     done = [...done, host];
     chosen = undefined;
   }

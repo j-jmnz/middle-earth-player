@@ -10,8 +10,10 @@ import { askTarget } from "../../windows/choices.ts";
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
+import { discardDestination } from "../../core/destroy.ts";
 import { placeDamage } from "../../core/keywords.ts";
 import { modifiedStat } from "../../core/modified-stat.ts";
+import { printedOf } from "../../core/printed.ts";
 import { archeryFocused } from "../nightmare/heirs.ts";
 import { damageBarred } from "../defense/damage.ts";
 import { exhaustCard } from "../../interpret/player-verbs.ts";
@@ -63,16 +65,16 @@ function exhaustDamaged(after: ScenarioState, id: string, instruction: Assign, b
   return instruction.exhaust === true && (after.cards[id]?.damage ?? 0) > (before.cards[id]?.damage ?? 0) ? exhaustCard(after, id) : after;
 }
 
-// DiscardEach: each card that matches goes to its owner's discard pile, as DiscardPicked sends one; with `different` in its filter the cards the effect has picked stay ("choose 1 card from your hand and discard the rest", 51129:A:1). The effect counts the cards it discarded (the `noneDiscarded` condition).
+// DiscardEach: each card that matches goes to the pile DiscardPicked sends one to (core/destroy.ts discardDestination); with `different` in its filter the cards the effect has picked stay ("choose 1 card from your hand and discard the rest", 51129:A:1). The effect counts the cards it discarded (the `noneDiscarded` condition).
 export function discardEach(state: ScenarioState, instruction: Extract<Instruction, { verb: "DiscardEach" }>, focus: Focus, ctx: ReduceContext): ScenarioState {
   let next = state;
   let count = 0;
   for (const id of pickCandidates(state, instruction.pick, focus.seat, effectData(state)?.picked ?? [], focus.sourceId, ctx, undefined, undefined, false, { discards: true })) {
     const card = next.cards[id];
-    const seat = card?.owner ?? card?.controller;
-    if (!card || seat == null) continue;
+    const to = card ? discardDestination(card, printedOf(ctx.cards, card.code)) : null;
+    if (!card || !to) continue;
     // A card from a hand is "discarded from your hand" (01079:A:1, Eyes of the Forest, makes each player discard the events in his).
-    next = card.zone === "hand" ? discardFromHand(next, id, seat) : moveCard(next, id, { zone: "discard", seat });
+    next = card.zone === "hand" && to.zone === "discard" ? discardFromHand(next, id, to.seat) : moveCard(next, id, to);
     count += 1;
   }
   return countDiscarded(next, count);
