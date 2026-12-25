@@ -305,9 +305,15 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 110, scenarios: "all", note: "Thalin and Warden of Arnor act on a card before any Response to it, its Doomed and its When Revealed effect. A card that they or Expecting Mischief destroy or explore resolves none of its keywords and When Revealed effects." },
   { version: 110, scenarios: "all", note: "Doomed cards with Surge that are the only cards left in the encounter deck are revealed until every player is at 50 threat. Before, the Done button stopped working." },
   { version: 111, scenarios: "all", note: "An ally put into play by Sneak Attack in the last action window of the refresh phase returns to your hand before the end of the round, so Gandalf, Saruman and the like are no longer discarded first. In every phase, what a card set for the end of the phase or round resolves before the Forced effects of that moment." },
+  {
+    version: 112,
+    scenarios: ["passage-through-mirkwood", "journey-along-the-anduin", "escape-from-dol-guldur", "a-journey-to-rhosgobel", "the-hills-of-emyn-muil", "lost-in-mirkwood", "the-oath", "the-redhorn-gate", "road-to-rivendell", "the-watcher-in-the-water", "shadow-and-flame", "mount-doom", "pies-for-the-party", "the-aldburg-plot"],
+    note: "An effect that discards an attachment and does not say \"you control\", like Driven by Shadow and Black Uruks, now discards an encounter attachment such as Caught in a Web when you choose it. Before, the attachment stayed on the character.",
+  },
+  { version: 112, scenarios: "all", note: "An encounter card that a player controls, like Iârion, goes to the encounter discard pile when an effect discards it, not to that player's discard pile." },
 ];
 
-export const ENGINE_VERSION = 111;
+export const ENGINE_VERSION = 112;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

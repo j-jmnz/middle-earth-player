@@ -82,5 +82,23 @@
   "sha256": "b80b260b228a7040a23d4266f45cc5a45dbfb3c0cc98a01379104d6654fe3347",
   "status": "agrees",
   "test": "src/rules/quest/surge-lost.test.ts"
+ },
+ {
+  "id": "1.06",
+  "sha256": "3091390a5aa53a0db15b06667f33209914a31c09a1d22a2018a9fec8f62f8f34",
+  "status": "agrees",
+  "test": "src/rules/interpret/discard-encounter-attachment.test.ts"
+ },
+ {
+  "id": "3.031",
+  "sha256": "f4a491a18a8b3849deb00fe42fdabe4fb239f7e7568650df518608b7d6a21e5c",
+  "status": "agrees",
+  "test": "src/rules/interpret/discard-encounter-attachment.test.ts"
+ },
+ {
+  "id": "3.154",
+  "sha256": "d8f117fbcece7c04c6cca065b08cf28bd7cb2340e21f1a42562a3ea152f55951",
+  "status": "agrees",
+  "test": "src/rules/interpret/discard-encounter-attachment.test.ts"
  }
 ]
