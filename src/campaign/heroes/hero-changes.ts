@@ -1,6 +1,7 @@
 // Whether a seat may change its logged heroes for the ones it brings (docs/brief.md, Campaign): the refusals of steps 1 and 2 of the Campaign Setup
 // Checklist (src/campaign/checklist.ts), which counts the changes and their +1. Rules: ltp.fellowship-of-heroes, rr.fellowship-of-heroes; 142019:A:2. Pure.
 import { freedBy, seatWhoseHeroes, type ChecklistSaga } from "../checklist-saga.ts";
+import { MOST_HEROES } from "../loadout.ts";
 
 export type HeroChange = {
   seat: number;
@@ -16,23 +17,19 @@ export type HeroChange = {
   loggedPlayers: readonly string[];
   playersNow: readonly string[];
   playing: readonly string[];
+  // The most starting heroes the seat's deck allows, the Ring-bearer not counted (LoadoutSeat `heroLimit`); absent for three.
+  limit?: number | undefined;
+  // A Fellowship-sphere hero, who takes none of those places.
+  isRingBearer: (code: string) => boolean;
   name: (code: string) => string;
-  // The name of the Permanent card a hero carries, or null.
-  permanentOn: (code: string) => string | null;
 };
 
 /** Why the seat may not make its hero changes, a line each; none when it may. */
 export function heroChangeErrors(change: HeroChange): string[] {
-  const { fallen, loggedPlayers, playersNow, name } = change;
+  const { fallen, loggedPlayers, playersNow } = change;
   const dropped = loggedPlayers.filter((code) => !playersNow.includes(code) && !fallen.has(code));
   const isPlayed = (code: string) => change.tables.some((heroes) => heroes.includes(code));
-  const errors = change.waived ? freeChangeErrors(change, dropped.filter((code) => !isPlayed(code))) : tradeErrors(change, dropped);
-  // A Permanent card goes on its hero in whichever seat he starts (step 5).
-  for (const code of dropped) {
-    const carried = change.permanentOn(code);
-    if (carried != null && !isPlayed(code)) errors.push(`${name(code)} carries ${carried}, a Permanent card that must be attached to that hero at the start`);
-  }
-  return errors;
+  return change.waived ? freeChangeErrors(change, dropped.filter((code) => !isPlayed(code))) : tradeErrors(change, dropped);
 }
 
 function addedBy({ loggedPlayers, playersNow }: HeroChange): string[] {
@@ -44,9 +41,11 @@ function mustStart({ seat, name }: HeroChange, heroes: readonly string[]): strin
 }
 
 // "Each player may change hero cards he controls without incurring the +1 threat penalty" (142019:A:2): any number of heroes, also for ones another
-// seat's log lists. A living hero who starts in no seat (`gone`) still needs a new hero in his place; a fallen or a lost hero's place may stay empty.
+// seat's log lists. A living hero who starts in no seat (`gone`) still needs a new hero in his place, so no seat plays fewer to lower its threat (Hall of Beorn's
+// ruling 2.93); a fallen or a lost hero's place may stay empty, and so may a place the seat's new deck does not have (a four-hero contract given up).
 function freeChangeErrors(change: HeroChange, gone: readonly string[]): string[] {
-  return gone.length > addedBy(change).length ? [mustStart(change, gone)] : [];
+  const full = change.playersNow.filter((code) => !change.isRingBearer(code)).length >= (change.limit ?? MOST_HEROES);
+  return !full && gone.length > addedBy(change).length ? [mustStart(change, gone)] : [];
 }
 
 // The same heroes every scenario, with two exceptions (ltp.fellowship-of-heroes): a fallen hero may be replaced, and a player may trade 1 hero for a new

@@ -311,9 +311,10 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
     note: "An effect that discards an attachment and does not say \"you control\", like Driven by Shadow and Black Uruks, now discards an encounter attachment such as Caught in a Web when you choose it. Before, the attachment stayed on the character.",
   },
   { version: 112, scenarios: "all", note: "An encounter card that a player controls, like Iârion, Gwaihir or Durin's Axe, goes to the encounter discard pile when an effect or the Restricted limit discards it, not to that player's discard pile." },
+  { version: 113, scenarios: "all", note: "In a campaign, another version of the same hero is no hero change: it adds nothing to the starting threat, and the hero keeps the Permanent cards recorded on them." },
 ];
 
-export const ENGINE_VERSION = 112;
+export const ENGINE_VERSION = 113;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {
