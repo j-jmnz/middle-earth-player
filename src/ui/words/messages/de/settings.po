@@ -545,6 +545,10 @@ msgid "setTitleTableLook"
 msgstr "Karten im Spiel"
 
 #. js-lingui-explicit-id
+msgid "setTitleTableBackground"
+msgstr "Tischhintergrund"
+
+#. js-lingui-explicit-id
 msgid "setTitlePortraitSize"
 msgstr "Größe der Porträts"
 
@@ -591,6 +595,10 @@ msgstr "Zeigt das Symbol jeder Sphäre und ihre Ressourcen insgesamt über deine
 #. js-lingui-explicit-id
 msgid "setLineTableLook"
 msgstr "„Porträts“ zeigt jede Karte im Spiel als ihr Bild in einem Rahmen, mit den Werten darunter. Deine Hand und die Abenteuerkarte bleiben volle Karten."
+
+#. js-lingui-explicit-id
+msgid "setLineTableBackground"
+msgstr "Was unter den Karten liegt: der Hintergrund des Designs oder eine der offiziellen Spielmatten zum Spiel. Bei einem dunklen Design ist die Matte abgedunkelt, bei Rivendell aufgehellt, damit die Wörter gut lesbar bleiben."
 
 #. js-lingui-explicit-id
 msgid "setLinePortraitSize"
@@ -653,6 +661,30 @@ msgid "tableLookAvatars"
 msgstr "Porträts"
 
 #. js-lingui-explicit-id
+msgid "tableBackgroundTheme"
+msgstr "Hintergrund des Designs"
+
+#. js-lingui-explicit-id
+msgid "playmatFellowship"
+msgstr "Karte von Mittelerde"
+
+#. js-lingui-explicit-id
+msgid "playmatHobbit"
+msgstr "The Hobbit"
+
+#. js-lingui-explicit-id
+msgid "playmatFlameOfTheWest"
+msgstr "The Flame of the West"
+
+#. js-lingui-explicit-id
+msgid "playmatBlackRiders"
+msgstr "The Black Riders"
+
+#. js-lingui-explicit-id
+msgid "playmatOnTheDoorstep"
+msgstr "On the Doorstep"
+
+#. js-lingui-explicit-id
 msgid "markBlue"
 msgstr "Blau"
 
@@ -687,6 +719,10 @@ msgstr "sphäre sphären ressourcen ressource marker summe summen farbe farbenbl
 #. js-lingui-explicit-id
 msgid "wordsTableLook"
 msgstr "porträts avatare volle karten rahmen tisch ansicht aussehen darstellung werte bild"
+
+#. js-lingui-explicit-id
+msgid "wordsTableBackground"
+msgstr "spielmatte spielmatten matte hintergrund bild kunst landkarte gandalf hobbit nebel tisch"
 
 #. js-lingui-explicit-id
 msgid "wordsPortraitSize"

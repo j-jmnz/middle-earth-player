@@ -562,6 +562,10 @@ msgid "setTitleTableLook"
 msgstr "Cards in play"
 
 #. js-lingui-explicit-id
+msgid "setTitleTableBackground"
+msgstr "Table background"
+
+#. js-lingui-explicit-id
 msgid "setTitlePortraitSize"
 msgstr "Portrait size"
 
@@ -608,6 +612,10 @@ msgstr "Shows each sphere's symbol and its total resources above your deck."
 #. js-lingui-explicit-id
 msgid "setLineTableLook"
 msgstr "Portraits shows each card in play as its picture in a frame, with its stats under it. Your hand and the quest card stay full cards."
+
+#. js-lingui-explicit-id
+msgid "setLineTableBackground"
+msgstr "What lies under the cards: the theme's own background, or one of the game's official playmats. A playmat is dimmed on a dark theme and faded on Rivendell, so the words stay easy to read."
 
 #. js-lingui-explicit-id
 msgid "setLinePortraitSize"
@@ -672,6 +680,31 @@ msgid "tableLookAvatars"
 msgstr "Portraits"
 
 #. js-lingui-explicit-id
+msgid "tableBackgroundTheme"
+msgstr "Theme background"
+
+#. The official playmats under the table. The map is what the Fellowship playmat shows; the other four go by the English name they were sold under in every language.
+#. js-lingui-explicit-id
+msgid "playmatFellowship"
+msgstr "Map of Middle-earth"
+
+#. js-lingui-explicit-id
+msgid "playmatHobbit"
+msgstr "The Hobbit"
+
+#. js-lingui-explicit-id
+msgid "playmatFlameOfTheWest"
+msgstr "The Flame of the West"
+
+#. js-lingui-explicit-id
+msgid "playmatBlackRiders"
+msgstr "The Black Riders"
+
+#. js-lingui-explicit-id
+msgid "playmatOnTheDoorstep"
+msgstr "On the Doorstep"
+
+#. js-lingui-explicit-id
 msgid "markBlue"
 msgstr "Blue"
 
@@ -706,6 +739,10 @@ msgstr "sphere spheres resources resource tokens total totals colour color blind
 #. js-lingui-explicit-id
 msgid "wordsTableLook"
 msgstr "portraits avatars full cards frames table view look display stats picture"
+
+#. js-lingui-explicit-id
+msgid "wordsTableBackground"
+msgstr "playmat playmats mat background wallpaper art picture map gandalf hobbit eowyn nazgul fog table"
 
 #. js-lingui-explicit-id
 msgid "wordsPortraitSize"

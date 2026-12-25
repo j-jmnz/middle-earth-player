@@ -1,5 +1,5 @@
 name: Pack the app's assets
-description: Installs the dependencies and packs the catalog, the booklets, every card picture, the sound effects and the music into assets/, as each native build needs (docs/releasing.md, Jobs).
+description: Installs the dependencies and packs the catalog, the booklets, every card picture, the sound effects, the music and the playmats into assets/, as each native build needs (docs/releasing.md, Jobs).
 
 inputs:
   cloudflare-api-token:
@@ -40,7 +40,7 @@ runs:
         key: ${{ steps.key.outputs.scans }}
         restore-keys: scans-${{ runner.os }}-
     - id: pack
-      name: Catalog, booklets, pictures, sounds and music
+      name: Catalog, booklets, pictures, sounds, music and playmats
       shell: bash
       env:
         CLOUDFLARE_API_TOKEN: ${{ inputs.cloudflare-api-token }}
@@ -50,7 +50,7 @@ runs:
     # there (docs/development.md, Asset mirror). Only with the mirror's secrets; a failed push warns and never fails the pack.
     - if: always() && env.R2_SECRET_ACCESS_KEY != ''
       shell: bash
-      run: pnpm data mirror push scans pictures nightmare rules || echo "::warning::The asset mirror push failed; the next pack reads those files from their sources"
+      run: pnpm data mirror push scans pictures nightmare rules playmats || echo "::warning::The asset mirror push failed; the next pack reads those files from their sources"
     # Saved after a failure too, under a key of its own: pack-scans stamps what it finished, so a rerun fetches only the rest.
     - if: always() && steps.restore.outputs.cache-hit != 'true'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

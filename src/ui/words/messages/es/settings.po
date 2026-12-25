@@ -545,6 +545,10 @@ msgid "setTitleTableLook"
 msgstr "Cartas en juego"
 
 #. js-lingui-explicit-id
+msgid "setTitleTableBackground"
+msgstr "Fondo de la mesa"
+
+#. js-lingui-explicit-id
 msgid "setTitlePortraitSize"
 msgstr "Tamaño de los retratos"
 
@@ -591,6 +595,10 @@ msgstr "Muestra el símbolo de cada esfera y su total de recursos sobre tu mazo.
 #. js-lingui-explicit-id
 msgid "setLineTableLook"
 msgstr "Retratos muestra cada carta en juego como su imagen dentro de un marco, con sus datos debajo. Tu mano y la carta de Misión siguen siendo cartas completas."
+
+#. js-lingui-explicit-id
+msgid "setLineTableBackground"
+msgstr "Lo que hay bajo las cartas: el fondo del tema o uno de los tapetes oficiales del juego. El tapete se oscurece en un tema oscuro y se aclara en Rivendell, para que las palabras se lean bien."
 
 #. js-lingui-explicit-id
 msgid "setLinePortraitSize"
@@ -653,6 +661,30 @@ msgid "tableLookAvatars"
 msgstr "Retratos"
 
 #. js-lingui-explicit-id
+msgid "tableBackgroundTheme"
+msgstr "Fondo del tema"
+
+#. js-lingui-explicit-id
+msgid "playmatFellowship"
+msgstr "Mapa de la Tierra Media"
+
+#. js-lingui-explicit-id
+msgid "playmatHobbit"
+msgstr "The Hobbit"
+
+#. js-lingui-explicit-id
+msgid "playmatFlameOfTheWest"
+msgstr "The Flame of the West"
+
+#. js-lingui-explicit-id
+msgid "playmatBlackRiders"
+msgstr "The Black Riders"
+
+#. js-lingui-explicit-id
+msgid "playmatOnTheDoorstep"
+msgstr "On the Doorstep"
+
+#. js-lingui-explicit-id
 msgid "markBlue"
 msgstr "Azul"
 
@@ -687,6 +719,10 @@ msgstr "esfera esferas recursos recurso fichas total totales color daltonismo da
 #. js-lingui-explicit-id
 msgid "wordsTableLook"
 msgstr "retratos avatares cartas completas marcos vista de la mesa aspecto pantalla datos imagen"
+
+#. js-lingui-explicit-id
+msgid "wordsTableBackground"
+msgstr "tapete tapetes fondo imagen ilustración mapa gandalf hobbit niebla mesa"
 
 #. js-lingui-explicit-id
 msgid "wordsPortraitSize"

@@ -252,6 +252,15 @@ describe("parseSettings sphere totals", () => {
   });
 });
 
+describe("parseSettings table background", () => {
+  it("is the theme's own by default, replaces an unknown mat and round-trips a known one", () => {
+    expect(DEFAULT_SETTINGS.tableBackground).toBe("theme");
+    expect(parseSettings({}).tableBackground).toBe("theme");
+    expect(parseSettings({ tableBackground: "shire" }).tableBackground).toBe("theme");
+    expect(parseSettings(JSON.parse(JSON.stringify({ ...DEFAULT_SETTINGS, tableBackground: "hobbit" }))).tableBackground).toBe("hobbit");
+  });
+});
+
 describe("parseSettings starting resources", () => {
   it("is off by default and reads only a flag", () => {
     expect(DEFAULT_SETTINGS.startingResources).toBe(false);

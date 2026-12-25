@@ -5,6 +5,8 @@ import { Platform } from "react-native";
 
 import type { SettingsPlatform } from "./settings-catalog.ts";
 import { tableListLine } from "./settings-words.ts";
+import { bundledPlaymats } from "../../ui/playmats/bundled";
+import { matsIn } from "../../ui/playmats/playmats.ts";
 import { MUSIC_BUNDLED } from "../../ui/sound/music.ts";
 import { SOUNDS_BUNDLED } from "../../ui/sound/sound.ts";
 import type { Words } from "../../ui/words/index.ts";
@@ -12,7 +14,7 @@ import type { Words } from "../../ui/words/index.ts";
 // Off here: src/play may not import the picture lists, so the Settings screens add Storage in the phone and the desktop app once a download is offered, the Italian card pictures included (src/screens/settings/platform.ts, SCREEN_PLATFORM).
 const STORAGE = false;
 
-export const SETTINGS_PLATFORM: SettingsPlatform = { haptics: true, tableList: Platform.OS !== "web", saves: true, storage: STORAGE, computer: false, sounds: SOUNDS_BUNDLED, music: MUSIC_BUNDLED };
+export const SETTINGS_PLATFORM: SettingsPlatform = { haptics: true, tableList: Platform.OS !== "web", saves: true, storage: STORAGE, computer: false, sounds: SOUNDS_BUNDLED, music: MUSIC_BUNDLED, playmats: matsIn(bundledPlaymats).length > 0 };
 
 // Show the table as a list's detail, which names the phone's screen reader.
 export const tableListDetail = (w: Words): string => tableListLine(w);

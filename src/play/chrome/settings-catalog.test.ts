@@ -168,6 +168,18 @@ describe("the table's panel", () => {
     expect(ids("hover")).not.toContain("setting:fullCard");
   });
 
+  it("draws Table background after Theme and last in the panel's Display group, only in a bundle that carries the playmats", () => {
+    const mats = { ...PHONE, playmats: true };
+    const display = (platform: SettingsPlatform) => panelGroupsFor(platform, false).find((group) => group.id === "display")?.rows;
+    expect(CATEGORIES.find((category) => category.id === "look")?.rows.slice(0, 2)).toEqual(["theme", "tableBackground"]);
+    expect(homeOf("tableBackground")).toBe("look");
+    expect(display(mats)?.at(-1)).toBe("tableBackground");
+    expect(display(PHONE)).not.toContain("tableBackground");
+    expect(rowsFor(["theme", "tableBackground"], PHONE)).toEqual(["theme"]);
+    for (const query of ["playmat", "map", "gandalf"]) expect(ids(query, mats), query).toContain("setting:tableBackground");
+    expect(ids("playmat")).toEqual([]);
+  });
+
   it("draws Portrait size after Cards in play, only while Cards in play is Portraits", () => {
     const look = CATEGORIES.find((category) => category.id === "look");
     expect(look?.rows.slice(look.rows.indexOf("tableLook"), look.rows.indexOf("tableLook") + 2)).toEqual(["tableLook", "portraitSize"]);
@@ -181,7 +193,7 @@ describe("the table's panel", () => {
   });
 
   it("draws no line under the rows whose name says what they do, and keeps it where the name does not", () => {
-    expect(PANEL_BARE_ROWS).toEqual(["speed", "revealSpeed", "spotlight", "sounds", "music", "haptics", "guide", "scale", "quality", "tableLook", "portraitSize"]);
+    expect(PANEL_BARE_ROWS).toEqual(["speed", "revealSpeed", "spotlight", "sounds", "music", "haptics", "guide", "scale", "quality", "tableLook", "portraitSize", "tableBackground"]);
     expect(PANEL_BARE_ROWS.every((id) => PANEL_ROWS.includes(id))).toBe(true);
     for (const id of ["confirmTime", "timingTips", "fog", "always"] as const) expect(PANEL_BARE_ROWS).not.toContain(id);
   });

@@ -10,13 +10,15 @@ import { ChoiceList } from "../../ui/choices/choice-list.tsx";
 import { Segmented } from "../../ui/choices/segmented.tsx";
 import { SettingSwitch } from "../../ui/setting-switch.tsx";
 import { useSettingLine } from "../../ui/use-size-class.ts";
-import { confirmTimeWords, featsWords, fogLine, fullCardWords, markColorWords, onOffWords, portraitSizeWords, qualityWords, reduceMotionWords, revealWaitWords, scaleWords, speedWords, strongOutlinesWords, tableListWords, tableLookWords, themeLabels, themeWords, titleFaceWords, contrastLine, type AlwaysRow } from "./settings-words.ts";
+import { confirmTimeWords, featsWords, fogLine, fullCardWords, markColorWords, onOffWords, portraitSizeWords, qualityWords, reduceMotionWords, revealWaitWords, scaleWords, speedWords, strongOutlinesWords, tableBackgroundWords, tableListWords, tableLookWords, themeLabels, themeWords, titleFaceWords, contrastLine, type AlwaysRow } from "./settings-words.ts";
 import { drawnFor, settingTitles, type SettingId } from "./settings-catalog.ts";
 import { PLATFORM_CLAUSES, tableListDetail, useShortcutsOn } from "./settings-platform.ts";
 import { DecisionNotifyRow } from "./rows/notify-row.tsx";
 import { StartingResourcesRow } from "./rows/starting-resources-row.tsx";
 import { playSound } from "../../ui/sound/sound.ts";
 import { VolumeSlider } from "../../ui/sound/volume-slider.tsx";
+import { bundledPlaymats } from "../../ui/playmats/bundled";
+import { matsIn } from "../../ui/playmats/playmats.ts";
 import { SPEEDS } from "../../ui/motion-tokens.ts";
 import { useReduceMotion } from "../../ui/motion-run.ts";
 import { LANGUAGE_NAMES, LANGUAGE_OPTIONS, useWords } from "../../ui/words/index.ts";
@@ -125,6 +127,17 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
       return <ChoiceRow title={title} detail={line(w.setLineQuality)} id={tid("quality")} options={CARD_QUALITY_OPTIONS} words={qualityWords(w)} value={settings.cardQuality} onChange={(cardQuality) => onChange({ cardQuality })} />;
     case "tableLook":
       return <ChoiceRow title={title} detail={line(w.setLineTableLook)} id={tid("table-look")} options={TABLE_LOOK_OPTIONS} words={tableLookWords(w)} value={settings.tableLook} onChange={(tableLook) => onChange({ tableLook })} />;
+    case "tableBackground": {
+      // A list: a segmented switch holds four. Only the mats the bundle carries are offered; one chosen in another build and missing here reads as the theme's.
+      const mats = matsIn(bundledPlaymats);
+      const words = tableBackgroundWords(w);
+      const chosen = mats.find((mat) => mat === settings.tableBackground) ?? "theme";
+      return (
+        <SettingChoice title={title} detail={line(w.setLineTableBackground)} testID={tid("table-background")}>
+          <ChoiceList fill={bare === true} choices={(["theme", ...mats] as const).map((value) => ({ value, word: words[value] }))} value={chosen} onChange={(tableBackground) => onChange({ tableBackground })} testIDPrefix={tid("table-background")} accessibilityLabel={title} />
+        </SettingChoice>
+      );
+    }
     case "portraitSize":
       if (!drawnFor(id, settings)) return null;
       return <ChoiceRow title={title} detail={line(w.setLinePortraitSize)} id={tid("portrait-size")} options={PORTRAIT_SIZE_OPTIONS} words={portraitSizeWords(w)} value={settings.portraitSize} onChange={(portraitSize) => onChange({ portraitSize })} />;

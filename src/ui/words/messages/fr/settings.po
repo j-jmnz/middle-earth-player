@@ -545,6 +545,10 @@ msgid "setTitleTableLook"
 msgstr "Cartes en jeu"
 
 #. js-lingui-explicit-id
+msgid "setTitleTableBackground"
+msgstr "Fond de la table"
+
+#. js-lingui-explicit-id
 msgid "setTitlePortraitSize"
 msgstr "Taille des portraits"
 
@@ -591,6 +595,10 @@ msgstr "Affiche le symbole de chaque sphère et le total de ses ressources au-de
 #. js-lingui-explicit-id
 msgid "setLineTableLook"
 msgstr "Portraits montre chaque carte en jeu par son image dans un cadre, avec ses caractéristiques dessous. Votre main et la carte Quête restent des cartes entières."
+
+#. js-lingui-explicit-id
+msgid "setLineTableBackground"
+msgstr "Ce qui se trouve sous les cartes : le fond du thème ou l'un des tapis de jeu officiels. Le tapis est assombri sur un thème sombre et éclairci sur Rivendell, pour que les mots restent faciles à lire."
 
 #. js-lingui-explicit-id
 msgid "setLinePortraitSize"
@@ -653,6 +661,30 @@ msgid "tableLookAvatars"
 msgstr "Portraits"
 
 #. js-lingui-explicit-id
+msgid "tableBackgroundTheme"
+msgstr "Fond du thème"
+
+#. js-lingui-explicit-id
+msgid "playmatFellowship"
+msgstr "Carte de la Terre du Milieu"
+
+#. js-lingui-explicit-id
+msgid "playmatHobbit"
+msgstr "The Hobbit"
+
+#. js-lingui-explicit-id
+msgid "playmatFlameOfTheWest"
+msgstr "The Flame of the West"
+
+#. js-lingui-explicit-id
+msgid "playmatBlackRiders"
+msgstr "The Black Riders"
+
+#. js-lingui-explicit-id
+msgid "playmatOnTheDoorstep"
+msgstr "On the Doorstep"
+
+#. js-lingui-explicit-id
 msgid "markBlue"
 msgstr "Bleu"
 
@@ -687,6 +719,10 @@ msgstr "sphère sphères ressource ressources marqueur marqueurs total totaux co
 #. js-lingui-explicit-id
 msgid "wordsTableLook"
 msgstr "portraits avatars cartes entières cadres vue de la table aspect affichage caractéristiques image full cards frames table view look display stats picture"
+
+#. js-lingui-explicit-id
+msgid "wordsTableBackground"
+msgstr "tapis de jeu fond image illustration carte gandalf hobbit brouillard table"
 
 #. js-lingui-explicit-id
 msgid "wordsPortraitSize"

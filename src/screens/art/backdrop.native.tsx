@@ -8,11 +8,11 @@ import { gritTexture, gritVeil, gritVeilMatrix, rgbOf, type FogLayer } from "../
 import { useSharedImage } from "../../play/canvas/table-assets.native";
 import { EmberField } from "../../ui/fog/embers.native";
 import { EllipseGradient, Fog, Tile, useDriftClock } from "../../ui/fog/fog.native";
-import { useTheme } from "../../ui/theme";
 import { useUiScale } from "../../ui/ui-scale";
 import { useDriftRunning } from "./backdrop-drift";
 import { PICTURES, pinnedAsset } from "./backdrop-pictures";
-import { pictureShape, scenesByTheme, type SceneLight, type SceneName, type Wash } from "./backdrop-scenes";
+import { pictureShape, type SceneLight, type SceneName, type Wash } from "./backdrop-scenes";
+import { useScene } from "./playmat";
 
 // The grit is finer than a point, so its tile is drawn at the screen's own pixels.
 const gritScale = () => Math.min(PixelRatio.get(), 3);
@@ -86,11 +86,11 @@ function SceneCanvas({ width, height, soft, children }: { width: number; height:
  */
 export function Backdrop({ scene }: { scene: SceneName }) {
   const { width, height } = useWindowDimensions();
-  const s = scenesByTheme[useTheme()][scene];
+  const { scene: s, mat } = useScene(scene);
   const { ground, vignette, grit } = s;
   // The clock runs for the fog, or for the embers when a scene has no fog.
   const seconds = useDriftClock(s.fog.length > 0 ? (s.drift ?? 1) : s.embers ? 1 : 0, useDriftRunning());
-  const picture = useSharedImage(s.picture ? PICTURES[s.picture][pictureShape(width, height)] : null);
+  const picture = useSharedImage(mat ?? (s.picture ? PICTURES[s.picture][pictureShape(width, height)] : null));
   // The table's picture, at its own size (backdrop-scenes.ts, TABLE_PICTURE) times the table's UI scale.
   const scale = useUiScale();
   const pinned = useSharedImage(s.pinned ? pinnedAsset(s.pinned) : null);

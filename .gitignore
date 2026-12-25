@@ -93,6 +93,10 @@ assets/sounds/*
 assets/music/*
 !assets/music/.gitkeep
 
+# the playmats (pnpm assets playmats); the folder stays for require.context
+assets/playmats/*
+!assets/playmats/.gitkeep
+
 # card images; shell icons stay
 *.jpg
 # what assets scans packed each picture from

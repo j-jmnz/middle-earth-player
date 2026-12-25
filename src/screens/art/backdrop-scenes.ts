@@ -17,6 +17,7 @@
  * src/screens/art/backdrop-contrast.test.ts.
  */
 import type { Embers } from "../../ui/fog/embers";
+import type { MatTone } from "../../ui/playmats/playmats";
 import { banks, type Ellipse, type FogLayer, type FogSet, type FogTexture } from "../../ui/fog/fog";
 
 export type SceneName = "moon" | "hero" | "path" | "ember" | "calm" | "victory" | "table";
@@ -260,6 +261,18 @@ export const mordorScenes: Record<SceneName, Scene> = {
 };
 
 export const scenesByTheme = { dark: scenes, light: lightScenes, mordor: mordorScenes } as const;
+
+/** The grade of a playmat each theme lays: Mordor's night takes the dark one. */
+export const matToneOf = { dark: "dark", light: "light", mordor: "dark" } as const satisfies Record<keyof typeof scenesByTheme, MatTone>;
+
+// The table over a playmat: the theme's ground, seen until the picture is drawn, and its grit, with no fog, light, wash or picture of the theme's own. The dark rim stays, since it only
+// takes light away; Light has none, because a darker rim would bring its ink words under their contrast.
+const matScene = ({ table }: Record<SceneName, Scene>, vignette: Scene["vignette"]): Scene => ({ ground: table.ground, fog: [], vignette, grit: table.grit });
+export const matScenes: Readonly<Record<keyof typeof scenesByTheme, Scene>> = {
+  dark: matScene(scenes, darkVignette),
+  light: matScene(lightScenes, { ...lightVignette, alpha: 0 }),
+  mordor: matScene(mordorScenes, mordorVignette),
+};
 
 /**
  * What the Campaigns art draws over its own picture (HeroArt), in fractions of the art's box. Dark: a bank of fog under the title,

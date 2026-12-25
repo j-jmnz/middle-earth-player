@@ -18,6 +18,9 @@ export const SOUND_PACK_DIR = path.join(ROOT, "assets", "sounds");
 // The music loops cut from the player's own copy of the score (scripts/build/pack-music.ts), and where the bundle takes them from.
 export const MUSIC_CACHE_DIR = path.join(ROOT, ".cache", "audio", "music");
 export const MUSIC_PACK_DIR = path.join(ROOT, "assets", "music");
+// The official playmats' product photos (scripts/data/sources/playmats.ts), and where the bundle takes the graded pictures from.
+export const PLAYMAT_CACHE_DIR = path.join(ROOT, ".cache", "playmats");
+export const PLAYMAT_PACK_DIR = path.join(ROOT, "assets", "playmats");
 // The Spanish upscale's pinned tools (the model and the OCR data, scripts/data/sources/upscale.ts) and its results (scripts/build/upscale/run.ts).
 export const UPSCALE_CACHE_DIR = path.join(ROOT, ".cache", "upscale");
 export const UPSCALED_CACHE_DIR = path.join(ROOT, ".cache", "language-upscaled");

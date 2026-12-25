@@ -171,6 +171,7 @@ jobs:
             assets/scans/
             assets/sounds/
             assets/music/
+            assets/playmats/
             src/catalog/version.ts
             src/screens/news/releases.ts
             src/screens/images/scan-map.ts

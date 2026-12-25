@@ -14,6 +14,7 @@ import { syncHallOfBeorn } from "./sources/hallofbeorn.ts";
 import { syncIcons } from "./sources/icons.ts";
 import { syncNightmare } from "./sources/nightmare.ts";
 import { syncPictures } from "./sources/pictures.ts";
+import { syncPlaymats } from "./sources/playmats.ts";
 import { syncRingsDb } from "./sources/ringsdb.ts";
 import { syncRules } from "./sources/rules.ts";
 import { syncRulings } from "./sources/rulings.ts";
@@ -23,7 +24,7 @@ import { syncSpanish } from "./sources/spanish.ts";
 import { syncUpscale } from "./sources/upscale.ts";
 
 // The only network command. Refreshes data/raw and .cache/pdf, then records every pin in data/sources.json.
-// Usage: pnpm data sync [ringsdb|hallofbeorn|dragncards|rules|scans|pictures|nightmare|alep|italian|spanish|german|icons|rulings|upscale]... [--verbose]
+// Usage: pnpm data sync [ringsdb|hallofbeorn|dragncards|rules|scans|pictures|nightmare|alep|italian|spanish|german|icons|rulings|upscale|playmats]... [--verbose]
 // `scans --pack <id>` and `--codes <code,...>` pin only that pack's or those player cards (sources/scans.ts). --verbose logs every request with its status, size and time.
 type Run = { previous: SourceRecord | undefined; branch: string | null };
 const ADAPTERS: Record<string, (log: Log, run: Run) => Promise<SourceRecord>> = {
@@ -41,6 +42,7 @@ const ADAPTERS: Record<string, (log: Log, run: Run) => Promise<SourceRecord>> = 
   icons: syncIcons,
   rulings: syncRulings,
   upscale: syncUpscale,
+  playmats: (log) => syncPlaymats(log),
 };
 
 function readSources(file: string, log: Log): Record<string, SourceRecord> {
@@ -65,8 +67,8 @@ void runScript("data:sync", async (log) => {
   const ids = wanted.length > 0 ? wanted : Object.keys(ADAPTERS);
   // scans, pictures and nightmare read data/cards, so they run after a build; alep downloads the publisher's whole English picture set; italian reads data/cards and asks the Italian bucket for each picture; spanish and german do the same on their sites and keep each file in .cache/pictures-<language>. A bare `data sync` leaves them to the explicit command.
   if (wanted.length === 0) {
-    for (const id of ["scans", "pictures", "nightmare", "alep", "italian", "spanish", "german", "rulings", "upscale"]) ids.splice(ids.indexOf(id), 1);
-    log.info("scans, pictures, nightmare, alep, italian, spanish, german, rulings and upscale are skipped without naming them (scans, pictures, nightmare, italian, spanish, german and rulings read data/cards; upscale downloads the Spanish upscale's model and OCR data: run pnpm data build, then pnpm data sync scans pictures nightmare italian spanish german rulings)");
+    for (const id of ["scans", "pictures", "nightmare", "alep", "italian", "spanish", "german", "rulings", "upscale", "playmats"]) ids.splice(ids.indexOf(id), 1);
+    log.info("scans, pictures, nightmare, alep, italian, spanish, german, rulings, upscale and playmats are skipped without naming them (scans, pictures, nightmare, italian, spanish, german and rulings read data/cards; upscale downloads the Spanish upscale's model and OCR data; playmats asks a shop for its five product photos: run pnpm data build, then pnpm data sync scans pictures nightmare italian spanish german rulings)");
   }
   log.info(`sources: ${ids.join(", ")}`);
   const file = path.join(DATA_DIR, "sources.json");

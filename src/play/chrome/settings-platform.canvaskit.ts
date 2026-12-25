@@ -4,6 +4,8 @@
 // Saves (backup and restore, src/screens/settings/web), and Storage in the web app's build only, where the files are downloaded (src/screens/settings/web/storage-page.tsx): the desktop app
 // carries its files in the install.
 import type { SettingsPlatform } from "./settings-catalog.ts";
+import { bundledPlaymats } from "../../ui/playmats/bundled";
+import { matsIn } from "../../ui/playmats/playmats.ts";
 import { MUSIC_BUNDLED } from "../../ui/sound/music.ts";
 import { SOUNDS_BUNDLED } from "../../ui/sound/sound.ts";
 import type { Words } from "../../ui/words/index.ts";
@@ -13,7 +15,7 @@ import { useStore } from "zustand";
 
 // A computer, unless this is the web app on a phone or a tablet, whose main pointer is a finger and whose battery matters (ui/web/main-pointer.ts): there Settings says Save battery and the full Keep
 // screen on line, and shows no Keyboard section. The desktop and the browser dev build are computers.
-export const SETTINGS_PLATFORM: SettingsPlatform = { haptics: false, notices: typeof Notification !== "undefined", tableList: true, saves: true, storage: process.env.EXPO_PUBLIC_WEBAPP === "1", computer: !fingerIsMain(), sounds: SOUNDS_BUNDLED, music: MUSIC_BUNDLED, mouse: !fingerIsMain() };
+export const SETTINGS_PLATFORM: SettingsPlatform = { haptics: false, notices: typeof Notification !== "undefined", tableList: true, saves: true, storage: process.env.EXPO_PUBLIC_WEBAPP === "1", computer: !fingerIsMain(), sounds: SOUNDS_BUNDLED, music: MUSIC_BUNDLED, playmats: matsIn(bundledPlaymats).length > 0, mouse: !fingerIsMain() };
 
 // Show the table as a list, worded for a browser and the desktop app (the phone's line names TalkBack, VoiceOver and Switch Access): a screen reader a browser cannot detect and keyboard play.
 export const tableListDetail = (w: Words): string => w.setLineTableListWeb;

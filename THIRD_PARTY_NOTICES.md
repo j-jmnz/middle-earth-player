@@ -11,7 +11,7 @@ Game content appears in these places:
 - `data/cards/`, `data/scenarios/`, `data/campaigns/`, `data/printed/`, `data/rules/`, `data/decks/` and `src/effects/generated/` hold game text and scenario lists.
 - `data/raw/` holds verbatim snapshots of the sources.
 - `assets/icons/` and `src/ui/icons/` hold game icons built from `data/raw/icons/`.
-- Card images and PDFs are downloaded at build time and never committed.
+- Card images, playmat pictures and PDFs are downloaded at build time and never committed.
 
 ## Fan-made content
 
@@ -29,6 +29,7 @@ None of these sources publishes a license for its data, so the data is used as p
 | [Fantasy Flight Games](https://www.fantasyflightgames.com/en/the-lord-of-the-rings-the-card-game/)        | Rules PDFs, print-and-play cards, the icon font in the Dream-chaser rulebook (`mec111-icons.ttf`) | `data/raw/icons/`, `.cache/`                         |
 | JvZijp's enhanced proxies and u/LepcisMagna's scans on [lotr.cardgame.tools](https://lotr.cardgame.tools) | Card pictures                                                                                     | `.cache/`                                            |
 | A community Google Drive folder                                                                           | Nightmare deck pictures and card lists                                                            | `data/raw/nightmare/`, `.cache/`                     |
+| [Noble Knight Games](https://www.nobleknight.com)                                                         | Product photos of the five official playmats                                                      | `.cache/`                                            |
 
 Every source is pinned by URL and sha256 in `data/sources.json`.
 

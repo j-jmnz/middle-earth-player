@@ -2,12 +2,12 @@ import { useSyncExternalStore } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { assetUri } from "../../ui/skia/asset-uri";
-import { useTheme } from "../../ui/theme";
 import { useUiScale } from "../../ui/ui-scale";
 import { useDriftRunning } from "./backdrop-drift";
 import { driftLoop, fogGroups, fogMatrix, gritTexture, maskStops, rgbOf, type FogGroup, type FogLayer, type FogTexture } from "../../ui/fog/fog";
 import { PICTURES, pinnedAsset } from "./backdrop-pictures";
-import { pictureShape, scenesByTheme, type PinnedPicture, type SceneLight, type SceneName, type Wash } from "./backdrop-scenes";
+import { pictureShape, type PinnedPicture, type SceneLight, type SceneName, type Wash } from "./backdrop-scenes";
+import { useScene } from "./playmat";
 import { browserBake, tileStore } from "./web/baked-tiles";
 import { EmberField } from "./web/embers";
 
@@ -186,9 +186,9 @@ function washStyle(wash: Wash): WebStyle {
   };
 }
 
-/** A scene's picture, covering the window: the portrait or the landscape render, whichever is nearer its shape. */
-function Picture({ name, width, height }: { name: keyof typeof PICTURES; width: number; height: number }) {
-  const uri = assetUri(PICTURES[name][pictureShape(width, height)]);
+/** A bundled picture covering the window: a scene's own, or the playmat under the table. */
+function Picture({ asset }: { asset: number }) {
+  const uri = assetUri(asset);
   if (!uri) return null;
   const style: WebStyle = { backgroundImage: `url("${uri}")`, backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat" };
   return <View style={[StyleSheet.absoluteFill, style as object]} />;
@@ -206,7 +206,9 @@ function PinnedLayer({ picture, scale, width }: { picture: PinnedPicture; scale:
 
 export function Backdrop({ scene }: { scene: SceneName }) {
   const { width, height } = useWindowDimensions();
-  const s = scenesByTheme[useTheme()][scene];
+  const { scene: s, mat } = useScene(scene);
+  // The scene's own picture is the portrait or the landscape render, whichever is nearer the window's shape.
+  const picture = mat ?? (s.picture ? PICTURES[s.picture][pictureShape(width, height)] : null);
   const { ground, vignette, grit } = s;
   const running = useDriftRunning();
   const scale = useUiScale();
@@ -218,7 +220,7 @@ export function Backdrop({ scene }: { scene: SceneName }) {
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}>
       <View style={[StyleSheet.absoluteFill, groundStyle as object]} />
-      {s.picture ? <Picture name={s.picture} width={width} height={height} /> : null}
+      {picture === null ? null : <Picture asset={picture} />}
       {s.pinned ? <PinnedLayer picture={s.pinned} scale={scale} width={width} /> : null}
       {s.wash ? <View style={[StyleSheet.absoluteFill, washStyle(s.wash) as object]} /> : null}
       {fogGroups(s.fog).map((group, index) => (

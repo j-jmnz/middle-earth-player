@@ -42426,6 +42426,47 @@
         }
       ]
     },
+    "playmats": {
+      "id": "playmats",
+      "site": "https://www.nobleknight.com",
+      "pin": {
+        "kind": "sha256",
+        "value": "65ce1b090ad4cc029d0f4890193eac8682e07fa43bd47ba3b9b3a7d96a747b7c"
+      },
+      "fetchedAt": "2026-12-25T09:21:12.083Z",
+      "files": [
+        {
+          "path": "playmats/fellowship.jpg",
+          "url": "https://image.nobleknight.com/f/jpg1500/ffgmes01.jpg",
+          "sha256": "b7cf35a4ad02335cf066eb278dc8864a4b826c19dd472bf24da7a8ef53417b5f",
+          "bytes": 289800
+        },
+        {
+          "path": "playmats/hobbit.jpg",
+          "url": "https://image.nobleknight.com/f/jpg1500/ffgmes03.jpg",
+          "sha256": "f53f21b86050b6d835bd8047d5883c6a6be9f0a2765e549b9b03cb235a4b0c28",
+          "bytes": 178923
+        },
+        {
+          "path": "playmats/flame-of-the-west.jpg",
+          "url": "https://image.nobleknight.com/f/jpg1500/ffgmes02.jpg",
+          "sha256": "f2ecc3ab6241c46826a98a84a6c6ff3a622096ee55ec0793f51339837abff3d2",
+          "bytes": 186972
+        },
+        {
+          "path": "playmats/black-riders.jpg",
+          "url": "https://image.nobleknight.com/f/jpg1500/ffgmes04.jpg",
+          "sha256": "2aa36e7fa3cd77026a1efccf8b0e6664a9a6dc1d9a7b570325825a3b42e71679",
+          "bytes": 209123
+        },
+        {
+          "path": "playmats/on-the-doorstep.jpg",
+          "url": "https://image.nobleknight.com/f/jpg1500/ffgmes05.jpg",
+          "sha256": "c15fb676174d0c17778362b578f84daabc3a5aae3dddc2e0b72579b2251ce161",
+          "bytes": 169655
+        }
+      ]
+    },
     "ringsdb": {
       "id": "ringsdb",
       "site": "https://ringsdb.com",

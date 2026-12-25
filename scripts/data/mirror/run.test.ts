@@ -23,7 +23,7 @@ const record = (id: string, files: SourceFile[]): SourceRecord => ({ id, site: "
 function dirs(): CacheDirs {
   const root = mkdtempSync(path.join(tmpdir(), "mirror-"));
   roots.push(root);
-  const made = { scans: path.join(root, "scans"), pictures: path.join(root, "pictures"), pdf: path.join(root, "pdf"), sounds: path.join(root, "sounds"), music: path.join(root, "music"), "pictures-spanish": path.join(root, "pictures-spanish"), "pictures-german": path.join(root, "pictures-german"), upscale: path.join(root, "upscale") };
+  const made = { scans: path.join(root, "scans"), pictures: path.join(root, "pictures"), pdf: path.join(root, "pdf"), sounds: path.join(root, "sounds"), music: path.join(root, "music"), "pictures-spanish": path.join(root, "pictures-spanish"), "pictures-german": path.join(root, "pictures-german"), upscale: path.join(root, "upscale"), playmats: path.join(root, "playmats") };
   for (const dir of Object.values(made)) mkdirSync(dir);
   return made;
 }

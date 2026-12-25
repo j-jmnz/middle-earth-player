@@ -28,12 +28,13 @@ const booklets: Step = { script: "build/pack-booklets.ts" };
 const scans: Step = { script: "build/pack-scans.ts" };
 const sounds: Step = { script: "build/pack-sounds.ts" };
 const music: Step = { script: "build/pack-music.ts" };
+const playmats: Step = { script: "build/pack-playmats.ts" };
 const canvaskit: Step = { script: "build/pack-canvaskit.ts" };
 const pdfjs: Step = { script: "build/pack-pdfjs.ts" };
 
 export const GROUPS: Record<string, Record<string, Command>> = {
   assets: {
-    all: { steps: [catalog, canvaskit, pdfjs, booklets, scans, sounds, music], about: "catalog, canvaskit, pdfjs, booklets, scans, sounds and music in order (`--optional` lets a pack fail)" },
+    all: { steps: [catalog, canvaskit, pdfjs, booklets, scans, sounds, music, playmats], about: "catalog, canvaskit, pdfjs, booklets, scans, sounds, music and playmats in order (`--optional` lets a pack fail)" },
     catalog: { steps: [catalog], about: "writes assets/catalog.db and src/catalog/version.ts" },
     canvaskit: { steps: [canvaskit], about: "copies CanvasKit's wasm to public/canvaskit.wasm for the web table" },
     pdfjs: { steps: [pdfjs], about: "copies pdf.js's worker and data to public/pdfjs for the web booklet reader" },
@@ -45,6 +46,7 @@ export const GROUPS: Record<string, Record<string, Command>> = {
     thin: { steps: [{ script: "build/thin-map.ts" }], about: "applies the download list and the smaller scan map a pack wrote with PACK_DOWNLOADS=1: the build bundles only the pictures the site lacks and the app downloads the rest" },
     sounds: { steps: [sounds], about: "packs the cut sound effects into assets/sounds (--from <folder> cuts them first from unpacked Darkest Dungeon II banks; --check reads when each packed file is heard)" },
     music: { steps: [music], about: "packs the music loops into assets/music (--from <folder> cuts them first from the tracks of the score; --longer <factor> finds longer loops first)" },
+    playmats: { steps: [playmats], about: "cuts and grades the pinned official playmats into assets/playmats, one file for the dark themes and one for Rivendell" },
     "share-assets": { steps: [{ script: "build/share-assets.ts" }], about: "writes the glyph advances of the share card's four typefaces (src/campaign/feats/share/advances.generated.ts) and the bot's badge imports (discord/card-badges.generated.ts)" },
     avatars: { steps: [{ script: "build/pack-avatars.ts" }], about: "cuts the four avatar frames from a 2 x 2 sheet (--from <sheet.png>), packs them into assets/images/avatars and writes their openings to src/ui/art/avatar-frames.ts; without --from it measures the packed masters again" },
     "feats-baked": { steps: [{ script: "build/pack-feats.ts" }], about: "writes the bone-edged and grey pictures of the feats into assets/images/feats/edge and grey, and the map src/screens/feats/files.generated.ts" },

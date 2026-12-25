@@ -7,6 +7,7 @@
 import { createStore } from "zustand/vanilla";
 
 import { SPEEDS, type Speed } from "./motion-tokens.ts";
+import { PLAYMATS } from "./playmats/playmats.ts";
 import { clampVolume } from "./sound/volume.ts";
 import { LANGUAGE_OPTIONS, PICTURE_LANGUAGE_OPTIONS, type Language, type PictureLanguage } from "./words/languages.ts";
 
@@ -66,6 +67,8 @@ export type TableSettings = {
   pictureLanguage: PictureLanguage | null;
   // The colors: Dark, Light, or whichever the phone is set to.
   theme: ThemeOption;
+  // What lies under the table: the theme's own background (the default) or an official playmat (src/ui/playmats/playmats.ts). A mat the bundle does not carry draws the theme's.
+  tableBackground: TableBackgroundOption;
   // How sharp the table's and the hand's card pictures are kept: High at the phone's pixel ratio, Low at half of it (table-pictures.ts, pictureRatio).
   cardQuality: CardQualityOption;
   // How the table draws the cards in play: as cards, or as avatars (docs/design-system-table.md, Avatars). The layout and the canvas read it (layout.ts, table-canvas.native.tsx); Cards is the default.
@@ -127,6 +130,8 @@ export const REDUCE_MOTION_OPTIONS = ["system", "always"] as const;
 export type ReduceMotionOption = (typeof REDUCE_MOTION_OPTIONS)[number];
 export const THEME_OPTIONS = ["dark", "light", "mordor", "system"] as const;
 export type ThemeOption = (typeof THEME_OPTIONS)[number];
+export const TABLE_BACKGROUND_OPTIONS = ["theme", ...PLAYMATS] as const;
+export type TableBackgroundOption = (typeof TABLE_BACKGROUND_OPTIONS)[number];
 export const TABLE_LIST_OPTIONS = ["system", "always"] as const;
 export type TableListOption = (typeof TABLE_LIST_OPTIONS)[number];
 export const CONFIRM_TIME_OPTIONS = ["standard", "long", "none", "once"] as const;
@@ -159,7 +164,7 @@ export function strongOutlines(option: StrongOutlinesOption, increaseContrast: b
 // The stops the video uses: after staging ("the golden action window") and before the shadow card turns.
 export const DEFAULT_STOPS: readonly string[] = ["3.3", "shadow"];
 
-export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", portraitSize: "medium", portraitsHint: { notNow: 0, tried: false, answeredIn: "" }, fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, sphereTally: false, checkUpdates: true, debugTools: false, casualDecks: false, startingResources: false, feats: "on", featsProgress: false, chatOff: false, chatPreview: true, marksShown: true, markColor: "blue", peekReturn: false, decisionSound: true, decisionHaptic: true, decisionNotify: false, language: "en", pictureLanguage: null, satDownNotice: null };
+export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", tableBackground: "theme", cardQuality: "high", tableLook: "cards", portraitSize: "medium", portraitsHint: { notNow: 0, tried: false, answeredIn: "" }, fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, sphereTally: false, checkUpdates: true, debugTools: false, casualDecks: false, startingResources: false, feats: "on", featsProgress: false, chatOff: false, chatPreview: true, marksShown: true, markColor: "blue", peekReturn: false, decisionSound: true, decisionHaptic: true, decisionNotify: false, language: "en", pictureLanguage: null, satDownNotice: null };
 
 // The notice's record read back: a count that is a whole number from 0 up, a flag, and the key of the game last answered Not now in (empty for none).
 function portraitsHintOf(input: unknown): TableSettings["portraitsHint"] {
@@ -203,6 +208,7 @@ export function parseSettings(raw: unknown): TableSettings {
     theme: THEME_OPTIONS.find((option) => option === value.theme) ?? DEFAULT_SETTINGS.theme,
     language: LANGUAGE_OPTIONS.find((option) => option === value.language) ?? DEFAULT_SETTINGS.language,
     pictureLanguage: PICTURE_LANGUAGE_OPTIONS.find((option) => option === value.pictureLanguage) ?? null,
+    tableBackground: TABLE_BACKGROUND_OPTIONS.find((option) => option === value.tableBackground) ?? DEFAULT_SETTINGS.tableBackground,
     cardQuality: CARD_QUALITY_OPTIONS.find((option) => option === value.cardQuality) ?? DEFAULT_SETTINGS.cardQuality,
     tableLook: TABLE_LOOK_OPTIONS.find((option) => option === value.tableLook) ?? DEFAULT_SETTINGS.tableLook,
     portraitSize: PORTRAIT_SIZE_OPTIONS.find((option) => option === value.portraitSize) ?? DEFAULT_SETTINGS.portraitSize,

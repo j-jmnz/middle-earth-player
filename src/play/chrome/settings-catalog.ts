@@ -16,6 +16,7 @@ export type SettingId =
   | "titleFace"
   | "quality"
   | "tableLook"
+  | "tableBackground"
   | "portraitSize"
   | "fullCard"
   | "fog"
@@ -58,7 +59,7 @@ export type CategoryId = "look" | "language" | "motion" | "sound" | "playing" | 
 // What a platform draws: the web and the desktop have a mouse (Show the full card); the phone has haptics and leaves Show the table as a list out of a web build that has no canvas; the sound effects and the
 // music show only in a bundle packed with their files (src/ui/sound/sound.ts, music.ts); Saves is where the app backs up its own saves; Storage is where the app downloads its
 // files, the web app (settings-platform.ts).
-export type SettingsPlatform = { haptics: boolean; notices?: boolean; tableList: boolean; saves: boolean; storage: boolean; computer: boolean; sounds: boolean; music: boolean; storageSummary?: "official" | "fan-made"; accounts?: boolean; statistics?: boolean; onlinePlay?: boolean; mouse?: boolean };
+export type SettingsPlatform = { haptics: boolean; notices?: boolean; tableList: boolean; saves: boolean; storage: boolean; computer: boolean; sounds: boolean; music: boolean; playmats?: boolean; storageSummary?: "official" | "fan-made"; accounts?: boolean; statistics?: boolean; onlinePlay?: boolean; mouse?: boolean };
 
 // The words that find the Saves page for its Online save group (`catWordsAccount`). They are searched only where the platform says the account server is live (`accounts`, set by screens/settings/platform.ts),
 // so a player finds no trace of accounts before it is.
@@ -75,6 +76,7 @@ export function settingTitles(w: Words = wordsNow()): Readonly<Record<SettingId,
     titleFace: w.setTitleTitleFace,
     quality: w.setTitleQuality,
     tableLook: w.setTitleTableLook,
+    tableBackground: w.setTitleTableBackground,
     portraitSize: w.setTitlePortraitSize,
     fullCard: w.setTitleFullCard,
     fog: w.setTitleFog,
@@ -124,6 +126,7 @@ function settingDetails(w: Words): Readonly<Record<SettingId, string>> {
     titleFace: w.setLineTitleFace,
     quality: w.setLineQuality,
     tableLook: w.setLineTableLook,
+    tableBackground: w.setLineTableBackground,
     portraitSize: w.setLinePortraitSize,
     fullCard: w.setLineFullCard,
     fog: w.setLineFogDark({ battery: true }),
@@ -173,6 +176,7 @@ function keywordsOf(w: Words): Readonly<Record<SettingId, string>> {
     titleFace: w.wordsTitleFace,
     quality: w.wordsQuality,
     tableLook: w.wordsTableLook,
+    tableBackground: w.wordsTableBackground,
     portraitSize: w.wordsPortraitSize,
     fullCard: w.wordsFullCard,
     fog: w.wordsFog,
@@ -237,7 +241,7 @@ export type CategoryDef = { id: CategoryId; rows: readonly SettingId[] };
 
 // The categories in order. A setting is in one category, its home; Accessibility also lists the ones that help with sight, touch or motion.
 export const CATEGORIES: readonly CategoryDef[] = [
-  { id: "look", rows: ["theme", "scale", "titleFace", "contrast", "sphereTally", "tableLook", "portraitSize", "fullCard"] },
+  { id: "look", rows: ["theme", "tableBackground", "scale", "titleFace", "contrast", "sphereTally", "tableLook", "portraitSize", "fullCard"] },
   // Language holds the menu language; its page holds the card pictures' language beside it (src/screens/settings/language/page.tsx).
   { id: "language", rows: ["language"] },
   { id: "motion", rows: ["speed", "revealSpeed", "revealWait", "reduceMotion", "spotlight", "haptics"] },
@@ -287,7 +291,7 @@ const ONLINE_GROUP: Omit<PanelGroup, "title"> = { id: "online", rows: ONLINE_ROW
 // The rows the table's settings panel keeps, in groups with a heading each: the settings whose need a player notices during a game and whose
 // result the table shows at once. The rest is one tap away in All settings; the table's own rail and Pauses panel hold the pauses.
 export const PANEL_GROUPS: readonly Omit<PanelGroup, "title">[] = [
-  { id: "display", rows: ["tableLook", "portraitSize", "scale", "sphereTally", "fullCard"] },
+  { id: "display", rows: ["tableLook", "portraitSize", "scale", "sphereTally", "fullCard", "tableBackground"] },
   { id: "pace", rows: ["speed", "revealSpeed", "revealWait", "spotlight", "confirmTime"] },
   { id: "help", rows: ["guide", "timingTips", "always"] },
   { id: "sound", rows: ["sounds", "soundVolume", "music", "musicVolume", "haptics"] },
@@ -298,7 +302,7 @@ export const PANEL_GROUPS: readonly Omit<PanelGroup, "title">[] = [
  * The panel's rows whose name says what they do: there they draw no line under the name, which keeps the panel short on a phone held sideways. The Settings pages still say every line.
  * After each reveal, Confirming choices, Keyword help, Moving background and Automatic Responses keep theirs: the name alone does not say what changes.
  */
-export const PANEL_BARE_ROWS: readonly SettingId[] = ["speed", "revealSpeed", "spotlight", "sounds", "music", "haptics", "guide", "scale", "quality", "tableLook", "portraitSize"];
+export const PANEL_BARE_ROWS: readonly SettingId[] = ["speed", "revealSpeed", "spotlight", "sounds", "music", "haptics", "guide", "scale", "quality", "tableLook", "portraitSize", "tableBackground"];
 
 // The sound group's heading names what the platform draws under it: the sounds, the vibration (a phone's), or both.
 function soundTitle(rows: readonly SettingId[], w: Words): string {
@@ -338,6 +342,8 @@ export function shown(id: SettingId, platform: SettingsPlatform): boolean {
   if (id === "fullCard") return platform.mouse === true;
   if (id === "sounds" || id === "soundVolume" || id === "decisionSound") return platform.sounds;
   if (id === "music" || id === "musicVolume" || id === "menuShuffle") return platform.music;
+  // A bundle packed with no playmat has nothing to choose (src/ui/playmats/bundled.ts).
+  if (id === "tableBackground") return platform.playmats === true;
   // Only a phone can stop another app's audio, and only an app that plays something has a reason to.
   if (id === "stopOtherAudio") return !platform.computer && (platform.sounds || platform.music);
   return true;

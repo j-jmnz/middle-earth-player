@@ -1,4 +1,4 @@
-// What the picture tests measure (backdrop-contrast.test.ts, backdrop-table.test.ts): a shipped file read to pixels, and the luminance of its brightest part. Node only (sharp);
+// What the picture tests measure (backdrop-contrast.test.ts, backdrop-table.test.ts) and the playmats' pack grades by (scripts/build/pack-playmats.ts): a shipped file read to pixels, and the luminance of its brightest part. Node only (sharp);
 // the app never imports it.
 import path from "node:path";
 import sharp from "sharp";
@@ -28,18 +28,20 @@ export async function read(file: string): Promise<Raw> {
 function luminances({ data, width, height }: Raw, scrim: number): Float64Array {
   const ground = hexBytes(palettes.mordor.night);
   const out = new Float64Array(width * height);
-  for (let i = 0; i < width * height; i++) {
-    const [r, g, b] = [0, 1, 2].map((c) => (data[i * 3 + c] ?? 0) * (1 - scrim) + ground[c]! * scrim) as [number, number, number];
-    out[i] = luminanceOf(linearChannel(r), linearChannel(g), linearChannel(b));
-  }
+  // A channel's light for each of its 256 values, so a picture of a million pixels is read in a moment.
+  const [red, green, blue] = ground.map((under) => Float64Array.from({ length: 256 }, (_, value) => linearChannel(value * (1 - scrim) + under * scrim))) as [Float64Array, Float64Array, Float64Array];
+  for (let i = 0; i < width * height; i++) out[i] = luminanceOf(red[data[i * 3] ?? 0]!, green[data[i * 3 + 1] ?? 0]!, blue[data[i * 3 + 2] ?? 0]!);
   return out;
 }
 
+/** The brightest part of the picture inside `rect` (glyphRange). */
+export const brightest = (raw: Raw, scrim: number, rect?: Rect): number => glyphRange(raw, scrim, rect).brightest;
+
 /**
- * The brightest part: the largest mean luminance of any window a 64th of the picture's width across (about a glyph) that lies inside `rect` (the whole picture
- * when left out), by an integral image.
+ * The darkest and the brightest part: the least and the largest mean luminance of any window a 64th of the picture's width across (about a glyph) that lies inside
+ * `rect` (the whole picture when left out), by an integral image.
  */
-export function brightest(raw: Raw, scrim: number, rect?: Rect): number {
+export function glyphRange(raw: Raw, scrim = 0, rect?: Rect): { darkest: number; brightest: number } {
   const { width, height } = raw;
   const L = luminances(raw, scrim);
   const w = Math.max(3, Math.floor(width / 64));
@@ -56,12 +58,13 @@ export function brightest(raw: Raw, scrim: number, rect?: Rect): number {
   const y0 = Math.max(0, Math.floor(rect?.y ?? 0));
   const x1 = Math.min(width, Math.ceil((rect?.x ?? 0) + (rect?.w ?? width)));
   const y1 = Math.min(height, Math.ceil((rect?.y ?? 0) + (rect?.h ?? height)));
-  let best = 0;
+  let [least, most] = [Infinity, 0];
   for (let y = y0; y + w <= y1; y++) {
     for (let x = x0; x + w <= x1; x++) {
       const total = sum[(y + w) * stride + x + w]! - sum[y * stride + x + w]! - sum[(y + w) * stride + x]! + sum[y * stride + x]!;
-      best = Math.max(best, total / (w * w));
+      least = Math.min(least, total / (w * w));
+      most = Math.max(most, total / (w * w));
     }
   }
-  return best;
+  return { darkest: least, brightest: most };
 }

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { mordorScenes, PICTURE_FILES, pictureShape, scenes, scenesByTheme, TABLE_PICTURE, type SceneName } from "./backdrop-scenes.ts";
+import { matScenes, matToneOf, mordorScenes, PICTURE_FILES, pictureShape, scenes, scenesByTheme, TABLE_PICTURE, type SceneName } from "./backdrop-scenes.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..", "..");
 const NAMES = ["moon", "hero", "path", "ember", "calm", "victory", "table"] as const satisfies readonly SceneName[];
@@ -49,6 +49,19 @@ describe("pictureShape", () => {
     expect(pictureShape(1024, 768)).toBe("landscape");
     expect(pictureShape(1440, 900)).toBe("landscape");
     expect(pictureShape(1100, 1300)).toBe("portrait");
+  });
+});
+
+describe("the table over a playmat", () => {
+  it("keeps the theme's ground and draws nothing of its own over the mat but its grit and a dark theme's rim", () => {
+    for (const theme of ["dark", "light", "mordor"] as const) {
+      const own = scenesByTheme[theme].table;
+      const { ground, grit, fog, vignette, ...rest } = matScenes[theme];
+      expect({ ground, grit, fog }, theme).toEqual({ ground: own.ground, grit: own.grit, fog: [] });
+      expect(rest, theme).toEqual({});
+      expect(vignette.alpha > 0, theme).toBe(theme !== "light");
+    }
+    expect(matToneOf).toEqual({ dark: "dark", light: "light", mordor: "dark" });
   });
 });
 

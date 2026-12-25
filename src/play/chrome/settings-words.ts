@@ -4,7 +4,7 @@
 import { Platform } from "react-native";
 
 import { FAN_MADE_PUBLISHERS } from "../../catalog/publishers.ts";
-import type { CardQualityOption, FeatsOption, FullCardOption, PortraitSizeOption, TableLookOption, ConfirmTimeOption, MarkColorOption, ReduceMotionOption, RevealWaitOption, StrongOutlinesOption, TableListOption, ThemeOption, TitleFaceOption, UiScaleOption } from "../../ui/table-settings.ts";
+import type { CardQualityOption, FeatsOption, FullCardOption, PortraitSizeOption, TableBackgroundOption, TableLookOption, ConfirmTimeOption, MarkColorOption, ReduceMotionOption, RevealWaitOption, StrongOutlinesOption, TableListOption, ThemeOption, TitleFaceOption, UiScaleOption } from "../../ui/table-settings.ts";
 import type { Speed } from "../../ui/motion-tokens.ts";
 import type { ThemeName } from "../../ui/theme.ts";
 import type { Words } from "../../ui/words/index.ts";
@@ -23,6 +23,15 @@ export const titleFaceWords = (w: Words): Readonly<Record<TitleFaceOption, strin
 export const featsWords = (w: Words): Readonly<Record<FeatsOption, string>> => ({ on: w.optionOn, quiet: w.featsQuiet, off: w.optionOff });
 export const qualityWords = (w: Words): Readonly<Record<CardQualityOption, string>> => ({ high: w.qualityHigh, low: w.qualityLow });
 export const tableLookWords = (w: Words): Readonly<Record<TableLookOption, string>> => ({ cards: w.tableLookCards, avatars: w.tableLookAvatars });
+// What lies under the table: the theme's own background, or an official playmat by name (src/ui/playmats/playmats.ts).
+export const tableBackgroundWords = (w: Words): Readonly<Record<TableBackgroundOption, string>> => ({
+  theme: w.tableBackgroundTheme,
+  fellowship: w.playmatFellowship,
+  hobbit: w.playmatHobbit,
+  "flame-of-the-west": w.playmatFlameOfTheWest,
+  "black-riders": w.playmatBlackRiders,
+  "on-the-doorstep": w.playmatOnTheDoorstep,
+});
 export const portraitSizeWords = (w: Words): Readonly<Record<PortraitSizeOption, string>> => ({ small: w.scaleSmall, medium: w.scaleMedium, large: w.scaleLarge });
 // The colours of the other player's marks at an online table (screens/online/signals/mark-colors.ts).
 export const markColorWords = (w: Words): Readonly<Record<MarkColorOption, string>> => ({ blue: w.markBlue, green: w.markGreen, gold: w.markGold, red: w.markRed, purple: w.markPurple });
