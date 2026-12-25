@@ -4,21 +4,11 @@
 // always resolves). Metro turns each `require.context` into a map of the files there when it bundles, and a bundle packed without them
 // finds none, so the app plays nothing. The tests read the empty bundled.ts, and so do the web and the desktop unless they have a `.canvaskit`
 // variant of their own (metro.config.js).
+import { bundledFiles } from "../bundled-files.ts";
 import { isMusicLoop, type MusicLoop } from "./music-map.ts";
 import { isSoundSlot, type SoundSlot } from "./slots.ts";
 
-type Context = { keys(): string[]; (id: string): unknown };
-
-function mapOf<Name extends string>(context: Context, isName: (name: string) => name is Name): Partial<Record<Name, number>> {
-  const files: Partial<Record<Name, number>> = {};
-  for (const key of context.keys()) {
-    const name = key.replace(/^\.\//, "").replace(/\.m4a$/, "");
-    if (isName(name)) files[name] = context(key) as number;
-  }
-  return files;
-}
-
 const metro = typeof require !== "undefined" && typeof require.context === "function";
 
-export const bundledSounds: Partial<Record<SoundSlot, number>> = metro ? mapOf(require.context("../../../assets/sounds", false, /\.m4a$/), isSoundSlot) : {};
-export const bundledMusic: Partial<Record<MusicLoop, number>> = metro ? mapOf(require.context("../../../assets/music", false, /\.m4a$/), isMusicLoop) : {};
+export const bundledSounds: Partial<Record<SoundSlot, number>> = metro ? bundledFiles(require.context("../../../assets/sounds", false, /\.m4a$/), ".m4a", isSoundSlot) : {};
+export const bundledMusic: Partial<Record<MusicLoop, number>> = metro ? bundledFiles(require.context("../../../assets/music", false, /\.m4a$/), ".m4a", isMusicLoop) : {};

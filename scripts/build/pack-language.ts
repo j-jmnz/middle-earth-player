@@ -14,7 +14,8 @@ import type { LanguageCode } from "../../webapp/language.ts";
 import type { PreparedFile } from "../../src/screens/images/language/files.ts";
 import { mirrorFromEnv, mirrorReader } from "../data/mirror/client.ts";
 import { ROOT } from "../data/paths.ts";
-import { fetchAtPin, sha256 } from "../data/sources/fetch.ts";
+import { sha256 } from "../data/sources/fetch.ts";
+import { pinnedFile } from "../data/sources/pinned-file.ts";
 import { eachAtOnce, languageCacheDir, languagePinPath, languageRawPath, politeGet, type LanguageFile, type LanguageSource } from "../data/sources/language-pictures.ts";
 import { bytes, isDirectRun, runPack, type Log } from "../log.ts";
 import { aiEntryFor, readReport, upscaledFile } from "./upscale/report.ts";
@@ -67,24 +68,13 @@ export type PrepareOptions = {
 
 /** The original of a row: the cache at its pin, else the asset mirror, else its source URL, each checked against the pin and kept in the cache. */
 export async function loadOriginal(row: LanguageFile, options: PrepareOptions): Promise<Uint8Array> {
+  const get = async (url: string): Promise<Uint8Array> => {
+    const answer = await options.get(url);
+    if (answer.status !== 200) throw new Error(`GET ${url} answered ${answer.status}`);
+    return answer.body;
+  };
   const cached = path.join(options.cacheDir, path.basename(languagePinPath(options.language, row)));
-  if (existsSync(cached)) {
-    const body = new Uint8Array(readFileSync(cached));
-    if (sha256(body) === row.sha256) return body;
-  }
-  let body = await options.mirror(row.sha256);
-  if (!body) {
-    const fetched = await fetchAtPin(row.url, row.sha256, async (url) => {
-      const answer = await options.get(url);
-      if (answer.status !== 200) throw new Error(`GET ${url} answered ${answer.status}`);
-      return answer.body;
-    }, options.log as Log, options.retryWaitsMs);
-    if (fetched.hash !== row.sha256) throw new Error(`${row.url} has sha256 ${fetched.hash}, pinned ${row.sha256}. Run pnpm data sync ${options.language} and check the change.`);
-    body = fetched.body;
-  }
-  mkdirSync(options.cacheDir, { recursive: true });
-  writeFileSync(cached, body);
-  return body;
+  return pinnedFile(row, { cached, resync: `pnpm data sync ${options.language}`, log: options.log as Log, mirror: options.mirror, get, waits: options.retryWaitsMs });
 }
 
 /** Prepares every row's original, writes each prepared file under its SHA-256 and returns the rows in key order. A failure of any file throws, never a shorter list. */

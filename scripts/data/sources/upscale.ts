@@ -1,9 +1,9 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { type Log } from "../../log.ts";
 import { UPSCALE_CACHE_DIR } from "../paths.ts";
-import { combinedPin, fetchAtPin, fetchBytesRetrying, sha256, type SourceFile, type SourceRecord } from "./fetch.ts";
+import { combinedPin, type SourceFile, type SourceRecord } from "./fetch.ts";
+import { pinnedFile } from "./pinned-file.ts";
 
 // The two tools of the Spanish pictures' upscale (docs/development.md, Fan-made pictures in a build), pinned by SHA-256 like a picture and kept in `.cache/upscale`, never committed:
 // the Real-ESRGAN x4plus model as the Qualcomm AI Hub ONNX build (BSD-3; one zip holding the graph and its external weights) and Tesseract's best Spanish data (Apache-2.0) at a release tag,
@@ -35,17 +35,7 @@ export type ToolSources = { mirror?: (hash: string) => Promise<Uint8Array | null
 /** The cached path of a pinned tool: the cache when it holds the pin, else the asset mirror, else the URL, each body checked against the pin and kept in the cache. */
 export async function pinnedTool(file: SourceFile, log: Pick<Log, "info" | "warn" | "debug">, sources: ToolSources = {}): Promise<string> {
   const cached = toolCachePath(file, sources.dir);
-  if (existsSync(cached) && sha256(new Uint8Array(readFileSync(cached))) === file.sha256) return cached;
-  let body = (await sources.mirror?.(file.sha256)) ?? null;
-  if (body && sha256(body) !== file.sha256) body = null;
-  if (!body) {
-    log.info(`fetching ${file.url}`);
-    const fetched = await fetchAtPin(file.url, file.sha256, sources.get ?? ((url) => fetchBytesRetrying(url, 600_000, log as Log)), log as Log, sources.waits);
-    if (fetched.hash !== file.sha256) throw new Error(`${file.url} has sha256 ${fetched.hash}, pinned ${file.sha256}; pnpm data sync upscale moves the pin after a check of the change`);
-    body = fetched.body;
-  }
-  mkdirSync(path.dirname(cached), { recursive: true });
-  writeFileSync(cached, body);
+  await pinnedFile(file, { cached, resync: "pnpm data sync upscale", log: log as Log, mirror: sources.mirror, get: sources.get, waits: sources.waits });
   return cached;
 }
 
