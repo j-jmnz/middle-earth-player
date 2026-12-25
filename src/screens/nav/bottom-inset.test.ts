@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { bottomInset, overrun } from "./bottom-inset.ts";
+import { bottomInset, overrun, turned } from "./bottom-inset.ts";
 
 describe("the bottom inset a pinned bar keeps clear of", () => {
   it("keeps the phone's buttons' inset in portrait when the provider still reports the landscape table's 0", () => {
@@ -20,5 +20,14 @@ describe("how far a pinned bar runs past the app's root view", () => {
     expect(overrun(932, 891)).toBe(41);
     expect(overrun(891, 891)).toBe(0);
     expect(overrun(850.4, 891)).toBe(0);
+  });
+});
+
+describe("the root view's frame as the phone turns", () => {
+  it("is not read while it still lies the other way than the window", () => {
+    expect(turned({ width: 891, height: 411 }, { width: 411, height: 891 })).toBe(true);
+    expect(turned({ width: 411, height: 891 }, { width: 891, height: 411 })).toBe(true);
+    expect(turned({ width: 411, height: 850 }, { width: 411, height: 891 })).toBe(false);
+    expect(turned({ width: 891, height: 380 }, { width: 891, height: 411 })).toBe(false);
   });
 });
