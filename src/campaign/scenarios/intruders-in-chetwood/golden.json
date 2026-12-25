@@ -74,8 +74,8 @@
 "policy":{"defend":"all","quest":"one","choose":"first"},
 "lossReason":"Iârion left play",
 "intents":[{"type":"Keep"},{"type":"Choose","optionId":"i20"},{"type":"Choose","optionId":"i9"},{"type":"Choose","optionId":"trade"},{"type":"Choose","optionId":"trade"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Pass"},{"type":"Choose","optionId":"main"},{"type":"Commit","cardIds":["i38"]},{"type":"Pass"},{"type":"Commit","cardIds":["i71"]},{"type":"Pass"},{"type":"Pass"},{"type":"Choose","optionId":"ally"}],
-"checks":[1547248808,114500222,1273738888,1616198378,1911693192,1911693192,4142089239,4142089239,4142089239,4142089239,2609283195,557695426,559892519,559892519,1200496904,3077818039,400829041,3733981302],
-"end":{"round":1,"lost":true,"cleared":false,"lossReason":"Iârion left play","hash":"d84e98e715c7c1d10f074aae"}
+"checks":[1547248808,114500222,1273738888,1616198378,1911693192,1911693192,4142089239,4142089239,4142089239,4142089239,2609283195,557695426,559892519,559892519,1200496904,3077818039,400829041,211668384],
+"end":{"round":1,"lost":true,"cleared":false,"lossReason":"Iârion left play","hash":"2332a878c1be9f76b76dc82e"}
 },
 {
 "name":"true solo, lost, threat reaches 50",

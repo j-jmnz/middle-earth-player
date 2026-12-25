@@ -101,8 +101,8 @@
 "outcome":"lost",
 "lossReason":"Arwen Undómiel left play",
 "intents":[{"type":"Choose","optionId":"attack"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i60","i61","i93"]},{"type":"Pass"},{"type":"Pass"},{"type":"DeclineTravel"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i60","i61","i93"]},{"type":"Pass"},{"type":"Pass"},{"type":"Travel","locationId":"i58"},{"type":"Engage","enemyId":"i36"},{"type":"Undefended","heroId":"i60"}],
-"checks":[342714225,1506206178,1196083389,1435685407,1471461876,3532032589,1796378094,3807066505,454340556,3399787578,636084033,132450185,1910538846,4148099065,1888787603],
-"end":{"round":2,"lost":true,"cleared":false,"lossReason":"Arwen Undómiel left play","hash":"4cb9b6037ba633cbcc5bcdf8"}
+"checks":[342714225,1506206178,1196083389,1435685407,1471461876,3532032589,1796378094,3807066505,454340556,3399787578,636084033,132450185,1910538846,4148099065,3167394643],
+"end":{"round":2,"lost":true,"cleared":false,"lossReason":"Arwen Undómiel left play","hash":"43b099225566d9465a033c88"}
 },
 {
 "name":"two-handed loss: Arwen leaves play",
