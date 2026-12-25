@@ -11,6 +11,7 @@ import { memo, useCallback, useEffect, useId, useMemo, useState } from "react";
 import { useStore } from "zustand";
 
 import { sphereIcon } from "../../ui/icon-map.ts";
+import { holdImages } from "../../ui/skia/image-free.ts";
 import { CARD_BACK_FILES, ICON_FILES } from "../../ui/icons/files.generated.ts";
 import { Spotlight } from "./spotlight.native.tsx";
 import { burnEffect } from "./burn.native.tsx";
@@ -67,6 +68,8 @@ export const HeldSpotlightLayer = memo(function HeldSpotlightLayer({ handoff, pi
   const [generation, setGeneration] = useState(0);
   useEffect(() => watchLostContext(hostId, () => setGeneration((n) => n + 1)), [hostId]);
   const live = playing && plan != null && progress != null;
+  // The table's pictures are its snapshot from when the plan came: the table may replace one while the spotlight still draws it, so they are held until it ends.
+  useEffect(() => (live ? holdImages(tableImages.values()) : undefined), [live, tableImages]);
   if (!live && !canPlay) return null;
   const t = stageTokensFor(theme);
   return (

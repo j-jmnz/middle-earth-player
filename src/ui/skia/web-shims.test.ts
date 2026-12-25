@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 
-import { deferDispose, IMAGE_FREE_MS } from "./image-free.ts";
+import { deferDispose, holdImages, IMAGE_FREE_MS } from "./image-free.ts";
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -46,5 +46,32 @@ describe("web shims", () => {
     frames.shift()?.();
     expect(freed).toBe(1);
     expect(frames).toHaveLength(0);
+  });
+
+  test("an image a second canvas holds is freed only after its last release, and after the same wait", () => {
+    const steps: (() => void)[] = [];
+    let freed = 0;
+    const image = {
+      [Symbol.dispose]() {
+        freed += 1;
+      },
+    };
+    const queue = (callback: () => void) => steps.push(callback);
+    // The timer and its two frames.
+    const runWait = () => {
+      for (let i = 0; i < 3; i++) steps.shift()?.();
+    };
+    const releaseFirst = holdImages([image]);
+    const releaseLast = holdImages([image]);
+    deferDispose(queue, queue, image, new WeakSet());
+    runWait();
+    expect(freed).toBe(0);
+    releaseFirst();
+    expect(steps).toHaveLength(0);
+    releaseLast();
+    expect(freed).toBe(0);
+    runWait();
+    expect(freed).toBe(1);
+    expect(steps).toHaveLength(0);
   });
 });
