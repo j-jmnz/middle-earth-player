@@ -378,7 +378,7 @@ msgstr "Procura uma nova versão a cada vez que o app abre. Nada sobre você ou 
 
 #. js-lingui-explicit-id
 msgid "setLineFeats"
-msgstr "Discreto não mostra feitos no fim da partida. Não também esconde a cápsula Feitos."
+msgstr "Discreto não mostra feitos no fim da partida. Com Não, a cápsula Feitos também some."
 
 #. js-lingui-explicit-id
 msgid "setLineFeatsProgress"

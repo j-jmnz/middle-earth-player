@@ -362,7 +362,7 @@ msgstr "Continuer à jouer"
 
 #. js-lingui-explicit-id
 msgid "onOpenHandsLobbyLine"
-msgstr "Mains ouvertes : chaque joueur peut voir le deck et la main de l’autre."
+msgstr "Mains ouvertes : chaque joueur peut voir le deck et la main de l’autre."
 
 #. js-lingui-explicit-id
 msgid "onSpectatePostLobbyLine"

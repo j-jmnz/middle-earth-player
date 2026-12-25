@@ -178,6 +178,8 @@ export type WindowSheet = {
   note: string | null;
   // What a screen reader hears in place of `note`, where the note names a glow or a drag; read only under useReaderMode (use-table-choice.ts).
   readerNote?: string | null;
+  // The sentence of `note` that says how to answer ("Tap a glowing card to use it."): left out while Beginner hints is off (dock/words.ts, notedHeader).
+  howTo?: string | null;
   // This window's Pass loses the game (`armed` says why): One tap does not send it, and the table never passes the window for the player.
   loses?: true;
   // The quest commit in the commit window: a tap on a character puts it in or takes it out.

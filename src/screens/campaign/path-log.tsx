@@ -42,7 +42,7 @@ export function PathLog({ save, onCard }: { save: Save; onCard: (code: string) =
       {named.filter(([, , lines]) => lines.length > 0).map(([id, label, lines]) => (
         <View key={id}>
           <Eyebrow header>{label}</Eyebrow>
-          <CardLines lines={lines} empty={w.logNone} onCard={onCard} testID={`path-log-${id}`} className="mt-0.5 text-label text-bone" />
+          <CardLines lines={lines} onCard={onCard} testID={`path-log-${id}`} className="mt-0.5 text-label text-bone" />
         </View>
       ))}
       {figures.map(([id, label, value]) => (

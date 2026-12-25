@@ -1,4 +1,4 @@
-// The progression setup screen the Progression tile on the Campaigns hub opens (docs/design-system.md, Progression): the three rules, With the Saga Expansions, the step to start at and Begin.
+// The progression setup screen the Progression tile on the Campaigns hub opens (docs/design-system.md, Progression): the two rules, With the Saga Expansions, the step to start at and Begin.
 // The Start at row opens the list of steps to begin at. Begin makes the progression (src/screens/progression/begin.ts) and replaces this screen with the briefing of its first quest, where the deck is chosen.
 // A window with room (wide.ts) has two columns, the rules and the choices, and the list of steps takes the second. Outside compact the list of steps on its own screen keeps the reading column.
 import { FlashList } from "@shopify/flash-list";

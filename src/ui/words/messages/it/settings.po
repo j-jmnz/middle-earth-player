@@ -302,7 +302,7 @@ msgstr "Toglie quasi tutte le animazioni, lo sfondo animato e i replay degli att
 
 #. js-lingui-explicit-id
 msgid "setLineSpotlight"
-msgstr "Mostra come ogni attacco infligge o blocca danni. Tocca per saltarlo."
+msgstr "Mostra come ogni attacco infligge o blocca danni. Tocca per saltare il replay."
 
 #. js-lingui-explicit-id
 msgid "setLineHaptics"
@@ -378,7 +378,7 @@ msgstr "Cerca una nuova versione a ogni apertura dell'app. Non viene inviato nul
 
 #. js-lingui-explicit-id
 msgid "setLineFeats"
-msgstr "Discreto non mostra imprese a fine partita. No nasconde anche il pulsante Imprese."
+msgstr "Discreto non mostra imprese a fine partita. Con No è nascosto anche il pulsante Imprese."
 
 #. js-lingui-explicit-id
 msgid "setLineFeatsProgress"

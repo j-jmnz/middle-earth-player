@@ -135,7 +135,9 @@ export function DockButtons({
   };
   const bar = useAnimatedStyle(() => ({ width: `${Math.round(left.get() * 100)}%` }));
   const primary = dock.primary;
-  const hints = [picked ? w.dockPickedHint({ picked }) : null, primary?.arm ? w.dockTapTwice : dock.single ? w.dockSendsAtOnce : null, dock.quiet ? dock.why : null].filter(Boolean).join(". ");
+  const hints = [picked ? w.dockPickedHint({ picked }) : null, primary?.arm ? w.dockTapTwice : dock.single ? w.dockSendsAtOnce : null].filter(Boolean).join(". ");
+  // A quiet dock draws no line over the primary, so the button's own words say what it waits for (a browser reads no accessibilityHint).
+  const primaryLabel = primary && dock.quiet && dock.why ? `${primary.label}. ${dock.why}` : undefined;
   const primaryHint = cardWaits ? w.dockAfterReveal : hints === "" ? undefined : hints;
   const ready = primaryReady(dock) && !cardWaits;
   const armedButton = [primary, ...dock.secondary].find((button) => button?.testID === armed) ?? null;
@@ -192,6 +194,7 @@ export function DockButtons({
             tone={primary.reach ? "phase" : "accent"}
             compact={dense}
             disabled={!ready}
+            accessibilityLabel={primaryLabel}
             accessibilityHint={primaryHint}
             onFocusChange={setPrimaryFocus}
             onPress={() => press(primary)}

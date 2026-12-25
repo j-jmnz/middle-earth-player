@@ -30,6 +30,11 @@ describe("why a seat left the game", () => {
     expect(lossWithCauses(lost([{ threat: 31, heroes: 0, eliminated: true }, { threat: 31, heroes: 0, eliminated: true }]))).toBe("Every player is eliminated");
   });
 
+  it("rr.player-elimination counts the players only: beside a seat with no player (the Bree-landers) the one cause is the whole reason", () => {
+    const state = lost([{ threat: 50, heroes: 1, eliminated: true }, { threat: 0, heroes: 0, eliminated: false }]);
+    expect(lossWithCauses({ ...state, ally: 1 })).toBe("Player 1's threat reached 50.");
+  });
+
   it("rr.player-elimination a seat still in the game has no cause, and another loss reason is left as the engine gave it", () => {
     const state = lost([{ threat: 50, heroes: 1, eliminated: true }, { threat: 31, heroes: 1, eliminated: false }]);
     expect(eliminationWords(state, 1)).toBeNull();

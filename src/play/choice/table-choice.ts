@@ -253,7 +253,7 @@ export type Dock = {
   primary: DockButton | null;
   // Why the primary is not ready yet, or null.
   why: string | null;
-  // Beginner hints is off and the line over the primary would only say how to pick or that one tap sends: it is not drawn, and a screen reader hears it in the primary's hint (dock/armed-room.ts, waitingLine).
+  // Beginner hints is off and the line over the primary would only say how to pick or that one tap sends: it is not drawn, and a screen reader hears it in the primary's label (dock/armed-room.ts, waitingLine).
   quiet?: true;
   secondary: readonly DockButton[];
   // The moment has one answer: the primary sends it on one tap, and so does a tap on its card.

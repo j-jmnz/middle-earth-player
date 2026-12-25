@@ -45,8 +45,8 @@ export function GameReportView({ report, tiles = false, testID = "game-report" }
         </View>
       ) : null}
       {report.seats.map((seat, at) => {
-        // Every hero of the player fell the same way: the player's own word ("Eliminated") says it, so the rows are the names alone.
-        const alike = fellAlike(seat);
+        // Every hero of the player fell the same way and the reason of the loss says how, so the rows are the names alone.
+        const alike = fellAlike(seat, at, report.lossReason);
         return (
           <View key={seat.label}>
             <Section title={seat.label} right={seat.threat ? <Label>{seat.threat}</Label> : undefined} />

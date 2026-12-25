@@ -23,13 +23,13 @@ describe("briefing words", () => {
     expect(problemWords({ rule: "Choose a deck", message: "Choose a saved deck for seat 1." })).toBe("Choose a saved deck for seat 1.");
   });
 
-  it("says a deck that is not chosen yet as one muted line, and a broken rule in danger after it", () => {
+  it("says a deck that is not chosen yet as one muted line, after a broken rule in danger", () => {
     const need = (seat: number) => ({ rule: "Choose a deck", message: `Choose a saved deck for seat ${seat}.` });
     const broken = { rule: "One version of Frodo", message: "Frodo Baggins (142001): only one version of Frodo may start" };
     expect(dealLines([need(1), need(2)])).toEqual([{ text: "Choose a deck for each seat.", tone: "muted" }]);
     expect(dealLines([broken, need(2)])).toEqual([
-      { text: "Choose a saved deck for seat 2.", tone: "muted" },
       { text: "Frodo Baggins: only one version of Frodo may start", tone: "danger" },
+      { text: "Choose a saved deck for seat 2.", tone: "muted" },
     ]);
     expect(dealLines([])).toEqual([]);
   });

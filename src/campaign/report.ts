@@ -19,10 +19,10 @@ export type ReportSeat = { label: string; threat: string; heroes: readonly Repor
 // The word an eliminated player has in place of the threat.
 const ELIMINATED = "Eliminated";
 
-/** Whether every hero of the player left the game the same way, destroyed or defeated with the player: a word on each row would then only repeat the player's own. */
-export function fellAlike(seat: ReportSeat): boolean {
+/** Whether every hero of player `at` left the game the same way, destroyed or defeated with the player, and `lossReason` names that player's cause ("Player 1's threat reached 50.", rules/core/elimination-words.ts): a word on each row would then only repeat it. */
+export function fellAlike(seat: ReportSeat, at: number, lossReason: string | null): boolean {
   const words = seat.heroes[0]?.words;
-  return seat.threat === ELIMINATED && seat.heroes.every((hero) => hero.destroyed && hero.words === words);
+  return seat.threat === ELIMINATED && lossReason?.includes(`Player ${at + 1}'s `) === true && seat.heroes.every((hero) => hero.destroyed && hero.words === words);
 }
 
 export type ReportLine = { label: string; value: string };

@@ -45,7 +45,6 @@ const RULE = 0.28;
 function Row({ label, value, lines, onCard, testID, icon, speech }: { label: string; value?: string; lines?: readonly Line[]; onCard?: (code: string) => void; testID: string; icon?: IconName; speech?: string }) {
   const s = useUiScale();
   const palette = usePalette();
-  const w = useWords();
   if (lines?.length === 0) return null;
   return (
     <View className="py-2.5" style={{ borderBottomWidth: 1, borderBottomColor: withAlphaHex(palette.inkLine, RULE) }}>
@@ -54,7 +53,7 @@ function Row({ label, value, lines, onCard, testID, icon, speech }: { label: str
         <Text className="shrink font-bold text-eyebrow uppercase text-inkLabel">{label}</Text>
       </View>
       {lines && onCard ? (
-        <CardLines lines={lines} empty={w.logNone} onCard={onCard} testID={testID} className="mt-0.5 text-body text-ink" {...(speech ? { speech } : {})} />
+        <CardLines lines={lines} onCard={onCard} testID={testID} className="mt-0.5 text-body text-ink" {...(speech ? { speech } : {})} />
       ) : (
         <Text testID={testID} className="mt-0.5 text-body text-ink" {...(speech ? { accessibilityLabel: speech } : {})}>
           {value}

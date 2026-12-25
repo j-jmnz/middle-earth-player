@@ -378,7 +378,7 @@ msgstr "Cherche une nouvelle version à chaque ouverture de l’appli. Rien n’
 
 #. js-lingui-explicit-id
 msgid "setLineFeats"
-msgstr "Discret n’affiche pas d’exploits à la fin d’une partie. Non masque aussi la capsule Exploits."
+msgstr "Discret n’affiche pas d’exploits à la fin d’une partie. Avec Non, la capsule Exploits est masquée aussi."
 
 #. js-lingui-explicit-id
 msgid "setLineFeatsProgress"

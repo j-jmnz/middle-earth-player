@@ -51,6 +51,8 @@ export function StoragePage() {
   const progress = everything.progress;
   const downloading = on && progress.held < progress.total;
   const total = shareTotal(shares);
+  // A total of 0 says nothing is here only once the build's size list is read: without it every file weighs 0.
+  const empty = everything.listed && total === 0;
   // Download everything's share is counted by size, as the rows' are: what the device holds of what everything weighs. By files while the sizes are not known.
   const sized = everything.bytes > 0;
   const percent = sized ? Math.min(100, Math.floor((total * 100) / everything.bytes)) : progress.percent;
@@ -141,7 +143,7 @@ export function StoragePage() {
 
   return (
     <View testID="app-settings-storage" style={{ gap: 4 * s }}>
-      <StorageTotal shares={shares} />
+      <StorageTotal shares={shares} empty={empty} />
       <Section title={w.storageDownloads} className="mt-4" />
       <SettingChoice title={w.modeTitle} detail={w.modeLine} testID="app-settings-pictures-mode">
         <Segmented options={MODES} value={prefs.mode} onChange={setMode} words={modeShort(w)} testIDPrefix="pictures-mode" accessibilityLabel={w.modeTitle} stretch />
@@ -169,7 +171,7 @@ export function StoragePage() {
       {otherRows.length > 0 ? <Section title={w.storageOther} className="mt-4" /> : null}
       {otherRows}
       {/* Nothing downloaded: there is nothing to remove, and the head of the page says so. */}
-      {total > 0 ? (
+      {empty ? null : (
         <View testID={`pictures-row-${ALL}`} className="min-h-touch" style={{ paddingVertical: 6 * s, marginTop: 12 * s, gap: 4 * s }}>
           <View className="-mx-3 items-start">
             <TextButton label={w.storageRemoveAll} tone="muted" testID="pictures-remove-all" accessibilityLabel={removeLabels({ kind: "all" }, w).confirm} onPress={() => setAsking({ id: ALL, freed: { bytes: freedByAll(), held: total > 0 } })} />
@@ -189,7 +191,7 @@ export function StoragePage() {
             />
           ) : null}
         </View>
-      ) : null}
+      )}
     </View>
   );
 }

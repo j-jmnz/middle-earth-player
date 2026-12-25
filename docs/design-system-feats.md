@@ -125,7 +125,7 @@ Only the first award tells by toast: one `showToast` line, "Feats you have alrea
 
 In Settings, Gameplay (`playing`), after the last row, as ordinary `SettingRow`s (`docs/design-system.md`, Settings: a semibold name over a muted detail, a stretched `Segmented` under it):
 
-- **Feats**, On, Quiet, Off (`app-settings-feats`). Detail: "On: the end of a game shows the feats it earned. Quiet: nothing is shown, and the Feats screen stays. Off: the Feats capsule is hidden too."
+- **Feats**, On, Quiet, Off (`app-settings-feats`). Detail: "Quiet shows no feats at the end of a game. Off also hides the Feats capsule."
 - **Progress at the end of a game**, On, Off (`app-settings-feats-progress`), starting Off. Detail: "One line for a counted feat that the game moved." While Feats is Quiet or Off the row is dimmed, as a switch with no effect is, still saves, and its detail reads "Shown only when Feats is On."
 - A muted note under them (`app-settings-feats-note`): "Feats are recorded in every mode, so nothing is lost when you turn them on again. They never send a notification, never expire, never read the clock and never unlock or change anything in play."
 

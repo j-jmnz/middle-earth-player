@@ -302,7 +302,7 @@ msgstr "Quita casi toda la animación, el fondo animado y las repeticiones de at
 
 #. js-lingui-explicit-id
 msgid "setLineSpotlight"
-msgstr "Muestra cómo cada ataque hace o bloquea daño. Toca para saltarla."
+msgstr "Muestra cómo cada ataque hace o bloquea daño. Toca para saltar la repetición."
 
 #. js-lingui-explicit-id
 msgid "setLineHaptics"
@@ -378,7 +378,7 @@ msgstr "Busca una versión nueva cada vez que se abre la app. No se envía nada 
 
 #. js-lingui-explicit-id
 msgid "setLineFeats"
-msgstr "Discreto no muestra hazañas al final de una partida. No también oculta la cápsula Hazañas."
+msgstr "Discreto no muestra hazañas al final de una partida. Con No también se oculta la cápsula Hazañas."
 
 #. js-lingui-explicit-id
 msgid "setLineFeatsProgress"
