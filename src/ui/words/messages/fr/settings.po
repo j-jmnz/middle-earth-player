@@ -249,10 +249,6 @@ msgid "setLineTheme"
 msgstr "Ringwraith est sombre, Rivendell est clair, Mordor est sombre et rouge. Auto suit votre appareil."
 
 #. js-lingui-explicit-id
-msgid "setLineScale"
-msgstr "La taille du texte, des boutons et des cartes dans toute l’appli."
-
-#. js-lingui-explicit-id
 msgid "setLineContrastIos"
 msgstr "Des contours plus épais sur les icônes et les compteurs. Auto suit le réglage Augmenter le contraste de votre appareil."
 
@@ -290,15 +286,11 @@ msgstr "Réduire les animations arrête déjà le fond animé."
 
 #. js-lingui-explicit-id
 msgid "setLineSpeed"
-msgstr "La vitesse des cartes, des attaques et des effets. Rapide passe aussi les titres de phase."
-
-#. js-lingui-explicit-id
-msgid "setLineRevealSpeed"
-msgstr "La vitesse à laquelle une carte Rencontre révélée va au centre, et le temps qu’elle y reste."
+msgstr "Rapide passe aussi les titres de phase."
 
 #. js-lingui-explicit-id
 msgid "setLineRevealWait"
-msgstr "Attendre un appui correspond à Retenir chaque carte : chaque carte Rencontre reste affichée jusqu’à ce que vous choisissiez Continuer. Enchaîner affiche la carte suivante sans attendre."
+msgstr "Avec Attendre un appui, chaque carte Rencontre reste affichée jusqu’à ce que vous choisissiez Continuer."
 
 #. js-lingui-explicit-id
 msgid "setLineRevealReduced"
@@ -310,7 +302,7 @@ msgstr "Supprime la plupart des animations, le fond animé et les replays des at
 
 #. js-lingui-explicit-id
 msgid "setLineSpotlight"
-msgstr "Un court replay de chaque attaque qui inflige ou bloque des dégâts. Touchez pour l’ignorer."
+msgstr "Montre comment chaque attaque inflige ou bloque des dégâts. Touchez pour l’ignorer."
 
 #. js-lingui-explicit-id
 msgid "setLineHaptics"
@@ -322,7 +314,7 @@ msgstr "Des sons brefs quand il se passe quelque chose d’important."
 
 #. js-lingui-explicit-id
 msgid "setLineMusic"
-msgstr "De la musique pour les menus et chaque scénario.{audio, select, true { Elle se met en pause quand une autre appli lit du son.} other {}}"
+msgstr "{audio, select, true {Elle se met en pause quand une autre appli lit du son.} other {}}"
 
 #. js-lingui-explicit-id
 msgid "setLineMenuShuffle"
@@ -334,11 +326,11 @@ msgstr "Sans effet tant que la musique est coupée."
 
 #. js-lingui-explicit-id
 msgid "setLineStopOtherAudio"
-msgstr "Oui : votre musique ou votre podcast s’arrête à l’ouverture du jeu. Non : la lecture continue sous les sons du jeu."
+msgstr "Avec Non, votre musique ou votre podcast continue sous les sons du jeu."
 
 #. js-lingui-explicit-id
 msgid "setLineGuide"
-msgstr "Un court conseil les deux premières fois que vous arrivez à chaque étape d’un tour."
+msgstr "Des conseils les deux premières fois que vous arrivez à chaque étape d’un tour, et comment choisir à chaque choix."
 
 #. js-lingui-explicit-id
 msgid "setLineStops"
@@ -362,7 +354,7 @@ msgstr "Ajoute Copier l’état de la partie au menu de la table, pour coller un
 
 #. js-lingui-explicit-id
 msgid "setLineAwake"
-msgstr "Garde l’écran allumé pendant une partie.{battery, select, true { Consomme plus de batterie.} other {}}"
+msgstr "{battery, select, true {Consomme plus de batterie.} other {}}"
 
 #. js-lingui-explicit-id
 msgid "setLineTableListIos"
@@ -378,7 +370,7 @@ msgstr "Affiche les cartes et les choix sous forme de liste de texte au lieu de 
 
 #. js-lingui-explicit-id
 msgid "setLineConfirmTime"
-msgstr "Passer, Terminé et les boutons semblables demandent un deuxième appui. Choisissez combien de temps ils l’attendent. Un appui n’en demande pas de deuxième, sauf pour un choix qui vous fait renoncer à quelque chose."
+msgstr "Le temps pendant lequel Passer, Terminé et les boutons semblables attendent un deuxième appui. Un appui ne redemande que si un choix vous fait renoncer à quelque chose."
 
 #. js-lingui-explicit-id
 msgid "setLineCheckUpdates"
@@ -386,7 +378,7 @@ msgstr "Cherche une nouvelle version à chaque ouverture de l’appli. Rien n’
 
 #. js-lingui-explicit-id
 msgid "setLineFeats"
-msgstr "Oui : la fin d’une partie montre les exploits obtenus. Discret : rien ne s’affiche, et l’écran Exploits reste. Non : la capsule Exploits est masquée aussi."
+msgstr "Discret n’affiche pas d’exploits à la fin d’une partie. Non masque aussi la capsule Exploits."
 
 #. js-lingui-explicit-id
 msgid "setLineFeatsProgress"
@@ -590,15 +582,15 @@ msgstr "Affiche le symbole de chaque sphère et le total de ses ressources au-de
 
 #. js-lingui-explicit-id
 msgid "setLineTableLook"
-msgstr "Portraits montre chaque carte en jeu par son image dans un cadre, avec ses caractéristiques dessous. Votre main et la carte Quête restent des cartes entières."
+msgstr "Portraits montre l’image d’une carte avec ses caractéristiques dessous. Votre main et la carte Quête restent des cartes entières."
 
 #. js-lingui-explicit-id
 msgid "setLinePortraitSize"
-msgstr "La taille des portraits sur la table. Une table chargée les réduit quand même pour que toutes les cartes tiennent."
+msgstr "Une table chargée les réduit quand même pour que toutes les cartes tiennent."
 
 #. js-lingui-explicit-id
 msgid "setLineFullCard"
-msgstr "Au survol affiche la carte entière quand le pointeur reste un instant sur une carte. Un clic l’affiche toujours."
+msgstr "Un clic l’affiche toujours."
 
 #. js-lingui-explicit-id
 msgid "setLineFullCardAlt"
@@ -617,12 +609,8 @@ msgid "setLineMarks"
 msgstr "Montre ce que l’autre joueur regarde, choisit, déplace et désigne, avec son nom. Avec Non, ces marques sont masquées."
 
 #. js-lingui-explicit-id
-msgid "setLineMarkColor"
-msgstr "La couleur des marques de l’autre joueur sur votre table."
-
-#. js-lingui-explicit-id
 msgid "setLinePeekReturn"
-msgstr "Quand vous regardez la zone de l’autre joueur, la vue y reste jusqu’à votre retour. Avec Oui, elle revient à votre zone quand c’est à vous de décider."
+msgstr "Avec Non, la vue reste dans la zone de l’autre joueur jusqu’à votre retour."
 
 #. js-lingui-explicit-id
 msgid "setLineDecisionSound"

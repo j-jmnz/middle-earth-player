@@ -63,10 +63,6 @@ msgid "progReleaseOrderLabel"
 msgstr "Erscheinungsfolge, {name}"
 
 #. js-lingui-explicit-id
-msgid "progRule1"
-msgstr "Du spielst jedes Abenteuer in der Reihenfolge seiner Veröffentlichung, ab dem Grundspiel von 2011."
-
-#. js-lingui-explicit-id
 msgid "progRule2"
 msgstr "Jedes Produkt, das du erreichst, fügt seine Spielerkarten deinem Vorrat hinzu."
 
@@ -489,10 +485,6 @@ msgstr "Bei Spieler {seat}"
 #. js-lingui-explicit-id
 msgid "progStartFirstNote"
 msgstr "Ändere ihn, wenn du einige dieser Abenteuer schon gespielt hast."
-
-#. js-lingui-explicit-id
-msgid "progDeckNext"
-msgstr "Dein Deck wählst du als Nächstes: eines der vier Decks des Grundspiels oder dein eigenes."
 
 #. values: deck: string
 #. js-lingui-explicit-id

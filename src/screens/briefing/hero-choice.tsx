@@ -102,11 +102,9 @@ export function HeroChoice({
 
   function renderRow({ item }: { item: Shown }) {
     const { hero, bar } = item;
-    // Until a trade names its hero, every row waits on it.
-    const reason = bar ?? (replaced ? null : w.heroPickTradeFirst);
     return (
       <View className="px-6 pb-2" style={pad}>
-        <HeroRow face={hero} testID={`hero-choice-${hero.code}`} detail={detailOf(hero.code)} reason={reason} spoken={w.a11yChooseHero({ name: hero.name, pack: detailOf(hero.code) })} onPress={() => choose(hero.code)} onShow={() => openCard(hero.code)} />
+        <HeroRow face={hero} testID={`hero-choice-${hero.code}`} detail={detailOf(hero.code)} reason={bar} waits={replaced ? null : w.heroPickTradeFirst} spoken={w.a11yChooseHero({ name: hero.name, pack: detailOf(hero.code) })} onPress={() => choose(hero.code)} onShow={() => openCard(hero.code)} />
       </View>
     );
   }
@@ -114,8 +112,8 @@ export function HeroChoice({
   const trade = free ? w.heroWordsTradeFree : w.heroWordsTrade;
   const penalty = free ? w.briefingPenaltyWaived : w.heroWordsPenalty;
   const title = out ? w.heroInPlaceOf({ name: nameOf(out) }) : w.partyTrade;
-  // A small phone says the title once, in the bar.
-  const nav = <NavBar backLabel={w.navBriefing} backTestID="hero-choice-back" title={small ? title : w.partyChooseHero} wrap={small} subtitle={w.seatTitleSeat({ seat: seat + 1 })} onBack={back} />;
+  // The bar says the title once; only a replacement on a larger window has both, what to do in the bar and whose place it is under it.
+  const nav = <NavBar backLabel={w.navBriefing} backTestID="hero-choice-back" title={small || !out ? title : w.partyChooseHero} wrap={small} subtitle={w.seatTitleSeat({ seat: seat + 1 })} onBack={back} />;
   if (loaded && !save) {
     return (
       <Screen scene="calm">
@@ -129,13 +127,13 @@ export function HeroChoice({
 
   const head = (
     <View className="px-6 pb-2" style={pad}>
-      {small ? null : <ScreenTitle>{title}</ScreenTitle>}
+      {small || !out ? null : <ScreenTitle>{title}</ScreenTitle>}
       <BodyText tone="muted" className="mt-1">
         {`${out ? w.heroWordsFell({ name: nameOf(out) }) : trade} ${penalty}`}
       </BodyText>
       {out ? null : (
-        <View testID="hero-trade-out" className="mt-4 gap-2" accessibilityRole="radiogroup" accessibilityLabel={w.heroToTrade}>
-          <Section title={w.heroToTrade} />
+        <View testID="hero-trade-out" className="mt-4 gap-2" accessibilityRole="radiogroup" accessibilityLabel={w.heroPickTradeFirst}>
+          <Section title={w.heroPickTradeFirst} />
           {small ? (
             // Two to a row, by face and name, so the heroes to choose from start on the first screen.
             <View className="flex-row flex-wrap justify-between gap-y-2">

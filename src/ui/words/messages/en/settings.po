@@ -254,10 +254,6 @@ msgstr "Progress at the end of a game"
 msgid "setLineTheme"
 msgstr "Ringwraith is dark, Rivendell is light, Mordor is dark and red. Auto follows your device."
 
-#. js-lingui-explicit-id
-msgid "setLineScale"
-msgstr "The size of text, buttons and cards everywhere in the app."
-
 #. What the phone calls the setting Auto reads: iOS Increase Contrast, Android High contrast text.
 #. js-lingui-explicit-id
 msgid "setLineContrastIos"
@@ -301,15 +297,11 @@ msgstr "Reduce motion already stops the moving background."
 
 #. js-lingui-explicit-id
 msgid "setLineSpeed"
-msgstr "How fast cards, attacks and effects move. Quick also skips the phase titles."
-
-#. js-lingui-explicit-id
-msgid "setLineRevealSpeed"
-msgstr "How fast a revealed encounter card moves to the centre, and how long it stays."
+msgstr "Quick also skips the phase titles."
 
 #. js-lingui-explicit-id
 msgid "setLineRevealWait"
-msgstr "Wait for a tap is Hold each card: each encounter card waits until you tap Continue. Move on shows the next card by itself."
+msgstr "With Wait for a tap, each encounter card stays until you tap Continue."
 
 #. js-lingui-explicit-id
 msgid "setLineRevealReduced"
@@ -321,7 +313,7 @@ msgstr "Cuts most animation, the moving background and attack replays. Auto foll
 
 #. js-lingui-explicit-id
 msgid "setLineSpotlight"
-msgstr "A short replay of each attack that deals or blocks damage. Tap to skip it."
+msgstr "Shows how each attack deals or blocks damage. Tap to skip it."
 
 #. js-lingui-explicit-id
 msgid "setLineHaptics"
@@ -335,7 +327,7 @@ msgstr "Short sounds when something important happens."
 #. values: audio: boolean
 #. js-lingui-explicit-id
 msgid "setLineMusic"
-msgstr "Music for the menus and each scenario.{audio, select, true { It pauses while another app plays audio.} other {}}"
+msgstr "{audio, select, true {It pauses while another app plays audio.} other {}}"
 
 #. js-lingui-explicit-id
 msgid "setLineMenuShuffle"
@@ -347,11 +339,11 @@ msgstr "Not used while Music is off."
 
 #. js-lingui-explicit-id
 msgid "setLineStopOtherAudio"
-msgstr "When on, your music or podcast stops as the game opens. When off, it keeps playing under the game's sounds."
+msgstr "When off, your music or podcast keeps playing under the game's sounds."
 
 #. js-lingui-explicit-id
 msgid "setLineGuide"
-msgstr "A short hint the first two times you reach each step of a round."
+msgstr "Hints the first two times you reach each step of a round, and how to pick at each choice."
 
 #. js-lingui-explicit-id
 msgid "setLineStops"
@@ -376,7 +368,7 @@ msgstr "Adds Copy game state to the table menu, for pasting a game into a bug re
 #. values: battery: boolean
 #. js-lingui-explicit-id
 msgid "setLineAwake"
-msgstr "Keeps the screen on during a game.{battery, select, true { Uses more battery.} other {}}"
+msgstr "{battery, select, true {Uses more battery.} other {}}"
 
 #. The assistive technology each platform names for the way in: VoiceOver and Switch Control and Voice Control, or TalkBack and Switch Access; a browser has its own.
 #. js-lingui-explicit-id
@@ -393,7 +385,7 @@ msgstr "Shows cards and choices as a text list instead of the drawn table. Auto 
 
 #. js-lingui-explicit-id
 msgid "setLineConfirmTime"
-msgstr "Pass, Done and similar buttons ask for a second tap. Pick how long they wait. One tap needs no second tap, except on a choice that gives something up."
+msgstr "How long Pass, Done and similar buttons wait for a second tap. One tap still asks again when a choice gives something up."
 
 #. js-lingui-explicit-id
 msgid "setLineCheckUpdates"
@@ -401,7 +393,7 @@ msgstr "Looks for a new version each time the app opens. Nothing about you or yo
 
 #. js-lingui-explicit-id
 msgid "setLineFeats"
-msgstr "On: the end of a game shows the feats it earned. Quiet: nothing is shown, and the Feats screen stays. Off: the Feats capsule is hidden too."
+msgstr "Quiet shows no feats at the end of a game. Off also hides the Feats capsule."
 
 #. js-lingui-explicit-id
 msgid "setLineFeatsProgress"
@@ -607,15 +599,15 @@ msgstr "Shows each sphere's symbol and its total resources above your deck."
 
 #. js-lingui-explicit-id
 msgid "setLineTableLook"
-msgstr "Portraits shows each card in play as its picture in a frame, with its stats under it. Your hand and the quest card stay full cards."
+msgstr "Portraits shows a card's picture with its stats under it. Your hand and the quest card stay full cards."
 
 #. js-lingui-explicit-id
 msgid "setLinePortraitSize"
-msgstr "How large the portraits are on the table. A crowded table still makes them smaller so that every card fits."
+msgstr "A crowded table still makes them smaller so that every card fits."
 
 #. js-lingui-explicit-id
 msgid "setLineFullCard"
-msgstr "On hover shows the full card when the pointer rests on a card for a moment. A click always shows it."
+msgstr "A click always shows it."
 
 #. Added to Show the full card's line while Keyboard shortcuts are on: they are what turn the Alt look on.
 #. js-lingui-explicit-id
@@ -635,12 +627,8 @@ msgid "setLineMarks"
 msgstr "Shows what the other player looks at, picks, moves and points at, with their name. Off hides these marks."
 
 #. js-lingui-explicit-id
-msgid "setLineMarkColor"
-msgstr "The colour of the other player's marks on your table."
-
-#. js-lingui-explicit-id
 msgid "setLinePeekReturn"
-msgstr "When you look at the other player's area, the view stays there until you go back. On, it goes back to your area when your decision comes."
+msgstr "When off, the view stays on the other player's area until you go back."
 
 #. js-lingui-explicit-id
 msgid "setLineDecisionSound"

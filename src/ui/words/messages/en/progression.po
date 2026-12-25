@@ -64,10 +64,6 @@ msgid "progReleaseOrderLabel"
 msgstr "Release order, {name}"
 
 #. js-lingui-explicit-id
-msgid "progRule1"
-msgstr "You play every quest in the order of its release, from the 2011 Core Set."
-
-#. js-lingui-explicit-id
 msgid "progRule2"
 msgstr "Each product you reach adds its player cards to your pool."
 
@@ -490,10 +486,6 @@ msgstr "In seat {seat}"
 #. js-lingui-explicit-id
 msgid "progStartFirstNote"
 msgstr "Change it if you played some of these quests."
-
-#. js-lingui-explicit-id
-msgid "progDeckNext"
-msgstr "You choose your deck next: one of the four Core Set decks, or your own."
 
 #. values: deck: string
 #. js-lingui-explicit-id

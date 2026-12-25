@@ -20,7 +20,7 @@ const LINE_GAP = 6;
 
 /**
  * One feat: its seat (`fit.seat`, lit when earned, empty when not), its name in Marcellus SC (12 / 16 on a phone, larger in a wider grid) centred, up to two lines at the phone's default text size and the whole
- * name above it, and the date in the accent, or the progress or Not earned, muted.
+ * name above it, and the date in the accent, or the progress, muted (nothing for another feat not earned).
  */
 function BadgeCell({ cell, progress, fit, onPress }: { cell: FamilyCell; progress: Progress | undefined; fit: GridFit; onPress: () => void }) {
   const w = useWords();
@@ -37,9 +37,11 @@ function BadgeCell({ cell, progress, fit, onPress }: { cell: FamilyCell; progres
         {featName(feat, w)}
       </Text>
       {/* The name box holds two lines in every cell, so the lines under the names of a row align, and a gap under it keeps a two-line name off its line. */}
-      <Text testID={`feat-cell-line-${feat.id}`} className={`text-center text-label ${line.tone}`} style={{ marginTop: LINE_GAP * s }}>
-        {line.text}
-      </Text>
+      {line ? (
+        <Text testID={`feat-cell-line-${feat.id}`} className={`text-center text-label ${line.tone}`} style={{ marginTop: LINE_GAP * s }}>
+          {line.text}
+        </Text>
+      ) : null}
     </Pressable>
   );
 }

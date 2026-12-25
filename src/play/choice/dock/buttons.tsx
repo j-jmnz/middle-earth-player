@@ -9,7 +9,7 @@ import { useWindowDimensions, View } from "react-native";
 import { useStore } from "zustand";
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
-import { armedRoom, armedSaid, armMs, BAR_DENSE_PX, BAR_PX, dockArmedLines, LINE_PX } from "./armed-room.ts";
+import { armedRoom, armedSaid, armMs, BAR_DENSE_PX, BAR_PX, dockArmedLines, LINE_PX, waitingLine } from "./armed-room.ts";
 import { MORE_ID } from "./extras.ts";
 import { pausedFor } from "./phase-pause.ts";
 import { useArmReport } from "./use-arm-report.ts";
@@ -135,12 +135,12 @@ export function DockButtons({
   };
   const bar = useAnimatedStyle(() => ({ width: `${Math.round(left.get() * 100)}%` }));
   const primary = dock.primary;
-  const hints = [picked ? w.dockPickedHint({ picked }) : null, primary?.arm ? w.dockTapTwice : dock.single ? w.dockSendsAtOnce : null].filter(Boolean).join(". ");
+  const hints = [picked ? w.dockPickedHint({ picked }) : null, primary?.arm ? w.dockTapTwice : dock.single ? w.dockSendsAtOnce : null, dock.quiet ? dock.why : null].filter(Boolean).join(". ");
   const primaryHint = cardWaits ? w.dockAfterReveal : hints === "" ? undefined : hints;
   const ready = primaryReady(dock) && !cardWaits;
   const armedButton = [primary, ...dock.secondary].find((button) => button?.testID === armed) ?? null;
   useArmReport(armedButton, onArm);
-  const said = armedButton ? armedSaid(armedButton, dense, chars, w) : (dock.why ?? (dock.single ? w.dockOnlyChoice : null));
+  const said = armedButton ? armedSaid(armedButton, dense, chars, w) : waitingLine(dock, w);
   const line = cardWaits ? w.dockAfterReveal : said;
   // An armed answer that ends the phase says so in gold, its line and its bar alike. The run to the next pause is lit while it is armed, and the
   // primary beside it dims, so the line above reads as that button's (docs/design-system-table.md, Two taps).

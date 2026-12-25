@@ -205,7 +205,7 @@ export function useTableChoice({
   const off = useStore(pauseTrail, (state) => state.off);
   const reason = useMemo(() => (live ? null : reasonFor(pauseReason({ game, sheet, legal, settings, off, w }), w)), [live, game, sheet, legal, settings, off, w]);
   const free = useMemo(() => new Set(sheet.kind === "trigger" && game.window?.kind === "response" ? sheet.options.filter((item) => isFreeResponse(effectById(ctx, item.effectId))).map((item) => item.effectId) : []), [sheet, game, ctx]);
-  const plainDock = dockFor(sheet, choice, table, { overlay: live != null, passLegal, surface: panelOpen || hold ? "panel" : "table", single, stopPass, stopWord, free, w });
+  const plainDock = dockFor(sheet, choice, table, { overlay: live != null, passLegal, surface: panelOpen || hold ? "panel" : "table", single, stopPass, stopWord, free, quiet: hold || (!guideOn && !reader), w });
   // No card glows on a reader's table: the sentence under a waiting primary names the list instead (reader-moment.ts, readerDock).
   const dock = withReason(readerDock(withConfirmTime(plainDock, confirmTime, w), sheet, readerMode), reason);
   const readout = useMemo(() => readoutFor(game, ctx, sheet, choice, names.card), [game, ctx, sheet, choice, names]);

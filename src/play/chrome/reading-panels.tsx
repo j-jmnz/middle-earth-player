@@ -16,7 +16,7 @@ import { chipOnSurface, dropShadowOf } from "../../ui/surfaces.ts";
 import type { PictureSource } from "../canvas/table-canvas-types.ts";
 import { withAlphaHex } from "../../ui/tokens.ts";
 
-import { logLineSpeech, type LogLine } from "../store/log.ts";
+import { closesCause, logLineSpeech, type LogLine } from "../store/log.ts";
 import { CloseButton, TextButton } from "../../ui/buttons.tsx";
 import { LineMark } from "./table-chrome.tsx";
 import { ELIMINATION_THREAT } from "../readouts/threat-level.ts";
@@ -333,16 +333,16 @@ export function DialPanel({ title, lists, grid, pick, said, note, onRead, onCard
   );
 }
 
-/** One line of the log on its paper: the move and, under it, its cause. */
-function LogEntry({ line, testID, ref }: { line: LogLine; testID: string; ref?: Ref<ComponentRef<typeof View>> }) {
+/** One line of the log on its paper: the move and, under it, its cause and the rule that closes it. A line whose cause is the next one's too leaves both to the last of them (`closes`); a screen reader hears the cause with each. */
+function LogEntry({ line, closes, testID, ref }: { line: LogLine; closes: boolean; testID: string; ref?: Ref<ComponentRef<typeof View>> }) {
   const t = useTableTokens();
   return (
-    <View ref={ref} testID={testID} accessible accessibilityLabel={logLineSpeech(line)} className="border-b py-2" style={{ borderColor: t.inkLine }}>
+    <View ref={ref} testID={testID} accessible accessibilityLabel={logLineSpeech(line)} className={closes ? "border-b py-2" : "pt-2"} style={{ borderColor: t.inkLine }}>
       <View className="flex-row items-center gap-2">
         <LineMark mark={line.mark} />
         <Text className="shrink text-body text-ink">{line.text}</Text>
       </View>
-      {line.cause ? <Text className="mt-0.5 text-label text-inkMuted">{line.cause}</Text> : null}
+      {line.cause && closes ? <Text className="mt-0.5 text-label text-inkMuted">{line.cause}</Text> : null}
     </View>
   );
 }
@@ -366,7 +366,7 @@ export function LogPanel({ round, lines, latest = false, onClose }: { round: num
       <ScrollView ref={scroll} onContentSizeChange={latest ? toEnd : undefined} className="mt-3" style={{ flexGrow: 0, flexShrink: 1 }}>
         {lines.length === 0 ? <Text className="text-center text-body text-inkMuted">{w.logEmpty}</Text> : null}
         {lines.map((line, index) => (
-          <LogEntry key={line.key} ref={index === lines.length - 1 ? focus : undefined} testID={`log-line-${line.key}`} line={line} />
+          <LogEntry key={line.key} ref={index === lines.length - 1 ? focus : undefined} testID={`log-line-${line.key}`} line={line} closes={closesCause(lines, index)} />
         ))}
       </ScrollView>
     </View>

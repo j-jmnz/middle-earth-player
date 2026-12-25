@@ -373,14 +373,6 @@ msgid "languagePictures"
 msgstr "Imagens das cartas"
 
 #. js-lingui-explicit-id
-msgid "languageMenusLine"
-msgstr "Botões, ajustes e ajuda."
-
-#. js-lingui-explicit-id
-msgid "languagePicturesLine"
-msgstr "O idioma impresso nas imagens das cartas."
-
-#. js-lingui-explicit-id
 msgid "languagePicturesFallback"
 msgstr "Uma carta sem imagem no idioma escolhido mostra a imagem em inglês."
 

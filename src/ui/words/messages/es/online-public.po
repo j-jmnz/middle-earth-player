@@ -122,7 +122,7 @@ msgstr "Tus mesas"
 
 #. js-lingui-explicit-id
 msgid "onPubEmptyNote"
-msgstr "Una mesa cuyo anfitrión está ausente no aparece. Una mesa que se completa se queda un momento en la lista, marcada como Recién completa, para que las filas no salten."
+msgstr "Una mesa cuyo anfitrión está ausente no aparece."
 
 #. js-lingui-explicit-id
 msgid "onPubNoMatchTitle"

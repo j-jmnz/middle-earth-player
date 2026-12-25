@@ -362,7 +362,7 @@ msgstr "Continuer à jouer"
 
 #. js-lingui-explicit-id
 msgid "onOpenHandsLobbyLine"
-msgstr "L’option Mains ouvertes est activée à cette table. Chaque joueur peut voir le deck et la main de l’autre."
+msgstr "Mains ouvertes : chaque joueur peut voir le deck et la main de l’autre."
 
 #. js-lingui-explicit-id
 msgid "onSpectatePostLobbyLine"
@@ -379,10 +379,6 @@ msgstr "Fermer"
 #. js-lingui-explicit-id
 msgid "onDeckSheetTitle"
 msgstr "Deck : {name}"
-
-#. js-lingui-explicit-id
-msgid "onOpenHandsSheetLine"
-msgstr "L’option Mains ouvertes est activée à cette table. Chaque joueur peut voir le deck de l’autre."
 
 #. js-lingui-explicit-id
 msgid "onHeroesTitle"

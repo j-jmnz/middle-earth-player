@@ -164,7 +164,7 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
       </View>
     ) : (
       <View className="mt-6 gap-1" testID="online-result-lines">
-        {outcomeLines(result, report?.lossReason).map((line) => (
+        {outcomeLines(result, report?.lossReason, w, report != null).map((line) => (
           <BodyText key={line} tone="muted" className="text-center">
             {line}
           </BodyText>

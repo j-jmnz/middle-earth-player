@@ -25,7 +25,7 @@ export type ReferencePhase = { phase: string; steps: readonly ReferenceStep[] };
 const DECISIONS: Readonly<Record<string, string>> = {
   "0.0": "The round begins.",
   "1.R": "Each hero gains 1 resource of its sphere; each player draws 1 card.",
-  "2.P": "Play allies and attachments, paid from heroes of their sphere.",
+  "2.P": "Pay for each card from heroes of its sphere.",
   "3.2": "Commit characters to the quest: they exhaust and add their willpower.",
   "3.3": "Each player reveals 1 encounter card; its threat joins staging.",
   "3.4": "Willpower against staging threat: progress, or your threat rises by the difference.",

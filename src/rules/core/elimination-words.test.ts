@@ -24,7 +24,10 @@ describe("why a seat left the game", () => {
     const heroes = (seat: number) => seat === 1;
     expect(eliminationWords(state, 1, heroes)).toBe("Player 2's last hero was destroyed.");
     expect(eliminationWords(state, 1)).toBeNull();
-    expect(lossWithCauses(state, heroes)).toBe("Every player is eliminated. Player 1's threat reached 50. Player 2's last hero was destroyed.");
+    expect(lossWithCauses(state, heroes)).toBe("Player 1's threat reached 50. Player 2's last hero was destroyed.");
+    // A seat with no cause to name: the sentence for every seat leads, so the loss is still said whole.
+    expect(lossWithCauses(state)).toBe("Every player is eliminated. Player 1's threat reached 50.");
+    expect(lossWithCauses(lost([{ threat: 31, heroes: 0, eliminated: true }, { threat: 31, heroes: 0, eliminated: true }]))).toBe("Every player is eliminated");
   });
 
   it("rr.player-elimination a seat still in the game has no cause, and another loss reason is left as the engine gave it", () => {

@@ -6,7 +6,7 @@ import { nextIntent } from "../../../test/harness/auto-player.ts";
 import { RING_BEARER, starterStart, starterWorld } from "../../../test/scenarios/a-shadow-of-the-past/game.ts";
 import { ledgerLine, ruleTitle } from "../cards/ledger.ts";
 
-import { causeText, logLines, type LogNames } from "./log.ts";
+import { closesCause, causeText, logLines, type LogNames } from "./log.ts";
 import { nextRoundSteps } from "./store.ts";
 
 // The log sheet names each step of the round and its cause: a rule title from data/rules, or the card and its printed line
@@ -73,6 +73,12 @@ describe("log lines", () => {
       names,
     );
     expect(lines).toEqual([{ key: "1", text: "Player 1 threat +2", cause: `Rule: ${ruleTitle("rr.step-3-4")}`, mark: "threat" }]);
+  });
+
+  it("draws a cause once under the lines in a row that share it, and under each line that does not", () => {
+    const [gain, draw] = [{ cause: "Rule: Gain resources" }, { cause: "Rule: Draw cards" }];
+    const lines = [gain, gain, gain, draw, { cause: null }, { cause: null }, gain];
+    expect(lines.map((_, at) => closesCause(lines, at))).toEqual([false, false, true, true, true, true, true]);
   });
 
   it("words removed progress as a removal, not a negative number (141026:B:2)", () => {

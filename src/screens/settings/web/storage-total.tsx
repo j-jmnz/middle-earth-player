@@ -28,11 +28,20 @@ export function StorageTotal({ shares }: { shares: Shares }) {
   const tone = { pictures: palette.accent, music: withAlphaHex(palette.accent, MUSIC_ALPHA), booklets: withAlphaHex(palette.accent, BOOKLETS_ALPHA) };
   const widths = shareWidths(shares);
   const total = shareTotal(shares);
+  // With nothing downloaded one sentence says it, in place of a zero for the total and for each kind.
+  if (total === 0) {
+    return (
+      <View testID="storage-total" style={{ gap: 6 * s, paddingVertical: 6 * s }}>
+        <Label testID="storage-total-none">{w.storageRemoveAllLine({ size: null })}</Label>
+        <Label testID="storage-not-here">{w.storageNotHere}</Label>
+      </View>
+    );
+  }
   return (
     <View testID="storage-total" style={{ gap: 6 * s, paddingVertical: 6 * s }}>
       <View className="flex-row flex-wrap items-end" style={{ columnGap: 8 * s }}>
         <Text testID="storage-total-size" className="font-display text-title text-bone">
-          {total === 0 ? w.sizeMb({ megabytes: 0 }) : sizeWords(total, w)}
+          {sizeWords(total, w)}
         </Text>
         <Label>{w.storageOnDevice}</Label>
       </View>

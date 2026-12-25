@@ -5,12 +5,12 @@ import { chooseEnemyNote } from "./sheet-notes.ts";
 describe("chooseEnemyNote", () => {
   const two = { seatCount: 2, firstPlayer: 0 } as const;
   it("names the first player for an engagement tie, whichever seat is engaged", () => {
-    expect(chooseEnemyNote(two, { reason: "engagement", seat: 1 })).toBe("Player 1 chooses among enemies tied by the rules.");
+    expect(chooseEnemyNote(two, { reason: "engagement", seat: 1 })).toBe("These enemies are tied by the rules. Player 1 chooses.");
   });
   it("names the attacked seat for an attack tie, not the first player", () => {
-    expect(chooseEnemyNote(two, { reason: "attack", seat: 1 })).toBe("Player 2 chooses among enemies tied by the rules.");
+    expect(chooseEnemyNote(two, { reason: "attack", seat: 1 })).toBe("These enemies are tied by the rules. Player 2 chooses.");
   });
   it("names no player in a one-player game", () => {
-    expect(chooseEnemyNote({ seatCount: 1, firstPlayer: 0 } as const, { reason: "attack", seat: 0 })).toBe("Choose among the enemies tied by the rules.");
+    expect(chooseEnemyNote({ seatCount: 1, firstPlayer: 0 } as const, { reason: "attack", seat: 0 })).toBe("These enemies are tied by the rules.");
   });
 });

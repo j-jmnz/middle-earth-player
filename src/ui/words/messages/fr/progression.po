@@ -57,10 +57,6 @@ msgid "progReleaseOrderLabel"
 msgstr "Ordre de parution, {name}"
 
 #. js-lingui-explicit-id
-msgid "progRule1"
-msgstr "Vous jouez toutes les quêtes dans l’ordre de leur parution, à partir de la Boîte de base de 2011."
-
-#. js-lingui-explicit-id
 msgid "progRule2"
 msgstr "Chaque produit atteint ajoute ses cartes Joueur à votre réserve."
 
@@ -439,10 +435,6 @@ msgstr "Pris par le joueur {seat}"
 #. js-lingui-explicit-id
 msgid "progStartFirstNote"
 msgstr "Changez-la si vous avez déjà joué certaines de ces quêtes."
-
-#. js-lingui-explicit-id
-msgid "progDeckNext"
-msgstr "Vous choisissez ensuite votre deck : un des quatre decks de la Boîte de base, ou le vôtre."
 
 #. js-lingui-explicit-id
 msgid "progOutcomeAddCards"

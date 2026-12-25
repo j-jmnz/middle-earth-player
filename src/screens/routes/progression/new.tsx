@@ -115,7 +115,7 @@ export default function ProgressionSetup() {
 
   const rules = (
     <View className="gap-3" testID="progression-rules">
-      {[w.progRule1, w.progRule2, w.progRule3].map((text, at) => (
+      {[w.progRule2, w.progRule3].map((text, at) => (
         <Rule key={text} number={at + 1} text={text} />
       ))}
     </View>
@@ -134,9 +134,6 @@ export default function ProgressionSetup() {
           />
         ) : null}
       </View>
-      <Label tone="muted" className="mt-2" testID="progression-deck-next">
-        {w.progDeckNext}
-      </Label>
       {failed ? (
         <BodyText tone="danger" className="mt-3" testID="progression-begin-failed">
           {w.progBeginFailed}

@@ -41,11 +41,12 @@ import { RingLoader } from "../../kit/ring-loader";
 const RULE = 0.28;
 
 // `speech`: what a screen reader hears for the value when the text alone says too little (the squares of a card's boxes). A row of
-// `lines` names cards: a tap on a name opens its preview (`onCard`), and no lines read "None".
+// `lines` names cards: a tap on a name opens its preview (`onCard`), and one with no lines is not drawn: an empty list says nothing.
 function Row({ label, value, lines, onCard, testID, icon, speech }: { label: string; value?: string; lines?: readonly Line[]; onCard?: (code: string) => void; testID: string; icon?: IconName; speech?: string }) {
   const s = useUiScale();
   const palette = usePalette();
   const w = useWords();
+  if (lines?.length === 0) return null;
   return (
     <View className="py-2.5" style={{ borderBottomWidth: 1, borderBottomColor: withAlphaHex(palette.inkLine, RULE) }}>
       <View className="flex-row items-center gap-1">
@@ -206,7 +207,9 @@ export default function Log() {
                     <Text className={score ? "shrink text-body text-ink" : "shrink text-body text-inkMuted"}>{names[id] ?? id}</Text>
                     {/* Dotted leaders to the score, as a printed log ruled by hand. */}
                     <View className="min-w-3 flex-1" style={{ borderBottomWidth: 1.5, borderStyle: "dotted", borderColor: withAlphaHex(palette.inkLine, 0.4), marginBottom: 4 * s }} />
-                    <Text className={score ? "font-display text-label text-ink" : "text-label text-inkMuted"}>{score ? w.logRoundsScore({ rounds: score.rounds, score: score.score }) : w.logNotCompleted}</Text>
+                    <Text className={score ? "font-display text-label text-ink" : "text-label text-inkMuted"} {...(score ? {} : { accessibilityLabel: w.logNotCompleted })}>
+                      {score ? w.logRoundsScore({ rounds: score.rounds, score: score.score }) : "\u2013"}
+                    </Text>
                   </View>
                   {score && extras ? <Text testID={`log-extras-${id}`} className="text-label text-inkMuted">{extras}</Text> : null}
                 </View>

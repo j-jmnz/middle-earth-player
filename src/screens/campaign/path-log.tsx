@@ -1,5 +1,5 @@
 // The campaign log's short form beside the road in a large window (docs/design-system.md, Campaign path): the heroes, the fallen,
-// the threat, the boons, the burdens and the total, worded as the log words them. A card's name opens its preview.
+// the threat, the boons, the burdens and the total, worded as the log words them. A list with nothing in it is left out. A card's name opens its preview.
 import { inArray } from "drizzle-orm";
 import { useMemo } from "react";
 import { View } from "react-native";
@@ -39,7 +39,7 @@ export function PathLog({ save, onCard }: { save: Save; onCard: (code: string) =
   ] as const;
   return (
     <View testID="path-log" className="gap-2">
-      {named.map(([id, label, lines]) => (
+      {named.filter(([, , lines]) => lines.length > 0).map(([id, label, lines]) => (
         <View key={id}>
           <Eyebrow header>{label}</Eyebrow>
           <CardLines lines={lines} empty={w.logNone} onCard={onCard} testID={`path-log-${id}`} className="mt-0.5 text-label text-bone" />

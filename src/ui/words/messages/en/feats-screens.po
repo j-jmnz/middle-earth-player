@@ -322,24 +322,12 @@ msgid "ftRowFrom"
 msgstr "From your games"
 
 #. js-lingui-explicit-id
-msgid "ftRowTime"
-msgstr "Time limit"
-
-#. js-lingui-explicit-id
-msgid "ftRowUnlock"
-msgstr "Does it unlock anything"
-
-#. js-lingui-explicit-id
 msgid "ftNoneYet"
 msgstr "None yet"
 
 #. js-lingui-explicit-id
-msgid "ftTimeValue"
-msgstr "None. It never expires."
-
-#. js-lingui-explicit-id
-msgid "ftUnlockValue"
-msgstr "No. It is a record only."
+msgid "ftRecordOnly"
+msgstr "A feat never expires and unlocks nothing."
 
 #. js-lingui-explicit-id
 msgid "ftHistoryLink"

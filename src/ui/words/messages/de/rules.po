@@ -9,10 +9,6 @@ msgid "ruBooks"
 msgstr "Hefte"
 
 #. js-lingui-explicit-id
-msgid "ruBooksDetail"
-msgstr "Regelhefte und Kampagnenhefte"
-
-#. js-lingui-explicit-id
 msgid "ruFanMadeSheets"
 msgstr "Fan-made-Regelblätter"
 

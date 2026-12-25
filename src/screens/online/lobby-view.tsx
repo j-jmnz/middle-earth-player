@@ -219,8 +219,8 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
               </Label>
               {notAppliedCards(saved, decks.inactive).length > 0 ? (
                 <Label tone="muted" testID="online-not-applied" className="mt-2">
-                  {`Not applied in this deck: ${notAppliedCards(saved, decks.inactive)
-                    .map((card) => `${nameOf(card.code)}: ${notAppliedWords(card.code, decks.typeOf(card.code)).toLowerCase()}`)
+                  {`${w.seatNotApplied} ${notAppliedCards(saved, decks.inactive)
+                    .map((card) => `${nameOf(card.code)}: ${notAppliedWords(card.code, decks.typeOf(card.code), undefined, w).toLowerCase()}`)
                     .join(" \u00B7 ")}`}
                 </Label>
               ) : null}

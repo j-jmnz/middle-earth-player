@@ -22,7 +22,7 @@ export function ShortcutList({ surface = "night", where = "settings", testID }: 
   const quiet = paper ? "text-inkLabel" : "text-muted";
   return (
     <View testID={testID} style={{ gap: 8 * s }}>
-      {shortcutRows(w).map((row) => (
+      {shortcutRows(on, w).map((row) => (
         <View key={row.keys} testID={`${testID}-row`} accessible accessibilityLabel={`${row.keys}: ${row.does}`} className="flex-row items-start" style={{ gap: 12 * s, opacity: on || !row.switchable ? 1 : 0.5 }}>
           <View style={{ width: 120 * s, alignItems: "flex-start" }}>
             <View style={{ borderRadius: CONTROL_RADIUS, borderWidth: 1 * s, borderColor: paper ? t.inkLabel : t.muted, paddingHorizontal: 8 * s, paddingVertical: 2 * s }}>

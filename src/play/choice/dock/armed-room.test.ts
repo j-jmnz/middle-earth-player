@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import type { Dock, DockButton } from "../table-choice.ts";
-import { ARM_LONG_MS, ARM_MS, armMs, armedLines, armedRoom, armedWords, CHARS_PER_LINE, dockArmedLines, lineCount, nameArmed, MAX_LINES, MIN_LINES } from "./armed-room.ts";
+import { ARM_LONG_MS, ARM_MS, armMs, armedLines, armedRoom, armedWords, CHARS_PER_LINE, dockArmedLines, lineCount, nameArmed, MAX_LINES, MIN_LINES, waitingLine } from "./armed-room.ts";
 
 // The armed line holds a caution in full at the narrowest dock (phase 22 ux fix): its room is sized to the longest words a dock
 // button can say when armed, and is the same before and after arming.
@@ -70,6 +70,23 @@ describe("the armed wait", () => {
   it("has no limit on No limit", () => {
     expect(armMs("none", false)).toBeNull();
     expect(armMs("none", true)).toBeNull();
+  });
+});
+
+describe("the waiting line", () => {
+  const dock = (over: Partial<Dock>): Dock => ({ primary: null, why: null, secondary: [], single: false, ...over });
+
+  it("says why the primary waits, or that one tap sends the only choice", () => {
+    expect(waitingLine(dock({ why: "Tap a glowing card." }))).toBe("Tap a glowing card.");
+    expect(waitingLine(dock({ single: true }))).toBe("The only choice now: one tap sends it");
+    expect(waitingLine(dock({}))).toBeNull();
+  });
+
+  it("says nothing and holds no room on a quiet dock", () => {
+    const quiet = dock({ why: "Tap a glowing card.", quiet: true });
+    expect(waitingLine(quiet)).toBeNull();
+    expect(dockArmedLines(quiet, false)).toBe(MIN_LINES);
+    expect(waitingLine(dock({ single: true, quiet: true }))).toBeNull();
   });
 });
 

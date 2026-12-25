@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { sphereTell } from "../../play/words/scenarios/aflame.ts";
 
-import { actionLine, dealSentence, gainLine, needWords, problemWords } from "./words.ts";
+import { actionLine, dealLines, dealSentence, gainLine, needWords, problemWords } from "./words.ts";
 
 describe("briefing words", () => {
   it("words a missing Ring-bearer as the seat that needs one", () => {
@@ -21,6 +21,17 @@ describe("briefing words", () => {
     expect(refused).toMatch(/^Frodo Baggins: a Fellowship-sphere hero .* \(.+, page \d+\)$/);
     expect(refused).not.toContain("mec109.");
     expect(problemWords({ rule: "Choose a deck", message: "Choose a saved deck for seat 1." })).toBe("Choose a saved deck for seat 1.");
+  });
+
+  it("says a deck that is not chosen yet as one muted line, and a broken rule in danger after it", () => {
+    const need = (seat: number) => ({ rule: "Choose a deck", message: `Choose a saved deck for seat ${seat}.` });
+    const broken = { rule: "One version of Frodo", message: "Frodo Baggins (142001): only one version of Frodo may start" };
+    expect(dealLines([need(1), need(2)])).toEqual([{ text: "Choose a deck for each seat.", tone: "muted" }]);
+    expect(dealLines([broken, need(2)])).toEqual([
+      { text: "Choose a saved deck for seat 2.", tone: "muted" },
+      { text: "Frodo Baggins: only one version of Frodo may start", tone: "danger" },
+    ]);
+    expect(dealLines([])).toEqual([]);
   });
 
   it("warns over Deal only when an open scenario would be dropped", () => {

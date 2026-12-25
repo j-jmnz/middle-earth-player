@@ -1,7 +1,7 @@
 // The campaign path's road (docs/design-system.md, Campaign path): one round stop per scenario, zig-zagging down the page, joined by
 // segments drawn from centre to centre. A won stop has a lit ring and a solid lit segment behind it; the scenario to play is larger,
 // ringed twice and glowing; a locked one is greyed under a veil, its segment dashed. Under each stop its name and a tag in small
-// capitals: Won · score, Next, Locked, Coming soon (a scenario the app cannot deal yet: faint under the veil, not pressable). The stops are laid out here (`roadLayout`), the screen decides what a tap does.
+// capitals: Won · score, Next, Coming soon (a scenario the app cannot deal yet: faint under the veil, not pressable). The stops are laid out here (`roadLayout`), the screen decides what a tap does.
 import { Pressable, View } from "react-native";
 
 import type { PathNode } from "../../campaign/path";
@@ -88,7 +88,8 @@ export function Road({ stops, height, width, label, onStop, scores, go = null }:
   const palette = usePalette();
   const s = useUiScale();
   const w = useWords();
-  const tags = { completed: w.statusWon, ended: w.histEnded, current: w.nextWordNext, locked: w.roadLocked, soon: w.comingSoon };
+  // A locked stop has no tag: its veil, its faint name and its dashed segment say it, and a screen reader hears it (`stopLabel`).
+  const tags = { completed: w.statusWon, ended: w.histEnded, current: w.nextWordNext, locked: null, soon: w.comingSoon };
   return (
     <View style={{ width, height }} testID="path-road">
       {stops.slice(1).map((stop, index) => (
@@ -120,9 +121,11 @@ export function Road({ stops, height, width, label, onStop, scores, go = null }:
               <Text className="text-center font-display" style={{ fontSize: 15 * s, lineHeight: 18 * s, color: node.status === "locked" || node.status === "soon" ? palette.faint : palette.bone }} numberOfLines={2}>
                 {node.name}
               </Text>
-              <Text testID={`node-${node.id}-status`} className="mt-1 font-bold uppercase" style={{ fontSize: textSize(s, 11), lineHeight: 14 * s, letterSpacing: 1.6 * s, color: tone }}>
-                {tag}
-              </Text>
+              {tag ? (
+                <Text testID={`node-${node.id}-status`} className="mt-1 font-bold uppercase" style={{ fontSize: textSize(s, 11), lineHeight: 14 * s, letterSpacing: 1.6 * s, color: tone }}>
+                  {tag}
+                </Text>
+              ) : null}
             </View>
           </View>
         );

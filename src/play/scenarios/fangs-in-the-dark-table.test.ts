@@ -52,7 +52,7 @@ describe("the Bree-landers' seat on the table", () => {
     expect(seatSays(state, state.ally).say("choose a card")).toBe("For the Bree-landers: choose a card");
     expect(engagedWords(state, state.ally!)).toBe("engaged with the Bree-landers");
     expect(option(state, names, `seat:${state.ally}`).label).toBe("Bree-landers");
-    expect(chooseEnemyNote(state, { reason: "attack", seat: state.ally! })).toBe("For the Bree-landers: choose among the enemies tied by the rules.");
+    expect(chooseEnemyNote(state, { reason: "attack", seat: state.ally! })).toBe("These enemies are tied by the rules. For the Bree-landers.");
     expect(playWords("Sting", "x", `seat:${state.ally}`, "threatDial", state.seatCount, false, state.ally)).toBe("Attach Sting to the Bree-landers");
     expect(peekWords(state, state.ally!)).toEqual({ text: "Viewing the Bree-landers · Player 1 is acting", back: "Back to Player 1" });
     expect(peekWords(acting, 0)).toEqual({ text: "Viewing Player 1 · the Bree-landers are acting", back: "Back to the Bree-landers" });

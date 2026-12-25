@@ -326,10 +326,6 @@ msgid "heroPickTradeFirst"
 msgstr "Prima scegli l'eroe da scambiare"
 
 #. js-lingui-explicit-id
-msgid "heroToTrade"
-msgstr "Eroe da scambiare"
-
-#. js-lingui-explicit-id
 msgid "heroSearch"
 msgstr "Cerca eroi"
 
@@ -448,6 +444,10 @@ msgstr "{count} {count, plural, one {scenario} other {scenari}}"
 #. js-lingui-explicit-id
 msgid "dealNeedsDeck"
 msgstr "Scegli un mazzo salvato per il giocatore {seat}."
+
+#. js-lingui-explicit-id
+msgid "dealNeedsDecks"
+msgstr "Scegli un mazzo per ogni giocatore."
 
 #. js-lingui-explicit-id
 msgid "briefingHowYouPlay"

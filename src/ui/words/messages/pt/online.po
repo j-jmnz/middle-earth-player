@@ -362,7 +362,7 @@ msgstr "Continuar jogando"
 
 #. js-lingui-explicit-id
 msgid "onOpenHandsLobbyLine"
-msgstr "Mãos abertas está ativado nesta mesa. Cada jogador pode ver o baralho e a mão do outro."
+msgstr "Mãos abertas: cada jogador pode ver o baralho e a mão do outro."
 
 #. js-lingui-explicit-id
 msgid "onSpectatePostLobbyLine"
@@ -379,10 +379,6 @@ msgstr "Fechar"
 #. js-lingui-explicit-id
 msgid "onDeckSheetTitle"
 msgstr "Baralho de {name}"
-
-#. js-lingui-explicit-id
-msgid "onOpenHandsSheetLine"
-msgstr "Mãos abertas está ativado nesta mesa. Cada jogador pode ver o baralho do outro."
 
 #. js-lingui-explicit-id
 msgid "onHeroesTitle"

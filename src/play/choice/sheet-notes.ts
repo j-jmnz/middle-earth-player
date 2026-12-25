@@ -77,11 +77,11 @@ export function optionalEngageNote(game: ScenarioState, ctx: ReduceContext, name
   return parts.join(" ");
 }
 
-// Who chooses among enemies tied by the rules: the attacked seat for an attack (the engine gives it that seat, `enemyStep`), the first player for an engagement.
+// Who chooses among enemies tied by the rules, under a title that asks which enemy: the attacked seat for an attack (the engine gives it that seat, `enemyStep`), the first player for an engagement.
 export function chooseEnemyNote(game: Pick<ScenarioState, "seatCount" | "firstPlayer" | "ally">, window: { reason: "engagement" | "attack"; seat: number }): string {
-  if (game.seatCount <= 1) return "Choose among the enemies tied by the rules.";
+  if (game.seatCount <= 1) return "These enemies are tied by the rules.";
   const seat = window.reason === "attack" ? window.seat : game.firstPlayer;
-  return isAllySeat(game, seat) ? `${forAlly(game)}: choose among the enemies tied by the rules.` : `Player ${seat + 1} chooses among enemies tied by the rules.`;
+  return `These enemies are tied by the rules. ${isAllySeat(game, seat) ? forAlly(game) : `Player ${seat + 1} chooses`}.`;
 }
 
 // What a look window shows: a shadow card dealt to an enemy, the top of a player's deck, or the top of the encounter deck.

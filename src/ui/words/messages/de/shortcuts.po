@@ -34,7 +34,7 @@ msgstr "Alt gedrückt halten (Option am Mac)"
 
 #. js-lingui-explicit-id
 msgid "shortcutKeys.z"
-msgstr "Z"
+msgstr "Z, Strg+Z oder Cmd+Z"
 
 #. js-lingui-explicit-id
 msgid "shortcutKeys.ctrlZ"

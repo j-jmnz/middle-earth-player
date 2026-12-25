@@ -81,8 +81,8 @@ describe("the Moving background row's detail", () => {
   it("keeps the battery clause a phone says and drops it where a computer does", () => {
     expect(fogLine(en, "dark", false, false)).toBe("Drifting fog in the background.");
     expect(fogLine(italian, "dark", false, false)).toBe("Nebbia che scorre sullo sfondo.");
-    expect(en.setLineAwake({ battery: false })).toBe("Keeps the screen on during a game.");
-    expect(en.setLineMusic({ audio: false })).toBe("Music for the menus and each scenario.");
+    expect(en.setLineAwake({ battery: false })).toBe("");
+    expect(en.setLineMusic({ audio: false })).toBe("");
     expect(en.setLineMusic({ audio: true })).toContain("It pauses while another app plays audio.");
   });
 });

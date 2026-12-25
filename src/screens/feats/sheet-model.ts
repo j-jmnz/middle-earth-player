@@ -22,7 +22,7 @@ export function earnedModel(feat: Feat, at: number, run: RunRecord | null, recor
   return { feat, earned: true, rows: earnedRows(feat, at, run, run ? scenario(run.scenarioId) : null, nameOf), history: run && recorded ? { refId: run.refId, kind: run.kind } : null, share };
 }
 
-/** The sheet of a feat ahead: its progress when it counts, and the four lines. */
+/** The sheet of a feat ahead: its progress when it counts, and the two lines. */
 export function aheadModel(feat: Feat, progress: Progress | undefined): SheetModel {
   return { feat, earned: false, rows: aheadRows(feat, progress), ...(progress ? { progress } : {}), history: null, share: null };
 }

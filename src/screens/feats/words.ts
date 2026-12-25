@@ -134,12 +134,12 @@ export const badgeLine = (at: number | null, w: Words = wordsNow()): string => (
 export const nameTone = (earned: boolean): string => (earned ? "text-bone" : "text-muted");
 
 /**
- * The line under a cell's name: the date earned, in the accent; for a counted feat not earned its progress, "12 / 25"; else "Not earned". Those two are muted, not faint: the Feats pages are under the
+ * The line under a cell's name: the date earned, in the accent; for a counted feat not earned its progress, "12 / 25"; else none, since the dimmed picture and the muted name say it (`cellSpoken` says it in words). The progress is muted, not faint: the Feats pages are under the
  * reading scrim, where faint text is not set (docs/design-system.md, Backdrops).
  */
-export function cellLine(at: number | null, progress: Progress | undefined, w: Words = wordsNow()): { text: string; tone: string } {
+export function cellLine(at: number | null, progress: Progress | undefined, w: Words = wordsNow()): { text: string; tone: string } | null {
   if (at != null) return { text: shortDay(at, w), tone: "text-accent" };
-  return { text: isCounted(progress) ? `${progress.have} / ${progress.need}` : w.ftNotEarned, tone: "text-muted" };
+  return isCounted(progress) ? { text: `${progress.have} / ${progress.need}`, tone: "text-muted" } : null;
 }
 
 /** What the polite live region says when the Feats earned group is added. */
@@ -204,13 +204,11 @@ export function earnedRows(feat: Feat, at: number, run: RunRecord | null, scenar
   return rows;
 }
 
-/** The four rows of a feat ahead. */
+/** The two rows of a feat ahead. */
 export function aheadRows(feat: Feat, progress: Progress | undefined, w: Words = wordsNow()): SheetRow[] {
   return [
     { id: "how-to-earn-it", label: w.ftRowHow, value: howToEarn(feat, w) },
     { id: "from-your-games", label: w.ftRowFrom, value: fromYourGames(feat, progress, w) },
-    { id: "time-limit", label: w.ftRowTime, value: w.ftTimeValue },
-    { id: "does-it-unlock-anything", label: w.ftRowUnlock, value: w.ftUnlockValue },
   ];
 }
 

@@ -50,6 +50,26 @@ describe("the quest advance question's waiting words", () => {
   });
 });
 
+describe("the quiet dock (Beginner hints off)", () => {
+  const dockOf = (shape: (sheet: Sheet) => Sheet, quiet: boolean) => {
+    const { state, ctx, legal, sheet: found } = asked();
+    const sheet = shape(found);
+    return dockFor(sheet, { key: sheet.key, ids: [], shares: [] }, { game: state, ctx, legal, names }, { overlay: false, passLegal: false, surface: "panel", quiet });
+  };
+  const nobody = (sheet: Sheet): Sheet => (sheet.kind === "pick" ? { kind: "multi", key: sheet.key, step: sheet.step, title: sheet.title, note: sheet.note, verb: "Commit", options: [], build: { kind: "Commit" }, allowEmpty: false, preselected: [], alternative: null } : sheet);
+
+  it("marks a line that only says where to pick, and keeps its words for a screen reader", () => {
+    expect(dockOf((sheet) => sheet, true)).toMatchObject({ quiet: true, why: "Choose one above." });
+    expect(dockOf((sheet) => sheet, false).quiet).toBeUndefined();
+  });
+
+  it("keeps a line that says why nothing can be picked", () => {
+    const dock = dockOf(nobody, true);
+    expect(dock.why).not.toBeNull();
+    expect(dock.quiet).toBeUndefined();
+  });
+});
+
 describe("the card a question is about", () => {
   it("names the card whose When Revealed asks, so the dock's Read and its title open it", () => {
     const { state, sheet } = asked();

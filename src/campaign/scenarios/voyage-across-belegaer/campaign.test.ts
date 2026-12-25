@@ -121,7 +121,7 @@ describe("Voyage Across Belegaer in the Dream-chaser campaign", () => {
     expect(applyResolution(untouched, lostGame.state.scenarioId, lostGame.state, cards, NO_COPY_LIMITS)).toBe(untouched);
     // The Resolution screen gives the elimination cause the table and the outcome screen give, not the engine's "No seats remain".
     const screen: World = { campaign, scenario: campaignScenario(voyage), effects: EFFECTS, cards, sets: new Map() };
-    expect(resolutionView(lostGame.state, screen)).toEqual({ kind: "lost", reason: "Every player is eliminated. Player 1's threat reached 50." });
+    expect(resolutionView(lostGame.state, screen)).toEqual({ kind: "lost", reason: "Player 1's threat reached 50." });
   });
 
   it("carries the previous part's pool into the encounter deck and the player decks through the checklist (Ominous Fate and a pool card)", () => {
