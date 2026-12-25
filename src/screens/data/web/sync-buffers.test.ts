@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { SYNC_RESULT_BYTES, SYNC_WAIT_LIMIT_MS, giveBackSyncBuffers, syncWaitExpired, takeSyncBuffers } from "./sync-wait";
+import { SYNC_RESULT_BYTES, SYNC_WAIT_LIMIT_MS, giveBackSyncBuffers, syncWaitExpired, takeSyncBuffers } from "./sync-buffers";
 
 describe("syncWaitExpired", () => {
   it("waits out the limit on the clock, not on a count", () => {
