@@ -48,7 +48,7 @@ function installRasterOffscreen(): void {
 function installImageFree(): void {
   const waiting = new WeakSet<object>();
   JsiSkImage.prototype.dispose = function dispose(this: JsiSkImage) {
-    deferDispose(setTimeout, this, waiting);
+    deferDispose(setTimeout, requestAnimationFrame, this, waiting);
   };
 }
 
