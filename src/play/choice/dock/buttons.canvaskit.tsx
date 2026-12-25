@@ -12,7 +12,7 @@ import { useWindowDimensions, View } from "react-native";
 import { useStore } from "zustand";
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
-import { armedRoom, armedSaid, armMs, BAR_DENSE_PX, BAR_PX, dockArmedLines, LINE_PX, waitingLine } from "./armed-room.ts";
+import { armedRoom, armedSaid, armMs, BAR_DENSE_PX, BAR_PX, dockArmedLines, LINE_PX, quietLabel, waitingLine } from "./armed-room.ts";
 import { MORE_ID } from "./extras.ts";
 import { pausedFor } from "./phase-pause.ts";
 import { useArmReport } from "./use-arm-report.ts";
@@ -142,9 +142,9 @@ export function DockButtons({
   };
   const bar = useAnimatedStyle(() => ({ width: `${Math.round(left.get() * 100)}%` }));
   const primary = dock.primary;
-  const hints = [picked ? w.dockPickedHint({ picked }) : null, primary?.arm ? w.dockTapTwice : dock.single ? w.dockSendsAtOnce : null].filter(Boolean).join(". ");
+  const hints = [picked ? w.dockPickedHint({ picked }) : null, primary?.arm ? w.dockTapTwice : dock.single && !dock.quiet ? w.dockSendsAtOnce : null].filter(Boolean).join(". ");
   // A quiet dock draws no line over the primary, so the button's own words say what it waits for (a browser reads no accessibilityHint).
-  const primaryLabel = primary && dock.quiet && dock.why ? `${primary.label}. ${dock.why}` : undefined;
+  const primaryLabel = quietLabel(dock, w);
   const primaryHint = cardWaits ? w.dockAfterReveal : hints === "" ? undefined : hints;
   const ready = primaryReady(dock) && !cardWaits;
   const armedButton = [primary, ...dock.secondary].find((button) => button?.testID === armed) ?? null;

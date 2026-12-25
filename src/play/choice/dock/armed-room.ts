@@ -70,8 +70,15 @@ export function armedSaid(button: DockButton, dense: boolean, chars: number = CH
 
 /** What the dock says over its primary while no button is armed: why it is not ready, or that one tap sends the only choice. Null for nothing, and while the dock is quiet (Beginner hints off). */
 export function waitingLine(dock: Dock, w: Words = wordsNow()): string | null {
-  if (dock.quiet === true) return null;
-  return dock.why ?? (dock.single ? w.dockOnlyChoice : null);
+  return dock.quiet === true ? null : lineOf(dock, w);
+}
+
+const lineOf = (dock: Dock, w: Words): string | null => dock.why ?? (dock.single ? w.dockOnlyChoice : null);
+
+/** What a screen reader hears on a quiet dock's primary: its word and the line that is not drawn. Undefined when no line is left out. */
+export function quietLabel(dock: Dock, w: Words = wordsNow()): string | undefined {
+  const line = dock.quiet === true ? lineOf(dock, w) : null;
+  return dock.primary && line ? `${dock.primary.label}. ${line}` : undefined;
 }
 
 /** The lines the dock's armed room holds for this moment: the longest thing its buttons can say when armed, or its waiting line. */

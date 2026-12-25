@@ -51,8 +51,9 @@ export function StoragePage() {
   const progress = everything.progress;
   const downloading = on && progress.held < progress.total;
   const total = shareTotal(shares);
-  // A total of 0 says nothing is here only once the build's size list is read: without it every file weighs 0.
-  const empty = everything.listed && total === 0;
+  // Something is here when a file is held: a total of 0 alone does not say it, since every file weighs 0 until the build's size list is read.
+  const anyHeld = total > 0 || progress.held > 0 || rows.some((each) => each.held > 0);
+  const empty = everything.listed && !anyHeld;
   // Download everything's share is counted by size, as the rows' are: what the device holds of what everything weighs. By files while the sizes are not known.
   const sized = everything.bytes > 0;
   const percent = sized ? Math.min(100, Math.floor((total * 100) / everything.bytes)) : progress.percent;
@@ -174,9 +175,9 @@ export function StoragePage() {
       {empty ? null : (
         <View testID={`pictures-row-${ALL}`} className="min-h-touch" style={{ paddingVertical: 6 * s, marginTop: 12 * s, gap: 4 * s }}>
           <View className="-mx-3 items-start">
-            <TextButton label={w.storageRemoveAll} tone="muted" testID="pictures-remove-all" accessibilityLabel={removeLabels({ kind: "all" }, w).confirm} onPress={() => setAsking({ id: ALL, freed: { bytes: freedByAll(), held: total > 0 } })} />
+            <TextButton label={w.storageRemoveAll} tone="muted" testID="pictures-remove-all" accessibilityLabel={removeLabels({ kind: "all" }, w).confirm} disabled={!anyHeld} onPress={() => setAsking({ id: ALL, freed: { bytes: freedByAll(), held: anyHeld } })} />
           </View>
-          <Label testID="pictures-all-line">{removeAllLine(total, w)}</Label>
+          {total > 0 ? <Label testID="pictures-all-line">{removeAllLine(total, w)}</Label> : null}
           {asking?.id === ALL ? (
             <RemoveAsk
               id={ALL}

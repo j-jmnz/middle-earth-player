@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import type { Dock, DockButton } from "../table-choice.ts";
-import { ARM_LONG_MS, ARM_MS, armMs, armedLines, armedRoom, armedWords, CHARS_PER_LINE, dockArmedLines, lineCount, nameArmed, MAX_LINES, MIN_LINES, waitingLine } from "./armed-room.ts";
+import { ARM_LONG_MS, ARM_MS, armMs, armedLines, armedRoom, armedWords, CHARS_PER_LINE, dockArmedLines, lineCount, nameArmed, MAX_LINES, MIN_LINES, quietLabel, waitingLine } from "./armed-room.ts";
 
 // The armed line holds a caution in full at the narrowest dock (phase 22 ux fix): its room is sized to the longest words a dock
 // button can say when armed, and is the same before and after arming.
@@ -87,6 +87,14 @@ describe("the waiting line", () => {
     expect(waitingLine(quiet)).toBeNull();
     expect(dockArmedLines(quiet, false)).toBe(MIN_LINES);
     expect(waitingLine(dock({ single: true, quiet: true }))).toBeNull();
+  });
+
+  it("gives a quiet dock's line to a screen reader in the primary's label, and only there", () => {
+    const primary: DockButton = { label: "Choose", arm: false, testID: "choose", action: { kind: "passToStop" } };
+    expect(quietLabel(dock({ primary, why: "Tap a glowing card.", quiet: true }))).toBe("Choose. Tap a glowing card.");
+    expect(quietLabel(dock({ primary, single: true, quiet: true }))).toBe("Choose. The only choice now: one tap sends it");
+    expect(quietLabel(dock({ primary, single: true }))).toBeUndefined();
+    expect(quietLabel(dock({ primary, quiet: true }))).toBeUndefined();
   });
 });
 
