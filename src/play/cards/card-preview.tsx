@@ -134,7 +134,8 @@ export function CardPreview({
   // back.ts) and calls the animated close through `closeRef`.
   ownsBack?: boolean;
   closeRef?: { current: (() => void) | null };
-  onDetails?: ((code: string) => void) | null;
+  // `id`: the card's instance, when it is on the table.
+  onDetails?: ((code: string, id?: string) => void) | null;
   // What the keyword chips quote: the span's words for a rule id. With none, no chips are drawn (the pool and deck lists' previews).
   rule?: (id: string) => RuleTip | null;
   onOpenRule?: (id: string) => void;
@@ -275,7 +276,7 @@ export function CardPreview({
       accessibilityLabel={w.cpOpen({ name: shown.name })}
       onPress={() => {
         onClose();
-        onDetails(shown.code);
+        onDetails(shown.code, shown.id);
       }}
     />
   ) : null;

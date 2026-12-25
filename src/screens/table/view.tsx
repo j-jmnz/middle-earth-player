@@ -187,7 +187,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
   const onMenuRow = useMenuRow(store, nav, { closeMenu: () => setMenuOpen(false), setReading, clearPreview: () => setPreview(null), showSetup: () => setListed("setup") }, online?.resign ?? localResign(w), online ? () => setResigning(true) : undefined, online?.hands);
   const onOutcome = useCallback(() => router.replace(nav.outcome), [router, nav]);
   // The printed facts, the preview opener, the pile taps, the Heading dial and the Island Map chip (use-table-wiring.ts).
-  const { facts, success, onPreview, onPile, headingDial, island } = useTableWiring({ store, ctx, game, setReading, setPreview });
+  const { facts, success, onPreview, onPile, detailsOf, headingDial, island } = useTableWiring({ store, ctx, game, setReading, setPreview });
   // The stage the quest just advanced to, shown large until Progress (src/play/readouts/quest-advance.ts); the table answers nothing meanwhile.
   const advance = useQuestAdvance(store);
   const choice = useTableChoice({ store, ctx, names, beats, onPreview, onPile, onOutcome, hold: advance.held });
@@ -472,7 +472,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
           usable={choice.usable}
           onUse={choice.onUse}
           closeRef={previewClose}
-          onDetails={(code) => router.push({ pathname: "/card/[code]", params: { code } })}
+          onDetails={(code, id) => router.push({ pathname: "/card/[code]", params: detailsOf(code, id) })}
           rule={ruleTip}
           onOpenRule={(id) => (setPreview(null), router.push({ pathname: "/rule/[id]", params: { id } }))}
         />
@@ -485,7 +485,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
           onClose={() => setListed(null)}
           ownsBack={false}
           closeRef={previewClose}
-          onDetails={(code) => router.push({ pathname: "/card/[code]", params: { code } })}
+          onDetails={(code, id) => router.push({ pathname: "/card/[code]", params: detailsOf(code, id) })}
         />
       ) : null}
       {/* Last, so the layer Back closes first is the one on top. */}

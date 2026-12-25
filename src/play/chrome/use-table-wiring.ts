@@ -3,6 +3,7 @@
 import { useCallback, useMemo } from "react";
 
 import type { Reading } from "./reading.ts";
+import { cardCopies } from "../store/deck-contents.ts";
 import { opensList, shownSeat, type PileId } from "../store/selectors.ts";
 import { successOf } from "../choice/sea-sheets.ts";
 import type { HeadingStep } from "../dream-chaser/heading.ts";
@@ -47,6 +48,15 @@ export function useTableWiring({ store, ctx, game, setReading, setPreview }: { s
     },
     [store, setReading, setPreview],
   );
+  // What Details hands the card screen: the code, and how many copies of the card the game holds (cardCopies), counted at the tap.
+  const detailsOf = useCallback(
+    (code: string, id?: string) => {
+      const { game: now, viewedSeat, mySeat } = store.getState();
+      const copies = cardCopies(now, ctx, code, shownSeat(now, viewedSeat, mySeat), id);
+      return copies ? { code, copies: String(copies.count), copiesIn: copies.deck } : { code };
+    },
+    [store, ctx],
+  );
   // The Heading dial, after the seat dials, while the Heading card is in play: a tap opens the card's preview (it never changes the dial).
   const headingNow = useMemo(() => headingReadout(game), [game]);
   const headingStep = headingNow?.step ?? null;
@@ -54,5 +64,5 @@ export function useTableWiring({ store, ctx, game, setReading, setPreview }: { s
   const headingDial = useMemo((): HeadingDialProps | null => (headingStep ? { step: headingStep, onPress: () => (headingCard ? onPreview(headingCard) : undefined) } : null), [headingStep, headingCard, onPreview]);
   // The Island Map's chip, right after the seat dials, while the game has a map (dcce.island-map): a tap opens the map panel.
   const island = useMemo((): IslandReadout | null => islandReadout(game, ctx.cards), [game, ctx]);
-  return { facts, success, onPreview, onPile, headingDial, island };
+  return { facts, success, onPreview, onPile, detailsOf, headingDial, island };
 }

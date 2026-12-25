@@ -182,8 +182,11 @@ function Stat({ label, value, icon, width }: { label: string; value: string; ico
   );
 }
 
-/** The name in Marcellus SC with the unique mark before it, then type, sphere and traits on one line, centred or (`align`) at the start. */
-export function CardName({ row, size = 28, align }: { row: CardRow; size?: number; align?: "start" }) {
+/**
+ * The name in Marcellus SC with the unique mark before it, then type, sphere and traits on one line, centred or (`align`) at the start. `copies`: the line under them that says how
+ * many copies the open game holds (card-copies.ts).
+ */
+export function CardName({ row, size = 28, align, copies = null }: { row: CardRow; size?: number; align?: "start"; copies?: string | null }) {
   const s = useUiScale();
   const w = useWords();
   const shadow = useTitleShadow();
@@ -219,6 +222,11 @@ export function CardName({ row, size = 28, align }: { row: CardRow; size?: numbe
           </Text>
         ) : null}
       </View>
+      {copies ? (
+        <Text testID="card-copies" className={`mt-1.5 ${textAlign}text-label text-muted`}>
+          {copies}
+        </Text>
+      ) : null}
       {row.fanMade ? <FanMadeLines fanMade={row.fanMade} centred={centred} /> : null}
       {motkAllyCode(row.code) ? (
         <Text testID="card-browse-only" className={`mt-1.5 ${textAlign}text-label text-muted`}>

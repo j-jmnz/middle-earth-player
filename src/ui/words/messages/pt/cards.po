@@ -301,6 +301,14 @@ msgid "plVersion"
 msgstr "versão {version}"
 
 #. js-lingui-explicit-id
+msgid "plCopiesInScenario"
+msgstr "{count} {count, plural, one {cópia} other {cópias}} no total neste cenário"
+
+#. js-lingui-explicit-id
+msgid "plCopiesInDeck"
+msgstr "{count} {count, plural, one {cópia} other {cópias}} no total neste baralho"
+
+#. js-lingui-explicit-id
 msgid "plInDecks"
 msgstr "Em {count} {count, plural, one {baralho} other {baralhos}} · {names}"
 
