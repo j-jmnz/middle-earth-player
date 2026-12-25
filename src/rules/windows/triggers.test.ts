@@ -79,7 +79,7 @@ describe("forced effects", () => {
     expect(steps).toEqual([]);
   });
 
-  it("fire at the end of a phase, before the delayed effects of that phase", () => {
+  it("fire at the end of a phase, after the delayed effects of that phase (rr.delayed-effects)", () => {
     const effects: Effect[] = [
       raise("a:forced:1", "a", "forced", 1, { trigger: "endOfPhase", condition: { kind: "phase", is: "Quest" } }),
       raise("b:forced:1", "b", "forced", 5, { trigger: "endOfPhase", condition: { kind: "phase", is: "Refresh" } }),
@@ -107,9 +107,23 @@ describe("forced effects", () => {
     // Still in the Quest phase: nothing fires.
     expect(settle(state, ctx, steps)).toBe(state);
     const crossed = settle({ ...state, phase: "Travel", mode: "stopped" }, ctx, steps);
-    expect(threats(steps)).toEqual([1, 2]);
+    expect(threats(steps)).toEqual([2, 1]);
     expect(crossed.delayed).toEqual([]);
     expect(crossed.boundaryPhase).toBe("Travel");
+  });
+
+  it("are collected at the end of a phase after the delayed effects have resolved: a card one of them discarded is not heard", () => {
+    const effects: Effect[] = [raise("a:forced:1", "a", "forced", 1, { trigger: "endOfPhase" })];
+    const ctx = { effects, cards: cardMap([hero("frodo", "fellowship"), place("a")]) };
+    let state = idleScenario(1, "Quest");
+    state = spawn(state, "frodo", { zone: "heroes", seat: 0 }).state;
+    const bearer = spawn(state, "a", { zone: "staging" });
+    const discarded = { id: "d0", until: "endOfPhase" as const, sourceId: bearer.id, seat: 0, phase: "Quest", instructions: [{ verb: "Discard" as const, target: { kind: "self" as const } }], uncancelable: null };
+    const steps: EngineStep[] = [];
+    const crossed = settle({ ...bearer.state, delayed: [discarded], phase: "Travel", mode: "stopped" }, ctx, steps);
+    expect(threats(steps)).toEqual([]);
+    expect(crossed.boundaryPhase).toBe("Travel");
+    expect(crossed.endingDepth).toBeUndefined();
   });
 
   it("fire an end-of-round effect only when the End of round phase finishes", () => {

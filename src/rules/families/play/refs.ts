@@ -7,6 +7,7 @@ import type { Instruction } from "../../../catalog/boundary.ts";
 import type { Cause } from "../../core/cause.ts";
 import { pickedList, seatOf } from "../../interpret/player-verbs.ts";
 import type { DelayedEffect, QueueItem, ScenarioState } from "../../core/state.ts";
+import { phaseToEnd } from "../../windows/delayed.ts";
 import { patchTop, topFrame } from "../../windows/windows.ts";
 import type { Focus } from "../index.ts";
 
@@ -66,7 +67,7 @@ export function scheduleFor(state: ScenarioState, cardId: string, until: Delayed
     until,
     sourceId: focus.sourceId,
     seat: focus.seat,
-    phase: state.phase,
+    phase: phaseToEnd(state),
     instructions,
     uncancelable: null,
     cause,

@@ -241,8 +241,8 @@ export function eventStep(state: ScenarioState, frame: Frame, ctx: ReduceContext
 }
 
 // Called whenever the phase may have moved. When it has, the phase that ended fires its Forced
-// effects and its delayed effects. They resolve in this order: Forced at the end of the phase,
-// Forced at the end of the round, delayed at the end of the phase, delayed at the end of the round.
+// effects and its delayed effects. They resolve in this order: delayed at the end of the phase,
+// delayed at the end of the round, Forced at the end of the phase, Forced at the end of the round (rr.delayed-effects; ruling 3.231, answer 1).
 export function crossBoundary(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   // Constant effects follow the cards in play, so they are brought up to date before anything else runs.
   const synced = syncConstants(state, ctx);
@@ -253,7 +253,12 @@ export function crossBoundary(state: ScenarioState, ctx: ReduceContext, steps: E
   // The frames the refresh phase's first player token pass pushed (Gollum follows the token, rr.step-7-4) resolve before the phase's end (rr.step-7-5).
   if (state.boundaryPhase === "Refresh" && state.stack.length > 0) return state;
   const ended = state.boundaryPhase;
-  const { lapsedModifiers, ...settled } = state;
+  // The delayed effects resolve completely before the Forced effects and the Responses of the same moment are collected, so those read the table as it then is: a card Sneak Attack returned to the hand is not heard. Until the frames are done the phase has not crossed;
+  // a frame that already waited below (the beginning of the next phase) stays below the Forced ones.
+  if (state.endingDepth != null && state.stack.length > state.endingDepth) return state;
+  const due = pushDue(pushDue(state, ended, "endOfRound", steps), ended, "endOfPhase", steps);
+  if (due !== state) return { ...due, endingDepth: state.stack.length };
+  const { lapsedModifiers, endingDepth: _depth, ...settled } = state;
   let next: ScenarioState = { ...settled, boundaryPhase: state.phase, ...(instance > 0 ? { boundarySeq: instance } : {}) };
   if (ctx.effects.length === 0 && next.delayed.length === 0) return next;
   // The Forced effects of the end of a phase or round are collected while the lasting effects that ended with it still hold ("until the end of the phase" includes that phase's own end).
@@ -265,8 +270,6 @@ export function crossBoundary(state: ScenarioState, ctx: ReduceContext, steps: E
     return { ...done, modifiers: done.modifiers.filter((modifier) => !lapsed.includes(modifier)) };
   };
   const forcedAtEnd = (current: ScenarioState, event: GameEvent): ScenarioState => holdingLapsed(current, (held) => fireForced(held, event, ctx, steps));
-  next = pushDue(next, ended, "endOfRound", steps);
-  next = pushDue(next, ended, "endOfPhase", steps);
   // The effects delayed to the beginning of the travel phase (148004:B:2) come due as it begins.
   if (next.phase === "Travel" && next.delayed.length > 0) next = pushDue(next, ended, "beginningOfTravel", steps);
   // Mire X: each Mire location in the staging area gets a mire token as the refresh phase ends, before the Forced effects of that moment (families/mire/index.ts).

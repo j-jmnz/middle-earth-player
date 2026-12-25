@@ -5,7 +5,7 @@ import { definePrinted, type PrintedCard } from "../../../rules/core/printed.ts"
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import { spawn } from "../../../rules/core/zones.ts";
 
-export const table = (layout: Layout) => tableFromLayout("the-dead-marshes", layout);
+export const table = (layout: Layout, options: Parameters<typeof tableFromLayout>[2] = {}) => tableFromLayout("the-dead-marshes", layout, options);
 export type Made = ReturnType<typeof table>;
 export const zoneOf = (state: ScenarioState, code: string): string | undefined => state.cards[first(state, code)]?.zone;
 export const tokens = (state: ScenarioState, code: string): number => state.cards[first(state, code)]?.resources ?? 0;

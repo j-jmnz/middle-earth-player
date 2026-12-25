@@ -238,6 +238,18 @@ describe("Silent Mist, Swan Ship of Dol Amroth and Twilight's Call", () => {
 });
 
 describe("the unique Corsairs and the Corsair deck", () => {
+  it("40014:A:3 Forced: the deck is counted after Beorn's own Action shuffled him back into it at the end of the combat phase (rr.delayed-effects)", () => {
+    const eliminated = (shuffled: boolean): boolean => {
+      const made = tableFromLayout("the-hunt-for-the-dreadnaught", { stages: STAGES, play: ["01031"], engaged: ["40014"] }, { extra: ["01031"] });
+      const beorn = { id: "d0", until: "endOfPhase" as const, sourceId: idOf(made.state, "01031"), seat: 0, phase: "Combat" as const, instructions: [{ verb: "ShuffleSelfIntoDeck" as const }], uncancelable: null };
+      const combat = { ...made.state, phase: "Combat" as const, boundaryPhase: "Combat" as const, delayed: shuffled ? [beorn] : [] };
+      expect(combat.seats[0]?.deck).toHaveLength(0);
+      return settle({ ...combat, phase: "Refresh", mode: "refresh", window: null }, made.ctx, []).seats[0]?.eliminated === true;
+    };
+    expect(eliminated(false)).toBe(true);
+    expect(eliminated(true)).toBe(false);
+  });
+
   it("40014:A:1 Pillage 8: the keyword of the card is 8, and 2 and 3 on the Corsairs of the deck", () => {
     const made = table({ engaged: ["40014", "40021", "40022", "40023"] });
     expect(["40014", "40021", "40022", "40023"].map((code) => pillageAmount(made.state, idOf(made.state, code), made.ctx))).toEqual([8, 2, 3, 3]);

@@ -24,7 +24,7 @@ import { syncDire } from "../families/black-gate/dire.ts";
 import { afterPaying } from "../families/deck/play.ts";
 import { continueDeckDiscard } from "../families/deck/one-at-a-time.ts";
 import { finishDeckDiscard } from "../families/deck/moves.ts";
-import { doRefresh } from "./refresh.ts";
+import { doRefresh, endRefresh } from "./refresh.ts";
 import { askReadyPayments } from "../families/attachments/ready.ts";
 import { engagementStep, engageEnemy, optionalEnemies } from "../quest/quest.ts";
 import { declineTravel, travelIntent, travelTaken } from "../quest/travel.ts";
@@ -301,7 +301,7 @@ function automatic(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]
       // A hero that does not ready unless its pool pays (01080:A:1) asks its controller first.
       return askReadyPayments(state, ctx, steps) ?? doRefresh(state, ctx, steps);
     case "endRound":
-      return stepWindow(state, ctx, "7.4") ?? withMode(state, "beginRound");
+      return stepWindow(state, ctx, "7.4") ?? endRefresh(state, steps);
     default:
       return state;
   }

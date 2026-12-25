@@ -304,9 +304,10 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 110, scenarios: "all", note: "An enemy destroyed as it is revealed, or a location explored as it is revealed, no longer resolves its Surge. So Thalin and Eastern Crows, the last card of the encounter deck, no longer stop the game at the Done button." },
   { version: 110, scenarios: "all", note: "Thalin and Warden of Arnor act on a card before any Response to it, its Doomed and its When Revealed effect. A card that they or Expecting Mischief destroy or explore resolves none of its keywords and When Revealed effects." },
   { version: 110, scenarios: "all", note: "Doomed cards with Surge that are the only cards left in the encounter deck are revealed until every player is at 50 threat. Before, the Done button stopped working." },
+  { version: 111, scenarios: "all", note: "An ally put into play by Sneak Attack in the last action window of the refresh phase returns to your hand before the end of the round, so Gandalf, Saruman and the like are no longer discarded first. In every phase, what a card set for the end of the phase or round resolves before the Forced effects of that moment." },
 ];
 
-export const ENGINE_VERSION = 110;
+export const ENGINE_VERSION = 111;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {
