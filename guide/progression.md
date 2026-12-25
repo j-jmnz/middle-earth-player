@@ -6,7 +6,16 @@ Progression is a way to play the whole game in the order it came out. You play e
 
 ## Start one
 
-On the Campaigns tab, tap **Progression** (it reads **New progression** once you have one). Choose whether to include the Saga Expansions, The Hobbit and The Lord of the Rings boxes. If you have already played some of the early quests, tap **Start at** and choose the step you start at. Then tap **Begin**. The first quest opens, and there you choose your deck: one of the four Core Set decks, or **Build a new deck**. You can add another Core Set deck or build another deck each time you choose a deck, so two-handed play works from the first quest.
+On the Campaigns tab, tap **Progression** (it reads **New progression** once you have one). Choose whether to include the Saga Expansions, The Hobbit and The Lord of the Rings boxes. Choose how the player cards open (see below). If you have already played some of the early quests, tap **Start at** and choose the step you start at. Then tap **Begin**. The first quest opens, and there you choose your deck: one of the four Core Set decks, or **Build a new deck**. You can add another Core Set deck or build another deck each time you choose a deck, so two-handed play works from the first quest.
+
+## Cards by pack or by cycle
+
+Each cycle of the game came out as a set of packs. You choose how their player cards join your pool:
+
+- **By pack**, the way a progression starts unless you change it. Each pack you reach adds its cards, so your pool grows with almost every win.
+- **By cycle.** Turn on **Player cards by cycle**, and the first quest of a cycle adds the cards of the whole cycle. At The Hunt for Gollum you build your deck from the Core Set and all of Shadows of Mirkwood. The quests get easier, most of all in the first cycles, and you get new cards less often.
+
+The order of the quests is the same in both. The Core Set quests are played with the Core Set alone, and a Saga Expansion adds its cards when you reach it. A progression keeps the choice it began with: to try the other one, start a second progression.
 
 ## The Release order screen
 
@@ -29,9 +38,9 @@ If you cannot win a quest, play it on Easy. After a loss on Normal, the result s
 
 ## The cards of its time
 
-A progression has its own deck list. On the Decks tab it is the list with the ring, and **Release order** beside it opens the progression. A deck of that list can use only the cards from the packs of the steps you have reached. The deck editor and the card pool show only those cards. A card from a later pack stays in a deck that has it, marked **Later pack**, and the deck editor offers **Remove them**. The briefing does not let you play a deck with such a card, and it shows **Edit deck** so you can fix it.
+A progression has its own deck list. On the Decks tab it is the list with the ring, and **Release order** beside it opens the progression. A deck of that list can use only the cards from the packs of the steps you have reached, and with **Player cards by cycle** the rest of the cycle you are in. The deck editor and the card pool show only those cards. A card from a later pack stays in a deck that has it, marked **Later pack**, and the deck editor offers **Remove them**. The briefing does not let you play a deck with such a card, and it shows **Edit deck** so you can fix it.
 
-When you win the last quest of a step, the next step opens, and its new cards join your pool. The result screen then shows **Add new cards to** with the name of your deck. Tap it to open the deck on the new cards, and go back to play the next quest.
+When you win the last quest of a step, the next step opens, and its new cards join your pool (with **Player cards by cycle**, a new cycle brings all its cards at once, and the steps inside it bring none). The result screen then shows **Add new cards to** with the name of your deck. Tap it to open the deck on the new cards, and go back to play the next quest.
 
 ## Undo, delete and rename
 
