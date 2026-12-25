@@ -42428,42 +42428,42 @@
     },
     "playmats": {
       "id": "playmats",
-      "site": "https://www.nobleknight.com",
+      "site": "https://www.amazon.com",
       "pin": {
         "kind": "sha256",
-        "value": "503f187234e6623f2adc6d1884f42cc68c004fb3cf6e37cac947822165b5f7ad"
+        "value": "3afc2761bc11302ae1b9c43924a1510165ca056d20176532207d98405e3ff8b3"
       },
-      "fetchedAt": "2026-12-25T09:44:19.561Z",
+      "fetchedAt": "2026-12-25T10:21:07.626Z",
       "files": [
         {
           "path": "playmats/fellowship.jpg",
-          "url": "https://image.nobleknight.com/f/jpg1500/ffgmes01.jpg",
-          "sha256": "b7cf35a4ad02335cf066eb278dc8864a4b826c19dd472bf24da7a8ef53417b5f",
-          "bytes": 289800
+          "url": "https://m.media-amazon.com/images/I/61HGOmRF2sL.jpg",
+          "sha256": "b439d68b0eeed643c59c038610633f8ace218293f7ed721faaf9407dd1eb573a",
+          "bytes": 123141
         },
         {
           "path": "playmats/hobbit.jpg",
-          "url": "https://image.nobleknight.com/f/jpg1500/ffgmes02.jpg",
-          "sha256": "f2ecc3ab6241c46826a98a84a6c6ff3a622096ee55ec0793f51339837abff3d2",
-          "bytes": 186972
+          "url": "https://m.media-amazon.com/images/I/61f9d0bzd8L.jpg",
+          "sha256": "249ddbe4ea12252cf2d42e02abe128aad39cf0eee55b05e1de29735c7d5de700",
+          "bytes": 105027
         },
         {
           "path": "playmats/flame-of-the-west.jpg",
-          "url": "https://image.nobleknight.com/f/jpg1500/ffgmes03.jpg",
-          "sha256": "f53f21b86050b6d835bd8047d5883c6a6be9f0a2765e549b9b03cb235a4b0c28",
-          "bytes": 178923
+          "url": "https://m.media-amazon.com/images/I/611EjEFGXFL.jpg",
+          "sha256": "01ba932286c8f3d8f632fd05125304dc129367b06a01f3cb98ea306219c41604",
+          "bytes": 102592
         },
         {
           "path": "playmats/black-riders.jpg",
-          "url": "https://image.nobleknight.com/f/jpg1500/ffgmes04.jpg",
-          "sha256": "2aa36e7fa3cd77026a1efccf8b0e6664a9a6dc1d9a7b570325825a3b42e71679",
-          "bytes": 209123
+          "url": "https://m.media-amazon.com/images/I/61pldFkNI7L.jpg",
+          "sha256": "e8f69d81ae3876381e02c0431bb83315444f816fc801cfecfb030ff69b68d958",
+          "bytes": 111117
         },
         {
           "path": "playmats/on-the-doorstep.jpg",
-          "url": "https://image.nobleknight.com/f/jpg1500/ffgmes05.jpg",
-          "sha256": "c15fb676174d0c17778362b578f84daabc3a5aae3dddc2e0b72579b2251ce161",
-          "bytes": 169655
+          "url": "https://m.media-amazon.com/images/I/619NmHwoY1L.jpg",
+          "sha256": "a4bd2689a1ddefc0af4a074eac98712e0ae0cf29abc64ba27a801f213e9fa025",
+          "bytes": 88447
         }
       ]
     },
