@@ -27,8 +27,8 @@ export function useOverrun(): { ref: React.RefObject<ComponentRef<typeof View> |
     for (const timer of timers.current) clearTimeout(timer);
     timers.current = SETTLED_MS.map((ms) => setTimeout(measure, ms));
   }, [measure]);
-  // The bar can stay where it was laid out while the frame under it changes, so no layout asks for this measure.
-  useEffect(() => measure(), [measure]);
+  // The bar can stay where it was laid out while the frame under it changes, so no layout asks for these measures.
+  useEffect(() => onLayout(), [onLayout]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   return { ref, onLayout, overrun: past };
 }

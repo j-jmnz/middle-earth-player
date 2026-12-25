@@ -7,7 +7,7 @@ import { tableSettings } from "../table-settings.ts";
 // `reads` counts what the music asks of the player's state: on Android each read holds JS until the phone's main thread answers it.
 type FakePlayer = { reads: number; source: number; volume: number; readonly currentTime: number; readonly duration: number; readonly isLoaded: boolean; playing: boolean; removed: boolean; seeks: number[]; play: () => void; pause: () => void; remove: () => void; seekTo: (at: number) => Promise<void> };
 
-const audio = vi.hoisted(() => ({ players: [] as FakePlayer[], appState: null as ((state: string) => void) | null, other: false, reader: false, stops: false }));
+const audio = vi.hoisted(() => ({ players: [] as FakePlayer[], appState: null as ((state: string) => void) | null, other: false, reader: false, stops: false, unready: null as [number, number] | null }));
 vi.mock("react-native", () => ({
   AppState: {
     currentState: "active",
@@ -48,7 +48,9 @@ vi.mock("./audio-player", () => ({
         return read(60);
       },
       get isLoaded() {
-        return read(true);
+        // `unready`: the times between which a player that has run dry says it is not loaded, as Android does while it fills its buffer.
+        const now = performance.now();
+        return read(audio.unready == null || now < audio.unready[0] || now > audio.unready[1]);
       },
       playing: false,
       removed: false,
@@ -90,6 +92,7 @@ beforeEach(() => {
   audio.other = false;
   audio.reader = false;
   audio.stops = false;
+  audio.unready = null;
   tableSettings.getState().update({ music: true, musicVolume: 0.5, menuShuffle: false });
   stop = startMusic();
 });
@@ -232,6 +235,43 @@ describe("music", () => {
     expect(next?.playing).toBe(true);
     // Three values a look, and a few looks in a minute, not one at each of the clock's 600 steps.
     expect(first?.reads).toBeLessThanOrEqual(3 * 6);
+  });
+
+  it("starts the next copy though the player is not ready for a moment at the repeat", () => {
+    const start = performance.now();
+    audio.unready = [start + REPEAT - 200, start + REPEAT + 200];
+    vi.advanceTimersByTime(REPEAT + FADE);
+    expect(playing()).toEqual([audio.players[1]]);
+  });
+
+  it("asks again of a player whose file has not loaded", () => {
+    const start = performance.now();
+    audio.unready = [start, start + 4000];
+    vi.advanceTimersByTime(REPEAT + FADE);
+    expect(playing()).toEqual([audio.players[1]]);
+  });
+
+  it("loads the next copy at once for a loop that comes back near its end", () => {
+    setTableMusic("shire");
+    vi.advanceTimersByTime(54_000);
+    setTableMusic("nazgul");
+    vi.advanceTimersByTime(FADE);
+    const shire = () => audio.players.filter((player) => player.source === 2 && !player.removed);
+    expect(shire()).toHaveLength(1);
+    setTableMusic("shire");
+    vi.advanceTimersByTime(MUSIC_TICK_MS);
+    expect(shire().map((player) => player.playing)).toEqual([true, false]);
+  });
+
+  it("starts the next copy in step after the app was not in front", () => {
+    vi.advanceTimersByTime(30_000);
+    audio.appState?.("background");
+    vi.advanceTimersByTime(60_000);
+    audio.appState?.("active");
+    vi.advanceTimersByTime(REPEAT - 30_000 - MUSIC_TICK_MS * 2);
+    expect(playing()).toEqual([audio.players[0]]);
+    vi.advanceTimersByTime(MUSIC_TICK_MS * 4 + FADE);
+    expect(playing()).toEqual([audio.players[1]]);
   });
 
   it("starts the next copy in step after a loop was paused and came back", () => {
