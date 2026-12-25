@@ -1,18 +1,19 @@
-// Freeing a web image later (web-shims.ts). Pure, so a test reads it.
+// Freeing a web image later (web-shims.ts). It imports no Skia, so a test reads it.
 // An image disposed on the web frees its memory at once (CanvasKit is not reference counted), and the Skia scene that drew it is replaced a few
 // tasks after the React commit that dropped it, so a disposed picture was drawn once more ("Cannot pass deleted object"). A disposed image is
 // freed after this long (ms), then two frames later: a scene's animation is stopped in a frame, and frames pause while the window is hidden or
 // the computer is busy as timers go on, so after the time alone the first frame back could still draw the old scene.
 export const IMAGE_FREE_MS = 500;
 
-// How many holders draw each image now, and the frees that wait for the last of them.
+// How many holders draw each image now, the frees that wait for the last of them, and the images let go since their last wait began.
 const holders = new Map<object, number>();
 const owed = new Map<object, () => void>();
+const released = new WeakSet<object>();
 
 /**
  * Calls `dispose` of `image` once, after `wait` has run IMAGE_FREE_MS and `nextFrame` has given two frames: a scene replaced before then is
- * stopped in the first, and the second is after everything the first drew. An image still held then (`holdImages`) waits for its release and
- * the same time again. A second call while one waits does nothing.
+ * stopped in the first, and the second is after everything the first drew. An image held in that time (`holdImages`) waits the same time again
+ * after its release, since the scene that held it is stopped in a frame too. A second call while one waits does nothing.
  */
 export function deferDispose(
   wait: (callback: () => void, ms: number) => unknown,
@@ -24,6 +25,7 @@ export function deferDispose(
   waiting.add(image);
   const free = (): void => {
     if (holders.has(image)) owed.set(image, later);
+    else if (released.delete(image)) later();
     else image[Symbol.dispose]();
   };
   const later = (): void => {
@@ -46,7 +48,8 @@ export function holdImages(images: Iterable<object>): () => void {
       holders.delete(image);
       const free = owed.get(image);
       owed.delete(image);
-      free?.();
+      if (free) free();
+      else released.add(image);
     }
   };
 }

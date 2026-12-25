@@ -74,4 +74,26 @@ describe("web shims", () => {
     expect(freed).toBe(1);
     expect(steps).toHaveLength(0);
   });
+
+  test("an image let go during the wait is freed only after a whole new wait", () => {
+    const steps: (() => void)[] = [];
+    let freed = 0;
+    const image = {
+      [Symbol.dispose]() {
+        freed += 1;
+      },
+    };
+    const queue = (callback: () => void) => steps.push(callback);
+    const release = holdImages([image]);
+    deferDispose(queue, queue, image, new WeakSet());
+    // The timer and the first frame, then the release, then the second frame.
+    steps.shift()?.();
+    steps.shift()?.();
+    release();
+    steps.shift()?.();
+    expect(freed).toBe(0);
+    for (let i = 0; i < 3; i++) steps.shift()?.();
+    expect(freed).toBe(1);
+    expect(steps).toHaveLength(0);
+  });
 });

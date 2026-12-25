@@ -1,4 +1,5 @@
-// The web's spotlight layer once CanvasKit is loaded (spotlight/layer.tsx imports it): spotlight/layer.native.tsx's layer with one difference. A web
+// The web's spotlight layer once CanvasKit is loaded (spotlight/layer.tsx imports it): spotlight/layer.native.tsx's layer with two differences. It holds
+// the table's pictures while it draws them, since the web frees a replaced one at once (ui/skia/image-free.ts). And a web
 // canvas compiles a pipeline the first time it draws with it, and a new canvas would compile them all again at every spotlight, so here the canvas
 // stays mounted, transparent and idle between spotlights, and once the table has settled it draws a warm plan through it (warm-spotlight.tsx), so
 // even the first spotlight finds them built. It stays only while a spotlight can play (not with Attack replays off, reduced motion or a
