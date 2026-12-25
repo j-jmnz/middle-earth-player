@@ -13,7 +13,9 @@ import { deckReadiness, type DeckFace, type DeckReadiness } from "../deck/status
 import { deckFaces, listDecks, notAppliedIn, type SavedDeck } from "../deck/store";
 import { starterSeedReason, starterSeedStatus, subscribeStarterSeed, type StarterSeed } from "../deck/starter-decks";
 import { useDatabases } from "../data/databases";
+import type { PoolReach } from "../../campaign/progression/pool";
 import { addCoreDeck, coreDeckOffers, coreDecks } from "../progression/core-decks";
+import { reachWord } from "../progression/step-words";
 import { useWords } from "../../ui/words";
 
 export type BriefingDecks = {
@@ -51,8 +53,8 @@ export type BriefingDecks = {
 
 const NONE_LATER: ReadonlyMap<string, number> = new Map();
 
-/** The deck list a progression's briefing is held to: the progression's id, the list's id and the name of the step its cards go up to. */
-export type BriefingProgression = { id: string; list: string; through: string };
+/** The deck list a progression's briefing is held to: the progression's id, the list's id and how far its cards go. */
+export type BriefingProgression = { id: string; list: string; through: PoolReach };
 
 /**
  * The saved decks in the Decks tab's order (read again on focus, so a deck finished through Open in Decks comes back
@@ -121,7 +123,7 @@ export function useBriefingDecks(saga: boolean, extraHeroes?: readonly string[],
     },
     [user, heldList],
   );
-  const progression = held && heldId !== undefined && heldList !== undefined ? { id: heldId, list: heldList, note: w.progOnlyUpTo({ step: held.through }), later: NONE_LATER, offers, add } : null;
+  const progression = held && heldId !== undefined && heldList !== undefined ? { id: heldId, list: heldList, note: w.progOnlyUpTo({ step: reachWord(held.through, w) }), later: NONE_LATER, offers, add } : null;
   return { savedDecks, seeded, seedReason, candidates, faces, readiness, inList, openList, savedIds, filter, setFilter, spheres, threats, traits, shown, fanMade, inactive, typeOf, progression };
 }
 

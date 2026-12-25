@@ -6,6 +6,7 @@ import { useCallback, useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
 
 import { findProgressionPath } from "../../../campaign/progression/paths";
+import { choicesOf, reachOf } from "../../../campaign/progression/pool";
 import { campaignOf } from "../../data/campaign-data";
 import { useDatabases } from "../../data/databases";
 import { progressionStore, useProgressions } from "../../data/progression-store";
@@ -22,6 +23,7 @@ import { StepCard, type StepActions } from "../../progression/step-card";
 import { twoColumns } from "../../progression/wide";
 import { useWonRuns } from "../../progression/use-wins";
 import { poolOf } from "../../pool/cache";
+import { packsParam } from "../../pool/filter";
 import { AskInPlace } from "../../kit/ask-in-place";
 import { BodyText, Label, NavBar, PrimaryButton, Screen, Section } from "../../kit/chrome";
 import { goBack } from "../../nav/go-back";
@@ -58,8 +60,8 @@ export default function ReleaseOrder() {
 
   const progress = useMemo(() => (progression && path ? progressionProgress(progression, path, wins, fanMade) : null), [progression, path, wins, fanMade]);
   const listed = useMemo(
-    () => (progression && path && progress ? releaseItems({ progression, path, progress, wins, scenarioName, groupName, newCards: (packs) => newCardCount(rows, packs) }) : null),
-    [progression, path, progress, wins, rows],
+    () => (progression && path && progress ? releaseItems({ progression, path, progress, wins, scenarioName, groupName, fanMade, newCards: (packs) => newCardCount(rows, packs) }) : null),
+    [progression, path, progress, wins, fanMade, rows],
   );
   const back = () => goBack(router, "/");
 
@@ -80,13 +82,13 @@ export default function ReleaseOrder() {
   const pid = progression.id;
   const actions: StepActions = {
     onPlay: (scenarioId) => router.push({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, progression, scenarioId) }),
-    onNewCards: (row: StepRow) => router.push({ pathname: "/pool", params: { pack: row.step.packs[0] ?? "" } }),
+    onNewCards: (row: StepRow) => router.push({ pathname: "/pool", params: { pack: packsParam(row.newPacks) } }),
     onSkip: (row: StepRow, skip: boolean) => progressionStore.getState().skip(path, pid, row.step.id, skip),
     placeName: (place) => (place.kind === "campaign" ? (campaignOf(place.campaignId)?.name ?? place.campaignId) : w.tabScenarios),
   };
   const { items: steps, currentAt } = listed;
   const current = currentAt >= 0 ? steps[currentAt] : undefined;
-  const through = path.steps.find((step) => step.id === progress.poolStep)?.name ?? "";
+  const through = reachOf(path, progress.poolStep, choicesOf(progression, fanMade));
   const decksBlock = <ProgressionDecksBlock progression={progression} path={path} poolStep={progress.poolStep} through={through} />;
   // One column: the decks follow the current step in the list (they lead it once every step is won). Two panes: the list holds every other step.
   // In two panes the current step leaves the list, and so does its group's heading when no other step is under it.
@@ -118,7 +120,7 @@ export default function ReleaseOrder() {
             backTestID="progression-release-back"
             onBack={back}
             title={w.progReleaseOrder}
-            subtitle={progression.name}
+            subtitle={progression.cards === "cycle" ? `${progression.name} · ${w.progCycle}` : progression.name}
             right={
               <RunMoreButton
                 testID="progression-release-more"

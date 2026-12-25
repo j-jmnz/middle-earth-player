@@ -7,6 +7,7 @@ import { useStore } from "zustand";
 import { useRouter } from "expo-router";
 
 import { isProgressionCollection, progressionOfCollection } from "../../campaign/progression/pool";
+import { reachWord } from "../progression/step-words";
 import { Label, RingMark, TextButton, ToggleChip } from "../kit/chrome";
 import { collectionStore } from "../collection/store";
 import { useSizeClass } from "../../ui/use-size-class";
@@ -69,7 +70,7 @@ export function DeckListChips({ saved, onEdit, testIDPrefix, wrap }: { saved: Re
       {through && openList?.collection ? (
         <View className={compact ? "mt-1 flex-row flex-wrap items-center justify-between gap-x-3" : "mt-1 flex-row flex-wrap items-center gap-x-6"}>
           <Label tone="muted" testID={`${testIDPrefix}-only-up-to`}>
-            {w.progOnlyUpTo({ step: through })}
+            {w.progOnlyUpTo({ step: reachWord(through, w) })}
           </Label>
           {/* The way back from the list to its progression. */}
           <View className="-mr-3">

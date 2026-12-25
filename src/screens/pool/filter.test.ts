@@ -13,6 +13,8 @@ import {
   packChooserRows,
   packDetail,
   packGroups,
+  packsParam,
+  packsPick,
   sourceRows,
   toggleSphere,
   startSource,
@@ -225,6 +227,24 @@ describe("activeFilterCount", () => {
     expect(filterBadge(allies, "Official", false)).toBe(1);
     expect(filterBadge(allies, "Official", false, true)).toBe(2);
     expect(filterBadge({ ...emptyPoolFilter, typeCode: null }, "Official", false, true)).toBe(0);
+  });
+});
+
+describe("the packs a step of a progression opens", () => {
+  const groups = packGroups(sets, packs);
+
+  it("go through the route parameter as one pack or as several, and an empty one asks for none", () => {
+    expect(packsPick(packsParam(["TRD"]))).toEqual({ kind: "pack", code: "TRD" });
+    expect(packsPick(packsParam(["TBR", "TRD"]))).toEqual({ kind: "packs", codes: ["TBR", "TRD"] });
+    expect(packsPick(packsParam([]))).toBeNull();
+  });
+
+  it("keep the cards any of them prints, and read by the switch that holds them all, else as Cycle", () => {
+    const rows = [card({ code: "01001", name: "Aragorn" }), card({ code: "141002", name: "Sam Gamgee", packCode: "TBR", packCodes: ["TBR"] }), card({ code: "142002", name: "Frodo", packCode: "TRD", packCodes: ["TRD"] })];
+    const several: PoolFilter = { ...emptyPoolFilter, pack: packsPick("TBR,TRD") };
+    expect(filterPool(rows, "", several, groups, new Set(), new Set()).map((row) => row.code).sort()).toEqual(["141002", "142002"]);
+    expect(packDetail(several, groups)).toBe("The Lord of the Rings");
+    expect(packDetail({ ...emptyPoolFilter, pack: packsPick("CoE,TAP") }, groups)).toBe("Cycle");
   });
 });
 

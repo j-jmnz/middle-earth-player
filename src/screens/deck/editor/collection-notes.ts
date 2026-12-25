@@ -38,7 +38,7 @@ export function useCollectionNotes(draftId: string, codeKey: string, faces: Read
   }, [catalog, codeKey, notOwnedList, fanOnList]);
   // A deck of a progression's list reads the pool of its step: a card outside it is "Later pack", named in a note that offers Remove them (docs/design-system.md, Deck builder).
   const limited = isProgressionCollection(collection);
-  // The name of the step the progression's cards go up to, from the computed collection the list reads.
+  // How far the progression's cards go, from the computed collection the list reads.
   const through = useStore(collectionStore, (state) => (limited ? (state.computed.find((item) => item.id === collection)?.through ?? null) : null));
   const outside = useMemo(() => (codeKey.length === 0 ? [] : codeKey.split("\0").filter((code) => unowned.has(code))), [codeKey, unowned]);
   const outsideNames = useMemo(() => outside.map((code) => faces.get(code)?.name ?? code), [outside, faces]);

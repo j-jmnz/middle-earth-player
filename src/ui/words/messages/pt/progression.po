@@ -65,12 +65,28 @@ msgid "progRule3"
 msgstr "Um baralho com uma carta de um produto posterior não pode ser jogado."
 
 #. js-lingui-explicit-id
+msgid "progRule2Cycle"
+msgstr "Cada ciclo ou caixa a que você chega adiciona todas as cartas de jogador dele à sua reserva."
+
+#. js-lingui-explicit-id
+msgid "progRule3Cycle"
+msgstr "Um baralho com uma carta que não está na sua reserva não pode ser jogado."
+
+#. js-lingui-explicit-id
 msgid "progSagas"
 msgstr "Com as Expansões de Saga"
 
 #. js-lingui-explicit-id
 msgid "progSagasDetail"
 msgstr "O Hobbit e O Senhor dos Anéis, nas suas datas de lançamento"
+
+#. js-lingui-explicit-id
+msgid "progCycle"
+msgstr "Cartas de jogador por ciclo"
+
+#. js-lingui-explicit-id
+msgid "progCycleDetail"
+msgstr "A primeira missão de um ciclo abre as cartas do ciclo inteiro. Não é possível mudar isso depois."
 
 #. js-lingui-explicit-id
 msgid "progBegin"
@@ -291,6 +307,10 @@ msgstr "Editar o baralho {name}"
 #. js-lingui-explicit-id
 msgid "progOnlyUpTo"
 msgstr "Só cartas até {step}"
+
+#. js-lingui-explicit-id
+msgid "progReachCycle"
+msgstr "{step} e todas as de {cycle}"
 
 #. js-lingui-explicit-id
 msgid "progOutcomeWon"

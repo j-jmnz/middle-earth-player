@@ -71,12 +71,28 @@ msgid "progRule3"
 msgstr "Un mazo con una carta de un producto posterior no se puede jugar."
 
 #. js-lingui-explicit-id
+msgid "progRule2Cycle"
+msgstr "Cada ciclo o caja que alcanzas añade todas sus cartas de jugador a tu reserva."
+
+#. js-lingui-explicit-id
+msgid "progRule3Cycle"
+msgstr "Un mazo con una carta que no está en tu reserva no se puede jugar."
+
+#. js-lingui-explicit-id
 msgid "progSagas"
 msgstr "Con las Expansiones de Saga"
 
 #. js-lingui-explicit-id
 msgid "progSagasDetail"
 msgstr "El Hobbit y El Señor de los Anillos, en sus fechas de lanzamiento"
+
+#. js-lingui-explicit-id
+msgid "progCycle"
+msgstr "Cartas de jugador por ciclo"
+
+#. js-lingui-explicit-id
+msgid "progCycleDetail"
+msgstr "La primera misión de un ciclo abre las cartas de todo el ciclo. No podrás cambiarlo después."
 
 #. js-lingui-explicit-id
 msgid "progBegin"
@@ -321,6 +337,10 @@ msgstr "Editar el mazo {name}"
 #. js-lingui-explicit-id
 msgid "progOnlyUpTo"
 msgstr "Solo cartas hasta {step}"
+
+#. js-lingui-explicit-id
+msgid "progReachCycle"
+msgstr "{step} y todas las de {cycle}"
 
 #. values: name: string, step: string
 #. js-lingui-explicit-id

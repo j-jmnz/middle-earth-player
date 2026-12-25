@@ -4,7 +4,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 
 import type { PrebuiltDeck } from "../../catalog/prebuilt-deck";
-import { deckInPool, poolOf as packsUpTo } from "../../campaign/progression/pool";
+import { choicesOf, deckInPool, poolOf as packsUpTo } from "../../campaign/progression/pool";
 import type { Progression } from "../../campaign/progression/row";
 import type { ProgressionPath } from "../../campaign/progression/schema";
 import { useWords } from "../../ui/words";
@@ -46,10 +46,10 @@ export function useProgressionDecks(progression: Progression, path: ProgressionP
   const listId = progression.deckList;
   const listed = useMemo(() => (lists.some((list) => list.id === listId) ? decksInList(saved, lists, listId) : []), [saved, lists, listId]);
   const faces = useMemo(() => deckFaces(catalog, [...coreDecks().flatMap((deck) => deck.heroes), ...listed.flatMap((deck) => [...deck.heroes, ...deck.cards.map((card) => card.code), ...deck.side.map((card) => card.code)])]), [catalog, listed]);
-  const sagas = progression.sagas;
+  const { sagas, cards } = progression;
   const decks = useMemo(() => {
     // Every step won: the judge names no pool step, and no card is a later one.
-    const pool = poolStep === "" ? null : new Set(packsUpTo(path, poolStep, sagas, fanMade));
+    const pool = poolStep === "" ? null : new Set(packsUpTo(path, poolStep, choicesOf({ sagas, cards }, fanMade)));
     const rows = poolOf(catalog).everyByCode;
     const packsOf = (code: string) => {
       const row = rows.get(code);
@@ -61,7 +61,7 @@ export function useProgressionDecks(progression: Progression, path: ProgressionP
       const status = later > 0 ? { ready: false, text: w.progDeckRefused({ count: later }) } : deckReadiness(deck, faces, false, minimum, w);
       return { deck, detail: deckCountLine(deck, faces, minimum, w), short: deckSizeLine(deck, faces, minimum, w), status };
     });
-  }, [listed, path, poolStep, sagas, fanMade, catalog, casual, faces, w]);
+  }, [listed, path, poolStep, sagas, cards, fanMade, catalog, casual, faces, w]);
   const offers = useMemo(() => coreDeckOffers(listed), [listed]);
   const names = useMemo(() => saved.map((deck) => deck.name), [saved]);
   const add = useCallback(

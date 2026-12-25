@@ -1,33 +1,79 @@
 import { describe, expect, it } from "vitest";
 
 import { progressionPath } from "./paths.ts";
-import { broughtBy, deckInPool, poolOf, poolProblems, progressionCollection, progressionCollectionId, stepsOf } from "./pool.ts";
-import { PATH } from "./test-kit.ts";
+import { broughtBy, deckInPool, openedSteps, poolOf, poolProblems, poolsOf, progressionCollection, progressionCollectionId, reachOf, stepsOf, type PoolChoices } from "./pool.ts";
+import type { CardsOpen } from "./row.ts";
+import { CYCLES, PATH } from "./test-kit.ts";
+
+const by = (cards: CardsOpen, sagas: boolean, fanMade = false): PoolChoices => ({ sagas, fanMade, cards });
 
 const PACKS: Record<string, string[]> = { early: ["P1"], late: ["P3"], both: ["P3", "P1"], none: [] };
 const packsOf = (code: string): readonly string[] | undefined => PACKS[code];
 
 describe("the pool of a progression", () => {
   it("is every pack of the steps up to the step, each once", () => {
-    expect(poolOf(PATH, "a", false)).toEqual(["P1"]);
-    expect(poolOf(PATH, "o", false)).toEqual(["P1", "P2"]);
-    expect(poolOf(PATH, "c", false)).toEqual(["P1", "P2", "P3"]);
+    expect(poolOf(PATH, "a", by("pack", false))).toEqual(["P1"]);
+    expect(poolOf(PATH, "o", by("pack", false))).toEqual(["P1", "P2"]);
+    expect(poolOf(PATH, "c", by("pack", false))).toEqual(["P1", "P2", "P3"]);
   });
 
   it("has the packs of a Saga Expansion only with the sagas on, and of a fan-made step only while fan-made content is on", () => {
-    expect(poolOf(PATH, "c", true)).toEqual(["P1", "P2", "PS", "P3"]);
-    expect(poolOf(PATH, "f", false, true)).toEqual(["P1", "P2", "P3", "PF"]);
-    expect(() => poolOf(PATH, "s", false)).toThrow();
-    expect(() => poolOf(PATH, "f", false)).toThrow();
+    expect(poolOf(PATH, "c", by("pack", true))).toEqual(["P1", "P2", "PS", "P3"]);
+    expect(poolOf(PATH, "f", by("pack", false, true))).toEqual(["P1", "P2", "P3", "PF"]);
+    expect(() => poolOf(PATH, "s", by("pack", false))).toThrow();
+    expect(() => poolOf(PATH, "f", by("pack", false))).toThrow();
     expect(stepsOf(PATH, { sagas: false, fanMade: false }).map((step) => step.id)).toEqual(["a", "b", "o", "c"]);
   });
 
   it("reads the real path: the Core Set first, and no saga pack without the sagas", () => {
     const path = progressionPath("original");
-    expect(poolOf(path, "core-set", false)).toEqual(["Core"]);
-    expect(poolOf(path, "khazad-dum", false)).not.toContain("OHaUH");
-    expect(poolOf(path, "heirs-of-numenor", true)).toContain("OHaUH");
-    expect(poolOf(path, "heirs-of-numenor", false)).not.toContain("OHaUH");
+    expect(poolOf(path, "core-set", by("pack", false))).toEqual(["Core"]);
+    expect(poolOf(path, "khazad-dum", by("pack", false))).not.toContain("OHaUH");
+    expect(poolOf(path, "heirs-of-numenor", by("pack", true))).toContain("OHaUH");
+    expect(poolOf(path, "heirs-of-numenor", by("pack", false))).not.toContain("OHaUH");
+  });
+});
+
+describe("player cards by cycle", () => {
+  it("opens the packs of a whole cycle at its first step, and none at its later ones", () => {
+    const opened = (cards: CardsOpen) => openedSteps(CYCLES, by(cards, true)).map((one) => [one.step.id, ...one.packs]);
+    expect(opened("cycle")).toEqual([["a", "P1"], ["b", "P2", "P3"], ["o", "PO"], ["s", "PS"], ["c"], ["d", "P4"]]);
+    expect(opened("pack")).toEqual([["a", "P1"], ["b", "P2"], ["o", "PO"], ["s", "PS"], ["c", "P3"], ["d", "P4"]]);
+  });
+
+  it("keeps the cycle open at the products released inside it, whose own packs wait for their step", () => {
+    expect(poolOf(CYCLES, "a", by("cycle", true))).toEqual(["P1"]);
+    expect(poolOf(CYCLES, "b", by("cycle", true))).toEqual(["P1", "P2", "P3"]);
+    expect(poolOf(CYCLES, "s", by("cycle", true))).toEqual(["P1", "P2", "P3", "PO", "PS"]);
+    expect(poolOf(CYCLES, "c", by("cycle", false))).toEqual(["P1", "P2", "P3", "PO"]);
+  });
+
+  it("says how far the pool goes: the cycle only while the pool holds its later packs", () => {
+    const reach = (step: string, cards: CardsOpen) => reachOf(CYCLES, step, by(cards, true));
+    expect(reach("a", "cycle")).toEqual({ step: "A", cycle: null });
+    expect(reach("b", "cycle")).toEqual({ step: "B", cycle: "x" });
+    expect(reach("s", "cycle")).toEqual({ step: "S", cycle: "x" });
+    expect(reach("c", "cycle")).toEqual({ step: "C", cycle: null });
+    expect(reach("b", "pack")).toEqual({ step: "B", cycle: null });
+    expect(progressionCollection({ id: "p1", name: "x", sagas: false, cards: "cycle" }, CYCLES, "b", false, ["P1", "P2", "P3", "P4"])).toMatchObject({ notOwned: ["P4"], through: { step: "B", cycle: "x" } });
+  });
+
+  it("on the real path, The Hunt for Gollum opens Shadows of Mirkwood and the Core Set opens itself alone", () => {
+    const path = progressionPath("original");
+    expect(poolOf(path, "core-set", by("cycle", true))).toEqual(["Core"]);
+    expect(poolOf(path, "the-hunt-for-gollum", by("cycle", true))).toEqual(["Core", "HfG", "CatC", "JtR", "HoEM", "TDM", "RtM"]);
+    // Khazad-dûm brings the Dwarrowdelf packs; a Hobbit box inside a later cycle opens at its own step only.
+    expect(poolOf(path, "khazad-dum", by("cycle", true))).toContain("SaF");
+    expect(poolOf(path, "heirs-of-numenor", by("cycle", true))).toContain("TMV");
+    expect(poolOf(path, "heirs-of-numenor", by("cycle", true))).not.toContain("OtD");
+  });
+
+  it("holds every pack that pack by pack holds at each step of the real path, and the same packs at its end", () => {
+    const path = progressionPath("original");
+    const packs = poolsOf(path, by("pack", true, true));
+    const cycles = poolsOf(path, by("cycle", true, true));
+    packs.forEach((pool, at) => expect([...pool].filter((pack) => !cycles[at]?.has(pack))).toEqual([]));
+    expect([...(cycles.at(-1) ?? [])].sort()).toEqual([...(packs.at(-1) ?? [])].sort());
   });
 });
 
@@ -63,19 +109,19 @@ describe("the computed collection", () => {
   const universe = ["P1", "P2", "P3", "PS", "Other"];
 
   it("switches off every pack of the universe that is not in the pool", () => {
-    const collection = progressionCollection({ id: "p1", name: "My run" }, PATH, "b", false, false, universe);
-    expect(collection).toEqual({ id: progressionCollectionId("p1"), name: "My run", notOwned: ["Other", "P3", "PS"], fanMadeOn: [], through: "B" });
+    const collection = progressionCollection({ id: "p1", name: "My run", sagas: false, cards: "pack" }, PATH, "b", false, universe);
+    expect(collection).toEqual({ id: progressionCollectionId("p1"), name: "My run", notOwned: ["Other", "P3", "PS"], fanMadeOn: [], through: { step: "B", cycle: null } });
   });
 
   it("owns a Saga Expansion's pack only with the sagas on", () => {
-    expect(progressionCollection({ id: "p1", name: "x" }, PATH, "c", true, false, universe).notOwned).toEqual(["Other"]);
+    expect(progressionCollection({ id: "p1", name: "x", sagas: true, cards: "pack" }, PATH, "c", false, universe).notOwned).toEqual(["Other"]);
   });
 
   it("turns a fan-made pack of the pool on, and never lists it as switched off", () => {
-    const collection = progressionCollection({ id: "p1", name: "x" }, PATH, "f", false, true, [...universe, "PF"]);
+    const collection = progressionCollection({ id: "p1", name: "x", sagas: false, cards: "pack" }, PATH, "f", true, [...universe, "PF"]);
     expect(collection.fanMadeOn).toEqual(["PF"]);
-    expect(collection.through).toBe("F");
+    expect(collection.through).toEqual({ step: "F", cycle: null });
     expect(collection.notOwned).not.toContain("PF");
-    expect(progressionCollection({ id: "p1", name: "x" }, PATH, "c", false, false, [...universe, "PF"]).notOwned).not.toContain("PF");
+    expect(progressionCollection({ id: "p1", name: "x", sagas: false, cards: "pack" }, PATH, "c", false, [...universe, "PF"]).notOwned).not.toContain("PF");
   });
 });

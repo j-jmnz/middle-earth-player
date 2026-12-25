@@ -25,6 +25,7 @@ import { judgedRun } from "../../../../campaign/progression/judge";
 import { useGameProgression } from "../../../progression/heading";
 import { ProgressionOutcomePanel } from "../../../progression/outcome-panel";
 import { playParams } from "../../../progression/play-link";
+import { packsParam } from "../../../pool/filter";
 import { useProgressionOutcome, type GameOfProgression } from "../../../progression/use-outcome";
 import { useDatabases } from "../../../data/databases";
 import { featsOfRun, heroOfWorld } from "../../../data/feat-store";
@@ -165,7 +166,7 @@ export default function StandaloneOutcome() {
   };
 
   // A win that finished a step: the next step's new cards go into a deck of the game. The editor opens on Add cards, on that step's pack, and comes back here.
-  const newPack = held && progressed?.outcome.stepDone?.following && progressed.outcome.stepDone.following.cards.names.length > 0 ? progressed.outcome.stepDone.following.pack : null;
+  const newPack = held && progressed?.outcome.stepDone?.following && progressed.outcome.stepDone.following.cards.names.length > 0 ? packsParam(progressed.outcome.stepDone.following.packs) : null;
   const addCards = (deck: SavedDeck) => {
     if (!newPack) return;
     setLatched(progressed);

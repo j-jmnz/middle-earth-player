@@ -3,6 +3,7 @@
 import type { Difficulty } from "../../catalog/scenario-data";
 import { countsAt, runCounts, type JudgedRun, type ProgressionProgress } from "../../campaign/progression/judge";
 import { stepOfScenario } from "../../campaign/progression/paths";
+import { choicesOf, openedSteps } from "../../campaign/progression/pool";
 import type { Progression } from "../../campaign/progression/row";
 import type { ProgressionPath } from "../../campaign/progression/schema";
 import { progressionProgress } from "./progress";
@@ -13,8 +14,8 @@ export type NewCards = { names: readonly string[]; more: number };
 /** How many cards are named in the outcome before "and N more". */
 export const NAMED_CARDS = 3;
 
-/** The step that comes next: its name, its new cards and the pack the pool opens on to add them (null for a step with no player cards). */
-export type OutcomeStep = { name: string; cards: NewCards; pack: string | null };
+/** The step that comes next: its name, its new cards and the packs the pool opens on to add them (none for a step that opens no pack). */
+export type OutcomeStep = { name: string; cards: NewCards; packs: readonly string[] };
 
 export type ProgressionOutcome = {
   /** The win counts: its quest is won for the progression. The name of the step the quest is printed in. */
@@ -59,10 +60,11 @@ export function progressionOutcome(input: OutcomeInput): ProgressionOutcome {
   const counts = result === "won" && countsAt(difficulty) && ownCounts && quest?.won === true && printedIn !== undefined;
   const finished = counts && printedIn !== undefined && input.pending !== null && stepStateOf(before, printedIn.id) !== "won" && stepStateOf(after, printedIn.id) === "won";
   const following = after.current === null ? null : (path.steps.find((one) => one.id === after.current) ?? null);
+  const opened = following ? (openedSteps(path, choicesOf(progression, input.fanMade)).find((one) => one.step.id === following.id)?.packs ?? []) : [];
   return {
     counted: counts && printedIn ? { stepName: printedIn.name } : null,
     next: counts && after.currentQuest !== null ? { scenarioId: after.currentQuest } : null,
-    stepDone: finished && printedIn ? { stepName: printedIn.name, following: following ? { name: following.name, cards: input.newCards(following.packs), pack: following.packs[0] ?? null } : null } : null,
+    stepDone: finished && printedIn ? { stepName: printedIn.name, following: following ? { name: following.name, cards: input.newCards(opened), packs: opened } : null } : null,
     campaign: counts && input.campaignOpen,
     easyCounts: result === "lost" && difficulty === "Normal",
   };

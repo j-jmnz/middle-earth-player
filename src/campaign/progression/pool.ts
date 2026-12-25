@@ -1,7 +1,8 @@
-// The cards of a progression's time (docs/brief.md, Progression): the packs of the steps up to the current one, the gate that holds a deck to
+// The cards of a progression's time (docs/brief.md, Progression): the packs the steps up to the current one open, the gate that holds a deck to
 // them and the collection the deck editor reads. Pure; the engine and src/rules know nothing of it.
 import type { Problem } from "../briefing.ts";
 import type { LoadoutSeat } from "../loadout.ts";
+import type { CardsOpen, Progression } from "./row.ts";
 import type { ProgressionPath, ProgressionStep } from "./schema.ts";
 
 /** What a progression leaves out of its path: the Saga Expansions (a choice at its start) and the fan-made steps (while no fan-made set is on). */
@@ -12,12 +13,64 @@ export function stepsOf(path: ProgressionPath, choices: PathChoices): readonly P
   return path.steps.filter((step) => (choices.sagas || !step.saga) && (choices.fanMade || step.origin === undefined));
 }
 
-/** The pack codes of every step up to and including this one, in path order, each once. A step the progression does not walk is an error: the caller names a step of `stepsOf`. */
-export function poolOf(path: ProgressionPath, stepId: string, sagas: boolean, fanMade: boolean = false): string[] {
-  const steps = stepsOf(path, { sagas, fanMade });
-  const at = steps.findIndex((step) => step.id === stepId);
+/** Everything the pool of a step depends on beside the path: what the path leaves out, and how the cards of a cycle open. */
+export type PoolChoices = PathChoices & { cards: CardsOpen };
+
+/** The choices of a progression, with fan-made content on or off: the one way the deal, the judge and the screens read them, so they hold a deck to the same pool. */
+export const choicesOf = (progression: Pick<Progression, "sagas" | "cards">, fanMade: boolean): PoolChoices => ({ sagas: progression.sagas, fanMade, cards: progression.cards });
+
+/** Whether a step is one of a cycle's products (the deluxe box or an Adventure Pack). A Saga Expansion and a print-on-demand scenario are products of their own, in the middle of a cycle or not. */
+const inCycle = (step: ProgressionStep): boolean => !step.saga && !step.optional;
+
+/** A step with the packs the player gets on reaching it: the packs the pool did not hold before. */
+export type OpenedStep = { step: ProgressionStep; packs: readonly string[] };
+
+/** Each step the progression walks with the packs it opens. With `cards` "cycle", the first step of a cycle opens the packs of all its steps and the later ones open none. */
+export function openedSteps(path: ProgressionPath, choices: PoolChoices): OpenedStep[] {
+  const steps = stepsOf(path, choices);
+  const held = new Set<string>();
+  const entered = new Set<string>();
+  return steps.map((step) => {
+    const whole = choices.cards === "cycle" && inCycle(step) && !entered.has(step.campaign);
+    if (whole) entered.add(step.campaign);
+    const reached = whole ? steps.filter((one) => inCycle(one) && one.campaign === step.campaign).flatMap((one) => one.packs) : step.packs;
+    const packs = [...new Set(reached)].filter((pack) => !held.has(pack));
+    for (const pack of packs) held.add(pack);
+    return { step, packs };
+  });
+}
+
+/** Where a step stands among the steps the progression walks. A step it does not walk is an error: the caller names a step of `stepsOf`. */
+function indexOfStep(path: ProgressionPath, opened: readonly OpenedStep[], stepId: string): number {
+  const at = opened.findIndex((one) => one.step.id === stepId);
   if (at < 0) throw new Error(`progression path "${path.id}" has no step "${stepId}" with these choices`);
-  return [...new Set(steps.slice(0, at + 1).flatMap((step) => step.packs))];
+  return at;
+}
+
+/** The pack codes the player has at a step, in the order they opened, each once. */
+export function poolOf(path: ProgressionPath, stepId: string, choices: PoolChoices): string[] {
+  const opened = openedSteps(path, choices);
+  return opened.slice(0, indexOfStep(path, opened, stepId) + 1).flatMap((one) => one.packs);
+}
+
+/** `poolOf` of every step the progression walks, in path order. */
+export function poolsOf(path: ProgressionPath, choices: PoolChoices): ReadonlySet<string>[] {
+  const held: string[] = [];
+  return openedSteps(path, choices).map(({ packs }) => {
+    held.push(...packs);
+    return new Set(held);
+  });
+}
+
+/** How far a pool goes, for the lines that say it: the name of the step, and the id of the cycle whose later packs it holds too (null when it holds none). */
+export type PoolReach = { step: string; cycle: string | null };
+
+export function reachOf(path: ProgressionPath, stepId: string, choices: PoolChoices): PoolReach {
+  const opened = openedSteps(path, choices);
+  const at = indexOfStep(path, opened, stepId);
+  const pool = new Set(opened.slice(0, at + 1).flatMap((one) => one.packs));
+  const ahead = choices.cards === "cycle" ? opened.slice(at + 1).find(({ step }) => inCycle(step) && step.packs.some((pack) => pool.has(pack))) : undefined;
+  return { step: opened[at]?.step.name ?? "", cycle: ahead?.step.campaign ?? null };
 }
 
 /** The packs of a deck-legal card: `World.packs` (every printing). A code it does not hold is no pack at all. */
@@ -59,20 +112,21 @@ export const isProgressionCollection = (collectionId: string): boolean => collec
 export const progressionOfCollection = (collectionId: string): string => collectionId.slice(PROGRESSION_COLLECTION_PREFIX.length);
 
 /** A collection as the screens keep it (the switches of src/catalog/collection.ts). */
-export type ComputedCollection = { id: string; name: string; notOwned: readonly string[]; fanMadeOn: readonly string[]; through: string };
+export type ComputedCollection = { id: string; name: string; notOwned: readonly string[]; fanMadeOn: readonly string[]; through: PoolReach };
 
 /**
  * The collection of a progression at a step: every official pack of `universe` (the packs the Collection screen lists) that is not in the pool is switched off,
- * and a fan-made step's packs in the pool are on. `through` is the step's name. It is computed, never saved.
+ * and a fan-made step's packs in the pool are on. `through` says how far the pool goes. It is computed, never saved.
  */
-export function progressionCollection(progression: { id: string; name: string }, path: ProgressionPath, stepId: string, sagas: boolean, fanMade: boolean, universe: Iterable<string>): ComputedCollection {
-  const pool = new Set(poolOf(path, stepId, sagas, fanMade));
+export function progressionCollection(progression: Pick<Progression, "id" | "name" | "sagas" | "cards">, path: ProgressionPath, stepId: string, fanMade: boolean, universe: Iterable<string>): ComputedCollection {
+  const choices = choicesOf(progression, fanMade);
+  const pool = new Set(poolOf(path, stepId, choices));
   const fanPacks = new Set(path.steps.filter((step) => step.origin !== undefined).flatMap((step) => step.packs));
   return {
     id: progressionCollectionId(progression.id),
     name: progression.name,
     notOwned: [...new Set(universe)].filter((pack) => !pool.has(pack) && !fanPacks.has(pack)).sort(),
     fanMadeOn: [...pool].filter((pack) => fanPacks.has(pack)).sort(),
-    through: path.steps.find((step) => step.id === stepId)?.name ?? "",
+    through: reachOf(path, stepId, choices),
   };
 }
