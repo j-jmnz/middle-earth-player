@@ -311,9 +311,14 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
     note: "An effect that discards an attachment and does not say \"you control\", like Driven by Shadow and Black Uruks, now discards an encounter attachment such as Caught in a Web when you choose it. Before, the attachment stayed on the character.",
   },
   { version: 112, scenarios: "all", note: "An encounter card that a player controls, like Iârion, Gwaihir or Durin's Axe, goes to the encounter discard pile when an effect or the Restricted limit discards it, not to that player's discard pile." },
+  {
+    version: 113,
+    scenarios: ["a-shadow-of-the-past", "a-knife-in-the-dark", "flight-to-the-ford", "the-ring-goes-south", "journey-in-the-dark", "breaking-of-the-fellowship", "the-uruk-hai", "helms-deep", "the-road-to-isengard", "the-passage-of-the-marshes", "journey-to-the-cross-roads", "shelobs-lair", "the-passing-of-the-grey-company", "the-siege-of-gondor", "the-battle-of-the-pelennor-fields", "the-tower-of-cirith-ungol", "the-black-gate-opens", "mount-doom", "passage-through-mirkwood", "journey-along-the-anduin", "escape-from-dol-guldur", "the-oath", "the-caves-of-nibin-dum", "journey-up-the-anduin", "lost-in-mirkwood", "the-kings-quest", "the-withered-heath", "roam-across-rhovanion", "fire-in-the-night", "the-ghost-of-framsburg", "mount-gundabad", "the-fate-of-wilderland", "voyage-across-belegaer", "the-fate-of-numenor", "raid-on-the-grey-havens", "flight-of-the-stormcaller", "the-thing-in-the-depths", "temple-of-the-deceived", "the-drowned-ruins", "a-storm-on-cobas-haven", "the-city-of-corsairs", "intruders-in-chetwood", "the-weather-hills", "deadmens-dike", "the-wastes-of-eriador", "escape-from-mount-gram", "across-the-ettenmoors", "the-treachery-of-rhudaur", "the-battle-of-carn-dum", "the-dread-realm"],
+    note: "In a campaign, another version of the same hero is no hero change: it adds nothing to the starting threat, and the hero keeps the Permanent cards recorded on them.",
+  },
 ];
 
-export const ENGINE_VERSION = 112;
+export const ENGINE_VERSION = 113;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

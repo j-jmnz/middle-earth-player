@@ -100,5 +100,17 @@
   "sha256": "d8f117fbcece7c04c6cca065b08cf28bd7cb2340e21f1a42562a3ea152f55951",
   "status": "agrees",
   "test": "src/rules/interpret/discard-encounter-attachment.test.ts"
+ },
+ {
+  "id": "2.90",
+  "sha256": "fec34aef0b35aef8c626f2b354354696a3a78de3f3f9cf7bb2596352f152b263",
+  "status": "agrees",
+  "test": "src/campaign/campaign.test.ts"
+ },
+ {
+  "id": "2.93",
+  "sha256": "2a9bb146ada58154e20d4992df9177555619a355c5b0086a6ac719564adc79a2",
+  "status": "agrees",
+  "test": "src/campaign/campaign.test.ts"
  }
 ]

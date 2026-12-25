@@ -16,6 +16,7 @@ import { BOON_COPIES } from "../rules/families/alep-standalone/mirror/earn.ts";
 import { checklist, type ChecklistInput, type ChecklistPlan, type ChecklistStep, type Need } from "./checklist.ts";
 import { optionalBoons, type OptionalBoon } from "./pool-cards/boon-choices.ts";
 import { heroBansOf, MASTER_BURGLAR, masterBurglarHeroes, validateLoadout, type HeroBan, type LoadoutSeat, type SagaRules } from "./loadout.ts";
+import { fallenVersions } from "./heroes/hero-titles.ts";
 import type { CampaignLog } from "./log.ts";
 import { logFacts } from "./log-facts.ts";
 import { isNightmarePlayable, isPlayable } from "./playable.ts";
@@ -268,9 +269,20 @@ function checklistInput(input: BriefingInput, loadout: ChecklistInput["seats"]):
   };
 }
 
+// Another version of a fallen hero, refused for a new deal alone: a game dealt with one before this check still opens (startFor does not run it).
+function fallenVersionProblems({ world, log, seats, seatCount }: BriefingInput): Problem[] {
+  const nameOf = (code: string) => world.cards.get(code)?.name;
+  const versions = fallenVersions(log.fallenHeroesBySeat.flat(), seats.slice(0, seatCount).flatMap((seat) => seat.heroes), nameOf);
+  // The ☺ hero the scenario grants takes the name off the list (mec112.campaign-mode-aragorn).
+  const role = sagaRole(world);
+  return versions.filter((code) => role.kind !== "hero" || code !== role.hero).map((code) => ({ rule: "A fallen hero cannot start", message: `${nameOf(code) ?? code} is a fallen hero and cannot start.` }));
+}
+
 export function briefing(input: BriefingInput): Briefing {
   const { world, log } = input;
-  const { problems, loadout } = check(input);
+  const checked = check(input);
+  const { loadout } = checked;
+  const problems = [...checked.problems, ...fallenVersionProblems(input)];
   const needsRingBearer = needsRingBearerSlot(world, input.seats[0]);
   const waived = waivesPenalty(world);
   const card = world.scenario.campaignCard;
@@ -324,7 +336,7 @@ export function startFor(input: BriefingInput, seed: number): StartScenario {
     removedFromCaves: plan.removedFromCaves,
     ...(input.modeCard ? { modeCard: input.modeCard } : {}),
     // The log's structured facts (the pool as the checklist leaves it, with the cards the campaign card's Setup added); a Dream-chaser log adds its scalable cards' levels and its upgraded cards (buildStart adds the Hard/Expert card in play).
-    facts: { prisoner: input.log.prisoner, usedOnce: input.log.usedOnce, counters: input.log.counters, ...logFacts(input.log, plan.log, world.campaign.id, world.cards) },
+    facts: { prisoner: plan.log.prisoner, usedOnce: input.log.usedOnce, counters: input.log.counters, ...logFacts(input.log, plan.log, world.campaign.id, world.cards) },
   });
 }
 

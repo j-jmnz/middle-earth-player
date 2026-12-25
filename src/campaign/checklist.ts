@@ -8,8 +8,10 @@ import { AFTER_HAND, type StartSeat } from "../rules/setup/setup.ts";
 import { poolCard, type CampaignLog, type PoolCard } from "./log.ts";
 import { attachPoolSetupCards, leftOutCards, poolSeat } from "./pool-cards/boon-choices.ts";
 import { carriedIntoPlay } from "./carry-over.ts";
-import { fallenWithoutAragorn, freedBy, moveToGranted, sagaOf, sagaSeat } from "./checklist-saga.ts";
-import { heroChangeErrors } from "./heroes/hero-changes.ts";
+import { fallenWithoutAragorn, freedBy, sagaOf, sagaSeat } from "./checklist-saga.ts";
+import { heroChangeErrors, leavesUnfilled, type HeroChange } from "./heroes/hero-changes.ts";
+import { relistedLog } from "./heroes/hero-titles.ts";
+import { isFellowship } from "./loadout.ts";
 import { burdenLeftOut, chooseCopyOrResources, removePoolCards, shuffleIntoEachDeck, type BurdenRemoval } from "./checklist-two-towers.ts";
 import { logConditionHolds, poolEncounterCopies, removeFromDeck, searchableCaves, searchableDeck } from "./wilderland.ts";
 import { xpRowOf } from "./xp.ts";
@@ -30,7 +32,7 @@ export type Need = { seat: number; options: readonly string[]; note?: string; wo
 export type ChecklistInput = {
   log: CampaignLog;
   scenario: ScenarioData;
-  seats: readonly { heroes: readonly string[]; deck: readonly string[]; loot?: readonly string[]; traits?: readonly [string, string]; attachments?: readonly { host: string; code: string }[] }[];
+  seats: readonly { heroes: readonly string[]; deck: readonly string[]; loot?: readonly string[]; traits?: readonly [string, string]; heroLimit?: number; attachments?: readonly { host: string; code: string }[] }[];
   effects: readonly Effect[];
   cards: ReadonlyMap<string, PrintedCard>;
   choices?: readonly string[];
@@ -294,7 +296,11 @@ function dealtByCampaignSetup(campaignSetup: readonly Instruction[], code: strin
 }
 
 export function checklist(input: ChecklistInput): ChecklistPlan {
-  const { log, scenario, cards } = input;
+  const { scenario, cards } = input;
+  // The saga hero of a Two Towers scenario (src/campaign/checklist-saga.ts): ☺ Aragorn is granted, not listed in the log, and a logged Aragorn or Fellowship hero is
+  // handled by mec112.campaign-mode-aragorn. Every other scenario reads as before (`saga.active` false).
+  const saga = sagaOf(scenario, cards);
+  const log = relistedLog(input.log, input.seats.map((seat) => seat.heroes), saga.granted, cards);
   const errors: string[] = [];
   const steps: ChecklistStep[] = [];
   const note = (n: number, did: string[]) => steps.push({ n, rule: "rr.campaign-setup-checklist", text: TEXT[n] ?? "", did });
@@ -304,26 +310,20 @@ export function checklist(input: ChecklistInput): ChecklistPlan {
   const waived = campaignSetup.some((instruction) => instruction.verb === "WaiveThreatPenalty");
 
   // The pool this checklist works on. A new save's first checklist takes in the cards a finished campaign carried over.
-  let pool: PoolCard[] = [...log.campaignPool, ...log.carryIn];
+  const pool: PoolCard[] = [...log.campaignPool, ...log.carryIn];
   // Entries the campaign card's own Setup adds (AddToPool): recorded, but not dealt again by steps 7 and 8.
   const fresh = new Set<PoolCard>();
 
-  // The saga hero of a Two Towers scenario (src/campaign/checklist-saga.ts): ☺ Aragorn is granted, not listed in the log, and a logged Aragorn or Fellowship hero is
-  // handled by mec112.campaign-mode-aragorn. Every other scenario reads as before (`saga.active` false).
-  const saga = sagaOf(scenario, cards);
   const { fallenLists, forcedPenalty } = fallenWithoutAragorn(saga, log.fallenHeroesBySeat);
   const fallen = new Set(fallenLists.flat());
 
   // 1 and 2: the heroes the players bring against the log, and the fallen list.
   const did1: string[] = log.carryIn.map((card) => `${name(card.code)} is carried over from the last campaign into the Campaign Pool.`);
   let changed = 0;
-  const forgotten = new Set<string>();
+  // The heroes who leave the log because their seat's new deck has no place for them.
+  const left: string[] = [];
   // What each seat plays (the granted hero included) and what its log lists afterwards (the granted hero never; the Fellowship heroes the saga keeps).
   const dealtBySeat: string[][] = [];
-  const permanentOn = (code: string): string | null => {
-    const carried = log.campaignPool.find((card) => card.attachedTo === code && printedOf(cards, card.code).keywords.permanent);
-    return carried ? name(carried.code) : null;
-  };
   const heroesBySeat = input.seats.map((seat, index) => {
     const dealt = [...seat.heroes];
     dealtBySeat.push(dealt);
@@ -335,11 +335,13 @@ export function checklist(input: ChecklistInput): ChecklistPlan {
     }
     // The Aragorn rule: that player loses control of the logged version, and the hero who replaces him costs no +1.
     const { lost, keptSaga, loggedPlayers, playersNow } = sagaSeat(saga, logged, playing);
-    for (const code of lost) forgotten.add(code);
     const added = playersNow.filter((code) => !loggedPlayers.includes(code));
     const dropped = loggedPlayers.filter((code) => !playersNow.includes(code));
     const freed = freedBy(lost, added);
-    errors.push(...heroChangeErrors({ seat: index, saga, logs: log.heroesBySeat, tables: input.seats.map((item) => item.heroes), fallen, waived, lost, loggedPlayers, playersNow, playing, name, permanentOn }));
+    const change: HeroChange = { seat: index, saga, logs: log.heroesBySeat, tables: input.seats.map((item) => item.heroes), fallen, waived, lost, loggedPlayers, playersNow, playing, limit: seat.heroLimit, isRingBearer: (code) => isFellowship(printedOf(cards, code)), name };
+    errors.push(...heroChangeErrors(change));
+    const unfilled = leavesUnfilled(change);
+    if (unfilled.length > 0) left.push(`Seat ${index + 1}'s deck has fewer places than the log has heroes: ${unfilled.map(name).join(", ")} ${unfilled.length === 1 ? "leaves" : "leave"} the Campaign Log.`);
     changed += added.length - freed;
     if (lost.length > 0) did1.push(`Seat ${index + 1} loses control of ${lost.map(name).join(", ")}: ☺ ${name(saga.granted ?? "")} takes ${lost.length === 1 ? "his" : "their"} place${added.length > 0 ? `, and ${added.map(name).join(", ")} replaces ${lost.length === 1 ? "him" : "them"} without the +1 penalty` : ""}.`);
     if (added.length > freed) did1.push(`Seat ${index + 1} changes ${dropped.map(name).join(", ") || "nothing"} for ${added.map(name).join(", ")}.`);
@@ -354,7 +356,7 @@ export function checklist(input: ChecklistInput): ChecklistPlan {
   // 3 and 4: the threat penalty.
   const added = waived ? 0 : changed;
   const threatPenalty = log.threatPenalty + added + forcedPenalty;
-  note(3, [...(changed === 0 ? ["No hero was changed."] : waived ? [`${changed} hero change(s) cost nothing: the campaign card waives the +1 penalty.`] : [`${changed} hero change(s) add ${changed} to the threat penalty.`]), ...(forcedPenalty > 0 ? ["Aragorn leaves the list of fallen heroes: each player takes a permanent +1 threat penalty (mec112.campaign-mode-aragorn)."] : [])]);
+  note(3, [...left, ...(changed === 0 ? (left.length > 0 ? [] : ["No hero was changed."]) : waived ? [`${changed} hero change(s) cost nothing: the campaign card waives the +1 penalty.`] : [`${changed} hero change(s) add ${changed} to the threat penalty.`]), ...(forcedPenalty > 0 ? ["Aragorn leaves the list of fallen heroes: each player takes a permanent +1 threat penalty (mec112.campaign-mode-aragorn)."] : [])]);
   const extra = Array.from({ length: seatCount }, (_, index) => log.threatPenaltyBySeat[index] ?? 0);
   // A starting threat modifier in words: "plus 3", "minus 2" (a reduction, 10173:A:2), at least 0 once it is a reduction.
   const modifier = (amount: number): string => (amount < 0 ? `minus ${-amount}, and at least 0` : `plus ${amount}`);
@@ -363,11 +365,8 @@ export function checklist(input: ChecklistInput): ChecklistPlan {
   // A loot deck (The Burglar's Turn) goes to the start as the seat chose it.
   const seats: Working[] = input.seats.map((seat, index) => ({ heroes: [...(dealtBySeat[index] ?? [])], deck: [...seat.deck], ...(seat.loot ? { loot: [...seat.loot] } : {}), ...(seat.traits ? { traits: seat.traits } : {}), attachments: [...(seat.attachments ?? [])], hand: [], afterMulligan: [], ...((extra[index] ?? 0) > 0 ? { threatPenalty: extra[index] } : {}) }));
 
-  // The cards with the Permanent keyword on a logged Aragorn move to ☺ Aragorn (mec112.campaign-mode-aragorn).
-  pool = moveToGranted(pool, forgotten, saga);
-
-  // 5: Permanent boons and burdens go on their recorded hero. A hero of the saga who is not starting this scenario (the Ring-bearer Frodo while ☺ Aragorn is granted, ☺ Aragorn
-  // in the Ring-bearer scenarios) keeps the card in the pool.
+  // 5: Permanent boons and burdens go on their recorded hero. A hero who is not starting this scenario (traded away, or the saga's: the Ring-bearer Frodo while ☺ Aragorn is granted)
+  // keeps the card in the pool: it "can only be attached to one hero for the duration of a campaign" (mec109.permanent), only a fallen hero's leaves it (ltp.campaign-pool), and it is dealt again when he starts.
   // A card the campaign card's Setup removes from the pool (step 6) is not attached: step 6 says it is removed.
   const removedAtSetup = new Set(campaignSetup.flatMap((instruction) => (instruction.verb === "RemovePoolCards" ? instruction.codes : [])));
   const did5: string[] = [];
@@ -375,11 +374,7 @@ export function checklist(input: ChecklistInput): ChecklistPlan {
     if (card.attachedTo == null || removedAtSetup.has(card.code)) continue;
     const seat = seats.findIndex((candidate) => candidate.heroes.includes(card.attachedTo ?? ""));
     if (seat < 0) {
-      if (saga.active && saga.ofSaga(card.attachedTo)) {
-        did5.push(`${name(card.code)} stays with ${name(card.attachedTo)}, who is not in this scenario.`);
-        continue;
-      }
-      errors.push(`${name(card.code)} is attached to ${name(card.attachedTo)}, who is not one of the heroes starting`);
+      did5.push(`${name(card.code)} stays with ${name(card.attachedTo)}, who is not in this scenario.`);
       continue;
     }
     seats[seat]?.attachments.push({ host: card.attachedTo, code: card.code });

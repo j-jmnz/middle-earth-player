@@ -30,7 +30,7 @@ let cards: Map<string, PrintedCard>;
 
 beforeAll(async () => {
   base = await sceneCards();
-  const extra = await loadPrinted([...scenarioCards(second).map((card) => card.code), ...second.campaignPlaced, MERRY, PIPPIN, FATTY, "142011", "142012", "142013", "142014", "142015"]);
+  const extra = await loadPrinted([...scenarioCards(second).map((card) => card.code), ...second.campaignPlaced, MERRY, PIPPIN, FATTY, "142011", "142012", "142013", "142014", "142015", "10001", "144001", "141018", "01001", "01002", "01003"]);
   cards = new Map([...base.cards, ...extra]);
 });
 
@@ -180,9 +180,62 @@ describe("two scenarios of the campaign", () => {
     // A fallen hero's place may stay empty while every living hero is changed.
     const fell = checklist({ ...input, log: { ...input.log, heroesBySeat: [[FRODO, SAM, MERRY]], fallenHeroesBySeat: [[MERRY]] }, seats: [{ heroes: [PIPPIN, FATTY], deck: DECK }] });
     expect(fell.ok ? [] : fell.errors).toEqual([]);
-    // A Permanent card's hero who starts in no seat is refused.
-    const carrier = checklist({ ...input, log: { ...input.log, campaignPool: [{ code: "141017", back: "encounter", burdenSet: null, attachedTo: SAM, seat: 0 }] } });
-    expect(carrier.ok ? "" : carrier.errors.join(" ")).toContain("Sam Gamgee carries Mr. Underhill, a Permanent card");
+  });
+
+  describe("a Permanent card and the hero it is recorded on (#715)", () => {
+    const UNDERHILL = "141017";
+    const on = (hero: string) => ({ code: UNDERHILL, back: "player" as const, burdenSet: null, attachedTo: hero, seat: 0 });
+    // The Black Riders' Frodo Baggins, The Land of Shadow's, and two versions of Merry.
+    const OTHER_FRODO = "144001";
+    const OTHER_MERRY = "10001";
+    const run = (scenario: string, log: Partial<CampaignLog>, heroes: readonly string[], extra: Partial<ChecklistInput> = {}) =>
+      checklist({ log: { ...emptyLog(1), ...log }, scenario: loadScenario(scenario), seats: [{ heroes, deck: DECK }], effects: EFFECTS, cards, ...(scenario === "the-ring-goes-south" ? { choices: ["142011"] } : {}), ...extra });
+
+    it("stays in the log with a hero who is traded away, and is dealt again when he starts (mec109.permanent)", () => {
+      for (const [scenario, penalty] of [["the-ring-goes-south", 0], ["a-knife-in-the-dark", 1]] as const) {
+        const away = run(scenario, { heroesBySeat: [[FRODO, SAM]], campaignPool: [on(SAM)] }, [FRODO, MERRY]);
+        if (!away.ok) throw new Error(away.errors.join("; "));
+        expect(away.threatModifier).toBe(penalty);
+        expect(away.seats[0]?.attachments).toEqual([]);
+        expect(away.seats[0]?.deck).not.toContain(UNDERHILL);
+        expect(away.seats[0]?.hand).not.toContain(UNDERHILL);
+        expect(away.steps[4]?.did).toEqual(["Mr. Underhill stays with Sam Gamgee, who is not in this scenario."]);
+        expect(away.log.campaignPool).toContainEqual(on(SAM));
+        const back = run("a-knife-in-the-dark", away.log, [FRODO, SAM]);
+        if (!back.ok) throw new Error(back.errors.join("; "));
+        expect(back.seats[0]?.attachments).toEqual([{ host: SAM, code: UNDERHILL }]);
+      }
+    });
+
+    it("goes on another version of the hero, whose change is no hero change (ruling 2.90)", () => {
+      for (const [logged, now] of [[FRODO, OTHER_FRODO], [MERRY, OTHER_MERRY]] as const) {
+        const other = logged === FRODO ? SAM : FRODO;
+        const made = run("a-knife-in-the-dark", { heroesBySeat: [[logged, other]], campaignPool: [on(logged)] }, [now, other]);
+        if (!made.ok) throw new Error(made.errors.join("; "));
+        expect(made.threatModifier).toBe(0);
+        expect(made.seats[0]?.attachments).toEqual([{ host: now, code: UNDERHILL }]);
+        expect(made.log.heroesBySeat).toEqual([[now, other]]);
+        expect(made.log.campaignPool).toEqual([on(now)]);
+      }
+    });
+
+    it("lets the reported log deal: another Frodo, and three new heroes in place of a four-hero contract's", () => {
+      const reported = { heroesBySeat: [[FRODO, SAM, MERRY, PIPPIN, FATTY]], campaignPool: [on(FRODO), { ...on(FATTY), code: "141018" }] };
+      const three = ["01001", "01002", "01003"];
+      const made = run("the-ring-goes-south", reported, [OTHER_FRODO, ...three]);
+      if (!made.ok) throw new Error(made.errors.join("; "));
+      expect(made.threatModifier).toBe(0);
+      expect(made.seats[0]?.attachments).toEqual([{ host: OTHER_FRODO, code: UNDERHILL }]);
+      // A place the deck has is still filled (ruling 2.93): two heroes in a three-hero deck, or three in a four-hero one.
+      const fewer = run("the-ring-goes-south", reported, [OTHER_FRODO, "01001", "01002"]);
+      expect(fewer.ok ? [] : fewer.errors).toEqual(["Seat 1: Sam Gamgee, Merry, Pippin, Fatty Bolger is listed in the Campaign Log and must start unless traded for a new hero"]);
+      expect(run("the-ring-goes-south", reported, [], { seats: [{ heroes: [OTHER_FRODO, ...three], deck: DECK, heroLimit: 4 }] }).ok).toBe(false);
+      // The heroes who leave the log are named, also when no new hero comes; a contract of one hero has one place to fill.
+      const dropped = run("the-ring-goes-south", reported, [FRODO, SAM, MERRY, PIPPIN]);
+      expect(dropped.ok && dropped.steps[2]?.did).toEqual(["Seat 1's deck has fewer places than the log has heroes: Fatty Bolger leaves the Campaign Log."]);
+      const wanderer = run("the-ring-goes-south", reported, [], { seats: [{ heroes: [FRODO, SAM], deck: DECK, heroLimit: 1 }] });
+      expect(wanderer.ok && wanderer.steps[2]?.did).toEqual(["Seat 1's deck has fewer places than the log has heroes: Merry, Pippin, Fatty Bolger leave the Campaign Log."]);
+    });
   });
 
   it("142019 asks each seat for one boon into hand and shuffles the boons nobody took into the first player's deck", () => {
