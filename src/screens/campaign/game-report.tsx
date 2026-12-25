@@ -2,14 +2,16 @@
 // player's threat and heroes, the victory display, and for a win the parts of its score. Each section is a heading over plain content; it sends nothing.
 import { View } from "react-native";
 
-import type { GameReport } from "../../campaign/report";
+import { fellAlike, type GameReport } from "../../campaign/report";
 import { BodyText, Label, Section } from "../kit/chrome";
 import { Text } from "../../ui/text";
 import { useWords } from "../../ui/words";
 
-function Row({ label, value, tone = "bone", testID }: { label: string; value: string; tone?: "bone" | "muted" | "danger"; testID?: string }) {
+// `spoken`: the value a screen reader hears when the row draws none.
+function Row({ label, value, spoken, tone = "bone", testID }: { label: string; value: string; spoken?: string; tone?: "bone" | "muted" | "danger"; testID?: string }) {
+  const heard = value || spoken;
   return (
-    <View testID={testID} accessible accessibilityLabel={value ? `${label}, ${value}` : label} className="min-h-7 flex-row items-center justify-between gap-3">
+    <View testID={testID} accessible accessibilityLabel={heard ? `${label}, ${heard}` : label} className="min-h-7 flex-row items-center justify-between gap-3">
       <Text className="shrink text-body text-bone">{label}</Text>
       <Text className={`text-body ${tone === "danger" ? "text-danger" : tone === "muted" ? "text-muted" : "text-bone"}`}>{value}</Text>
     </View>
@@ -42,16 +44,20 @@ export function GameReportView({ report, tiles = false, testID = "game-report" }
           </View>
         </View>
       ) : null}
-      {report.seats.map((seat, at) => (
-        <View key={seat.label}>
-          <Section title={seat.label} right={seat.threat ? <Label>{seat.threat}</Label> : undefined} />
-          <View>
-            {seat.heroes.map((hero) => (
-              <Row key={`${at}:${hero.name}`} label={hero.name} value={hero.words} tone={hero.destroyed ? "danger" : "muted"} testID={`${testID}-hero-${at}-${hero.name}`} />
-            ))}
+      {report.seats.map((seat, at) => {
+        // Every hero of the player fell the same way and the reason of the loss says how, so the rows are the names alone.
+        const alike = fellAlike(seat, at, report.lossReason);
+        return (
+          <View key={seat.label}>
+            <Section title={seat.label} right={seat.threat ? <Label>{seat.threat}</Label> : undefined} />
+            <View>
+              {seat.heroes.map((hero) => (
+                <Row key={`${at}:${hero.name}`} label={hero.name} value={alike ? "" : hero.words} spoken={hero.words} tone={hero.destroyed ? "danger" : "muted"} testID={`${testID}-hero-${at}-${hero.name}`} />
+              ))}
+            </View>
           </View>
-        </View>
-      ))}
+        );
+      })}
       {report.victory.length > 0 ? (
         <View>
           <Section title={w.resVictoryDisplay} />

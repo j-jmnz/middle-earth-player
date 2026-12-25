@@ -97,7 +97,6 @@ export function DeckSheet({ name, heroes, deck, count, onClose }: { name: string
             </View>
           }
         >
-          <Text className={`text-body ${night ? "text-muted" : "text-inkMuted"}`}>{w.onOpenHandsSheetLine}</Text>
           <Text accessibilityRole="header" className={`mt-4 mb-2 font-display text-heading ${night ? "text-accent" : "text-inkLabel"}`}>
             {heroesTitle(heroes.length, w)}
           </Text>

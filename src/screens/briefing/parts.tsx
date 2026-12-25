@@ -10,7 +10,7 @@ import type { Problem, ScenarioFacts } from "../../campaign/briefing";
 import { difficultyWords } from "../data/difficulty-words";
 import { DIFFICULTIES, isHouseRule, startingResourceChoices, type Difficulty, type StartingResources } from "../../catalog/scenario-data";
 import { GroundedScene } from "../art/art";
-import { dealSentence, problemWords } from "./words";
+import { dealLines, dealSentence } from "./words";
 import { StartingResourcesSwitch } from "./starting-resources-switch";
 import { CampaignSetupCards, type CampaignSetupCardsProps } from "./campaign-cards";
 import { ChoiceLine } from "./choice-line";
@@ -469,14 +469,15 @@ export function DealBar({
   const note = waiting ?? dealSentence(dropsOpen, w);
   const { size, small } = useSizeClass();
   // A small phone's bar gives one reason at a time, the first to put right, so the choices keep the window.
-  const said = small ? problems.slice(0, 1) : problems;
+  const lines = dealLines(problems, w);
+  const said = small ? lines.slice(0, 1) : lines;
   // Stacked over a phone's full-width button the lines are centred; elsewhere they start where the button does.
   const noteClass = size === "compact" ? "text-center" : "";
   const notes = (
     <>
-      {said.map((problem, index) => (
-        <Label key={`${index}-${problem.message}`} tone="danger" className={small ? "text-center" : ""} testID={`briefing-error-${index}`}>
-          {problemWords(problem, w)}
+      {said.map((line, index) => (
+        <Label key={`${index}-${line.text}`} tone={line.tone} className={small ? "text-center" : ""} testID={`briefing-error-${index}`}>
+          {line.text}
         </Label>
       ))}
       {dealError && (problems.length === 0 || !small) ? (

@@ -21,7 +21,7 @@ describe("a reopened lost game", () => {
     expect(resumed.ok && resumed.state.lost).toBe(true);
     if (!resumed.ok) return;
     const reason = lossReasonOf(resumed.state, world.cards, kept.destroyedHeroes);
-    expect(reason).toMatch(/^Every player is eliminated\. /);
+    expect(reason).not.toContain("Every player is eliminated");
     expect(reason).toContain("last hero was destroyed");
   });
 });

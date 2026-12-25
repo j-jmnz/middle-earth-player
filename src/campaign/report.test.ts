@@ -7,7 +7,7 @@ import { moveCard } from "../rules/core/zones.ts";
 import { updateCard } from "../rules/core/state.ts";
 import { campaign, loadMirkwoodWorld, mirkwoodTable, passage, type MirkwoodWorld } from "../../test/scenarios/passage-through-mirkwood/scene.ts";
 
-import { gameReport } from "./report.ts";
+import { fellAlike, gameReport } from "./report.ts";
 import { resolutionView } from "./resolution-view.ts";
 import { scoreOf } from "./score.ts";
 import type { World } from "./world.ts";
@@ -63,6 +63,15 @@ describe("the report of a finished scenario", () => {
     // The second hero was destroyed in play; the first left with the player.
     expect(words(new Set([second ?? ""]))).toEqual(["Defeated with the player", "Destroyed"]);
     expect(words(new Set([first ?? "", second ?? ""]))).toEqual(["Destroyed", "Destroyed"]);
+    // The same word for every hero of the player is said once, by the reason of the loss; two ways to fall are each told.
+    const seat = (destroyed?: ReadonlySet<string>) => gameReport(state, made.ctx.cards, destroyed).seats[0]!;
+    const reason = "Player 1's threat reached 50.";
+    expect(fellAlike(seat(), 0, reason)).toBe(true);
+    expect(fellAlike(seat(new Set([second ?? ""])), 0, reason)).toBe(false);
+    // A player still in the game keeps the word on the hero that fell.
+    expect(fellAlike({ ...seat(), threat: "Threat 28" }, 0, reason)).toBe(false);
+    // A win, another loss or the other player's cause does not say how these heroes fell.
+    for (const other of [null, "Iârion left play", "Every player is eliminated. Player 2's threat reached 50."]) expect(fellAlike(seat(), 0, other)).toBe(false);
   });
 
   it("the report and the Resolution screen tell the same cause: the last hero was destroyed", () => {
@@ -72,7 +81,7 @@ describe("the report of a finished scenario", () => {
     for (const id of heroes) state = moveCard(state, id, { zone: "discard", seat: 0 });
     state = { ...state, seats: [{ ...state.seats[0], eliminated: true }, state.seats[1]], lost: true, lossReason: "No seats remain" };
     const destroyed = new Set(heroes);
-    const words = "Every player is eliminated. Player 1's last hero was destroyed.";
+    const words = "Player 1's last hero was destroyed.";
     expect(gameReport(state, made.ctx.cards, destroyed).lossReason).toBe(words);
     expect(resolutionView(state, worldOf(made.ctx.cards), [], destroyed)).toEqual({ kind: "lost", reason: words });
     // With no destroy steps known, only the engine's reason is told.

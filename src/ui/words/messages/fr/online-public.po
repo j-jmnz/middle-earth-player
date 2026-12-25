@@ -122,7 +122,7 @@ msgstr "Vos tables"
 
 #. js-lingui-explicit-id
 msgid "onPubEmptyNote"
-msgstr "Une table dont l’hôte est absent n’apparaît pas. Une table qui vient de se remplir reste un moment dans la liste, avec la mention Tout juste complète, pour que les lignes ne sautent pas."
+msgstr "Une table dont l’hôte est absent n’apparaît pas."
 
 #. js-lingui-explicit-id
 msgid "onPubNoMatchTitle"

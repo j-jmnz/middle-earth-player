@@ -54,6 +54,12 @@ export function logLineSpeech(line: Pick<LogLine, "text" | "cause">): string {
   return line.cause ? `${line.text}. ${line.cause}` : line.text;
 }
 
+/** Whether the line at `index` draws its cause: the last of the lines in a row that share one (each hero's Resource phase gain), so the cause stands once under them. */
+export function closesCause(lines: readonly Pick<LogLine, "cause">[], index: number): boolean {
+  const cause = lines[index]?.cause ?? null;
+  return cause == null || lines[index + 1]?.cause !== cause;
+}
+
 function markOf(step: EngineStep, stat: LogMark = null): LogMark {
   switch (step.kind) {
     case "threat":

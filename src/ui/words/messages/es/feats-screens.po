@@ -301,24 +301,12 @@ msgid "ftRowFrom"
 msgstr "De tus partidas"
 
 #. js-lingui-explicit-id
-msgid "ftRowTime"
-msgstr "Límite de tiempo"
-
-#. js-lingui-explicit-id
-msgid "ftRowUnlock"
-msgstr "¿Desbloquea algo?"
-
-#. js-lingui-explicit-id
 msgid "ftNoneYet"
 msgstr "Ninguna todavía"
 
 #. js-lingui-explicit-id
-msgid "ftTimeValue"
-msgstr "Ninguno. Nunca caduca."
-
-#. js-lingui-explicit-id
-msgid "ftUnlockValue"
-msgstr "No. Es solo un registro."
+msgid "ftRecordOnly"
+msgstr "Una hazaña nunca caduca y no desbloquea nada."
 
 #. js-lingui-explicit-id
 msgid "ftHistoryLink"

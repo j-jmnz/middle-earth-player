@@ -64,7 +64,8 @@ export function buttonKey(index: number): string | null {
   return index >= 0 && index < BUTTON_KEYS ? String(index + 1) : null;
 }
 
-export type Shortcut = { id: string; switchable: boolean };
+// `when`: the row is listed only while the setting is on or off (Undo's: Z and the chord as one row, the chord alone once Z is off).
+export type Shortcut = { id: string; switchable: boolean; when?: "on" | "off" };
 /** A row of the list as it is said: the key's name and what it does, in the words table given. */
 export type ShortcutRow = { keys: string; does: string; switchable: boolean };
 
@@ -77,15 +78,15 @@ export const SHORTCUTS: readonly Shortcut[] = [
   { id: "up", switchable: true },
   { id: "down", switchable: true },
   { id: "alt", switchable: true },
-  { id: "z", switchable: true },
-  { id: "ctrlZ", switchable: false },
+  { id: "z", switchable: true, when: "on" },
+  { id: "ctrlZ", switchable: false, when: "off" },
   { id: "escape", switchable: false },
   { id: "pauses", switchable: true },
   { id: "log", switchable: true },
   { id: "help", switchable: true },
 ];
 
-/** The list in the words table's language. */
-export function shortcutRows(w: Words = wordsNow()): readonly ShortcutRow[] {
-  return SHORTCUTS.map((row) => ({ keys: groupWord(w.shortcutKeys, row.id), does: groupWord(w.shortcutDoes, row.id), switchable: row.switchable }));
+/** The list in the words table's language, with Keyboard shortcuts `on` or off. */
+export function shortcutRows(on: boolean, w: Words = wordsNow()): readonly ShortcutRow[] {
+  return SHORTCUTS.filter((row) => row.when == null || (row.when === "on") === on).map((row) => ({ keys: groupWord(w.shortcutKeys, row.id), does: groupWord(w.shortcutDoes, row.id), switchable: row.switchable }));
 }

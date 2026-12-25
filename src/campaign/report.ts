@@ -16,6 +16,15 @@ export { lossText };
 
 export type ReportHero = { name: string; words: string; destroyed: boolean };
 export type ReportSeat = { label: string; threat: string; heroes: readonly ReportHero[] };
+// The word an eliminated player has in place of the threat.
+const ELIMINATED = "Eliminated";
+
+/** Whether every hero of player `at` left the game the same way, destroyed or defeated with the player, and `lossReason` names that player's cause ("Player 1's threat reached 50.", rules/core/elimination-words.ts): a word on each row would then only repeat it. */
+export function fellAlike(seat: ReportSeat, at: number, lossReason: string | null): boolean {
+  const words = seat.heroes[0]?.words;
+  return seat.threat === ELIMINATED && lossReason?.includes(`Player ${at + 1}'s `) === true && seat.heroes.every((hero) => hero.destroyed && hero.words === words);
+}
+
 export type ReportLine = { label: string; value: string };
 export type GameReport = {
   // "Won in round 6." or "Lost in round 5, in the combat phase."
@@ -81,7 +90,7 @@ function seatLines(state: ScenarioState, cards: ReadonlyMap<string, PrintedCard>
     });
     // A destroyed hero lying reanimated (mec108.reanimated-dead) is in no discard pile but is still destroyed.
     const reanimated = reanimatedHeroes(state, cards).filter((hero) => hero.seat === index).map((hero) => ({ name: printedOf(cards, hero.code).name, words: "Destroyed", destroyed: true }));
-    return { label, threat: seat.eliminated ? "Eliminated" : `Threat ${seat.threat}`, heroes: [...standing, ...fallen, ...reanimated] };
+    return { label, threat: seat.eliminated ? ELIMINATED : `Threat ${seat.threat}`, heroes: [...standing, ...fallen, ...reanimated] };
   });
 }
 

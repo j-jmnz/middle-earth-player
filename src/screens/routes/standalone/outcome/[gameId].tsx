@@ -198,7 +198,7 @@ export default function StandaloneOutcome() {
       </View>
     ) : (
       <View className={short ? "mt-2 gap-1" : "mt-6 gap-1"} testID="outcome-lines">
-        {outcomeLines(result, counts ?? report?.lossReason, w).map((line) => (
+        {outcomeLines(result, counts ?? report?.lossReason, w, report != null).map((line) => (
           <BodyText key={line} tone="muted" className="text-center">
             {line}
           </BodyText>

@@ -132,7 +132,7 @@ msgstr "Your tables"
 
 #. js-lingui-explicit-id
 msgid "onPubEmptyNote"
-msgstr "A table whose host is away does not show. A table that fills stays in the list for a moment, marked Just filled, so the rows do not jump."
+msgstr "A table whose host is away does not show."
 
 #. js-lingui-explicit-id
 msgid "onPubNoMatchTitle"

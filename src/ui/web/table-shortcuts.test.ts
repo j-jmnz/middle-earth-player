@@ -109,7 +109,13 @@ describe("the list", () => {
   });
 
   it("marks every key but Escape and Ctrl+Z as one the setting turns off", () => {
-    expect(shortcutRows().filter((row) => !row.switchable).map((row) => row.keys)).toEqual(["Ctrl+Z or Cmd+Z", "Escape"]);
+    expect(shortcutRows(false).filter((row) => !row.switchable).map((row) => row.keys)).toEqual(["Ctrl+Z or Cmd+Z", "Escape"]);
+  });
+
+  it("says Undo once: Z and the chord together while the setting is on, the chord alone while it is off", () => {
+    const undo = (on: boolean) => shortcutRows(on).filter((row) => row.does === "Undoes the last move.").map((row) => row.keys);
+    expect(undo(true)).toEqual(["Z, Ctrl+Z or Cmd+Z"]);
+    expect(undo(false)).toEqual(["Ctrl+Z or Cmd+Z"]);
   });
 });
 
@@ -134,6 +140,6 @@ describe("the Alt look", () => {
 
   it("maps no table key for Alt, and is a row of the list the setting turns off", () => {
     expect(tableKey(key("Alt", { altKey: true }), true)).toBeNull();
-    expect(shortcutRows().find((row) => row.keys.startsWith("Hold Alt"))).toMatchObject({ keys: "Hold Alt (Option on a Mac)", switchable: true });
+    expect(shortcutRows(true).find((row) => row.keys.startsWith("Hold Alt"))).toMatchObject({ keys: "Hold Alt (Option on a Mac)", switchable: true });
   });
 });

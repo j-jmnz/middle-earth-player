@@ -18,7 +18,7 @@ import { useSizeClass } from "../../ui/use-size-class";
 import { campaignOf } from "../data/campaign-data";
 import { useDatabases } from "../data/databases";
 import { heroOfCatalog, setPrintedTick } from "../data/feat-store";
-import { BodyText, NavBar, Screen, SearchField } from "../kit/chrome";
+import { BodyText, Label, NavBar, Screen, SearchField } from "../kit/chrome";
 import { goBack } from "../nav/go-back";
 import { seedWidth } from "../nav/split-columns";
 import { familyTiles, latestIds, resultCount, resultGroups, rightPane } from "./cabinet";
@@ -146,16 +146,23 @@ export function FeatsView() {
     ) : (
       <FamilyBody key={family} tier={family} feats={feats} onShare={setShared} heading cap={PANE_CAP} seed={seed} />
     );
+  // Said once here, not on each feat's sheet.
+  const recordOnly = (
+    <Label tone="muted" className="mt-3" testID="feats-record-only">
+      {w.ftRecordOnly}
+    </Label>
+  );
   const cabinet = (
     <View testID="feats-cabinet" style={{ gap: 4 * s }}>
       <LatestStrip feats={latest} onOpen={feats.open} />
       <TileGrid tiles={tiles} onOpen={openFamily} />
+      {recordOnly}
     </View>
   );
   return (
     <Screen testID="feats" scene="calm" scrim>
       {wide ? (
-        <FeatsPanes nav={nav} controls={controls} rows={!lists} tiles={tiles} selected={pane === "family" ? family : null} onSelect={pickFamily} right={right} />
+        <FeatsPanes nav={nav} controls={controls} note={recordOnly} rows={!lists} tiles={tiles} selected={pane === "family" ? family : null} onSelect={pickFamily} right={right} />
       ) : (
         <>
           {nav}

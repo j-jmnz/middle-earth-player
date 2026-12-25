@@ -78,7 +78,7 @@ type RowProps = {
 
 
 /**
- * The rows `rows` names, in that order, each showing what it does. Every change goes through `onChange`; the stored `uiScale` and
+ * The rows `rows` names, in that order, each with what its name leaves out (a row whose name says it all has no line). Every change goes through `onChange`; the stored `uiScale` and
  * `theme` apply at once. The caller passes only rows the platform draws (settings-catalog.ts, rowsFor). `bare` names the rows drawn with no line
  * under the name (the table's panel: settings-catalog.ts, PANEL_BARE_ROWS).
  */
@@ -114,7 +114,7 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
     case "theme":
       return <ChoiceRow title={title} detail={line(w.setLineTheme)} id={tid("theme")} options={THEME_OPTIONS} words={themeWords(w)} labels={themeLabels(w)} value={settings.theme} onChange={(theme) => onChange({ theme })} />;
     case "scale":
-      return <ChoiceRow title={title} detail={line(w.setLineScale)} id={tid("scale")} options={UI_SCALE_OPTIONS} words={scaleWords(w)} value={settings.uiScale} onChange={(uiScale) => onChange({ uiScale })} />;
+      return <ChoiceRow title={title} id={tid("scale")} options={UI_SCALE_OPTIONS} words={scaleWords(w)} value={settings.uiScale} onChange={(uiScale) => onChange({ uiScale })} />;
     case "contrast":
       return <ChoiceRow title={title} detail={line(contrastLine(w))} id={tid("contrast")} options={STRONG_OUTLINES_OPTIONS} words={strongOutlinesWords(w)} value={settings.highContrast} onChange={(highContrast) => onChange({ highContrast })} />;
     case "sphereTally":
@@ -138,7 +138,7 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
       return <ChoiceRow title={title} detail={line(w.setLineSpeed)} id={tid("speed")} options={SPEEDS} words={speedWords(w)} value={settings.animationSpeed} onChange={(animationSpeed) => onChange({ animationSpeed })} />;
     case "revealSpeed":
       // Under reduced motion each revealed card is shown still: the speed then sets only how long it stays, and the row says so.
-      return <ChoiceRow title={title} detail={line(reduced ? w.setLineRevealReduced : w.setLineRevealSpeed)} id={tid("reveal-speed")} options={SPEEDS} words={speedWords(w)} value={settings.revealSpeed} onChange={(revealSpeed) => onChange({ revealSpeed })} />;
+      return <ChoiceRow title={title} detail={reduced ? line(w.setLineRevealReduced) : undefined} id={tid("reveal-speed")} options={SPEEDS} words={speedWords(w)} value={settings.revealSpeed} onChange={(revealSpeed) => onChange({ revealSpeed })} />;
     case "revealWait":
       return <ChoiceRow title={title} detail={line(w.setLineRevealWait)} id={tid("reveal-wait")} options={REVEAL_WAIT_OPTIONS} words={revealWaitWords(w)} value={settings.revealWait} onChange={(revealWait) => onChange({ revealWait })} />;
     case "reduceMotion":
@@ -146,9 +146,9 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
     case "spotlight":
       return <SettingSwitch roomy label={title} detail={line(w.setLineSpotlight)} hint={w.setLineSpotlight} value={settings.spotlight} onChange={(spotlight) => onChange({ spotlight })} testID={tid("spotlight")} />;
     case "haptics":
-      return <SettingSwitch roomy label={title} detail={line(w.setLineHaptics)} hint={w.setLineHaptics} value={settings.haptics} onChange={(haptics) => onChange({ haptics })} testID={tid("haptics")} />;
+      return <SettingSwitch roomy label={title} hint={w.setLineHaptics} value={settings.haptics} onChange={(haptics) => onChange({ haptics })} testID={tid("haptics")} />;
     case "sounds":
-      return <SettingSwitch roomy label={title} detail={line(w.setLineSounds)} hint={w.setLineSounds} value={settings.sounds} onChange={(sounds) => onChange({ sounds })} testID={tid("sounds")} />;
+      return <SettingSwitch roomy label={title} hint={w.setLineSounds} value={settings.sounds} onChange={(sounds) => onChange({ sounds })} testID={tid("sounds")} />;
     case "soundVolume":
       return <VolumeSlider label={title} value={settings.soundVolume} dim={!settings.sounds} onChange={(soundVolume) => setVolume(onChange, soundVolume)} testID={tid("sound-volume")} />;
     case "music": {
@@ -197,7 +197,7 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
     case "marks":
       return <SettingSwitch roomy label={title} detail={line(w.setLineMarks)} hint={w.setLineMarks} value={settings.marksShown} onChange={(marksShown) => onChange({ marksShown })} testID={tid("marks")} />;
     case "markColor":
-      return <ChoiceRow title={title} detail={line(w.setLineMarkColor)} id={tid("mark-color")} options={MARK_COLOR_OPTIONS} words={markColorWords(w)} value={settings.markColor} onChange={(markColor) => onChange({ markColor })} dim={!settings.marksShown} />;
+      return <ChoiceRow title={title} id={tid("mark-color")} options={MARK_COLOR_OPTIONS} words={markColorWords(w)} value={settings.markColor} onChange={(markColor) => onChange({ markColor })} dim={!settings.marksShown} />;
     case "peekReturn":
       return <SettingSwitch roomy label={title} detail={line(w.setLinePeekReturn)} hint={w.setLinePeekReturn} value={settings.peekReturn} onChange={(peekReturn) => onChange({ peekReturn })} testID={tid("peek-return")} />;
     case "decisionSound":

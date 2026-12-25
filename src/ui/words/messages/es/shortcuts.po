@@ -34,7 +34,7 @@ msgstr "Mantén pulsada Alt (Opción en un Mac)"
 
 #. js-lingui-explicit-id
 msgid "shortcutKeys.z"
-msgstr "Z"
+msgstr "Z, Ctrl+Z o Cmd+Z"
 
 #. js-lingui-explicit-id
 msgid "shortcutKeys.ctrlZ"

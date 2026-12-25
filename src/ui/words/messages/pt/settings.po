@@ -249,10 +249,6 @@ msgid "setLineTheme"
 msgstr "Ringwraith é escuro, Rivendell é claro, Mordor é escuro e vermelho. Auto segue o seu dispositivo."
 
 #. js-lingui-explicit-id
-msgid "setLineScale"
-msgstr "O tamanho do texto, dos botões e das cartas em todo o app."
-
-#. js-lingui-explicit-id
 msgid "setLineContrastIos"
 msgstr "Contornos mais grossos nos ícones e contadores. Auto segue Aumentar Contraste no seu dispositivo."
 
@@ -290,15 +286,11 @@ msgstr "Reduzir movimento já para o fundo animado."
 
 #. js-lingui-explicit-id
 msgid "setLineSpeed"
-msgstr "A velocidade com que cartas, ataques e efeitos se movem. Rápida também pula os títulos das fases."
-
-#. js-lingui-explicit-id
-msgid "setLineRevealSpeed"
-msgstr "A velocidade com que uma carta de encontro revelada vai para o centro e quanto tempo ela fica lá."
+msgstr "Rápida também pula os títulos das fases."
 
 #. js-lingui-explicit-id
 msgid "setLineRevealWait"
-msgstr "Esperar um toque é o mesmo que Esperar em cada carta: cada carta de encontro espera até você tocar em Continuar. Avançar mostra a próxima carta sozinho."
+msgstr "Com Esperar um toque, cada carta de encontro fica até você tocar em Continuar."
 
 #. js-lingui-explicit-id
 msgid "setLineRevealReduced"
@@ -310,7 +302,7 @@ msgstr "Remove quase toda a animação, o fundo animado e os replays de ataques.
 
 #. js-lingui-explicit-id
 msgid "setLineSpotlight"
-msgstr "Um replay curto de cada ataque que causa ou bloqueia dano. Toque para pular."
+msgstr "Mostra como cada ataque causa ou bloqueia dano. Toque para pular."
 
 #. js-lingui-explicit-id
 msgid "setLineHaptics"
@@ -322,7 +314,7 @@ msgstr "Sons curtos quando algo importante acontece."
 
 #. js-lingui-explicit-id
 msgid "setLineMusic"
-msgstr "Música para os menus e para cada cenário.{audio, select, true { Ela pausa enquanto outro app reproduz áudio.} other {}}"
+msgstr "{audio, select, true {Ela pausa enquanto outro app reproduz áudio.} other {}}"
 
 #. js-lingui-explicit-id
 msgid "setLineMenuShuffle"
@@ -334,11 +326,11 @@ msgstr "Sem efeito enquanto Música está em Não."
 
 #. js-lingui-explicit-id
 msgid "setLineStopOtherAudio"
-msgstr "Com Sim, sua música ou seu podcast para quando o jogo abre. Com Não, continua por baixo dos sons do jogo."
+msgstr "Com Não, sua música ou seu podcast continua por baixo dos sons do jogo."
 
 #. js-lingui-explicit-id
 msgid "setLineGuide"
-msgstr "Uma dica curta nas duas primeiras vezes que você chega a cada passo de uma rodada."
+msgstr "Dicas nas duas primeiras vezes que você chega a cada passo de uma rodada, e como fazer e enviar cada escolha."
 
 #. js-lingui-explicit-id
 msgid "setLineStops"
@@ -362,7 +354,7 @@ msgstr "Adiciona Copiar estado da partida ao menu da mesa, para colar uma partid
 
 #. js-lingui-explicit-id
 msgid "setLineAwake"
-msgstr "Mantém a tela ligada durante a partida.{battery, select, true { Gasta mais bateria.} other {}}"
+msgstr "{battery, select, true {Gasta mais bateria.} other {}}"
 
 #. js-lingui-explicit-id
 msgid "setLineTableListIos"
@@ -378,7 +370,7 @@ msgstr "Mostra as cartas e as escolhas como uma lista de texto em vez da mesa de
 
 #. js-lingui-explicit-id
 msgid "setLineConfirmTime"
-msgstr "Passar, Concluir e botões parecidos pedem um segundo toque. Escolha quanto tempo eles esperam. Um toque dispensa o segundo, exceto em uma escolha que abre mão de algo."
+msgstr "Quanto tempo Passar, Concluir e botões parecidos esperam um segundo toque. Um toque envia na hora, exceto se a escolha abre mão de algo."
 
 #. js-lingui-explicit-id
 msgid "setLineCheckUpdates"
@@ -386,7 +378,7 @@ msgstr "Procura uma nova versão a cada vez que o app abre. Nada sobre você ou 
 
 #. js-lingui-explicit-id
 msgid "setLineFeats"
-msgstr "Sim: o fim da partida mostra os feitos obtidos. Discreto: nada aparece, e a tela Feitos continua lá. Não: a cápsula Feitos também some."
+msgstr "Discreto não mostra feitos no fim da partida. Com Não, a cápsula Feitos também some."
 
 #. js-lingui-explicit-id
 msgid "setLineFeatsProgress"
@@ -590,15 +582,15 @@ msgstr "Mostra o símbolo de cada esfera e o total de recursos dela acima do seu
 
 #. js-lingui-explicit-id
 msgid "setLineTableLook"
-msgstr "Retratos mostra cada carta em jogo como a imagem dela em uma moldura, com os valores embaixo. Sua mão e a carta de missão continuam como cartas inteiras."
+msgstr "Retratos mostra a imagem de uma carta com os valores embaixo. Sua mão e a carta de missão continuam como cartas inteiras."
 
 #. js-lingui-explicit-id
 msgid "setLinePortraitSize"
-msgstr "O tamanho dos retratos na mesa. Uma mesa cheia ainda os deixa menores para que todas as cartas caibam."
+msgstr "Uma mesa cheia ainda os deixa menores para que todas as cartas caibam."
 
 #. js-lingui-explicit-id
 msgid "setLineFullCard"
-msgstr "Ao passar o mouse mostra a carta inteira quando o ponteiro para sobre uma carta por um momento. Um clique sempre a mostra."
+msgstr "Um clique sempre a mostra."
 
 #. js-lingui-explicit-id
 msgid "setLineFullCardAlt"
@@ -617,12 +609,8 @@ msgid "setLineMarks"
 msgstr "Mostra o que o outro jogador olha, escolhe, move e aponta, com o nome dele. Com Não, essas marcas ficam ocultas."
 
 #. js-lingui-explicit-id
-msgid "setLineMarkColor"
-msgstr "A cor das marcas do outro jogador na sua mesa."
-
-#. js-lingui-explicit-id
 msgid "setLinePeekReturn"
-msgstr "Quando você olha a área do outro jogador, a visão fica lá até você voltar. Com Sim, ela volta para a sua área quando chega a sua decisão."
+msgstr "Com Não, a visão fica na área do outro jogador até você voltar."
 
 #. js-lingui-explicit-id
 msgid "setLineDecisionSound"

@@ -302,24 +302,12 @@ msgid "ftRowFrom"
 msgstr "Das suas partidas"
 
 #. js-lingui-explicit-id
-msgid "ftRowTime"
-msgstr "Limite de tempo"
-
-#. js-lingui-explicit-id
-msgid "ftRowUnlock"
-msgstr "Desbloqueia algo?"
-
-#. js-lingui-explicit-id
 msgid "ftNoneYet"
 msgstr "Nenhuma ainda"
 
 #. js-lingui-explicit-id
-msgid "ftTimeValue"
-msgstr "Nenhum. Nunca expira."
-
-#. js-lingui-explicit-id
-msgid "ftUnlockValue"
-msgstr "Não. É só um registro."
+msgid "ftRecordOnly"
+msgstr "Um feito nunca expira e não desbloqueia nada."
 
 #. js-lingui-explicit-id
 msgid "ftHistoryLink"

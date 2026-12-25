@@ -1,4 +1,4 @@
-// The progression setup screen the Progression tile on the Campaigns hub opens (docs/design-system.md, Progression): the three rules, With the Saga Expansions, the step to start at and Begin.
+// The progression setup screen the Progression tile on the Campaigns hub opens (docs/design-system.md, Progression): the two rules, With the Saga Expansions, the step to start at and Begin.
 // The Start at row opens the list of steps to begin at. Begin makes the progression (src/screens/progression/begin.ts) and replaces this screen with the briefing of its first quest, where the deck is chosen.
 // A window with room (wide.ts) has two columns, the rules and the choices, and the list of steps takes the second. Outside compact the list of steps on its own screen keeps the reading column.
 import { FlashList } from "@shopify/flash-list";
@@ -115,7 +115,7 @@ export default function ProgressionSetup() {
 
   const rules = (
     <View className="gap-3" testID="progression-rules">
-      {[w.progRule1, w.progRule2, w.progRule3].map((text, at) => (
+      {[w.progRule2, w.progRule3].map((text, at) => (
         <Rule key={text} number={at + 1} text={text} />
       ))}
     </View>
@@ -134,9 +134,6 @@ export default function ProgressionSetup() {
           />
         ) : null}
       </View>
-      <Label tone="muted" className="mt-2" testID="progression-deck-next">
-        {w.progDeckNext}
-      </Label>
       {failed ? (
         <BodyText tone="danger" className="mt-3" testID="progression-begin-failed">
           {w.progBeginFailed}

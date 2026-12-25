@@ -402,14 +402,6 @@ msgid "languagePictures"
 msgstr "Card pictures"
 
 #. js-lingui-explicit-id
-msgid "languageMenusLine"
-msgstr "Buttons, settings and help."
-
-#. js-lingui-explicit-id
-msgid "languagePicturesLine"
-msgstr "The language printed on the card pictures."
-
-#. js-lingui-explicit-id
 msgid "languagePicturesFallback"
 msgstr "A card with no picture in the chosen language shows its English one."
 

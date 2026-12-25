@@ -302,24 +302,12 @@ msgid "ftRowFrom"
 msgstr "Dans vos parties"
 
 #. js-lingui-explicit-id
-msgid "ftRowTime"
-msgstr "Limite de temps"
-
-#. js-lingui-explicit-id
-msgid "ftRowUnlock"
-msgstr "Débloque quelque chose ?"
-
-#. js-lingui-explicit-id
 msgid "ftNoneYet"
 msgstr "Pas encore"
 
 #. js-lingui-explicit-id
-msgid "ftTimeValue"
-msgstr "Aucune. Il n’expire jamais."
-
-#. js-lingui-explicit-id
-msgid "ftUnlockValue"
-msgstr "Non. C’est un simple souvenir."
+msgid "ftRecordOnly"
+msgstr "Un exploit n’expire jamais et ne débloque rien."
 
 #. js-lingui-explicit-id
 msgid "ftHistoryLink"

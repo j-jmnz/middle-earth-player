@@ -145,6 +145,7 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
       ...base,
       title: offTurn.title,
       note: [offTurn.lead, tapToUse, pileNote].filter((part) => part != null).join(" "),
+      howTo: tapToUse,
       readerNote: [offTurn.lead, readerUsable, pileNote].filter((part) => part != null).join(" "),
       pass: offTurn.pass,
       passNote: offTurn.passNote,
@@ -158,6 +159,7 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
       ...base,
       title: w.chPlanTitle,
       note: [usable ? w.chPlanTapGlow : w.chPlanNothing, pileNote].filter((part) => part != null).join(" "),
+      howTo: usable ? w.chPlanTapGlow : null,
       readerNote: [usable ? (readerUsable ?? "") : w.chPlanNothing, pileNote].filter((part) => part != null).join(" "),
       // Its word says it ends the phase, and the dock draws it in gold: a Pass from the window before must not end planning by habit.
       pass: w.chEndPlanning,
@@ -174,6 +176,7 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
     ...base,
     title: point?.title ?? w.chActionWindow,
     note: [drowning?.note, travelActionsNote(game, triggers), point?.note, noFight, tapToUse, pileNote].filter((part) => part != null).join(" ") || null,
+    howTo: tapToUse,
     readerNote: [drowning?.note, travelActionsNote(game, triggers), point?.note, noFight, readerUsable, pileNote].filter((part) => part != null).join(" ") || null,
     pass: w.dockPass,
     passNote: windowPassNote(game, w),

@@ -11,6 +11,7 @@ import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native"
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useStore } from "zustand";
 
 import { CardImage } from "../../ui/card-image.tsx";
 import { BAR_PAD, MENU_BUTTON } from "../chrome/top-bar-layout.ts";
@@ -29,6 +30,7 @@ import { Tile } from "../choice/sheet-paper.tsx";
 import type { PictureSource } from "../canvas/table-canvas-types.ts";
 import { pickedRead, trayTiles } from "../choice/tray-logic.ts";
 import { cardCorner } from "../../ui/card-corner.ts";
+import { tableSettings } from "../../ui/table-settings.ts";
 import { useUiScale } from "../../ui/ui-scale.ts";
 import type { TableChoice } from "../choice/use-table-choice.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
@@ -172,12 +174,15 @@ export function QuestAdvanceView({
   });
   // A bare choice (words/asks.ts `bare`) says its sentence alone and the stage sheet carries the printed paragraph, so a short screen drops the stage detail line.
   const bare = sheet.kind === "pick" && sheet.bare === true;
-  const reads = tiles.some((tile) => tile.readId);
+  // How to pick is said while Beginner hints is on; the disabled answer says it to a screen reader.
+  const guide = useStore(tableSettings, (state) => state.settings.guide);
+  const reads = guide && tiles.some((tile) => tile.readId);
   const note = choice.header.note;
-  // The question's own sentence and the card's printed line it ends with: on a short screen the sentence stands above the rows and the printed line below them.
+  // The question's own sentence and the card's printed line it ends with: the stage card beside it carries that line, so the sentence stands alone (a screen reader hears both). The Caves Map takes the card's place, so there the line stays, below the rows on a short screen.
   const printed = sheet.kind === "pick" ? (sheet.printed ?? null) : null;
   const splits = note != null && printed != null && printed !== "" && note.endsWith(printed) && note.length > printed.length;
   const ask = splits ? note.slice(0, note.length - printed.length).trim() : note;
+  const told = mapMode ? note : ask;
   return (
     <View testID="quest-advance" accessibilityViewIsModal onAccessibilityEscape={asks ? undefined : onProgress} style={StyleSheet.absoluteFill}>
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: t.night }, scrimStyle]} />
@@ -262,9 +267,9 @@ export function QuestAdvanceView({
             <View testID="quest-advance-asks" className="mt-3" style={{ flexShrink: 1 }}>
               <Text className="font-display text-eyebrow uppercase text-accent">{choice.header.step}</Text>
               {choice.header.title !== words.title ? <Text className="mt-1 text-body text-bone">{choice.header.title}</Text> : null}
-              {ask && short ? <Text testID="quest-advance-note" className="mt-1 text-label text-muted">{ask}</Text> : null}
+              {ask && short ? <Text testID="quest-advance-note" accessibilityLabel={note ?? undefined} className="mt-1 text-label text-muted">{ask}</Text> : null}
               <ScrollView style={{ flexShrink: 1, marginTop: (short || !note ? 4 : 2) * s - ringRoom(s), marginHorizontal: ringScroll(s).style.marginHorizontal }} contentContainerStyle={ringScroll(s).content} showsVerticalScrollIndicator={false}>
-                {note && !short ? <Text className="mb-2 text-label text-muted">{note}</Text> : null}
+                {told && !short ? <Text testID="quest-advance-note" accessibilityLabel={note ?? undefined} className="mb-2 text-label text-muted">{told}</Text> : null}
                 {tiles.map((tile) => {
                   const source = tile.code ? picture(tile.code) : null;
                   const readId = tile.readId;
@@ -284,7 +289,7 @@ export function QuestAdvanceView({
                     />
                   );
                 })}
-                {splits && short ? <Text testID="quest-advance-printed" className="mt-1 text-label text-muted">{printed}</Text> : null}
+                {splits && short && mapMode ? <Text testID="quest-advance-printed" className="mt-1 text-label text-muted">{printed}</Text> : null}
                 {short && reads ? <Text className="mt-1 text-label text-muted">{w.qaReadHint}</Text> : null}
               </ScrollView>
               {!short && reads ? <Text className="mt-1 text-label text-muted">{w.qaReadHint}</Text> : null}

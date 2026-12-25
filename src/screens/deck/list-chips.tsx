@@ -1,4 +1,4 @@
-// The deck lists as a row of chips over the deck list's search (docs/design-system.md, Decks): All decks, then each list with how many
+// The deck lists as a row of chips over the deck list's search (docs/design-system.md, Decks): All decks (once there is a list), then each list with how many
 // decks it holds. The Decks tab starts the row with Lists, which opens the sheet that makes and changes them (lists-sheet.tsx); the briefing's
 // picker shows the row only while the player has a list. A tap opens the list on both screens: it is saved, so each opens where the player was.
 import { ScrollView, View } from "react-native";
@@ -32,7 +32,8 @@ export function DeckListChips({ saved, onEdit, testIDPrefix, wrap }: { saved: Re
     <>
       {/* Lists leads the row, so it never scrolls out of reach behind a long list of lists. */}
       {onEdit ? <ToggleChip testID={`${testIDPrefix}-lists`} label={lists.length === 0 ? w.dlsChipNew : w.dlsChipLists} accessibilityLabel={lists.length === 0 ? w.dlsChipNewLabel : w.dlsChipListsLabel} onPress={onEdit} /> : null}
-      <ToggleChip testID={`${testIDPrefix}-list-all`} label={w.dlsAllDecks} selected={open == null} onPress={() => choose(null)} />
+      {/* All decks is a choice only beside a list. */}
+      {lists.length > 0 ? <ToggleChip testID={`${testIDPrefix}-list-all`} label={w.dlsAllDecks} selected={open == null} onPress={() => choose(null)} /> : null}
       {lists.map((list) => {
         // The spoken name holds the chip's words (WCAG 2.5.3) and says what the number counts. A deck the list names that is gone (deleted, or on another device's save) is not counted.
         const count = list.decks.filter((deck) => saved.has(deck)).length;

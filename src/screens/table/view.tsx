@@ -388,7 +388,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
               picked={choice.picked} unavailable={choice.unavailable}
               readout={line ? null : dockReadout(choice.readout, meterShown)}
               refusal={request?.problem ?? refusal}
-              dock={request ? { primary: request.primary, why: request.why ?? null, secondary: request.secondary, single: false } : line ? NO_DOCK : online?.offline ? { ...choice.dock, why: online.offline, held: true } : choice.dock}
+              dock={request ? { primary: request.primary, why: request.why ?? null, secondary: request.secondary, single: false } : line ? NO_DOCK : online?.offline ? { ...choice.dock, why: online.offline, held: true, quiet: undefined } : choice.dock}
               onButton={request ? request.answer : choice.onButton}
               onArm={online?.arm}
               extras={pills.pills}

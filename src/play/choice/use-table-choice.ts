@@ -27,6 +27,7 @@ import { stackHost } from "../readouts/against-the-shadow/stewards-fear.ts";
 import { dropOutcome, targetFromKey } from "../store/selection.ts";
 import { cannotPay } from "./why.ts";
 import { announce } from "../../ui/announce.ts";
+import { notedHeader } from "./dock/words.ts";
 import { readerDock } from "./reader-moment.ts";
 import { useReaderChoice } from "./use-reader-choice.ts";
 import type { Sheet, SheetNames, Unavailable } from "./sheet-types.ts";
@@ -205,7 +206,7 @@ export function useTableChoice({
   const off = useStore(pauseTrail, (state) => state.off);
   const reason = useMemo(() => (live ? null : reasonFor(pauseReason({ game, sheet, legal, settings, off, w }), w)), [live, game, sheet, legal, settings, off, w]);
   const free = useMemo(() => new Set(sheet.kind === "trigger" && game.window?.kind === "response" ? sheet.options.filter((item) => isFreeResponse(effectById(ctx, item.effectId))).map((item) => item.effectId) : []), [sheet, game, ctx]);
-  const plainDock = dockFor(sheet, choice, table, { overlay: live != null, passLegal, surface: panelOpen || hold ? "panel" : "table", single, stopPass, stopWord, free, w });
+  const plainDock = dockFor(sheet, choice, table, { overlay: live != null, passLegal, surface: panelOpen || hold ? "panel" : "table", single, stopPass, stopWord, free, quiet: hold || (!guideOn && !reader), w });
   // No card glows on a reader's table: the sentence under a waiting primary names the list instead (reader-moment.ts, readerDock).
   const dock = withReason(readerDock(withConfirmTime(plainDock, confirmTime, w), sheet, readerMode), reason);
   const readout = useMemo(() => readoutFor(game, ctx, sheet, choice, names.card), [game, ctx, sheet, choice, names]);
@@ -222,9 +223,8 @@ export function useTableChoice({
   const fight = useMemo(() => fightOf(fightKey), [fightKey]);
   // The hand card being played rises whole above the bottom edge.
   const raised = live ? playedCard(live.sheet) : null;
-  // A reader hears the sheet's own sentence for it where the visible note names a glow or a drag (sheet-types.ts, readerNote).
   const headed = headerOf(sheet, game, useSeatWho(store));
-  const noted = readerMode && sheet.kind !== "outcome" && sheet.readerNote ? { ...headed, note: sheet.readerNote } : headed;
+  const noted = notedHeader(headed, sheet, { readerMode, howTo: guideOn || reader });
   const baseHeader = limit ? { ...noted, note: [noted.note, limit.note].filter(Boolean).join(" ") } : noted;
   // While stops are on, the eyebrow says so first (a long eyebrow is cut at its end): the table passes some windows.
   const header = settings.stopsOn ? { ...baseHeader, step: `Pauses on, ${baseHeader.step}` } : baseHeader;

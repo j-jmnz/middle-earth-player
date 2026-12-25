@@ -6,7 +6,8 @@ import { Text } from "../../ui/text";
 import { useWords } from "../../ui/words";
 import type { Line } from "./log-facts";
 
-export function CardLines({ lines, empty, onCard, testID, className, speech }: { lines: readonly Line[]; empty: string; onCard: (code: string) => void; testID: string; className: string; speech?: string }) {
+/** `empty` is said when there are no lines; a caller that leaves an empty list out gives none. */
+export function CardLines({ lines, empty, onCard, testID, className, speech }: { lines: readonly Line[]; empty?: string; onCard: (code: string) => void; testID: string; className: string; speech?: string }) {
   const w = useWords();
   if (lines.length === 0) {
     return (

@@ -34,7 +34,7 @@ msgstr "Segurar Alt (Option no Mac)"
 
 #. js-lingui-explicit-id
 msgid "shortcutKeys.z"
-msgstr "Z"
+msgstr "Z, Ctrl+Z ou Cmd+Z"
 
 #. js-lingui-explicit-id
 msgid "shortcutKeys.ctrlZ"

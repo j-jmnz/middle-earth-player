@@ -39,12 +39,12 @@ function SampleCard({ width, height }: { width: number; height: number }) {
 }
 
 // Compact: one choice as a card, what it is over what it is set to, the whole card one target.
-function ChoiceCard({ id, title, value, line, sample, onPress }: { id: Which; title: string; value: string; line: string; sample?: ReactNode; onPress: () => void }) {
+function ChoiceCard({ id, title, value, line, sample, onPress }: { id: Which; title: string; value: string; line?: string | null; sample?: ReactNode; onPress: () => void }) {
   const t = useTableTokens();
   const { s } = useSizeClass();
   const ring = useFocusRing();
   return (
-    <Pressable {...ring.props} testID={`language-card-${id}`} accessibilityRole="button" accessibilityLabel={`${title}, ${value}. ${line}`} onPress={onPress}>
+    <Pressable {...ring.props} testID={`language-card-${id}`} accessibilityRole="button" accessibilityLabel={line ? `${title}, ${value}. ${line}` : `${title}, ${value}`} onPress={onPress}>
       {({ pressed }) => (
         <View style={{ borderRadius: RADIUS * s, ...ring.style }}>
           <View className="flex-row items-center" style={{ padding: 16 * s, gap: 12 * s, borderRadius: RADIUS * s, ...tileSurface(pressed, t) }}>
@@ -53,7 +53,7 @@ function ChoiceCard({ id, title, value, line, sample, onPress }: { id: Which; ti
               <Text testID={`language-value-${id}`} className="text-title font-semibold text-bone">
                 {value}
               </Text>
-              <Label testID={`language-line-${id}`}>{line}</Label>
+              {line ? <Label testID={`language-line-${id}`}>{line}</Label> : null}
             </View>
             {sample}
             <Text className="text-title text-muted">›</Text>
@@ -65,19 +65,16 @@ function ChoiceCard({ id, title, value, line, sample, onPress }: { id: Which; ti
 }
 
 // Medium and up: one choice as a panel with its list open.
-function ChoicePanel({ id, title, line, sample, children }: { id: Which; title: string; line: string; sample?: ReactNode; children: ReactNode }) {
+function ChoicePanel({ id, title, paired, sample, children }: { id: Which; title: string; paired: boolean; sample?: ReactNode; children: ReactNode }) {
   const t = useTableTokens();
   const { s } = useSizeClass();
   return (
     <View testID={`language-panel-${id}`} style={{ flexGrow: 1, flexShrink: 1, flexBasis: PANEL_MIN * s, maxWidth: (ACTION_GROUP + 2 * PAD) * s, padding: PAD * s, gap: 12 * s, borderRadius: RADIUS * s, ...tileSurface(false, t) }}>
-      {/* The two headings stand as high as the sample card, so the lists start on one line. */}
-      <View className="flex-row items-start" style={{ gap: 12 * s, minHeight: 64 * s }}>
-        <View className="min-w-0 flex-1" style={{ gap: 2 * s }}>
-          <Text accessibilityRole="header" className="text-body font-semibold text-bone">
-            {title}
-          </Text>
-          <Label>{line}</Label>
-        </View>
+      {/* Side by side (`paired`) the two headings stand as high as the sample card, so the lists start on one line. */}
+      <View className="flex-row items-center" style={{ gap: 12 * s, minHeight: paired ? 64 * s : undefined }}>
+        <Text accessibilityRole="header" className="min-w-0 flex-1 text-body font-semibold text-bone">
+          {title}
+        </Text>
         {sample}
       </View>
       {children}
@@ -112,7 +109,7 @@ function PicturesCard({ queue, onPress }: { queue: FanMade; onPress: () => void 
   const w = useWords();
   const { s } = useSizeClass();
   const shown = useShownPictures(queue);
-  return <ChoiceCard id="pictures" title={w.languagePictures} value={shown ? LANGUAGE_NAMES[shown.language] : "…"} line={shown ? (shown.line ?? w.languagePicturesLine) : w.storageReading} sample={<SampleCard width={52 * s} height={73 * s} />} onPress={onPress} />;
+  return <ChoiceCard id="pictures" title={w.languagePictures} value={shown ? LANGUAGE_NAMES[shown.language] : "…"} line={shown ? shown.line : w.storageReading} sample={<SampleCard width={52 * s} height={73 * s} />} onPress={onPress} />;
 }
 
 export function LanguagePage({ settings, onChange }: { settings: TableSettings; onChange: Change }) {
@@ -128,7 +125,7 @@ export function LanguagePage({ settings, onChange }: { settings: TableSettings; 
     <View testID="app-settings-page-language" style={{ gap: 12 * s }}>
       {cards ? (
         <>
-          <ChoiceCard id="menus" title={w.languageMenus} value={LANGUAGE_NAMES[settings.language]} line={w.languageMenusLine} onPress={() => setOpen("menus")} />
+          <ChoiceCard id="menus" title={w.languageMenus} value={LANGUAGE_NAMES[settings.language]} onPress={() => setOpen("menus")} />
           {languageQueue ? <PicturesCard queue={languageQueue} onPress={() => setOpen("pictures")} /> : null}
           <ListSheet open={open === "menus"} title={w.languageMenus} onClose={close}>
             <MenuLanguageList fill language={settings.language} onChange={onChange} testID="app-settings-language" accessibilityLabel={w.languageMenus} />
@@ -141,11 +138,11 @@ export function LanguagePage({ settings, onChange }: { settings: TableSettings; 
         </>
       ) : (
         <View className="flex-row flex-wrap items-start" style={{ gap: 16 * s }}>
-          <ChoicePanel id="menus" title={w.languageMenus} line={w.languageMenusLine}>
+          <ChoicePanel id="menus" title={w.languageMenus} paired={languageQueue != null}>
             <MenuLanguageList fill language={settings.language} onChange={onChange} testID="app-settings-language" accessibilityLabel={w.languageMenus} />
           </ChoicePanel>
           {languageQueue ? (
-            <ChoicePanel id="pictures" title={w.languagePictures} line={w.languagePicturesLine} sample={<SampleCard width={46 * s} height={64 * s} />}>
+            <ChoicePanel id="pictures" title={w.languagePictures} paired sample={<SampleCard width={46 * s} height={64 * s} />}>
               <PictureLanguageList queue={languageQueue} />
             </ChoicePanel>
           ) : null}

@@ -27,11 +27,11 @@ export function statusWord(game: ListedStandalone, w: Words = wordsNow()): strin
   }
 }
 
-/** The lines under Victory or Defeat. A win shows the score and what made it (ltp.scoring); lower is better. A loss gives the engine's reason, or `reason` when the final game is at hand to say the cause of each elimination (rules/core/elimination-words.ts). */
-export function outcomeLines(result: StandaloneResult, reason?: string | null, w: Words = wordsNow()): string[] {
+/** The lines under Victory or Defeat. A win shows the score and what made it (ltp.scoring); lower is better. A loss gives the engine's reason, or `reason` when the final game is at hand to say the cause of each elimination (rules/core/elimination-words.ts), and the completed rounds when no report under it says the round (`reported`). */
+export function outcomeLines(result: StandaloneResult, reason?: string | null, w: Words = wordsNow(), reported = false): string[] {
   if (result.outcome === "lost") {
     const why = causeWords(reason ?? result.reason);
-    return [...(why ? [why.endsWith(".") ? why : `${why}.`] : []), w.outcomeLostRounds({ count: result.rounds })];
+    return [...(why ? [why.endsWith(".") ? why : `${why}.`] : []), ...(reported ? [] : [w.outcomeLostRounds({ count: result.rounds })])];
   }
   const { score, rounds, victoryPoints } = result.score;
   return [w.outcomeScoreLine({ score }), w.outcomeWonLine({ rounds, points: victoryPoints })];

@@ -63,10 +63,6 @@ msgid "progReleaseOrderLabel"
 msgstr "Ordine di uscita, {name}"
 
 #. js-lingui-explicit-id
-msgid "progRule1"
-msgstr "Giochi ogni missione nell'ordine di uscita, a partire dal Set Base del 2011."
-
-#. js-lingui-explicit-id
 msgid "progRule2"
 msgstr "Ogni prodotto che raggiungi aggiunge le sue carte giocatore al tuo gruppo di carte."
 
@@ -489,10 +485,6 @@ msgstr "Al giocatore {seat}"
 #. js-lingui-explicit-id
 msgid "progStartFirstNote"
 msgstr "Cambiala se hai già giocato alcune di queste missioni."
-
-#. js-lingui-explicit-id
-msgid "progDeckNext"
-msgstr "Poi scegli il tuo mazzo: uno dei quattro mazzi del Set Base o il tuo."
 
 #. values: deck: string
 #. js-lingui-explicit-id

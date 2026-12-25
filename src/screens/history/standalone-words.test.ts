@@ -32,5 +32,7 @@ describe("standalone list words", () => {
     // The final game, when at hand, says why each seat went out after the engine's reason.
     expect(outcomeLines({ outcome: "lost", reason: "No seats remain", rounds: 4 }, "No seats remain. Player 1's threat reached 50.")).toEqual(["Every player is eliminated. Player 1's threat reached 50.", "4 rounds completed."]);
     expect(outcomeLines({ outcome: "lost", reason: "No seats remain", rounds: 2 })).toEqual(["Every player is eliminated.", "2 rounds completed."]);
+    // The report under the lines says the round, so the lines give the cause alone.
+    expect(outcomeLines({ outcome: "lost", reason: "No seats remain", rounds: 4 }, "Player 1's threat reached 50.", undefined, true)).toEqual(["Player 1's threat reached 50."]);
   });
 });

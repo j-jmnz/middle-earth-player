@@ -15,8 +15,8 @@ export const PANE_RANGE = { min: 380, max: 380 };
 /** The widest the right pane's grid gets. */
 export const PANE_CAP = 860;
 
-/** `nav` and `controls` over the family rows (none while `rows` is false), beside `right`. `selected` is the family the right pane shows, null while it shows something else. */
-export function FeatsPanes({ nav, controls, rows, tiles, selected, onSelect, right }: { nav: ReactNode; controls: ReactNode; rows: boolean; tiles: readonly FamilyTile[]; selected: Tier | null; onSelect: (tier: Tier) => void; right: ReactNode }) {
+/** `nav` and `controls` over the family rows and `note` under them (none while `rows` is false), beside `right`. `selected` is the family the right pane shows, null while it shows something else. */
+export function FeatsPanes({ nav, controls, note, rows, tiles, selected, onSelect, right }: { nav: ReactNode; controls: ReactNode; note: ReactNode; rows: boolean; tiles: readonly FamilyTile[]; selected: Tier | null; onSelect: (tier: Tier) => void; right: ReactNode }) {
   const s = useUiScale();
   return (
     <TwoPane
@@ -28,7 +28,12 @@ export function FeatsPanes({ nav, controls, rows, tiles, selected, onSelect, rig
           {nav}
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 16 * s }}>
             {controls}
-            {rows ? <FamilyRows tiles={tiles} selected={selected} onSelect={onSelect} /> : null}
+            {rows ? (
+              <>
+                <FamilyRows tiles={tiles} selected={selected} onSelect={onSelect} />
+                {note}
+              </>
+            ) : null}
           </ScrollView>
         </View>
       }

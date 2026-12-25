@@ -301,24 +301,12 @@ msgid "ftRowFrom"
 msgstr "Aus deinen Spielen"
 
 #. js-lingui-explicit-id
-msgid "ftRowTime"
-msgstr "Zeitlimit"
-
-#. js-lingui-explicit-id
-msgid "ftRowUnlock"
-msgstr "Schaltet sie etwas frei"
-
-#. js-lingui-explicit-id
 msgid "ftNoneYet"
 msgstr "Noch keine"
 
 #. js-lingui-explicit-id
-msgid "ftTimeValue"
-msgstr "Keines. Sie läuft nie ab."
-
-#. js-lingui-explicit-id
-msgid "ftUnlockValue"
-msgstr "Nein. Sie ist nur ein Eintrag."
+msgid "ftRecordOnly"
+msgstr "Eine Tat läuft nie ab und schaltet nichts frei."
 
 #. js-lingui-explicit-id
 msgid "ftHistoryLink"

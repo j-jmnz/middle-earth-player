@@ -41,11 +41,11 @@ import { RingLoader } from "../../kit/ring-loader";
 const RULE = 0.28;
 
 // `speech`: what a screen reader hears for the value when the text alone says too little (the squares of a card's boxes). A row of
-// `lines` names cards: a tap on a name opens its preview (`onCard`), and no lines read "None".
+// `lines` names cards: a tap on a name opens its preview (`onCard`), and one with no lines is not drawn: an empty list says nothing.
 function Row({ label, value, lines, onCard, testID, icon, speech }: { label: string; value?: string; lines?: readonly Line[]; onCard?: (code: string) => void; testID: string; icon?: IconName; speech?: string }) {
   const s = useUiScale();
   const palette = usePalette();
-  const w = useWords();
+  if (lines?.length === 0) return null;
   return (
     <View className="py-2.5" style={{ borderBottomWidth: 1, borderBottomColor: withAlphaHex(palette.inkLine, RULE) }}>
       <View className="flex-row items-center gap-1">
@@ -53,7 +53,7 @@ function Row({ label, value, lines, onCard, testID, icon, speech }: { label: str
         <Text className="shrink font-bold text-eyebrow uppercase text-inkLabel">{label}</Text>
       </View>
       {lines && onCard ? (
-        <CardLines lines={lines} empty={w.logNone} onCard={onCard} testID={testID} className="mt-0.5 text-body text-ink" {...(speech ? { speech } : {})} />
+        <CardLines lines={lines} onCard={onCard} testID={testID} className="mt-0.5 text-body text-ink" {...(speech ? { speech } : {})} />
       ) : (
         <Text testID={testID} className="mt-0.5 text-body text-ink" {...(speech ? { accessibilityLabel: speech } : {})}>
           {value}
@@ -147,6 +147,7 @@ export default function Log() {
   // Angmar Awakened's Damage Tracking (mec108.campaign-log-tracking): the damage on Protect the Innocent, on each hero, the unique cards the Goblins stole and the determined characters.
   const angmar = keepsAngmarAwakenedLog(campaign) ? angmarAwakenedRows(log, save.seatCount) : [];
   const angmarLine = (line: AngmarLine): Line => [{ text: line.prefix }, ...(line.codes.length > 0 ? namesLine(line.codes, nameOf) : [{ text: w.logNone }]), ...(line.amount != null ? [{ text: `: ${line.amount}` }] : [])];
+  const threat = threatWords(log, save.seatCount, carryTable(w).threat);
   const names = scenarioNames(campaign);
   const notes = edited ?? log.notes;
 
@@ -171,7 +172,7 @@ export default function Log() {
           {/* A card's name in a row opens its preview (user request, 2026-11-01). */}
           <Row label={w.logHeroes} lines={bySeat(log.heroesBySeat)} onCard={card} testID="log-heroes" />
           <Row label={w.logFallen} lines={bySeat(log.fallenHeroesBySeat)} onCard={card} testID="log-fallen" />
-          <Row label={w.logThreat} value={threatWords(log, save.seatCount, carryTable(w).threat)} testID="log-threat" icon="threat" />
+          {threat === carryTable(w).threat.none ? null : <Row label={w.logThreat} value={threat} testID="log-threat" icon="threat" />}
           {/* Dream-chaser: the XP the Resolutions gave and what is unspent, and the boxes marked beside the scalable and upgradable cards (MEC111 p31). */}
           {campaign.xp ? <Row label="XP" value={xpWords(log, xpSay(w))} testID="log-xp" /> : null}
           {campaign.xp ? <Row label={w.xpScalable} lines={marked("scalable")} onCard={card} speech={markedSpeech(log, "scalable", xpSay(w))} testID="log-scalable" /> : null}
@@ -206,7 +207,9 @@ export default function Log() {
                     <Text className={score ? "shrink text-body text-ink" : "shrink text-body text-inkMuted"}>{names[id] ?? id}</Text>
                     {/* Dotted leaders to the score, as a printed log ruled by hand. */}
                     <View className="min-w-3 flex-1" style={{ borderBottomWidth: 1.5, borderStyle: "dotted", borderColor: withAlphaHex(palette.inkLine, 0.4), marginBottom: 4 * s }} />
-                    <Text className={score ? "font-display text-label text-ink" : "text-label text-inkMuted"}>{score ? w.logRoundsScore({ rounds: score.rounds, score: score.score }) : w.logNotCompleted}</Text>
+                    <Text className={score ? "font-display text-label text-ink" : "text-label text-inkMuted"} {...(score ? {} : { accessibilityRole: "image" as const, accessibilityLabel: w.logNotCompleted })}>
+                      {score ? w.logRoundsScore({ rounds: score.rounds, score: score.score }) : "\u2013"}
+                    </Text>
                   </View>
                   {score && extras ? <Text testID={`log-extras-${id}`} className="text-label text-inkMuted">{extras}</Text> : null}
                 </View>

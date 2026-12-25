@@ -3,7 +3,7 @@
 // heroes cause is told only from destroy steps, since the settle that follows an elimination moves every hero of the seat to its discard pile. Pure, so a test reads it.
 import { eliminationLevel, NO_SEATS_REMAIN } from "./eliminate.ts";
 import type { EngineStep } from "./intents.ts";
-import type { ScenarioState } from "./state.ts";
+import { humanSeats, type ScenarioState } from "./state.ts";
 
 /** Whether a seat's last hero was destroyed, told by the caller from the destroy steps it holds: a seat that lost its heroes any other way (discarded, eliminated by its deck) has no such cause. */
 export type HeroCause = (seat: number) => boolean;
@@ -40,11 +40,12 @@ export function lossText(reason: string | null | undefined): string | null {
   return reason.startsWith(NO_SEATS_REMAIN) ? `${EVERY_PLAYER_ELIMINATED}${reason.slice(NO_SEATS_REMAIN.length)}` : reason;
 }
 
-/** The reason a lost game gives: the engine's reason, and for "No seats remain" the cause of each elimination after it ("Every player is eliminated. Player 1's threat reached 50."). */
+/** The reason a lost game gives: the engine's reason, and for "No seats remain" the cause of each elimination ("Player 1's threat reached 50."). "Every player is eliminated" leads only while a player has no cause to name: the causes of all the players say it already. */
 export function lossWithCauses(state: ScenarioState, heroes?: HeroCause): string | null {
   if (state.lossReason !== NO_SEATS_REMAIN) return lossText(state.lossReason);
   const causes = Array.from({ length: state.seatCount }, (_, seat) => eliminationWords(state, seat, heroes)).filter((words): words is string => words != null);
-  return causes.length === 0 ? EVERY_PLAYER_ELIMINATED : `${EVERY_PLAYER_ELIMINATED}. ${causes.join(" ")}`;
+  if (causes.length === 0) return EVERY_PLAYER_ELIMINATED;
+  return causes.length === humanSeats(state) ? causes.join(" ") : `${EVERY_PLAYER_ELIMINATED}. ${causes.join(" ")}`;
 }
 
 /** The reason as a sentence for the Defeat note: it ends with a period, and "The scenario is lost." stands for a game with no reason. */

@@ -63,10 +63,6 @@ msgid "progReleaseOrderLabel"
 msgstr "Orden de lanzamiento, {name}"
 
 #. js-lingui-explicit-id
-msgid "progRule1"
-msgstr "Juegas cada misión en el orden de su lanzamiento, desde el Core Set de 2011."
-
-#. js-lingui-explicit-id
 msgid "progRule2"
 msgstr "Cada producto que alcanzas añade sus cartas de jugador a tu reserva."
 
@@ -489,10 +485,6 @@ msgstr "Con el jugador {seat}"
 #. js-lingui-explicit-id
 msgid "progStartFirstNote"
 msgstr "Cámbialo si ya has jugado algunas de estas misiones."
-
-#. js-lingui-explicit-id
-msgid "progDeckNext"
-msgstr "Después eliges tu mazo: uno de los cuatro mazos del Core Set o el tuyo."
 
 #. values: deck: string
 #. js-lingui-explicit-id
