@@ -1,14 +1,19 @@
-// Rules: rr.discard-pile-and-victory-display, rr.ownership-and-control, rr.shadow-effects (data/rules/entries.json); rulings 1.06, 3.031 and 3.154 (data/rulings/index.json).
+// Rules: rr.discard-pile-and-victory-display, rr.ownership-and-control, rr.shadow-effects, rr.restricted (data/rules/entries.json); rulings 1.06, 3.031 and 3.154 (data/rulings/index.json).
 // An effect that discards an attachment and does not say "you control" can discard an encounter attachment, which goes to the encounter discard pile. Each row plays one card whose effect does.
 import { describe, expect, it } from "vitest";
 
 import { announce, answer, attack, attachedTo, cardSpecs, damageOn, reveal, zone } from "../../../test/harness/card-spec.ts";
-import { idOf, revealedTop, tableFromLayout } from "../../../test/harness/scene-kit.ts";
+import { idOf, revealedTop, send, tableFromLayout } from "../../../test/harness/scene-kit.ts";
+import type { EngineStep } from "../core/intents.ts";
+import { settle } from "../engine/machine.ts";
+import { enforceRestricted } from "../player/attach.ts";
 
 const WEB = "01080"; // Caught in a Web
 const FREEZING = "04023"; // Freezing Cold
 const TENTACLE = "04073"; // Grasping Tentacle
 const EYES = "03062"; // Watchful Eyes
+const AXE = "04119"; // Durin's Axe
+const BROOCH = "10177"; // Chieftain's Brooch, Restricted
 const GEAR = "attachment";
 const web = (to = "dh1") => ({ code: WEB, to, encounter: true as const });
 const gear = { code: GEAR, to: "dh1" };
@@ -61,3 +66,28 @@ describe("the controller of an encounter attachment (rr.ownership-and-control)",
 cardSpecs("intruders-in-chetwood", [
   { line: "09043:A:1", name: "discards Iârion to the encounter discard pile", layout: { play: ["09016"] }, act: reveal("09043"), expect: zone("09016", "encounterDiscard") },
 ]);
+// Gwaihir has an encounter back and no encounter set: he came from the encounter deck all the same.
+cardSpecs("the-black-gate-opens", [
+  { line: "146037:A:2", name: "discards Gwaihir to the encounter discard pile", layout: { play: ["146041"], deck: ["f0"] }, act: [reveal("146037"), answer("ally")], expect: zone("146041", "encounterDiscard") },
+]);
+
+describe("a Restricted objective over the limit (rr.restricted)", () => {
+  // 04119 Durin's Axe, Restricted, claimed by a hero with two Restricted attachments.
+  const over = (chosen: string) => {
+    const made = tableFromLayout("foundations-of-stone", { attached: [{ code: BROOCH, to: "dh1" }, { code: BROOCH, to: "dh1" }], claimed: [{ code: AXE, by: "dh1" }] }, { extra: [BROOCH] });
+    const steps: EngineStep[] = [];
+    const asked = settle(enforceRestricted(made.state, idOf(made.state, "dh1"), made.ctx, steps), made.ctx, steps);
+    const id = idOf(asked, chosen);
+    return { id, state: send({ state: asked, steps }, { type: "Choose", optionId: id }, made.ctx).state };
+  };
+  it("goes to the encounter discard pile when its player chooses it", () => {
+    const { id, state } = over(AXE);
+    expect(state.cards[id]?.zone).toBe("encounterDiscard");
+    expect(state.encounterDiscard).toContain(id);
+  });
+  it("stays when its player chooses a player card, which goes to its owner's discard pile", () => {
+    const { id, state } = over(BROOCH);
+    expect(state.cards[id]?.zone).toBe("discard");
+    expect(state.cards[idOf(state, AXE)]?.zone).toBe("attached");
+  });
+});

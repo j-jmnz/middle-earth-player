@@ -310,7 +310,7 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
     scenarios: ["passage-through-mirkwood", "journey-along-the-anduin", "escape-from-dol-guldur", "a-journey-to-rhosgobel", "the-hills-of-emyn-muil", "lost-in-mirkwood", "the-oath", "the-redhorn-gate", "road-to-rivendell", "the-watcher-in-the-water", "shadow-and-flame", "mount-doom", "pies-for-the-party", "the-aldburg-plot"],
     note: "An effect that discards an attachment and does not say \"you control\", like Driven by Shadow and Black Uruks, now discards an encounter attachment such as Caught in a Web when you choose it. Before, the attachment stayed on the character.",
   },
-  { version: 112, scenarios: "all", note: "An encounter card that a player controls, like Iârion, goes to the encounter discard pile when an effect discards it, not to that player's discard pile." },
+  { version: 112, scenarios: "all", note: "An encounter card that a player controls, like Iârion, Gwaihir or Durin's Axe, goes to the encounter discard pile when an effect or the Restricted limit discards it, not to that player's discard pile." },
 ];
 
 export const ENGINE_VERSION = 112;

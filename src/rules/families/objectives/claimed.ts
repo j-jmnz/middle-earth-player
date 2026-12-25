@@ -35,12 +35,6 @@ export function sendAway(state: ScenarioState, id: string, otherwise: Destinatio
   return updateCard(moveCard(state, id, { zone: "staging" }), id, { face: clueType(state.cards[id] ?? {}) ? "B" : "up" });
 }
 
-// DiscardRestricted: the card goes to its controller's discard pile, or back to the staging area when its text returns it.
-export function discardRestricted(state: ScenarioState, id: string): ScenarioState {
-  const owner = state.cards[id]?.controller;
-  return owner != null ? sendAway(state, id, { zone: "discard", seat: owner }) : state;
-}
-
 // A claimed objective that says it returns to the top of the encounter deck when its hero leaves play (the flag `returnsToEncounterDeck`, "Forced: After attached hero is damaged or leaves play, return this card to the top of the encounter deck", 02014:A:2) goes there
 // facedown, controlled by nobody; null for any other card.
 export function returnedToDeck(state: ScenarioState, id: string): ScenarioState | null {

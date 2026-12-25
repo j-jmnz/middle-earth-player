@@ -1,7 +1,7 @@
 // Rules: rr.destroy, rr.hit-points, rr.attachment-cards, rr.discard-pile-and-victory-display, rr.victory, ltp.victory-x (data/rules/entries.json). A card leaving play: its destruction by damage, the attachments it releases and the zone it goes to.
 import { announceHostLeaving, isGuarded, noteHostDefeated, noteLeavingBlank, releaseGuarded } from "../families/attachments/hold.ts";
 import type { EngineStep } from "./intents.ts";
-import { cardTypeOf, fromEncounterDeck, isCharacterType, isLocationCard, printedOf, scenarioOwned, type PrintedCard } from "./printed.ts";
+import { cardTypeOf, fromEncounterDeck, isCharacterType, isLocationCard, printedOf, type PrintedCard } from "./printed.ts";
 import { queueEvent } from "../windows/queue.ts";
 import type { CardInstance, ScenarioState } from "./state.ts";
 import { flagged, heldAmount, updateCard } from "./state.ts";
@@ -84,10 +84,10 @@ export function playerDiscardSeat(instance: CardInstance, printed: PrintedCard):
 }
 
 /** The pile an effect that discards a card puts it in, by the card's originating deck (rr.discard-pile-and-victory-display): the encounter discard pile for a card in play that no player owns or controls (an encounter attachment: Caught in a Web, 01080)
- * and for one the scenario owns though a player controls it (Iârion, 09016), else its owner's discard pile. Null for a card out of play that belongs to no seat: there is nothing to discard. */
+ * and for an encounter card though a player controls it (Iârion, 09016; Gwaihir, 146041, who has no encounter set). A player objective is no encounter card. Else its owner's discard pile. Null for a card out of play that belongs to no seat: there is nothing to discard. */
 export function discardDestination(instance: CardInstance, printed: PrintedCard): Destination | null {
   const seat = instance.owner ?? instance.controller;
-  if (inPlay(instance.zone) && (seat == null || scenarioOwned(printed))) return { zone: "encounterDiscard" };
+  if (inPlay(instance.zone) && (seat == null || (fromEncounterDeck(printed) && printed.type !== "player-objective"))) return { zone: "encounterDiscard" };
   return seat == null ? null : { zone: "discard", seat };
 }
 
