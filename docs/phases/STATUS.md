@@ -56,7 +56,7 @@ Open work that users filed is tracked as GitHub issues. Read the one for your ta
 - The desktop origin and profile folder never change after the first release (user decision, 2026-11-16; `docs/agents/release-standards.md`, Tags and releases).
 - The desktop and web work never changes phone or iPad code or the Android and iOS bundles (user instruction, 2026-11-16; `docs/architecture.md`, Screens).
 - The app may go online for the RingsDB deck import and a daily update check (on by default, a switch in Settings), and for nothing else (user decision, 2026-11-17; `docs/architecture.md`, Update check).
-- Saves stay synchronous on desktop and web, as on the phone; the web waits for the database on a clock deadline, not a spin count (user instruction, 2026-11-16; `src/screens/data/web/sync-wait.ts`).
+- Saves stay synchronous on desktop and web, as on the phone; the web waits for the database on a clock deadline, not a spin count (user instruction, 2026-11-16; `src/screens/data/web/worker-channel.ts`).
 - The web app's origin `https://ringsplayer.app` never changes after the first release, and only `release.yml` deploys the public site, for the highest released version (user decisions, 2026-11-23, 2026-12-01; `docs/releasing.md`, Web app).
 - The web app has no test meter, probe, debug address parameter or log endpoint (user instruction, 2026-12-01).
 - Nothing is released until every client is green: phones, every desktop leg and the web app's build and smoke (user instruction, 2026-12-09; `docs/agents/release-standards.md`, Tags and releases).

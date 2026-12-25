@@ -42,7 +42,7 @@ const canvaskitOf = (filePath) => {
   }
   return variants.get(filePath);
 };
-// expo-sqlite's synchronous call gives up after a count of spins, which a slow OPFS flush outlasts on a recent Chromium, so the web waits on a wall-clock deadline instead:
+// expo-sqlite makes a new megabyte buffer for each synchronous call, so on the web the calls share one (src/screens/data/web/sync-buffers.ts):
 // a copy of its WorkerChannel.ts (src/screens/data/web/worker-channel.ts, held to the original by scripts/checks/web-copies.test.ts) replaces it for every importer on the web.
 const webWorkerChannel = path.join(__dirname, "src/screens/data/web/worker-channel.ts");
 const sqliteWorkerChannel = /[\\/]expo-sqlite[\\/]web[\\/]WorkerChannel\.ts$/;
