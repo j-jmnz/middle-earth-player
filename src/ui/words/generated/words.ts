@@ -1769,8 +1769,6 @@ export function makeWords(i18n: I18n) {
     progReleaseOrderLabel: (values: { name: string }): string => i18n._("progReleaseOrderLabel", values),
     progRule2: text("progRule2"),
     progRule3: text("progRule3"),
-    progRule2Cycle: text("progRule2Cycle"),
-    progRule3Cycle: text("progRule3Cycle"),
     progSagas: text("progSagas"),
     progSagasDetail: text("progSagasDetail"),
     progCycle: text("progCycle"),

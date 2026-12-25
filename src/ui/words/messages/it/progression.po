@@ -68,14 +68,6 @@ msgstr "Ogni prodotto che raggiungi aggiunge le sue carte giocatore al tuo grupp
 
 #. js-lingui-explicit-id
 msgid "progRule3"
-msgstr "Un mazzo con una carta di un prodotto successivo non si può giocare."
-
-#. js-lingui-explicit-id
-msgid "progRule2Cycle"
-msgstr "Ogni ciclo o scatola che raggiungi aggiunge tutte le sue carte giocatore al tuo gruppo di carte."
-
-#. js-lingui-explicit-id
-msgid "progRule3Cycle"
 msgstr "Un mazzo con una carta che non è nel tuo gruppo di carte non si può giocare."
 
 #. js-lingui-explicit-id

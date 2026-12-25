@@ -68,14 +68,6 @@ msgstr "Cada producto que alcanzas añade sus cartas de jugador a tu reserva."
 
 #. js-lingui-explicit-id
 msgid "progRule3"
-msgstr "Un mazo con una carta de un producto posterior no se puede jugar."
-
-#. js-lingui-explicit-id
-msgid "progRule2Cycle"
-msgstr "Cada ciclo o caja que alcanzas añade todas sus cartas de jugador a tu reserva."
-
-#. js-lingui-explicit-id
-msgid "progRule3Cycle"
 msgstr "Un mazo con una carta que no está en tu reserva no se puede jugar."
 
 #. js-lingui-explicit-id

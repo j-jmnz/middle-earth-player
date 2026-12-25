@@ -68,14 +68,6 @@ msgstr "Jedes Produkt, das du erreichst, fügt seine Spielerkarten deinem Vorrat
 
 #. js-lingui-explicit-id
 msgid "progRule3"
-msgstr "Ein Deck mit einer Karte aus einem späteren Produkt kann nicht gespielt werden."
-
-#. js-lingui-explicit-id
-msgid "progRule2Cycle"
-msgstr "Jeder Zyklus und jede Box, die du erreichst, fügt alle ihre Spielerkarten deinem Vorrat hinzu."
-
-#. js-lingui-explicit-id
-msgid "progRule3Cycle"
 msgstr "Ein Deck mit einer Karte, die nicht in deinem Vorrat ist, kann nicht gespielt werden."
 
 #. js-lingui-explicit-id

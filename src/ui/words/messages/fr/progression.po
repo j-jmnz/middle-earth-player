@@ -62,14 +62,6 @@ msgstr "Chaque produit atteint ajoute ses cartes Joueur à votre réserve."
 
 #. js-lingui-explicit-id
 msgid "progRule3"
-msgstr "Un deck avec une carte d’un produit ultérieur n’est pas jouable."
-
-#. js-lingui-explicit-id
-msgid "progRule2Cycle"
-msgstr "Chaque cycle ou boîte atteint ajoute toutes ses cartes Joueur à votre réserve."
-
-#. js-lingui-explicit-id
-msgid "progRule3Cycle"
 msgstr "Un deck avec une carte absente de votre réserve n’est pas jouable."
 
 #. js-lingui-explicit-id

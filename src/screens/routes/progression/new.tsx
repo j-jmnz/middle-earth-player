@@ -116,8 +116,8 @@ export default function ProgressionSetup() {
 
   const rules = (
     <View className="gap-3" testID="progression-rules">
-      {(byCycle ? [w.progRule2Cycle, w.progRule3Cycle] : [w.progRule2, w.progRule3]).map((text, at) => (
-        <Rule key={at} number={at + 1} text={text} />
+      {[w.progRule2, w.progRule3].map((text, at) => (
+        <Rule key={text} number={at + 1} text={text} />
       ))}
     </View>
   );

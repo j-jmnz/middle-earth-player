@@ -69,14 +69,6 @@ msgstr "Each product you reach adds its player cards to your pool."
 
 #. js-lingui-explicit-id
 msgid "progRule3"
-msgstr "A deck with a card from a later product cannot be played."
-
-#. js-lingui-explicit-id
-msgid "progRule2Cycle"
-msgstr "Each cycle or box you reach adds all its player cards to your pool."
-
-#. js-lingui-explicit-id
-msgid "progRule3Cycle"
 msgstr "A deck with a card that is not in your pool cannot be played."
 
 #. js-lingui-explicit-id
