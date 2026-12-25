@@ -5,7 +5,7 @@ import { broughtBy, deckInPool, openedSteps, poolOf, poolProblems, poolsOf, prog
 import type { CardsOpen } from "./row.ts";
 import { CYCLES, PATH } from "./test-kit.ts";
 
-const by = (cards: CardsOpen, sagas: boolean, fanMade = false): PoolChoices => ({ sagas, fanMade, cards });
+const by = (cards: CardsOpen, sagas: boolean, fanMade = false, start = "a"): PoolChoices => ({ sagas, fanMade, cards, start });
 
 const PACKS: Record<string, string[]> = { early: ["P1"], late: ["P3"], both: ["P3", "P1"], none: [] };
 const packsOf = (code: string): readonly string[] | undefined => PACKS[code];
@@ -55,7 +55,18 @@ describe("player cards by cycle", () => {
     expect(reach("s", "cycle")).toEqual({ step: "S", cycle: "x" });
     expect(reach("c", "cycle")).toEqual({ step: "C", cycle: null });
     expect(reach("b", "pack")).toEqual({ step: "B", cycle: null });
-    expect(progressionCollection({ id: "p1", name: "x", sagas: false, cards: "cycle" }, CYCLES, "b", false, ["P1", "P2", "P3", "P4"])).toMatchObject({ notOwned: ["P4"], through: { step: "B", cycle: "x" } });
+    expect(progressionCollection({ id: "p1", name: "x", sagas: false, cards: "cycle", start: "a" }, CYCLES, "b", false, ["P1", "P2", "P3", "P4"])).toMatchObject({ notOwned: ["P4"], through: { step: "B", cycle: "x" } });
+  });
+
+  it("opens the rest of a cycle at the step a progression began at inside it, a step of the cycle or a product released inside it", () => {
+    const opened = (start: string) => openedSteps(CYCLES, by("cycle", true, false, start)).map((one) => [one.step.id, ...one.packs]);
+    expect(opened("c")).toEqual([["a", "P1"], ["b", "P2"], ["o", "PO"], ["s", "PS"], ["c", "P3"], ["d", "P4"]]);
+    expect(opened("s")).toEqual([["a", "P1"], ["b", "P2"], ["o", "PO"], ["s", "P3", "PS"], ["c"], ["d", "P4"]]);
+    const path = progressionPath("original");
+    const late = openedSteps(path, by("cycle", false, false, "the-dead-marshes"));
+    expect(late.find((one) => one.step.id === "the-dead-marshes")?.packs).toEqual(["TDM", "RtM"]);
+    // The pool there is the one a progression from the first step has.
+    expect(poolOf(path, "the-dead-marshes", by("cycle", false, false, "the-dead-marshes")).sort()).toEqual(poolOf(path, "the-dead-marshes", by("cycle", false)).sort());
   });
 
   it("on the real path, The Hunt for Gollum opens Shadows of Mirkwood and the Core Set opens itself alone", () => {
@@ -109,19 +120,19 @@ describe("the computed collection", () => {
   const universe = ["P1", "P2", "P3", "PS", "Other"];
 
   it("switches off every pack of the universe that is not in the pool", () => {
-    const collection = progressionCollection({ id: "p1", name: "My run", sagas: false, cards: "pack" }, PATH, "b", false, universe);
+    const collection = progressionCollection({ id: "p1", name: "My run", sagas: false, cards: "pack", start: "a" }, PATH, "b", false, universe);
     expect(collection).toEqual({ id: progressionCollectionId("p1"), name: "My run", notOwned: ["Other", "P3", "PS"], fanMadeOn: [], through: { step: "B", cycle: null } });
   });
 
   it("owns a Saga Expansion's pack only with the sagas on", () => {
-    expect(progressionCollection({ id: "p1", name: "x", sagas: true, cards: "pack" }, PATH, "c", false, universe).notOwned).toEqual(["Other"]);
+    expect(progressionCollection({ id: "p1", name: "x", sagas: true, cards: "pack", start: "a" }, PATH, "c", false, universe).notOwned).toEqual(["Other"]);
   });
 
   it("turns a fan-made pack of the pool on, and never lists it as switched off", () => {
-    const collection = progressionCollection({ id: "p1", name: "x", sagas: false, cards: "pack" }, PATH, "f", true, [...universe, "PF"]);
+    const collection = progressionCollection({ id: "p1", name: "x", sagas: false, cards: "pack", start: "a" }, PATH, "f", true, [...universe, "PF"]);
     expect(collection.fanMadeOn).toEqual(["PF"]);
     expect(collection.through).toEqual({ step: "F", cycle: null });
     expect(collection.notOwned).not.toContain("PF");
-    expect(progressionCollection({ id: "p1", name: "x", sagas: false, cards: "pack" }, PATH, "c", false, [...universe, "PF"]).notOwned).not.toContain("PF");
+    expect(progressionCollection({ id: "p1", name: "x", sagas: false, cards: "pack", start: "a" }, PATH, "c", false, [...universe, "PF"]).notOwned).not.toContain("PF");
   });
 });

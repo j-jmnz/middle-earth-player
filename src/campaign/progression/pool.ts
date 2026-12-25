@@ -13,11 +13,11 @@ export function stepsOf(path: ProgressionPath, choices: PathChoices): readonly P
   return path.steps.filter((step) => (choices.sagas || !step.saga) && (choices.fanMade || step.origin === undefined));
 }
 
-/** Everything the pool of a step depends on beside the path: what the path leaves out, and how the cards of a cycle open. */
-export type PoolChoices = PathChoices & { cards: CardsOpen };
+/** Everything the pool of a step depends on beside the path: what the path leaves out, how the cards of a cycle open, and the step the progression began at. */
+export type PoolChoices = PathChoices & { cards: CardsOpen; start: string };
 
 /** The choices of a progression, with fan-made content on or off: the one way the deal, the judge and the screens read them, so they hold a deck to the same pool. */
-export const choicesOf = (progression: Pick<Progression, "sagas" | "cards">, fanMade: boolean): PoolChoices => ({ sagas: progression.sagas, fanMade, cards: progression.cards });
+export const choicesOf = (progression: Pick<Progression, "sagas" | "cards" | "start">, fanMade: boolean): PoolChoices => ({ sagas: progression.sagas, fanMade, cards: progression.cards, start: progression.start });
 
 /** Whether a step is one of a cycle's products (the deluxe box or an Adventure Pack). A Saga Expansion and a print-on-demand scenario are products of their own, in the middle of a cycle or not. */
 const inCycle = (step: ProgressionStep): boolean => !step.saga && !step.optional;
@@ -25,16 +25,19 @@ const inCycle = (step: ProgressionStep): boolean => !step.saga && !step.optional
 /** A step with the packs the player gets on reaching it: the packs the pool did not hold before. */
 export type OpenedStep = { step: ProgressionStep; packs: readonly string[] };
 
-/** Each step the progression walks with the packs it opens. With `cards` "cycle", the first step of a cycle opens the packs of all its steps and the later ones open none. */
+/** Each step the progression walks with the packs it opens. With `cards` "cycle", the first step of a cycle opens the packs of all its steps and the later ones
+ * open none. A progression that began inside a cycle opens the rest of it at the step it began at: the steps before that one were not played, so each keeps its own packs. */
 export function openedSteps(path: ProgressionPath, choices: PoolChoices): OpenedStep[] {
   const steps = stepsOf(path, choices);
   const held = new Set<string>();
-  const entered = new Set<string>();
+  // The cycles the player has reached: at a step in play their packs are all open.
+  const reached = new Set<string>();
+  const startAt = Math.max(0, path.steps.findIndex((step) => step.id === choices.start));
   return steps.map((step) => {
-    const whole = choices.cards === "cycle" && inCycle(step) && !entered.has(step.campaign);
-    if (whole) entered.add(step.campaign);
-    const reached = whole ? steps.filter((one) => inCycle(one) && one.campaign === step.campaign).flatMap((one) => one.packs) : step.packs;
-    const packs = [...new Set(reached)].filter((pack) => !held.has(pack));
+    if (inCycle(step)) reached.add(step.campaign);
+    const whole = choices.cards === "cycle" && path.steps.indexOf(step) >= startAt;
+    const cycles = whole ? steps.filter((one) => inCycle(one) && reached.has(one.campaign)).flatMap((one) => one.packs) : [];
+    const packs = [...new Set([...cycles, ...step.packs])].filter((pack) => !held.has(pack));
     for (const pack of packs) held.add(pack);
     return { step, packs };
   });
@@ -118,7 +121,7 @@ export type ComputedCollection = { id: string; name: string; notOwned: readonly 
  * The collection of a progression at a step: every official pack of `universe` (the packs the Collection screen lists) that is not in the pool is switched off,
  * and a fan-made step's packs in the pool are on. `through` says how far the pool goes. It is computed, never saved.
  */
-export function progressionCollection(progression: Pick<Progression, "id" | "name" | "sagas" | "cards">, path: ProgressionPath, stepId: string, fanMade: boolean, universe: Iterable<string>): ComputedCollection {
+export function progressionCollection(progression: Pick<Progression, "id" | "name" | "sagas" | "cards" | "start">, path: ProgressionPath, stepId: string, fanMade: boolean, universe: Iterable<string>): ComputedCollection {
   const choices = choicesOf(progression, fanMade);
   const pool = new Set(poolOf(path, stepId, choices));
   const fanPacks = new Set(path.steps.filter((step) => step.origin !== undefined).flatMap((step) => step.packs));

@@ -64,7 +64,7 @@ msgstr "Erscheinungsfolge, {name}"
 
 #. js-lingui-explicit-id
 msgid "progRule2"
-msgstr "Jedes Produkt, das du erreichst, fügt seine Spielerkarten deinem Vorrat hinzu."
+msgstr "Dein Vorrat wächst, während du neue Produkte erreichst."
 
 #. js-lingui-explicit-id
 msgid "progRule3"

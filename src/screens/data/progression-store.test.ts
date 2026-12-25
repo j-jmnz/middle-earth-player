@@ -79,7 +79,7 @@ describe("progressions in user.db", () => {
 
 describe("the collection of a progression", () => {
   it("is answered by collectionOf with the packs that are not in the pool, and is never saved", () => {
-    const computed = progressionCollection({ id: "p1", name: "Progression", sagas: false, cards: "pack" }, PATH, "a", false, ["P1", "P2", "P3"]);
+    const computed = progressionCollection({ id: "p1", name: "Progression", sagas: false, cards: "pack", start: "a" }, PATH, "a", false, ["P1", "P2", "P3"]);
     collectionStore.getState().setComputed([computed]);
     const state = collectionStore.getState();
     const read = collectionOf({ active: state.active, collections: state.collections, computed: state.computed }, progressionCollectionId("p1"));

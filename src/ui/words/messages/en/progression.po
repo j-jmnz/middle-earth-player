@@ -65,7 +65,7 @@ msgstr "Release order, {name}"
 
 #. js-lingui-explicit-id
 msgid "progRule2"
-msgstr "Each product you reach adds its player cards to your pool."
+msgstr "Your pool grows as you reach new products."
 
 #. js-lingui-explicit-id
 msgid "progRule3"

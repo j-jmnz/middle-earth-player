@@ -2,7 +2,7 @@
 
 # Progression
 
-Progression is a way to play the whole game in the order it came out. You play every quest in the order of its release, and you build your decks only from the player cards that were out by then. It is how many players of the card game run their own games, and the app keeps the order and the cards for you.
+Progression is a way to play the whole game in the order it came out. You play every quest in the order of its release, and you build your decks only from the player cards that were out by then or, if you choose it, from the whole cycle you are in. It is how many players of the card game run their own games, and the app keeps the order and the cards for you.
 
 ## Start one
 

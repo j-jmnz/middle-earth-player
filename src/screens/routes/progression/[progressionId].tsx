@@ -13,7 +13,7 @@ import { progressionStore, useProgressions } from "../../data/progression-store"
 import { deckListsStore } from "../../deck/deck-lists-store";
 import { RunMenu, RunMoreButton, useRunMenu } from "../../campaign/run-menu";
 import { useFanMadeOn } from "../../progression/computed";
-import { groupName, newCardCount, scenarioName } from "../../progression/names";
+import { cardsOfPacks, groupName, scenarioName } from "../../progression/names";
 import { playParams } from "../../progression/play-link";
 import { progressionProgress } from "../../progression/progress";
 import { releaseItems, type ReleaseItem, type StepRow } from "../../progression/release-rows";
@@ -50,7 +50,7 @@ export default function ReleaseOrder() {
   const [deleting, setDeleting] = useState(false);
   const menu = useRunMenu();
   const closeMenu = menu.close;
-  const rows = poolOf(catalog).rows;
+  const pool = poolOf(catalog);
   const fanMade = useFanMadeOn();
   // A window with room (wide.ts) has two panes: the current step and the decks stay in view, the steps scroll beside them.
   const panes = twoColumns({ width, height, s });
@@ -60,8 +60,8 @@ export default function ReleaseOrder() {
 
   const progress = useMemo(() => (progression && path ? progressionProgress(progression, path, wins, fanMade) : null), [progression, path, wins, fanMade]);
   const listed = useMemo(
-    () => (progression && path && progress ? releaseItems({ progression, path, progress, wins, scenarioName, groupName, fanMade, newCards: (packs) => newCardCount(rows, packs) }) : null),
-    [progression, path, progress, wins, fanMade, rows],
+    () => (progression && path && progress ? releaseItems({ progression, path, progress, wins, scenarioName, groupName, fanMade, newCards: (packs) => cardsOfPacks(pool, packs).length }) : null),
+    [progression, path, progress, wins, fanMade, pool],
   );
   const back = () => goBack(router, "/");
 

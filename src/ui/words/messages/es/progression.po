@@ -64,7 +64,7 @@ msgstr "Orden de lanzamiento, {name}"
 
 #. js-lingui-explicit-id
 msgid "progRule2"
-msgstr "Cada producto que alcanzas añade sus cartas de jugador a tu reserva."
+msgstr "Tu reserva crece a medida que alcanzas nuevos productos."
 
 #. js-lingui-explicit-id
 msgid "progRule3"

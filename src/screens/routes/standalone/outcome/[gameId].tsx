@@ -165,14 +165,14 @@ export default function StandaloneOutcome() {
     router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, held, next.scenarioId, finished.id) });
   };
 
-  // A win that finished a step: the next step's new cards go into a deck of the game. The editor opens on Add cards, on that step's pack, and comes back here.
-  const newPack = held && progressed?.outcome.stepDone?.following && progressed.outcome.stepDone.following.cards.names.length > 0 ? packsParam(progressed.outcome.stepDone.following.packs) : null;
+  // A win that finished a step: the next step's new cards go into a deck of the game. The editor opens on Add cards, on the packs that step opens, and comes back here.
+  const newPacks = held && progressed?.outcome.stepDone?.following && progressed.outcome.stepDone.following.cards.names.length > 0 ? packsParam(progressed.outcome.stepDone.following.packs) : null;
   const addCards = (deck: SavedDeck) => {
-    if (!newPack) return;
+    if (!newPacks) return;
     setLatched(progressed);
     settle();
     editSavedDeck(deck);
-    router.push({ pathname: "/deck/[id]", params: { id: deck.id, add: newPack } });
+    router.push({ pathname: "/deck/[id]", params: { id: deck.id, add: newPacks } });
   };
 
   const titleBlock = (
@@ -219,8 +219,8 @@ export default function StandaloneOutcome() {
       {next ? <PrimaryButton label={w.progPlay({ quest: scenarioName(next.scenarioId) })} testID="outcome-next" onPress={playNext} /> : <PrimaryButton label={w.doneButton} testID="outcome-done" onPress={done} />}
       {next ? (
         <View className={short ? `mt-1 flex-row flex-wrap items-center ${rows} gap-x-4` : `mt-1 ${column}`}>
-          {newPack ? seatDecks.map((deck) => <TextButton key={deck.id} label={w.progOutcomeAddCards({ deck: deck.name })} testID={`outcome-add-cards-${deck.id}`} tone="accent" onPress={() => addCards(deck)} />) : null}
-          <TextButton label={w.progReleaseOrder} testID="outcome-release" tone={newPack && seatDecks.length > 0 ? "muted" : "accent"} onPress={done} />
+          {newPacks ? seatDecks.map((deck) => <TextButton key={deck.id} label={w.progOutcomeAddCards({ deck: deck.name })} testID={`outcome-add-cards-${deck.id}`} tone="accent" onPress={() => addCards(deck)} />) : null}
+          <TextButton label={w.progReleaseOrder} testID="outcome-release" tone={newPacks && seatDecks.length > 0 ? "muted" : "accent"} onPress={done} />
         </View>
       ) : null}
       {short ? (

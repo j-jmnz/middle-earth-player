@@ -64,7 +64,7 @@ msgstr "Ordine di uscita, {name}"
 
 #. js-lingui-explicit-id
 msgid "progRule2"
-msgstr "Ogni prodotto che raggiungi aggiunge le sue carte giocatore al tuo gruppo di carte."
+msgstr "Il tuo gruppo di carte cresce man mano che raggiungi nuovi prodotti."
 
 #. js-lingui-explicit-id
 msgid "progRule3"
