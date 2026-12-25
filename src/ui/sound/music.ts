@@ -22,17 +22,20 @@ import { audioFailed, startAudioSession, stopsOtherAudio } from "./session.ts";
 /** Whether this bundle carries any music and can play it: the Music rows show only then. Fixed when the bundle loads. */
 export const MUSIC_BUNDLED = Object.keys(bundledMusic).length > 0;
 
-// How often the fades step and the repeat is checked. A fade takes MUSIC_LEAD_SECONDS, so it moves in about 15 steps.
+// How often the fades step. A fade takes MUSIC_LEAD_SECONDS, so it moves in about 15 steps.
 export const MUSIC_TICK_MS = 100;
 // The next copy of a loop is loaded this long before it starts, so it starts on time.
 const PRELOAD_SECONDS = 5;
+// How long after it starts a player is first asked where it is, and how long until it is asked again when it was not ready.
+const LOOK_AGAIN_MS = MUSIC_LEAD_SECONDS * 1000;
 // Loops left mid-piece and kept paused, to go on from where they were (a table's calm loop across a fight): at most this many.
 const PARKED_MAX = 2;
 // While a screen reader runs, the music plays at this share of its volume, under the speech.
 const READER_SHARE = 0.5;
 
 // `gain` runs 0 to 1 toward `target` over a fade; `next` is the loop's next copy, loaded and paused; `repeated` once it has started.
-type Voice = { loop: MusicLoop; player: AudioPlayer; gain: number; target: 0 | 1; next: AudioPlayer | null; repeated: boolean; volume: number };
+// `lookAt` is the earliest time (`performance.now`) the loop can reach the load or the start of its next copy: its player is asked where it is only then.
+type Voice = { loop: MusicLoop; player: AudioPlayer; gain: number; target: 0 | 1; next: AudioPlayer | null; repeated: boolean; volume: number; lookAt: number };
 
 let voices: Voice[] = [];
 let parked: Voice[] = [];
@@ -125,6 +128,11 @@ export function fadeLevel(gain: number): number {
   return Math.sin((Math.max(0, Math.min(1, gain)) * Math.PI) / 2);
 }
 
+// A voice for a player that starts now, silent until the clock fades it in.
+function newVoice(loop: MusicLoop, player: AudioPlayer): Voice {
+  return { loop, player, gain: 0, target: 1, next: null, repeated: false, volume: -1, lookAt: performance.now() + LOOK_AGAIN_MS };
+}
+
 // A voice that has faded out: kept paused when it stopped mid-piece (it may come back), released when it was a copy that had finished.
 function retire(voice: Voice): void {
   if (voice.repeated) {
@@ -134,6 +142,8 @@ function retire(voice: Voice): void {
   pause(voice.player);
   remove(voice.next);
   voice.next = null;
+  // A loop that comes back near its end loads a new next copy at once.
+  voice.lookAt = 0;
   parked = [voice, ...parked.filter((other) => other.loop !== voice.loop)];
   for (const old of parked.splice(PARKED_MAX)) release(old);
 }
@@ -149,7 +159,28 @@ function repeat(voice: Voice, currentTime: number, duration: number): void {
   const offset = Math.max(0, currentTime - (duration - MUSIC_LEAD_SECONDS));
   next.seekTo(offset).catch(audioFailed);
   play(next);
-  voices.push({ loop: voice.loop, player: next, gain: 0, target: 1, next: null, repeated: false, volume: -1 });
+  voices.push(newVoice(voice.loop, next));
+}
+
+// Loads and then starts the next copy of the loop heard now. On Android each read of a player's state waits for the phone's main thread,
+// which a screen that opens or turns can keep busy, and holds every tap meanwhile. So the player is read a few times in a loop, not at
+// each step of the clock: a loop never plays faster than time passes, so it cannot reach its next point before `lookAt`, and one that was paused
+// is only read early. A loop that fades out is not read at all.
+function follow(voice: Voice): void {
+  const now = performance.now();
+  if (voice.target === 0 || voice.repeated || now < voice.lookAt) return;
+  // A player that has run dry at the repeat is asked at the next step: a later look would come after the loop's end, which never starts the copy.
+  voice.lookAt = voice.next ? now : now + LOOK_AGAIN_MS;
+  const { duration, currentTime, isLoaded } = voice.player;
+  if (!isLoaded || duration <= MUSIC_LEAD_SECONDS) return;
+  const repeatAt = duration - MUSIC_LEAD_SECONDS;
+  if (currentTime >= repeatAt) {
+    repeat(voice, currentTime, duration);
+    return;
+  }
+  const loadAt = repeatAt - PRELOAD_SECONDS;
+  if (!voice.next && currentTime >= loadAt) voice.next = newPlayer(voice.loop);
+  voice.lookAt = now + ((currentTime >= loadAt ? repeatAt : loadAt) - currentTime) * 1000;
 }
 
 // One step of the mix: each voice's gain moves toward its target over MUSIC_LEAD_SECONDS, the loop heard now loads and then starts its
@@ -166,11 +197,7 @@ function tick(): void {
         voice.player.volume = level;
         voice.volume = level;
       }
-      const { duration, currentTime, isLoaded } = voice.player;
-      if (voice.target === 1 && !voice.repeated && isLoaded && duration > MUSIC_LEAD_SECONDS) {
-        if (!voice.next && currentTime >= duration - MUSIC_LEAD_SECONDS - PRELOAD_SECONDS) voice.next = newPlayer(voice.loop);
-        if (currentTime >= duration - MUSIC_LEAD_SECONDS) repeat(voice, currentTime, duration);
-      }
+      follow(voice);
     } catch (error) {
       audioFailed(error);
     }
@@ -208,7 +235,7 @@ function sync(): void {
       const player = newPlayer(loop);
       if (player) {
         play(player);
-        voices.push({ loop, player, gain: 0, target: 1, next: null, repeated: false, volume: -1 });
+        voices.push(newVoice(loop, player));
       }
     }
   }

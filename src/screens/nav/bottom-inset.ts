@@ -18,3 +18,12 @@ export function bottomInset(now: number, portrait: boolean, seen: number): { ins
 export function overrun(barBottom: number, rootBottom: number): number {
   return Math.max(0, Math.round(barBottom - rootBottom));
 }
+
+/**
+ * Whether the app's root view, as the provider gives it, still has the phone's other orientation than the window: a screen that opens as the
+ * landscape table turns back to portrait can be laid out before the provider's frame turns. Its bottom edge says nothing about a bar then:
+ * read against it, a bar at a portrait window's foot runs hundreds of points past it (issue 706, screen recording).
+ */
+export function turned(root: { width: number; height: number }, window: { width: number; height: number }): boolean {
+  return root.width > root.height !== window.width > window.height;
+}
