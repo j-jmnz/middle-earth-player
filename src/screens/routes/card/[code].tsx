@@ -132,10 +132,12 @@ export default function CardScreen() {
         )}
       />
     ) : null;
+  // The table counted the copies of the title it opened, so a side B with a title of its own (Storm the Castle, 22161) does not wear the count.
+  const counted = shown?.name === row?.name;
   const details = row && shown ? (
     <>
       {twoSided ? <CardSideSwitch side={side} onSide={setSide} align={align} /> : null}
-      <CardName row={shown} align={align} copies={copiesLine(params, w)} />
+      <CardName row={shown} align={align} copies={counted ? copiesLine(params, w) : null} />
       <CardFacts row={shown} noteUnapplied={side === "A"} align={align} />
       <DeckUse code={row.code} />
     </>
