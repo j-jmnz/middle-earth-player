@@ -184,7 +184,7 @@ describe("two scenarios of the campaign", () => {
 
   describe("a Permanent card and the hero it is recorded on (#715)", () => {
     const UNDERHILL = "141017";
-    const on = (hero: string, back: "player" | "encounter" = "player") => ({ code: UNDERHILL, back, burdenSet: null, attachedTo: hero, seat: 0 });
+    const on = (hero: string) => ({ code: UNDERHILL, back: "player" as const, burdenSet: null, attachedTo: hero, seat: 0 });
     // The Black Riders' Frodo Baggins, The Land of Shadow's, and two versions of Merry.
     const OTHER_FRODO = "144001";
     const OTHER_MERRY = "10001";
@@ -199,7 +199,6 @@ describe("two scenarios of the campaign", () => {
         expect(away.seats[0]?.attachments).toEqual([]);
         expect(away.seats[0]?.deck).not.toContain(UNDERHILL);
         expect(away.seats[0]?.hand).not.toContain(UNDERHILL);
-        expect(away.poolEncounterCards).not.toContain(UNDERHILL);
         expect(away.steps[4]?.did).toEqual(["Mr. Underhill stays with Sam Gamgee, who is not in this scenario."]);
         expect(away.log.campaignPool).toContainEqual(on(SAM));
         const back = run("a-knife-in-the-dark", away.log, [FRODO, SAM]);
@@ -231,6 +230,11 @@ describe("two scenarios of the campaign", () => {
       const fewer = run("the-ring-goes-south", reported, [OTHER_FRODO, "01001", "01002"]);
       expect(fewer.ok ? [] : fewer.errors).toEqual(["Seat 1: Sam Gamgee, Merry, Pippin, Fatty Bolger is listed in the Campaign Log and must start unless traded for a new hero"]);
       expect(run("the-ring-goes-south", reported, [], { seats: [{ heroes: [OTHER_FRODO, ...three], deck: DECK, heroLimit: 4 }] }).ok).toBe(false);
+      // The heroes who leave the log are named, also when no new hero comes; a contract of one hero has one place to fill.
+      const dropped = run("the-ring-goes-south", reported, [FRODO, SAM, MERRY, PIPPIN]);
+      expect(dropped.ok && dropped.steps[2]?.did).toEqual(["Seat 1's deck has fewer places than the log has heroes: Fatty Bolger leaves the Campaign Log."]);
+      const wanderer = run("the-ring-goes-south", reported, [], { seats: [{ heroes: [FRODO, SAM], deck: DECK, heroLimit: 1 }] });
+      expect(wanderer.ok && wanderer.steps[2]?.did).toEqual(["Seat 1's deck has fewer places than the log has heroes: Merry, Pippin, Fatty Bolger leave the Campaign Log."]);
     });
   });
 

@@ -10,7 +10,7 @@ import { ENGINE_VERSION } from "../rules/engine/version.ts";
 import { loadCampaign, loadScenario } from "../../scripts/data/load-scenarios.ts";
 import { temporaryCatalog } from "../../test/harness/temp-catalog.ts";
 
-import { briefing, scenarioFacts, startFor, storedSeat, type BriefingInput, type BriefingSeat } from "./briefing.ts";
+import { briefing, checklistPlan, scenarioFacts, startFor, storedSeat, type BriefingInput, type BriefingSeat } from "./briefing.ts";
 import { emptyLog } from "./log.ts";
 import { campaignPath } from "./path.ts";
 import { newSave, parseActive, parseLog, parseLoadout, type Save, type StoredLoadout } from "./save.ts";
@@ -107,6 +107,23 @@ describe("briefing", () => {
     expect(deck.some((code) => past.cards.get(code)?.isUnique && past.cards.get(code)?.type === "ally")).toBe(true);
     const both = briefing(inputOf(past, { seatCount: 2, log: emptyLog(2), seats: [seat([SAM, MERRY, PIPPIN]), seat(["01002", "01007", "142002"])] }));
     expect(both.problems).toEqual([]);
+  });
+
+  it("refuses another version of a fallen hero for a new deal, and still opens a game dealt with one (ltp.fellowship-of-heroes, #715)", () => {
+    const world = worldOf("a-knife-in-the-dark", [...deck, "10001"]);
+    const log = { ...emptyLog(1), heroesBySeat: [[FRODO, SAM, MERRY, PIPPIN]], fallenHeroesBySeat: [[MERRY]] };
+    const input = inputOf(world, { log, seats: [seat([SAM, "10001", PIPPIN])], acceptPenalty: true });
+    const plan = briefing(input);
+    expect(plan.dealable).toBe(false);
+    expect(plan.problems).toEqual([{ rule: "A fallen hero cannot start", message: "Merry is a fallen hero and cannot start." }]);
+    expect(startFor(input, SEED).seats[0]?.heroes).toEqual([FRODO, SAM, "10001", PIPPIN]);
+  });
+
+  it("reads a note on a hero who left the log as the version that starts, from the log's own codes (#715)", () => {
+    const log = { ...emptyLog(1), heroesBySeat: [[FRODO, SAM, "10001", PIPPIN]], determined: [MERRY], captives: [{ seat: 0, hero: MERRY }], prisoner: MERRY, heroDamage: { [MERRY]: 1 } };
+    const world = loadWorld(catalog, campaign, loadScenario("a-knife-in-the-dark"), EFFECTS, [...logCodes(log), ...deck]);
+    const plan = checklistPlan(inputOf(world, { log, seats: [seat([SAM, "10001", PIPPIN])] }));
+    expect(plan.log).toMatchObject({ determined: ["10001"], captives: [{ seat: 0, hero: "10001" }], prisoner: "10001", heroDamage: { "10001": 1 } });
   });
 
   it("refuses a saved deck that is not ready to play, naming the rule (rr.deckbuilding)", () => {

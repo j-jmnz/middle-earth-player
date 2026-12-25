@@ -4,6 +4,7 @@ import { View } from "react-native";
 
 import { dealtCodes } from "../../../groups/scenario-sets";
 import { briefing, scenarioFacts, storedSeat, type BriefingInput, type BriefingSeat } from "../../../../campaign/briefing";
+import { fallenVersions } from "../../../../campaign/heroes/hero-titles";
 import { swappedHeroes, withoutSwap } from "../../../../campaign/heroes/hero-swaps";
 import { MASTER_BURGLAR, masterBurglarHeroes } from "../../../../campaign/loadout";
 import { deal } from "../../../../campaign/session";
@@ -182,7 +183,9 @@ export default function Briefing() {
   // What the choice is, when the options alone do not say (a search of the encounter deck for cards the log's line removes).
   const intro = asked?.intro ?? result.needs?.note ?? null;
   const completed = save.log.completed.includes(scenario.id);
-  const fallen = save.log.fallenHeroesBySeat.flat();
+  // With the other versions of them the decks hold (ltp.fellowship-of-heroes: the name is what fell).
+  const fell = save.log.fallenHeroesBySeat.flat();
+  const fallen = [...fell, ...fallenVersions(fell, [...savedDecks.flatMap((deck) => deck.heroes), ...seats.flatMap((seat) => seat.heroes)], (code) => world.cards.get(code)?.name)];
 
   function pick(seat: number, deckId: string): void {
     setPicked((current) => current.map((item, index) => (index === seat ? deckId : item)));

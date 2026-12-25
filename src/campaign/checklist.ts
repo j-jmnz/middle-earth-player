@@ -9,7 +9,7 @@ import { poolCard, type CampaignLog, type PoolCard } from "./log.ts";
 import { attachPoolSetupCards, leftOutCards, poolSeat } from "./pool-cards/boon-choices.ts";
 import { carriedIntoPlay } from "./carry-over.ts";
 import { fallenWithoutAragorn, freedBy, sagaOf, sagaSeat } from "./checklist-saga.ts";
-import { heroChangeErrors } from "./heroes/hero-changes.ts";
+import { heroChangeErrors, leavesUnfilled, type HeroChange } from "./heroes/hero-changes.ts";
 import { relistedLog } from "./heroes/hero-titles.ts";
 import { isFellowship } from "./loadout.ts";
 import { burdenLeftOut, chooseCopyOrResources, removePoolCards, shuffleIntoEachDeck, type BurdenRemoval } from "./checklist-two-towers.ts";
@@ -320,6 +320,8 @@ export function checklist(input: ChecklistInput): ChecklistPlan {
   // 1 and 2: the heroes the players bring against the log, and the fallen list.
   const did1: string[] = log.carryIn.map((card) => `${name(card.code)} is carried over from the last campaign into the Campaign Pool.`);
   let changed = 0;
+  // The heroes who leave the log because their seat's new deck has no place for them.
+  const left: string[] = [];
   // What each seat plays (the granted hero included) and what its log lists afterwards (the granted hero never; the Fellowship heroes the saga keeps).
   const dealtBySeat: string[][] = [];
   const heroesBySeat = input.seats.map((seat, index) => {
@@ -336,7 +338,10 @@ export function checklist(input: ChecklistInput): ChecklistPlan {
     const added = playersNow.filter((code) => !loggedPlayers.includes(code));
     const dropped = loggedPlayers.filter((code) => !playersNow.includes(code));
     const freed = freedBy(lost, added);
-    errors.push(...heroChangeErrors({ seat: index, saga, logs: log.heroesBySeat, tables: input.seats.map((item) => item.heroes), fallen, waived, lost, loggedPlayers, playersNow, playing, limit: seat.heroLimit, isRingBearer: (code) => isFellowship(printedOf(cards, code)), name }));
+    const change: HeroChange = { seat: index, saga, logs: log.heroesBySeat, tables: input.seats.map((item) => item.heroes), fallen, waived, lost, loggedPlayers, playersNow, playing, limit: seat.heroLimit, isRingBearer: (code) => isFellowship(printedOf(cards, code)), name };
+    errors.push(...heroChangeErrors(change));
+    const unfilled = leavesUnfilled(change);
+    if (unfilled.length > 0) left.push(`Seat ${index + 1}'s deck has fewer places than the log has heroes: ${unfilled.map(name).join(", ")} ${unfilled.length === 1 ? "leaves" : "leave"} the Campaign Log.`);
     changed += added.length - freed;
     if (lost.length > 0) did1.push(`Seat ${index + 1} loses control of ${lost.map(name).join(", ")}: ☺ ${name(saga.granted ?? "")} takes ${lost.length === 1 ? "his" : "their"} place${added.length > 0 ? `, and ${added.map(name).join(", ")} replaces ${lost.length === 1 ? "him" : "them"} without the +1 penalty` : ""}.`);
     if (added.length > freed) did1.push(`Seat ${index + 1} changes ${dropped.map(name).join(", ") || "nothing"} for ${added.map(name).join(", ")}.`);
@@ -351,7 +356,7 @@ export function checklist(input: ChecklistInput): ChecklistPlan {
   // 3 and 4: the threat penalty.
   const added = waived ? 0 : changed;
   const threatPenalty = log.threatPenalty + added + forcedPenalty;
-  note(3, [...(changed === 0 ? ["No hero was changed."] : waived ? [`${changed} hero change(s) cost nothing: the campaign card waives the +1 penalty.`] : [`${changed} hero change(s) add ${changed} to the threat penalty.`]), ...(forcedPenalty > 0 ? ["Aragorn leaves the list of fallen heroes: each player takes a permanent +1 threat penalty (mec112.campaign-mode-aragorn)."] : [])]);
+  note(3, [...left, ...(changed === 0 ? (left.length > 0 ? [] : ["No hero was changed."]) : waived ? [`${changed} hero change(s) cost nothing: the campaign card waives the +1 penalty.`] : [`${changed} hero change(s) add ${changed} to the threat penalty.`]), ...(forcedPenalty > 0 ? ["Aragorn leaves the list of fallen heroes: each player takes a permanent +1 threat penalty (mec112.campaign-mode-aragorn)."] : [])]);
   const extra = Array.from({ length: seatCount }, (_, index) => log.threatPenaltyBySeat[index] ?? 0);
   // A starting threat modifier in words: "plus 3", "minus 2" (a reduction, 10173:A:2), at least 0 once it is a reduction.
   const modifier = (amount: number): string => (amount < 0 ? `minus ${-amount}, and at least 0` : `plus ${amount}`);

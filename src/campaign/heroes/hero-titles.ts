@@ -28,3 +28,12 @@ export function relistedLog(log: CampaignLog, tables: readonly (readonly string[
     determined: log.determined.map(played),
   };
 }
+
+/**
+ * The heroes of `heroes` that are another version of a fallen one: a hero "whose name appears on the list of Fallen Heroes cannot be used by any player"
+ * (ltp.fellowship-of-heroes; "each version of that character", ruling 2.94).
+ */
+export function fallenVersions(fallen: readonly string[], heroes: readonly string[], nameOf: (code: string) => string | undefined): string[] {
+  const names = new Set(fallen.map(nameOf));
+  return [...new Set(heroes)].filter((code) => !fallen.includes(code) && nameOf(code) != null && names.has(nameOf(code)));
+}
