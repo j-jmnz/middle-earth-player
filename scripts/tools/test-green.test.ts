@@ -195,14 +195,15 @@ describe("the input hash", () => {
 
   it("takes well under a second on this repository", () => {
     const root = path.resolve(import.meta.dirname, "..", "..");
-    // The best of a few: the other workers of a run share the cores.
-    const times = Array.from({ length: 4 }, () => {
+    // The other workers of a run share the cores, so a slow pass is tried again, and the first one in time ends the test.
+    let fastest = Infinity;
+    for (let pass = 0; pass < 4 && fastest >= 2000; pass += 1) {
       const begin = performance.now();
       computeInputHash(root);
-      return performance.now() - begin;
-    });
-    expect(Math.min(...times)).toBeLessThan(2000);
-  });
+      fastest = Math.min(fastest, performance.now() - begin);
+    }
+    expect(fastest).toBeLessThan(2000);
+  }, 30_000);
 });
 
 describe("the planned skip", () => {
