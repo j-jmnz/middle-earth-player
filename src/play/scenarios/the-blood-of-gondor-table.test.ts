@@ -24,7 +24,8 @@ import { scenarioDials, seatMarks } from "../readouts/scenario-dials.ts";
 import { setAsideList } from "../store/set-aside.ts";
 import { logLines, type LogNames } from "../store/log.ts";
 import { momentOf } from "../store/outcome.ts";
-import { createTableStore, nextRoundSteps } from "../store/store.ts";
+import { NO_ROUNDS, nextRounds } from "../store/rounds.ts";
+import { createTableStore } from "../store/store.ts";
 import { instructionWords } from "../words/instruction.ts";
 
 const { ambusher, uruk, looms, rabble, faramir, alcaron, captured, ambush, crossroads, southern, western, eastern, darkWoods, numenorean, conflict } = CODES;
@@ -314,7 +315,7 @@ describe("the choice at the beginning of the combat phase (06117:B:2)", () => {
     const turned = send(at, { type: "Choose", optionId: "turn" }, made.ctx);
     const lines = moment(made, at.state, turned.state, turned.steps as never[])?.lines.map((line) => line.text);
     expect(lines).toEqual(["Player 2 turns 2 hidden cards faceup (The Ambush): Orc Rabble engages Player 2 and attacks this phase; 1 other card is discarded"]);
-    const log = logLines(nextRoundSteps([], at.state, turned.state, turned.steps, made.ctx), logNames(made, turned.state)).map((line) => line.text);
+    const log = logLines(nextRounds(NO_ROUNDS, at.state, turned.state, turned.steps, made.ctx).roundSteps, logNames(made, turned.state)).map((line) => line.text);
     expect(log).toEqual(["Orc Rabble engages Player 2", "Player 2 turns 2 hidden cards faceup (The Ambush)", "Mordor Looms (treachery) is discarded"]);
   });
 
@@ -325,7 +326,7 @@ describe("the choice at the beginning of the combat phase (06117:B:2)", () => {
     const after = run(made, four, { verb: "TakeHiddenCard" }, { seat: 0, steps });
     const lines = moment(made, four, after, steps)?.lines.map((line) => line.text) ?? [];
     expect(lines).toEqual(["You hold 5 hidden cards: Captured! turns them all faceup at once", "You turn 5 hidden cards faceup: Orc Rabble, f0, f0 and f0 engage you; 1 other card is discarded"]);
-    const log = logLines(nextRoundSteps([], four, after, steps, made.ctx), logNames(made, after)).map((line) => line.text);
+    const log = logLines(nextRounds(NO_ROUNDS, four, after, steps, made.ctx).roundSteps, logNames(made, after)).map((line) => line.text);
     expect(log).toContain("You turn 5 hidden cards faceup");
     expect(log).toContain("Mordor Looms (treachery) is discarded");
   });

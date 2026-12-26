@@ -7,6 +7,7 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
 
 import { carriedResources, faceOf, onlineConfig, openSpecOf, parseOnlineDeck, type OnlineStore } from "../../campaign/online";
+import { foldRounds } from "../../play/store/rounds";
 import { gameReport } from "../../campaign/report";
 import { factsJobOf } from "../../campaign/run-facts/play-facts-job";
 import { contextOf } from "../../campaign/session";
@@ -118,7 +119,7 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
     const same = pick.scenarioId === room.scenarioId && pick.difficulty === dealt.difficulty;
     // The house rule number goes with the difficulty it was set for: the same difficulty keeps it, another difficulty is dealt as printed (the number is chosen again in the briefing).
     const carried = carriedResources(dealt, pick.difficulty);
-    const config = onlineConfig({ worldFor: worldForCatalog(catalog), nonce: nonceOf(io.random(9)), difficulty: pick.difficulty, openSpec: openSpecOf(pick.scenarioId, pick.difficulty, room.options, room.isPublic, false, carried) });
+    const config = onlineConfig({ foldRounds, worldFor: worldForCatalog(catalog), nonce: nonceOf(io.random(9)), difficulty: pick.difficulty, openSpec: openSpecOf(pick.scenarioId, pick.difficulty, room.options, room.isPublic, false, carried) });
     const sendNow = !reads || (pick.keep && held?.deckId == null && same);
     const hosting = startHosting({ user, io, config, deck, face: faceOf(dealt.world, 0, deck, room.options.openHands), deckId: held?.deckId ?? null, send: sendNow, kept: held?.deckId != null });
     const done = hosting ? await hosting.done : null;

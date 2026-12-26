@@ -169,6 +169,22 @@ msgid "logEmpty"
 msgstr "Il ne s’est encore rien passé ce tour-ci."
 
 #. js-lingui-explicit-id
+msgid "logSetup"
+msgstr "Mise en place"
+
+#. js-lingui-explicit-id
+msgid "logRoundOf"
+msgstr "Tour {round} sur {current}"
+
+#. js-lingui-explicit-id
+msgid "logPrevious"
+msgstr "Tour précédent"
+
+#. js-lingui-explicit-id
+msgid "logNext"
+msgstr "Tour suivant"
+
+#. js-lingui-explicit-id
 msgid "threatTitle"
 msgstr "Menace"
 

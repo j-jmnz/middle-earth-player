@@ -9,13 +9,14 @@
 //   - While the combat spotlight plays, its scrim (spotlight/scrim.tsx) is over the top bar and the dock, above all of these.
 //   - The peek banner (peek-banner.tsx) is the lowest of them, over the canvas only: the scrims and panels sit above it, and the spotlight's
 //     scrim (the bar and the dock column) never covers it.
-import { useEffect, useEffectEvent, useMemo } from "react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import { Platform, Pressable } from "react-native";
 import { useStore } from "zustand";
 
 import { grappleDetail } from "../words/scenarios/grapple.ts";
 import { threatRows, threatVerdict } from "../store/foresight.ts";
 import { logLines, type LogNames } from "../store/log.ts";
+import { logPage } from "../store/rounds.ts";
 import { useDialsEdge } from "./bar-edge.ts";
 import { PEEK_TOP, PeekBanner } from "../readouts/peek-banner.tsx";
 import { PortraitsNotice } from "./portraits-notice.tsx";
@@ -30,7 +31,8 @@ import { seatDialLimit } from "../readouts/threat-level.ts";
 import { gridDialIds, scenarioDials, seatMarks } from "../readouts/scenario-dials.ts";
 import { heldDials } from "../readouts/widgets.ts";
 import { useGridPick } from "./grid-pick.ts";
-import { DeckList, DialPanel, LogPanel, PileList, RowList, SetAsideList, ThreatPanel, ThreatSourceList, type ListCard } from "./reading-panels.tsx";
+import { DeckList, DialPanel, PileList, RowList, SetAsideList, ThreatPanel, ThreatSourceList, type ListCard } from "./reading-panels.tsx";
+import { LogPanel } from "./log-panel.tsx";
 import { PAUSES_COLUMN_MIN, PAUSES_COLUMN_WIDTH, PAUSES_FLOW_MAX, PausesPanel } from "./pauses-panel.tsx";
 import { SettingsPanel } from "./settings-panel.tsx";
 import { IslandPanel } from "../dream-chaser/island-panel.tsx";
@@ -172,12 +174,16 @@ function ThreatSourceReading({ store, ctx, names, picture, onRead, onClose }: { 
 }
 
 function LogReading({ store, logNames, latest, onClose }: { store: TableStore; logNames: LogNames; onClose: () => void; latest: boolean }) {
-  // Only the round and its steps: the log does not rebuild on an intent that changes neither. The quest line names the stat the quest counted, which the table kept with the step (store/counted.ts).
+  // Only the round, its steps and the finished rounds: the log does not rebuild on an intent that changes none of them, and only the page shown is worded. The quest line names the stat the quest counted, which the table kept with the step (store/counted.ts).
   const round = useStore(store, (state) => state.game.round);
   const roundSteps = useStore(store, (state) => state.roundSteps);
+  const earlier = useStore(store, (state) => state.earlier);
+  // The earlier round the player went back to, or null: the panel then follows the round being played.
+  const [viewed, setViewed] = useState<number | null>(null);
+  const page = logPage({ earlier, roundSteps }, round, viewed);
   // In a browser window with height the sheet opens at the newest line.
   const short = useSizeClass().short;
-  return <LogPanel round={round} lines={logLines(roundSteps, logNames)} latest={latest || (Platform.OS === "web" && !short)} onClose={onClose} />;
+  return <LogPanel page={page} current={round} lines={logLines(page.steps, logNames)} latest={latest || (Platform.OS === "web" && !short)} onPage={(to) => setViewed(to === round ? null : to)} onClose={onClose} />;
 }
 
 // The Island Map: the map as the game lays it out, fitted to the room the panel has (island-table.ts); a tile shows its card large.

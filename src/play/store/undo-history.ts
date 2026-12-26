@@ -7,14 +7,16 @@
 import type { EngineStep, PlayerIntent, ScenarioState } from "../../rules/engine/reduce.ts";
 import { isOver, showedHidden } from "../../rules/engine/undo.ts";
 
-// A state the table can go back to, with the log of its round as it was then, and the intent that left it and the steps it
+import type { Rounds } from "./rounds.ts";
+
+// A state the table can go back to, with the log as it was then (the finished rounds and its own), and the intent that left it and the steps it
 // ran (for the banner that says what was taken back).
-export type Undoable = { before: ScenarioState; roundSteps: readonly EngineStep[]; intent: PlayerIntent; steps: readonly EngineStep[] };
+export type Undoable = Rounds & { before: ScenarioState; intent: PlayerIntent; steps: readonly EngineStep[] };
 
 /**
  * The states the table can go back to after one more accepted intent: one more, or none when the intent showed a hidden
  * card. One that ended the scenario is kept even when it showed one (nothing is left to protect once the game is over): the
- * list is then that one move, as the moves before a reveal stay behind it. `entry` is the state before the intent, the round's log then, the intent and its steps.
+ * list is then that one move, as the moves before a reveal stay behind it. `entry` is the state before the intent, the log then, the intent and its steps.
  */
 export function nextUndoable(history: readonly Undoable[], after: ScenarioState, entry: Undoable): readonly Undoable[] {
   if (showedHidden(entry.before, after)) return isOver(after) ? [entry] : [];

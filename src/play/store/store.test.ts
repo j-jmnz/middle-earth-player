@@ -19,7 +19,7 @@ import { inspectTargets, onTableFor, pileSelector, PILES, threatSelector, zoneSe
 import { draggableIds, dropOutcome, dropRects, dropTargets, targetFromKey, targetKey } from "./selection.ts";
 import { intentWords } from "./intent-words.ts";
 import { playSheet } from "../choice/bar-sheets.ts";
-import { createTableStore, nextRoundSteps } from "./store.ts";
+import { createTableStore } from "./store.ts";
 import { EFFECTS } from "../../effects/index.ts";
 import { attachmentCtx, put as putCard, seat as seatTable } from "../../rules/families/attachments/fixture.ts";
 
@@ -146,12 +146,6 @@ describe("table store", () => {
     expect(store.getState().targets.length).toBeGreaterThan(0);
     store.getState().select(null);
     expect(store.getState().targets).toEqual([]);
-  });
-
-  it("starts the round's steps again when a reduce crosses into a new round", () => {
-    const step = { kind: "commit" as const, cardId: "x" };
-    expect(nextRoundSteps([step], kept, { ...kept, round: kept.round + 1 }, [step, step])).toHaveLength(2);
-    expect(nextRoundSteps([step], kept, kept, [step])).toHaveLength(2);
   });
 });
 

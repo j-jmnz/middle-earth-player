@@ -386,10 +386,13 @@ export function GlassIconButton({
   slop,
   pressRef,
   sound,
+  disabled = false,
 }: {
   label: string;
   onPress: () => void;
   testID: string;
+  // Nothing to do now: the button stays in its place, dimmed, keeps a keyboard's focus and answers no press.
+  disabled?: boolean;
   mark: (color: string) => ReactNode;
   active?: boolean;
   expanded?: boolean;
@@ -416,8 +419,8 @@ export function GlassIconButton({
       collapsable={false}
       accessibilityRole="button"
       accessibilityLabel={label}
-      {...(expanded == null ? {} : { accessibilityState: { expanded } })}
-      onPress={withSound(onPress, sound ?? "ui.confirm")}
+      {...(expanded == null && !disabled ? {} : { accessibilityState: { ...(expanded == null ? {} : { expanded }), ...(disabled ? { disabled } : {}) } })}
+      onPress={disabled ? undefined : withSound(onPress, sound ?? "ui.confirm")}
       hitSlop={slop}
     >
       {({ pressed }) => (
@@ -432,7 +435,8 @@ export function GlassIconButton({
             ...ring.style,
           }}
         >
-          {mark(color)}
+          {/* The dimming is on the mark alone, so the focus ring and the disc keep their strength. */}
+          {disabled ? <View style={{ opacity: DISABLED_OPACITY }}>{mark(color)}</View> : mark(color)}
         </View>
       )}
     </Pressable>

@@ -1,10 +1,9 @@
 // The reading panels (docs/design-system-table.md, Reading panels; phase 21): a discard pile's cards or the victory display's, a row's
-// folded cards, the set-aside cards from the menu, the cards that make up the staging threat from the quest meter, this round's log and the threat panel from a dial (the table settings from the menu are settings-panel.tsx, on the same frame). They open in one place, the same tray
+// folded cards, the set-aside cards from the menu, the cards that make up the staging threat from the quest meter and the threat panel from a dial (the table settings from the menu are settings-panel.tsx and the log is log-panel.tsx, on the same frame). They open in one place, the same tray
 // frame (tray-frame.tsx), one at a time: a new one replaces the last (reading.ts). Each has a round ✕ labelled "Close" at its top right and
 // closes on a tap outside. The card lists stand on night, each card as the table draws it; the log and the threat panel stay on paper:
 // they are what gets read and recorded; the settings panel is on night like the Settings tab. Nothing here sends an intent but a playable
 // discard card's play, which the table's own pick sends.
-import { useRef, type ComponentRef, type Ref } from "react";
 import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 
 import { CardImage } from "../../ui/card-image.tsx";
@@ -16,9 +15,7 @@ import { chipOnSurface, dropShadowOf } from "../../ui/surfaces.ts";
 import type { PictureSource } from "../canvas/table-canvas-types.ts";
 import { withAlphaHex } from "../../ui/tokens.ts";
 
-import { closesCause, logLineSpeech, type LogLine } from "../store/log.ts";
 import { CloseButton, TextButton } from "../../ui/buttons.tsx";
-import { LineMark } from "./table-chrome.tsx";
 import { ELIMINATION_THREAT } from "../readouts/threat-level.ts";
 import type { DialGrid, DialList } from "../readouts/dials.ts";
 import { DialGridView, type GridPick } from "./dial-grid.tsx";
@@ -280,7 +277,6 @@ export function ThreatSourceList({ title, total, cards, adjust, onRead, onClose 
   );
 }
 
-/** This round's engine steps and their causes, on paper. Text only: it is how a player checks a number against its source. */
 /** The panel a scenario dial opens: its headed lists of names (the Investigation List's checked off and not checked off), on paper, with the dial's note at the foot. Text only. */
 export function DialPanel({ title, lists, grid, pick, said, note, onRead, onCard, onClose }: { title: string; lists: readonly DialList[]; grid?: DialGrid; pick?: GridPick | null; said: string; note: string | null; onRead?: (cardId: string) => void; onCard?: (() => void) | null; onClose: () => void }) {
   const t = useTableTokens();
@@ -328,46 +324,6 @@ export function DialPanel({ title, lists, grid, pick, said, note, onRead, onCard
         {note ? <Text className="mt-2 text-label text-inkMuted">{note}</Text> : null}
         {/* A dial that names a card as well as lists opens its panel; the card is one tap away (docs/design-system-table.md, Top bar, Dials that share a panel). */}
         {onCard ? <TextButton testID="dial-panel-card" label={w.dialShowCard} tone="ink" accessibilityHint={w.a11yShowsDialCard} onPress={onCard} /> : null}
-      </ScrollView>
-    </View>
-  );
-}
-
-/** One line of the log on its paper: the move and, under it, its cause and the rule that closes it. A line whose cause is the next one's too leaves both to the last of them (`closes`); a screen reader hears the cause with each. */
-function LogEntry({ line, closes, testID, ref }: { line: LogLine; closes: boolean; testID: string; ref?: Ref<ComponentRef<typeof View>> }) {
-  const t = useTableTokens();
-  return (
-    <View ref={ref} testID={testID} accessible accessibilityLabel={logLineSpeech(line)} className={closes ? "border-b py-2" : "pt-2"} style={{ borderColor: t.inkLine }}>
-      <View className="flex-row items-center gap-2">
-        <LineMark mark={line.mark} />
-        <Text className="shrink text-body text-ink">{line.text}</Text>
-      </View>
-      {line.cause && closes ? <Text className="mt-0.5 text-label text-inkMuted">{line.cause}</Text> : null}
-    </View>
-  );
-}
-
-/** `latest`: opened from the last move's line, so it opens scrolled to the newest lines, the move the player tapped. */
-export function LogPanel({ round, lines, latest = false, onClose }: { round: number; lines: readonly LogLine[]; latest?: boolean; onClose: () => void }) {
-  const s = useUiScale();
-  // The log reads oldest first; a screen reader's focus opens on the newest line (the header when there is none).
-  const focus = usePanelFocus();
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const toEnd = () => scroll.current?.scrollToEnd({ animated: false });
-  const w = useWords();
-  return (
-    <View testID="log-sheet" collapsable={false} style={{ flexShrink: 1 }}>
-      <View className="items-center" style={{ paddingHorizontal: CLOSE_CLEAR * s }}>
-        <Text ref={lines.length === 0 ? focus : undefined} accessibilityRole="header" accessibilityLabel={w.a11yLogRound({ round })} className="font-display text-title text-ink">
-          {w.tableLogTitle}
-        </Text>
-      </View>
-      <PanelClose testID="log-close" onPress={onClose} />
-      <ScrollView ref={scroll} onContentSizeChange={latest ? toEnd : undefined} className="mt-3" style={{ flexGrow: 0, flexShrink: 1 }}>
-        {lines.length === 0 ? <Text className="text-center text-body text-inkMuted">{w.logEmpty}</Text> : null}
-        {lines.map((line, index) => (
-          <LogEntry key={line.key} ref={index === lines.length - 1 ? focus : undefined} testID={`log-line-${line.key}`} line={line} closes={closesCause(lines, index)} />
-        ))}
       </ScrollView>
     </View>
   );

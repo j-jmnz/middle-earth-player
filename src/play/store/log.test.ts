@@ -7,7 +7,7 @@ import { RING_BEARER, starterStart, starterWorld } from "../../../test/scenarios
 import { ledgerLine, ruleTitle } from "../cards/ledger.ts";
 
 import { closesCause, causeText, logLines, type LogNames } from "./log.ts";
-import { nextRoundSteps } from "./store.ts";
+import { NO_ROUNDS, nextRounds } from "./rounds.ts";
 
 // The log sheet names each step of the round and its cause: a rule title from data/rules, or the card and its printed line
 // from data/printed (phase 8d stamps a cause on every step that moves a number).
@@ -41,11 +41,11 @@ describe("log lines", () => {
 
   it("every numeric step of a whole game names a rule title or a card and its printed line", () => {
     let state: ScenarioState = expectOk(reduce(startScenario(starterStart("stealth-and-steadfastness", 2), ctx), { type: "Keep" }, ctx)).state;
-    let round: ReturnType<typeof nextRoundSteps> = [];
+    let rounds = NO_ROUNDS;
     let cardCauses = 0;
     for (let turn = 0; turn < 600 && !state.lost; turn += 1) {
       const result = expectOk(reduce(state, nextIntent(state, ctx, { scout: "141004", prefer: "141035", protect: RING_BEARER, play: true, act: true }), ctx));
-      round = nextRoundSteps(round, state, result.state, result.steps);
+      rounds = nextRounds(rounds, state, result.state, result.steps);
       for (const step of result.steps) {
         if (!("cause" in step)) continue;
         const text = causeText(step.cause, names);
@@ -59,7 +59,7 @@ describe("log lines", () => {
       state = result.state;
     }
     expect(cardCauses).toBeGreaterThan(0);
-    const lines = logLines(round, names);
+    const lines = logLines(rounds.roundSteps, names);
     expect(lines.length).toBeGreaterThan(0);
     expect(lines.every((line) => line.text.length > 0)).toBe(true);
   });

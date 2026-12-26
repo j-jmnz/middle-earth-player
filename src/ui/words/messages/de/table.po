@@ -169,6 +169,22 @@ msgid "logEmpty"
 msgstr "In dieser Runde ist noch nichts geschehen."
 
 #. js-lingui-explicit-id
+msgid "logSetup"
+msgstr "Vorbereitung"
+
+#. js-lingui-explicit-id
+msgid "logRoundOf"
+msgstr "Runde {round} von {current}"
+
+#. js-lingui-explicit-id
+msgid "logPrevious"
+msgstr "Vorherige Runde"
+
+#. js-lingui-explicit-id
+msgid "logNext"
+msgstr "Nächste Runde"
+
+#. js-lingui-explicit-id
 msgid "threatTitle"
 msgstr "Bedrohung"
 

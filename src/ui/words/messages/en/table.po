@@ -179,6 +179,23 @@ msgid "logEmpty"
 msgstr "Nothing has happened this round yet."
 
 #. js-lingui-explicit-id
+msgid "logSetup"
+msgstr "Setup"
+
+#. values: round: number, current: number
+#. js-lingui-explicit-id
+msgid "logRoundOf"
+msgstr "Round {round} of {current}"
+
+#. js-lingui-explicit-id
+msgid "logPrevious"
+msgstr "Previous round"
+
+#. js-lingui-explicit-id
+msgid "logNext"
+msgstr "Next round"
+
+#. js-lingui-explicit-id
 msgid "threatTitle"
 msgstr "Threat"
 
