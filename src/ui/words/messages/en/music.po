@@ -101,7 +101,7 @@ msgstr "Reset the music of {scenario}"
 #. values: scenario: string
 #. js-lingui-explicit-id
 msgid "a11yScenarioMusicReset"
-msgstr "{scenario} has no own choice"
+msgstr "The music choice for {scenario} is removed"
 
 #. js-lingui-explicit-id
 msgid "filmFellowship"
