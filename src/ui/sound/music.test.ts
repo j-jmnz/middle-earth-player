@@ -1,13 +1,11 @@
 // The music player: the menu's loop, a table's loop crossfading in, the repeat that loads and starts the next copy in step, a loop
-// that comes back where it was, the Music setting, another app's audio, the sting's quiet and the pause while the app is not in front.
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import { tableSettings } from "../table-settings.ts";
+// that comes back where it was, the Music setting, another app's audio, the sting's quiet, the pause while the app is not in front, and the playlist.
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // `reads` counts what the music asks of the player's state: on Android each read holds JS until the phone's main thread answers it.
 type FakePlayer = { reads: number; source: number; volume: number; readonly currentTime: number; readonly duration: number; readonly isLoaded: boolean; playing: boolean; removed: boolean; seeks: number[]; play: () => void; pause: () => void; remove: () => void; seekTo: (at: number) => Promise<void> };
 
-const audio = vi.hoisted(() => ({ players: [] as FakePlayer[], appState: null as ((state: string) => void) | null, other: false, reader: false, stops: false, unready: null as [number, number] | null }));
+const audio = vi.hoisted(() => ({ players: [] as FakePlayer[], appState: null as ((state: string) => void) | null, other: false, reader: false, stops: false, unready: null as [number, number] | null, missing: 0 }));
 vi.mock("react-native", () => ({
   AppState: {
     currentState: "active",
@@ -48,9 +46,9 @@ vi.mock("./audio-player", () => ({
         return read(60);
       },
       get isLoaded() {
-        // `unready`: the times between which a player that has run dry says it is not loaded, as Android does while it fills its buffer.
+        // `missing`: the file that never loads. `unready`: the times between which a player that has run dry says it is not loaded, as Android does while it fills its buffer.
         const now = performance.now();
-        return read(audio.unready == null || now < audio.unready[0] || now > audio.unready[1]);
+        return read(source !== audio.missing && (audio.unready == null || now < audio.unready[0] || now > audio.unready[1]));
       },
       playing: false,
       removed: false,
@@ -76,12 +74,15 @@ vi.mock("./audio-player", () => ({
   },
 }));
 
+// Loaded anew here and again after: each file that mocks the bundle has one of its own (vitest.config.mts, isolate).
+vi.resetModules();
+afterAll(() => vi.resetModules());
+const { tableSettings } = await import("../table-settings.ts");
 const { fadeLevel, MUSIC_TICK_MS, quietMusic, setTableMusic, startMusic } = await import("./music.ts");
+const { musicPreview, previewMusic } = await import("./music-preview.ts");
 
-// Long enough for any fade (1.5 s) to finish.
-const FADE = MUSIC_TICK_MS * 20;
-// When a 60 s loop reaches its last 1.5 s, where its next copy starts.
-const REPEAT = 58_500;
+const FADE = MUSIC_TICK_MS * 20; // Long enough for any fade (1.5 s) to finish.
+const REPEAT = 58_500; // When a 60 s loop reaches its last 1.5 s, where its next copy starts.
 const live = () => audio.players.filter((player) => !player.removed);
 const playing = () => live().filter((player) => player.playing);
 let stop: () => void = () => undefined;
@@ -92,8 +93,9 @@ beforeEach(() => {
   audio.other = false;
   audio.reader = false;
   audio.stops = false;
+  audio.missing = 0;
   audio.unready = null;
-  tableSettings.getState().update({ music: true, musicVolume: 0.5, menuShuffle: false });
+  tableSettings.getState().update({ music: true, musicVolume: 0.5, menuShuffle: false, musicSource: "score", playlist: [], playlistOrder: "order" });
   stop = startMusic();
 });
 
@@ -337,5 +339,162 @@ describe("music", () => {
     expect(live()[0]?.playing).toBe(false);
     audio.appState?.("active");
     expect(live()[0]?.playing).toBe(true);
+  });
+});
+
+describe("My playlist", () => {
+  const sources = () => playing().map((player) => player.source);
+  const list = (change: Parameters<ReturnType<typeof tableSettings.getState>["update"]>[0]) => tableSettings.getState().update({ musicSource: "playlist", ...change });
+
+  it("plays its pieces one after another from the first, each from its start, and then the first again", () => {
+    list({ playlist: ["shire", "nazgul"] });
+    vi.advanceTimersByTime(FADE);
+    expect(sources()).toEqual([2]);
+    vi.advanceTimersByTime(REPEAT);
+    expect(sources()).toEqual([3]);
+    expect(playing()[0]?.seeks).toEqual([]);
+    vi.advanceTimersByTime(REPEAT);
+    expect(sources()).toEqual([2]);
+    // A piece that played to its end is not kept: only the menu's loop, left mid-piece, waits.
+    expect(live().map((player) => player.source).sort()).toEqual([1, 2]);
+  });
+
+  it("goes on at a table, and a fight does not change it", () => {
+    list({ playlist: ["shire", "nazgul"] });
+    vi.advanceTimersByTime(FADE);
+    const made = audio.players.length;
+    setTableMusic("menu");
+    setTableMusic("nazgul");
+    vi.advanceTimersByTime(FADE);
+    expect(sources()).toEqual([2]);
+    expect(audio.players).toHaveLength(made);
+  });
+
+  it("gives way to the player's own piece for a scenario, and goes on from where it was after it", () => {
+    list({ playlist: ["shire"] });
+    vi.advanceTimersByTime(FADE);
+    setTableMusic("nazgul", true);
+    vi.advanceTimersByTime(FADE);
+    expect(sources()).toEqual([3]);
+    // The own piece repeats: it is not the playlist's to move on from.
+    vi.advanceTimersByTime(REPEAT);
+    expect(sources()).toEqual([3]);
+    setTableMusic("menu");
+    vi.advanceTimersByTime(FADE);
+    expect(sources()).toEqual([2]);
+    expect(audio.players.filter((player) => player.source === 2)).toHaveLength(1);
+  });
+
+  it("repeats a single piece without a seam", () => {
+    list({ playlist: ["shire"] });
+    vi.advanceTimersByTime(REPEAT + FADE);
+    expect(playing().map((player) => [player.source, player.seeks.length])).toEqual([[2, 1]]);
+  });
+
+  it("plays the standard music while it is empty, and again when Music source goes back", () => {
+    list({ playlist: [] });
+    vi.advanceTimersByTime(FADE);
+    expect(sources()).toEqual([1]);
+    tableSettings.getState().update({ playlist: ["shire"] });
+    vi.advanceTimersByTime(FADE);
+    expect(sources()).toEqual([2]);
+    tableSettings.getState().update({ musicSource: "score" });
+    vi.advanceTimersByTime(FADE);
+    expect(sources()).toEqual([1]);
+  });
+
+  it("moves on at once when the piece that plays is taken out, and drops a next piece that was", () => {
+    list({ playlist: ["menu", "shire", "nazgul"] });
+    vi.advanceTimersByTime(REPEAT - 2000);
+    // The Shire is loaded to come next; it is taken out before it starts.
+    tableSettings.getState().update({ playlist: ["menu", "nazgul"] });
+    vi.advanceTimersByTime(2000 + FADE);
+    expect([sources(), live().map((player) => player.source)]).toEqual([[3], [3]]);
+    tableSettings.getState().update({ playlist: ["menu"] });
+    vi.advanceTimersByTime(FADE);
+    expect(sources()).toEqual([1]);
+  });
+
+  it("repeats the piece that plays while the next one has not loaded, then moves on", () => {
+    audio.missing = 3;
+    list({ playlist: ["shire", "nazgul"] });
+    vi.advanceTimersByTime(REPEAT + FADE);
+    expect(sources()).toEqual([2]);
+    audio.missing = 0;
+    vi.advanceTimersByTime(REPEAT);
+    expect(sources()).toEqual([3]);
+  });
+
+  it("starts the next piece once when a copy of it heard from the list still fades", () => {
+    list({ playlist: ["shire", "nazgul"] });
+    vi.advanceTimersByTime(56_500);
+    previewMusic("nazgul");
+    vi.advanceTimersByTime(FADE);
+    previewMusic(null);
+    vi.advanceTimersByTime(700);
+    list({ playlist: ["menu", "shire", "nazgul"] });
+    vi.advanceTimersByTime(FADE);
+    expect(sources()).toEqual([3]);
+  });
+});
+
+describe("a piece heard from a list", () => {
+  it("plays over the music that is on, once, and hands back to it where it was", () => {
+    vi.advanceTimersByTime(FADE);
+    previewMusic("nazgul");
+    vi.advanceTimersByTime(FADE);
+    expect(playing().map((player) => player.source)).toEqual([3]);
+    vi.advanceTimersByTime(REPEAT);
+    expect(musicPreview.getState().loop).toBeNull();
+    expect(playing().map((player) => player.source)).toEqual([1]);
+    expect(audio.players.map((player) => player.source)).toEqual([1, 3]);
+    expect(live().map((player) => player.source)).toEqual([1]);
+  });
+
+  it("starts at its beginning each time, and stops when the player stops it", () => {
+    for (let round = 0; round < 2; round += 1) {
+      previewMusic("nazgul");
+      vi.advanceTimersByTime(10_000);
+      previewMusic(null);
+      vi.advanceTimersByTime(FADE);
+    }
+    expect(audio.players.filter((player) => player.source === 3)).toHaveLength(2);
+    expect(playing().map((player) => player.source)).toEqual([1]);
+  });
+
+  it("is heard with Music off and its volume at 0, and leaves silence after it", () => {
+    tableSettings.getState().update({ music: false, musicVolume: 0 });
+    vi.advanceTimersByTime(FADE);
+    previewMusic("nazgul");
+    vi.advanceTimersByTime(FADE);
+    expect(playing().map((player) => player.volume)).toEqual([0.5]);
+    previewMusic(null);
+    vi.advanceTimersByTime(FADE);
+    expect(playing()).toEqual([]);
+  });
+
+  it("goes on when it becomes the music of the table", () => {
+    setTableMusic("shire");
+    previewMusic("nazgul");
+    vi.advanceTimersByTime(FADE);
+    setTableMusic("nazgul", true);
+    previewMusic(null);
+    vi.advanceTimersByTime(FADE);
+    expect(playing().map((player) => player.source)).toEqual([3]);
+    expect(audio.players.filter((player) => player.source === 3)).toHaveLength(1);
+    // From then on it is kept as any other: the calm loop and back.
+    setTableMusic("shire");
+    vi.advanceTimersByTime(FADE);
+    setTableMusic("nazgul", true);
+    vi.advanceTimersByTime(FADE);
+    expect(audio.players.filter((player) => player.source === 3)).toHaveLength(1);
+  });
+
+  it("repeats when it is also the music that is on", () => {
+    previewMusic("menu");
+    vi.advanceTimersByTime(REPEAT + FADE);
+    expect(musicPreview.getState().loop).toBeNull();
+    expect(playing()).toEqual([audio.players[1]]);
+    expect(audio.players.map((player) => player.source)).toEqual([1, 1]);
   });
 });

@@ -218,6 +218,7 @@ export function TableLayers({
   ctx,
   names,
   nameOf,
+  scenarioName,
   choice,
   reading,
   onReading,
@@ -238,6 +239,8 @@ export function TableLayers({
   // A card's picture by its picture key, as the table and the choice's rows draw it.
   picture: Pictures;
   nameOf: (code: string) => string;
+  // The scenario's printed name, over its music in the settings panel.
+  scenarioName: string;
   choice: TableChoice;
   reading: Reading | null;
   onReading: (next: Reading | null) => void;
@@ -287,6 +290,7 @@ export function TableLayers({
   const heldDial = held?.kind === "dial" ? held.id : null;
   const gridDial = useStore(store, (state) => heldDial != null && gridDialIds(state.game, ctx, nameOf).has(heldDial));
   const settingsOpen = held?.kind === "settings";
+  const scenarioId = useStore(store, (state) => state.game.scenarioId);
   // An online table's settings panel leads with the Online table group (chat, the other player's marks, the view of their area).
   const online = useStore(store, (state) => state.mySeat != null || state.spectating);
   const pausesOpen = held?.kind === "pauses";
@@ -359,6 +363,9 @@ export function TableLayers({
             onAllSettings={onAllSettings}
             onClose={close}
             online={online}
+            scenario={{ id: scenarioId, name: scenarioName }}
+            music={held.music === true}
+            onMusic={(open) => onReading(open ? { kind: "settings", music: true } : { kind: "settings" })}
           />
         ) : null}
         {held?.kind === "pauses" ? <PausesPanel store={store} ctx={ctx} flow={pausesFlow} height={pausesFlow ? null : room - 18 * s} onClose={close} /> : null}

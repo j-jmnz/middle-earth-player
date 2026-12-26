@@ -19,12 +19,10 @@ export {
   PANEL_BARE_ROWS,
   PANEL_GROUPS,
   PANEL_ROWS,
-  quickSetups,
   settingKeywords,
   settingTitles,
-  setupInUse,
 } from "./settings-catalog";
-export type { Category, CategoryDef, CategoryId, PanelGroup, QuickSetup, SearchHit, SettingId, SettingsPlatform } from "./settings-catalog";
+export type { Category, CategoryDef, CategoryId, PanelGroup, SearchHit, SettingId, SettingsPlatform } from "./settings-catalog";
 
 /** A page cannot stop or hear another app's audio, so no web build draws Pause other apps' audio, a phone's or a tablet's included (the phone's file hides it for a computer only). */
 export function shown(id: SettingId, platform: SettingsPlatform): boolean {
