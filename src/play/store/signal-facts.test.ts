@@ -28,6 +28,10 @@ describe("the card menu's rows", () => {
     expect(menuRowsOf(game, ctx, 0, "a", false, null)).toEqual(["view", "point"]);
     expect(menuRowsOf(game, ctx, null, "a", true, null)).toEqual(["view", "point"]);
   });
+  it("offers no commit to prepare once the player's turn to commit is over (faq.commit-at-once)", () => {
+    expect(menuRowsOf({ ...game, commits: [0] }, ctx, 0, "a", true, null)).toEqual(["view", "point", "defend"]);
+    expect(menuRowsOf({ ...game, commits: [1] }, ctx, 0, "a", true, null)).toEqual(["view", "point", "defend", "commit"]);
+  });
   it("offers Do not commit and Clear while a commit holds the card", () => {
     expect(menuRowsOf(game, ctx, 0, "a", true, { kind: "commit", cardIds: ["a"], round: 1 })).toEqual(["view", "point", "defend", "uncommit", "clear"]);
   });
