@@ -40,6 +40,7 @@ import { editorGridColumns, oneViewColumns } from "../../deck/editor/editor-colu
 import { LeaveSheet } from "../../deck/editor/leave-sheet";
 import { OneViewEditor } from "../../deck/editor/one-view";
 import { answerWithDeck } from "../../progression/deck-handoff";
+import { reachWord } from "../../progression/step-words";
 import { useAddOnOpen } from "../../deck/editor/use-add-on-open";
 import { poolMemory } from "../../pool/memory";
 
@@ -254,7 +255,7 @@ export default function DeckEditor() {
       starterNote={isStarterDeck(draft.id) ? w.dkStarterNote : null}
       notOwnedNote={notOwnedWords}
       later={laterWords ? { note: laterWords, count: outside.length, onRemove: removeLater } : null}
-      onlyUpTo={through ? w.progOnlyUpTo({ step: through }) : null}
+      onlyUpTo={through ? w.progOnlyUpTo({ step: reachWord(through, w) }) : null}
       onEditCollection={editCollection}
       casualHint={casualHelps}
       onShare={() => void sendDeck("share")}

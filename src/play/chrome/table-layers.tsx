@@ -15,6 +15,7 @@ import { useStore } from "zustand";
 
 import { grappleDetail } from "../words/scenarios/grapple.ts";
 import { threatRows, threatVerdict } from "../store/foresight.ts";
+import { tokenSeat } from "../store/first-player.ts";
 import { useDialsEdge } from "./bar-edge.ts";
 import { PEEK_TOP, PeekBanner } from "../readouts/peek-banner.tsx";
 import { PortraitsNotice } from "./portraits-notice.tsx";
@@ -196,6 +197,7 @@ function ThreatReading({ store, ctx, names, seat, onClose }: { store: TableStore
   const w = useWords();
   const game = useStore(store, (state) => state.game);
   const person = game.seatCount > 1 ? w.seatLabel({ player: seat + 1 }) : null;
+  const token = tokenSeat(game);
   const dialName = isAllySeat(game, seat) ? BREE_SEAT_NAME : person;
   return (
     <ThreatPanel
@@ -205,6 +207,7 @@ function ThreatReading({ store, ctx, names, seat, onClose }: { store: TableStore
       rows={threatRows(game, ctx, seat).map((row) => ({ id: row.id, name: names.card(row.id), cost: row.cost, verdict: threatVerdict(row, seat, game.ally) }))}
       held={heldDials(game, (code) => ctx.cards.get(code)?.name ?? code, (code) => ctx.cards.get(code)?.type === "enemy").filter((dial) => dial.seat === seat).map((dial) => dial.words)}
       marks={seatMarks(game, ctx).filter((mark) => mark.seat === seat && mark.panel != null).map((mark) => mark.panel ?? "")}
+      first={token != null ? w.seatLabel({ player: token + 1 }) : null}
       onClose={onClose}
     />
   );

@@ -37,6 +37,10 @@ msgid "chCommitMore"
 msgstr "Tocca altri personaggi per la missione, oppure termina l'impegno."
 
 #. js-lingui-explicit-id
+msgid "chCommitClosed"
+msgstr "Non puoi più impegnare altri personaggi in questa missione. Puoi ancora usare Azioni."
+
+#. js-lingui-explicit-id
 msgid "chDoneEnds"
 msgstr "{done} termina l'impegno."
 

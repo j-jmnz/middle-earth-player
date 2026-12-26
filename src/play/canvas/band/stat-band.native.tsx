@@ -9,13 +9,10 @@ import type { IconName } from "../../../ui/icon-map.ts";
 import { withAlphaHex, type TableTokens } from "../../../ui/tokens.ts";
 import { groundOf, statInk } from "../avatars/avatar-marks.native.tsx";
 import { BadgeIcon, type Fonts, type TokenImages } from "../pieces.native.tsx";
+import { TICK, tickPath } from "../pills/stat-tick.ts";
 import { bandPlan } from "./stat-band.ts";
 
 const ICON: Readonly<Record<AvatarStats["stats"][number]["stat"], IconName>> = { willpower: "willpower", attack: "attack", defense: "defense", threat: "threat", questPoints: "questPoints" };
-
-// The room of the triangle beside a changed number: up for raised, down for lowered, so the change does not hang on colour.
-const TICK = 4;
-const tickPath = (x: number, mid: number, up: boolean) => (up ? `M ${x} ${mid + 1.5} L ${x + 3.4} ${mid + 1.5} L ${x + 1.7} ${mid - 2} Z` : `M ${x} ${mid - 1.5} L ${x + 3.4} ${mid - 1.5} L ${x + 1.7} ${mid + 2} Z`);
 
 /** `rect` is the part of the card above the band (shownBounds), and `height` the band's; the numbers stand in the part its neighbours in a squeezed row leave uncovered (`left`, `room`), which a line ends. */
 export function StatBand({ rect, height, left: from, room, stats, lit: litStat, fonts, images, t, s }: { rect: Rect; height: number; left: number; room: number | null; stats: AvatarStats; lit: string | null; fonts: Fonts; images: TokenImages; t: TableTokens; s: number }) {

@@ -25,6 +25,7 @@ import { freeSlot, mustTravel } from "../families/south/locations.ts";
 import { focusReason } from "../families/nightmare/heirs.ts";
 import { viewOf } from "../families/breaking/areas.ts";
 import { commitLimitReason } from "../families/play/commit-limit.ts";
+import { commitClosed } from "../quest/commit-once.ts";
 import { commitBarredByEmptyHand } from "../families/ring-maker/player-bars.ts";
 import { askingToCommit, sailingBlocks, sailingCommitReason, sailingCommitters, sailingIntents } from "../families/sea/sailing-legal.ts";
 import { flaggedByClass } from "../core/holder-classes.ts";
@@ -195,21 +196,29 @@ function mandatory(state: ScenarioState): boolean {
 
 // The heroes that must commit to the quest and have not, while the seat is still able to: "attached hero must commit to the quest, if able" (101163:A:1, the flag `mustCommit`).
 function mustCommitLeft(state: ScenarioState, seat: number, ctx: ReduceContext): string[] {
-  if (state.mode !== "questCommit" || state.window?.kind !== "pass" || state.modifiers.length === 0 || askingToCommit(state)) return [];
+  if (state.mode !== "questCommit" || state.window?.kind !== "pass" || state.modifiers.length === 0 || askingToCommit(state) || commitClosed(state, seat)) return [];
   return committers(state, seat, ctx).filter((id) => flagged(state, id, "mustCommit"));
+}
+
+// Those of them the table's limit on a commit lets the seat commit on their own: a Pass waits for no other, or neither it nor a Commit would be legal.
+function mustCommitNow(state: ScenarioState, seat: number, ctx: ReduceContext): string[] {
+  return mustCommitLeft(state, seat, ctx).filter((id) => commitLimitReason(state, seat, [id], ctx.cards) === null);
 }
 
 // The refusal of a Pass while a hero still owes its commitment, naming the hero and the card that says so ("Aragorn must commit to the quest (A Fell Dread)").
 function mustCommitReason(state: ScenarioState, ctx: ReduceContext): string | null {
-  const owed = mustCommitLeft(state, state.activeSeat, ctx);
-  if (owed.length === 0) return null;
+  const owed = mustCommitNow(state, state.activeSeat, ctx);
+  return owed.length === 0 ? null : owedReason(state, owed, ctx);
+}
+
+function owedReason(state: ScenarioState, owed: readonly string[], ctx: ReduceContext): string {
   const heroes = owed.map((id) => printedOf(ctx.cards, state.cards[id]?.code ?? "").name);
   const sources = new Set(state.modifiers.filter((modifier) => modifier.stat === "mustCommit" && owed.includes(modifier.instanceId ?? "") && modifierActive(state, modifier)).map((modifier) => printedOf(ctx.cards, state.cards[modifier.sourceId]?.code ?? "").name));
   return `${heroes.join(" and ")} must commit to the quest${sources.size > 0 ? ` (${[...sources].join(", ")})` : ""}`;
 }
 
 function passIntents(state: ScenarioState, ctx: ReduceContext): LegalIntent[] {
-  const intents: LegalIntent[] = mustCommitLeft(state, state.activeSeat, ctx).length > 0 ? [] : [{ type: "Pass" }];
+  const intents: LegalIntent[] = mustCommitNow(state, state.activeSeat, ctx).length > 0 ? [] : [{ type: "Pass" }];
   // Events are Actions and may be played in any action window; allies and attachments in the planning phase.
   // The top card of the deck too, when a hero lets the seat play it (Gandalf).
   const top = state.seats[state.activeSeat]?.deck[0];
@@ -217,7 +226,7 @@ function passIntents(state: ScenarioState, ctx: ReduceContext): LegalIntent[] {
     if (playWindowReason(state, cardId, ctx) === null) intents.push({ type: "PlayCard", cardId });
   }
   // The quest commitment is open in the pass window only, not in an action window between steps (a Sailing window before it, say).
-  if (state.mode === "questCommit" && state.window?.kind === "pass") intents.push({ type: "Commit" });
+  if (state.mode === "questCommit" && state.window?.kind === "pass" && !commitClosed(state, state.activeSeat)) intents.push({ type: "Commit" });
   intents.push(...triggerIntents(state, ctx));
   return intents;
 }
@@ -267,6 +276,7 @@ function travelIntents(state: ScenarioState, ctx: ReduceContext): LegalIntent[] 
 }
 
 function committers(state: ScenarioState, seat: number, ctx: ReduceContext): string[] {
+  if (commitClosed(state, seat)) return [];
   // "Do not commit characters to the quest" (143078:B:1).
   if (state.modifiers.length > 0 && flagged(state, "table", "cannotCommit")) return [];
   // "Any player who does not control a hero with at least 1 Clue objective attached cannot commit characters to this quest" (02013:B:1).
@@ -284,12 +294,28 @@ function commitReason(
   ctx: ReduceContext,
 ): string | null {
   if (state.window?.kind !== "pass" || state.mode !== "questCommit") return "That intent is not legal in this window";
+  if (commitClosed(state, state.activeSeat)) return "A player commits all their characters to the quest at once";
   if (intent.cardIds.length === 0) return "Commit at least one character";
   const legal = new Set(committers(state, state.activeSeat, ctx));
   for (const id of intent.cardIds) {
     if (!legal.has(id)) return "That character cannot commit";
   }
-  return commitLimitReason(state, state.activeSeat, intent.cardIds, ctx.cards);
+  return commitLimitReason(state, state.activeSeat, intent.cardIds, ctx.cards) ?? leftOutReason(state, intent.cardIds, ctx);
+}
+
+/**
+ * The characters that must commit to the quest, if able, and are not among `cardIds`: the seat has no second commit to add them in. One is able while the table's limit on a commit has room for it beside the
+ * cards named, or in the place of one of them that is free to stay.
+ */
+export function mustCommitMissing(state: ScenarioState, cardIds: readonly string[], ctx: ReduceContext): string[] {
+  const owed = mustCommitLeft(state, state.activeSeat, ctx);
+  const fits = (ids: readonly string[]) => commitLimitReason(state, state.activeSeat, ids, ctx.cards) === null;
+  return owed.filter((id) => !cardIds.includes(id) && (fits([...cardIds, id]) || cardIds.some((free) => !owed.includes(free) && fits([...cardIds.filter((one) => one !== free), id]))));
+}
+
+function leftOutReason(state: ScenarioState, cardIds: readonly string[], ctx: ReduceContext): string | null {
+  const missing = mustCommitMissing(state, cardIds, ctx);
+  return missing.length > 0 ? owedReason(state, missing, ctx) : null;
 }
 
 function travelReason(

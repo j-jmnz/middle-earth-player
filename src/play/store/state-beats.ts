@@ -14,12 +14,13 @@ import { gapBeats } from "../readouts/eorl/gap.ts";
 import { cavesBeats } from "../readouts/eorl/caves-beats.ts";
 import { massingBeats, type BackOf } from "../readouts/eorl/massing.ts";
 import { isenBeats } from "../readouts/eorl/isen-beats.ts";
+import { nowFirstWords, tokenMoved } from "./first-player.ts";
 import { skippedBy, skipWords } from "./skip-beats.ts";
 
 type PlainLine = { text: string; mark: null };
 
-/** A banner group: `firm` keeps its lines whole when the banner cuts the others'. */
-export type StateGroup = { rank: number; title: string; tone: "good" | "bad" | "plain"; lines: PlainLine[]; firm?: true };
+/** A banner group: `firm` keeps its lines whole when the banner cuts the others'; `seen` is one the table shows, so only the full telling has it. */
+export type StateGroup = { rank: number; title: string; tone: "good" | "bad" | "plain"; lines: PlainLine[]; firm?: true; seen?: true };
 
 const plain = (texts: readonly string[]): PlainLine[] => texts.map((text) => ({ text, mark: null }));
 
@@ -41,5 +42,8 @@ export function stateBeats(before: ScenarioState, after: ScenarioState, nameOf: 
     const words = skipWords(skipped, nameOf);
     groups.push({ rank: 6, title: words.title, tone: "plain", lines: plain([words.line]), firm: true });
   }
+  // The first player token moved: the dials show where it stands, so the last move's line leaves it out and a screen reader hears it.
+  const first = tokenMoved(before, after);
+  if (first != null) groups.push({ rank: 9, title: "", tone: "plain", lines: plain([nowFirstWords(first)]), firm: true, seen: true });
   return groups;
 }

@@ -100,8 +100,8 @@ describe("02013:B:1 On the Trail", () => {
 describe("02014:A:2 Signs of Gollum", () => {
   it("02014:A:2 is offered to the first player (the second seat here), who names the hero from every committed hero", () => {
     const made = table({ seats: 2, firstPlayer: 1, stage: "02012", progress: 8, staging: [CLUE], phase: "Quest" });
-    let run = start(made.state);
-    // Each seat commits its heroes in turn (the second seat is the first player's side here): a Commit, then a Pass for the seat, until the quest is resolved.
+    let run = start({ ...made.state, activeSeat: 1 });
+    // Each seat commits its heroes in turn, the first player first: a Commit, then a Pass for the seat, until the quest is resolved.
     for (let guard = 0; guard < 8 && run.state.mode === "questCommit"; guard += 1) {
       const seat = run.state.activeSeat;
       run = send(run, { type: "Commit", cardIds: [...(run.state.seats[seat]?.heroes ?? [])] }, made.ctx);

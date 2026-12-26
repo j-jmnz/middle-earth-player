@@ -28,6 +28,7 @@ import { finishDeckDiscard } from "../families/deck/moves.ts";
 import { doRefresh, endRefresh } from "./refresh.ts";
 import { askReadyPayments } from "../families/attachments/ready.ts";
 import { engagementStep, engageEnemy, optionalEnemies } from "../quest/quest.ts";
+import { noteCommit } from "../quest/commit-once.ts";
 import { declineTravel, travelIntent, travelTaken } from "../quest/travel.ts";
 import { advanceFreed, resolutionStep } from "../quest/stage-reveal.ts";
 import { pushDue } from "../windows/delayed.ts";
@@ -474,7 +475,7 @@ function commit(state: ScenarioState, cardIds: readonly string[], ctx: ReduceCon
     steps.push({ kind: "commit", cardId: id });
     next = queueEvent(next, { trigger: "committed", seat: state.activeSeat, cardId: id, occurrence });
   }
-  return committedTo(next, state.activeSeat, cardIds.length);
+  return committedTo(noteCommit(next, state.activeSeat), state.activeSeat, cardIds.length);
 }
 
 // The hero the intent names for the undefended attack's damage: the one card that may take it, "" when none may (the attack deals no damage), or undefined

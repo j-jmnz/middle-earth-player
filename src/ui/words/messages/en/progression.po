@@ -65,11 +65,11 @@ msgstr "Release order, {name}"
 
 #. js-lingui-explicit-id
 msgid "progRule2"
-msgstr "Each product you reach adds its player cards to your pool."
+msgstr "Your pool grows as you reach new products."
 
 #. js-lingui-explicit-id
 msgid "progRule3"
-msgstr "A deck with a card from a later product cannot be played."
+msgstr "A deck with a card that is not in your pool cannot be played."
 
 #. js-lingui-explicit-id
 msgid "progSagas"
@@ -78,6 +78,14 @@ msgstr "With the Saga Expansions"
 #. js-lingui-explicit-id
 msgid "progSagasDetail"
 msgstr "The Hobbit and The Lord of the Rings, at their release dates"
+
+#. js-lingui-explicit-id
+msgid "progCycle"
+msgstr "Player cards by cycle"
+
+#. js-lingui-explicit-id
+msgid "progCycleDetail"
+msgstr "The first quest of a cycle opens the cards of the whole cycle. You cannot change this later."
 
 #. js-lingui-explicit-id
 msgid "progBegin"
@@ -322,6 +330,11 @@ msgstr "Edit deck {name}"
 #. js-lingui-explicit-id
 msgid "progOnlyUpTo"
 msgstr "Only cards up to {step}"
+
+#. values: step: string, cycle: string
+#. js-lingui-explicit-id
+msgid "progReachCycle"
+msgstr "{step} and all of {cycle}"
 
 #. values: name: string, step: string
 #. js-lingui-explicit-id

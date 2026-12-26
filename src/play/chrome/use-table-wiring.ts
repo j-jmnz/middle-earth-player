@@ -5,6 +5,7 @@ import { useCallback, useMemo } from "react";
 import type { Reading } from "./reading.ts";
 import { cardCopies } from "../store/deck-contents.ts";
 import { opensList, shownSeat, type PileId } from "../store/selectors.ts";
+import { seenTop } from "../store/seen-top.ts";
 import { successOf } from "../choice/sea-sheets.ts";
 import type { HeadingStep } from "../dream-chaser/heading.ts";
 import type { ReduceContext, ScenarioState, TableStore } from "../store/store.ts";
@@ -29,8 +30,8 @@ export function useTableWiring({ store, ctx, game, setReading, setPreview }: { s
   const success = useCallback((code: string) => successOf(ctx.cards, code), [ctx]);
   const onPreview = useCallback((id: string, extra: readonly string[] = []) => setPreview({ id, extra }), [setPreview]);
   // A discard pile or the victory display opens its list; a fold stack says which row it folds (row-fold.ts): its list opens on a tap or a long press; a deck with an encounter card attached to it (Iron Shackles,
-  // 01105:A:1) opens that card, whose preview says what it does; a deck the seat plays with its top card faceup (Gandalf, 142002:A:1) opens that card. Any other player deck, and the
-  // encounter deck, opens its deck list: the cards it holds in the game, not where they are or in what order (store/deck-contents.ts; docs/brief.md, Deck lists).
+  // 01105:A:1) opens that card, whose preview says what it does; a deck the seat plays with its top card faceup (Gandalf, 142002:A:1), or an encounter deck whose top card the player knows from a look (store/seen-top.ts), opens that card. Any other
+  // player or encounter deck opens its deck list: the cards it holds in the game, not where they are or in what order (store/deck-contents.ts; docs/brief.md, Deck lists).
   const onPile = useCallback(
     (id: string) => {
       if (id === "staging" || id === "engaged") return setReading({ kind: "row", row: id });
@@ -44,6 +45,8 @@ export function useTableWiring({ store, ctx, game, setReading, setPreview }: { s
       if (shackles) return setPreview({ id: shackles, extra: [] });
       const faceUp = id === "deck" && store.getState().faceUpDecks.includes(seat) ? now.seats[seat]?.deck[0] : undefined;
       if (faceUp) return setPreview({ id: faceUp, extra: [] });
+      const known = id === "encounterDeck" ? seenTop(store.getState()) : null;
+      if (known) return setPreview({ id: known.id, extra: [] });
       if (id === "deck" || id === "encounterDeck") setReading({ kind: "deckList", deck: id });
     },
     [store, setReading, setPreview],

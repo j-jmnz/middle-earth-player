@@ -3,7 +3,7 @@ import type { LoadoutSeat } from "../../campaign/loadout";
 import type { Difficulty } from "../../catalog/scenario-data";
 import { dealOf, difficultiesOf, type JudgedRun } from "../../campaign/progression/judge";
 import { stepOfScenario } from "../../campaign/progression/paths";
-import { broughtBy, deckInPool, type PacksOf } from "../../campaign/progression/pool";
+import { broughtBy, choicesOf, deckInPool, reachOf, type PacksOf, type PoolReach } from "../../campaign/progression/pool";
 import type { Progression } from "../../campaign/progression/row";
 import type { ProgressionPath } from "../../campaign/progression/schema";
 import type { ProgressionTag } from "../../campaign/run-facts/run-setup";
@@ -13,8 +13,8 @@ export type ProgressionBriefing = {
   progression: Progression;
   /** The name of the step the quest is printed in: the overline's second part. */
   stepName: string;
-  /** The name of the step whose pool holds the deal: "Only cards up to ...". */
-  poolStepName: string;
+  /** How far the pool that holds the deal goes: "Only cards up to ...". */
+  through: PoolReach;
   /** The tag the run keeps and the packs the decks are held to; null for a quest the progression does not offer now (locked, coming later, or not in it). */
   deal: { tag: ProgressionTag; pool: ReadonlySet<string> } | null;
   /** The difficulties the quest offers in the progression: Nightmare only on a quest already won. The caller drops it where the scenario has no playable Nightmare deck. */
@@ -31,7 +31,7 @@ export function progressionBriefing(input: { progression: Progression; path: Pro
   return {
     progression,
     stepName: stepOfScenario(path, scenarioId)?.name ?? "",
-    poolStepName: path.steps.find((step) => step.id === progress.poolStep)?.name ?? "",
+    through: reachOf(path, progress.poolStep, choicesOf(progression, fanMade)),
     deal,
     difficulties: difficultiesOf(progress, scenarioId),
     opensAfter: locked && progress.currentQuest !== scenarioId ? progress.currentQuest : null,

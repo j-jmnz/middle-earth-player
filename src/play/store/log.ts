@@ -3,6 +3,7 @@
 import type { PlayInto } from "../cards/host-words.ts";
 import { listAnd, plural } from "../words/list.ts";
 import { countedOf } from "./counted.ts";
+import { nowFirstOf, nowFirstWords } from "./first-player.ts";
 import { isBackStep } from "../readouts/quest-reset.ts";
 import { villagersOf } from "./villager-steps.ts";
 import { controlOf } from "../readouts/against-the-shadow/osgiliath-steps.ts";
@@ -238,6 +239,9 @@ export function logLines(steps: readonly EngineStep[], names: LogNames): LogLine
     // The hidden cards of The Blood of Gondor taken, turned or discarded and the allies placed under Captured! in the intent this step ended (readouts/against-the-shadow/blood-steps.ts).
     const hidden = hiddenOf(step);
     if (hidden) hiddenLines(hidden, names.card, true).forEach((text, at) => lines.push({ key: `${index}-h${at}`, text, cause: null, mark: null }));
+    // The first player token that moved in the intent this step ended: no engine step tells it (first-player.ts).
+    const first = nowFirstOf(step);
+    if (first != null) lines.push({ key: `${index}-f`, text: nowFirstWords(first), cause: null, mark: null });
   });
   return lines;
 }

@@ -2,6 +2,7 @@
 // order, with no hand and no deck of the usual kind. Each helper answers as before in a game with no `ally`. Types only are imported, so core modules call this file without a cycle.
 import type { PrintedCard } from "../../../core/printed.ts";
 import type { ScenarioState, Seat } from "../../../core/state-types.ts";
+import { noteOpener } from "../../../quest/commit-once.ts";
 
 export const FANGS_SCENARIO = "fangs-in-the-dark";
 export const BREE_OBJECTIVE = "309051";
@@ -21,7 +22,7 @@ export function mirrorThreat(state: ScenarioState): ScenarioState {
 
 /** The first player token on `seat`, which the caller has checked is a player's. */
 export function withFirstPlayer(state: ScenarioState, seat: number): ScenarioState {
-  return mirrorThreat({ ...state, firstPlayer: seat });
+  return mirrorThreat({ ...noteOpener(state), firstPlayer: seat });
 }
 
 /** "When an effect would make it the first player, the first player token instead passes to the next player in turn order": the seat that takes it in place of `seat`. */

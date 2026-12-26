@@ -15,6 +15,8 @@ import { placeEngaged, placeRow, type RowFolding } from "./row-place.ts";
 import type { RowReach } from "./row-reach.ts";
 import { lookBands, lookStrip } from "./look-strip.ts";
 import type { AreaRole } from "../store/stormcaller-table.ts";
+import { withPreview } from "./fight-preview.ts";
+import { withTokenRoom } from "./token-room.ts";
 import { forSmallTable, gapsDown, smallPiles } from "./small-table.ts";
 import { SECOND_DECKS, SECOND_DISCARDS } from "../store/pile-ids.ts";
 import { acrossGaps, DOWN, downGaps, SLACK } from "./table-spacing.ts";
@@ -97,6 +99,8 @@ export type CardSlot = Rect & {
   coveredFrom?: number;
   // The width of a back-row card the next card in its row leaves visible (its own width on the last one): its effect pills stay inside it.
   coveredStep?: number;
+  // The width of a damaged card the next cards leave visible at its damage token: the token and its pop stand inside it (token-room.ts).
+  tokenRoom?: number;
   // The victory display's pile: the pictures of the cards fanned behind its top (the oldest first) and the Victory points its cards score, on its gold coin.
   fan?: readonly string[];
   points?: number;
@@ -271,16 +275,6 @@ function pileSlot(view: PileView, rect: Rect, deckTop: CardInstance | null | und
   // The victory display: its top on the side it lies, the cards fanned behind it and its Victory points.
   const victory = view.pile === "victory" && top ? { picture: pictureKey(top), fan: (view.fan ?? []).map(pictureKey), points: view.points ?? 0 } : {};
   return view.pile === "deck" && deckTop ? { ...base, ...chained, id: deckTop.id, kind: "card" } : { ...base, ...chained, ...lostIsland, ...victory };
-}
-
-// The views with a picked, unconfirmed fight drawn as if it were declared: the characters leave the play area and stand
-// beside the enemy.
-function withPreview(views: LayoutViews, preview: NonNullable<LayoutOptions["preview"]>): LayoutViews {
-  const moving = new Set(preview.ids);
-  const fighters = views.play.entries.filter((entry) => moving.has(entry.card.id)).map((entry) => entry.card);
-  if (fighters.length === 0) return views;
-  const engaged = views.engaged.entries.map((entry) => (entry.card.id === preview.enemyId && entry.paired.length === 0 ? { ...entry, paired: fighters, fight: preview.kind } : entry));
-  return { ...views, play: { ...views.play, entries: views.play.entries.filter((entry) => !moving.has(entry.card.id)) }, engaged: { ...views.engaged, entries: engaged } };
 }
 
 /**
@@ -491,7 +485,7 @@ function layoutAt(
     piles: pileRects,
     folds,
     stagingFoot: stagingY + rowStaging + peek * (options.stacks ? stackedDepth(views.staging.entries, avatarOf ?? undefined) : deepestUnder(views.staging.entries, avatarOf ?? undefined)),
-    slots: options.small ? forSmallTable(bandedSlots, options.small.banded, scale) : bandedSlots,
+    slots: withTokenRoom(options.small ? forSmallTable(bandedSlots, options.small.banded, scale) : bandedSlots, scale),
     marks,
     attacker: options.attacker ?? null,
     scale,

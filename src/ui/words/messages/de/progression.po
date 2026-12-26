@@ -64,11 +64,11 @@ msgstr "Erscheinungsfolge, {name}"
 
 #. js-lingui-explicit-id
 msgid "progRule2"
-msgstr "Jedes Produkt, das du erreichst, fügt seine Spielerkarten deinem Vorrat hinzu."
+msgstr "Dein Vorrat wächst, während du neue Produkte erreichst."
 
 #. js-lingui-explicit-id
 msgid "progRule3"
-msgstr "Ein Deck mit einer Karte aus einem späteren Produkt kann nicht gespielt werden."
+msgstr "Ein Deck mit einer Karte, die nicht in deinem Vorrat ist, kann nicht gespielt werden."
 
 #. js-lingui-explicit-id
 msgid "progSagas"
@@ -77,6 +77,14 @@ msgstr "Mit den Saga-Erweiterungen"
 #. js-lingui-explicit-id
 msgid "progSagasDetail"
 msgstr "Der Hobbit und Der Herr der Ringe, zu ihren Erscheinungsterminen"
+
+#. js-lingui-explicit-id
+msgid "progCycle"
+msgstr "Spielerkarten nach Zyklus"
+
+#. js-lingui-explicit-id
+msgid "progCycleDetail"
+msgstr "Das erste Abenteuer eines Zyklus schaltet die Karten des ganzen Zyklus frei. Du kannst das später nicht ändern."
 
 #. js-lingui-explicit-id
 msgid "progBegin"
@@ -321,6 +329,10 @@ msgstr "Deck {name} bearbeiten"
 #. js-lingui-explicit-id
 msgid "progOnlyUpTo"
 msgstr "Nur Karten bis {step}"
+
+#. js-lingui-explicit-id
+msgid "progReachCycle"
+msgstr "{step} und alle aus {cycle}"
 
 #. values: name: string, step: string
 #. js-lingui-explicit-id

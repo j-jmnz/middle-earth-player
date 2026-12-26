@@ -9,6 +9,7 @@ import { stampControl } from "../readouts/against-the-shadow/osgiliath-steps.ts"
 import { stampVale } from "../readouts/against-the-shadow/vale-steps.ts";
 import { stampBack } from "../readouts/quest-reset.ts";
 import { stampCounted } from "./counted.ts";
+import { stampFirst } from "./first-player.ts";
 import { hasWords } from "./log.ts";
 import { listedMove, NO_NOTES, placed, type RoundNotes } from "./round-notes.ts";
 import { stampVillagers } from "./villager-steps.ts";
@@ -25,7 +26,8 @@ export const NO_ROUNDS: Rounds = { earlier: [], roundSteps: [] };
 function told(steps: readonly EngineStep[], before: ScenarioState, after: ScenarioState, ctx?: ReduceContext): readonly EngineStep[] {
   if (steps.length === 0) return steps;
   const counted = stampCounted(stampBack(steps, before, after), before, ctx);
-  return stampVale(stampHidden(stampControl(stampVillagers(counted, before, after), before, after), before, after, ctx ? typeIn(after, ctx.cards) : undefined), before);
+  const stamped = stampVale(stampHidden(stampControl(stampVillagers(counted, before, after), before, after), before, after, ctx ? typeIn(after, ctx.cards) : undefined), before);
+  return stampFirst(stamped, before, after);
 }
 
 /**

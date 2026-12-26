@@ -2,7 +2,7 @@
 // state, its quests and its actions. Pure: the screen draws them. The judge (src/campaign/progression/judge.ts) says what is won and locked; this file only words and groups it.
 import type { Difficulty } from "../../catalog/scenario-data";
 import { alsoWonIn, type JudgedRun, type ProgressionProgress, type StepProgress, type WonPlace } from "../../campaign/progression/judge";
-import { stepsOf } from "../../campaign/progression/pool";
+import { choicesOf, openedSteps, stepsOf } from "../../campaign/progression/pool";
 import type { Progression } from "../../campaign/progression/row";
 import type { ProgressionPath, ProgressionStep } from "../../campaign/progression/schema";
 
@@ -38,7 +38,8 @@ export type StepRow = {
   current: boolean;
   year: string;
   kind: StepKind;
-  /** How many player cards its packs add. */
+  /** The packs the player gets on reaching the step (`openedSteps`), and how many player cards they add. */
+  newPacks: readonly string[];
   newCards: number;
   /** The quests of a step in play (open, won, or an optional step the player skipped); null for a step shown by its name alone (locked, or before the start). */
   quests: readonly QuestRow[] | null;
@@ -61,7 +62,9 @@ export type ReleaseInput = {
   scenarioName: (scenarioId: string) => string;
   /** The heading of a cycle or box, from its campaign id. */
   groupName: (campaignId: string) => string;
-  /** The number of player cards the packs of a step add. */
+  /** Whether fan-made content is on, as `progress` read it. */
+  fanMade: boolean;
+  /** The number of player cards the packs a step opens add. */
   newCards: (packs: readonly string[]) => number;
 };
 
@@ -103,7 +106,7 @@ function questRows(input: ReleaseInput, progress: StepProgress): QuestRow[] {
   });
 }
 
-function stepRow(input: ReleaseInput, progress: StepProgress, current: boolean, ahead: boolean): StepRow {
+function stepRow(input: ReleaseInput, progress: StepProgress, newPacks: readonly string[], current: boolean, ahead: boolean): StepRow {
   const { step, state } = progress;
   const skippedByPlayer = step.optional && state === "skipped" && input.progression.skipped.includes(step.id);
   // A step the progression began after, or one the app does not deal yet, is shown by its name; a step in play, won, or skipped by the player shows its quests.
@@ -116,7 +119,8 @@ function stepRow(input: ReleaseInput, progress: StepProgress, current: boolean, 
     current,
     year: yearOf(step.released),
     kind: stepKind(step),
-    newCards: input.newCards(step.packs),
+    newPacks,
+    newCards: input.newCards(newPacks),
     quests,
     playable: open && current ? open.scenarioId : null,
     // Skip is for a step ahead of the player or the one they are at; a step they left behind is not skipped (it is played from its quest's own Play, and holds nothing).
@@ -133,6 +137,7 @@ export function releaseItems(input: ReleaseInput): { items: ReleaseItem[]; curre
   let group: string | null = null;
   const currentStep = input.progress.steps.findIndex((one) => one.step.id === input.progress.current);
   const walked = input.progress.steps.map((one) => one.step);
+  const opened = new Map(openedSteps(input.path, choicesOf(input.progression, input.fanMade)).map((one) => [one.step.id, one.packs]));
   for (const [at, progress] of input.progress.steps.entries()) {
     const { step } = progress;
     const key = groupKeyOf(walked, at);
@@ -142,7 +147,7 @@ export function releaseItems(input: ReleaseInput): { items: ReleaseItem[]; curre
     }
     const current = step.id === input.progress.current;
     if (current) currentAt = items.length;
-    items.push({ kind: "step", key: `step:${step.id}`, row: stepRow(input, progress, current, currentStep >= 0 && at > currentStep) });
+    items.push({ kind: "step", key: `step:${step.id}`, row: stepRow(input, progress, opened.get(step.id) ?? [], current, currentStep >= 0 && at > currentStep) });
   }
   return { items, currentAt };
 }

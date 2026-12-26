@@ -14,7 +14,7 @@ afterEach(() => {
 
 describe("Begin", () => {
   it("makes the progression and an empty list that reads its pool, and opens the first quest", () => {
-    const made = begin({ sagas: true, start: null });
+    const made = begin({ sagas: true, cards: "pack", start: null });
     expect(made.scenarioId).toBe("passage-through-mirkwood");
     expect(made.progression).toMatchObject({ name: "Progression", path: "original", sagas: true, start: "core-set", skipped: [] });
     const list = deckListsStore.getState().lists.find((item) => item.id === made.progression.deckList);
@@ -24,23 +24,28 @@ describe("Begin", () => {
   });
 
   it("names the next progression Progression 2", () => {
-    begin({ sagas: false, start: null });
-    expect(begin({ sagas: false, start: null }).progression.name).toBe("Progression 2");
+    begin({ sagas: false, cards: "pack", start: null });
+    expect(begin({ sagas: false, cards: "pack", start: null }).progression.name).toBe("Progression 2");
     expect(deckListsStore.getState().lists.map((item) => item.name)).toEqual(["Progression", "Progression 2"]);
   });
 
+  it("keeps the choice of how the cards of a cycle open", () => {
+    expect(begin({ sagas: true, cards: "cycle", start: null }).progression.cards).toBe("cycle");
+    expect(begin({ sagas: true, cards: "pack", start: null }).progression.cards).toBe("pack");
+  });
+
   it("begins at a later step: its first quest opens and the steps before it are skipped", () => {
-    const made = begin({ sagas: false, start: "khazad-dum" });
+    const made = begin({ sagas: false, cards: "pack", start: "khazad-dum" });
     expect(made.progression.start).toBe("khazad-dum");
     expect(made.scenarioId).not.toBe("passage-through-mirkwood");
   });
 
   it("saves nothing for a start the path cannot play (a fan-made step while fan-made content is off), and a later try works", () => {
-    expect(() => begin({ sagas: true, start: "children-of-eorl" })).toThrow("no quest to play");
-    expect(tryBegin({ sagas: true, start: "children-of-eorl" })).toBeNull();
+    expect(() => begin({ sagas: true, cards: "pack", start: "children-of-eorl" })).toThrow("no quest to play");
+    expect(tryBegin({ sagas: true, cards: "pack", start: "children-of-eorl" })).toBeNull();
     expect(progressionStore.getState().progressions).toEqual([]);
     expect(deckListsStore.getState().lists).toEqual([]);
-    const again = tryBegin({ sagas: true, start: null });
+    const again = tryBegin({ sagas: true, cards: "pack", start: null });
     expect(again?.scenarioId).toBe("passage-through-mirkwood");
     expect(progressionStore.getState().progressions).toHaveLength(1);
   });

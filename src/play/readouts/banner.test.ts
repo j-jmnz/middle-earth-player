@@ -118,6 +118,8 @@ describe("the first-game guide", () => {
     const quest = buildTable(base, { start: "quest" });
     expect(guideLine(quest.state, false)).toEqual({ key: "3.2", text: "Commit characters to the quest: they exhaust and add their willpower." });
     expect(guideLine(quest.state, true)?.key).toBe("window");
+    // After the seat's one commit the line would tell the player to commit again (faq.commit-at-once).
+    expect(guideLine({ ...quest.state, commits: [quest.state.activeSeat] }, false)).toBeNull();
     const travel = buildTable(base, { start: "travel" });
     expect(guideLine(travel.state, false)?.key).toBe("4.2");
     // A Response inside a step is not the step's decision: Frodo's Response at staging has no staging line.

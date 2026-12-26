@@ -35,7 +35,7 @@ export function computedCollections(progressions: readonly Progression[], wins: 
     const path = findProgressionPath(progression.path);
     if (!path) return [];
     const progress = progressionProgress(progression, path, wins, fanMade);
-    return [progressionCollection(progression, path, progress.poolStep, progression.sagas, fanMade, packs)];
+    return [progressionCollection(progression, path, progress.poolStep, fanMade, packs)];
   });
 }
 

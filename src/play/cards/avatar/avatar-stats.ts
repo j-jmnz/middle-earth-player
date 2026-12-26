@@ -115,6 +115,9 @@ const CHARACTER: readonly AvatarStatName[] = ["willpower", "attack", "defense"];
 const ENEMY: readonly AvatarStatName[] = ["threat", "attack", "defense"];
 const PLACE: readonly AvatarStatName[] = ["threat", "questPoints"];
 
+/** The stats a card of the master shows, in order (`AvatarStats.stats`). */
+export const statNamesOf = (master: AvatarMaster): readonly AvatarStatName[] => (master === "enemy" ? ENEMY : master === "location" || master === "objectiveLocation" ? PLACE : CHARACTER);
+
 function statsOfCard(game: ScenarioState, ctx: ReduceContext, cardId: string): AvatarStats | null {
   const card = game.cards[cardId];
   if (!card || !inPlay(card.zone) || card.face === "down") return null;
@@ -122,7 +125,7 @@ function statsOfCard(game: ScenarioState, ctx: ReduceContext, cardId: string): A
   const kind = kindOf(card, printed);
   if (kind === null) return null;
   const master = masterOf(kind, printed);
-  const shown = master === "enemy" ? ENEMY : master === "location" || master === "objectiveLocation" ? PLACE : CHARACTER;
+  const shown = statNamesOf(master);
   const stats: AvatarStat[] = [];
   for (const stat of shown) {
     if (printed[stat] == null) continue;

@@ -81,7 +81,7 @@ export function questPhase(ctx: ReduceContext, from: ScenarioState, options: { c
   const ours = [...HEROES, ...(options.also ?? [])];
   // Each hero has +6 Willpower (a stand-in boost from outside the scenario), so the staging area's threat never decides the moment under test.
   const strong = Object.values(from.cards).filter((card) => HEROES.includes(card.code)).map((card): Modifier => ({ instanceId: card.id, sourceId: card.id, stat: "willpower", amount: 6, until: "endOfPhase" }));
-  let run: Run = opened({ state: { ...from, ...opening("Quest"), modifiers: [...from.modifiers, ...strong] }, ctx });
+  let run: Run = opened({ state: { ...from, ...opening("Quest"), activeSeat: from.firstPlayer, modifiers: [...from.modifiers, ...strong] }, ctx });
   for (let guard = 0; guard < 80 && (run.state.phase === "Quest" || run.state.window?.kind === "choose") && !run.state.lost && !run.state.stageCleared; guard += 1) {
     const state = run.state;
     if (state.window?.kind === "choose") {

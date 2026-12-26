@@ -6,12 +6,15 @@ import type { TokenKind } from "../motion/token-deltas.ts";
 /** The token art's size in points at Medium; the canvas draws it times the UI scale (ui-scale.ts). */
 export const TOKEN = 18;
 
-/** The center of a card's token of this kind at the UI scale `s`; `rect` is the card on screen, so an exhausted card's tokens stay upright. */
-export function tokenSpot(rect: Rect, token: TokenKind, s = 1): { cx: number; cy: number } {
+/**
+ * The center of a card's token of this kind at the UI scale `s`; `rect` is the card on screen, so an exhausted card's tokens stay upright. `room` is the width the
+ * next cards leave visible at the damage token (the slot's `tokenRoom`, layout/token-room.ts): the token stands at its right end.
+ */
+export function tokenSpot(rect: Rect, token: TokenKind, s = 1, room?: number): { cx: number; cy: number } {
   const { x, y, w, h } = rect;
   const half = (TOKEN / 2 + 1) * s;
   if (token === "resources") return { cx: x + half, cy: y + h - half };
-  if (token === "damage") return { cx: x + w - half, cy: y + half };
+  if (token === "damage") return { cx: x + (room ?? w) - half, cy: y + half };
   return { cx: x + w - half, cy: y + h - half };
 }
 

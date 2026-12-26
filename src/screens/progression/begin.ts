@@ -3,7 +3,7 @@
 // the first briefing offers the Core Set decks and Build a new deck (src/screens/progression/core-decks.ts).
 import { progressionPaths } from "../../campaign/progression/paths";
 import { progressionCollectionId } from "../../campaign/progression/pool";
-import { addProgression, nextProgressionName, type Progression } from "../../campaign/progression/row";
+import { addProgression, nextProgressionName, type CardsOpen, type Progression } from "../../campaign/progression/row";
 import { newId } from "../collection/collections";
 import { deckListsStore } from "../deck/deck-lists-store";
 import { fanMadeOn } from "./computed";
@@ -12,6 +12,8 @@ import { progressionStore } from "../data/progression-store";
 
 export type BeginChoice = {
   sagas: boolean;
+  /** Whether a cycle opens its player cards pack by pack or whole. */
+  cards: CardsOpen;
   /** The step to begin at; the first step when null. */
   start: string | null;
 };
@@ -31,7 +33,7 @@ export function begin(choice: BeginChoice): Begun {
   if (!path) throw new Error("data/progression.json holds no path");
   const id = newId("progression");
   const listId = newId("list");
-  const row = { id, path, sagas: choice.sagas, ...(choice.start === null ? {} : { start: choice.start }), deckList: listId };
+  const row = { id, path, sagas: choice.sagas, cards: choice.cards, ...(choice.start === null ? {} : { start: choice.start }), deckList: listId };
   const [planned] = addProgression([], row);
   const scenarioId = planned ? progressionProgress(planned, path, [], fanMadeOn()).currentQuest : null;
   if (!planned || !scenarioId) throw new Error("the new progression has no quest to play");

@@ -61,7 +61,7 @@ export function startScenario(input: StartScenario, ctx: ReduceContext): Scenari
 bindReduce(reduce);
 
 export { replay } from "./undo.ts";
-export { legalIntents, legalTargets } from "./legal.ts";
+export { legalIntents, legalTargets, mustCommitMissing } from "./legal.ts";
 export { isWindowOf, senderOf, type OnlineContext } from "./sender.ts";
 export { MAX_INTENT_BYTES, parseIntent, playerIntentSchema, type ParsedIntent } from "../core/intent-schema.ts";
 export type { StartScenario } from "../setup/setup.ts";

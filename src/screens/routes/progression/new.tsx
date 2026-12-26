@@ -1,4 +1,4 @@
-// The progression setup screen the Progression tile on the Campaigns hub opens (docs/design-system.md, Progression): the two rules, With the Saga Expansions, the step to start at and Begin.
+// The progression setup screen the Progression tile on the Campaigns hub opens (docs/design-system.md, Progression): the two rules, With the Saga Expansions, Player cards by cycle, the step to start at and Begin.
 // The Start at row opens the list of steps to begin at. Begin makes the progression (src/screens/progression/begin.ts) and replaces this screen with the briefing of its first quest, where the deck is chosen.
 // A window with room (wide.ts) has two columns, the rules and the choices, and the list of steps takes the second. Outside compact the list of steps on its own screen keeps the reading column.
 import { FlashList } from "@shopify/flash-list";
@@ -38,6 +38,7 @@ export default function ProgressionSetup() {
   const w = useWords();
   const { size, width, height, s, rail } = useSizeClass();
   const [sagas, setSagas] = useState(true);
+  const [byCycle, setByCycle] = useState(false);
   const [start, setStart] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -102,7 +103,7 @@ export default function ProgressionSetup() {
     if (begun.current) return;
     begun.current = true;
     setFailed(false);
-    const made = tryBegin({ sagas, start: startStep?.id ?? null });
+    const made = tryBegin({ sagas, cards: byCycle ? "cycle" : "pack", start: startStep?.id ?? null });
     if (!made) {
       // Nothing was saved: the screen stays, and a second tap tries again.
       begun.current = false;
@@ -123,6 +124,7 @@ export default function ProgressionSetup() {
   const choices = (
     <>
       <SettingSwitch testID="progression-sagas" label={w.progSagas} detail={w.progSagasDetail} value={sagas} onChange={setSagas} roomy />
+      <SettingSwitch testID="progression-cycle" label={w.progCycle} detail={w.progCycleDetail} value={byCycle} onChange={setByCycle} roomy />
       <View className="mt-3">
         {chosen ? (
           <ListRow
