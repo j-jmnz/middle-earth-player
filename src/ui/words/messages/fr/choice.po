@@ -37,6 +37,10 @@ msgid "chCommitMore"
 msgstr "Touchez d’autres personnages pour les engager, ou terminez l’engagement."
 
 #. js-lingui-explicit-id
+msgid "chCommitClosed"
+msgstr "Vous ne pouvez plus engager de personnages dans cette quête. Vous pouvez encore utiliser des Actions."
+
+#. js-lingui-explicit-id
 msgid "chDoneEnds"
 msgstr "{done} met fin à l’engagement."
 

@@ -14,7 +14,7 @@
 // are readout.ts.
 import type { PlayerIntent, ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
 
-import { cardTriggerSheet, distributeIntent, multiIntent, paySheet, playSheet, sheetSendsPass } from "./bar-sheets.ts";
+import { cardTriggerSheet, distributeIntent, leftOutWords, multiIntent, paySheet, playSheet, sheetSendsPass } from "./bar-sheets.ts";
 import type { CombatMark } from "../layout/layout.ts";
 import { firstShares, shareLimit, shareOf, sharesReady, tapShare, type Share } from "./pay.ts";
 import type { LegalIntent } from "../store/store.ts";
@@ -356,6 +356,8 @@ export function dockFor(
       if (!sheet.allowEmpty && count === 0) {
         why = sheet.options.length === 0 ? w.dockNoCharacter : options.surface === "panel" ? w.dockPickAboveMany : w.dockPickGlowMany;
         howTo = sheet.options.length > 0;
+      } else if (sheet.build.kind === "Commit") {
+        why = leftOutWords(table, choice.ids, w);
       }
       if (sheet.alternative) secondary.push(alternativeButton(sheet.alternative));
       break;
@@ -396,6 +398,8 @@ export function dockFor(
       const count = choice.ids.length;
       if (sheet.commit && count > 0) {
         primary = { label: w.dockCommitN({ count }), action: { kind: "intent", intent: { type: "Commit", cardIds: [...choice.ids] } }, arm: false, testID: "table-commit" };
+        // The seat commits once, so a pick that leaves out a character that must commit waits for it.
+        why = leftOutWords(table, choice.ids, w);
       } else if (sheet.mustCommit != null) {
         // A hero must commit (A Fell Dread): Pass is not legal, so the primary waits for a pick and says who.
         primary = { label: w.dockCommit, action: { kind: "clear" }, arm: false, testID: "table-commit" };

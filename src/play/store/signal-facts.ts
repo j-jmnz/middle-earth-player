@@ -3,6 +3,7 @@
 import { printedOf } from "../../rules/core/printed.ts";
 import type { ZoneName } from "../../rules/core/state-types.ts";
 import type { ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
+import { commitClosed } from "../../rules/quest/commit-once.ts";
 import { CARD_PHRASE_IDS, ENEMY_PHRASE_IDS, type CardPhrase } from "../words/online/signals.ts";
 import type { Prepared } from "./prepared.ts";
 
@@ -49,7 +50,9 @@ export function menuRowsOf(game: ScenarioState, ctx: ReduceContext, seat: number
   const rows: CardRow[] = ["view", ...phraseRowsOf(game, ctx, seat, cardId, phrases), "point"];
   if (seat === null || !waiting || !ownCharacter(game, ctx, seat, cardId)) return rows;
   rows.push("defend");
-  rows.push(prepared?.kind === "commit" && prepared.cardIds.includes(cardId) ? "uncommit" : "commit");
+  if (prepared?.kind === "commit" && prepared.cardIds.includes(cardId)) rows.push("uncommit");
+  // Not once the player's turn to commit is over: the held answer could not be sent (faq.commit-at-once).
+  else if (!commitClosed(game, seat)) rows.push("commit");
   if (prepared !== null) rows.push("clear");
   return rows;
 }

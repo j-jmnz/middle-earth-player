@@ -7,6 +7,7 @@
 import steps from "../../../data/rules/steps.json";
 
 import { flagged, type ModeName, type ScenarioState } from "../../rules/core/state.ts";
+import { commitClosed } from "../../rules/quest/commit-once.ts";
 import { offTurnPlanner } from "./planning-turn.ts";
 import { isAllySeat } from "../words/seat.ts";
 
@@ -140,6 +141,8 @@ const WINDOW_GUIDE = "An action window: play an event or use an Action, or pass 
  * and what an action window is for (`caveActions`: the cave Actions a Glittering Caves Travel window offers). Null when the moment has no line. `key` counts how often it was shown.
  */
 export function guideLine(game: ScenarioState, window: boolean, stat?: QuestStat, caveActions = 0): { key: string; text: string } | null {
+  // Once the seat's turn to commit is over (faq.commit-at-once) the step has no decision left: the window's own note says so.
+  if (game.mode === "questCommit" && game.window?.kind === "pass" && commitClosed(game, game.activeSeat)) return null;
   // The Glittering Caves' Travel window names the cave moves and searches that wait behind Actions, with their count.
   if (window) return { key: "window", text: caveActions > 0 ? travelActionsGuide(caveActions) : WINDOW_GUIDE };
   const step = stepOf(game);

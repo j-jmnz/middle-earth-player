@@ -37,6 +37,10 @@ msgid "chCommitMore"
 msgstr "Toque em mais personagens para a missão ou termine a designação."
 
 #. js-lingui-explicit-id
+msgid "chCommitClosed"
+msgstr "Você não pode mais designar personagens para esta missão. Você ainda pode usar Ações."
+
+#. js-lingui-explicit-id
 msgid "chDoneEnds"
 msgstr "{done} termina a designação."
 
