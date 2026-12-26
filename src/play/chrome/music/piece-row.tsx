@@ -64,7 +64,7 @@ export function PickRow({ title, detail, stacked = false, picked, role, onPress,
     >
       {({ pressed }) => (
         <View style={{ borderRadius: ITEM_RADIUS * s, ...ring.style }}>
-          <View className="flex-row items-center" style={{ minHeight: touch(s, ROW), gap: 12 * s, paddingLeft: 8 * s, paddingRight: 10 * s, paddingVertical: 4 * s, borderRadius: ITEM_RADIUS * s, ...segmentRestSurface(pressed, t) }}>
+          <View className="flex-row items-center" style={{ minHeight: touch(s, ROW), gap: 12 * s, paddingLeft: stacked ? 0 : 8 * s, paddingVertical: 4 * s, borderRadius: ITEM_RADIUS * s, ...segmentRestSurface(pressed, t) }}>
             <View className={stacked ? "min-w-0 flex-1" : "min-w-0 flex-1 flex-row flex-wrap items-center justify-between"} style={stacked ? undefined : { columnGap: 12 * s }}>
               <Text className={picked ? "text-body font-semibold text-bone" : "text-body text-bone"}>{title}</Text>
               <Text className="text-label text-muted">{detail}</Text>

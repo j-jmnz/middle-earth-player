@@ -1136,6 +1136,8 @@ export function makeWords(i18n: I18n) {
     playlistInOrder: text("playlistInOrder"),
     playlistShuffle: text("playlistShuffle"),
     playlistAll: text("playlistAll"),
+    a11yPlaylistAll: text("a11yPlaylistAll"),
+    a11yPlaylistClear: text("a11yPlaylistClear"),
     playlistClear: text("playlistClear"),
     setTitleScenarioMusic: text("setTitleScenarioMusic"),
     scenarioMusicCount: (values: { count: number }): string => i18n._("scenarioMusicCount", values),

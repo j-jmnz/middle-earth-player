@@ -54,6 +54,14 @@ msgid "playlistAll"
 msgstr "Tous"
 
 #. js-lingui-explicit-id
+msgid "a11yPlaylistAll"
+msgstr "Choisir tous les morceaux"
+
+#. js-lingui-explicit-id
+msgid "a11yPlaylistClear"
+msgstr "Vider ma playlist"
+
+#. js-lingui-explicit-id
 msgid "playlistClear"
 msgstr "Vider"
 
@@ -68,7 +76,7 @@ msgstr "{count, plural, =0 {Aucun pour l’instant} one {# scénario} other {# s
 
 #. js-lingui-explicit-id
 msgid "scenarioMusicNote"
-msgstr "Ces morceaux jouent à la table de leur scénario, même quand votre playlist est active. Pour choisir, ouvrez Réglages de la table pendant une partie."
+msgstr "Ces morceaux jouent à la table de leur scénario, même quand votre playlist est active. Pour choisir, ouvrez Réglages de la table pendant une partie, puis Musique de ce scénario."
 
 #. js-lingui-explicit-id
 msgid "scenarioMusicNone"

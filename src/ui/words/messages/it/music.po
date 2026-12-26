@@ -54,6 +54,14 @@ msgid "playlistAll"
 msgstr "Tutti"
 
 #. js-lingui-explicit-id
+msgid "a11yPlaylistAll"
+msgstr "Scegli tutti i brani"
+
+#. js-lingui-explicit-id
+msgid "a11yPlaylistClear"
+msgstr "Svuota la mia playlist"
+
+#. js-lingui-explicit-id
 msgid "playlistClear"
 msgstr "Svuota"
 
@@ -68,7 +76,7 @@ msgstr "{count, plural, =0 {Ancora nessuna} one {# scenario} other {# scenari}}"
 
 #. js-lingui-explicit-id
 msgid "scenarioMusicNote"
-msgstr "Questi brani suonano al tavolo del loro scenario, anche quando la tua playlist è attiva. Per scegliere, apri Impostazioni del tavolo durante una partita."
+msgstr "Questi brani suonano al tavolo del loro scenario, anche quando la tua playlist è attiva. Per scegliere, apri Impostazioni del tavolo durante una partita, poi Musica di questo scenario."
 
 #. js-lingui-explicit-id
 msgid "scenarioMusicNone"

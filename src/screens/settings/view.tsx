@@ -2,9 +2,9 @@
 // now, a search over every setting and the quick presets; a category opens its own page. In an expanded window the categories stay at the
 // left and the open category, or the search's results, fill the right. Every change applies at once and is saved by bindTableSettings; the
 // page itself reflows when the scale or the theme changes, which is the feedback.
-import { useMemo, useRef, useState, type ComponentRef, type ReactNode } from "react";
-import { ScrollView, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useCallback, useMemo, useRef, useState, type ComponentRef, type ReactNode } from "react";
+import { BackHandler, ScrollView, View } from "react-native";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useStore } from "zustand";
 
 import { Column, IconButton, Screen, ScreenScroll, ScreenTitle, SearchField, TwoPane } from "../kit/chrome";
@@ -19,6 +19,7 @@ import { tableSettings } from "../../ui/table-settings";
 import { offerTitle } from "../../ui/update/offer";
 import { useUiScale } from "../../ui/ui-scale";
 import { useWords } from "../../ui/words";
+import { useMovedFocus } from "../../ui/use-open-focus";
 import { useSizeClass } from "../../ui/use-size-class";
 import { SEARCH_WIDTH } from "../../ui/size-class";
 import { APP_VERSION } from "../update/offer";
@@ -52,6 +53,21 @@ export function SettingsView({ fromTable = false, category, music, saves }: { fr
   const aboutLine = offer ? offerTitle(offer, w) : w.settingsVersion({ version: APP_VERSION });
   const query = search.trim();
   const expanded = size === "expanded";
+  // The pane's list opens and closes in place: focus follows to the pane's title, and the phone's Back closes the list before it leaves Settings.
+  const paneTitle = useRef<ComponentRef<typeof View>>(null);
+  const paneHead = useRef<ComponentRef<typeof View>>(null);
+  useMovedFocus(paneTitle, list ?? "", paneHead);
+  const listOpen = expanded && list != null;
+  useFocusEffect(
+    useCallback(() => {
+      if (!listOpen) return;
+      const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+        setList(null);
+        return true;
+      });
+      return () => subscription.remove();
+    }, [listOpen]),
+  );
   const soundTitle = categoryOf("sound", w).title;
   const back = music && !expanded ? w.a11yBackTo({ name: soundTitle }) : category ? w.a11yBackToSettings : fromTable ? w.a11yBackToTable : w.plBack;
   // With nothing below (the web opened on a Settings link), a category's Back opens the first page and the first page's opens Campaigns.
@@ -121,8 +137,8 @@ export function SettingsView({ fromTable = false, category, music, saves }: { fr
               {/* The open page's title in the title face, a step above its own section headings. */}
               <View className="flex-row items-center gap-3 pb-2">
                 {list && !query ? <IconButton chevron testID="app-settings-music-back" label={w.a11yBackTo({ name: soundTitle })} onPress={() => setList(null)} /> : null}
-                <View className="min-w-0 flex-1">
-                  <ScreenTitle size="title">{query ? w.settingsFound : list ? musicPageTitle(list, w) : categoryOf(picked, w).title}</ScreenTitle>
+                <View ref={paneHead} tabIndex={-1} className="min-w-0 flex-1" style={{ outlineWidth: 0 }}>
+                  <ScreenTitle size="title" titleRef={paneTitle}>{query ? w.settingsFound : list ? musicPageTitle(list, w) : categoryOf(picked, w).title}</ScreenTitle>
                 </View>
               </View>
               {query ? results : list ? musicList(list) : page(picked)}

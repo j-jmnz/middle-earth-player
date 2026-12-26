@@ -9,6 +9,7 @@ import { PieceList } from "../../../play/chrome/music/piece-list";
 import type { MusicPage } from "../../../play/chrome/setting-row";
 import { announce } from "../../../ui/announce";
 import { ITEM_RADIUS } from "../../../ui/radius";
+import type { MusicLoop } from "../../../ui/sound/music-map";
 import { inListOrder, pieceName, playlistMinutes, togglePiece } from "../../../ui/sound/music-pieces";
 import { BUNDLED_PIECES, isBundledPiece } from "../../../ui/sound/playlist";
 import { resetMusic } from "../../../ui/sound/scenario-music";
@@ -33,19 +34,26 @@ function PlaylistPage({ settings, onChange }: Props) {
   const s = useUiScale();
   const w = useWords();
   const pieces = settings.playlist.filter(isBundledPiece);
-  const line = pieces.length === 0 ? w.playlistEmpty : w.playlistLine({ count: pieces.length, all: BUNDLED_PIECES.length, minutes: playlistMinutes(pieces) });
+  const lineOf = (loops: readonly MusicLoop[]) => (loops.length === 0 ? w.playlistEmpty : w.playlistLine({ count: loops.length, all: BUNDLED_PIECES.length, minutes: playlistMinutes(loops) }));
+  // All and Clear change many rows at once, so a screen reader hears what the playlist holds after them.
+  const setAll = (playlist: MusicLoop[]) => {
+    onChange({ playlist });
+    announce(lineOf(playlist.filter(isBundledPiece)));
+  };
   return (
     <View testID="app-settings-page-playlist" style={{ gap: 4 * s }}>
       <View className="flex-row flex-wrap items-center justify-between" style={{ columnGap: 12 * s }}>
         <Label testID="app-settings-playlist-line" className="shrink">
-          {line}
+          {lineOf(pieces)}
         </Label>
         <View className="-mx-3 flex-row">
-          <TextButton tone="accent" testID="app-settings-playlist-all" label={w.playlistAll} disabled={pieces.length === BUNDLED_PIECES.length} onPress={() => onChange({ playlist: inListOrder([...settings.playlist, ...BUNDLED_PIECES.map((piece) => piece.loop)]) })} />
-          <TextButton tone="accent" testID="app-settings-playlist-clear" label={w.playlistClear} disabled={pieces.length === 0} onPress={() => onChange({ playlist: [] })} />
+          <TextButton tone="accent" testID="app-settings-playlist-all" label={w.playlistAll} accessibilityLabel={w.a11yPlaylistAll} disabled={pieces.length === BUNDLED_PIECES.length} onPress={() => setAll(inListOrder([...settings.playlist, ...BUNDLED_PIECES.map((piece) => piece.loop)]))} />
+          <TextButton tone="accent" testID="app-settings-playlist-clear" label={w.playlistClear} accessibilityLabel={w.a11yPlaylistClear} disabled={pieces.length === 0} onPress={() => setAll([])} />
         </View>
       </View>
-      <PieceList picked={settings.playlist} role="checkbox" onPick={(loop) => onChange({ playlist: togglePiece(settings.playlist, loop) })} testPrefix="app-settings-playlist" />
+      <View role="group" accessibilityLabel={w.musicSourcePlaylist}>
+        <PieceList picked={settings.playlist} role="checkbox" onPick={(loop) => onChange({ playlist: togglePiece(settings.playlist, loop) })} testPrefix="app-settings-playlist" />
+      </View>
     </View>
   );
 }

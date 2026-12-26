@@ -1,12 +1,14 @@
 // The table's settings, a night side panel from the menu's Table settings (docs/design-system-table.md, Reading panels): the settings a player changes during a game
 // (settings-catalog.ts, PANEL_GROUPS), the Settings pages' own rows (setting-row.tsx) in groups with a section heading each. It opens in the reading panels' frame (reading-panels.tsx).
-import { ScrollView, View } from "react-native";
+import { useRef, type ComponentRef } from "react";
+import { ScrollView, View, type Pressable } from "react-native";
 
 import { TextButton } from "../../ui/buttons.tsx";
 import { SectionHeading } from "../../ui/section-heading.tsx";
 import type { TableSettings } from "../../ui/table-settings.ts";
 import { Text } from "../../ui/text.tsx";
 import { useUiScale } from "../../ui/ui-scale.ts";
+import { useMovedFocus } from "../../ui/use-open-focus.ts";
 import { useWords } from "../../ui/words/index.ts";
 import { OpenRow } from "./music/open-row.tsx";
 import { ScenarioMusicPicker, scenarioMusicLine, type TableScenario } from "./music/scenario-picker.tsx";
@@ -50,6 +52,9 @@ export function SettingsPanel({
   const s = useUiScale();
   const w = useWords();
   const focus = usePanelFocus();
+  // Back from Music for this scenario returns to its row; opening it goes to the picker's own title (usePanelFocus there), since the row is hidden by then.
+  const musicRow = useRef<ComponentRef<typeof Pressable>>(null);
+  useMovedFocus(musicRow, music ? "picker" : "rows");
   const { panel, scroll, hold, onScroll, onPanelLayout, onViewLayout, onContentSize, onGroupLayout, onRowLayout } = useKeepRow();
   const change = (next: Partial<TableSettings>) => {
     if (next.uiScale !== undefined && next.uiScale !== settings.uiScale) hold();
@@ -84,7 +89,7 @@ export function SettingsPanel({
               <View key={group.id} testID={`settings-group-${group.id}`} onLayout={group.rows.includes("scale") ? onGroupLayout : undefined}>
                 <SectionHeading title={group.title} />
                 {group.rows.map((id) => {
-                  if (id === "scenarioMusic") return <OpenRow key={id} testID="settings-table-music" title={w.tableMusicTitle} detail={scenarioMusicLine(settings, scenario.id, w)} dim={!settings.music} onPress={() => onMusic(true)} />;
+                  if (id === "scenarioMusic") return <OpenRow key={id} pressRef={musicRow} testID="settings-table-music" title={w.tableMusicTitle} detail={scenarioMusicLine(settings, scenario.id, w)} dim={!settings.music} onPress={() => onMusic(true)} />;
                   const row = <SettingRow key={id} id={id} bare={PANEL_BARE_ROWS.includes(id)} settings={settings} onChange={change} always={always} testPrefix="settings" />;
                   // The size row tells the scroll where it is, so a new size leaves it under the player's finger.
                   return id === "scale" ? (

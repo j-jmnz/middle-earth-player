@@ -1,5 +1,5 @@
 // Every piece of music the bundle carries, under its film's name (docs/design-system.md, Settings): the list behind My playlist and behind
-// Music for this scenario. Leaving the list, or a screen opened over it, stops the piece that plays from it.
+// Music for this scenario. The caller groups and names it for a screen reader. Leaving the list, or a screen opened over it, stops the piece that plays from it.
 import { useEffect } from "react";
 import { View } from "react-native";
 
@@ -17,7 +17,7 @@ export function PieceList({ picked, role, onPick, testPrefix }: { picked: readon
   const w = useWords();
   useEffect(() => () => previewMusic(null), []);
   return (
-    <View accessibilityRole={role === "radio" ? "radiogroup" : undefined}>
+    <View>
       {FILMS.map((film) => {
         const pieces = BUNDLED_PIECES.filter((piece) => piece.film === film);
         if (pieces.length === 0) return null;

@@ -54,6 +54,14 @@ msgid "playlistAll"
 msgstr "Alle"
 
 #. js-lingui-explicit-id
+msgid "a11yPlaylistAll"
+msgstr "Alle Stücke wählen"
+
+#. js-lingui-explicit-id
+msgid "a11yPlaylistClear"
+msgstr "Meine Playlist leeren"
+
+#. js-lingui-explicit-id
 msgid "playlistClear"
 msgstr "Leeren"
 
@@ -68,7 +76,7 @@ msgstr "{count, plural, =0 {Noch keine} one {# Szenario} other {# Szenarien}}"
 
 #. js-lingui-explicit-id
 msgid "scenarioMusicNote"
-msgstr "Diese Stücke spielen am Tisch ihres Szenarios, auch wenn deine Playlist an ist. Zum Wählen öffne während eines Spiels die Tisch-Einstellungen."
+msgstr "Diese Stücke spielen am Tisch ihres Szenarios, auch wenn deine Playlist an ist. Zum Wählen öffne während eines Spiels die Tisch-Einstellungen, dann Musik für dieses Szenario."
 
 #. js-lingui-explicit-id
 msgid "scenarioMusicNone"

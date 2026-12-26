@@ -49,6 +49,7 @@ export function ScenarioMusicPicker({ settings, scenario, onChange, onBack, onCl
   const [slot, setSlot] = useState<MusicSlot>("calm");
   const own = ownPiece(settings, scenario.id, slot);
   const choose = (loop: Parameters<typeof chooseMusic>[3]) => onChange({ scenarioMusic: chooseMusic(settings.scenarioMusic, scenario.id, slot, loop) });
+  const heading = slot === "calm" ? w.musicCalmHeading : w.musicFightHeading;
   const without = playlistPlays(settings) ? w.musicNoOwnPlaylist : w.musicNoOwnStandard({ piece: pieceName(standardMusic(scenario.id, slot)) });
   return (
     <View testID="table-music" style={{ flexShrink: 1 }}>
@@ -62,15 +63,20 @@ export function ScenarioMusicPicker({ settings, scenario, onChange, onBack, onCl
         </View>
       </View>
       <PanelClose testID="table-music-close" onPress={onClose} paper={false} />
-      <ScrollView style={{ flexGrow: 0, flexShrink: 1, marginTop: 8 * s }} showsVerticalScrollIndicator persistentScrollbar testID="table-music-scroll">
+      {/* Over the scroll: which slot a tap sets, and the piece it has, stay in view down the whole list. */}
+      <View style={{ marginTop: 8 * s }}>
         <Segmented options={MUSIC_SLOTS} value={slot} onChange={setSlot} testIDPrefix="table-music-slot" accessibilityLabel={w.tableMusicTitle} stretch words={{ calm: w.musicCalm, fight: w.musicFight }} />
-        <Text testID="table-music-heading" className="text-label text-muted" style={{ marginTop: 8 * s, marginBottom: 4 * s }}>
-          {slot === "calm" ? w.musicCalmHeading : w.musicFightHeading}
-        </Text>
-        <View className="flex-row">
-          <PickRow testID="table-music-none" title={w.musicNoOwn} detail={without} stacked picked={own == null} role="radio" onPress={() => choose(null)} />
+      </View>
+      <Text testID="table-music-heading" className="text-label text-muted" style={{ marginVertical: 4 * s }}>
+        {own ? `${heading} · ${pieceName(own)}` : heading}
+      </Text>
+      <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} showsVerticalScrollIndicator persistentScrollbar testID="table-music-scroll">
+        <View accessibilityRole="radiogroup" accessibilityLabel={heading}>
+          <View className="flex-row">
+            <PickRow testID="table-music-none" title={w.musicNoOwn} detail={without} stacked picked={own == null} role="radio" onPress={() => choose(null)} />
+          </View>
+          <PieceList picked={own ? [own] : []} role="radio" onPick={choose} testPrefix="table-music" />
         </View>
-        <PieceList picked={own ? [own] : []} role="radio" onPick={choose} testPrefix="table-music" />
       </ScrollView>
     </View>
   );
