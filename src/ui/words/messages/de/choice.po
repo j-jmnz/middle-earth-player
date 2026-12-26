@@ -37,6 +37,14 @@ msgid "chCommitMore"
 msgstr "Tippe auf weitere Charaktere fürs Abenteuer oder beende das Einsetzen."
 
 #. js-lingui-explicit-id
+msgid "chCommitClosed"
+msgstr "Dein Einsetzen ist abgeschlossen. Du kannst noch Aktionen nutzen."
+
+#. js-lingui-explicit-id
+msgid "chCommitClosedArmed"
+msgstr "Noch einmal tippen: das Spiel geht weiter"
+
+#. js-lingui-explicit-id
 msgid "chDoneEnds"
 msgstr "„{done}“ beendet das Einsetzen."
 

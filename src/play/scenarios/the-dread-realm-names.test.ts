@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { A_FELL_DREAD, POSSESSION } from "../../effects/authored/angmar-awakened/the-dread-realm.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
 import { rejectionReason } from "../../rules/engine/legal.ts";
+import { reduce } from "../../rules/engine/reduce.ts";
 import { settle } from "../../rules/engine/machine.ts";
 import { runInstruction } from "../../rules/interpret/interpret.ts";
 import { idOf, legalIntents, resolveRecords, tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";
@@ -13,7 +14,7 @@ import { idOf, legalIntents, resolveRecords, tableFromLayout, type Layout } from
 import { nameOfCard, pictureCode } from "../canvas/picture-key.ts";
 import { slotNumbers } from "../cards/card-effects.ts";
 import { shownName } from "../cards/shown-name.ts";
-import { windowSheet } from "../choice/bar-sheets.ts";
+import { commitSheet, windowSheet } from "../choice/bar-sheets.ts";
 import { dockFor, startChoice } from "../choice/table-choice.ts";
 import { sheetFor } from "../choice/sheets.ts";
 import type { PickSheet, SheetNames, WindowSheet } from "../choice/sheet-types.ts";
@@ -111,6 +112,19 @@ describe("a commit window that still owes a hero offers Commit only", () => {
     const picked = dockFor(sheet, { key: sheet.key, ids: [idOf(made.state, "dh1")], shares: [] }, table, { overlay: false, passLegal: false, surface: "table" });
     expect(picked.primary?.label).toBe("Commit 1");
     expect(picked.primary?.action).toMatchObject({ kind: "intent", intent: { type: "Commit" } });
+    expect(picked.why).toBeNull();
+    // The seat commits once (faq.commit-at-once): a pick without the hero waits, on the table and in the List.
+    const other = dockFor(sheet, { key: sheet.key, ids: [idOf(made.state, "dh2")], shares: [] }, table, { overlay: false, passLegal: false, surface: "table" });
+    expect(other.why).toBe("dh1 must commit to the quest (A Fell Dread)");
+    const list = commitSheet(made.state, made.ctx, table.names);
+    expect(dockFor(list, { key: list.key, ids: [idOf(made.state, "dh2")], shares: [] }, table, { overlay: true, passLegal: false, surface: "panel" }).why).toBe("dh1 must commit to the quest (A Fell Dread)");
+  });
+
+  it("offers Actions and Done only once the seat has committed (faq.commit-at-once)", () => {
+    const made = built({ seats: 1 });
+    const run = reduce(made.state, { type: "Commit", cardIds: [idOf(made.state, "dh1")] }, made.ctx);
+    if (!run.ok) throw new Error(run.reason);
+    expect(windowOf(made, run.state)).toMatchObject({ commit: null, title: "Commit to the quest", note: "Your commit to the quest is complete. You can still use Actions.", pass: "Done", armed: "Tap again: the game moves on" });
   });
 
   it("101163:A:1 refuses a Pass naming the hero and the card, and offers Pass again once the hero has committed", () => {

@@ -8,7 +8,7 @@ import { flagStandingWords } from "../words/scenarios/ring-maker/fords-table.ts"
 import { questSeat } from "../store/selectors.ts";
 import { questStatOf, stagingThreat } from "../../rules/quest/quest.ts";
 import type { PlayerIntent, LegalIntent, ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
-import { legalTargets } from "../../rules/engine/reduce.ts";
+import { legalTargets, mustCommitMissing } from "../../rules/engine/reduce.ts";
 
 import { checkFor, playCaution } from "../cards/not-applied.ts";
 import { hostName, playWords } from "../cards/host-words.ts";
@@ -92,10 +92,18 @@ export function noOneQuests(threat: number, w: Words = wordsNow()): string {
  */
 export function mustCommitWords(game: ScenarioState, names: SheetNames, commit: MultiSheet, legal: readonly LegalIntent[], w: Words = wordsNow()): string | null {
   if (legal.some((intent) => intent.type === "Pass")) return null;
-  const owed = commit.options.filter((item) => flagged(game, item.id, "mustCommit"));
+  return owedWords(game, names, commit.options.filter((item) => flagged(game, item.id, "mustCommit")).map((item) => item.id), w);
+}
+
+/** What a pick for the quest commit still leaves out: the characters that must be in the seat's one commit (mustCommitMissing, rules/engine/legal.ts), in the same words, or null when the pick may be sent. */
+export function leftOutWords(table: { game: ScenarioState; ctx: ReduceContext; names: SheetNames }, ids: readonly string[], w: Words = wordsNow()): string | null {
+  return owedWords(table.game, table.names, mustCommitMissing(table.game, ids, table.ctx), w);
+}
+
+function owedWords(game: ScenarioState, names: SheetNames, owed: readonly string[], w: Words): string | null {
   if (owed.length === 0) return null;
-  const sources = [...new Set(game.modifiers.filter((modifier) => modifier.stat === "mustCommit" && owed.some((item) => item.id === modifier.instanceId)).map((modifier) => names.card(modifier.sourceId)))];
-  const who = listWords(owed.map((item) => names.card(item.id)), "and", w);
+  const sources = [...new Set(game.modifiers.filter((modifier) => modifier.stat === "mustCommit" && owed.includes(modifier.instanceId ?? "")).map((modifier) => names.card(modifier.sourceId)))];
+  const who = listWords(owed.map((id) => names.card(id)), "and", w);
   return sources.length > 0 ? w.chMustCommitBy({ who, by: sources.join(", "), count: owed.length }) : w.chMustCommit({ who, count: owed.length });
 }
 
@@ -115,8 +123,12 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
   const pileNote = fromPile.length > 0 ? w.chPileNote({ names: listWords([...new Set(fromPile.map((id) => names.card(id)))], "or", w) }) : null;
   // The eyebrow is the phase; the title says what the window is for.
   const base = { kind: "window" as const, key: `window:${game.round}:${game.mode}:${game.activeSeat}:${game.stepWindows.length}`, step: game.phase, commit, plays, triggers };
+  if (!commit && game.mode === "questCommit") {
+    // The seat's one commit is made, or a later player's is (faq.commit-at-once): the window stays open for Actions only.
+    return { ...base, title: commitTitle(game, names, w), note: [w.chCommitClosed, usable ? w.chTapUse : null, pileNote].filter((part) => part != null).join(" "), howTo: usable ? w.chTapUse : null, readerNote: [w.chCommitClosed, usable && triggers.length > 0 ? w.chReaderUses : null, pileNote].filter((part) => part != null).join(" "), pass: w.dockDone, passNote: game.seatCount === 1 ? w.chPassMoves({ pass: w.dockDone }) : windowPassNote(game, w), armed: w.chCommitClosedArmed };
+  }
   if (commit) {
-    // Once a character is committed, passing ends the commit rather than sending no one.
+    // A character an effect committed is on the quest already: passing sends no one else rather than no one.
     const some = Object.values(game.cards).some((card) => card.committed && card.controller === game.activeSeat);
     // A hero that must commit has not: passing is not legal, so the window offers Commit only (the dock's primary waits for a pick).
     const owed = mustCommitWords(game, names, commit, legal, w);

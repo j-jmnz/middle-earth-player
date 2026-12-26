@@ -110,10 +110,11 @@ describe("the table answers each moment", () => {
         // The panels the dock's List and Actions (n) open over the window.
         if (sheet.kind === "window" && sheet.commit) checkSheet(state, commitSheet(state, ctx, names), table, true, 1, seen);
         if (sheet.kind === "window" && sheet.triggers.length > 0) checkSheet(state, actionsSheet(state, ctx, legal, names), table, true, 1, seen);
-        // The commit window's pass says Done once a character of the seat is committed.
-        if (sheet.kind === "window" && sheet.commit) {
+        // The commit window's pass says Done once the seat has committed, and it offers no second commit (faq.commit-at-once).
+        if (sheet.kind === "window" && state.mode === "questCommit") {
           const committed = Object.values(state.cards).some((card) => card.committed && card.controller === state.activeSeat);
           expect(sheet.pass).toBe(committed ? "Done" : "Commit no one");
+          expect(sheet.commit == null).toBe(committed);
           seen.done += committed ? 1 : 0;
         }
         // A sheet answered on the table names only cards the layout draws whole: a card slot (or the playable top of the
