@@ -1,35 +1,91 @@
 import { describe, expect, it } from "vitest";
 
 import { PNG } from "./test-images.ts";
-import { askSpanish, askSpanishNames, namesOfPage, spanishCodes, spanishUrl } from "./spanish.ts";
+import { askSpanish, askSpanishNames, getSpanish, namesOfPage, spanishCards, spanishEncounterUrl, spanishRecordUrl, spanishUrl } from "./spanish.ts";
+import type { MatchCard } from "./spanish-match.ts";
+import type { Log } from "../../log.ts";
 
-const card = (code: string, type: string, origin?: object) => ({ code, type, ...(origin ? { origin } : {}) }) as Parameters<typeof spanishCodes>[0][number];
+const card = (code: string, type: string, facts: Partial<MatchCard> = {}) => ({ code, type, engagementCost: null, threat: null, attack: null, defense: null, health: null, questPoints: null, stage: null, ...facts }) as MatchCard;
 
 describe("the Spanish file rule", () => {
-  it("is /images/cartas/<code>.png on the site", () => {
+  it("has a folder for player cards and one for encounter cards, with the site's record of an encounter code", () => {
     expect(spanishUrl("01001")).toBe("https://susurrosdelbosqueviejo.com/images/cartas/01001.png");
-    expect(spanishUrl("100158")).toBe("https://susurrosdelbosqueviejo.com/images/cartas/100158.png");
+    expect(spanishEncounterUrl("01074")).toBe("https://susurrosdelbosqueviejo.com/images/cartasenc/01074.png");
+    expect(spanishEncounterUrl("00001")).toBe("https://susurrosdelbosqueviejo.com/images/cartasenc/150101.png");
+    expect(spanishRecordUrl("00001")).toBe("https://susurrosdelbosqueviejo.com/newHoverData.php?code=150101&modo=codee");
   });
 
-  it("asks the official player cards only, once each", () => {
-    const cards = [card("01001", "hero"), card("01001", "hero"), card("01075", "enemy"), card("02002", "event"), card("306183", "hero", { publisher: "x", version: "1" }), card("01129", "campaign")];
-    expect(spanishCodes(cards)).toEqual(["01001", "02002"]);
+  it("asks the official cards of every type, once each, by code", () => {
+    const cards = [{ code: "02002" }, { code: "01001" }, { code: "01001" }, { code: "306183", origin: { publisher: "x", version: "1" } }, { code: "01129" }] as Parameters<typeof spanishCards>[0];
+    expect(spanishCards(cards).map(({ code }) => code)).toEqual(["01001", "01129", "02002"]);
   });
 });
 
 describe("asking the site", () => {
   const html = new TextEncoder().encode("<!DOCTYPE html><html>no</html>");
-  const site = (answers: Record<string, { status: number; body: Uint8Array }>) => (url: string) => Promise.resolve(answers[url] ?? { status: 404, body: new Uint8Array() });
+  const picture = { status: 200, body: PNG };
+  const recordFor = (name: string, type: string, stats = "") => ({ status: 200, body: new TextEncoder().encode(JSON.stringify({ textout: `<h4 class="tcard-name">${name}</h4><div class="card-info">${type}</div><div class="card-stats">${stats}</div>` })) });
+  const ask = async (cards: readonly MatchCard[], answers: Record<string, { status: number; body: Uint8Array }>) => {
+    const asked: string[] = [];
+    const kept: string[] = [];
+    const run = await askSpanish(cards, (url) => (asked.push(url), Promise.resolve(answers[url] ?? { status: 404, body: new Uint8Array() })), (row) => void kept.push(row.code));
+    return { run, asked, kept };
+  };
 
-  it("keeps a picture, counts a 404 as not held and a 200 page as no picture", async () => {
-    const run = await askSpanish(["02001", "01001", "01075", "26001"], site({ [spanishUrl("01001")]: { status: 200, body: PNG }, [spanishUrl("26001")]: { status: 200, body: html } }));
-    expect(run.rows.map((item) => item.row.code)).toEqual(["01001"]);
-    expect(run.rows[0]?.row).toMatchObject({ type: "png", width: 336, height: 480, url: spanishUrl("01001") });
-    expect(run).toMatchObject({ asked: 4, notHeld: 3, notImages: ["26001"] });
+  it("keeps a player picture, counts a 404 as not held and a 200 page as no picture", async () => {
+    const { run, kept } = await ask([card("02001", "event"), card("01001", "hero"), card("26001", "ally")], { [spanishUrl("01001")]: picture, [spanishUrl("26001")]: { status: 200, body: html } });
+    expect(run.rows).toMatchObject([{ code: "01001", type: "png", width: 336, height: 480, url: spanishUrl("01001") }]);
+    expect(run).toMatchObject({ asked: 3, notHeld: 2, notImages: ["26001"], refused: [] });
+    expect(kept).toEqual(["01001"]);
+  });
+
+  it("asks an encounter card in the encounter folder alone and names it from the site's record", async () => {
+    const { run, asked } = await ask([card("01074", "enemy", { engagementCost: 20 })], { [spanishEncounterUrl("01074")]: picture, [spanishRecordUrl("01074")]: recordFor("Rey Araña", "Enemigo", "(20)") });
+    expect(run.rows).toMatchObject([{ code: "01074", name: "Rey Araña", url: spanishEncounterUrl("01074") }]);
+    expect(asked).toEqual([spanishEncounterUrl("01074"), spanishRecordUrl("01074")]);
+  });
+
+  it("keeps a renumbered card under our code", async () => {
+    const { run } = await ask([card("00001", "enemy")], { [spanishEncounterUrl("00001")]: picture, [spanishRecordUrl("00001")]: recordFor("El Rey Brujo", "Enemigo") });
+    expect(run.rows).toMatchObject([{ code: "00001", name: "El Rey Brujo", url: "https://susurrosdelbosqueviejo.com/images/cartasenc/150101.png" }]);
+  });
+
+  it("asks a treasure and a boon in the player folder first, then in the encounter folder", async () => {
+    const { run, asked } = await ask([card("131020", "treasure"), card("147024", "attachment")], { [spanishUrl("131020")]: picture, [spanishEncounterUrl("147024")]: picture, [spanishRecordUrl("147024")]: recordFor("Viejas Historias de Miedo", "Vinculada") });
+    expect(run.rows.map((row) => row.url)).toEqual([spanishUrl("131020"), spanishEncounterUrl("147024")]);
+    expect(asked).toContain(spanishUrl("147024"));
+    expect(asked).not.toContain(spanishEncounterUrl("131020"));
+  });
+
+  it("refuses a picture of another card, and one with no record, with the reason", async () => {
+    const { run, kept } = await ask([card("10156", "campaign"), card("01076", "enemy")], { [spanishEncounterUrl("10156")]: picture, [spanishRecordUrl("10156")]: recordFor("Bruja de Angmar", "Enemigo"), [spanishEncounterUrl("01076")]: picture });
+    expect(run.refused.map(({ code }) => code)).toEqual(["01076", "10156"]);
+    expect(run.refused[1]?.reason).toContain("Bruja de Angmar");
+    expect([run.rows, kept]).toEqual([[], []]);
+  });
+
+  it("never asks a code that is another card of ours on the site", async () => {
+    const { run, asked } = await ask([card("10160", "encounter-side-quest"), card("101160", "location")], { [spanishEncounterUrl("101160")]: picture, [spanishRecordUrl("101160")]: recordFor("Salas Oscuras", "Lugar") });
+    expect(run.rows.map((row) => [row.code, row.name])).toEqual([["101160", "Salas Oscuras"]]);
+    expect(run.notHeld).toBe(1);
+    expect(asked).toHaveLength(2);
+  });
+
+  it("asks a card whose number is another card's when both are renumbered", async () => {
+    const { run } = await ask([card("16022", "treachery"), card("16028", "enemy")], { [spanishEncounterUrl("16022")]: picture, [spanishRecordUrl("16022")]: recordFor("Espejismo", "Traición"), [spanishEncounterUrl("16028")]: picture, [spanishRecordUrl("16028")]: recordFor("Gusano Cometierra", "Enemigo") });
+    expect(run.rows.map((row) => [row.code, row.name])).toEqual([["16022", "Espejismo"], ["16028", "Gusano Cometierra"]]);
   });
 
   it("fails on a status that is neither 200 nor 404", async () => {
-    await expect(askSpanish(["01001"], site({ [spanishUrl("01001")]: { status: 403, body: new Uint8Array() } }))).rejects.toThrow("answered 403");
+    await expect(ask([card("01001", "hero")], { [spanishUrl("01001")]: { status: 403, body: new Uint8Array() } })).rejects.toThrow("answered 403");
+  });
+
+  it("takes the 500 the site gives for a record it lacks as an answer, asked once", async () => {
+    const log = { debug: () => {}, warn: () => {} } as unknown as Log;
+    let sent = 0;
+    const send = (() => ((sent += 1), Promise.resolve(new Response(null, { status: 500 })))) as typeof fetch;
+    expect((await getSpanish(spanishRecordUrl("41051"), log, send)).status).toBe(404);
+    expect(sent).toBe(1);
   });
 });
 

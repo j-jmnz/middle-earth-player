@@ -2,28 +2,35 @@ import type { Card } from "../../../src/catalog/card-facts.ts";
 import { createLog, bytes, type Log } from "../../log.ts";
 import { loadCards } from "../load-cards.ts";
 import { PLAYER_TYPES } from "../printed/pool.ts";
-import type { SourceRecord } from "./fetch.ts";
+import type { SourceFile, SourceRecord } from "./fetch.ts";
 import { eachAtOnce, keepOriginals, languageRecord, languageRow, NotAnImageError, politeGet, type LanguageFile } from "./language-pictures.ts";
+import { decodeEntities, mismatch, recordOf, siteCodeOf, type MatchCard, type SiteRecord } from "./spanish-match.ts";
 
-// The Spanish card pictures of Susurros del Bosque Viejo (docs/architecture.md, Language pictures on every platform): the file rule is
-// `/images/cartas/<code>.png`, `<code>` being the RingsDB code, so no map is needed. The site holds player cards only; an encounter code answers 404. A 404 is a card the site does not
-// hold, never an error. Fan-made (ALeP) cards are out of scope. Each file is kept in .cache/pictures-spanish and pinned; the card search names each held card (`name` in files.json, read by the upscale's title check, docs/development.md, Fan-made pictures in a build); run only when named (`pnpm data sync spanish`).
+// The Spanish card pictures of Susurros del Bosque Viejo (docs/architecture.md, Language pictures on every platform). The site has two folders: `/images/cartas/<code>.png` for player cards and
+// `/images/cartasenc/<code>.png` for encounter cards, `<code>` being the RingsDB code but for the packs `siteCodeOf` renumbers. Each encounter picture is held against the site's own record of its code
+// (`mismatch`, spanish-match.ts), since a few codes are another card there. A 404 is a card the site does not hold, never an error. A quest card has its side A only. Fan-made (ALeP) cards are out of scope.
+// Each file is kept in .cache/pictures-spanish as it comes and pinned; `name` in files.json is the site's name of the card (read by the upscale's title check, docs/development.md, Fan-made pictures in a build).
+// Run only when named (`pnpm data sync spanish`).
 export const SPANISH_SITE = "https://susurrosdelbosqueviejo.com";
 const CONCURRENCY = 3;
 
-/** The address of a card's picture on the site. */
+/** The address of a player card's picture on the site. */
 export const spanishUrl = (code: string): string => `${SPANISH_SITE}/images/cartas/${code}.png`;
 
-/** The codes to ask: the official (no origin) player cards, once each, sorted. */
-export function spanishCodes(cards: readonly Pick<Card, "code" | "type" | "origin">[]): string[] {
-  return [...new Set(cards.filter((card) => card.origin === undefined && PLAYER_TYPES.has(card.type)).map((card) => card.code))].sort();
+/** The address of an encounter card's picture on the site, for our code. */
+export const spanishEncounterUrl = (code: string): string => `${SPANISH_SITE}/images/cartasenc/${siteCodeOf(code)}.png`;
+
+/** The address of the site's record of an encounter card, for our code: JSON whose `textout` is the hover text of its quest pages. */
+export const spanishRecordUrl = (code: string): string => `${SPANISH_SITE}/newHoverData.php?code=${siteCodeOf(code)}&modo=codee`;
+
+/** The cards to ask: the official ones (no origin), once each, by code. */
+export function spanishCards<T extends Pick<Card, "code" | "origin">>(cards: readonly T[]): T[] {
+  const byCode = new Map(cards.filter((card) => card.origin === undefined).map((card) => [card.code, card]));
+  return [...byCode.values()].sort((a, b) => a.code.localeCompare(b.code));
 }
 
 /** The card search's page `page` (a POST of `page` and a sort order, 100 cards a page): the answer's `data-code` links, code and name as the site prints them. */
 export const SPANISH_SEARCH = `${SPANISH_SITE}/index.php/juego/cartas`;
-
-const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
-const decodeEntities = (text: string): string => text.replace(/&(?:#(\d+)|#x([0-9a-f]+)|(\w+));/gi, (all, dec?: string, hex?: string, name?: string) => (dec ? String.fromCodePoint(Number(dec)) : hex ? String.fromCodePoint(parseInt(hex, 16)) : (ENTITIES[(name ?? "").toLowerCase()] ?? all)));
 
 /** The (code, name) pairs of one search-result page. */
 export function namesOfPage(html: string): [string, string][] {
@@ -53,43 +60,94 @@ export async function postSearchPage(page: number, log: Log, send: typeof fetch 
   }
 }
 
-export type SpanishRun = { rows: { row: LanguageFile; body: Uint8Array }[]; asked: number; notHeld: number; notImages: string[] };
+export type SpanishRun = { rows: LanguageFile[]; asked: number; notHeld: number; notImages: string[]; refused: { code: string; reason: string }[] };
+type Answer = { status: number; body: Uint8Array };
 
-/** Asks the site for each code. A 404 (or a 200 that is no image) is a card it does not hold; any other status throws. */
-export async function askSpanish(codes: readonly string[], get: (url: string) => Promise<{ status: number; body: Uint8Array }>): Promise<SpanishRun> {
-  const run: SpanishRun = { rows: [], asked: codes.length, notHeld: 0, notImages: [] };
-  await eachAtOnce(codes, CONCURRENCY, async (code) => {
-    const url = spanishUrl(code);
+/** The GET of the site. It answers 500 for the record of a code it does not know, which is an answer and no fault, so that one is not asked again. */
+export function getSpanish(url: string, log: Log, send: typeof fetch = fetch): Promise<Answer> {
+  if (!url.startsWith(`${SPANISH_SITE}/newHoverData.php`)) return politeGet(url, log, send);
+  return politeGet(url, log, async (input, init) => {
+    const response = await send(input, init);
+    return response.status === 500 ? new Response(null, { status: 404 }) : response;
+  });
+}
+
+const PLAYER_FOLDER: ReadonlySet<string> = new Set([...PLAYER_TYPES, "treasure"]);
+
+/**
+ * Asks the site for each card: a player card or a treasure in the player folder, then (a boon, say) in the encounter folder, any other card in the encounter folder alone. A 404 (or a 200 that is no image) is a card it does
+ * not hold; any other status throws. An encounter picture whose record is another card, or is absent where one is due, is refused with the reason. `keep` stores each kept body as it comes.
+ */
+export async function askSpanish(cards: readonly MatchCard[], get: (url: string) => Promise<Answer>, keep: (row: LanguageFile, body: Uint8Array) => void): Promise<SpanishRun> {
+  const run: SpanishRun = { rows: [], asked: cards.length, notHeld: 0, notImages: [], refused: [] };
+  // A code of ours that is another card's on the site (10160) is never asked in the encounter folder.
+  const renumbered = new Set(cards.filter((card) => siteCodeOf(card.code) !== card.code).map((card) => siteCodeOf(card.code)));
+  const taken = (code: string): boolean => siteCodeOf(code) === code && renumbered.has(code);
+
+  const picture = async (code: string, url: string): Promise<{ row: LanguageFile; body: Uint8Array } | null> => {
     const { status, body } = await get(url);
-    if (status === 404) {
+    if (status === 404) return null;
+    if (status !== 200) throw new Error(`GET ${url} answered ${status}`);
+    try {
+      return { row: languageRow({ code, url }, body), body };
+    } catch (error) {
+      if (!(error instanceof NotAnImageError)) throw error;
+      run.notImages.push(code);
+      return null;
+    }
+  };
+  const record = async (code: string): Promise<SiteRecord | null> => {
+    const url = spanishRecordUrl(code);
+    const { status, body } = await get(url);
+    if (status === 404) return null;
+    if (status !== 200) throw new Error(`GET ${url} answered ${status}`);
+    const answer = JSON.parse(new TextDecoder().decode(body)) as { textout?: string | null } | null;
+    return recordOf(answer?.textout ?? "");
+  };
+
+  await eachAtOnce(cards, CONCURRENCY, async (card) => {
+    let found = PLAYER_FOLDER.has(card.type) ? await picture(card.code, spanishUrl(card.code)) : null;
+    if (!found && !taken(card.code)) {
+      found = await picture(card.code, spanishEncounterUrl(card.code));
+      if (found) {
+        const site = await record(card.code);
+        const reason = mismatch(card, site);
+        if (reason !== null) {
+          run.refused.push({ code: card.code, reason });
+          return;
+        }
+        if (site && site.name !== "") found.row.name = site.name;
+      }
+    }
+    if (!found) {
       run.notHeld += 1;
       return;
     }
-    if (status !== 200) throw new Error(`GET ${url} answered ${status}`);
-    try {
-      run.rows.push({ row: languageRow({ code, url }, body), body });
-    } catch (error) {
-      if (!(error instanceof NotAnImageError)) throw error;
-      run.notHeld += 1;
-      run.notImages.push(code);
-    }
+    keep(found.row, found.body);
+    run.rows.push(found.row);
   });
-  run.rows.sort((a, b) => a.row.code.localeCompare(b.row.code));
+  run.rows.sort((a, b) => a.code.localeCompare(b.code));
+  run.refused.sort((a, b) => a.code.localeCompare(b.code));
   return run;
 }
 
 export async function syncSpanish(log: Log = createLog("spanish")): Promise<SourceRecord> {
-  const codes = spanishCodes(loadCards());
-  log.info(`${codes.length} player-card codes to ask`);
-  const run = await askSpanish(codes, (url) => politeGet(url, log));
+  const cards = spanishCards(loadCards());
+  log.info(`${cards.length} cards to ask`);
+  const originals: SourceFile[] = [];
+  const run = await askSpanish(cards, (url) => getSpanish(url, log), (row, body) => {
+    originals.push(...keepOriginals("spanish", [{ row, body }]));
+    if (originals.length % 250 === 0) log.info(`${originals.length} pictures kept`);
+  });
   const names = await askSpanishNames((page) => postSearchPage(page, log));
-  for (const item of run.rows) {
-    const name = names.get(item.row.code);
-    if (name) item.row.name = name;
+  for (const row of run.rows) {
+    const name = row.name ?? names.get(row.code);
+    if (name) row.name = name;
   }
-  log.info(`${run.rows.filter((item) => item.row.name).length} of ${run.rows.length} pictures have a name (the site lists ${names.size} cards)`);
-  const total = run.rows.reduce((sum, item) => sum + item.row.size, 0);
-  log.info(`${run.rows.length} pictures held (${bytes(total)}) of ${run.asked} codes asked, ${run.notHeld} not held`);
+  log.info(`${run.rows.filter((row) => row.name).length} of ${run.rows.length} pictures have a name (the site's search lists ${names.size} cards)`);
+  const total = run.rows.reduce((sum, row) => sum + row.size, 0);
+  log.info(`${run.rows.length} pictures held (${bytes(total)}) of ${run.asked} cards asked, ${run.notHeld} not held`);
   if (run.notImages.length > 0) log.warn(`${run.notImages.length} codes answered 200 with something that is no image: ${run.notImages.join(", ")}`);
-  return languageRecord("spanish", SPANISH_SITE, run.rows.map((item) => item.row), keepOriginals("spanish", run.rows));
+  if (run.refused.length > 0) log.warn(`${run.refused.length} encounter pictures are not kept, each a different card on the site or one it has no record of:\n${run.refused.map(({ code, reason }) => `  ${code}: ${reason}`).join("\n")}`);
+  return languageRecord("spanish", SPANISH_SITE, run.rows, originals);
 }

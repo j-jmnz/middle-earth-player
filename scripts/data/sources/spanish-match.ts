@@ -1,0 +1,107 @@
+import type { Card } from "../../../src/catalog/card-facts.ts";
+
+// Which card of ours a picture in the site's encounter folder is (docs/architecture.md, Language pictures on every platform). The site numbers most encounter cards as we do, but not all of them, and a few of its codes are
+// another card of ours: its 10160 is Dark Halls (our 101160), ours is Mysterious Omens. So each picture is held against the site's own record of the code (the hover text of its quest pages): the type and every
+// number both print must agree.
+
+/** The facts of a card that the site's record is held against. */
+export type MatchCard = Pick<Card, "code" | "type" | "engagementCost" | "threat" | "attack" | "defense" | "health" | "questPoints" | "stage">;
+
+// Our code prefix and the site's for the packs it numbers in its own way: the print-on-demand scenarios (150101 is our 00001) and the cards of The Dread Realm whose own number an Angmar Awakened campaign card has.
+const RENUMBERED: readonly { ours: RegExp; site: string }[] = [
+  { ours: /^000(\d\d)$/, site: "1501" }, // The Massing at Osgiliath
+  { ours: /^502(\d\d)$/, site: "1502" }, // The Battle of Lake-town
+  { ours: /^503(\d\d)$/, site: "1503" }, // The Stone of Erech
+  { ours: /^1470(\d\d)$/, site: "1504" }, // The Old Forest
+  { ours: /^1480(\d\d)$/, site: "1505" }, // Fog on the Barrow-downs
+  { ours: /^506(\d\d)$/, site: "1506" }, // The Ruins of Belegost
+  { ours: /^507(\d\d)$/, site: "1507" }, // Murder at the Prancing Pony
+  { ours: /^508(\d\d)$/, site: "1508" }, // The Siege of Annúminas
+  { ours: /^1011(5[6-9]|6[0-4])$/, site: "101" }, // The Dread Realm
+];
+
+// Single cards that stand in each other's place on the site, matched by their text: three of The Sands of Harad (Mirage, Seek Shade, Were-worm) and four "Search for an Exit" stages of Khazad-dûm. One "Exploring Gundabad" stage has the next number.
+const SWAPPED: Readonly<Record<string, string>> = { "16022": "16028", "16023": "16022", "16028": "16023", "03070": "03074", "03071": "03070", "03073": "03071", "03074": "03073", "19135": "19136" };
+
+// Cards whose record has one number typed wrong beside the right name (Marauding Orc's engagement cost is 35 there, 25 on the card), so their numbers are not compared.
+const WRONG_NUMBER: ReadonlySet<string> = new Set(["02082", "03055", "06072", "09045", "10040", "10139", "12151", "146047"]);
+
+/** The code the site's encounter folder has a card of ours under. */
+export function siteCodeOf(code: string): string {
+  const swapped = SWAPPED[code];
+  if (swapped !== undefined) return swapped;
+  for (const { ours, site } of RENUMBERED) {
+    const digits = ours.exec(code)?.[1];
+    if (digits !== undefined) return `${site}${digits}`;
+  }
+  return code;
+}
+
+/** What the site's record of an encounter code says: the card's Spanish name (side A's), its type word and the numbers it prints. */
+export type SiteRecord = { name: string; type: string; numbers: Partial<Record<"engagementCost" | "threat" | "attack" | "defense" | "health" | "questPoints", number>>; stage: string | null };
+
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+/** The site's HTML entities as characters. */
+export const decodeEntities = (html: string): string => html.replace(/&(?:#(\d+)|#x([0-9a-f]+)|(\w+));/gi, (all, dec?: string, hex?: string, name?: string) => (dec ? String.fromCodePoint(Number(dec)) : hex ? String.fromCodePoint(parseInt(hex, 16)) : (ENTITIES[(name ?? "").toLowerCase()] ?? all)));
+
+// The records of The Land of Sorrow hold their accents in an old code page ("L\u00a0tigo del Supervisor (Traici¢n)"), told by a ¢ in the type.
+const OLD_ACCENTS: Readonly<Record<string, string>> = { "\u00a0": "á", "\u0082": "é", "¡": "í", "¢": "ó", "£": "ú", "¤": "ñ" };
+const mended = (html: string): string => (/class="card-info">[^<]*¢/.test(html) ? html.replace(/[\u00a0\u0082¡¢£¤]/g, (letter) => OLD_ACCENTS[letter] ?? letter) : html);
+
+const text = (html: string): string => decodeEntities(html.replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim();
+const STAT_TITLES = { threat: "Amenaza", attack: "Ataque", defense: "Defensa", health: "Puntos de impacto" } as const;
+
+/** Reads the hover text of a code (`textout` of the site's answer), or null when it has no card. */
+export function recordOf(hover: string): SiteRecord | null {
+  const html = mended(hover);
+  const name = /class="tcard-name">(.*?)<\/h4>/s.exec(html)?.[1];
+  const type = /class="card-info">(.*?)<\/div>/s.exec(html)?.[1];
+  if (name === undefined || type === undefined) return null;
+  // The victory points stand in the same line, in a span of their own.
+  const stats = (/class="card-stats">(.*?)<\/div>/s.exec(html)?.[1] ?? "").replace(/<span class="pull-right">.*?<\/span>/s, "");
+  const numbers: SiteRecord["numbers"] = {};
+  for (const [stat, title] of Object.entries(STAT_TITLES)) {
+    const value = new RegExp(`(\\d+) <span class='[^']*' title='${title}'`).exec(stats)?.[1];
+    if (value !== undefined) numbers[stat as keyof typeof STAT_TITLES] = Number(value);
+  }
+  // A number in brackets is the engagement cost of an enemy, which stands first, and the quest points of any other card, which stand last (after a "(0)" on a few).
+  const brackets = [...stats.matchAll(/\((\d+)\)/g)].map((match) => Number(match[1]));
+  const enemy = /^enem/i.test(type);
+  const bracket = enemy ? brackets[0] : brackets.at(-1);
+  if (bracket !== undefined) numbers[enemy ? "engagementCost" : "questPoints"] = bracket;
+  const stage = /\((\d+) ([A-Z])-[A-Z]\)/.exec(stats);
+  // A double-sided card's name is "<side A> / <side B>".
+  return { name: (text(name).split(" / ")[0] ?? "").trim(), type: text(type), numbers, stage: stage ? `${stage[1]}${stage[2]}` : null };
+}
+
+// The site's type words for each of our types. It prints a few in English ("Quest"), though the card is Spanish.
+const TYPE_WORDS: Readonly<Record<string, RegExp>> = {
+  enemy: /^enem/i,
+  "ship-enemy": /^enem/i,
+  location: /^(lugar|location)/i,
+  treachery: /^(traición|treachery)/i,
+  quest: /^(misión$|quest)/i,
+  "encounter-side-quest": /secundaria|side quest/i,
+  objective: /^(objetivo|objective)/i,
+  "ship-objective": /^(objetivo|objective)/i,
+  hero: /^(héroe|hero)/i,
+  ally: /^(aliado|ally)/i,
+  attachment: /^(vinculada|attachment)/i,
+  event: /^(evento|event)/i,
+  // Stinker (21071), the one treasure the encounter folder has, is a treachery there.
+  treasure: /^(tesoro|treasure|traición|treachery)/i,
+};
+
+/** Why the site's record is not this card, or null when it is. The site has no record of a campaign card, so a campaign card matches only a code with none. */
+export function mismatch(card: MatchCard, record: SiteRecord | null): string | null {
+  if (card.type === "campaign") return record ? `the site's card is "${record.name}" (${record.type}), ours is a campaign card` : null;
+  if (!record) return "the site has no record of the card";
+  if (!TYPE_WORDS[card.type]?.test(record.type)) return `the site's card is "${record.name}" (${record.type}), ours is of type ${card.type}`;
+  if (WRONG_NUMBER.has(card.code)) return null;
+  for (const [stat, value] of Object.entries(record.numbers) as [keyof SiteRecord["numbers"], number][]) {
+    const ours = card[stat];
+    if (typeof ours === "number" && ours !== value) return `"${record.name}" has ${stat} ${value} on the site, ${ours} here`;
+  }
+  if (card.type === "quest" && card.stage && record.stage && card.stage !== record.stage) return `"${record.name}" is stage ${record.stage} on the site, ${card.stage} here`;
+  return null;
+}
