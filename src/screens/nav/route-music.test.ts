@@ -5,7 +5,7 @@ import { keepsTableMusic } from "./route-music.ts";
 
 describe("route music", () => {
   it("keeps the table's loop on the table and the reading screens", () => {
-    for (const path of ["/table/save-1", "/standalone/table/game-2", "/rule/some-rule", "/card/01001", "/card-group/set/x", "/booklet/learn-to-play", "/glossary", "/log/save-1", "/settings"]) expect(keepsTableMusic(path), path).toBe(true);
+    for (const path of ["/table/save-1", "/standalone/table/game-2", "/rule/some-rule", "/card/01001", "/card-group/set/x", "/booklet/learn-to-play", "/glossary", "/log/save-1", "/settings", "/settings/sound", "/settings/music/playlist"]) expect(keepsTableMusic(path), path).toBe(true);
   });
 
   it("hands the music back on every other screen", () => {

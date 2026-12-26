@@ -1,12 +1,14 @@
-// The open table's music, the engagement sound and the reveal, shuffle, deal and notice sounds (docs/design-system-table.md, Sound), mounted by the table's routes beside the table view: its scenario's calm loop, and its combat loop while a fight is on. A fight
+// The open table's music, the engagement sound and the reveal, shuffle, deal and notice sounds (docs/design-system-table.md, Sound), mounted by the table's routes beside the table view: its scenario's calm loop, and its combat loop while a fight is on, or the player's own piece for either (src/ui/sound/scenario-music.ts). A fight
 // is an attack resolving or waiting to (in any phase), or the Combat phase with an enemy engaged with a seat; a spotlight still playing
 // the last attack keeps it on until the attack has shown. An empty Combat phase stays calm, and a game that has ended plays its calm loop
 // under the outcome. Leaving the table hands the music back to the menu's loop (the root layout's route rule, src/screens/nav/route-music.ts).
 import { useEffect } from "react";
 import { useStore } from "zustand";
 
-import { tableMusic } from "../../ui/sound/music-map.ts";
 import { setTableMusic } from "../../ui/sound/music.ts";
+import { isBundledPiece } from "../../ui/sound/playlist.ts";
+import { standardMusic } from "../../ui/sound/scenario-music.ts";
+import { tableSettings } from "../../ui/table-settings.ts";
 import { useSpotlightHold } from "../spotlight/use-spotlight.ts";
 import type { TableStore } from "../store/store.ts";
 import { combatMusic, newlyEngaged } from "./combat-music.ts";
@@ -55,9 +57,13 @@ export function useTableMusic(store: TableStore): void {
   const scenario = useStore(store, (state) => state.game.scenarioId);
   const fight = useStore(store, (state) => combatMusic(state.game));
   const spotlit = useSpotlightHold(store);
-  const loop = tableMusic(scenario, fight || spotlit);
+  const slot = fight || spotlit ? "fight" : "calm";
+  const chosen = useStore(tableSettings, (state) => state.settings.scenarioMusic[scenario]?.[slot]);
+  // A piece the bundle does not carry counts as no choice.
+  const own = chosen != null && isBundledPiece(chosen);
+  const loop = own ? chosen : standardMusic(scenario, slot);
   // Shown again by Activity, the table takes the music back; hidden, it keeps it (a rule or a card page opened over the table).
   useEffect(() => {
-    setTableMusic(loop);
-  }, [loop]);
+    setTableMusic(loop, own);
+  }, [loop, own]);
 }
