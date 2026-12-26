@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { idOf, tableFromLayout } from "../../../test/harness/scene-kit.ts";
 import { TABLES } from "../../ui/words/index.ts";
 import { cardEffects, chipText } from "./card-effects.ts";
-import { numbersSpeech, numberText, previewNumbers } from "./preview-numbers.ts";
+import { changeOf, numbersSpeech, numberText, previewNumbers } from "./preview-numbers.ts";
 
 const TRACKER = "01045";
 const FOREST_ROAD = "01099";
@@ -24,11 +24,23 @@ describe("the numbers of a card now", () => {
     ]);
     expect(cardEffects(raised, made.ctx, id).stats.map(chipText)).toEqual(["3"]);
     expect(previewNumbers(raised, made.ctx, id).map(numberText)).toEqual(["3", "2", "2", "2/3"]);
-    expect(numbersSpeech(previewNumbers(raised, made.ctx, id), TABLES.en)).toBe("Willpower 3 (printed 1), Attack 2, Defense 2, Hit points 2/3");
+    expect(numbersSpeech(previewNumbers(raised, made.ctx, id), TABLES.en)).toBe("Willpower 3 (printed 1), Attack 2, Defense 2, Hit points 2 of 3");
   });
 
   it("gives a location its Threat and quest points, and a card out of play none", () => {
     expect(previewNumbers(made.state, made.ctx, idOf(made.state, FOREST_ROAD)).map((one) => one.stat)).toEqual(["threat", "questPoints"]);
     expect(previewNumbers(made.state, made.ctx, made.state.encounterDeck[0] ?? "")).toEqual([]);
+  });
+
+  it("shows the number a printed X is now, uncoloured, and leaves a dash out", () => {
+    const seventh = tableFromLayout("the-seventh-level", { engaged: ["03044"] }, { extra: ["03044"] });
+    const goblin = previewNumbers(seventh.state, seventh.ctx, idOf(seventh.state, "03044"));
+    // Stray Goblin prints X for its Threat and its Attack: the number of players.
+    expect(goblin.slice(0, 2)).toEqual([{ stat: "threat", now: 1, printed: null }, { stat: "attack", now: 1, printed: null }]);
+    expect(goblin.slice(0, 2).map(changeOf)).toEqual([null, null]);
+    const hills = tableFromLayout("the-hills-of-emyn-muil", { staging: ["02083"] });
+    expect(previewNumbers(hills.state, hills.ctx, idOf(hills.state, "02083"))[0]).toEqual({ stat: "threat", now: 2, printed: null });
+    // A location prints no Attack: nothing stands for it.
+    expect(previewNumbers(hills.state, hills.ctx, idOf(hills.state, "02083")).map((one) => one.stat)).toEqual(["threat", "questPoints"]);
   });
 });

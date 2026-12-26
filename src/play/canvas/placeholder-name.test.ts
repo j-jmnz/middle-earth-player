@@ -72,4 +72,12 @@ describe("the placeholder name", () => {
     // A name of one word per line is shrunk to the floor, never below it.
     expect(placeholderName(box({ name: "Poros Garrison", w: 18, lines: 2 })).scale).toBeGreaterThanOrEqual(NAME_FLOOR);
   });
+
+  it("starts on the second line, whole, when a moved damage token leaves the first no room", () => {
+    for (const tokenRoom of [20, 24, 30]) {
+      const laid = placeholderName(box({ name: "Wandering Took", w: 90, damage: true, tokenRoom }));
+      expect(laid.lines.map((line) => line.trim())).toEqual(["", "Wandering Took"]);
+      expect(laid.cut).toBe(false);
+    }
+  });
 });

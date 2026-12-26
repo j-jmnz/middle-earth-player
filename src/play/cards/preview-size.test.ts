@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { chipRowHeight, fitCard, inspectSize, previewSideSize, previewSize, previewStrip, tokenLines } from "./preview-size.ts";
+import { chipRowHeight, fitCard, inspectSize, numberRows, previewSideSize, previewSize, previewStrip, tokenLines } from "./preview-size.ts";
 
 describe("the long-press preview", () => {
   it("fills a phone's width with a portrait card and leaves room for the buttons", () => {
@@ -62,7 +62,10 @@ describe("the strip under an upright card", () => {
     expect(previewStrip({ chips: false, tokenRows: 0 })).toBe(0);
     // One row of keyword chips: a 44 pt target and an 8 pt gap, never more however many chips there are.
     expect(previewStrip({ chips: false, tokenRows: 0, keywords: true })).toBe(44 + 8);
-    expect(previewStrip({ chips: false, tokenRows: 0, numbers: true })).toBe(12 + 20);
+    expect(previewStrip({ chips: false, tokenRows: 0, numberRows: 1 })).toBe(12 + 20);
+    // Four plain numbers stand in one row on the narrowest phone, five changed ones at a larger text size in two.
+    expect(numberRows(["2", "3", "1", "4/4"], 288)).toBe(1);
+    expect(numberRows(["40 ▲", "3 ▲", "4 ▲", "3 ▲", "4/6 ▲"], 288, 1, 1.5)).toBe(2);
     // The chip row holds the label's line at a larger text size: the 44 pt target at 200%, the taller capsule past it.
     expect(chipRowHeight(1, 2)).toBe(44);
     expect(chipRowHeight(1, 3)).toBe(17 * 3 + 10);

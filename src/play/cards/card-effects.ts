@@ -129,13 +129,13 @@ function printedValue(printed: PrintedCard, stat: BadgeStat): number | null {
   return stat === "hitPoints" ? (printed.health ?? null) : (printed[stat] ?? null);
 }
 
-// A card's edge shows this many effect pills, then "+n" for the rest (the preview lists all of them).
+// A card's edge shows this many effect pills, then one pill for the rest (the preview lists all of them).
 export const BADGE_CAP = 2;
 
-/** The words on the night pill that stands for the effect pills left out ("2 more"): a count with no sign, so it cannot be read as a change to a number the way "+2" is. */
+/** The words on the night pill that stands for the effect pills left out ("2 more"): always with its word, since a number alone reads as a stat (more-pill.native.tsx where the words do not fit). */
 export const moreText = (hidden: number): string => `${hidden} more`;
 
-/** How many of `total` effect pills are drawn and how many hide behind "+n", given the rows that fit on the card's edge. */
+/** How many of `total` effect pills are drawn and how many hide behind that pill, given the rows that fit on the card's edge. */
 export function badgeSplit(total: number, room: number): { shown: number; hidden: number } {
   const fit = Math.max(1, room);
   if (total <= Math.min(BADGE_CAP, fit)) return { shown: total, hidden: 0 };
@@ -327,7 +327,7 @@ function numbersOnSlot(game: ScenarioState, ctx: ReduceContext, cardId: string, 
   // A character committed to the quest, or an ally objective committed by its own text in the staging area (05025:A:1), shows the stat the quest counts (hon.battle, hon.siege).
   const committed = card != null && (card.committed || committedInStaging(game, cardId));
   const commitStat = committed ? questStatOf(game, cardId, ctx.cards) : "willpower";
-  // A staged enemy's foot chip shows the engagement cost it has now, so a cost the effects took to 0 is not told a second time by a bare "0" among the +n and -n chips (the preview line still says "Engagement cost is 0").
+  // A staged enemy's foot chip shows the engagement cost it has now, so a cost the effects took to 0 is not told a second time by a bare "0" among the number chips (the preview line still says "Engagement cost is 0").
   // A location that is also an enemy says its Attack, Defense and engagement cost on its own pill, so no chip repeats a change to one of them.
   const told = (badge: StatBadge): boolean => (also != null && (badge.stat === "attack" || badge.stat === "defense" || badge.stat === "engagementCost")) || (cost != null && badge.stat === "engagementCost" && badge.floored);
   const shown = cost == null && also == null ? effects : { ...effects, stats: effects.stats.filter((badge) => !told(badge)) };

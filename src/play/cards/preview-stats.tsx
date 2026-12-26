@@ -5,17 +5,20 @@ import { GameIcon } from "../../ui/game-icon.tsx";
 import { useUiScale } from "../../ui/ui-scale.ts";
 import { Text } from "../../ui/text.tsx";
 import { useWords } from "../../ui/words/index.ts";
-import { numbersSpeech, numberText, type PreviewNumber } from "./preview-numbers.ts";
+import { changeOf, numbersSpeech, type PreviewNumber } from "./preview-numbers.ts";
 
 function Stat({ one }: { one: PreviewNumber }) {
   const s = useUiScale();
-  const up = one.now > one.printed;
-  const changed = one.now !== one.printed;
-  const ink = !changed ? "text-bone" : up ? "text-ok" : "text-danger";
+  const change = changeOf(one);
+  const ink = change == null ? "text-bone" : change === "up" ? "text-ok" : "text-danger";
   return (
     <View testID={`card-preview-stat-${one.stat}`} className="flex-row items-center gap-1">
       <GameIcon name={one.stat} size={15 * s} tint="muted" />
-      <Text className={`text-body ${ink}`}>{changed ? `${numberText(one)} ${up ? "\u25B2" : "\u25BC"}` : numberText(one)}</Text>
+      {/* Only the maximum of changed hit points takes the colour: "1/" of a raised "1/4" is no good news. */}
+      <Text className="text-body text-bone">
+        {one.left != null ? `${one.left}/` : ""}
+        <Text className={`text-body ${ink}`}>{change == null ? String(one.now) : `${one.now} ${change === "up" ? "\u25B2" : "\u25BC"}`}</Text>
+      </Text>
     </View>
   );
 }

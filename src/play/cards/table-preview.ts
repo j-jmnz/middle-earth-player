@@ -218,7 +218,8 @@ export function previewCards(
     const steps = heading ? { steps: headingPreviewSteps(heading).map((row) => ({ text: row.line, current: row.current })) } : {};
     // A Battleground location's preview line says its damage against its limit, and an enemy of stage 3 its progress against its hit points, so the token line does not say them a second time.
     const tokens = tokenLines(removalLimit(game, id) > 0 ? { ...card, damage: 0 } : enemyProgress(game, ctx, id) ? { ...card, progress: 0 } : card, flagged(game, id, "progressRedirect") ? BLIZZARD_LIMIT : undefined, villagerUnit(game, card) ?? timeUnit(card.code) ?? "resource", damageUnit(game, card) ?? undefined);
-    const numbers = lostIsland || looked ? [] : previewNumbers(game, ctx, id);
+    // A look shows the side that is not in play, so it has no numbers now.
+    const numbers = looked ? [] : previewNumbers(game, ctx, id);
     const keywords = previewKeywords(game, ctx, id, described.text, options.ruleDoc ?? null);
     // The instance, so the preview can offer the card's Action (card-preview.tsx, `usable`), and whether it stands ready or exhausted.
     const state = readyState(game, ctx, card);

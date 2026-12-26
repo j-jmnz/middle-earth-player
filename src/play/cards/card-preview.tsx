@@ -20,14 +20,14 @@ import { CardTextView } from "./card-text-view.tsx";
 import { drawnKeywords, type PreviewKeyword } from "./preview-keywords.ts";
 import { focusChip, KeywordBubble, KeywordChips, type PickChip } from "./keyword-tips.tsx";
 import type { Bubble, RuleTip } from "./keyword-tip-types.ts";
-import type { PreviewNumber } from "./preview-numbers.ts";
+import { changeOf, numberText, type PreviewNumber } from "./preview-numbers.ts";
 import { PreviewStats } from "./preview-stats.tsx";
 import type { PressableRef } from "../../ui/popover-frame.tsx";
 import type { NotApplied } from "./not-applied.ts";
 import { NotAppliedView } from "./not-applied-view.tsx";
 import { springConfig, timing, useMotionScale } from "../../ui/motion-run.ts";
 import { MOTION } from "../../ui/motion-tokens.ts";
-import { PREVIEW_Z, previewSideSize, previewSize, previewStrip, tokenLines } from "./preview-size.ts";
+import { numberRows, PREVIEW_Z, previewSideSize, previewSize, previewStrip, tokenLines } from "./preview-size.ts";
 import { clampStep, swipeStep } from "./preview-swipe.ts";
 import { listHeading, previewValue, type ReadyState } from "./preview-words.ts";
 import { useWords } from "../../ui/words/index.ts";
@@ -181,7 +181,7 @@ export function CardPreview({
   // The tokens line is two lines at the phone's default text size and as many as its words take at a larger one (preview-size.ts, previewStrip).
   const tokenRows = Math.max(0, ...all.map((item) => ((item.tokens ?? []).length > 0 ? tokenLines((item.tokens ?? []).join(" · "), roomW - 32 * s, s, screen.fontScale) : 0)));
   const keywordRow = rule != null && all.some((item) => drawnKeywords(item.keywords, timingTips).length > 0);
-  const strip = !wide ? previewStrip({ chips: all.length > 1, tokenRows, keywords: keywordRow, numbers: all.some((item) => (item.numbers ?? []).length > 0) }, s, screen.fontScale) : 0;
+  const strip = !wide ? previewStrip({ chips: all.length > 1, tokenRows, keywords: keywordRow, numberRows: Math.max(0, ...all.map((item) => numberRows((item.numbers ?? []).map((one) => (changeOf(one) == null ? numberText(one) : `${numberText(one)} \u25B2`)), roomW - 32 * s, s, screen.fontScale))) }, s, screen.fontScale) : 0;
   const size = wide ? previewSideSize(roomW, roomH, sideways, s) : previewSize(screen.width, roomH - strip, sideways, s);
 
   useEffect(() => {

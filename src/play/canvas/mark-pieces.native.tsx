@@ -21,7 +21,8 @@ import { STAGE_APART_WORD, type StagePill } from "../words/scenarios/stormcaller
 import type { OptionMark } from "../choice/sheet-types.ts";
 import { currentMark } from "./current-mark.ts";
 import { apartPlateY, STAGE_MARK_H } from "./stage-marks.ts";
-import { badgeRoom, type CoveredBand, type FootBox, hiddenBadges, footPillSpan, lonePick, loneRow, pillFits } from "./badge-room.ts";
+import { badgeRoom, crossedBy, type CoveredBand, type FootBox, hiddenBadges, footPillSpan, lonePick, loneRow, MORE_W, pillFits } from "./badge-room.ts";
+import { MorePill } from "./more-pill.native.tsx";
 import { ALSO_PILL, alsoPillPlan } from "./also/also-mark.ts";
 import { TOKEN } from "./token-spots.ts";
 import { UnderGlyph } from "./glyphs/under-glyph.native.tsx";
@@ -55,23 +56,13 @@ export function CombatPill({ rect, combat, resources, visible, fonts, t, s }: { 
 }
 
 /**
- * The count of effects a covered card has no room to list: its row gives way to the pill at its foot (a committed hero's Willpower pill, a defender's or attacker's combat pill; `footStop`), so the bare count stands over that pill's upper right corner and the player knows to tap.
+ * The mark of effects a covered card has no room to list: its row gives way to the pill at its foot (a committed hero's Willpower pill, a defender's or attacker's combat pill; `footStop`), so the round pill stands over that pill's upper right corner and the player knows to tap.
  * `end` is the pill's right end (x), `visible` the width the next card leaves.
  */
-export function FootCount({ rect, count, end, visible, fonts, t, s }: { rect: Rect; count: number; end: number; visible: number; fonts: Fonts; t: TableTokens; s: number }) {
-  const { x, y, h } = rect;
-  const pill = BADGE_H * s;
-  const text = String(count);
-  const width = fonts.badge.getTextWidth(text) + 10 * s;
-  const left = Math.min(end - 4 * s, x + visible - width - 1 * s);
+export function FootMore({ rect, end, visible, t, s }: { rect: Rect; end: number; visible: number; t: TableTokens; s: number }) {
+  const left = Math.min(end - 4 * s, rect.x + visible - MORE_W * s - 1 * s);
   // Over the pill's upper right corner, so its number stays readable.
-  const top = y + h - pill - 3 * s - 9 * s;
-  return (
-    <Group>
-      <RoundedRect x={left} y={top} width={width} height={pill} r={pill / 2} color={t.night} />
-      <Text x={left + 5 * s} y={top + 11.5 * s} text={text} font={fonts.badge} color={t.bone} />
-    </Group>
-  );
+  return <MorePill x={left} y={rect.y + rect.h - BADGE_H * s - 3 * s - 9 * s} t={t} s={s} />;
 }
 
 /**
@@ -246,30 +237,31 @@ export function SeatChipView({ rect, text, lifted, top, fonts, t, s }: { rect: R
 }
 
 /** How far the widest effect badge reaches from the card's left edge, so a word pill keeps clear of the badge column (the rows are drawn by `Badges`: a stat is `chipWidth`, a flag the pill and 4 pt (the must-commit pill is a stat's width), the "more" pill its words and 12 pt, at least 24 pt). */
-export function badgeReach(effects: CardEffects, fonts: Fonts, s: number, height: number, stop: number | null, width: number, covered: CoveredBand | null = null, titleRows = 1, foot: FootBox | null = null): number {
+export function badgeReach(effects: CardEffects, fonts: Fonts, s: number, height: number, stop: number | null, width: number, covered: CoveredBand | null = null, titleRows = 1, foot: FootBox | null = null, token: { room?: number; resources: number } = { resources: 0 }): number {
   const widths = [
     ...effects.stats.map((badge) => chipWidth(badge, (words) => fonts.badge.getTextWidth(words), s)),
     ...effects.flags.map((flag) => (flag.flag === "mustCommit" ? 15 * s + fonts.badge.getTextWidth(MUST_COMMIT_WORD) + 5 * s : BADGE_H * s + 4 * s)),
   ];
+  const crossed = crossedBy(token.room, Math.max(0, ...widths), token.resources, s);
   // The pill for the effects left out ("2 more") is as wide as its words and 12 pt, and is drawn when any are left out: the count is the one `Badges` draws, which depends on the room the card's height leaves.
-  const left = hiddenBadges(effects.stats.length + effects.flags.length, height, s, BADGE_H * s, stop, covered, titleRows, foot);
+  const left = hiddenBadges(effects.stats.length + effects.flags.length, height, s, BADGE_H * s, stop, covered, titleRows, foot, crossed);
   const shift = covered?.left ?? 0;
-  // A covered card's row ends at the next card in its row (`CoveredBand.width`); words and pills wider than that room give way to the round count, as `Badges` draws.
+  // A covered card's row ends at the next card in its row (`CoveredBand.width`); words and pills wider than that room give way to the round pill, as `Badges` draws.
   const avail = covered ? covered.width - shift : width;
-  const count = (n: number) => fonts.badge.getTextWidth(String(n)) + 10 * s;
-  const room = badgeRoom(height, s, BADGE_H * s, { stop, covered, titleRows, pills: widths.length, foot });
+  const round = MORE_W * s;
+  const room = badgeRoom(height, s, BADGE_H * s, { stop, covered, titleRows, pills: widths.length, foot, crossed });
   // A card with no room for a row draws no pill at all (badgeLayout).
   if (widths.length === 0 || room < 1) return 0;
   const words = left > 0 ? fonts.badge.getTextWidth(moreText(left)) + 12 * s : 0;
-  const more = covered && left > 0 && !pillFits(words, s, avail) ? count(left) : words;
+  const more = covered && left > 0 && !pillFits(words, s, avail) ? round : words;
   // One row for several effects: the kept chip and "N more" stand side by side (Badges), so the pills reach as far as both; `loneRow` is the one answer for both.
   if (room === 1 && widths.length > 1) {
     const keptStat = effects.stats[lonePick(effects.stats)];
-    const lone = loneRow(keptStat ? widths[lonePick(effects.stats)] ?? 0 : 0, count(widths.length - 1), fonts.badge.getTextWidth(moreText(widths.length - 1)) + 12 * s, s, avail);
+    const lone = loneRow(keptStat ? widths[lonePick(effects.stats)] ?? 0 : 0, round, fonts.badge.getTextWidth(moreText(widths.length - 1)) + 12 * s, s, avail);
     if (lone.mode != null) return shift + 2 * s + Math.max(24 * s, lone.reach - 2 * s);
   }
-  // A lone pill that does not fit a covered card's visible width is the round count "1".
-  if (covered && room === 1 && widths.length === 1 && !pillFits(widths[0] ?? 0, s, avail)) return shift + 2 * s + Math.max(24 * s, count(1));
+  // A lone pill that does not fit a covered card's visible width is the round pill.
+  if (covered && room === 1 && widths.length === 1 && !pillFits(widths[0] ?? 0, s, avail)) return shift + 2 * s + Math.max(24 * s, round);
   return shift + 2 * s + Math.max(24 * s, more, ...widths);
 }
 

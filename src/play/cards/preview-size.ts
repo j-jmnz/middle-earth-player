@@ -56,13 +56,19 @@ export function chipRowHeight(scale = 1, text = 1): number {
   return Math.max(touch(scale, 44), (CHIP_LINE_PX * text + CHIP_PAD_PX) * scale);
 }
 
+/** The rows the card's numbers take in `width` screen points (preview-stats.tsx): each its 15 pt icon, 4 pt, its text (`texts`, a changed one with its triangle) and the 16 pt gap. */
+export function numberRows(texts: readonly string[], width: number, scale = 1, text = 1): number {
+  const wide = texts.reduce((sum, one) => sum + 15 + 4 + one.length * TOKEN_CHAR_PT * text + 16, 0);
+  return Math.ceil(wide / Math.max(1, width / scale + 16));
+}
+
 /**
  * The height the strip under an upright card takes, in screen points: the row of the cards with it (a 44 pt target and its 16 pt gap) and
- * the keyword chips' one row (`chipRowHeight` and its 8 pt gap), the card's numbers (`numbers`, one body line and 12 pt above it), the tokens line (12 pt above it and `tokenRows` lines of it, each as tall as the phone's text size makes it). The card gives it up
+ * the keyword chips' one row (`chipRowHeight` and its 8 pt gap), the card's numbers (`numberRows` body lines and 12 pt above them), the tokens line (12 pt above it and `tokenRows` lines of it, each as tall as the phone's text size makes it). The card gives it up
  * (`previewSize`), so a taller line at a larger text size takes it from the card, never from the controls.
  */
-export function previewStrip(a: { chips: boolean; tokenRows: number; keywords?: boolean; numbers?: boolean }, scale = 1, text = 1): number {
-  return (a.chips ? touch(scale, 44) + 16 * scale : 0) + (a.keywords === true ? chipRowHeight(scale, text) + 8 * scale : 0) + (a.numbers === true ? 12 * scale + TOKEN_LINE_PX * scale * text : 0) + (a.tokenRows > 0 ? 12 * scale + a.tokenRows * TOKEN_LINE_PX * scale * text : 0);
+export function previewStrip(a: { chips: boolean; tokenRows: number; keywords?: boolean; numberRows?: number }, scale = 1, text = 1): number {
+  return (a.chips ? touch(scale, 44) + 16 * scale : 0) + (a.keywords === true ? chipRowHeight(scale, text) + 8 * scale : 0) + ((a.numberRows ?? 0) > 0 ? 12 * scale + (a.numberRows ?? 0) * TOKEN_LINE_PX * scale * text : 0) + (a.tokenRows > 0 ? 12 * scale + a.tokenRows * TOKEN_LINE_PX * scale * text : 0);
 }
 
 /**

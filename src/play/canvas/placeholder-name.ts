@@ -56,7 +56,7 @@ function widths(a: NameBox): { bare: number; across: number; first: number; inde
   const stopped = a.sideways && a.foot != null ? Math.max(LEAST_LINE * s, Math.min(wide, a.foot - (NAME_LEFT + 1) * s)) : wide;
   if (!a.damage || bare !== 1) return { bare, across: stopped, first: stopped, indent: 0 };
   // Upright, the token stands at the line's far end: the first line is shorter. Sideways, it stands over the line's start: the first line starts later.
-  if (!a.sideways) return { bare, across: stopped, first: (a.tokenRoom ?? w) - damageReach(s) - (NAME_LEFT + 1) * s, indent: 0 };
+  if (!a.sideways) return { bare, across: stopped, first: Math.max(0, (a.tokenRoom ?? w) - damageReach(s) - (NAME_LEFT + 1) * s), indent: 0 };
   const indent = Math.max(0, damageReach(s) + 1 * s - NAME_LEFT * s);
   return { bare, across: stopped, first: stopped - indent, indent };
 }

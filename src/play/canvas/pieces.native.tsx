@@ -12,7 +12,8 @@ import { SPHERE_TINT, type IconName } from "../../ui/icon-map.ts";
 import { ICONS } from "../../ui/icons/generated.ts";
 import { PEEK, type CardSlot, type Rect } from "../layout/layout.ts";
 import { progressInStrip as progressInStripOf, type ResourceMark, stripCenterX, stripText } from "./table-canvas-views.ts";
-import { badgeLayout, badgeShown, type CoveredBand, type FootBox, footChipPlan, footPillSpan, lonePick, loneRow, NAME_LINE, pillFits } from "./badge-room.ts";
+import { badgeLayout, badgeShown, crossedBy, type CoveredBand, type FootBox, footChipPlan, footPillSpan, lonePick, loneRow, MORE_W, NAME_LINE, pillFits } from "./badge-room.ts";
+import { MorePill } from "./more-pill.native.tsx";
 import { chipWidth, TICK, tickPath } from "./stat-tick.ts";
 import { sphereTokenParts, TOKEN, tokenSpot } from "./token-spots.ts";
 import { stripCountBox } from "./under-mark.ts";
@@ -358,34 +359,34 @@ export function Badges({
   const stripLimit = stripCount != null ? Math.min(stripCountBox(rect, fonts.badge.getTextWidth(stripCount), s, stripRight ?? null).x, stripRight ?? Number.POSITIVE_INFINITY) : slot.progress > 0 && !progressInStripOf(slot.progress, questPoints) ? x + w - TOKEN * s : null;
   // Rows that fit between the title band (or the top edge of a short card) and the resource token and the foot pills (badgeLayout).
   const pills = effects.stats.length + effects.flags.length;
-  const { top: first, rows: room, footed } = badgeLayout(h, s, pill, { stop, covered, titleRows, pills, foot });
+  const items = [...effects.stats.map((badge) => ({ kind: "stat" as const, badge })), ...effects.flags.map((flag) => ({ kind: "flag" as const, flag }))];
+  // A damage token moved in front of the pills (`tokenRoom`) pushes them down.
+  const crossed = crossedBy(slot.tokenRoom, Math.max(0, ...items.map((item) => itemWidth(item, fonts, s))), slot.resources, s);
+  const { top: first, rows: room, footed } = badgeLayout(h, s, pill, { stop, covered, titleRows, pills, foot, crossed });
   // The part of the card the pills may use: right of the token and left of the next card in the row on a covered card, else the whole card.
   const shift = covered?.left ?? 0;
   const avail = covered ? covered.width - shift : w;
   const px = x + shift;
-  const items = [...effects.stats.map((badge) => ({ kind: "stat" as const, badge })), ...effects.flags.map((flag) => ({ kind: "flag" as const, flag }))];
   const split = badgeShown(items.length, room);
   // A single row with more than one effect on the card: keep the Attack chip (or the first) with "N more" beside it when the card is wide enough, never "N more" alone.
   const keep = room === 1 && items.length > 1 ? lonePick(effects.stats) : -1;
   const keptItem = keep >= 0 ? items[keep] : undefined;
   const keptWidth = keptItem?.kind === "stat" ? chipWidth(keptItem.badge, measure, s) : 0;
   const fullMore = fonts.badge.getTextWidth(moreText(items.length - 1)) + 12 * s;
-  // The words "N more" when they fit beside the chip; on a narrower card the bare count in a round pill ("3": a count with no sign, never read as a change).
-  const countOnly = fonts.badge.getTextWidth(String(items.length - 1)) + 10 * s;
-  // On a card too narrow for even that, the count is a small round pill over the chip's right end (loneRow).
-  const row = loneRow(keptWidth, countOnly, fullMore, s, avail);
+  // The words "N more" when they fit beside the chip; on a narrower card three dots in a round pill (`MorePill`), and on one too narrow for even that the round pill over the chip's right end (loneRow).
+  const row = loneRow(keptWidth, MORE_W * s, fullMore, s, avail);
   const overlap = row.mode === "overlap";
   const lone = row.mode != null;
   const compact = row.compact;
-  // A covered card's lone pill that does not fit its visible width gives way to the round count.
+  // A covered card's lone pill that does not fit its visible width gives way to the round pill.
   const only = items[0];
   const crowded = covered != null && room === 1 && items.length === 1 && only != null && !pillFits(itemWidth(only, fonts, s), s, avail);
   const hidden = crowded ? 1 : lone ? items.length - 1 : split.hidden;
   // When some pills are left out, the Attack chip (the first when there is none) leads, so it is the one that stays.
   const lead = split.hidden > 0 ? lonePick(effects.stats) : 0;
   const ordered = lead > 0 ? [...items.slice(lead, lead + 1), ...items.slice(0, lead), ...items.slice(lead + 1)] : items;
-  // No row fits and a pill stands at the foot: the one effect stands beside that pill, or the count of the effects over its corner (footChipPlan), never in the title band.
-  const place = footed === true && foot != null && items.length > 0 && items[0] != null ? footChipPlan(foot, w, s, itemWidth(items[0], fonts, s), fonts.badge.getTextWidth(String(items.length)) + 10 * s, pill, items.length) : null;
+  // No row fits and a pill stands at the foot: the one effect stands beside that pill, or the round pill for the effects over its corner (footChipPlan), never in the title band.
+  const place = footed === true && foot != null && items.length > 0 && items[0] != null ? footChipPlan(foot, w, s, itemWidth(items[0], fonts, s), MORE_W * s, pill, items.length) : null;
   const shown = place ? (place.mode === "chip" ? items.slice(0, 1) : []) : crowded ? [] : lone && keptItem ? [keptItem] : ordered.slice(0, split.shown);
   const rows: ReactElement[] = shown.map((item, index) => {
     const cx = place?.mode === "chip" ? x + place.left : px + 2 * s;
@@ -439,30 +440,25 @@ export function Badges({
       </Group>
     );
   });
-  if (place?.mode === "count") {
-    const count = String(items.length);
-    const width = fonts.badge.getTextWidth(count) + 10 * s;
-    rows.push(
-      <Group key="footcount">
-        <RoundedRect x={x + place.left} y={y + place.top} width={width} height={pill} r={pill / 2} color={t.night} />
-        <Text x={x + place.left + 5 * s} y={y + place.top + 11.5 * s} text={count} font={fonts.badge} color={t.bone} />
-      </Group>,
-    );
-  }
+  if (place?.mode === "count") rows.push(<MorePill key="footcount" x={x + place.left} y={y + place.top} t={t} s={s} />);
   if (hidden > 0) {
     // Beside the kept chip on its row, else on the next row down.
     const top = lone ? y + first : y + first + shown.length * (pill + 2 * s);
-    const left = overlap ? px + keptWidth - 4 * s : lone ? px + 4 * s + keptWidth : px + 2 * s;
-    // Words "N more" only where they fit the room: a covered card's row ends at the next card, so it falls back to the bare count.
+    const left = overlap ? px + keptWidth - 2 * s : lone ? px + 4 * s + keptWidth : px + 2 * s;
+    // Words "N more" only where they fit the room: a covered card's row ends at the next card, so it falls back to the round pill.
     const words = !compact && !(covered != null && !pillFits(fonts.badge.getTextWidth(moreText(hidden)) + 12 * s, s, avail));
-    const more = words ? moreText(hidden) : String(hidden);
-    const width = fonts.badge.getTextWidth(more) + (words ? 12 * s : 10 * s);
-    const edge = covered ? Math.max(px, Math.min(left, x + covered.width - width - 1 * s)) : left;
+    const more = moreText(hidden);
+    const width = words ? fonts.badge.getTextWidth(more) + 12 * s : MORE_W * s;
+    const edge = covered || overlap ? Math.max(px, Math.min(left, px + avail - width - 1 * s)) : left;
     rows.push(
-      <Group key="more">
-        <RoundedRect x={edge} y={top} width={width} height={pill} r={pill / 2} color={t.night} />
-        <Text x={edge + (words ? 6 : 5) * s} y={top + 11.5 * s} text={more} font={fonts.badge} color={t.bone} />
-      </Group>,
+      words ? (
+        <Group key="more">
+          <RoundedRect x={edge} y={top} width={width} height={pill} r={pill / 2} color={t.night} />
+          <Text x={edge + 6 * s} y={top + 11.5 * s} text={more} font={fonts.badge} color={t.bone} />
+        </Group>
+      ) : (
+        <MorePill key="more" x={edge} y={top} t={t} s={s} />
+      ),
     );
   }
   // The Willpower pill stands clear of the resource token on a card too narrow to center it beside the token, in the part of a covered card the next card leaves.
