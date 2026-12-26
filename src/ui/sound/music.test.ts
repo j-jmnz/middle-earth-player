@@ -1,8 +1,6 @@
 // The music player: the menu's loop, a table's loop crossfading in, the repeat that loads and starts the next copy in step, a loop
 // that comes back where it was, the Music setting, another app's audio, the sting's quiet, the pause while the app is not in front, and the playlist.
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import { tableSettings } from "../table-settings.ts";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // `reads` counts what the music asks of the player's state: on Android each read holds JS until the phone's main thread answers it.
 type FakePlayer = { reads: number; source: number; volume: number; readonly currentTime: number; readonly duration: number; readonly isLoaded: boolean; playing: boolean; removed: boolean; seeks: number[]; play: () => void; pause: () => void; remove: () => void; seekTo: (at: number) => Promise<void> };
@@ -76,13 +74,15 @@ vi.mock("./audio-player", () => ({
   },
 }));
 
+// Loaded anew here and again after: each file that mocks the bundle has one of its own (vitest.config.mts, isolate).
+vi.resetModules();
+afterAll(() => vi.resetModules());
+const { tableSettings } = await import("../table-settings.ts");
 const { fadeLevel, MUSIC_TICK_MS, quietMusic, setTableMusic, startMusic } = await import("./music.ts");
 const { musicPreview, previewMusic } = await import("./music-preview.ts");
 
-// Long enough for any fade (1.5 s) to finish.
-const FADE = MUSIC_TICK_MS * 20;
-// When a 60 s loop reaches its last 1.5 s, where its next copy starts.
-const REPEAT = 58_500;
+const FADE = MUSIC_TICK_MS * 20; // Long enough for any fade (1.5 s) to finish.
+const REPEAT = 58_500; // When a 60 s loop reaches its last 1.5 s, where its next copy starts.
 const live = () => audio.players.filter((player) => !player.removed);
 const playing = () => live().filter((player) => player.playing);
 let stop: () => void = () => undefined;

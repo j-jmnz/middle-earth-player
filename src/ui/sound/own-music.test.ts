@@ -1,11 +1,14 @@
 // What the player's choices of music come to: the piece of their own a scenario plays, and the lines the settings say about it and about the playlist.
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 
 import { DEFAULT_SETTINGS } from "../table-settings.ts";
 import { TABLES } from "../words/index.ts";
 
 // Moria is not in this bundle.
 vi.mock("./bundled", () => ({ bundledSounds: {}, bundledMusic: { menu: 1, shire: 2, nazgul: 3, rivendell: 4 } }));
+// Loaded anew here and again after: a worker shares its modules between files (vitest.config.mts, isolate), and each file has a bundle of its own.
+vi.resetModules();
+afterAll(() => vi.resetModules());
 const { ownPiece, playlistLine, scenarioMusicLine } = await import("./own-music.ts");
 
 const ID = "a-shadow-of-the-past";

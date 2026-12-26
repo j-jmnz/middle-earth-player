@@ -1,14 +1,18 @@
 // My playlist and the player's own pieces for a scenario: which piece comes next, what the lists say, and what the settings keep.
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DEFAULT_SETTINGS, parseSettings, restoreDefaults } from "../table-settings.ts";
 import type { MusicLoop } from "./music-map.ts";
 import { lengthWords, pieceName, playlistMinutes, togglePiece } from "./music-pieces.ts";
-import { advancePlaylist, BUNDLED_PIECES, nextPiece, pieceAfter, playlistPiece, resetPlaylist } from "./playlist.ts";
 import { chooseMusic, resetMusic, standardMusic } from "./scenario-music.ts";
 
 // A bundle packed without Edoras.
 vi.mock("./bundled", () => ({ bundledSounds: {}, bundledMusic: { menu: 1, shire: 2, moria: 3, gondor: 4 } }));
+
+// Loaded anew here and again after: a worker shares its modules between files (vitest.config.mts, isolate), and each file has a bundle of its own.
+vi.resetModules();
+afterAll(() => vi.resetModules());
+const { advancePlaylist, BUNDLED_PIECES, nextPiece, pieceAfter, playlistPiece, resetPlaylist } = await import("./playlist.ts");
 
 const LIST: readonly MusicLoop[] = ["menu", "shire", "moria", "gondor"];
 
