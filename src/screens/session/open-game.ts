@@ -10,7 +10,7 @@ import type { ActiveScenario, ReplayObserver } from "../../campaign/replay";
 import type { World } from "../../campaign/world";
 import { cards, packs } from "../../catalog/schema";
 import { createTableStore, keepIntent, type Kept, type PlayerIntent, type ReduceContext, type ScenarioState, type TableStore } from "../../play/store/store";
-import { NO_ROUNDS, type Rounds } from "../../play/store/rounds";
+import { NO_ROUNDS, roundsOf, type Rounds } from "../../play/store/rounds";
 import type { Undoable } from "../../play/store/undo-history";
 
 type Db<TRun> = BaseSQLiteDatabase<"sync", TRun>;
@@ -41,7 +41,7 @@ export function replayForTable<TRun>(catalog: Db<TRun>, world: World, resume: (o
     kept = keepIntent(kept, before, after, steps, intent, ctx);
   });
   if (!resumed.ok) return { ok: false, at: resumed.at ?? null };
-  return { ok: true, game: { world, ctx, game: resumed.state, earlier: kept.earlier, roundSteps: kept.roundSteps, history: kept.history, destroyedHeroes: kept.destroyedHeroes ?? new Set(), facts: factsOf(catalog, world.cards.keys()) }, stamp: resumed.stamp };
+  return { ok: true, game: { world, ctx, game: resumed.state, ...roundsOf(kept), history: kept.history, destroyedHeroes: kept.destroyedHeroes ?? new Set(), facts: factsOf(catalog, world.cards.keys()) }, stamp: resumed.stamp };
 }
 
 /**
@@ -49,5 +49,5 @@ export function replayForTable<TRun>(catalog: Db<TRun>, world: World, resume: (o
  * drops the last one when Undo goes back over it (it is told the state it left, for what that state had written).
  */
 export function committingStore(game: ReplayedGame, persist: (intent: PlayerIntent, game: ScenarioState) => void, takeBack: (game: ScenarioState, left: ScenarioState) => void, landed?: boolean): TableStore {
-  return createTableStore({ ctx: game.ctx, game: game.game, earlier: game.earlier, roundSteps: game.roundSteps, history: game.history, destroyedHeroes: game.destroyedHeroes, onCommit: persist, onUndo: takeBack, ...(landed ? { landed } : {}) });
+  return createTableStore({ ctx: game.ctx, game: game.game, ...roundsOf(game), history: game.history, destroyedHeroes: game.destroyedHeroes, onCommit: persist, onUndo: takeBack, ...(landed ? { landed } : {}) });
 }

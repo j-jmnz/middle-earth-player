@@ -54,13 +54,13 @@ export function applyEntry(s: Session, entry: Entry, live: boolean): Applied {
   let state = before;
   let active = s.active;
   let rounds = s.rounds;
-  const told = (next: ScenarioState, steps: Move["steps"]): LogRounds => s.config.foldRounds?.(s.rounds, before, next, steps, s.config.ctx) ?? s.rounds;
+  const told = (next: ScenarioState, steps: Move["steps"], intent: PlayerIntent): LogRounds => s.config.foldRounds?.(s.rounds, before, next, steps, s.config.ctx, intent) ?? s.rounds;
   let item: DigestItem | null = null;
   let move: Move | null = null;
   const tried = mine ? s.pending?.tried.find((one) => one.id === entry.id && one.before === before) : undefined;
   const fresh = (intent: PlayerIntent, steps: Move["steps"], next: ScenarioState): void => {
     stack = [...stack, { n: entry.n, seat: entry.seat, before, rounds: s.rounds, hidden: showedHidden(before, next) }];
-    rounds = told(next, steps);
+    rounds = told(next, steps, intent);
     active = recordIntent(active, intent, digestsOf(next).table);
     move = live ? { n: entry.n, seat: entry.seat, intent, steps } : null;
     state = next;
@@ -90,7 +90,7 @@ export function applyEntry(s: Session, entry: Entry, live: boolean): Applied {
     const done = reduce(before, { type: "Resign" }, s.config.ctx, { sender: entry.seat, resignAgreed: true });
     if (done.ok) {
       state = done.state;
-      rounds = told(state, done.steps);
+      rounds = told(state, done.steps, { type: "Resign" });
       stack = [];
       active = recordIntent(active, { type: "Resign" }, digestsOf(state).table);
       move = live ? { n: entry.n, seat: entry.seat, intent: { type: "Resign" }, steps: done.steps } : null;

@@ -7,7 +7,7 @@ import { updateCard, type ScenarioState } from "../../rules/core/state.ts";
 import { topFrame } from "../../rules/windows/windows.ts";
 import { modifiedStat } from "../../rules/core/keywords.ts";
 import { legalIntents, type EngineStep } from "../../rules/engine/reduce.ts";
-import { noteRise } from "../../rules/engine/round-rise.ts";
+import { noteRise } from "../../rules/engine/step-notes.ts";
 import { idOf, revealFromTop, send, start, tableFromLayout } from "../../../test/harness/scene-kit.ts";
 import { CODES, quested, runSettled, table, undefendedAtRescued, withVillagers } from "../../../test/scenarios/encounter-at-amon-din/table.ts";
 

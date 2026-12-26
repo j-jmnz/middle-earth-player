@@ -86,5 +86,5 @@ export function roundsShown(s: Session): LogRounds | null {
   if (!fold) return null;
   if (!pending || pending.dropped || pending.after === null) return s.rounds;
   if (pending.kind === "undo") return s.stack.at(-1)?.rounds ?? s.rounds;
-  return pending.tried.reduce((rounds, one) => fold(rounds, one.before, one.state, one.steps, s.config.ctx), s.rounds);
+  return pending.tried.reduce((rounds, one) => fold(rounds, one.before, one.state, one.steps, s.config.ctx, one.intent), s.rounds);
 }
