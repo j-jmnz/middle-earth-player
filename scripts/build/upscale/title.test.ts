@@ -4,10 +4,9 @@ import { describe, expect, it } from "vitest";
 import { BANDS, MAX_AI_DISTANCE, bandOf, bandPixels, bestReading, choosePicture, editDistance, normalizeTitle, titleDistance } from "./title.ts";
 
 describe("the bands", () => {
-  it("has one for a hero, an ally, an attachment and an event, and none for a side quest or a contract", () => {
-    expect(Object.keys(BANDS).sort()).toEqual(["ally", "attachment", "event", "hero"]);
-    expect(bandOf("player-side-quest")).toBeUndefined();
-    expect(bandOf("contract")).toBeUndefined();
+  it("has one for each type with a title the site names, and none for a player side quest, a contract or a campaign card", () => {
+    expect(Object.keys(BANDS).sort()).toEqual(["ally", "attachment", "encounter-side-quest", "enemy", "event", "hero", "location", "objective", "quest", "ship-enemy", "ship-objective", "treachery"]);
+    for (const type of ["player-side-quest", "contract", "campaign"]) expect(bandOf(type)).toBeUndefined();
   });
 
   it("holds every box inside the picture and turns the event's up", () => {
@@ -16,7 +15,7 @@ describe("the bands", () => {
       expect(band.x1).toBeLessThanOrEqual(1);
       expect(band.y1).toBeGreaterThan(band.y0);
     }
-    expect(BANDS.event?.turn).toBe(90);
+    expect([BANDS.event?.turn, BANDS.treachery?.turn]).toEqual([90, 90]);
     expect(bandPixels({ x0: 0.5, y0: 0.5, x1: 1, y1: 1 }, 101, 201)).toEqual({ left: 50, top: 100, width: 51, height: 101 });
     expect(bandPixels({ x0: 0.2, y0: 0.6, x1: 0.9, y1: 0.635 }, 840, 1200)).toMatchObject({ left: 168, top: 720 });
   });

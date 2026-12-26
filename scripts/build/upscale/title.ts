@@ -5,10 +5,26 @@
 /** A title band: the box as fractions of the picture, and the quarter turns (degrees clockwise) that make its text upright. */
 export type Band = { x0: number; y0: number; x1: number; y1: number; turn?: 90 | 270 };
 
-/** Hero and ally share a banner under the art, an attachment has its bar at the top and an event its title up the left side; a side quest or a contract has no band yet and is not checked. */
+const UNDER_THE_ART: Band = { x0: 0.2, y0: 0.597, x1: 0.9, y1: 0.635 };
+// A quest or an encounter side quest is a card on its side.
+const QUEST: Band = { x0: 0.2, y0: 0.05, x1: 0.92, y1: 0.105 };
+const OBJECTIVE: Band = { x0: 0.2, y0: 0.045, x1: 0.85, y1: 0.105 };
+
+/**
+ * Hero, ally and enemy share a banner under the art; an attachment, a location, an objective and a quest have their bar at the top; an event and a treachery have their title up the left side. A player side quest, a contract,
+ * a treasure or a campaign card (the site names none) has no band and is not checked.
+ */
 export const BANDS: Readonly<Record<string, Band>> = {
-  hero: { x0: 0.2, y0: 0.597, x1: 0.9, y1: 0.635 },
-  ally: { x0: 0.2, y0: 0.597, x1: 0.9, y1: 0.635 },
+  hero: UNDER_THE_ART,
+  ally: UNDER_THE_ART,
+  enemy: UNDER_THE_ART,
+  "ship-enemy": UNDER_THE_ART,
+  location: { x0: 0.17, y0: 0.045, x1: 0.83, y1: 0.088 },
+  treachery: { x0: 0.08, y0: 0.15, x1: 0.135, y1: 0.5, turn: 90 },
+  quest: QUEST,
+  "encounter-side-quest": QUEST,
+  objective: OBJECTIVE,
+  "ship-objective": OBJECTIVE,
   attachment: { x0: 0.2, y0: 0.035, x1: 0.82, y1: 0.095 },
   event: { x0: 0.045, y0: 0.03, x1: 0.135, y1: 0.56, turn: 90 },
 };
