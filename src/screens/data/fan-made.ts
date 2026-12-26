@@ -2,14 +2,14 @@
 import { FAN_MADE_PUBLISHERS, isPublisherId } from "../../catalog/publishers";
 import { wordsNow, type Words } from "../../ui/words";
 import { webAppBuild } from "../nav/webapp";
-import { fanMadeDownloads } from "../images/fan-made/available";
+import { fanMadeBundled, fanMadeDownloads } from "../images/fan-made/available";
 
 /**
- * Whether the screens offer fan-made content at all: the web app, and the phone and the desktop app once their build lists fan-made pictures to download (images/fan-made/available.ts, docs/architecture.md, Fan-made
- * pictures on the phone and the desktop). A build with none stays on the Official side, with none of the Source controls.
+ * Whether the screens offer fan-made content at all: the web app, and the phone and the desktop app once their build lists fan-made pictures to download or bundles them (images/fan-made/available.ts, docs/architecture.md,
+ * Fan-made pictures on the phone and the desktop). A build with none stays on the Official side, with none of the Source controls.
  */
 export function fanMadeShown(): boolean {
-  return webAppBuild() || fanMadeDownloads();
+  return webAppBuild() || fanMadeDownloads() || fanMadeBundled();
 }
 
 /** Which side of the Scenarios, Campaigns and Collection tabs a list shows (docs/brief.md, Fan-made content). */

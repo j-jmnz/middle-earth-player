@@ -363,7 +363,7 @@ describe("pack scans", () => {
 });
 
 describe("a fan-made card", () => {
-  it("is never bundled, read from the cache, the mirror or its URL, even when a source pins it", async () => {
+  it("is never packed, read from the cache, the mirror or its URL, even when a source pins it", async () => {
     const staged = stage();
     const database = new Database(staged.options.catalogDb);
     database.prepare("insert into cards (code, name, imagesrc, origin) values (?, ?, ?, ?)").run("800001", "A fan-made ally", null, "alep");

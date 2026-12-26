@@ -93,6 +93,9 @@ assets/sounds/*
 assets/music/*
 !assets/music/.gitkeep
 
+# the fan-made pictures a full build bundles (pnpm assets full)
+assets/fan-made/
+
 # card images; shell icons stay
 *.jpg
 # what assets scans packed each picture from

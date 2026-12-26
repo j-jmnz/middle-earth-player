@@ -15,7 +15,7 @@ describe("runner-retry.yml", () => {
 
   it("watches every workflow with a macOS job, and can start itself again", () => {
     const names = /workflows: \[([^\]]*)\]/.exec(workflow)?.[1]?.split(",").map((name) => name.trim()) ?? [];
-    for (const file of ["release.yml", "showcase.yml"]) {
+    for (const file of ["release.yml", "showcase.yml", "full.yml"]) {
       const text = readFileSync(path.join(GITHUB, file), "utf8");
       expect(text, file).toMatch(/runs-on: (macos-|xcode-)/);
       expect(names).toContain(/^name: (.*)$/m.exec(text)?.[1]);
@@ -27,8 +27,7 @@ describe("runner-retry.yml", () => {
 
   it("keeps the artifacts a re-run build waits for a week", () => {
     const release = readFileSync(path.join(GITHUB, "release.yml"), "utf8");
-    // The web job names its upload for its leg: web-dist, or full-web-dist with full_pictures (docs/releasing.md, Full builds).
-    for (const name of ["assets", "${{ matrix.variant == 'full' && 'full-web-dist' || 'web-dist' }}", "webapp-dist"]) {
+    for (const name of ["assets", "web-dist", "webapp-dist"]) {
       const at = release.indexOf(`name: ${name}\n`);
       expect(at, name).toBeGreaterThan(0);
       expect(/retention-days: (\d+)/.exec(release.slice(at))?.[1], name).toBe("7");

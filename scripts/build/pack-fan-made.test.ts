@@ -1,4 +1,4 @@
-// The fan-made list the pack writes (scripts/build/pack-fan-made.ts): rows only. A fan-made picture is in no bundle, so the list holds no `require`, no module id and no file path. A plain pack writes the empty list; a release's
+// The fan-made list the pack writes (scripts/build/pack-fan-made.ts): rows only. Only a full build bundles a fan-made picture (pack-full.ts), so the list holds no `require`, no module id and no file path. A plain pack writes the empty list; a release's
 // pack (PACK_FAN_MADE=1) keeps a row only when the site holds its file, over a fake `fetch`.
 import { readFileSync } from "node:fs";
 import path from "node:path";

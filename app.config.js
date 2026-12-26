@@ -30,7 +30,7 @@ function stamp(config, version) {
 // `checkAutomatically` is NEVER: the app asks at launch itself, while Check for updates is on (src/screens/update/installer.ts).
 const CERTIFICATE = "./updates/certificate.pem";
 
-// A full build (PICTURES=full, the release workflow's full_pictures option: docs/releasing.md, Full builds) bundles every picture and takes no update: an update is lean and would leave
+// A full build (PICTURES=full, .github/workflows/full.yml: docs/releasing.md, Full builds) bundles every picture and takes no update: an update is lean and would leave
 // its pictures out, so a full install is updated by installing the next full build.
 function withUpdates(config, env, exists) {
   const url = env.UPDATES_URL;

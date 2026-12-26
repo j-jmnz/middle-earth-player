@@ -101,7 +101,7 @@ The [install guide](guide/install.md#web-app) has the steps for each browser.
 
 ## Play with no network
 
-The usual installer does not hold the card pictures: at its first launch the app asks to download them, about 1.1 GB, one time. Until then each card shows as its text. For a phone, tablet or computer that never goes online, use a full build, which has every picture inside:
+The usual installer does not hold the card pictures: at its first launch the app asks to download them, about 1.1 GB, one time. Until then each card shows as its text. For a phone, tablet or computer that never goes online, use a full build, which has every picture inside, those of the fan-made cards too:
 
 1. On a computer, open the [Releases page](https://github.com/j-jmnz/middle-earth-player/releases) and find the newest pre-release named "with every picture". Not every release has one.
 2. Download the file for your device. Its name has `full` in it, for example `middle-earth-player-full.apk`, and it is much larger than the usual file.

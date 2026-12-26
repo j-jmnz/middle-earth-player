@@ -1,0 +1,383 @@
+name: full
+
+# The full builds (docs/releasing.md, Full builds): the phone and desktop apps of a release with every card picture inside, the official and the fan-made ones, on a pre-release of their own
+# tagged full-<tag>. It builds the released commit, so it can be started at any time after the release, and it changes nothing of the release itself. Start it from the Actions tab or with
+# `gh workflow run full.yml --ref main -f dry_run=false`; release.yml starts it after a release with full_pictures.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The release to build, such as v1.28.0; empty for the newest one. A dry run with no tag builds the commit it is started from"
+        type: string
+        default: ""
+      dry_run:
+        description: "Build and check only: the builds are workflow artifacts, no pre-release is made"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# One at a time; a second run waits. Not release.yml's group, so full builds never hold a release.
+concurrency:
+  group: full-builds
+  cancel-in-progress: false
+
+# Each job checks out the planned commit, so its actions and scripts are the release's own. A job that reads a signing or mirror secret names the `release` environment (docs/releasing.md, Release environment).
+# The jobs restore release.yml's build caches and save none of the native ones, so a build of an older release never replaces what the next release starts from.
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    environment: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && 'release' || '' }}
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      version: ${{ steps.plan.outputs.version }}
+      sha: ${{ steps.plan.outputs.sha }}
+      android_signed: ${{ steps.signing.outputs.android }}
+      desktop_signed: ${{ steps.signing.outputs.desktop }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+      - id: plan
+        name: Pick the release to build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: .github/scripts/plan-full.sh
+      # A full build installs over the usual app, so it needs the same Android key (docs/releasing.md, Signing).
+      - id: signing
+        name: Signing
+        env:
+          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          WINDOWS_CERT: ${{ secrets.WINDOWS_CERT_BASE64 }}
+          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          android=false; desktop=false
+          if [ -n "$ANDROID_KEYSTORE" ]; then android=true
+          elif [ "$DRY_RUN" = "true" ]; then echo "::warning::No ANDROID_* secrets: the dry-run APK is signed with the debug key."
+          else echo "::error::Full builds need the ANDROID_* secrets: start the workflow on main (docs/releasing.md, Android key)."; exit 1; fi
+          if [ -n "$WINDOWS_CERT" ] && [ -n "$WINDOWS_CERT_PASSWORD" ]; then desktop=true; fi
+          echo "android=$android" >> "$GITHUB_OUTPUT"
+          echo "desktop=$desktop" >> "$GITHUB_OUTPUT"
+
+  # The catalog, the booklets, the sounds, the music and every card picture, packed once for every build.
+  assets:
+    needs: plan
+    runs-on: ubuntu-latest
+    environment: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && 'release' || '' }}
+    timeout-minutes: 60
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      # The asset mirror (docs/development.md, Asset mirror). Without the secrets the pack reads the sources.
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ vars.R2_BUCKET || secrets.R2_BUCKET }}
+      # The fan-made rules sheets, and a check that the production bucket holds every fan-made picture; `pnpm assets full` then takes them from the public site (docs/development.md, Fan-made pictures in a build).
+      PACK_FAN_MADE: "1"
+      # The Spanish and German pictures stay a download, listed from the production language bucket, as in the usual builds.
+      PACK_LANGUAGE: "1"
+      # PACK_DOWNLOADS is not set: every official picture stays in the bundle.
+    steps:
+      # The downloaded pictures and their packed copies need more room than the runner leaves free.
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/node_modules /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL "$AGENT_TOOLSDIRECTORY/PyPy"
+      # The whole history: the News screen's versions are read from the release tags and the commits between them.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+          fetch-depth: 0
+      # The Cloudflare token goes to the pack step alone, as in release.yml.
+      - uses: ./.github/actions/pack-assets
+        with:
+          cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Add the fan-made pictures to the bundle
+        run: pnpm --silent assets full
+      - name: Write the versions the News screen lists
+        run: pnpm --silent release news
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: full-assets
+          path: |
+            assets/catalog.db
+            assets/booklets/
+            assets/scans/
+            assets/fan-made/
+            assets/sounds/
+            assets/music/
+            src/catalog/version.ts
+            src/screens/news/releases.ts
+            src/screens/images/scan-map.ts
+            src/screens/images/fan-made/bundled.ts
+            src/screens/images/language/es.ts
+            src/screens/images/language/de.ts
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  android:
+    needs: [plan, assets]
+    runs-on: ubuntu-latest
+    environment: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && 'release' || '' }}
+    timeout-minutes: 150
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      APP_VERSION: ${{ needs.plan.outputs.version }}
+      # Turns updates off (app.config.js): an update is lean and would leave the pictures out.
+      PICTURES: full
+      APK_NAME: middle-earth-player-full${{ inputs.dry_run && '-dry-run' || '' }}.apk
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: ./.github/actions/install
+      - name: Ready the runner for the native build
+        run: .github/scripts/android-prepare.sh
+      - name: Generate the native project
+        run: pnpm exec expo prebuild --platform android --no-install
+      # Wrapper validation only, as in release.yml.
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-disabled: true
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/ccache
+          key: ccache-android-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: ccache-android-
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: gradle-modules-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: gradle-modules-
+      - uses: ./.github/actions/metro-cache
+        with:
+          platform: android
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: full-assets
+      - name: Build the release APK
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: .github/scripts/build-apk.sh "$APK_NAME"
+      - name: Verify the APK
+        env:
+          EXPECTED_CERT: ${{ vars.ANDROID_CERT_SHA256 }}
+          SIGNED: ${{ needs.plan.outputs.android_signed }}
+        run: .github/scripts/verify-apk.sh "$APK_NAME"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: full-android
+          path: ${{ runner.temp }}/out/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  ios:
+    needs: [plan, assets]
+    # The Xcode 27 image, for the reason release.yml's ios job gives.
+    runs-on: xcode-27
+    timeout-minutes: 180
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      APP_VERSION: ${{ needs.plan.outputs.version }}
+      PICTURES: full
+      IPA_NAME: middle-earth-player-full${{ inputs.dry_run && '-dry-run' || '' }}.ipa
+      MIN_IOS_SDK: "27.1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+        with:
+          xcode-version: latest-stable
+      - uses: ./.github/actions/install
+      # The Xcode build names its compilation cache, as in release.yml.
+      - id: xcode
+        name: Read the Xcode build
+        run: echo "build=$(xcodebuild -version | tr -s ' \n' '-' | sed 's/-$//')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Library/Developer/Xcode/DerivedData/CompilationCache.noindex
+          key: xcode-cas-${{ steps.xcode.outputs.build }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: xcode-cas-${{ steps.xcode.outputs.build }}-
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/Library/Caches/CocoaPods
+            ~/Library/Caches/ReactNative
+          key: pods-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pods-
+      - uses: ./.github/actions/metro-cache
+        with:
+          platform: ios
+      - name: Generate the native project
+        run: pnpm exec expo prebuild --platform ios
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: full-assets
+      - name: Archive
+        run: .github/scripts/build-ipa.sh "$IPA_NAME"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: full-ios
+          path: ${{ runner.temp }}/out/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  # The web export every desktop installer carries, built once.
+  web:
+    needs: [plan, assets]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      APP_VERSION: ${{ needs.plan.outputs.version }}
+    steps:
+      # The export with every picture needs more room than the runner leaves free.
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL "$AGENT_TOOLSDIRECTORY/PyPy"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - uses: ./.github/actions/install
+      - uses: ./.github/actions/metro-cache
+        with:
+          platform: web
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: full-assets
+      - name: Export the web build for the desktop
+        run: |
+          pnpm --silent assets canvaskit pdfjs
+          pnpm --silent desktop build --skip-assets
+          du -sh desktop/build/web
+      # include-hidden-files: the export has `_expo/.routes.json`, which the shell serves.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: full-web-dist
+          path: desktop/build/web/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  desktop:
+    needs: [plan, web]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: linux, runner: ubuntu-latest }
+          - { os: macos, runner: macos-latest }
+          - { os: windows, runner: windows-latest }
+    runs-on: ${{ matrix.runner }}
+    environment: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && 'release' || '' }}
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    env:
+      APP_VERSION: ${{ needs.plan.outputs.version }}
+      # Makes a shell that takes no update (desktop/pictures.ts).
+      PICTURES: full
+    steps:
+      # The cache keys hash the lockfile, which Git for Windows would check out with CRLF.
+      - if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+      # The export, its unpacked app, the AppImage, the .deb and their staged copies need more room than the Linux runner leaves free.
+      - if: runner.os == 'Linux'
+        name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL "$AGENT_TOOLSDIRECTORY/PyPy"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - name: Point the Electron downloads at the runner
+        run: |
+          echo "electron_config_cache=$RUNNER_TEMP/electron" >> "$GITHUB_ENV"
+          echo "ELECTRON_BUILDER_CACHE=$RUNNER_TEMP/electron-builder" >> "$GITHUB_ENV"
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ runner.temp }}/electron
+            ${{ runner.temp }}/electron-builder
+          key: desktop-electron-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: desktop-electron-${{ runner.os }}-
+      # The binary is fetched under a limit of its own, as in release.yml.
+      - uses: ./.github/actions/install
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      - name: Fetch the Electron binary
+        timeout-minutes: 10
+        run: node node_modules/electron/install.js
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: full-web-dist
+          path: desktop/build/web
+      # The Windows installer is signed only when both secrets are set (docs/releasing.md, Desktop signing).
+      - name: Pack the installers
+        env:
+          WIN_CSC_LINK: ${{ matrix.os == 'windows' && needs.plan.outputs.desktop_signed == 'true' && secrets.WINDOWS_CERT_BASE64 || '' }}
+          WIN_CSC_KEY_PASSWORD: ${{ matrix.os == 'windows' && needs.plan.outputs.desktop_signed == 'true' && secrets.WINDOWS_CERT_PASSWORD || '' }}
+        run: pnpm desktop pack --skip-build
+      - name: Check and name the installers
+        env:
+          SUFFIX: -full${{ inputs.dry_run && '-dry-run' || '' }}
+        run: pnpm --silent desktop stage --out "$RUNNER_TEMP/out" --suffix "$SUFFIX"
+      # full-, so the desktop-* pattern of release.yml's publish and add-desktop jobs never takes them.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: full-desktop-${{ matrix.os }}
+          path: ${{ runner.temp }}/out/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  # A pre-release of their own at the release's commit, never the release: Obtainium, the SideStore and AltStore source, the README's buttons and the app's update check read only the release, so they keep
+  # offering the usual files. A pre-release is never "Latest". It needs every build, so a failed one makes nothing, and a rerun of the failed jobs makes it.
+  publish:
+    needs: [plan, android, ios, desktop]
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+          sparse-checkout: .github/scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: full-android
+          path: ${{ runner.temp }}/full
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: full-ios
+          path: ${{ runner.temp }}/full
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: full-desktop-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/full
+      - name: Make the pre-release with every picture
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.plan.outputs.tag }}
+          SHA: ${{ needs.plan.outputs.sha }}
+        run: .github/scripts/publish-full.sh "$RUNNER_TEMP/full"
