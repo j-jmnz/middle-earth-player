@@ -6,7 +6,7 @@ import { useWords } from "../../ui/words";
 import { ledgerLine, ruleTitle } from "../../play/cards/ledger";
 import type { SheetNames } from "../../play/choice/sheet-types";
 import { causeKey, type LogNames } from "../../play/store/log";
-import { effectById, type ScenarioState } from "../../play/store/store";
+import { effectById, playIntoRule, type ScenarioState } from "../../play/store/store";
 import type { OpenedTable } from "./view";
 
 export function useLogNames(session: OpenedTable, game: ScenarioState, names: SheetNames, nameOf: (code: string) => string): LogNames {
@@ -25,6 +25,11 @@ export function useLogNames(session: OpenedTable, game: ScenarioState, names: Sh
       rulePrefix: w.logRule,
       rule: ruleTitle,
       line: ledgerLine,
+      effectLine: (effectId: string) => {
+        const line = effectById(ctx, effectId)?.lines[0];
+        return line ? ledgerLine(line) : null;
+      },
+      into: (cardId: string) => playIntoRule(ctx, game.cards[cardId]?.code ?? "")?.into,
       typeOf: (cardId: string) => session.world.cards.get(game.cards[cardId]?.code ?? "")?.type ?? null,
     }),
     [names, nameOf, ctx, session, game, w],

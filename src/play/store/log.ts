@@ -1,5 +1,6 @@
 // The table's log: a round's engine steps in words, each with its cause from phase 8d (the rule title, or the card and
 // its printed line), so a player can check a number against its source. It is text, not a control.
+import type { PlayInto } from "../cards/host-words.ts";
 import { listAnd, plural } from "../words/list.ts";
 import { countedOf } from "./counted.ts";
 import { isBackStep } from "../readouts/quest-reset.ts";
@@ -41,6 +42,10 @@ export type LogNames = {
   line: (lineId: string) => string | null;
   // The printed type of a card instance ("location", "enemy"), when the table can tell it; a log with no answer reads every card as a character.
   typeOf?: (cardId: string) => string | null;
+  // The printed line of an effect record, for a move that used it.
+  effectLine?: (effectId: string) => string | null;
+  // What an attachment is played into when its host is not a card (host-words.ts).
+  into?: (cardId: string) => PlayInto;
 };
 
 // The mark beside a log line: a game icon (threat, willpower), or a token coin for damage, progress and a resource (no
