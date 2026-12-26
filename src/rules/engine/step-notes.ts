@@ -1,5 +1,6 @@
 // What a reduce's step list does not say of itself (docs/architecture.md, Screens): where the round rose, since the reduce that ends a round also starts the next one, and the phase and the
 // attack each step belongs to. The machine notes them against the list itself as it runs, so no step, state or step log holds anything new.
+// The notes are made here because a reduce returns only the last state: the ones between its steps, which know the phase and the attack, are gone when the table reads the list.
 import type { EngineStep } from "../core/intents.ts";
 import type { Phase } from "../core/mode-types.ts";
 import type { ScenarioState } from "../core/state-types.ts";
