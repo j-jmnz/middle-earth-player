@@ -13,6 +13,7 @@ import { ICONS } from "../../ui/icons/generated.ts";
 import { PEEK, type CardSlot, type Rect } from "../layout/layout.ts";
 import { progressInStrip as progressInStripOf, type ResourceMark, stripCenterX, stripText } from "./table-canvas-views.ts";
 import { badgeLayout, badgeShown, type CoveredBand, type FootBox, footChipPlan, footPillSpan, lonePick, loneRow, NAME_LINE, pillFits } from "./badge-room.ts";
+import { chipWidth, TICK, tickPath } from "./stat-tick.ts";
 import { sphereTokenParts, TOKEN, tokenSpot } from "./token-spots.ts";
 import { stripCountBox } from "./under-mark.ts";
 import { placeholderName } from "./placeholder-name.ts";
@@ -182,7 +183,7 @@ export function CardBody({
   const radius = cardCorner(w, h);
   const bare = slot.shown != null && slot.shown < w ? 0.7 : 1;
   // The name's lines (placeholder-name.ts): shrunk to fit before they are cut, clear of the damage token, and above the foot pills of a card lying sideways.
-  const placed = image || slot.faceDown ? null : placeholderName({ name, w, s, shown: slot.shown ?? null, lines: nameLines, damage: slot.damage > 0, sideways: slot.exhausted, foot: nameFoot ?? null, measure: (text) => fonts.names.getTextWidth(text) });
+  const placed = image || slot.faceDown ? null : placeholderName({ name, w, s, shown: slot.shown ?? null, lines: nameLines, damage: slot.damage > 0, tokenRoom: slot.tokenRoom ?? null, sideways: slot.exhausted, foot: nameFoot ?? null, measure: (text) => fonts.names.getTextWidth(text) });
   return (
     <Group>
       <RoundedRect x={x + 1 * s} y={y + 2 * s} width={w} height={h} r={radius} color={shadowOf(t)} />
@@ -248,7 +249,7 @@ export function BandName({ slot, name, clear, fonts, t, s }: { slot: CardSlot; n
 export function Tokens({ slot, rect, images, fonts, t, s, sphere = null, contrast = false, progressInStrip = false, resourcesHidden = false }: { slot: CardSlot; rect: Rect; images: TokenImages; fonts: Fonts; t: TableTokens; s: number; sphere?: ResourceMark | null; contrast?: boolean; progressInStrip?: boolean; resourcesHidden?: boolean }) {
   const items: { image: SkImage | null; value: number; cx: number; cy: number; fallback: string; sphere: ResourceMark | null }[] = [];
   if (slot.resources > 0 && !resourcesHidden) items.push({ image: images.resource, value: slot.resources, ...tokenSpot(rect, "resources", s), fallback: t.accent, sphere });
-  if (slot.damage > 0) items.push({ image: images.damage, value: slot.damage, ...tokenSpot(rect, "damage", s), fallback: t.threat, sphere: null });
+  if (slot.damage > 0) items.push({ image: images.damage, value: slot.damage, ...tokenSpot(rect, "damage", s, slot.tokenRoom), fallback: t.threat, sphere: null });
   if (slot.progress > 0 && !progressInStrip) items.push({ image: images.progress, value: slot.progress, ...tokenSpot(rect, "progress", s), fallback: t.bone, sphere: null });
   return (
     <Group>
@@ -291,7 +292,7 @@ export function TokenArt({ image, fallback, cx, cy, value, sphere, fonts, t, s, 
 }
 
 /**
- * The effects on a card, stacked down its left edge under the top: each changed number as its icon and the change ("+2"),
+ * The effects on a card, stacked down its left edge under the top: each changed number as its icon and the number now with a triangle,
  * an accent pill when raised and a night pill with danger text when lowered; each "cannot" as its icon struck through; "+n" when
  * more do not fit. A committed character shows its willpower at the foot, a quest stage or location its progress. `rect` is
  * upright on screen, so an exhausted card's numbers read the right way.
@@ -350,6 +351,7 @@ export function Badges({
 }) {
   const { x, y, w, h } = rect;
   const pill = BADGE_H * s;
+  const measure = (words: string) => fonts.badge.getTextWidth(words);
   const strip = 15 * s;
   const label = questPoints != null ? (stripText(slot, questPoints, owner, stageLoses ?? false) ?? "") : "";
   // The strip's text stops left of the progress token and of the count standing in the strip's row.
@@ -366,7 +368,7 @@ export function Badges({
   // A single row with more than one effect on the card: keep the Attack chip (or the first) with "N more" beside it when the card is wide enough, never "N more" alone.
   const keep = room === 1 && items.length > 1 ? lonePick(effects.stats) : -1;
   const keptItem = keep >= 0 ? items[keep] : undefined;
-  const keptWidth = keptItem?.kind === "stat" ? 15 * s + fonts.badge.getTextWidth(chipText(keptItem.badge)) + 5 * s : 0;
+  const keptWidth = keptItem?.kind === "stat" ? chipWidth(keptItem.badge, measure, s) : 0;
   const fullMore = fonts.badge.getTextWidth(moreText(items.length - 1)) + 12 * s;
   // The words "N more" when they fit beside the chip; on a narrower card the bare count in a round pill ("3": a count with no sign, never read as a change).
   const countOnly = fonts.badge.getTextWidth(String(items.length - 1)) + 10 * s;
@@ -419,8 +421,7 @@ export function Badges({
     }
     const { badge } = item;
     const up = badge.delta > 0;
-    const text = chipText(badge);
-    const width = 15 * s + fonts.badge.getTextWidth(text) + 5 * s;
+    const width = chipWidth(badge, measure, s);
     return (
       <Group key={`s${badge.stat}`}>
         <RoundedRect x={cx} y={top} width={width} height={pill} r={pill / 2} color={up ? t.accent : t.night} />
@@ -433,7 +434,8 @@ export function Badges({
           </RoundedRect>
         ) : null}
         <BadgeIcon name={badge.icon} x={cx + 3 * s} y={top + 2 * s} size={11 * s} color={up ? t.onAccent : t.danger} images={images} />
-        <Text x={cx + 16 * s} y={top + 11.5 * s} text={text} font={fonts.badge} color={up ? t.onAccent : t.danger} />
+        <Text x={cx + 16 * s} y={top + 11.5 * s} text={chipText(badge)} font={fonts.badge} color={up ? t.onAccent : t.danger} />
+        <Path path={tickPath(cx + width - (TICK + 4) * s, top + pill / 2, up, s)} color={up ? t.onAccent : t.danger} />
       </Group>
     );
   });
@@ -491,8 +493,8 @@ export function Badges({
   );
 }
 
-// The width of an effect pill `Badges` draws: a stat is the icon, the number and 5 pt, a flag the pill and 4 pt (the must-commit pill is a stat's width).
+// The width of an effect pill `Badges` draws: a stat is `chipWidth`, a flag the pill and 4 pt (the must-commit pill is a stat's width).
 function itemWidth(item: { kind: "stat"; badge: CardEffects["stats"][number] } | { kind: "flag"; flag: CardEffects["flags"][number] }, fonts: Fonts, s: number): number {
-  if (item.kind === "stat") return 15 * s + fonts.badge.getTextWidth(chipText(item.badge)) + 5 * s;
+  if (item.kind === "stat") return chipWidth(item.badge, (words) => fonts.badge.getTextWidth(words), s);
   return item.flag.flag === "mustCommit" ? 15 * s + fonts.badge.getTextWidth(MUST_COMMIT_WORD) + 5 * s : BADGE_H * s + 4 * s;
 }

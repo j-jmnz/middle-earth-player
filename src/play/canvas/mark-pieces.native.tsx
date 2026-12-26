@@ -6,7 +6,8 @@ import { Circle, Group, Image, Line, RoundedRect, Text, type SkFont, type SkImag
 import { medallionAt } from "../layout/look-strip.ts";
 import { medallionCount } from "../words/scenarios/sea.ts";
 import { cardCorner } from "../../ui/card-corner.ts";
-import { chipText, moreText, type CardEffects, type CombatNumber } from "../cards/card-effects.ts";
+import { moreText, type CardEffects, type CombatNumber } from "../cards/card-effects.ts";
+import { chipWidth } from "./stat-tick.ts";
 import { MUST_COMMIT_WORD } from "../cards/flags/card-flags.ts";
 import { DETERMINED_WORD } from "../words/scenarios/angmar/wastes-table.ts";
 import { BLANK_WORD } from "../words/card-bars.ts";
@@ -244,10 +245,10 @@ export function SeatChipView({ rect, text, lifted, top, fonts, t, s }: { rect: R
   );
 }
 
-/** How far the widest effect badge reaches from the card's left edge, so a word pill keeps clear of the badge column (the rows are drawn by `Badges`: a stat is the icon, the number and 5 pt, a flag the pill and 4 pt (the must-commit pill is a stat's width), the "more" pill its words and 12 pt, at least 24 pt). */
+/** How far the widest effect badge reaches from the card's left edge, so a word pill keeps clear of the badge column (the rows are drawn by `Badges`: a stat is `chipWidth`, a flag the pill and 4 pt (the must-commit pill is a stat's width), the "more" pill its words and 12 pt, at least 24 pt). */
 export function badgeReach(effects: CardEffects, fonts: Fonts, s: number, height: number, stop: number | null, width: number, covered: CoveredBand | null = null, titleRows = 1, foot: FootBox | null = null): number {
   const widths = [
-    ...effects.stats.map((badge) => 15 * s + fonts.badge.getTextWidth(chipText(badge)) + 5 * s),
+    ...effects.stats.map((badge) => chipWidth(badge, (words) => fonts.badge.getTextWidth(words), s)),
     ...effects.flags.map((flag) => (flag.flag === "mustCommit" ? 15 * s + fonts.badge.getTextWidth(MUST_COMMIT_WORD) + 5 * s : BADGE_H * s + 4 * s)),
   ];
   // The pill for the effects left out ("2 more") is as wide as its words and 12 pt, and is drawn when any are left out: the count is the one `Badges` draws, which depends on the room the card's height leaves.

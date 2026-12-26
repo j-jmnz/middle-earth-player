@@ -5,7 +5,7 @@ import { damageReach } from "./token-spots.ts";
 
 // One unit per character, so a card 100 wide holds a line of 90 (a 5 pt margin each side).
 const measure = (text: string) => text.length;
-const box = (over: Partial<NameBox>): NameBox => ({ name: "Wild Mûmak", w: 100, s: 1, shown: null, lines: 3, damage: false, sideways: false, foot: null, measure, ...over });
+const box = (over: Partial<NameBox>): NameBox => ({ name: "Wild Mûmak", w: 100, s: 1, shown: null, lines: 3, damage: false, tokenRoom: null, sideways: false, foot: null, measure, ...over });
 
 describe("the placeholder name", () => {
   it("shrinks a one-line name to the floor before it is cut (the damage token keeps the first line clear)", () => {

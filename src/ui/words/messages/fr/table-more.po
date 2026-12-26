@@ -41,6 +41,14 @@ msgid "cpEffects"
 msgstr "Effets sur elle"
 
 #. js-lingui-explicit-id
+msgid "cpStat"
+msgstr "{stat} {value}"
+
+#. js-lingui-explicit-id
+msgid "cpStatChanged"
+msgstr "{stat} {value} (imprimé {printed})"
+
+#. js-lingui-explicit-id
 msgid "cpPosition"
 msgstr "{at} sur {count}"
 

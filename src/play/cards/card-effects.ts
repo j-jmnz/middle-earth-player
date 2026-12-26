@@ -74,13 +74,11 @@ export type BadgeStat = "willpower" | "attack" | "defense" | "hitPoints" | "thre
 // A printed number an effect changed: its icon, the engine's value now and how far it is from the printed one. `lasting`
 // when every effect behind it ends with the phase, the round or the attack (the forest spider's +1 until the end of the
 // round), so the pill shows it will go (rr.lasting-effects).
-// `floored`: the effects take the number past its floor of 0 (Ithilien Road's "engagement cost is 0": -99 on a 34), so the chip shows the 0 and not the difference.
+// `floored`: the effects take the number past its floor of 0 (Ithilien Road's "engagement cost is 0": -99 on a 34), so the preview and the screen reader say the 0 and not the difference.
 export type StatBadge = { stat: BadgeStat; icon: IconName; word: string; value: number; delta: number; lasting: boolean; floored: boolean };
 
-/** The chip's text: "+1" or "-2", or "0" for a number the effects took past its floor of 0. */
-export function chipText(badge: StatBadge): string {
-  return badge.floored ? "0" : `${badge.delta > 0 ? "+" : "-"}${Math.abs(badge.delta)}`;
-}
+/** The chip's text: the number now, not the change, since the chip may stand over the printed one (user request, 2026-12-26). Its colour and its triangle say which way it moved (`Badges`). */
+export const chipText = (badge: StatBadge): string => String(badge.value);
 
 // Whether the active modifiers lower a stat below 0 (the floor): the number a "-99" modifier prints would be a lie, so it is worded as 0.
 function overshoots(modifiers: readonly ScenarioState["modifiers"][number][], base: number): boolean {

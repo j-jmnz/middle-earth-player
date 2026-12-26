@@ -62,6 +62,7 @@ describe("the strip under an upright card", () => {
     expect(previewStrip({ chips: false, tokenRows: 0 })).toBe(0);
     // One row of keyword chips: a 44 pt target and an 8 pt gap, never more however many chips there are.
     expect(previewStrip({ chips: false, tokenRows: 0, keywords: true })).toBe(44 + 8);
+    expect(previewStrip({ chips: false, tokenRows: 0, numbers: true })).toBe(12 + 20);
     // The chip row holds the label's line at a larger text size: the 44 pt target at 200%, the taller capsule past it.
     expect(chipRowHeight(1, 2)).toBe(44);
     expect(chipRowHeight(1, 3)).toBe(17 * 3 + 10);

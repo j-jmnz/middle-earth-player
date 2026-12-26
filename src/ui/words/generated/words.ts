@@ -2862,6 +2862,8 @@ export function makeWords(i18n: I18n) {
     cpFourSteps: text("cpFourSteps"),
     cpNow: (values: { text: string }): string => i18n._("cpNow", values),
     cpEffects: text("cpEffects"),
+    cpStat: (values: { stat: string; value: string }): string => i18n._("cpStat", values),
+    cpStatChanged: (values: { stat: string; value: string; printed: string }): string => i18n._("cpStatChanged", values),
     cpPosition: (values: { at: number; count: number }): string => i18n._("cpPosition", values),
     cpEarlierStages: text("cpEarlierStages"),
     cpThisAndBefore: text("cpThisAndBefore"),
