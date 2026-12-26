@@ -1,4 +1,5 @@
 import type { Effect, Instruction } from "../../src/catalog/boundary.ts";
+import { derivedEffects } from "../../src/catalog/effect-index.ts";
 import { EFFECTS } from "../../src/effects/index.ts";
 import type { EngineStep } from "../../src/rules/core/intents.ts";
 import { definePrinted, type PrintedCard } from "../../src/rules/core/printed.ts";
@@ -207,9 +208,20 @@ export function fillerRecord(code: string): Effect {
   return { id: `${code}:action:1`, cardCode: code, lines: [`${code}:A:1`], timing: "action", instructions: [] };
 }
 
-/** The authored records and a do-nothing Action for the filler event, and for each of `more` other stand-in events. */
+const SCENE_EFFECTS = new Map<string, readonly Effect[]>();
+
+/**
+ * The authored records and a do-nothing Action for the filler event, and for each of `more` other stand-in events. The same list for the same events: the engine indexes a list once
+ * (src/catalog/effect-index.ts), so the contexts of an encounter world (scripts/card-smoke/encounter-world.ts), one for each hero profile of each scenario, share one index.
+ */
 export function sceneEffects(...more: readonly string[]): readonly Effect[] {
-  return [...EFFECTS, ...["filler", ...more].map(fillerRecord)];
+  const key = more.join(" ");
+  let list = SCENE_EFFECTS.get(key);
+  if (!list) {
+    list = derivedEffects(EFFECTS, () => true, ["filler", ...more].map(fillerRecord));
+    SCENE_EFFECTS.set(key, list);
+  }
+  return list;
 }
 
 export type PrintedStats = Partial<Parameters<typeof definePrinted>[0]>;
