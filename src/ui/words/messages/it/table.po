@@ -181,6 +181,10 @@ msgid "threatRule"
 msgstr "Ai controlli di ingaggio, ogni nemico nell'area di allestimento con costo di ingaggio pari o inferiore alla tua minaccia ti ingaggia. A {limit} sei eliminato."
 
 #. js-lingui-explicit-id
+msgid "threatFirstPlayer"
+msgstr "Primo giocatore: {name}"
+
+#. js-lingui-explicit-id
 msgid "threatNoEnemy"
 msgstr "Nessun nemico è nell'area di allestimento."
 

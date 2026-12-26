@@ -192,6 +192,11 @@ msgstr "{threat} of {limit}"
 msgid "threatRule"
 msgstr "At the engagement checks, each enemy in staging whose engagement cost is at or below your threat engages you. At {limit} you are eliminated."
 
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "threatFirstPlayer"
+msgstr "First player: {name}"
+
 #. js-lingui-explicit-id
 msgid "threatNoEnemy"
 msgstr "No enemy is in staging."

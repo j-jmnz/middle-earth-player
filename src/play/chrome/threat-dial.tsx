@@ -7,7 +7,8 @@ import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withSequen
 import { ArcRing } from "../../ui/arc-ring";
 import { useFocusRing } from "../../ui/focus-ring.ts";
 import { GameIcon } from "../../ui/game-icon.tsx";
-import { DialIcon } from "./dial-icon.tsx";
+import { DialIcon } from "./dials/dial-icon.tsx";
+import { FirstPlayerToken } from "./dials/first-player-token.tsx";
 import type { IconName } from "../../ui/icon-map.ts";
 import { layoutAnim, springConfig, timing, useMotionScale } from "../../ui/motion-run.ts";
 import { MOTION, SHAPE } from "../../ui/motion-tokens.ts";
@@ -16,7 +17,7 @@ import type { SeatThreat } from "../store/selectors.ts";
 import { threatDelta, threatDeltaWords, threatLevel, threatMeter, threatSound, type ThreatLevel } from "../readouts/threat-level.ts";
 import { playSound } from "../../ui/sound/sound.ts";
 import { withAlphaHex, type TableToken, type TableTokens } from "../../ui/tokens.ts";
-import { badgeFoot, CAPTION_LINE, CAPTION_OVER, CAPTION_PAD, captionOf, DIAL_PAD, DIAL_SIZE, spacedSeatMark } from "./top-bar-layout.ts";
+import { badgeFoot, CAPTION_LINE, CAPTION_OVER, CAPTION_PAD, captionOf, CAPTION_TOKEN, CAPTION_TOKEN_GAP, CAPTION_TOKEN_PAD, DIAL_PAD, DIAL_SIZE, spacedSeatMark, TOKEN_SIZE, tokenCaption } from "./top-bar-layout.ts";
 import { holdContextMenu, longPressA11y, mergeA11yActions } from "../../ui/long-press-action.ts";
 import { shrinkFloor, textSize, touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
@@ -142,16 +143,20 @@ export function ThreatDial({
     voice(before, threat.threat);
     if (speed > 0) scale.set(withSequence(withTiming(SHAPE.dialPop, timing(MOTION.dialPopRise, speed)), withSpring(1, springConfig(MOTION.dialPopSettle, speed))));
   }, [threat.threat, speed, scale]);
-  // The seat that is asked turns active in two-handed play: its dial pulses once in an accent ring (1 to 1.12 and back).
+  // The seat that is asked turns active in two-handed play, or takes the first player token: its dial pulses once in an accent ring (1 to 1.12 and back).
   const active = role === "acting";
   const wasActive = useRef(active);
+  const first = threat.first === true;
+  const wasFirst = useRef(first);
   const pulse = useSharedValue(0);
   useEffect(() => {
-    const was = wasActive.current;
+    const turned = active && !wasActive.current;
+    const took = first && !wasFirst.current;
     wasActive.current = active;
-    if (!active || was || speed === 0) return;
+    wasFirst.current = first;
+    if ((!turned && !took) || speed === 0) return;
     pulse.set(withSequence(withTiming(1, timing(MOTION.seatPulseHalf, speed)), withTiming(0, timing(MOTION.seatPulseHalf, speed))));
-  }, [active, speed, pulse]);
+  }, [active, first, speed, pulse]);
   const ringStyle = useAnimatedStyle(() => ({ opacity: pulse.get(), transform: [{ scale: 1 + (SHAPE.seatPulse - 1) * pulse.get() }] }));
   useEffect(() => {
     if (!change) return;
@@ -180,7 +185,8 @@ export function ThreatDial({
   const engaging = ticks.filter((cost) => cost <= threat.threat).length;
   const tickWords = ticks.length === 0 ? "" : ticks.length === 1 ? `, the enemy in staging ${engaging === 1 ? "engages" : "does not engage"} at this threat` : `, ${engaging} of the ${ticks.length} enemies in staging engage at this threat`;
   // The dial is one control with one name (the change badge's words included), so Android gives it one focus stop.
-  const dialWords = `${spokenWord ? dialSpeech(spokenWord, threat.threat, label, role) : `${name} ${word ?? threat.threat}`}${threat.eliminated ? ", eliminated" : levelWords}${note ? `, ${note}` : ""}${limit != null ? `, ${limitWords ?? `the players lose at ${limit}`}` : ""}${tickWords}${ring ? `. ${ring}` : ""}${deltaWords ? `. ${deltaWords}` : ""}`;
+  const dialWords = `${spokenWord ? dialSpeech(spokenWord, threat.threat, label, role, first) : `${name} ${word ?? threat.threat}`}${threat.eliminated ? ", eliminated" : levelWords}${note ? `, ${note}` : ""}${limit != null ? `, ${limitWords ?? `the players lose at ${limit}`}` : ""}${tickWords}${ring ? `. ${ring}` : ""}${deltaWords ? `. ${deltaWords}` : ""}`;
+  const allyWords = ring != null && ringMark === "ally";
   const tapHint = onPress ? (hint ?? w.tbEngagementHint) : undefined;
   const value = (
     <Text testID={`${id}-value`} className="font-display" numberOfLines={shown == null ? undefined : 1} adjustsFontSizeToFit={shown != null} minimumFontScale={shrinkFloor(textSize(s, 12), fontScale, 0.6)} style={{ fontSize: shown == null ? 20 * s : textSize(s, 12), lineHeight: (shown == null ? 24 : 16) * s, color: valueColor }}>
@@ -278,16 +284,27 @@ export function ThreatDial({
                   <GameIcon name={ringMark} size={12 * s} tint={ringMark === "oneRing" ? "accent" : "bone"} />
                 </View>
               ) : null}
+              {/* The held ally's words take the line under the label, so the token stands in the label's row, over the room those words need. */}
+              {first && captioned !== true && allyWords ? <FirstPlayerToken testID={`${id}-first`} size={CAPTION_LINE * s} coin={t.bone} mark={t.night} /> : null}
             </View>
-            {ring && ringMark === "ally" ? <Text numberOfLines={1} className="text-micro text-muted" style={{ maxWidth: 110 * s }}>{ring}</Text> : null}
+            {/* The first player token, under the label. Its place is as tall as the coin and has no width, so the dial is no wider for it. */}
+            {first && captioned !== true && !allyWords ? (
+              <Animated.View testID={`${id}-first`} pointerEvents="none" entering={badge.in} exiting={badge.out} style={{ width: 0, height: TOKEN_SIZE * s, overflow: "visible" }}>
+                <View style={{ position: "absolute", left: 0, top: 0 }}>
+                  <FirstPlayerToken size={TOKEN_SIZE * s} coin={t.bone} mark={t.night} />
+                </View>
+              </Animated.View>
+            ) : null}
+            {allyWords ? <Text numberOfLines={1} className="text-micro text-muted" style={{ maxWidth: 110 * s }}>{ring}</Text> : null}
           </View>
           )}
           {/* The caption: the name under the ring, over its foot, where the row has no room for it beside the ring. It hangs from the row's foot as the change badge does (inside the bar), takes no room in the row, never takes a tap, and gives way to the change badge, which stands in its place. A seat's caption is its letter ("P1") in the accent while the seat is the one asked. */}
           {captioned === true && !delta ? (
             <View testID={`${id}-caption`} pointerEvents="none" style={{ position: "absolute", zIndex: 1, bottom: -badgeFoot(s), left: (DIAL_PAD - CAPTION_OVER) * s, width: (DIAL + 2 * CAPTION_OVER) * s, alignItems: "center" }}>
-              <View style={{ maxWidth: "100%", borderRadius: 999, paddingHorizontal: CAPTION_PAD * s, backgroundColor: withAlphaHex(t.night, 0.88) }}>
-                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={shrinkFloor(textSize(s, 11), fontScale, 0.8)} className={`text-micro ${captionDanger === true ? "text-danger" : role === "acting" ? "text-accent" : "text-bone"}`} style={{ lineHeight: CAPTION_LINE * s }}>
-                  {captionOf(label, short)}
+              <View style={{ maxWidth: "100%", flexDirection: "row", alignItems: "center", gap: CAPTION_TOKEN_GAP * s, borderRadius: 999, paddingLeft: (first ? CAPTION_TOKEN_PAD.left : CAPTION_PAD) * s, paddingRight: (first ? CAPTION_TOKEN_PAD.right : CAPTION_PAD) * s, backgroundColor: withAlphaHex(t.night, 0.88) }}>
+                {first ? <FirstPlayerToken testID={`${id}-first`} size={CAPTION_TOKEN * s} coin={t.bone} mark={t.night} /> : null}
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={shrinkFloor(textSize(s, 11), fontScale, 0.8)} className={`text-micro ${captionDanger === true ? "text-danger" : role === "acting" ? "text-accent" : "text-bone"}`} style={{ flexShrink: 1, lineHeight: CAPTION_LINE * s, ...(first ? { letterSpacing: 0 } : {}) }}>
+                  {first ? tokenCaption(captionOf(label, short)) : captionOf(label, short)}
                 </Text>
               </View>
             </View>

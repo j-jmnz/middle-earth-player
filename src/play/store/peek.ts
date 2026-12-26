@@ -47,10 +47,10 @@ export function seatDial(count: number, acting: number, viewed: number | null, s
 
 /**
  * What a seat's threat dial says: the number first, as it is drawn, then the seat's label and its role ("Threat 20, P1, acting",
- * "Threat 33, P2, viewing"). A solo dial's label is the word itself, so it says "Threat 20".
+ * "Threat 33, P2, viewing"), with "first player" before the role on the seat that holds the token. A solo dial's label is the word itself, so it says "Threat 20".
  */
-export function dialSpeech(word: string, value: number, seatLabel: string, role: DialRole): string {
-  return [`${word} ${value}`, seatLabel === word ? "" : seatLabel, role ?? ""].filter(Boolean).join(", ");
+export function dialSpeech(word: string, value: number, seatLabel: string, role: DialRole, first?: boolean): string {
+  return [`${word} ${value}`, seatLabel === word ? "" : seatLabel, first === true ? "first player" : "", role ?? ""].filter(Boolean).join(", ");
 }
 
 /** How many cards the seat holds in hand. */

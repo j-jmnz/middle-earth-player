@@ -181,6 +181,10 @@ msgid "threatRule"
 msgstr "Lors des tests d’engagement, chaque ennemi de la zone de cheminement dont le coût d’engagement est inférieur ou égal à votre menace vous engage. À {limit}, vous êtes éliminé."
 
 #. js-lingui-explicit-id
+msgid "threatFirstPlayer"
+msgstr "Premier joueur : {name}"
+
+#. js-lingui-explicit-id
 msgid "threatNoEnemy"
 msgstr "Aucun ennemi n’est dans la zone de cheminement."
 

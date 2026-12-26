@@ -181,6 +181,10 @@ msgid "threatRule"
 msgstr "Nas verificações de confronto, cada inimigo na área de organização com custo de confronto igual ou menor que a sua Ameaça entra em confronto com você. Ao chegar a {limit}, ela elimina você."
 
 #. js-lingui-explicit-id
+msgid "threatFirstPlayer"
+msgstr "Primeiro jogador: {name}"
+
+#. js-lingui-explicit-id
 msgid "threatNoEnemy"
 msgstr "Não há inimigos na área de organização."
 
