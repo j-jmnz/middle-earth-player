@@ -18,7 +18,7 @@ import { withAlphaHex } from "../../ui/tokens.ts";
 
 import { closesCause, logLineSpeech, type LogLine } from "../store/log.ts";
 import { CloseButton, TextButton } from "../../ui/buttons.tsx";
-import { FirstPlayerToken } from "./first-player-token.tsx";
+import { FirstPlayerToken } from "./dials/first-player-token.tsx";
 import { TOKEN_SIZE } from "./top-bar-layout.ts";
 import { LineMark } from "./table-chrome.tsx";
 import { ELIMINATION_THREAT } from "../readouts/threat-level.ts";

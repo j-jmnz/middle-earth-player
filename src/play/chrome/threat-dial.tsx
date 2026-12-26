@@ -7,8 +7,8 @@ import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withSequen
 import { ArcRing } from "../../ui/arc-ring";
 import { useFocusRing } from "../../ui/focus-ring.ts";
 import { GameIcon } from "../../ui/game-icon.tsx";
-import { DialIcon } from "./dial-icon.tsx";
-import { FirstPlayerToken } from "./first-player-token.tsx";
+import { DialIcon } from "./dials/dial-icon.tsx";
+import { FirstPlayerToken } from "./dials/first-player-token.tsx";
 import type { IconName } from "../../ui/icon-map.ts";
 import { layoutAnim, springConfig, timing, useMotionScale } from "../../ui/motion-run.ts";
 import { MOTION, SHAPE } from "../../ui/motion-tokens.ts";
