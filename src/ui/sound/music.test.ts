@@ -391,7 +391,7 @@ describe("My playlist", () => {
     expect(playing().map((player) => [player.source, player.seeks.length])).toEqual([[2, 1]]);
   });
 
-  it("plays the standard music while it is empty, and again when What plays goes back", () => {
+  it("plays the standard music while it is empty, and again when Music source goes back", () => {
     list({ playlist: [] });
     vi.advanceTimersByTime(FADE);
     expect(sources()).toEqual([1]);

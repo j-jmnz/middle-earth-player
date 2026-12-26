@@ -35,12 +35,12 @@ let next: MusicLoop | null = null;
 // The pieces heard since every piece was last heard once, for the shuffle.
 let heard: MusicLoop[] = [];
 
-// The pieces to play: none while What plays is Scenario music, or while the playlist is empty.
+// The pieces to play: none while Music source is Scenario music, or while the playlist is empty.
 function listOf(settings: ListSettings): MusicLoop[] {
   return settings.musicSource === "playlist" ? settings.playlist.filter(isBundledPiece) : [];
 }
 
-/** Whether the playlist plays: What plays is My playlist, and it holds a piece this bundle carries. */
+/** Whether the playlist plays: Music source is My playlist, and it holds a piece this bundle carries. */
 export function playlistPlays(settings: Pick<TableSettings, "musicSource" | "playlist">): boolean {
   return settings.musicSource === "playlist" && settings.playlist.some(isBundledPiece);
 }

@@ -538,15 +538,15 @@ msgstr "account accedi online cloud google discord sincronizza"
 
 #. js-lingui-explicit-id
 msgid "setTitleMusicSource"
-msgstr "Cosa suona"
+msgstr "Fonte della musica"
 
 #. js-lingui-explicit-id
 msgid "setLineMusicScore"
-msgstr "Ogni scenario ha la sua musica, che cambia quando inizia un combattimento."
+msgstr "Suona la musica di ogni scenario, con un brano diverso per i combattimenti."
 
 #. js-lingui-explicit-id
 msgid "setLineMusicPlaylist"
-msgstr "I tuoi brani suonano uno dopo l'altro nei menu e nelle partite. Un combattimento non li cambia."
+msgstr "Suona i brani che scegli, uno dopo l'altro, nei menu e nelle partite. I combattimenti mantengono la stessa musica."
 
 #. js-lingui-explicit-id
 msgid "setLineMusicPlaylistPick"

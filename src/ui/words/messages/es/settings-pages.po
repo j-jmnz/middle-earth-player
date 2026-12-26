@@ -538,15 +538,15 @@ msgstr "cuenta iniciar sesión en línea nube google discord sincronización"
 
 #. js-lingui-explicit-id
 msgid "setTitleMusicSource"
-msgstr "Qué suena"
+msgstr "Fuente de la música"
 
 #. js-lingui-explicit-id
 msgid "setLineMusicScore"
-msgstr "Cada escenario tiene su propia música, que cambia cuando empieza un combate."
+msgstr "Suena la música propia de cada escenario, con otra pieza para los combates."
 
 #. js-lingui-explicit-id
 msgid "setLineMusicPlaylist"
-msgstr "Tus piezas suenan una tras otra en los menús y en las partidas. Un combate no las cambia."
+msgstr "Suenan las piezas que elijas, una tras otra, en los menús y en las partidas. Los combates mantienen la misma música."
 
 #. js-lingui-explicit-id
 msgid "setLineMusicPlaylistPick"

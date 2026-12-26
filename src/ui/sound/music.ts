@@ -7,7 +7,7 @@
 // front. The Music setting and its volume apply at once; a screen reader halves the volume. A bundle packed without the loops plays
 // none; the web and the desktop play the same loops (bundled.canvaskit.ts), and the desktop app starts them before a click (desktop/main.ts).
 // With Shuffle menu music on, the menus play one calm loop drawn at random as the app opens, in place of the menu's (menu-shuffle.ts).
-// While What plays is My playlist, the player's pieces play one after another everywhere (playlist.ts), each crossfading into the start of the next,
+// While Music source is My playlist, the player's pieces play one after another everywhere (playlist.ts), each crossfading into the start of the next,
 // except at a table whose scenario has the player's own piece (scenario-music.ts). A piece heard from a list plays over all of it (music-preview.ts).
 import { createAudioPlayer, type AudioPlayer } from "./audio-player";
 import { AppState } from "react-native";

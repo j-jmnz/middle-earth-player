@@ -1,6 +1,6 @@
 // The player's own music for a scenario (docs/design-system-table.md, Sound; user request, 2026-12-26): one piece for its table while it is
-// calm and one for its fights, each chosen alone, in place of the scenario's standard loop. An own piece plays also while What plays is My playlist;
-// a slot with none follows What plays. Kept in the settings (table-settings.ts, scenarioMusic).
+// calm and one for its fights, each chosen alone, in place of the scenario's standard loop. An own piece plays also while Music source is My playlist;
+// a slot with none follows Music source. Kept in the settings (table-settings.ts, scenarioMusic).
 import { isMusicLoop, tableMusic, type MusicLoop } from "./music-map.ts";
 
 export const MUSIC_SLOTS = ["calm", "fight"] as const;

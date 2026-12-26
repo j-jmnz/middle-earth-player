@@ -181,7 +181,7 @@ describe("the table's panel", () => {
     expect(ids("portrait")).toContain("setting:portraitSize");
   });
 
-  it("draws My playlist and its order while What plays is My playlist, and Shuffle menu music while it is Scenario music", () => {
+  it("draws My playlist and its order while Music source is My playlist, and Shuffle menu music while it is Scenario music", () => {
     const drawn = (settings: typeof DEFAULT_SETTINGS) => (CATEGORIES.find((each) => each.id === "sound")?.rows ?? []).filter((id) => drawnFor(id, settings)).slice(4);
     expect(drawn(DEFAULT_SETTINGS)).toEqual(["musicSource", "menuShuffle", "scenarioMusic", "stopOtherAudio"]);
     expect(drawn({ ...DEFAULT_SETTINGS, musicSource: "playlist" })).toEqual(["musicSource", "playlist", "playlistOrder", "scenarioMusic", "stopOtherAudio"]);

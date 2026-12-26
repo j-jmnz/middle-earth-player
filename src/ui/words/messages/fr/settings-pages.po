@@ -538,15 +538,15 @@ msgstr "compte se connecter connexion en ligne cloud google discord synchronisat
 
 #. js-lingui-explicit-id
 msgid "setTitleMusicSource"
-msgstr "Ce qui joue"
+msgstr "Source de la musique"
 
 #. js-lingui-explicit-id
 msgid "setLineMusicScore"
-msgstr "Chaque scénario a sa propre musique, qui change quand un combat commence."
+msgstr "Joue la musique propre à chaque scénario, avec un autre morceau pour les combats."
 
 #. js-lingui-explicit-id
 msgid "setLineMusicPlaylist"
-msgstr "Vos morceaux se suivent dans les menus et les parties. Un combat ne les change pas."
+msgstr "Joue les morceaux que vous choisissez, l’un après l’autre, dans les menus et les parties. Les combats gardent la même musique."
 
 #. js-lingui-explicit-id
 msgid "setLineMusicPlaylistPick"

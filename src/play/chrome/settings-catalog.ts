@@ -364,7 +364,7 @@ export function shown(id: SettingId, platform: SettingsPlatform): boolean {
 
 /**
  * Whether a row is drawn with the player's settings: Portrait size only while Cards in play is Portraits (it does nothing in the Cards look), My playlist and its order only
- * while What plays is My playlist, and Shuffle menu music only while it is Scenario music. The page, the panel and the search's results skip a row that is not.
+ * while Music source is My playlist, and Shuffle menu music only while it is Scenario music. The page, the panel and the search's results skip a row that is not.
  */
 export function drawnFor(id: SettingId, settings: TableSettings): boolean {
   if (id === "portraitSize") return settings.tableLook === "avatars";

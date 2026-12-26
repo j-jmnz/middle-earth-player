@@ -55,13 +55,13 @@ export type TableSettings = {
   // Shuffle menu music: each tab and menu section plays a calm loop drawn at random from the bundled ones in place of the menu's loop
   // (src/ui/sound/menu-shuffle.ts). Off by default.
   menuShuffle: boolean;
-  // What plays: the standard music of the menus and each scenario, or the player's pieces one after another in both (src/ui/sound/playlist.ts; user request, 2026-12-26).
+  // Music source: the standard music of the menus and each scenario, or the player's pieces one after another in both (src/ui/sound/playlist.ts; user request, 2026-12-26).
   // An empty playlist plays the standard music.
   musicSource: MusicSourceOption;
   // The playlist's pieces, in the order the lists show them, and whether they play in that order or shuffled.
   playlist: readonly MusicLoop[];
   playlistOrder: PlaylistOrderOption;
-  // The player's own piece for a scenario's calm table and for its fights, by scenario id (src/ui/sound/scenario-music.ts). It plays there whatever What plays says.
+  // The player's own piece for a scenario's calm table and for its fights, by scenario id (src/ui/sound/scenario-music.ts). It plays there whatever Music source says.
   scenarioMusic: ScenarioMusic;
   // On a phone, the app stops the audio of other apps when it opens and when it comes back to the front; off, its sounds mix with
   // that audio and its music waits for it (src/ui/sound/other-apps.ts; user decision, 2026-11-25).

@@ -1,7 +1,7 @@
 # The Settings pages' words in English (docs/design-system.md, Settings): the first page, the categories and their summaries, the search, the quick
 # presets, About and its credits, Saves and the web and desktop pages' own rows. The rows' words are settings.ts and the Storage words
 # settings-storage.ts.
-# The words of What plays, My playlist and a scenario's own music are here too, the table's settings panel's included. The titles of the pieces are the album's and are not words (src/ui/sound/music-pieces.ts); the films are.
+# The words of Music source, My playlist and a scenario's own music are here too, the table's settings panel's included. The titles of the pieces are the album's and are not words (src/ui/sound/music-pieces.ts); the films are.
 msgid ""
 msgstr ""
 "Language: en\n"
@@ -588,15 +588,15 @@ msgstr "account sign in online cloud google discord sync"
 
 #. js-lingui-explicit-id
 msgid "setTitleMusicSource"
-msgstr "What plays"
+msgstr "Music source"
 
 #. js-lingui-explicit-id
 msgid "setLineMusicScore"
-msgstr "Each scenario has its own music, which changes when a fight starts."
+msgstr "Plays each scenario's own music, with a different piece for fights."
 
 #. js-lingui-explicit-id
 msgid "setLineMusicPlaylist"
-msgstr "Your pieces play one after another in menus and games. A fight does not change them."
+msgstr "Plays the pieces you pick, one after another, in menus and games. Fights keep the same music."
 
 #. js-lingui-explicit-id
 msgid "setLineMusicPlaylistPick"
