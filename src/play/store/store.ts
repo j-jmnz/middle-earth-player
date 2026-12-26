@@ -10,24 +10,21 @@ import { legalIntents, reduce, type EngineStep, type LegalIntent, type PlayerInt
 import { deckTopFaceUp } from "../../rules/player/deck-play.ts";
 import { isWindowOf } from "../../rules/engine/sender.ts";
 import { clashesOf } from "./clash.ts";
-import { stampVillagers } from "./villager-steps.ts";
-import { stampControl } from "../readouts/against-the-shadow/osgiliath-steps.ts";
 import { stampVale } from "../readouts/against-the-shadow/vale-steps.ts";
-import { carryHidden, stampHidden, typeIn } from "../readouts/against-the-shadow/blood-steps.ts";
-import { stampCounted } from "./counted.ts";
-import { stampFirst } from "./first-player.ts";
-import { stampBack } from "../readouts/quest-reset.ts";
-import { finishedRoundSteps } from "./outcome.ts";
+import { carryHidden } from "../readouts/against-the-shadow/blood-steps.ts";
 import { keptPeek, peekSeat } from "./peek.ts";
 import { nextSeen, NONE_SEEN, type SeenCards } from "./seen-top.ts";
 import { draggableIds, dropTargets, type DropTarget } from "./selection.ts";
 import { endGate, leaveGate, nextGate, NO_SPOTLIGHT, type SpotlightGate } from "../spotlight/gate.ts";
+import { type RoundNotes } from "./log/round-notes.ts";
+import { finishedRound, nextRounds, roundsOf, type RoundLog, type Rounds } from "./log/rounds.ts";
 import { nextUndoable, type Undoable } from "./undo-history.ts";
 
 // The engine types the screens hold. src/screens reaches the reducer only through src/play and src/campaign.
 export type { EngineStep, LegalIntent, PlayerIntent, ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
 // An effect record by its id (src/screens may not import src/rules).
 export { effectById } from "../../rules/windows/listen.ts";
+export { playIntoRule } from "../../rules/families/attachments/play.ts";
 
 // The cards a row folded into its stack (row-fold.ts), as the canvas laid the table out: the table's pick reads them (a folded card is not on the table), and the row list shows them.
 export type RowFolds = { staging: readonly string[]; engaged: readonly string[] };
@@ -43,6 +40,10 @@ export type TableState = {
   seen: SeenCards;
   // The engine steps of the round on the table, oldest first, for the log sheet.
   roundSteps: readonly EngineStep[];
+  // What the Log keeps beside them (round-notes.ts): the phases, the player's moves and the table the round started on.
+  roundNotes: RoundNotes;
+  // The finished rounds of the game, oldest first, for the Log's earlier rounds (rounds.ts). The same array until a round ends or an Undo goes back over its end.
+  earlier: readonly RoundLog[];
   selected: string | null;
   targets: readonly DropTarget[];
   // Why the reducer refused the last intent. Cleared by the next accepted one.
@@ -72,7 +73,7 @@ export type TableState = {
   // Whether the canvas laid the table out crowded in the Full cards look (layout.ts, `crowded`), and where the notice that suggests Portraits stands in this game: idle (not shown yet), open (shown, not answered) or done (answered, or never again in this game). UI-only, never in the save.
   crowded: boolean;
   portraitsHint: "idle" | "open" | "done";
-  // Whether the table opened on a save that had intents already (a resumed game, not a new deal): the quest screen the table opens on
+  // Whether the table opened on a save that had intents already (a resumed local game, not a new deal nor an online table): the quest screen the table opens on
   // then says Continue, not Begin (quest-advance.ts, advanceButton). Set once when the store is built.
   resumed: boolean;
   // Whether the table opened on an Undo a result screen made (TableInput.landed). Set once when the store is built.
@@ -121,8 +122,8 @@ export type TableActions = {
 
 export type TableStore = StoreApi<TableState & TableActions>;
 
-/** What the online store tells the table with a new state: the moves the room sent (the last one's steps are the banner's), the seats' names and whether the player's last move can be taken back. */
-export type OnlineNow = { moves: readonly { intent: PlayerIntent; steps: readonly EngineStep[] }[]; names: readonly string[]; undoable: PlayerIntent | null };
+/** What the online store tells the table with a new state: the moves the room sent (the last one's steps are the banner's), the seats' names, whether the player's last move can be taken back, and the rounds of the room's log up to the table shown (`rounds`; without it the table folds the last move's steps itself). */
+export type OnlineNow = { moves: readonly { intent: PlayerIntent; steps: readonly EngineStep[] }[]; names: readonly string[]; undoable: PlayerIntent | null; rounds?: Rounds | null };
 
 /** The online table's send side: the table's intents go to the room through these, never to the reducer alone. Each returns why a move did not go, or null when it did. */
 export type OnlineSend = {
@@ -140,13 +141,13 @@ export type OnlineSend = {
 
 // `after`: the state the moment made (the game right after the intent, or right after the undo), so the banner reads it even
 // once later passes have moved the game on.
-// `ended`: the round this intent finished, with its steps up to the refresh's threat, for the round summary.
+// `ended`: the round this intent finished, with its steps and the table it left, for the round summary.
 export type TableMoment =
-  | { seq: number; kind: "sent"; before: ScenarioState; after: ScenarioState; steps: readonly EngineStep[]; ended?: { round: number; steps: readonly EngineStep[] } }
+  | { seq: number; kind: "sent"; before: ScenarioState; after: ScenarioState; steps: readonly EngineStep[]; ended?: { round: number; steps: readonly EngineStep[]; table: ScenarioState } }
   | { seq: number; kind: "undone"; intent: PlayerIntent; left: ScenarioState; after: ScenarioState; steps: readonly EngineStep[] };
 
-/** What the table keeps of the intents sent so far: the round's log, the states Undo can go back to and the heroes destroyed (`destroyedHeroes`, none when a caller gives none), and the encounter deck's cards a look showed (`seen`, none likewise). */
-export type Kept = { roundSteps: readonly EngineStep[]; history: readonly Undoable[]; destroyedHeroes?: ReadonlySet<string>; seen?: SeenCards };
+/** What the table keeps of the intents sent so far: the log, round by round, the states Undo can go back to and the heroes destroyed (`destroyedHeroes`, none when a caller gives none), and the encounter deck's cards a look showed (`seen`, none likewise). */
+export type Kept = Rounds & { history: readonly Undoable[]; destroyedHeroes?: ReadonlySet<string>; seen?: SeenCards };
 
 function withDestroyed(held: ReadonlySet<string> | undefined, more: readonly string[]): ReadonlySet<string> {
   return more.length === 0 && held ? held : new Set([...(held ?? []), ...more]);
@@ -164,27 +165,19 @@ export function heroesDestroyed(before: ScenarioState, steps: readonly EngineSte
 export function keepIntent(kept: Kept, before: ScenarioState, after: ScenarioState, given: readonly EngineStep[], intent: PlayerIntent, ctx?: ReduceContext): Kept {
   const steps = carryHidden(given, before, after);
   return {
-    roundSteps: nextRoundSteps(kept.roundSteps, before, after, steps, ctx),
-    history: nextUndoable(kept.history, after, { before, roundSteps: kept.roundSteps, intent, steps: stampVale(steps, before), seen: kept.seen }),
+    ...nextRounds(kept, before, after, steps, ctx, intent),
+    history: nextUndoable(kept.history, after, { before, ...roundsOf(kept), intent, steps: stampVale(steps, before), seen: kept.seen }),
     seen: nextSeen(kept.seen ?? NONE_SEEN, before, after),
     destroyedHeroes: withDestroyed(kept.destroyedHeroes, heroesDestroyed(before, steps)),
   };
-}
-
-/**
- * The steps of the round the table is in. A reduce that crosses into a new round starts the list again from the steps it
- * produced, so the list never mixes two earlier rounds. With `ctx` each quest step also keeps the stat the quest counted (counted.ts).
- */
-export function nextRoundSteps(previous: readonly EngineStep[], before: ScenarioState, after: ScenarioState, steps: readonly EngineStep[], ctx?: ReduceContext): readonly EngineStep[] {
-  if (steps.length === 0) return previous;
-  const kept = stampFirst(stampVale(stampHidden(stampControl(stampVillagers(stampCounted(stampBack(steps, before, after), before, ctx), before, after), before, after), before, after, ctx ? typeIn(after, ctx.cards) : undefined), before), before, after);
-  return after.round !== before.round ? [...kept] : [...previous, ...kept];
 }
 
 export type TableInput = {
   ctx: ReduceContext;
   game: ScenarioState;
   roundSteps?: readonly EngineStep[];
+  roundNotes?: RoundNotes;
+  earlier?: readonly RoundLog[];
   history?: readonly Undoable[];
   destroyedHeroes?: ReadonlySet<string>;
   seen?: SeenCards;
@@ -215,7 +208,7 @@ export function createTableStore(input: TableInput): TableStore {
   return createStore<TableState & TableActions>()((set, get) => ({
     game: input.game,
     ...windowState(input.game, ctx),
-    roundSteps: input.roundSteps ?? [],
+    ...roundsOf({ earlier: input.earlier ?? [], roundSteps: input.roundSteps ?? [], roundNotes: input.roundNotes }),
     selected: null,
     targets: [],
     refusal: null,
@@ -236,7 +229,7 @@ export function createTableStore(input: TableInput): TableStore {
     rowFolds: NO_ROW_FOLDS,
     crowded: false,
     portraitsHint: "idle",
-    resumed: (input.roundSteps?.length ?? 0) > 0 || (input.history?.length ?? 0) > 0,
+    resumed: online == null && ((input.roundSteps?.length ?? 0) > 0 || (input.history?.length ?? 0) > 0),
     setRevealing: (on) => {
       if (get().revealing !== on) set({ revealing: on });
     },
@@ -272,7 +265,8 @@ export function createTableStore(input: TableInput): TableStore {
       undoing = false;
       const seq = (held.moment?.seq ?? 0) + 1;
       const crossed = game.round !== before.round && before.round > 0;
-      const moment: TableMoment | null = wasUndo && state ? null : intent == null && steps.length === 0 ? null : { seq, kind: "sent", before, after: game, steps, ...(crossed ? { ended: { round: before.round, steps: finishedRoundSteps([...held.roundSteps, ...steps]) } } : {}) };
+      const rounds = now.rounds ?? (wasUndo ? held : nextRounds(held, before, game, steps, ctx, intent));
+      const moment: TableMoment | null = wasUndo && state ? null : intent == null && steps.length === 0 ? null : { seq, kind: "sent", before, after: game, steps, ...(crossed ? { ended: finishedRound(rounds, before, game, steps) } : {}) };
       const undone: TableMoment | null = wasUndo ? { seq, kind: "undone", intent: held.history.at(-1)?.intent ?? { type: "Pass" }, left: before, after: game, steps: held.history.at(-1)?.steps ?? [] } : null;
       const shown = undone ?? moment;
       const shows = undone != null || steps.length > 0 || crossed;
@@ -282,9 +276,9 @@ export function createTableStore(input: TableInput): TableStore {
         viewedSeat: keptPeek({ online: online != null, spectating: held.spectating, viewed: held.viewedSeat, waited: held.watching, waits: watching, back: online?.peekReturn?.() === true }),
         watching,
         seatNames: now.names,
-        roundSteps: wasUndo ? held.roundSteps : nextRoundSteps(held.roundSteps, before, game, steps, ctx),
+        ...roundsOf(rounds),
         seen: nextSeen(held.seen, before, game),
-        history: now.undoable ? [{ before, roundSteps: held.roundSteps, intent: now.undoable, steps }] : [],
+        history: now.undoable ? [{ before, ...roundsOf(held), intent: now.undoable, steps }] : [],
         moment: shown ?? held.moment,
         shown: shows && shown ? shown : held.shown,
         spotlight: undone ? endGate(held.spotlight, "skipped") : shows && moment ? nextGate(held.spotlight, moment.seq, clashesOf(before, game, steps, ctx.cards), before, game) : held.spotlight,
@@ -331,12 +325,13 @@ export function createTableStore(input: TableInput): TableStore {
       const told = stampVale(steps, before);
       // A round ends with its refresh: setup (round 0) ends with no summary.
       const crossed = result.state.round !== before.round && before.round > 0;
-      const ended = crossed ? { ended: { round: before.round, steps: finishedRoundSteps([...get().roundSteps, ...told]) } } : {};
+      const kept = keepIntent(get(), before, result.state, steps, intent, ctx);
+      const ended = crossed ? { ended: finishedRound(kept, before, result.state, steps) } : {};
       const moment: TableMoment = { seq: (get().moment?.seq ?? 0) + 1, kind: "sent", before, after: result.state, steps: told, ...ended };
       const shows = steps.length > 0 || crossed;
       set({
         ...showing(result.state),
-        ...keepIntent(get(), before, result.state, steps, intent, ctx),
+        ...kept,
         moment,
         shown: shows ? moment : get().shown,
         // The attacks this moment resolved play on the canvas before its banner; a pass that shows nothing, or a moment with no attacks
@@ -365,7 +360,7 @@ export function createTableStore(input: TableInput): TableStore {
       const undone: TableMoment = { seq: (moment?.seq ?? 0) + 1, kind: "undone", intent: last.intent, left: game, after: last.before, steps: last.steps };
       set({
         ...showing(last.before),
-        roundSteps: last.roundSteps,
+        ...roundsOf(last),
         history: history.slice(0, -1),
         seen: last.seen ?? get().seen,
         destroyedHeroes: new Set([...get().destroyedHeroes].filter((id) => !heroesDestroyed(last.before, last.steps).includes(id))),

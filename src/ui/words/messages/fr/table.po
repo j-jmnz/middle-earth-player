@@ -161,12 +161,56 @@ msgid "dialShowCard"
 msgstr "Afficher la carte"
 
 #. js-lingui-explicit-id
-msgid "tableLogTitle"
-msgstr "Journal"
-
-#. js-lingui-explicit-id
 msgid "logEmpty"
 msgstr "Il ne s’est encore rien passé ce tour-ci."
+
+#. js-lingui-explicit-id
+msgid "logSetup"
+msgstr "Mise en place"
+
+#. js-lingui-explicit-id
+msgid "logPrevious"
+msgstr "Tour précédent"
+
+#. js-lingui-explicit-id
+msgid "logNext"
+msgstr "Tour suivant"
+
+#. js-lingui-explicit-id
+msgid "logAgainst"
+msgstr "{willpower} contre {threat}"
+
+#. js-lingui-explicit-id
+msgid "logRounds"
+msgstr "Tours"
+
+#. js-lingui-explicit-id
+msgid "logBeginning"
+msgstr "Début du tour"
+
+#. js-lingui-explicit-id
+msgid "logEnding"
+msgstr "Fin du tour"
+
+#. js-lingui-explicit-id
+msgid "logLost"
+msgstr "Perdus"
+
+#. js-lingui-explicit-id
+msgid "logBest"
+msgstr "Meilleure victoire"
+
+#. js-lingui-explicit-id
+msgid "logFilterLabel"
+msgstr "Lignes affichées"
+
+#. js-lingui-explicit-id
+msgid "logFilterAll"
+msgstr "Tout"
+
+#. js-lingui-explicit-id
+msgid "logNothing"
+msgstr "Rien de ce type ce tour-ci."
 
 #. js-lingui-explicit-id
 msgid "threatTitle"

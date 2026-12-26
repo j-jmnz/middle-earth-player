@@ -12,6 +12,7 @@ import { commitFortitude } from "../families/mount-doom/commit.ts";
 import { commitEscape } from "../families/escape/commit.ts";
 import type { EngineStep, PlayerIntent } from "../core/intents.ts";
 import { queueEvent } from "../windows/queue.ts";
+import { notePlace, noteRise } from "./step-notes.ts";
 import { exhaustAnnounced } from "../windows/exhaust.ts";
 import { drawMany, gainSeatResources, type ReduceContext } from "../interpret/interpret.ts";
 import { applyPass, modeAfterPass } from "../windows/pass.ts";
@@ -70,6 +71,7 @@ import { syncDamageOther } from "../families/eorl/bree/undefended.ts";
 export function settle(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   let current = handoffEliminated(state);
   for (let guard = 0; guard < STEP_LIMIT; guard += 1) {
+    notePlace(steps, current, ctx);
     // The Corsair deck that ran out is refilled from its discard pile at once (dcce.corsair-deck).
     // The Stormcaller's area stands in the staging area or out of it as the players' stage says (families/stormcaller/area.ts); the Island Map's locations as the active location says (families/island/map.ts).
     // Core: the constant win check, then the families' `before` hooks (burden, island, south), the encounter deck refill, the families' `after` hooks (sea, stormcaller, island): SETTLE_ORDER.
@@ -236,7 +238,7 @@ function automatic(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]
     }
     case "beginRound":
       // The end-of-round effects are done (they held the table in the End of round phase): the round begins.
-      return state.phase === "End of round" ? { ...state, phase: "Beginning of round", boundaryPhase: "Beginning of round" } : enterBegin(state, ctx);
+      return state.phase === "End of round" ? { ...state, phase: "Beginning of round", boundaryPhase: "Beginning of round" } : enterBegin(state, ctx, steps);
     case "resourceGrant":
       return askCurrentStage(state, steps) ?? familyRoundStart(state, ctx, steps) ?? grant(state, steps, ctx);
     case "resourceActions":
@@ -308,8 +310,9 @@ function automatic(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]
   }
 }
 
-function enterBegin(state: ScenarioState, ctx: ReduceContext): ScenarioState {
+function enterBegin(state: ScenarioState, ctx: ReduceContext, steps: readonly EngineStep[]): ScenarioState {
   const bumped = pruneRoundCaps(pruneRoundRecords({ ...state, round: state.round + 1 }));
+  noteRise(steps, bumped);
   if (hasTiming(bumped, ctx, "beginningOfPhase")) return openPass(bumped);
   return withMode(bumped, "resourceGrant");
 }

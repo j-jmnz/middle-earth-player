@@ -1,13 +1,13 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { expectOk } from "../../rules/core/test-fixture.ts";
-import { reduce, startScenario, type ReduceContext, type ScenarioState } from "../../rules/engine/reduce.ts";
-import { nextIntent } from "../../../test/harness/auto-player.ts";
-import { RING_BEARER, starterStart, starterWorld } from "../../../test/scenarios/a-shadow-of-the-past/game.ts";
-import { ledgerLine, ruleTitle } from "../cards/ledger.ts";
+import { expectOk } from "../../../rules/core/test-fixture.ts";
+import { reduce, startScenario, type ReduceContext, type ScenarioState } from "../../../rules/engine/reduce.ts";
+import { nextIntent } from "../../../../test/harness/auto-player.ts";
+import { RING_BEARER, starterStart, starterWorld } from "../../../../test/scenarios/a-shadow-of-the-past/game.ts";
+import { ledgerLine, ruleTitle } from "../../cards/ledger.ts";
 
-import { closesCause, causeText, logLines, type LogNames } from "./log.ts";
-import { nextRoundSteps } from "./store.ts";
+import { causeText, logLines, type LogNames } from "./log.ts";
+import { NO_ROUNDS, nextRounds } from "./rounds.ts";
 
 // The log sheet names each step of the round and its cause: a rule title from data/rules, or the card and its printed line
 // from data/printed (phase 8d stamps a cause on every step that moves a number).
@@ -41,11 +41,11 @@ describe("log lines", () => {
 
   it("every numeric step of a whole game names a rule title or a card and its printed line", () => {
     let state: ScenarioState = expectOk(reduce(startScenario(starterStart("stealth-and-steadfastness", 2), ctx), { type: "Keep" }, ctx)).state;
-    let round: ReturnType<typeof nextRoundSteps> = [];
+    let rounds = NO_ROUNDS;
     let cardCauses = 0;
     for (let turn = 0; turn < 600 && !state.lost; turn += 1) {
       const result = expectOk(reduce(state, nextIntent(state, ctx, { scout: "141004", prefer: "141035", protect: RING_BEARER, play: true, act: true }), ctx));
-      round = nextRoundSteps(round, state, result.state, result.steps);
+      rounds = nextRounds(rounds, state, result.state, result.steps);
       for (const step of result.steps) {
         if (!("cause" in step)) continue;
         const text = causeText(step.cause, names);
@@ -59,7 +59,7 @@ describe("log lines", () => {
       state = result.state;
     }
     expect(cardCauses).toBeGreaterThan(0);
-    const lines = logLines(round, names);
+    const lines = logLines(rounds.roundSteps, names);
     expect(lines.length).toBeGreaterThan(0);
     expect(lines.every((line) => line.text.length > 0)).toBe(true);
   });
@@ -73,12 +73,6 @@ describe("log lines", () => {
       names,
     );
     expect(lines).toEqual([{ key: "1", text: "Player 1 threat +2", cause: `Rule: ${ruleTitle("rr.step-3-4")}`, mark: "threat" }]);
-  });
-
-  it("draws a cause once under the lines in a row that share it, and under each line that does not", () => {
-    const [gain, draw] = [{ cause: "Rule: Gain resources" }, { cause: "Rule: Draw cards" }];
-    const lines = [gain, gain, gain, draw, { cause: null }, { cause: null }, gain];
-    expect(lines.map((_, at) => closesCause(lines, at))).toEqual([false, false, true, true, true, true, true]);
   });
 
   it("words removed progress as a removal, not a negative number (141026:B:2)", () => {

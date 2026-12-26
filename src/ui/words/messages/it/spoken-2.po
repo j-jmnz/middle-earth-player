@@ -342,10 +342,6 @@ msgid "a11yShowsDialCard"
 msgstr "Mostra la carta del quadrante in grande"
 
 #. js-lingui-explicit-id
-msgid "a11yLogRound"
-msgstr "Registro, round {round}"
-
-#. js-lingui-explicit-id
 msgid "a11yThreatOf"
 msgstr "Minaccia {threat} su {of}"
 

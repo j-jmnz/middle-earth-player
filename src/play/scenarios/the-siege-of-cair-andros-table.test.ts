@@ -32,7 +32,7 @@ import { questStatNow } from "../phases/quest-stat.ts";
 import { cairAndrosStageLines } from "../readouts/against-the-shadow/cair-andros.ts";
 import { advanceWords } from "../readouts/quest-advance.ts";
 import { momentOf } from "../store/outcome.ts";
-import { logLines } from "../store/log.ts";
+import { logLines } from "../store/log/log.ts";
 import { keepIntent, type Kept } from "../store/store.ts";
 import { scenarioDials } from "../readouts/scenario-dials.ts";
 import { adjustWords, threatSourcesOf } from "../readouts/threat-sources.ts";
@@ -285,7 +285,7 @@ describe("the quest's words follow the stat the stage counts", () => {
   function questLog(layout: Layout): string {
     const made = table({ phase: "Quest", ...layout });
     let state = syncConstants(made.state, made.ctx);
-    let kept: Kept = { roundSteps: [], history: [] };
+    let kept: Kept = { earlier: [], roundSteps: [], history: [] };
     const take = (intent: PlayerIntent) => {
       const result = expectOk(reduce(state, intent, made.ctx));
       kept = keepIntent(kept, state, result.state, result.steps, intent, made.ctx);

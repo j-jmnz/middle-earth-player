@@ -7,7 +7,7 @@ import { screens } from "../../../test/scenarios/the-land-of-sorrow/screens.ts";
 import { captionOf, fitsCaption } from "../chrome/top-bar-layout.ts";
 import { campMark, captiveMark } from "../readouts/mordor/camp.ts";
 import { scenarioDials } from "../readouts/scenario-dials.ts";
-import { logLines, type LogNames } from "../store/log.ts";
+import { logLines, type LogNames } from "../store/log/log.ts";
 import { ASKS } from "../words/asks/the-land-of-sorrow.ts";
 import { asksOption, type AskFacts } from "../words/asks.ts";
 import { EFFECTS } from "../../effects/index.ts";

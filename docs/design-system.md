@@ -70,6 +70,7 @@ Values live in `src/screens/kit/palette.js`. `tailwind.config.js` maps them to u
 | ok | `#8FBF7A` | `#3B6B2C` | Won · score, Ahead |
 | paper / paperPressed / paperEdge | `#121518` / `#1B1F23` / `#0C0E11` (Mordor `#26100D` / `#36150F` / `#0E0606`) | `#E6DCC6` / `#D2C4A6` / `#A8977A` | The sheet: the raised and pressed stone on Dark and Mordor; parchment, lit in the middle and burnt at the rim, on Light (`parchmentSurface`) |
 | ink / inkMuted / inkLabel / inkLine | `#EEF2EC` / `#A6ADB5` / `#8FA894` / `#6B737A` (Mordor `#F4E9E1` / `#BFA79D` / `#B98474` / `#8A6A5F`) | `#221E17` / `#5C4F3D` / `#6B4E1C` / `#4A3A24` | Words on a sheet: bone, muted and moon on Dark and Mordor; ink on Light. inkLine is drawn at 25 to 40% for the log's rules |
+| inkDanger | `#E8917B` (Mordor `#FF9A80`) | `#7E2413` | danger as words on a sheet: a loss in the Log. Darker than danger on Rivendell, where the parchment is darker than the ground |
 | cardPaper / cardInk / cardInkMuted | `#E6DCC6` / `#221E17` / `#5C4F3D` (Mordor `#DCCBAA` / `#1F140F` / `#57402F`) | same as Dark | A printed card's own face, with its name and text in ink, when the card has no scan; the same in every theme |
 | felt / feltLight | `#030405` / `#0C0F12` | `#E4DCCB` / `#F2EBDC` | The table's ground, kept for the panels that name it; the canvas itself is transparent over the fog |
 | threat / onThreat / threatEdge | `#D35537` / `#FBD9CC` / `#7A2214` | `#B8432C` / `#FFF4EC` / `#8F2A17` | The threat dial and the quest meter's threat bar, the engaged haze, an attacking enemy, a failure's banner edge |

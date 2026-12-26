@@ -4,10 +4,10 @@ import { DIAL_SIZE, TOKEN_SIZE, tokenCaption } from "../chrome/top-bar-layout.ts
 import type { EngineStep } from "../../rules/core/intents.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
 import { nowFirstOf, stampFirst, tokenMoved, tokenSeat } from "./first-player.ts";
-import { logLines, type LogNames } from "./log.ts";
+import { logLines, type LogNames } from "./log/log.ts";
 import { momentsOf } from "./outcome.ts";
 import { threatSelector } from "./selectors.ts";
-import { nextRoundSteps } from "./store.ts";
+import { NO_ROUNDS, nextRounds } from "./log/rounds.ts";
 import { twoHanded } from "./seat-fixture.ts";
 
 const names: LogNames = { card: (id) => id, code: (code) => code, effectCard: () => null, rule: () => null, line: () => null };
@@ -38,7 +38,7 @@ describe("the first player token on the table", () => {
   });
 
   it("rr.step-7-4: the log says who took it, once, on the table's own copy of the steps", () => {
-    const kept = nextRoundSteps([], to(0), to(1), steps);
+    const kept = nextRounds(NO_ROUNDS, to(0), to(1), steps).roundSteps;
     expect(logLines(kept, names).map((line) => line.text).filter((text) => text.includes("first player"))).toEqual(["Player 2 is now the first player"]);
     expect(steps.every((step) => nowFirstOf(step) == null)).toBe(true);
     expect(stampFirst(steps, to(1), to(1))).toBe(steps);

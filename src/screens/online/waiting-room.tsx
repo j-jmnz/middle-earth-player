@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Platform, View } from "react-native";
 
 import { onlineConfig, type OnlineStore, type UpdateNeeds } from "../../campaign/online";
+import { foldRounds } from "../../play/store/log/rounds";
 import { useDatabases } from "../data/databases";
 import { ActionBar, BodyText, NavBar, PrimaryButton, Screen, ScreenScroll } from "../kit/chrome";
 import { RingLoader } from "../kit/ring-loader";
@@ -79,7 +80,7 @@ function UpdateNeededFrame({ needs, code }: { needs: UpdateNeeds | null; code: s
 export function WaitingRoom({ code, at = "lobby" }: { code: string; at?: "lobby" | "table" | "result" }) {
   const { user, catalog } = useDatabases();
   const { io } = useOnlineAccount();
-  const [store] = useState(() => openTable({ user, io, code, config: onlineConfig({ worldFor: worldForCatalog(catalog), nonce: nonceOf(io.random(9)) }) }));
+  const [store] = useState(() => openTable({ user, io, code, config: onlineConfig({ foldRounds, worldFor: worldForCatalog(catalog), nonce: nonceOf(io.random(9)) }) }));
   return store ? (
     <ChatProvider store={store}>
       <Room store={store} code={code} at={at} />

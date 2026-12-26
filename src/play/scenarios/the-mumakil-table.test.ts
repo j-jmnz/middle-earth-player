@@ -12,7 +12,7 @@ import { idOf, opened, resolveRecords, revealFromTop, tableFromLayout, type Layo
 import { sheetFor } from "../choice/sheets.ts";
 
 import { CAPTURE_CODES, MUMAK, captures } from "../../../test/scenarios/the-mumakil/kit.ts";
-import { logLines, type LogNames } from "../store/log.ts";
+import { logLines, type LogNames } from "../store/log/log.ts";
 import { momentOf } from "../store/outcome.ts";
 import { zoneSelector } from "../store/selectors.ts";
 

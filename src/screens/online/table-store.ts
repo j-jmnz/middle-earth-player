@@ -2,7 +2,7 @@
 // come back through `adopt`, with the moves the room sent and the names of the seats. Made once for an online store (a screen shown again finds it). Nothing here is drawn, and nothing is written: the copy is the online store's.
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
-import type { OnlineSessionConfig, OnlineSnapshot, OnlineStore, Presence } from "../../campaign/online";
+import { roundsShown, type OnlineSessionConfig, type OnlineSnapshot, type OnlineStore, type Presence } from "../../campaign/online";
 import { factsOf } from "../session/open-game";
 import type { OpenedTable } from "../table/view";
 import { createTableStore, type PlayerIntent, type ReduceContext, type TableStore } from "../../play/store/store";
@@ -42,6 +42,7 @@ export function onlineTableStore(online: OnlineStore, ctx: ReduceContext): Table
   const table = createTableStore({
     ctx,
     game: snapshot.shown,
+    ...roundsShown(online.session),
     online: {
       seat: snapshot.seat ?? 0,
       ...(snapshot.seat === null ? { spectator: true } : {}),
@@ -64,7 +65,7 @@ export function onlineTableStore(online: OnlineStore, ctx: ReduceContext): Table
     if (!now.shown) return;
     const brought = moves;
     moves = [];
-    table.getState().adopt(now.shown, { moves: brought, names: namesOf(now.presence), undoable: now.canUndo ? lastIntent(online) : null });
+    table.getState().adopt(now.shown, { moves: brought, names: namesOf(now.presence), undoable: now.canUndo ? lastIntent(online) : null, rounds: roundsShown(online.session) });
   });
   held.set(online, table);
   return table;

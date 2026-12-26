@@ -343,10 +343,6 @@ msgid "a11yShowsDialCard"
 msgstr "Muestra la carta del dial en grande"
 
 #. js-lingui-explicit-id
-msgid "a11yLogRound"
-msgstr "Registro, ronda {round}"
-
-#. js-lingui-explicit-id
 msgid "a11yThreatOf"
 msgstr "Amenaza {threat} de {of}"
 

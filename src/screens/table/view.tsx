@@ -71,7 +71,7 @@ import { useTableLayout } from "./use-table-layout";
 import { goBack } from "../nav/go-back";
 import { useTablePictures } from "./use-table-pictures";
 import { pictureAt, useCardLookups } from "./card-lookups";
-import { useLogNames } from "./use-log-names";
+import { useLog } from "./use-log";
 import { useImageRevision } from "../images/store";
 import type { World } from "../../campaign/world";
 import type { CardFacts } from "../session/open-game";
@@ -114,7 +114,7 @@ export type { OnlineBits, OnlineRequest } from "./online-bits";
 // The dock with nothing to press: the line stands in its title.
 const NO_DOCK: Dock = { primary: null, why: null, secondary: [], single: false };
 
-export function TableView({ session, store, clock, nav, intents, online }: { session: OpenedTable; store: TableStore; clock: PlayClock; nav: TableNav; intents: GameStateSource["intents"]; online?: OnlineBits }) {
+export function TableView({ session, difficulty, store, clock, nav, intents, online }: { session: OpenedTable; difficulty: string | null; store: TableStore; clock: PlayClock; nav: TableNav; intents: GameStateSource["intents"]; online?: OnlineBits }) {
   usePlayClock(clock);
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -179,7 +179,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
   usePausesBridge(pausesOpen, setReading);
   const w = useWords();
   const stopAhead = useMemo(() => stopAheadOf(game, { stopsOn, stops }), [game, stopsOn, stops]);
-  const logNames = useLogNames(session, game, names, nameOf);
+  const log = useLog(session, game, names, nameOf, difficulty);
 
   // A menu row closes the menu and then acts (use-menu-row.ts).
   const [resigning, setResigning] = useState(false);
@@ -422,7 +422,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
         choice={choice}
         reading={reading}
         onReading={setReading}
-        logNames={logNames}
+        log={log}
         screen={screen}
         insets={insets}
         barBottom={barBottom}

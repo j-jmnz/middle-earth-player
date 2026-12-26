@@ -47,7 +47,7 @@ describe("which intents can be taken back", () => {
         }
         if (shows) hidden += 1;
         else if (!isOver(after)) clean.add(intent.type);
-        expect(nextUndoable([], after, { before, roundSteps: [], intent, steps }).length).toBe(shows && !isOver(after) ? 0 : 1);
+        expect(nextUndoable([], after, { before, earlier: [], roundSteps: [], intent, steps }).length).toBe(shows && !isOver(after) ? 0 : 1);
       }
     }
     expect(hidden).toBeGreaterThan(10);
@@ -59,8 +59,8 @@ describe("which intents can be taken back", () => {
 describe("the move that ends the game", () => {
   it("can be taken back even when it showed a hidden card; the moves before a reveal still cannot", () => {
     const [{ before, intent, steps }] = playGame(1).slice(-1);
-    const entry = { before, roundSteps: [], intent, steps };
-    const earlier = { before, roundSteps: [], intent, steps };
+    const entry = { before, earlier: [], roundSteps: [], intent, steps };
+    const earlier = { before, earlier: [], roundSteps: [], intent, steps };
     const reveal = { ...before, seedCursor: before.seedCursor + 1 };
     expect(showedHidden(before, reveal)).toBe(true);
     // A reveal that loses the game (a shadow card turned up by a defender): that one move stays, and nothing before it.
@@ -156,9 +156,10 @@ describe("reopening a save", () => {
     if (!start) throw new Error("No game");
     const store = createTableStore({ ctx, game: start });
     for (const { intent } of upTo) expect(store.getState().dispatch(intent)).toBe(true);
-    let kept: Kept = { roundSteps: [], history: [] };
+    let kept: Kept = { earlier: [], roundSteps: [], history: [] };
     for (const { before, after, steps, intent } of upTo) kept = keepIntent(kept, before, after, steps, intent, ctx);
     expect(kept.roundSteps).toEqual(store.getState().roundSteps);
+    expect(kept.earlier).toEqual(store.getState().earlier);
     expect(kept.history.map((entry) => entry.intent)).toEqual(store.getState().history.map((entry) => entry.intent));
     expect(kept.history.length).toBe(store.getState().history.length);
   });

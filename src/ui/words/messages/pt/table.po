@@ -161,12 +161,56 @@ msgid "dialShowCard"
 msgstr "Mostrar a carta"
 
 #. js-lingui-explicit-id
-msgid "tableLogTitle"
-msgstr "Registro"
-
-#. js-lingui-explicit-id
 msgid "logEmpty"
 msgstr "Ainda não aconteceu nada nesta rodada."
+
+#. js-lingui-explicit-id
+msgid "logSetup"
+msgstr "Preparação"
+
+#. js-lingui-explicit-id
+msgid "logPrevious"
+msgstr "Rodada anterior"
+
+#. js-lingui-explicit-id
+msgid "logNext"
+msgstr "Próxima rodada"
+
+#. js-lingui-explicit-id
+msgid "logAgainst"
+msgstr "{willpower} contra {threat}"
+
+#. js-lingui-explicit-id
+msgid "logRounds"
+msgstr "Rodadas"
+
+#. js-lingui-explicit-id
+msgid "logBeginning"
+msgstr "Início da rodada"
+
+#. js-lingui-explicit-id
+msgid "logEnding"
+msgstr "Fim da rodada"
+
+#. js-lingui-explicit-id
+msgid "logLost"
+msgstr "Perdidos"
+
+#. js-lingui-explicit-id
+msgid "logBest"
+msgstr "Melhor vitória"
+
+#. js-lingui-explicit-id
+msgid "logFilterLabel"
+msgstr "Linhas exibidas"
+
+#. js-lingui-explicit-id
+msgid "logFilterAll"
+msgstr "Tudo"
+
+#. js-lingui-explicit-id
+msgid "logNothing"
+msgstr "Nada deste tipo nesta rodada."
 
 #. js-lingui-explicit-id
 msgid "threatTitle"

@@ -11,7 +11,7 @@ import { CODES, depthsTable, idOf, loadDepthsWorld, resolveRecords, send, start,
 
 import { slotNumbers } from "../cards/card-effects.ts";
 import { attackSource, grappleDetail, grantedTravelWords, returnsNote, shipLoss } from "../words/scenarios/grapple.ts";
-import { logLines } from "../store/log.ts";
+import { logLines } from "../store/log/log.ts";
 import { momentOf } from "../store/outcome.ts";
 import { STAGING_RANK, stagingRank } from "../layout/row-fold.ts";
 import { sheetFor } from "./sheets.ts";

@@ -224,7 +224,7 @@ describe("numbers beside an attack", () => {
   }, 120_000);
 
   it("say a defended attack against 0 defense was defended, in the banner and in the log", async () => {
-    const { logLines } = await import("../store/log.ts");
+    const { logLines } = await import("../store/log/log.ts");
     const state = startScenario(starterStart("wisdom-and-wizardry", 1), ctx);
     const cause = { rule: "rr.step-6-4-3" };
     const strike = { kind: "strike" as const, side: "enemy" as const, enemyId: "rider", targetId: "pony", attack: 2, defense: 0, undefended: false, cause };

@@ -8,7 +8,7 @@ import { showedHidden } from "../../../rules/engine/undo.ts";
 import { tableDigest } from "../../digest.ts";
 import { dropLastIntent, recordIntent } from "../../replay.ts";
 
-import type { Move, Session, Standing } from "./types.ts";
+import type { LogRounds, Move, Session, Standing } from "./types.ts";
 
 export type SessionReduce = typeof reduceChecked;
 
@@ -53,11 +53,14 @@ export function applyEntry(s: Session, entry: Entry, live: boolean): Applied {
   let stack: readonly Standing[] = s.stack.filter((standing) => standing.seat === entry.seat);
   let state = before;
   let active = s.active;
+  let rounds = s.rounds;
+  const told = (next: ScenarioState, steps: Move["steps"], intent: PlayerIntent): LogRounds => s.config.foldRounds?.(s.rounds, before, next, steps, s.config.ctx, intent) ?? s.rounds;
   let item: DigestItem | null = null;
   let move: Move | null = null;
   const tried = mine ? s.pending?.tried.find((one) => one.id === entry.id && one.before === before) : undefined;
   const fresh = (intent: PlayerIntent, steps: Move["steps"], next: ScenarioState): void => {
-    stack = [...stack, { n: entry.n, seat: entry.seat, before, hidden: showedHidden(before, next) }];
+    stack = [...stack, { n: entry.n, seat: entry.seat, before, rounds: s.rounds, hidden: showedHidden(before, next) }];
+    rounds = told(next, steps, intent);
     active = recordIntent(active, intent, digestsOf(next).table);
     move = live ? { n: entry.n, seat: entry.seat, intent, steps } : null;
     state = next;
@@ -77,6 +80,7 @@ export function applyEntry(s: Session, entry: Entry, live: boolean): Applied {
     const top = stack.at(-1);
     if (top && top.n === entry.takes) {
       state = top.before;
+      rounds = top.rounds;
       stack = stack.slice(0, -1);
       active = dropLastIntent(active);
     }
@@ -86,6 +90,7 @@ export function applyEntry(s: Session, entry: Entry, live: boolean): Applied {
     const done = reduce(before, { type: "Resign" }, s.config.ctx, { sender: entry.seat, resignAgreed: true });
     if (done.ok) {
       state = done.state;
+      rounds = told(state, done.steps, { type: "Resign" });
       stack = [];
       active = recordIntent(active, { type: "Resign" }, digestsOf(state).table);
       move = live ? { n: entry.n, seat: entry.seat, intent: { type: "Resign" }, steps: done.steps } : null;
@@ -103,6 +108,6 @@ export function applyEntry(s: Session, entry: Entry, live: boolean): Applied {
   const mismatch = !s.rebuilding && entry.check !== undefined && entry.void !== true && (item === null || "refused" in item || item.table !== entry.check);
   const settled = entry.check !== undefined || entry.void === true;
   const tail = item && !settled ? { ...s.tail, [entry.n]: { item, sent: false } } : s.tail;
-  const session: Session = { ...s, confirmed: state, applied: entry.n, active, stack, pending: next, tail, mismatchAt: mismatch ? (s.mismatchAt ?? entry.n) : s.mismatchAt };
+  const session: Session = { ...s, confirmed: state, applied: entry.n, active, stack, rounds, pending: next, tail, mismatchAt: mismatch ? (s.mismatchAt ?? entry.n) : s.mismatchAt };
   return { session, item: settled ? null : item, move: shown, mismatch };
 }

@@ -17,7 +17,7 @@ import { scenarioDials, seatMarks } from "../readouts/scenario-dials.ts";
 import { pileIds, secondPilesOf } from "../store/pile-ids.ts";
 import { dialTap, peekWords, seatDial } from "../store/peek.ts";
 import { shownSeat } from "../store/selectors.ts";
-import { logLines } from "../store/log.ts";
+import { logLines } from "../store/log/log.ts";
 import { tellEngage } from "../words/engage-line.ts";
 import { otherLine } from "../words/online/online-dock.ts";
 import { seatSays } from "../words/seat.ts";

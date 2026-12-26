@@ -6,7 +6,7 @@
 import type { EngineStep } from "../../rules/core/intents.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
 
-import type { LogMark } from "./log.ts";
+import type { LogMark } from "./log/log.ts";
 import { plural } from "../words/list.ts";
 import { raceTestLine, raceTestTitle } from "../words/scenarios/mordor/race-test.ts";
 import { reshuffleWords } from "./pile-ids.ts";
@@ -462,15 +462,6 @@ function compose(groups: readonly Group[], most: number | null): Moment | null {
   const cut = loose.length - (kept.length - firm.length);
   if (cut > 0) kept.push({ text: `And ${cut} more in the log`, mark: null });
   return { title: lead.title || "This turn", tone: lead.tone, lines: [...kept, ...shown.filter((group) => group.whole).flatMap(told)] };
-}
-
-/** The steps of a reduce that belong to the round it finished: up to and including the refresh's threat (rr.step-7-3). */
-export function finishedRoundSteps(steps: readonly EngineStep[]): readonly EngineStep[] {
-  let cut = -1;
-  steps.forEach((step, index) => {
-    if (step.kind === "threat" && "rule" in step.cause && step.cause.rule === "rr.step-7-3") cut = index;
-  });
-  return cut < 0 ? steps : steps.slice(0, cut + 1);
 }
 
 /**

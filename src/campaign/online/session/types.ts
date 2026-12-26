@@ -24,15 +24,24 @@ export interface SessionConfig {
   openSpec?: OpenSpec;
   /** What the table answers for the player at a state (the stops and free Responses settings, `tableAnswer` in `src/play/phases/stops.ts`), or null when it asks. The session calls it only in this seat's window, on a state the room confirmed. */
   answer?: (state: ScenarioState) => PlayerIntent | null;
+  /** Folds one move that stands into the game's log, round by round (`foldRounds`, `src/play/store/log/rounds.ts`), for the table's Log. Without it the session keeps none. */
+  foldRounds?: (kept: LogRounds, before: ScenarioState, after: ScenarioState, steps: readonly EngineStep[], ctx: ReduceContext, intent: PlayerIntent) => LogRounds;
   /** The engine's checked reduce; a test swaps it to make one side differ. */
   reduce?: SessionReduce;
 }
 
-/** An intent that stands in the log and can still be taken back: who sent it, the table before it and whether it showed something hidden. */
+/** The engine steps of the moves that stand: the finished rounds, then the round on the table. What the table keeps beside them (`RoundNotes`, `src/play/store/log/round-notes.ts`) is its own: the session only carries it. */
+export interface LogRounds {
+  earlier: readonly { round: number; steps: readonly EngineStep[] }[];
+  roundSteps: readonly EngineStep[];
+}
+
+/** An intent that stands in the log and can still be taken back: who sent it, the table and the rounds before it and whether it showed something hidden. */
 export interface Standing {
   n: number;
   seat: Seat;
   before: ScenarioState;
+  rounds: LogRounds;
   hidden: boolean;
 }
 
@@ -107,6 +116,8 @@ export interface Session {
   /** The game as a local save keeps it (`ActiveScenario`): the intents that stand, their digests, the repair's start. */
   active: ActiveScenario | null;
   stack: readonly Standing[];
+  /** The rounds of `confirmed`, from `start` on. Empty when the configuration folds none. */
+  rounds: LogRounds;
   /** The digests of numbers the room has not settled, by number: kept until `checked` or `void` comes, and sent again after a reconnect. */
   tail: Readonly<Record<number, { item: DigestItem; sent: boolean }>>;
   pending: Pending | null;

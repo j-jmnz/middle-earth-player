@@ -10,7 +10,7 @@ import type { ScenarioState } from "../../rules/core/state.ts";
 import { spawn } from "../../rules/core/zones.ts";
 import { CODES, fateTable, idOf, legalIntents, loadFateWorld, send, start, type FateLayout, type FateWorld, type PlayerIntent } from "../../../test/scenarios/the-fate-of-numenor/scene.ts";
 
-import { causeKey, causeText, type LogNames } from "../store/log.ts";
+import { causeKey, causeText, type LogNames } from "../store/log/log.ts";
 import { pictureCode, pictureKey } from "../canvas/picture-key.ts";
 import { readoutFor } from "../readouts/readout.ts";
 import { pileSelector, secondPilesOf } from "../store/selectors.ts";

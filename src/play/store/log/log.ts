@@ -1,31 +1,32 @@
-// The table's log: this round's engine steps in words, each with its cause from phase 8d (the rule title, or the card and
+// The table's log: a round's engine steps in words, each with its cause from phase 8d (the rule title, or the card and
 // its printed line), so a player can check a number against its source. It is text, not a control.
-import { listAnd, plural } from "../words/list.ts";
-import { countedOf } from "./counted.ts";
-import { nowFirstOf, nowFirstWords } from "./first-player.ts";
-import { isBackStep } from "../readouts/quest-reset.ts";
-import { villagersOf } from "./villager-steps.ts";
-import { controlOf } from "../readouts/against-the-shadow/osgiliath-steps.ts";
-import { hiddenLines, hiddenOf } from "../readouts/against-the-shadow/blood-steps.ts";
-import { valeQuiet, valeStepWords } from "../readouts/against-the-shadow/vale-steps.ts";
-import { changeWords } from "../readouts/against-the-shadow/osgiliath.ts";
-import { changedWords } from "../words/scenarios/against-the-shadow/amon-din.ts";
-import { barredWords } from "../words/scenarios/against-the-shadow/osgiliath.ts";
-import { reshuffleWords } from "./pile-ids.ts";
-import { escapeCountedWords, escapeResultTitle } from "../words/scenarios/escape.ts";
-import { attachedWords } from "../words/scenarios/haradrim/capture.ts";
-import { deckDiscardWords } from "../words/scenarios/mordor/deck-discard.ts";
-import { discardedRandomWords } from "../words/scenarios/haradrim/random-discard.ts";
-import { detachLine, grappleLine } from "../words/scenarios/grapple.ts";
-import { trackLogLine } from "../words/scenarios/haradrim/track.ts";
-import { raceTestLine } from "../words/scenarios/mordor/race-test.ts";
-import { stageStepLine } from "../words/stage-steps.ts";
-import { discoverLogLine, setAsideLine } from "../words/scenarios/wilderland.ts";
-import { poisonLine, unconsciousLine } from "../words/scenarios/the-hobbit/poison.ts";
-import { fordsStepWords } from "../words/scenarios/blood-in-the-isen/steps.ts";
-import type { Cause } from "../../rules/core/cause.ts";
-import type { EngineStep } from "../../rules/core/intents.ts";
-import { seatInText, seatName, seatSubject } from "../words/seat.ts";
+import type { PlayInto } from "../../cards/host-words.ts";
+import { listAnd, plural } from "../../words/list.ts";
+import { countedOf } from "../counted.ts";
+import { nowFirstOf, nowFirstWords } from "../first-player.ts";
+import { isBackStep } from "../../readouts/quest-reset.ts";
+import { villagersOf } from "../villager-steps.ts";
+import { controlOf } from "../../readouts/against-the-shadow/osgiliath-steps.ts";
+import { hiddenLines, hiddenOf } from "../../readouts/against-the-shadow/blood-steps.ts";
+import { valeQuiet, valeStepWords } from "../../readouts/against-the-shadow/vale-steps.ts";
+import { changeWords } from "../../readouts/against-the-shadow/osgiliath.ts";
+import { changedWords } from "../../words/scenarios/against-the-shadow/amon-din.ts";
+import { barredWords } from "../../words/scenarios/against-the-shadow/osgiliath.ts";
+import { reshuffleWords } from "../pile-ids.ts";
+import { escapeCountedWords, escapeResultTitle } from "../../words/scenarios/escape.ts";
+import { attachedWords } from "../../words/scenarios/haradrim/capture.ts";
+import { deckDiscardWords } from "../../words/scenarios/mordor/deck-discard.ts";
+import { discardedRandomWords } from "../../words/scenarios/haradrim/random-discard.ts";
+import { detachLine, grappleLine } from "../../words/scenarios/grapple.ts";
+import { trackLogLine } from "../../words/scenarios/haradrim/track.ts";
+import { raceTestLine } from "../../words/scenarios/mordor/race-test.ts";
+import { stageStepLine } from "../../words/stage-steps.ts";
+import { discoverLogLine, setAsideLine } from "../../words/scenarios/wilderland.ts";
+import { poisonLine, unconsciousLine } from "../../words/scenarios/the-hobbit/poison.ts";
+import { fordsStepWords } from "../../words/scenarios/blood-in-the-isen/steps.ts";
+import type { Cause } from "../../../rules/core/cause.ts";
+import type { EngineStep } from "../../../rules/core/intents.ts";
+import { seatInText, seatName, seatSubject } from "../../words/seat.ts";
 
 export type LogNames = {
   // The game's extra seat (ScenarioState.ally), named by its title in place of "Player N".
@@ -42,6 +43,8 @@ export type LogNames = {
   line: (lineId: string) => string | null;
   // The printed type of a card instance ("location", "enemy"), when the table can tell it; a log with no answer reads every card as a character.
   typeOf?: (cardId: string) => string | null;
+  // What an attachment is played into when its host is not a card (host-words.ts).
+  into?: (cardId: string) => PlayInto;
 };
 
 // The mark beside a log line: a game icon (threat, willpower), or a token coin for damage, progress and a resource (no
@@ -49,17 +52,6 @@ export type LogNames = {
 export type LogMark = "threat" | "willpower" | "attack" | "defense" | "damage" | "progress" | "resource" | null;
 
 export type LogLine = { key: string; text: string; cause: string | null; mark: LogMark };
-
-/** What a screen reader hears of a log line, as one element: the step, then its cause ("3 damage on Aragorn. Enemy attack, rr.step-6-4-3"). */
-export function logLineSpeech(line: Pick<LogLine, "text" | "cause">): string {
-  return line.cause ? `${line.text}. ${line.cause}` : line.text;
-}
-
-/** Whether the line at `index` draws its cause: the last of the lines in a row that share one (each hero's Resource phase gain), so the cause stands once under them. */
-export function closesCause(lines: readonly Pick<LogLine, "cause">[], index: number): boolean {
-  const cause = lines[index]?.cause ?? null;
-  return cause == null || lines[index + 1]?.cause !== cause;
-}
 
 function markOf(step: EngineStep, stat: LogMark = null): LogMark {
   switch (step.kind) {
@@ -93,10 +85,11 @@ function markOf(step: EngineStep, stat: LogMark = null): LogMark {
 }
 
 // The seats by name: "Player 2", "Bree-landers". The Bree-landers are plural, so a sentence they open takes an article and its own verb.
-const table = (names: Pick<LogNames, "ally">) => (names.ally != null ? { ally: names.ally } : {});
+export const seatsOf = (names: Pick<LogNames, "ally">): { ally?: number } => (names.ally != null ? { ally: names.ally } : {});
 
-function signed(amount: number): string {
-  return amount >= 0 ? `+${amount}` : String(amount);
+/** A change with its sign, a loss with the minus sign (never a hyphen, which a screen reader leaves out). */
+export function signed(amount: number): string {
+  return amount >= 0 ? `+${amount}` : `−${-amount}`;
 }
 
 /** The picture key a cause names its card by: a line of the B side of a double-sided location is the Lost Island side's, which never says which location it is (dcce.uncharted). */
@@ -119,14 +112,14 @@ function words(step: EngineStep, names: LogNames, questStat: string | null): str
     case "pop":
       return null;
     case "draw":
-      return `${seatName(table(names), step.seat)} draws a card`;
+      return `${seatName(seatsOf(names), step.seat)} draws a card`;
     case "gainResource":
       return `${names.card(step.heroId)} gains 1 resource`;
     case "damage":
       // A heal is a damage step with a negative amount (rr.damage).
       return valeQuiet(step) ? null : valeStepWords(step, names.card) ?? (step.amount < 0 ? `${-step.amount} damage healed on ${names.card(step.targetId)}` : `${step.amount} damage on ${names.card(step.targetId)}`);
     case "threat":
-      return `${seatName(table(names), step.seat)} threat ${signed(step.amount)}`;
+      return `${seatName(seatsOf(names), step.seat)} threat ${signed(step.amount)}`;
     case "life":
       return `The Ring-bearer's life ${signed(step.amount)}`;
     case "progress":
@@ -137,11 +130,11 @@ function words(step: EngineStep, names: LogNames, questStat: string | null): str
       // A location leaves play explored or discarded, never destroyed (rr.destroy: a hero, ally or enemy).
       return step.under ? "A location burns and is placed facedown underneath The Havens Burn" : names.typeOf?.(step.targetId) === "location" ? `${names.card(step.targetId)} leaves play` : `${names.card(step.targetId)} is destroyed`;
     case "eliminate":
-      return `${seatName(table(names), step.seat)} is eliminated`;
+      return `${seatName(seatsOf(names), step.seat)} is eliminated`;
     case "reveal":
-      return valeQuiet(step) ? null : valeStepWords(step, names.card) ?? `${seatSubject(table(names), step.seat)} ${names.ally === step.seat ? "reveal" : "reveals"} ${names.card(step.cardId)}`;
+      return valeQuiet(step) ? null : valeStepWords(step, names.card) ?? `${seatSubject(seatsOf(names), step.seat)} ${names.ally === step.seat ? "reveal" : "reveals"} ${names.card(step.cardId)}`;
     case "engage":
-      return valeStepWords(step, names.card, null, { count: 2 }) ?? `${names.card(step.enemyId)} engages ${seatInText(table(names), step.seat)}`;
+      return valeStepWords(step, names.card, null, { count: 2 }) ?? `${names.card(step.enemyId)} engages ${seatInText(seatsOf(names), step.seat)}`;
     case "returnToStaging":
       return valeStepWords(step, names.card) ?? `${names.card(step.enemyId)} returns to the staging area`;
     case "commit":
@@ -161,7 +154,7 @@ function words(step: EngineStep, names: LogNames, questStat: string | null): str
     case "fortitudeTest":
       return `Fortitude test ${step.success ? "passed" : "failed"}: willpower ${step.willpower} against ${plural(step.eyes, "Sauron's Eye icon")}`;
     case "raceTest":
-      return raceTestLine(step, names.card, seatName(table(names), step.seat));
+      return raceTestLine(step, names.card, seatName(seatsOf(names), step.seat));
     case "hideTest":
       return `Hide test ${step.success ? "passed" : "failed"}: willpower ${step.willpower} against threat ${step.threat}`;
     case "quest":
@@ -176,7 +169,7 @@ function words(step: EngineStep, names: LogNames, questStat: string | null): str
     case "controlPasses":
       return stageStepLine(step, names.card);
     case "attack":
-      return step.side === "enemy" ? `${names.card(step.enemyId)} attacks ${seatInText(table(names), step.seat)}` : `${seatSubject(table(names), step.seat)} ${names.ally === step.seat ? "attack" : "attacks"} ${names.card(step.enemyId)}`;
+      return step.side === "enemy" ? `${names.card(step.enemyId)} attacks ${seatInText(seatsOf(names), step.seat)}` : `${seatSubject(seatsOf(names), step.seat)} ${names.ally === step.seat ? "attack" : "attacks"} ${names.card(step.enemyId)}`;
     case "cancel":
       return step.by ? `${names.card(step.by)}: ${names.card(step.cardId)} is canceled and discarded` : `${names.card(step.cardId)} is canceled`;
     // The enemy was faceup when it was revealed: the line names it and the location it is facedown under now (dcce.grapple).
@@ -189,7 +182,7 @@ function words(step: EngineStep, names: LogNames, questStat: string | null): str
     case "detach":
       return detachLine(names.card(step.enemyId), names.card(step.locationId));
     case "flip":
-      return `${names.card(step.cardId)} flips to its objective side, and ${seatName(table(names), step.seat)} takes it`;
+      return `${names.card(step.cardId)} flips to its objective side, and ${seatName(seatsOf(names), step.seat)} takes it`;
     case "removeSet":
       return step.count === 0 ? null : `${step.count} ${step.count === 1 ? "card" : "cards"} of ${step.set} ${step.count === 1 ? "leaves" : "leave"} the game`;
     case "shuffleSet":
@@ -197,21 +190,21 @@ function words(step: EngineStep, names: LogNames, questStat: string | null): str
     case "setAsideForPool":
       return setAsideLine(names.card(step.sourceId), names.card(step.cardId));
     case "placeUnder":
-      return step.count != null ? `${seatName(table(names), step.seat)} places ${step.count} ${step.count === 1 ? "card" : "cards"} facedown under ${names.card(step.hostId)}` : `${seatName(table(names), step.seat)} puts a card from their hand facedown underneath ${names.card(step.hostId)}`;
+      return step.count != null ? `${seatName(seatsOf(names), step.seat)} places ${step.count} ${step.count === 1 ? "card" : "cards"} facedown under ${names.card(step.hostId)}` : `${seatName(seatsOf(names), step.seat)} puts a card from their hand facedown underneath ${names.card(step.hostId)}`;
     case "poison":
       return poisonLine(names.card(step.targetId), step.count, step.of);
     case "unconscious":
       return unconsciousLine(names.card(step.targetId), step.ready === true);
     case "discardedRandom":
-      return discardedRandomWords(names.card(step.cardId), seatName(table(names), step.seat));
+      return discardedRandomWords(names.card(step.cardId), seatName(seatsOf(names), step.seat));
     case "deckDiscard":
-      return deckDiscardWords(step.count, seatName(table(names), step.seat));
+      return deckDiscardWords(step.count, seatName(seatsOf(names), step.seat));
     case "flipsOver":
       return `${names.card(step.cardId)} flips over`;
     case "exhaust":
       return `${names.card(step.cardId)} is exhausted`;
     case "caveMove":
-      return `${seatName(table(names), step.seat)} moves from ${names.card(step.from)} to ${names.card(step.to)}`;
+      return `${seatName(seatsOf(names), step.seat)} moves from ${names.card(step.from)} to ${names.card(step.to)}`;
     case "fordsTokens":
       return fordsStepWords(step, names.card(step.cardId), step.to ? names.card(step.to) : null);
     case "resetEncounterDeck":
@@ -225,6 +218,10 @@ function words(step: EngineStep, names: LogNames, questStat: string | null): str
       return discoverLogLine({ location: names.card(step.locationId), looked: step.looked.length, loot: step.loot ? names.card(step.loot) : null, hazard: step.hazard ? names.card(step.hazard) : null });
   }
 }
+
+/** Whether the steps give the log a line: a frame push or pop gives none, unless the table kept a scenario's change with it (the stamps below). */
+export const hasWords = (steps: readonly EngineStep[]): boolean =>
+  steps.some((step) => (step.kind !== "push" && step.kind !== "pop") || villagersOf(step).length > 0 || controlOf(step) != null || hiddenOf(step) != null);
 
 /** The round's steps as log lines, oldest first. Frame pushes and pops are bookkeeping and are left out. A quest step names the stat it counted when the table kept it (counted.ts), else it names none. */
 export function logLines(steps: readonly EngineStep[], names: LogNames): LogLine[] {

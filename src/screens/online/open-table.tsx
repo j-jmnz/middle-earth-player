@@ -7,6 +7,7 @@ import { View } from "react-native";
 
 import type { BriefingSeat, Problem } from "../../campaign/briefing";
 import { faceOf, onlineConfig, onlineDeckOf, openSpecOf } from "../../campaign/online";
+import { foldRounds } from "../../play/store/log/rounds";
 import type { World } from "../../campaign/world";
 import type { Difficulty, StartingResources } from "../../catalog/scenario-data";
 import { useDatabases } from "../data/databases";
@@ -116,7 +117,7 @@ export function OnlineBar({ scenarioId, world, difficulty, startingResources, se
     if (standing.kind === "name") return setSheet("name");
     if (standing.kind === "say") return setSaid(standing.text);
     const deck = onlineDeckOf(seat, ringBearer);
-    const config = onlineConfig({ worldFor: worldForCatalog(catalog), nonce: nonceOf(io.random(9)), difficulty, openSpec: openSpecOf(scenarioId, difficulty, { openHands: options.openHands, spectators: options.spectators }, options.isPublic, options.announce, startingResources) });
+    const config = onlineConfig({ foldRounds, worldFor: worldForCatalog(catalog), nonce: nonceOf(io.random(9)), difficulty, openSpec: openSpecOf(scenarioId, difficulty, { openHands: options.openHands, spectators: options.spectators }, options.isPublic, options.announce, startingResources) });
     const hosting = startHosting({ user, io, config, deck, face: faceOf(world, 0, deck, options.openHands), deckId: seat.deckId });
     if (hosting === null) return setSaid(w.onTableNotOpened);
     setOpening(hosting);

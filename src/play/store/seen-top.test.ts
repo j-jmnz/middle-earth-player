@@ -8,6 +8,7 @@ import { starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starte
 import { loadPrinted } from "../../../test/harness/catalog.ts";
 import { accepted, buildTable, idsOf, RIDER, SAM, type Table } from "../../../test/harness/scene.ts";
 import { nextSeen, NONE_SEEN, seenTop, type SeenCards } from "./seen-top.ts";
+import { NO_ROUNDS } from "./log/rounds.ts";
 import { createTableStore, keepIntent, type Kept } from "./store.ts";
 
 // Rules: rr.encounter-deck; ledger line 01060:A:1, "Exhaust Henamarth Riversong to look at the top card of the encounter deck." (docs/design-system-table.md, Piles)
@@ -49,7 +50,7 @@ describe("the encounter deck's top card after a look", () => {
 
   it("is known again in a game opened from its intents", () => {
     const tab = scene();
-    let kept: Kept = { roundSteps: [], history: [] };
+    let kept: Kept = { ...NO_ROUNDS, history: [] };
     let state = tab.state;
     for (const intent of [look(tab), { type: "Pass" } as const]) {
       const result = accepted(state, intent, tab.ctx);

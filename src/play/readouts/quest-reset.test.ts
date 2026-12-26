@@ -12,7 +12,7 @@ import { settle } from "../../rules/engine/machine.ts";
 
 import { first, tableFromLayout } from "../../../test/harness/scene-kit.ts";
 
-import { logLines } from "../store/log.ts";
+import { logLines } from "../store/log/log.ts";
 import { momentOf } from "../store/outcome.ts";
 import { advanceWords, advancedTo } from "./quest-advance.ts";
 import { backFrom, stampBack } from "./quest-reset.ts";
