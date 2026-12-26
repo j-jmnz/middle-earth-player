@@ -5,7 +5,7 @@ import { damageReach } from "./token-spots.ts";
 
 // One unit per character, so a card 100 wide holds a line of 90 (a 5 pt margin each side).
 const measure = (text: string) => text.length;
-const box = (over: Partial<NameBox>): NameBox => ({ name: "Wild Mûmak", w: 100, s: 1, shown: null, lines: 3, damage: false, sideways: false, foot: null, measure, ...over });
+const box = (over: Partial<NameBox>): NameBox => ({ name: "Wild Mûmak", w: 100, s: 1, shown: null, lines: 3, damage: false, tokenRoom: null, sideways: false, foot: null, measure, ...over });
 
 describe("the placeholder name", () => {
   it("shrinks a one-line name to the floor before it is cut (the damage token keeps the first line clear)", () => {
@@ -71,5 +71,13 @@ describe("the placeholder name", () => {
     expect(nameRows(box({ name, w: 16 }), 2)).toBe(2);
     // A name of one word per line is shrunk to the floor, never below it.
     expect(placeholderName(box({ name: "Poros Garrison", w: 18, lines: 2 })).scale).toBeGreaterThanOrEqual(NAME_FLOOR);
+  });
+
+  it("starts on the second line, whole, when a moved damage token leaves the first no room", () => {
+    for (const tokenRoom of [20, 24, 30]) {
+      const laid = placeholderName(box({ name: "Wandering Took", w: 90, damage: true, tokenRoom }));
+      expect(laid.lines.map((line) => line.trim())).toEqual(["", "Wandering Took"]);
+      expect(laid.cut).toBe(false);
+    }
   });
 });

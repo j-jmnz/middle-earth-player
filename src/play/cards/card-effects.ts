@@ -74,13 +74,11 @@ export type BadgeStat = "willpower" | "attack" | "defense" | "hitPoints" | "thre
 // A printed number an effect changed: its icon, the engine's value now and how far it is from the printed one. `lasting`
 // when every effect behind it ends with the phase, the round or the attack (the forest spider's +1 until the end of the
 // round), so the pill shows it will go (rr.lasting-effects).
-// `floored`: the effects take the number past its floor of 0 (Ithilien Road's "engagement cost is 0": -99 on a 34), so the chip shows the 0 and not the difference.
+// `floored`: the effects take the number past its floor of 0 (Ithilien Road's "engagement cost is 0": -99 on a 34), so the preview and the screen reader say the 0 and not the difference.
 export type StatBadge = { stat: BadgeStat; icon: IconName; word: string; value: number; delta: number; lasting: boolean; floored: boolean };
 
-/** The chip's text: "+1" or "-2", or "0" for a number the effects took past its floor of 0. */
-export function chipText(badge: StatBadge): string {
-  return badge.floored ? "0" : `${badge.delta > 0 ? "+" : "-"}${Math.abs(badge.delta)}`;
-}
+/** The chip's text: the number now, not the change, since the chip may stand over the printed one (user request, 2026-12-26). Its colour and its triangle say which way it moved (`Badges`). */
+export const chipText = (badge: StatBadge): string => String(badge.value);
 
 // Whether the active modifiers lower a stat below 0 (the floor): the number a "-99" modifier prints would be a lie, so it is worded as 0.
 function overshoots(modifiers: readonly ScenarioState["modifiers"][number][], base: number): boolean {
@@ -131,13 +129,13 @@ function printedValue(printed: PrintedCard, stat: BadgeStat): number | null {
   return stat === "hitPoints" ? (printed.health ?? null) : (printed[stat] ?? null);
 }
 
-// A card's edge shows this many effect pills, then "+n" for the rest (the preview lists all of them).
+// A card's edge shows this many effect pills, then one pill for the rest (the preview lists all of them).
 export const BADGE_CAP = 2;
 
-/** The words on the night pill that stands for the effect pills left out ("2 more"): a count with no sign, so it cannot be read as a change to a number the way "+2" is. */
+/** The words on the night pill that stands for the effect pills left out ("2 more"): always with its word, since a number alone reads as a stat (more-pill.native.tsx where the words do not fit). */
 export const moreText = (hidden: number): string => `${hidden} more`;
 
-/** How many of `total` effect pills are drawn and how many hide behind "+n", given the rows that fit on the card's edge. */
+/** How many of `total` effect pills are drawn and how many hide behind that pill, given the rows that fit on the card's edge. */
 export function badgeSplit(total: number, room: number): { shown: number; hidden: number } {
   const fit = Math.max(1, room);
   if (total <= Math.min(BADGE_CAP, fit)) return { shown: total, hidden: 0 };
@@ -329,7 +327,7 @@ function numbersOnSlot(game: ScenarioState, ctx: ReduceContext, cardId: string, 
   // A character committed to the quest, or an ally objective committed by its own text in the staging area (05025:A:1), shows the stat the quest counts (hon.battle, hon.siege).
   const committed = card != null && (card.committed || committedInStaging(game, cardId));
   const commitStat = committed ? questStatOf(game, cardId, ctx.cards) : "willpower";
-  // A staged enemy's foot chip shows the engagement cost it has now, so a cost the effects took to 0 is not told a second time by a bare "0" among the +n and -n chips (the preview line still says "Engagement cost is 0").
+  // A staged enemy's foot chip shows the engagement cost it has now, so a cost the effects took to 0 is not told a second time by a bare "0" among the number chips (the preview line still says "Engagement cost is 0").
   // A location that is also an enemy says its Attack, Defense and engagement cost on its own pill, so no chip repeats a change to one of them.
   const told = (badge: StatBadge): boolean => (also != null && (badge.stat === "attack" || badge.stat === "defense" || badge.stat === "engagementCost")) || (cost != null && badge.stat === "engagementCost" && badge.floored);
   const shown = cost == null && also == null ? effects : { ...effects, stats: effects.stats.filter((badge) => !told(badge)) };

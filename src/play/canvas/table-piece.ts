@@ -190,7 +190,7 @@ export function pieceProps(slot: CardSlot, ctx: PieceContext): PieceProps {
   // A card lying sideways has its tokens and foot pills upright over the turned name: the name stops above the highest foot pill.
   const nameFoot = slot.exhausted && body.image == null ? footStopOf(slot, info, ctx.highlight.marks.get(slot.id), ctx.s) : null;
   // A card with effect pills names itself on one line, since the pills stand down its left edge; a name that does not fit one line, even shrunk to the floor, takes a second and the pills start under it (the rest wait behind "N more").
-  const box = { name: body.name, w: slot.w, s: ctx.s, shown: slot.shown ?? null, lines: 1, damage: slot.damage > 0, sideways: slot.exhausted, foot: nameFoot, measure: (text: string) => ctx.fonts.names.getTextWidth(text) };
+  const box = { name: body.name, w: slot.w, s: ctx.s, shown: slot.shown ?? null, lines: 1, damage: slot.damage > 0, tokenRoom: slot.tokenRoom ?? null, sideways: slot.exhausted, foot: nameFoot, measure: (text: string) => ctx.fonts.names.getTextWidth(text) };
   // A name that does not fit one line takes the lines it needs, at most three where the card is tall enough to hold them over its pills (two on a short card).
   const rows = pills > 0 && body.image == null && !slot.faceDown ? nameRows(box, slot.h >= 80 * ctx.s ? 3 : 2) : 1;
   // A quest area's stage wears its number pill above its progress strip: its title keeps one line (shrunk, then cut) so the pill never covers a second.
@@ -262,6 +262,7 @@ const SLOT_FIELDS = Object.keys({
   shown: true,
   coveredFrom: true,
   coveredStep: true,
+  tokenRoom: true,
   fan: true,
   points: true,
   faded: true,
