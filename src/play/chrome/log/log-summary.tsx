@@ -15,7 +15,7 @@ function Figure({ label, value, said, bad = false, stacked }: { label: string; v
   return (
     <View accessible accessibilityLabel={`${label}: ${said ?? value}`} className={stacked ? "shrink" : "flex-row justify-between gap-3"}>
       <Text className="text-label text-inkMuted">{label}</Text>
-      <Text className={`shrink font-semibold text-label ${stacked ? "" : "text-right"} ${bad ? "text-danger" : "text-ink"}`}>{value}</Text>
+      <Text className={`shrink font-semibold text-label ${stacked ? "" : "text-right"} ${bad ? "text-inkDanger" : "text-ink"}`}>{value}</Text>
     </View>
   );
 }
@@ -31,8 +31,8 @@ export function LogSummary({ figures, best, ally, playing, layout }: { figures: 
   if (layout === "line") {
     return (
       <View testID="log-summary" className="flex-row flex-wrap justify-between gap-x-3">
-        <Text className="text-label text-inkMuted">{`${groupQuest(w)} ${quest ?? w.logQuestNone}`}</Text>
-        {figures.score != null ? <Text accessibilityLabel={`${scoreLabel}: ${figures.score}`} className="font-semibold text-label text-ink">{`${w.resScore} ${figures.score}`}</Text> : null}
+        <Text className={`text-label ${questFailed(figures) ? "text-inkDanger" : "text-ink"}`}>{`${groupQuest(w)} ${quest ?? w.logQuestNone}`}</Text>
+        {figures.score != null ? <Text accessibilityLabel={`${scoreLabel}: ${figures.score}`} className="font-semibold text-label text-ink">{w.logScoreShort({ score: figures.score })}</Text> : null}
       </View>
     );
   }

@@ -420,6 +420,7 @@ export function GlassIconButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       {...(expanded == null && !disabled ? {} : { accessibilityState: { ...(expanded == null ? {} : { expanded }), ...(disabled ? { disabled } : {}) } })}
+      aria-disabled={disabled || undefined}
       onPress={disabled ? undefined : withSound(onPress, sound ?? "ui.confirm")}
       hitSlop={slop}
     >
@@ -431,7 +432,7 @@ export function GlassIconButton({
             borderRadius: CONTROL_RADIUS,
             alignItems: "center",
             justifyContent: "center",
-            ...(paper ? { backgroundColor: withAlphaHex(t.ink, 0.08), ...(pressed ? { filter: PRESSED_FILTER } : {}) } : glassSurface(pressed, t)),
+            ...(paper ? { backgroundColor: withAlphaHex(t.ink, 0.08), ...(pressed && !disabled ? { filter: PRESSED_FILTER } : {}) } : glassSurface(pressed && !disabled, t)),
             ...ring.style,
           }}
         >

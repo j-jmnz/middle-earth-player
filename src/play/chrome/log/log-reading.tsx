@@ -33,7 +33,7 @@ export function LogReading({ store, log: { names, scoring }, latest, wide, onClo
   const page = logPage({ earlier, roundSteps, roundNotes }, round, viewed);
   const over = game.lost || game.stageCleared;
   const rounds: readonly RoundLog[] = [...earlier, { round, steps: roundSteps, notes: roundNotes }];
-  const rows: RoundRow[] = rounds.map((log) => ({ round: log.round, figures: roundFigures(log, game, names, scoring), playing: log.round === round && !over })).reverse();
+  const rows: RoundRow[] = rounds.map((log) => ({ round: log.round, figures: roundFigures(log, game, names, scoring), playing: log.round === round && !over, result: log.round !== round ? null : game.lost ? "lost" as const : game.stageCleared ? "won" as const : null })).reverse();
   const threat = filter === "threat";
   const view: LogView = {
     page,

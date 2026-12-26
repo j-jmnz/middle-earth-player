@@ -99,8 +99,9 @@ function markOf(step: EngineStep, stat: LogMark = null): LogMark {
 // The seats by name: "Player 2", "Bree-landers". The Bree-landers are plural, so a sentence they open takes an article and its own verb.
 const table = (names: Pick<LogNames, "ally">) => (names.ally != null ? { ally: names.ally } : {});
 
-function signed(amount: number): string {
-  return amount >= 0 ? `+${amount}` : String(amount);
+/** A change with its sign, a loss with the minus sign (never a hyphen, which a screen reader leaves out). */
+export function signed(amount: number): string {
+  return amount >= 0 ? `+${amount}` : `−${-amount}`;
 }
 
 /** The picture key a cause names its card by: a line of the B side of a double-sided location is the Lost Island side's, which never says which location it is (dcce.uncharted). */

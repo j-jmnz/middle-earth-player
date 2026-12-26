@@ -191,6 +191,16 @@ msgstr "Previous round"
 msgid "logNext"
 msgstr "Next round"
 
+#. values: round: number, current: number
+#. js-lingui-explicit-id
+msgid "logRoundShort"
+msgstr "Round {round} / {current}"
+
+#. values: score: number
+#. js-lingui-explicit-id
+msgid "logScoreShort"
+msgstr "If won here: {score}"
+
 #. js-lingui-explicit-id
 msgid "logRounds"
 msgstr "Rounds"

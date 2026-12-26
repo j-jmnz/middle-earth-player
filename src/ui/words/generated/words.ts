@@ -2843,6 +2843,8 @@ export function makeWords(i18n: I18n) {
     logRoundOf: (values: { round: number; current: number }): string => i18n._("logRoundOf", values),
     logPrevious: text("logPrevious"),
     logNext: text("logNext"),
+    logRoundShort: (values: { round: number; current: number }): string => i18n._("logRoundShort", values),
+    logScoreShort: (values: { score: number }): string => i18n._("logScoreShort", values),
     logRounds: text("logRounds"),
     logAllRounds: text("logAllRounds"),
     logBeginning: text("logBeginning"),

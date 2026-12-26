@@ -25,6 +25,7 @@ export const palette: {
   readonly ink: "#EEF2EC";
   readonly inkMuted: "#A6ADB5";
   readonly inkLabel: "#8FA894";
+  readonly inkDanger: "#E8917B";
   readonly inkLine: "#6B737A";
   readonly cardPaper: "#E6DCC6";
   readonly cardInk: "#221E17";

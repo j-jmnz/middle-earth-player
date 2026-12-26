@@ -1,5 +1,6 @@
 // The menu words of the Log's figures and headings, for a sighted player and for a screen reader: the round's name, its quest, each player's threat. Pure.
 import { groupWord, type Words } from "../../../ui/words/index.ts";
+import { signed } from "../../store/log.ts";
 import type { Phase } from "../../store/round-notes.ts";
 import type { RoundFigures } from "../../store/round-figures.ts";
 import { seatName } from "../../words/seat.ts";
@@ -9,6 +10,9 @@ export function pageWords(round: number, current: number, w: Words): string {
   if (round === 0) return w.logSetup;
   return round === current ? w.pausesRound({ round }) : w.logRoundOf({ round, current });
 }
+
+/** The same in the narrow panel, where two buttons and the ✕ leave the name little room: "Round 12 / 14". */
+export const shortPageWords = (round: number, current: number, w: Words): string => (round === 0 || round === current ? pageWords(round, current, w) : w.logRoundShort({ round, current }));
 
 /** A phase as the Log heads it. */
 export function phaseHeading(phase: Phase, w: Words): string {
@@ -27,14 +31,12 @@ export function questWords({ quests, progress }: RoundFigures, w: Words): string
 
 export const questFailed = ({ quests }: RoundFigures): boolean => quests.length === 1 && (quests[0]?.willpower ?? 0) < (quests[0]?.threat ?? 0);
 
-const signed = (change: number): string => (change >= 0 ? `+${change}` : String(change));
-
-/** Each player's threat at the end of the round and what the round changed: "P1 45 (+1), P2 48 (+4)"; a solo game names no player. `said` names each player in full. */
+/** Each player's threat at the end of the round and what the round changed: "P1 45 (+1), P2 48"; a solo game names no player. `said` names each player in full. */
 export function threatWords({ threats }: RoundFigures, ally: number | undefined, w: Words): { text: string; said: string } {
   const one = threats.length === 1;
   const short = (seat: number) => (one ? "" : seat === ally ? `${seatName({ ally }, seat)} ` : `P${seat + 1} `);
   const full = (seat: number) => (one ? "" : `${seat === ally ? seatName({ ally }, seat) : w.seatLabel({ player: seat + 1 })} `);
-  const words = (name: (seat: number) => string) => threats.map(({ seat, change, now }) => `${name(seat)}${now} (${signed(change)})`).join(", ");
+  const words = (name: (seat: number) => string) => threats.map(({ seat, change, now }) => `${name(seat)}${now}${change === 0 ? "" : ` (${signed(change)})`}`).join(", ");
   return { text: words(short), said: words(full) };
 }
 

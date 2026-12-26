@@ -28,23 +28,27 @@ export function LogHeading({ title }: { title: string }) {
   );
 }
 
+// The words stand clear of the mark, so every entry starts at one edge, with a mark or without.
 function Lines({ entry, open }: { entry: LogEntry; open: boolean }) {
+  const s = useUiScale();
   return (
-    <>
-      <View className="flex-row items-center gap-2">
-        {entry.mark ? <LineMark mark={entry.mark} /> : null}
-        <Text className="shrink text-body text-ink">{entry.text}</Text>
+    <View className="flex-1 flex-row" style={{ gap: 8 * s }}>
+      <View style={{ paddingTop: 3 * s }}>
+        <LineMark mark={entry.mark} />
       </View>
-      {entry.sub ? <Text className={`text-label ${entry.bad ? "text-danger" : "text-ink"}`}>{entry.sub}</Text> : null}
-      {entry.cause ? <Text className="text-label text-inkMuted">{entry.cause}</Text> : null}
-      {open
-        ? entry.details.map((detail, at) => (
-            <Text key={at} className="text-label text-inkMuted">
-              {detail.cause ? `${detail.text}. ${detail.cause}` : detail.text}
-            </Text>
-          ))
-        : null}
-    </>
+      <View className="flex-1" style={{ gap: 2 * s }}>
+        <Text className={`text-body ${entry.bad && !entry.sub ? "text-inkDanger" : "text-ink"}`}>{entry.text}</Text>
+        {entry.sub ? <Text className={`text-label ${entry.bad ? "text-inkDanger" : "text-ink"}`}>{entry.sub}</Text> : null}
+        {entry.cause ? <Text className="text-label text-inkMuted">{entry.cause}</Text> : null}
+        {open
+          ? entry.details.map((detail, at) => (
+              <Text key={at} className="text-label text-inkMuted">
+                {detail.cause ? `${detail.text}. ${detail.cause}` : detail.text}
+              </Text>
+            ))
+          : null}
+      </View>
+    </View>
   );
 }
 
@@ -57,7 +61,7 @@ function Entry({ entry, spread, ref }: { entry: LogEntry; spread: boolean; ref?:
   const said = [entrySpeech(entry), ...(open ? entry.details.map((detail) => entrySpeech({ ...detail, sub: null })) : [])].join(". ");
   if (entry.details.length === 0) {
     return (
-      <View ref={ref} testID={`log-line-${entry.key}`} accessible accessibilityLabel={said} style={{ paddingVertical: 6 * s, gap: 2 * s }}>
+      <View ref={ref} testID={`log-line-${entry.key}`} accessible accessibilityLabel={said} className="flex-row" style={{ paddingVertical: 6 * s }}>
         <Lines entry={entry} open={false} />
       </View>
     );
@@ -65,11 +69,10 @@ function Entry({ entry, spread, ref }: { entry: LogEntry; spread: boolean; ref?:
   return (
     <Pressable {...ring.props} ref={ref} testID={`log-line-${entry.key}`} accessibilityRole="button" accessibilityLabel={said} accessibilityState={{ expanded: open }} aria-expanded={open} onPress={() => setOpen(!open)}>
       {({ pressed }) => (
-        <View className="flex-row items-center" style={{ minHeight: touch(s, 44), paddingVertical: 6 * s, gap: 8 * s, borderRadius: 8 * s, ...(pressed ? { backgroundColor: withAlphaHex(t.ink, 0.06) } : {}), ...ring.style }}>
-          <View className="flex-1" style={{ gap: 2 * s }}>
-            <Lines entry={entry} open={open} />
-          </View>
-          <View style={{ width: 16 * s, alignItems: "center" }}>
+        <View className="flex-row" style={{ minHeight: touch(s, 44), paddingVertical: 6 * s, gap: 8 * s, borderRadius: 8 * s, ...(pressed ? { backgroundColor: withAlphaHex(t.ink, 0.06) } : {}), ...ring.style }}>
+          <Lines entry={entry} open={open} />
+          {/* On the first line, so it stays under the finger while the entry opens. */}
+          <View style={{ width: 16 * s, height: 22 * s, alignItems: "center", justifyContent: "center" }}>
             <Chevron to={open ? "up" : "down"} color={t.inkLabel} size={7} />
           </View>
         </View>
@@ -91,12 +94,15 @@ export function LogSections({ sections, setup, spread, last }: { sections: reado
   ));
 }
 
-/** Every change of threat of the game, by round, with the total each left. */
+// The Threat list's width where the panel has more: a total stays near its words.
+const THREAT_WIDTH = 420;
+
+/** Every change of threat of the game, the newest round first, with the total each left. */
 export function ThreatList({ rounds }: { rounds: readonly { round: number; rows: readonly ThreatRow[] }[] }) {
   const s = useUiScale();
   const w = useWords();
-  return rounds.map(({ round, rows }) => (
-    <View key={round}>
+  return [...rounds].reverse().map(({ round, rows }) => (
+    <View key={round} style={{ maxWidth: THREAT_WIDTH * s }}>
       <LogHeading title={round === 0 ? w.logSetup : w.pausesRound({ round })} />
       {rows.map((row) => (
         <View key={row.key} testID={`log-threat-${row.key}`} accessible accessibilityLabel={[row.text, row.why, row.now].filter(Boolean).join(". ")} className="flex-row items-center justify-between" style={{ gap: 10 * s, paddingVertical: 4 * s }}>

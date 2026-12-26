@@ -181,6 +181,14 @@ msgid "logNext"
 msgstr "Ronda siguiente"
 
 #. js-lingui-explicit-id
+msgid "logRoundShort"
+msgstr "Ronda {round} / {current}"
+
+#. js-lingui-explicit-id
+msgid "logScoreShort"
+msgstr "Si ganas aquí: {score}"
+
+#. js-lingui-explicit-id
 msgid "logRounds"
 msgstr "Rondas"
 

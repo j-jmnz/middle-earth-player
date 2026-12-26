@@ -181,6 +181,14 @@ msgid "logNext"
 msgstr "Tour suivant"
 
 #. js-lingui-explicit-id
+msgid "logRoundShort"
+msgstr "Tour {round} / {current}"
+
+#. js-lingui-explicit-id
+msgid "logScoreShort"
+msgstr "Si victoire ici : {score}"
+
+#. js-lingui-explicit-id
 msgid "logRounds"
 msgstr "Tours"
 

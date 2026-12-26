@@ -64,7 +64,7 @@ describe("the log's words for the Ring-bearer's life", () => {
       { kind: "life", amount: -3, cause: { rule: "rr.step-6-4-3" } },
     ];
     const lines = logLines(steps, names);
-    expect(lines.map((line) => line.text)).toEqual(["The Ring-bearer's life -1", "The Ring-bearer's life -3"]);
+    expect(lines.map((line) => line.text)).toEqual(["The Ring-bearer's life −1", "The Ring-bearer's life −3"]);
     expect(lines[0]?.cause).toContain("Fell Rider");
     expect(lines[1]?.cause).toBe(`Rule: ${ruleTitle("rr.step-6-4-3")}`);
     expect(lines.every((line) => line.mark === "damage")).toBe(true);
