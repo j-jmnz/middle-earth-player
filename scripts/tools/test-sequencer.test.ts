@@ -6,14 +6,14 @@ import type { TestSpecification, Vitest } from "vitest/node";
 import { dealAndSkip, dealByWeight, heavyFirst, heavyIn, weightOf } from "./test-sequencer.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
-const SLOW = ["scripts/card-smoke/**", "src/play/compiler.test.ts"];
+const SLOW = ["scripts/card-smoke/**", "src/play/compiler-1.test.ts"];
 
 // Real files, so Vitest's own sort can read their sizes: two heavy (a smoke shard and a golden), the rest light.
 const FILES = [
   "scripts/tools/test-sequencer.test.ts",
   "scripts/card-smoke/suite-1.test.ts",
   "src/campaign/scenarios/a-shadow-of-the-past/golden.test.ts",
-  "src/play/compiler.test.ts",
+  "src/play/compiler-1.test.ts",
   "scripts/docs/index.test.ts",
   "src/campaign/fixtures.test.ts",
   "scripts/tools/move.test.ts",
@@ -89,8 +89,9 @@ describe("the test sequencer", () => {
   it("weighs a golden by the intents of the golden.json beside it and any other slow file by its kind", () => {
     const golden = weightOf(ROOT, "src/campaign/scenarios/a-shadow-of-the-past/golden.test.ts");
     expect(golden).toBeGreaterThan(0);
-    expect(weightOf(ROOT, "scripts/card-smoke/encounter-sweep-1.test.ts")).toBeGreaterThan(weightOf(ROOT, "scripts/card-smoke/suite-1.test.ts"));
-    expect(weightOf(ROOT, "src/play/compiler.test.ts")).toBeGreaterThan(0);
+    const other = weightOf(ROOT, "src/campaign/fixtures.test.ts");
+    expect(other).toBeGreaterThan(0);
+    for (const file of ["scripts/card-smoke/encounter-sweep-12.test.ts", "scripts/card-smoke/suite-8.test.ts", "src/play/compiler-4.test.ts"]) expect(weightOf(ROOT, file), file).toBeGreaterThan(other);
   });
 
   // The property that makes a shard's stamp restore safe (.github/workflows/test.yml): the deal is over every file, whatever a shard skips, so shards that
